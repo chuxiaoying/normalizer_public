@@ -3874,6 +3874,40 @@ fn opposing_local_induction_keeps_the_live_bound_in_the_condition() {
 }
 
 #[test]
+fn fixed_for_break_keeps_the_finally_inside_the_loop_frame() {
+    let lowered = lower(
+        "class Entry {
+             static int run(boolean stop) {
+                 int total = 0;
+                 for (int i = 0; i < 2; i++) {
+                     try {
+                         if (stop) break;
+                         total += 2;
+                     } finally {
+                         total += 1;
+                     }
+                 }
+                 return total;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original loop frame");
+    };
+    let [Action::Let { .. }, Action::ClosedInductionLoop { body, max_iterations, update, .. }, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected a bounded loop that owns its break and update");
+    };
+    assert_eq!(*max_iterations, 2);
+    assert!(matches!(update.as_slice(), [Action::AssignLocal { name, .. }] if name == "i"));
+    let [Action::Unwind { protected, cleanup }] = body.as_slice() else {
+        panic!("expected cleanup in the loop body");
+    };
+    assert!(matches!(protected.as_slice(), [Action::Branch { yes, .. }, Action::AssignLocal { .. }]
+        if matches!(yes.as_slice(), [Action::LeaveRegion { target: RegionExit::LoopBreak }])));
+    assert!(matches!(cleanup.as_slice(), [Action::AssignLocal { name, .. }] if name == "total"));
+}
+
+#[test]
 fn a_counted_loop_preserves_its_full_header_bound_and_original_break() {
     let lowered = lower(
         "class Entry {

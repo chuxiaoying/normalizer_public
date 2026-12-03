@@ -484,7 +484,7 @@ fn closed_loop_control(
     let mut has_transfer = false;
     for statement in body {
         has_transfer |= match statement {
-            S::LoopBreak | S::LoopContinue => true,
+            S::ScopedLoopBreak | S::ScopedLoopContinue => true,
             S::Block(body) => closed_loop_control(body, counter, bound, value_is_safe)?,
             S::If {
                 cond,
@@ -664,7 +664,7 @@ pub(super) fn last_while_iteration(
 fn inactive_tail<'a>(body: &'a [S], counter: &str, start: i128, step: i128) -> Option<(i128, &'a E)> {
     for statement in body {
         let S::If { cond, then_block, else_block: None } = statement else { return None };
-        if !matches!(then_block.as_slice(), [S::LoopContinue]) {
+        if !matches!(then_block.as_slice(), [S::ScopedLoopContinue]) {
             return None;
         }
         let (edge, op) = counter_comparison(counter, cond)?;
@@ -728,7 +728,7 @@ impl<'a> BoundedControlFor<'a> {
         }
         fn mentions_break(body: &[S]) -> bool {
             body.iter().any(|statement| match statement {
-                S::LoopBreak => true,
+                S::ScopedLoopBreak => true,
                 S::Block(body) => mentions_break(body),
                 S::If {
                     then_block,

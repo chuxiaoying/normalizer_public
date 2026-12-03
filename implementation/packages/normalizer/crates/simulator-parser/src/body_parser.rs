@@ -672,7 +672,8 @@ impl<'a> Parser<'a> {
             Some(self.parse_expression()?)
         };
         self.require_delimiter(b')', "expected ')' after for clauses")?;
-        let body = self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
+        let mut body = self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
+        bind_loop_exits(&mut body);
         Ok(JavaStatement::For {
             init,
             cond: condition,

@@ -2190,7 +2190,6 @@ fn statements(
                 statements(std::slice::from_ref(init.as_ref()), at, calls, catch_admission)?;
                 statements(body, at, calls, catch_admission)?;
             }
-            S::LoopBreak | S::LoopContinue => return Err(error("NORM-LOOP", at)),
             S::SwitchBreak | S::ScopedLoopBreak | S::ScopedLoopContinue => {}
             S::For {
                 init,

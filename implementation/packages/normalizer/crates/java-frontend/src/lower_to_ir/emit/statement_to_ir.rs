@@ -976,16 +976,12 @@ impl Lowering<'_> {
                     let value = self.return_value(expression, scope, returns)?;
                     (Action::Return { value }, true)
                 }
-                S::SwitchBreak
-                | S::ScopedLoopBreak
-                | S::ScopedLoopContinue
-                | S::LoopBreak
-                | S::LoopContinue => {
+                S::SwitchBreak | S::ScopedLoopBreak | S::ScopedLoopContinue => {
                     use normalizer_ir::executable::RegionExit;
                     let target = match statement {
                         S::SwitchBreak => RegionExit::Switch,
-                        S::ScopedLoopBreak | S::LoopBreak => RegionExit::LoopBreak,
-                        S::ScopedLoopContinue | S::LoopContinue => RegionExit::LoopNext,
+                        S::ScopedLoopBreak => RegionExit::LoopBreak,
+                        S::ScopedLoopContinue => RegionExit::LoopNext,
                         _ => normalizer_feedback::unreachable!(),
                     };
                     (Action::LeaveRegion { target }, true)
@@ -1497,6 +1493,7 @@ impl Lowering<'_> {
                     let farthest = Self::forward_counter_writes(
                         body, header.counter, header.step, None, header.last_active_bound,
                     );
+                    let has_transfer = Self::leaves_current_loop(body);
                     let (body, _) = self.statements(body, &mut lexical, returns, key)?;
                     let writes_counter = count != 0 && Self::assigns_slot(&body, header.counter);
                     if writes_counter && domain == Domain::NativeDecimal {
@@ -1525,9 +1522,9 @@ impl Lowering<'_> {
                             return self.refuse("NORM-LOOP", "a source write to the induction slot invalidates the finite iteration proof");
                         }
                     }
-                    let loop_action = if writes_counter {
-                        // The proof bounds every path, but a body write can
-                        // make different paths leave after different tests.
+                    let loop_action = if writes_counter || has_transfer {
+                        // A body write or transfer can end each path at a
+                        // different point. Keep each completed frame.
                         Action::ClosedInductionLoop {
                             max_iterations: count,
                             max_updates: count,
@@ -1854,6 +1851,27 @@ impl Lowering<'_> {
             }
             Action::Unwind { protected, cleanup } => {
                 Self::leaves_current_switch(protected) || Self::leaves_current_switch(cleanup)
+            }
+            _ => false,
+        })
+    }
+
+    fn leaves_current_loop(body: &[S]) -> bool {
+        body.iter().any(|statement| match statement {
+            S::ScopedLoopBreak | S::ScopedLoopContinue => true,
+            S::Block(body) => Self::leaves_current_loop(body),
+            S::If { then_block, else_block, .. } => {
+                Self::leaves_current_loop(then_block)
+                    || Self::leaves_current_loop(else_block.as_deref().unwrap_or_default())
+            }
+            S::Switch { cases, default, .. } => {
+                cases.iter().any(|(_, body)| Self::leaves_current_loop(body))
+                    || Self::leaves_current_loop(default)
+            }
+            S::Try { body, catches, finally_block, .. } => {
+                Self::leaves_current_loop(body)
+                    || catches.iter().any(|handler| Self::leaves_current_loop(handler.body()))
+                    || Self::leaves_current_loop(finally_block.as_deref().unwrap_or_default())
             }
             _ => false,
         })
