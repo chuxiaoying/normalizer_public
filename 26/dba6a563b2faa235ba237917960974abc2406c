@@ -1,0 +1,37 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_bf25257a817dfa::t_3186f9aaed8c96 530-532,1538-1546,1560-1562
+  s_bf25257a817dfa::t_71c50f1bbd3453 1537
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs
+  s_bf25257a817dfa::t_3186f9aaed8c96 321-323
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_bf25257a817dfa::t_71c50f1bbd3453 96-101
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_bf25257a817dfa::t_3186f9aaed8c96 885
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.INSTANCE.run/conditional-state-root-replacement-controls-later-read/src/Demo.java
+  s_bf25257a817dfa::t_5fc76a6ebb13f5 1-15
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.INSTANCE.run/conditional-state-root-replacement-controls-later-read/case.yaml
+  s_bf25257a817dfa::t_5fc76a6ebb13f5 1-27
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs
+  s_bf25257a817dfa::t_71c50f1bbd3453 290,317-318
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.INSTANCE.run/object-entry-state-assignment/case.yaml
+  s_bf25257a817dfa::t_e8b27972c3bcd7 21-22
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_bf25257a817dfa::t_ef7950a6a080cc 1623-1650
+  s_bf25257a817dfa::t_f54320f8402f05 1622
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "26dba6a563b2faa235ba237917960974abc2406c",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
