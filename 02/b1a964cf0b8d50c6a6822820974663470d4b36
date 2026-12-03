@@ -1,0 +1,34 @@
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_78dda64dde9b68 438
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/count-ignores-unread-text-and-opaque-fields/src/AliasCollection.java
+  s_85b97adf1e602f::t_eb689b8371a8aa 1-15
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_78dda64dde9b68 545-549,1278-1295
+  s_bf25257a817dfa::t_5d17e2a6c6823a 1296-1297
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/count-ignores-unread-text-and-opaque-fields/case.yaml
+  s_85b97adf1e602f::t_eb689b8371a8aa 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "02b1a964cf0b8d50c6a6822820974663470d4b36",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
