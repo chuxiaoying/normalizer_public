@@ -1,0 +1,24 @@
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/unused-method-cannot-declare-a-non-throwable-type/src/TicketCode.java
+  s_bf25257a817dfa::t_08c44b6800b5ca 1-6
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/unused-method-cannot-declare-a-non-throwable-type/case.yaml
+  s_bf25257a817dfa::t_08c44b6800b5ca 1-6
+  s_bf25257a817dfa::t_5cfbc039746075 7
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_bf25257a817dfa::t_ff162603c5ef01 2116-2121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "014aa7d2033e4cf15416648d0f165c2e45875e79",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
