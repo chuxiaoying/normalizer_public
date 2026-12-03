@@ -1981,6 +1981,27 @@ impl Admission<'_> {
         }
         use super::{BoxedScalar, IntegralSource};
         let source = self.declared_type(value, scope);
+        if let (Some(target @ JavaType::Class(_)), Some(actual @ JavaType::Class(_))) =
+            (expected, source.as_ref())
+        {
+            if let (Some(target_class), Some(actual_class)) =
+                (self.source_class(target), self.source_class(actual))
+            {
+                if !super::source_class_chain(self.program, actual_class).any(|class| {
+                    class.full_name() == target_class.full_name()
+                        || super::implements_specialization(self.program, class, target)
+                }) {
+                    return Err(self.diagnostic(
+                        "NORM-SOURCE-TYPE",
+                        &format!(
+                            "{label} requires {}, got {}",
+                            target_class.full_name(),
+                            actual_class.full_name(),
+                        ),
+                    ));
+                }
+            }
+        }
         if let Some(enum_type) = expected.filter(|ty| {
             self.source_class(ty).is_some_and(|class| class.enum_members().is_some())
         }) {
