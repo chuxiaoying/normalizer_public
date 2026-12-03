@@ -1,0 +1,50 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 1450
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/covariant-store-partitions-null-bounds-and-component-failures/case.yaml
+  s_85b97adf1e602f::t_0aedc62cc31757 1-21
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/covariant-store-partitions-null-bounds-and-component-failures/src/Batch.java
+  s_85b97adf1e602f::t_0aedc62cc31757 1-13
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 676-677,679-680,725-730
+implementation/packages/normalizer/crates/normalizer-ir/src/exception_catalog.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 11
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 184-206,1000-1002,1377-1379
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 27,112,168,612,683,1408-1412,1568
+  s_85b97adf1e602f::t_a48a87119a455f 666-667
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 351,760-762,766-780,1456-1486
+  s_85b97adf1e602f::t_ead72eb84b44c2 1487
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 1443-1473
+  s_85b97adf1e602f::t_3bfc3fe0ec4811 1442
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 374,631-632
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 1281,1794-1805,2047-2061
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 364,366-371,469,497
+implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 36
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 565-575,640-725
+  s_85b97adf1e602f::t_2a29b9affbd068 576-578
+  s_85b97adf1e602f::t_933c69907a7656 726
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f58cca7a920c3d94daec023d2d4c1178492fed46",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": null
+    }
+  }
+}
