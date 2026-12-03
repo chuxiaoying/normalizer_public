@@ -868,6 +868,22 @@ test('a scalar module preserves an unobserved async call and returns its origina
   assert.deepEqual(result, {op: 'return', value: {op: 'var', name: 'value'}});
 });
 
+test('receiver startup reads the acquired field of an earlier module object', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    export const previous = { amount: 7 } as const;
+    export const controller = {
+      amount: previous["amount"],
+      total(value: number): number { return this.amount + value; },
+    } as const;
+  `);
+  const {project: ir, entry} = lowerModule(root, file + '#controller.total');
+  const [initialize, read, result] = ir.functions[entry].body.steps;
+  assert.equal(initialize.op, 'let');
+  assert.deepEqual(read.value, {op: 'var', name: initialize.name});
+  assert.deepEqual(result.value.left, {op: 'var', name: read.name});
+});
+
 test('a returned closure keeps separate capture and invocation slots in the optional call', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function select(seed: number): ((arg: number) => number) | null {

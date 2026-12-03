@@ -21,6 +21,7 @@ export function closedReceiver(sf, entry, fail, {linked = false} = {}) {
   const [receiver, member] = names;
   let chosen;
   const assembly = [];
+  const assembledFields = new Map();
   for (const declaration of sf.statements) {
     if (linked && ts.isImportDeclaration(declaration)) continue; // Already resolved in the checked graph.
     if (ts.isFunctionDeclaration(declaration) || ts.isTypeAliasDeclaration(declaration)
@@ -56,10 +57,11 @@ export function closedReceiver(sf, entry, fail, {linked = false} = {}) {
         assembly.push(initializer);
       } else fail('object receiver cannot use computed access, spreading, or a dynamic member: ' + name);
     }
+    assembledFields.set(variable, fields);
     if (variable.name.text === receiver) chosen = {fields, methods};
   }
   if (!chosen) fail('entry receiver is not an exported const object: ' + receiver);
   const fn = chosen.methods.get(member);
   if (!fn) fail('entry method is not declared on its exported receiver: ' + entry);
-  return {fn, fields: chosen.fields, assembly};
+  return {fn, fields: chosen.fields, assembly, assembledFields};
 }

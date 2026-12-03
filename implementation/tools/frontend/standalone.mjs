@@ -278,10 +278,10 @@ function compile(source, file, entry, physicalPath, linked) {
   if (entry.includes('.')) {
     if (!linked) panic.unreachable('object receiver requires the admitted TypeScript project graph');
     const {ast: sf} = linked;
-    const {fn, fields, assembly} = closedReceiver(sf, entry, fail, {linked: true});
+    const {fn, fields, assembly, assembledFields} = closedReceiver(sf, entry, fail, {linked: true});
     const formals = namedParameters(fn.parameters);
     if (formals.error) fail(file + ': ' + formals.error);
-    return lowerScalarBody(sf, fn, file, entry, formals.names, {receiverFields: fields, receiverAssembly: assembly, linked});
+    return lowerScalarBody(sf, fn, file, entry, formals.names, {receiverFields: fields, receiverAssembly: assembly, assembledFields, linked});
   }
   if (linked) {
     const sf = linked.ast;
@@ -388,7 +388,9 @@ function isWrittenBinding(target) {
   }
 }
 
-function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiverAssembly = [], linked, typeChecker, officialChecker} = {}) {
+function lowerScalarBody(sf, fn, file, entry, formals, {
+  receiverFields, receiverAssembly = [], assembledFields, linked, typeChecker, officialChecker,
+} = {}) {
   const bindings = linked?.checker ?? typeChecker;
   const moduleLiterals = new Map();
   function boundModuleLiteral(name) {
@@ -745,7 +747,18 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   const initializerValues = new Map(), startup = [];
   let localSequence = 0;
   for (const initializer of receiverAssembly) {
-    const value = emitOperand(lowerExpression(initializer, sf, lowerCall), new Map());
+    const lowerStartup = (node, lower) => {
+      const field = node.questionDotToken ? undefined : staticMemberName(node);
+      if (field !== undefined) {
+        const root = unwrap(node.expression);
+        const owner = ts.isIdentifier(root) && bindings.getSymbolAtLocation(root)?.valueDeclaration;
+        const source = owner && owner.end < initializer.getStart(sf) && assembledFields.get(owner)?.get(field);
+        const acquired = source && initializerValues.get(source);
+        if (acquired) return {op: 'startup-field', type: acquired.type, name: acquired.node.name};
+      }
+      return lowerCall(node, lower);
+    };
+    const value = emitOperand(lowerExpression(initializer, sf, lowerStartup), new Map());
     if (!['number', 'bool', 'text', 'text?', 'number[]'].includes(value.type)) fail('object receiver requires a closed pure scalar or numeric vector initializer');
     if (requiresAcquisition(value.node)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:562:42");
     const name = acquisitionName();
@@ -817,6 +830,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   }
   function emitOperand(expr, lexical = names, entryScope = lexical === names, unobservedAsync = false) {
     const lowerChild = child => emitOperand(child, lexical, entryScope);
+    if (expr.op === 'startup-field') return {type: expr.type, node: variable(expr.name)};
     if (expr.op === 'undefined') return {type: 'undefined', node: internal('value.undefined')};
     if (expr.op === 'make-record') return {type: 'data-record', node: internal('value.data_record', {
       parts: expr.parts.map(part => ({...part, value: lowerChild(part.value).node})),
