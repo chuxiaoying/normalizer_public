@@ -1,0 +1,59 @@
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/short-value-does-not-implicitly-box-to-integer/case.yaml
+  s_85b97adf1e602f::t_e091337e5b0688 1-6
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_cd95cac0f0dcf9 607,678,682,719
+  s_85b97adf1e602f::t_516f0a11a8a4db 955,974,990,1601
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/unguarded-boolean-unboxing-throws-only-for-a-missing-box/src/Guard.java
+  s_85b97adf1e602f::t_e091337e5b0688 1-6
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/short-value-does-not-implicitly-box-to-integer/src/Guard.java
+  s_85b97adf1e602f::t_e091337e5b0688 1-6
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_e091337e5b0688 2560-2582,2584-2585,2587-2591
+  s_85b97adf1e602f::t_01989f1e451a7f 2583,2586
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/unboxing-preserves-both-acquired-boolean-candidates/case.yaml
+  s_85b97adf1e602f::t_c10f6f6870f1ba 1-9
+  s_85b97adf1e602f::t_b26e1da85e3b8f 10
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/a-known-empty-boolean-box-cannot-complete-its-branch/src/Guard.java
+  s_85b97adf1e602f::t_c10f6f6870f1ba 1-7
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/integer-unboxing-cannot-narrow-to-short/src/Guard.java
+  s_85b97adf1e602f::t_e091337e5b0688 1-7
+implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs
+  s_85b97adf1e602f::t_1faa2abbd3e310 28-29,542-544,549-550
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_85b97adf1e602f::t_1faa2abbd3e310 115-123,1331
+  s_85b97adf1e602f::t_b666c72a4510fa 114
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/a-known-empty-boolean-box-cannot-complete-its-branch/case.yaml
+  s_85b97adf1e602f::t_c10f6f6870f1ba 1-11
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/integer-unboxing-cannot-narrow-to-short/case.yaml
+  s_85b97adf1e602f::t_e091337e5b0688 1-6
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_85b97adf1e602f::t_5b0583790434bd 19-20,36-37,53-54,61-72,93,106,108,186,711,1223-1228,1379,1401,1529-1540,1589,1608,1751,1762
+  s_85b97adf1e602f::t_15d05db1275c7c 1738-1750,1752-1761
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/unguarded-boolean-unboxing-throws-only-for-a-missing-box/case.yaml
+  s_85b97adf1e602f::t_e091337e5b0688 1-12
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/unboxing-preserves-both-acquired-boolean-candidates/src/Guard.java
+  s_85b97adf1e602f::t_c10f6f6870f1ba 1,3,5-8
+  s_85b97adf1e602f::t_878743eb302313 2,4
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_1da1858fff51e4 8,17,79-97,126,170,612,660,1574-1583,1630-1634,1647-1656,1658-1660
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_c5b94fbda2bb29 293,306,564,652,659-660,663-664,667-668,692-709,871-872,891,896
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_07613060138344 1430-1443,3378-3410
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "3ab0e618f8199f9c93936863cd4b4ae246146af5",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
