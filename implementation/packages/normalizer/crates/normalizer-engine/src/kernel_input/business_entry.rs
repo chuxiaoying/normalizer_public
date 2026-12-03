@@ -303,7 +303,14 @@ impl EntryContext {
     }
 
     pub(super) fn qualified(&self, kind: &str, name: &str) -> String {
-        if self.parameters.contains_key(name) && self.environment.contains_key(name) {
+        // Public bindings retain their names. Qualification keeps a source
+        // reference distinct from a generated receipt, acquisition or LET.
+        let generated_spelling = ["$e_", "$a_", "$l_"].iter().any(|prefix| {
+            name.strip_prefix(prefix).is_some_and(|suffix| {
+                !suffix.is_empty() && suffix.bytes().all(|digit| digit.is_ascii_digit())
+            })
+        });
+        if generated_spelling || (self.parameters.contains_key(name) && self.environment.contains_key(name)) {
             format!("{kind}.{name}")
         } else {
             name.into()

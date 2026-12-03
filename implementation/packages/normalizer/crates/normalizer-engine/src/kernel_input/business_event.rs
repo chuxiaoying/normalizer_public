@@ -194,6 +194,10 @@ pub(super) fn observations(
     let mut issued = BTreeSet::new();
     let mut effects = Vec::new();
     let mut acquisitions = BTreeMap::new();
+    let mut acquisition_names = (0..).filter_map(|index| {
+        let label = format!("$a_{index}");
+        (!entry.environment.contains_key(&label)).then_some(label)
+    });
     let has_effects = result
         .realtime_effects
         .events()
@@ -321,7 +325,8 @@ pub(super) fn observations(
                 binding_id,
             } => {
                 use super::realtime_state::Acquisition;
-                let label = format!("$a_{}", acquisitions.len());
+                let label = acquisition_names.next()
+                    .expect_invariant("finite source names leave an acquisition label available");
                 let mut item = match acquisition {
                     Acquisition::Clock => {
                         let mut read = json!({

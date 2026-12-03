@@ -379,7 +379,7 @@ fn lower_graph<'a>(
                 // A final field and a nullable marker outside text are both
                 // refused by the admission pass before lowering; only the
                 // identifier shape still needs a local check.
-                if !identifier(field.name()) {
+                if !source_identifier(field.name()) {
                     return None;
                 }
                 let domain = lowering.local_domain(field.java_type())?;

@@ -4,7 +4,7 @@ use normalizer_ir::carrier::{
     Parameter, Port, RecordSnapshot,
 };
 use normalizer_ir::diagnostic::required;
-use normalizer_ir::executable::ValueType as Ty;
+use normalizer_ir::executable::{source_identifier, ValueType as Ty};
 use normalizer_ir::source_literals::{self as b, LiteralOperand};
 use simulator_parser::{
     JavaBinOp as B, JavaExpr as J, JavaLit, JavaMethod, JavaProgram, JavaStatement as S, JavaType,
@@ -14,13 +14,6 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     path::Path,
 };
-fn identifier(s: &str) -> bool {
-    // A Java member name is never empty (the parser rejects it), so only the
-    // character shape needs a check.
-    s.bytes()
-        .enumerate()
-        .all(|(i, c)| c == b'_' || c.is_ascii_alphabetic() || (i > 0 && c.is_ascii_digit()))
-}
 fn fail(message: impl AsRef<str>) -> String {
     required(
         "NORM-PROJECT",
