@@ -637,21 +637,66 @@ impl Expr {
         inputs.into_iter().any(Self::may_observe_sql_unknown)
     }
 
-    // FIRST takes its value from the selected projection, or from the
-    // fallback on empty input. Its filters are not part of the value.
-    fn nullable_sql_comparison_operand(&self) -> bool {
+    // On a selected CASE arm an AND must have matched both inputs. After
+    // an OR failed to match, neither input matched. Only an IS [NOT] NULL
+    // test gives a non-null fact about the tested value.
+    fn record_case_nonnull<'a>(&'a self, matched: bool, known: &mut Vec<&'a Expr>) {
+        if let Some(operand) = self.as_not() {
+            operand.record_case_nonnull(!matched, known);
+        } else if let Some((op, left, right)) = self.as_binop() {
+            match (op, matched) {
+                (BinOpKind::And, true) | (BinOpKind::Or, false) => {
+                    left.record_case_nonnull(matched, known);
+                    right.record_case_nonnull(matched, known);
+                }
+                (BinOpKind::Ne, true) | (BinOpKind::Eq, false) => {
+                    if left.is_null() {
+                        known.push(right);
+                    } else if right.is_null() {
+                        known.push(left);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn nullable_sql_comparison_operand<'a>(&'a self, known: &mut Vec<&'a Expr>) -> bool {
+        if known.contains(&self) {
+            return false;
+        }
         match self.kind() {
             ExprKind::Lit(Lit::Null) => true,
             ExprKind::SymVar { origin } => origin.primitive_type() == "text?",
             ExprKind::RowValue { .. } => self.text_row_nullable() == Some(true),
+            ExprKind::CaseWhen { branches } => {
+                let outer = known.len();
+                let mut nullable = false;
+                for (guard, value) in branches {
+                    if guard.as_bool() == Some(false) {
+                        continue;
+                    }
+                    let prior = known.len();
+                    guard.record_case_nonnull(true, known);
+                    nullable = value.nullable_sql_comparison_operand(known);
+                    known.truncate(prior);
+                    if nullable || guard.as_bool() == Some(true) {
+                        break;
+                    }
+                    guard.record_case_nonnull(false, known);
+                }
+                known.truncate(outer);
+                nullable
+            }
             ExprKind::RelationAggregate {
                 kind: RelationAggregateKind::FirstValue,
                 select_expr: Some(selected),
                 default_expr: Some(fallback),
                 ..
             } => {
-                selected.nullable_sql_comparison_operand()
-                    || fallback.nullable_sql_comparison_operand()
+                // The projection is evaluated in its own row scope.
+                selected.nullable_sql_comparison_operand(&mut Vec::new())
+                    || fallback.nullable_sql_comparison_operand(known)
             }
             _ => false,
         }
@@ -676,7 +721,7 @@ impl Expr {
                 if matches!(op, BinOpKind::Eq | BinOpKind::Ne) && peer.is_null() {
                     return false;
                 }
-                nullable |= peer.nullable_sql_comparison_operand();
+                nullable |= peer.nullable_sql_comparison_operand(&mut Vec::new());
                 !nullable
             }
             ExprKind::RowValue {

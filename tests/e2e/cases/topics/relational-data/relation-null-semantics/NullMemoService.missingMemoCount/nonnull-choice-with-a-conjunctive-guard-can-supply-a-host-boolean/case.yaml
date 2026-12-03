@@ -1,0 +1,22 @@
+intent: "只有 yes 为真且 memo 非空时才选择 memo，其余路径使用固定文本；首行比较可交付布尔值，空表返回 false。"
+entry: src/Review.java#Review.read
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/Review.java#Review.read, returns: bool }
+  P:
+    parameters:
+      yes: { position: 0, type: bool }
+      memo: { position: 1, type: 'text?' }
+  E:
+    label: { kind: table, source: label, columns: { id: number, status: text } }
+  R: |-
+    COALESCE(
+      FIRST(label.status == CASE
+      WHEN yes AND memo != null THEN memo
+      ELSE "ready"
+    END
+        FROM label
+        ORDER BY label.id
+      ),
+      false
+    )

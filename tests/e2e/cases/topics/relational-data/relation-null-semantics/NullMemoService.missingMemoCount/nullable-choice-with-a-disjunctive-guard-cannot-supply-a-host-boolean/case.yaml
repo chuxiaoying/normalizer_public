@@ -1,0 +1,8 @@
+intent: "即使 memo 是 null，yes 为真也可选中 memo；按 id 取首行时，文本比较的 UNKNOWN 不能充当 Java boolean。"
+entry: src/Review.java#Review.read
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Review.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "ordered scalar first requires a projected value that cannot be SQL UNKNOWN"

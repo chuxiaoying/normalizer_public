@@ -58,3 +58,25 @@ fn first_text_nullability_depends_on_the_projection_and_empty_default() {
     assert!(!implies_flag(field("status", "text"), lit_null()));
     assert!(implies_flag(field("status", "text"), lit_str("missing")));
 }
+
+#[test]
+fn conditional_text_requires_nonnull_evidence_on_each_returning_arm() {
+    use math::builder::{case_when, ne};
+
+    let labels = TableSource {
+        name: "label".into(),
+        snapshot: None,
+    };
+    let status = sql_column("l", labels, 0, "status", "text");
+    let memo = param("memo", ScalarSymbolType::NullableText);
+    let approved = param("approved", ScalarSymbolType::Boolean);
+    let present = ne(memo.clone(), lit_null());
+    let implies_approval = |guard| {
+        let selected = case_when(vec![(guard, memo.clone())], lit_str("ready"));
+        let comparison = eq(status.clone(), selected);
+        path_implies(&and(comparison, approved.clone()), &approved)
+    };
+
+    assert!(!implies_approval(or(approved.clone(), present.clone())));
+    assert!(implies_approval(and(approved.clone(), present)));
+}
