@@ -1,0 +1,32 @@
+intent: "回执行先按备注非空筛选，再按 rank 取首行。所选备注与 paid 比较一定得到布尔值，全部被过滤时取 false。"
+entry: src/View.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  types:
+    Line:
+      fields: {memo: 'text?', rank: number}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/View.ts#state
+      fields: {result: bool}
+  S:
+    - call:
+        external: src/View.ts#reader.read
+        args: []
+        returns: 'Line[]'
+        result: $e_0
+    - write:
+        target: state.result
+        value: |-
+          COALESCE(
+            FIRST("paid" == row.memo
+              FROM $e_0 AS row
+              WHERE row.memo IS NOT NULL
+              ORDER BY row.rank
+            ),
+            false
+          )
+  R: void
