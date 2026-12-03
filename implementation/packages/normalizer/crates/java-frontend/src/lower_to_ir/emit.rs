@@ -26,6 +26,7 @@ enum Domain {
     NestedArray(crate::admission::IntegralSource),
     RecordArray(usize),
     ReferenceArrayView,
+    TextArray,
     Object(usize),
     Interface(usize),
     OpenInterface(usize),
@@ -50,6 +51,9 @@ impl Domain {
     }
 
     fn declared(ty: &JavaType, program: &JavaProgram) -> Option<Self> {
+        if crate::admission::text_array(program, ty) {
+            return Some(Self::TextArray);
+        }
         if let JavaType::Array(item) = ty {
             use crate::admission::IntegralSource as I;
             use PrimitiveArrayComponent as C;
@@ -112,6 +116,7 @@ impl Domain {
             Self::Array | Self::NonIntArray(_) => "seq<number>",
             Self::NestedArray(_) => "seq<seq<number>>",
             Self::RecordArray(_) | Self::ReferenceArrayView => "seq<ref?>",
+            Self::TextArray => "seq<text?>",
             Self::Object(_)
             | Self::Interface(_)
             | Self::SpecializedInterface(_, _)
@@ -154,6 +159,7 @@ impl Domain {
             Self::Decimal | Self::NativeDecimal => Ty::Decimal,
             Self::Date => Ty::CalendarDate,
             Self::Array | Self::NonIntArray(_) => Ty::Seq(Box::new(Ty::Integer)),
+            Self::TextArray => Ty::Seq(Box::new(Ty::Text)),
             Self::Object(_)
             | Self::Interface(_)
             | Self::SpecializedInterface(_, _)
@@ -651,6 +657,7 @@ impl<'a> Lowering<'a> {
                 | Domain::GenericTextProduct(_)
                 | Domain::Boxed(_)
                 | Domain::ReferenceArrayView
+                | Domain::TextArray
         ) {
             return None;
         }
@@ -1906,6 +1913,9 @@ impl<'a> Lowering<'a> {
             (Domain::RecordArray(_), node) if expected == Domain::ReferenceArrayView => Some(node),
             (Domain::KnownWideReference, node) => Some(node),
             (Domain::NullReference, node) if matches!(expected, Domain::Object(_)) => Some(node),
+            (Domain::NullReference, _) if expected == Domain::TextArray => {
+                Some(Self::constant(expected, b::lit_null()).1)
+            }
             (Domain::NullReference, _) if expected == Domain::NullableText => {
                 Some(Self::constant(expected, b::lit_null()).1)
             }

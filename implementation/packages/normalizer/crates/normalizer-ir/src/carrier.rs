@@ -583,6 +583,10 @@ pub enum Node {
         values: Vec<Node>,
     },
     #[serde(skip_deserializing)]
+    NewTextArray {
+        values: Vec<Node>,
+    },
+    #[serde(skip_deserializing)]
     NewIntegerMatrix {
         rows: Vec<Node>,
     },

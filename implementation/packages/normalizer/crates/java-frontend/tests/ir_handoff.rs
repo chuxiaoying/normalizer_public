@@ -1257,6 +1257,35 @@ fn a_local_integer_matrix_hands_off_ordered_rows_and_outer_filter() {
 }
 
 #[test]
+fn record_text_array_length_uses_the_explicit_accessor() {
+    let graph = lower("record Manifest(String[] codes) {
+        public java.lang.String[] codes() { return codes; }
+    }
+    class Entry {
+        static int run() {
+            String[] codes = new String[] { \"live\", null };
+            return new Manifest(codes).codes().length;
+        }
+    }");
+    let Node::Action { steps, .. } = &graph.functions[&graph.entry].body else {
+        panic!("expected array construction followed by the length read");
+    };
+    let [
+        Action::Let { name, value: Node::NewTextArray { values } },
+        Action::Return { value: Node::ArrayLength { array } },
+    ] = steps.as_slice() else {
+        panic!("expected the array to be constructed before invoking its record accessor");
+    };
+    assert_eq!(name, "codes");
+    assert_eq!(values.len(), 2);
+    let Node::InvokeObject { function, args } = array.as_ref() else {
+        panic!("the length must be taken from the explicit accessor result");
+    };
+    assert!(matches!(args.as_slice(), [Node::ConstructRecord { .. }]));
+    assert!(matches!(graph.functions[function].body, Node::ObjectField { ref field, .. } if field == "codes"));
+}
+
+#[test]
 fn matrix_argument_reaches_the_helpers_checked_query() {
     use normalizer_ir::local::relation::Operation;
 

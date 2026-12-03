@@ -619,7 +619,7 @@ impl<'a> Engine<'a> {
 
     pub(super) fn local_integer_matrix_length(&self, reference: &Expr) -> Result<Expr> {
         if let Some(identity) = reference.as_heap_ref() {
-            let rows = self.local_integer_matrices.get(&identity)
+            let rows = self.local_array_elements.get(&identity)
                 .ok_or_else(|| fail("unknown local integer matrix reference"))?;
             return Ok(b::lit_integer(math::Integer::from(rows.len())));
         }
@@ -659,7 +659,7 @@ impl<'a> Engine<'a> {
                 engine.sum_local_integer_matrix(selected, alias, clauses, value, locals, active)
             });
         };
-        let rows = self.local_integer_matrices.get(&identity)
+        let rows = self.local_array_elements.get(&identity)
             .ok_or_else(|| fail("unknown local integer matrix reference"))?.clone();
         let whole_row = clauses.is_empty()
             && matches!(value, Scalar::Path(parts) if parts.as_slice() == [alias]);

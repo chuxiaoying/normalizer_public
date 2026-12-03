@@ -178,6 +178,10 @@ pub(crate) fn platform_string_type(program: &JavaProgram, ty: &JavaType) -> bool
                 .any(|class| class.full_name().rsplit('.').next() == Some("String")))
 }
 
+pub(crate) fn text_array(program: &JavaProgram, ty: &JavaType) -> bool {
+    matches!(ty, JavaType::Array(element) if platform_string_type(program, element))
+}
+
 pub(crate) fn numeric_array(ty: &JavaType) -> bool {
     matches!(ty, JavaType::Array(item) if integral(item))
 }
@@ -213,6 +217,7 @@ pub(crate) fn reference_component_assignable(
     supported_reference_array_component(program, source)
         && supported_reference_array_component(program, target)
         && (source == target
+            || (platform_string_type(program, source) && platform_string_type(program, target))
             || root_object_type(program, target)
             || matches!(source, JavaType::Class(name) if program.find_class(name)
                 .is_some_and(|class| implements_specialization(program, class, target))))
@@ -910,6 +915,7 @@ pub(crate) fn source_layouts(
                 t if integral(t) => "number",
                 t if state && native_decimal_type(t) => "decimal",
                 t if state && numeric_array(t) => "seq<number>",
+                t if class.is_record() && text_array(program, t) => "seq<text?>",
                 JavaType::Primitive(n) if n == "boolean" => "bool",
                 JavaType::Class(n) if n == "String" || n == "java.lang.String" => "text?",
                 JavaType::Class(n)
@@ -2434,7 +2440,8 @@ fn statements(
                 || native_decimal_type(java_type)
                 || matches!(java_type, JavaType::Class(_) | JavaType::Generic(..))
                 || numeric_array(java_type)
-                || integer_matrix(java_type) =>
+                || integer_matrix(java_type)
+                || text_array(catch_admission.program, java_type) =>
             {
                 expr(e, at, calls)?
             }
@@ -2837,7 +2844,10 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
         E::ArrayInitializer {
             element_type,
             elements,
-        } if integral(element_type) || int_array_component(element_type) => {
+        } if integral(element_type)
+            || int_array_component(element_type)
+            || matches!(element_type, JavaType::Class(name) if name == "String" || name == "java.lang.String") =>
+        {
             for element in elements {
                 expr(element, at, calls)?;
             }

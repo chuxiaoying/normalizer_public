@@ -294,7 +294,7 @@ impl Loaded {
             temporal_definitions: Vec::new(),
             source_array_writes: Default::default(),
             returned_arrays: BTreeMap::new(),
-            local_integer_matrices: BTreeMap::new(),
+            local_array_elements: BTreeMap::new(),
             project: &self.project,
             executable,
             closure_captures: BTreeMap::new(),

@@ -407,11 +407,38 @@ impl Engine<'_> {
         self.normal_path(path)
     }
 
+    fn local_text_array_length(&mut self, reference: &Expr, path: Expr) -> Result<Expr> {
+        if path.as_bool() == Some(false) {
+            return Ok(b::lit_null());
+        }
+        if reference.is_null() {
+            self.throw_source_on_path(path, "java.lang.NullPointerException");
+            return Ok(b::lit_null());
+        }
+        if let Some(id) = reference.as_heap_ref() {
+            let elements = self.local_array_elements.get(&id)
+                .ok_or_else(|| fail("unknown local text array reference"))?;
+            return Ok(b::lit_integer(math::Integer::from(elements.len())));
+        }
+        let (arms, fallback) = reference.as_total_case_when()
+            .ok_or_else(|| fail("text array length needs an acquired array"))?;
+        let mut remaining = path;
+        let mut lengths = Vec::with_capacity(arms.len());
+        for (test, selected) in arms {
+            let (active, rest) = b::first_match_domains(remaining, test);
+            lengths.push((test.clone(), self.local_text_array_length(selected, active)?));
+            remaining = rest;
+        }
+        Ok(b::case_when(lengths, self.local_text_array_length(fallback, remaining)?))
+    }
+
     pub(super) fn acquired_array_length(&mut self, array: Value, path: Expr) -> Result<Expr> {
         if let Some(length) = array.materialized_array_length() {
             return Ok(length);
         }
         match array {
+            Value::Term(Ty::Seq(item), reference) if *item == Ty::Text =>
+                self.local_text_array_length(&reference, path),
             Value::Term(Ty::Seq(_), reference) => self.local_integer_matrix_length(&reference),
             Value::Sequence { name, null, .. } => {
                 let length = borrowed_array_length(&name);

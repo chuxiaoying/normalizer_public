@@ -339,6 +339,14 @@ impl<'a> Lowering<'a> {
                     Node::ReadState { path: vec![name] },
                 )
             }
+            J::ArrayInitializer { element_type, elements }
+                if crate::admission::platform_string_type(self.program, element_type) =>
+            {
+                let values = elements.iter()
+                    .map(|value| self.destination_expression(value, scope, Domain::NullableText))
+                    .collect::<Option<Vec<_>>>()?;
+                (Domain::TextArray, Node::NewTextArray { values })
+            }
             J::ArrayInitializer {
                 element_type: JavaType::Array(element),
                 elements,
@@ -453,6 +461,7 @@ impl<'a> Lowering<'a> {
                             | Domain::NestedArray(_)
                             | Domain::RecordArray(_)
                             | Domain::ReferenceArrayView
+                            | Domain::TextArray
                             | Domain::Rows(_)
                     )
                 {
@@ -765,11 +774,11 @@ impl<'a> Lowering<'a> {
                 let domain = if yes_type == no_type {
                     yes_type
                 } else if yes_type == Domain::NullReference
-                    && matches!(no_type, Domain::Object(_) | Domain::Boxed(_))
+                    && matches!(no_type, Domain::Object(_) | Domain::Boxed(_) | Domain::TextArray)
                 {
                     no_type
                 } else if no_type == Domain::NullReference
-                    && matches!(yes_type, Domain::Object(_) | Domain::Boxed(_))
+                    && matches!(yes_type, Domain::Object(_) | Domain::Boxed(_) | Domain::TextArray)
                 {
                     yes_type
                 } else if yes_type.primitive_operand() == no_type.primitive_operand() {

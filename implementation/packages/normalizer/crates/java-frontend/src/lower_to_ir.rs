@@ -81,7 +81,7 @@ fn admit_source(
         .values()
         .flat_map(|fields| fields.iter())
         // A source array is a bound identity, not a scalar heap slot.
-        .filter(|(_, ty)| ty.as_str() != "seq<number>")
+        .filter(|(_, ty)| !matches!(ty.as_str(), "seq<number>" | "seq<text?>"))
         .map(|(field, ty)| (field.clone(), ty.clone()))
         .collect();
     let evidence = emit::Evidence {

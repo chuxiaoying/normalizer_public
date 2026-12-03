@@ -189,7 +189,7 @@ pub(super) struct Engine<'a> {
     pub(super) source_objects: super::source_objects::SourceObjects,
     pub(super) source_array_writes: BTreeMap<String, BTreeSet<i64>>,
     pub(super) returned_arrays: BTreeMap<i64, Value>,
-    pub(super) local_integer_matrices: BTreeMap<i64, Vec<Value>>,
+    pub(super) local_array_elements: BTreeMap<i64, Vec<Value>>,
     // Observability counters; normalized expression depth is bounded at the
     // only deserialization boundary, and Java calls have their own active stack.
     pub(super) node_depth: usize,
@@ -384,7 +384,9 @@ pub(super) fn project_normal_return(value: Expr, domain: &Expr) -> Expr {
     project_acquired_case(value, domain, |test, remaining| {
         if b::total_boolean_inputs_imply(remaining, test) {
             b::lit_bool(true)
-        } else if b::total_boolean_inputs_imply(remaining, &b::not(test.clone())) { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:194:19", None, None) } else {
+        } else if b::total_boolean_inputs_imply(remaining, &b::not(test.clone())) {
+            b::lit_bool(false)
+        } else {
             test.clone()
         }
     })
@@ -2511,6 +2513,21 @@ impl<'a> Engine<'a> {
                 self.source_local_array_initializer(acquired)
                     .map(Value::LocalIntArray)
             }
+            Node::NewTextArray { values } => {
+                let identity = self.heap.new_path_object().id();
+                let ty = Ty::Seq(Box::new(Ty::Text));
+                let mut path = path;
+                let mut elements = Vec::with_capacity(values.len());
+                for value in values {
+                    let Some((value, active)) = self.node_operand(value, env, path)? else {
+                        return Ok(Value::Term(ty, b::lit_null()));
+                    };
+                    elements.push(value);
+                    path = active;
+                }
+                self.local_array_elements.insert(identity, elements);
+                Ok(Value::Term(ty, b::heap_ref(identity)))
+            }
             Node::NewIntegerMatrix { rows } => {
                 let identity = self.heap.new_path_object().id();
                 let ty = Ty::Seq(Box::new(Ty::Seq(Box::new(Ty::Integer))));
@@ -2523,7 +2540,7 @@ impl<'a> Engine<'a> {
                     acquired.push(row);
                     path = active;
                 }
-                self.local_integer_matrices.insert(identity, acquired);
+                self.local_array_elements.insert(identity, acquired);
                 Ok(Value::Term(ty, b::heap_ref(identity)))
             }
             Node::ZeroIntegerArray {
@@ -2660,8 +2677,9 @@ impl<'a> Engine<'a> {
                     path = active;
                     let ty = value.ty();
                     need(
-                        matches!(ty, Ty::Integer | Ty::Bool | Ty::Text | Ty::Ref),
-                        "record argument requires a scalar value or an acquired object reference",
+                        matches!(ty, Ty::Integer | Ty::Bool | Ty::Text | Ty::Ref)
+                            || matches!(&ty, Ty::Seq(item) if **item == Ty::Text),
+                        "record argument requires a scalar value or an acquired reference",
                     )?;
                     acquired.push(AdmittedConstant {
                         ty,
