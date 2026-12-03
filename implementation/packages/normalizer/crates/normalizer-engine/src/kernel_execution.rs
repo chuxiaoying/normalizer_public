@@ -1347,18 +1347,11 @@ impl<'a> Engine<'a> {
                     );
                     b::case_when(vec![(present, value.clone())], b::lit_str("null"))
                 };
-                let to_text = |value: Expr| {
-                    if value.size() <= 2048 && value.depth() <= 48 {
-                        display_text_arms(&value, &display_leaf)
-                    } else {
-                        display_leaf(&value)
-                    }
-                };
                 Ok(Value::Term(
                     Ty::Text,
                     self.normalize_execution_value(math::domains::text::concat_acquired(
-                        to_text(left.scalar()?),
-                        to_text(right.scalar()?),
+                        display_text_arms(&left.scalar()?, &display_leaf),
+                        display_text_arms(&right.scalar()?, &display_leaf),
                     )),
                 ))
             }

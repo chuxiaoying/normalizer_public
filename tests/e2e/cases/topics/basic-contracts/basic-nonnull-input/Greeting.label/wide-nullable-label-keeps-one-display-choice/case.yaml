@@ -211,4 +211,4 @@ expected:
     + (token + token)))) + (token + token + (token + token) + (token + token + (token + token)) +
     (token + token + (token + token) + (token + token + (token + token))) + (token + token +
     (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
-    (token + token + (token + token)))))))))) + "]" ELSE "null]" END
+    (token + token + (token + token)))))))))) ELSE "null" END + "]"
