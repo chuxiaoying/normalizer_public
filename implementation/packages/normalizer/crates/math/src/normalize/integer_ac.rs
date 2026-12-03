@@ -218,16 +218,6 @@ fn simplify_admitted(
         // A strict AC expression still requires every acquired operand.
         // Canonicalize the whole chain but never erase an observation,
         // even if a multiplication by zero would hide its unavailability.
-        fn strict_leaves(value: &Expr, op: B, out: &mut Vec<Expr>) {
-            if let Some((inner, left, right)) = value.as_binop() {
-                if inner == op {
-                    strict_leaves(left, op, out);
-                    strict_leaves(right, op, out);
-                    return;
-                }
-            }
-            out.push(value.clone());
-        }
         let mut leaves = Vec::new();
         strict_leaves(expr, op, &mut leaves);
         leaves.sort_by_cached_key(|value| crate::canonical_order_key(value, ctx));
@@ -339,6 +329,17 @@ fn simplify_admitted(
     terms.sort_by(|left, right| crate::canonical_order_compare(left, right, ctx));
     let combine: fn(Expr, Expr) -> Expr = if op == B::Add { b::add } else { b::mul };
     terms.into_iter().reduce(combine).unwrap_invariant()
+}
+
+pub(super) fn strict_leaves(value: &Expr, op: B, out: &mut Vec<Expr>) {
+    if let Some((inner, left, right)) = value.as_binop() {
+        if inner == op {
+            strict_leaves(left, op, out);
+            strict_leaves(right, op, out);
+            return;
+        }
+    }
+    out.push(value.clone());
 }
 
 fn literal_offset(value: &Expr) -> Option<(&Expr, BigInt)> {

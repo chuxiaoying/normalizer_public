@@ -336,6 +336,54 @@ fn factor_total_nonnull_tail(expr: &Expr, ctx: &dyn crate::SortContext) -> Optio
         .then_some(candidate)
 }
 
+/// On a complete binary partition with a total guard, every result already
+/// requires the common summands. Extract only identical exact integer
+/// expressions. In particular, different table acquisitions are distinct
+/// operands, even when their projections and physical table names agree.
+fn factor_common_integer_summands(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> {
+    use super::integer_ac::{exact_business_integer, strict_leaves};
+    use crate::{builder as b, BinOpKind::Add};
+
+    let ([(guard, yes)], no) = expr.as_total_case_when()? else {
+        return None;
+    };
+    if !(matches!(yes.as_binop(), Some((Add, _, _))) || matches!(no.as_binop(), Some((Add, _, _))))
+        || !super::boolean_casewhen::total_value_with_context(guard, ctx)
+        || !exact_business_integer(yes, ctx)
+        || !exact_business_integer(no, ctx)
+    {
+        return None;
+    }
+    let mut yes_terms = Vec::new();
+    let mut no_terms = Vec::new();
+    strict_leaves(yes, Add, &mut yes_terms);
+    strict_leaves(no, Add, &mut no_terms);
+
+    let mut shared = Vec::new();
+    no_terms.retain(|term| {
+        let Some(index) = yes_terms.iter().position(|candidate| candidate == term) else {
+            return true;
+        };
+        if !crate::canonical_order::comparison_operands_are_bound(term, ctx) {
+            return true;
+        }
+        shared.push(yes_terms.remove(index));
+        false
+    });
+    let common = shared.into_iter().reduce(b::add)?;
+    let sum = |terms: Vec<Expr>| {
+        terms
+            .into_iter()
+            .reduce(b::add)
+            .unwrap_or_else(|| b::lit_int(0))
+    };
+    let adjustment = b::case_when(vec![(guard.clone(), sum(yes_terms))], sum(no_terms));
+    let candidate = b::add(common, adjustment);
+    crate::canonical_order::canonical_cost_compare(&candidate, expr, ctx)
+        .is_lt()
+        .then_some(candidate)
+}
+
 fn simplify_impl(
     expr: &Expr,
     branches: &[(Expr, Expr)],
@@ -356,6 +404,9 @@ fn simplify_impl(
     // branch order cannot choose two different normal forms.
     if let Some(oriented) = crate::case_orientation::canonicalize_binary_case(expr, ctx, parent) {
         return oriented;
+    }
+    if let Some(factored) = factor_common_integer_summands(expr, ctx) {
+        return factored;
     }
 
     // For an acquired Boolean selector, writing its complement first
