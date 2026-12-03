@@ -3762,6 +3762,67 @@ fn a_conditional_interface_receiver_keeps_both_arms_and_virtual_targets() {
 }
 
 #[test]
+fn anonymous_interface_calls_share_the_source_allocation_through_an_alias() {
+    let lowered = lower(
+        "interface Policy { int quote(int units); }
+         class Entry {
+             static int run(int units) {
+                 Policy policy = new Policy() {
+                     int total = 4;
+                     public int quote(int units) { total += units; return total; }
+                 };
+                 Policy alias = policy;
+                 policy.quote(units);
+                 return alias.quote(units);
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected allocation, alias binding and two calls");
+    };
+    let [
+        Action::Let { name: policy, value: Node::NewObject { nominal, .. } },
+        Action::Let { name: alias, value: Node::Var { name: aliased } },
+        Action::Discard { value: Node::InvokeVirtual { receiver: first, targets: first_targets, .. } },
+        Action::Return { value: Node::InvokeVirtual { receiver: second, targets: second_targets, .. } },
+    ] = steps.as_slice() else {
+        panic!("expected a single allocation and two calls through its bindings: {steps:?}");
+    };
+    assert_eq!(aliased, policy);
+    assert!(matches!(first.as_ref(), Node::Var { name } if name == policy));
+    assert!(matches!(second.as_ref(), Node::Var { name } if name == alias));
+    assert_eq!(first_targets, second_targets);
+    assert!(first_targets.contains_key(nominal));
+    let Node::Action { steps, .. } = &lowered.functions[&first_targets[nominal]].body else {
+        panic!("expected the interface implementation to retain its field assignment");
+    };
+    assert!(matches!(steps.first(), Some(Action::StoreObjectField { field, .. }) if field == "total"));
+}
+
+#[test]
+fn anonymous_interface_capture_cannot_resolve_as_a_same_named_type() {
+    let result = lower_at(
+        "interface Policy { int quote(int ignored); }
+         class Service { final int score = 7; }
+         class Price { static final int score = 100; }
+         class Entry {
+             static int run() {
+                 Service Price = new Service();
+                 Policy p = new Policy() {
+                     public int quote(int ignored) { return Price.score; }
+                 };
+                 return p.quote(1);
+             }
+         }",
+        "src/Entry.java#Entry.run",
+    );
+    let Err(issue) = result else {
+        panic!("the enclosing local Price must never bind to the class Price");
+    };
+    assert!(issue.contains("[JAVA-ANONYMOUS-CAPTURE]"), "{issue}");
+}
+
+#[test]
 fn interface_dispatch_reads_the_constructed_record_component() {
     let lowered = lower(
         "interface Counted { int units(); }

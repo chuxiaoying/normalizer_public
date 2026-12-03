@@ -2,6 +2,7 @@
 //! A simple type name never chooses a declaration in an unrelated package.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::ast::*;
+use crate::parser::ANONYMOUS_CLASS_PREFIX;
 use normalizer_feedback::Invariant as _;
 use std::{
     cell::RefCell,
@@ -200,7 +201,14 @@ impl JavaProgram {
             })
             .map(JavaClass::full_name)
             .collect::<BTreeSet<_>>();
-        for class in &mut self.classes {
+        // Read each allocation's lexical bindings before linking its anonymous body.
+        let anonymous_scopes = RefCell::new(BTreeMap::<String, BTreeSet<String>>::new());
+        let mut link_order = (0..self.classes.len()).collect::<Vec<_>>();
+        link_order.sort_by_key(|&index| {
+            self.classes[index].simple_name.matches(ANONYMOUS_CLASS_PREFIX).count()
+        });
+        for index in link_order {
+            let class = &mut self.classes[index];
             if class.is_public_top_level()
                 && std::path::Path::new(&class.source_file).file_stem()
                     != Some(std::ffi::OsStr::new(&class.simple_name))
@@ -239,6 +247,19 @@ impl JavaProgram {
                 imports.insert(short.to_owned(), import.clone());
             }
             let issue = RefCell::new(None);
+            let enclosing_values = {
+                let scopes = anonymous_scopes.borrow();
+                let mut enclosing = owner.as_str();
+                loop {
+                    if let Some(values) = scopes.get(enclosing) {
+                        break values.clone();
+                    }
+                    let Some((parent, _)) = enclosing.rsplit_once('.') else {
+                        break BTreeSet::new();
+                    };
+                    enclosing = parent;
+                }
+            };
             let scope = Names {
                 owner: &owner,
                 package: &class.package,
@@ -251,6 +272,8 @@ impl JavaProgram {
                 nests: &nests,
                 cross_package_statics: &cross_package_statics,
                 public_bootstrap_classes: &public_bootstrap_classes,
+                anonymous_scopes: &anonymous_scopes,
+                enclosing_values: &enclosing_values,
                 issue: &issue,
             };
             let types = class
@@ -469,6 +492,8 @@ struct Names<'a> {
     nests: &'a BTreeMap<String, String>,
     cross_package_statics: &'a BTreeMap<String, BTreeSet<(String, usize)>>,
     public_bootstrap_classes: &'a BTreeSet<String>,
+    anonymous_scopes: &'a RefCell<BTreeMap<String, BTreeSet<String>>>,
+    enclosing_values: &'a BTreeSet<String>,
     issue: &'a RefCell<Option<String>>,
 }
 
@@ -767,6 +792,16 @@ impl Names<'_> {
         None
     }
 
+    fn reject_enclosing_value(&self, name: &str, locals: &BTreeSet<String>) -> bool {
+        if !self.enclosing_values.contains(name) || locals.contains(name) {
+            return false;
+        }
+        self.issue.borrow_mut().get_or_insert_with(|| {
+            format!("[JAVA-ANONYMOUS-CAPTURE] enclosing value {name} requires capture support")
+        });
+        true
+    }
+
     fn receiver(
         &self,
         value: &mut JavaExpr,
@@ -788,6 +823,9 @@ impl Names<'_> {
                 Some((first, _)) => first,
                 None => raw.as_str(),
             };
+            if self.reject_enclosing_value(first, locals) {
+                return;
+            }
             if !locals.contains(first) && !types.contains(first) && first != "this" {
                 if let JavaExpr::Ident(field) = value {
                     if let Some(holder) = self.enclosing_static_field(field) {
@@ -820,7 +858,10 @@ impl Names<'_> {
     fn expr(&self, value: &mut JavaExpr, types: &BTreeSet<String>, locals: &BTreeSet<String>) {
         use JavaExpr::*;
         match value {
-            Lit(_) | Ident(_) | LocalBoundMethodReference { .. } => {}
+            Lit(_) | LocalBoundMethodReference { .. } => {}
+            Ident(name) => {
+                self.reject_enclosing_value(name, locals);
+            }
             // Closure binding introduces this wrapper after linking its original block.
             ScopedLocalValue { .. } | LinkedClosure { .. } | LinkedClosureCall { .. } => {}
             LocalLambda { parameters, body } => {
@@ -852,11 +893,24 @@ impl Names<'_> {
                     self.expr(arg, types, locals);
                 }
             }
-            New {
-                java_type: element_type,
-                args: elements,
+            New { java_type, args } => {
+                self.ty(java_type, types);
+                if let JavaType::Class(name) = java_type {
+                    if name
+                        .rsplit('.')
+                        .next()
+                        .is_some_and(|part| part.starts_with(ANONYMOUS_CLASS_PREFIX))
+                    {
+                        let mut visible = self.enclosing_values.clone();
+                        visible.extend(locals.iter().cloned());
+                        self.anonymous_scopes.borrow_mut().insert(name.clone(), visible);
+                    }
+                }
+                for arg in args {
+                    self.expr(arg, types, locals);
+                }
             }
-            | ArrayInitializer {
+            ArrayInitializer {
                 element_type,
                 elements,
             } => {

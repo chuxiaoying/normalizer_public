@@ -7,7 +7,6 @@
 
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::ast::*;
-use crate::java_unicode::Surrogates;
 use crate::parser::{
     parse_array_type_suffix, parse_creation_type, parse_type, ParseError, Parser, TransferTargets,
 };
@@ -20,32 +19,18 @@ pub(crate) enum BodyContext {
 }
 
 pub(crate) fn parse_method_body_text(
-    body_text: &str,
-    file: &str,
-    surrogates: Surrogates<'_>,
+    mut p: Parser<'_>,
     context: BodyContext,
-    official_n: bool,
-    imports: &[String],
 ) -> Result<Vec<JavaStatement>, ParseError> {
-    let mut p = Parser::new(body_text, file).with_surrogates(surrogates);
     p.static_context = matches!(context, BodyContext::Static);
     p.instance_initializer_context = matches!(context, BodyContext::InstanceInitializer);
-    p.official_n = official_n;
-    p.imports.extend_from_slice(imports);
     p.parse_statements_until_end()
 }
 
 pub(crate) fn parse_constructor_body_text(
-    body_text: &str,
-    file: &str,
-    surrogates: Surrogates<'_>,
+    mut p: Parser<'_>,
     implicit_object_parent: bool,
-    official_n: bool,
-    imports: &[String],
 ) -> Result<Vec<JavaStatement>, ParseError> {
-    let mut p = Parser::new(body_text, file).with_surrogates(surrogates);
-    p.official_n = official_n;
-    p.imports.extend_from_slice(imports);
     let mut body = Vec::new();
     let mut seen_invocation = false;
     loop {
@@ -108,12 +93,7 @@ impl<'a> Parser<'a> {
         self.skip_ws();
         let body_at = self.pos + 1;
         let text = self.skip_balanced_braces()?;
-        let mut body = Parser::new(text, &self.file).with_surrogates(self.surrogates.subspan(body_at));
-        body.static_context = self.static_context;
-        body.instance_initializer_context = self.instance_initializer_context;
-        body.official_n = self.official_n;
-        body.imports.clone_from(&self.imports);
-        body.transfer_targets = self.transfer_targets;
+        let mut body = self.body_fragment(text, body_at);
         body.parse_statements_until_end()
             .map_err(|error| self.rebase_slice(body_at, error))
     }
@@ -1571,7 +1551,12 @@ impl<'a> Parser<'a> {
             let args = self.parse_arg_list()?;
             self.skip_ws();
             if self.peek() == Some(b'{') {
-                return Err(self.err("anonymous class requires explicit preprocessing"));
+                if !args.is_empty() {
+                    return Err(self.err(
+                        "anonymous interface implementation cannot pass constructor arguments",
+                    ));
+                }
+                return self.anonymous_interface(ty);
             }
             return Ok(JavaExpr::New {
                 java_type: ty,

@@ -7,6 +7,7 @@
 use crate::ast::*;
 use crate::java_unicode::{self, Surrogates};
 use normalizer_feedback::Invariant as _;
+use std::{cell::RefCell, collections::BTreeMap, rc::Rc};
 /// 解析错误。
 #[derive(Debug, Clone)]
 pub enum ParseError {
@@ -81,6 +82,15 @@ pub(crate) enum TransferTargets {
     Loop,
 }
 
+pub(crate) const ANONYMOUS_CLASS_PREFIX: &str = "<anonymous:";
+
+struct AnonymousDeclarations {
+    enclosing: String,
+    package: String,
+    has_unbound_imports: bool,
+    classes: BTreeMap<usize, JavaClass>,
+}
+
 pub(crate) struct Parser<'a> {
     pub(crate) source: &'a str,
     pub(crate) surrogates: Surrogates<'a>,
@@ -94,6 +104,8 @@ pub(crate) struct Parser<'a> {
     pub(crate) instance_initializer_context: bool,
     pub(crate) official_n: bool,
     pub(crate) transfer_targets: TransferTargets,
+    anonymous: Option<Rc<RefCell<AnonymousDeclarations>>>,
+    class_body_offset: usize,
 }
 
 impl<'a> Parser<'a> {
@@ -110,12 +122,73 @@ impl<'a> Parser<'a> {
             instance_initializer_context: false,
             official_n: false,
             transfer_targets: TransferTargets::None,
+            anonymous: None,
+            class_body_offset: 0,
         }
     }
 
     pub(crate) fn with_surrogates(mut self, surrogates: Surrogates<'a>) -> Self {
         self.surrogates = surrogates;
         self
+    }
+
+    pub(crate) fn body_fragment(&self, source: &'a str, offset: usize) -> Self {
+        let mut fragment =
+            Self::new(source, &self.file).with_surrogates(self.surrogates.subspan(offset));
+        fragment.imports.clone_from(&self.imports);
+        fragment.official_n = self.official_n;
+        fragment.static_context = self.static_context;
+        fragment.instance_initializer_context = self.instance_initializer_context;
+        fragment.transfer_targets = self.transfer_targets;
+        fragment.anonymous = self.anonymous.clone();
+        fragment.class_body_offset = self.class_body_offset + offset;
+        fragment
+    }
+
+    /// Give an interface allocation a source-owned implementation so the
+    /// ordinary object allocator and interface binder see the same instance.
+    pub(crate) fn anonymous_interface(&mut self, base: JavaType) -> Result<JavaExpr, ParseError> {
+        let declarations = self
+            .anonymous
+            .clone()
+            .ok_or_else(|| self.err("anonymous interface requires an enclosing class"))?;
+        let JavaType::Class(interface) = base else {
+            return Err(self.err("anonymous implementation needs a non-parameterized interface"));
+        };
+        let site = self.class_body_offset + self.pos;
+        let context = declarations.borrow();
+        let mut class = JavaClass {
+            source_file: self.file.clone(),
+            package: context.package.clone(),
+            is_public: false,
+            is_final: true,
+            is_abstract: false,
+            imports: self.imports.clone(),
+            has_unbound_imports: context.has_unbound_imports,
+            simple_name: format!("{}.{ANONYMOUS_CLASS_PREFIX}{site}>", context.enclosing),
+            type_parameters: Vec::new(),
+            annotations: Vec::new(),
+            fields: Vec::new(),
+            record_static_fields: Vec::new(),
+            static_initializers: Vec::new(),
+            instance_initializers: Vec::new(),
+            methods: Vec::new(),
+            inner_classes: Vec::new(),
+            supertype: None,
+            interfaces: vec![interface],
+            interface_arguments: BTreeMap::new(),
+            is_interface: false,
+            is_record: false,
+            enum_members: None,
+        };
+        drop(context);
+        self.parse_type_body(&mut class)?;
+        let name = class.full_name();
+        declarations.borrow_mut().classes.insert(site, class);
+        Ok(JavaExpr::New {
+            java_type: JavaType::Class(name),
+            args: Vec::new(),
+        })
     }
 
     fn location(&self, offset: usize) -> (usize, usize) {
@@ -1008,6 +1081,13 @@ fn parse_class_body(
     // Source admission separately rejects project declarations shadowing N.
     p.official_n = class.imports_normalizer_intrinsics();
     p.imports.clone_from(&class.imports);
+    let anonymous = Rc::new(RefCell::new(AnonymousDeclarations {
+        enclosing: class.simple_name.clone(),
+        package: class.package.clone(),
+        has_unbound_imports: class.has_unbound_imports,
+        classes: BTreeMap::new(),
+    }));
+    p.anonymous = Some(anonymous.clone());
 
     loop {
         p.skip_ws();
@@ -1177,12 +1257,8 @@ fn parse_class_body(
                 crate::body_parser::BodyContext::InstanceInitializer
             };
             let body = crate::body_parser::parse_method_body_text(
-                text,
-                file,
-                p.surrogates.subspan(body_at),
+                p.body_fragment(text, body_at),
                 context,
-                p.official_n,
-                &p.imports,
             )
             .map_err(|error| p.rebase_slice(body_at, error))?;
             let blocks = if is_static {
@@ -1242,12 +1318,8 @@ fn parse_class_body(
                     let text = p.skip_balanced_braces()?;
                     Some(
                         crate::body_parser::parse_constructor_body_text(
-                            text,
-                            file,
-                            p.surrogates.subspan(body_at),
+                            p.body_fragment(text, body_at),
                             class.supertype.is_none(),
-                            p.official_n,
-                            &p.imports,
                         )
                         .map_err(|error| p.rebase_slice(body_at, error))?,
                     )
@@ -1356,16 +1428,12 @@ fn parse_class_body(
                 let text = p.skip_balanced_braces()?;
                 Some(
                     crate::body_parser::parse_method_body_text(
-                        text,
-                        file,
-                        p.surrogates.subspan(body_at),
+                        p.body_fragment(text, body_at),
                         if is_static {
                             crate::body_parser::BodyContext::Static
                         } else {
                             crate::body_parser::BodyContext::InstanceMethod
                         },
-                        p.official_n,
-                        &p.imports,
                     )
                     .map_err(|error| p.rebase_slice(body_at, error))?,
                 )
@@ -1462,6 +1530,9 @@ fn parse_class_body(
         }
     }
 
+    class.inner_classes.extend(
+        std::mem::take(&mut anonymous.borrow_mut().classes).into_values(),
+    );
     Ok(())
 }
 
