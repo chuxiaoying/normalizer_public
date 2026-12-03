@@ -2,6 +2,7 @@
 //! proof maps real source parameters to declared fields; actual type arguments
 //! supply their types. Nothing is inferred from a class or field name.
 use normalizer_ir::exception_catalog::builtin_unchecked_exception;
+use simulator_parser::ast::JavaField;
 use simulator_parser::{
     JavaBinOp, JavaClass, JavaExpr as E, JavaLit, JavaMethod, JavaProgram, JavaStatement as S, JavaType,
 };
@@ -17,6 +18,7 @@ pub(crate) struct Product<'a> {
     class: &'a JavaClass,
     fields: Vec<(&'a str, FieldInitializer)>,
     argument_types: Vec<ArgumentType<'a>>,
+    needs_static_receiver: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -77,6 +79,15 @@ fn field_initializer(
     })
 }
 
+pub(crate) fn blank_static_peer(class: &JavaClass, field: &JavaField) -> bool {
+    !class.type_parameters().is_empty()
+        && field.is_static()
+        && !field.is_final()
+        && !field.has_initializer()
+        && field.annotations().is_empty()
+        && matches!(field.java_type(), JavaType::Class(name) if *name == class.full_name())
+}
+
 pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
     let parameters = class.type_parameters();
     if parameters.is_empty()
@@ -99,6 +110,7 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
                 class,
                 fields: Vec::new(),
                 argument_types: Vec::new(),
+                needs_static_receiver: false,
             });
     };
     if constructors.next().is_some()
@@ -134,6 +146,7 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
         statements => statements,
     };
     let mut fields = Vec::new();
+    let mut needs_static_receiver = false;
     for statement in statements {
         let S::Assign {
             target: E::FieldAccess { target, field },
@@ -143,16 +156,29 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
         else {
             return None;
         };
-        if !matches!(target.as_ref(), E::Ident(receiver) if receiver == "this")
-            || fields.iter().any(|(prior, _)| *prior == field.as_str())
-        {
+        let E::Ident(receiver) = target.as_ref() else {
+            return None;
+        };
+        let field = class.fields().iter().find(|declaration| declaration.name() == field)?;
+        if field.is_static() || field.has_initializer() || !field.annotations().is_empty() {
             return None;
         }
-        let field = class
-            .fields()
-            .iter()
-            .find(|declaration| declaration.name() == field)?;
-        if field.is_static() || field.has_initializer() || !field.annotations().is_empty() {
+        if receiver != "this" {
+            if field.is_final()
+                || constructor.params().iter().any(|(_, parameter)| parameter == receiver)
+            {
+                return None;
+            }
+            let peer = class.fields().iter().find(|field| field.name() == receiver)?;
+            if !blank_static_peer(class, peer) {
+                return None;
+            }
+            // A foreign write needs the actual static receiver. Keep it out of
+            // the constructor-to-field mapping used to allocate this object.
+            needs_static_receiver = true;
+            continue;
+        }
+        if fields.iter().any(|(prior, _)| *prior == field.name()) {
             return None;
         }
         fields.push((
@@ -173,6 +199,7 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
         class,
         fields,
         argument_types,
+        needs_static_receiver,
     })
 }
 
@@ -196,6 +223,10 @@ pub(crate) fn zero_argument_super(child: &JavaClass, parent: &JavaClass) -> Opti
 }
 
 impl Product<'_> {
+    pub(super) fn needs_static_receiver(&self) -> bool {
+        self.needs_static_receiver
+    }
+
     pub(super) fn argument_type<'a>(
         &'a self, index: usize, arguments: &'a [JavaType],
     ) -> Option<&'a JavaType> {
@@ -358,6 +389,10 @@ impl<'program> InstantiatedProduct<'program> {
         };
         let slot = self.proof.class.type_parameters().iter().position(|param| param == name)?;
         self.arguments.get(slot)
+    }
+
+    pub(crate) fn needs_static_receiver(&self) -> bool {
+        self.proof.needs_static_receiver()
     }
 
     pub(crate) fn fields(&self) -> &[(&'program str, FieldInitializer)] {

@@ -671,8 +671,8 @@ impl<'a> Lowering<'a> {
                     })
                     .collect::<Option<Vec<_>>>()?;
                 let owner = self.program.classes().get(layout.class)?;
-                let body = if owner.supertype().is_some() {
-                    self.construct_inherited_product(layout, arguments)?
+                let body = if owner.supertype().is_some() || proof.needs_static_receiver() {
+                    self.construct_product_object(layout, arguments)?
                 } else {
                     self.construct_generic_product(&proof, arguments)
                 };

@@ -686,6 +686,31 @@ impl Lowering<'_> {
                     value,
                     is_compound,
                 } => {
+                    let foreign_receiver = match target {
+                        J::FieldAccess { target: receiver, .. } => match receiver.as_ref() {
+                            J::Ident(name) if !scope.contains_key(name) => {
+                                crate::admission::source_field(self.program, self.owner, name)
+                                    .filter(|(owner, field)| {
+                                        crate::admission::generic_product::blank_static_peer(owner, field)
+                                    })
+                            }
+                            _ => None,
+                        },
+                        _ => None,
+                    };
+                    if let Some((owner, field)) = foreign_receiver {
+                        // The program acquires the static receiver before
+                        // evaluating the value to be stored through it.
+                        steps.push(Action::Discard {
+                            value: Node::UnavailableCall {
+                                location: self.entry_locator.into(),
+                                target: format!("{}.{}", owner.full_name(), field.name()),
+                                returns: Ty::Unit,
+                                operands: Vec::new(),
+                            },
+                        });
+                        continue;
+                    }
                     self.require_static_slot_contract(target, scope)?;
                     if let J::Ident(name) = target {
                         if let Some(expected) = scope.get(name).copied() {

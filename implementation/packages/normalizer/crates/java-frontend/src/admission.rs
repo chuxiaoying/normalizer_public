@@ -989,7 +989,7 @@ pub(crate) fn source_layouts(
             if startup_assignments.contains_key(field.name()) {
                 continue;
             }
-            if uninitialized_static_integer(field) {
+            if uninitialized_static_integer(field) || generic_product::blank_static_peer(class, field) {
                 // Default initialization adds no observable action or instance storage.
                 // Source reads and writes still need an explicit state contract.
                 continue;
@@ -1880,7 +1880,8 @@ pub(crate) fn validate_with_receiver(
     let mut nullable_entry_parameters = BTreeSet::new();
     for c in program.classes() {
         let name = c.full_name();
-        let generic_product = generic_product::prove(c).is_some();
+        let product = generic_product::prove(c);
+        let generic_product = product.is_some();
         let plain_interface = plain_source_interface(c);
         let valid_interfaces = if c.is_interface() {
             !plain_interface && c.interfaces().is_empty()
@@ -1978,10 +1979,12 @@ pub(crate) fn validate_with_receiver(
         }
         for (index, m) in c.methods().iter().enumerate() {
             if generic_product && m.is_constructor() {
-                if program.classes().iter().any(|child| {
-                    child.supertype() == Some(name.as_str()) && !child.supertype_arguments().is_empty()
-                }) {
-                    // A subclass delegates to this checked constructor body on its own receiver.
+                if product.as_ref().is_some_and(generic_product::Product::needs_static_receiver)
+                    || program.classes().iter().any(|child| {
+                        child.supertype() == Some(name.as_str()) && !child.supertype_arguments().is_empty()
+                    })
+                {
+                    // Bodies used during construction still need ordinary source checks.
                     methods.insert(method_key(c, index, m), (c, m, false));
                 }
                 continue;

@@ -599,7 +599,10 @@ impl<'a> Lowering<'a> {
         if let J::Ident(name) = source {
             if !scope.contains_key(name)
                 && crate::admission::source_field(self.program, self.owner, name)
-                    .is_some_and(|(_, field)| crate::admission::uninitialized_static_integer(field))
+                    .is_some_and(|(owner, field)| {
+                        crate::admission::uninitialized_static_integer(field)
+                            || crate::admission::generic_product::blank_static_peer(owner, field)
+                    })
             {
                 return self.refuse("NORM-FIELD-DECLARATION",
                     format!("mutable static field {name} needs an explicit source boundary"));
@@ -1934,6 +1937,9 @@ impl<'a> Lowering<'a> {
         product: Option<GenericLayout>,
     ) -> Option<BTreeMap<String, AdmittedConstant>> {
         crate::admission::source_fields(self.program, owner)
+            .filter(|(declaration, field)| {
+                !crate::admission::generic_product::blank_static_peer(declaration, field)
+            })
             .map(|(declaration, field)| {
                 let domain = match product {
                     Some(layout) => self.generic_product_field_domain(layout, field.name())?,
@@ -1951,7 +1957,7 @@ impl<'a> Lowering<'a> {
             .collect()
     }
 
-    fn construct_inherited_product(
+    fn construct_product_object(
         &mut self,
         layout: GenericLayout,
         args: Vec<Node>,

@@ -5702,3 +5702,44 @@ fn parameterized_superclass_keeps_constructor_and_virtual_targets() {
     assert!(targets["Caption"].ends_with(":Caption.display"));
     assert!(targets["PriorityCaption"].ends_with(":PriorityCaption.display"));
 }
+
+
+#[test]
+fn generic_constructor_keeps_a_foreign_write_on_its_own_path() {
+    let lowered = lower(
+        r#"class Product<T> {
+             static Product peer;
+             T label;
+             Product(T label) { this.label = label; peer.label = label; }
+         }
+         class Entry {
+             static int run(boolean allocate, int input) {
+                 if (allocate) new Product<String>("label");
+                 return input;
+             }
+         }"#,
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a guarded allocation");
+    };
+    let [Action::Branch { yes, no, .. }, Action::Return { value: Node::Var { name } }]
+        = steps.as_slice()
+    else {
+        panic!("expected the source branch and the original return");
+    };
+    assert_eq!(name, "input");
+    assert!(no.is_empty());
+    let [Action::Discard { value: Node::Construct { fields, initializer, .. } }] = yes.as_slice()
+    else {
+        panic!("expected the constructor to run only on the selected branch");
+    };
+    assert_eq!(fields.keys().map(String::as_str).collect::<Vec<_>>(), ["label"]);
+    let Node::Action { steps, .. } = &lowered.functions[initializer].body else {
+        panic!("expected source writes to remain in the constructor");
+    };
+    assert!(matches!(steps.as_slice(),
+        [Action::StoreObjectField { field, .. },
+         Action::Discard { value: Node::UnavailableCall { target, .. } }, ..]
+        if field == "label" && target == "Product.peer"
+    ));
+}
