@@ -1526,8 +1526,10 @@ impl<'a> Engine<'a> {
                 if certified {
                     Value::IntegerFloor {
                         value,
-                        lower: 0.into(),
-                        domain: self.normal_path(guard.clone()),
+                        evidence: IntegerFloor::Lower {
+                            lower: 0.into(),
+                            domain: self.normal_path(guard.clone()),
+                        },
                     }
                 } else {
                     Value::Term(Ty::Integer, value)

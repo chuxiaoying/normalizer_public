@@ -2555,8 +2555,10 @@ impl<'a> Engine<'a> {
                 };
                 Ok(Value::IntegerFloor {
                     value: self.normalize_execution_value(length),
-                    lower: 0.into(),
-                    domain: self.node_live_path(active),
+                    evidence: IntegerFloor::Lower {
+                        lower: 0.into(),
+                        domain: self.node_live_path(active),
+                    },
                 })
             }
             Node::ArrayRead {
@@ -3246,7 +3248,7 @@ impl<'a> Engine<'a> {
                     }
                 };
                 if let Some(value) = compare_integer_floor(op, &l, &r, &path) {
-                    return Ok(Value::Term(Ty::Bool, b::lit_bool(value)));
+                    return Ok(Value::Term(Ty::Bool, value));
                 }
                 let (left, right) = (l.scalar()?, r.scalar()?);
                 // Ordered operands are exact integers on this live path.
@@ -3345,8 +3347,7 @@ impl<'a> Engine<'a> {
                     self.normalize_execution_value(op.build(left.scalar()?, right.scalar()?));
                 return Ok(Value::IntegerFloor {
                     value,
-                    lower,
-                    domain,
+                    evidence: IntegerFloor::Lower { lower, domain },
                 });
             }
         }
@@ -3577,28 +3578,64 @@ fn compare_integer_floor(
     left: &Value,
     right: &Value,
     domain: &Expr,
-) -> Option<bool> {
+) -> Option<Expr> {
     fn against_literal(
         op: BinOpKind,
         subject: &Value,
-        bound: &Value,
+        bound: &Expr,
+        limit: &math::Integer,
         domain: &Expr,
-    ) -> Option<bool> {
-        let lower = subject.certified_integer_floor(domain)?;
+    ) -> Option<Expr> {
+        if let Value::Term(Ty::Integer, value) = subject {
+            value.as_lit()?.as_integer()?;
+            return Some(math::normalize(b::binop_public(op, value.clone(), bound.clone())));
+        }
+        let Value::IntegerFloor {
+            evidence: IntegerFloor::Selected { condition, yes, no },
+            ..
+        } = subject else {
+            let lower = &subject.certified_integer_floor(domain)?;
+            let proof = match op {
+                BinOpKind::Lt if lower >= limit => Some(false),
+                BinOpKind::Le | BinOpKind::Eq if lower > limit => Some(false),
+                BinOpKind::Gt if lower > limit => Some(true),
+                BinOpKind::Ge if lower >= limit => Some(true),
+                _ => None,
+            };
+            return proof.map(b::lit_bool);
+        };
+        let (yes_path, no_path) = b::first_match_domains(domain.clone(), condition);
+        if yes_path.as_bool() == Some(false) {
+            return against_literal(op, no, bound, limit, &no_path);
+        }
+        if no_path.as_bool() == Some(false) {
+            return against_literal(op, yes, bound, limit, &yes_path);
+        }
+        let yes_cmp = against_literal(op, yes, bound, limit, &yes_path);
+        let no_cmp = against_literal(op, no, bound, limit, &no_path);
+        if yes_cmp.is_none() && no_cmp.is_none() {
+            return None;
+        }
+        let compare = |value: &Value, proof: Option<Expr>| {
+            proof.or_else(|| Some(b::binop_public(op, value.scalar().ok()?, bound.clone())))
+        };
+        Some(realtime_state::join_value(
+            condition.clone(),
+            compare(yes, yes_cmp)?,
+            compare(no, no_cmp)?,
+        ))
+    }
+    if domain.as_bool() == Some(false) {
+        return None;
+    }
+    let compare = |op, subject: &Value, bound: &Value| {
         let Value::Term(Ty::Integer, bound) = bound else {
             return None;
         };
-        let bound = bound.as_lit()?.as_integer()?;
-        match op {
-            BinOpKind::Lt if lower >= bound => Some(false),
-            BinOpKind::Le | BinOpKind::Eq if lower > bound => Some(false),
-            BinOpKind::Gt if lower > bound => Some(true),
-            BinOpKind::Ge if lower >= bound => Some(true),
-            _ => None,
-        }
-    }
-    against_literal(op, left, right, domain)
-        .or_else(|| against_literal(op.swapped_comparison()?, right, left, domain))
+        let limit = bound.as_lit()?.as_integer()?;
+        against_literal(op, subject, bound, &limit, domain)
+    };
+    compare(op, left, right).or_else(|| compare(op.swapped_comparison()?, right, left))
 }
 
 impl Engine<'_> {

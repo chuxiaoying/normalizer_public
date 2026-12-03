@@ -62,8 +62,7 @@ enum Value {
     /// A host-proven lower bound, never inferred from the displayed Expr.
     IntegerFloor {
         value: Expr,
-        lower: math::Integer,
-        domain: Expr,
+        evidence: IntegerFloor,
     },
     Rows(business_relation::AcquiredRows),
     LocalIntArray(source_arrays::LocalIntArray),
@@ -77,6 +76,19 @@ enum Value {
         /// Identity of the acquired array, unchanged by lexical aliasing.
         name: String,
         null: Expr,
+    },
+}
+
+#[derive(Clone, PartialEq)]
+enum IntegerFloor {
+    Lower {
+        lower: math::Integer,
+        domain: Expr,
+    },
+    Selected {
+        condition: Expr,
+        yes: Box<Value>,
+        no: Box<Value>,
     },
 }
 
@@ -111,10 +123,21 @@ impl Value {
     }
     fn certified_integer_floor(&self, path: &Expr) -> Option<math::Integer> {
         match self {
-            Self::IntegerFloor { lower, domain, .. }
+            Self::IntegerFloor { evidence: IntegerFloor::Lower { lower, domain }, .. }
                 if { normalizer_feedback::expect_condition((path.as_bool() != Some(false)), true, "unobserved condition R291"); b::path_implies(path, domain) } =>
             {
                 Some(lower.clone())
+            }
+            Self::IntegerFloor { evidence: IntegerFloor::Selected { condition, yes, no }, .. } => {
+                let (yes_path, no_path) = b::first_match_domains(path.clone(), condition);
+                match (yes_path.as_bool(), no_path.as_bool()) {
+                    (Some(false), Some(false)) => None,
+                    (Some(false), _) => no.certified_integer_floor(&no_path),
+                    (_, Some(false)) => yes.certified_integer_floor(&yes_path),
+                    _ => Some(yes.certified_integer_floor(&yes_path)?.min(
+                        no.certified_integer_floor(&no_path)?,
+                    )),
+                }
             }
             Self::Term(Ty::Integer, value) => value.as_lit()?.as_integer(),
             _ => None,
@@ -544,27 +567,19 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
         }
         other => other,
     };
-    // A selected count keeps the weaker of the two lower bounds, and only
-    // where its selected arm supplied evidence. An integer literal has its
-    // own exact bound on every path.
-    let floor = if matches!(yes, Value::IntegerFloor { .. })
-        || matches!(no, Value::IntegerFloor { .. })
+    if ty == Ty::Integer
+        && (matches!(yes, Value::IntegerFloor { .. }) || matches!(no, Value::IntegerFloor { .. }))
     {
-        let evidence = |value: &Value| match value {
-            Value::IntegerFloor { lower, domain, .. } => Some((lower.clone(), domain.clone())),
-            _ => value
-                .certified_integer_floor(&b::lit_bool(true))
-                .map(|lower| (lower, b::lit_bool(true))),
-        };
-        evidence(&yes).zip(evidence(&no)).map(
-            |((yes_floor, yes_domain), (no_floor, no_domain))| {
-                let domain = realtime_state::join_value(c.clone(), yes_domain, no_domain);
-                (yes_floor.min(no_floor), domain)
+        let value = realtime_state::join_value(c.clone(), yes.scalar()?, no.scalar()?);
+        return Ok(Value::IntegerFloor {
+            value,
+            evidence: IntegerFloor::Selected {
+                condition: c,
+                yes: Box::new(yes),
+                no: Box::new(no),
             },
-        )
-    } else {
-        None
-    };
+        });
+    }
     let (yes, no) = (yes.scalar()?, no.scalar()?);
     if matches!(&ty, Ty::Vector(item) if matches!(**item, Ty::Integer | Ty::Decimal)) {
         if let Some(vector) = math::domains::composite::number_vector_choice(&c, &yes, &no) {
@@ -572,8 +587,5 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
         }
     }
     let value = realtime_state::join_value(c, yes, no);
-    Ok(match floor {
-        Some((lower, domain)) => Value::IntegerFloor { value, lower, domain },
-        None => Value::Term(ty, value),
-    })
+    Ok(Value::Term(ty, value))
 }
