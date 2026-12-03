@@ -1,0 +1,22 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_4052caf13f9bf2 3188-3189,3208-3216,3227,3236,3244,3267
+  s_85b97adf1e602f::t_f5d7978410f3be 3254,3262-3263
+  s_85b97adf1e602f::t_26b4a56d632fb5 3187,3190,3217-3226,3228-3235,3237-3243,3245-3253,3255-3261,3264-3266,3268-3269
+  s_85b97adf1e602f::t_e74b348115b1b6 3270
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e85f04795686b70c77ca5c62ef5cecd453ee22c0",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
