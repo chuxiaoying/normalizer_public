@@ -1,0 +1,24 @@
+tests/seeds/topics/basic-contracts/java-assignment-conversion.md
+  s_bf25257a817dfa::t_2a204972578a7e 40-41
+  s_bf25257a817dfa::t_6d22f786c1a89d 5
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/narrow-compound-stores-keep-short-and-char-results/src/AssignmentConversion.java
+  s_bf25257a817dfa::t_2a204972578a7e 1-8
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/narrow-compound-stores-keep-short-and-char-results/case.yaml
+  s_bf25257a817dfa::t_2a204972578a7e 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "69f142e9bff84fe0f7f61f183f641d86051cee05",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
