@@ -570,6 +570,13 @@ impl Lowering<'_> {
             } => {
                 let (domain, value) = self.expression(value, scope)?;
                 let value = Box::new(value);
+                let source_reference = matches!(
+                    domain,
+                    Domain::Object(_)
+                        | Domain::Interface(_)
+                        | Domain::SpecializedInterface(_, _)
+                        | Domain::NullReference
+                );
                 if crate::admission::platform_string_type(self.program, target)
                     && matches!(
                         domain,
@@ -583,16 +590,13 @@ impl Lowering<'_> {
                             Bool,
                             Node::ArrayNullTest { array: value, present: true },
                         ),
-                        Domain::Text | Domain::WideValue | Domain::NullReference | Domain::Object(_) => (
+                        _ if source_reference || matches!(domain, Domain::Text | Domain::WideValue) => (
                             Bool,
                             Node::ReferencePresent { value },
                         ),
                         _ => raise(Unexpected, "unobserved path R72", None, None),
                     }
-                } else if matches!(
-                    domain,
-                    Domain::Object(_) | Domain::NullReference | Domain::KnownWideReference
-                ) {
+                } else if source_reference || domain == Domain::KnownWideReference {
                     let JavaType::Class(name) = target else {
                         normalizer_feedback::unreachable!(
                             "instanceof admission requires a nominal Java target"

@@ -52,6 +52,59 @@ fn interface_typed_assembly_selects_the_concrete_source_body() {
 }
 
 #[test]
+fn a_final_class_cannot_match_an_interface_it_does_not_implement() {
+    let declarations =
+        "interface Quote { int price(int units); }
+         class Express implements Quote { public int price(int units) { return units; } }
+         final class Other {}
+         class Holder { static final class Nested {} }";
+    let cases = [
+        "Quote quote = new Express(); return quote instanceof Other;",
+        "Quote quote = new Express(); return quote instanceof Holder.Nested;",
+        "Other other = new Other(); return other instanceof Quote;",
+    ];
+    for body in cases {
+        let source = format!("{declarations} class Entry {{ static boolean run() {{ {body} }} }}");
+        let Err(error) = lower_at(&source, "src/Entry.java#Entry.run") else {
+            panic!("a final class and an unimplemented interface cannot be cast compatible");
+        };
+        assert!(error.contains("NORM-SOURCE-TYPE") && error.contains("final class"), "{error}");
+    }
+}
+
+#[test]
+fn an_interface_type_test_and_call_use_the_same_selected_receiver() {
+    let lowered = lower(
+        "interface Quote { int price(int units); }
+         class Express implements Quote {
+             public int price(int units) { return units * 2 + 1; }
+         }
+         class Bulk implements Quote { public int price(int units) { return units + 1; } }
+         class Entry { static int run(boolean express) {
+             Quote quote = express ? new Express() : new Bulk();
+             int minimum = quote instanceof Express ? 4 : 2;
+             return quote.price(minimum);
+         }}",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected an object selection, a type test and a virtual call");
+    };
+    let [
+        Action::Let { name: quote, value: Node::If { .. } },
+        Action::Let { name: minimum, value: Node::If { cond, .. } },
+        Action::Return { value: Node::InvokeVirtual { receiver, args, .. } },
+    ] = steps.as_slice() else {
+        panic!("expected the selection, type test and virtual call in source order");
+    };
+    assert_eq!((quote.as_str(), minimum.as_str()), ("quote", "minimum"));
+    assert!(matches!(cond.as_ref(), Node::NominalTypeTest { value, accepted }
+        if matches!(value.as_ref(), Node::Var { name } if name == quote)
+            && accepted.len() == 1 && accepted.contains("Express")));
+    assert!(matches!(receiver.as_ref(), Node::Var { name } if name == quote));
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == minimum));
+}
+
+#[test]
 fn a_checked_interface_upcast_preserves_both_operands_of_reference_equality() {
     for (comparison, first, second, different) in
         [("parent == child", "parent", "child", false), ("child != parent", "child", "parent", true)]

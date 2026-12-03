@@ -878,6 +878,26 @@ impl Admission<'_> {
                         "instanceof has unrelated source classes",
                     ));
                 }
+                let (concrete, interface) = if source.is_interface() {
+                    (target, source)
+                } else {
+                    (source, target)
+                };
+                if interface.is_interface()
+                    && !concrete.is_interface()
+                    && concrete.is_final()
+                    && concrete.supertype().is_none()
+                    && !super::implements_specialization(
+                        self.program,
+                        concrete,
+                        &JavaType::Class(interface.full_name()),
+                    )
+                {
+                    return Err(self.diagnostic(
+                        "NORM-SOURCE-TYPE",
+                        "instanceof cannot match a final class against an interface it does not implement",
+                    ));
+                }
             }
         }
         Ok(Kind::Bool)
