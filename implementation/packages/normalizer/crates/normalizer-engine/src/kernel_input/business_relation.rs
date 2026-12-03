@@ -1204,10 +1204,8 @@ impl<'a> Engine<'a> {
                     let BaseOrigin::Table(snapshot) = origin else {
                         return Err(fail("join count requires a declared table"));
                     };
-                    need(
-                        rows.ordering.is_empty(),
-                        "join count requires unordered input rows",
-                    )?;
+                    // Sort keys were checked when the rows were acquired.
+                    // Sorting the acquired inputs preserves the number of matched pairs.
                     let source_table = TableSource {
                         name: name.clone(),
                         snapshot: *snapshot,
@@ -1230,19 +1228,12 @@ impl<'a> Engine<'a> {
                             .and_then(|p| p.split_once('.'))
                             .ok_or_else(|| fail("join requires direct table columns"))?;
                         let domain = owned_column_domain(columns, name, (table, column))
-                            .filter(|_| field == column)
-                            .ok_or_else(|| {
-                                fail("join table declaration must keep physical column names")
-                            })?;
-                        need(
-                            domain != "text?",
-                            "join count currently requires non-nullable columns",
-                        )?;
+                            .ok_or_else(|| fail("join requires a declared physical column"))?;
                         // Java checks every projected row against its declared
                         // scalar layout before a join. Physical declarations
                         // are registered once; a conflicting redeclaration is
                         // rejected there. Adapter vectors are not table rows.
-                        let declared = super::business_sql::column_type(&ty, false)
+                        let declared = super::business_sql::column_type(&ty, domain == "text?")
                             .filter(|declared| *declared == domain)
                             .unwrap_or_else(|| {
                                 normalizer_feedback::unreachable!(
@@ -1255,7 +1246,7 @@ impl<'a> Engine<'a> {
                         };
                         names.insert(
                             format!("{alias}.{field}"),
-                            Value::Term(ty, b::sql_column(alias, table, row_slot, field, declared)),
+                            Value::Term(ty, b::sql_column(alias, table, row_slot, column, declared)),
                         );
                     }
                     Ok((
