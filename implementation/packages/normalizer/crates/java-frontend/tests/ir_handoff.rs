@@ -80,6 +80,23 @@ fn a_source_call_keeps_the_returned_array_allocation_and_its_read() {
 }
 
 #[test]
+fn nullable_object_parameter_keeps_its_open_reference_and_original_value() {
+    let lowered = lower(
+        "import normalizer.intrinsics.N;
+         class Entry {
+             static Object run(@N.Nullable Object value) { return value; }
+         }",
+    );
+    assert_eq!(lowered.context.parameters["value"].ty, "unknown");
+    assert_eq!(lowered.context.returns, "unknown");
+    assert!(lowered.context.open_references.contains("value"));
+    assert!(matches!(
+        &lowered.functions[&lowered.entry].body,
+        Node::Var { name } if name == "value"
+    ));
+}
+
+#[test]
 fn a_string_type_test_keeps_the_integer_division_inside_concatenation() {
     let lowered = lower(
         "class Entry { static boolean run(int divisor) {

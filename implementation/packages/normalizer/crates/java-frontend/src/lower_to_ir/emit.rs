@@ -431,9 +431,8 @@ fn lower_graph<'a>(
                     _ => lowering.local_domain(ty)?,
                 };
                 let mut public = lowering.public_domain(domain)?;
-                // formal_domain() only lets an object, text or array domain
-                // through for a nullable parameter, so the marker is safe.
-                if evidence.nullable_parameters.contains(name) {
+                // Java Object already includes null in the open value domain.
+                if evidence.nullable_parameters.contains(name) && domain != Domain::WideValue {
                     public.push('?');
                 }
                 Some(IrParameter {
@@ -638,7 +637,7 @@ impl<'a> Lowering<'a> {
         if nullable {
             match domain {
                 Domain::Text => Some(Domain::NullableText),
-                Domain::Object(_) | Domain::Array => Some(domain),
+                Domain::Object(_) | Domain::Array | Domain::WideValue => Some(domain),
                 _ => None,
             }
         } else {
