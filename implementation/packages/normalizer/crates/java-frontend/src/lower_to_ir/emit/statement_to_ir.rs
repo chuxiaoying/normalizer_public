@@ -379,18 +379,24 @@ impl Lowering<'_> {
                 }
                 S::LocalIr(normalizer_ir::local::LocalIr::SqlWrite(statement)) => {
                     use normalizer_ir::local::ScalarOperand;
+                    let exception = crate::admission::exception_name(
+                        self.program,
+                        &statement.exception,
+                        self.evidence.exception_parents,
+                    )?;
                     if scope.get(&statement.binding) != Some(&Domain::Integer)
                         || !matches!(index.checked_sub(1).and_then(|i| statements.get(i)),
                             Some(S::VarDecl {name, initializer: None,..}) if name == &statement.binding)
-                        || !({ normalizer_feedback::expect_condition(((normalizer_ir::exception_catalog::builtin_exception_name(&statement.exception) == Some(statement.exception.as_str()))), false, "unobserved condition R108"); self.evidence.exception_parents.contains_key(&statement.exception) })
                         || statement.operands().any(|(_,value)| {
-                            matches!(value,ScalarOperand::Local(name) if !matches!(scope.get(name),Some(Domain::Integer|Domain::Text)))
+                            matches!(value,ScalarOperand::Local(name) if !matches!(scope.get(name),Some(Domain::Integer|Domain::Text|Domain::Bool)))
                         }) {
                         return None;
                     }
+                    let mut statement = statement.clone();
+                    statement.exception = exception;
                     (
                         Action::WriteSql {
-                            statement: Box::new(statement.clone()),
+                            statement: Box::new(statement),
                         },
                         false,
                     )
