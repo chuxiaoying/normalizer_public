@@ -268,7 +268,7 @@ struct Lowering<'a> {
     entry_owner: String,
     assembly: BTreeMap<String, BoundAssembly>,
     assembled_scalars: BTreeMap<String, (Domain, Node)>,
-    generic_products: std::cell::RefCell<Vec<JavaType>>,
+    generic_products: std::cell::RefCell<Vec<crate::admission::generic_product::InstantiatedProduct<'a>>>,
     instance: bool,
     receiver_layout: Option<ReceiverLayout>,
     state_domains: Scope,
@@ -716,12 +716,7 @@ impl<'a> Lowering<'a> {
             ReceiverLayout::Object(_) => format!("owned:{owner}:{source_key}"),
             ReceiverLayout::GenericProduct(layout) => {
                 let products = self.generic_products.borrow();
-                let JavaType::Generic(_, arguments) = &products[layout.specialization] else {
-                    normalizer_feedback::unreachable!(
-                        "a product layout retains its type arguments"
-                    );
-                };
-                if arguments
+                if products[layout.specialization].arguments()
                     .iter()
                     .all(|ty| crate::admission::platform_string_type(self.program, ty))
                 {
@@ -753,18 +748,6 @@ impl<'a> Lowering<'a> {
     ) -> Option<Domain> {
         if let Some(ty) = self.receiver_layout.and_then(|receiver| self.receiver_type_argument(receiver, owner, ty)) {
             return self.product_value_domain(&ty);
-        }
-        if let Some(layout) = self
-            .generic_constructor_receiver(owner)
-            .filter(|_| method.is_constructor())
-        {
-            let product = &self.generic_products.borrow()[layout.specialization];
-            let proof = crate::admission::generic_product::instantiated(self.program, product)?;
-            let index = method
-                .params()
-                .iter()
-                .position(|(_, parameter)| parameter == name)?;
-            return self.product_value_domain(proof.argument_type(index)?);
         }
         if method.is_constructor() && matches!(self.receiver_layout, Some(ReceiverLayout::GenericProduct(_))) {
             return self.product_value_domain(ty);
@@ -1492,11 +1475,8 @@ impl<'a> Lowering<'a> {
         let ReceiverLayout::GenericProduct(layout) = self.receiver_layout? else {
             return None;
         };
-        let products = self.generic_products.borrow();
-        let JavaType::Generic(name, _) = &products[layout.specialization] else {
-            return None;
-        };
-        (owner.full_name() == *name).then_some(layout)
+        self.generic_products.borrow()[layout.specialization]
+            .declared_in(owner).then_some(layout)
     }
 
     fn lower_generic_super(
@@ -1629,7 +1609,9 @@ impl<'a> Lowering<'a> {
             _ => None,
         };
         let program = self.program;
-        let specialization = generic.map(|product| self.generic_products.borrow()[product.specialization].clone());
+        let specialization = generic.map(|product| {
+            self.generic_products.borrow()[product.specialization].source_type()
+        });
         let candidates = program.classes().iter().enumerate().filter(|(_, class)| {
             !class.is_abstract()
                 && crate::admission::source_class_chain(program, class)
@@ -2225,13 +2207,17 @@ impl<'a> Lowering<'a> {
         )
     }
 
-    fn register_product(&self, class: usize, source_type: JavaType) -> GenericLayout {
+    fn register_product(
+        &self,
+        class: usize,
+        product: crate::admission::generic_product::InstantiatedProduct<'a>,
+    ) -> GenericLayout {
         let mut products = self.generic_products.borrow_mut();
         let specialization = products.iter()
-            .position(|prior| prior == &source_type)
+            .position(|prior| prior.same_specialization(&product))
             .unwrap_or_else(|| {
                 let index = products.len();
-                products.push(source_type);
+                products.push(product);
                 index
             });
         GenericLayout { class, specialization }
@@ -2241,7 +2227,7 @@ impl<'a> Lowering<'a> {
         let owner = self.program.classes().get(class)?;
         let parent = crate::admission::source_class_chain(self.program, owner)
             .find_map(|child| crate::admission::generic_product::specialized_supertype(self.program, child))?;
-        Some(self.register_product(class, parent.source_type()))
+        Some(self.register_product(class, parent))
     }
 
     fn receiver_type_argument(
@@ -2254,8 +2240,8 @@ impl<'a> Lowering<'a> {
             return None;
         };
         let products = self.generic_products.borrow();
-        let proof = crate::admission::generic_product::instantiated(self.program, &products[layout.specialization])?;
-        (proof.name() == owner.full_name()).then(|| proof.type_argument(ty).cloned()).flatten()
+        let proof = &products[layout.specialization];
+        proof.declared_in(owner).then(|| proof.type_argument(ty).cloned()).flatten()
     }
 
     fn local_domain(&self, ty: &JavaType) -> Option<Domain> {
@@ -2290,7 +2276,7 @@ impl<'a> Lowering<'a> {
                     .classes()
                     .iter()
                     .position(|class| class.full_name() == *owner)?;
-                return Some(Domain::GenericProduct(self.register_product(class, proof.source_type())));
+                return Some(Domain::GenericProduct(self.register_product(class, proof)));
             }
             JavaType::Class(name) => name,
         };
@@ -2550,9 +2536,9 @@ impl<'a> Lowering<'a> {
     fn bound_assignment(&self, acquired: (Domain, Node), expected: Domain) -> Option<Node> {
         if let (Domain::Object(actual), Domain::GenericProduct(expected)) = (acquired.0, expected) {
             let source = JavaType::Class(self.program.classes()[actual].full_name());
-            let products = self.generic_products.borrow();
+            let target = self.generic_products.borrow()[expected.specialization].source_type();
             if crate::admission::generic_product::assignable_to_specialization(
-                self.program, &source, &products[expected.specialization],
+                self.program, &source, &target,
             ) {
                 return Some(acquired.1);
             }

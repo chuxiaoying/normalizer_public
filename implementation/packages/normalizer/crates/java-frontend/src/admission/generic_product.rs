@@ -367,12 +367,24 @@ pub(crate) fn same_instantiation(program: &JavaProgram, a: &JavaType, b: &JavaTy
     let (Some(a), Some(b)) = (instantiated(program, a), instantiated(program, b)) else {
         return false;
     };
-    a.name() == b.name() && a.arguments == b.arguments
+    a.same_specialization(&b)
 }
 
 impl<'program> InstantiatedProduct<'program> {
     pub(crate) fn name(&self) -> String {
         self.proof.class.full_name()
+    }
+
+    pub(crate) fn declared_in(&self, class: &JavaClass) -> bool {
+        std::ptr::eq(self.proof.class, class)
+    }
+
+    pub(crate) fn same_specialization(&self, other: &Self) -> bool {
+        self.declared_in(other.proof.class) && self.arguments == other.arguments
+    }
+
+    pub(crate) fn arguments(&self) -> &[JavaType] {
+        &self.arguments
     }
 
     pub(crate) fn source_type(&self) -> JavaType {

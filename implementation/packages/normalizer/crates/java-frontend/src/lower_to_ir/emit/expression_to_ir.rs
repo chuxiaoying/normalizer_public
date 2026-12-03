@@ -120,12 +120,8 @@ impl<'a> Lowering<'a> {
         layout: GenericLayout,
         field: &str,
     ) -> Option<Domain> {
-        let products = self.generic_products.borrow();
-        let proof = crate::admission::generic_product::instantiated(
-            self.program,
-            &products[layout.specialization],
-        )?;
-        if let Some(ty) = proof.field_type(field) {
+        let ty = self.generic_products.borrow()[layout.specialization].field_type(field);
+        if let Some(ty) = ty {
             self.product_value_domain(&ty)
         } else {
             self.layout_field(layout.class, field)
