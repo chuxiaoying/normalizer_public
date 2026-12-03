@@ -961,7 +961,7 @@ fn an_unavailable_instance_call_keeps_the_original_receiver_and_argument() {
     };
     assert!(matches!(condition, Node::Const(value) if value.value.as_bool() == Some(false)));
     assert!(matches!(yes.as_slice(),
-        [Action::Return { value: Node::UnavailableCall { target, operands, .. } }]
+        [Action::Return { value: Node::UnavailableCall { target, operands, check_object_receiver: true, .. } }]
         if target == "Entry.estimate"
             && matches!(operands.as_slice(),
                 [Node::EntryReceiverReference { nominal }, Node::Var { name }]

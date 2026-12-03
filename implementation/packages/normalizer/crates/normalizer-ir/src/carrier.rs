@@ -336,6 +336,10 @@ pub enum Node {
         #[serde(deserialize_with = "read_action_return")]
         returns: Ty,
         operands: Vec<Node>,
+        /// A bound object receiver occupies the first operand. Dereference
+        /// happens after argument acquisition and before reporting a missing body.
+        #[serde(default)]
+        check_object_receiver: bool,
     },
     #[serde(rename = "source.clock")]
     ReadClock,

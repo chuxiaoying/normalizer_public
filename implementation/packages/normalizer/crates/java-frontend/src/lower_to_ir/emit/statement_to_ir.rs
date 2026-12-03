@@ -1601,6 +1601,7 @@ impl Lowering<'_> {
                                 target: close,
                                 returns: Ty::Unit,
                                 operands: args,
+                                check_object_receiver: true,
                             }
                         } else {
                             let (function, _) = self.lower_receiver_callable(ReceiverLayout::Object(layout), &close)?;

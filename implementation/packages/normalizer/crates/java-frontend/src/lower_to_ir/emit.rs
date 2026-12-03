@@ -1036,6 +1036,7 @@ impl<'a> Lowering<'a> {
                     target: key,
                     returns: returns.ty(),
                     operands: args,
+                    check_object_receiver: false,
                 },
             ));
         }
@@ -1118,6 +1119,7 @@ impl<'a> Lowering<'a> {
                     target: key,
                     returns: returns.ty(),
                     operands: std::iter::once(receiver).chain(actuals).collect(),
+                    check_object_receiver: true,
                 },
             ));
         }

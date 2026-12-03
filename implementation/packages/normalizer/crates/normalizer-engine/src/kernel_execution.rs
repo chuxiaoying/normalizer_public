@@ -1324,13 +1324,7 @@ impl<'a> Engine<'a> {
                     )
                 })
                 .clone();
-            let live = self.executable_object_accesses(receiver, path)?;
-            math::normalize(
-                live.into_iter()
-                    .fold(b::lit_bool(false), |domain, (guard, _)| {
-                        b::or(domain, guard)
-                    }),
-            )
+            self.source_call_receiver_domain(receiver, path)?
         } else {
             path
         };
@@ -1341,6 +1335,14 @@ impl<'a> Engine<'a> {
         }
     }
 
+    fn source_call_receiver_domain(&mut self, receiver: Value, path: Expr) -> Result<Expr> {
+        let live = self.executable_object_accesses(receiver, path)?;
+        Ok(math::normalize(
+            live.into_iter()
+                .fold(b::lit_bool(false), |domain, (guard, _)| b::or(domain, guard)),
+        ))
+    }
+
     fn node_inner(&mut self, n: &Node, env: &mut Env, path: Expr) -> Result<Value> {
         match n {
             Node::UnavailableCall {
@@ -1348,17 +1350,34 @@ impl<'a> Engine<'a> {
                 target,
                 returns,
                 operands,
+                check_object_receiver,
             } => {
                 let unreachable = || Ok(Value::Term(returns.clone(), b::lit_null()));
                 let mut active = self.node_live_path(path);
                 if active.as_bool() == Some(false) {
                     return unreachable();
                 }
-                for operand in operands {
+                let (receiver, arguments) = if *check_object_receiver {
+                    let (operand, arguments) = operands.split_first()
+                        .expect_invariant("a checked instance call carries its receiver");
+                    let Some((receiver, continuing)) = self.node_operand(operand, env, active)? else {
+                        return unreachable();
+                    };
+                    active = continuing;
+                    (Some(receiver), arguments)
+                } else {
+                    (None, operands.as_slice())
+                };
+                for operand in arguments {
                     let Some((_, continuing)) = self.node_operand(operand, env, active)? else {
                         return unreachable();
                     };
                     active = continuing;
+                }
+                if let Some(receiver) = receiver {
+                    if self.source_call_receiver_domain(receiver, active)?.as_bool() == Some(false) {
+                        return unreachable();
+                    }
                 }
                 crate::preprocess::out_of_source(location, target)
             }

@@ -1319,6 +1319,7 @@ impl<'a> Lowering<'a> {
                         target: format!("{}.{}", interface.full_name(), method),
                         returns: returns.ty(),
                         operands,
+                        check_object_receiver: false,
                     },
                 )
             }
@@ -1567,6 +1568,7 @@ impl<'a> Lowering<'a> {
                             target: key,
                             returns: returns.ty(),
                             operands: args,
+                            check_object_receiver: !chosen.is_static(),
                         },
                     ));
                 }
