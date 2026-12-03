@@ -651,6 +651,21 @@ test('VO production keeps an external call, its wait and the dependent write in 
   assert.deepEqual(write.value, { op: 'var', name: wait.name });
 });
 
+test('optional invocation of a required external method keeps its single call and wait', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `interface Reader { read(): Promise<number>; }
+    /** @N external */
+    declare const reader: Reader;
+    export async function load(): Promise<void> {
+      const value = await reader.read?.();
+    }`);
+  const {project: ir, entry} = lowerScenario({scene: 'frontend-vo-production', root, file, name: 'load'});
+  const steps = ir.functions[entry].body.steps;
+  assert.deepEqual(steps.map(step => step.op), ['task_invoke', 'task_wait', 'return']);
+  assert.equal(ir.ports[steps[0].port].endpoint, file + '#reader.read');
+  assert.deepEqual(steps[1].task, {op: 'var', name: steps[0].name});
+});
+
 test('an inherited generic event port uses the receiver’s instantiated signature', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `interface Base<T> { read(value: T): Promise<T>; }

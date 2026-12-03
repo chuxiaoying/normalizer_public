@@ -405,10 +405,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   let nextHelper = 0;
   const voidReturn = () => ({op: 'return', value: {op: 'const', type: 'unit', value: null}});
   function externalCall(call) {
-    if (!ts.isCallExpression(call) || call.questionDotToken || call.typeArguments?.length
+    if (!ts.isCallExpression(call) || call.typeArguments?.length
         || call.arguments.some(ts.isSpreadElement)) return;
     const callee = unwrapParens(call.expression);
     if (!ts.isPropertyAccessExpression(callee) || callee.questionDotToken || !ts.isIdentifier(callee.expression)) return;
+    // The bound port has a required method, so optional invocation still calls it.
     const methods = externalReceivers.get(symbol(callee.expression));
     return methods?.get(checker.getResolvedSignature(call)?.getDeclaration());
   }
