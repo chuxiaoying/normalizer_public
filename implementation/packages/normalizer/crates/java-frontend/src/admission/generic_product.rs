@@ -27,10 +27,9 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
     {
         return None;
     }
-    let [constructor] = class.methods() else {
-        return None;
-    };
-    if !constructor.is_constructor()
+    let mut constructors = class.methods().iter().filter(|method| method.is_constructor());
+    let constructor = constructors.next()?;
+    if constructors.next().is_some()
         || !constructor.throws().is_empty()
         || !constructor.annotations().is_empty()
         || class.fields().is_empty()
@@ -178,7 +177,9 @@ pub(super) fn infer_text_diamond(
 }
 
 pub(crate) fn same_instantiation(program: &JavaProgram, a: &JavaType, b: &JavaType) -> bool {
-    let (Some(a), Some(b)) = (instantiated(program, a), instantiated(program, b)) else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/generic_product.rs:160:9", None, None) };
+    let (Some(a), Some(b)) = (instantiated(program, a), instantiated(program, b)) else {
+        return false;
+    };
     // All presently admitted arguments resolve to the one java.lang.String
     // value type, including an unshadowed short spelling.
     a.name() == b.name()

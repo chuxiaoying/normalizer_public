@@ -90,10 +90,11 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
     let mut source_members = SourceMembers::new();
     let mut static_members = SourceMembers::new();
     for class in program.classes.iter().filter(|class| {
-        !class.is_interface && class.supertype.is_none() && class.type_parameters.is_empty()
+        !class.is_interface && class.supertype.is_none()
     }) {
         for method in &class.methods {
             if method.is_private
+                || (method.is_static && !class.type_parameters.is_empty())
                 || method.is_native
                 || method.is_constructor
                 || method.body.is_none()
@@ -328,7 +329,7 @@ fn link_block(
             let sam = linker.interfaces.get(target).ok_or_else(|| {
                 error("local method reference target must be a source-declared scalar SAM")
             })?;
-            let Some(receiver_type @ JavaType::Class(owner)) = scope.known.get(receiver) else {
+            let Some(receiver_type @ (JavaType::Class(owner) | JavaType::Generic(owner, _))) = scope.known.get(receiver) else {
                 return Err(error(
                     "method reference needs an initialized source-class receiver",
                 ));

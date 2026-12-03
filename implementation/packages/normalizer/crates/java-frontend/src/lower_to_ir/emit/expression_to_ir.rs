@@ -281,16 +281,22 @@ impl<'a> Lowering<'a> {
                 )
             }
             J::Ident(field) if self.receiver_layout.is_some() => {
-                let receiver = self.receiver_layout?;
-                let domain = self.layout_field(receiver.layout(), field)?;
-                let value = Box::new(Node::Var { name: "this".into() });
-                let field = match receiver {
-                    ReceiverLayout::Receipt(_) => Node::Field { value, name: field.clone() },
-                    ReceiverLayout::Object(_) => Node::ObjectField {
-                        object: value, field: field.clone(), returns: domain.ty(),
-                    },
-                };
-                (domain, field)
+                let value = Node::Var { name: "this".into() };
+                match self.receiver_layout? {
+                    ReceiverLayout::GenericProduct(layout) => {
+                        return self.generic_product_field(layout, value, field);
+                    }
+                    ReceiverLayout::Receipt(layout) => (
+                        self.layout_field(layout, field)?,
+                        Node::Field { value: Box::new(value), name: field.clone() },
+                    ),
+                    ReceiverLayout::Object(layout) => {
+                        let domain = self.layout_field(layout, field)?;
+                        (domain, Node::ObjectField {
+                            object: Box::new(value), field: field.clone(), returns: domain.ty(),
+                        })
+                    }
+                }
             }
             J::Ident(_) | J::FieldAccess { .. }
                 if self.entry_field(expression, scope).is_some() =>
@@ -737,11 +743,11 @@ impl<'a> Lowering<'a> {
                 let domain = if yes_type == no_type {
                     yes_type
                 } else if yes_type == Domain::NullReference
-                    && matches!(no_type, Domain::Object(_) | Domain::Boxed(_))
+                    && matches!(no_type, Domain::Object(_) | Domain::Boxed(_) | Domain::GenericTextProduct(_))
                 {
                     no_type
                 } else if no_type == Domain::NullReference
-                    && matches!(yes_type, Domain::Object(_) | Domain::Boxed(_))
+                    && matches!(yes_type, Domain::Object(_) | Domain::Boxed(_) | Domain::GenericTextProduct(_))
                 {
                     yes_type
                 } else if yes_type.primitive_operand() == no_type.primitive_operand() {
@@ -968,11 +974,13 @@ impl<'a> Lowering<'a> {
                     (
                         B::Eq | B::Ne,
                         a @ (Domain::Object(_)
+                        | Domain::GenericTextProduct(_)
                         | Domain::Interface(_)
                         | Domain::SpecializedInterface(_, _)
                         | Domain::Boxed(_)
                         | Domain::NullReference),
                         z @ (Domain::Object(_)
+                        | Domain::GenericTextProduct(_)
                         | Domain::Interface(_)
                         | Domain::SpecializedInterface(_, _)
                         | Domain::Boxed(_)
@@ -1410,6 +1418,19 @@ impl<'a> Lowering<'a> {
                 .chain(values)
                 .collect();
                 (returns, self.receiver_layout?.invoke(function, args))
+            }
+            J::MethodCall {
+                target: Some(receiver),
+                method,
+                args,
+            } if matches!(receiver.as_ref(), J::Ident(name) if matches!(scope.get(name), Some(Domain::GenericTextProduct(_)))) => {
+                let (Domain::GenericTextProduct(layout), receiver) = self.expression(receiver, scope)? else {
+                    normalizer_feedback::unreachable!("the checked generic product slot retains its receiver domain");
+                };
+                return self.local_call_bound(
+                    ReceiverLayout::GenericProduct(layout), receiver, method, args, scope,
+                    self.evidence.call_site_bindings.selected(expression).map(str::to_owned),
+                );
             }
             J::MethodCall {
                 target: Some(receiver),

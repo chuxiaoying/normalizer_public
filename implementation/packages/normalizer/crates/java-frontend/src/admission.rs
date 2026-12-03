@@ -1598,6 +1598,7 @@ pub(crate) fn validate_with_receiver(
             || declared_reference(ty, &layouts)
             || matches!(ty, JavaType::Class(name) if is_port_interface(name))
             || specialized_interface(program, ty).is_some()
+            || generic_product::instantiated(program, ty).is_some()
     };
     let mut methods = BTreeMap::new();
     let mut nullable_entry_parameters = BTreeSet::new();
@@ -1675,10 +1676,11 @@ pub(crate) fn validate_with_receiver(
         {
             return Err(error("NORM-CLASS-SHAPE", &name));
         }
-        if generic_product::prove(c).is_some() {
-            continue;
-        }
+        let generic_product = generic_product::prove(c).is_some();
         for (index, m) in c.methods().iter().enumerate() {
+            if generic_product && m.is_constructor() {
+                continue;
+            }
             if c.methods()[..index].iter().any(|prior| {
                 prior.name() == m.name()
                     && (match (prior.is_constructor(), m.is_constructor()) {

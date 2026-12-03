@@ -806,11 +806,18 @@ impl Admission<'_> {
                 {
                     let ty = self.declared_type(other, scope)?;
                     return (matches!(ty, JavaType::Array(_)) || super::boxed_scalar(&ty).is_some()
+                        || super::generic_product::instantiated(self.program, &ty).is_some()
                         || self.source_class(&ty).is_some_and(|class| class.enum_members().is_some())
                     ).then_some(ty);
                 }
                 let left = self.declared_type(then_expr, scope)?;
                 let right = self.declared_type(else_expr, scope)?;
+                if super::generic_product::instantiated(self.program, &left).is_some()
+                    && super::generic_product::instantiated(self.program, &right).is_some()
+                {
+                    return super::generic_product::same_instantiation(self.program, &left, &right)
+                        .then_some(left);
+                }
                 (left == right
                     && matches!(left, JavaType::Class(_) | JavaType::Platform(_) | JavaType::Array(_)))
                     .then_some(left)
@@ -1757,6 +1764,8 @@ impl Admission<'_> {
                         }
                     } else if matches!((yes, no), (Kind::Null, Kind::Sequence) | (Kind::Sequence, Kind::Null)) {
                         Kind::Sequence
+                    } else if matches!((yes, no), (Kind::Null, Kind::Text) | (Kind::Text, Kind::Null)) {
+                        Kind::Text
                     } else if yes == no {
                         yes
                     } else {
@@ -2200,6 +2209,7 @@ impl Admission<'_> {
         }
         if let Some(target_ty) = target_type {
             if super::generic_product::instantiated(self.program, &target_ty).is_some()
+                && !matches!(value, E::Lit(JavaLit::Null))
                 && !self.declared_type(value, scope).is_some_and(|actual| {
                     super::generic_product::same_instantiation(self.program, &target_ty, &actual)
                 })
@@ -2382,6 +2392,7 @@ impl Admission<'_> {
                     if let Some(value) = initializer {
                         let actual = self.expression_in_context(value, scope, Some(java_type))?;
                         if super::generic_product::instantiated(self.program, java_type).is_some()
+                            && !matches!(value, E::Lit(JavaLit::Null))
                             && !self.declared_type(value, scope).is_some_and(|actual|
                                 super::generic_product::same_instantiation(self.program, java_type, &actual))
                         {

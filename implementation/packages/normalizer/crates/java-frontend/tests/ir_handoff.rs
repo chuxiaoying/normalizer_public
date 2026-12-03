@@ -3472,6 +3472,49 @@ fn rebound_java_closure_keeps_its_assignment_and_invokes_the_lexical_slot() {
 }
 
 #[test]
+fn bound_method_reference_keeps_the_generic_product_receiver_and_its_method_body() {
+    let lowered = lower(
+        "interface Pricing { int total(int value); }
+         class Rate<T> {
+             final T approval;
+             Rate(T approval) { this.approval = approval; }
+             int quote(int value) { return approval == null ? value + 2 : value + 7; }
+         }
+         class Entry {
+             static int run(boolean primary, int input) {
+                 Rate<String> rate = new Rate<String>(primary ? \"accepted\" : null);
+                 Pricing pricing = rate::quote;
+                 return pricing.total(input);
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source allocations and call");
+    };
+    let [Action::Let { name: rate, value: Node::ConstructRecord { arguments, .. } },
+         Action::Let { name: captured, value: Node::Var { name: source } },
+         Action::Branch { yes: on_null, .. },
+         Action::Return { value: Node::Invoke { function: helper, args } }] = steps.as_slice() else {
+        panic!("expected allocation, receiver acquisition and null check before invocation");
+    };
+    assert!(matches!(arguments.as_slice(), [Node::If { .. }]));
+    assert_eq!(rate, source);
+    assert!(matches!(on_null.as_slice(), [Action::Throw { class, .. }] if class == "java.lang.NullPointerException"));
+    assert!(matches!(args.as_slice(), [Node::Var { name: input }, Node::Var { name: snapshot }]
+        if input == "input" && snapshot == captured));
+    let Node::InvokeObject { function, args } = &lowered.functions[helper].body else {
+        panic!("expected the linked method to receive the captured object");
+    };
+    assert!(matches!(args.first(), Some(Node::Var { name }) if name == captured));
+    let Node::If { cond, .. } = &lowered.functions[function].body else {
+        panic!("expected the source method's conditional body");
+    };
+    assert!(matches!(cond.as_ref(), Node::TextNullTest { value, .. }
+        if matches!(value.as_ref(), Node::ObjectField { field, object, .. }
+            if field == "approval" && matches!(object.as_ref(), Node::Var { name } if name == "this"))));
+}
+
+#[test]
 fn a_block_bound_method_reference_keeps_its_snapshot_and_null_check_inside_the_arm() {
     let lowered = lower(
         "interface Reader { int get(int value); }

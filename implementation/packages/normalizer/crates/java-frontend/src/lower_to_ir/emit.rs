@@ -205,12 +205,13 @@ type Scope = BTreeMap<String, Domain>;
 enum ReceiverLayout {
     Object(usize),
     Receipt(usize),
+    GenericProduct(usize),
 }
 
 impl ReceiverLayout {
     fn layout(self) -> usize {
         match self {
-            Self::Object(layout) | Self::Receipt(layout) => layout,
+            Self::Object(layout) | Self::Receipt(layout) | Self::GenericProduct(layout) => layout,
         }
     }
 
@@ -218,12 +219,13 @@ impl ReceiverLayout {
         match self {
             Self::Object(layout) => Domain::Object(layout),
             Self::Receipt(layout) => Domain::ProjectedRecord(layout),
+            Self::GenericProduct(layout) => Domain::GenericTextProduct(layout),
         }
     }
 
     fn invoke(self, function: String, args: Vec<Node>) -> Node {
         match self {
-            Self::Object(_) => Node::InvokeObject { function, args },
+            Self::Object(_) | Self::GenericProduct(_) => Node::InvokeObject { function, args },
             Self::Receipt(_) => Node::Invoke { function, args },
         }
     }
@@ -657,7 +659,7 @@ impl<'a> Lowering<'a> {
         if let Some(receiver) = self.receiver_layout {
             let owner = self.program.classes()[receiver.layout()].full_name();
             let key = match receiver {
-                ReceiverLayout::Object(_) => format!("owned:{owner}:{source_key}"),
+                ReceiverLayout::Object(_) | ReceiverLayout::GenericProduct(_) => format!("owned:{owner}:{source_key}"),
                 ReceiverLayout::Receipt(_) => format!("receipt:{owner}:{source_key}"),
             };
             // A static assembly may bind ports to a particular source field.
@@ -1882,7 +1884,7 @@ impl<'a> Lowering<'a> {
             }
             (Domain::RecordArray(_), node) if expected == Domain::ReferenceArrayView => Some(node),
             (Domain::KnownWideReference, node) => Some(node),
-            (Domain::NullReference, node) if matches!(expected, Domain::Object(_)) => Some(node),
+            (Domain::NullReference, node) if matches!(expected, Domain::Object(_) | Domain::GenericTextProduct(_)) => Some(node),
             (Domain::NullReference, _) if expected == Domain::NullableText => {
                 Some(Self::constant(expected, b::lit_null()).1)
             }

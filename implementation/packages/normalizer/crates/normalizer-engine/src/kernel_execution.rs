@@ -3550,18 +3550,18 @@ impl Engine<'_> {
     /// Preserve the acquired text's nullability after widening, including
     /// the original guard on each arm of a text choice.
     pub(super) fn widened_text_null(&self, text: &Expr) -> Expr {
-        if let Some((arms, fallback)) = text.as_total_case_when() {
-            let arms = arms
-                .iter()
-                .map(|(guard, value)| (guard.clone(), self.widened_text_null(value)))
-                .collect();
-            return b::case_when(arms, self.widened_text_null(fallback));
-        }
         self.text_null_condition(text.clone(), false)
     }
 
     /// Reuse a previously acquired FIRST null test without moving the read.
     fn text_null_condition(&self, value: Expr, different: bool) -> Expr {
+        if let Some((arms, fallback)) = value.as_total_case_when() {
+            let arms = arms
+                .iter()
+                .map(|(guard, value)| (guard.clone(), self.text_null_condition(value.clone(), different)))
+                .collect();
+            return b::case_when(arms, self.text_null_condition(fallback.clone(), different));
+        }
         if math::domains::source_type_guard::is_nonnull_text_symbol(&value) {
             return b::lit_bool(different);
         }
