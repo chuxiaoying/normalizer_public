@@ -70,6 +70,10 @@ pub(crate) enum StartupCheckBody {
         field: String,
         value: StartupScalarValue,
     },
+    ConfiguredDependency {
+        receiver: StartupReference,
+        fields: BTreeMap<String, JavaExpr>,
+    },
 }
 
 #[derive(Debug)]
@@ -828,6 +832,40 @@ impl SourceReceiver {
         Some(())
     }
 
+    fn certify_configured_dependency(
+        &mut self,
+        program: &JavaProgram,
+        root: &JavaClass,
+        field: &JavaField,
+        allocation: &JavaExpr,
+    ) -> Option<()> {
+        let JavaExpr::New {
+            java_type: actual @ JavaType::Class(name),
+            args,
+        } = allocation
+        else {
+            return None;
+        };
+        let class = program.find_class(name)?;
+        if !assembly_dependency_assignable(program, field.java_type(), actual, class)
+            || class.fields().is_empty()
+        {
+            return None;
+        }
+        let fields = Self::certify(program, root, class, args, false).ok()?;
+        if !fields.dependencies.is_empty() || fields.scalars.len() != class.fields().len() {
+            return None;
+        }
+        self.startup_checks.push(StartupCheck {
+            owner: self.owner.clone(),
+            body: StartupCheckBody::ConfiguredDependency {
+                receiver: startup_reference(root, field.name())?,
+                fields: fields.scalars,
+            },
+        });
+        Some(())
+    }
+
     fn certify_static_assembly(&mut self, program: &JavaProgram, root: &JavaClass) -> Result<()> {
         self.assembly_fields.insert(self.field.clone());
         if root.static_initializers().is_empty() {
@@ -850,6 +888,7 @@ impl SourceReceiver {
                         assembly_allocation(program, field.java_type(), arg)
                             || allocated_dependency(program, root, field.java_type(), arg).is_some()
                             || self.certify_auxiliary_startup(program, root, field.java_type(), arg).is_some()
+                            || self.certify_configured_dependency(program, root, field, arg).is_some()
                     });
                     if !plain_or_nullable_field(root, field) || !allocated {
                         return Err("unverified auxiliary static assembly field".into());
@@ -977,8 +1016,8 @@ impl SourceReceiver {
                 }
             }
         }
-        // Injection binds an identity even if configuration occurs later in the
-        // same startup. A write certifies and installs that object's layout.
+        // Injection binds an identity that can acquire its configuration from
+        // the constructor or from a later write in the same startup.
         for link in self.links.values().flat_map(|members| members.values()) {
             let AssemblyObject::StaticField(field) = &link.object else {
                 continue;
@@ -988,7 +1027,9 @@ impl SourceReceiver {
                 .ok_or("missing statically assembled dependency")?;
             if !dependency.fields().is_empty()
                 && !self.startup_checks.iter().any(|check| {
-                    matches!(&check.body, StartupCheckBody::ScalarFieldWrite { receiver, .. }
+                    matches!(&check.body,
+                        StartupCheckBody::ScalarFieldWrite { receiver, .. }
+                        | StartupCheckBody::ConfiguredDependency { receiver, .. }
                         if receiver.field == *field)
                 })
             {

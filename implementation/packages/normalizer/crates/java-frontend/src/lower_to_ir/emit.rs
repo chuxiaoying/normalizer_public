@@ -1156,6 +1156,28 @@ impl<'a> Lowering<'a> {
                     value,
                 }])
             }
+            StartupCheckBody::ConfiguredDependency { receiver, fields } => {
+                let class = self.program.find_class(&receiver.nominal)?;
+                let scope = Scope::new();
+                let fields = fields
+                    .iter()
+                    .map(|(name, value)| {
+                        let (_, field) = crate::admission::source_field(self.program, class, name)?;
+                        let domain = self.instance_field_domain(class, field)?;
+                        Some((
+                            name.clone(),
+                            self.destination_expression(value, &scope, domain)?,
+                        ))
+                    })
+                    .collect::<Option<BTreeMap<_, _>>>()?;
+                Some(vec![Action::Discard {
+                    value: Node::AssemblyReference {
+                        identity: format!("{}.{}", check.owner, receiver.field),
+                        nominal: receiver.nominal.clone(),
+                        fields,
+                    },
+                }])
+            }
         }
     }
 

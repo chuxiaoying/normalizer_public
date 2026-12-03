@@ -1780,6 +1780,56 @@ fn startup_scalar_configuration_uses_the_injected_identity() {
 }
 
 #[test]
+fn startup_constructor_configuration_uses_the_injected_identity() {
+    let lowered = lower_assembled(
+        "class Service {
+             private final int units;
+             Service(int units) { this.units = units; }
+             int quote(int quantity) { return units + quantity; }
+         }
+         class Counter {
+             private Service service;
+             void inject(Service value) { service = value; }
+             int run(int quantity) { return service.quote(quantity); }
+         }
+         class Entry {
+             static final Service SERVICE = new Service(2);
+             static final Counter INSTANCE = new Counter();
+             static { INSTANCE.inject(SERVICE); }
+         }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    );
+    let [check] = lowered.context.startup_checks.as_slice() else {
+        panic!("expected one constructor configuration before entry");
+    };
+    let Node::Action { steps, .. } = &lowered.functions[check].body else {
+        panic!("expected executable startup actions");
+    };
+    let [Action::Discard {
+        value:
+            Node::AssemblyReference {
+                identity,
+                nominal,
+                fields,
+            },
+    }, Action::Return { .. }] = steps.as_slice()
+    else {
+        panic!("expected the constructor's field layout on the assembled dependency");
+    };
+    assert_eq!(identity, "Entry.SERVICE");
+    assert_eq!(nominal, "Service");
+    assert!(matches!(&fields["units"], Node::Const(value)
+        if value.value.as_lit().and_then(|lit| lit.as_integer()) == Some(2.into())));
+    let Node::InvokeObject { args, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected entry to call the injected service");
+    };
+    assert!(
+        matches!(args.as_slice(), [Node::AssemblyReference { identity: injected, .. }, Node::Var { .. }]
+        if injected == identity)
+    );
+}
+
+#[test]
 fn receiver_startup_checks_keep_their_guards_in_a_separate_pre_entry_graph() {
     let lowered = lower_assembled(
         r#"class Step {
