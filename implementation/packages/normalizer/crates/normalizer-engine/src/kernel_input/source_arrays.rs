@@ -393,23 +393,30 @@ impl Engine<'_> {
                 .copied()
                 .map(b::heap_ref)
         };
-        self.source_array_writes.keys().any(|other| {
-            if !self.array_roots_may_alias(root, other) {
+        self.realtime_effects.events().iter().any(|event| {
+            let realtime_state::EffectOperation::ArrayWrite { root: other, .. } = &event.operation
+            else {
+                return false;
+            };
+            if !self.array_roots_may_alias(root, other)
+                || b::path_implies(path, &b::not(event.guard.clone()))
+            {
                 return false;
             }
             if root == other {
-                return path.as_bool() != Some(false);
+                return true;
             }
             let (first, second) = if root <= other {
                 (root, other.as_str())
             } else {
                 (other.as_str(), root)
             };
-            // Only trust a distinctness fact on the currently read domain.
+            // Only trust distinctness on the overlap of the read and write.
             // Without both acquired identities a same-typed root may alias.
-            identity(first)
-                .zip(identity(second))
-                .is_none_or(|(a, z)| !b::path_implies(path, &b::not(b::eq(a, z))))
+            identity(first).zip(identity(second)).is_none_or(|(a, z)| {
+                let overlap = b::and(path.clone(), event.guard.clone());
+                !b::path_implies(&overlap, &b::not(b::eq(a, z)))
+            })
         })
     }
 

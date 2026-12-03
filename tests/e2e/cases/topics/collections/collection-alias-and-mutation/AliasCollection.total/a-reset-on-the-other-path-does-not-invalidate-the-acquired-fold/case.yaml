@@ -10,8 +10,8 @@ expected:
   R: |-
     CASE
       WHEN 0 == LENGTH(values) THEN 0
-      WHEN NOT (resetFirst) THEN COALESCE(SUM(SELECT values[i] FROM indices(LENGTH(values)) AS i), 0)
-      ELSE 4
+      WHEN resetFirst THEN 4
+      ELSE COALESCE(SUM(SELECT values[i] FROM indices(LENGTH(values)) AS i), 0)
     END
   S:
     - write: {target: 'values[0]', value: '4', when: 'resetFirst AND 0 < LENGTH(values)'}
