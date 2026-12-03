@@ -55,7 +55,11 @@ fn shape(value: &Expr, ctx: &dyn SortContext) -> Option<bool> {
     None
 }
 
-fn is_constant(value: &Expr) -> bool {
+pub(super) fn is_total_dense_value(value: &Expr, ctx: &dyn SortContext) -> bool {
+    shape(value, ctx) == Some(true)
+}
+
+pub(super) fn is_exact_literal(value: &Expr) -> bool {
     value.as_lit().and_then(Lit::as_integer).is_some()
         || matches!(decimal::view(value), Some(View::Literal(..)))
 }
@@ -69,9 +73,9 @@ fn combine_repeated_terms(terms: Vec<Expr>) -> Vec<Expr> {
             if op != B::Mul {
                 return None;
             }
-            if is_constant(left) {
+            if is_exact_literal(left) {
                 Some((right, left))
-            } else if is_constant(right) {
+            } else if is_exact_literal(right) {
                 Some((left, right))
             } else {
                 None
@@ -140,7 +144,7 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
     let mut constant = b::lit_int(identity);
     let mut terms = Vec::new();
     for leaf in leaves {
-        if is_constant(leaf) {
+        if is_exact_literal(leaf) {
             constant = decimal::binary(operator, constant, leaf.clone());
         } else {
             terms.push(leaf.clone());
