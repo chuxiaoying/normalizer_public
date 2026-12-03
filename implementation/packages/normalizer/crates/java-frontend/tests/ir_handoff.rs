@@ -3052,6 +3052,51 @@ fn a_conditional_interface_receiver_keeps_both_arms_and_virtual_targets() {
 }
 
 #[test]
+fn interface_dispatch_reads_the_constructed_record_component() {
+    let lowered = lower(
+        "interface Counted { int units(); }
+         record Receipt(int units) implements Counted {}
+         class Entry {
+             static int run(int value) {
+                 Counted receipt = new Receipt(value);
+                 return receipt.units();
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the allocation followed by the interface call");
+    };
+    let [Action::Let {
+        value:
+            Node::ConstructRecord {
+                nominal,
+                field_arguments,
+                arguments,
+            },
+        ..
+    }, Action::Return {
+        value:
+            Node::InvokeVirtual {
+                targets,
+                receiver,
+                args,
+                ..
+            },
+    }] = steps.as_slice()
+    else {
+        panic!("expected record construction and virtual dispatch");
+    };
+    assert_eq!(nominal, "Receipt");
+    assert_eq!(field_arguments, &[("units".to_string(), 0)]);
+    assert!(matches!(arguments.as_slice(), [Node::Var { name }] if name == "value"));
+    assert!(matches!(receiver.as_ref(), Node::Var { name } if name == "receipt"));
+    assert!(args.is_empty());
+    let body = &lowered.functions[&targets["Receipt"]].body;
+    assert!(matches!(body, Node::ObjectField { object, field, .. }
+        if field == "units" && matches!(object.as_ref(), Node::Var { name } if name == "this")));
+}
+
+#[test]
 fn declared_record_accessor_is_not_replaced_with_its_component_in_ir() {
     let lowered = lower(
         "class Entry { static int run(int value) { return new Amount(value).primary(); } }

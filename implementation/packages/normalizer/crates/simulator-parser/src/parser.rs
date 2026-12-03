@@ -668,10 +668,6 @@ impl<'a> Parser<'a> {
         };
         let (supertype, interfaces, interface_arguments) =
             self.parse_class_hierarchy(is_interface)?;
-        if is_record && (supertype.is_some() || !interfaces.is_empty()) {
-            return Err(self.err("[JAVA-RECORD] a passive record cannot declare inheritance"));
-        }
-
         let mut class = JavaClass {
             source_file: self.file.clone(),
             package: package.to_owned(),
@@ -707,6 +703,9 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_type_body(&mut self, class: &mut JavaClass) -> Result<(), ParseError> {
+        if class.is_record && class.supertype.is_some() {
+            return Err(self.err("[JAVA-RECORD] a record cannot extend a class"));
+        }
         if let Some(members) = &mut class.enum_members {
             self.require_delimiter(b'{', "[JAVA-ENUM] expected enum body")?;
             let mut seen = std::collections::BTreeSet::new();
@@ -800,6 +799,40 @@ impl<'a> Parser<'a> {
                         body_at,
                         "[JAVA-RECORD-ACCESSOR] expected a public instance accessor with no throws or type parameters",
                     ));
+                }
+            }
+            if !class.interfaces.is_empty() {
+                // Interface dispatch requires a callable member. Materialize
+                // the compiler-declared accessors using ordinary field reads.
+                for component in &class.fields {
+                    if class.methods.iter().any(|method| {
+                        !method.is_constructor
+                            && method.name == component.name
+                            && method.params.is_empty()
+                    }) {
+                        continue;
+                    }
+                    class.methods.push(JavaMethod {
+                        name: component.name.clone(),
+                        return_type: component.java_type.clone(),
+                        params: Vec::new(),
+                        type_parameters: Vec::new(),
+                        param_annotations: Default::default(),
+                        final_params: Default::default(),
+                        throws: Vec::new(),
+                        is_static: false,
+                        is_constructor: false,
+                        is_default: false,
+                        is_abstract: false,
+                        is_public: true,
+                        is_private: false,
+                        is_native: false,
+                        annotations: Vec::new(),
+                        body: Some(vec![JavaStatement::Return(Some(JavaExpr::FieldAccess {
+                            target: Box::new(JavaExpr::Ident("this".into())),
+                            field: component.name.clone(),
+                        }))]),
+                    });
                 }
             }
         }
@@ -1057,10 +1090,6 @@ fn parse_class_body(
             };
             let (nested_supertype, nested_interfaces, interface_arguments) =
                 p.parse_class_hierarchy(nested_is_interface)?;
-            if nested_is_record && (nested_supertype.is_some() || !nested_interfaces.is_empty()) {
-                return Err(p.err("[JAVA-RECORD] a passive record cannot declare inheritance"));
-            }
-
             let mut nested_class = JavaClass {
                 source_file: file.to_owned(),
                 package: class.package.clone(),
