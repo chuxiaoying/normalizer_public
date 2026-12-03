@@ -1,6 +1,7 @@
 //! Translate source statements into scoped IR actions.
 use super::*;
 use normalizer_feedback::{raise, PanicKind};
+use normalizer_ir::carrier::ExactDecimalOperator;
 
 fn loop_carrier_capacity<T>(value: i128, part: &str, key: &str) -> T
 where
@@ -1452,19 +1453,16 @@ impl Lowering<'_> {
                         FixedFor::from_header(init.as_deref(), cond.as_ref(), update.as_ref())?;
                     let count = loop_carrier_capacity(header.count, "trip count", key);
                     let mut lexical = scope.clone();
+                    let domain = if header.assigns_outer {
+                        *lexical.get(header.counter)?
+                    } else {
+                        Domain::Integer
+                    };
                     let setup = if header.assigns_outer {
-                        { normalizer_feedback::expect_condition(lexical.get(header.counter) != Some(&Domain::Integer), false, "unobserved condition R123");  }
+                        let (_, _, initial) = crate::admission::fixed_for::assignment_init(init.as_deref()?)?;
                         vec![Action::AssignLocal {
                             name: header.counter.into(),
-                            value: Self::constant(
-                                Domain::Integer,
-                                b::lit_int(loop_carrier_capacity(
-                                    header.start,
-                                    "initial value",
-                                    key,
-                                )),
-                            )
-                            .1,
+                            value: self.destination_expression(initial, &lexical, domain)?,
                         }]
                     } else {
                         let proved_init = init
@@ -1481,28 +1479,28 @@ impl Lowering<'_> {
                         .as_ref()
                         .expect_invariant("the proved loop has a comparison");
                     let condition = self.expression(condition_source, &lexical)?.1;
-                    let update = vec![Action::AssignLocal {
-                        name: header.counter.into(),
-                        value: Node::Add {
-                            left: Box::new(Node::Var {
-                                name: header.counter.into(),
-                            }),
-                            right: Box::new(
-                                Self::constant(
-                                    Domain::Integer,
-                                    b::lit_int(i64::try_from(header.step).expect_invariant(
-                                        "the induction proof checked the signed stride",
-                                    )),
-                                )
-                                .1,
-                            ),
-                        },
-                    }];
+                    let stride = Self::constant(
+                        Domain::Integer,
+                        b::lit_int(i64::try_from(header.step).expect_invariant(
+                            "the induction proof checked the signed stride",
+                        )),
+                    );
+                    let left = Box::new(Node::Var { name: header.counter.into() });
+                    let right = Box::new(Self::assignment(self.program, stride, domain)?);
+                    let value = if domain == Domain::NativeDecimal {
+                        Node::ExactDecimalBinary { operator: ExactDecimalOperator::Add, left, right }
+                    } else {
+                        Node::Add { left, right }
+                    };
+                    let update = vec![Action::AssignLocal { name: header.counter.into(), value }];
                     let farthest = Self::forward_counter_writes(
                         body, header.counter, header.step, None, header.last_active_bound,
                     );
                     let (body, _) = self.statements(body, &mut lexical, returns, key)?;
                     let writes_counter = count != 0 && Self::assigns_slot(&body, header.counter);
+                    if writes_counter && domain == Domain::NativeDecimal {
+                        return self.refuse("NORM-LOOP", "the loop body may change the proved floating counter");
+                    }
                     if writes_counter
                         && !farthest.is_some_and(|bound| header.completes_update_without_wrap(bound))
                     {

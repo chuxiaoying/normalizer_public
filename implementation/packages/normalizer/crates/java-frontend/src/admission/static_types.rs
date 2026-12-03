@@ -2214,6 +2214,15 @@ impl Admission<'_> {
                 _ => { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:1480:1", None, None) },
             });
         let narrow = match inspected {
+            Some(kind @ ("float" | "double")) => {
+                let precision = if kind == "float" { 24 } else { 53 };
+                if !header.fits_native_decimal(precision) {
+                    return Err(not_proven(
+                        "floating counter, bound and steps must be exactly representable",
+                    ));
+                }
+                return Ok(());
+            }
             Some("int" | "long") => false,
             Some("short") => {
                 // The already-checked assignment proves the start fits short.
@@ -2731,11 +2740,11 @@ impl Admission<'_> {
                             "the fixed induction setup established its counter",
                         ).fixed_counter = false;
                     }
-                    if let (Some(_), E::Assign { target, value, is_compound }) =
-                        (&field_counter, update)
+                    if let (true, E::Assign { target, value, is_compound }) =
+                        (field_counter.is_some() || fixed.is_some(), update)
                     {
-                        // The source discards the update result. Check this
-                        // field lvalue as a store, not as a local value-producing assignment.
+                        // A proved header discards its update result. Check
+                        // the lvalue with its ordinary store conversion.
                         self.assignment(target, value, *is_compound, &loop_scope)?;
                     } else {
                         self.expression(update, &loop_scope)?;

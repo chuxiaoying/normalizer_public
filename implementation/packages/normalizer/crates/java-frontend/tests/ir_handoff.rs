@@ -3555,6 +3555,38 @@ fn headerless_induction_keeps_the_call_before_the_body_break() {
 }
 
 #[test]
+fn an_exact_floating_counter_preserves_its_storage_comparison_and_update() {
+    use normalizer_ir::carrier::ExactDecimalOperator;
+    let lowered = lower(
+        "class Entry {
+             static int run() {
+                 double i = 0.0;
+                 int sum = 0;
+                 for (i = 0; i < 3; i++) sum += 2;
+                 return sum;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source locals");
+    };
+    let [_, _, Action::BoundedLoop { max_iterations: 3, setup, condition, update, body, .. }, _] =
+        steps.as_slice() else {
+            panic!("expected the bounded source loop");
+        };
+    assert!(matches!(setup.as_slice(),
+        [Action::AssignLocal { name, value: Node::WidenInteger { .. } }] if name == "i"));
+    assert!(matches!(condition,
+        Node::ExactDecimalBinary { operator: ExactDecimalOperator::Lt, left, right }
+            if matches!(left.as_ref(), Node::Var { name } if name == "i")
+                && matches!(right.as_ref(), Node::WidenInteger { .. })));
+    assert!(matches!(update.as_slice(),
+        [Action::AssignLocal { name, value: Node::ExactDecimalBinary { operator: ExactDecimalOperator::Add, .. } }]
+            if name == "i"));
+    assert!(matches!(body.as_slice(), [Action::AssignLocal { name, .. }] if name == "sum"));
+}
+
+#[test]
 fn zero_or_one_trip_comparisons_remain_executable_loop_conditions() {
     for (condition_source, trip_limit) in [("3 == i", 1), ("i < i", 0)] {
         let lowered = lower(&format!(

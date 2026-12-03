@@ -12,6 +12,7 @@ pub(crate) struct FixedFor<'a> {
     pub count: i128,
     pub assigns_outer: bool,
     pub last_active_bound: i128,
+    end: i128,
     counter_width: Option<CounterWidth>,
 }
 
@@ -27,7 +28,7 @@ pub(super) fn literal(expr: &E) -> Option<i128> {
     }
 }
 
-pub(super) fn assignment_init(init: &S) -> Option<(&str, &E, &E)> {
+pub(crate) fn assignment_init(init: &S) -> Option<(&str, &E, &E)> {
     let S::ExprStmt(E::Assign {
         target,
         value,
@@ -296,8 +297,16 @@ impl<'a> FixedFor<'a> {
             count,
             assigns_outer: counter_width.is_none(),
             last_active_bound: end - step.signum() * i128::from(!inclusive),
+            end,
             counter_width,
         })
+    }
+
+    pub fn fits_native_decimal(&self, precision: u32) -> bool {
+        let limit = 1i128 << precision;
+        [self.start, self.end, self.step, self.start + self.count * self.step]
+            .into_iter()
+            .all(|value| (-limit..=limit).contains(&value))
     }
 
     pub fn completes_update_without_wrap(&self, farthest: i128) -> bool {
