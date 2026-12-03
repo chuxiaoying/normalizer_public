@@ -114,6 +114,34 @@ fn nullable_record_parameter_return_keeps_the_borrowed_reference() {
 }
 
 #[test]
+fn borrowed_nested_field_does_not_include_a_static_singleton_in_the_layout() {
+    let lowered = lower(
+        "class Inner {
+             static final Inner DEFAULT = new Inner();
+             int value;
+         }
+         class Outer { Inner inner; }
+         class Entry {
+             static int run(Outer input) { return input.inner.value; }
+         }",
+    );
+    let inner = &lowered.context.types["Inner"].fields;
+    assert_eq!(inner.len(), 1);
+    assert_eq!(inner["value"], "number");
+    assert_eq!(lowered.context.types["Outer"].fields["inner"], "Inner");
+
+    let Node::ObjectField { object, field, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the acquired instance field read");
+    };
+    assert_eq!(field, "value");
+    assert!(matches!(
+        object.as_ref(),
+        Node::ObjectField { object, field, .. }
+            if field == "inner" && matches!(object.as_ref(), Node::Var { name } if name == "input")
+    ));
+}
+
+#[test]
 fn a_string_type_test_keeps_the_integer_division_inside_concatenation() {
     let lowered = lower(
         "class Entry { static boolean run(int divisor) {

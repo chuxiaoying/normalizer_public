@@ -418,13 +418,7 @@ impl<'a> Lowering<'a> {
                     Domain::Object(layout) | Domain::OrderedRow(layout) => layout,
                     _ => return None,
                 };
-                let domain = self.field_domain(
-                    self.program.classes().get(layout)?,
-                    self.program.classes()[layout]
-                        .fields()
-                        .iter()
-                        .find(|declared| declared.name() == field)?,
-                )?;
+                let domain = self.layout_field(layout, field)?;
                 if matches!(shape, Domain::OrderedRow(_)) {
                     return Some((
                         domain,

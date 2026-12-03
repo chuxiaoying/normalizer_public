@@ -564,9 +564,17 @@ impl<'a> Lowering<'a> {
         let fields = declaration
             .fields()
             .iter()
+            .filter(|field| !field.is_static())
             .map(|field| {
-                let domain = self.field_domain(declaration, field);
-                let ty = if let Some(domain) = domain.filter(|d| !matches!(d, Domain::Object(_))) {
+                let domain = self.instance_field_domain(declaration, field)?;
+                let ty = if let Domain::Object(child) = domain {
+                    self.register_record_tree(child, context, visited)?;
+                    let mut ty = self.program.classes()[child].full_name();
+                    if crate::admission::source_nullable_field(declaration, field) {
+                        ty.push('?');
+                    }
+                    ty
+                } else {
                     if !matches!(
                         domain,
                         Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
@@ -574,14 +582,6 @@ impl<'a> Lowering<'a> {
                         return None;
                     }
                     domain.public().to_owned()
-                } else {
-                    let child = self.declared_row_owner(field.java_type())?;
-                    self.register_record_tree(child, context, visited)?;
-                    let mut ty = self.program.classes()[child].full_name();
-                    if crate::admission::source_nullable_field(declaration, field) {
-                        ty.push('?');
-                    }
-                    ty
                 };
                 Some((field.name().into(), ty))
             })
@@ -1478,13 +1478,28 @@ impl<'a> Lowering<'a> {
         Some(domain)
     }
 
+    fn instance_field_domain(
+        &self,
+        class: &simulator_parser::JavaClass,
+        field: &simulator_parser::JavaField,
+    ) -> Option<Domain> {
+        self.field_domain(class, field).or_else(|| {
+            // Access crosses an already acquired object, not a static
+            // initializer or a new allocation of the declared field type.
+            self.local_domain(field.java_type()).filter(|domain| {
+                matches!(domain, Domain::Object(index)
+                    if self.program.classes()[*index].supertype().is_none())
+            })
+        })
+    }
+
     fn layout_field(&self, layout: usize, field: &str) -> Option<Domain> {
         let class = self.program.classes().get(layout)?;
         let field = class
             .fields()
             .iter()
-            .find(|declared| declared.name() == field)?;
-        self.field_domain(class, field)
+            .find(|declared| declared.name() == field && !declared.is_static())?;
+        self.instance_field_domain(class, field)
     }
 
     fn assembly_member<'j>(&self, expression: &'j J, scope: &Scope) -> Option<&'j str> {
