@@ -1626,7 +1626,7 @@ impl Engine<'_> {
                     )?;
                 }
                 Action::LocalMapEmpty { binding } => {
-                    Self::bind_local(env, binding, Value::LocalTextMap(Default::default()))?;
+                    self.assign_local_value(env, binding, Value::LocalTextMap(Default::default()))?;
                 }
                 Action::LocalMapPut {
                     binding,

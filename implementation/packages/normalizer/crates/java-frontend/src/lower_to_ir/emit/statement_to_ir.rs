@@ -143,6 +143,12 @@ impl Lowering<'_> {
                     ..
                 } => {
                     use normalizer_ir::local::LocalIr;
+                    if self.evidence.call_site_bindings.declares_local_map(statement) {
+                        scope.insert(name.clone(), Domain::LocalTextMap);
+                        switch_locals.as_deref_mut().unwrap_or(&mut steps)
+                            .push(Action::DeclareLocal { name: name.clone() });
+                        continue;
+                    }
                     let Some(instruction) = crate::admission::initializer_directive(
                         java_type, name, &statements[index + 1..],
                     ) else {
@@ -159,12 +165,6 @@ impl Lowering<'_> {
                         continue;
                     };
                     let expected = match instruction {
-                        LocalIr::LocalMapEmpty { .. }
-                            if matches!(java_type,JavaType::Class(name)
-                            if self.program.find_class(name).is_some_and(|owner|!owner.is_interface())) =>
-                        {
-                            Domain::LocalTextMap
-                        }
                         LocalIr::LocalMapGet { .. }
                             if crate::admission::platform_string_type(self.program, java_type) =>
                         {
@@ -200,7 +200,6 @@ impl Lowering<'_> {
                         expected
                     };
                     let (destination, result_type) = match instruction {
-                        LocalIr::LocalMapEmpty { binding } => (binding, Domain::LocalTextMap),
                         LocalIr::LocalMapGet { binding, .. } => (binding, Domain::NullableText),
                         LocalIr::IntegerRange(range) if !range.accumulate => {
                             (&range.binding, Domain::Integer)
@@ -266,23 +265,7 @@ impl Lowering<'_> {
                     continue;
                 }
                 S::LocalIr(normalizer_ir::local::LocalIr::LocalMapEmpty { binding }) => {
-                    if scope.get(binding) != Some(&Domain::LocalTextMap)
-                        || !(match index.checked_sub(1).and_then(|i| statements.get(i)) {
-                            Some(S::VarDecl {
-                                name,
-                                initializer: None,
-                                ..
-                            }) => {
-                                normalizer_feedback::expect_condition(
-                                    (name == binding),
-                                    true,
-                                    "unobserved condition R106",
-                                );
-                                true
-                            }
-                            _ => false,
-                        })
-                    {
+                    if scope.get(binding) != Some(&Domain::LocalTextMap) {
                         return None;
                     }
                     (
@@ -707,7 +690,14 @@ impl Lowering<'_> {
                 } => {
                     if let J::Ident(name) = target {
                         if let Some(expected) = scope.get(name).copied() {
-                            let value = self.destination_expression(value, scope, expected)?;
+                            let value = if expected == Domain::LocalTextMap
+                                && !is_compound
+                                && matches!(value, J::Ident(source) if source == name)
+                            {
+                                Node::Var { name: name.clone() }
+                            } else {
+                                self.destination_expression(value, scope, expected)?
+                            };
                             steps.push(Action::AssignLocal {
                                 name: name.clone(),
                                 value,

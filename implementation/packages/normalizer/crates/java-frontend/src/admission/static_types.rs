@@ -2990,14 +2990,45 @@ impl Admission<'_> {
                     return Err(self.diagnostic("NORM-ENTRY-STATE",
                         "cannot prove plain receiver fields are unused by local semantic directives")),
                 S::LocalIr(directive) => {
+                    use normalizer_ir::local::LocalIr;
                     if let Some(name) = directive.assigned_local() {
                         self.check_writable(&E::Ident(name.to_owned()), scope)?;
-                        if matches!(directive, normalizer_ir::local::LocalIr::ProjectedUnionCount { .. })
+                        if matches!(directive, LocalIr::ProjectedUnionCount { .. })
                             && !scope.get(name).is_some_and(|binding| super::integral(&binding.ty))
                         {
                             return Err(self.diagnostic("NORM-PROJECT",
                                 "a projected union count needs an integer destination local"));
                         }
+                    }
+                    match directive {
+                        LocalIr::LocalMapEmpty { binding } => {
+                            if let Some(local) = scope.get_mut(binding) {
+                                let concrete = matches!(&local.ty, JavaType::Class(name)
+                                    if self.program.find_class(name).is_some_and(|class| !class.is_interface()));
+                                if concrete {
+                                    if let Some(blank) = &mut local.blank {
+                                        if let Some(declaration) = local.reference_local {
+                                            self.call_sites.borrow_mut().local_map_declarations.insert(declaration);
+                                        }
+                                        blank.assigned_on_every_path = true;
+                                        blank.assigned_on_some_path = true;
+                                        local.initialized_local = true;
+                                    }
+                                }
+                            }
+                        }
+                        LocalIr::LocalMapPut { binding: source, .. }
+                        | LocalIr::LocalMapGet { source, .. } => {
+                            if scope.get(source).and_then(|slot| slot.blank)
+                                .is_some_and(|blank| !blank.assigned_on_every_path)
+                            {
+                                return Err(self.diagnostic(
+                                    "NORM-SOURCE-TYPE",
+                                    &format!("local {source} must be assigned before it is read"),
+                                ));
+                            }
+                        }
+                        _ => {}
                     }
                 }
                 S::While { cond, body } | S::DoWhile { cond, body } => {

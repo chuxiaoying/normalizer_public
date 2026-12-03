@@ -126,6 +126,7 @@ pub(crate) fn initializer_directive<'a>(
             .find(|statement| matches!(statement, S::LocalIr(LocalIr::Decimal(op)) if op.binding == name))
     }).flatten();
     match decimal.or_else(|| following.first()) {
+        Some(S::LocalIr(LocalIr::LocalMapEmpty { .. })) => None,
         Some(S::LocalIr(instruction)) => Some(instruction),
         _ => None,
     }
@@ -1260,6 +1261,7 @@ pub(crate) struct CallSiteBindings {
     rethrow_depths: BTreeMap<usize, usize>,
     object_throws: BTreeSet<usize>,
     catch_object_reads: BTreeSet<usize>,
+    local_map_declarations: BTreeSet<usize>,
 }
 
 #[derive(Clone, Copy)]
@@ -1276,6 +1278,10 @@ struct CallSiteBinding {
 }
 
 impl CallSiteBindings {
+    pub(crate) fn declares_local_map(&self, statement: &S) -> bool {
+        self.local_map_declarations.contains(&Self::site(statement))
+    }
+
     pub(crate) fn rethrow_depth(&self, statement: &S) -> Option<usize> {
         self.rethrow_depths.get(&Self::site(statement)).copied()
     }
@@ -1761,6 +1767,9 @@ pub(crate) fn validate_with_receiver(
         call_site_bindings.field_progress_limits.extend(method_call_bindings.field_progress_limits);
         call_site_bindings.object_throws.extend(method_call_bindings.object_throws);
         call_site_bindings.catch_object_reads.extend(method_call_bindings.catch_object_reads);
+        call_site_bindings
+            .local_map_declarations
+            .extend(method_call_bindings.local_map_declarations);
         let mut resource_calls: Vec<_> = method_call_bindings.resource_references.values().cloned().collect();
         resource_calls.sort_unstable();
         calls.extend(resource_calls.into_iter().map(|close| (SourceCall::Resolved(close), 0)));
