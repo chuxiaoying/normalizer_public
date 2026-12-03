@@ -1475,14 +1475,13 @@ pub(crate) fn validate_with_receiver(
                 continue;
             }
             let id = method_key(c, index, m);
-            methods.insert(id.clone(), (c, m));
-            // A phantom method parameter header does not create a value
-            // carrier. Do not let a type parameter shadow a resolvable
-            // app or native type and obtain that type's semantics by name.
-            if m.type_parameters().iter().any(|name| {
+            let shadows_source_type = m.type_parameters().iter().any(|name| {
                 let ty = JavaType::Class(name.clone());
                 supported(&ty) || program.find_class(name).is_some()
-            }) || (!m.annotations().is_empty() && !nullable_text_return(c, m))
+            });
+            methods.insert(id.clone(), (c, m, shadows_source_type));
+            if (m.body().is_none() && shadows_source_type)
+                || (!m.annotations().is_empty() && !nullable_text_return(c, m))
                 || (!m.is_constructor()
                     && !matches!(m.return_type(), JavaType::Void)
                     && !supported(m.return_type()))
@@ -1520,7 +1519,7 @@ pub(crate) fn validate_with_receiver(
     let mut exception_bindings = ExceptionBindings::new();
     let mut call_site_bindings = CallSiteBindings::default();
     let mut product_constructor_bindings = ProductConstructorBindings::default();
-    for (id, &(owner, m)) in &methods {
+    for (id, &(owner, m, shadows_source_type)) in &methods {
         let mut calls = Vec::new();
         let Some(body) = m.body() else {
             // A valid native declaration contributes no executable body.
@@ -1549,6 +1548,11 @@ pub(crate) fn validate_with_receiver(
                 closed_receiver,
                 receiver,
             )?;
+        // A phantom parameter must still not acquire a concrete carrier.
+        // Give the body checker first access to any invalid use site.
+        if shadows_source_type {
+            return Err(error("NORM-METHOD-SHAPE", id));
+        }
         call_site_bindings.methods.extend(method_call_bindings.methods);
         call_site_bindings
             .computed_receivers

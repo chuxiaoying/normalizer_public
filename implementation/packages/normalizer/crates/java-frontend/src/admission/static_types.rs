@@ -1122,6 +1122,17 @@ impl Admission<'_> {
                     }
                     if self.binding(receiver, scope).is_none() {
                         let callee = format!("{receiver}.{method}");
+                        let mut type_parameters = self.method.type_parameters().iter()
+                            .chain(self.class.type_parameters());
+                        if type_parameters.any(|name| name == receiver)
+                            && !self.class.fields().iter().chain(self.class.record_static_fields())
+                                .any(|field| field.name() == receiver)
+                        {
+                            return Err(self.diagnostic(
+                                "NORM-UNBOUND-CALL",
+                                &format!("{callee} qualifies the call with an unbounded type parameter"),
+                            ));
+                        }
                         if crate::text_bindings::clock_intrinsic(
                             self.program,
                             self.class,
