@@ -486,7 +486,7 @@ impl SourceReceiver {
         admits_static_startup: bool,
     ) -> Result<ConstructorFields> {
         if class.is_interface()
-            || class.supertype().is_some()
+            || !inert_receiver_ancestors(program, class)
             || (!class.static_initializers().is_empty() && !admits_static_startup)
             || !class.instance_initializers().is_empty()
         {
@@ -911,6 +911,33 @@ pub(super) fn inert_superclass_startup(program: &JavaProgram, owner: &JavaClass)
         })
         .last()
         .is_some_and(|root| root.supertype().is_none())
+}
+
+fn inert_receiver_ancestors(program: &JavaProgram, class: &JavaClass) -> bool {
+    if !inert_superclass_startup(program, class) {
+        return false;
+    }
+    let chain = super::source_class_chain(program, class);
+    chain.clone().zip(chain.skip(1)).all(|(child, parent)| {
+        // Entry assembly only carries fields of the certified receiver.
+        parent.fields().is_empty()
+            && inert_implicit_super_constructor(program, child, parent)
+    })
+}
+
+pub(super) fn inert_implicit_super_constructor(
+    program: &JavaProgram,
+    child: &JavaClass,
+    parent: &JavaClass,
+) -> bool {
+    parent.instance_initializers().is_empty()
+        && (!parent.methods().iter().any(JavaMethod::is_constructor)
+            || super::constructor_for_arity(parent, 0).is_some_and(|(_, constructor)| {
+                constructor.body().is_some_and(<[JavaStatement]>::is_empty)
+                    && constructor.annotations().is_empty()
+                    && super::instance_member_visible(child, parent, constructor)
+                    && startup_throws_admitted(program, parent, constructor)
+            }))
 }
 
 fn inert_singleton_target<'a>(

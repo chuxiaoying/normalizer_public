@@ -783,6 +783,56 @@ fn startup_interface_calls_keep_the_selected_allocation_identity() {
 }
 
 #[test]
+fn assembled_dependency_uses_the_inherited_body_on_its_allocated_object() {
+    let lowered = lower_at(
+        "class Base {
+             Base() {}
+             int offset(int value) { return value + 2; }
+         }
+         class Step extends Base {}
+         class Counter {
+             private final Step step;
+             Counter(Step step) { this.step = step; }
+             int run(int value) { return step.offset(value); }
+         }
+         class Entry { static final Counter INSTANCE = new Counter(new Step()); }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    )
+    .expect("an empty parent constructor preserves the assembled dependency");
+    let Node::InvokeObject { function, args } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the dependency call on the allocated object");
+    };
+    assert_eq!(function, "owned:Step:Base.offset");
+    assert!(matches!(args.as_slice(), [
+        Node::AssemblyReference { nominal, .. }, Node::Var { name },
+    ] if nominal == "Step" && name == "value"));
+}
+
+#[test]
+fn inherited_entry_helper_still_dispatches_through_the_assembled_receiver() {
+    let lowered = lower_at(
+        "class Pricing {
+             int rate(int value) { return value + 2; }
+             int total(int value) { return rate(value); }
+         }
+         class Entry extends Pricing {
+             static final Entry INSTANCE = new Entry();
+             int rate(int value) { return value + 5; }
+             int run(int value) { return total(value); }
+         }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    )
+    .expect("the inherited helper may call an override on the same entry receiver");
+    let Node::Invoke { function, args } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the inherited source call");
+    };
+    assert_eq!(function, "Pricing.total");
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "value"));
+    assert!(matches!(&lowered.functions[function].body,
+        Node::Invoke { function, .. } if function == "Entry.rate"));
+}
+
+#[test]
 fn an_assembled_final_field_keeps_its_constructor_local_separate_from_the_reader() {
     let lowered = lower_at(
         "class Entry {

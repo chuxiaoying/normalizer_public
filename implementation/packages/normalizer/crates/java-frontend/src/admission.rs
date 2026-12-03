@@ -1100,11 +1100,9 @@ fn has_closed_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool
         .take_while(|(child, parent)| {
             !parent.is_interface()
                 && !parent.is_record()
-                && (if parent.methods().iter().any(JavaMethod::is_constructor) {
-                    delegates_explicitly(child)
-                } else {
-                    parent.instance_initializers().is_empty()
-                })
+                && (entry_binding::inert_implicit_super_constructor(program, child, parent)
+                    || (parent.methods().iter().any(JavaMethod::is_constructor)
+                        && delegates_explicitly(child)))
                 && parent.interfaces().is_empty()
                 && parent.annotations().is_empty()
                 && parent.type_parameters().is_empty()
@@ -1418,6 +1416,25 @@ pub(crate) fn selected_class_method(
     None
 }
 
+pub(crate) fn inherited_instance_method<'a>(
+    program: &'a JavaProgram,
+    caller: &JavaClass,
+    class: &'a JavaClass,
+    name: &str,
+    arity: usize,
+) -> Option<(&'a JavaClass, String, &'a JavaMethod)> {
+    if class.methods().iter().any(|method| {
+        !method.is_constructor() && method.name() == name && method.arity() == arity
+    }) {
+        return None;
+    }
+    let (key, method) = class_super_method(program, class, name, arity)?;
+    let (owner, _) = key.rsplit_once('.')?;
+    let owner = program.find_class(owner)?;
+    (!method.is_private() && instance_member_visible(caller, owner, method))
+        .then_some((owner, key, method))
+}
+
 /// Qualified super selects a declared default, never the runtime override.
 pub(crate) fn interface_super_method<'a>(
     program: &'a JavaProgram,
@@ -1453,16 +1470,22 @@ pub(crate) fn interface_super_method<'a>(
 }
 
 pub(crate) fn assembled_instance_method<'a>(
+    program: &'a JavaProgram,
     caller: &JavaClass,
     class: &'a JavaClass,
     member: &str,
     arity: usize,
 ) -> Option<(String, &'a JavaMethod)> {
-    named_method_for_arity(class, member, arity).filter(|(_, method)| {
-        !method.is_static()
-            && (method.body().is_some() || method.is_native())
-            && instance_member_visible(caller, class, method)
-    })
+    named_method_for_arity(class, member, arity)
+        .filter(|(_, method)| {
+            !method.is_static()
+                && (method.body().is_some() || method.is_native())
+                && instance_member_visible(caller, class, method)
+        })
+        .or_else(|| {
+            inherited_instance_method(program, caller, class, member, arity)
+                .map(|(_, key, method)| (key, method))
+        })
 }
 
 pub(crate) fn instance_member_visible(
@@ -1765,6 +1788,12 @@ pub(crate) fn validate_with_receiver(
                 } if receiver_name == "this" && !m.is_static() => {
                     // Explicit this and unqualified calls share the lexical
                     // declaration. Lowering selects the actual receiver body.
+                    if let Some((_, key, _)) =
+                        inherited_instance_method(program, owner, owner, &member, arity)
+                    {
+                        targets.push(key);
+                        continue;
+                    }
                     (owner.full_name(), member)
                 }
                 SourceCall::Method {
@@ -1837,6 +1866,14 @@ pub(crate) fn validate_with_receiver(
                             error("NORM-UNBOUND-CALL", &format!("{id} -> {member}/{arity}"))
                         })?;
                         continue;
+                    }
+                    if !m.is_static() {
+                        if let Some((_, key, _)) =
+                            inherited_instance_method(program, owner, owner, &member, arity)
+                        {
+                            targets.push(key);
+                            continue;
+                        }
                     }
                     (owner.full_name(), member)
                 }
@@ -1981,7 +2018,7 @@ pub(crate) fn validate_with_receiver(
                     .and_then(|r| r.target_class(&owner.full_name(), &target_owner))
                     .and_then(|name| program.find_class(name))
                     .and_then(|class| {
-                        assembled_instance_method(owner, class, &target_member, arity)
+                        assembled_instance_method(program, owner, class, &target_member, arity)
                     })
                 {
                     targets.push(key);

@@ -543,7 +543,12 @@ impl Admission<'_> {
                 .filter(|_| super::source_ports::declares_bodyless_member(owner, method, arity))
                 .map(|(_, member)| member);
         }
-        super::named_method_for_arity(owner, method, arity).map(|(_, member)| member)
+        super::named_method_for_arity(owner, method, arity)
+            .map(|(_, member)| member)
+            .or_else(|| {
+                super::inherited_instance_method(self.program, self.class, owner, method, arity)
+                    .map(|(_, _, member)| member)
+            })
     }
 
     fn static_primary_method(

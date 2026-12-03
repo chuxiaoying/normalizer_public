@@ -241,7 +241,7 @@ impl<'a> Lowering<'a> {
                     },
                 )
             }
-            J::Ident(name) if name == "this" && self.owner.full_name() == self.entry_owner => {
+            J::Ident(name) if name == "this" && self.public_receiver.is_some() => {
                 if !self.instance {
                     normalizer_feedback::unreachable!(
                         "source parsing rejects this in a static body"
@@ -1491,10 +1491,35 @@ impl<'a> Lowering<'a> {
                 || (self.instance
                     && matches!(target.as_deref(), Some(J::Ident(name)) if name == "this")) =>
             {
-                let owner = self.owner;
                 let selected = self.evidence.call_site_bindings.selected(expression);
-                let (key, chosen) =
-                    crate::admission::method_for_call(owner, method, args.len(), selected)?;
+                let lexical = self.owner;
+                let (declared, key, signature) =
+                    crate::admission::method_for_call(lexical, method, args.len(), selected)
+                        .map(|(key, method)| (lexical, key, method))
+                        .or_else(|| {
+                            self.instance
+                                .then(|| {
+                                    crate::admission::inherited_instance_method(
+                                        self.program, lexical, lexical, method, args.len(),
+                                    )
+                                })
+                                .flatten()
+                        })?;
+                let (owner, key, chosen) = if self.instance
+                    && !signature.is_static()
+                    && declared.full_name() != self.entry_owner
+                {
+                    let actual = self.program.find_class(&self.entry_owner)?;
+                    let key = crate::admission::selected_class_method(
+                        self.program, actual, declared, signature,
+                    )?;
+                    let (owner, _) = key.rsplit_once('.')?;
+                    let owner = self.program.find_class(owner)?;
+                    let chosen = crate::admission::method_for_key(owner, &key)?;
+                    (owner, key, chosen)
+                } else {
+                    (declared, key, signature)
+                };
                 let mut args = args
                     .iter()
                     .zip(chosen.params())
@@ -1522,9 +1547,21 @@ impl<'a> Lowering<'a> {
                         },
                     ));
                 }
-                let returns = self.function(chosen, &key)?;
+                let source = if std::ptr::eq(owner, self.owner) {
+                    self.source
+                } else {
+                    Path::new(owner.source_file())
+                        .strip_prefix(self.root)
+                        .ok()?
+                        .to_str()?
+                };
+                let prior_owner = std::mem::replace(&mut self.owner, owner);
+                let prior_source = std::mem::replace(&mut self.source, source);
+                let returns = self.function(chosen, &key);
+                self.owner = prior_owner;
+                self.source = prior_source;
                 (
-                    returns,
+                    returns?,
                     Node::Invoke {
                         function: key,
                         args,

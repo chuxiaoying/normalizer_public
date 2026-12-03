@@ -1034,19 +1034,25 @@ impl<'a> Lowering<'a> {
         } else {
             actual
         };
-        let (source_key, signature) = if let Some(key) = selected {
+        let (declared, source_key, signature) = if let Some(key) = selected {
             // The key is derived from this very name and arity, so the
             // selected method always matches the call site.
             let method = crate::admission::method_for_key(lexical, &key)?;
-            (key, method)
+            (lexical, key, method)
         } else {
-            crate::admission::named_method_for_arity(lexical, name, args.len())?
+            crate::admission::named_method_for_arity(lexical, name, args.len())
+                .map(|(key, method)| (lexical, key, method))
+                .or_else(|| {
+                    crate::admission::inherited_instance_method(
+                        self.program, self.owner, lexical, name, args.len(),
+                    )
+                })?
         };
-        let (owner, key, method) = if std::ptr::eq(lexical, actual) {
+        let (owner, key, method) = if std::ptr::eq(declared, actual) {
             (actual, source_key, signature)
         } else {
             let key =
-                crate::admission::selected_class_method(self.program, actual, lexical, signature)?;
+                crate::admission::selected_class_method(self.program, actual, declared, signature)?;
             let (owner, _) = key.rsplit_once('.')?;
             let owner = self.program.find_class(owner)?;
             let method = crate::admission::method_for_key(owner, &key)?;
