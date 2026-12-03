@@ -16,4 +16,4 @@ expected:
       blockedBackup: { position: 3, type: bool }
   R: '-1'
   throws:
-    - { type: java.lang.IllegalArgumentException, when: 'blockedPrimary AND primary OR blockedBackup AND NOT (primary)' }
+    - { type: java.lang.IllegalArgumentException, when: 'blockedPrimary == (primary OR blockedBackup == blockedPrimary)' }

@@ -304,9 +304,9 @@ fn truth_table(
     Some((vars, all, active))
 }
 
-pub(super) fn is_impossible_closed_guard(value: &Expr) -> bool {
-    truth_table(BTreeSet::new(), Some(value), None)
-        .is_some_and(|(_, _, active)| active.is_zero())
+pub(super) fn canonical_closed_guard(value: &Expr) -> Option<Expr> {
+    let (vars, all, active) = truth_table(BTreeSet::new(), Some(value), None)?;
+    Guards::new(&crate::DefaultSortContext, all.clone(), vars).guard(&all, &active)
 }
 
 /// Evaluate a complete CASE whose guards and results contain only pure,

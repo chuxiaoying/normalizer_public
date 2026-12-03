@@ -11,4 +11,4 @@ expected:
   throws:
     - type: java.lang.IllegalArgumentException
       payload: '"approval required"'
-      when: expedited AND NOT (approved)
+      when: approved != (approved OR expedited)

@@ -10,10 +10,10 @@ expected:
       urgent: {position: 2, type: bool}
   R: |-
     CASE
-      WHEN manual != (manual AND verified) THEN 7
-      WHEN manual AND urgent THEN 9
+      WHEN manual AND verified THEN 9
+      WHEN manual THEN 7
       ELSE 3
     END
   throws:
     - type: MissingQuota
-      when: manual AND verified AND NOT (urgent)
+      when: urgent != (urgent OR manual AND verified)

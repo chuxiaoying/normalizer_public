@@ -34,11 +34,7 @@ pub(crate) mod integer_ranges;
 pub fn canonical_terminal_guard(value: Expr) -> Expr {
     let value = normalize(value);
     let value = run_with_budget(|| {
-        Ok(if boolean_domains::is_impossible_closed_guard(&value) {
-            crate::builder::lit_bool(false)
-        } else {
-            value.clone()
-        })
+        Ok(boolean_domains::canonical_closed_guard(&value).unwrap_or_else(|| value.clone()))
     })
     .unwrap_or(value);
     crate::domains::completion::factor_terminal_tag_guard(&value).unwrap_or(value)

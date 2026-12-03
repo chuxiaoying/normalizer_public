@@ -18,7 +18,7 @@ expected:
     - write: {target: counter.count, value: '2', when: NOT (first)}
     - write: {target: counter.count, value: '3', when: NOT (first) AND NOT (second)}
   throws:
-    - when: second AND NOT (first)
+    - when: first != (first OR second)
       payload: '"pause"'
     - when: first
       payload: '"stop"'

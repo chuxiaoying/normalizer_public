@@ -21,4 +21,4 @@ expected:
       value: '1'
   throws:
   - type: java.lang.IllegalArgumentException
-    when: fail AND NOT (recover)
+    when: fail != (fail AND recover)

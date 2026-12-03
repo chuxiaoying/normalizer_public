@@ -749,6 +749,7 @@ pub(super) fn observations(
                 tagged_disjoint
                     || math::normalize(b::and(left_guard.clone(), right_guard.clone())).as_bool()
                         == Some(false)
+                    || b::total_boolean_inputs_imply(left_guard, &b::not(right_guard.clone()))
             })
         });
     if reorderable {
