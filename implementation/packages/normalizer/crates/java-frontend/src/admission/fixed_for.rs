@@ -733,6 +733,7 @@ impl<'a> FixedFieldFor<'a> {
                 B::Le => B::Ge,
                 B::Gt => B::Lt,
                 B::Ge => B::Le,
+                B::Ne => B::Ne,
                 _ => return None,
             };
             (right.as_ref(), swap, literal(left)?)
@@ -781,8 +782,19 @@ impl<'a> FixedFieldFor<'a> {
             }
         }
         let count = if tested == member {
-            let inclusive = comparison_includes_bound(op, step)?;
-            Some(literal_iterations(start, end, step, inclusive))
+            if op == B::Ne {
+                // A disequality loop exits only when its native stride can
+                // land exactly on the tested value.
+                let distance = end - start;
+                let count = distance / step;
+                if distance % step != 0 || count < 0 {
+                    return None;
+                }
+                Some(count)
+            } else {
+                let inclusive = comparison_includes_bound(op, step)?;
+                Some(literal_iterations(start, end, step, inclusive))
+            }
         } else {
             progress.as_ref()?;
             None
@@ -790,6 +802,11 @@ impl<'a> FixedFieldFor<'a> {
         Some(Self {
             initial_target: target, initial_value: value, receivers, field: member, step, count, progress,
         })
+    }
+
+    pub fn uses_this(&self) -> bool {
+        self.count.is_some()
+            && self.receivers.iter().all(|root| matches!(root, E::Ident(name) if name == "this"))
     }
 
     pub fn fits_header_range(&self, cursor: &JavaType) -> bool {

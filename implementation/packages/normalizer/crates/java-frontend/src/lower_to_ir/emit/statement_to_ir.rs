@@ -1175,50 +1175,62 @@ impl Lowering<'_> {
                         .as_ref()
                         .expect_invariant("the fixed field loop proof checked the comparison");
                     let condition = self.expression(condition_source, scope)?.1;
-                    let [start_root, test_root, update_root] = proof.receivers;
-                    let start_receiver = self.expression(start_root, scope)?.1;
-                    let test_receiver = self.expression(test_root, scope)?.1;
-                    let update_receiver = self.expression(update_root, scope)?.1;
-                    let mut setup = if let Some(progress_root) = proof.progress_receiver() {
-                        let progress_receiver = self.expression(progress_root, scope)?.1;
-                        vec![
-                            Action::RequirePrivateAlias {
-                                references: vec![start_receiver.clone(), update_receiver.clone()],
-                            },
-                            Action::RequirePrivateAlias {
-                                references: vec![test_receiver, progress_receiver],
-                            },
-                        ]
-                    } else {
-                        vec![Action::RequirePrivateAlias {
-                            references: vec![start_receiver.clone(), test_receiver, update_receiver.clone()],
-                        }]
+                    let stride = Self::constant(
+                        Domain::Integer,
+                        b::lit_int(i64::try_from(proof.step).expect_invariant(
+                            "the induction proof checked the signed stride",
+                        )),
+                    ).1;
+                    let increment = |current| Node::Add {
+                        left: Box::new(current),
+                        right: Box::new(stride.clone()),
                     };
-                    setup.push(Action::StoreObjectField {
-                        object: start_receiver,
-                        field: proof.field.into(),
-                        value: initial,
-                    });
-                    let update = vec![Action::StoreObjectField {
-                        object: update_receiver.clone(),
-                        field: proof.field.into(),
-                        value: Node::Add {
-                            left: Box::new(Node::ObjectField {
+                    let (setup, update) = if proof.uses_this() {
+                        let field = self.entry_field(proof.initial_target, scope)?;
+                        let target = vec![field];
+                        (
+                            vec![Action::WriteState { target: target.clone(), value: initial }],
+                            vec![Action::WriteState {
+                                target: target.clone(),
+                                value: increment(Node::ReadState { path: target }),
+                            }],
+                        )
+                    } else {
+                        let [start_root, test_root, update_root] = proof.receivers;
+                        let start_receiver = self.expression(start_root, scope)?.1;
+                        let test_receiver = self.expression(test_root, scope)?.1;
+                        let update_receiver = self.expression(update_root, scope)?.1;
+                        let mut setup = if let Some(progress_root) = proof.progress_receiver() {
+                            let progress_receiver = self.expression(progress_root, scope)?.1;
+                            vec![
+                                Action::RequirePrivateAlias {
+                                    references: vec![start_receiver.clone(), update_receiver.clone()],
+                                },
+                                Action::RequirePrivateAlias {
+                                    references: vec![test_receiver, progress_receiver],
+                                },
+                            ]
+                        } else {
+                            vec![Action::RequirePrivateAlias {
+                                references: vec![start_receiver.clone(), test_receiver, update_receiver.clone()],
+                            }]
+                        };
+                        setup.push(Action::StoreObjectField {
+                            object: start_receiver,
+                            field: proof.field.into(),
+                            value: initial,
+                        });
+                        let update = vec![Action::StoreObjectField {
+                            object: update_receiver.clone(),
+                            field: proof.field.into(),
+                            value: increment(Node::ObjectField {
                                 object: Box::new(update_receiver),
                                 field: proof.field.into(),
                                 returns: Ty::Integer,
                             }),
-                            right: Box::new(
-                                Self::constant(
-                                    Domain::Integer,
-                                    b::lit_int(i64::try_from(proof.step).expect_invariant(
-                                        "the induction proof checked the signed stride",
-                                    )),
-                                )
-                                .1,
-                            ),
-                        },
-                    }];
+                        }];
+                        (setup, update)
+                    };
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
                     let action = if let Some(count) = proof.count {
                         Action::BoundedLoop {

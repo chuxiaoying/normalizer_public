@@ -3295,6 +3295,40 @@ fn an_inner_zero_trip_loop_keeps_its_outer_counter_write() {
 }
 
 #[test]
+fn entry_state_induction_keeps_the_native_read_and_each_source_write() {
+    let lowered = lower_at(
+        "import normalizer.intrinsics.N;
+         class Entry {
+             @N.EntryState int a;
+             static final Entry INSTANCE = new Entry();
+             int run() {
+                 int total = 0;
+                 for (this.a = 0; 10 != this.a; this.a = this.a + 1) total += 1;
+                 return total;
+             }
+         }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    ).expect("Java must deliver the entry-state loop");
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source entry frame");
+    };
+    let [_, Action::BoundedLoop { max_iterations: 10, setup, condition, update, body, .. }, _] =
+        steps.as_slice() else {
+        panic!("expected the bounded induction on entry state");
+    };
+    assert!(matches!(setup.as_slice(), [Action::WriteState { target, value: Node::Const(_) }]
+        if target.as_slice() == ["a"]));
+    assert!(matches!(condition, Node::Not { value }
+        if matches!(value.as_ref(), Node::Eq { right, .. }
+            if matches!(right.as_ref(), Node::ReadState { path } if path.as_slice() == ["a"]))));
+    assert!(matches!(update.as_slice(), [
+        Action::WriteState { target, value: Node::Add { left, .. } }
+    ] if target.as_slice() == ["a"]
+        && matches!(left.as_ref(), Node::ReadState { path } if path.as_slice() == ["a"])));
+    assert!(matches!(body.as_slice(), [Action::AssignLocal { name, .. }] if name == "total"));
+}
+
+#[test]
 fn field_induction_keeps_the_final_holder_link_at_each_access() {
     let lowered = lower(
         "class Counter { int position; }

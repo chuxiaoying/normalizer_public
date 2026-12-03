@@ -2631,6 +2631,21 @@ impl Admission<'_> {
                             self.call_sites.borrow_mut().field_progress_limits.insert(
                                 super::CallSiteBindings::site(statement), limits,
                             );
+                        } else if header.uses_this() {
+                            let valid_state = self.closed_receiver
+                                && !self.method.is_constructor()
+                                && !self.method.is_static()
+                                && self.class.fields().iter().any(|field| {
+                                    field.name() == header.field && super::entry_state(self.class, field)
+                                        && header.fits_header_range(field.java_type())
+                                });
+                            if !valid_state || !body.iter().all(|statement| {
+                                matches!(statement, S::Assign { target: E::Ident(name), .. }
+                                    if scope.contains_key(name))
+                            }) {
+                                return Err(self.diagnostic("NORM-LOOP",
+                                    "the counted receiver field needs declared entry state, a native range without wrap, and a local-only body"));
+                            }
                         } else {
                             let valid_slot = same_slot(start, test, header.field)
                                 .zip(same_slot(start, update, header.field))
