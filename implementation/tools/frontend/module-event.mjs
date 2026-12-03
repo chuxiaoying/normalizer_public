@@ -631,6 +631,13 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         }
         function stateWrite(receiver) {
           receiver = unwrapParens(receiver);
+          if (ts.isConditionalExpression(receiver)
+              && scalarDomain(checker.getTypeAtLocation(receiver.condition)) === 'bool') {
+            // The branch selects the receiver before either arm reads the
+            // prior value or evaluates the assignment's RHS.
+            return [{op: 'branch', condition: lowerValue(receiver.condition, scope),
+              yes: stateWrite(receiver.whenTrue), no: stateWrite(receiver.whenFalse)}];
+          }
           if (!ts.isIdentifier(receiver) || !stateDeclarations.has(receiver.text) ||
               symbol(receiver) !== stateDeclarations.get(receiver.text)) {
             fail('write has no bound @N entryState root: ' + receiver.getText());

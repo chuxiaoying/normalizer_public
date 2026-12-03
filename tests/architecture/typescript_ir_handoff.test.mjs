@@ -987,6 +987,30 @@ test('event destructuring keeps even unused literal fields before the extracted 
   assert.deepEqual(write, {op: 'write_state', target: ['state', 'count'], value: {op: 'var', name: 'count'}});
 });
 
+test('a conditional state receiver selects its own old value before the compound write', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    /** @N entryState */
+    const draft = { ready: false, units: 0 };
+    /** @N entryState */
+    const reserve = { units: 0 };
+    export function run(input: number): void {
+      (draft.ready ? draft : reserve).units += input;
+      draft.ready = false;
+    }
+  `);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const [select, finish] = ir.functions[entry].body.steps;
+  assert.deepEqual(select.condition, {op: 'source.state_value', path: ['draft', 'ready']});
+  for (const [arm, root] of [[select.yes, 'draft'], [select.no, 'reserve']]) {
+    const [write] = arm;
+    assert.deepEqual(write.target, [root, 'units']);
+    assert.deepEqual(write.value.left, {op: 'source.state_value', path: [root, 'units']});
+    assert.deepEqual(write.value.right, {op: 'var', name: 'input'});
+  }
+  assert.deepEqual(finish.target, ['draft', 'ready']);
+});
+
 test('a returned closure keeps separate capture and invocation slots in the optional call', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function select(seed: number): ((arg: number) => number) | null {
