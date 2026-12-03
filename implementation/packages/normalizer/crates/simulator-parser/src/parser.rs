@@ -15,6 +15,7 @@ pub enum ParseError {
         line: usize,
         col: usize,
         msg: String,
+        receiver_write: bool,
     },
 }
 
@@ -26,6 +27,7 @@ impl std::fmt::Display for ParseError {
                 line,
                 col,
                 msg,
+                ..
             } => {
                 write!(f, "[PARSE] {}:{}:{}: {}", file, line, col, msg)
             }
@@ -34,6 +36,12 @@ impl std::fmt::Display for ParseError {
 }
 
 impl std::error::Error for ParseError {}
+
+impl ParseError {
+    pub fn is_receiver_write(&self) -> bool {
+        matches!(self, Self::Syntax { receiver_write: true, .. })
+    }
+}
 
 /// 解析一个 Java 源码文件，返回包含类定义的 JavaProgram。
 pub fn parse(source: &str, file_hint: &str) -> Result<JavaProgram, ParseError> {
@@ -51,8 +59,8 @@ pub fn parse(source: &str, file_hint: &str) -> Result<JavaProgram, ParseError> {
         .map_or(parsed, Err)
         .map_err(|error| {
             let Some(t) = &translated else { return error };
-            let ParseError::Syntax { line, col, msg, .. } = error;
-            Parser::new(source, file_hint).err_at(t.raw_offset(line, col), &msg)
+            let ParseError::Syntax { line, col, msg, receiver_write, .. } = error;
+            Parser::new(source, file_hint).error_at(t.raw_offset(line, col), &msg, receiver_write)
         })?;
     flatten_inner_classes(&mut prog);
     Ok(prog)
@@ -128,12 +136,21 @@ impl<'a> Parser<'a> {
     }
 
     pub(crate) fn err_at(&self, offset: usize, msg: &str) -> ParseError {
+        self.error_at(offset, msg, false)
+    }
+
+    pub(crate) fn receiver_write_error(&self, offset: usize) -> ParseError {
+        self.error_at(offset, "this is a receiver value and cannot be assigned or updated", true)
+    }
+
+    fn error_at(&self, offset: usize, msg: &str, receiver_write: bool) -> ParseError {
         let (line, col) = self.location(offset);
         ParseError::Syntax {
             file: self.file.clone(),
             line,
             col,
             msg: msg.to_string(),
+            receiver_write,
         }
     }
 
@@ -149,6 +166,7 @@ impl<'a> Parser<'a> {
             line,
             col,
             msg,
+            receiver_write,
         } = error;
         let (start_line, start_col) = self.location(offset);
         ParseError::Syntax {
@@ -156,6 +174,7 @@ impl<'a> Parser<'a> {
             line: start_line + line - 1,
             col: if line == 1 { start_col + col - 1 } else { col },
             msg,
+            receiver_write,
         }
     }
 

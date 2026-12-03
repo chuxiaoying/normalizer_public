@@ -1063,9 +1063,12 @@ impl<'a> Parser<'a> {
 
     /// 赋值表达式 `target = value`（右结合，优先级低于三元）。
     fn parse_assignment(&mut self) -> Result<JavaExpr, ParseError> {
+        self.skip_ws();
+        let target_at = self.pos;
         let target = self.parse_ternary()?;
         self.skip_ws();
         if self.peek() == Some(b'=') {
+            self.check_receiver_write(&target, target_at)?;
             self.pos += 1;
             let value = self.parse_assignment()?;
             return Ok(JavaExpr::Assign {
@@ -1075,6 +1078,7 @@ impl<'a> Parser<'a> {
             });
         }
         if let Some(op) = self.try_compound_assign_op() {
+            self.check_receiver_write(&target, target_at)?;
             if matches!(
                 op,
                 JavaBinOp::EagerAnd | JavaBinOp::EagerOr | JavaBinOp::EagerXor
@@ -1097,6 +1101,13 @@ impl<'a> Parser<'a> {
             });
         }
         Ok(target)
+    }
+
+    fn check_receiver_write(&self, target: &JavaExpr, at: usize) -> Result<(), ParseError> {
+        if matches!(target, JavaExpr::Ident(name) if name == "this") {
+            return Err(self.receiver_write_error(at));
+        }
+        Ok(())
     }
 
     /// 三元 `c ? a : b`（右结合）。
@@ -1244,7 +1255,10 @@ impl<'a> Parser<'a> {
         // 前置 ++ / --
         if self.starts_with("++") {
             self.pos += 2;
+            self.skip_ws();
+            let target_at = self.pos;
             let inner = self.parse_unary()?;
+            self.check_receiver_write(&inner, target_at)?;
             return Ok(JavaExpr::UnaryOp {
                 op: JavaUnaryOp::PreInc,
                 operand: Box::new(inner),
@@ -1252,7 +1266,10 @@ impl<'a> Parser<'a> {
         }
         if self.starts_with("--") {
             self.pos += 2;
+            self.skip_ws();
+            let target_at = self.pos;
             let inner = self.parse_unary()?;
+            self.check_receiver_write(&inner, target_at)?;
             return Ok(JavaExpr::UnaryOp {
                 op: JavaUnaryOp::PreDec,
                 operand: Box::new(inner),
@@ -1425,6 +1442,8 @@ impl<'a> Parser<'a> {
 
     /// 后缀链：`.field` / `.method(args)` / `[idx]` / `++` / `--`。
     fn parse_postfix(&mut self) -> Result<JavaExpr, ParseError> {
+        self.skip_ws();
+        let target_at = self.pos;
         let mut expr = self.parse_primary()?;
         loop {
             self.skip_ws();
@@ -1461,12 +1480,14 @@ impl<'a> Parser<'a> {
                 }
                 _ => {
                     if self.starts_with("++") {
+                        self.check_receiver_write(&expr, target_at)?;
                         self.pos += 2;
                         expr = JavaExpr::UnaryOp {
                             op: JavaUnaryOp::PostInc,
                             operand: Box::new(expr),
                         };
                     } else if self.starts_with("--") {
+                        self.check_receiver_write(&expr, target_at)?;
                         self.pos += 2;
                         expr = JavaExpr::UnaryOp {
                             op: JavaUnaryOp::PostDec,
