@@ -119,15 +119,19 @@ fn counter_type(ty: &JavaType, initial: &E) -> Option<CounterWidth> {
     native_literal_width(initial)
 }
 
-fn fixed_counter_type(ty: &JavaType, initial: &E) -> Option<CounterWidth> {
+fn declared_counter_width(ty: &JavaType) -> Option<CounterWidth> {
     use super::IntegralSource;
-    let storage = match super::integral_source(ty) {
-        Some(IntegralSource::Byte) => NarrowIntegerStorage::SignedByte,
-        Some(IntegralSource::Short) => NarrowIntegerStorage::SignedShort,
-        Some(IntegralSource::Char) => NarrowIntegerStorage::UnsignedChar,
-        _ => return counter_type(ty, initial),
-    };
-    Some(CounterWidth::Narrow(storage))
+    Some(match super::integral_source(ty)? {
+        IntegralSource::Byte => CounterWidth::Narrow(NarrowIntegerStorage::SignedByte),
+        IntegralSource::Short => CounterWidth::Narrow(NarrowIntegerStorage::SignedShort),
+        IntegralSource::Char => CounterWidth::Narrow(NarrowIntegerStorage::UnsignedChar),
+        IntegralSource::Int => CounterWidth::Int,
+        IntegralSource::Long => CounterWidth::Long,
+    })
+}
+
+fn fixed_counter_type(ty: &JavaType, initial: &E) -> Option<CounterWidth> {
+    declared_counter_width(ty).or_else(|| counter_type(ty, initial))
 }
 
 fn declares_counter(statement: &S) -> Option<(&str, &JavaType, &E)> {
@@ -673,6 +677,75 @@ impl<'a> FixedFieldFor<'a> {
             field: member,
             step,
             count,
+        })
+    }
+}
+
+/// Repeated writes of one value to a private local can use a single
+/// guarded write if neither the test nor its Boolean guard changes.
+pub(crate) struct RepeatedLocalWrite<'a> {
+    pub bound: &'a str,
+    pub flag: &'a str,
+    pub target: &'a str,
+    pub initial: i64,
+    pub ascending: bool,
+    pub store: &'a S,
+    width: CounterWidth,
+}
+
+impl<'a> RepeatedLocalWrite<'a> {
+    pub fn from_for(statement: &'a S) -> Option<Self> {
+        let S::For { init, cond, update, body } = statement else { return None };
+        let (counter, ty, initial) = declares_counter(init.as_deref()?)?;
+        let width = fixed_counter_type(ty, initial)?;
+        let initial = literal(initial)?;
+        if !width.contains(initial) {
+            return None;
+        }
+        let (E::Ident(bound), step @ (-1 | 1), false) =
+            induction(counter, cond.as_ref(), update.as_ref())? else { return None };
+        if bound == counter {
+            return None;
+        }
+        let [S::If { cond: guard, then_block, else_block: None }] = body.as_slice() else {
+            return None;
+        };
+        let [store @ S::Assign { target: E::Ident(target), value, is_compound: false }] =
+            then_block.as_slice() else { return None };
+        if target == counter || target == bound
+            || !(literal(value).is_some() || matches!(value, E::Lit(simulator_parser::JavaLit::Bool(_))))
+        {
+            return None;
+        }
+        let test_must_hold = |test: &E| {
+            let expected = if step > 0 { B::Lt } else { B::Gt };
+            matches!(counter_comparison(counter, test),
+                Some((E::Ident(limit), op)) if limit == bound && op == expected)
+        };
+        let flag = match guard {
+            E::Ident(flag) => flag,
+            E::BinOp { op: B::And, left, right } if test_must_hold(left) => {
+                let E::Ident(flag) = right.as_ref() else { return None };
+                flag
+            }
+            E::BinOp { op: B::And, left, right } if test_must_hold(right) => {
+                let E::Ident(flag) = left.as_ref() else { return None };
+                flag
+            }
+            _ => return None,
+        };
+        if flag == target || flag == counter {
+            return None;
+        }
+        Some(Self {
+            bound, flag, target, initial: initial.try_into().ok()?, ascending: step > 0, store, width,
+        })
+    }
+
+    pub fn accepts_bound_type(&self, bound: &JavaType) -> bool {
+        declared_counter_width(bound).is_some_and(|width| {
+            let (min, max) = width.bounds();
+            self.width.contains(min) && self.width.contains(max)
         })
     }
 }

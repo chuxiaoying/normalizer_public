@@ -1219,6 +1219,28 @@ impl Lowering<'_> {
                     )
                 }
                 S::For { .. }
+                    if crate::admission::fixed_for::RepeatedLocalWrite::from_for(statement).is_some() =>
+                {
+                    let proof = crate::admission::fixed_for::RepeatedLocalWrite::from_for(statement)?;
+                    let start = Box::new(Self::constant(Domain::Integer, b::lit_int(proof.initial)).1);
+                    let bound = Box::new(Node::Var { name: proof.bound.into() });
+                    let condition = if proof.ascending {
+                        Node::Lt { left: start, right: bound }
+                    } else {
+                        Node::Gt { left: start, right: bound }
+                    };
+                    let (body, _) = self.statements(
+                        std::slice::from_ref(proof.store), &mut scope.clone(), returns, key,
+                    )?;
+                    (Action::Guarded {
+                        condition: Node::And {
+                            left: Box::new(condition),
+                            right: Box::new(Node::Var { name: proof.flag.into() }),
+                        },
+                        body,
+                    }, false)
+                }
+                S::For { .. }
                     if crate::admission::fixed_for::RectangularCounter::from_for(statement)
                         .is_some() =>
                 {

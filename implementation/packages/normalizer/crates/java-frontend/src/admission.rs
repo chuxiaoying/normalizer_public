@@ -2142,6 +2142,7 @@ fn statements(
                 | normalizer_ir::local::LocalIr::MemberChoice { .. },
             ) => {}
             S::For { .. } if fixed_for::RectangularCounter::from_for(stmt).is_some() => {}
+            S::For { .. } if fixed_for::RepeatedLocalWrite::from_for(stmt).is_some() => {}
             S::For {
                 init,
                 cond,

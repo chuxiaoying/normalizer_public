@@ -2583,6 +2583,18 @@ impl Admission<'_> {
                     } else {
                         self.block(std::slice::from_ref(init.as_ref()), &mut loop_scope)?;
                     }
+                    if let Some(proof) = super::fixed_for::RepeatedLocalWrite::from_for(statement) {
+                        let valid_bound = scope.get(proof.bound).is_some_and(|binding| {
+                            binding.initialized_local && proof.accepts_bound_type(&binding.ty)
+                        });
+                        let valid_flag = scope.get(proof.flag).is_some_and(|binding| {
+                            binding.initialized_local && Kind::declared(&binding.ty) == Kind::Bool
+                        });
+                        if !valid_bound || !valid_flag || !scope.contains_key(proof.target) {
+                            return Err(self.diagnostic("NORM-LOOP",
+                                "the repeated write requires a native integer bound and stable Boolean and destination locals"));
+                        }
+                    }
                     if super::fixed_for::BoundedControlFor::from_header(
                         Some(init.as_ref()), cond.as_ref(), Some(update), body,
                     ).is_some() {
