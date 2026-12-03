@@ -237,11 +237,11 @@ fn a_static_field_declared_as_an_interface_keeps_its_assembled_receiver() {
         let Node::InvokeObject { function, args } = &graph.functions[&graph.entry].body else {
             panic!("expected to invoke the method using the assembled object");
         };
-        assert_eq!(function, target);
+        assert!(function.ends_with(target));
         assert!(matches!(args.as_slice(),
             [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
             if identity == "src/Entry.java#Registry.INSTANCE" && nominal == "Standard" && name == "value"));
-        assert!(matches!(graph.functions[target].body, Node::Add { .. }));
+        assert!(matches!(graph.functions[function].body, Node::Add { .. }));
 
         let wrong_member = source.replace("INSTANCE.read(", "INSTANCE.implementationOnly(");
         let Err(error) = lower_at(&wrong_member, "src/Entry.java#Entry.run") else {
@@ -258,10 +258,13 @@ fn a_static_call_keeps_the_body_bound_through_an_interface_field() {
          interface Globals { Helper ENTRY = new Helper(); }
          class Entry { static int run(int input) { return Globals.ENTRY.bump(input); } }",
     );
-    assert!(matches!(&lowered.functions[&lowered.entry].body, Node::Invoke { function, args }
-        if function == "Helper.bump"
-            && matches!(args.as_slice(), [Node::Var { name }] if name == "input")));
-    assert!(matches!(lowered.functions["Helper.bump"].body, Node::Add { .. }));
+    let Node::InvokeObject { function, args } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a call on the object held in the interface field");
+    };
+    assert!(function.ends_with(":Helper.bump"));
+    assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+        if identity == "src/Entry.java#Globals.ENTRY" && nominal == "Helper" && name == "input"));
+    assert!(matches!(lowered.functions[function].body, Node::Add { .. }));
 }
 
 #[test]
@@ -289,20 +292,89 @@ fn a_static_wrapper_retains_the_identity_returned_by_its_assembled_helper() {
          }
          class Entry { static int run(int units) { return Tariff.RETAIL.quote(units); } }",
     );
-    let is_retail = |node: &Node| {
-        matches!(node, Node::AssemblyReference { identity, nominal }
-            if identity == "src/Entry.java#Tariff.RETAIL" && nominal == "Tariff")
+    let Node::InvokeObject { function: quote, args } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the outer call to acquire its assembled receiver");
     };
-    assert!(is_retail(&lowered.functions["Tariff.selected"].body));
-    let Node::If { cond, .. } = &lowered.functions["Tariff.quote"].body else {
+    assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+        if identity == "src/Entry.java#Tariff.RETAIL" && nominal == "Tariff" && name == "units"));
+    let Node::If { cond, .. } = &lowered.functions[quote].body else {
         panic!("expected the original identity-dependent conditional");
     };
     let Node::LocalReferenceEqual { left, right, different: false } = cond.as_ref() else {
         panic!("expected the original test of object identity");
     };
-    assert!(matches!(left.as_ref(), Node::Invoke { function, args }
-        if function == "Tariff.selected" && args.is_empty()));
-    assert!(is_retail(right.as_ref()));
+    let Node::InvokeObject { function: selected, args } = left.as_ref() else {
+        panic!("expected the helper call to pass on the acquired receiver");
+    };
+    assert!(selected.ends_with(":Tariff.selected"));
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "this"));
+    assert!(matches!(&lowered.functions[selected].body, Node::Var { name } if name == "this"));
+    assert!(matches!(right.as_ref(), Node::Var { name } if name == "this"));
+}
+
+#[test]
+fn two_assembled_fields_keep_their_receiver_and_method_at_each_call() {
+    let lowered = lower(
+        "class PortA { int f(int x) { return x; } }
+         class PortB { int g(int x) { return x; } }
+         class Entry {
+             static final PortA A = new PortA();
+             static final PortB B = new PortB();
+             static int run(int x) { return A.f(x) + B.g(x); }
+         }",
+    );
+    let Node::Add { left, right } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the two calls in source operand order");
+    };
+    for (node, field, class, target) in [
+        (left, "A", "PortA", "PortA.f"),
+        (right, "B", "PortB", "PortB.g"),
+    ] {
+        let Node::InvokeObject { function, args } = node.as_ref() else {
+            panic!("expected {field} to be passed as the instance receiver");
+        };
+        assert!(function.ends_with(target));
+        assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+            if identity == &format!("src/Entry.java#Entry.{field}") && nominal == class && name == "x"));
+        assert!(matches!(&lowered.functions[function].body, Node::Var { name } if name == "x"));
+    }
+}
+
+#[test]
+fn two_instances_using_one_port_declaration_keep_separate_bound_endpoints() {
+    let lowered = lower(
+        "import normalizer.intrinsics.N;
+         class Probe { native int read(int input); }
+         class Entry {
+             static final Entry A = new Entry(new Probe());
+             static final Entry B = new Entry(new Probe());
+             @N.External private final Probe probe;
+             Entry(Probe probe) { this.probe = probe; }
+             int sample(int input) { return probe.read(input); }
+             static int run() { return A.sample(1) + B.sample(2); }
+         }",
+    );
+    let Node::Add { left, right } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected both source invocations as add operands");
+    };
+    let mut contracts = Vec::new();
+    for (operand, endpoint) in [
+        (left, "src/Entry.java#Entry.A.probe.read"),
+        (right, "src/Entry.java#Entry.B.probe.read"),
+    ] {
+        let Node::InvokeObject { function, .. } = operand.as_ref() else {
+            panic!("expected to invoke the assembled object's method");
+        };
+        let Node::ExternalCall { contract, endpoint: actual, .. } =
+            &lowered.functions[function].body
+        else {
+            panic!("expected the original external call in the callee body");
+        };
+        assert_eq!(actual, endpoint);
+        assert!(lowered.ports.contains_key(contract));
+        contracts.push(contract);
+    }
+    assert_ne!(contracts[0], contracts[1]);
 }
 
 #[test]
@@ -450,14 +522,16 @@ fn a_later_local_only_shadows_the_enclosing_static_receiver_after_its_declaratio
     let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
         panic!("expected the original local declarations");
     };
-    let [Action::Let { value: Node::Invoke { function: before, .. }, .. },
+    let [Action::Let { value: Node::InvokeObject { function: before, args: static_args }, .. },
          Action::Let { name, value: Node::NewObject { nominal, .. } },
          Action::Let { value: Node::InvokeObject { function: after, args }, .. },
          Action::Return { .. }] = steps.as_slice()
     else {
         panic!("expected both calls and the local allocation between them: {steps:?}");
     };
-    assert_eq!(before, "Worker.adjust");
+    assert!(before.ends_with(":Worker.adjust"));
+    assert!(matches!(static_args.as_slice(), [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+        if identity == "src/Entry.java#Outer.primary" && nominal == "Worker" && name == "value"));
     assert_eq!(name, "primary");
     assert_eq!(nominal, "Alternate");
     assert_eq!(after, "owned:Alternate:Alternate.adjust");

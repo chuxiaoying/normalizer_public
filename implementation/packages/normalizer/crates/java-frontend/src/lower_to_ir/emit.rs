@@ -210,7 +210,6 @@ struct Lowering<'a> {
     public_receiver: Option<String>,
     used_ports: BTreeMap<String, PortUse>,
     wrapper_receiver: Option<String>,
-    in_wrapper_receiver: bool,
     next_pattern: usize,
     source: &'a str,
     root: &'a Path,
@@ -330,7 +329,6 @@ fn lower_graph<'a>(
         public_receiver,
         used_ports: BTreeMap::new(),
         wrapper_receiver: None,
-        in_wrapper_receiver: false,
         next_pattern: 0,
         source,
         root: &entry.project_root,
@@ -596,10 +594,16 @@ impl<'a> Lowering<'a> {
     fn ir_function_key(&self, source_key: &str) -> String {
         if let Some(receiver) = self.receiver_layout {
             let owner = self.program.classes()[receiver.layout()].full_name();
-            match receiver {
+            let key = match receiver {
                 ReceiverLayout::Object(_) => format!("owned:{owner}:{source_key}"),
                 ReceiverLayout::Receipt(_) => format!("receipt:{owner}:{source_key}"),
+            };
+            // A static assembly may bind ports to a particular source field.
+            // Keep equally typed methods on different assemblies distinct.
+            if let Some(identity) = &self.wrapper_receiver {
+                return format!("assembly:{identity}:{key}");
             }
+            key
         } else {
             source_key.to_owned()
         }
@@ -1099,14 +1103,6 @@ impl<'a> Lowering<'a> {
                 .expect_invariant("a source path under the project root is UTF-8"),
             holder.full_name()
         );
-        if self
-            .wrapper_receiver
-            .as_ref()
-            .is_some_and(|prior| prior != &identity)
-        {
-            return None;
-        }
-        self.wrapper_receiver = Some(identity.clone());
         let arguments = args
             .iter()
             .zip(method.params())
@@ -1118,50 +1114,23 @@ impl<'a> Lowering<'a> {
                 )
             })
             .collect::<Option<Vec<_>>>()?;
-        if receiver.declared.is_interface() {
-            let allocated = receiver.allocated;
-            let nominal = allocated.full_name();
-            let index = self
-                .program
-                .classes()
-                .iter()
-                .position(|class| std::ptr::eq(class, allocated))?;
-            let layout = ReceiverLayout::Object(index);
-            let old_public = self.public_receiver.replace(identity.clone());
-            let lowered = self.lower_receiver_callable(layout, &key);
-            self.public_receiver = old_public;
-            let (function, returns) = lowered?;
-            let receiver = Node::AssemblyReference { identity, nominal };
-            let arguments = std::iter::once(receiver).chain(arguments).collect();
-            return Some((returns, layout.invoke(function, arguments)));
-        }
-        let source = Path::new(owner.source_file())
-            .strip_prefix(self.root)
-            .expect_invariant("a source file lives under the project root")
-            .to_str()
-            .expect_invariant("a source path under the project root is UTF-8");
-        let old_owner = std::mem::replace(&mut self.owner, owner);
-        let old_file = std::mem::replace(&mut self.source, source);
-        let old_instance = std::mem::replace(&mut self.instance, true);
-        let old_receiver = self.receiver_layout.take();
-        let old_state = std::mem::take(&mut self.state_domains);
-        let old_public = self.public_receiver.replace(identity);
-        let old_wrapper = std::mem::replace(&mut self.in_wrapper_receiver, true);
-        let returns = self.function(method, &key);
-        self.owner = old_owner;
-        self.source = old_file;
-        self.instance = old_instance;
-        self.receiver_layout = old_receiver;
-        self.state_domains = old_state;
+        let allocated = receiver.allocated;
+        let nominal = allocated.full_name();
+        let index = self
+            .program
+            .classes()
+            .iter()
+            .position(|class| std::ptr::eq(class, allocated))?;
+        let layout = ReceiverLayout::Object(index);
+        let old_public = self.public_receiver.replace(identity.clone());
+        let old_wrapper = self.wrapper_receiver.replace(identity.clone());
+        let lowered = self.lower_receiver_callable(layout, &key);
         self.public_receiver = old_public;
-        self.in_wrapper_receiver = old_wrapper;
-        Some((
-            returns?,
-            Node::Invoke {
-                function: key,
-                args: arguments,
-            },
-        ))
+        self.wrapper_receiver = old_wrapper;
+        let (function, returns) = lowered?;
+        let receiver = Node::AssemblyReference { identity, nominal };
+        let arguments = std::iter::once(receiver).chain(arguments).collect();
+        Some((returns, layout.invoke(function, arguments)))
     }
 
     // Static validation has already proved the initializer's legal type and

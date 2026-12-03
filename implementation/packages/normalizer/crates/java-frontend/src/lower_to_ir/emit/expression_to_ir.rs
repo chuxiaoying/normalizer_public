@@ -211,21 +211,6 @@ impl Lowering<'_> {
                     },
                 )
             }
-            J::Ident(name) if name == "this" && self.in_wrapper_receiver => {
-                let nominal = self.owner.full_name();
-                let idx = self
-                    .program
-                    .classes()
-                    .iter()
-                    .position(|class| class.full_name() == nominal)?;
-                (
-                    Domain::Object(idx),
-                    Node::AssemblyReference {
-                        identity: self.public_receiver.as_ref()?.clone(),
-                        nominal,
-                    },
-                )
-            }
             J::Ident(name) if name == "this" && self.owner.full_name() == self.entry_owner => {
                 if !self.instance {
                     normalizer_feedback::unreachable!(
@@ -1142,6 +1127,14 @@ impl Lowering<'_> {
                 let contract = format!("{}.{field}.{method}", self.owner.full_name());
                 let declared = self.evidence.ports.get(&contract)?;
                 let endpoint = format!("{}.{field}.{method}", self.public_receiver.as_ref()?);
+                let contract = if let Some(assembly) = &self.wrapper_receiver {
+                    let (_, receiver) = assembly
+                        .split_once('#')
+                        .expect_invariant("an assembled receiver includes its qualified source field");
+                    format!("{receiver}.{contract}")
+                } else {
+                    contract
+                };
                 if !self.used_ports.contains_key(&contract) {
                     let (port, record_arguments) = port_binding::contract(self.program, declared)
                         .map_err(|error| {
