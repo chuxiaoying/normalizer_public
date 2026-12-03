@@ -318,6 +318,7 @@ impl<'a> Parser<'a> {
         let mut cases = Vec::new();
         let mut seen = std::collections::BTreeSet::new();
         let mut seen_reference = std::collections::BTreeSet::new();
+        let mut seen_members = std::collections::BTreeSet::new();
         let mut default = None;
         let mut rule_style = None;
         let mut continues = Vec::new();
@@ -326,7 +327,7 @@ impl<'a> Parser<'a> {
             let labels = if self.eat_keyword("case") {
                 let mut group = Vec::new();
                 loop {
-                    group.push(self.parse_switch_label(&mut seen, &mut seen_reference)?);
+                    group.push(self.parse_switch_label(&mut seen, &mut seen_reference, &mut seen_members)?);
                     if !self.eat_char(b',') {
                         break;
                     }
@@ -380,16 +381,18 @@ impl<'a> Parser<'a> {
             continues.push(enters_next);
         }
         if returning_value {
-            let fallback = default.as_ref().ok_or_else(|| self.err(
-                "[JAVA-SWITCH-EXPR] constant-label switch expression must be exhaustive with default"
-            ))?;
+            if default.is_none() && seen_members.is_empty() {
+                return Err(self.err(
+                    "[JAVA-SWITCH-EXPR] constant-label switch expression must be exhaustive with default"
+                ));
+            }
             if continues.last() == Some(&true) {
                 return Err(self.err("[JAVA-SWITCH-EXPR] final group must yield a value or throw"));
             }
             if !cases
                 .iter()
                 .map(|(_, body)| body)
-                .chain(std::iter::once(fallback))
+                .chain(default.iter())
                 .any(|body| matches!(body.last(), Some(JavaStatement::Return(Some(_)))))
             {
                 return Err(self.err("[JAVA-SWITCH-EXPR] switch expression has no result arm"));
@@ -404,6 +407,7 @@ impl<'a> Parser<'a> {
             cases,
             default: default.unwrap_or_default(),
             fall_through,
+            yields_value: returning_value,
         })
     }
 
@@ -411,8 +415,15 @@ impl<'a> Parser<'a> {
         &mut self,
         seen: &mut std::collections::BTreeSet<i32>,
         seen_reference: &mut std::collections::BTreeSet<Option<Vec<u16>>>,
+        seen_members: &mut std::collections::BTreeSet<String>,
     ) -> Result<JavaExpr, ParseError> {
         let expression = self.parse_expression()?;
+        if let JavaExpr::Ident(name) = &expression {
+            if !seen_members.insert(name.clone()) {
+                return Err(self.err("[JAVA-SWITCH] duplicate case label"));
+            }
+            return Ok(expression);
+        }
         let reference = match &expression {
             JavaExpr::Lit(JavaLit::Str(text)) => Some(Some(text.encode_utf16().collect())),
             JavaExpr::Lit(JavaLit::StrUnits(units)) => Some(Some(units.clone())),

@@ -76,9 +76,14 @@ pub struct JavaClass {
     pub(crate) interface_arguments: std::collections::BTreeMap<String, Vec<JavaType>>,
     pub(crate) is_interface: bool,
     pub(crate) is_record: bool,
+    pub(crate) enum_members: Option<Vec<String>>,
 }
 
 impl JavaClass {
+    pub fn enum_members(&self) -> Option<&[String]> {
+        self.enum_members.as_deref()
+    }
+
     pub fn type_parameters(&self) -> &[String] {
         &self.type_parameters
     }
@@ -427,9 +432,9 @@ pub enum JavaStatement {
         selector: JavaExpr,
         cases: Vec<(Vec<JavaExpr>, Vec<JavaStatement>)>,
         default: Vec<JavaStatement>,
-        // For actual colon fall-through, preserve each source group and
-        // the default's lexical position. Independent switches need none.
+        // Colon groups share one lexical block even without a fall-through edge.
         fall_through: Option<SwitchFallThrough>,
+        yields_value: bool,
     },
 
     /// while 循环

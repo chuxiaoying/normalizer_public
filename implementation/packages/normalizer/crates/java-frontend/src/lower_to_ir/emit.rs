@@ -179,6 +179,13 @@ impl Domain {
     }
 }
 
+fn enum_member_reference(owner: &str, name: &str) -> Node {
+    Node::AssemblyReference {
+        identity: format!("{owner}#{name}"),
+        nominal: owner.into(),
+    }
+}
+
 fn unit_return() -> Action {
     Action::Return {
         value: Node::Const(b::lit_null().admit(Ty::Unit)),

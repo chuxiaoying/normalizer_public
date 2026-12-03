@@ -1209,6 +1209,7 @@ pub(crate) struct CallSiteBindings {
     computed_receivers: BTreeMap<usize, ComputedReceiver>,
     integer_string_operands: BTreeSet<usize>,
     switch_update_storage: BTreeMap<usize, normalizer_ir::carrier::NarrowIntegerStorage>,
+    enum_member_owners: BTreeMap<usize, String>,
 }
 
 #[derive(Clone, Copy)]
@@ -1248,6 +1249,10 @@ impl CallSiteBindings {
 
     pub(crate) fn integer_string_operand(&self, expression: &E) -> bool {
         self.integer_string_operands.contains(&Self::site(expression))
+    }
+
+    pub(crate) fn enum_member_owner(&self, expression: &E) -> Option<&str> {
+        self.enum_member_owners.get(&Self::site(expression)).map(String::as_str)
     }
 
     pub(crate) fn switch_update_storage(&self, expression: &E) -> Option<normalizer_ir::carrier::NarrowIntegerStorage> {
@@ -1658,6 +1663,7 @@ pub(crate) fn validate_with_receiver(
         call_site_bindings
             .switch_update_storage
             .extend(method_call_bindings.switch_update_storage);
+        call_site_bindings.enum_member_owners.extend(method_call_bindings.enum_member_owners);
         product_constructor_bindings.0.extend(product_bindings.0);
         let mut targets = Vec::new();
         for (call, arity) in calls {

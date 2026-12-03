@@ -2926,7 +2926,7 @@ fn switch_on_postfix_short_keeps_old_selector_and_narrow_storage_in_ir() {
     let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
         panic!("expected the local binding and native dispatch");
     };
-    let [Action::Let { .. }, Action::Dispatch { selector, groups }] = steps.as_slice() else {
+    let [Action::Let { .. }, Action::Dispatch { selector, groups, .. }] = steps.as_slice() else {
         panic!("expected dispatch on the postfix expression");
     };
     assert!(matches!(selector, Node::UpdateIntegerLocal {
@@ -2953,7 +2953,7 @@ fn trimmed_text_dispatch_keeps_the_intrinsic_and_original_nullable_operand() {
     let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
         panic!("expected the native text dispatch");
     };
-    let [Action::Dispatch { selector: Node::TrimText { value }, groups }] = steps.as_slice() else {
+    let [Action::Dispatch { selector: Node::TrimText { value }, groups, .. }] = steps.as_slice() else {
         panic!("expected the intrinsic to run as the selector");
     };
     assert!(matches!(value.as_ref(), Node::Var { name } if name == "code"));
@@ -2977,7 +2977,7 @@ fn switch_null_label_reaches_dispatch_with_the_original_text_selector() {
     let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
         panic!("expected the native reference dispatch");
     };
-    let [Action::Dispatch { selector: Node::Var { name }, groups }] = steps.as_slice() else {
+    let [Action::Dispatch { selector: Node::Var { name }, groups, .. }] = steps.as_slice() else {
         panic!("expected a single dispatch on the acquired selector");
     };
     assert_eq!(name, "mode");
@@ -3002,7 +3002,7 @@ fn colon_switch_value_dispatch_keeps_the_prefix_before_the_next_yield() {
     let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
         panic!("expected the original result frame");
     };
-    let [Action::Let { .. }, Action::Dispatch { selector: Node::Var { name }, groups }] =
+    let [Action::Let { .. }, Action::Dispatch { selector: Node::Var { name }, groups, .. }] =
         steps.as_slice() else {
         panic!("expected the local and the original dispatch");
     };
@@ -3014,6 +3014,42 @@ fn colon_switch_value_dispatch_keeps_the_prefix_before_the_next_yield() {
     assert!(!groups[1].falls_through);
     assert!(matches!(groups[1].body.as_slice(), [Action::Return { value: Node::Var { name } }] if name == "total"));
     assert!(groups[2].fallback);
+}
+
+#[test]
+fn switch_enum_handoff_preserves_member_identity_and_nominal_type() {
+    let lowered = lower(
+        "enum Mode { EARLY, LATE }
+         class Entry {
+             static int run(boolean early) {
+                 Mode mode = early ? Mode.EARLY : Mode.LATE;
+                 return switch (mode) {
+                     case EARLY -> 5;
+                     case LATE -> 7;
+                 };
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the entry action frame");
+    };
+    let [
+        Action::Let { value: Node::If { then, otherwise, .. }, .. },
+        Action::Dispatch { groups, enum_selector: true, .. },
+    ] = steps.as_slice() else {
+        panic!("expected the source choice and enum dispatch");
+    };
+    let Node::AssemblyReference { identity: early, nominal } = then.as_ref() else {
+        panic!("expected the first declared enum member");
+    };
+    let Node::AssemblyReference { identity: late, nominal: other_nominal } = otherwise.as_ref() else {
+        panic!("expected the second declared enum member");
+    };
+    assert_eq!(nominal, "Mode");
+    assert_eq!(nominal, other_nominal);
+    assert_ne!(early, late);
+    assert_eq!(groups[0].reference_labels.as_slice(), [then.as_ref().clone()]);
+    assert_eq!(groups[1].reference_labels.as_slice(), [otherwise.as_ref().clone()]);
 }
 
 #[test]
@@ -3104,7 +3140,7 @@ fn switch_value_arm_keeps_the_conditional_throw_before_the_yield() {
     let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
         panic!("expected the original switch dispatch");
     };
-    let [Action::Dispatch { selector: Node::Var { name }, groups }] = steps.as_slice() else {
+    let [Action::Dispatch { selector: Node::Var { name }, groups, .. }] = steps.as_slice() else {
         panic!("expected dispatch on the source mode");
     };
     assert_eq!(name, "mode");
@@ -3164,7 +3200,7 @@ fn qualified_platform_string_dispatch_survives_a_project_string_type() {
     let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
         panic!("expected the original text dispatch");
     };
-    let [Action::Dispatch { selector: Node::Var { name }, groups }] = steps.as_slice() else {
+    let [Action::Dispatch { selector: Node::Var { name }, groups, .. }] = steps.as_slice() else {
         panic!("expected dispatch on the source text parameter");
     };
     assert_eq!(name, "selector");
@@ -3187,7 +3223,7 @@ fn switch_constant_integer_quotient_supplies_the_truncated_dispatch_label() {
     let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
         panic!("expected the original switch dispatch");
     };
-    let [Action::Dispatch { selector: Node::Var { name }, groups }] = steps.as_slice() else {
+    let [Action::Dispatch { selector: Node::Var { name }, groups, .. }] = steps.as_slice() else {
         panic!("expected dispatch on the source selector");
     };
     assert_eq!(name, "selector");

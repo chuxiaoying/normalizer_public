@@ -649,6 +649,7 @@ impl Engine<'_> {
         &mut self,
         selector: &Node,
         groups: &[DispatchGroup],
+        enum_selector: bool,
         env: &mut Env,
         returns: &Ty,
     ) -> Result<()> {
@@ -662,8 +663,8 @@ impl Engine<'_> {
         }
         let ty = value.ty();
         need(
-            matches!(ty, Ty::Integer | Ty::Text),
-            "dispatch requires an exact integer or native text selector",
+            if enum_selector { ty == Ty::Ref } else { matches!(ty, Ty::Integer | Ty::Text) },
+            "dispatch requires an exact integer or native text selector, or a source enum",
         )?;
         let selector = value.scalar()?;
         if ty == Ty::Text && !groups.iter().any(|group| {
@@ -678,6 +679,17 @@ impl Engine<'_> {
                     "java.lang.NullPointerException",
                 );
             }
+        }
+        if enum_selector && !groups.iter().any(|group| {
+            group.reference_labels.iter().any(|label| {
+                matches!(label, Node::Const(value) if value.value.is_null())
+            })
+        }) {
+            let null = self.source_reference_equality(selector.clone(), b::lit_null(), false)?;
+            self.throw_source_on_path(
+                b::and(live.clone(), null),
+                "java.lang.NullPointerException",
+            );
         }
         let mut labels = Vec::new();
         let mut fallback = false;
@@ -696,6 +708,13 @@ impl Engine<'_> {
             {
                 need(!labels.contains(&label), "dispatch label must be unique")?;
                 guard = b::or(guard, b::eq(selector.clone(), label.clone()));
+                labels.push(label);
+            }
+            for label in &group.reference_labels {
+                let label = self.action_value(label, env)?.scalar()?;
+                need(!labels.contains(&label), "dispatch label must be unique")?;
+                let equal = self.source_reference_equality(selector.clone(), label.clone(), false)?;
+                guard = b::or(guard, equal);
                 labels.push(label);
             }
             guards.push(guard);
@@ -1565,11 +1584,11 @@ impl Engine<'_> {
                         export.as_ref().map(|(name, when)| (name.as_str(), *when)),
                     )?;
                 }
-                Action::Dispatch { selector, groups } => {
+                Action::Dispatch { selector, groups, enum_selector } => {
                     self.action_region(
                         realtime_state::RegionExit::Switch,
                         env,
-                        |engine, scope| engine.action_dispatch(selector, groups, scope, returns),
+                        |engine, scope| engine.action_dispatch(selector, groups, *enum_selector, scope, returns),
                     )?;
                 }
                 Action::Scope { body } => {

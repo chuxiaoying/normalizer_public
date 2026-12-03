@@ -1023,18 +1023,25 @@ impl Lowering<'_> {
                     cases,
                     default,
                     fall_through,
+                    ..
                 } => {
                     let (domain, selector) = self.expression(selector, scope)?;
-                    if !matches!(
-                        domain,
-                        Domain::Integer | Domain::Text | Domain::NullableText
-                    ) {
-                        return None;
-                    }
+                    let enum_shape = match domain {
+                        Domain::Integer | Domain::Text | Domain::NullableText => None,
+                        Domain::Object(layout) => {
+                            let class = &self.program.classes()[layout];
+                            Some((class.full_name(), class.enum_members()?))
+                        }
+                        _ => return None,
+                    };
                     let source_groups = simulator_parser::ast::SwitchFallThrough::ordered_groups(
                         fall_through.as_ref(), cases, default,
                     );
                     let has_default = source_groups.iter().any(|(labels, _)| labels.is_none());
+                    let exhaustive_enum = enum_shape.as_ref().is_some_and(|(_, members)| {
+                        cases.iter().flat_map(|(labels, _)| labels)
+                            .filter(|label| matches!(label, J::Ident(_))).count() == members.len()
+                    });
                     let mut groups = Vec::with_capacity(source_groups.len());
                     let mut completion = Vec::with_capacity(source_groups.len());
                     let mut case_scope = scope.clone();
@@ -1042,10 +1049,18 @@ impl Lowering<'_> {
                     for (index, (source_labels, body)) in source_groups.into_iter().enumerate() {
                         let mut labels = Vec::new();
                         let mut text_labels = Vec::new();
+                        let mut reference_labels = Vec::new();
                         for label in source_labels.unwrap_or_default() {
                             match (domain, label) {
                                 (Domain::Integer, J::Lit(JavaLit::Int(n))) => {
                                     labels.push(i64::from(*n))
+                                }
+                                (Domain::Object(_), J::Ident(member)) => {
+                                    let (owner, _) = enum_shape.as_ref().expect_invariant("an enum label has a checked selector");
+                                    reference_labels.push(enum_member_reference(owner, member));
+                                }
+                                (Domain::Object(_), J::Lit(JavaLit::Null)) => {
+                                    reference_labels.push(Self::constant(Domain::NullReference, b::lit_null()).1);
                                 }
                                 (Domain::Text | Domain::NullableText, J::Lit(JavaLit::Str(s))) => {
                                     text_labels.push(b::lit_str(s).admit(Ty::Text))
@@ -1090,18 +1105,21 @@ impl Lowering<'_> {
                         groups.push(DispatchGroup {
                             labels,
                             text_labels,
+                            reference_labels,
                             fallback: source_labels.is_none(),
                             falls_through,
                             body,
                         });
                     }
                     let mut next_exits = false;
-                    let mut all_exit = has_default;
+                    let mut all_exit = has_default || exhaustive_enum;
                     for (group, exits) in groups.iter().zip(completion).rev() {
                         next_exits = exits || (group.falls_through && next_exits);
                         all_exit &= next_exits;
                     }
-                    let dispatch = Action::Dispatch { selector, groups };
+                    let dispatch = Action::Dispatch {
+                        selector, groups, enum_selector: enum_shape.is_some(),
+                    };
                     if locals.is_empty() {
                         (dispatch, all_exit)
                     } else {
@@ -1722,7 +1740,7 @@ impl Lowering<'_> {
             Action::Branch { yes, no, .. } | Action::PatternBranch { yes, no, .. } => {
                 assigns(yes) || assigns(no)
             }
-            Action::Dispatch { selector, groups } => {
+            Action::Dispatch { selector, groups, .. } => {
                 matches!(selector, Node::UpdateIntegerLocal {name,..}
                 if slot.is_none_or(|slot|slot==name))
                     || groups.iter().any(|group| assigns(&group.body))

@@ -978,6 +978,8 @@ pub enum Action {
     Dispatch {
         selector: Node,
         groups: Vec<DispatchGroup>,
+        #[serde(skip)]
+        enum_selector: bool,
     },
     Scope {
         body: Vec<Action>,
@@ -1100,6 +1102,9 @@ pub struct DispatchGroup {
     pub labels: Vec<i64>,
     #[serde(default)]
     pub text_labels: Vec<AdmittedConstant>,
+    /// Bound enum constants and null supplied by source lowering.
+    #[serde(skip)]
+    pub reference_labels: Vec<Node>,
     pub fallback: bool,
     pub falls_through: bool,
     pub body: Vec<Action>,

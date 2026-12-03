@@ -445,6 +445,7 @@ fn dispatch_rejects_duplicate_labels_and_preserves_fallthrough() {
     let group = |labels, fallback, falls_through, value| DispatchGroup {
         labels,
         text_labels: vec![],
+        reference_labels: Vec::new(),
         fallback,
         falls_through,
         body: vec![Action::AssignLocal {
@@ -466,6 +467,7 @@ fn dispatch_rejects_duplicate_labels_and_preserves_fallthrough() {
                         value: integer(0),
                     },
                     Action::Dispatch {
+                        enum_selector: false,
                         selector: integer(selector),
                         groups,
                     },

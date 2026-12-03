@@ -349,6 +349,16 @@ impl Admission<'_> {
         }
     }
 
+    fn enum_member<'a>(&'a self, qualifier: &E, member: &str, scope: &Scope) -> Option<&'a JavaClass> {
+        let E::Ident(name) = qualifier else { return None };
+        if self.binding(name, scope).is_some() {
+            return None;
+        }
+        self.program.find_class(name).filter(|owner| {
+            owner.enum_members().is_some_and(|members| members.iter().any(|name| name == member))
+        })
+    }
+
     fn check_constructor_visibility(
         &self,
         java_type: &JavaType,
@@ -766,7 +776,9 @@ impl Admission<'_> {
                     (then_expr.as_ref(), else_expr.as_ref())
                 {
                     let ty = self.declared_type(other, scope)?;
-                    return (matches!(ty, JavaType::Array(_)) || super::boxed_scalar(&ty).is_some()).then_some(ty);
+                    return (matches!(ty, JavaType::Array(_)) || super::boxed_scalar(&ty).is_some()
+                        || self.source_class(&ty).is_some_and(|class| class.enum_members().is_some())
+                    ).then_some(ty);
                 }
                 let left = self.declared_type(then_expr, scope)?;
                 let right = self.declared_type(else_expr, scope)?;
@@ -782,6 +794,9 @@ impl Admission<'_> {
                 _ => self.assigned_expression_local(target, scope).cloned(),
             },
             E::FieldAccess { target, field } => {
+                if let Some(owner) = self.enum_member(target, field, scope) {
+                    return Some(JavaType::Class(owner.full_name()));
+                }
                 if field == "length"
                     && self
                         .declared_type(target, scope)
@@ -1078,6 +1093,12 @@ impl Admission<'_> {
             E::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_)) => Kind::Text,
             E::Lit(JavaLit::Null) => Kind::Null,
             E::FieldAccess { target, field } => {
+                if let Some(owner) = self.enum_member(target, field, scope) {
+                    self.call_sites.borrow_mut().enum_member_owners.insert(
+                        super::CallSiteBindings::site(expr), owner.full_name(),
+                    );
+                    return Ok(Kind::Ref);
+                }
                 if matches!(target.as_ref(), E::Ident(name) if name == "this") {
                     self.check_receiver_use(field)?;
                 }
@@ -1417,6 +1438,9 @@ impl Admission<'_> {
                     _ => raise(Unexpected, format_args!("admitted constructor has a class type"), None, None),
                 };
                 let source = self.source_class(java_type);
+                if source.is_some_and(|class| class.enum_members().is_some()) {
+                    return Err(self.diagnostic("NORM-SOURCE-TYPE", "enum constants cannot be constructed by source calls"));
+                }
                 if source.is_some_and(JavaClass::is_interface) {
                     return Err(self.diagnostic(
                         "NORM-SOURCE-TYPE",
@@ -1825,6 +1849,16 @@ impl Admission<'_> {
         }
         use super::{BoxedScalar, IntegralSource};
         let source = self.declared_type(value, scope);
+        if let Some(enum_type) = expected.filter(|ty| {
+            self.source_class(ty).is_some_and(|class| class.enum_members().is_some())
+        }) {
+            if !matches!(value, E::Lit(JavaLit::Null)) && source.as_ref() != Some(enum_type) {
+                return Err(self.diagnostic(
+                    "NORM-SOURCE-TYPE",
+                    &format!("{label} requires a member of the declared enum type"),
+                ));
+            }
+        }
         if let Some(wanted) = expected.and_then(super::record_array_component) {
             if !matches!(value, E::Lit(JavaLit::Null))
                 && !source.as_ref().and_then(super::record_array_component).is_some_and(|actual| {
@@ -1941,6 +1975,9 @@ impl Admission<'_> {
             field,
         } = target
         {
+            if self.enum_member(value, field, scope).is_some() {
+                return Err(self.diagnostic("NORM-SOURCE-TYPE", "cannot update an enum constant"));
+            }
             if field == "length"
                 && self
                     .declared_type(value, scope)
@@ -2356,7 +2393,7 @@ impl Admission<'_> {
                     }
                     merge_blank_locals(scope, &continuing);
                 }
-                S::Switch { selector, cases, default, fall_through } => {
+                S::Switch { selector, cases, default, fall_through, yields_value } => {
                     let (actual, width, target) = if let Some((name, _)) = super::source_local_update(selector) {
                         use normalizer_ir::carrier::NarrowIntegerStorage;
                         use super::IntegralSource;
@@ -2385,10 +2422,15 @@ impl Admission<'_> {
                         && target.as_ref().is_none_or(|ty| {
                             super::platform_string_type(self.program, ty)
                         });
-                    if !text && (actual != Kind::Number || width != Some(IntegerWidth::IntFamily)) {
+                    let members = target.as_ref().and_then(|ty| self.source_class(ty))
+                        .and_then(JavaClass::enum_members);
+                    if !text && members.is_none()
+                        && (actual != Kind::Number || width != Some(IntegerWidth::IntFamily))
+                    {
                         return Err(self.diagnostic("NORM-SOURCE-TYPE",
-                            "switch selector requires a proven byte, short, char or int value or native String"));
+                            "switch selector requires a proven byte, short, char or int value or native String, or a declared enum"));
                     }
+                    let mut member_labels = 0;
                     let groups = simulator_parser::ast::SwitchFallThrough::ordered_groups(
                         fall_through.as_ref(), cases, default,
                     );
@@ -2398,8 +2440,20 @@ impl Admission<'_> {
                     for (index, (labels, body)) in groups.into_iter().enumerate() {
                         exhaustive |= labels.is_none();
                         for label in labels.unwrap_or_default() {
+                            if let Some(members) = members {
+                                if let E::Ident(name) = label {
+                                    if members.contains(name) {
+                                        member_labels += 1;
+                                        continue;
+                                    }
+                                } else if matches!(label, E::Lit(JavaLit::Null)) {
+                                    continue;
+                                }
+                                return Err(self.diagnostic("NORM-SOURCE-TYPE",
+                                    "switch label must name a constant of the selector enum"));
+                            }
                             let text_label = matches!(label, E::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_) | JavaLit::Null));
-                            if text != text_label {
+                            if matches!(label, E::Ident(_)) || text != text_label {
                                 return Err(self.diagnostic("NORM-SOURCE-TYPE",
                                     "switch case type does not match its selector"));
                             }
@@ -2452,6 +2506,11 @@ impl Admission<'_> {
                             }
                         }
                         group_scopes.push(group);
+                    }
+                    exhaustive |= members.is_some_and(|members| member_labels == members.len());
+                    if *yields_value && !exhaustive {
+                        return Err(self.diagnostic("NORM-SOURCE-TYPE",
+                            "switch expression must cover every member of the selector enum or give a default"));
                     }
                     // A separate entry to every group can establish first writes
                     // when execution reaches that group's end. Earlier breaks

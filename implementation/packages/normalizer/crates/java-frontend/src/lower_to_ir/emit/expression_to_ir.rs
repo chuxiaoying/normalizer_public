@@ -363,6 +363,10 @@ impl<'a> Lowering<'a> {
                 (Integer, Node::InlineMatrixLength { rows })
             }
             J::FieldAccess { target, field } => {
+                if let Some(owner) = self.evidence.call_site_bindings.enum_member_owner(expression) {
+                    let domain = self.local_domain(&JavaType::Class(owner.into()))?;
+                    return Some((domain, enum_member_reference(owner, field)));
+                }
                 let (shape, object) = self.expression(target, scope)?;
                 if field == "length"
                     && matches!(

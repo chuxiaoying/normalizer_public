@@ -548,8 +548,6 @@ impl<'a> Parser<'a> {
             Ok(Some(false))
         } else if self.eat_keyword("interface") {
             Ok(Some(true))
-        } else if self.eat_keyword("enum") {
-            Err(self.err("enum requires explicit preprocessing"))
         } else {
             Ok(None)
         }
@@ -647,7 +645,8 @@ impl<'a> Parser<'a> {
             }
         }
         let is_record = self.eat_keyword("record");
-        let is_interface = if is_record {
+        let is_enum = !is_record && self.eat_keyword("enum");
+        let is_interface = if is_record || is_enum {
             false
         } else {
             self.take_class_kind()?
@@ -673,7 +672,7 @@ impl<'a> Parser<'a> {
             source_file: self.file.clone(),
             package: package.to_owned(),
             is_public: seen.contains("public"),
-            is_final: seen.contains("final"),
+            is_final: is_enum || seen.contains("final"),
             imports: self.imports.clone(),
             has_unbound_imports: !self.unbound_imports.is_empty(),
             simple_name,
@@ -690,13 +689,46 @@ impl<'a> Parser<'a> {
             interface_arguments,
             is_interface,
             is_record,
+            enum_members: is_enum.then(Vec::new),
         };
 
+        if is_enum && (!class.type_parameters.is_empty() || class.supertype.is_some()
+            || !class.interfaces.is_empty() || seen.iter().any(|&word| !matches!(word, "public" | "strictfp")))
+        {
+            return Err(self.err("[JAVA-ENUM] expected a closed declaration of enum constants"));
+        }
         self.parse_type_body(&mut class)?;
         Ok(class)
     }
 
     fn parse_type_body(&mut self, class: &mut JavaClass) -> Result<(), ParseError> {
+        if let Some(members) = &mut class.enum_members {
+            self.require_delimiter(b'{', "[JAVA-ENUM] expected enum body")?;
+            let mut seen = std::collections::BTreeSet::new();
+            while !self.eat_char(b'}') {
+                if self.eat_char(b';') {
+                    self.require_delimiter(b'}', "[JAVA-ENUM] explicit enum members require analysis support")?;
+                    break;
+                }
+                let member = self.read_ident()
+                    .filter(|name| !is_reserved_identifier(name))
+                    .ok_or_else(|| self.err("[JAVA-ENUM] expected enum constant name"))?;
+                if !seen.insert(member.clone()) {
+                    return Err(self.err("[JAVA-ENUM] duplicate enum constant"));
+                }
+                members.push(member);
+                if !self.eat_char(b',') {
+                    let diagnostic = if self.eat_char(b';') {
+                        "[JAVA-ENUM] explicit enum members require analysis support"
+                    } else {
+                        "[JAVA-ENUM] enum constant arguments and bodies require analysis support"
+                    };
+                    self.require_delimiter(b'}', diagnostic)?;
+                    break;
+                }
+            }
+            return Ok(());
+        }
         self.skip_ws();
         let body_at = self.pos + 1;
         let body_text = self.skip_balanced_braces()?;
@@ -981,7 +1013,8 @@ fn parse_class_body(
             ));
         }
         let nested_is_record = p.eat_keyword("record");
-        let nested_is_interface = if nested_is_record {
+        let nested_is_enum = !nested_is_record && p.eat_keyword("enum");
+        let nested_is_interface = if nested_is_record || nested_is_enum {
             Some(false)
         } else {
             p.take_class_kind()?
@@ -995,7 +1028,7 @@ fn parse_class_body(
             if is_native {
                 return Err(p.err("[JAVA-NATIVE-DECLARATION] a nested type cannot be native"));
             }
-            if class.is_record && !(is_static || nested_is_record || nested_is_interface) {
+            if class.is_record && !(is_static || nested_is_record || nested_is_enum || nested_is_interface) {
                 return Err(p.err("[JAVA-RECORD] nested class must be static in a passive record"));
             }
             let nested_simple = p.parse_type_declaration_name(Some(class.simple_name()))?;
@@ -1015,7 +1048,7 @@ fn parse_class_body(
                 source_file: file.to_owned(),
                 package: class.package.clone(),
                 is_public,
-                is_final,
+                is_final: is_final || nested_is_enum,
                 imports: class.imports.clone(),
                 has_unbound_imports: class.has_unbound_imports,
                 simple_name: format!("{}.{}", class.simple_name, nested_simple),
@@ -1032,7 +1065,13 @@ fn parse_class_body(
                 interface_arguments,
                 is_interface: nested_is_interface,
                 is_record: nested_is_record,
+                enum_members: nested_is_enum.then(Vec::new),
             };
+            if nested_is_enum && (!nested_class.type_parameters.is_empty()
+                || nested_class.supertype.is_some() || !nested_class.interfaces.is_empty() || is_final)
+            {
+                return Err(p.err("[JAVA-ENUM] expected a closed declaration of enum constants"));
+            }
             p.parse_type_body(&mut nested_class)?;
             class.inner_classes.push(nested_class);
             continue;
