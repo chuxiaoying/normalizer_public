@@ -267,9 +267,32 @@ fn specialize_effect_guard(value: &Expr, domain: &Expr, depth: usize) -> Expr {
 }
 
 fn project_port_argument(value: Expr, domain: &Expr) -> Expr {
-    project_acquired_case(value, domain, |test, remaining| {
-        specialize_effect_guard(test, remaining, 8)
-    })
+    let Some(arms) = value.as_case_when() else {
+        return value;
+    };
+    if Expr::any_may_observe_sql_unknown(
+        std::iter::once(domain).chain(arms.iter().map(|(test, _)| test)),
+    ) {
+        return value;
+    }
+    let mut remaining = domain.clone();
+    let mut reachable = Vec::new();
+    for (test, result) in arms {
+        let specialized = math::normalize(specialize_effect_guard(test, &remaining, 8));
+        if specialized.as_bool() == Some(false) {
+            continue;
+        }
+        if specialized.as_bool() == Some(true) {
+            let result = project_port_argument(result.clone(), &remaining);
+            return if reachable.is_empty() { result } else { b::case_when(reachable, result) };
+        }
+        let (selected, later) = b::first_match_domains(remaining, &specialized);
+        reachable.push((specialized, project_port_argument(result.clone(), &selected)));
+        remaining = later;
+    }
+    // A partial CASE may become total in the action domain. If the proof
+    // cannot establish a fallback, retain the original guarded value.
+    value
 }
 
 pub(super) fn project_normal_return(value: Expr, domain: &Expr) -> Expr {
@@ -368,11 +391,10 @@ impl<'a> Engine<'a> {
         if domain.as_bool() == Some(false) {
             return values;
         }
-        let unconditional = domain.as_bool() == Some(true);
         values
             .into_iter()
             .map(|value| {
-                if unconditional || value.as_lit().is_some() || value.as_sym_var().is_some() {
+                if value.as_lit().is_some() || value.as_sym_var().is_some() {
                     return self.normalize_execution_value(value);
                 }
                 let value = project_port_argument(value, domain);
