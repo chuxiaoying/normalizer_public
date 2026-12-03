@@ -2448,9 +2448,32 @@ impl Admission<'_> {
         Ok(())
     }
 
+    fn receiver_free_construction_value(&self, value: &E, scope: &Scope) -> bool {
+        construction_expr(value, &|name| scope.contains_key(name), &|call| {
+            let E::MethodCall { target, method, args } = call else {
+                return false;
+            };
+            let target = target.as_deref();
+            // A bound local can qualify a static call without observing
+            // the instance under construction. Its value is still evaluated.
+            if matches!(target, Some(E::Ident(name)) if scope.contains_key(name)) {
+                return self.static_primary_method(target, method, args.len(), scope).is_some();
+            }
+            if !target.is_none_or(|target| matches!(target, E::Ident(name)
+                if self.binding(name, scope).is_none() && self.program.find_class(name).is_some()))
+            {
+                return false;
+            }
+            self.exact_method(target, method, args, scope)
+                .map(|(_, member)| member)
+                .or_else(|| self.method(target, method, args, scope, call))
+                .is_some_and(JavaMethod::is_static)
+        })
+    }
+
     fn block(&self, body: &[S], scope: &mut Scope) -> Result<(), String> {
         // The outer constructor starts with parameter bindings. Restrict
-        // the subset before explicit delegation to receiver-free locals.
+        // the subset before explicit delegation to receiver-free operations.
         let explicit = self
             .method
             .is_constructor()
@@ -2465,24 +2488,24 @@ impl Admission<'_> {
             .flatten();
         for (index, statement) in body.iter().enumerate() {
             if explicit.is_some_and(|at| index < at) {
-                let pure =
-                    |value: &E| early_construction_expr(value, &|name| scope.contains_key(name));
+                let safe = |value: &E| self.receiver_free_construction_value(value, scope);
                 let checked = match statement {
                     S::VarDecl {
                         java_type: JavaType::Primitive(_),
                         initializer: Some(value),
                         ..
-                    } => pure(value),
+                    } => safe(value),
                     S::Assign {
                         target: E::Ident(name),
                         value,
                         ..
-                    } => scope.contains_key(name) && pure(value),
+                    } => scope.contains_key(name) && safe(value),
+                    S::ExprStmt(value @ E::MethodCall { .. }) => safe(value),
                     _ => false,
                 };
                 if !checked {
                     return Err(self.diagnostic("NORM-SOURCE-TYPE",
-                        "constructor prologue requires receiver-free scalar locals before explicit delegation"));
+                        "constructor prologue requires receiver-free scalar locals or static calls before explicit delegation"));
                 }
             }
             match statement {
@@ -2537,16 +2560,8 @@ impl Admission<'_> {
                 S::ObjectSuperConstructor => {}
                 S::ThisConstructor(args) | S::SuperConstructor(args) => {
                     let superclass = matches!(statement, S::SuperConstructor(_));
-                    let safe = |arg: &E| early_construction_expr(arg, &|name| scope.contains_key(name));
                     for arg in args {
-                        let static_helper = match arg {
-                            E::MethodCall { target: None, method, args } => {
-                                super::named_method_for_arity(self.class, method, args.len())
-                                    .is_some_and(|(_, callee)| callee.is_static() && args.iter().all(safe))
-                            }
-                            _ => false,
-                        };
-                        if !safe(arg) && !static_helper {
+                        if !self.receiver_free_construction_value(arg, scope) {
                             let detail = if superclass {
                                 "superclass delegation must not observe the receiver before construction"
                             } else {
@@ -2952,20 +2967,30 @@ pub(super) fn uses_inferred_name(expr: &E, name: &str) -> bool {
 }
 
 pub(super) fn early_construction_expr(value: &E, has_local: &impl Fn(&str) -> bool) -> bool {
+    construction_expr(value, has_local, &|_| false)
+}
+
+fn construction_expr(
+    value: &E,
+    has_local: &impl Fn(&str) -> bool,
+    static_call: &impl Fn(&E) -> bool,
+) -> bool {
+    let checked = |part: &E| construction_expr(part, has_local, static_call);
     match value {
         E::Lit(_) => true,
         E::Ident(name) => has_local(name),
-        E::BinOp { left, right, .. } => {
-            early_construction_expr(left, has_local) && early_construction_expr(right, has_local)
-        }
+        E::BinOp { left, right, .. } => checked(left) && checked(right),
         E::UnaryOp {
             op: U::Neg | U::Not,
             operand,
-        } => early_construction_expr(operand, has_local),
-        E::Cast { operand, .. } => early_construction_expr(operand, has_local),
-        E::Ternary { cond, then_expr, else_expr } => [cond, then_expr, else_expr]
-            .into_iter()
-            .all(|part| early_construction_expr(part, has_local)),
+        } => checked(operand),
+        E::Cast { operand, .. } => checked(operand),
+        E::Ternary { cond, then_expr, else_expr, .. } => {
+            [cond.as_ref(), then_expr.as_ref(), else_expr.as_ref()]
+                .into_iter()
+                .all(checked)
+        }
+        E::MethodCall { args, .. } => args.iter().all(checked) && static_call(value),
         _ => false,
     }
 }
