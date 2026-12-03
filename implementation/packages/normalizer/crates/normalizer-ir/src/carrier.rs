@@ -107,7 +107,7 @@ impl TryFrom<WireConstant> for AdmittedConstant {
     fn try_from(raw: WireConstant) -> Result<Self> {
         let ty = parse_ir_type(&raw.typ)?;
         let value = match (&ty, raw.value) {
-            (Ty::Unit | Ty::Ref, serde_json::Value::Null) => b::lit_null(),
+            (Ty::Unit | Ty::Ref | Ty::NullableDecimal, serde_json::Value::Null) => b::lit_null(),
             (Ty::Bool, serde_json::Value::Bool(value)) => b::lit_bool(value),
             (Ty::Integer, serde_json::Value::String(value)) => {
                 // The source adapter uses a canonical decimal string so the
@@ -412,6 +412,11 @@ pub enum Node {
     /// fallback only when the acquired text is null, not when it is blank.
     #[serde(rename = "value.text_null_fallback")]
     TextNullFallback {
+        value: Box<Node>,
+        fallback: Box<Node>,
+    },
+    #[serde(rename = "value.decimal_null_fallback")]
+    DecimalNullFallback {
         value: Box<Node>,
         fallback: Box<Node>,
     },

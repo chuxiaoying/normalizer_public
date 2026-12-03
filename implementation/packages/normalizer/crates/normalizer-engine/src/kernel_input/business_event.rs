@@ -231,7 +231,7 @@ pub(super) fn observations(
             }
             if let Some((math::BinOpKind::Eq | math::BinOpKind::Ne, left, right)) = node.as_binop()
             {
-                let allowed = |value: &Expr| {
+                let allowed = |value: &Expr, other: &Expr| {
                     value.is_null()
                         || value
                             .as_heap_ref()
@@ -242,10 +242,15 @@ pub(super) fn observations(
                                 primitive_type,
                             }) => {
                                 if primitive_type == "opaque_reference" {
-                                    normalizer_feedback::expect_condition(
-                                        (entry.parameter_type(name) == Some("unknown")),
-                                        true,
-                                        "unobserved condition R359",
+                                    let nullable_input = other.is_null()
+                                        && entry.source_parameter_domain(name).is_some_and(|domain| {
+                                            domain == "number?"
+                                                || domain.strip_suffix('?')
+                                                    .is_some_and(|nominal| entry.nominal_fields(nominal).is_some())
+                                        });
+                                    normalizer_feedback::assert_invariant!(
+                                        entry.parameter_type(name) == Some("unknown") || nullable_input,
+                                        "opaque comparison needs an open input or a declared nullable input compared with null"
                                     );
                                     true
                                 } else {
@@ -255,7 +260,7 @@ pub(super) fn observations(
                             _ => false,
                         })
                 };
-                if allowed(left) && allowed(right) {
+                if allowed(left, right) && allowed(right, left) {
                     for id in [left, right].iter().filter_map(|value| value.as_heap_ref()) {
                         heap_operands.entry(id).or_default().1 += 1;
                     }

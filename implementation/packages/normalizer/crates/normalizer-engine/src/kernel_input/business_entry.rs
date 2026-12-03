@@ -257,6 +257,7 @@ impl EntryContext {
         match ty {
             Ty::Unit => domain == "void",
             Ty::Integer | Ty::Decimal => domain == "number",
+            Ty::NullableDecimal => domain == "number?",
             Ty::Bool => domain == "bool",
             Ty::CalendarDate => domain == "date",
             Ty::Text => matches!(domain, "text" | "text?"),
@@ -266,7 +267,7 @@ impl EntryContext {
                 .trim_end_matches('?')
                 .strip_suffix("[]")
                 .is_some_and(|item_domain| self.matches_adapter_domain_in(item, item_domain, checked)),
-            Ty::Record(fields) => self.types.get(domain).is_some_and(|record| {
+            Ty::Record(fields) => self.types.get(domain.trim_end_matches('?')).is_some_and(|record| {
                 !checked.insert((std::sync::Arc::as_ptr(fields), domain))
                     || (record.fields.len() == fields.len() && fields.iter().all(|(name, ty)| {
                         record.fields.get(name)
@@ -346,6 +347,11 @@ impl EntryContext {
         let mut path = root.split('.');
         let parameter = self.parameter_type(path.next()?)?;
         self.declared_field_type(parameter, path.chain(std::iter::once(field)))
+    }
+
+    pub(super) fn source_parameter_domain(&self, name: &str) -> Option<&str> {
+        let mut path = name.split('.');
+        self.declared_field_type(self.parameter_type(path.next()?)?, path)
     }
 
     pub(super) fn source_identity_names(&self, result: &ExecutionResult) -> BTreeMap<i64, String> {

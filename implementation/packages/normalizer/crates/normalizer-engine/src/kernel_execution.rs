@@ -957,6 +957,17 @@ impl<'a> Engine<'a> {
                             "an acquired record parameter field has its checked source domain"
                         )
                     });
+                if fields.get(name) == Some(&Ty::NullableDecimal) && domain == "number?" {
+                    let field = format!("{input}.{name}");
+                    let nullable = b::param(&field, ScalarSymbolType::OpaqueReference);
+                    let number = b::param(&field, ScalarSymbolType::ExactDecimal);
+                    let boxed =
+                        math::domains::source_type_guard::box_primitive(number, math::Primitive::Composite);
+                    return Ok(Value::Term(
+                        Ty::NullableDecimal,
+                        b::case_when(vec![(b::eq(nullable, b::lit_null()), b::lit_null())], boxed),
+                    ));
+                }
                 // A checked scalar leaf of P has a public
                 // parameter path, as in the Java source route.
                 let sort = match (fields.get(name), domain) {
@@ -1098,7 +1109,7 @@ impl<'a> Engine<'a> {
             return Ok(Value::Term(Ty::Decimal, b::lit_null()));
         }
         let value = value.scalar()?;
-        let missing = self.source_reference_equality(value.clone(), b::lit_null(), false)?;
+        let missing = Self::selected_value_condition(&value, &|value| b::lit_bool(value.is_null()));
         self.conditional_value(
             missing,
             env,
@@ -1111,6 +1122,41 @@ impl<'a> Engine<'a> {
                 ))
             },
         )
+    }
+
+    fn selected_value_condition(value: &Expr, test: &impl Fn(&Expr) -> Expr) -> Expr {
+        let Some((arms, fallback)) = value.as_total_case_when() else {
+            return test(value);
+        };
+        let mut matched = b::lit_bool(false);
+        let mut remaining = b::lit_bool(true);
+        for (guard, arm) in arms {
+            let (selected, next) = b::first_match_domains(remaining, guard);
+            matched = b::or(
+                matched,
+                b::and(selected, Self::selected_value_condition(arm, test)),
+            );
+            remaining = next;
+        }
+        b::or(
+            matched,
+            b::and(remaining, Self::selected_value_condition(fallback, test)),
+        )
+    }
+
+    fn record_presence(&self, value: &Expr) -> Expr {
+        Self::selected_value_condition(value, &|record| {
+            if let Some(name) = math::domains::composite::input_name(record) {
+                let nullable = self
+                    .entry_context
+                    .source_parameter_domain(name)
+                    .is_some_and(|domain| domain.ends_with('?'));
+                if nullable {
+                    return b::ne(b::param(name, ScalarSymbolType::OpaqueReference), b::lit_null());
+                }
+            }
+            b::lit_bool(!record.is_null())
+        })
     }
 
     fn fixed_tuple_fields(value: Value) -> Result<Vec<AdmittedConstant>> {
@@ -1452,6 +1498,16 @@ impl<'a> Engine<'a> {
                     |_, _, _| Ok(value),
                 )
             }
+            Node::DecimalNullFallback { value, fallback } => {
+                let Some((value, path)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Decimal, b::lit_null()));
+                };
+                need(
+                    value.ty() == Ty::NullableDecimal,
+                    "nullish decimal selection requires a nullable number",
+                )?;
+                self.decimal_null_fallback(value, fallback, env, path)
+            }
             Node::DefaultTextIfBlank { value, fallback } => {
                 let Some((text, fallback, _)) = self.node_pair(value, fallback, env, path)? else {
                     return Ok(Value::Term(Ty::Text, b::lit_null()));
@@ -1549,6 +1605,7 @@ impl<'a> Engine<'a> {
                     }
                     Ty::Text | Ty::UnknownInput => b::ne(scalar, b::lit_null()),
                     Ty::Ref => self.source_reference_equality(scalar, b::lit_null(), true)?,
+                    Ty::Record(_) => self.record_presence(&scalar),
                     _ => normalizer_feedback::unreachable!(
                         "source presence test has a reference-like operand"
                     ),

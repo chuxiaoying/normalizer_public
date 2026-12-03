@@ -76,6 +76,7 @@ pub enum ValueType {
     Bool,
     Integer,
     Decimal,
+    NullableDecimal,
     CalendarDate,
     Ref,
     UnknownInput,
@@ -102,6 +103,7 @@ impl ValueType {
             "bool" => Self::Bool,
             "number" => Self::Integer,
             "decimal" => Self::Decimal,
+            "decimal?" => Self::NullableDecimal,
             "date" => Self::CalendarDate,
             "seq<ref?>" => Self::Seq(Box::new(Self::Ref)),
             "seq<number>" => Self::Seq(Box::new(Self::Integer)),
@@ -127,6 +129,7 @@ impl ValueType {
         let state = boundary == ValueBoundary::State;
         match self {
             Self::Bool | Self::Integer | Self::Decimal | Self::Text => true,
+            Self::NullableDecimal => state,
             Self::CalendarDate => boundary == ValueBoundary::ImmutablePort,
             Self::OrderedTextMap | Self::Ref => state,
             Self::Vector(t) => t.value_allowed(boundary, checked),

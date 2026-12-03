@@ -16,7 +16,6 @@ expected:
         n: number?
   R: |-
     CASE
-      WHEN box == null THEN 7
-      WHEN box.n == null THEN 7
-      ELSE box.n
+      WHEN box != null AND null != box.n THEN box.n
+      ELSE 7
     END

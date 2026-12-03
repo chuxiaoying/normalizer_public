@@ -23,13 +23,17 @@ const readonlyVector = 'ReadonlyArray<number>';
 const nullableVector = 'ReadonlyArray<number>|null';
 const readonlyMap = 'ReadonlyMap<string,string>';
 const nullableText = 'string|null';
+const nullableNumber = 'number|null';
+const isNullableNumber = type => type.isUnion() && type.types.some(part => part.flags & ts.TypeFlags.Null)
+  && type.types.every(part => part.flags & (ts.TypeFlags.NumberLike | ts.TypeFlags.Null));
 const isTextDomain = kind => kind === 'text' || kind === 'text?';
 const parameter = domain => scalar(domain) ?? (domain === readonlyVector ? 'number[]'
   : domain === nullableVector ? 'number[]?'
-  : domain === nullableText ? 'text?' : domain === 'unknown' ? 'unknown' : null);
+  : domain === nullableText ? 'text?' : domain === nullableNumber ? 'number?'
+  : domain === 'unknown' ? 'unknown' : null);
 const valueType = domain => domain === readonlyVector ? 'vector<decimal>'
   : domain === nullableVector ? 'seq<decimal>'
-  : domain === 'number' ? 'decimal'
+  : domain === 'number' ? 'decimal' : domain === nullableNumber ? 'decimal?'
   : domain === 'string' ? 'text?' : domain === 'unknown' ? 'ts_unknown_input' : parameter(domain);
 function resolvedParameter(type, checker) {
   // The checker recognizes the built-in Array and ReadonlyArray declarations.
@@ -49,7 +53,12 @@ function resolvedParameter(type, checker) {
 }
 
 function declaredRecord(node, checker) {
-  if (!node || !checker || !ts.isTypeReferenceNode(node)) return;
+  if (!node || !checker) return;
+  const declared = checker.getTypeAtLocation(node);
+  const present = checker.getNonNullableType(declared);
+  const nullable = declared.isUnion() && declared.types.some(part => part.flags & ts.TypeFlags.Null)
+    && declared.types.every(part => part === present || part.flags & ts.TypeFlags.Null);
+  if (!ts.isTypeReferenceNode(node) && !nullable) return;
   let remaining = 4096;
   const visit = (type, active) => {
     if (active.has(type)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:56:27");
@@ -59,12 +68,12 @@ function declaredRecord(node, checker) {
     try { return resolvedRecord(type, checker, node, nested => visit(nested, active)); }
     finally { active.delete(type); }
   };
-  const record = visit(checker.getTypeAtLocation(node), new Set());
+  const record = visit(nullable ? present : declared, new Set());
   if (!record) return;
-  const sourceName = checker.getSymbolAtLocation(node.typeName);
+  const sourceName = ts.isTypeReferenceNode(node) && checker.getSymbolAtLocation(node.typeName);
   const alias = sourceName?.flags & ts.SymbolFlags.Alias && admissibleRecordName(sourceName.name)
     ? sourceName.name : undefined;
-  return {...record, alias};
+  return {...record, alias, nullable};
 }
 
 const admissibleRecordName = name => /^[A-Za-z_][A-Za-z0-9_]*$/.test(name)
@@ -96,8 +105,10 @@ function resolvedRecord(type, checker, node, nestedRecord) {
     const property = checker.getPropertyOfType(type, key);
     if (!property) panic.unexpected("coverage blind spot: frontend/standalone.mjs:88:20");
     const actual = checker.getTypeOfSymbolAtLocation(property, node);
-    const domain = resolvedParameter(actual, checker);
-    const field = ['number', 'boolean', 'string', nullableText].includes(domain) ? domain : nestedRecord(actual);
+    const domain = isNullableNumber(actual) && checker.getNonNullableType(actual).flags === ts.TypeFlags.Number
+      ? nullableNumber : resolvedParameter(actual, checker);
+    const field = ['number', 'boolean', 'string', nullableText, nullableNumber].includes(domain)
+      ? domain : nestedRecord(actual);
     if (!field) return;
     fields.set(key, field);
   }
@@ -529,8 +540,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     return parameter(resolvedParameter(type, bindings));
   }
   function scalarResult(type) {
-    if (type.flags === ts.TypeFlags.Null || (type.isUnion() && type.types.some(part => part.flags & ts.TypeFlags.Null)
-        && type.types.every(part => part.flags & (ts.TypeFlags.NumberLike | ts.TypeFlags.Null)))) return 'number?';
+    if (type.flags === ts.TypeFlags.Null || isNullableNumber(type)) return 'number?';
     return scalarType(type);
   }
   const wire = type => type === 'text' || type === 'text?' ? 'text?'
@@ -628,8 +638,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         const callee = bindings.getNonNullableType(bindings.getTypeAtLocation(optional.expression));
         const [signature, ...others] = bindings.getSignaturesOfType(callee, ts.SignatureKind.Call);
         const type = signature && scalarResult(bindings.getReturnTypeOfSignature(signature));
-        const nullableNumber = type === 'number?' && scalarAt(node) === 'number';
-        if (!signature || others.length || !nullableNumber && !['number', 'bool', 'text'].includes(type))
+        const nullableResult = type === 'number?' && scalarAt(node) === 'number';
+        if (!signature || others.length || !nullableResult && !['number', 'bool', 'text'].includes(type))
           fail('optional invocation fallback needs a checked scalar result on its callable arm');
         return {op: 'optional-call-fallback', callee: lower(optional.expression),
           args: optional.arguments.map(a => ts.isSpreadElement(a)
@@ -641,20 +651,22 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         const receiverType = bindings.getTypeAtLocation(member.expression);
         const owner = bindings.getNonNullableType(receiverType);
         const field = bindings.getPropertyOfType(owner, member.name.text);
+        const fieldType = field && bindings.getTypeOfSymbolAtLocation(field, member);
         if (owner === receiverType && field && !(field.flags & ts.SymbolFlags.Optional)
             && field.declarations?.every(declaration => ts.isPropertySignature(declaration)
               || ts.isPropertyAssignment(declaration))) {
-          const type = scalarType(bindings.getTypeOfSymbolAtLocation(field, member));
+          const type = scalarType(fieldType);
           if (['number', 'bool', 'text'].includes(type)) {
             return {op: 'typed-field', record: lower(member.expression), name: member.name.text, type,
               key: {op: 'literal', type: 'string', value: textWireValue(member.name.text)}};
           }
         }
+        const nullableDecimal = fieldType && isNullableNumber(fieldType);
         if (!field || field.flags & ts.SymbolFlags.Optional
-          || !['number', 'bool', 'text'].includes(scalarType(bindings.getTypeOfSymbolAtLocation(field, member))))
+          || (!nullableDecimal && !['number', 'bool', 'text'].includes(scalarType(fieldType))))
           panic.unexpected("coverage blind spot: frontend/standalone.mjs:489:11");
         return {op: 'optional-field-fallback', record: lower(member.expression), key: member.name.text,
-          otherwise: lower(node.right), type: scalarAt(node)};
+          nullableDecimal, otherwise: lower(node.right), type: scalarAt(node)};
       }
     }
     const official = lowerOfficial?.(node, lower);
@@ -835,15 +847,19 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     if (expr.op === 'optional-field-fallback') {
       const record = lowerChild(expr.record);
-      if (record.type !== 'data-record?') fail('optional field requires a checked nullable data record');
+      if (!boundRecords.has(record.type) && (record.type !== 'data-record?' || expr.nullableDecimal))
+        fail('optional field requires a checked nullable data record');
       const fallback = lowerChild(expr.otherwise);
       const name = acquisitionName(), acquired = variable(name);
+      const field = internal('value.field', {value: acquired, name: expr.key});
+      const present = internal('reference_present', {value: acquired});
       // Preserve the receiver acquisition and both lazy arms.
+      const absent = expr.nullableDecimal ? internal('const', {type: 'decimal?', value: null}) : fallback.node;
+      const selected = internal('if', {cond: present, then: field, else: absent});
+      const result = expr.nullableDecimal
+        ? internal('value.decimal_null_fallback', {value: selected, fallback: fallback.node}) : selected;
       return {type: expr.type, node: internal('action', {
-        returns: wire(expr.type), steps: [{op: 'let', name, value: record.node}, {op: 'return', value:
-          internal('if', {cond: internal('reference_present', {value: acquired}),
-            then: internal('value.field', {value: acquired, name: expr.key}), else: fallback.node}),
-        }],
+        returns: wire(expr.type), steps: [{op: 'let', name, value: record.node}, {op: 'return', value: result}],
       })};
     }
     const argumentsFor = args => args.map(arg => ({kind: arg.kind, value: lowerChild(arg.value).node}));
@@ -1350,7 +1366,7 @@ function projectInput(file, entry, params, returnDomain, orderedMap, returns, bo
       ...(typed.filterStateToObserved && {filter_state_to_observed: true}),
       ...(typed.types && Object.keys(typed.types).length && {types: typed.types}),
       parameters: Object.fromEntries(params.map(param => [param.publicName, {
-        position: param.position, type: param.record?.name ?? parameter(param.domain),
+        position: param.position, type: param.record ? param.record.name + (param.record.nullable ? '?' : '') : parameter(param.domain),
       }])),
     }},
     functions: {

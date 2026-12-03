@@ -375,7 +375,7 @@ impl Loaded {
                 Value::Term(Ty::Text, b::param(&p.name, ScalarSymbolType::NullableText))
             } else {
                 let mut acquired = symbolic(&p.name, &p.ty)?;
-                if nullable {
+                if nullable && !matches!(&p.ty, Ty::Record(_)) {
                     let Value::Sequence { null, .. } = &mut acquired else {
                         normalizer_feedback::unreachable!(
                             "nullable array binding has an acquired source sequence"
@@ -539,6 +539,7 @@ fn symbolic(name: &str, t: &Ty) -> Result<Value> {
         Ty::CalendarDate => Value::Term(t.clone(), b::param(name, ScalarSymbolType::CalendarDate)),
         Ty::Text => Value::Term(t.clone(), b::param(name, ScalarSymbolType::Text)),
         Ty::Ref
+        | Ty::NullableDecimal
         | Ty::Unit
         | Ty::Task(_)
         | Ty::Tuple(_)

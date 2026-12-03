@@ -627,6 +627,28 @@ test('an optional invocation keeps a nullable numeric callback result distinct f
   assert.deepEqual(closure.body.else, {op: 'as_wide_value', value: {op: 'const', type: 'text?', value: null}});
 });
 
+test('optional numeric member access keeps receiver and field absence separate', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `interface Box { amount: number | null }
+    type MaybeBox = Box | null;
+    export function run(box: MaybeBox): number { return box?.amount ?? 7; }`);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  assert.deepEqual(ir.functions[entry].params, [{name: 'box', type: 'record<amount:decimal?>'}]);
+  assert.equal(ir.entry_contexts[entry].parameters.box.type, 'Box?');
+  assert.equal(ir.entry_contexts[entry].types.Box.fields.amount, 'number?');
+  const [receiver, completion] = ir.functions[entry].body.steps;
+  assert.deepEqual(receiver.value, {op: 'var', name: 'box'});
+  const acquired = {op: 'var', name: receiver.name};
+  assert.equal(completion.value.op, 'value.decimal_null_fallback');
+  assert.deepEqual(completion.value.value, {
+    op: 'if',
+    cond: {op: 'reference_present', value: acquired},
+    then: {op: 'value.field', value: acquired, name: 'amount'},
+    else: {op: 'const', type: 'decimal?', value: null},
+  });
+  assert.deepEqual(completion.value.fallback, {op: 'widen_integer', value: {op: 'const', type: 'number', value: '7'}});
+});
+
 test('VO keeps task start order and two waits on the same task handle', t => {
   const file = 'src/Page.ts';
   const root = project(t, file, `interface Counter { read(): Promise<number>; }
