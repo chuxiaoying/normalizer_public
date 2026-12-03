@@ -3321,6 +3321,46 @@ fn acquired_loop_start_keeps_one_linked_invocation_in_setup() {
 }
 
 #[test]
+fn resource_release_keeps_the_bound_default_or_unavailable_call_in_ir() {
+    let inherited = lower(
+        "interface Closing extends AutoCloseable { default void close() {} }
+         class Lease implements Closing {}
+         class Entry {
+             static int run() {
+                 try (Lease lease = new Lease()) { return 1; }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &inherited.functions[&inherited.entry].body else {
+        panic!("expected the protected resource");
+    };
+    let [Action::ResourceScope { setup, release, body, .. }] = steps.as_slice() else {
+        panic!("expected resource acquisition, body and release");
+    };
+    assert!(matches!(setup.as_slice(), [Action::Let { name, .. }] if name == "lease"));
+    assert!(matches!(body.as_slice(), [Action::Return { .. }]));
+    assert!(matches!(release, Node::InvokeObject { function, args }
+        if function.contains("Closing.close")
+            && matches!(args.as_slice(), [Node::Var { name }] if name == "lease")));
+
+    let native = lower(
+        "class Lease implements AutoCloseable { public native void close(); }
+         class Entry {
+             static int run() {
+                 try (Lease lease = new Lease()) { return 1; }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &native.functions[&native.entry].body else {
+        panic!("expected the original resource scope");
+    };
+    assert!(matches!(steps.as_slice(), [Action::ResourceScope {
+        release: Node::UnavailableCall { target, operands, .. }, ..
+    }] if target == "Lease.close"
+        && matches!(operands.as_slice(), [Node::Var { name }] if name == "lease")));
+}
+
+#[test]
 fn symbolic_while_keeps_the_original_test_and_body_with_last_iteration_evidence() {
     use normalizer_ir::carrier::AcquiredLoopLimit;
     let lowered = lower(

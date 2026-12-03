@@ -1567,12 +1567,19 @@ impl Lowering<'_> {
                                 "resource setup binds the same concrete class it constructs"
                             );
                         };
-                        let (function, _) = self.lower_receiver_callable(ReceiverLayout::Object(layout), &close)?;
-                        let release = Node::InvokeObject {
-                            function,
-                            args: vec![Node::Var {
-                                name: binding.into(),
-                            }],
+                        let (owner, _) = close.rsplit_once('.')?;
+                        let method = crate::admission::method_for_key(self.program.find_class(owner)?, &close)?;
+                        let args = vec![Node::Var { name: binding.into() }];
+                        let release = if method.is_native() {
+                            Node::UnavailableCall {
+                                location: self.entry_locator.into(),
+                                target: close,
+                                returns: Ty::Unit,
+                                operands: args,
+                            }
+                        } else {
+                            let (function, _) = self.lower_receiver_callable(ReceiverLayout::Object(layout), &close)?;
+                            Node::InvokeObject { function, args }
                         };
                         let ignore = catches
                             .iter()

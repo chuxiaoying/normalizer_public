@@ -227,7 +227,7 @@ pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> boo
                         }))
                 && method.annotations().is_empty()
                 && method.type_parameters().is_empty()
-                && scalar(method.return_type())
+                && (matches!(method.return_type(), JavaType::Void) || scalar(method.return_type()))
                 && method.params().iter().all(|(ty, _)| scalar(ty))
         })
 }
@@ -441,19 +441,22 @@ fn source_record_local(
 type InterfaceMember<'a> = (&'a JavaClass, usize, &'a JavaMethod);
 
 fn extends_interface(program: &JavaProgram, child: &JavaClass, ancestor: &str) -> bool {
+    has_interface_ancestor(program, child, |name| name == ancestor)
+}
+
+fn has_interface_ancestor(
+    program: &JavaProgram, child: &JavaClass, matches: impl Fn(&str) -> bool,
+) -> bool {
     let mut remaining: Vec<_> = child.interfaces().iter().map(String::as_str).collect();
     let mut seen = BTreeSet::new();
     while let Some(name) = remaining.pop() {
-        if name == ancestor {
+        if matches(name) {
             return true;
         }
         if seen.insert(name) {
-            if let Some(class) = program
-                .find_class(name)
-                .filter(|class| class.is_interface())
-            {
+            if let Some(class) = program.find_class(name).filter(|class| class.is_interface()) {
                 remaining.extend(class.interfaces().iter().map(String::as_str));
-            } else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission.rs:342:20", None, None) }
+            }
         }
     }
     false
@@ -488,6 +491,11 @@ pub(crate) fn effective_interface_members<'a>(
             return None;
         }
         for parent in interface.interfaces() {
+            if builtin_resource_interface(program, parent)
+                && interface.interface_arguments(parent).is_empty()
+            {
+                continue;
+            }
             let declaration = program.find_class(parent)?;
             if { normalizer_feedback::expect_condition((!interface.interface_arguments(parent).is_empty()), false, "unobserved condition R6"); !declaration.type_parameters().is_empty() }
             {
@@ -667,27 +675,29 @@ fn builtin_resource_interface(program: &JavaProgram, interface: &str) -> bool {
         || (interface == "AutoCloseable" && program.find_class(interface).is_none())
 }
 
+fn has_resource_contract(program: &JavaProgram, class: &JavaClass) -> bool {
+    has_interface_ancestor(program, class, |name| builtin_resource_interface(program, name))
+}
+
 fn closed_resource_close(program: &JavaProgram, class: &JavaClass) -> Option<String> {
-    if !class
-        .interfaces()
-        .iter()
-        .any(|interface| builtin_resource_interface(program, interface))
-    {
+    let is_close = |method: &JavaMethod| method.name() == "close" && method.arity() == 0;
+    if !has_resource_contract(program, class) {
         return None;
     }
-    let (index, method) = class
-        .methods()
-        .iter()
-        .enumerate()
-        .find(|(_, method)| method.name() == "close" && method.arity() == 0)?;
-    if !method.is_public()
-        || method.is_static()
-        || *method.return_type() != JavaType::Void
-        || method.body().is_none()
+    if let Some((index, method)) = class.methods().iter().enumerate()
+        .find(|(_, method)| is_close(method))
     {
-        return None;
+        return (method.is_public() && !method.is_static()
+            && *method.return_type() == JavaType::Void
+            && (method.body().is_some() || method.is_native()))
+            .then(|| method_key(class, index, method));
     }
-    Some(method_key(class, index, method))
+    let roots = class.interfaces().iter().filter_map(|name| program.find_class(name));
+    let members = effective_interface_members(program, roots)?;
+    let (owner, index, method) = members.iter().copied().find(|(_, _, method)| is_close(method))?;
+    (method.is_default() && *method.return_type() == JavaType::Void
+        && !conflicting_default(&members, method))
+        .then(|| method_key(owner, index, method))
 }
 
 fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::JavaField) -> bool {
@@ -1523,10 +1533,7 @@ pub(crate) fn validate_with_receiver(
                     specialized_interface(program, &ty)
                 })
                 .collect::<Option<Vec<_>>>();
-            (!c.interfaces()
-                .iter()
-                .any(|name| builtin_resource_interface(program, name))
-                || closed_resource_close(program, c).is_some())
+            (!has_resource_contract(program, c) || closed_resource_close(program, c).is_some())
                 && ordinary
                     .and_then(|roots| effective_interface_members(program, roots))
                     .is_some_and(|members| {
