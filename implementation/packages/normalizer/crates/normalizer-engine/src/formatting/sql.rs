@@ -401,17 +401,12 @@ impl FormatCtx {
         let slots = self.relation_scope.slots.clone();
         let mut bindings = Vec::new();
         for slot in needed {
-            let scoped_relation::Slot::Choice { members, empty, shape, .. } = slots
+            let scoped_relation::Slot::Choice { members, empty, .. } = slots
                 .get(slot)
                 .expect_invariant("a relation scope retains its selected slot");
             {
+                let members = self.relation_operand(members);
                 let empty = self.relation_operand(empty);
-                let namespace = if matches!(shape.source, scoped_relation::ChoiceOuter::EntryState(_)) {
-                    "E"
-                } else {
-                    "P"
-                };
-                let members = self.uncaptured_name(namespace, members);
                 let name = format!("member{}", self.relation_scope.members.len());
                 self.relation_scope.members.insert(slot, name.clone());
                 self.relation_scope.member_order.push(slot);

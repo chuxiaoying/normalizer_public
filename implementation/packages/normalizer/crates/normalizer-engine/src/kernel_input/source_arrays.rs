@@ -321,20 +321,7 @@ impl Engine<'_> {
                         self.snapshot_local_choice(yes, &b::and(path.clone(), guard.clone()))?;
                     let other = self
                         .snapshot_local_choice(no, &b::and(path.clone(), b::not(guard.clone())))?;
-                    // Choice observes possible values, not array identity, order,
-                    // multiplicity or probability. The underlying arrays keep
-                    // their own identities for all other source operations.
-                    let constant_support = |values: &[Expr]| {
-                        values
-                            .iter()
-                            .map(|value| value.as_lit()?.as_integer())
-                            .collect::<Option<BTreeSet<_>>>()
-                    };
-                    let same_support = a == other
-                        || constant_support(&a).is_some_and(|support| {
-                            constant_support(&other).is_some_and(|other| support == other)
-                        });
-                    need(same_support, "conditional local array choice needs a closed candidate snapshot for each path")?;
+                    need(a == other, "conditional local array choice needs a closed candidate snapshot for each path")?;
                     Ok(a)
                 }
             };
@@ -354,6 +341,11 @@ impl Engine<'_> {
             self.budget();
             values.push(self.read_local_array_slot(array, &reference, slot, path));
         }
+        // An explicit choice observes possible acquired values. The local
+        // array itself still has its original identity and slot order.
+        let order = self.execution_order(values.iter().any(Expr::has_heap_ref));
+        values.sort_by_cached_key(|value| math::canonical_order_key(value, &order));
+        values.dedup();
         Ok(values)
     }
 

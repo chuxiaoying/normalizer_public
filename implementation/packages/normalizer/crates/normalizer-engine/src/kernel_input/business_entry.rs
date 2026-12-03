@@ -586,7 +586,7 @@ impl EntryContext {
         // Fields used only by a choice do not occur in the returned expression.
         for definition in &result.temporal_definitions {
             let super::temporal_graph::Definition::Choice(choice) = definition;
-            for value in std::iter::once(&choice.guard).chain(definition.operand()) {
+            for value in std::iter::once(&choice.guard).chain(definition.operands()) {
                 value.walk(&mut |part| {
                     if let Some(SymVarOrigin::Parameter { name, .. }) = part.as_sym_var() {
                         if let Some(display) = self.source_parameter_path(name) {

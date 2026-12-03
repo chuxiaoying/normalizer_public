@@ -21,7 +21,7 @@ pub(crate) enum Operand {
 #[derive(Clone)]
 pub(crate) enum Slot {
     Choice {
-        members: String,
+        members: Operand,
         empty: Operand,
         guard: Expr,
         shape: ChoiceShape,
@@ -83,23 +83,19 @@ pub(super) struct Scope {
 
 pub(super) fn add_dependencies(slots: &[Slot], slot: usize, needed: &mut BTreeSet<usize>) {
     if needed.insert(slot) {
-        match slots
+        let Slot::Choice { members, empty, .. } = slots
             .get(slot)
-            .expect_invariant("a relation scope retains its selected slot")
-        {
-            Slot::Choice {
-                empty: Operand::Prior(dep),
-                ..
-            } => add_dependencies(slots, *dep, needed),
-            Slot::Choice {
-                empty: Operand::Computed { dependencies, .. },
-                ..
-            } => {
-                for &dep in dependencies {
-                    add_dependencies(slots, dep, needed);
+            .expect_invariant("a relation scope retains its selected slot");
+        for operand in [members, empty] {
+            match operand {
+                Operand::Prior(dep) => add_dependencies(slots, *dep, needed),
+                Operand::Computed { dependencies, .. } => {
+                    for &dep in dependencies {
+                        add_dependencies(slots, dep, needed);
+                    }
                 }
+                _ => {}
             }
-            _ => {}
         }
     }
 }

@@ -9,7 +9,7 @@ use normalizer_ir::local::MemberChoiceFallback;
 pub(super) enum Candidates {
     Input(String),
     State(String),
-    Literal(Vec<math::Integer>),
+    Local(Vec<Expr>),
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -81,20 +81,8 @@ impl Engine<'_> {
                 let snapshot = self.snapshot_local_choice(array, &path)?;
                 match snapshot.as_slice() {
                     [] => Choice::Fixed(empty.clone()),
-                    [value, rest @ ..] if rest.iter().all(|other| other == value) => {
-                        Choice::Fixed(value.clone())
-                    }
-                    _ => {
-                        // No order or distribution is observed in this
-                        // contract. Deduplicate the actual constant support.
-                        let mut support = snapshot.iter().map(|value| {
-                            value.as_lit().and_then(math::Lit::as_integer)
-                                .ok_or_else(|| fail("independent local member choice requires a certified constant support set"))
-                        }).collect::<Result<Vec<_>>>()?;
-                        support.sort_unstable();
-                        support.dedup();
-                        Choice::Independent(Candidates::Literal(support))
-                    }
+                    [value] => Choice::Fixed(value.clone()),
+                    _ => Choice::Independent(Candidates::Local(snapshot)),
                 }
             }
             Some(Value::Sequence {

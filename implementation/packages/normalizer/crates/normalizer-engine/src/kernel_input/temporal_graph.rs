@@ -12,13 +12,16 @@ pub(super) enum Definition {
 }
 
 impl Definition {
-    pub(super) fn operand(&self) -> Option<&Expr> {
-        match self {
-            Self::Choice(node) => match &node.empty {
-                Fallback::Integer(value) => Some(value),
-                Fallback::RecordParameter { .. } => None,
-            },
-        }
+    pub(super) fn operands(&self) -> impl Iterator<Item = &Expr> {
+        let Self::Choice(choice) = self;
+        let members = match &choice.members {
+            Candidates::Local(values) => values.as_slice(),
+            _ => &[],
+        };
+        members.iter().chain(match &choice.empty {
+            Fallback::Integer(value) => Some(value),
+            Fallback::RecordParameter { .. } => None,
+        })
     }
 
     fn is_total(&self) -> bool {
@@ -336,7 +339,7 @@ pub(super) fn publish(
             .ok_or_else(|| fail("undefined temporal definition"))?;
         let mut dependencies = Vec::new();
         let Definition::Choice(choice) = node;
-        if let Some(operand) = node.operand() {
+        for operand in node.operands() {
             operand.walk(&mut |part| dependencies.extend(temporal_definition_id(part)));
         }
         choice
@@ -356,6 +359,68 @@ pub(super) fn publish(
     for id in pending {
         let node = &nodes[id as usize];
         let Definition::Choice(choice) = node;
+        let computed_operand = |value, operands: &[Expr], reason| -> Result<Operand> {
+            let mut dependencies = BTreeSet::new();
+            let mut well_bound = true;
+            for operand in operands {
+                operand.walk(&mut |part| {
+                    if let Some(dep) = temporal_definition_id(part) {
+                        let Definition::Choice(prior) = &nodes[dep as usize];
+                        if b::path_implies(&choice.guard, &prior.guard) {
+                            dependencies.insert(*published.aliases.get(&dep).expect_invariant(
+                                "a published dependency retains its temporal slot",
+                            ));
+                        } else {
+                            well_bound = false;
+                        }
+                    }
+                });
+            }
+            let acquired = |part: &Expr| match part.as_sym_var() {
+                Some(SymVarOrigin::External {
+                    binding_id,
+                    path,
+                    primitive_type,
+                }) => {
+                    matches!(
+                        primitive_type.as_str(),
+                        "integer" | "boolean" | "text" | "text?"
+                    ) && acquired_path(*binding_id, path).is_some()
+                }
+                Some(SymVarOrigin::Parameter {
+                    name,
+                    primitive_type,
+                }) => {
+                    let domain = match primitive_type.as_str() {
+                        "integer" => "number",
+                        "boolean" => "bool",
+                        "text" => "text",
+                        "text?" => "text?",
+                        "opaque_reference" => "unknown",
+                        _ => return false,
+                    };
+                    domains.get(name).is_some_and(|kind| kind == domain)
+                        && names.contains_key(name)
+                }
+                _ => temporal_definition_id(part).is_some(),
+            };
+            let snapshot_available =
+                |table: &str, snapshot| acquired_table(table, snapshot, &choice.guard);
+            need(
+                well_bound && operands.iter().all(|operand| closed_computed_value(
+                    operand,
+                    &[],
+                    &sources,
+                    &acquired,
+                    &snapshot_available,
+                )),
+                reason,
+            )?;
+            Ok(Operand::Computed {
+                value,
+                dependencies: dependencies.into_iter().collect(),
+            })
+        };
         let value = match &choice.empty {
             Fallback::RecordParameter { owner, name } => {
                 (need(
@@ -414,66 +479,8 @@ pub(super) fn publish(
                         fail("temporal input requires an acquired declared integer")
                     })?)
                 } else {
-                    let Definition::Choice(current) = node;
-                    let mut seen = BTreeSet::new();
-                    let mut well_bound = true;
-                    operand.walk(&mut |part| {
-                        if let Some(dep) = temporal_definition_id(part) {
-                            let Definition::Choice(prior) = &nodes[dep as usize];
-                            if b::path_implies(&current.guard, &prior.guard) {
-                                seen.insert(*published.aliases.get(&dep).expect_invariant(
-                                    "a published dependency retains its temporal slot",
-                                ));
-                            } else {
-                                well_bound = false;
-                            }
-                        }
-                    });
-                    let acquired = |part: &Expr| match part.as_sym_var() {
-                        Some(SymVarOrigin::External {
-                            binding_id,
-                            path,
-                            primitive_type,
-                        }) => {
-                            matches!(
-                                primitive_type.as_str(),
-                                "integer" | "boolean" | "text" | "text?"
-                            ) && acquired_path(*binding_id, path).is_some()
-                        }
-                        Some(SymVarOrigin::Parameter {
-                            name,
-                            primitive_type,
-                        }) => {
-                            let domain = match primitive_type.as_str() {
-                                "integer" => "number",
-                                "boolean" => "bool",
-                                "text" => "text",
-                                "text?" => "text?",
-                                "opaque_reference" => "unknown",
-                                _ => return false,
-                            };
-                            domains.get(name).is_some_and(|kind| kind == domain)
-                                && names.contains_key(name)
-                        }
-                        _ => temporal_definition_id(part).is_some(),
-                    };
-                    let snapshot_available =
-                        |table: &str, snapshot| acquired_table(table, snapshot, &current.guard);
-                    need(
-                        well_bound
-                            && closed_computed_value(
-                                operand,
-                                &[],
-                                &sources,
-                                &acquired,
-                                &snapshot_available,
-                            ),
-                        "member choice fallback must be an acquired integer expression",
-                    )?;
-                    Operand::Computed {
-                        value: operand.clone(),
-                        dependencies: seen.into_iter().collect(),
-                    }
+                    computed_operand(operand.clone(), std::slice::from_ref(operand),
+                        "member choice fallback must be an acquired integer expression")?
                 }
             }
         };
@@ -489,36 +496,6 @@ pub(super) fn publish(
                             nodes[dep as usize].is_total());
                 });
                 need(entry_guard, "member choice guard requires acquired scalars or an earlier total lexical value")?;
-                let members = match &choice.members {
-                    Candidates::State(root) => names
-                        .get(&source_state_symbol(root))
-                        .expect_invariant("an acquired entry array has a published state name")
-                        .clone(),
-                    Candidates::Input(name) => match &choice.empty {
-                        // Integer input candidates retain their checked entry parameter.
-                        Fallback::Integer(_) => names
-                            .get(name)
-                            .expect_invariant(
-                                "an admitted temporal operand retains its published name",
-                            )
-                            .clone(),
-                        // A record sequence keeps the original entry parameter, including through local aliases.
-                        Fallback::RecordParameter { .. } => names
-                            .get(name)
-                            .expect_invariant(
-                                "an admitted temporal operand retains its published name",
-                            )
-                            .clone(),
-                    },
-                    Candidates::Literal(values) => format!(
-                        "[{}]",
-                        values
-                            .iter()
-                            .map(ToString::to_string)
-                            .collect::<Vec<_>>()
-                            .join(", ")
-                    ),
-                };
                 let (fallback, element) = match &choice.empty {
                     Fallback::Integer(value) => (ChoiceOuter::Expression(value.clone()), "number"),
                     Fallback::RecordParameter { owner, name } => (
@@ -529,15 +506,30 @@ pub(super) fn publish(
                         owner.as_str(),
                     ),
                 };
-                let source = match &choice.members {
-                    Candidates::State(root) => ChoiceOuter::EntryState(root.clone()),
-                    Candidates::Input(name) => ChoiceOuter::Parameter {
-                        name: name.clone(),
-                        kind: format!("{element}[]"),
-                    },
-                    Candidates::Literal(values) => ChoiceOuter::Expression(b::array_lit(
-                        values.iter().cloned().map(b::lit_integer).collect(),
-                    )),
+                let (members, source) = match &choice.members {
+                    Candidates::State(root) => (
+                        Operand::Acquired(names.get(&source_state_symbol(root))
+                            .expect_invariant("an acquired entry array has a published state name")
+                            .clone()),
+                        ChoiceOuter::EntryState(root.clone()),
+                    ),
+                    Candidates::Input(name) => (
+                        Operand::Parameter(names.get(name)
+                            .expect_invariant("an admitted temporal operand retains its published name")
+                            .clone()),
+                        ChoiceOuter::Parameter {
+                            name: name.clone(),
+                            kind: format!("{element}[]"),
+                        },
+                    ),
+                    Candidates::Local(values) => {
+                        let array = b::array_lit(values.clone());
+                        (
+                            computed_operand(array.clone(), values,
+                                "member choice source must contain acquired integer values")?,
+                            ChoiceOuter::Expression(array),
+                        )
+                    }
                 };
                 Slot::Choice {
                     members,
@@ -639,7 +631,7 @@ pub(super) fn validate_reads(expression: &Expr, nodes: &[Definition]) -> Result<
                         b::path_implies(active, &choice.guard),
                         "member choice read outside its acquisition guard",
                     )?;
-                    if let Fallback::Integer(value) = &choice.empty {
+                    for value in def.operands() {
                         check(value, &choice.guard, nodes)?;
                     }
                     Ok(())
