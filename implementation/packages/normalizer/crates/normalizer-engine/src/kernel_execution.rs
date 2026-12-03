@@ -1324,43 +1324,35 @@ impl<'a> Engine<'a> {
                     left.ty() == Ty::Text && right.ty() == Ty::Text,
                     "text concatenation needs native text values",
                 )?;
-                fn display_closed_text(value: &Expr) -> Option<Expr> {
-                    if let Some(literal) = value.as_lit() {
-                        return if value.is_null() {
-                            Some(b::lit_str("null"))
-                        } else {
-                            literal.is_text().then(|| value.clone())
-                        };
-                    }
-                    // Non-null text symbols are already acquired text, even
-                    // when they occur inside a lazy nullable text choice.
-                    if (match value.as_sym_var() { Some(SymVarOrigin::External { primitive_type, .. }) => { normalizer_feedback::expect_condition(primitive_type == "text", true, "unobserved condition R266"); raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:1031:1", None, None) }, Some(SymVarOrigin::Parameter { primitive_type, .. }) => primitive_type == "text", _ => false }) {
-                        return Some(value.clone());
+                fn display_text_arms(value: &Expr, display_leaf: &impl Fn(&Expr) -> Expr) -> Expr {
+                    if value.is_null() {
+                        return b::lit_str("null");
                     }
                     if intrinsically_present_text(value) {
-                        return Some(value.clone());
+                        return value.clone();
                     }
-                    let (arms, fallback) = value.as_total_case_when()?;
+                    let Some((arms, fallback)) = value.as_total_case_when() else {
+                        return display_leaf(value);
+                    };
                     let displayed = arms
                         .iter()
-                        .map(|(guard, arm)| Some((guard.clone(), display_closed_text(arm)?)))
-                        .collect::<Option<Vec<_>>>()?;
-                    Some(b::case_when(displayed, display_closed_text(fallback)?))
+                        .map(|(guard, arm)| (guard.clone(), display_text_arms(arm, display_leaf)))
+                        .collect();
+                    b::case_when(displayed, display_text_arms(fallback, display_leaf))
                 }
+                let display_leaf = |value: &Expr| {
+                    let present = self.condition_under_path(
+                        self.text_null_condition(value.clone(), true),
+                        &path,
+                    );
+                    b::case_when(vec![(present, value.clone())], b::lit_str("null"))
+                };
                 let to_text = |value: Expr| {
-                    // Display each arm of an acquired choice in place
-                    // when the value's text or null contract is already known.
                     if value.size() <= 2048 && value.depth() <= 48 {
-                        if let Some(displayed) = display_closed_text(&value) {
-                            return displayed;
-                        }
+                        display_text_arms(&value, &display_leaf)
+                    } else {
+                        display_leaf(&value)
                     }
-                    let absent =
-                        self.condition_under_path(b::eq(value.clone(), b::lit_null()), &path);
-                    self.normalize_execution_value(b::case_when(
-                        vec![(absent, b::lit_str("null"))],
-                        value,
-                    ))
                 };
                 Ok(Value::Term(
                     Ty::Text,
