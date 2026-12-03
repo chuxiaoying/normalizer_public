@@ -867,6 +867,10 @@ impl Admission<'_> {
                 let right = self.declared_type(else_expr, scope)?;
                 (left == right && matches!(left, JavaType::Class(_) | JavaType::Array(_))).then_some(left)
             }
+            E::BinOp { op: B::EagerAnd, left, right } if super::low_bit_mask(left, right).is_some() => {
+                let width = self.integer_width(left, scope)?.promote(self.integer_width(right, scope)?);
+                Some(JavaType::Primitive(if width == IntegerWidth::Long { "long" } else { "int" }.into()))
+            }
             E::BinOp { op: B::ShiftLeft | B::ShiftRight, .. }
             | E::UnaryOp { op: U::BitNot, .. } => expr.literal_word_is_long().map(|long| {
                 JavaType::Primitive(if long { "long" } else { "int" }.into())
@@ -1639,6 +1643,13 @@ impl Admission<'_> {
                 if matches!(op, B::ShiftLeft | B::ShiftRight) {
                     return Ok(Kind::Number);
                 }
+                if *op == B::EagerAnd
+                    && left.primitive_operand() == Kind::Number
+                    && right.primitive_operand() == Kind::Number
+                    && super::low_bit_mask(left_source, right_source).is_some()
+                {
+                    return Ok(Kind::Number);
+                }
                 if matches!(op, B::EagerAnd | B::EagerOr | B::EagerXor) {
                     return if left.primitive_operand() == Kind::Bool && right.primitive_operand() == Kind::Bool {
                         Ok(Kind::Bool)
@@ -1988,7 +1999,7 @@ impl Admission<'_> {
             | E::FieldAccess { .. }
             | E::MethodCall { .. }
             | E::Cast { .. }
-            | E::BinOp { op: B::ShiftLeft | B::ShiftRight, .. }
+            | E::BinOp { op: B::EagerAnd | B::ShiftLeft | B::ShiftRight, .. }
             | E::UnaryOp { op: U::BitNot, .. } => IntegerWidth::declared(&self.declared_type(expr, scope)?),
             _ => None,
         }

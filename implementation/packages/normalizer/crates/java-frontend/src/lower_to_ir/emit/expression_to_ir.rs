@@ -795,6 +795,39 @@ impl<'a> Lowering<'a> {
                 )
             }
             J::BinOp { op, left, right } => {
+                if *op == B::EagerAnd {
+                    if let Some((operand, modulus)) = crate::admission::low_bit_mask(left, right) {
+                        let (Integer, operand) = self.primitive_expression(operand, scope)? else {
+                            return None;
+                        };
+                        let divisor = Self::constant(Integer,
+                            b::integral_from_radix_digits(&modulus.to_string(), 10, 0)?,
+                        ).1;
+                        let remainder = exact_integer_arithmetic(
+                            B::Mod, Box::new(operand), Box::new(divisor.clone()),
+                        )?;
+                        let name = self.fresh_scoped_slot("mask-remainder");
+                        let value = Node::Var { name: name.clone() };
+                        let condition = Node::Lt {
+                            left: Box::new(value.clone()),
+                            right: Box::new(Self::constant(Integer, b::lit_int(0)).1),
+                        };
+                        let adjusted = Node::Add {
+                            left: Box::new(value.clone()),
+                            right: Box::new(divisor),
+                        };
+                        return Some((Integer, Node::LetValue {
+                            name,
+                            initializer: Box::new(remainder),
+                            body: Box::new(Node::If {
+                                cond: Box::new(condition),
+                                then: Box::new(adjusted),
+                                otherwise: Box::new(value),
+                            }),
+                            returns: Ty::Integer,
+                        }));
+                    }
+                }
                 match (op, left.as_ref(), right.as_ref()) {
                     (B::Eq | B::Ne, J::Ident(name), J::Lit(JavaLit::Null))
                     | (B::Eq | B::Ne, J::Lit(JavaLit::Null), J::Ident(name))

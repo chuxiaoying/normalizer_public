@@ -1606,6 +1606,32 @@ fn integral_decimal_compound_field_keeps_the_receiver_read_and_store() {
 }
 
 #[test]
+fn a_low_bit_mask_acquires_its_operand_once_for_the_positive_residue() {
+    let lowered = lower(
+        "class Entry {
+             static int select(int input) { return input; }
+             static int run(int input) { return select(input) & 7; }
+         }",
+    );
+    let Node::LetValue { name, initializer, body, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("the mask must bind the acquired remainder");
+    };
+    let Node::IntegerQuotient { left, right, remainder: true, .. } = initializer.as_ref() else {
+        panic!("the mask must use the existing signed remainder");
+    };
+    assert!(matches!(left.as_ref(), Node::Invoke { function, .. } if function == "Entry.select"));
+    assert!(matches!(right.as_ref(), Node::Const(constant)
+        if constant.value.as_lit().and_then(|lit| lit.as_integer()) == Some(8.into())));
+    let Node::If { cond, then, otherwise } = body.as_ref() else {
+        panic!("the positive residue must keep its sign correction");
+    };
+    let is_remainder = |node: &Node| matches!(node, Node::Var { name: used } if used == name);
+    assert!(matches!(cond.as_ref(), Node::Lt { left, .. } if is_remainder(left)));
+    assert!(matches!(then.as_ref(), Node::Add { left, .. } if is_remainder(left)));
+    assert!(is_remainder(otherwise));
+}
+
+#[test]
 fn signed_word_literals_retain_their_operators_and_width_in_ir() {
     use normalizer_ir::carrier::{SignedShift, WordWidth};
 

@@ -2686,6 +2686,17 @@ pub(crate) fn integer_token(e: &E) -> Option<i64> {
     }
 }
 
+/// A nonnegative low-bit mask is one less than a power of two. Its
+/// result is the nonnegative residue even when the source integer is signed.
+pub(crate) fn low_bit_mask<'a>(left: &'a E, right: &'a E) -> Option<(&'a E, u64)> {
+    let modulus = |mask| {
+        let modulus = u64::try_from(integer_token(mask)?).ok()? + 1;
+        modulus.is_power_of_two().then_some(modulus)
+    };
+    modulus(right).map(|divisor| (left, divisor))
+        .or_else(|| modulus(left).map(|divisor| (right, divisor)))
+}
+
 pub(crate) fn java_int(ty: &JavaType) -> bool {
     matches!(ty, JavaType::Primitive(name) if name == "int")
 }
