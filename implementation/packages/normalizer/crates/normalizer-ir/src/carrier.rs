@@ -310,6 +310,10 @@ pub enum Node {
         #[serde(alias = "literal")]
         text: Box<Node>,
     },
+    NativePrimitiveEqual {
+        left: Box<Node>,
+        right: Box<Node>,
+    },
     WideTextProjection {
         value: Box<Node>,
     },

@@ -499,6 +499,62 @@ impl<'a> Engine<'a> {
             .map(|(right, path)| (left, right, path)))
     }
 
+    fn native_primitive_equality(&mut self, left: &Expr, right: &Expr) -> Result<Expr> {
+        use math::domains::source_type_guard::{boxed_primitive_parts, widened_text_content};
+        use math::Primitive;
+        self.budget();
+        let selected = left
+            .as_total_case_when()
+            .map(|arms| (arms, right))
+            .or_else(|| right.as_total_case_when().map(|arms| (arms, left)));
+        if let Some(((arms, fallback), peer)) = selected {
+            // The operands are already acquired. Compare within each
+            // partition and keep its original first-match order.
+            let arms = arms
+                .iter()
+                .map(|(guard, value)| {
+                    Ok((guard.clone(), self.native_primitive_equality(value, peer)?))
+                })
+                .collect::<Result<Vec<_>>>()?;
+            let fallback = self.native_primitive_equality(fallback, peer)?;
+            return Ok(self.normalize_execution_value(b::case_when(arms, fallback)));
+        }
+
+        fn native_scalar(value: &Expr) -> Option<(Option<Primitive>, &Expr)> {
+            if value.is_null() {
+                return Some((None, value));
+            }
+            if let Some(text) = widened_text_content(value) {
+                return Some((Some(Primitive::String), text));
+            }
+            let (domain, scalar) = boxed_primitive_parts(value)?;
+            let kind = match domain {
+                // The exact integer and decimal carriers are both JS number.
+                Primitive::Number | Primitive::Composite => Primitive::Number,
+                Primitive::Boolean => Primitive::Boolean,
+                _ => return None,
+            };
+            Some((Some(kind), scalar))
+        }
+        let invalid = || fail("native scalar comparison needs acquired primitive operands");
+        let (left_kind, left) = native_scalar(left).ok_or_else(invalid)?;
+        let (right_kind, right) = native_scalar(right).ok_or_else(invalid)?;
+        Ok(match (left_kind, right_kind) {
+            (Some(Primitive::Number), Some(Primitive::Number)) => math::domains::decimal::binary(
+                math::domains::decimal::Operator::Eq, left.clone(), right.clone(),
+            ),
+            (Some(Primitive::String), Some(Primitive::String)) => {
+                math::domains::text::equal_literal_choice(left, right).unwrap_or_else(|| {
+                    self.order_execution_comparison(BinOpKind::Eq, left.clone(), right.clone())
+                })
+            }
+            (a, z) if a == z => {
+                self.order_execution_comparison(BinOpKind::Eq, left.clone(), right.clone())
+            }
+            _ => b::lit_bool(false),
+        })
+    }
+
     fn allocate_executable_object(
         &mut self,
         nominal: &str,
@@ -1729,6 +1785,13 @@ impl<'a> Engine<'a> {
                     Ty::Bool,
                     self.condition_under_path(test, &path),
                 ))
+            }
+            Node::NativePrimitiveEqual { left, right } => {
+                let Some((left, right, path)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                let equal = self.native_primitive_equality(&left.scalar()?, &right.scalar()?)?;
+                Ok(Value::Term(Ty::Bool, self.condition_under_path(equal, &path)))
             }
             Node::NativeTypeTagTest { name, tag } => {
                 let value = env.get(name).ok_or_else(|| fail("unbound native type-test input"))?;

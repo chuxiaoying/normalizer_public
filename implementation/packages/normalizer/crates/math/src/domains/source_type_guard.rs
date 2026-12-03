@@ -42,6 +42,18 @@ pub fn boxed_primitive_content(value: &Expr) -> Option<&Expr> {
     marked_content(value, BOXED_PRIMITIVE)
 }
 
+pub fn boxed_primitive_parts(value: &Expr) -> Option<(Primitive, &Expr)> {
+    let (key, args) = value.as_call()?;
+    let (name, domains, _) = crate::domains::primitive::registry::func_signature(key);
+    if name != BOXED_PRIMITIVE {
+        return None;
+    }
+    let ([domain], [content]) = (domains.as_slice(), args) else {
+        return None;
+    };
+    Some((*domain, content))
+}
+
 fn marked_content<'a>(value: &'a Expr, marker: &str) -> Option<&'a Expr> {
     let (key, args) = value.as_call()?;
     let [content] = args else {

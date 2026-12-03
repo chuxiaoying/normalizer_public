@@ -536,8 +536,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
   }
   const wire = type => type === 'text' || type === 'text?' ? 'text?'
     : type === 'callable?' || type === 'data-record' ? 'ref?' : type === 'number' ? 'decimal'
-    : type === 'number?' ? 'ts_unknown_input' : type === 'number[]' ? 'vector<decimal>' : type;
+    : type === 'number?' || type === 'primitive-choice' ? 'ts_unknown_input'
+    : type === 'number[]' ? 'vector<decimal>' : type;
   const asDecimal = value => internal('widen_integer', {value});
+  const canComparePrimitive = ({type, node}) => ['bool', 'number', 'text', 'primitive-choice'].includes(type)
+    || type === 'text?' && node.op === 'const' && node.value === null;
+  const asPrimitiveChoice = value => value.type === 'primitive-choice' ? value.node
+    : internal('as_wide_value', {value: value.node});
   function asNullableNumber(value) {
     if (value.type === 'number?') return value.node;
     if (value.type === 'number' || value.node.op === 'const' && value.node.value === null) {
@@ -803,7 +808,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       fail(method ? 'local method requires a closed scalar body' : 'local arrow requires a closed scalar expression');
     const scoped = new Map(method ? [] : lexical), captures = new Map();
     for (const [name, binding] of lexical) {
-      if (binding.type === 'number?' || scalarDomains.includes(binding.type)
+      if (binding.type === 'number?' || binding.type === 'primitive-choice' || scalarDomains.includes(binding.type)
           || method && binding.type === 'data-record') {
         captures.set(binding.name, binding.type);
         scoped.set(name, binding);
@@ -1104,6 +1109,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (expr.op === 'binary' && Object.hasOwn(numericOperators, expr.operator)) {
       const [type, operator, negate] = numericOperators[expr.operator];
       const left = lowerChild(expr.left), right = lowerChild(expr.right);
+      if (operator === 'eq' && (left.type === 'primitive-choice' || right.type === 'primitive-choice')
+          && canComparePrimitive(left) && canComparePrimitive(right)) {
+        const equal = internal('native_primitive_equal', {
+          left: asPrimitiveChoice(left), right: asPrimitiveChoice(right),
+        });
+        return {type: 'bool', node: negate ? internal('not', {value: equal}) : equal};
+      }
       // Native text concatenation uses the two acquired values in source
       // order. The exact-number path below never handles coercion.
       if (operator === 'add' && (left.type === 'text' || right.type === 'text')) {
@@ -1213,6 +1225,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       }
       const joined = yes.type === no.type ? yes.type
         : [yes.type, no.type].every(isTextDomain) ? 'text?' : undefined;
+      if (test.type === 'bool' && !joined && canComparePrimitive(yes) && canComparePrimitive(no)) {
+        return {type: 'primitive-choice', node: internal('if', {
+          cond: test.node, then: asPrimitiveChoice(yes), else: asPrimitiveChoice(no),
+        })};
+      }
       if (test.type !== 'bool' || !joined) fail('conditional requires a Boolean and two matching business value types');
       return {type: joined, node: internal('if', {cond: test.node, then: yes.node, else: no.node})};
     }
