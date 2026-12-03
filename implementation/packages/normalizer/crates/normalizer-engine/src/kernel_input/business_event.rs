@@ -175,8 +175,11 @@ pub(super) fn observations(
     }
     for alternative in alternatives.as_slice() {
         add_declared_paths(&alternative.guard);
-        if let TerminalOutcome::Return(value) = &alternative.outcome {
-            add_declared_paths(value);
+        match &alternative.outcome {
+            TerminalOutcome::Return(value)
+            | TerminalOutcome::ThrowValue(value)
+            | TerminalOutcome::Throw { payload: Some(value), .. } => add_declared_paths(value),
+            TerminalOutcome::Throw { payload: None, .. } => {}
         }
     }
     for event in result.realtime_effects.events() {
