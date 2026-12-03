@@ -1,0 +1,41 @@
+implementation/packages/normalizer/crates/math/src/expr.rs
+  s_bf25257a817dfa::t_1275adc689618c 419-430,663-668,689-690,696
+implementation/packages/normalizer/crates/math/src/normalize/relation.rs
+  s_85b97adf1e602f::t_e118a5d4a02958 172-182,223
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs
+  s_85b97adf1e602f::t_d22ca0260dda83 309
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_bf25257a817dfa::t_f4ebbf96e622e8 104-125,631-632,1261-1262,1271,1292,1299,1357,1466-1467
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/a-different-column-does-not-prove-the-first-boolean-is-total/case.yaml
+  s_85b97adf1e602f::t_bd6249da6eabaf 1-8
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/a-different-column-does-not-prove-the-first-boolean-is-total/src/FirstFlag.java
+  s_85b97adf1e602f::t_8d6bac082ccce5 1-12
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/nullable-input-can-still-make-the-first-comparison-unknown/case.yaml
+  s_85b97adf1e602f::t_c648d9e2611189 1-8
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/nullable-input-can-still-make-the-first-comparison-unknown/src/FirstFlag.java
+  s_85b97adf1e602f::t_11638818620bff 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a849533c37297ca8f5ebc1c19e87b5cc5c6e2f36",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
