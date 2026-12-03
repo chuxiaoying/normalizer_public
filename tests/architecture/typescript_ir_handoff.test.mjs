@@ -85,6 +85,33 @@ test('native text guards keep the shared return after both source arms', t => {
   assert.deepEqual(steps[1].value, { op: 'wide_text_projection', value: { op: 'var', name: 'value' } });
 });
 
+test('a thrown local class keeps its constructor operands in field initialization order', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `const detail = "module";
+    function code(): number { return 7; }
+    class LocalFailure {
+      reason = detail;
+      code = code();
+    }
+    export function run(detail: number): number {
+      if (detail > 0) throw new LocalFailure();
+      return detail;
+    }`);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const [branch, returned] = ir.functions[entry].body.steps;
+  const [thrown] = branch.yes;
+  assert.equal(thrown.op, 'throw');
+  assert.equal(thrown.class, 'LocalFailure');
+  assert.deepEqual(ir.exceptions, {LocalFailure: 'LocalFailure'});
+  assert.deepEqual(ir.entry_contexts[entry].types.LocalFailure, {fields: {reason: 'text', code: 'number'}});
+  assert.equal(thrown.payload.nominal, 'LocalFailure');
+  assert.equal(thrown.payload.op, 'construct_record');
+  assert.deepEqual(thrown.payload.field_arguments, [['reason', 0], ['code', 1]]);
+  assert.deepEqual(thrown.payload.arguments[0], {op: 'const', type: 'text?', value: 'module'});
+  assert.equal(thrown.payload.arguments[1].op, 'invoke_arguments');
+  assert.deepEqual(returned.value, {op: 'var', name: 'detail'});
+});
+
 test('a tail after two completed native text arms still reaches the engine as source IR', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `export function run(value: unknown): string {

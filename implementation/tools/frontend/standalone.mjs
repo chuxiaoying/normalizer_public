@@ -349,8 +349,7 @@ function inertSourceClass(node, checker) {
     && !node.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.AbstractKeyword)
     && node.members.every(member =>
       ts.isPropertyDeclaration(member) && ts.isIdentifier(member.name)
-      && !member.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.ReadonlyKeyword)
-      && (!member.initializer || ts.isLiteralExpression(member.initializer)));
+      && !member.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.ReadonlyKeyword));
 }
 
 function addModuleLiterals(statement, source, literals) {
@@ -482,7 +481,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   // Effect classification guards the existing closed initializer subset.
   // It never evaluates an argument or a function body.
   const helpers = new Map(), helperBodies = new Map(), helperSources = new Map();
-  const exceptions = {};
+  const exceptions = new Map();
   const acquired = new WeakMap();
   function requiresAcquisition(node) {
     if (node === null || typeof node !== 'object') return false;
@@ -1189,6 +1188,38 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
   }
 
+  function localThrownRecord(expression, ast) {
+    const source = unwrap(expression);
+    if (!ts.isNewExpression(source) || source.arguments?.length || !ts.isIdentifier(source.expression)) return;
+    const declaration = bindings.getSymbolAtLocation(source.expression)?.valueDeclaration;
+    if (declaration?.parent !== ast || !inertSourceClass(declaration) || declaration.modifiers?.length) return;
+    const name = declaration.name.text;
+    if (!admissibleRecordName(name)) fail('local exception needs an admissible class name');
+    const fields = new Map();
+    const argumentsInOrder = [];
+    const fieldArguments = [];
+    // Instance initializers run at the throw site with module lexical bindings.
+    const moduleScope = new Map();
+    for (const member of declaration.members) {
+      const field = member.name.text;
+      const type = bindings.getBaseTypeOfLiteralType(bindings.getTypeAtLocation(member.name));
+      const domain = resolvedParameter(type, bindings);
+      if (!scalar(domain) || !member.initializer || fields.has(field))
+        fail('local exception needs distinct initialized scalar fields');
+      const value = emitOperand(lowerExpression(member.initializer, ast, lowerCall), moduleScope, false);
+      if (value.type !== scalar(domain)) fail('local exception initializer needs its checked field type');
+      fields.set(field, domain);
+      fieldArguments.push([field, argumentsInOrder.length]);
+      argumentsInOrder.push(value.node);
+    }
+    const wire = 'record<' + Array.from(fields, ([field, domain]) => field + ':' + recordFieldWire(domain)).sort().join(',') + '>';
+    bindRecord({name, declaration, fields, wire});
+    exceptions.set(name, name);
+    return {op: 'throw', class: name, payload: {
+      op: 'construct_record', nominal: name, arguments: argumentsInOrder, field_arguments: fieldArguments,
+    }};
+  }
+
   function statements(source, scope, target) {
     const {ast, entryScope} = target;
     const expressionFor = expression => emitOperand(lowerExpression(expression, ast, lowerCall), scope, entryScope);
@@ -1260,11 +1291,16 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           steps.push({op: 'throw_value', value: expressionFor(statement.expression).node});
           continue;
         }
+        const record = localThrownRecord(statement.expression, ast);
+        if (record) {
+          steps.push(record);
+          continue;
+        }
         const thrown = nativeTextErrorConstructor(statement.expression, bindings);
         if (!thrown) fail('native error needs its checked platform constructor and a text argument');
         const payload = expressionFor(thrown.message);
         if (payload.type !== 'text') panic.unexpected("coverage blind spot: frontend/standalone.mjs:1020:38");
-        exceptions[thrown.name] = 'text';
+        exceptions.set(thrown.name, 'text');
         steps.push({op: 'throw', class: thrown.name, payload: payload.node});
       } else if (ts.isExpressionStatement(statement)) {
         const value = expressionFor(statement.expression);
@@ -1341,7 +1377,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     fields: Object.fromEntries(Array.from(record.fields, ([name, field]) => [name, recordFieldDomain(field)])),
   }]));
   return projectInput(file, entry, params, returnDomain, orderedMap, returns, body, fn.getText(sf), {
-    types, helperBodies, helperSources, numericWire: true, ...(Object.keys(exceptions).length && {exceptions}),
+    types, helperBodies, helperSources, numericWire: true,
+    ...(exceptions.size && {exceptions: Object.fromEntries(exceptions)}),
   });
 }
 

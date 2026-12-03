@@ -1280,6 +1280,10 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
                 payload: Some(_),
                 class,
             } if matches!(class.as_str(), "Error" | "TypeError") => {}
+            Action::Throw {
+                payload: Some(Node::ConstructRecord { nominal, .. }),
+                class,
+            } if nominal == class => {}
             Action::Guarded { body, .. } => validate_sync_scope(body)?,
             Action::Branch { yes, no, .. } => {
                 validate_sync_scope(yes)?;

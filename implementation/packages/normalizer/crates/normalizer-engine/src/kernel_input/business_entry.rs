@@ -965,6 +965,11 @@ impl EntryContext {
                 field_types(&operation["call"]["returns"], &mut pending);
             }
         }
+        if let Some(throws) = doc["throws"].as_array() {
+            for exception in throws {
+                field_types(&exception["payload_type"], &mut pending);
+            }
+        }
         let mut published = BTreeMap::new();
         while let Some(domain) = pending.pop() {
             let ty = domain.trim_end_matches('?').trim_end_matches("[]");

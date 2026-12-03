@@ -81,6 +81,18 @@ impl PortRecords<'_> {
 }
 
 impl Project {
+    pub(super) fn record_exception<'a>(
+        &self,
+        class: &str,
+        context: &'a business_entry::EntryContext,
+    ) -> Option<&'a BTreeMap<String, String>> {
+        if self.exceptions.get(class).is_some_and(|ty| ty == class) {
+            context.nominal_fields(class)
+        } else {
+            None
+        }
+    }
+
     pub(super) fn validate_state_metadata(
         &self,
         context: &business_entry::EntryContext,
@@ -93,12 +105,11 @@ impl Project {
             )?;
         }
         for (name, ty) in &self.exceptions {
-            // External declarations carry a class only. The only
-            // additional declaration is a checked native text constructor.
             match (ty.as_str(), name.as_str()) {
                 ("unit", _) | ("text", "Error" | "TypeError") => {}
+                _ if self.record_exception(name, context).is_some() => {}
                 _ => normalizer_feedback::unreachable!(
-                    "source exception declarations carry a class or native text"
+                    "source exception declarations carry a class, text, or a declared record"
                 ),
             }
         }
@@ -1872,6 +1883,33 @@ impl Engine<'_> {
                     break;
                 }
                 Action::Throw { class, payload } => {
+                    if let Some(fields) = self.project.record_exception(class, self.entry_context) {
+                        let payload = payload
+                            .as_ref()
+                            .expect_invariant("a typed record throw carries its constructor");
+                        let Some((observed, guard)) =
+                            self.node_operand(payload, env, self.action_path.clone())?
+                        else {
+                            break;
+                        };
+                        let reference = observed.scalar()?;
+                        need(
+                            self.source_objects.allocation_owner(&reference) == Some(class),
+                            "throw payload must be an acquired object of its declared class",
+                        )?;
+                        let mut values = Vec::with_capacity(fields.len());
+                        for field in fields.keys() {
+                            let observed = self.read_guarded_source_scalar(&reference, field, &guard)?;
+                            values.push(self.normalize_execution_value(observed.scalar()?));
+                        }
+                        self.realtime_throws.push(guard);
+                        self.realtime_completion =
+                            self.realtime_completion.replace_continue(Completion::Throw {
+                                class: class.clone(),
+                                payload: Some(b::array_lit(values)),
+                            });
+                        break;
+                    }
                     let native_text = matches!(class.as_str(), "Error" | "TypeError")
                         && self
                             .project

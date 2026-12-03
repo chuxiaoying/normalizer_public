@@ -572,9 +572,13 @@ pub(super) fn observations(
                     continue;
                 }
                 if let Some(value) = payload {
-                    let valid = crate::exception_catalog::native_text_exception_type(class)
-                        || (matches!(class.as_str(), "Error" | "TypeError")
-                            && project.exceptions.get(class).is_some_and(|ty| ty == "text"));
+                    let valid = if let Some(fields) = project.record_exception(class, entry) {
+                        value.as_array_lit().is_some_and(|values| values.len() == fields.len())
+                    } else {
+                        crate::exception_catalog::native_text_exception_type(class)
+                            || (matches!(class.as_str(), "Error" | "TypeError")
+                                && project.exceptions.get(class).is_some_and(|ty| ty == "text"))
+                    };
                     need(valid, "exception payload outside closed typed entry")?;
                     validate_ids(value, &issued, None)?;
                 } else {
@@ -693,6 +697,11 @@ pub(super) fn observations(
             }
             if let Some(value) = payload {
                 record["payload"] = json!(ctx.with_business_evaluation_guard(&cond, |ctx| {
+                    if let Some(fields) = name.as_ref().and_then(|class| project.record_exception(class, entry)) {
+                        let values = value.as_array_lit().expect_invariant("checked exception record");
+                        let fields = fields.keys().cloned().zip(values.iter().cloned()).collect::<Vec<_>>();
+                        return crate::formatting::sql::business_value::format_record(&value, &fields, ctx);
+                    }
                     crate::format_expr_with_ctx(&value, ctx)
                 }));
                 // A literal already carries its value type. The extra
