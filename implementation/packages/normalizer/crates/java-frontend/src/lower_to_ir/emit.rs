@@ -23,7 +23,7 @@ enum Domain {
     Date,
     Array,
     NonIntArray(PrimitiveArrayComponent),
-    NestedArray,
+    NestedArray(crate::admission::IntegralSource),
     RecordArray(usize),
     ReferenceArrayView,
     Object(usize),
@@ -53,7 +53,14 @@ impl Domain {
         if let JavaType::Array(item) = ty {
             use crate::admission::IntegralSource as I;
             use PrimitiveArrayComponent as C;
-            if let Some(component) = crate::admission::integral_source(item) {
+            let (scalar, nested) = match item.as_ref() {
+                JavaType::Array(element) => (element.as_ref(), true),
+                scalar => (scalar, false),
+            };
+            if let Some(component) = crate::admission::integral_source(scalar) {
+                if nested {
+                    return Some(Self::NestedArray(component));
+                }
                 return Some(match component {
                     I::Int => Self::Array,
                     I::Byte => Self::NonIntArray(C::Byte),
@@ -67,7 +74,6 @@ impl Domain {
             JavaType::Void => Some(Self::Unit),
             t if crate::admission::integral(t) => Some(Self::Integer),
             JavaType::Primitive(name) if name == "boolean" => Some(Self::Bool),
-            t if crate::admission::integer_matrix(t) => Some(Self::NestedArray),
             t if crate::admission::root_object_type(program, t) => Some(Self::WideValue),
             t if crate::admission::platform_string_type(program, t) => Some(Self::Text),
             t if crate::admission::exact_decimal_type(t) => Some(Self::Decimal),
@@ -104,7 +110,7 @@ impl Domain {
             Self::Decimal | Self::NativeDecimal => "decimal",
             Self::Date => "date",
             Self::Array | Self::NonIntArray(_) => "seq<number>",
-            Self::NestedArray => "seq<seq<number>>",
+            Self::NestedArray(_) => "seq<seq<number>>",
             Self::RecordArray(_) | Self::ReferenceArrayView => "seq<ref?>",
             Self::Object(_)
             | Self::Interface(_)
@@ -134,7 +140,7 @@ impl Domain {
             Self::NullableText => "text?",
             Self::Decimal | Self::NativeDecimal => "number",
             Self::Array | Self::NonIntArray(_) => "number[]",
-            Self::NestedArray => "number[][]",
+            Self::NestedArray(_) => "number[][]",
             _ => self.wire(),
         }
     }
@@ -160,7 +166,7 @@ impl Domain {
             // serialized value never carries them at these call sites.
             Self::Array
             | Self::NonIntArray(_)
-            | Self::NestedArray
+            | Self::NestedArray(_)
             | Self::RecordArray(_)
             | Self::ReferenceArrayView
             | Self::Rows(_)
@@ -685,7 +691,7 @@ impl<'a> Lowering<'a> {
             self.local_domain(method.return_type())?
         };
         let returns_integer_array = matches!(returns, Domain::Array | Domain::NonIntArray(_));
-        if matches!(returns, Domain::NestedArray | Domain::RecordArray(_) | Domain::ReferenceArrayView)
+        if matches!(returns, Domain::NestedArray(_) | Domain::RecordArray(_) | Domain::ReferenceArrayView)
             || (returns_integer_array && key == self.entry_target)
         {
             return None;

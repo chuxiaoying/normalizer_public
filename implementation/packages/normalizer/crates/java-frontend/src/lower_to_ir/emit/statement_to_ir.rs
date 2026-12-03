@@ -515,7 +515,7 @@ impl Lowering<'_> {
                         (
                             Operation::NestedSum { .. },
                             Domain::Integer,
-                            Some(Domain::NestedArray),
+                            Some(Domain::NestedArray(crate::admission::IntegralSource::Int)),
                         ) => (None, None),
 
                         (

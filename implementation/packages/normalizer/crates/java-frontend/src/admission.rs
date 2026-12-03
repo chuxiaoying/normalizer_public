@@ -77,6 +77,7 @@ pub(crate) fn accepts_field_initializer(t: &JavaType, e: &E) -> bool {
 }
 
 // Keep the admitted integer set and its field check on one discriminator.
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum IntegralSource {
     Byte,
     Short,
@@ -173,7 +174,7 @@ pub(crate) fn numeric_array(ty: &JavaType) -> bool {
 }
 
 pub(crate) fn integer_matrix(ty: &JavaType) -> bool {
-    matches!(ty, JavaType::Array(row) if matches!(row.as_ref(), JavaType::Array(item) if java_int(item)))
+    matches!(ty, JavaType::Array(row) if numeric_array(row))
 }
 
 fn record_array_component(ty: &JavaType) -> Option<&JavaType> {

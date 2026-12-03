@@ -289,7 +289,10 @@ impl<'a> Lowering<'a> {
                         matches!(domain, Domain::Array | Domain::NullReference).then_some(node)
                     })
                     .collect::<Option<Vec<_>>>()?;
-                (Domain::NestedArray, Node::NewIntegerMatrix { rows })
+                (
+                    Domain::NestedArray(crate::admission::IntegralSource::Int),
+                    Node::NewIntegerMatrix { rows },
+                )
             }
             J::ArrayInitializer {
                 element_type: JavaType::Primitive(kind),
@@ -386,7 +389,7 @@ impl<'a> Lowering<'a> {
                         shape,
                         Domain::Array
                             | Domain::NonIntArray(_)
-                            | Domain::NestedArray
+                            | Domain::NestedArray(_)
                             | Domain::RecordArray(_)
                             | Domain::ReferenceArrayView
                             | Domain::Rows(_)
@@ -641,7 +644,7 @@ impl<'a> Lowering<'a> {
                     (Bool, Node::WideTextTest { value })
                 } else if crate::admission::root_object_type(self.program, target) {
                     match domain {
-                        Domain::Array | Domain::NonIntArray(_) | Domain::NestedArray
+                        Domain::Array | Domain::NonIntArray(_) | Domain::NestedArray(_)
                         | Domain::RecordArray(_) | Domain::ReferenceArrayView => (
                             Bool,
                             Node::ArrayNullTest { array: value, present: true },

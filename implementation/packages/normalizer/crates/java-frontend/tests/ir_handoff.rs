@@ -2083,11 +2083,17 @@ fn inline_matrix_length_keeps_each_row_operand_in_order() {
 
 #[test]
 fn borrowed_matrix_length_observes_only_the_outer_array() {
-    let lowered = lower("class Entry { static int run(int[][] rows) { return rows.length; } }");
-    let Node::ArrayLength { array } = &lowered.functions[&lowered.entry].body else {
-        panic!("expected a single outer length observation");
-    };
-    assert!(matches!(array.as_ref(), Node::Var { name } if name == "rows"));
+    for component in ["byte", "short", "char", "int", "long"] {
+        let source = format!(
+            "class Entry {{ static int run({component}[][] rows) {{ return rows.length; }} }}"
+        );
+        let lowered = lower(&source);
+        assert_eq!(lowered.context.parameters["rows"].ty, "number[][]");
+        let Node::ArrayLength { array } = &lowered.functions[&lowered.entry].body else {
+            panic!("expected a single outer length observation for {component}[][]");
+        };
+        assert!(matches!(array.as_ref(), Node::Var { name } if name == "rows"));
+    }
 }
 
 #[test]
