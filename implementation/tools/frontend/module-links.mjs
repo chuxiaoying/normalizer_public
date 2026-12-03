@@ -42,8 +42,10 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
     paths.set(input.path, input.name);
     const source = readSourceText(input.path, input.name);
     const ast = parseSourceModule(input.declared, source, input.name);
-    localDirectives(ast, ast).requireConsumed(line =>
-      fail(`${input.name}:${line}: linked scalar modules do not admit @normalizer-ir directives`));
+    if (!rootReceiver || input.declared !== entry.declared) {
+      localDirectives(ast, ast).requireConsumed(line =>
+        fail(`${input.name}:${line}: linked scalar modules do not admit @normalizer-ir directives`));
+    }
     const record = {...input, ast, dependencies: new Map(), runtimeDependencies: new Set()};
     modules.set(input.declared, record);
     checkTypeScriptDirectives(ast, input.name);

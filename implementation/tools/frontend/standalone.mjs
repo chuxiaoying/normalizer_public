@@ -5,6 +5,7 @@ import { expectCondition, DiagnosticFailure, panic } from '../diagnostics/intern
 import { dirname } from 'node:path';
 import ts from 'typescript';
 import { closedReceiver } from './module-receiver.mjs';
+import { localDirectives } from './local-directives.mjs';
 import { checkedProjectModules, hasProjectImports } from './module-links.mjs';
 import { definedModuleExport, isLocalExportList, lowerExpression, nativeTextErrorConstructor, staticMemberName, textWireValue, unreferencedName, unwrapParens as unwrap } from './source-syntax.mjs';
 import { eventContract } from './module-event-project.mjs';
@@ -380,6 +381,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
   receiverFields, receiverGetters, receiverAssembly = [], assembledFields, linked, typeChecker, officialChecker,
 } = {}) {
   const bindings = linked?.checker ?? typeChecker;
+  const directives = receiverFields && localDirectives(sf, sf);
   const moduleLiterals = new Map();
   function boundModuleLiteral(name) {
     const parent = name.parent;
@@ -1304,11 +1306,26 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     }};
   }
 
-  function statements(source, scope, target) {
-    const {ast, entryScope} = target;
+  function statements(source, scope, target, block) {
+    const {ast, entryScope, localIr} = target;
     const expressionFor = expression => emitOperand(lowerExpression(expression, ast, lowerCall), scope, entryScope);
     const steps = [];
-    for (const statement of source) {
+    const writable = new Set(block === fn.body ? names.keys() : []);
+    let before = block?.getFirstToken(ast).end;
+    for (let index = 0; index <= source.length; index++) {
+      const statement = source[index];
+      if (localIr && block) {
+        const end = statement ? statement.getStart(ast) : block.end - 1;
+        for (const {text, line} of localIr.after(before, end)) {
+          const binding = /^([A-Za-z_$][\w$]*)\s*(?:\+=|=(?!=))/.exec(text)?.[1];
+          if (!writable.has(binding) || scope.get(binding)?.type !== 'number')
+            fail(`${file}:${line}: local IR requires a writable number in the same block`);
+          const slots = Object.fromEntries(Array.from(scope, ([source, slot]) => [source, slot.name]));
+          steps.push({op: 'local_ir', source: {text, location: `${file}:${line}`, range_slots: slots}});
+        }
+      }
+      if (!statement) break;
+      before = statement.end;
       if (ts.isVariableStatement(statement)) {
         const kind = statement.declarationList.flags & ts.NodeFlags.BlockScoped;
         const directVar = kind === 0 && entryScope && source === fn.body.statements
@@ -1383,6 +1400,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           const name = acquisitionName();
           steps.push({op: 'let', name, value: value.node});
           scope.set(local.name.text, {name, type: value.type});
+          if (kind !== ts.NodeFlags.Const) writable.add(local.name.text);
         }
       } else if (ts.isReturnStatement(statement) && statement.expression) {
         steps.push({op: 'return', value: returnValue(statement.expression, scope, target)});
@@ -1412,7 +1430,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           cond = {type: 'bool', node: internal('exact_decimal_binary', {operator: 'Ne', left: cond.node, right: zero})};
         }
         if (cond.type !== 'bool') fail('scalar branch requires a Boolean condition');
-        const arm = node => !node ? [] : statements(ts.isBlock(node) ? node.statements : [node], new Map(scope), target);
+        const arm = node => {
+          if (!node) return [];
+          const body = ts.isBlock(node) ? node : undefined;
+          return statements(body?.statements ?? [node], new Map(scope), target, body);
+        };
         steps.push({op: 'branch', condition: cond.node, yes: arm(statement.thenStatement), no: arm(statement.elseStatement)});
       } else if (ts.isSwitchStatement(statement)) {
         const selector = expressionFor(statement.expression);
@@ -1443,7 +1465,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         }
         steps.push(...chain);
       } else if (ts.isBlock(statement)) {
-        steps.push({op: 'scope', body: statements(statement.statements, new Map(scope), target)});
+        steps.push({op: 'scope', body: statements(statement.statements, new Map(scope), target, statement)});
       } else {
         fail('unsupported statement in scalar module: ' + ts.SyntaxKind[statement.kind]);
       }
@@ -1451,10 +1473,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     return steps;
   }
   const returns = orderedMap ? 'map<text,text>' : parameter(returnDomain);
-  const entryTarget = {ast: sf, returns, orderedMap, entryScope: true};
+  const entryTarget = {ast: sf, returns, orderedMap, entryScope: true, localIr: directives};
   const [first, ...remaining] = fn.body.statements;
-  const steps = first && !remaining.length && ts.isReturnStatement(first) && first.expression
-    ? undefined : statements(fn.body.statements, new Map(names), entryTarget);
+  const steps = !directives?.hasPending() && first && !remaining.length && ts.isReturnStatement(first) && first.expression
+    ? undefined : statements(fn.body.statements, new Map(names), entryTarget, fn.body);
+  directives?.requireConsumed(line => fail(`${file}:${line}: @normalizer-ir must appear between statements in the selected receiver method`));
   const body = steps || startup.length
     ? {op: 'action', returns: wire(returns),
       steps: [...startup, ...(steps ?? [{op: 'return', value: returnValue(first.expression, names, entryTarget)}])]}

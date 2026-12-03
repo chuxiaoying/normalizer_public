@@ -1513,6 +1513,11 @@ impl Engine<'_> {
                 Action::LocalRange { range, .. } => {
                     self.source_integer_range(range, env, &self.action_path.clone())?;
                 }
+                Action::LocalIr {
+                    operation: LocalAction::NumericRange { range, slots },
+                } => {
+                    self.assign_numeric_range(range, slots, env, &self.action_path.clone())?;
+                }
                 Action::WriteState { target, value } => {
                     let (root, fields) =
                         split_declared_state_path(target, "empty state write path")?;

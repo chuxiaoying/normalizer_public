@@ -27,6 +27,7 @@ export function localDirectives(sourceFile, body) {
   collect(body);
 
   return {
+    hasPending: () => pending.size !== 0,
     after(position, end) {
       const directives = [];
       for (const range of commentRanges(position)) {

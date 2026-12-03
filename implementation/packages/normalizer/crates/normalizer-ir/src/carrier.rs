@@ -908,6 +908,10 @@ pub fn integer_trip_count(start: i128, end: i128, step: i128, inclusive: bool) -
 pub enum LocalAction {
     Relation(Box<crate::local::relation::Query>),
     Decimal(Box<crate::local::decimal::Assignment>),
+    NumericRange {
+        range: Box<crate::local::relation::IntegerRange>,
+        slots: BTreeMap<String, String>,
+    },
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -1180,14 +1184,29 @@ where
         location: String,
         #[serde(default)]
         numeric_destination: bool,
+        range_slots: Option<BTreeMap<String, String>>,
     }
     let LocatedSource {
         text,
         location,
         numeric_destination,
+        range_slots,
     } = LocatedSource::deserialize(decoder)?;
     let error = |detail: &str| serde::de::Error::custom(format!("{detail} at {location}"));
-    match crate::local::parse(&text).map_err(|detail| error(&detail))? {
+    let operation = crate::local::parse(&text).map_err(|detail| error(&detail))?;
+    if let Some(slots) = range_slots {
+        let LocalIr::IntegerRange(range) = operation else {
+            return Err(error("expected an integer range assignment in the receiver method"));
+        };
+        if !slots.contains_key(&range.binding) {
+            return Err(error("integer range destination is not a local slot"));
+        }
+        return Ok(LocalAction::NumericRange {
+            range: Box::new(range),
+            slots,
+        });
+    }
+    match operation {
         LocalIr::Relation(query) => Ok(LocalAction::Relation(Box::new(query))),
         LocalIr::Decimal(operation) if numeric_destination => {
             Ok(LocalAction::Decimal(Box::new(operation)))

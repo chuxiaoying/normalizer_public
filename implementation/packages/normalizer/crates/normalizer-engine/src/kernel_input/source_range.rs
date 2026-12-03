@@ -349,6 +349,42 @@ fn indexed_domain<'a, 'program>(
 }
 
 impl Engine<'_> {
+    pub(super) fn assign_numeric_range(
+        &mut self,
+        range: &IntegerRange,
+        slots: &BTreeMap<String, String>,
+        env: &mut Env,
+        path: &Expr,
+    ) -> Result<()> {
+        let binding = &slots[&range.binding];
+        let local: Env = slots
+            .iter()
+            .map(|(source, slot)| {
+                // A TypeScript number uses the decimal carrier. A proved
+                // integral literal may enter the integer domain unchanged.
+                let value = &env[slot];
+                let acquired = match value {
+                    Value::Term(Ty::Decimal, expr)
+                        if expr.as_lit().and_then(|n| n.as_integer()).is_some() =>
+                    {
+                        Value::Term(Ty::Integer, expr.clone())
+                    }
+                    _ => value.clone(),
+                };
+                (source.clone(), acquired)
+            })
+            .collect();
+        let result = self.integer_range_value(range, &local, path)?;
+        let result = if range.accumulate {
+            use math::domains::decimal::{binary, Operator};
+            binary(Operator::Add, env[binding].scalar()?, result)
+        } else {
+            result
+        };
+        let value = Value::Term(Ty::Decimal, self.normalize_execution_value(result));
+        self.assign_local_value(env, binding, value)
+    }
+
     pub(super) fn source_integer_range(
         &self,
         range: &IntegerRange,
@@ -363,9 +399,22 @@ impl Engine<'_> {
         } else {
             None
         };
+        let value = self.integer_range_value(range, env, path)?;
+        let value = match initial {
+            Some(initial) => b::add(initial, value),
+            None => value,
+        };
+        env.insert(
+            range.binding.clone(),
+            Value::Term(Ty::Integer, math::normalize(value)),
+        );
+        Ok(())
+    }
+
+    fn integer_range_value(&self, range: &IntegerRange, env: &Env, path: &Expr) -> Result<Expr> {
         let lower = integer(expression(&range.lower, env, None, path)?)?;
         let upper = integer(expression(&range.upper, env, None, path)?)?;
-        let value = match &range.select {
+        Ok(match &range.select {
             RangeOperation::Count => {
                 // A successful bound read already proved the sequence live.
                 // Carry that fact here, not as a global assumption about
@@ -405,15 +454,6 @@ impl Engine<'_> {
                     integer(expression(fallback, env, None, path)?)?,
                 )
             }
-        };
-        let value = match initial {
-            Some(initial) => b::add(initial, value),
-            None => value,
-        };
-        env.insert(
-            range.binding.clone(),
-            Value::Term(Ty::Integer, math::normalize(value)),
-        );
-        Ok(())
+        })
     }
 }
