@@ -255,7 +255,7 @@ struct Lowering<'a> {
     next_pattern: usize,
     source: &'a str,
     root: &'a Path,
-    visiting: BTreeSet<String>,
+    visiting: BTreeMap<String, Domain>,
     functions: BTreeMap<String, Function>,
 }
 
@@ -382,7 +382,7 @@ fn lower_graph<'a>(
         next_pattern: 0,
         source: body_source,
         root: &entry.project_root,
-        visiting: BTreeSet::new(),
+        visiting: BTreeMap::new(),
         functions: BTreeMap::new(),
     };
     if let Some(receiver) = &entry.receiver {
@@ -663,22 +663,25 @@ impl<'a> Lowering<'a> {
     }
 
     fn ir_function_key(&self, source_key: &str) -> String {
-        if let Some(receiver) = self.receiver_layout {
-            let owner = self.program.classes()[receiver.layout()].full_name();
-            let key = match receiver {
-                ReceiverLayout::Object(_) | ReceiverLayout::GenericProduct(_) => format!("owned:{owner}:{source_key}"),
-                ReceiverLayout::Receipt(_) => format!("receipt:{owner}:{source_key}"),
-                ReceiverLayout::LocalSam(_) => format!("closure:{owner}:{source_key}"),
-            };
-            // A static assembly may bind ports to a particular source field.
-            // Keep equally typed methods on different assemblies distinct.
-            if let Some(identity) = &self.wrapper_receiver {
-                return format!("assembly:{identity}:{key}");
-            }
-            key
-        } else {
-            source_key.to_owned()
+        self.receiver_layout.map_or_else(
+            || source_key.to_owned(),
+            |receiver| self.receiver_function_key(receiver, source_key),
+        )
+    }
+
+    fn receiver_function_key(&self, receiver: ReceiverLayout, source_key: &str) -> String {
+        let owner = self.program.classes()[receiver.layout()].full_name();
+        let key = match receiver {
+            ReceiverLayout::Object(_) | ReceiverLayout::GenericProduct(_) => format!("owned:{owner}:{source_key}"),
+            ReceiverLayout::Receipt(_) => format!("receipt:{owner}:{source_key}"),
+            ReceiverLayout::LocalSam(_) => format!("closure:{owner}:{source_key}"),
+        };
+        // A static assembly may bind ports to a particular source field.
+        // Keep equally typed methods on different assemblies distinct.
+        if let Some(identity) = &self.wrapper_receiver {
+            return format!("assembly:{identity}:{key}");
         }
+        key
     }
 
     fn formal_domain(
@@ -744,10 +747,11 @@ impl<'a> Lowering<'a> {
                 .iter()
                 .any(|(ty, name)| self.formal_domain(self.owner, method, ty, name).is_none())
             || self.visiting.len() >= 128
-            || !self.visiting.insert(runtime_key.clone())
+            || self.visiting.contains_key(&runtime_key)
         {
             return None;
         }
+        self.visiting.insert(runtime_key.clone(), returns);
         let mut scope = method
             .params()
             .iter()
@@ -1151,6 +1155,18 @@ impl<'a> Lowering<'a> {
         Some((key, returns?))
     }
 
+    fn lower_virtual_target(
+        &mut self, receiver: ReceiverLayout, target: &str,
+    ) -> Option<(String, Domain)> {
+        let key = self.receiver_function_key(receiver, target);
+        if let Some(&returns) = self.visiting.get(&key) {
+            // A candidate can point to a body still being lowered. The
+            // acquired receiver selects the actual call at execution time.
+            return Some((key, returns));
+        }
+        self.lower_receiver_callable(receiver, target)
+    }
+
     fn virtual_call(
         &mut self,
         interface: Domain,
@@ -1185,7 +1201,7 @@ impl<'a> Lowering<'a> {
             }
             let target =
                 crate::admission::selected_interface_method(self.program, owner, signature)?;
-            let (entry, actual) = self.lower_receiver_callable(ReceiverLayout::Object(idx), &target)?;
+            let (entry, actual) = self.lower_virtual_target(ReceiverLayout::Object(idx), &target)?;
             match (returns, actual) {
                 (Domain::Text, Domain::NullableText) | (Domain::NullableText, Domain::Text) => {
                     // Both use text in the kernel. Preserve the possibility of
@@ -1267,7 +1283,7 @@ impl<'a> Lowering<'a> {
             let target =
                 crate::admission::selected_class_method(self.program, actual, declaring, signature)?;
             let (function, actual_return) =
-                self.lower_receiver_callable(ReceiverLayout::Object(index), &target)?;
+                self.lower_virtual_target(ReceiverLayout::Object(index), &target)?;
             if actual_return != returns {
                 return None;
             }
