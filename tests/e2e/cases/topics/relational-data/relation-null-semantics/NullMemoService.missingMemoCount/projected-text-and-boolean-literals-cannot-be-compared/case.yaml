@@ -1,0 +1,8 @@
+intent: "投影的文本标签与布尔审批状态各有自己的值域。即使两者都是常量，也不能用它们的相等比较筛选行。"
+entry: src/Review.java#Review.count
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Review.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "incompatible query operands"
