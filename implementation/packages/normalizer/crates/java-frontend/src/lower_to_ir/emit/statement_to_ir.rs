@@ -1616,7 +1616,12 @@ impl Lowering<'_> {
         Some((steps, exits))
     }
 
-    pub(super) fn update_integer_slot(scope: &Scope, name: &str, op: U) -> Option<Node> {
+    pub(super) fn update_integer_slot(
+        scope: &Scope,
+        name: &str,
+        op: U,
+        storage: Option<normalizer_ir::carrier::NarrowIntegerStorage>,
+    ) -> Option<Node> {
         (scope.get(name) == Some(&Domain::Integer)).then(|| Node::UpdateIntegerLocal {
             name: name.into(),
             delta: if matches!(op, U::PreInc | U::PostInc) {
@@ -1625,6 +1630,7 @@ impl Lowering<'_> {
                 -1
             },
             yields_new: matches!(op, U::PreInc | U::PreDec),
+            storage,
         })
     }
 

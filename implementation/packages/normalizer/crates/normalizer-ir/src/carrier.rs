@@ -261,6 +261,24 @@ pub enum WordWidth {
     Int64,
 }
 
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum NarrowIntegerStorage {
+    SignedByte,
+    SignedShort,
+    UnsignedChar,
+}
+
+impl NarrowIntegerStorage {
+    pub fn bounds(self) -> (i64, i64) {
+        match self {
+            Self::SignedByte => (i64::from(i8::MIN), i64::from(i8::MAX)),
+            Self::SignedShort => (i64::from(i16::MIN), i64::from(i16::MAX)),
+            Self::UnsignedChar => (0, i64::from(u16::MAX)),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SignedShift {
     Left,
@@ -634,6 +652,8 @@ pub enum Node {
         name: String,
         delta: i64,
         yields_new: bool,
+        #[serde(default)]
+        storage: Option<NarrowIntegerStorage>,
     },
     NewCell,
     ReadCell {

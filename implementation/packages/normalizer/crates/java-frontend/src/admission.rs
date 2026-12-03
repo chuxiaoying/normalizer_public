@@ -1182,13 +1182,14 @@ pub(crate) fn type_only_throw_name<'a>(statement: &'a S) -> Option<&'a str> {
     }
 }
 
-/// A call-site proof stays inside the one parsed program. The transient
+/// Expression-site lowering evidence stays inside the one parsed program. The transient
 /// reference key is never serialized or used to order declaration identities.
 #[derive(Default)]
 pub(crate) struct CallSiteBindings {
     methods: BTreeMap<usize, CallSiteBinding>,
     computed_receivers: BTreeMap<usize, ComputedReceiver>,
     integer_string_operands: BTreeSet<usize>,
+    switch_update_storage: BTreeMap<usize, normalizer_ir::carrier::NarrowIntegerStorage>,
 }
 
 #[derive(Clone, Copy)]
@@ -1228,6 +1229,10 @@ impl CallSiteBindings {
 
     pub(crate) fn integer_string_operand(&self, expression: &E) -> bool {
         self.integer_string_operands.contains(&Self::site(expression))
+    }
+
+    pub(crate) fn switch_update_storage(&self, expression: &E) -> Option<normalizer_ir::carrier::NarrowIntegerStorage> {
+        self.switch_update_storage.get(&Self::site(expression)).copied()
     }
 }
 
@@ -1626,6 +1631,9 @@ pub(crate) fn validate_with_receiver(
         call_site_bindings
             .integer_string_operands
             .extend(method_call_bindings.integer_string_operands);
+        call_site_bindings
+            .switch_update_storage
+            .extend(method_call_bindings.switch_update_storage);
         product_constructor_bindings.0.extend(product_bindings.0);
         let mut targets = Vec::new();
         for (call, arity) in calls {

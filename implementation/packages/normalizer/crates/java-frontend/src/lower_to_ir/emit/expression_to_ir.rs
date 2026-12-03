@@ -554,7 +554,9 @@ impl<'a> Lowering<'a> {
 
             update if crate::admission::source_local_update(update).is_some() => {
                 let (name, op) = crate::admission::source_local_update(update)?;
-                (Integer, Self::update_integer_slot(scope, name, op)?)
+                (Integer, Self::update_integer_slot(
+                    scope, name, op, self.evidence.call_site_bindings.switch_update_storage(update),
+                )?)
             }
             J::UnaryOp { op: U::BitNot, operand } => {
                 let (Integer, value) = self.expression(operand, scope)? else { return None };

@@ -1922,7 +1922,7 @@ fn nonliteral_post_condition_and_slot_update_are_not_executed_at_handoff() {
     assert!(!matches!(condition, Node::Const(_)));
     assert!(matches!(body.as_slice(),
         [Action::AssignLocal { .. }, Action::Discard { value: Node::UpdateIntegerLocal {
-            name, delta: 1, yields_new: false,
+            name, delta: 1, yields_new: false, storage: None,
         }}] if name == "count"
     ));
 }
@@ -2760,6 +2760,35 @@ fn counted_header_binds_each_initializer_before_the_next_one() {
 }
 
 #[test]
+fn switch_on_postfix_short_keeps_old_selector_and_narrow_storage_in_ir() {
+    use normalizer_ir::carrier::NarrowIntegerStorage;
+
+    let lowered = lower(
+        "class Entry {
+             static int run() {
+                 short slot = 32767;
+                 switch (slot++) {
+                     case 32767: return slot;
+                     default: return 0;
+                 }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the local binding and native dispatch");
+    };
+    let [Action::Let { .. }, Action::Dispatch { selector, groups }] = steps.as_slice() else {
+        panic!("expected dispatch on the postfix expression");
+    };
+    assert!(matches!(selector, Node::UpdateIntegerLocal {
+        name, delta: 1, yields_new: false, storage: Some(NarrowIntegerStorage::SignedShort),
+    } if name == "slot"));
+    assert_eq!(groups[0].labels, [32767]);
+    assert!(matches!(groups[0].body.as_slice(), [Action::Return { value: Node::Var { name } }]
+        if name == "slot"));
+}
+
+#[test]
 fn trimmed_text_dispatch_keeps_the_intrinsic_and_original_nullable_operand() {
     let lowered = lower(
         "import normalizer.intrinsics.N;
@@ -3073,7 +3102,7 @@ fn native_short_circuit_keeps_the_local_update_behind_its_ir_guard() {
     };
     assert!(matches!(cond.as_ref(), Node::Var { name } if name == "flag"));
     assert!(matches!(then.as_ref(), Node::Gt { left, .. }
-        if matches!(left.as_ref(), Node::UpdateIntegerLocal { name, delta: 1, yields_new: false } if name == "value")));
+        if matches!(left.as_ref(), Node::UpdateIntegerLocal { name, delta: 1, yields_new: false, storage: None } if name == "value")));
     assert!(
         matches!(otherwise.as_ref(), Node::Const(value) if value.value.as_bool() == Some(false))
     );

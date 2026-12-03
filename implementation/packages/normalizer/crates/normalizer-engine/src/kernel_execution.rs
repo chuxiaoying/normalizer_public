@@ -2649,6 +2649,7 @@ impl<'a> Engine<'a> {
                 name,
                 delta,
                 yields_new,
+                storage,
             } => {
                 need(matches!(delta, -1 | 1), "increment expects a unit step")?;
                 let path = self.node_live_path(path);
@@ -2663,7 +2664,19 @@ impl<'a> Engine<'a> {
                     "increment requires an integer local slot"
                 );
                 let old = slot.scalar()?;
-                let new = self.normalize_execution_value(b::add(old.clone(), b::lit_int(*delta)));
+                let advanced = b::add(old.clone(), b::lit_int(*delta));
+                let new = if let Some(storage) = storage {
+                    let (minimum, maximum) = storage.bounds();
+                    let (endpoint, wrapped) = if *delta > 0 {
+                        (maximum, minimum)
+                    } else {
+                        (minimum, maximum)
+                    };
+                    b::case_when(vec![(b::eq(old.clone(), b::lit_int(endpoint)), b::lit_int(wrapped))], advanced)
+                } else {
+                    advanced
+                };
+                let new = self.normalize_execution_value(new);
                 let value = Value::Term(Ty::Integer, new.clone());
                 *slot = if self.preserve_exited_slots(&self.realtime_completion) {
                     (self.choose(

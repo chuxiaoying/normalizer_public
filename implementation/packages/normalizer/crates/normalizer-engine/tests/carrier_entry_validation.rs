@@ -847,6 +847,7 @@ fn increment_requires_an_existing_integer_slot_and_returns_the_selected_version(
         name: "x".into(),
         delta: 1,
         yields_new,
+        storage: None,
     };
     for (yields_new, expected) in [(true, 2), (false, 1)] {
         let action = Node::Action {

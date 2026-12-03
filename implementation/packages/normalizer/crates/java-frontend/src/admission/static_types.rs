@@ -205,6 +205,23 @@ fn merge_blank_locals(scope: &mut Scope, branches: &[&Scope]) {
     }
 }
 
+fn leaves_enclosing_switch(body: &[S]) -> bool {
+    body.iter().any(|statement| match statement {
+        S::SwitchBreak => true,
+        S::Block(body) => leaves_enclosing_switch(body),
+        S::If { then_block, else_block, .. } => {
+            leaves_enclosing_switch(then_block)
+                || else_block.as_deref().is_some_and(leaves_enclosing_switch)
+        }
+        S::Try { body, catches, finally_block, .. } => {
+            leaves_enclosing_switch(body)
+                || catches.iter().any(|handler| leaves_enclosing_switch(handler.body()))
+                || finally_block.as_deref().is_some_and(leaves_enclosing_switch)
+        }
+        _ => false,
+    })
+}
+
 impl Binding {
     fn plain(ty: JavaType) -> Self {
         Self {
@@ -2301,14 +2318,26 @@ impl Admission<'_> {
                     }
                     merge_blank_locals(scope, &continuing);
                 }
-                S::Switch { selector, cases, default, .. } => {
+                S::Switch { selector, cases, default, fall_through } => {
                     let (actual, width, target) = if let Some((name, _)) = super::source_local_update(selector) {
-                        let binding = scope.get(name).filter(|binding| {
-                            matches!(&binding.ty, JavaType::Primitive(ty) if ty == "int")
-                                && binding.initialized_local
-                        }).ok_or_else(|| self.diagnostic("NORM-SOURCE-TYPE",
+                        use normalizer_ir::carrier::NarrowIntegerStorage;
+                        use super::IntegralSource;
+                        let binding = scope.get(name).filter(|binding| binding.initialized_local)
+                            .ok_or_else(|| self.diagnostic("NORM-SOURCE-TYPE",
                             "switch update requires an initialized local int binding"))?;
+                        let storage = match super::integral_source(&binding.ty) {
+                            Some(IntegralSource::Byte) => Some(NarrowIntegerStorage::SignedByte),
+                            Some(IntegralSource::Short) => Some(NarrowIntegerStorage::SignedShort),
+                            Some(IntegralSource::Char) => Some(NarrowIntegerStorage::UnsignedChar),
+                            Some(IntegralSource::Int) => None,
+                            _ => return Err(self.diagnostic("NORM-SOURCE-TYPE",
+                                "switch update requires a local byte, short, char or int binding")),
+                        };
                         self.check_writable(&E::Ident(name.into()), scope)?;
+                        if let Some(storage) = storage {
+                            self.call_sites.borrow_mut().switch_update_storage
+                                .insert(super::CallSiteBindings::site(selector), storage);
+                        }
                         (Kind::Number, Some(IntegerWidth::IntFamily), Some(binding.ty.clone()))
                     } else {
                         (self.expression(selector, scope)?, self.integer_width(selector, scope),
@@ -2322,6 +2351,7 @@ impl Admission<'_> {
                         return Err(self.diagnostic("NORM-SOURCE-TYPE",
                             "switch selector requires a proven byte, short, char or int value or native String"));
                     }
+                    let mut group_scopes = Vec::with_capacity(cases.len() + 1);
                     for (labels, body) in cases {
                         for label in labels {
                             let text_label = matches!(label, E::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_) | JavaLit::Null));
@@ -2342,9 +2372,22 @@ impl Admission<'_> {
                                 }
                             }
                         }
-                        self.block(body, &mut with_unproved_first_writes(scope))?;
+                        let mut group = with_unproved_first_writes(scope);
+                        self.block(body, &mut group)?;
+                        group_scopes.push(group);
                     }
-                    self.block(default, &mut with_unproved_first_writes(scope))?;
+                    let mut fallback = with_unproved_first_writes(scope);
+                    self.block(default, &mut fallback)?;
+                    // A separate entry to every group can establish first writes
+                    // when execution reaches that group's end. Earlier breaks
+                    // and fall-through require their own path states.
+                    if !default.is_empty() && fall_through.is_none()
+                        && !cases.iter().any(|(_, body)| leaves_enclosing_switch(body))
+                        && !leaves_enclosing_switch(default)
+                    {
+                        group_scopes.push(fallback);
+                        merge_blank_locals(scope, &group_scopes.iter().collect::<Vec<_>>());
+                    }
                 }
                 S::Try { resource, body, catches, finally_block } => {
                     let mut body_scope = with_unproved_first_writes(scope);
