@@ -204,7 +204,8 @@ impl<'a> Lowering<'a> {
                         Some((key, body)) if !body.is_static() => return self.local_call_bound(
                             shape, Node::Var { name: "this".into() }, method, args, scope, Some(key),
                         ),
-                        None => return self.local_sam_member(layout, "this", method, args, scope, None),
+                        None => return self.local_sam_member(layout, "this", method, args, scope,
+                            self.evidence.call_site_bindings.selected(expression)),
                         Some(_) => {}
                     }
                 }
@@ -223,8 +224,8 @@ impl<'a> Lowering<'a> {
                     (ComputedReceiver::Component, Domain::GenericTextProduct(layout)) => {
                         self.generic_product_field(layout, receiver, method)
                     }
-                    (ComputedReceiver::Interface, Domain::Interface(_)) => {
-                        self.virtual_call(domain, receiver, method, args, scope)
+                    (ComputedReceiver::Interface, Domain::Interface(_) | Domain::SpecializedInterface(_, _)) => {
+                        self.virtual_call(domain, receiver, method, args, scope, expression)
                     }
                     _ => None,
                 };
@@ -1222,7 +1223,7 @@ impl<'a> Lowering<'a> {
                 return match domain {
                     Domain::Object(layout) => self.local_call(ReceiverLayout::Object(layout), value, method, args, scope),
                     Domain::Interface(layout) => {
-                        self.virtual_call(Domain::Interface(layout), value, method, args, scope)
+                        self.virtual_call(Domain::Interface(layout), value, method, args, scope, expression)
                     }
                     _ => normalizer_feedback::unreachable!(
                         "an admitted assembly dependency has a source object or interface domain"
@@ -1329,12 +1330,9 @@ impl<'a> Lowering<'a> {
                     );
                 };
                 let interface = self.program.classes().get(layout)?;
-                let (_, _, declaration) = (crate::admission::interface_member(
-                    self.program,
-                    interface,
-                    method,
-                    args.len(),
-                )).unwrap_or_else(|| raise(Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1013:1", None, None));
+                let declaration = crate::admission::interface_call_signature(
+                    self.program, interface, method, args.len(), self.evidence.call_site_bindings.selected(expression),
+                )?;
                 let returns = self.local_domain(declaration.return_type())?;
                 let operands = std::iter::once(Some(acquired))
                     .chain(args.iter().zip(declaration.params()).map(|(arg, (ty, _))| {
@@ -1358,7 +1356,7 @@ impl<'a> Lowering<'a> {
             } if matches!(receiver.as_ref(),J::Ident(name) if matches!(scope.get(name),Some(Domain::Interface(_) | Domain::SpecializedInterface(_,_)))) =>
             {
                 let (domain, receiver) = self.expression(receiver, scope)?;
-                return self.virtual_call(domain, receiver, method, args, scope);
+                return self.virtual_call(domain, receiver, method, args, scope, expression);
             }
             J::MethodCall {
                 target: Some(qualifier),
@@ -1470,6 +1468,36 @@ impl<'a> Lowering<'a> {
                 (returns, self.receiver_layout?.invoke(function, args))
             }
             J::MethodCall {
+                target,
+                method,
+                args,
+            } if self.owner.is_interface()
+                && self.receiver_layout.is_some()
+                && (target.is_none() || matches!(target.as_deref(), Some(J::Ident(name)) if name == "this")) =>
+            {
+                let signature = crate::admission::interface_call_signature(
+                    self.program, self.owner, method, args.len(), self.evidence.call_site_bindings.selected(expression),
+                )?;
+                let shape = self.receiver_layout?;
+                let actual = self.program.classes().get(shape.layout())?;
+                let target =
+                    crate::admission::selected_interface_method(self.program, actual, signature)?;
+                let values = args
+                    .iter()
+                    .zip(signature.params())
+                    .map(|(arg, (ty, _))| {
+                        self.destination_expression(arg, scope, self.local_domain(ty)?)
+                    })
+                    .collect::<Option<Vec<_>>>()?;
+                let (function, returns) = self.lower_receiver_callable(shape, &target)?;
+                let args = std::iter::once(Node::Var {
+                    name: "this".into(),
+                })
+                .chain(values)
+                .collect();
+                (returns, self.receiver_layout?.invoke(function, args))
+            }
+            J::MethodCall {
                 target: Some(receiver),
                 method,
                 args,
@@ -1509,39 +1537,6 @@ impl<'a> Lowering<'a> {
                     ReceiverLayout::Object(layout), receiver, method, args, scope,
                     selected.map(str::to_owned),
                 );
-            }
-            J::MethodCall {
-                target,
-                method,
-                args,
-            } if self.owner.is_interface()
-                && self.receiver_layout.is_some()
-                && target.is_none() =>
-            {
-                let (_, _, signature) = (crate::admission::interface_member(
-                    self.program,
-                    self.owner,
-                    method,
-                    args.len(),
-                )).unwrap_or_else(|| raise(Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1226:1", None, None));
-                let shape = self.receiver_layout?;
-                let actual = self.program.classes().get(shape.layout())?;
-                let target =
-                    crate::admission::selected_interface_method(self.program, actual, signature)?;
-                let values = args
-                    .iter()
-                    .zip(signature.params())
-                    .map(|(arg, (ty, _))| {
-                        self.destination_expression(arg, scope, self.local_domain(ty)?)
-                    })
-                    .collect::<Option<Vec<_>>>()?;
-                let (function, returns) = self.lower_receiver_callable(shape, &target)?;
-                let args = std::iter::once(Node::Var {
-                    name: "this".into(),
-                })
-                .chain(values)
-                .collect();
-                (returns, self.receiver_layout?.invoke(function, args))
             }
             J::MethodCall { target, method, args }
                 if self.instance && !self.owner.is_interface()

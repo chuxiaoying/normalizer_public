@@ -1174,11 +1174,13 @@ impl<'a> Lowering<'a> {
         member: &str,
         args: &[J],
         scope: &Scope,
+        site: &J,
     ) -> Option<(Domain, Node)> {
         let contract = Self::interface_contract(self.program, interface)?;
         let interface = crate::admission::specialized_interface(self.program, &contract)?;
-        let (_, _, signature) =
-            crate::admission::interface_member(self.program, interface, member, args.len())?;
+        let signature = crate::admission::interface_call_signature(
+            self.program, interface, member, args.len(), self.evidence.call_site_bindings.selected(site),
+        )?;
         let args = args
             .iter()
             .zip(signature.params())

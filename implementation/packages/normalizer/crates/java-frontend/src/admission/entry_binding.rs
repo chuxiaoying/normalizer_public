@@ -1059,7 +1059,7 @@ impl<'a> InertCallReceiver<'a> {
             ) {
                 return None;
             }
-            let (_, _, signature) = super::interface_member(program, self.declared, name, arity)?;
+            let signature = super::interface_call_signature(program, self.declared, name, arity, selected)?;
             let key = super::selected_interface_method(program, self.allocated, signature)?;
             let (body_owner, _) = key.rsplit_once('.')?;
             let body_owner = program.find_class(body_owner)?;

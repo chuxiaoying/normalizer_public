@@ -565,11 +565,21 @@ pub(crate) fn interface_member<'a>(
     member: &str,
     arity: usize,
 ) -> Option<InterfaceMember<'a>> {
+    interface_member_matching(program, interface, member, arity, |_| true)
+}
+
+pub(crate) fn interface_member_matching<'a>(
+    program: &'a JavaProgram,
+    interface: &'a JavaClass,
+    member: &str,
+    arity: usize,
+    matches: impl Fn(&JavaMethod) -> bool,
+) -> Option<InterfaceMember<'a>> {
     let members = effective_interface_members(program, [interface])?;
     let mut methods = members
         .iter()
         .copied()
-        .filter(|(_, _, m)| m.name() == member && m.arity() == arity);
+        .filter(|(_, _, m)| m.name() == member && m.arity() == arity && matches(m));
     let selected = methods.next()?;
     if {
         normalizer_feedback::expect_condition(
@@ -582,6 +592,21 @@ pub(crate) fn interface_member<'a>(
         return None;
     }
     Some(selected)
+}
+
+pub(crate) fn interface_call_signature<'a>(
+    program: &'a JavaProgram,
+    interface: &'a JavaClass,
+    member: &str,
+    arity: usize,
+    selected: Option<&str>,
+) -> Option<&'a JavaMethod> {
+    if let Some(key) = selected {
+        let (owner, _) = key.rsplit_once('.')?;
+        method_for_key(program.find_class(owner)?, key)
+    } else {
+        interface_member(program, interface, member, arity).map(|(_, _, method)| method)
+    }
 }
 
 pub(crate) fn selected_interface_method(

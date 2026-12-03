@@ -467,9 +467,11 @@ impl Admission<'_> {
         &'a self,
         target: Option<&E>,
         method: &str,
-        arity: usize,
+        args: &[E],
         scope: &Scope,
+        site: &E,
     ) -> Option<&'a JavaMethod> {
+        let arity = args.len();
         if target.is_none() || matches!(target, Some(E::Ident(name)) if name == "this") {
             if let Some((_, member)) = super::lexical_interface_method(self.class, method, arity) {
                 if (!self.method.is_static() || member.is_static())
@@ -507,22 +509,24 @@ impl Admission<'_> {
                 _ => None,
             };
             if let Some((root, field)) = root {
-                if let Some((_, method, _)) = super::entry_binding::inert_instance_method(
-                    self.program,
-                    self.class,
-                    root,
-                    field,
-                    method,
-                    arity,
-                    None,
-                ) {
-                    return Some(method);
+                if let Some(receiver) = super::entry_binding::inert_call_receiver(self.program, root, field) {
+                    if let Some((_, method, _)) =
+                        receiver.method(self.program, self.class, method, arity, None)
+                    {
+                        return Some(method);
+                    }
+                    if receiver.declared.is_interface() {
+                        let (key, signature) = self.interface_signature(receiver.declared, method, args, scope)?;
+                        receiver.method(self.program, self.class, method, arity, Some(&key))?;
+                        self.record_interface_signature(site, key);
+                        return Some(signature);
+                    }
                 }
             }
         }
         let owner = match target {
             None => self.class,
-            Some(E::Ident(name)) if name == "this" && self.closed_receiver => self.class,
+            Some(E::Ident(name)) if name == "this" => self.class,
             Some(E::Ident(owner)) if self.binding(owner, scope).is_none() => {
                 self.program.find_class(owner)?
             }
@@ -538,7 +542,7 @@ impl Admission<'_> {
             // A type-qualified member (or an unqualified call from a
             // static body) only sees static declarations of this owner.
             // Static interface functions are not inherited or virtual.
-            if matches!(target, Some(E::Ident(name)) if self.binding(name, scope).is_none())
+            if matches!(target, Some(E::Ident(name)) if name != "this" && self.binding(name, scope).is_none())
                 || target.is_none() && self.method.is_static()
             {
                 return super::named_method_for_arity(owner, method, arity)
@@ -549,8 +553,7 @@ impl Admission<'_> {
                     .map(|(_, member)| member);
             }
             if super::plain_source_interface(owner) {
-                return super::interface_member(self.program, owner, method, arity)
-                    .map(|(_, _, member)| member);
+                return self.bind_interface_member(owner, site, method, args, scope);
             }
             // The ordinary dispatch contract is narrower than Java source
             // typing. A bodyless port member can still declare void or a
@@ -566,6 +569,39 @@ impl Admission<'_> {
                 super::inherited_instance_method(self.program, self.class, owner, method, arity)
                     .map(|(_, _, member)| member)
             })
+    }
+
+    fn bind_interface_member<'a>(
+        &'a self, interface: &'a JavaClass, site: &E, name: &str, args: &[E], scope: &Scope,
+    ) -> Option<&'a JavaMethod> {
+        let (key, method) = self.interface_signature(interface, name, args, scope)?;
+        self.record_interface_signature(site, key);
+        Some(method)
+    }
+
+    fn interface_signature<'a>(
+        &'a self, interface: &'a JavaClass, name: &str, args: &[E], scope: &Scope,
+    ) -> Option<(String, &'a JavaMethod)> {
+        let (owner, index, method) = super::interface_member(self.program, interface, name, args.len())
+            .or_else(|| {
+                let actual = self.overload_argument_types(args, scope)?;
+                super::interface_member_matching(self.program, interface, name, args.len(), |method| {
+                    method.params().iter().map(|(ty, _)| ty).eq(&actual)
+                })
+            })?;
+        Some((super::method_key(owner, index, method), method))
+    }
+
+    fn record_interface_signature(&self, site: &E, key: String) {
+        self.call_sites.borrow_mut().methods.insert(
+            super::CallSiteBindings::site(site),
+            super::CallSiteBinding {
+                key,
+                // The selected source signature is not a direct body edge.
+                has_body: false,
+                static_primary: false,
+            },
+        );
     }
 
     fn static_primary_method(
@@ -667,7 +703,7 @@ impl Admission<'_> {
         let (shape, selected) = if super::implicit_record_accessor(class, method, args.len()) {
             (ComputedReceiver::Component, None)
         } else if class.is_interface() {
-            let (_, _, member) = super::interface_member(self.program, class, method, args.len())
+            let member = self.bind_interface_member(class, expr, method, args, scope)
                 .ok_or_else(unresolved)?;
             (ComputedReceiver::Interface, Some(member))
         } else {
@@ -771,6 +807,16 @@ impl Admission<'_> {
         matches!(ty, JavaType::Primitive(_) | JavaType::Class(_)).then_some(ty)
     }
 
+    fn overload_argument_types(&self, args: &[E], scope: &Scope) -> Option<Vec<JavaType>> {
+        // Type discovery cannot advance assignment facts in the live scope.
+        let probe = scope.clone();
+        args.iter().map(|arg| {
+            let kind = self.expression(arg, &probe).ok()?;
+            self.exact_argument_type(arg, &probe)
+                .or_else(|| self.inferred_local_type(arg, kind, &probe))
+        }).collect()
+    }
+
     fn local_closure_member<'a>(
         &'a self, receiver: &str, name: &str, args: &[E], scope: &Scope,
     ) -> Option<(String, &'a JavaMethod)> {
@@ -783,15 +829,7 @@ impl Admission<'_> {
         let (index, method) = if candidates.clone().next().is_none() {
             first
         } else {
-            // Resolve argument types without marking the live lexical flow as
-            // having already evaluated the arguments.
-            let probe = scope.clone();
-            let actual = args.iter().map(|arg| {
-                let kind = self.expression(arg, &probe).ok()?;
-                self.exact_argument_type(arg, &probe)
-                    .or_else(|| self.inferred_local_type(arg, kind, &probe))
-            })
-                .collect::<Option<Vec<_>>>()?;
+            let actual = self.overload_argument_types(args, scope)?;
             let mut exact = std::iter::once(first).chain(candidates).filter(|(_, method)| {
                 method.params().iter().map(|(ty, _)| ty).eq(&actual)
             });
@@ -920,6 +958,13 @@ impl Admission<'_> {
                 method,
                 args,
             } => {
+                let selected = self.call_sites.borrow().selected(expr).and_then(|key| {
+                    let (owner, _) = key.rsplit_once('.')?;
+                    super::method_for_key(self.program.find_class(owner)?, key)
+                });
+                if let Some(method) = selected {
+                    return Some(method.return_type().clone());
+                }
                 if let Some(E::Ident(receiver)) = target.as_deref().filter(|receiver| {
                     matches!(receiver, E::Ident(name) if self.binding(name, scope).is_none())
                 }) {
@@ -946,7 +991,7 @@ impl Admission<'_> {
                 self.static_primary_method(target.as_deref(), method, args.len(), scope)
                     .or_else(|| self.exact_method(target.as_deref(), method, args, scope))
                     .map(|(_, member)| member)
-                    .or_else(|| self.method(target.as_deref(), method, args.len(), scope))
+                    .or_else(|| self.method(target.as_deref(), method, args, scope, expr))
                     .map(|m| m.return_type().clone())
             }
             _ => None,
@@ -1430,7 +1475,7 @@ impl Admission<'_> {
                         .insert(super::CallSiteBindings::site(expr), binding);
                     Some(member)
                 } else {
-                    self.method(target.as_deref(), method, args.len(), scope)
+                    self.method(target.as_deref(), method, args, scope, expr)
                 };
                 if self.closed_receiver && !self.method.is_static()
                     && (target.is_none() || matches!(target.as_deref(), Some(E::Ident(name)) if name == "this"))
