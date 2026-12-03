@@ -1,0 +1,21 @@
+design/chapters/05-关系代数.md
+  s_85b97adf1e602f::t_104ccc537177f6 609-610
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/ChoiceDemo.run/coverage23-selected-record-field-and-ordinary-record-field-stay-distinct/case.yaml
+  s_85b97adf1e602f::t_104ccc537177f6 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "fbda5f38cb01505b268d160d21a9361076a8fb41",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
