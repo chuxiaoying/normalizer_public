@@ -1209,6 +1209,7 @@ impl Engine<'_> {
             }) {
                 continue;
             }
+            let ty = slot.ty();
             let mut alternatives = exits
                 .iter()
                 .map(|(guard, e)| {
@@ -1216,8 +1217,8 @@ impl Engine<'_> {
                         .get(name)
                         .expect_invariant("an induction exit retains its outer binding");
                     need(
-                        value.ty() == Ty::Integer,
-                        "certified induction only mutates numeric frame slots",
+                        matches!(ty, Ty::Integer | Ty::Bool) && value.ty() == ty,
+                        "certified induction requires a consistent integer or Boolean frame slot",
                     )?;
                     Ok((guard.clone(), value.scalar()?))
                 })
@@ -1230,7 +1231,7 @@ impl Engine<'_> {
             } else {
                 b::case_when(alternatives, last)
             };
-            let acquired = Value::Term(Ty::Integer, self.normalize_execution_value(result));
+            let acquired = Value::Term(ty, self.normalize_execution_value(result));
             *slot = if parent.has_pending_region_exit() {
                 self.choose(parent.continuing_guard(), acquired, slot.clone())?
             } else {
