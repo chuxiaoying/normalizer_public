@@ -716,6 +716,14 @@ fn closed_resource_close(program: &JavaProgram, class: &JavaClass) -> Option<Str
     Some(method_key(class, index, method))
 }
 
+pub(crate) fn uninitialized_static_integer(field: &simulator_parser::ast::JavaField) -> bool {
+    field.is_static()
+        && !field.is_final()
+        && !field.has_initializer()
+        && field.annotations().is_empty()
+        && integral(field.java_type())
+}
+
 fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::JavaField) -> bool {
     let mut constructors = class
         .methods()
@@ -772,7 +780,9 @@ fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::J
                 };
                 // The type checker proves conversion, and the engine
                 // evaluates the original initializer.
-                if !class.fields().iter().any(|f| !f.is_static() && f.name() == assigned) {
+                if !class.fields().iter().any(|f| {
+                    f.name() == assigned && (!f.is_static() || uninitialized_static_integer(f))
+                }) {
                     return false;
                 }
                 count += usize::from(assigned == field.name());
@@ -863,6 +873,11 @@ pub(crate) fn source_layouts(
                 continue;
             }
             if startup_assignments.contains_key(field.name()) {
+                continue;
+            }
+            if uninitialized_static_integer(field) {
+                // Default initialization adds no observable action or instance storage.
+                // Source reads and writes still need an explicit state contract.
                 continue;
             }
             let state = entry_state(class, field);

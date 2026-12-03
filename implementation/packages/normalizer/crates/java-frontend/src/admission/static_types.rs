@@ -347,12 +347,9 @@ impl Admission<'_> {
 
     fn binding<'a>(&'a self, name: &str, scope: &'a Scope) -> Option<&'a JavaType> {
         scope.get(name).map(|binding| &binding.ty).or_else(|| {
-            // Source layout and port admission do not allow static fields.
-            if self.method.is_static() {
-                return None;
-            }
             let (owner, field) = super::source_field(self.program, self.class, name)?;
-            super::source_member_visible(self.class, owner, field.is_public(), field.is_private())
+            ((!self.method.is_static() || super::uninitialized_static_integer(field))
+                && super::source_member_visible(self.class, owner, field.is_public(), field.is_private()))
                 .then(|| field.java_type())
         })
     }

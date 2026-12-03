@@ -187,6 +187,7 @@ impl<'a> Lowering<'a> {
     }
 
     pub(super) fn expression(&mut self, expression: &J, scope: &Scope) -> Option<(Domain, Node)> {
+        self.require_static_slot_contract(expression, scope)?;
         use Domain::{Bool, Integer, Text};
         let constant = self.evidence.static_constants.binding(
             self.program,

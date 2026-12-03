@@ -571,6 +571,19 @@ fn lower_graph<'a>(
 }
 
 impl<'a> Lowering<'a> {
+    fn require_static_slot_contract(&self, source: &J, scope: &Scope) -> Option<()> {
+        if let J::Ident(name) = source {
+            if !scope.contains_key(name)
+                && crate::admission::source_field(self.program, self.owner, name)
+                    .is_some_and(|(_, field)| crate::admission::uninitialized_static_integer(field))
+            {
+                return self.refuse("NORM-FIELD-DECLARATION",
+                    format!("mutable static field {name} needs an explicit source boundary"));
+            }
+        }
+        Some(())
+    }
+
     fn refuse<T>(&self, code: &'static str, detail: impl Into<String>) -> Option<T> {
         // A caller may supply a broader diagnostic after a nested expression fails.
         self.rejection.borrow_mut().get_or_insert_with(|| graph_error(code, self.entry_locator, &detail.into()));

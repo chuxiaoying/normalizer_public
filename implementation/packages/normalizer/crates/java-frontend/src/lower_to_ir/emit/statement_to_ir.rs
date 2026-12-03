@@ -672,6 +672,7 @@ impl Lowering<'_> {
                     value,
                     is_compound,
                 } => {
+                    self.require_static_slot_contract(target, scope)?;
                     if let J::Ident(name) = target {
                         if let Some(expected) = scope.get(name).copied() {
                             let value = self.destination_expression(value, scope, expected)?;
