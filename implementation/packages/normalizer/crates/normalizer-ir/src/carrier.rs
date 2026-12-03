@@ -1305,7 +1305,9 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
 }
 
 fn validate_settled_scope(steps: &[Action]) -> Result<()> {
-    let mut tasks = BTreeMap::new();
+    // Starting a port is an effect in its own right. The entry only observes
+    // the task's completion when the source explicitly waits for it.
+    let mut tasks = BTreeSet::new();
     for action in steps {
         match action {
             Action::Rethrow | Action::LocalIr { .. } => {}
@@ -1327,7 +1329,7 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
             }
             Action::TaskInvoke { name, args, .. } => {
                 args.iter().for_each(assert_closed_expression);
-                if tasks.insert(name, false).is_some() {
+                if !tasks.insert(name) {
                     normalizer_feedback::unreachable!(
                         "each task invocation receives a fresh transport binding"
                     );
@@ -1337,18 +1339,12 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
                 task: Node::Var { name },
                 ..
             } => {
-                let waited = tasks
-                    .get_mut(name)
-                    .ok_or("wait requires a locally started task")?;
-                *waited = true;
+                tasks.get(name).ok_or("wait requires a locally started task")?;
             }
             _ => normalizer_feedback::unreachable!(
                 "the TypeScript adapter emits closed settled actions"
             ),
         }
-    }
-    if tasks.values().any(|waited| !*waited) {
-        return Err("entry contains an outstanding task".into());
     }
     Ok(())
 }
