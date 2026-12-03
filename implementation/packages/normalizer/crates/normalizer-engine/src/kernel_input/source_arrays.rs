@@ -97,13 +97,8 @@ fn literal_integer(value: &Expr) -> Option<i64> {
     }
 }
 
-fn exact_java_int(value: Value) -> Result<i32> {
-    (need(
-        value.ty() == Ty::Integer,
-        "expected Java int for local array",
-    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:103:1", None, None));
-    let folded = math::normalize(value.scalar()?);
-    let value = literal_integer(&folded)
+fn exact_java_int(value: &Expr) -> Result<i32> {
+    let value = literal_integer(value)
         .ok_or_else(|| fail("local array operand must be a closed Java int constant"))?;
     i32::try_from(value).map_err(|_| {
         normalizer_feedback::unreachable!("local array operand exceeds Java int range")
@@ -252,6 +247,49 @@ impl Engine<'_> {
         path: Expr,
         negative_length: &str,
     ) -> Result<LocalIntArray> {
+        normalizer_feedback::assert_invariant!(
+            size.ty() == Ty::Integer,
+            "expected Java int for local array"
+        );
+        let size = self.normalize_execution_value(size.scalar()?);
+        self.allocate_array_for_acquired_size(&size, path, negative_length)
+    }
+
+    fn allocate_array_for_acquired_size(
+        &mut self,
+        size: &Expr,
+        path: Expr,
+        negative_length: &str,
+    ) -> Result<LocalIntArray> {
+        let path = self.node_live_path(path);
+        if path.as_bool() == Some(false) {
+            return Ok(LocalIntArray::Unreachable);
+        }
+        if let Some((arms, fallback)) = size.as_total_case_when() {
+            self.budget();
+            // The dimension has already been evaluated. Preserve first-match
+            // order and keep each allocation on its own live guard.
+            let mut remaining = path;
+            let mut alternatives = Vec::with_capacity(arms.len());
+            for (guard, length) in arms {
+                self.budget();
+                let selected = b::and(remaining.clone(), guard.clone());
+                let array = self.allocate_array_for_acquired_size(length, selected, negative_length)?;
+                if !matches!(array, LocalIntArray::Unreachable) {
+                    alternatives.push((guard.clone(), array));
+                }
+                remaining = b::and(remaining, b::not(guard.clone()));
+            }
+            let fallback = self.allocate_array_for_acquired_size(fallback, remaining, negative_length)?;
+            let fallback = if matches!(fallback, LocalIntArray::Unreachable) {
+                alternatives.pop().map_or(fallback, |(_, array)| array)
+            } else {
+                fallback
+            };
+            return Ok(alternatives.into_iter().rev().fold(fallback, |no, (guard, yes)| {
+                LocalIntArray::select_symbolic(guard, yes, no)
+            }));
+        }
         let length = exact_java_int(size)?;
         if length < 0 {
             self.throw_source_on_path(path, negative_length);
