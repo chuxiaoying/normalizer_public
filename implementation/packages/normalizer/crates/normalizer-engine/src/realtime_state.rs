@@ -1422,7 +1422,11 @@ impl SymbolicStore {
             // A symbolic write index may depend on an acquisition that
             // only happened on the write's path.
             let equal = b::eq(written.clone(), index.clone());
-            Some(b::case_when(vec![(entry.guard.clone(), equal)], b::lit_bool(false)))
+            Some(if b::path_implies(path, &entry.guard) {
+                equal
+            } else {
+                b::case_when(vec![(entry.guard.clone(), equal)], b::lit_bool(false))
+            })
         })
     }
 

@@ -182,6 +182,8 @@ fn expr_is_false_under_and_context(
         !profile_pair_can_skip_proof_check(c, expr)
             && (is_complement(c, expr)
                 || is_acquired_numeric_complement(c, expr, ctx)
+                || borrowed_empty_and_positive_cover(c, expr)
+                || borrowed_empty_and_positive_cover(expr, c)
                 || different_throw_tags(c, expr)
                 || empty_input_implies_empty_selection(c, &builder::not(expr.clone())))
     }) {
@@ -1394,6 +1396,11 @@ fn tighter_bound(
 
 // This proof is shared by an explicit OR and a short-circuit CASE.
 pub(super) fn absorbed_cardinality_disjunction(left: &Expr, right: &Expr) -> Option<Expr> {
+    if borrowed_empty_and_positive_cover(left, right)
+        || borrowed_empty_and_positive_cover(right, left)
+    {
+        return Some(builder::lit_bool(true));
+    }
     if empty_relation_is_within_count(left, right) {
         return Some(right.clone());
     }

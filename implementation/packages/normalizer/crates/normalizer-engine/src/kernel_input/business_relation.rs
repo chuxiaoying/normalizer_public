@@ -1019,10 +1019,12 @@ impl<'a> Engine<'a> {
             let exceptional = r::relation_exists(RelationExpr::select(missing, base));
             self.throw_source_on_path(b::and(path, exceptional), "java.lang.NullPointerException");
         }
-        Value::EagerIntProjection {
+        let reference = super::source_arrays::ConcreteLocalArray::Projection {
             source: name.to_owned(),
             field: format!("{link}.{leaf}"),
-        }
+            identity: self.heap.new_path_object().id(),
+        };
+        Value::LocalIntArray(super::source_arrays::LocalIntArray::Concrete(reference))
     }
 
     pub(super) fn execute_query(

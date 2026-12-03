@@ -25,6 +25,11 @@ pub(super) enum ConcreteLocalArray {
         length: Expr,
         identity: i64,
     },
+    Projection {
+        source: String,
+        field: String,
+        identity: i64,
+    },
 }
 
 impl LocalIntArray {
@@ -69,6 +74,7 @@ impl ConcreteLocalArray {
         match self {
             Self::Initialized { values, .. } => b::lit_int(values.len() as i64),
             Self::Zeroed { length, .. } => length.clone(),
+            Self::Projection { source, .. } => borrowed_array_length(source),
         }
     }
 
@@ -76,14 +82,15 @@ impl ConcreteLocalArray {
         match self {
             Self::Initialized { values, .. } => Some(values.len() as i64),
             Self::Zeroed { length, .. } => literal_integer(length),
+            Self::Projection { .. } => None,
         }
     }
 
     pub(super) fn reference(&self) -> Expr {
         match self {
-            Self::Initialized { identity, .. } | Self::Zeroed { identity, .. } => {
-                b::heap_ref(*identity)
-            }
+            Self::Initialized { identity, .. }
+            | Self::Zeroed { identity, .. }
+            | Self::Projection { identity, .. } => b::heap_ref(*identity),
         }
     }
 
@@ -92,7 +99,30 @@ impl ConcreteLocalArray {
         // enumerate initialized slots or previously written in-bounds slots.
         match self {
             Self::Initialized { values, .. } => values[index as usize].clone(),
+            _ => self.initial_symbolic_value(&b::lit_int(index)),
+        }
+    }
+
+    fn initial_symbolic_value(&self, index: &Expr) -> Expr {
+        match self {
             Self::Zeroed { .. } => b::lit_int(0),
+            Self::Projection { source, field, .. } => {
+                if index.as_lit().and_then(math::Lit::as_integer).is_some_and(|n| n == 0.into()) {
+                    r::relation_first_value(
+                        RelationExpr::base(source, "r"),
+                        b::row_value(format!("r.{field}")),
+                        b::lit_null(),
+                    )
+                } else {
+                    r::relation_nth_value(
+                        RelationExpr::RecordProjection { source: source.clone(), field: field.clone() },
+                        index.clone(),
+                    )
+                }
+            }
+            Self::Initialized { .. } => {
+                normalizer_feedback::unreachable!("initialized array reads use its acquired slots")
+            }
         }
     }
 }
@@ -314,6 +344,12 @@ impl Engine<'_> {
             };
         }
         let array = array.concrete();
+        if let ConcreteLocalArray::Projection { source, .. } = array {
+            let empty = b::eq(borrowed_array_length(source), b::lit_int(0));
+            if self.condition_under_path(empty, path).as_bool() == Some(true) {
+                return Ok(Vec::new());
+            }
+        }
         let reference = array.reference();
         let length = array.closed_length()
             .ok_or_else(|| fail("local member choice needs a closed candidate snapshot"))?;
@@ -657,7 +693,7 @@ impl Engine<'_> {
             );
         }
         let array = array.concrete();
-        let live = self.array_in_bounds(&array.length_expr(), &index, path, out_of_bounds);
+        let live = self.local_array_in_bounds(array, &index, path, out_of_bounds);
         if live.as_bool() == Some(false) {
             return Ok(());
         }
@@ -899,49 +935,6 @@ impl Engine<'_> {
                 engine.read_integer_array(source.clone(), index.clone(), active, bounds)
             });
         }
-        if let Value::EagerIntProjection { source, field } = array {
-            (need(
-                index.ty() == Ty::Integer,
-                "projected array index must be an exact integer",
-            )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:557:1", None, None));
-            let index = math::normalize(index.scalar()?);
-            let base = RelationExpr::base(&source, "r");
-            // Projection has already read every row. Its failures precede
-            // bounds even when the actual index is provably negative.
-            let constant = index.as_lit().and_then(math::Lit::as_integer);
-            if constant.as_ref().is_some_and(|value| *value < 0.into()) {
-                self.throw_source_on_path(path, bounds);
-                return Ok(Value::Term(Ty::Integer, b::lit_null()));
-            }
-            let zero = constant.as_ref().is_some_and(|value| *value == 0.into());
-            let outside = if zero {
-                b::not(r::relation_exists(base.clone()))
-            } else {
-                let upper = b::ge(index.clone(), borrowed_array_length(&source));
-                if constant.is_some() {
-                    upper
-                } else {
-                    let negative = b::lt(index.clone(), b::lit_int(0));
-                    let lazy = b::case_when(
-                        vec![(b::not(negative.clone()), upper.clone())],
-                        b::lit_bool(true),
-                    );
-                    if let Some(bit) = self.condition_under_path(lazy, &path).as_bool() {
-                        b::lit_bool(bit)
-                    } else {
-                        b::or(negative, upper)
-                    }
-                }
-            };
-            let outside = self.condition_under_path(outside, &path);
-            self.throw_source_on_path(b::and(path, outside), bounds);
-            let result = if zero {
-                r::relation_first_value(base, b::row_value(format!("r.{field}")), b::lit_null())
-            } else {
-                r::relation_nth_value(RelationExpr::RecordProjection { source, field }, index)
-            };
-            return Ok(Value::Term(Ty::Integer, result));
-        }
         if let Value::LocalIntArray(local) = array {
             (need(
                 index.ty() == Ty::Integer,
@@ -988,6 +981,26 @@ impl Engine<'_> {
         Ok(Value::Term(Ty::Integer, slot))
     }
 
+    fn local_array_in_bounds(
+        &mut self,
+        array: &ConcreteLocalArray,
+        index: &Expr,
+        path: Expr,
+        out_of_bounds: &str,
+    ) -> Expr {
+        if let ConcreteLocalArray::Projection { source, .. } = array {
+            if literal_integer(index) == Some(0) {
+                // The first position exists exactly when the complete
+                // projection's source has a row.
+                let outside = b::not(r::relation_exists(RelationExpr::base(source, "r")));
+                let outside = self.condition_under_path(outside, &path);
+                self.throw_source_on_path(b::and(path.clone(), outside), out_of_bounds);
+                return self.normal_path(path);
+            }
+        }
+        self.array_in_bounds(&array.length_expr(), index, path, out_of_bounds)
+    }
+
     fn array_in_bounds(
         &mut self,
         length: &Expr,
@@ -1031,7 +1044,7 @@ impl Engine<'_> {
             );
         }
         let array = array.concrete();
-        let live = self.array_in_bounds(&array.length_expr(), &index, path, out_of_bounds);
+        let live = self.local_array_in_bounds(array, &index, path, out_of_bounds);
         if live.as_bool() == Some(false) {
             return Ok(Value::Term(Ty::Integer, b::lit_null()));
         }
@@ -1080,7 +1093,7 @@ impl Engine<'_> {
         let value = if let Some(slot) = literal_integer(&index) {
             self.read_local_array_slot(array, &reference, slot, &live)
         } else if array.closed_length().is_none() {
-            self.realtime_store.read_index(&reference, &index, &live, b::lit_int(0))
+            self.realtime_store.read_index(&reference, &index, &live, array.initial_symbolic_value(&index))
         } else {
             let positions = self.source_local_array_positions(array, &reference);
             let mut arms = Vec::new();
@@ -1107,6 +1120,9 @@ impl Engine<'_> {
                         .1
                 }
                 ConcreteLocalArray::Zeroed { .. } => b::lit_int(0),
+                ConcreteLocalArray::Projection { .. } => {
+                    normalizer_feedback::unreachable!("a projection with symbolic length uses the indexed store")
+                }
             };
             self.normalize_execution_value(b::case_when(arms, fallback))
         };
@@ -1176,6 +1192,9 @@ impl Engine<'_> {
                         )
                     })
                     .collect()
+            }
+            ConcreteLocalArray::Projection { .. } => {
+                normalizer_feedback::unreachable!("symbolic projection slots are inspected through the indexed store")
             }
         }
     }
@@ -1321,7 +1340,13 @@ impl Engine<'_> {
         Ok(())
     }
 
-    fn sum_symbolic_array_writes(&mut self, reference: &Expr, path: &Expr, mut total: Expr) -> Expr {
+    fn sum_symbolic_array_writes(
+        &mut self,
+        array: &ConcreteLocalArray,
+        reference: &Expr,
+        path: &Expr,
+        mut total: Expr,
+    ) -> Expr {
         // Each guarded write changes the sum by its value minus the value
         // at that same index immediately before the write. Aliasing indices
         // therefore overwrite correctly without enumerating the length.
@@ -1338,7 +1363,7 @@ impl Engine<'_> {
             let domain = math::normalize(b::and(path.clone(), guard.clone()));
             let index = entry.index();
             let prior = self.realtime_store.read_index_before(
-                position, reference, index, &domain, b::lit_int(0),
+                position, reference, index, &domain, array.initial_symbolic_value(index),
             );
             let delta = b::sub(entry.value, prior);
             total = b::add(total, b::case_when(vec![(guard, delta)], b::lit_int(0)));
@@ -1381,10 +1406,20 @@ impl Engine<'_> {
             // Contribution from the fixed per-element offset is independent
             // of slot contents. Read the actual shared store for each other
             // contribution at the loop's entry on this path.
-            let adjustment = b::mul(b::lit_int(offset), local.length_expr());
-            let mut total = b::add(start, adjustment);
+            let mut total = if offset == 0 {
+                start
+            } else {
+                b::add(start, b::mul(b::lit_int(offset), local.length_expr()))
+            };
             if local.closed_length().is_none() {
-                total = self.sum_symbolic_array_writes(&reference, &path, total);
+                if let ConcreteLocalArray::Projection { source, field, .. } = local {
+                    let first = r::relation_sum(
+                        RelationExpr::base(source, "r"),
+                        b::row_value(format!("r.{field}")),
+                    );
+                    total = b::add(total, first);
+                }
+                total = self.sum_symbolic_array_writes(local, &reference, &path, total);
             } else {
                 for slot in self.source_local_array_positions(local, &reference) {
                     self.budget();

@@ -71,10 +71,6 @@ enum Value {
     Rows(business_relation::AcquiredRows),
     LocalIntArray(source_arrays::LocalIntArray),
     LocalTextMap(source_map::LocalTextMap),
-    EagerIntProjection {
-        source: String,
-        field: String,
-    },
     Sequence {
         item: Ty,
         /// Identity of the acquired array, unchanged by lexical aliasing.
@@ -136,9 +132,6 @@ impl Value {
     fn materialized_array_length(&self) -> Option<Expr> {
         match self {
             Self::LocalIntArray(array) => Some(array.length_expr()),
-            Self::EagerIntProjection { source, .. } => {
-                Some(source_arrays::borrowed_array_length(source))
-            }
             Self::Rows(rows) => Some(rows.length_expr()),
             _ => None,
         }
@@ -154,9 +147,7 @@ impl Value {
             Self::IntegerFloor { .. } => Ty::Integer,
             Self::Rows(_) => Ty::LocalRelation,
             Self::LocalTextMap(_) => Ty::LocalTextMap,
-            Self::LocalIntArray(_) | Self::EagerIntProjection { .. } => {
-                Ty::Seq(Box::new(Ty::Integer))
-            }
+            Self::LocalIntArray(_) => Ty::Seq(Box::new(Ty::Integer)),
             Self::Sequence { item, .. } => Ty::Seq(Box::new(item.clone())),
             Self::SelectedArray { yes, .. } => yes.ty(),
         }
@@ -622,8 +613,10 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
             ))
         }
         (yes, no)
-            if matches!(yes, Value::Sequence { item: Ty::Integer, .. } | Value::SelectedArray { .. })
-                && matches!(no, Value::Sequence { item: Ty::Integer, .. } | Value::SelectedArray { .. }) =>
+            if matches!(yes, Value::LocalIntArray(_) | Value::Sequence { item: Ty::Integer, .. }
+                    | Value::SelectedArray { .. })
+                && matches!(no, Value::LocalIntArray(_) | Value::Sequence { item: Ty::Integer, .. }
+                    | Value::SelectedArray { .. }) =>
         {
             return Ok(if yes == no { yes } else {
                 Value::SelectedArray {

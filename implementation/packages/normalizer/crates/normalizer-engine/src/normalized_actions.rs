@@ -1638,7 +1638,11 @@ impl Engine<'_> {
                         self.source_nonnull_array_path(self.action_path.clone(), null.clone());
                     if path.as_bool() != Some(false) {
                         let value = self.eager_integer_field(name, link, leaf, *optional, path);
-                        Self::bind_local(env, binding, value)?;
+                        if env.contains_key(binding) {
+                            self.assign_local_value(env, binding, value)?;
+                        } else {
+                            Self::bind_local(env, binding, value)?;
+                        }
                     }
                 }
                 Action::ProjectedUnionCount {

@@ -156,7 +156,17 @@ impl Position<'_, '_> {
             Some(Value::Sequence {
                 item, name, null, ..
             }) => (item, name, null.clone(), None),
-            Some(Value::EagerIntProjection { source, field }) => {
+            Some(Value::LocalIntArray(super::source_arrays::LocalIntArray::Concrete(
+                super::source_arrays::ConcreteLocalArray::Projection { source, field, identity },
+            ))) => {
+                let reference = b::heap_ref(*identity);
+                need(
+                    !self.engine.realtime_store.entries().iter().any(|entry| {
+                        entry.reference == reference
+                            && !b::path_implies(self.path, &b::not(entry.guard.clone()))
+                    }),
+                    "index projection needs its acquired sequence without potentially overlapping writes",
+                )?;
                 (&Ty::Integer, source, b::lit_bool(false), Some(field))
             }
             _ => {
