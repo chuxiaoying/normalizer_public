@@ -1,0 +1,29 @@
+design/chapters/08-统一定形.md
+  s_bf25257a817dfa::t_1f57003321745b 424-425
+implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs
+  s_bf25257a817dfa::t_50d630e72b75e8 332-399,407-422
+tests/README.md
+  s_bf25257a817dfa::t_bf0f522da632ba 43-44
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.approved/staffing-fallback-keeps-the-complete-approval-condition/case.yaml
+  s_bf25257a817dfa::t_86ab85648bd040 3-4,59
+tests/e2e/harness/fixtures.mjs
+  s_bf25257a817dfa::t_dc857cf1c87bfa 86,88
+tests/e2e/harness/profile.mjs
+  s_bf25257a817dfa::t_d4db16de977409 82,85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6b92614e83234bd29b76d75bcaf8da16e89a83b4",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
