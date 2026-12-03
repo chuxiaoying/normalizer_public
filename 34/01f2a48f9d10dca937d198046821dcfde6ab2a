@@ -1,0 +1,26 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs
+  s_85b97adf1e602f::t_66f61b0967f3ff 393-402
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/conditional-failure-alone-enables-third-call/case.yaml
+  s_85b97adf1e602f::t_f3ef61e73ef8bd 13-14
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_85b97adf1e602f::t_1c5791ded1e037 412-415,909-925
+  s_85b97adf1e602f::t_9d6735003a7ce2 926-927
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_85b97adf1e602f::t_f3ef61e73ef8bd 1498-1500
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "3401f2a48f9d10dca937d198046821dcfde6ab2a",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
