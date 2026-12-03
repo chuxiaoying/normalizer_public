@@ -1,0 +1,25 @@
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/missing-import-does-not-make-a-static-final-construction-visible/case.yaml
+  s_bf25257a817dfa::t_1d3175669efc52 4
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/unknown-second-directive/case.yaml
+  s_bf25257a817dfa::t_1854a8e02713db 6-7
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Billing.charge/a-java-extends-clause-needs-a-nominal-superclass/case.yaml
+  s_bf25257a817dfa::t_fb3685bb32b0af 7
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/nonnull-text-state-cannot-publish-a-null-write/case.yaml
+  s_bf25257a817dfa::t_67e83f17e19227 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8fce0fe9d71c91a2e70e0b31035c6863bcb8a240",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
