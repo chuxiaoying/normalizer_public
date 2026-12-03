@@ -108,7 +108,7 @@ pub(crate) fn native_decimal_type(ty: &JavaType) -> bool {
 pub(crate) fn exact_decimal_type(ty: &JavaType) -> bool {
     // Fully qualified reserved carrier, with exact decimal value semantics
     // only for this profile. java.lang.Double / native double stay separate.
-    matches!(ty, JavaType::Class(name) if name == "java.math.BigDecimal")
+    matches!(ty, JavaType::Platform(simulator_parser::PlatformCarrier::Decimal))
 }
 
 pub(crate) use normalizer_ir::carrier::BoxedScalar;
@@ -139,7 +139,7 @@ pub(crate) fn boxed_scalar(ty: &JavaType) -> Option<BoxedScalar> {
 }
 
 pub(crate) fn calendar_date_type(ty: &JavaType) -> bool {
-    matches!(ty, JavaType::Class(name) if name == "java.time.LocalDate")
+    matches!(ty, JavaType::Platform(simulator_parser::PlatformCarrier::CalendarDate))
 }
 
 // The wide carrier is the Java platform Object, not an application
@@ -932,18 +932,13 @@ fn validate_official_namespace(program: &JavaProgram) -> Result<(), String> {
         ("java.math.BigDecimal", "BigDecimal"),
         ("java.time.LocalDate", "LocalDate"),
     ] {
-        if program
-            .classes()
-            .iter()
-            .any(|class| class.full_name() == qualified)
-            || program.classes().iter().any(|class| {
-                class.simple_name() == alias
-                    && program.classes().iter().any(|consumer| {
-                        consumer.source_file() == class.source_file()
-                            && consumer.imports().iter().any(|name| name == qualified)
-                    })
-            })
-        {
+        if program.classes().iter().any(|class| {
+            class.simple_name() == alias
+                && program.classes().iter().any(|consumer| {
+                    consumer.source_file() == class.source_file()
+                        && consumer.imports().iter().any(|name| name == qualified)
+                })
+        }) {
             return Err(error("NORM-INTRINSIC-SHADOW", qualified));
         }
     }
@@ -1005,7 +1000,7 @@ pub(crate) fn source_nullable_parameter(
     match method.param_annotations(name) {
         [] => Ok(false),
         annotations @ [_]
-            if (matches!(ty, JavaType::Class(_))
+            if (matches!(ty, JavaType::Class(_) | JavaType::Platform(_))
                 || numeric_array(ty)
                 || record_array_component(ty).is_some())
                 && official_marker(class, annotations, NULLABLE) =>
@@ -1024,7 +1019,7 @@ pub(crate) fn source_nullable_field(
     class: &simulator_parser::JavaClass,
     field: &simulator_parser::JavaField,
 ) -> bool {
-    matches!(field.java_type(), JavaType::Class(_))
+    matches!(field.java_type(), JavaType::Class(_) | JavaType::Platform(_))
         && (official_marker(class, field.annotations(), NULLABLE)
             || nullable_state_text_markers(class, field))
 }
@@ -2304,7 +2299,10 @@ fn statements(
             } if scalar(java_type)
                 || numeric_array(java_type)
                 || record_array_component(java_type).is_some()
-                || matches!(java_type, JavaType::Generic(_, _) | JavaType::Class(_)) => {}
+                || matches!(
+                    java_type,
+                    JavaType::Generic(..) | JavaType::Class(_) | JavaType::Platform(_)
+                ) => {}
             S::VarDecl {
                 java_type,
                 initializer: Some(e @ E::Ident(_)),
@@ -2316,7 +2314,10 @@ fn statements(
                 ..
             } if scalar(java_type)
                 || native_decimal_type(java_type)
-                || matches!(java_type, JavaType::Class(_) | JavaType::Generic(..))
+                || matches!(
+                    java_type,
+                    JavaType::Class(_) | JavaType::Generic(..) | JavaType::Platform(_)
+                )
                 || numeric_array(java_type) =>
             {
                 expr(e, at, calls)?

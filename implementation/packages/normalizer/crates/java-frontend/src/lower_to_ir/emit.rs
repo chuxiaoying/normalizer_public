@@ -1605,7 +1605,9 @@ impl<'a> Lowering<'a> {
 
     fn local_domain(&self, ty: &JavaType) -> Option<Domain> {
         let name = match ty {
-            JavaType::Void | JavaType::Primitive(_) => return Domain::declared(ty, self.program),
+            JavaType::Void | JavaType::Primitive(_) | JavaType::Platform(_) => {
+                return Domain::declared(ty, self.program);
+            }
             JavaType::Array(element) => {
                 return Domain::declared(ty, self.program)
                     .or_else(|| self.declared_row_owner(element).map(Domain::RecordArray))

@@ -1411,23 +1411,6 @@ fn parse_type_atom(p: &mut Parser, allow_diamond: bool) -> Option<JavaType> {
     }
 
     let name = p.read_qualified_ident()?;
-    let name = match name.as_str() {
-        "BigDecimal"
-            if p.imports
-                .iter()
-                .any(|import| import == "java.math.BigDecimal") =>
-        {
-            "java.math.BigDecimal".into()
-        }
-        "LocalDate"
-            if p.imports
-                .iter()
-                .any(|import| import == "java.time.LocalDate") =>
-        {
-            "java.time.LocalDate".into()
-        }
-        _ => name,
-    };
     if !p.eat_char(b'<') {
         return Some(JavaType::Class(name));
     }

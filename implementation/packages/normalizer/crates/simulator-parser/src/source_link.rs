@@ -8,9 +8,6 @@ use std::{
     collections::{BTreeMap, BTreeSet},
 };
 
-// The two admitted platform value carriers do not grant their Java methods.
-const PLATFORM_CARRIERS: &[&str] = &["java.math.BigDecimal", "java.time.LocalDate"];
-
 fn host_package(raw: &str) -> bool {
     ["java.", "javax.", "jdk.", "sun.", "com.sun."]
         .iter()
@@ -86,7 +83,7 @@ impl JavaProgram {
             }
             for name in &unit.explicit {
                 let allowed = name == NORMALIZER_INTRINSICS_IMPORT
-                    || PLATFORM_CARRIERS.contains(&name.as_str())
+                    || PlatformCarrier::from_qualified_name(name).is_some()
                     || visible.get(name).is_some_and(|public| {
                         *public
                             || packages
@@ -449,6 +446,9 @@ impl Names<'_> {
             .split_once('.')
             .map_or((raw, ""), |(head, tail)| (head, tail));
         if let Some(import) = self.imports.get(short) {
+            if PlatformCarrier::from_qualified_name(import).is_some() {
+                return None;
+            }
             let candidate = if tail.is_empty() {
                 import.clone()
             } else {
@@ -480,7 +480,11 @@ impl Names<'_> {
         if self.packages.contains_key(&in_package) {
             return Some(in_package);
         }
-        if raw.contains('.') && self.packages.contains_key(raw) {
+        if raw.contains('.')
+            && self.packages.get(raw).is_some_and(|package| {
+                !package.is_empty() || PlatformCarrier::from_qualified_name(raw).is_none()
+            })
+        {
             return Some(raw.into());
         }
         None
@@ -538,7 +542,7 @@ impl Names<'_> {
                 *name = bound;
             }
         } else if host_package(name)
-            && !PLATFORM_CARRIERS.contains(&name.as_str())
+            && PlatformCarrier::from_qualified_name(name).is_none()
             && !implicit_java_type(name)
         {
             self.issue.borrow_mut().get_or_insert_with(|| {
@@ -577,7 +581,16 @@ impl Names<'_> {
 
     fn ty(&self, ty: &mut JavaType, types: &BTreeSet<String>) {
         match ty {
-            JavaType::Class(name) => self.bind_name(name, types),
+            JavaType::Class(name) => {
+                let qualified = self.imports.get(name).unwrap_or(name);
+                if let Some(carrier) = PlatformCarrier::from_qualified_name(qualified)
+                    .filter(|_| !types.contains(name) && self.declared_name(name).is_none())
+                {
+                    *ty = JavaType::Platform(carrier);
+                } else {
+                    self.bind_name(name, types);
+                }
+            }
             JavaType::Generic(name, args) => {
                 self.bind_name(name, types);
                 for arg in args {
@@ -585,7 +598,7 @@ impl Names<'_> {
                 }
             }
             JavaType::Array(item) => self.ty(item, types),
-            JavaType::Primitive(_) | JavaType::Void => {}
+            JavaType::Primitive(_) | JavaType::Platform(_) | JavaType::Void => {}
         }
     }
 

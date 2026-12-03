@@ -354,9 +354,34 @@ impl JavaMethod {
 pub enum JavaType {
     Primitive(String),
     Class(String),
+    Platform(PlatformCarrier),
     Array(Box<JavaType>),
     Generic(String, Vec<JavaType>),
     Void,
+}
+
+/// A value carrier resolved to a platform declaration by the source linker.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PlatformCarrier {
+    Decimal,
+    CalendarDate,
+}
+
+impl PlatformCarrier {
+    pub fn qualified_name(self) -> &'static str {
+        match self {
+            Self::Decimal => "java.math.BigDecimal",
+            Self::CalendarDate => "java.time.LocalDate",
+        }
+    }
+
+    pub(crate) fn from_qualified_name(name: &str) -> Option<Self> {
+        match name {
+            "java.math.BigDecimal" => Some(Self::Decimal),
+            "java.time.LocalDate" => Some(Self::CalendarDate),
+            _ => None,
+        }
+    }
 }
 
 impl JavaType {

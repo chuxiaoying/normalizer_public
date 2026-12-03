@@ -114,6 +114,36 @@ fn nullable_record_parameter_return_keeps_the_borrowed_reference() {
 }
 
 #[test]
+fn platform_imports_and_same_named_nested_classes_keep_their_bindings() {
+    let lowered = lower(
+        "import java.math.BigDecimal;
+         import java.time.LocalDate;
+         class java {
+             static class math {
+                 static class BigDecimal { static int fee() { return 4; } }
+             }
+             static class time {
+                 static class LocalDate { static int limit() { return 8; } }
+             }
+         }
+         class Entry {
+             static int run(BigDecimal amount, LocalDate date) {
+                 return java.math.BigDecimal.fee() + java.time.LocalDate.limit();
+             }
+         }",
+    );
+    assert_eq!(lowered.context.parameters["amount"].ty, "number");
+    assert_eq!(lowered.context.parameters["date"].ty, "date");
+    let Node::Add { left, right } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected both source method invocations");
+    };
+    assert!(matches!(left.as_ref(), Node::Invoke { function, args }
+        if function == "java.math.BigDecimal.fee" && args.is_empty()));
+    assert!(matches!(right.as_ref(), Node::Invoke { function, args }
+        if function == "java.time.LocalDate.limit" && args.is_empty()));
+}
+
+#[test]
 fn nullable_decimal_parameter_keeps_the_presence_test() {
     let lowered = lower(
         "import java.math.BigDecimal;

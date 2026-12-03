@@ -31,8 +31,8 @@ impl Kind {
             JavaType::Primitive(name) if name == "float" => Self::Float,
             JavaType::Primitive(name) if name == "double" => Self::Double,
             JavaType::Primitive(_) => Self::Number,
-            t if super::exact_decimal_type(t) => Self::DecimalCarrier,
-            t if super::calendar_date_type(t) => Self::CalendarDate,
+            JavaType::Platform(simulator_parser::PlatformCarrier::Decimal) => Self::DecimalCarrier,
+            JavaType::Platform(simulator_parser::PlatformCarrier::CalendarDate) => Self::CalendarDate,
             t if super::boxed_scalar(t) == Some(super::BoxedScalar::Boolean) => Self::BoxedBool,
             t if super::boxed_scalar(t) == Some(super::BoxedScalar::Integer) => Self::BoxedInt,
             JavaType::Class(name) if matches!(name.as_str(), "String" | "java.lang.String") => {
@@ -782,7 +782,9 @@ impl Admission<'_> {
                 }
                 let left = self.declared_type(then_expr, scope)?;
                 let right = self.declared_type(else_expr, scope)?;
-                (left == right && matches!(left, JavaType::Class(_) | JavaType::Array(_))).then_some(left)
+                (left == right
+                    && matches!(left, JavaType::Class(_) | JavaType::Platform(_) | JavaType::Array(_)))
+                    .then_some(left)
             }
             E::BinOp { op: B::ShiftLeft | B::ShiftRight, .. }
             | E::UnaryOp { op: U::BitNot, .. } => expr.literal_word_is_long().map(|long| {
@@ -883,7 +885,9 @@ impl Admission<'_> {
             }
             (Kind::Bool, _) => Some(primitive("boolean")),
             (Kind::Text, _) => Some(JavaType::Class("java.lang.String".into())),
-            (Kind::DecimalCarrier, _) => Some(JavaType::Class("java.math.BigDecimal".into())),
+            (Kind::DecimalCarrier, _) => {
+                Some(JavaType::Platform(simulator_parser::PlatformCarrier::Decimal))
+            }
             (Kind::Float, _) => Some(primitive("float")),
             (Kind::Double, _) => Some(primitive("double")),
             (

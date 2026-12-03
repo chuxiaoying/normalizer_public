@@ -1365,6 +1365,7 @@ impl SourceEntry {
 fn java_type_spelling(ty: &JavaType) -> String {
     match ty {
         JavaType::Primitive(name) | JavaType::Class(name) => name.clone(),
+        JavaType::Platform(carrier) => carrier.qualified_name().into(),
         JavaType::Array(element) => format!("{}[]", java_type_spelling(element)),
         JavaType::Generic(name, args) => format!(
             "{name}<{}>",
