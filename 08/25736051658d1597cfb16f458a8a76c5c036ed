@@ -1,0 +1,23 @@
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_bf25257a817dfa::t_8e8a1910d74417 659
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs
+  s_bf25257a817dfa::t_8e8a1910d74417 214
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/coverage23-borrowed-opaque-field-is-not-a-top-level-parameter/case.yaml
+  s_bf25257a817dfa::t_c59bb1129a316b 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0825736051658d1597cfb16f458a8a76c5c036ed",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
