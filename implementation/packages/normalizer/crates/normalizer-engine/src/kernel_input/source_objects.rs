@@ -42,6 +42,7 @@ fn borrowed_root(origin: &Origin) -> Option<BorrowedRoot<&str, &[String]>> {
 #[derive(Default)]
 pub(super) struct SourceObjects {
     objects: BTreeMap<i64, (String, Origin)>,
+    pub(super) startup_complete: bool,
     entry_receiver: Option<i64>,
     borrowed_fields: BTreeMap<(i64, String), i64>,
     executable_reference_fields: BTreeMap<(i64, String), (String, bool)>,
@@ -51,6 +52,14 @@ pub(super) struct SourceObjects {
     pub(super) compared_states: BTreeMap<i64, (u64, Vec<String>)>,
 }
 impl SourceObjects {
+    pub(super) fn allows_scalar_write(&self, id: i64) -> bool {
+        !(self.startup_complete
+            && self
+                .objects
+                .get(&id)
+                .is_some_and(|(_, origin)| matches!(origin, Origin::Assembly)))
+    }
+
     pub(super) fn parameter_record_was_written(&self, identity: i64, path: &Expr) -> bool {
         self.parameter_record_writes
             .get(&identity)

@@ -6,7 +6,7 @@ mod expression_to_ir;
 mod statement_to_ir;
 use super::*;
 use crate::admission::BoxedScalar;
-use normalizer_ir::carrier::CallPart;
+use normalizer_ir::carrier::{AdmittedConstant, CallPart};
 use normalizer_ir::executable::{Parameter as IrParameter, Signature};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -1024,7 +1024,9 @@ impl<'a> Lowering<'a> {
         check: &entry_binding::StartupCheck,
         key: &str,
     ) -> Option<Vec<Action>> {
-        use entry_binding::{StartupArgument, StartupCheckBody, StartupReference};
+        use entry_binding::{
+            StartupArgument, StartupCheckBody, StartupReference, StartupScalarValue,
+        };
         match &check.body {
             StartupCheckBody::Block(body) => {
                 let (steps, _) = self.statements(body, &mut Scope::new(), Domain::Unit, key)?;
@@ -1063,6 +1065,56 @@ impl<'a> Lowering<'a> {
                         arguments,
                         defaults: Vec::new(),
                     },
+                }])
+            }
+            StartupCheckBody::ScalarFieldWrite {
+                receiver,
+                field,
+                value,
+            } => {
+                let owner = self.program.find_class(&receiver.nominal)?;
+                let member = owner
+                    .fields()
+                    .iter()
+                    .find(|member| member.name() == field)?;
+                let domain = self.instance_field_domain(owner, member)?;
+                let object = Node::AssemblyReference {
+                    identity: format!("{}.{}", check.owner, receiver.field),
+                    nominal: receiver.nominal.clone(),
+                    fields: self
+                        .object_field_defaults(owner)?
+                        .into_iter()
+                        .map(|(name, value)| (name, Node::Const(value)))
+                        .collect(),
+                };
+                let scope = Scope::new();
+                let value = match value {
+                    StartupScalarValue::Literal(value) => {
+                        self.destination_expression(value, &scope, domain)?
+                    }
+                    StartupScalarValue::Call { target, arguments } => {
+                        let (owner, _) = target.rsplit_once('.')?;
+                        let owner = self.program.find_class(owner)?;
+                        let method = crate::admission::method_for_key(owner, target)?;
+                        let args = arguments
+                            .iter()
+                            .zip(method.params())
+                            .map(|(value, (ty, name))| {
+                                let expected = self.formal_domain(owner, method, ty, name)?;
+                                self.destination_expression(value, &scope, expected)
+                            })
+                            .collect::<Option<Vec<_>>>()?;
+                        self.lower_static_callable(owner, method, target)?;
+                        Node::Invoke {
+                            function: target.clone(),
+                            args,
+                        }
+                    }
+                };
+                Some(vec![Action::StoreObjectField {
+                    object,
+                    field: field.clone(),
+                    value,
                 }])
             }
         }
@@ -1553,6 +1605,25 @@ impl<'a> Lowering<'a> {
         crate::admission::constructor_for_arity(owner, arity)
     }
 
+    fn object_field_defaults(
+        &self,
+        owner: &simulator_parser::JavaClass,
+    ) -> Option<BTreeMap<String, AdmittedConstant>> {
+        crate::admission::source_fields(self.program, owner)
+            .map(|(declaration, field)| {
+                let domain = self.instance_field_domain(declaration, field)?;
+                let default = match domain {
+                    Domain::Integer | Domain::NativeDecimal => b::lit_int(0),
+                    Domain::Bool => b::lit_bool(false),
+                    // Text, references and the remaining admitted domains all
+                    // start as an unset value.
+                    _ => b::lit_null(),
+                };
+                Some((field.name().to_owned(), default.admit(domain.ty())))
+            })
+            .collect()
+    }
+
     fn construct(
         &mut self,
         layout: usize,
@@ -1586,19 +1657,7 @@ impl<'a> Lowering<'a> {
                 },
             ));
         }
-        let fields = crate::admission::source_fields(self.program, owner)
-            .map(|(declaration, field)| {
-                let domain = self.instance_field_domain(declaration, field)?;
-                let default = match domain {
-                    Domain::Integer | Domain::NativeDecimal => b::lit_int(0),
-                    Domain::Bool => b::lit_bool(false),
-                    // Text, references and the remaining admitted domains all
-                    // start as an unset value.
-                    _ => b::lit_null(),
-                };
-                Some((field.name().to_owned(), default.admit(domain.ty())))
-            })
-            .collect::<Option<BTreeMap<_, _>>>()?;
+        let fields = self.object_field_defaults(owner)?;
         let domain = Domain::Object(layout);
         if !owner.methods().iter().any(|method| method.is_constructor()) {
             return source_args.is_empty().then_some((

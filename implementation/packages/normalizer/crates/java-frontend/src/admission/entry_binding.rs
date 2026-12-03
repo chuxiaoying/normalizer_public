@@ -65,6 +65,20 @@ pub(crate) enum StartupCheckBody {
         primary: StartupReference,
         arguments: Vec<StartupArgument>,
     },
+    ScalarFieldWrite {
+        receiver: StartupReference,
+        field: String,
+        value: StartupScalarValue,
+    },
+}
+
+#[derive(Debug)]
+pub(crate) enum StartupScalarValue {
+    Literal(JavaExpr),
+    Call {
+        target: String,
+        arguments: Vec<JavaExpr>,
+    },
 }
 
 #[derive(Debug)]
@@ -135,7 +149,7 @@ fn plain_or_nullable_field(owner: &JavaClass, field: &JavaField) -> bool {
 }
 
 pub(super) fn startup_scalar_type(ty: &JavaType) -> bool {
-    matches!(ty, JavaType::Primitive(name) if matches!(name.as_str(), "int" | "long" | "boolean"))
+    StartupType::scalar(ty).is_some()
 }
 
 fn startup_scalar_expression(value: &JavaExpr, slots: &BTreeMap<&str, String>) -> Option<JavaExpr> {
@@ -165,6 +179,18 @@ enum StartupType {
 }
 
 impl StartupType {
+    fn scalar(ty: &JavaType) -> Option<Self> {
+        let JavaType::Primitive(ty) = ty else {
+            return None;
+        };
+        Some(match ty.as_str() {
+            "int" => Self::Int,
+            "long" => Self::Long,
+            "boolean" => Self::Boolean,
+            _ => return None,
+        })
+    }
+
     fn is_integer(self) -> bool {
         matches!(self, Self::Int | Self::Long)
     }
@@ -174,6 +200,69 @@ impl StartupType {
 // throw in the pre-entry phase, with no business inputs or state accesses.
 fn closed_startup_check(program: &JavaProgram, block: &[JavaStatement]) -> bool {
     closed_startup_body(program, block, BTreeMap::new())
+}
+
+fn startup_scalar_value(
+    program: &JavaProgram,
+    owner: &JavaClass,
+    expected: &JavaType,
+    value: &JavaExpr,
+) -> Option<StartupScalarValue> {
+    if matches!(
+        assembly_argument(program, owner, expected, value),
+        Some(AssemblyArgument::Literal)
+    ) {
+        return Some(StartupScalarValue::Literal(value.clone()));
+    }
+    let JavaExpr::MethodCall {
+        target: None,
+        method,
+        args,
+    } = value
+    else {
+        return None;
+    };
+    let (target, helper) = super::named_method_for_arity(owner, method, args.len())?;
+    if !helper.is_static()
+        || helper.return_type() != expected
+        || !helper.type_parameters().is_empty()
+        || !helper.annotations().is_empty()
+        || !startup_throws_admitted(program, owner, helper)
+    {
+        return None;
+    }
+    let mut locals = BTreeMap::new();
+    for ((ty, name), value) in helper.params().iter().zip(args) {
+        if !helper.param_annotations(name).is_empty()
+            || !matches!(
+                assembly_argument(program, owner, ty, value),
+                Some(AssemblyArgument::Literal)
+            )
+        {
+            return None;
+        }
+        locals.insert(name.as_str(), StartupType::scalar(ty)?);
+    }
+    let (JavaStatement::Return(Some(returned)), prefix) = helper.body()?.split_last()? else {
+        return None;
+    };
+    let mut slots = locals
+        .keys()
+        .map(|name| (*name, (*name).into()))
+        .collect::<BTreeMap<_, _>>();
+    if !closed_startup_body(program, prefix, locals) {
+        return None;
+    }
+    for statement in prefix {
+        if let JavaStatement::VarDecl { name, .. } = statement {
+            slots.insert(name.as_str(), name.clone());
+        }
+    }
+    startup_scalar_expression(returned, &slots)?;
+    Some(StartupScalarValue::Call {
+        target,
+        arguments: args.clone(),
+    })
 }
 
 fn closed_startup_body<'a>(
@@ -461,9 +550,8 @@ impl SourceReceiver {
             assigned.java_type(),
             actual,
             dependency,
-        ) || !dependency.fields().is_empty()
-        {
-            return Err("static assembly setter needs an exact stateless source dependency".into());
+        ) {
+            return Err("static assembly setter needs an exact source dependency".into());
         }
         self.links.entry(receiver.to_owned()).or_default().insert(
             name.to_owned(),
@@ -802,6 +890,40 @@ impl SourceReceiver {
                     );
                 }
                 let assigned_type = member.java_type();
+                if receiver != self.field && startup_scalar_type(assigned_type) {
+                    let allocation = root
+                        .fields()
+                        .iter()
+                        .find(|field| field.name() == receiver)
+                        .filter(|field| {
+                            field.initializer().is_some_and(|value| {
+                                assembly_allocation(program, field.java_type(), value)
+                            })
+                        })
+                        .filter(|_| {
+                            declaration.fields().iter().all(|field| {
+                                !field.is_static()
+                                    && startup_scalar_type(field.java_type())
+                                    && field.annotations().is_empty()
+                            })
+                        })
+                        .and_then(|field| startup_reference(root, field.name()))
+                        .ok_or(
+                            "scalar startup write needs a default-constructed scalar dependency",
+                        )?;
+                    let value = startup_scalar_value(program, root, assigned_type, value).ok_or(
+                        "scalar startup write needs a checked literal or closed source computation",
+                    )?;
+                    self.startup_checks.push(StartupCheck {
+                        owner: self.owner.clone(),
+                        body: StartupCheckBody::ScalarFieldWrite {
+                            receiver: allocation,
+                            field: field.clone(),
+                            value,
+                        },
+                    });
+                    continue;
+                }
                 let valid = match value {
                     JavaExpr::Ident(name) => {
                         initialized.get(name.as_str()).copied() == Some(assigned_type)
@@ -825,6 +947,27 @@ impl SourceReceiver {
                             .into(),
                     );
                 }
+            }
+        }
+        // Injection binds an identity even if configuration occurs later in the
+        // same startup. A write certifies and installs that object's layout.
+        for link in self.links.values().flat_map(|members| members.values()) {
+            let AssemblyObject::StaticField(field) = &link.object else {
+                continue;
+            };
+            let dependency = program
+                .find_class(&link.target_class)
+                .ok_or("missing statically assembled dependency")?;
+            if !dependency.fields().is_empty()
+                && !self.startup_checks.iter().any(|check| {
+                    matches!(&check.body, StartupCheckBody::ScalarFieldWrite { receiver, .. }
+                        if receiver.field == *field)
+                })
+            {
+                return Err(
+                    "static assembly setter needs a stateless or configured scalar dependency"
+                        .into(),
+                );
             }
         }
         Ok(())

@@ -1635,6 +1635,61 @@ fn a_static_startup_call_acquires_its_primary_before_its_argument() {
 }
 
 #[test]
+fn startup_scalar_configuration_uses_the_injected_identity() {
+    let lowered = lower_assembled(
+        "class Service {
+             int units;
+             int quote() { return units; }
+         }
+         class Counter {
+             private Service service;
+             void inject(Service value) { service = value; }
+             int run() { return service.quote(); }
+         }
+         class Entry {
+             static final Service SERVICE = new Service();
+             static final Counter INSTANCE = new Counter();
+             static { SERVICE.units = initial(2); INSTANCE.inject(SERVICE); }
+             private static int initial(int base) { return base + 1; }
+         }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    );
+    let [check] = lowered.context.startup_checks.as_slice() else {
+        panic!("expected one startup field write");
+    };
+    let Node::Action { steps, .. } = &lowered.functions[check].body else {
+        panic!("expected an executable startup field write");
+    };
+    let [Action::StoreObjectField {
+        object:
+            Node::AssemblyReference {
+                identity,
+                nominal,
+                fields,
+            },
+        field,
+        value: Node::Invoke { function, args },
+    }, Action::Return { .. }] = steps.as_slice()
+    else {
+        panic!("expected a source call whose result is stored before entry");
+    };
+    assert_eq!(identity, "Entry.SERVICE");
+    assert_eq!(nominal, "Service");
+    assert_eq!(field, "units");
+    assert!(matches!(&fields[field], Node::Const(default)
+        if default.value.as_lit().and_then(|lit| lit.as_integer()) == Some(0.into())));
+    assert_eq!(function, "Entry.initial");
+    assert!(matches!(args.as_slice(), [Node::Const(base)]
+        if base.value.as_lit().and_then(|lit| lit.as_integer()) == Some(2.into())));
+    let Node::InvokeObject { args, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected entry to call the injected service");
+    };
+    assert!(matches!(args.as_slice(), [
+        Node::AssemblyReference { identity: injected, nominal: target, .. }
+    ] if injected == identity && target == nominal));
+}
+
+#[test]
 fn receiver_startup_checks_keep_their_guards_in_a_separate_pre_entry_graph() {
     let lowered = lower_assembled(
         r#"class Step {

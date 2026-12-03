@@ -1712,6 +1712,10 @@ impl Engine<'_> {
                     for (guard, reference) in self.executable_object_accesses(object, path)? {
                         let id = reference.as_heap_ref().unwrap_invariant();
                         need(
+                            self.source_objects.allows_scalar_write(id),
+                            "writing an assembled dependency during the entry requires a state contract",
+                        )?;
+                        need(
                             !self.source_objects.parameter_record_was_written(id, &guard),
                             "mutating a record already written to a parameter needs an alias observation contract",
                         )?;

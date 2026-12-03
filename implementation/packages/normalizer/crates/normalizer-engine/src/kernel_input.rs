@@ -358,6 +358,7 @@ impl Loaded {
             }
             engine.realtime_completion = continued;
         }
+        engine.source_objects.startup_complete = true;
         let mut args = Vec::with_capacity(signature.parameters.len());
         for p in &signature.parameters {
             let (_, domain) = context.parameter_binding(&p.name)?;
