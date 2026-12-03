@@ -39,6 +39,43 @@ fn lower_files(files: &[(&str, &str)], locator: &str) -> Result<LoweredEntry, St
 }
 
 #[test]
+fn private_static_startup_reference_cannot_be_reassigned_through_an_instance() {
+    let files = [
+        (
+            "src/app/Beans.java",
+            "package app;
+            import steps.Service;
+            import steps.Controller;
+            public class Beans {
+                private static Service service = new Service();
+                static final Controller ROOT = new Controller();
+                static { ROOT.setService(service); }
+                void clearService() { this.service = null; }
+            }",
+        ),
+        (
+            "src/steps/Service.java",
+            "package steps;
+            public class Service { public int quote(int units) { return units * 2; } }",
+        ),
+        (
+            "src/steps/Controller.java",
+            "package steps;
+            public class Controller {
+                private Service service;
+                public void setService(Service service) { this.service = service; }
+                public int quote(int units) { return service.quote(units); }
+            }",
+        ),
+    ];
+    let Err(error) = lower_files(&files, "src/app/Beans.java#app.Beans.ROOT.quote") else {
+        panic!("an instance-qualified store cannot rebind the certified static reference");
+    };
+    assert!(error.contains("NORM-ENTRY-ASSEMBLY"), "{error}");
+    assert!(error.contains("cannot reassign a static field used by the certified startup assembly"));
+}
+
+#[test]
 fn published_class_entry_binds_the_declared_member_and_the_allocated_override() {
     let files = [
         ("src/app/Beans.java", "package app;

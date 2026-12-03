@@ -2186,7 +2186,42 @@ impl Admission<'_> {
         Ok(())
     }
 
+    fn writes_static_assembly_field(&self, target: &E, scope: &Scope) -> bool {
+        let Some(assembly) = self.assembly else {
+            return false;
+        };
+        let (receiver, name) = match target {
+            E::Ident(name) if !scope.contains_key(name) => (None, name),
+            E::FieldAccess { target, field } => (Some(target.as_ref()), field),
+            _ => return false,
+        };
+        if !assembly.assembly_fields.contains(name) {
+            return false;
+        }
+        let owner = match receiver {
+            None => Some(self.class),
+            Some(receiver) => self
+                .declared_type(receiver, scope)
+                .and_then(|ty| self.source_class(&ty))
+                .or_else(|| match receiver {
+                    E::Ident(owner) if !scope.contains_key(owner) => self.program.find_class(owner),
+                    _ => None,
+                }),
+        };
+        owner
+            .and_then(|owner| super::source_field(self.program, owner, name))
+            .is_some_and(|(owner, field)| {
+                owner.full_name() == assembly.owner && field.is_static() && !field.is_final()
+            })
+    }
+
     fn check_writable(&self, target: &E, scope: &Scope) -> Result<(), String> {
+        if self.writes_static_assembly_field(target, scope) {
+            return Err(self.diagnostic(
+                "NORM-ENTRY-ASSEMBLY",
+                "cannot reassign a static field used by the certified startup assembly",
+            ));
+        }
         if let Some(field) = self.constant_field(target, scope) {
             return Err(self.diagnostic(
                 "NORM-SOURCE-TYPE",

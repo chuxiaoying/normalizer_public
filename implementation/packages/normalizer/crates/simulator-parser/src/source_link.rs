@@ -273,7 +273,9 @@ impl JavaProgram {
                 .collect();
             for field in class.fields.iter_mut().chain(&mut class.record_static_fields) {
                 scope.check_intrinsic_annotations(&field.annotations, &types);
-                if scope.bind_public_bootstrap_allocation(field) {
+                if scope
+                    .bind_public_bootstrap_allocation(field, !class.static_initializers.is_empty())
+                {
                     continue;
                 }
                 scope.ty(&mut field.java_type, &types);
@@ -468,8 +470,11 @@ struct Names<'a> {
 impl Names<'_> {
     /// Bind the visible field type and the public zero-argument allocation.
     /// Admission separately checks the assignment and the receiver's assembly.
-    fn bind_public_bootstrap_allocation(&self, field: &mut JavaField) -> bool {
-        if !self.qualify_names || !field.is_static || !field.is_final {
+    fn bind_public_bootstrap_allocation(&self, field: &mut JavaField, has_startup: bool) -> bool {
+        if !self.qualify_names
+            || !field.is_static
+            || !(field.is_final || field.is_private && has_startup)
+        {
             return false;
         }
         let (
