@@ -677,21 +677,58 @@ impl<'a> Engine<'a> {
 
     pub(super) fn projected_union_count(
         &mut self,
-        binding: &str,
         first: &(String, String),
         remaining: &[(String, String)],
-        env: &mut Env,
+        env: &Env,
         path: &Expr,
-    ) -> Result<()> {
+    ) -> Result<Value> {
         let sources: Vec<_> = std::iter::once(first)
             .chain(remaining)
             .map(|(source, _)| source.as_str())
             .collect();
-        let count = self.with_acquired_row_inputs(&sources, env, path, &|engine, local, _| {
+        self.with_acquired_row_inputs(&sources, env, path, &|engine, local, _| {
             engine.projected_union_value(first, remaining, local)
-        })?;
-        env.insert(binding.into(), count);
-        Ok(())
+        })
+    }
+
+    fn projected_record_input(
+        &self,
+        item: &Ty,
+        input: &Expr,
+        field: &str,
+    ) -> Result<(r::ProjectedColumn, &'static str)> {
+        let Ty::Record(fields) = item else {
+            return Err(fail("projected union requires a record sequence"));
+        };
+        let name = math::domains::composite::input_name(input)
+            .ok_or_else(|| fail("projected union requires an acquired entry record sequence"))?;
+        let alias = "row";
+        let path = format!("{alias}.{field}");
+        let (value, domain) = match fields.get(field) {
+            Some(Ty::Integer) => (b::acquired_integer_row(path), "number"),
+            Some(Ty::Decimal) => (b::acquired_decimal_row(path), "number"),
+            Some(Ty::Text) => (b::acquired_text_row(path, false), "text"),
+            Some(Ty::Bool) => (b::row_value(path), "bool"),
+            _ => {
+                return Err(fail(format!(
+                    "projected union requires a declared scalar field: {name}.{field}"
+                )));
+            }
+        };
+        need(
+            self.entry_context.has_record_array_field(name, field, domain),
+            "projected union requires a nonnull scalar projection",
+        )?;
+        Ok((
+            r::ProjectedColumn {
+                name: name.to_owned(),
+                alias: alias.to_owned(),
+                origin: BaseOrigin::Sequence,
+                value,
+                filters: Vec::new(),
+            },
+            domain,
+        ))
     }
 
     fn projected_union_value(
@@ -702,10 +739,12 @@ impl<'a> Engine<'a> {
     ) -> Result<Value> {
         let projection =
             |(source, field): &(String, String)| -> Result<(r::ProjectedColumn, &str)> {
-                let Some(Value::Rows(AcquiredRows::Bound(rows))) = env.get(source) else {
-                    normalizer_feedback::unreachable!(
-                        "projected union needs a declared table row source"
-                    )
+                let acquired = env.get(source);
+                if let Some(Value::Term(Ty::Vector(item), value)) = acquired {
+                    return self.projected_record_input(item, value, field);
+                }
+                let Some(Value::Rows(AcquiredRows::Bound(rows))) = acquired else {
+                    return Err(fail("projected union needs a declared table row source"));
                 };
                 let mut input = &rows.input;
                 let mut filters = Vec::new();

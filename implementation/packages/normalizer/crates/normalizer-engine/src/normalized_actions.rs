@@ -1459,9 +1459,27 @@ impl Engine<'_> {
                     first,
                     remaining,
                 } => {
-                    self.projected_union_count(
-                        binding, first, remaining, env, &self.action_path.clone(),
+                    let count = self.projected_union_count(
+                        first, remaining, env, &self.action_path.clone(),
                     )?;
+                    env.insert(binding.clone(), count);
+                }
+                Action::LocalIr {
+                    operation: LocalAction::ProjectedUnionCount {
+                        binding,
+                        first,
+                        remaining,
+                    },
+                } => {
+                    let count = self.projected_union_count(
+                        first, remaining, env, &self.action_path.clone(),
+                    )?;
+                    let count = Value::Term(Ty::Decimal, count.scalar()?);
+                    if env.contains_key(binding) {
+                        self.assign_local_value(env, binding, count)?;
+                    } else {
+                        env.insert(binding.clone(), count);
+                    }
                 }
                 Action::LocalMapEmpty { binding } => {
                     Self::bind_local(env, binding, Value::LocalTextMap(Default::default()))?;

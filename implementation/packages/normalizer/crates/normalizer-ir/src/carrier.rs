@@ -908,6 +908,11 @@ pub fn integer_trip_count(start: i128, end: i128, step: i128, inclusive: bool) -
 pub enum LocalAction {
     Relation(Box<crate::local::relation::Query>),
     Decimal(Box<crate::local::decimal::Assignment>),
+    ProjectedUnionCount {
+        binding: String,
+        first: (String, String),
+        remaining: Vec<(String, String)>,
+    },
     NumericRange {
         range: Box<crate::local::relation::IntegerRange>,
         slots: BTreeMap<String, String>,
@@ -1212,6 +1217,18 @@ where
             Ok(LocalAction::Decimal(Box::new(operation)))
         }
         LocalIr::Decimal(_) => Err(error("exact decimal directive requires a numeric destination")),
+        LocalIr::ProjectedUnionCount {
+            binding,
+            first,
+            remaining,
+        } if numeric_destination => Ok(LocalAction::ProjectedUnionCount {
+            binding,
+            first,
+            remaining,
+        }),
+        LocalIr::ProjectedUnionCount { .. } => {
+            Err(error("projected union count requires a numeric destination"))
+        }
         _ => Err(error("expected a typed relation or exact decimal @normalizer-ir action")),
     }
 }
