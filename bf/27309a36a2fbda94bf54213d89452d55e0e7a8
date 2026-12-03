@@ -1,0 +1,39 @@
+design/chapters/05-关系代数.md
+  s_bf25257a817dfa::t_4e948fff10fd83 621-624
+implementation/packages/normalizer/crates/math/src/canonical_order.rs
+  s_bf25257a817dfa::t_b1d366eb6fb6ee 668,672
+implementation/packages/normalizer/crates/math/src/domains/composite.rs
+  s_bf25257a817dfa::t_a86f6c726a9805 99-144,159-167,179-244
+implementation/packages/normalizer/crates/math/src/expr.rs
+  s_bf25257a817dfa::t_d3cabab814635f 646
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs
+  s_bf25257a817dfa::t_043d2246e315de 550-557
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_ba7ce10c44273f 1177-1255,2090-2152
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_bf25257a817dfa::t_af2e6a3690011a 818-822
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_bf25257a817dfa::t_2de2821ccc0c13 454-474,1296-1315,1335-1349
+implementation/tools/frontend/standalone.mjs
+  s_bf25257a817dfa::t_4b9af5e8f72dda 624-629,667-670,727-748,1246-1278
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/symbolic-vector-concat-keeps-order-and-duplicates/case.yaml
+  s_bf25257a817dfa::t_f9f729497c2a55 1-16
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/symbolic-vector-concat-keeps-order-and-duplicates/src/vector-construction.ts
+  s_bf25257a817dfa::t_50981548fa4860 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "bf27309a36a2fbda94bf54213d89452d55e0e7a8",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
