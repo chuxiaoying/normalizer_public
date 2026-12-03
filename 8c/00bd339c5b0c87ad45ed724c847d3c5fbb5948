@@ -1,0 +1,31 @@
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/finite-array-length-throws-only-on-the-negative-alternative/case.yaml
+  s_85b97adf1e602f::t_5328274393e622 1-11
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/finite-array-dimension-does-not-reopen-an-exited-path/src/Batch.java
+  s_85b97adf1e602f::t_5328274393e622 1-7
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/finite-array-length-throws-only-on-the-negative-alternative/src/Batch.java
+  s_85b97adf1e602f::t_5328274393e622 1-6
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  s_85b97adf1e602f::t_d229be48219c96 249-291
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/finite-array-dimension-does-not-reopen-an-exited-path/case.yaml
+  s_85b97adf1e602f::t_5328274393e622 1-9
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/finite-array-dimension-keeps-the-selected-storage-and-bounds/case.yaml
+  s_85b97adf1e602f::t_82dc9060808bde 1-9
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/finite-array-dimension-keeps-the-selected-storage-and-bounds/src/Batch.java
+  s_85b97adf1e602f::t_7f38b2c140af42 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8c00bd339c5b0c87ad45ed724c847d3c5fbb5948",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
