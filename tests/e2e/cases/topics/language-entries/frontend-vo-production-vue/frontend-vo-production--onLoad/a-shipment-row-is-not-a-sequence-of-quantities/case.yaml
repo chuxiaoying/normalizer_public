@@ -4,4 +4,4 @@ reject:
   fragments:
     - "[NORM-PROJECT]"
     - "kind=PREPROCESS_REQUIRED"
-    - "nested sum requires a directly bound two-dimensional array"
+    - "nested sum requires an acquired two-dimensional integer array"

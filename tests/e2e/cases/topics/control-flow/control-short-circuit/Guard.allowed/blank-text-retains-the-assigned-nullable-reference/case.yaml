@@ -7,4 +7,4 @@ expected:
     parameters:
       supplied: {position: 0, type: bool}
       label: {position: 1, type: 'text?'}
-  R: null != CASE WHEN supplied THEN label ELSE null END
+  R: 'supplied AND label != null'
