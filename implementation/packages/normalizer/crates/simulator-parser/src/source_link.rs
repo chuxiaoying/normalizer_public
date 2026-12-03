@@ -550,6 +550,19 @@ impl Names<'_> {
         {
             // Named packages cannot refer to the unnamed package.
             *name = format!("{}.{name}", self.package);
+        } else if name != "AutoCloseable"
+            && normalizer_ir::exception_catalog::builtin_exception_name(name).is_none()
+            && self.packages.iter().any(|(qualified, package)| {
+                !package.is_empty()
+                    && qualified
+                        .strip_prefix(package.as_str())
+                        .and_then(|relative| relative.strip_prefix('.'))
+                        == Some(name.as_str())
+            })
+        {
+            self.issue.borrow_mut().get_or_insert_with(|| {
+                format!("[NORM-IMPORT] source type {name} is outside the current package and imports")
+            });
         }
     }
 
