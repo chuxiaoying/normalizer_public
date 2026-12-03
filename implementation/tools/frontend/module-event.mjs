@@ -436,6 +436,21 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const eq = value => ({op: 'value.text_equal', left: acquired, right: {op: 'const', type: 'text?', value}});
     return nullish ? eq(null) : nullable ? {op: 'or', left: eq(null), right: eq('')} : eq('');
   }
+  function acquireLocalRecord(literal, scope, steps) {
+    const fields = new Map();
+    for (const property of literal.properties) {
+      const initializer = ts.isShorthandPropertyAssignment(property) ? property.name
+        : ts.isPropertyAssignment(property) ? property.initializer : undefined;
+      if (!initializer || !ts.isIdentifier(property.name)
+          || property.name.text === '__proto__' || fields.has(property.name.text)) {
+        fail('local record requires plain unique initialized fields');
+      }
+      const slot = local();
+      steps.push({op: 'let', name: slot, value: lowerValue(initializer, scope)});
+      fields.set(property.name.text, slot);
+    }
+    return fields;
+  }
   function sequence(block, caught, caughtTypes, enclosing = new Map(), outstanding = new Set(),
       statements = block.statements, returns = result) {
     const action = inActionScope();
@@ -464,13 +479,30 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       before = st.end;
       if (ts.isVariableStatement(st) && st.declarationList.declarations.length === 1) {
         const dec = st.declarationList.declarations[0];
+        const init = dec.initializer;
+        const writable = Boolean(st.declarationList.flags & ts.NodeFlags.Let);
+        if (action && ts.isObjectBindingPattern(dec.name) && init && ts.isObjectLiteralExpression(unwrapParens(init))
+            && dec.name.elements.every(binding => ts.isIdentifier(binding.name)
+              && !binding.dotDotDotToken && !binding.initializer
+              && (!binding.propertyName || ts.isIdentifier(binding.propertyName) || ts.isStringLiteral(binding.propertyName)))) {
+          // Acquire the entire literal before introducing any of the bindings.
+          const fields = acquireLocalRecord(unwrapParens(init), scope, steps);
+          for (const binding of dec.name.elements) {
+            const name = binding.name.text;
+            const field = fields.get((binding.propertyName ?? binding.name).text);
+            if (!field || scope.has(name) || inputs.has(name))
+              fail('event destructuring requires an own record field and a fresh binding: ' + name);
+            steps.push({op: 'let', name, value: variable(field)});
+            scope.set(name, {declaration: binding});
+            locals.set(name, writable);
+          }
+          continue;
+        }
         if (!ts.isIdentifier(dec.name)) fail('event local requires a named binding');
         const name = dec.name.text;
         if (scope.has(name) || inputs.has(name)) {
           fail('event local must have a fresh transport binding: ' + name);
         }
-        const init = dec.initializer;
-        const writable = Boolean(st.declarationList.flags & ts.NodeFlags.Let);
         locals.set(name, writable);
         if (!init) {
           if (!writable || !dec.type || uninitialized) fail('uninitialized event local needs one writable, explicitly typed binding');
@@ -482,18 +514,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           // These nonescaping records are local to this synchronous entry.
           // Use bound field versions so updating a shadowing local does
           // not become a write to the module's entry-state object.
-          const recordFields = new Map();
-          for (const property of init.properties) {
-            const initializer = ts.isShorthandPropertyAssignment(property) ? property.name
-              : ts.isPropertyAssignment(property) ? property.initializer : undefined;
-            if (!initializer || !ts.isIdentifier(property.name)
-                || property.name.text === '__proto__' || recordFields.has(property.name.text)) {
-              fail('local record requires plain unique initialized fields');
-            }
-            const key = local();
-            steps.push({op: 'let', name: key, value: lowerValue(initializer, scope)});
-            recordFields.set(property.name.text, key);
-          }
+          const recordFields = acquireLocalRecord(init, scope, steps);
           scope.set(name, {declaration: dec, recordFields});
           continue;
         }

@@ -967,6 +967,26 @@ test('an unused lexical function reference does not execute the function body', 
   assert.deepEqual(ir.functions[entry].body.steps.map(step => step.op), ['write_state', 'return']);
 });
 
+test('event destructuring keeps even unused literal fields before the extracted binding', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    /** @N entryState */
+    const state = { count: 0 };
+    function fail(): number { throw "first field"; }
+    export function run(input: number): void {
+      const { units: count }: { unused: number; units: number } = { unused: fail(), units: input };
+      state.count = count;
+    }
+  `);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const [unused, selected, binding, write] = ir.functions[entry].body.steps;
+  assert.equal(unused.value.op, 'invoke');
+  assert.match(ir.functions[unused.value.function].origin.excerpt, /throw "first field"/);
+  assert.deepEqual(selected.value, {op: 'var', name: 'input'});
+  assert.deepEqual(binding, {op: 'let', name: 'count', value: {op: 'var', name: selected.name}});
+  assert.deepEqual(write, {op: 'write_state', target: ['state', 'count'], value: {op: 'var', name: 'count'}});
+});
+
 test('a returned closure keeps separate capture and invocation slots in the optional call', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function select(seed: number): ((arg: number) => number) | null {
