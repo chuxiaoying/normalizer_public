@@ -83,6 +83,25 @@ pub(crate) fn endpoint_declaration<'a>(
         .ok_or_else(|| error("NORM-EXTERNAL-TYPE", endpoint))
 }
 
+/// An abstract port signature cannot replace the selected source body
+/// of a concrete receiver supplied by startup assembly.
+pub(crate) fn validate_assembled_port(
+    program: &JavaProgram,
+    field: &JavaField,
+    allocated: &JavaClass,
+) -> Result<(), String> {
+    let declared = endpoint_declaration(program, field)?;
+    if declared.is_interface()
+        && declared.methods().iter().filter(|method| external_member(declared, method))
+            .any(|signature| source_class_chain(program, allocated)
+                .flat_map(|owner| owner.methods())
+                .any(|implementation| override_matches(signature, implementation)))
+    {
+        return Err(error("NORM-EXTERNAL-FIELD", field.name()));
+    }
+    Ok(())
+}
+
 pub(crate) fn declarations(
     program: &JavaProgram,
     exceptions: &BTreeMap<String, String>,

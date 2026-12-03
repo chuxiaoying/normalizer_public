@@ -1,5 +1,6 @@
 //! Resolve public source entry identity before the execution key is selected.
 type Result<T> = std::result::Result<T, String>;
+use normalizer_feedback::Invariant as _;
 use simulator_parser::{
     JavaBinOp, JavaClass, JavaExpr, JavaField, JavaLit, JavaMethod, JavaProgram, JavaStatement,
     JavaType,
@@ -74,6 +75,28 @@ struct ConstructorFields {
     dependencies: BTreeMap<String, AssemblyLink>,
     scalars: BTreeMap<String, JavaExpr>,
     port_arguments: BTreeMap<String, usize>,
+}
+
+impl ConstructorFields {
+    fn validate_assembled_ports(
+        &self,
+        program: &JavaProgram,
+        owner: &JavaClass,
+        args: &[JavaExpr],
+    ) -> Result<()> {
+        for field in owner.fields() {
+            let Some(&index) = self.port_arguments.get(field.name()) else {
+                continue;
+            };
+            let JavaExpr::New { java_type: JavaType::Class(name), .. } = &args[index] else {
+                normalizer_feedback::unreachable!("a certified port argument is an allocation");
+            };
+            let allocated = program.find_class(name)
+                .expect_invariant("a certified port argument has a source declaration");
+            super::source_ports::validate_assembled_port(program, field, allocated)?;
+        }
+        Ok(())
+    }
 }
 
 // A throws clause imposes a startup obligation only for checked exceptions.
@@ -626,6 +649,7 @@ fn inert_singleton_assembly<'a>(
         return None;
     }
     let fields = SourceReceiver::certify(program, owner, class, args).ok()?;
+    fields.validate_assembled_ports(program, class, args).ok()?;
     if !fields.dependencies.is_empty() || !fields.scalars.is_empty() {
         return None;
     }
@@ -930,6 +954,7 @@ impl SourceEntry {
             };
             let fields = SourceReceiver::certify(program, class, declaration, args)
                 .map_err(|detail| fail(&detail))?;
+            fields.validate_assembled_ports(program, declaration, args)?;
             if !fields.dependencies.is_empty() {
                 receiver.links.insert(field.name().into(), fields.dependencies);
             }
