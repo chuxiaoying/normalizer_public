@@ -34,6 +34,19 @@ pub fn canonical_terminal_guard(value: Expr) -> Expr {
     crate::domains::completion::factor_terminal_tag_guard(&value).unwrap_or(value)
 }
 
+/// Choose the closed Boolean CASE representative in its published domain.
+/// Only total inputs and already acquired values participate in the proof.
+pub fn canonicalize_boolean_case_in_domain(value: Expr, domain: &Expr) -> Expr {
+    if domain.as_bool() == Some(true) || value.as_case_when().is_none() {
+        return value;
+    }
+    run_with_budget(|| {
+        Ok(boolean_domains::simplify(&value, &crate::DefaultSortContext, Some(domain))
+            .unwrap_or(value))
+    })
+    .unwrap_or_else(|error| normalizer_feedback::capacity(error))
+}
+
 mod logical_chain;
 mod rebuild;
 pub(crate) mod relation;

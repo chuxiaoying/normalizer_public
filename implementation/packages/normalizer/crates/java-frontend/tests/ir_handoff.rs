@@ -2675,6 +2675,37 @@ fn counted_header_binds_each_initializer_before_the_next_one() {
 }
 
 #[test]
+fn switch_value_arm_keeps_the_conditional_throw_before_the_yield() {
+    let lowered = lower(
+        "class Entry {
+             static int run(int mode, boolean approved) {
+                 return switch (mode) {
+                     case 0 -> {
+                         if (!approved) throw new IllegalArgumentException(\"approval required\");
+                         yield 10;
+                     }
+                     default -> 20;
+                 };
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original switch dispatch");
+    };
+    let [Action::Dispatch { selector: Node::Var { name }, groups }] = steps.as_slice() else {
+        panic!("expected dispatch on the source mode");
+    };
+    assert_eq!(name, "mode");
+    assert!(matches!(groups[0].body.as_slice(), [
+        Action::Branch { condition: Node::Not { value }, yes, no }, Action::Return { .. }
+    ] if matches!(value.as_ref(), Node::Var { name } if name == "approved")
+        && matches!(yes.as_slice(), [Action::Throw { class, payload: Some(_) }]
+            if class == "java.lang.IllegalArgumentException")
+        && no.is_empty()));
+    assert!(matches!(groups[1].body.as_slice(), [Action::Return { .. }]));
+}
+
+#[test]
 fn nested_switch_break_and_continue_keep_their_lexical_targets() {
     let lowered = lower(
         "class Entry {

@@ -762,6 +762,7 @@ pub(super) fn observations(
                     b::or(domain, alternative.guard.clone())
                 }),
         );
+        let returned = math::normalize::canonicalize_boolean_case_in_domain(returned, &normal_domain);
         Some(
             ctx.with_business_evaluation_guard(&normal_domain, |ctx| -> Result<_> {
                 Ok(if let Some(fields) = projected_record {

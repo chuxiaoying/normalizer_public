@@ -449,6 +449,19 @@ impl<'a> Parser<'a> {
     // method frame. It is never a source return *inside* an arm; such a
     // return would illegally cross the switch-expression boundary.
     fn parse_return_switch_rule(&mut self) -> Result<Vec<JavaStatement>, ParseError> {
+        fn arm_statement(statement: &JavaStatement) -> bool {
+            use JavaStatement::*;
+            match statement {
+                VarDecl { .. } | Assign { .. } | ExprStmt(_) | Throw(_) => true,
+                Block(statements) => statements.iter().all(arm_statement),
+                If { then_block, else_block, .. } => {
+                    then_block.iter().all(arm_statement)
+                        && else_block.as_deref().unwrap_or_default().iter().all(arm_statement)
+                }
+                _ => false,
+            }
+        }
+
         if self.eat_char(b'{') {
             let mut body = Vec::new();
             loop {
@@ -459,27 +472,20 @@ impl<'a> Parser<'a> {
                     body.push(JavaStatement::Return(Some(value)));
                     return Ok(body);
                 }
-                if self.eat_keyword("throw") {
-                    body.push(self.parse_throw()?);
-                    self.require_delimiter(b'}', "expected arm end after switch throw")?;
-                    return Ok(body);
-                }
                 if self.eat_char(b'}') {
                     return Err(
                         self.err("[JAVA-SWITCH-EXPR] arm block must yield a value or throw")
                     );
                 }
                 let statement = self.parse_statement(&mut body)?;
-                if !matches!(
-                    statement,
-                    JavaStatement::VarDecl { .. }
-                        | JavaStatement::Assign { .. }
-                        | JavaStatement::ExprStmt(_)
-                ) && !matches!(&statement, JavaStatement::Block(body) if body.is_empty())
-                {
+                if !arm_statement(&statement) {
                     return Err(self.err("[JAVA-SWITCH-EXPR] unsupported control before arm yield"));
                 }
                 body.push(statement);
+                if JavaStatement::block_can_complete(&body) == Some(false) {
+                    self.require_delimiter(b'}', "expected arm end after switch throw")?;
+                    return Ok(body);
+                }
             }
         }
         if self.eat_keyword("throw") {
