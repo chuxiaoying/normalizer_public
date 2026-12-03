@@ -60,8 +60,13 @@ impl JavaProgram {
                     .chain(&class.record_static_fields)
                     .map(|field| field.name.clone())
                     .collect();
+                let static_names = class.fields.iter()
+                    .chain(&class.record_static_fields)
+                    .filter(|field| field.is_static)
+                    .map(|field| field.name.clone())
+                    .collect();
                 let may_inherit = class.supertype.is_some() || !class.interfaces.is_empty();
-                (class.full_name(), ClassFields { names, may_inherit })
+                (class.full_name(), ClassFields { names, static_names, may_inherit })
             })
             .collect::<BTreeMap<_, _>>();
         let visible = self
@@ -93,12 +98,13 @@ impl JavaProgram {
                 }
             }
         }
-        // A direct qualifier and a unique name/arity can prove a private
-        // selection only when there are no inherited overload candidates.
+        // Static interface methods are never inherited. A class qualifier
+        // needs a closed inheritance shape to rule out other overloads.
         let private_statics = self
             .classes
             .iter()
-            .filter(|class| class.supertype.is_none() && class.interfaces.is_empty())
+            .filter(|class| class.is_interface
+                || class.supertype.is_none() && class.interfaces.is_empty())
             .map(|class| {
                 let methods = class
                     .methods
@@ -367,6 +373,7 @@ impl JavaProgram {
 
 struct ClassFields {
     names: BTreeSet<String>,
+    static_names: BTreeSet<String>,
     may_inherit: bool,
 }
 
@@ -587,6 +594,21 @@ impl Names<'_> {
         }
     }
 
+    fn enclosing_static_field(&self, field: &str) -> Option<&str> {
+        let mut owner = self.owner;
+        while let Some((parent, _)) = owner.rsplit_once('.') {
+            if self.class_fields[owner].may_inherit {
+                return None;
+            }
+            let fields = self.class_fields.get(parent)?;
+            if fields.names.contains(field) {
+                return fields.static_names.contains(field).then_some(parent);
+            }
+            owner = parent;
+        }
+        None
+    }
+
     fn receiver(
         &self,
         value: &mut JavaExpr,
@@ -609,6 +631,15 @@ impl Names<'_> {
                 None => raw.as_str(),
             };
             if !locals.contains(first) && !types.contains(first) && first != "this" {
+                if let JavaExpr::Ident(field) = value {
+                    if let Some(holder) = self.enclosing_static_field(field) {
+                        *value = JavaExpr::FieldAccess {
+                            target: Box::new(JavaExpr::Ident(holder.to_owned())),
+                            field: field.clone(),
+                        };
+                        return;
+                    }
+                }
                 if let Some(bound) = self.declared_name(&raw) {
                     self.require_member_access(&bound, call);
                     if self.qualify_names || bound != raw || raw.contains('.') {

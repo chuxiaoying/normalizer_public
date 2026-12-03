@@ -175,6 +175,43 @@ fn a_static_call_through_an_assembled_field_acquires_the_primary_before_its_actu
 }
 
 #[test]
+fn a_later_local_only_shadows_the_enclosing_static_receiver_after_its_declaration() {
+    let lowered = lower_at(
+        "class Worker { int adjust(int value) { return value + 7; } }
+         class Alternate { int adjust(int value) { return value + 100; } }
+         class Outer {
+            static final Worker primary = new Worker();
+            static class Entry {
+                static int run(int value) {
+                    int before = primary.adjust(value);
+                    Alternate primary = new Alternate();
+                    int after = primary.adjust(value);
+                    return before + after;
+                }
+            }
+         }",
+        "src/Entry.java#Outer.Entry.run",
+    )
+    .expect("each call site has its own lexical receiver");
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original local declarations");
+    };
+    let [Action::Let { value: Node::Invoke { function: before, .. }, .. },
+         Action::Let { name, value: Node::NewObject { nominal, .. } },
+         Action::Let { value: Node::InvokeObject { function: after, args }, .. },
+         Action::Return { .. }] = steps.as_slice()
+    else {
+        panic!("expected both calls and the local allocation between them: {steps:?}");
+    };
+    assert_eq!(before, "Worker.adjust");
+    assert_eq!(name, "primary");
+    assert_eq!(nominal, "Alternate");
+    assert_eq!(after, "owned:Alternate:Alternate.adjust");
+    assert!(matches!(args.as_slice(), [Node::Var { name: receiver }, Node::Var { name: value }]
+        if receiver == "primary" && value == "value"));
+}
+
+#[test]
 fn an_unavailable_instance_call_keeps_the_original_receiver_and_argument() {
     let lowered = lower_at(
         "class Entry {
