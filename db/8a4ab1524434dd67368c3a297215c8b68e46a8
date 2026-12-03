@@ -1,0 +1,21 @@
+implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs
+  s_bf25257a817dfa::t_96a7f0799e938a 553-565
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/named-package-type-needs-its-own-import-in-an-unnamed-compile-unit/case.yaml
+  s_bf25257a817dfa::t_18e3de44ed0daa 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "db8a4ab1524434dd67368c3a297215c8b68e46a8",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
