@@ -681,6 +681,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             steps.push({op: 'call_sync', port: port.id, target: port.endpoint, site: 'sync_' + st.getStart(sf)});
             continue;
           }
+          const unavailable = unavailableSourceCall(call, scope);
+          if (unavailable) {
+            steps.push({op: 'discard', value: unavailable});
+            continue;
+          }
           const lowered = !detached && localHelperCall(call, scope, {discard: true});
           if (lowered) {
             steps.push({op: 'invoke_discard', call: lowered});
