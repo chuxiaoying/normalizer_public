@@ -25,7 +25,7 @@ enum Kind {
     Unresolved,
 }
 impl Kind {
-    fn declared(ty: &JavaType) -> Self {
+    fn declared(program: &JavaProgram, ty: &JavaType) -> Self {
         match ty {
             JavaType::Primitive(name) if name == "boolean" => Self::Bool,
             JavaType::Primitive(name) if name == "float" => Self::Float,
@@ -35,9 +35,7 @@ impl Kind {
             t if super::calendar_date_type(t) => Self::CalendarDate,
             t if super::boxed_scalar(t) == Some(super::BoxedScalar::Boolean) => Self::BoxedBool,
             t if super::boxed_scalar(t) == Some(super::BoxedScalar::Integer) => Self::BoxedInt,
-            JavaType::Class(name) if matches!(name.as_str(), "String" | "java.lang.String") => {
-                Self::Text
-            }
+            t if super::platform_string_type(program, t) => Self::Text,
             JavaType::Array(_) => Self::Sequence,
             JavaType::Class(_) | JavaType::Generic(..) => Self::Ref,
             JavaType::Void => Self::Unresolved,
@@ -461,7 +459,7 @@ impl Admission<'_> {
         for ((expected, _), arg) in selected.params().iter().zip(args) {
             let actual = self.expression_in_context(arg, scope, Some(expected))?;
             self.check_assignment_narrowing(Some(expected), arg, scope, "constructor argument")?;
-            self.compatible(Kind::declared(expected), actual, "constructor argument")?;
+            self.compatible(Kind::declared(self.program, expected), actual, "constructor argument")?;
         }
         self.call_sites.borrow_mut().methods.insert(
             super::CallSiteBindings::site(site),
@@ -1121,13 +1119,13 @@ impl Admission<'_> {
         target: Option<&JavaType>,
     ) -> Result<Kind, String> {
         if let Some(field) = self.constant_field(expr, scope) {
-            return Ok(Kind::declared(field.java_type()));
+            return Ok(Kind::declared(self.program, field.java_type()));
         }
         let object_target = target.is_some_and(|ty| self.root_object_target(ty));
         let declared = || {
             self.declared_type(expr, scope)
                 .as_ref()
-                .map_or(Kind::Unresolved, Kind::declared)
+                .map_or(Kind::Unresolved, |ty| Kind::declared(self.program, ty))
         };
         Ok(match expr {
             E::Ident(name) => {
@@ -1166,7 +1164,7 @@ impl Admission<'_> {
                     }
                 }
                 if let Some(ty) = self.declared_type(expr, scope) {
-                    Kind::declared(&ty)
+                    Kind::declared(self.program, &ty)
                 } else {
                     return Err(
                         self.diagnostic("NORM-SOURCE-NAME", &format!("undeclared value {name}"))
@@ -1445,7 +1443,7 @@ impl Admission<'_> {
                     let actual = self.expression(arg, scope)?;
                     if let Some(callee) = callee {
                         let expected_type = &callee.params()[i].0;
-                        let expected = Kind::declared(expected_type);
+                        let expected = Kind::declared(self.program, expected_type);
                         if computed.is_some()
                             || callee.is_local_lambda_helper()
                             || self.method.is_local_lambda_helper()
@@ -1584,7 +1582,7 @@ impl Admission<'_> {
                             scope,
                             &label,
                         )?;
-                        self.compatible(Kind::declared(field.java_type()), actual, &label)?;
+                        self.compatible(Kind::declared(self.program, field.java_type()), actual, &label)?;
                     }
                 }
                 declared()
@@ -1595,7 +1593,7 @@ impl Admission<'_> {
             } => {
                 for element in elements {
                     let actual = self.expression(element, scope)?;
-                    self.compatible(Kind::declared(element_type), actual, "array initializer")?;
+                    self.compatible(Kind::declared(self.program, element_type), actual, "array initializer")?;
                     self.check_assignment_narrowing(
                         Some(element_type),
                         element,
@@ -1718,7 +1716,7 @@ impl Admission<'_> {
                     .declared_type(expr, scope)
                     .ok_or_else(|| super::error("NORM-EXPRESSION", self.id))?;
                 self.assignment(target, value, *is_compound, scope)?;
-                Kind::declared(&ty)
+                Kind::declared(self.program, &ty)
             }
             E::UnaryOp { op, operand } => {
                 if matches!(*op, U::PreInc | U::PreDec | U::PostInc | U::PostDec) {
@@ -1735,6 +1733,10 @@ impl Admission<'_> {
                 if *op == U::Not {
                     self.condition(kind, "not operand")?;
                     Kind::Bool
+                } else if *op == U::Neg
+                    && !matches!(kind.primitive_operand(), Kind::Number | Kind::Float | Kind::Double)
+                {
+                    return Err(self.diagnostic("NORM-SOURCE-TYPE", "arithmetic negation requires a numeric operand"));
                 } else {
                     kind
                 }
@@ -1771,7 +1773,7 @@ impl Admission<'_> {
                 let boxed_null = match (yes, no) {
                     (Kind::Null, boxed) | (boxed, Kind::Null) if boxed.is_boxed() => Some(boxed),
                     (Kind::Null, primitive) | (primitive, Kind::Null) => target
-                        .map(Kind::declared)
+                        .map(|ty| Kind::declared(self.program, ty))
                         .filter(|boxed| boxed.is_boxed() && boxed.primitive_operand() == primitive),
                     _ => None,
                 };
@@ -2304,7 +2306,7 @@ impl Admission<'_> {
             {
                 // An initializer may assign to a later field by name. Only a
                 // read of its old value is subject to the forward-reference rule.
-                Kind::declared(self.binding(name, scope).ok_or_else(|| {
+                Kind::declared(self.program, self.binding(name, scope).ok_or_else(|| {
                     self.diagnostic("NORM-SOURCE-NAME", &format!("undeclared value {name}"))
                 })?)
             }
@@ -2510,7 +2512,7 @@ impl Admission<'_> {
                         }
                         let label = format!("initializer for {name}");
                         self.check_assignment_narrowing(Some(java_type), value, scope, &label)?;
-                        self.compatible(Kind::declared(java_type), actual, &label)?;
+                        self.compatible(Kind::declared(self.program, java_type), actual, &label)?;
                         self.remember_literal_text(statement, value, scope);
                     }
                     scope.insert(name.clone(), Binding {
@@ -2588,7 +2590,7 @@ impl Admission<'_> {
                     }
                     let actual = self.expression_in_context(value, scope, Some(return_type))?;
                     self.check_assignment_narrowing(Some(return_type), value, scope, "return")?;
-                    self.compatible(Kind::declared(return_type), actual, "return")?;
+                    self.compatible(Kind::declared(self.program, return_type), actual, "return")?;
                 }
                 S::Return(None) => {
                     if !matches!(self.method.return_type(), JavaType::Void) {
@@ -2928,7 +2930,7 @@ impl Admission<'_> {
                             binding.initialized_local && proof.accepts_bound_type(&binding.ty)
                         });
                         let valid_flag = scope.get(proof.flag).is_some_and(|binding| {
-                            binding.initialized_local && Kind::declared(&binding.ty) == Kind::Bool
+                            binding.initialized_local && Kind::declared(self.program, &binding.ty) == Kind::Bool
                         });
                         if !valid_bound || !valid_flag || !scope.contains_key(proof.target) {
                             return Err(self.diagnostic("NORM-LOOP",
