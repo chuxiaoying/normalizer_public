@@ -119,20 +119,6 @@ fn array_root(value: Value) -> Result<(String, Expr)> {
     Ok((name, null))
 }
 
-fn index_value(index: Value) -> Result<i64> {
-    (need(
-        index.ty() == Ty::Integer,
-        "array subscript must be an exact integer",
-    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:131:1", None, None));
-    let value = literal_integer(&index.scalar()?)
-        .ok_or_else(|| fail("array subscript must be a constant"))?;
-    (need(
-        i32::try_from(value).is_ok(),
-        "array subscript outside Java int range",
-    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:137:1", None, None));
-    Ok(value)
-}
-
 fn initial_array(root: &str) -> RelationExpr {
     RelationExpr::borrowed_sequence(root)
 }
@@ -532,7 +518,7 @@ impl Engine<'_> {
             );
         }
         let array = array.concrete();
-        let live = self.local_array_in_bounds(&array.length_expr(), &index, path, out_of_bounds);
+        let live = self.array_in_bounds(&array.length_expr(), &index, path, out_of_bounds);
         if live.as_bool() == Some(false) {
             return Ok(());
         }
@@ -596,6 +582,22 @@ impl Engine<'_> {
         if path.as_bool() == Some(false) {
             return Ok(());
         }
+        normalizer_feedback::assert_invariant!(
+            index.ty() == Ty::Integer,
+            "array subscript must be an exact integer"
+        );
+        let index = index.scalar()?;
+        let path = self.normal_path(path);
+        let Some(index) = literal_integer(&index) else {
+            let live = self.array_in_bounds(&borrowed_array_length(&root), &index, path, bounds);
+            // A failing access needs no write target. Require a concrete
+            // position only when a borrowed array slot can actually change.
+            return need(live.as_bool() == Some(false), "array subscript must be a constant");
+        };
+        normalizer_feedback::assert_invariant!(
+            i32::try_from(index).is_ok(),
+            "array subscript outside Java int range"
+        );
         // Borrowed integer sequences retain the identity assigned at entry or state acquisition.
         let input_arrays = self
             .selected_entry
@@ -611,9 +613,7 @@ impl Engine<'_> {
             .filter(|state| state.ty.as_deref() == Some("number[]"))
             .count();
         let may_alias_state = state_arrays != 0 && state_arrays + input_arrays > 1;
-        let index = index_value(index)?;
         let value = rhs.scalar()?;
-        let path = self.normal_path(path);
         let guard = self.check_source_bounds(&root, index, &path, bounds);
         if guard.as_bool() != Some(false) {
             need(
@@ -819,7 +819,7 @@ impl Engine<'_> {
         Ok(Value::Term(Ty::Integer, slot))
     }
 
-    fn local_array_in_bounds(
+    fn array_in_bounds(
         &mut self,
         length: &Expr,
         index: &Expr,
@@ -828,7 +828,9 @@ impl Engine<'_> {
     ) -> Expr {
         if literal_integer(length).is_some_and(|length| {
             length == 0 || literal_integer(index).is_some_and(|slot| !(0..length).contains(&slot))
-        }) {
+        }) || self.condition_under_path(b::eq(length.clone(), b::lit_int(0)), &path)
+            .as_bool() == Some(true)
+        {
             self.throw_source_on_path(path, out_of_bounds);
             return b::lit_bool(false);
         }
@@ -836,6 +838,7 @@ impl Engine<'_> {
             b::lt(index.clone(), b::lit_int(0)),
             b::ge(index.clone(), length.clone()),
         );
+        let outside = self.condition_under_path(outside, &path);
         self.throw_source_on_path(b::and(path.clone(), outside), out_of_bounds);
         self.normal_path(path)
     }
@@ -859,7 +862,7 @@ impl Engine<'_> {
             );
         }
         let array = array.concrete();
-        let live = self.local_array_in_bounds(&array.length_expr(), &index, path, out_of_bounds);
+        let live = self.array_in_bounds(&array.length_expr(), &index, path, out_of_bounds);
         if live.as_bool() == Some(false) {
             return Ok(Value::Term(Ty::Integer, b::lit_null()));
         }
