@@ -1,0 +1,19 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs
+  s_bf25257a817dfa::t_030fe6b3493708 388-417,511-515
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "3930811c21bb4b27b1394848f9c7a34ae8d38756",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
