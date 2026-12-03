@@ -1,0 +1,24 @@
+implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs
+  s_85b97adf1e602f::t_be81e74196cb67 55-65
+implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs
+  s_85b97adf1e602f::t_be81e74196cb67 58-60
+implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs
+  s_85b97adf1e602f::t_87987c443d7f09 39-50
+  s_85b97adf1e602f::t_be81e74196cb67 36-38,51-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "022849dbd6dd0f4c0ce747919fa8a95f0a62aec8",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
