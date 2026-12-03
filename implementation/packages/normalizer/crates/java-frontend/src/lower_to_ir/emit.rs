@@ -726,14 +726,57 @@ impl<'a> Lowering<'a> {
         }
         let affine = crate::admission::affine_recursion::prove(method);
         let body = if let Some(proof) = affine {
+            use crate::admission::affine_recursion::BasePrice;
+            use normalizer_ir::carrier::RecurrenceBase;
+
             let (_, name) = method.params().first()?;
+            let positive_bases = match proof.positive_bases {
+                Some(points) => {
+                    let mut bases = Vec::with_capacity(points.len());
+                    for (offset, price) in points {
+                        let base = match price {
+                            BasePrice::Literal(value) => RecurrenceBase::Literal(value),
+                            BasePrice::Body(body) => {
+                                let mut lexical = scope.clone();
+                                let (body, _) = self.statements(body, &mut lexical, returns, key)?;
+                                let mut body = body.into_iter().rev();
+                                let Action::Return { value: mut result } = body.next()? else {
+                                    return None;
+                                };
+                                for action in body {
+                                    let Action::Let { name, value } = action else {
+                                        return None;
+                                    };
+                                    result = Node::LetValue {
+                                        name,
+                                        initializer: Box::new(value),
+                                        body: Box::new(result),
+                                        returns: Ty::Integer,
+                                    };
+                                }
+                                let point = (proof.boundary + offset).to_string();
+                                let point = b::integral_from_radix_digits(&point, 10, 0)?;
+                                RecurrenceBase::Computed(Box::new(Node::LetValue {
+                                    name: name.clone(),
+                                    initializer: Box::new(Self::constant(Domain::Integer, point).1),
+                                    body: Box::new(result),
+                                    returns: Ty::Integer,
+                                }))
+                            }
+                        };
+                        bases.push((offset, base));
+                    }
+                    Some(bases)
+                }
+                None => None,
+            };
             Node::AffineRecurrence {
                 value: Box::new(Node::Var { name: name.clone() }),
                 boundary: proof.boundary,
                 base: proof.base,
                 step: proof.step,
                 increment: proof.increment,
-                positive_bases: proof.positive_bases,
+                positive_bases,
             }
         } else {
             match method.body()? {

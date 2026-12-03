@@ -261,6 +261,13 @@ pub enum WordWidth {
     Int64,
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub enum RecurrenceBase {
+    Literal(i128),
+    /// Pure source block with the formal bound to its first-period argument.
+    Computed(Box<Node>),
+}
+
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum NarrowIntegerStorage {
@@ -499,7 +506,7 @@ pub enum Node {
         /// Missing for a certified integral slope. Otherwise these first-period
         /// offsets override the value reached by stepping to the lower base.
         #[serde(skip_deserializing)]
-        positive_bases: Option<Vec<(i128, i128)>>,
+        positive_bases: Option<Vec<(i128, RecurrenceBase)>>,
     },
     RectangularCount {
         initial: Box<Node>,

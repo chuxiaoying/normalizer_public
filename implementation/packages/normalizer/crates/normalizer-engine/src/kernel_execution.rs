@@ -1,7 +1,7 @@
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 use normalizer_feedback::Invariant as _;
-use normalizer_ir::carrier::{RecordSnapshot, SignedShift, WordWidth};
+use normalizer_ir::carrier::{RecordSnapshot, RecurrenceBase, SignedShift, WordWidth};
 
 fn literal_word_operand(value: Value) -> Result<i128> {
     value.scalar()?.as_lit().and_then(|lit| lit.as_integer())
@@ -61,8 +61,9 @@ fn periodic_price(
     base: &Expr,
     step: i128,
     increment: i128,
-    points: &[(i128, i128)],
-) -> Expr {
+    points: &[(i128, RecurrenceBase)],
+    mut evaluate: impl FnMut(&RecurrenceBase, &Expr) -> Result<Option<Expr>>,
+) -> Result<Expr> {
     use math::domains::integer_quotient::{on_nonzero_path, remainder_on_nonzero_path};
 
     let divisor = b::lit_integer(step);
@@ -72,19 +73,17 @@ fn periodic_price(
     );
     let charge = b::mul(rounds, b::lit_integer(increment));
     if points.is_empty() {
-        return b::add(charge, base.clone());
+        return Ok(b::add(charge, base.clone()));
     }
     let remainder = remainder_on_nonzero_path(distance, divisor);
-    let adjustments = points
-        .iter()
-        .map(|&(offset, value)| {
-            (
-                b::eq(remainder.clone(), b::lit_integer(offset % step)),
-                b::sub(b::lit_integer(value), b::lit_integer(increment)),
-            )
-        })
-        .collect();
-    b::add(charge, b::case_when(adjustments, base.clone()))
+    let mut adjustments = Vec::with_capacity(points.len());
+    for (offset, point) in points {
+        let guard = b::eq(remainder.clone(), b::lit_integer(offset % step));
+        if let Some(value) = evaluate(point, &guard)? {
+            adjustments.push((guard, b::sub(value, b::lit_integer(increment))));
+        }
+    }
+    Ok(b::add(charge, b::case_when(adjustments, base.clone())))
 }
 
 #[derive(Clone, Copy)]
@@ -1897,10 +1896,17 @@ impl<'a> Engine<'a> {
                     "recurrence step must be positive"
                 );
                 let input = value.scalar()?;
-                let closed = |input: &Expr| {
+                let mut closed = |input: &Expr, path: &Expr| -> Result<Expr> {
                     let distance =
                         math::normalize(b::sub(input.clone(), b::lit_integer(*boundary)));
                     let lower = b::lit_integer(*base);
+                    let positive = self.condition_under_path(
+                        b::gt(input.clone(), b::lit_integer(*boundary)),
+                        path,
+                    );
+                    if positive.as_bool() == Some(false) {
+                        return Ok(lower);
+                    }
                     let above = match positive_bases {
                         None => {
                             normalizer_feedback::assert_invariant!(
@@ -1912,13 +1918,26 @@ impl<'a> Engine<'a> {
                                 b::mul(distance, b::lit_integer(increment / step)),
                             )
                         }
-                        Some(points) => periodic_price(distance, &lower, *step, *increment, points),
+                        Some(points) => periodic_price(
+                            distance, &lower, *step, *increment, points, |point, guard| {
+                                match point {
+                                    RecurrenceBase::Literal(value) => Ok(Some(b::lit_integer(*value))),
+                                    RecurrenceBase::Computed(body) => {
+                                        let active = math::normalize(b::and(
+                                            b::and(path.clone(), positive.clone()), guard.clone(),
+                                        ));
+                                        if active.as_bool() == Some(false) {
+                                            return Ok(None);
+                                        }
+                                        // The base has its own first-period formal and locals.
+                                        let value = self.node(body, &mut Env::new(), active)?;
+                                        Ok(Some(value.scalar()?))
+                                    }
+                                }
+                            },
+                        )?,
                     };
-                    let positive = self.condition_under_path(
-                        b::gt(input.clone(), b::lit_integer(*boundary)),
-                        &path,
-                    );
-                    self.normalize_execution_value(b::case_when(vec![(positive, above)], lower))
+                    Ok(self.normalize_execution_value(b::case_when(vec![(positive, above)], lower)))
                 };
                 // Cost each known integer on the guard that originally selected it.
                 // The caller has already evaluated the argument, including its effects.
@@ -1927,13 +1946,17 @@ impl<'a> Engine<'a> {
                         if fallback.as_lit().is_some()
                             && arms.iter().all(|(_, arm)| arm.as_lit().is_some()) =>
                     {
-                        let prices = arms
-                            .iter()
-                            .map(|(guard, arm)| (guard.clone(), closed(arm)))
-                            .collect();
-                        self.normalize_execution_value(b::case_when(prices, closed(fallback)))
+                        let mut remaining = path.clone();
+                        let mut prices = Vec::with_capacity(arms.len());
+                        for (guard, arm) in arms {
+                            let (selected, later) = b::first_match_domains(remaining, guard);
+                            prices.push((guard.clone(), closed(arm, &selected)?));
+                            remaining = later;
+                        }
+                        let default = closed(fallback, &remaining)?;
+                        self.normalize_execution_value(b::case_when(prices, default))
                     }
-                    _ => closed(&input),
+                    _ => closed(&input, &path)?,
                 };
                 Ok(Value::Term(Ty::Integer, result))
             }

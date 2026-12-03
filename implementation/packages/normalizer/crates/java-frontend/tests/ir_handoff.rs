@@ -4323,6 +4323,8 @@ fn adjacent_integer_base_guards_hand_off_a_recurrence_on_the_acquired_formal() {
 
 #[test]
 fn a_first_period_price_and_the_decreasing_step_reach_the_engine_together() {
+    use normalizer_ir::carrier::RecurrenceBase;
+
     let entry = lower(
         "class Entry {
             static int run(int units) {
@@ -4335,8 +4337,45 @@ fn a_first_period_price_and_the_decreasing_step_reach_the_engine_together() {
     assert!(matches!(
         &entry.functions[&entry.entry].body,
         Node::AffineRecurrence { value, boundary: 0, base: 2, step: 2, increment: 3, positive_bases: Some(points) }
-            if matches!(value.as_ref(), Node::Var { name } if name == "units") && points == &[(1, 7)]
+            if matches!(value.as_ref(), Node::Var { name } if name == "units")
+                && points == &[(1, RecurrenceBase::Literal(7))]
     ));
+}
+
+#[test]
+fn affine_recurrence_keeps_a_shifted_boundary_and_the_first_period_body() {
+    use normalizer_ir::carrier::RecurrenceBase;
+
+    let entry = lower("class Entry {
+        static int run(int units) {
+            if (units + 1 <= 3) return 5;
+            if (units == 3) {
+                int price = units + 1;
+                return price;
+            }
+            return run(units - 2) + 4;
+        }
+    }");
+    let Node::AffineRecurrence {
+        boundary: 2, step: 2, positive_bases: Some(points), ..
+    } = &entry.functions[&entry.entry].body else {
+        panic!("expected a bound and first-period prices for the acquired argument");
+    };
+    let [(1, RecurrenceBase::Computed(body))] = points.as_slice() else {
+        panic!("expected a source block at the first point above the lower boundary");
+    };
+    let Node::LetValue { name: units, initializer: point, body: price, .. } = body.as_ref() else {
+        panic!("expected the first-period formal");
+    };
+    assert_eq!(units, "units");
+    assert!(matches!(point.as_ref(), Node::Const(_)));
+    let Node::LetValue { name, initializer, body, .. } = price.as_ref() else {
+        panic!("expected the original local calculation");
+    };
+    assert_eq!(name, "price");
+    assert!(matches!(initializer.as_ref(), Node::Add { left, .. }
+        if matches!(left.as_ref(), Node::Var { name } if name == units)));
+    assert!(matches!(body.as_ref(), Node::Var { name } if name == "price"));
 }
 
 #[test]
