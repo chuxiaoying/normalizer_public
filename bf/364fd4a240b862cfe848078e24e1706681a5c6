@@ -1,0 +1,63 @@
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-length-multiplies-the-fixed-element-offset/case.yaml
+  s_85b97adf1e602f::t_4fcd5816e31f09 9,11
+  s_85b97adf1e602f::t_a91a9fe5adc241 1-8,10
+implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs
+  s_85b97adf1e602f::t_5d5d328e88118d 772-776,781,785-789,795-797,1165-1178,1182,1205,1208-1212,1215,1217-1218,1220-1221,1234-1236,1238-1249,1252-1254,1257,1264,1268
+  s_85b97adf1e602f::t_4fcd5816e31f09 1207,1222-1233,1250-1251,1256
+  s_85b97adf1e602f::t_ab32aa914f66b4 771,790-794,1237
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-length-keeps-the-negative-boundary/src/Capacity.java
+  s_85b97adf1e602f::t_a91a9fe5adc241 1-5
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-write-reaches-its-aliased-index/case.yaml
+  s_85b97adf1e602f::t_a91a9fe5adc241 1-11
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-write-reaches-its-aliased-index/src/Capacity.java
+  s_85b97adf1e602f::t_a91a9fe5adc241 1-10
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  s_85b97adf1e602f::t_4fcd5816e31f09 851,861-862,1011-1025,1027-1033,1068-1077
+  s_85b97adf1e602f::t_986e57f0761ea0 25,47,68,70-78,292-300,304,344-345,348,536,542,546,551,554,559-560,724,729-731,737,762,769-770,842,985-990,1066-1067
+  s_85b97adf1e602f::t_e527ff89c0d961 860,1026,1034-1035
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-write-keeps-a-distinct-slot-zeroed/src/Capacity.java
+  s_85b97adf1e602f::t_a91a9fe5adc241 1-8
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-write-keeps-a-distinct-slot-zeroed/case.yaml
+  s_85b97adf1e602f::t_a91a9fe5adc241 1-11
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-length-multiplies-the-fixed-element-offset/src/Capacity.java
+  s_85b97adf1e602f::t_a91a9fe5adc241 1-7
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-sum-counts-the-latest-alias-write-once/case.yaml
+  s_85b97adf1e602f::t_4fcd5816e31f09 1-8,12
+  s_85b97adf1e602f::t_ea7359cc96590d 9-11
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-length-keeps-the-negative-boundary/case.yaml
+  s_85b97adf1e602f::t_a91a9fe5adc241 1-10
+  s_85b97adf1e602f::t_4fcd5816e31f09 11
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-sum-counts-the-latest-alias-write-once/src/Capacity.java
+  s_85b97adf1e602f::t_4fcd5816e31f09 1,5-6,9-13
+  s_85b97adf1e602f::t_1d7b01db1c1c69 2-4,7-8
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs
+  s_85b97adf1e602f::t_5d5d328e88118d 446
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-length-separates-negative-allocation-from-empty-read/case.yaml
+  s_85b97adf1e602f::t_c583d3080e79de 1-12
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-length-separates-negative-allocation-from-empty-read/src/Capacity.java
+  s_85b97adf1e602f::t_cc5e615145e1b0 1-6
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-sum-only-observes-writes-on-its-path/case.yaml
+  s_85b97adf1e602f::t_91f8b90bc89021 1-12
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-sum-only-observes-writes-on-its-path/src/Capacity.java
+  s_85b97adf1e602f::t_908b28572e067a 1-11
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-write-does-not-change-another-allocation/case.yaml
+  s_85b97adf1e602f::t_d22bfdb489d9f2 1-11
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/symbolic-array-write-does-not-change-another-allocation/src/Capacity.java
+  s_85b97adf1e602f::t_fa6c7c56a422ec 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "bf364fd4a240b862cfe848078e24e1706681a5c6",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
