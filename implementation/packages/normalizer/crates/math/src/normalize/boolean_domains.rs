@@ -304,6 +304,11 @@ fn truth_table(
     Some((vars, all, active))
 }
 
+pub(super) fn is_impossible_closed_guard(value: &Expr) -> bool {
+    truth_table(BTreeSet::new(), Some(value), None)
+        .is_some_and(|(_, _, active)| active.is_zero())
+}
+
 /// Evaluate a complete CASE whose guards and results contain only pure,
 /// total Boolean operations over acquired input parameters.
 fn boolean_result(
