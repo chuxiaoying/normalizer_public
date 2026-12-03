@@ -36,6 +36,7 @@ tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/unboxing
   s_85b97adf1e602f::t_878743eb302313 2,4
 implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
   s_85b97adf1e602f::t_1da1858fff51e4 8,17,79-97,126,170,609,1545-1554,1601-1605,1618-1627,1629-1631
+  s_85b97adf1e602f::t_9356d4d927f169 663
 implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
   s_85b97adf1e602f::t_c5b94fbda2bb29 306,319,597,685,692-693,696-697,700-701,725-742,904-905,924,929
 implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
