@@ -791,7 +791,9 @@ impl EntryContext {
                             .and_then(math::domains::composite::input_name).is_some_and(|name| arrays.contains(name))
                         || math::domains::composite::input_name(node).is_some_and(|name| arrays.contains(name))
                         || node.as_call().is_some_and(|(key, args)| match math::func_name(key).as_str() {
-                            math::domains::text::DEFAULT_IF_BLANK_KEY | math::domains::text::TRIM_KEY => true,
+                            math::domains::text::DEFAULT_IF_BLANK_KEY
+                            | math::domains::text::TRIM_KEY
+                            | math::domains::text::UTF16_LENGTH_KEY => true,
                             math::domains::source_type_guard::TYPEOF | math::domains::source_type_guard::TEXT_PROJECTION =>
                                 (match args { [value] => match value.as_sym_var() { Some(SymVarOrigin::Parameter { name, primitive_type }) => { if !(primitive_type == "opaque_reference") { normalizer_feedback::expect_condition((math::domains::source_type_guard::is_native_unknown_parameter(value)), true, "unobserved condition R348"); } normalizer_feedback::expect_condition((self.parameter_type(name) == Some("unknown")), true, "unobserved condition R350"); true }, _ => false }, _ => false }),
                             _ => false,

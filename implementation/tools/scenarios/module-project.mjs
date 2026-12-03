@@ -17,6 +17,12 @@ function compileProjection(projection) {
   const bindings = new Map();
   const environment = Object.create(null);
 
+  function textLength(value) {
+    return {type: 'number', body: {
+      op: 'widen_integer', value: {op: 'value.text_utf16_length', value},
+    }};
+  }
+
   function read(target) {
     const [binding, ...fields] = target;
     const alias = bindings.get(binding);
@@ -26,9 +32,13 @@ function compileProjection(projection) {
     const state = projection.states.get(root);
     if (!state) throw new Error(`SCENARIO_MODULE_INPUT: projection read has no declared state root: ${root}`);
     let type = state.fields;
-    for (const name of path) {
+    for (const [index, name] of path.entries()) {
       // A scalar's native members are expressions, outside the declared state path.
-      if (typeof type === 'string') return unsupported(target.join('.'));
+      if (typeof type === 'string') {
+        if (type === 'text' && name === 'length' && index === path.length - 1)
+          return textLength(read(target.slice(0, -1)).body);
+        return unsupported(target.join('.'));
+      }
       type = type[name];
     }
     if (typeof type === 'object') return { statePath };
@@ -44,7 +54,13 @@ function compileProjection(projection) {
   }
 
   function compile(expr) {
-    if (expr.op === 'read') return read(expr.target);
+    if (expr.op === 'read') {
+      const [name, member] = expr.target;
+      const binding = bindings.get(name);
+      if (expr.target.length === 2 && member === 'length' && binding?.type === 'text')
+        return textLength({op: 'var', name: binding.name});
+      return read(expr.target);
+    }
     if (expr.op === 'var') {
       const binding = bindings.get(expr.name);
       if (binding?.statePath) return read([expr.name]);
@@ -75,6 +91,13 @@ function compileProjection(projection) {
         throw new Error('SCENARIO_MODULE_INPUT: projection logical operation requires both operands to be Boolean');
       }
       return {type: 'bool', body: {op: expr.operator === '&&' ? 'and' : 'or', left: lhs.body, right: rhs.body}};
+    }
+    if (expr.op === 'binary' && ['===', '!=='].includes(expr.operator)) {
+      const lhs = compile(expr.left), rhs = compile(expr.right);
+      if (![lhs.type, rhs.type].every(type => type === 'text' || type === 'text?'))
+        return unsupported('projection strict equality requires two text values');
+      const equal = {op: 'value.text_equal', left: lhs.body, right: rhs.body};
+      return {type: 'bool', body: expr.operator === '===' ? equal : {op: 'not', value: equal}};
     }
     if (expr.op === 'select') {
       const test = compile(expr.condition), yes = compile(expr.whenTrue), no = compile(expr.whenFalse);

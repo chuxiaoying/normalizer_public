@@ -36,6 +36,11 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
     if let Some(r) = simplify_sub_compare_zero(expr) {
         return r;
     }
+    if let Some((op, left, right)) = expr.as_binop() {
+        if let Some(r) = crate::domains::text::compare_length_with_zero(op, left, right) {
+            return r;
+        }
+    }
     expr.clone()
 }
 

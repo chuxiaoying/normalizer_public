@@ -1392,6 +1392,15 @@ impl<'a> Engine<'a> {
                     math::domains::text::trim(text.scalar()?),
                 ))
             }
+            Node::TextUtf16Length { value } => {
+                let Some((value, path)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                };
+                need(value.ty() == Ty::Text, "native text length requires acquired text")?;
+                let text = value.scalar()?;
+                need(!text.is_null(), "native text length requires non-null text")?;
+                Ok(Value::Term(Ty::Integer, math::domains::text::utf16_length(text, &path)))
+            }
             Node::TextNullFallback { value, fallback } => {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Text, b::lit_null()));

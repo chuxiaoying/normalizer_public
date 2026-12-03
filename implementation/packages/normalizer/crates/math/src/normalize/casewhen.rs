@@ -560,7 +560,34 @@ fn simplify_impl(
     expr.clone()
 }
 
-/// Distinct literal equalities against one total, bound parameter cannot
+fn is_acquired_nonnull_text(subject: &Expr, ctx: &dyn crate::SortContext) -> bool {
+    match subject.as_sym_var() {
+        Some(crate::SymVarOrigin::Parameter { primitive_type, .. }) => primitive_type == "text",
+        Some(crate::SymVarOrigin::External { binding_id, primitive_type, .. }) => {
+            primitive_type == "text"
+                && ctx.observation_identities().and_then(|identities| identities.get(binding_id))
+                    .is_some_and(|identity| matches!(identity, crate::ObservationIdentity::EntrySnapshot(_)))
+        }
+        _ => false,
+    }
+}
+
+fn text_literal_test<'a>(
+    guard: &'a Expr,
+    ctx: &dyn crate::SortContext,
+) -> Option<(crate::BinOpKind, &'a Expr, &'a crate::Lit)> {
+    use crate::BinOpKind::{Eq, Ne};
+    let (op @ (Eq | Ne), left, right) = guard.as_binop()? else { return None };
+    for (subject, literal) in [(left, right), (right, left)] {
+        if is_acquired_nonnull_text(subject, ctx) {
+            return literal.as_lit().filter(|literal| literal.is_text())
+                .map(|literal| (op, subject, literal));
+        }
+    }
+    None
+}
+
+/// Distinct literal equalities against one total, bound value cannot
 /// overlap within either of the checked exact domains below. The selector
 /// is already acquired and evaluating these terms adds no observations.
 fn canonical_disjoint_literal_arms(
@@ -590,13 +617,14 @@ fn canonical_disjoint_literal_arms(
         } else {
             (right, left.as_lit()?)
         };
-        let Some(SymVarOrigin::Parameter { primitive_type, .. }) = subject.as_sym_var() else {
+        let label = if is_acquired_nonnull_text(subject, ctx) {
+            Label::Text(literal.text_units()?)
+        } else if matches!(subject.as_sym_var(),
+            Some(SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "integer")
+        {
+            Label::Integer(literal.as_integer()?)
+        } else {
             return None;
-        };
-        let label = match primitive_type.as_str() {
-            "text" => Label::Text(literal.text_units()?),
-            "integer" => Label::Integer(literal.as_integer()?),
-            _ => return None,
         };
         if selector.is_some_and(|previous| previous != subject) {
             return None;
@@ -644,7 +672,18 @@ fn orient_complete_suffix(
         && [yes_guard, yes, no]
             .into_iter()
             .all(super::boolean_casewhen::total_value);
-    if !integer_partition && !total_partition {
+    // Behind earlier disjoint tests on the same acquired text, the suffix
+    // inequality can be complemented together with swapping its fallback.
+    let text_partition = explicit_default
+        && !prefix.is_empty()
+        && text_literal_test(yes_guard, ctx).is_some_and(|(op, subject, literal)| {
+            op == crate::BinOpKind::Ne
+                && prefix.iter().all(|(guard, _)| text_literal_test(guard, ctx)
+                    .is_some_and(|(earlier_op, earlier, point)| {
+                        earlier_op == crate::BinOpKind::Eq && earlier == subject && point != literal
+                    }))
+        });
+    if !integer_partition && !total_partition && !text_partition {
         return None;
     }
     let oriented = crate::case_orientation::orient_binary_arms(yes_guard, yes, no, ctx, None);

@@ -761,6 +761,9 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
             (math::domains::text::TRIM_KEY, [value]) => {
                 return format!("N.trim({})", format_expr_with_ctx(value, ctx));
             }
+            (math::domains::text::UTF16_LENGTH_KEY, [value]) => {
+                return format!("UTF16_LENGTH({})", format_expr_with_ctx(value, ctx));
+            }
             (math::domains::text::DEFAULT_IF_BLANK_KEY, [value, fallback]) => {
                 return format!(
                     "N.defaultIfBlank({}, {})",

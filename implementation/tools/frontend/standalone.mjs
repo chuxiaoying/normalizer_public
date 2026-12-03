@@ -536,6 +536,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       if (key !== undefined && ts.isIdentifier(member.expression))
         return {op: 'delete-field', record: lower(member.expression), key};
     }
+    if ((ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node))
+        && !node.questionDotToken && staticMemberName(node) === 'length'
+        && scalarAt(node.expression) === 'text') {
+      return {op: 'text-length', value: lower(node.expression)};
+    }
     if (ts.isPropertyAccessExpression(node) && !node.questionDotToken
         && unwrap(node.expression).kind !== ts.SyntaxKind.ThisKeyword) {
       const type = fieldDomain(node, node.name.text);
@@ -727,6 +732,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (expr.op === 'make-record') return {type: 'data-record', node: internal('value.data_record', {
       parts: expr.parts.map(part => ({...part, value: lowerChild(part.value).node})),
     })};
+    if (expr.op === 'text-length') {
+      return {type: 'number', node: asDecimal(internal('value.text_utf16_length', {
+        value: lowerChild(expr.value).node,
+      }))};
+    }
     if (expr.op === 'typed-field') {
       const record = lowerChild(expr.record);
       if (expr.numericName !== undefined && record.type === 'data-record') {

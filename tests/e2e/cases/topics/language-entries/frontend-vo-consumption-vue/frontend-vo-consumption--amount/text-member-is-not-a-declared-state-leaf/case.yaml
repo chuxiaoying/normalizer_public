@@ -16,7 +16,7 @@ expected:
           caption: text
   R: |-
     CASE
-      WHEN arrears.summary.caption == "" THEN 0
-      WHEN arrears.summary.caption == "🦊" THEN 2
+      WHEN "" == arrears.summary.caption THEN 0
+      WHEN "🦊" == arrears.summary.caption THEN 2
       ELSE 1
     END

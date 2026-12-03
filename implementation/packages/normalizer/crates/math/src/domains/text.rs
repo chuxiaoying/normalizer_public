@@ -1,7 +1,7 @@
 //! Pure text content operations after native or standard source binding.
 
 use crate::domains::primitive::registry::FuncSemantics;
-use crate::{builder as b, Expr, Lit, Primitive};
+use crate::{builder as b, BinOpKind, Expr, Lit, Primitive};
 
 /// Compose acquired text values after the adapter's null handling.
 /// Two choices with the same guards use the same arm on each path.
@@ -91,6 +91,59 @@ pub fn equal_literal_choice(left: &Expr, right: &Expr) -> Option<Expr> {
 
 pub const TRIM_KEY: &str = "normalized.text.trim_utf16";
 pub const DEFAULT_IF_BLANK_KEY: &str = "normalized.text.default_if_blank";
+pub const UTF16_LENGTH_KEY: &str = "normalized.text.length_utf16";
+
+static UTF16_LENGTH: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
+
+/// Native length of acquired non-null text, including isolated code units.
+pub fn utf16_length(value: Expr, path: &Expr) -> Expr {
+    fn known_text(value: &Expr, path: &Expr) -> Option<Expr> {
+        let (op, left, right) = path.as_binop()?;
+        match op {
+            BinOpKind::And => known_text(value, left).or_else(|| known_text(value, right)),
+            BinOpKind::Eq if left == value && right.as_lit().is_some_and(Lit::is_text) => {
+                Some(right.clone())
+            }
+            BinOpKind::Eq if right == value && left.as_lit().is_some_and(Lit::is_text) => {
+                Some(left.clone())
+            }
+            _ => None,
+        }
+    }
+    let key = *UTF16_LENGTH.get_or_init(|| {
+        crate::register_func(
+            UTF16_LENGTH_KEY,
+            vec![Primitive::String],
+            Some(Primitive::Number),
+            FuncSemantics::pure_function().with_evaluator(|args| {
+                let length = match args {
+                    [Lit::Str(text)] => text.encode_utf16().count(),
+                    [Lit::StrUnits(units)] => units.len(),
+                    _ => return None,
+                };
+                Some(Lit::Int(i64::try_from(length).ok()?))
+            }),
+        )
+    });
+    crate::normalize(b::call(key, vec![known_text(&value, path).unwrap_or(value)]))
+}
+
+pub(crate) fn compare_length_with_zero(op: BinOpKind, left: &Expr, right: &Expr) -> Option<Expr> {
+    if !matches!(op, BinOpKind::Eq | BinOpKind::Ne) {
+        return None;
+    }
+    let is_zero = |value: &Expr| value.as_lit().and_then(Lit::as_integer) == Some(0.into());
+    let length = if is_zero(right) {
+        left
+    } else if is_zero(left) {
+        right
+    } else {
+        return None;
+    };
+    let (key, [text]) = length.as_call()? else { return None };
+    (UTF16_LENGTH.get() == Some(&key))
+        .then(|| b::binop_public(op, text.clone(), b::lit_str("")))
+}
 
 static DEFAULT_IF_BLANK: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
 

@@ -366,6 +366,10 @@ pub enum Node {
     TrimText {
         value: Box<Node>,
     },
+    #[serde(rename = "value.text_utf16_length")]
+    TextUtf16Length {
+        value: Box<Node>,
+    },
     /// Native nullish selection acquires the left text once and the
     /// fallback only when the acquired text is null, not when it is blank.
     #[serde(rename = "value.text_null_fallback")]

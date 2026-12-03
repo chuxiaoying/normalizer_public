@@ -102,6 +102,32 @@ test('an independent scalar return retains the unknown parameter slot', t => {
   });
 });
 
+test('native text length observes the acquired parameter, including UTF-16 units', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, 'export function run(label: string): number { return label.length; }');
+  assert.deepEqual(bodyOf(lowerModule(root, file + '#run')), {
+    op: 'widen_integer',
+    value: {op: 'value.text_utf16_length', value: {op: 'var', name: 'label'}},
+  });
+});
+
+test('a state text length is applied after the declared state leaf is read', t => {
+  const file = 'src/Page.ts';
+  const root = project(t, file, `/** @N entryState */
+    const state = { summary: { caption: "" } };
+    /** @N componentProp Card#label.size */
+    export function length(): number { return state.summary.caption.length; }`);
+  const handoff = lowerScenario({scene: 'frontend-vo-consumption', root, file, name: 'length'});
+  assert.deepEqual(bodyOf(handoff), {
+    op: 'widen_integer',
+    value: {op: 'value.text_utf16_length',
+      value: {op: 'source.state_value', path: ['state', 'summary', 'caption']}},
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(handoff.project.entry_contexts.run.environment)), {
+    state: {kind: 'state', source: file + '#state', fields: {summary: {caption: 'text'}}},
+  });
+});
+
 test('standalone async vector carries both acquired replies through the return arms', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `type Reply = { count: number };
