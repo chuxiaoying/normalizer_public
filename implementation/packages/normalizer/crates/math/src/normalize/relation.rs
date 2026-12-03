@@ -169,6 +169,17 @@ fn rewrite_full_projected_sum(expr: &Expr) -> Option<Expr> {
     Some(relation_sum(input, row))
 }
 
+/// FIRST returns the same already bound value on either cardinality.
+fn rewrite_invariant_first(expr: &Expr) -> Option<Expr> {
+    let (RelationAggregateKind::FirstValue, _, Some(value), Some(fallback)) =
+        expr.as_relation_aggregate()?
+    else {
+        return None;
+    };
+    (value == fallback && (value.as_lit().is_some() || value.as_sym_var().is_some()))
+        .then(|| value.clone())
+}
+
 /// The zero/null ordered-row observation has one representative: FIRST of
 /// that same row. NthValue's constructor requires OrderedList semantics at
 /// its host; this rewrite neither invents order nor changes the relation.
@@ -209,6 +220,7 @@ pub(crate) fn simplify(expr: &Expr) -> Expr {
     let output = rewrite_count_zero_comparison(expr)
         .or_else(|| rewrite_empty_aggregate(expr))
         .or_else(|| rewrite_zero_sum(expr))
+        .or_else(|| rewrite_invariant_first(expr))
         .or_else(|| rewrite_full_projected_sum(expr))
         .or_else(|| rewrite_index_zero_as_first(expr))
         .unwrap_or_else(|| expr.clone());

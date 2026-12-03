@@ -306,7 +306,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         ))
     }
     let nullable_first = kind == math::RelationAggregateKind::FirstValue
-        && value.text_row_nullable() == Some(true)
+        && value.text_value_nullable() == Some(true)
         && default.is_some_and(|fallback| !fallback.is_null());
     let presence = nullable_first.then(|| presence_test(&inline_body(&clauses), false));
     if !keys.is_empty() {

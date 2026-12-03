@@ -416,6 +416,18 @@ impl Expr {
         }
     }
 
+    /// Nullability of a text literal, a bound input, or an acquired row slot.
+    pub fn text_value_nullable(&self) -> Option<bool> {
+        if matches!(self.as_lit(), Some(Lit::Str(_) | Lit::StrUnits(_))) {
+            return Some(false);
+        }
+        match self.as_sym_var().map(SymVarOrigin::primitive_type) {
+            Some("text") => Some(false),
+            Some("text?") => Some(true),
+            _ => self.text_row_nullable(),
+        }
+    }
+
     /// 如果是字面量，返回字面量引用；否则 None。
     pub fn as_lit(&self) -> Option<&Lit> {
         match self.0.as_ref() {
@@ -648,6 +660,12 @@ RelationExpr::Select { input, .. } | RelationExpr::Distinct(input) => immutable_
     /// A nullable physical column can produce SQL UNKNOWN. Stop at
     /// aggregate/relationship boundaries: an acquired COUNT is not a row value.
     pub fn may_observe_sql_unknown(&self) -> bool {
+        self.may_observe_sql_unknown_with(|_| false)
+    }
+
+    /// An acquired row filter may prove that an exact comparison operand
+    /// has a value in the projection's own evaluation scope.
+    pub fn may_observe_sql_unknown_with(&self, nonnull: impl Fn(&Expr) -> bool) -> bool {
         let mut nullable = false;
         self.walk_pruned(&mut |node| match node.kind() {
             ExprKind::RelationAggregate { .. } | ExprKind::Relation(_) => false,
@@ -668,13 +686,14 @@ RelationExpr::Select { input, .. } | RelationExpr::Distinct(input) => immutable_
                 // column unknown. Otherwise inspect the column's own domain.
                 nullable |= peer
                     .as_sym_var()
-                    .is_some_and(|symbol| symbol.primitive_type() == "text?");
+                    .is_some_and(|symbol| symbol.primitive_type() == "text?")
+                    && !nonnull(peer);
                 !nullable
             }
             ExprKind::RowValue {
                 sql: Some(column), ..
             } => {
-                nullable |= column.scalar_type.ends_with('?');
+                nullable |= column.scalar_type.ends_with('?') && !nonnull(node);
                 false
             }
             _ => !nullable,

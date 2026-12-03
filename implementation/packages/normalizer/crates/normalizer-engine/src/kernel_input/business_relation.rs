@@ -101,6 +101,28 @@ pub(super) fn scalar_binary(op: Op) -> fn(Expr, Expr) -> Expr {
     }
 }
 
+fn filter_proves_nonnull(filter: &Expr, value: &Expr) -> bool {
+    let mut present = false;
+    filter.for_each_conjunct(|term| {
+        present |= matches!(term.as_binop(), Some((BinOpKind::Ne, left, right))
+            if (left == value && right.is_null()) || (right == value && left.is_null()));
+    });
+    present
+}
+
+fn projection_may_observe_sql_unknown(projection: &Expr, rows: &RelationExpr) -> bool {
+    projection.may_observe_sql_unknown_with(|value| {
+        let mut source = rows;
+        while let RelationExpr::Select { predicate, input } = source {
+            if filter_proves_nonnull(predicate, value) {
+                return true;
+            }
+            source = input;
+        }
+        false
+    })
+}
+
 /// Resolve a row value only in the physical table that owns it.
 fn owned_column_domain<'a>(
     columns: &'a BTreeMap<String, String>,
@@ -606,15 +628,8 @@ impl<'a> Engine<'a> {
                 let requires_presence = expression.may_observe_sql_unknown()
                     || expression.text_row_nullable() == Some(true)
                     || expression.as_sym_var().is_some_and(|input| input.primitive_type() == "text?");
-                let present = !requires_presence || filters.iter().any(|filter| {
-                    let mut present = false;
-                    filter.for_each_conjunct(|term| {
-                        present |= matches!(term.as_binop(), Some((BinOpKind::Ne, left, right))
-                            if (left == expression && right.is_null())
-                                || (right == expression && left.is_null()));
-                    });
-                    present
-                });
+                let present = !requires_presence
+                    || filters.iter().any(|filter| filter_proves_nonnull(filter, expression));
                 need(
                     present && !expression.is_null(),
                     "projected union requires a nonnull scalar projection",
@@ -1243,9 +1258,8 @@ impl<'a> Engine<'a> {
                 let fallback = Self::query_value(fallback, "", &BTreeMap::new(), env)?;
                 let ty = value.ty();
                 let projection = value.scalar()?;
-                let text_row = projection.text_row_nullable();
-                let literal_text = matches!(projection.as_lit(), Some(math::Lit::Str(_)));
-                let text_projection = ty == Ty::Text && (literal_text || text_row.is_some());
+                let text_nullable = projection.text_value_nullable();
+                let text_projection = ty == Ty::Text && text_nullable.is_some();
                 need(
                     (matches!(ty, Ty::Integer | Ty::Decimal | Ty::Bool) || text_projection)
                         && fallback.ty() == ty,
@@ -1254,7 +1268,7 @@ impl<'a> Engine<'a> {
                 // A known nullable text row contributes its real value,
                 // including NULL. SQL UNKNOWN is not a Java Boolean.
                 need(
-                    text_projection || !projection.may_observe_sql_unknown(),
+                    text_projection || !projection_may_observe_sql_unknown(&projection, &rows.input),
                     "ordered scalar first requires a projected value that cannot be SQL UNKNOWN",
                 )?;
                 let fallback = fallback.scalar()?;
@@ -1275,19 +1289,14 @@ impl<'a> Engine<'a> {
                         )?;
                     }
                     Some(Destination::Text { nullable: false }) => {
-                        let fallback_nonnull = matches!(fallback.as_lit(), Some(math::Lit::Str(_)))
-                            || matches!(
-                                fallback.as_sym_var(),
-                                Some(math::SymVarOrigin::Parameter { primitive_type, .. }
-                                    | math::SymVarOrigin::External { primitive_type, .. }) if primitive_type == "text"
-                            )
+                        let fallback_nonnull = fallback.text_value_nullable() == Some(false)
                             || b::path_implies(
                                 guard,
                                 &math::normalize(b::ne(fallback.clone(), b::lit_null())),
                             );
                         need(
                             text_projection
-                                && (literal_text || text_row == Some(false))
+                                && text_nullable == Some(false)
                                 && fallback_nonnull,
                             "non-null text first requires non-null projection and fallback",
                         )?;
@@ -1345,7 +1354,7 @@ impl<'a> Engine<'a> {
             return None;
         }
         let (rows, _) = r::order_components(ordered)?;
-        match value.text_row_nullable()? {
+        match value.text_value_nullable()? {
             // A present row supplies declared non-null text; absence uses
             // the non-null fallback already proved above.
             false => return Some(b::lit_bool(different)),
@@ -1454,8 +1463,8 @@ impl<'a> Engine<'a> {
         let select = field.scalar()?;
         need(
             ty == Ty::Integer
-                || (ty == Ty::Bool && !select.may_observe_sql_unknown())
-                || (ty == Ty::Text && select.text_row_nullable().is_some()),
+                || (ty == Ty::Bool && !projection_may_observe_sql_unknown(&select, &row.input))
+                || (ty == Ty::Text && select.text_value_nullable().is_some()),
             "first scalar projection requires a number, Boolean, or declared text field",
         )?;
         let ordered = r::order_by(
