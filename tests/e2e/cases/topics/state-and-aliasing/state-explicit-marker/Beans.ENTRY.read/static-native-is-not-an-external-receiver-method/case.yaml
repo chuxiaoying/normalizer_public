@@ -1,3 +1,6 @@
 intent: "外部对象合同绑定的是有接收者的实例方法；即使用实例形式拼写，也不能把实际静态 native 调用误报为该对象外部动作。"
 entry: "src/Beans.java#Beans.ENTRY.read"
-reject: {"fragments": ["[NORM-SOURCE-TYPE]"]}
+reject:
+  fragments:
+    - "[NORM-EXTERNAL-TYPE]"
+    - "location=ClosedPort"
