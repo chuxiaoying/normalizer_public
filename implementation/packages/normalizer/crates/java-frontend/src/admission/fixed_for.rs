@@ -399,30 +399,30 @@ pub(crate) struct BoundedControlFor<'a> {
     pub initial_declaration: &'a S,
     pub counter: &'a str,
     pub candidate_limit: usize,
+    pub max_updates: usize,
     pub step: i128,
 }
 
 const PREFIX_LIMIT: usize = 256;
 
-fn is_induction_guard(expr: &E, counter: &str) -> bool {
+fn is_induction_guard(expr: &E) -> bool {
     use simulator_parser::JavaLit;
-    let scalar = |expr| is_counter(expr, counter) || literal(expr).is_some();
     match expr {
-        E::Lit(JavaLit::Bool(_)) => true,
+        E::Ident(_) | E::Lit(JavaLit::Bool(_)) => true,
         E::UnaryOp {
             op: U::Not,
             operand,
-        } => is_induction_guard(operand, counter),
+        } => is_induction_guard(operand),
         E::BinOp {
             op: B::And | B::Or,
             left,
             right,
-        } => is_induction_guard(left, counter) && is_induction_guard(right, counter),
+        } => is_induction_guard(left) && is_induction_guard(right),
         E::BinOp {
             op: B::Eq | B::Ne | B::Lt | B::Le | B::Gt | B::Ge,
             left,
             right,
-        } => scalar(left.as_ref()) && scalar(right.as_ref()),
+        } => closed_integer_value(left) && closed_integer_value(right),
         _ => false,
     }
 }
@@ -440,33 +440,49 @@ fn closed_integer_value(expr: &E) -> bool {
         }
 }
 
+// A call has its own frame. Only evaluating its primary or arguments
+// could write the calling loop's local counter.
+fn induction_value(expr: &E) -> bool {
+    match expr {
+        E::MethodCall { target, args, .. } => {
+            target.as_deref().is_none_or(|primary| matches!(primary, E::Ident(_)))
+                && args.iter().all(induction_value)
+        }
+        E::BinOp { op: B::Add | B::Sub | B::Mul, left, right } => {
+            induction_value(left) && induction_value(right)
+        }
+        _ => closed_integer_value(expr),
+    }
+}
+
 /// Check the full source shape without evaluating a branch, transfer or write.
-fn closed_loop_control(body: &[S], counter: &str, bound: Option<&str>) -> Option<bool> {
+fn closed_loop_control(
+    body: &[S], counter: &str, bound: Option<&str>, value_is_safe: fn(&E) -> bool,
+) -> Option<bool> {
     let mut has_transfer = false;
     for statement in body {
         has_transfer |= match statement {
             S::LoopBreak | S::LoopContinue => true,
-            S::Block(body) => closed_loop_control(body, counter, bound)?,
+            S::Block(body) => closed_loop_control(body, counter, bound, value_is_safe)?,
             S::If {
                 cond,
                 then_block,
                 else_block,
             } => {
-                if !is_induction_guard(cond, counter) {
+                if !is_induction_guard(cond) {
                     return None;
                 }
-                closed_loop_control(then_block, counter, bound)?
-                    | (closed_loop_control(
-                        else_block.as_deref().unwrap_or_default(),
-                        counter,
-                        bound,
-                    )).unwrap_or_else(|| raise(Unexpected, "coverage blind spot: java-frontend/src/admission/fixed_for.rs:381:1", None, None))
+                let yes = closed_loop_control(then_block, counter, bound, value_is_safe)?;
+                let no = closed_loop_control(
+                    else_block.as_deref().unwrap_or_default(), counter, bound, value_is_safe,
+                )?;
+                yes || no
             }
             S::Assign {
                 target: E::Ident(name),
                 value,
                 ..
-            } if name != counter && bound != Some(name.as_str()) && closed_integer_value(value) => {
+            } if name != counter && bound != Some(name.as_str()) && value_is_safe(value) => {
                 false
             }
             _ => return None,
@@ -491,7 +507,7 @@ impl<'a> AcquiredStartFor<'a> {
         body: &[S],
     ) -> Option<Self> {
         let (counter, _, initial) = declares_counter(init?)?;
-        if literal(initial).is_some() || closed_loop_control(body, counter, None)? {
+        if literal(initial).is_some() || closed_loop_control(body, counter, None, closed_integer_value)? {
             return None;
         }
         let (end, step, inclusive) = induction(counter, cond, update)?;
@@ -531,12 +547,18 @@ impl<'a> BoundedControlFor<'a> {
         if !fits(start) {
             return None;
         }
-        let (end, step, inclusive) = induction(counter, cond, update)?;
-        let (bound, literal_end) = match end {
-            E::Ident(name) if name != counter => (Some(name.as_str()), None),
-            value => (None, Some(literal(value)?)),
+        let (bound, literal_end, step, inclusive) = if let Some(cond) = cond {
+            let (end, step, inclusive) = induction(counter, Some(cond), update)?;
+            let (bound, literal_end) = match end {
+                E::Ident(name) if name != counter => (Some(name.as_str()), None),
+                value => (None, Some(literal(value)?)),
+            };
+            (bound, literal_end, step, inclusive)
+        } else {
+            let step = update_stride(update?, |operand| is_counter(operand, counter))?;
+            (None, None, step, false)
         };
-        if !closed_loop_control(body, counter, bound)? {
+        if !closed_loop_control(body, counter, bound, induction_value)? {
             return None;
         }
         fn mentions_break(body: &[S]) -> bool {
@@ -554,16 +576,7 @@ impl<'a> BoundedControlFor<'a> {
                 _ => false,
             })
         }
-        if literal_end.is_none()
-            && ({
-                normalizer_feedback::expect_condition(
-                    (step != 1),
-                    false,
-                    "unobserved condition R43",
-                );
-                !mentions_break(body)
-            })
-        {
+        if literal_end.is_none() && !mentions_break(body) {
             return None;
         }
         // A literal header already proves its full trip count. Only an
@@ -575,13 +588,36 @@ impl<'a> BoundedControlFor<'a> {
         let host_end = if step.is_positive() { host_max } else { host_min };
         let host_limit = literal_iterations(start, host_end, step, true);
         let candidate_limit = usize::try_from(candidate_count.min(host_limit)).ok()?;
+        let max_updates = usize::try_from(host_limit - 1).unwrap_or(usize::MAX);
         Some(Self {
             initial_declaration,
             counter,
             candidate_limit,
+            max_updates,
             step,
         })
     }
+}
+
+// Structural admission already classified these statements, including
+// transfers consumed by the induction. Discover calls in the ordinary
+// expressions without treating a loop-local break as an orphan transfer.
+pub(super) fn visit_induction_operands<E1>(
+    body: &[S], visit: &mut impl FnMut(&E) -> Result<(), E1>,
+) -> Result<(), E1> {
+    for statement in body {
+        match statement {
+            S::Block(body) => visit_induction_operands(body, visit)?,
+            S::If { cond, then_block, else_block } => {
+                visit(cond)?;
+                visit_induction_operands(then_block, visit)?;
+                visit_induction_operands(else_block.as_deref().unwrap_or_default(), visit)?;
+            }
+            S::Assign { value, .. } => visit(value)?,
+            _ => {}
+        }
+    }
+    Ok(())
 }
 
 /// Closed scalar induction on a private local object's field. The source

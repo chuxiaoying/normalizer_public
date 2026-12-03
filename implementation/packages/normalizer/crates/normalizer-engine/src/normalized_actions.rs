@@ -1172,6 +1172,7 @@ impl Engine<'_> {
     fn action_induction_loop(
         &mut self,
         max_iterations: usize,
+        max_updates: usize,
         setup: &[Action],
         condition: &Node,
         update: &[Action],
@@ -1179,10 +1180,9 @@ impl Engine<'_> {
         env: &mut Env,
         returns: &Ty,
     ) -> Result<()> {
-        use realtime_state::{CompletionOutcome, RegionExit};
+        use realtime_state::{CompletionAlternative, CompletionOutcome, RegionExit};
         let entry = self.action_path.clone();
         let parent = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
-        let before_effects = self.realtime_effects.events().len();
         let mut frame = env.clone();
         self.action_steps(setup, &mut frame, returns)?;
         let mut exits = Vec::new();
@@ -1205,7 +1205,10 @@ impl Engine<'_> {
             let predicate = self.condition_under_path(test.scalar()?, &active);
             let finished = math::normalize(b::and(active.clone(), b::not(predicate.clone())));
             if finished.as_bool() != Some(false) {
-                exits.push((finished, frame.clone()));
+                exits.push((CompletionAlternative {
+                    guard: finished,
+                    outcome: CompletionOutcome::Continue,
+                }, frame.clone()));
             }
             live = math::normalize(b::and(active, predicate));
             if live.as_bool() == Some(false) {
@@ -1228,74 +1231,92 @@ impl Engine<'_> {
                     .expect_invariant("an induction frame retains its outer binding")
                     .clone();
             }
-            let outcome = std::mem::replace(&mut self.realtime_completion, Completion::Continue)
+            let outcomes = std::mem::replace(&mut self.realtime_completion, Completion::Continue)
                 .alternatives();
-            match outcome.as_slice() {
-                [only] => { normalizer_feedback::expect_condition((only.guard.as_bool() == Some(true)), true, "unobserved condition R441"); match only.outcome {
-                    CompletionOutcome::RegionExit(RegionExit::LoopBreak) => {
-                        exits.push((live, frame.clone()));
-                        break;
-                    }
+            let mut continuing = b::lit_bool(false);
+            for mut alternative in outcomes {
+                alternative.guard = self.normalize_execution_value(b::and(live.clone(), alternative.guard));
+                if alternative.guard.as_bool() == Some(false) {
+                    continue;
+                }
+                match alternative.outcome {
                     CompletionOutcome::Continue
-                    | CompletionOutcome::RegionExit(RegionExit::LoopNext) => {}
-                    _ => normalizer_feedback::unreachable!(
-                        "source scalar induction permits only loop transfers"
-                    ),
-                } },
-                _ => normalizer_feedback::unreachable!(
-                    "source scalar induction has one definite body outcome"
-                ),
+                    | CompletionOutcome::RegionExit(RegionExit::LoopNext) => {
+                        continuing = b::or(continuing, alternative.guard);
+                    }
+                    CompletionOutcome::RegionExit(RegionExit::LoopBreak) => {
+                        alternative.outcome = CompletionOutcome::Continue;
+                        exits.push((alternative, frame.clone()));
+                    }
+                    // Returns and exceptions leave the loop in their original
+                    // completion channel. The caller's cleanup or catch owns them.
+                    _ => exits.push((alternative, frame.clone())),
+                }
+            }
+            live = self.normalize_execution_value(continuing);
+            if live.as_bool() == Some(false) {
+                break;
+            }
+            if n >= max_updates {
+                return Err(crate::preprocess::required(
+                    "NORM-LOOP",
+                    self.selected_entry.id,
+                    "a continuing induction path reaches native counter wrap",
+                    "保留源码更新及回绕语义，补齐有限边界证明。",
+                ).into());
             }
             self.action_path = live.clone();
             self.action_steps(update, &mut frame, returns)?;
         }
-        normalizer_feedback::assert_invariant!(
-            self.realtime_effects.events().len() == before_effects,
-            "scalar induction cannot add an unmodeled effect"
-        );
-        (need(
-            !exits.is_empty(),
-            "certified induction did not reach a finished frame",
-        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/normalized_actions.rs:1034:1", None, None));
-        for (name, slot) in env {
-            if exits.iter().all(|(_, e)| {
-                e.get(name)
-                    .expect_invariant("an induction exit retains its outer binding")
-                    == slot
-            }) {
-                continue;
+
+        let frames = exits.iter().filter(|(alternative, _)| {
+            self.retain_abrupt_frame || matches!(alternative.outcome, CompletionOutcome::Continue)
+        }).map(|(alternative, frame)| {
+            let mut guard = alternative.guard.clone();
+            if entry.as_bool().is_none() && !Expr::any_may_observe_sql_unknown([&entry, &guard]) {
+                // These slots are read inside the loop's entry domain. Keep
+                // the full guards above for completion, including escapes.
+                let mut tests = Vec::new();
+                guard.for_each_conjunct(|test| {
+                    if !b::path_implies(&entry, test) {
+                        tests.push(test.clone());
+                    }
+                });
+                guard = self.normalize_execution_value(tests.into_iter().fold(b::lit_bool(true), b::and));
             }
-            let ty = slot.ty();
-            let mut alternatives = exits
-                .iter()
-                .map(|(guard, e)| {
-                    let value = e
-                        .get(name)
-                        .expect_invariant("an induction exit retains its outer binding");
-                    need(
-                        matches!(ty, Ty::Integer | Ty::Bool) && value.ty() == ty,
-                        "certified induction requires a consistent integer or Boolean frame slot",
-                    )?;
-                    Ok((guard.clone(), value.scalar()?))
-                })
-                .collect::<Result<Vec<_>>>()?;
-            let (_, last) = alternatives
-                .pop()
-                .expect_invariant("nonempty induction completion");
-            let result = if alternatives.is_empty() {
-                last
-            } else {
-                b::case_when(alternatives, last)
-            };
-            let acquired = Value::Term(ty, self.normalize_execution_value(result));
-            *slot = if parent.has_pending_region_exit() {
-                self.choose(parent.continuing_guard(), acquired, slot.clone())?
-            } else {
-                acquired
-            };
+            (guard, frame)
+        }).collect::<Vec<_>>();
+        for (name, slot) in env {
+            let mut alternatives = frames.iter().map(|(guard, frame)| {
+                (guard.clone(), frame[name].clone())
+            }).collect::<Vec<_>>();
+            let Some((_, mut acquired)) = alternatives.pop() else { continue };
+            for (guard, value) in alternatives.into_iter().rev() {
+                if acquired != value {
+                    acquired = if guard.as_bool() == Some(true) {
+                        value
+                    } else {
+                        self.choose(guard, value, acquired)?
+                    };
+                }
+            }
+            if acquired != *slot {
+                *slot = if self.preserve_exited_slots(&parent) {
+                    self.choose(parent.continuing_guard(), acquired, slot.clone())?
+                } else {
+                    acquired
+                };
+            }
         }
-        self.action_path = entry;
-        self.realtime_completion = parent;
+        self.action_path = entry.clone();
+        self.realtime_completion = if exits.iter().all(|(alternative, _)| {
+            matches!(alternative.outcome, CompletionOutcome::Continue)
+        }) {
+            parent
+        } else {
+            let outcomes = exits.into_iter().map(|(alternative, _)| alternative).collect();
+            parent.replace_continue(Completion::from_alternatives(outcomes).on_call_domain(entry))
+        };
         Ok(())
     }
 
@@ -1707,6 +1728,7 @@ impl Engine<'_> {
                 }
                 Action::ClosedInductionLoop {
                     max_iterations,
+                    max_updates,
                     setup,
                     condition,
                     update,
@@ -1714,6 +1736,7 @@ impl Engine<'_> {
                 } => {
                     self.action_induction_loop(
                         *max_iterations,
+                        *max_updates,
                         setup,
                         condition,
                         update,

@@ -3264,6 +3264,41 @@ fn acquired_loop_start_keeps_one_linked_invocation_in_setup() {
 }
 
 #[test]
+fn headerless_induction_keeps_the_call_before_the_body_break() {
+    let lowered = lower(
+        "class Entry {
+             static int addend(int i) { return i + 2; }
+             static int run() {
+                 int total = 0;
+                 for (int i = 0; ; i++) {
+                     total = addend(i) + total;
+                     if (i == 3) break;
+                 }
+                 return total;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the entry loop frame");
+    };
+    let [_, Action::ClosedInductionLoop { condition, body, update, .. }, _] = steps.as_slice() else {
+        panic!("expected finite execution of the original body");
+    };
+    assert!(matches!(condition, Node::Const(value) if value.value.as_bool() == Some(true)));
+    let [
+        Action::AssignLocal { name, value: Node::Add { left, right } },
+        Action::Branch { yes, .. },
+    ] = body.as_slice() else {
+        panic!("expected the source assignment before the conditional break");
+    };
+    assert_eq!(name, "total");
+    assert!(matches!(left.as_ref(), Node::Invoke { function, .. } if function.ends_with(".addend")));
+    assert!(matches!(right.as_ref(), Node::Var { name } if name == "total"));
+    assert!(matches!(yes.as_slice(), [Action::LeaveRegion { target: RegionExit::LoopBreak }]));
+    assert!(matches!(update.as_slice(), [Action::AssignLocal { name, .. }] if name == "i"));
+}
+
+#[test]
 fn a_counted_loop_preserves_its_full_header_bound_and_original_break() {
     let lowered = lower(
         "class Entry {

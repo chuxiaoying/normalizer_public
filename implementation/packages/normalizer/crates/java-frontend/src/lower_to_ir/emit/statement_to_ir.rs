@@ -1334,11 +1334,11 @@ impl Lowering<'_> {
                             key,
                         )).unwrap_or_else(|| raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1159:1", None, None))
                         .0;
-                    // The proved ordered comparison lowers to a Boolean or refuses.
-                    let condition_source = cond
-                        .as_ref()
-                        .expect_invariant("the proved loop has a comparison");
-                    let condition = self.expression(condition_source, &lexical)?.1;
+                    let condition = if let Some(condition) = cond {
+                        self.expression(condition, &lexical)?.1
+                    } else {
+                        Self::constant(Domain::Bool, b::lit_bool(true)).1
+                    };
                     let update = vec![Action::AssignLocal {
                         name: proof.counter.into(),
                         value: Node::Add {
@@ -1360,6 +1360,7 @@ impl Lowering<'_> {
                     (
                         Action::ClosedInductionLoop {
                             max_iterations: proof.candidate_limit,
+                            max_updates: proof.max_updates,
                             setup,
                             condition,
                             update,

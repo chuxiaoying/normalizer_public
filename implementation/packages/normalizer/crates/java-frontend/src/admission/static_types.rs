@@ -2595,10 +2595,11 @@ impl Admission<'_> {
                                 "the repeated write requires a native integer bound and stable Boolean and destination locals"));
                         }
                     }
-                    if super::fixed_for::BoundedControlFor::from_header(
-                        Some(init.as_ref()), cond.as_ref(), Some(update), body,
-                    ).is_some() {
-                        let condition = cond.as_ref().expect_invariant("closed induction condition");
+                    if let Some(condition) = cond.as_ref().filter(|_| {
+                        super::fixed_for::BoundedControlFor::from_header(
+                            Some(init.as_ref()), cond.as_ref(), Some(update), body,
+                        ).is_some()
+                    }) {
                         self.condition(self.expression(condition, &loop_scope)?, "for condition")?;
                     }
                     if let Some(header) = super::fixed_for::AcquiredStartFor::from_source(

@@ -1022,6 +1022,7 @@ pub enum Action {
     #[serde(skip_deserializing)]
     ClosedInductionLoop {
         max_iterations: usize,
+        max_updates: usize,
         setup: Vec<Action>,
         condition: Node,
         update: Vec<Action>,
