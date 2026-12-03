@@ -378,6 +378,31 @@ fn two_instances_using_one_port_declaration_keep_separate_bound_endpoints() {
 }
 
 #[test]
+fn interface_default_uses_the_receiver_named_by_a_qualified_static_field() {
+    let lowered = lower(
+        "interface Parent {
+             int adjust(int input);
+             default int read(int input) { return Holder.INSTANCE.adjust(input); }
+         }
+         interface Child extends Parent {}
+         class Impl implements Child { public int adjust(int input) { return input * 2; } }
+         class Holder { static final SourceOffset INSTANCE = new SourceOffset(); }
+         class SourceOffset { int adjust(int input) { return input + 7; } }
+         class Entry {
+             static int run(int value) { Child ref = new Impl(); return ref.read(value); }
+         }",
+    );
+    let default = &lowered.functions["owned:Impl:Parent.read"].body;
+    let Node::InvokeObject { function, args } = default else {
+        panic!("expected the default body to call the object named by the qualified field");
+    };
+    assert!(function.ends_with(":SourceOffset.adjust"));
+    assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+        if identity == "src/Entry.java#Holder.INSTANCE" && nominal == "SourceOffset" && name == "input"));
+    assert!(matches!(&lowered.functions[function].body, Node::Add { .. }));
+}
+
+#[test]
 fn an_assembled_final_field_keeps_its_constructor_argument_in_ir() {
     let declarations = [
         "class Counter {

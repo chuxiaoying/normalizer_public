@@ -11,7 +11,7 @@ fn literal_word_width(expression: &J) -> Option<WordWidth> {
     })
 }
 
-impl Lowering<'_> {
+impl<'a> Lowering<'a> {
     fn concat_operand(&self, source: &J, domain: Domain, value: Node) -> (Domain, Node) {
         if domain == Domain::Integer && self.evidence.call_site_bindings.integer_string_operand(source) {
             (Domain::Text, Node::TextFromInteger { value: Box::new(value) })
@@ -123,6 +123,28 @@ impl Lowering<'_> {
         })
     }
 
+    fn qualified_static_receiver<'j>(
+        &self,
+        receiver: &'j J,
+        scope: &Scope,
+    ) -> Option<(&'a simulator_parser::JavaClass, &'j str)> {
+        let J::FieldAccess { target, field } = receiver else {
+            return None;
+        };
+        let J::Ident(holder) = target.as_ref() else {
+            return None;
+        };
+        if scope.contains_key(holder) || self.owner.fields().iter().any(|f| f.name() == holder) {
+            return None;
+        }
+        let owner = self.program.find_class(holder)?;
+        owner
+            .fields()
+            .iter()
+            .any(|f| f.is_static() && f.name() == field)
+            .then_some((owner, field))
+    }
+
     pub(super) fn expression(&mut self, expression: &J, scope: &Scope) -> Option<(Domain, Node)> {
         use Domain::{Bool, Integer, Text};
         let constant = self.evidence.static_constants.binding(
@@ -159,6 +181,12 @@ impl Lowering<'_> {
                 let (owner, _) = selected.rsplit_once('.')?;
                 let owner = self.program.find_class(owner)?;
                 return self.static_call(owner, method, args, expression, scope);
+            }
+            if let Some((owner, field)) = target
+                .as_deref()
+                .and_then(|receiver| self.qualified_static_receiver(receiver, scope))
+            {
+                return self.static_receiver_call(owner, field, method, args, expression, scope);
             }
         }
         Some(match expression {
@@ -1055,44 +1083,6 @@ impl Lowering<'_> {
                     normalizer_feedback::unreachable!()
                 };
                 return self.static_receiver_call(self.owner, field, method, args, expression, scope);
-            }
-            J::MethodCall {
-                target: Some(receiver),
-                method,
-                args,
-            } if !self.instance
-                && matches!(receiver.as_ref(), J::FieldAccess { target, .. }
-                    if matches!(target.as_ref(), J::Ident(_))) =>
-            {
-                let J::FieldAccess { target, field } = receiver.as_ref() else {
-                    normalizer_feedback::unreachable!()
-                };
-                let J::Ident(holder) = target.as_ref() else {
-                    normalizer_feedback::unreachable!()
-                };
-                // Admission rejects a lexical binding shadowing this exact owner.
-                if scope.contains_key(holder) {
-                    normalizer_feedback::unreachable!(
-                        "source admission rejected the shadowed static receiver owner"
-                    );
-                }
-                // StaticReceiver admission resolves this exact qualifier and
-                // proves the field is a statically assembled singleton.
-                let owner = self.program.find_class(holder).unwrap_or_else(|| {
-                    normalizer_feedback::unreachable!(
-                        "source admission resolved the static receiver owner"
-                    )
-                });
-                if !owner
-                    .fields()
-                    .iter()
-                    .any(|f| f.is_static() && f.name() == field)
-                {
-                    normalizer_feedback::unreachable!(
-                        "source admission resolved the static receiver field"
-                    );
-                }
-                return self.static_receiver_call(owner, field, method, args, expression, scope);
             }
             J::MethodCall {
                 target: Some(receiver),
