@@ -980,7 +980,7 @@ impl Lowering<'_> {
                         false,
                     )
                 }
-                S::While { cond, body } => { normalizer_feedback::expect_condition((crate::admission::local_pre_test_operand(cond)), true, "unobserved condition R118"); {
+                S::While { cond, body } => {
                     let (Domain::Bool, condition) = self.primitive_expression(cond, scope)? else { raise(PanicKind::Unexpected, "unobserved path R120", None, None) };
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
                     // Start with the zero-iteration candidate, preserving the
@@ -995,7 +995,7 @@ impl Lowering<'_> {
                         },
                         false,
                     )
-                } },
+                }
                 S::DoWhile { cond, body } => {
                     let (Domain::Bool, condition) = self.primitive_expression(cond, scope)? else { raise(PanicKind::Unexpected, "unobserved path R121", None, None) };
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;

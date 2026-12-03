@@ -1814,6 +1814,42 @@ fn bounded_while_keeps_the_array_read_before_the_counter_update() {
 }
 
 #[test]
+fn native_while_pretest_keeps_the_array_producer_inside_its_condition() {
+    let lowered = lower(
+        "class Entry {
+             static int run() {
+                 int result = 7;
+                 while (counts()[0] != 0) result++;
+                 return result;
+             }
+             static int[] counts() { return new int[]{0}; }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the actual while test and body in the executable frame");
+    };
+    let [Action::Let { .. }, Action::BoundedLoop { condition, setup, body, .. },
+        Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected a single native loop");
+    };
+    assert!(setup.is_empty());
+    let Node::Not { value } = condition else {
+        panic!("expected the original inequality");
+    };
+    let Node::Eq { left, .. } = value.as_ref() else {
+        panic!("expected the value comparison inside the inequality");
+    };
+    let Node::ArrayRead { array, .. } = left.as_ref() else {
+        panic!("expected an array read in the condition");
+    };
+    assert!(matches!(array.as_ref(), Node::Invoke { function, args }
+        if function == "Entry.counts" && args.is_empty()));
+    assert!(matches!(body.as_slice(), [Action::Discard {
+        value: Node::UpdateIntegerLocal { name, delta: 1, .. }
+    }] if name == "result"));
+}
+
+#[test]
 fn native_pre_test_loop_keeps_condition_and_body_in_the_handoff() {
     let lowered = lower(
         "class Entry {

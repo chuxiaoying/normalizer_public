@@ -2299,7 +2299,7 @@ fn statements(
                 statements(body, at, calls, catch_admission)?;
                 expr(cond, at, calls)?;
             }
-            S::While { cond, body } if local_pre_test_operand(cond) => {
+            S::While { cond, body } => {
                 expr(cond, at, calls)?;
                 statements(body, at, calls, catch_admission)?;
             }
@@ -2309,7 +2309,7 @@ fn statements(
                     return Err(error("NORM-LOOP", at));
                 }
             }
-            S::While { .. } | S::For { .. } | S::ForEach { .. } => {
+            S::For { .. } | S::ForEach { .. } => {
                 return Err(error("NORM-LOOP", at))
             }
             _ => return Err(error("NORM-STATEMENT", at)),
