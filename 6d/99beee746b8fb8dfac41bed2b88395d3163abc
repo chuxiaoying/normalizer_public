@@ -1,0 +1,48 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_bf25257a817dfa::t_0b4744c7191551 1103,1107,1362,1375-1376,1380-1383,1400-1403,1848-1851
+  s_bf25257a817dfa::t_fa4bff1f3f6f32 1369-1374,1377-1379,1384,1386-1389
+  s_bf25257a817dfa::t_5edfb49579e718 1363-1368,1385,1390-1391,1844-1847,1852-1854,2091-2093,2121,2836-2838
+  s_bf25257a817dfa::t_3678d4a29e3de9 1104-1106
+  s_bf25257a817dfa::t_8f083bed1aa217 1392-1399,1404-1420
+  s_bf25257a817dfa::t_92799659ec619a 1765-1767
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_bf25257a817dfa::t_5edfb49579e718 466-469
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_bf25257a817dfa::t_ed668e13961862 166-167,1413-1414
+  s_bf25257a817dfa::t_8f083bed1aa217 1406,1412,1415-1419
+  s_bf25257a817dfa::t_5edfb49579e718 1288-1289,1291-1295,1297-1301
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_bf25257a817dfa::t_0b4744c7191551 1048-1049,1176,1198-1202,1212-1216
+  s_bf25257a817dfa::t_ed668e13961862 1182,1193-1194,1197,1203-1205
+  s_bf25257a817dfa::t_fa4bff1f3f6f32 1027-1037,1040,1043-1047,1050-1053
+  s_bf25257a817dfa::t_8f083bed1aa217 1183-1191,1208-1211,1217-1220,1226-1233
+  s_bf25257a817dfa::t_f3e906ab5011dd 1192,1195-1196,1206-1207,1221-1225
+  s_85b97adf1e602f::t_1fdd9c28b13ee9 1174-1175,1177-1181
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_bf25257a817dfa::t_a5f62e0bc2f963 388-429
+  s_bf25257a817dfa::t_fc7d6a02f1ef89 387
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6d99beee746b8fb8dfac41bed2b88395d3163abc",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
