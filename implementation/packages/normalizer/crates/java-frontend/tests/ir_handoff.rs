@@ -1584,6 +1584,77 @@ fn an_inherited_field_is_allocated_and_accessed_on_the_child_object() {
 }
 
 #[test]
+fn instance_initializer_blocks_stay_between_field_stores_and_the_constructor_body() {
+    let lowered = lower(
+        "class Fee {
+             int amount = 1;
+             { int extra = 2; amount = extra; }
+             int surcharge = 4;
+             { amount += surcharge; }
+             Fee(boolean extra) {
+                 if (extra) amount += 3;
+             }
+         }
+         class Entry {
+             static int run(boolean express) { return new Fee(express).amount; }
+         }",
+    );
+    let Node::ObjectField { object, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a field read on the constructed object");
+    };
+    let Node::Construct { initializer, .. } = object.as_ref() else {
+        panic!("expected an executable constructor");
+    };
+    let Node::Action { steps, .. } = &lowered.functions[initializer].body else {
+        panic!("expected an ordered initializer and constructor body");
+    };
+    let [Action::StoreObjectField { field: first, .. }, Action::Discard {
+        value:
+            Node::InvokeObject {
+                function: first_block,
+                args: first_args,
+            },
+    }, Action::StoreObjectField { field: second, .. }, Action::Discard {
+        value:
+            Node::InvokeObject {
+                function: second_block,
+                args: second_args,
+            },
+    }, Action::Branch {
+        condition, yes, no, ..
+    }, Action::Return { .. }] = steps.as_slice()
+    else {
+        panic!("expected field initializers interleaved with calls before the constructor branch");
+    };
+    assert_eq!(first, "amount");
+    assert_eq!(second, "surcharge");
+    for (function, args) in [(first_block, first_args), (second_block, second_args)] {
+        assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "this"));
+        let [parameter] = lowered.functions[function].params.as_slice() else {
+            panic!("the initializer can only receive the instance");
+        };
+        assert_eq!(parameter.name, "this");
+    }
+    let Node::Action {
+        steps: first_steps, ..
+    } = &lowered.functions[first_block].body
+    else {
+        panic!("expected the first initializer operations");
+    };
+    assert!(matches!(first_steps.as_slice(), [
+        Action::Let { name: local, value: Node::Const(value) },
+        Action::StoreObjectField { field, value: Node::Var { name }, .. },
+        Action::Return { .. },
+    ] if name == "extra" && name == local && field == "amount"
+        && value.value.as_lit().and_then(|lit| lit.as_integer()) == Some(2.into())));
+    assert!(matches!(condition, Node::Var { name } if name == "extra"));
+    assert!(
+        matches!(yes.as_slice(), [Action::StoreObjectField { field, .. }] if field == "amount")
+    );
+    assert!(no.is_empty());
+}
+
+#[test]
 fn fresh_object_field_initializer_is_an_ir_operation_not_a_folded_default() {
     let lowered = lower(
         "class Boxed { int n = -(-2); }

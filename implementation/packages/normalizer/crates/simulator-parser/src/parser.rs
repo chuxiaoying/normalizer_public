@@ -91,6 +91,7 @@ pub(crate) struct Parser<'a> {
     pub(crate) imports: Vec<String>,
     pub(crate) unbound_imports: Vec<String>,
     pub(crate) static_context: bool,
+    pub(crate) instance_initializer_context: bool,
     pub(crate) official_n: bool,
     pub(crate) transfer_targets: TransferTargets,
 }
@@ -106,6 +107,7 @@ impl<'a> Parser<'a> {
             imports: Vec::new(),
             unbound_imports: Vec::new(),
             static_context: false,
+            instance_initializer_context: false,
             official_n: false,
             transfer_targets: TransferTargets::None,
         }
@@ -680,6 +682,7 @@ impl<'a> Parser<'a> {
             fields,
             record_static_fields: Vec::new(),
             static_initializers: Vec::new(),
+            instance_initializers: Vec::new(),
             methods: Vec::new(),
             inner_classes: Vec::new(),
             supertype,
@@ -705,6 +708,33 @@ impl<'a> Parser<'a> {
             self.surrogates.subspan(body_at),
         )
         .map_err(|error| self.rebase_slice(body_at, error))?;
+        if !class.instance_initializers.is_empty()
+            && !class.methods.iter().any(JavaMethod::is_constructor)
+        {
+            // Default construction also executes the same initializer sequence.
+            let name = class
+                .simple_name
+                .rsplit('.')
+                .next()
+                .expect_invariant("a class name has a simple identifier");
+            class.methods.push(JavaMethod {
+                name: name.into(),
+                params: Vec::new(),
+                type_parameters: Vec::new(),
+                param_annotations: Default::default(),
+                final_params: Default::default(),
+                throws: Vec::new(),
+                return_type: JavaType::Void,
+                is_static: false,
+                is_constructor: true,
+                is_default: false,
+                is_public: class.is_public,
+                is_private: false,
+                is_native: false,
+                annotations: Vec::new(),
+                body: Some(Vec::new()),
+            });
+        }
         if class.is_record {
             if class.fields.len() != component_count || !class.static_initializers.is_empty() {
                 return Err(self.err_at(
@@ -994,6 +1024,7 @@ fn parse_class_body(
                 fields,
                 record_static_fields: Vec::new(),
                 static_initializers: Vec::new(),
+                instance_initializers: Vec::new(),
                 methods: Vec::new(),
                 inner_classes: Vec::new(),
                 supertype: nested_supertype,
@@ -1008,28 +1039,40 @@ fn parse_class_body(
         }
 
         if p.peek() == Some(b'{') {
-            if !is_static
-                || is_final
+            if is_final
                 || is_native
                 || is_default
+                || is_public
+                || nonpublic_at.is_some()
                 || native_modifier_conflict
                 || !annotations.is_empty()
                 || class.is_interface
+                || (class.is_record && !is_static)
             {
                 return Err(p.err("[INITIALIZER-BLOCK-UNSUPPORTED] expected a standalone static initialization block"));
             }
             let body_at = p.pos + 1;
             let text = p.skip_balanced_braces()?;
+            let context = if is_static {
+                crate::body_parser::BodyContext::Static
+            } else {
+                crate::body_parser::BodyContext::InstanceInitializer
+            };
             let body = crate::body_parser::parse_method_body_text(
                 text,
                 file,
                 p.surrogates.subspan(body_at),
-                true,
+                context,
                 p.official_n,
                 &p.imports,
             )
             .map_err(|error| p.rebase_slice(body_at, error))?;
-            class.static_initializers.push((class.fields.len(), body));
+            let blocks = if is_static {
+                &mut class.static_initializers
+            } else {
+                &mut class.instance_initializers
+            };
+            blocks.push((class.fields.len(), body));
             continue;
         }
 
@@ -1195,7 +1238,11 @@ fn parse_class_body(
                         text,
                         file,
                         p.surrogates.subspan(body_at),
-                        is_static,
+                        if is_static {
+                            crate::body_parser::BodyContext::Static
+                        } else {
+                            crate::body_parser::BodyContext::InstanceMethod
+                        },
                         p.official_n,
                         &p.imports,
                     )

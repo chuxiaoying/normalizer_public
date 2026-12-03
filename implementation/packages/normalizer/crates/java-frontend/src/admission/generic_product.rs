@@ -23,6 +23,7 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
         || class.is_interface(); if !condition { normalizer_feedback::expect_condition((class.supertype().is_some()), false, "unobserved condition R45"); } condition })
         || !class.interfaces().is_empty(); if !condition { normalizer_feedback::expect_condition((!class.static_initializers().is_empty()), false, "unobserved condition R47"); } condition })
         || !class.annotations().is_empty()
+        || !class.instance_initializers().is_empty()
     {
         return None;
     }

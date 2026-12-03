@@ -68,6 +68,7 @@ pub struct JavaClass {
     pub(crate) fields: Vec<JavaField>,
     pub(crate) record_static_fields: Vec<JavaField>,
     pub(crate) static_initializers: Vec<(usize, Vec<JavaStatement>)>,
+    pub(crate) instance_initializers: Vec<(usize, Vec<JavaStatement>)>,
     pub(crate) methods: Vec<JavaMethod>,
     pub(crate) inner_classes: Vec<JavaClass>,
     pub(crate) supertype: Option<String>,
@@ -123,6 +124,9 @@ impl JavaClass {
     /// default construction. For a named constructor this proof deliberately
     /// requires public visibility; its caller need not guess access rights.
     pub fn has_trivial_noarg_constructor(&self, admitted: impl FnOnce(&JavaMethod) -> bool) -> bool {
+        if !self.instance_initializers.is_empty() {
+            return false;
+        }
         let mut declared = self
             .methods
             .iter()
@@ -161,6 +165,10 @@ impl JavaClass {
     /// Each block is paired with the number of fields preceding it in source.
     pub fn static_initializers(&self) -> &[(usize, Vec<JavaStatement>)] {
         &self.static_initializers
+    }
+    /// Instances execute these blocks in order, after the preceding fields.
+    pub fn instance_initializers(&self) -> &[(usize, Vec<JavaStatement>)] {
+        &self.instance_initializers
     }
     pub fn methods(&self) -> &[JavaMethod] {
         &self.methods
@@ -270,6 +278,15 @@ pub(crate) fn record_component_stores(
 impl JavaMethod {
     pub fn type_parameters(&self) -> &[String] {
         &self.type_parameters
+    }
+
+    /// A same-class delegate leaves the initialization sequence to its target.
+    pub fn initializes_instance(&self) -> bool {
+        self.is_constructor
+            && !self.body.as_deref().is_some_and(|body| {
+                body.iter()
+                    .any(|step| matches!(step, JavaStatement::ThisConstructor(_)))
+            })
     }
 
     pub fn is_native(&self) -> bool {

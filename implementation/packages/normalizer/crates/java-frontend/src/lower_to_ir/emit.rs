@@ -746,11 +746,7 @@ impl<'a> Lowering<'a> {
                     let mut lexical = scope.clone();
                     let mut steps = Vec::new();
                     let mut remaining = statements;
-                    if method.is_constructor()
-                        && !statements
-                            .iter()
-                            .any(|step| matches!(step, S::ThisConstructor(_)))
-                    {
+                    if method.initializes_instance() {
                         // Evaluate the explicit superclass call before
                         // this class's initializers. Keep prologue locals in scope.
                         if let Some(index) = statements.iter().position(|step| {
@@ -764,15 +760,7 @@ impl<'a> Lowering<'a> {
                             steps.extend(actions);
                             remaining = rest;
                         }
-                        steps.extend(self.instance_initializers(self.owner)?.into_iter().map(
-                            |(field, value)| Action::StoreObjectField {
-                                object: Node::Var {
-                                    name: "this".into(),
-                                },
-                                field,
-                                value,
-                            },
-                        ));
+                        self.lower_instance_initialization(&scope, key, &mut steps)?;
                     }
                     let (body, exits) = self.statements(remaining, &mut lexical, returns, key)?;
                     steps.extend(body);
@@ -1160,15 +1148,99 @@ impl<'a> Lowering<'a> {
         Some((returns, layout.invoke(function, arguments)))
     }
 
+    fn lower_instance_initialization(
+        &mut self,
+        scope: &Scope,
+        key: &str,
+        steps: &mut Vec<Action>,
+    ) -> Option<()> {
+        let owner = self.owner;
+        let fields = owner.fields();
+        let boundaries = owner
+            .instance_initializers()
+            .iter()
+            .map(|(before, block)| (*before, Some(block.as_slice())))
+            .chain(std::iter::once((fields.len(), None)));
+        let mut next_field = 0;
+        for (index, (fields_before, block)) in boundaries.enumerate() {
+            steps.extend(
+                self.instance_field_initializers(owner, &fields[next_field..fields_before])?
+                    .into_iter()
+                    .map(|(field, value)| Action::StoreObjectField {
+                        object: Node::Var {
+                            name: "this".into(),
+                        },
+                        field,
+                        value,
+                    }),
+            );
+            if let Some(block) = block {
+                let receiver = *scope.get("this")?;
+                let function =
+                    self.lower_instance_initializer_block(block, receiver, key, index)?;
+                steps.push(Action::Discard {
+                    value: Node::InvokeObject {
+                        function,
+                        args: vec![Node::Var {
+                            name: "this".into(),
+                        }],
+                    },
+                });
+            }
+            next_field = fields_before;
+        }
+        Some(())
+    }
+
+    fn lower_instance_initializer_block(
+        &mut self,
+        block: &[S],
+        receiver: Domain,
+        constructor: &str,
+        index: usize,
+    ) -> Option<String> {
+        // A fresh frame prevents block locals from colliding with constructor
+        // parameters or pre-super locals. The same receiver crosses the call.
+        let mut scope = Scope::from([("this".into(), receiver)]);
+        let (mut steps, exits) = self.statements(block, &mut scope, Domain::Unit, constructor)?;
+        if !exits {
+            steps.push(unit_return());
+        }
+        let function = format!(
+            "{}:<initializer:{index}>",
+            self.ir_function_key(constructor)
+        );
+        self.functions.insert(
+            function.clone(),
+            Function {
+                params: vec![Parameter {
+                    name: "this".into(),
+                    typ: self.signature_type(receiver)?,
+                }],
+                returns: Domain::Unit.wire().into(),
+                origin: Origin {
+                    path: self.source.into(),
+                    excerpt: "instance initializer".into(),
+                },
+                body: Node::Action {
+                    returns: Ty::Unit,
+                    steps,
+                },
+            },
+        );
+        Some(function)
+    }
+
     // Static validation has already proved the initializer's legal type and
     // range. Emit its operation, not the value used in that proof.
-    fn instance_initializers(
+    fn instance_field_initializers(
         &mut self,
         owner: &'a simulator_parser::JavaClass,
+        fields: &'a [simulator_parser::JavaField],
     ) -> Option<Vec<(String, Node)>> {
-        owner
-            .fields()
+        fields
             .iter()
+            .filter(|field| !field.is_static())
             .filter_map(|field| field.initializer().map(|init| (field, init)))
             .map(|(field, init)| {
                 let domain = self.field_domain(owner, field)?;
@@ -1246,7 +1318,7 @@ impl<'a> Lowering<'a> {
                 Node::NewObject {
                     nominal: owner.full_name(),
                     fields,
-                    initializers: self.instance_initializers(owner)?,
+                    initializers: self.instance_field_initializers(owner, owner.fields())?,
                 },
             ));
         }

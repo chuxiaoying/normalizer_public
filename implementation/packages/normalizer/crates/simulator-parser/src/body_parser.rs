@@ -13,16 +13,23 @@ use crate::parser::{
 };
 use normalizer_feedback::Invariant as _;
 
+pub(crate) enum BodyContext {
+    InstanceMethod,
+    Static,
+    InstanceInitializer,
+}
+
 pub(crate) fn parse_method_body_text(
     body_text: &str,
     file: &str,
     surrogates: Surrogates<'_>,
-    static_context: bool,
+    context: BodyContext,
     official_n: bool,
     imports: &[String],
 ) -> Result<Vec<JavaStatement>, ParseError> {
     let mut p = Parser::new(body_text, file).with_surrogates(surrogates);
-    p.static_context = static_context;
+    p.static_context = matches!(context, BodyContext::Static);
+    p.instance_initializer_context = matches!(context, BodyContext::InstanceInitializer);
     p.official_n = official_n;
     p.imports.extend_from_slice(imports);
     p.parse_statements_until_end()
@@ -103,6 +110,7 @@ impl<'a> Parser<'a> {
         let text = self.skip_balanced_braces()?;
         let mut body = Parser::new(text, &self.file).with_surrogates(self.surrogates.subspan(body_at));
         body.static_context = self.static_context;
+        body.instance_initializer_context = self.instance_initializer_context;
         body.official_n = self.official_n;
         body.imports.clone_from(&self.imports);
         body.transfer_targets = self.transfer_targets;
@@ -170,6 +178,9 @@ impl<'a> Parser<'a> {
             return self.parse_for_or_foreach();
         }
         if self.eat_keyword("return") {
+            if self.instance_initializer_context {
+                return Err(self.err("[JAVA-INITIALIZER] an instance initialization block cannot return"));
+            }
             return self.parse_return();
         }
         if self.eat_keyword("throw") {
@@ -906,7 +917,10 @@ impl<'a> Parser<'a> {
         }
         self.skip_ws();
         let value = if self.peek() == Some(b'{') {
-            let body = self.with_transfer_targets(TransferTargets::None, Self::parse_braced_statements)?;
+            let initializer = std::mem::replace(&mut self.instance_initializer_context, false);
+            let body = self.with_transfer_targets(TransferTargets::None, Self::parse_braced_statements);
+            self.instance_initializer_context = initializer;
+            let body = body?;
             let [JavaStatement::Return(Some(value))] = body.as_slice() else {
                 return Err(self.err(
                     "[JAVA-LAMBDA-BODY] expected a single value-return in the local lambda block",

@@ -277,7 +277,11 @@ impl JavaProgram {
                     scope.expr(value, &types, member_names);
                 }
             }
-            for (_, body) in &mut class.static_initializers {
+            for (_, body) in class
+                .static_initializers
+                .iter_mut()
+                .chain(&mut class.instance_initializers)
+            {
                 scope.block(body, &types, &mut member_names.clone());
             }
             for method in &mut class.methods {

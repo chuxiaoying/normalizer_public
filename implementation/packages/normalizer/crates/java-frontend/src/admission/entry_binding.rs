@@ -242,6 +242,7 @@ impl SourceReceiver {
         if class.is_interface()
             || class.supertype().is_some()
             || !class.static_initializers().is_empty()
+            || !class.instance_initializers().is_empty()
         {
             return Err("unsupported receiver assembly class".into());
         }

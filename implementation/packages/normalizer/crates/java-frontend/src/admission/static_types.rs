@@ -271,6 +271,7 @@ struct Admission<'a> {
     static_constants: &'a super::static_constants::StaticConstants,
     closed_receiver: bool,
     assembly: Option<&'a super::entry_binding::SourceReceiver>,
+    initializer_fields_before: std::cell::Cell<Option<usize>>,
     call_sites: std::cell::RefCell<super::CallSiteBindings>,
     product_constructors: std::cell::RefCell<super::ProductConstructorBindings>,
     local_receiver_owners: std::cell::RefCell<BTreeMap<usize, String>>,
@@ -1028,6 +1029,16 @@ impl Admission<'_> {
                 }
                 if !scope.contains_key(name) {
                     self.check_receiver_use(name)?;
+                    if self.initializer_fields_before.get().is_some_and(|offset| {
+                        self.class.fields()[offset..]
+                            .iter()
+                            .any(|field| !field.is_static() && field.name() == name)
+                    }) {
+                        return Err(self.diagnostic(
+                            "NORM-SOURCE-TYPE",
+                            &format!("instance initializer reads {name} before its declaration"),
+                        ));
+                    }
                 }
                 if let Some(ty) = self.declared_type(expr, scope) {
                     Kind::declared(&ty)
@@ -1953,6 +1964,7 @@ impl Admission<'_> {
                     .and_then(|class| super::source_field(self.program, class, field))
                 {
                     let in_own_constructor = self.method.is_constructor()
+                        && self.initializer_fields_before.get().is_none()
                         && declaration.full_name() == self.class.full_name()
                         && matches!(value.as_ref(), E::Ident(name) if name == "this");
                     if !in_own_constructor && super::source_ports::marked(declaration, member) {
@@ -1982,6 +1994,7 @@ impl Admission<'_> {
                 && super::source_field(self.program, self.class, name).is_some_and(|(owner, field)| {
                     field.is_final()
                         && (!self.method.is_constructor()
+                            || self.initializer_fields_before.get().is_some()
                             || owner.full_name() != self.class.full_name()
                             || field.has_initializer())
                 })
@@ -2031,8 +2044,15 @@ impl Admission<'_> {
     ) -> Result<(), String> {
         self.check_writable(target, scope)?;
         let expected = match target {
-            E::Ident(name) if !is_compound && scope.contains_key(name) => {
-                Kind::declared(&scope[name].ty)
+            E::Ident(name)
+                if !is_compound
+                    && (scope.contains_key(name) || self.initializer_fields_before.get().is_some()) =>
+            {
+                // An initializer may assign to a later field by name. Only a
+                // read of its old value is subject to the forward-reference rule.
+                Kind::declared(self.binding(name, scope).ok_or_else(|| {
+                    self.diagnostic("NORM-SOURCE-NAME", &format!("undeclared value {name}"))
+                })?)
             }
             _ => self.expression(target, scope)?,
         };
@@ -2792,10 +2812,18 @@ pub(super) fn validate(
         static_constants,
         closed_receiver,
         assembly,
+        initializer_fields_before: Default::default(),
         call_sites: Default::default(),
         product_constructors: Default::default(),
         local_receiver_owners: Default::default(),
     };
+    if method.initializes_instance() {
+        for (fields_before, block) in class.instance_initializers() {
+            check.initializer_fields_before.set(Some(*fields_before));
+            check.block(block, &mut Scope::new())?;
+        }
+        check.initializer_fields_before.set(None);
+    }
     check.block(body, &mut scope)?;
     Ok((
         check.call_sites.into_inner(),

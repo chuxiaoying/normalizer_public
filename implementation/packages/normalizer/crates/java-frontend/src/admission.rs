@@ -1625,6 +1625,11 @@ pub(crate) fn validate_with_receiver(
             assembled_constructor: (closed_receiver && m.is_constructor()).then_some(owner),
             resolved: exception_bindings.entry(id.clone()).or_default(),
         };
+        if m.initializes_instance() {
+            for (_, block) in owner.instance_initializers() {
+                statements(block, id, &mut calls, &mut catches)?;
+            }
+        }
         statements(body, id, &mut calls, &mut catches)?;
         let (method_call_bindings, local_receiver_owners, product_bindings) =
             static_types::validate(
