@@ -2103,6 +2103,21 @@ fn statements(
                 | normalizer_ir::local::LocalIr::Relation(_)
                 | normalizer_ir::local::LocalIr::Decimal(_),
             ) => {}
+            // Self-reference invalidates inference even if the initializer
+            // also uses an expression outside the structural profile.
+            S::VarDecl {
+                java_type,
+                name,
+                initializer: Some(init),
+                ..
+            } if java_type.is_inferred_local() && static_types::uses_inferred_name(init, name) => {
+                return Err(crate::preprocess::required(
+                    "NORM-SOURCE-TYPE",
+                    at,
+                    "var initializer cannot use its own binding",
+                    "请修正源码中的名称或静态类型；不要删除未执行的路径来绕过入口检查。",
+                ));
+            }
             S::VarDecl {
                 java_type,
                 initializer: Some(init),

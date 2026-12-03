@@ -2278,12 +2278,11 @@ impl Admission<'_> {
     }
 }
 
-fn uses_inferred_name(expr: &E, name: &str) -> bool {
+pub(super) fn uses_inferred_name(expr: &E, name: &str) -> bool {
     let used = |expr: &E| uses_inferred_name(expr, name);
     match expr {
         E::Ident(source) => source == name,
-        E::InstanceOf { value: target, .. } => raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:1800:1", None, None),
-E::Cast { .. } => raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:1798:1", None, None),
+        E::InstanceOf { value, .. } | E::Cast { operand: value, .. } => used(value),
         E::FieldAccess { target, .. } | E::UnaryOp { operand: target, .. } | E::ArrayAllocation { length: target, .. } => used(target),
         E::BinOp { left, right, .. }
         | E::Assign {
