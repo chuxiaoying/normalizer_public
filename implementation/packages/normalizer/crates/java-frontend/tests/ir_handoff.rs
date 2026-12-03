@@ -3964,6 +3964,32 @@ fn local_assignment_in_an_operand_is_delivered_as_a_store_and_a_value() {
 }
 
 #[test]
+fn value_producing_first_assignment_is_delivered_before_the_following_read() {
+    let lowered = lower(
+        "class Entry {
+            static int run(boolean priority) {
+                int assigned;
+                return (assigned = priority ? 7 : 2) * 10 + assigned;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("the engine must receive the pending slot and its expression store");
+    };
+    let [Action::DeclareLocal { name }, Action::Return { value: Node::Add { left, right } }] =
+        steps.as_slice()
+    else {
+        panic!("expected a declaration and an ordered return expression: {steps:?}");
+    };
+    let Node::Mul { left, .. } = left.as_ref() else {
+        panic!("the first assignment supplies the multiplication operand");
+    };
+    assert!(matches!(left.as_ref(), Node::AssignLocal { name: assigned, value }
+        if assigned == name && matches!(value.as_ref(), Node::If { .. })));
+    assert!(matches!(right.as_ref(), Node::Var { name: read } if read == name));
+}
+
+#[test]
 fn narrow_compound_local_store_and_result_share_the_conversion() {
     use normalizer_ir::carrier::NarrowIntegerStorage::{SignedByte, UnsignedChar};
 
