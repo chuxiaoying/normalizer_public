@@ -10,4 +10,4 @@ expected:
     parameters:
       incoming: {position: 0, type: Bag}
       candidate: {position: 1, type: Item}
-  R: 'incoming.selected == candidate'
+  R: 'candidate == incoming.selected'
