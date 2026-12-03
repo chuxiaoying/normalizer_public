@@ -121,6 +121,8 @@ pub(crate) fn declarations(
                         nullable_text,
                     });
                 }
+                // Resolve before deduplication so two spellings of one
+                // declaration describe the same completion.
                 let throws = method
                     .throws()
                     .iter()
@@ -128,7 +130,9 @@ pub(crate) fn declarations(
                         exception_name(program, name, exceptions)
                             .ok_or_else(|| error("NORM-EXTERNAL-EXCEPTION", name))
                     })
-                    .collect::<Result<Vec<_>, _>>()?;
+                    .collect::<Result<BTreeSet<_>, _>>()?
+                    .into_iter()
+                    .collect();
                 let endpoint = format!("{}.{}", field.name(), method.name());
                 let id = format!("{}.{endpoint}", owner.full_name());
                 if ports
