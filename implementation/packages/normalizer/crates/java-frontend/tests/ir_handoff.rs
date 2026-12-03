@@ -52,6 +52,29 @@ fn interface_typed_assembly_selects_the_concrete_source_body() {
 }
 
 #[test]
+fn a_nullable_text_choice_keeps_the_original_reference_comparison() {
+    let lowered = lower(
+        "class Entry { static boolean run(boolean completed) {
+            String status = completed ? \"paid\" : null;
+            return status != \"unpaid\";
+         }}",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the local choice followed by the reference comparison");
+    };
+    let [
+        Action::Let { name: status, value: Node::If { .. } },
+        Action::Return { value: Node::LocalReferenceEqual { left, right, different: true } },
+    ] = steps.as_slice() else {
+        panic!("expected the nullable text choice and the original comparison");
+    };
+    assert_eq!(status, "status");
+    assert!(matches!(left.as_ref(), Node::Var { name } if name == status));
+    assert!(matches!(right.as_ref(), Node::Const(value)
+        if value.value.as_lit().and_then(|text| text.text_units()) == Some("unpaid".encode_utf16().collect())));
+}
+
+#[test]
 fn a_final_class_cannot_match_an_interface_it_does_not_implement() {
     let declarations =
         "interface Quote { int price(int units); }

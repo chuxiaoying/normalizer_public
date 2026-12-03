@@ -2538,8 +2538,21 @@ impl<'a> Engine<'a> {
                 let Some((left, right, path)) = self.node_pair(left, right, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
-                let equal =
-                    self.source_reference_equality(left.scalar()?, right.scalar()?, *different)?;
+                let a = left.scalar()?;
+                let z = right.scalar()?;
+                let equal = if left.ty() == Ty::Text && right.ty() == Ty::Text {
+                    let contents_match = math::domains::text::equal_literal_choice(&a, &z)
+                        .unwrap_or_else(|| self.order_execution_comparison(BinOpKind::Eq, a, z));
+                    // Different contents rule out a shared reference. Equal
+                    // contents require a separate proof of object identity.
+                    need(
+                        self.condition_under_path(contents_match, &path).as_bool() == Some(false),
+                        "matching text contents require a reference identity contract",
+                    )?;
+                    b::lit_bool(*different)
+                } else {
+                    self.source_reference_equality(a, z, *different)?
+                };
                 Ok(Value::Term(
                     Ty::Bool,
                     self.condition_under_path(equal, &path),

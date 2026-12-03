@@ -825,6 +825,14 @@ impl Lowering<'_> {
                             different: *op == B::Ne,
                         },
                     ),
+                    (B::Eq | B::Ne, Text | Domain::NullableText, Text | Domain::NullableText) => (
+                        Bool,
+                        Node::LocalReferenceEqual {
+                            left,
+                            right,
+                            different: *op == B::Ne,
+                        },
+                    ),
                     (B::Eq | B::Ne, a, z)
                         if (matches!(a, Domain::WideValue | Domain::KnownWideReference)
                             || matches!(z, Domain::WideValue | Domain::KnownWideReference)) =>
