@@ -1,0 +1,24 @@
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/third-call-needs-both-issued-successful-positive-receipts/case.yaml
+  s_bf25257a817dfa::t_daec7cf62983d4 16-17,28-29,32-33,53-54,65-69
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/successive-receipts-are-only-read-after-issuance/case.yaml
+  s_bf25257a817dfa::t_daec7cf62983d4 13-14,25-26,29-30,47-48
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs
+  s_bf25257a817dfa::t_3a38ff25066f99 392-397,402-404,407-408,483-486,491-492
+  s_bf25257a817dfa::t_d0880d11910b5c 398-401,405-406,487-490
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "02b930b7b5aefcc2d547045097e71b7717dc7d2e",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
