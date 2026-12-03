@@ -765,8 +765,20 @@ impl Lowering<'_> {
                         }
                         continue;
                     }
-                    if let (Some(ReceiverLayout::Object(layout)), J::Ident(field)) = (self.receiver_layout, target) {
-                        let expected = self.layout_field(layout, field)?;
+                    if let (
+                        Some(
+                            receiver @ (ReceiverLayout::Object(_)
+                            | ReceiverLayout::GenericProduct(_)),
+                        ),
+                        J::Ident(field),
+                    ) = (self.receiver_layout, target)
+                    {
+                        let expected = match receiver {
+                            ReceiverLayout::GenericProduct(layout) => {
+                                self.generic_product_field_domain(layout, field)?
+                            }
+                            _ => self.layout_field(receiver.layout(), field)?,
+                        };
                         let value = (Self::assignment(
                             self.program,
                             self.expression(value, scope)?,
@@ -937,7 +949,10 @@ impl Lowering<'_> {
                             .iter()
                             .position(|class| class.full_name() == parent)?
                     } else {
-                        lexical_receiver.layout()
+                        self.program
+                            .classes()
+                            .iter()
+                            .position(|class| std::ptr::eq(class, self.owner))?
                     };
                     let owner = self.program.classes().get(owner_layout)?;
                     let (target, constructor) =
@@ -949,8 +964,11 @@ impl Lowering<'_> {
                             self.destination_expression(arg, scope, self.local_domain(t)?)
                         })
                         .collect::<Option<Vec<_>>>()?;
-                    let (function, _) =
-                        self.lower_receiver_callable(ReceiverLayout::Object(owner_layout), &target)?;
+                    let receiver = match lexical_receiver {
+                        ReceiverLayout::GenericProduct(_) => lexical_receiver,
+                        _ => ReceiverLayout::Object(owner_layout),
+                    };
+                    let (function, _) = self.lower_receiver_callable(receiver, &target)?;
                     let args = std::iter::once(Node::Var {
                         name: "this".into(),
                     })

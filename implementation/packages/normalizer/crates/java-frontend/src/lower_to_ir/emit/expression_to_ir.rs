@@ -121,15 +121,18 @@ impl<'a> Lowering<'a> {
         field: &str,
     ) -> Option<Domain> {
         let products = self.generic_products.borrow();
-        let ty = crate::admission::generic_product::instantiated(
+        let proof = crate::admission::generic_product::instantiated(
             self.program,
             &products[layout.specialization],
-        )?
-        .field_type(field)?;
-        self.product_value_domain(&ty)
+        )?;
+        if let Some(ty) = proof.field_type(field) {
+            self.product_value_domain(&ty)
+        } else {
+            self.layout_field(layout.class, field)
+        }
     }
 
-    fn product_value_domain(&self, ty: &JavaType) -> Option<Domain> {
+    pub(super) fn product_value_domain(&self, ty: &JavaType) -> Option<Domain> {
         match self.local_domain(ty)? {
             Domain::Text => Some(Domain::NullableText),
             domain => Some(domain),
@@ -665,8 +668,12 @@ impl<'a> Lowering<'a> {
                         self.destination_expression(arg, scope, expected)
                     })
                     .collect::<Option<Vec<_>>>()?;
-                let body = self.construct_generic_product(&proof, arguments);
                 let owner = self.program.classes().get(layout.class)?;
+                let body = if owner.supertype().is_some() {
+                    self.construct_inherited_product(layout, arguments)?
+                } else {
+                    self.construct_generic_product(&proof, arguments)
+                };
                 (domain, self.with_class_startup(owner, body, domain.ty())?)
             }
             J::New { java_type, args } => {

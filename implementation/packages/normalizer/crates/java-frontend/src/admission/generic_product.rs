@@ -1,4 +1,4 @@
-//! A closed family of source-owned, immutable, generic products. The constructor
+//! A closed family of source-owned generic products. The constructor
 //! proof maps real source parameters to declared fields; actual type arguments
 //! supply their types. Nothing is inferred from a class or field name.
 use normalizer_ir::exception_catalog::builtin_unchecked_exception;
@@ -81,7 +81,6 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
     let parameters = class.type_parameters();
     if parameters.is_empty()
         || class.is_interface()
-        || class.supertype().is_some()
         || class
             .interfaces()
             .iter()
@@ -130,8 +129,12 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
             _ => None,
         })
         .collect::<Option<Vec<_>>>()?;
+    let statements = match constructor.body()? {
+        [S::SuperConstructor(args), rest @ ..] if args.is_empty() => rest,
+        statements => statements,
+    };
     let mut fields = Vec::new();
-    for statement in constructor.body()? {
+    for statement in statements {
         let S::Assign {
             target: E::FieldAccess { target, field },
             value,
@@ -171,6 +174,25 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
         fields,
         argument_types,
     })
+}
+
+/// A source-owned superclass with no declared constructor has an implicit
+/// empty constructor in an otherwise admitted superclass chain.
+pub(crate) fn zero_argument_super(child: &JavaClass, parent: &JavaClass) -> Option<Option<String>> {
+    if !parent
+        .methods()
+        .iter()
+        .any(|method| method.is_constructor())
+    {
+        return parent.instance_initializers().is_empty().then_some(None);
+    }
+    let (key, constructor) = super::constructor_for_arity(parent, 0)?;
+    (super::instance_member_visible(child, parent, constructor)
+        && constructor
+            .throws()
+            .iter()
+            .all(|name| builtin_unchecked_exception(name)))
+    .then_some(Some(key))
 }
 
 impl Product<'_> {

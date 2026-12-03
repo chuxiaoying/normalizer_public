@@ -748,6 +748,18 @@ impl<'a> Lowering<'a> {
         ty: &JavaType,
         name: &str,
     ) -> Option<Domain> {
+        if let Some(layout) = self
+            .generic_constructor_receiver(owner)
+            .filter(|_| method.is_constructor())
+        {
+            let product = &self.generic_products.borrow()[layout.specialization];
+            let proof = crate::admission::generic_product::instantiated(self.program, product)?;
+            let index = method
+                .params()
+                .iter()
+                .position(|(_, parameter)| parameter == name)?;
+            return self.product_value_domain(proof.argument_type(index)?);
+        }
         let open_interface = crate::admission::method_for_key(owner, self.entry_target)
             .filter(|entry| std::ptr::eq(*entry, method)
                 && (!self.instance || self.receiver_layout.is_none()))
@@ -868,9 +880,28 @@ impl<'a> Lowering<'a> {
                     let mut steps = Vec::new();
                     let mut remaining = statements;
                     if method.initializes_instance() {
-                        // Evaluate the explicit superclass call before
-                        // this class's initializers. Keep prologue locals in scope.
-                        if let Some(index) = statements.iter().position(|step| {
+                        // Call the superclass constructor before this class's
+                        // initializers. Keep explicit prologue locals in scope.
+                        if let Some(layout) = self.generic_constructor_receiver(self.owner) {
+                            if let Some(parent) = self.owner.supertype() {
+                                let parent = self.program.find_class(parent)?;
+                                if let Some((function, _)) =
+                                    self.lower_generic_super(layout, parent)?
+                                {
+                                    steps.push(Action::Discard {
+                                        value: Node::InvokeObject {
+                                            function,
+                                            args: vec![Node::Var {
+                                                name: "this".into(),
+                                            }],
+                                        },
+                                    });
+                                }
+                                if matches!(statements.first(), Some(S::SuperConstructor(_))) {
+                                    remaining = &statements[1..];
+                                }
+                            }
+                        } else if let Some(index) = statements.iter().position(|step| {
                             matches!(step, S::SuperConstructor(_) | S::ObjectSuperConstructor)
                         }) {
                             let (prologue, rest) = statements.split_at(index + 1);
@@ -1284,7 +1315,7 @@ impl<'a> Lowering<'a> {
                     identity: format!("{}.{}", check.owner, receiver.field),
                     nominal: receiver.nominal.clone(),
                     fields: self
-                        .object_field_defaults(owner)?
+                        .object_field_defaults(owner, None)?
                         .into_iter()
                         .map(|(name, value)| (name, Node::Const(value)))
                         .collect(),
@@ -1433,6 +1464,30 @@ impl<'a> Lowering<'a> {
         self.state_domains = prior_state;
         let args = std::iter::once(receiver).chain(actuals).collect();
         Some((result?, method_receiver.invoke(runtime_key, args)))
+    }
+
+    fn generic_constructor_receiver(
+        &self,
+        owner: &simulator_parser::JavaClass,
+    ) -> Option<GenericLayout> {
+        let ReceiverLayout::GenericProduct(layout) = self.receiver_layout? else {
+            return None;
+        };
+        std::ptr::eq(owner, self.program.classes().get(layout.class)?).then_some(layout)
+    }
+
+    fn lower_generic_super(
+        &mut self,
+        layout: GenericLayout,
+        parent: &'a simulator_parser::JavaClass,
+    ) -> Option<Option<(String, Domain)>> {
+        let child = self.program.classes().get(layout.class)?;
+        match crate::admission::generic_product::zero_argument_super(child, parent)? {
+            Some(target) => self
+                .lower_receiver_callable(ReceiverLayout::GenericProduct(layout), &target)
+                .map(Some),
+            None => Some(None),
+        }
     }
 
     fn lower_receiver_callable(&mut self, method_receiver: ReceiverLayout, target: &str) -> Option<(String, Domain)> {
@@ -1833,10 +1888,14 @@ impl<'a> Lowering<'a> {
     fn object_field_defaults(
         &self,
         owner: &simulator_parser::JavaClass,
+        product: Option<GenericLayout>,
     ) -> Option<BTreeMap<String, AdmittedConstant>> {
         crate::admission::source_fields(self.program, owner)
             .map(|(declaration, field)| {
-                let domain = self.instance_field_domain(declaration, field)?;
+                let domain = match product {
+                    Some(layout) => self.generic_product_field_domain(layout, field.name())?,
+                    None => self.instance_field_domain(declaration, field)?,
+                };
                 let default = match domain {
                     Domain::Integer | Domain::NativeDecimal => b::lit_int(0),
                     Domain::Bool => b::lit_bool(false),
@@ -1847,6 +1906,37 @@ impl<'a> Lowering<'a> {
                 Some((field.name().to_owned(), default.admit(domain.ty())))
             })
             .collect()
+    }
+
+    fn construct_inherited_product(
+        &mut self,
+        layout: GenericLayout,
+        args: Vec<Node>,
+    ) -> Option<Node> {
+        let owner = self.program.classes().get(layout.class)?;
+        let receiver = ReceiverLayout::GenericProduct(layout);
+        let fields = self.object_field_defaults(owner, Some(layout))?;
+        let constructor =
+            if let Some((key, _)) = crate::admission::constructor_for_arity(owner, args.len()) {
+                Some(self.lower_receiver_callable(receiver, &key)?)
+            } else {
+                let parent = self.program.find_class(owner.supertype()?)?;
+                self.lower_generic_super(layout, parent)?
+            };
+        match constructor {
+            Some((initializer, Domain::Unit)) => Some(Node::Construct {
+                nominal: owner.full_name(),
+                fields,
+                initializer,
+                args,
+            }),
+            None => Some(Node::NewObject {
+                nominal: owner.full_name(),
+                fields,
+                initializers: Vec::new(),
+            }),
+            _ => None,
+        }
     }
 
     fn construct(
@@ -1882,7 +1972,7 @@ impl<'a> Lowering<'a> {
                 },
             ));
         }
-        let fields = self.object_field_defaults(owner)?;
+        let fields = self.object_field_defaults(owner, None)?;
         let domain = Domain::Object(layout);
         if !owner.methods().iter().any(|method| method.is_constructor()) {
             return source_args.is_empty().then_some((

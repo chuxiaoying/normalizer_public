@@ -2544,6 +2544,52 @@ fn generic_product_field_reads_respect_each_instantiated_reference_type() {
 }
 
 #[test]
+fn a_generic_product_runs_its_implicit_super_constructor_on_the_same_receiver() {
+    let lowered = lower(
+        r#"class Base {
+               int revision;
+               Base() { revision = 11; }
+           }
+           class Product<T> extends Base {
+               final T label;
+               Product(T label) { this.label = label; }
+           }
+           class Entry {
+               static int run() { return new Product<String>("sample").revision; }
+           }"#,
+    );
+    let Node::ObjectField { object, field, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a read of the inherited field");
+    };
+    assert_eq!(field, "revision");
+    let Node::Construct {
+        initializer,
+        fields,
+        ..
+    } = object.as_ref()
+    else {
+        panic!("expected construction to retain the superclass invocation");
+    };
+    assert!(fields.contains_key("revision") && fields.contains_key("label"));
+    let Node::Action { steps, .. } = &lowered.functions[initializer].body else {
+        panic!("expected executable constructor steps");
+    };
+    let [Action::Discard {
+        value: Node::InvokeObject { function, args },
+    }, Action::StoreObjectField {
+        object: Node::Var { name },
+        field,
+        ..
+    }, Action::Return { .. }] = steps.as_slice()
+    else {
+        panic!("expected superclass invocation before the child field store: {steps:?}");
+    };
+    assert_eq!(function, "owned:Product:Base.Base");
+    assert_eq!((name.as_str(), field.as_str()), ("this", "label"));
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "this"));
+}
+
+#[test]
 fn a_generic_product_initializes_its_static_integer_on_first_allocation() {
     let source = r#"class Product<T> {
                       static int revision;

@@ -1285,7 +1285,9 @@ fn has_closed_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool
                 && !parent.is_record()
                 && (entry_binding::inert_implicit_super_constructor(program, child, parent)
                     || (parent.methods().iter().any(JavaMethod::is_constructor)
-                        && delegates_explicitly(child)))
+                        && delegates_explicitly(child))
+                    || (generic_product::prove(child).is_some()
+                        && generic_product::zero_argument_super(child, parent).is_some()))
                 && parent.interfaces().is_empty()
                 && parent.annotations().is_empty()
                 && parent.type_parameters().is_empty()
@@ -1847,6 +1849,7 @@ pub(crate) fn validate_with_receiver(
     let mut nullable_entry_parameters = BTreeSet::new();
     for c in program.classes() {
         let name = c.full_name();
+        let generic_product = generic_product::prove(c).is_some();
         let plain_interface = plain_source_interface(c);
         let valid_interfaces = if c.is_interface() {
             !plain_interface && c.interfaces().is_empty()
@@ -1919,7 +1922,7 @@ pub(crate) fn validate_with_receiver(
             || (!c.is_interface()
                 && !c.type_parameters().is_empty()
                 && !(c.fields().is_empty() && c.methods().is_empty())
-                && generic_product::prove(c).is_none())
+                && !generic_product)
             || (c.is_interface()
                 && !plain_interface
                 && !declaration_only
@@ -1931,7 +1934,17 @@ pub(crate) fn validate_with_receiver(
         if !has_concrete_class_implementations(program, c) {
             return Err(error("NORM-MISSING-BODY", &name));
         }
-        let generic_product = generic_product::prove(c).is_some();
+        if let Some(parent) = c.supertype().filter(|_| generic_product) {
+            if !program
+                .find_class(parent)
+                .is_some_and(|parent| generic_product::zero_argument_super(c, parent).is_some())
+            {
+                return Err(error(
+                    "NORM-UNBOUND-CALL",
+                    &format!("{name} -> {parent} constructor/0"),
+                ));
+            }
+        }
         for (index, m) in c.methods().iter().enumerate() {
             if generic_product && m.is_constructor() {
                 continue;

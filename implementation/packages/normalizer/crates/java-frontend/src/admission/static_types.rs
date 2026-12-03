@@ -1052,7 +1052,12 @@ impl Admission<'_> {
                 }
                 let target = self.declared_type(target, scope)?;
                 if let Some(product) = super::generic_product::instantiated(self.program, &target) {
-                    return product.field_type(field);
+                    return product.field_type(field).or_else(|| {
+                        let parent = self.source_class(&target)?.supertype()?;
+                        let parent = self.program.find_class(parent)?;
+                        let (_, member) = super::source_field(self.program, parent, field)?;
+                        (!member.is_static()).then(|| member.java_type().clone())
+                    });
                 }
                 let JavaType::Class(owner) = target else {
                     return None;
