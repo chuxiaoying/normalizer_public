@@ -166,8 +166,8 @@ fn factor_short_circuit_null_test(branches: &[(Expr, Expr)]) -> Option<Vec<(Expr
 }
 
 /// Project a CASE of already computed results onto one acquired reference's
-/// null partition. On the null side every guard before the first match
-/// must reduce to a Boolean constant without inspecting the protected value.
+/// null partition. A conditional null-side result may depend only on
+/// already acquired, total guards without inspecting the protected value.
 /// On the non-null side prove an unconditional fallback before publishing a
 /// total CASE. Neither proof changes the executor's observation order.
 fn factor_acquired_null_partition(
@@ -244,15 +244,19 @@ fn factor_acquired_null_partition(
         return None;
     }
 
-    let mut on_null = None;
+    let mut on_null = Vec::new();
+    let mut null_is_closed = false;
     let mut on_present = Vec::new();
     let mut present_is_closed = false;
     for (guard, value) in branches {
-        if on_null.is_none() {
+        if !null_is_closed {
             let guard = crate::normalize_with(null_cell(guard, &is_null), ctx);
-            match guard.as_bool()? {
-                true => on_null = Some(value.clone()),
-                false => (),
+            if !super::boolean_casewhen::total_value_with_context(&guard, ctx) {
+                return None;
+            }
+            null_is_closed = guard.as_bool() == Some(true);
+            if guard.as_bool() != Some(false) {
+                on_null.push((guard, value.clone()));
             }
         }
         if !present_is_closed {
@@ -262,11 +266,18 @@ fn factor_acquired_null_partition(
                 on_present.push((guard, value.clone()));
             }
         }
-        if present_is_closed && on_null.is_some() {
+        if present_is_closed && null_is_closed {
             break;
         }
     }
-    let on_null = on_null?;
+    let (last_null, earlier_null) = on_null.split_last()?;
+    if !null_is_closed
+        && !b::conditions_cover_all(
+            &on_null.iter().map(|(guard, _)| guard.clone()).collect::<Vec<_>>(),
+        )
+    {
+        return None;
+    }
     let (last, earlier) = on_present.split_last()?;
     let present = if last.0.as_bool() == Some(true) {
         b::case_when(earlier.to_vec(), last.1.clone())
@@ -283,7 +294,23 @@ fn factor_acquired_null_partition(
         return None;
     };
     let present = crate::normalize_with(present, ctx);
-    let candidate = b::case_when(vec![(is_null, on_null)], present);
+    let candidate = if earlier_null.is_empty() {
+        b::case_when(vec![(is_null, last_null.1.clone())], present)
+    } else {
+        // All null outcomes precede the non-null cell. Its guards still
+        // cannot read the field when the reference is null.
+        let mut arms = earlier_null
+            .iter()
+            .map(|(guard, value)| (b::and(is_null.clone(), guard.clone()), value.clone()))
+            .collect::<Vec<_>>();
+        arms.push((is_null, last_null.1.clone()));
+        if let Some((present_arms, default)) = present.as_total_case_when() {
+            arms.extend_from_slice(present_arms);
+            b::case_when(arms, default.clone())
+        } else {
+            b::case_when(arms, present)
+        }
+    };
     crate::canonical_order_compare(&candidate, expr, ctx)
         .is_lt()
         .then_some(candidate)
