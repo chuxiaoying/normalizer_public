@@ -1,0 +1,21 @@
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/detached-spread-preserves-the-port-argument-order/case.yaml
+  s_bf25257a817dfa::t_04dbf52921f8d0 1-22
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/detached-spread-preserves-the-port-argument-order/src/View.ts
+  s_bf25257a817dfa::t_f9982aa616755b 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1ea2e81c656b86be9b687449653aa9d77fa59b4d",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
