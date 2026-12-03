@@ -12,6 +12,6 @@ expected:
         type: number
   R: |-
     CASE
-      WHEN a > 0 THEN a
+      WHEN a > 1 THEN a
       ELSE 1
     END

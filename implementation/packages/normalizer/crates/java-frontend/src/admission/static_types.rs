@@ -2997,20 +2997,48 @@ fn construction_expr(
 
 /// Certify the final record component stores without using a constructor
 /// result, running a call, or treating host field defaults as initialized.
-fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[S]) -> bool {
+fn proved_canonical_record_body(
+    program: &JavaProgram,
+    class: &JavaClass,
+    method: &JavaMethod,
+    body: &[S],
+) -> bool {
     use std::collections::BTreeSet;
 
-    fn available(value: &E, class: &JavaClass, bindings: &BTreeSet<String>) -> bool {
-        let available = |value: &E| available(value, class, bindings);
+    fn available(
+        value: &E,
+        program: &JavaProgram,
+        class: &JavaClass,
+        bindings: &BTreeSet<String>,
+    ) -> bool {
+        let available = |value: &E| available(value, program, class, bindings);
+        let call_receiver_available = |call: &E| {
+            let E::MethodCall {
+                target,
+                method,
+                args,
+            } = call
+            else {
+                return false;
+            };
+            match target.as_deref() {
+                Some(target) => {
+                    available(target)
+                        || matches!(target, E::Ident(owner) if
+                            !class.fields().iter().chain(class.record_static_fields())
+                                .any(|field| field.name() == owner)
+                            && program.find_class(owner)
+                                .and_then(|owner| super::named_method_for_arity(owner, method, args.len()))
+                                .is_some_and(|(_, candidate)| candidate.is_static()))
+                }
+                None => super::named_method_for_arity(class, method, args.len())
+                    .is_some_and(|(_, candidate)| candidate.is_static()),
+            }
+        };
         match value {
             E::New { args, .. } => args.iter().all(available),
-            E::MethodCall { target, method, args } => {
-                let receiver_free = match target {
-                    Some(target) => available(target),
-                    None => super::named_method_for_arity(class, method, args.len())
-                        .is_some_and(|(_, candidate)| candidate.is_static()),
-                };
-                receiver_free && args.iter().all(available)
+            E::MethodCall { args, .. } => {
+                call_receiver_available(value) && args.iter().all(available)
             }
             E::Ternary {
                 cond,
@@ -3018,24 +3046,30 @@ fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[
                 else_expr,
                 ..
             } => available(cond) && available(then_expr) && available(else_expr),
-            _ => early_construction_expr(value, &|name| bindings.contains(name)),
+            _ => construction_expr(
+                value,
+                &|name| bindings.contains(name),
+                &call_receiver_available,
+            ),
         }
     }
 
     fn walk(
         body: &[S],
+        program: &JavaProgram,
         class: &JavaClass,
         fields: &BTreeSet<String>,
         mut bindings: BTreeSet<String>,
         mut assigned: BTreeSet<String>,
     ) -> Result<Option<BTreeSet<String>>, ()> {
         for statement in body {
+            let available = |value: &E| available(value, program, class, &bindings);
             match statement {
                 S::VarDecl {
                     name,
                     initializer: Some(value),
                     ..
-                } if available(value, class, &bindings) => {
+                } if available(value) => {
                     if !bindings.insert(name.clone()) {
                         return Err(());
                     }
@@ -3044,24 +3078,32 @@ fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[
                     target,
                     value,
                     is_compound,
-                } if available(value, class, &bindings) => match target {
+                } if available(value) => match target {
                     E::Ident(name) if bindings.contains(name) => {}
                     E::FieldAccess { target, field }
                         if !is_compound
                             && matches!(target.as_ref(), E::Ident(name) if name == "this")
                             && fields.contains(field)
                             && assigned.insert(field.clone()) => {}
-                    E::FieldAccess { target, .. } if available(target, class, &bindings) => {}
+                    E::FieldAccess { target, .. } if available(target) => {}
                     _ => return Err(()),
                 },
                 S::If {
                     cond,
                     then_block,
                     else_block,
-                } if available(cond, class, &bindings) => {
-                    let yes = walk(then_block, class, fields, bindings.clone(), assigned.clone())?;
+                } if available(cond) => {
+                    let yes = walk(
+                        then_block,
+                        program,
+                        class,
+                        fields,
+                        bindings.clone(),
+                        assigned.clone(),
+                    )?;
                     let no = walk(
                         else_block.as_deref().unwrap_or(&[]),
+                        program,
                         class,
                         fields,
                         bindings.clone(),
@@ -3075,7 +3117,9 @@ fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[
                     };
                 }
                 S::Block(block) => {
-                    let Some(remaining) = walk(block, class, fields, bindings.clone(), assigned)? else {
+                    let Some(remaining) =
+                        walk(block, program, class, fields, bindings.clone(), assigned)?
+                    else {
                         return Ok(None);
                     };
                     assigned = remaining;
@@ -3083,9 +3127,7 @@ fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[
                 // A linked noncanonical overload obtains its final stores
                 // from the checked delegation. The call graph rejects cycles.
                 S::ThisConstructor(_) => assigned.clone_from(fields),
-                S::Throw(E::New { args, .. })
-                    if args.iter().all(|value| available(value, class, &bindings)) =>
-                {
+                S::Throw(E::New { args, .. }) if args.iter().all(available) => {
                     return Ok(None);
                 }
                 _ => return Err(()),
@@ -3104,7 +3146,7 @@ fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[
         .iter()
         .map(|(_, name)| name.clone())
         .collect();
-    walk(body, class, &fields, bindings, BTreeSet::new())
+    walk(body, program, class, &fields, bindings, BTreeSet::new())
         .is_ok_and(|assigned| assigned.is_none_or(|assigned| assigned == fields))
 }
 
@@ -3128,7 +3170,7 @@ pub(super) fn validate(
 > {
     if class.is_record()
         && method.is_constructor()
-        && !proved_canonical_record_body(class, method, body)
+        && !proved_canonical_record_body(program, class, method, body)
     {
         return Err(crate::preprocess::required(
             "NORM-RECORD-CONSTRUCTOR",
