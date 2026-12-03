@@ -214,11 +214,11 @@ pub(super) fn observations(
     let validate_output_ids = |expr: &Expr,
                         issued: &BTreeSet<u64>,
                         temporals: Option<&BTreeMap<u64, usize>>,
-                        array_assignment: bool|
+                        reference_assignment: Option<&str>|
      -> Result<()> {
         let mut closed = true;
         let mut heap_operands = BTreeMap::<i64, (usize, usize)>::new();
-        if array_assignment {
+        if let Some(domain) = reference_assignment {
             let mut pending = vec![expr];
             while let Some(value) = pending.pop() {
                 if let Some((arms, fallback)) = value.as_total_case_when() {
@@ -227,14 +227,16 @@ pub(super) fn observations(
                     continue;
                 }
                 let Some(id) = value.as_heap_ref() else {
-                    return Err(fail("array state assignment needs an acquired array reference"));
+                    return Err(fail("reference state assignment needs an acquired reference"));
                 };
-                let parameter = result.source_identity_parameters.get(&id)
-                    .is_some_and(|name| arrays.contains(name));
-                let state = result.source_identity_states.get(&id)
-                    .and_then(|(binding, path)| path.is_empty().then(|| result.source_state_bindings.get(binding)).flatten())
-                    .is_some_and(|root| arrays.contains(&super::source_state_symbol(root)));
-                closed &= parameter || state;
+                if domain == "number[]" {
+                    let parameter = result.source_identity_parameters.get(&id)
+                        .is_some_and(|name| arrays.contains(name));
+                    let state = result.source_identity_states.get(&id)
+                        .and_then(|(binding, path)| path.is_empty().then(|| result.source_state_bindings.get(binding)).flatten())
+                        .is_some_and(|root| arrays.contains(&super::source_state_symbol(root)));
+                    closed &= parameter || state;
+                }
                 heap_operands.entry(id).or_default().1 += 1;
             }
         }
@@ -301,8 +303,8 @@ pub(super) fn observations(
                 };
             }
         });
-        // A source reference may be compared, or assigned to an array
-        // state field. It cannot otherwise escape into settled output.
+        // A source identity can be observed in comparisons and in writes to
+        // declared reference state roots.
         need(
             closed
                 && heap_operands
@@ -312,7 +314,7 @@ pub(super) fn observations(
         )
     };
     let validate_ids = |expr: &Expr, issued: &BTreeSet<u64>, temporals: Option<&BTreeMap<u64, usize>>| {
-        validate_output_ids(expr, issued, temporals, false)
+        validate_output_ids(expr, issued, temporals, None)
     };
     let event_identities = result
         .realtime_effects
@@ -321,11 +323,16 @@ pub(super) fn observations(
     let mut closed_ports = BTreeMap::new();
     for event in result.realtime_effects.events() {
         validate_ids(&event.guard, &issued, None)?;
-        let array_assignment = matches!(&event.operation,
-            EffectOperation::StateWrite { target: super::realtime_state::FieldWriteTarget::EntryState(path), .. }
-                if matches!(path.as_slice(), [root] if entry.bound_state_root_domain(root) == Some("number[]")));
+        let reference_assignment = match &event.operation {
+            EffectOperation::StateWrite { target: super::realtime_state::FieldWriteTarget::EntryState(path), .. } =>
+                match path.as_slice() {
+                    [root] => entry.reference_state_root_domain(root),
+                    _ => None,
+                },
+            _ => None,
+        };
         for arg in event.arguments() {
-            validate_output_ids(arg, &issued, None, array_assignment)?;
+            validate_output_ids(arg, &issued, None, reference_assignment)?;
         }
         // Port/state guard text is rendered before registering any receipt.
         // SQL uses its original expression formatter after projecting the SQL item.

@@ -141,6 +141,42 @@ fn replacing_an_array_state_keeps_the_old_acquisition_and_the_new_reference() {
 }
 
 #[test]
+fn replacing_a_record_state_preserves_the_previous_reference() {
+    let lowered = lower_at(
+        "import normalizer.intrinsics.N;
+         class Quota { int units; }
+         class Receiver {
+             @N.EntryState Quota quota;
+             int run(Quota input) {
+                 Quota old = this.quota;
+                 this.quota = input;
+                 return old.units - this.quota.units;
+             }
+         }
+         class Entry { static final Receiver INSTANCE = new Receiver(); }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    ).expect("a direct state root write must carry the acquired reference");
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected separate acquisition, write, and reads");
+    };
+    let [
+        Action::Let { name: old, value: Node::ReadState { path } },
+        Action::WriteState { target, value: Node::Var { name: input } },
+        Action::Return { value: Node::Sub { left, right } },
+    ] = steps.as_slice() else {
+        panic!("expected the original reference followed by the root replacement");
+    };
+    assert_eq!(old, "old");
+    assert_eq!(path, &["quota"]);
+    assert_eq!(target, path);
+    assert_eq!(input, "input");
+    assert!(matches!(left.as_ref(), Node::ObjectField { object, field, .. }
+        if field == "units" && matches!(object.as_ref(), Node::Var { name } if name == old)));
+    assert!(matches!(right.as_ref(), Node::ObjectField { object, field, .. }
+        if field == "units" && matches!(object.as_ref(), Node::ReadState { path } if path == target)));
+}
+
+#[test]
 fn closed_startup_capacity_does_not_replace_the_entry_array_length() {
     let lowered = lower_at(
         "import normalizer.intrinsics.N;

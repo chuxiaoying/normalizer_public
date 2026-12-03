@@ -474,7 +474,9 @@ impl Engine<'_> {
                 let fields = layout.clone();
                 let binding = self.observe_declared_state_root(root);
                 let id = self.declared_state_id(root);
-                return self.bind_executable_state_object(id, binding, domain, &fields);
+                let initial = self.bind_executable_state_object(id, binding, domain, &fields)?.scalar()?;
+                let value = self.realtime_store.read_with_initial(&initial, "", guard, initial.clone());
+                return Ok(Value::Term(Ty::Ref, value));
             }
         }
         let domain = context.state_field(root, fields)?;
@@ -491,12 +493,22 @@ impl Engine<'_> {
         Ok(Value::Term(ty, value))
     }
 
-    fn replace_declared_array(&mut self, field: &str, value: &Value, guard: Expr) -> Result<()> {
-        let array = self.borrowed_array_reference_value(value)?;
+    fn replace_declared_reference(
+        &mut self,
+        field: &str,
+        domain: &str,
+        value: &Value,
+        guard: Expr,
+    ) -> Result<()> {
+        let reference = if domain == "number[]" {
+            self.borrowed_array_reference_value(value)?
+        } else {
+            self.borrowed_record_state_value(value, domain, &guard)?
+        };
         self.observe_declared_state_root(field);
         let target = self.declared_state_reference(field);
-        self.realtime_store.store_guarded(guard.clone(), target, String::new(), array.clone());
-        self.realtime_effects.write_state(guard, &[field.to_owned()], array);
+        self.realtime_store.store_guarded(guard.clone(), target, String::new(), reference.clone());
+        self.realtime_effects.write_state(guard, &[field.to_owned()], reference);
         Ok(())
     }
 
@@ -1687,9 +1699,9 @@ impl Engine<'_> {
                     let (root, fields) =
                         split_declared_state_path(target, "empty state write path")?;
                     let context = self.entry_context;
-                    if fields.is_empty() && context.bound_state_root_domain(root) == Some("number[]") {
+                    if let Some(domain) = fields.is_empty().then(|| context.reference_state_root_domain(root)).flatten() {
                         if let Some((value, guard)) = self.node_operand(value, env, self.action_path.clone())? {
-                            self.replace_declared_array(root, &value, guard)?;
+                            self.replace_declared_reference(root, domain, &value, guard)?;
                         }
                         continue;
                     }
@@ -1769,8 +1781,8 @@ impl Engine<'_> {
                     for (guard, reference) in self.executable_object_accesses(object, path)? {
                         if self.source_objects.is_entry_receiver(&reference) {
                             let context = self.entry_context;
-                            if context.bound_state_root_domain(field) == Some("number[]") {
-                                self.replace_declared_array(field, &value, guard)?;
+                            if let Some(domain) = context.reference_state_root_domain(field) {
+                                self.replace_declared_reference(field, domain, &value, guard)?;
                                 continue;
                             }
                             let (expected, _) = adapter_state_domain(

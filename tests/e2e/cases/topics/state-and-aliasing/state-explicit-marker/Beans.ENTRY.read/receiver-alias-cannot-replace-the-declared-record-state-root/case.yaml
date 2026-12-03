@@ -18,7 +18,7 @@ expected:
     quota:
       kind: state
       source: src/Counter.java#Beans.ENTRY.quota
-      type: Quota
+      fields: {units: number}
   S:
     - write:
         target: quota

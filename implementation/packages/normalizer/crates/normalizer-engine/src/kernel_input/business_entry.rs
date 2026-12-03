@@ -126,6 +126,11 @@ impl EntryContext {
             .flatten()
     }
 
+    pub(super) fn reference_state_root_domain(&self, root: &str) -> Option<&str> {
+        self.bound_state_root_domain(root)
+            .filter(|domain| *domain == "number[]" || self.nominal_fields(domain).is_some())
+    }
+
     pub(super) fn dense_state_number(&self, root: &str) -> bool {
         self.dense_state_numbers || self.environment[root].exact_decimal
     }

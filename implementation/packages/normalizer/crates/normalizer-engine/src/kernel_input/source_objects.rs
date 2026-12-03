@@ -283,6 +283,38 @@ impl Engine<'_> {
         Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
     }
 
+    pub(super) fn borrowed_record_state_value(
+        &mut self,
+        value: &Value,
+        nominal: &str,
+        path: &Expr,
+    ) -> Result<Expr> {
+        need(value.ty() == Ty::Ref, "record state assignment requires an acquired reference")?;
+        let mut choices = self.local_object_choices(value.clone(), path.clone())?;
+        for (guard, reference) in &choices {
+            let null = self.source_object_null(reference);
+            need(
+                !reference.is_null() && self.condition_under_path(null, guard).as_bool() == Some(false),
+                "record state assignment requires a non-null reference",
+            )?;
+            let id = reference.as_heap_ref().unwrap_invariant();
+            let (owner, origin) = self.source_objects.objects.get(&id)
+                .ok_or_else(|| fail("record state assignment needs an acquired source object"))?;
+            need(owner == nominal, "record state assignment needs its declared nominal type")?;
+            match borrowed_root(origin) {
+                Some(BorrowedRoot::Parameter(path)) => {
+                    self.source_objects.compared_parameters.insert(id, path.to_owned());
+                }
+                Some(BorrowedRoot::State(binding, path)) => {
+                    self.source_objects.compared_states.insert(id, (binding, path.to_vec()));
+                }
+                None => return Err(fail("record state assignment needs a public input or state identity")),
+            }
+        }
+        let (_, fallback) = choices.pop().expect_invariant("a live reference has an acquired choice");
+        Ok(if choices.is_empty() { fallback } else { b::case_when(choices, fallback) })
+    }
+
     fn acquire_declared_child(&mut self, parent: i64, field: &str) -> Result<()> {
         let slot = (parent, field.to_owned());
         let Some((nominal, nullable)) = self

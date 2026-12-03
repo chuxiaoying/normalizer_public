@@ -892,7 +892,8 @@ impl Lowering<'_> {
                     let expected = self.state_domains[&field];
                     if expected.integral_array_component().is_none() && !matches!(
                         expected,
-                        Domain::Integer | Domain::NativeDecimal | Domain::Bool | Domain::Text | Domain::NullableText
+                        Domain::Integer | Domain::NativeDecimal | Domain::Bool | Domain::Text
+                            | Domain::NullableText | Domain::Object(_)
                     ) {
                         return None;
                     }
@@ -901,7 +902,7 @@ impl Lowering<'_> {
                         .or_else(|| {
                             self.refuse(
                                 "NORM-PROJECT",
-                                "entry scalar state assignment type mismatch",
+                                "entry state assignment type mismatch",
                             )
                         })?;
                     (
