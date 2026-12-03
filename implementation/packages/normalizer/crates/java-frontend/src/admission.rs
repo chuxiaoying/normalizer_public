@@ -172,6 +172,10 @@ pub(crate) fn numeric_array(ty: &JavaType) -> bool {
     matches!(ty, JavaType::Array(item) if integral(item))
 }
 
+pub(crate) fn integer_matrix(ty: &JavaType) -> bool {
+    matches!(ty, JavaType::Array(row) if matches!(row.as_ref(), JavaType::Array(item) if java_int(item)))
+}
+
 fn record_array_component(ty: &JavaType) -> Option<&JavaType> {
     match ty {
         JavaType::Array(component) if matches!(component.as_ref(), JavaType::Class(_)) => {
@@ -2385,6 +2389,7 @@ fn statements(
                 ..
             } if scalar(java_type)
                 || numeric_array(java_type)
+                || integer_matrix(java_type)
                 || record_array_component(java_type).is_some()
                 || matches!(java_type, JavaType::Generic(_, _) | JavaType::Class(_)) => {}
             S::VarDecl {
@@ -2399,7 +2404,8 @@ fn statements(
             } if scalar(java_type)
                 || native_decimal_type(java_type)
                 || matches!(java_type, JavaType::Class(_) | JavaType::Generic(..))
-                || numeric_array(java_type) =>
+                || numeric_array(java_type)
+                || integer_matrix(java_type) =>
             {
                 expr(e, at, calls)?
             }

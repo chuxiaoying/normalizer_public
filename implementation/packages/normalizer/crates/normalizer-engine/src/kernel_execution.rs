@@ -108,6 +108,7 @@ pub(super) struct Engine<'a> {
     pub(super) source_objects: super::source_objects::SourceObjects,
     pub(super) source_array_writes: BTreeMap<String, BTreeSet<i64>>,
     pub(super) returned_arrays: BTreeMap<i64, Value>,
+    pub(super) local_integer_matrices: BTreeMap<i64, Vec<Value>>,
     // Observability counters; normalized expression depth is bounded at the
     // only deserialization boundary, and Java calls have their own active stack.
     pub(super) node_depth: usize,
@@ -2288,6 +2289,21 @@ impl<'a> Engine<'a> {
                 self.source_local_array_initializer(acquired)
                     .map(Value::LocalIntArray)
             }
+            Node::NewIntegerMatrix { rows } => {
+                let identity = self.heap.new_path_object().id();
+                let ty = Ty::Seq(Box::new(Ty::Seq(Box::new(Ty::Integer))));
+                let mut path = path;
+                let mut acquired = Vec::with_capacity(rows.len());
+                for row in rows {
+                    let Some((row, active)) = self.node_operand(row, env, path)? else {
+                        return Ok(Value::Term(ty, b::lit_null()));
+                    };
+                    acquired.push(row);
+                    path = active;
+                }
+                self.local_integer_matrices.insert(identity, acquired);
+                Ok(Value::Term(ty, b::heap_ref(identity)))
+            }
             Node::ZeroIntegerArray {
                 length,
                 negative_length,
@@ -2341,6 +2357,8 @@ impl<'a> Engine<'a> {
                 };
                 let length = if let Some(length) = array.materialized_array_length() {
                     length
+                } else if let Value::Term(Ty::Seq(_), reference) = array {
+                    self.local_integer_matrix_length(&reference)?
                 } else if let Value::Sequence { name, null, .. } = array {
                     let length = source_arrays::borrowed_array_length(&name);
                     // Length is a total observation of this acquired identity

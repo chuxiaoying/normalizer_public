@@ -279,6 +279,19 @@ impl<'a> Lowering<'a> {
                 )
             }
             J::ArrayInitializer {
+                element_type: JavaType::Array(element),
+                elements,
+            } if crate::admission::java_int(element) => {
+                let rows = elements
+                    .iter()
+                    .map(|row| {
+                        let (domain, node) = self.expression(row, scope)?;
+                        matches!(domain, Domain::Array | Domain::NullReference).then_some(node)
+                    })
+                    .collect::<Option<Vec<_>>>()?;
+                (Domain::NestedArray, Node::NewIntegerMatrix { rows })
+            }
+            J::ArrayInitializer {
                 element_type: JavaType::Primitive(kind),
                 elements,
             } if matches!(kind.as_str(), "int" | "byte" | "short" | "char" | "long") => {

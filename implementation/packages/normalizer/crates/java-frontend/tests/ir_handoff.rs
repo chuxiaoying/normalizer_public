@@ -1016,6 +1016,32 @@ fn nested_sum_hands_off_inner_bindings_before_their_uses() {
 }
 
 #[test]
+fn a_local_integer_matrix_hands_off_ordered_rows_and_outer_filter() {
+    use normalizer_ir::local::relation::{Clause, Operation, Scalar};
+
+    let entry = lower("class Entry {
+        static int run(int[] first, int[] second, boolean enabled) {
+            int[][] matrix = new int[][] { first, second, first };
+            int total;
+            /* @normalizer-ir total = sum from matrix as group where enabled
+               yield sum from group as value yield value */
+            return total;
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected local matrix assembly, sum, and return");
+    };
+    assert!(matches!(steps.first(), Some(Action::Let { name, value: Node::NewIntegerMatrix { rows } })
+        if name == "matrix" && matches!(rows.as_slice(),
+            [Node::Var { name: first }, Node::Var { name: second }, Node::Var { name: again }]
+            if first == "first" && second == "second" && again == "first")));
+    assert!(steps.iter().any(|step| matches!(step, Action::CheckedRelation { query, .. }
+        if query.source == "matrix"
+            && matches!(query.clauses.as_slice(), [Clause::Where(Scalar::Path(path))] if path == &["enabled"])
+            && matches!(query.operation, Operation::NestedSum { .. }))));
+}
+
+#[test]
 fn matrix_argument_reaches_the_helpers_checked_query() {
     use normalizer_ir::local::relation::Operation;
 

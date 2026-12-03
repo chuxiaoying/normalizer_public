@@ -67,12 +67,7 @@ impl Domain {
             JavaType::Void => Some(Self::Unit),
             t if crate::admission::integral(t) => Some(Self::Integer),
             JavaType::Primitive(name) if name == "boolean" => Some(Self::Bool),
-            JavaType::Array(row)
-                if matches!(row.as_ref(),JavaType::Array(element) if
-                matches!(element.as_ref(),JavaType::Primitive(name) if name=="int")) =>
-            {
-                Some(Self::NestedArray)
-            }
+            t if crate::admission::integer_matrix(t) => Some(Self::NestedArray),
             t if crate::admission::root_object_type(program, t) => Some(Self::WideValue),
             t if crate::admission::platform_string_type(program, t) => Some(Self::Text),
             t if crate::admission::exact_decimal_type(t) => Some(Self::Decimal),

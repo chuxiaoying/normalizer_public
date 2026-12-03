@@ -559,6 +559,10 @@ pub enum Node {
     NewIntegerArray {
         values: Vec<Node>,
     },
+    #[serde(skip_deserializing)]
+    NewIntegerMatrix {
+        rows: Vec<Node>,
+    },
     ZeroIntegerArray {
         length: Box<Node>,
         negative_length: String,
