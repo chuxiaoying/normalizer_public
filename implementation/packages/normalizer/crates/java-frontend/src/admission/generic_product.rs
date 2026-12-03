@@ -32,7 +32,6 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
     if constructors.next().is_some()
         || !constructor.throws().is_empty()
         || !constructor.annotations().is_empty()
-        || class.fields().is_empty()
     {
         return None;
     }
