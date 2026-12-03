@@ -55,6 +55,7 @@ pub struct JavaClass {
     pub(crate) package: String,
     pub(crate) is_public: bool,
     pub(crate) is_final: bool,
+    pub(crate) is_abstract: bool,
     /// 显式 import 的完整限定名列表（`import x.y.Z;`）
     ///
     /// parser 原始输出，不做 FQN 化决策——FQN 化由 resolver 在类型推断收口点完成。
@@ -80,6 +81,10 @@ pub struct JavaClass {
 }
 
 impl JavaClass {
+    pub fn is_abstract(&self) -> bool {
+        self.is_abstract
+    }
+
     pub fn enum_members(&self) -> Option<&[String]> {
         self.enum_members.as_deref()
     }
@@ -260,6 +265,7 @@ pub struct JavaMethod {
     pub(crate) is_static: bool,
     pub(crate) is_constructor: bool,
     pub(crate) is_default: bool,
+    pub(crate) is_abstract: bool,
     pub(crate) is_public: bool,
     pub(crate) is_private: bool,
     pub(crate) is_native: bool,
@@ -299,6 +305,9 @@ impl JavaMethod {
     }
     pub fn is_default(&self) -> bool {
         self.is_default
+    }
+    pub fn is_abstract(&self) -> bool {
+        self.is_abstract
     }
     pub fn is_local_lambda_helper(&self) -> bool {
         self.name.starts_with("<lambda:")

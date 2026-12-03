@@ -356,6 +356,7 @@ impl JavaProgram {
                         is_static: false,
                         is_constructor: true,
                         is_default: false,
+                        is_abstract: false,
                         is_public: class.is_public,
                         is_private: false,
                         is_native: false,

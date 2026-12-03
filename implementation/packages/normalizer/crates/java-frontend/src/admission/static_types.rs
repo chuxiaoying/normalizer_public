@@ -674,8 +674,12 @@ impl Admission<'_> {
             let (key, member) = self
                 .exact_method(Some(receiver), method, args, scope)
                 .or_else(|| super::named_method_for_arity(class, method, args.len()))
-                .filter(|(_, member)| {
-                    !member.is_static() && super::instance_member_visible(self.class, class, member)
+                .or_else(|| super::inherited_instance_method(self.program, self.class, class, method, args.len())
+                    .map(|(_, key, member)| (key, member)))
+                .filter(|(key, member)| {
+                    !member.is_static() && key.rsplit_once('.')
+                        .and_then(|(owner, _)| self.program.find_class(owner))
+                        .is_some_and(|owner| super::instance_member_visible(self.class, owner, member))
                 })
                 .ok_or_else(unresolved)?;
             let binding = super::CallSiteBinding {
@@ -862,6 +866,15 @@ impl Admission<'_> {
                 {
                     return super::generic_product::same_instantiation(self.program, &left, &right)
                         .then_some(left);
+                }
+                if let (JavaType::Class(left_name), JavaType::Class(right_name)) = (&left, &right) {
+                    if let (Some(left), Some(right)) =
+                        (self.program.find_class(left_name), self.program.find_class(right_name))
+                    {
+                        if let Some(common) = super::common_source_class(self.program, left, right) {
+                            return Some(JavaType::Class(common.full_name()));
+                        }
+                    }
                 }
                 (left == right
                     && matches!(left, JavaType::Class(_) | JavaType::Platform(_) | JavaType::Array(_)))
@@ -1563,6 +1576,12 @@ impl Admission<'_> {
                     return Err(self.diagnostic(
                         "NORM-SOURCE-TYPE",
                         "a source interface cannot be instantiated",
+                    ));
+                }
+                if source.is_some_and(JavaClass::is_abstract) {
+                    return Err(self.diagnostic(
+                        "NORM-SOURCE-TYPE",
+                        "an abstract source class cannot be instantiated",
                     ));
                 }
                 if let Some(class) = source.filter(|class| {

@@ -3523,6 +3523,39 @@ fn default_overload_argument_can_initialize_a_blank_final_local() {
 }
 
 #[test]
+fn lambda_dispatch_uses_the_concrete_types_of_an_abstract_capture() {
+    let lowered = lower(
+        "interface Pricing { int total(int units); }
+         abstract class Tariff { abstract int quote(int units); }
+         abstract class Standard extends Tariff {}
+         class Retail extends Standard { int quote(int units) { return units + 2; } }
+         class Wholesale extends Standard { int quote(int units) { return units - 5; } }
+         class Entry {
+             static int run(boolean retail, int units) {
+                 Standard tariff = retail ? new Retail() : new Wholesale();
+                 Pricing pricing = quantity -> tariff.quote(quantity);
+                 return pricing.total(units);
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected to acquire the concrete receiver before invoking the closure");
+    };
+    let [Action::Let { name, value: Node::If { .. } },
+         Action::Return { value: Node::Invoke { function, args } }] = steps.as_slice() else {
+        panic!("expected a conditional allocation and the linked call");
+    };
+    assert!(matches!(args.as_slice(), [Node::Var { name: units }, Node::Var { name: receiver }]
+        if units == "units" && receiver == name));
+    let Node::InvokeVirtual { targets, receiver, args, .. } = &lowered.functions[function].body else {
+        panic!("expected dispatch through the acquired base-class reference");
+    };
+    assert_eq!(targets.keys().map(String::as_str).collect::<Vec<_>>(), ["Retail", "Wholesale"]);
+    assert!(matches!(receiver.as_ref(), Node::Var { name } if name == "tariff"));
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "quantity"));
+}
+
+#[test]
 fn bound_method_reference_keeps_the_generic_product_receiver_and_its_method_body() {
     let lowered = lower(
         "interface Pricing { int total(int value); }

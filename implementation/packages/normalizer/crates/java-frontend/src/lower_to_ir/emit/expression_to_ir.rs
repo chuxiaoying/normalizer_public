@@ -796,6 +796,10 @@ impl<'a> Lowering<'a> {
                     && matches!(yes_type, Domain::Object(_) | Domain::Boxed(_) | Domain::GenericTextProduct(_))
                 {
                     yes_type
+                } else if let (Domain::Object(left), Domain::Object(right)) = (yes_type, no_type) {
+                    let classes = self.program.classes();
+                    let common = crate::admission::common_source_class(self.program, &classes[left], &classes[right])?;
+                    Domain::Object(classes.iter().position(|class| std::ptr::eq(class, common))?)
                 } else if yes_type.primitive_operand() == no_type.primitive_operand() {
                     yes_type.primitive_operand()
                 } else if matches!(

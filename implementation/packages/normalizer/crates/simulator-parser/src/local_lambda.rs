@@ -10,6 +10,19 @@ type Callables = BTreeMap<String, Callable>;
 type SourceMembers = BTreeMap<(String, String, usize), SourceSignature>;
 type LocalInterfaces = BTreeMap<String, LocalInterface>;
 
+struct InstanceMembers {
+    declared: SourceMembers,
+    parents: BTreeMap<String, String>,
+}
+
+impl InstanceMembers {
+    fn member(&self, owner: &str, name: &str, arity: usize) -> Option<&SourceSignature> {
+        std::iter::successors(Some(owner), |owner| self.parents.get(*owner).map(String::as_str))
+            .take(self.parents.len() + 1)
+            .find_map(|owner| self.declared.get(&(owner.into(), name.into(), arity)))
+    }
+}
+
 struct LocalInterface {
     sam: JavaMethod,
     defaults: BTreeSet<(String, usize)>,
@@ -95,17 +108,20 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
             }))
         })
         .collect();
-    let mut source_members = SourceMembers::new();
+    let mut source_members = InstanceMembers {
+        declared: SourceMembers::new(),
+        parents: program.classes.iter().filter_map(|class| {
+            Some((class.full_name(), class.supertype.clone()?))
+        }).collect(),
+    };
     let mut static_members = SourceMembers::new();
-    for class in program.classes.iter().filter(|class| {
-        !class.is_interface && class.supertype.is_none()
-    }) {
+    for class in program.classes.iter().filter(|class| !class.is_interface) {
         for method in &class.methods {
             if method.is_private
-                || (method.is_static && !class.type_parameters.is_empty())
+                || (method.is_static && (!class.type_parameters.is_empty() || class.supertype.is_some()))
                 || method.is_native
                 || method.is_constructor
-                || method.body.is_none()
+                || (method.body.is_none() && !method.is_abstract)
                 || !method.throws.is_empty()
                 || !scalar(&method.return_type)
                 || !method.params.iter().all(|(ty, _)| scalar(ty))
@@ -124,7 +140,7 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
                 let members = if method.is_static {
                     &mut static_members
                 } else {
-                    &mut source_members
+                    &mut source_members.declared
                 };
                 members.insert(
                     (class.full_name(), method.name.clone(), method.params.len()),
@@ -168,7 +184,7 @@ fn lower(
     body: &mut Vec<JavaStatement>,
     parameters: &[(JavaType, String)],
     interfaces: &LocalInterfaces,
-    source_members: &SourceMembers,
+    source_members: &InstanceMembers,
     static_members: &SourceMembers,
     caller_package: &str,
     class_binding: impl Fn(&str) -> bool,
@@ -297,7 +313,7 @@ struct ClosureScope {
 
 struct ClosureLinker<'a, F> {
     interfaces: &'a LocalInterfaces,
-    source_members: &'a SourceMembers,
+    source_members: &'a InstanceMembers,
     static_members: &'a SourceMembers,
     caller_package: &'a str,
     class_binding: F,
@@ -357,7 +373,7 @@ fn link_block(
             };
             let member_signature = linker
                 .source_members
-                .get(&(owner.clone(), member.clone(), sam.params.len()))
+                .member(owner, member, sam.params.len())
                 .ok_or_else(|| {
                     error("method reference needs a unique closed instance declaration")
                 })?;
@@ -605,6 +621,7 @@ fn make_helper(
     method.is_static = true;
     method.is_public = false;
     method.is_private = true;
+    method.is_abstract = false;
     method.body = Some(body);
     method
 }
@@ -784,7 +801,7 @@ fn check_reference_body(
     receiver_bindings: &Names,
     known: &BTreeMap<String, JavaType>,
     result: &JavaType,
-    members: &SourceMembers,
+    members: &InstanceMembers,
     caller_package: &str,
 ) -> Result<(), String> {
     let JavaExpr::MethodCall {
@@ -808,7 +825,7 @@ fn check_reference_body(
             "lambda receiver must be an initialized source-class binding",
         ));
     };
-    let Some(member) = members.get(&(owner.clone(), method.clone(), args.len())) else {
+    let Some(member) = members.member(owner, method, args.len()) else {
         return Err(error(
             "lambda receiver call needs a unique closed instance declaration",
         ));

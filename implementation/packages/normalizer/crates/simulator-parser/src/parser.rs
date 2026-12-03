@@ -652,6 +652,10 @@ impl<'a> Parser<'a> {
             self.take_class_kind()?
                 .ok_or_else(|| self.err("expected class or interface declaration"))?
         };
+        let is_abstract = seen.contains("abstract");
+        if is_abstract && (is_record || is_enum || seen.contains("final")) {
+            return Err(self.err("[JAVA-TYPE-MODIFIER] an abstract type cannot be final, a record or an enum"));
+        }
 
         let simple_name = self.parse_type_declaration_name(None)?;
 
@@ -673,6 +677,7 @@ impl<'a> Parser<'a> {
             package: package.to_owned(),
             is_public: seen.contains("public"),
             is_final: is_enum || seen.contains("final"),
+            is_abstract,
             imports: self.imports.clone(),
             has_unbound_imports: !self.unbound_imports.is_empty(),
             simple_name,
@@ -760,6 +765,7 @@ impl<'a> Parser<'a> {
                 is_static: false,
                 is_constructor: true,
                 is_default: false,
+                is_abstract: false,
                 is_public: class.is_public,
                 is_private: false,
                 is_native: false,
@@ -950,6 +956,7 @@ fn parse_class_body(
         let mut is_final = false;
         let mut is_native = false;
         let mut is_default = false;
+        let mut is_abstract = false;
         let mut nonpublic_at = None;
         let mut is_public = false;
         let mut is_private = false;
@@ -982,8 +989,15 @@ fn parse_class_body(
                 is_default = true;
                 continue;
             }
-            if p.eat_keyword("abstract") || p.eat_keyword("strictfp") || p.eat_keyword("transient")
-            {
+            if p.eat_keyword("abstract") {
+                if is_abstract {
+                    return Err(p.err("[JAVA-ABSTRACT-METHOD] duplicate abstract modifier"));
+                }
+                is_abstract = true;
+                native_modifier_conflict = true;
+                continue;
+            }
+            if p.eat_keyword("strictfp") || p.eat_keyword("transient") {
                 native_modifier_conflict = true;
                 continue;
             }
@@ -1020,6 +1034,9 @@ fn parse_class_body(
             p.take_class_kind()?
         };
         if let Some(nested_is_interface) = nested_is_interface {
+            if is_abstract && (is_final || nested_is_record || nested_is_enum) {
+                return Err(p.err("[JAVA-TYPE-MODIFIER] an abstract type cannot be final, a record or an enum"));
+            }
             if is_default {
                 return Err(p.err(
                     "[JAVA-DECLARATION-DEFAULT] only instance interface methods may be default",
@@ -1049,6 +1066,7 @@ fn parse_class_body(
                 package: class.package.clone(),
                 is_public,
                 is_final: is_final || nested_is_enum,
+                is_abstract,
                 imports: class.imports.clone(),
                 has_unbound_imports: class.has_unbound_imports,
                 simple_name: format!("{}.{}", class.simple_name, nested_simple),
@@ -1200,6 +1218,7 @@ fn parse_class_body(
                     is_static: false,
                     is_constructor: true,
                     is_default: false,
+                    is_abstract: false,
                     is_public,
                     is_private,
                     is_native: false,
@@ -1294,6 +1313,11 @@ fn parse_class_body(
             if is_default && body.is_none() {
                 return Err(p.err("[JAVA-DECLARATION-DEFAULT] default method requires a body"));
             }
+            if is_abstract && ((!class.is_abstract && !class.is_interface)
+                || is_static || is_private || is_final || is_default || body.is_some())
+            {
+                return Err(p.err("[JAVA-ABSTRACT-METHOD] an abstract method needs an abstract owner and cannot have a body"));
+            }
             class.methods.push(JavaMethod {
                 type_parameters,
                 throws,
@@ -1305,6 +1329,7 @@ fn parse_class_body(
                 is_static,
                 is_constructor: false,
                 is_default,
+                is_abstract,
                 is_public,
                 is_private,
                 is_native,
@@ -1319,6 +1344,9 @@ fn parse_class_body(
             }
             if is_default {
                 return Err(p.err("[JAVA-DECLARATION-DEFAULT] field cannot be default"));
+            }
+            if is_abstract {
+                return Err(p.err("[JAVA-FIELD-MODIFIER] a field cannot be abstract"));
             }
             if is_native {
                 return Err(p.err("[JAVA-NATIVE-DECLARATION] field cannot be native"));

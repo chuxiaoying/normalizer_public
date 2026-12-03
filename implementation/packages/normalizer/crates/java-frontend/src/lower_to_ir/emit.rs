@@ -1054,8 +1054,10 @@ impl<'a> Lowering<'a> {
         let (declared, source_key, signature) = if let Some(key) = selected {
             // The key is derived from this very name and arity, so the
             // selected method always matches the call site.
-            let method = crate::admission::method_for_key(lexical, &key)?;
-            (lexical, key, method)
+            let (owner, _) = key.rsplit_once('.')?;
+            let owner = self.program.find_class(owner)?;
+            let method = crate::admission::method_for_key(owner, &key)?;
+            (owner, key, method)
         } else {
             crate::admission::named_method_for_arity(lexical, name, args.len())
                 .map(|(key, method)| (lexical, key, method))
@@ -1213,10 +1215,11 @@ impl<'a> Lowering<'a> {
     ) -> Option<(Domain, Node)> {
         let declared = self.program.classes().get(layout)?;
         let candidates = self.program.classes().iter().enumerate().filter(|(_, class)| {
-            crate::admission::source_class_chain(self.program, class)
-                .any(|ancestor| std::ptr::eq(ancestor, declared))
+            !class.is_abstract()
+                && crate::admission::source_class_chain(self.program, class)
+                    .any(|ancestor| std::ptr::eq(ancestor, declared))
         });
-        if candidates.clone().nth(1).is_none() {
+        if !declared.is_abstract() && candidates.clone().nth(1).is_none() {
             return self.local_call_bound(
                 ReceiverLayout::Object(layout),
                 receiver,
@@ -1226,8 +1229,17 @@ impl<'a> Lowering<'a> {
                 selected.map(str::to_owned),
             );
         }
-        let (_, signature) =
-            crate::admission::method_for_call(declared, member, args.len(), selected)?;
+        let (declaring, signature) = if let Some(key) = selected {
+            let (owner, _) = key.rsplit_once('.')?;
+            let owner = self.program.find_class(owner)?;
+            (owner, crate::admission::method_for_key(owner, key)?)
+        } else {
+            crate::admission::named_method_for_arity(declared, member, args.len())
+                .map(|(_, signature)| (declared, signature))
+                .or_else(|| crate::admission::inherited_instance_method(
+                    self.program, self.owner, declared, member, args.len(),
+                ).map(|(owner, _, signature)| (owner, signature)))?
+        };
         let args = args
             .iter()
             .zip(signature.params())
@@ -1235,7 +1247,7 @@ impl<'a> Lowering<'a> {
                 self.destination_expression(
                     arg,
                     scope,
-                    self.formal_domain(declared, signature, ty, name)?,
+                    self.formal_domain(declaring, signature, ty, name)?,
                 )
             })
             .collect::<Option<Vec<_>>>()?;
@@ -1243,7 +1255,7 @@ impl<'a> Lowering<'a> {
         let returns = self.local_domain(signature.return_type())?;
         for (index, actual) in candidates {
             let target =
-                crate::admission::selected_class_method(self.program, actual, declared, signature)?;
+                crate::admission::selected_class_method(self.program, actual, declaring, signature)?;
             let (function, actual_return) =
                 self.lower_receiver_callable(ReceiverLayout::Object(index), &target)?;
             if actual_return != returns {
@@ -1515,7 +1527,7 @@ impl<'a> Lowering<'a> {
         }
         let fields = crate::admission::source_fields(self.program, owner)
             .map(|(declaration, field)| {
-                let domain = self.field_domain(declaration, field)?;
+                let domain = self.instance_field_domain(declaration, field)?;
                 let default = match domain {
                     Domain::Integer | Domain::NativeDecimal => b::lit_int(0),
                     Domain::Bool => b::lit_bool(false),
@@ -1796,10 +1808,8 @@ impl<'a> Lowering<'a> {
         self.field_domain(class, field).or_else(|| {
             // Access crosses an already acquired object, not a static
             // initializer or a new allocation of the declared field type.
-            self.local_domain(field.java_type()).filter(|domain| {
-                matches!(domain, Domain::Object(index)
-                    if self.program.classes()[*index].supertype().is_none())
-            })
+            self.local_domain(field.java_type())
+                .filter(|domain| matches!(domain, Domain::Object(_)))
         })
     }
 

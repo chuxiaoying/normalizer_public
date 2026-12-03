@@ -1088,6 +1088,14 @@ pub(crate) fn source_class_chain<'a>(
     .take(program.classes().len())
 }
 
+pub(crate) fn common_source_class<'a>(
+    program: &'a JavaProgram, left: &'a JavaClass, right: &'a JavaClass,
+) -> Option<&'a JavaClass> {
+    source_class_chain(program, left).find(|owner| {
+        source_class_chain(program, right).any(|other| std::ptr::eq(*owner, other))
+    })
+}
+
 pub(crate) fn source_fields<'a>(
     program: &'a JavaProgram,
     class: &'a JavaClass,
@@ -1384,13 +1392,12 @@ pub(crate) fn interface_super_qualifier(target: &E) -> Option<&str> {
     Some(owner)
 }
 
-/// Select a source superclass body before entering the runtime call frame.
-pub(crate) fn class_super_method<'a>(
+fn superclass_method_declaration<'a>(
     program: &'a JavaProgram,
     caller: &'a JavaClass,
     member: &str,
     arity: usize,
-) -> Option<(String, &'a JavaMethod)> {
+) -> Option<(&'a JavaClass, String, &'a JavaMethod)> {
     let mut parents = source_class_chain(program, caller).skip(1);
     let matches_call = |method: &JavaMethod| {
         !method.is_constructor() && method.name() == member && method.arity() == arity
@@ -1398,7 +1405,6 @@ pub(crate) fn class_super_method<'a>(
     let owner = parents.find(|owner| owner.methods().iter().any(matches_call))?;
     let (key, method) = named_method_for_arity(owner, member, arity)?;
     if method.is_static()
-        || method.body().is_none()
         || !instance_member_visible(caller, owner, method)
         || parents.any(|ancestor| {
             ancestor.methods().iter().any(|candidate| {
@@ -1411,7 +1417,18 @@ pub(crate) fn class_super_method<'a>(
     {
         return None;
     }
-    Some((key, method))
+    Some((owner, key, method))
+}
+
+/// Select a source superclass body before entering the runtime call frame.
+pub(crate) fn class_super_method<'a>(
+    program: &'a JavaProgram,
+    caller: &'a JavaClass,
+    member: &str,
+    arity: usize,
+) -> Option<(String, &'a JavaMethod)> {
+    let (_, key, method) = superclass_method_declaration(program, caller, member, arity)?;
+    method.body().is_some().then_some((key, method))
 }
 
 pub(crate) fn selected_class_method(
@@ -1456,10 +1473,10 @@ pub(crate) fn inherited_instance_method<'a>(
     }) {
         return None;
     }
-    let (key, method) = class_super_method(program, class, name, arity)?;
-    let (owner, _) = key.rsplit_once('.')?;
-    let owner = program.find_class(owner)?;
-    (!method.is_private() && instance_member_visible(caller, owner, method))
+    let (owner, key, method) = superclass_method_declaration(program, class, name, arity)?;
+    (!method.is_private()
+        && (method.body().is_some() || method.is_abstract())
+        && instance_member_visible(caller, owner, method))
         .then_some((owner, key, method))
 }
 
@@ -1557,6 +1574,21 @@ fn same_parameters(left: &JavaMethod, right: &JavaMethod) -> bool {
         .iter()
         .map(|(ty, _)| ty)
         .eq(right.params().iter().map(|(ty, _)| ty))
+}
+
+fn has_concrete_class_implementations(program: &JavaProgram, class: &JavaClass) -> bool {
+    class.is_abstract() || class.is_interface()
+        || source_class_chain(program, class).all(|declaring| {
+            declaring.methods().iter().filter(|method| method.is_abstract()).all(|signature| {
+                selected_class_method(program, class, declaring, signature)
+                    .and_then(|key| {
+                        let (owner, _) = key.rsplit_once('.')?;
+                        method_for_key(program.find_class(owner)?, &key)
+                    })
+                    .is_some_and(|method| !method.is_abstract()
+                        && method.return_type() == signature.return_type())
+            })
+        })
 }
 
 /// Validate every supplied method, including unused helpers.
@@ -1676,6 +1708,9 @@ pub(crate) fn validate_with_receiver(
         {
             return Err(error("NORM-CLASS-SHAPE", &name));
         }
+        if !has_concrete_class_implementations(program, c) {
+            return Err(error("NORM-MISSING-BODY", &name));
+        }
         let generic_product = generic_product::prove(c).is_some();
         for (index, m) in c.methods().iter().enumerate() {
             if generic_product && m.is_constructor() {
@@ -1725,7 +1760,7 @@ pub(crate) fn validate_with_receiver(
                     nullable_entry_parameters.insert(parameter.clone());
                 }
             }
-            if m.body().is_none() && !m.is_native() {
+            if m.body().is_none() && !m.is_native() && !m.is_abstract() {
                 return Err(error("NORM-MISSING-BODY", &id));
             }
         }
@@ -1744,8 +1779,7 @@ pub(crate) fn validate_with_receiver(
     for (id, &(owner, m, shadows_source_type)) in &methods {
         let mut calls = Vec::new();
         let Some(body) = m.body() else {
-            // A valid native declaration contributes no executable body.
-            // An actual call still reaches the kernel's out-of-source Panic.
+            // Native and abstract declarations have signatures but no body.
             graph.insert(id.clone(), Vec::new());
             continue;
         };
@@ -1835,7 +1869,7 @@ pub(crate) fn validate_with_receiver(
                     (owner.full_name(), member)
                 }
                 SourceCall::Method {
-                    owner,
+                    owner: receiver_name,
                     member,
                     site,
                 } => {
@@ -1848,18 +1882,22 @@ pub(crate) fn validate_with_receiver(
                         if implicit_record_accessor(class, &member, arity) {
                             continue;
                         }
-                        if let Some((key, _)) = named_method_for_arity(class, &member, arity)
+                        if let Some((key, method)) = named_method_for_arity(class, &member, arity)
+                            .or_else(|| inherited_instance_method(program, owner, class, &member, arity)
+                                .map(|(_, key, method)| (key, method)))
                             .filter(|(_, method)| {
                                 !method.is_static()
-                                    && method.body().is_some()
+                                    && (method.body().is_some() || method.is_abstract())
                                     && !method.is_constructor()
                             })
                         {
-                            targets.push(key);
+                            if !method.is_abstract() {
+                                targets.push(key);
+                            }
                             continue;
                         }
                     }
-                    (owner, member)
+                    (receiver_name, member)
                 }
                 SourceCall::FreshReceiver {
                     owner: name,
