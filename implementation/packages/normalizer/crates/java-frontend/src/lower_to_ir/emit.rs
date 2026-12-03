@@ -1173,6 +1173,7 @@ impl<'a> Lowering<'a> {
             return None;
         }
         let mut targets = BTreeMap::new();
+        let mut final_targets = BTreeSet::new();
         for (idx, owner) in self.program.classes().iter().enumerate() {
             if owner.is_interface()
                 || !crate::admission::implements_specialization(self.program, owner, &contract)
@@ -1191,12 +1192,17 @@ impl<'a> Lowering<'a> {
                 (expected, actual) if expected == actual => {}
                 _ => return None,
             }
-            targets.insert(owner.full_name(), entry);
+            let nominal = owner.full_name();
+            if owner.is_final() {
+                final_targets.insert(nominal.clone());
+            }
+            targets.insert(nominal, entry);
         }
         Some((
             returns,
             Node::InvokeVirtual {
                 targets,
+                final_targets,
                 receiver: Box::new(receiver),
                 args,
                 returns: returns.ty(),
@@ -1252,6 +1258,7 @@ impl<'a> Lowering<'a> {
             })
             .collect::<Option<Vec<_>>>()?;
         let mut targets = BTreeMap::new();
+        let mut final_targets = BTreeSet::new();
         let returns = self.local_domain(signature.return_type())?;
         for (index, actual) in candidates {
             let target =
@@ -1261,12 +1268,17 @@ impl<'a> Lowering<'a> {
             if actual_return != returns {
                 return None;
             }
-            targets.insert(actual.full_name(), function);
+            let nominal = actual.full_name();
+            if actual.is_final() {
+                final_targets.insert(nominal.clone());
+            }
+            targets.insert(nominal, function);
         }
         Some((
             returns,
             Node::InvokeVirtual {
                 targets,
+                final_targets,
                 receiver: Box::new(receiver),
                 args,
                 returns: returns.ty(),

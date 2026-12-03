@@ -1610,6 +1610,11 @@ pub(crate) fn validate_with_receiver(
             return Err(error("NORM-DUPLICATE-CLASS", &name));
         }
     }
+    for class in program.classes() {
+        if class.supertype().and_then(|parent| program.find_class(parent)).is_some_and(JavaClass::is_final) {
+            return Err(error("NORM-SOURCE-TYPE", &format!("{} cannot extend a final class", class.full_name())));
+        }
+    }
     let exceptions = source_exceptions(program)?;
     let mut static_constants = static_constants::StaticConstants::default();
     let layouts = source_layouts(program, receiver, &mut static_constants, &exceptions)?;

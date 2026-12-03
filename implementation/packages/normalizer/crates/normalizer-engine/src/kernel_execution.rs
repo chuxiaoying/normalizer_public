@@ -2153,6 +2153,7 @@ impl<'a> Engine<'a> {
             }
             Node::InvokeVirtual {
                 targets,
+                final_targets,
                 receiver,
                 args,
                 returns,
@@ -2175,6 +2176,10 @@ impl<'a> Engine<'a> {
                     let nominal =
                         self.source_objects
                             .dispatch_owner(&reference)
+                            // Finality proves the method target for an already
+                            // acquired typed reference, including a borrowed one.
+                            .or_else(|| self.source_objects.nominal_owner(&reference)
+                                .filter(|owner| final_targets.contains(*owner)))
                             .ok_or_else(|| {
                                 fail("virtual dispatch needs a closed acquired implementation")
                             })?;

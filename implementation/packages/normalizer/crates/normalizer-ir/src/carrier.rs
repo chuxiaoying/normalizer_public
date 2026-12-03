@@ -533,6 +533,9 @@ pub enum Node {
     },
     InvokeVirtual {
         targets: BTreeMap<String, String>,
+        /// Compiler-proved target types that cannot have runtime subtypes.
+        #[serde(skip)]
+        final_targets: BTreeSet<String>,
         receiver: Box<Node>,
         args: Vec<Node>,
         #[serde(deserialize_with = "read_action_return")]
