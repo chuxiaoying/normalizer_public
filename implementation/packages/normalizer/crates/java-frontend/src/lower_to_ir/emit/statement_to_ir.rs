@@ -1033,6 +1033,9 @@ impl Lowering<'_> {
                                 (Domain::Text | Domain::NullableText, J::Lit(JavaLit::Str(s))) => {
                                     text_labels.push(b::lit_str(s).admit(Ty::Text))
                                 }
+                                (Domain::Text | Domain::NullableText, J::Lit(JavaLit::Null)) => {
+                                    text_labels.push(b::lit_null().admit(Ty::Text))
+                                }
                                 (
                                     Domain::Text | Domain::NullableText,
                                     J::Lit(JavaLit::StrUnits(s)),

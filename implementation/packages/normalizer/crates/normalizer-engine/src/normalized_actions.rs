@@ -666,7 +666,9 @@ impl Engine<'_> {
             "dispatch requires an exact integer or native text selector",
         )?;
         let selector = value.scalar()?;
-        if ty == Ty::Text {
+        if ty == Ty::Text && !groups.iter().any(|group| {
+            group.text_labels.iter().any(|label| label.value.is_null())
+        }) {
             let nonnull = matches!(selector.as_sym_var(),
                 Some(SymVarOrigin::Parameter {primitive_type,..} | SymVarOrigin::External {primitive_type,..}
                     | SymVarOrigin::Temporal {primitive_type,..}) if primitive_type=="text");

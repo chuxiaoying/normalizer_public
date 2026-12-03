@@ -2334,7 +2334,7 @@ impl Admission<'_> {
                     }
                     for (labels, body) in cases {
                         for label in labels {
-                            let text_label = matches!(label, E::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_)));
+                            let text_label = matches!(label, E::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_) | JavaLit::Null));
                             if text != text_label {
                                 return Err(self.diagnostic("NORM-SOURCE-TYPE",
                                     "switch case type does not match its selector"));

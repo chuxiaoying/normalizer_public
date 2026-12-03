@@ -2703,6 +2703,30 @@ fn counted_header_binds_each_initializer_before_the_next_one() {
 }
 
 #[test]
+fn switch_null_label_reaches_dispatch_with_the_original_text_selector() {
+    let lowered = lower(
+        "import normalizer.intrinsics.N;
+         class Entry {
+             static int run(@N.Nullable String mode) {
+                 return switch (mode) {
+                     case null -> -1;
+                     default -> 0;
+                 };
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the native reference dispatch");
+    };
+    let [Action::Dispatch { selector: Node::Var { name }, groups }] = steps.as_slice() else {
+        panic!("expected a single dispatch on the acquired selector");
+    };
+    assert_eq!(name, "mode");
+    assert!(matches!(groups[0].text_labels.as_slice(), [label] if label.value.is_null()));
+    assert!(groups[1].fallback);
+}
+
+#[test]
 fn colon_switch_value_dispatch_keeps_the_prefix_before_the_next_yield() {
     let lowered = lower(
         "class Entry {

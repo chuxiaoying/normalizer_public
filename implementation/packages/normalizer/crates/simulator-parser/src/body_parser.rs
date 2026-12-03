@@ -304,7 +304,7 @@ impl<'a> Parser<'a> {
         self.require_delimiter(b'{', "expected switch body")?;
         let mut cases = Vec::new();
         let mut seen = std::collections::BTreeSet::new();
-        let mut seen_text = std::collections::BTreeSet::new();
+        let mut seen_reference = std::collections::BTreeSet::new();
         let mut default = None;
         let mut rule_style = None;
         let mut continues = Vec::new();
@@ -313,10 +313,13 @@ impl<'a> Parser<'a> {
             let labels = if self.eat_keyword("case") {
                 let mut group = Vec::new();
                 loop {
-                    group.push(self.parse_switch_label(&mut seen, &mut seen_text)?);
+                    group.push(self.parse_switch_label(&mut seen, &mut seen_reference)?);
                     if !self.eat_char(b',') {
                         break;
                     }
+                }
+                if group.len() > 1 && group.iter().any(|label| matches!(label, JavaExpr::Lit(JavaLit::Null))) {
+                    return Err(self.err("[JAVA-SWITCH] null cannot share a case group with constant labels"));
                 }
                 Some(group)
             } else if self.eat_keyword("default") {
@@ -397,16 +400,17 @@ impl<'a> Parser<'a> {
     fn parse_switch_label(
         &mut self,
         seen: &mut std::collections::BTreeSet<i32>,
-        seen_text: &mut std::collections::BTreeSet<Vec<u16>>,
+        seen_reference: &mut std::collections::BTreeSet<Option<Vec<u16>>>,
     ) -> Result<JavaExpr, ParseError> {
         let expression = self.parse_expression()?;
-        let text_units = match &expression {
-            JavaExpr::Lit(JavaLit::Str(text)) => Some(text.encode_utf16().collect()),
-            JavaExpr::Lit(JavaLit::StrUnits(units)) => Some(units.clone()),
+        let reference = match &expression {
+            JavaExpr::Lit(JavaLit::Str(text)) => Some(Some(text.encode_utf16().collect())),
+            JavaExpr::Lit(JavaLit::StrUnits(units)) => Some(Some(units.clone())),
+            JavaExpr::Lit(JavaLit::Null) => Some(None),
             _ => None,
         };
-        if let Some(units) = text_units {
-            if !seen_text.insert(units) {
+        if let Some(reference) = reference {
+            if !seen_reference.insert(reference) {
                 return Err(self.err("[JAVA-SWITCH] duplicate case label"));
             }
             Ok(expression)
