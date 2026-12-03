@@ -2635,6 +2635,29 @@ fn counted_header_binds_each_initializer_before_the_next_one() {
 }
 
 #[test]
+fn switch_constant_integer_quotient_supplies_the_truncated_dispatch_label() {
+    let lowered = lower(
+        "class Entry {
+             static int run(int selector) {
+                 return switch (selector) {
+                     case -7 / 2 -> 6;
+                     default -> 1;
+                 };
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original switch dispatch");
+    };
+    let [Action::Dispatch { selector: Node::Var { name }, groups }] = steps.as_slice() else {
+        panic!("expected dispatch on the source selector");
+    };
+    assert_eq!(name, "selector");
+    assert_eq!(groups[0].labels, [-3]);
+    assert!(groups[1].fallback);
+}
+
+#[test]
 fn a_counted_loop_preserves_its_full_header_bound_and_original_break() {
     let lowered = lower(
         "class Entry {

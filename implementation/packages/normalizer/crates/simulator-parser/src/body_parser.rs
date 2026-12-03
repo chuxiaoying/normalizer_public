@@ -399,7 +399,7 @@ impl<'a> Parser<'a> {
     // and exact business integer operations agree at every subterm.
     // Out-of-range subterms are not treated as different case labels.
     fn fold_int_switch_label(expression: &JavaExpr) -> Option<i32> {
-        use JavaBinOp::{Add, Mul, Sub};
+        use JavaBinOp::{Add, Div, Mul, Sub};
         match expression {
             JavaExpr::Lit(JavaLit::Int(value)) => Some(*value),
             JavaExpr::Lit(JavaLit::Char(value)) => Some(i32::from(*value)),
@@ -414,6 +414,7 @@ impl<'a> Parser<'a> {
                     Add => left.checked_add(right),
                     Sub => left.checked_sub(right),
                     Mul => left.checked_mul(right),
+                    Div => left.checked_div(right),
                     _ => None,
                 }
             }
