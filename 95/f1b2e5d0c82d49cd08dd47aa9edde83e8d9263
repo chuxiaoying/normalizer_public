@@ -1,0 +1,23 @@
+implementation/tools/frontend/standalone.mjs
+  s_bf25257a817dfa::t_4aab04d332583e 361,389,395-397,399-400
+  s_bf25257a817dfa::t_59a9bf5a1a7a89 344-360,362-379,382-388,392,398,557-560
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_bf25257a817dfa::t_713dc094e9ca6c 370-377
+  s_bf25257a817dfa::t_5efaa512425d61 340-369
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "95f1b2e5d0c82d49cd08dd47aa9edde83e8d9263",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
