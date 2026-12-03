@@ -1,0 +1,21 @@
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/a-reset-on-the-other-path-does-not-invalidate-the-acquired-fold/case.yaml
+  s_85b97adf1e602f::t_2979e3142042cd 13-14
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  s_85b97adf1e602f::t_a52c4b993b2c22 396-403,407,414,416-419
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6a8e0dec0f2b766cdc64224610fa633f844f5407",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
