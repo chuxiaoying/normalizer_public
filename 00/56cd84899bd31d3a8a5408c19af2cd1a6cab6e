@@ -1,0 +1,19 @@
+implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs
+  s_bf25257a817dfa::t_5821b5d8b4e99c 277-291,312-313
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0056cd84899bd31d3a8a5408c19af2cd1a6cab6e",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
