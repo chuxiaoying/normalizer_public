@@ -1035,6 +1035,35 @@ impl<'a> Engine<'a> {
         Ok(value)
     }
 
+    fn read_acquired_record_field(
+        &mut self,
+        acquired: Value,
+        name: &str,
+        path: Expr,
+    ) -> Result<Value> {
+        fn is_source_reference(value: &Expr) -> bool {
+            value.as_heap_ref().is_some()
+                || value.as_total_case_when().is_some_and(|(arms, fallback)| {
+                    is_source_reference(fallback)
+                        && arms.iter().all(|(_, value)| is_source_reference(value))
+                })
+        }
+
+        if let Value::Term(Ty::Record(fields), reference) = &acquired {
+            if is_source_reference(reference) {
+                let ty = fields.get(name).ok_or_else(|| fail("unknown record field"))?;
+                let receiver = Value::Term(Ty::Ref, reference.clone());
+                let choices = self.executable_object_accesses(receiver, path)?;
+                let reads = choices.iter().map(|(guard, reference)| (guard, reference, name));
+                let value = self.read_source_field_choices(reads, ty, || {
+                    fail("source field does not match the selected record layout")
+                })?;
+                return Ok(Value::Term(ty.clone(), value));
+            }
+        }
+        self.read_checked_field(acquired, name)
+    }
+
     fn read_checked_field(&self, acquired: Value, name: &str) -> Result<Value> {
         if let Value::Term(Ty::Record(fields), expr) = &acquired {
             if let Some((arms, fallback)) = expr.as_total_case_when() {
@@ -1824,7 +1853,7 @@ impl<'a> Engine<'a> {
                 if acquired.ty() == Ty::Ref {
                     self.read_data_field(acquired, name, active, None)
                 } else {
-                    self.read_checked_field(acquired, name)
+                    self.read_acquired_record_field(acquired, name, active)
                 }
             }
             Node::FieldWithDefault {

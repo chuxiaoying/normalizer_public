@@ -219,10 +219,25 @@ impl Engine<'_> {
             { normalizer_feedback::expect_condition((context.parameter_type(name) == Some(format!("{nominal}[]").as_str())), true, "unobserved condition R382"); normalizer_feedback::expect_condition((b::path_implies(&path, &b::not(null.clone()))), true, "unobserved condition R384"); !self.source_array_may_have_writes(name, &path) },
             "choice requires its unchanged non-null typed array",
         ).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/member_choice.rs:169:1", None, None));
-        let reference = env
+        let fallback = env
             .get(empty)
-            .ok_or_else(|| fail("unbound record fallback"))?
-            .scalar()?;
+            .ok_or_else(|| fail("unbound record fallback"))?;
+        let reference = fallback.scalar()?;
+        let empty_candidates = b::eq(b::lit_int(0), source_arrays::borrowed_array_length(name));
+        if b::path_implies(&path, &empty_candidates) {
+            let references = self.local_object_choices(fallback.clone(), path)?;
+            need(
+                references.iter().all(|(_, reference)| {
+                    self.source_objects.nominal_owner(reference) == Some(nominal)
+                }),
+                "choice fallback does not match the non-null declared element type",
+            )?;
+            env.insert(
+                binding.into(),
+                Value::Term(Ty::Record(layout.clone().into()), reference),
+            );
+            return Ok(());
+        }
         let (owner, fallback) = self
             .source_objects
             .borrowed_parameter(&reference)
