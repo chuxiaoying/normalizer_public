@@ -3264,6 +3264,41 @@ fn acquired_loop_start_keeps_one_linked_invocation_in_setup() {
 }
 
 #[test]
+fn forward_counter_write_keeps_the_branch_and_native_update() {
+    let lowered = lower(
+        "class Entry {
+             static int run(boolean skip) {
+                 int total = 0;
+                 for (int i = 0; i < 4; i++) {
+                     total += i;
+                     if (i == 0) { if (skip) i = 1; }
+                 }
+                 return total;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source entry frame");
+    };
+    let [_, Action::ClosedInductionLoop {
+        max_iterations: 4, max_updates: 4, condition, update, body, ..
+    }, _] = steps.as_slice() else {
+        panic!("expected all continuing domains of the original induction");
+    };
+    assert!(matches!(condition, Node::Lt { left, .. }
+        if matches!(left.as_ref(), Node::Var { name } if name == "i")));
+    let [Action::AssignLocal { name, .. }, Action::Branch { yes, .. }] = body.as_slice() else {
+        panic!("expected the original accumulation and branch");
+    };
+    assert_eq!(name, "total");
+    assert!(matches!(yes.as_slice(), [Action::Branch {
+        condition: Node::Var { name }, yes, ..
+    }] if name == "skip"
+        && matches!(yes.as_slice(), [Action::AssignLocal { name, .. }] if name == "i")));
+    assert!(matches!(update.as_slice(), [Action::AssignLocal { name, .. }] if name == "i"));
+}
+
+#[test]
 fn headerless_induction_keeps_the_call_before_the_body_break() {
     let lowered = lower(
         "class Entry {

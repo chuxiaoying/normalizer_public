@@ -1454,9 +1454,9 @@ impl Lowering<'_> {
                         body, header.counter, header.step, None, header.last_active_bound,
                     );
                     let (body, _) = self.statements(body, &mut lexical, returns, key)?;
-                    if count != 0
+                    let writes_counter = count != 0 && Self::assigns_slot(&body, header.counter);
+                    if writes_counter
                         && !farthest.is_some_and(|bound| header.completes_update_without_wrap(bound))
-                        && Self::assigns_slot(&body, header.counter)
                     {
                         // A lone selector write runs once on each continuing
                         // iteration. Its exact stride can skip the last value
@@ -1478,7 +1478,18 @@ impl Lowering<'_> {
                             return self.refuse("NORM-LOOP", "a source write to the induction slot invalidates the finite iteration proof");
                         }
                     }
-                    (
+                    let loop_action = if writes_counter {
+                        // The proof bounds every path, but a body write can
+                        // make different paths leave after different tests.
+                        Action::ClosedInductionLoop {
+                            max_iterations: count,
+                            max_updates: count,
+                            setup,
+                            condition,
+                            update,
+                            body,
+                        }
+                    } else {
                         Action::BoundedLoop {
                             acquired_bound: None,
                             max_iterations: count,
@@ -1486,9 +1497,9 @@ impl Lowering<'_> {
                             condition,
                             update,
                             body,
-                        },
-                        false,
-                    )
+                        }
+                    };
+                    (loop_action, false)
                 }
                 S::Try {
                     resource,
@@ -1818,13 +1829,8 @@ impl Lowering<'_> {
                 if slot.is_none_or(|slot|slot==name))
                     || groups.iter().any(|group| assigns(&group.body))
             }
-            Action::ClosedInductionLoop { .. } => raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1650:1", None, None),
-            Action::BoundedLoop {
-                setup,
-                update,
-                body,
-                ..
-            } => ({ let condition = assigns(setup); if !condition { normalizer_feedback::expect_condition((assigns(update)), false, "unobserved condition R130"); } condition }) || assigns(body),
+            Action::ClosedInductionLoop { setup, update, body, .. }
+            | Action::BoundedLoop { setup, update, body, .. } => ({ let condition = assigns(setup); if !condition { normalizer_feedback::expect_condition((assigns(update)), false, "unobserved condition R130"); } condition }) || assigns(body),
             Action::ResourceScope { setup, body, .. } => {
                 if assigns(setup) {
                     normalizer_feedback::unreachable!(
