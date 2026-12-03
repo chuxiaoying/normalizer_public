@@ -1,0 +1,21 @@
+implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs
+  s_bf25257a817dfa::t_249f39fd2b908f 307-311
+implementation/packages/normalizer/crates/math/src/normalize/mod.rs
+  s_bf25257a817dfa::t_bc5e0d66f64c25 33,36-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2d43ba959d92ebed003de4177a5b55a47333913a",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
