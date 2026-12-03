@@ -993,6 +993,50 @@ fn interface_default_uses_the_receiver_named_by_a_qualified_static_field() {
 }
 
 #[test]
+fn private_generic_helper_does_not_enter_the_default_dispatch_table() {
+    let lowered = lower(
+        "interface Service {
+             default int read(boolean large) { return large ? 19 : 12; }
+             private <Item> int read(Item item) { return 4; }
+         }
+         class Impl implements Service {}
+         class Entry {
+             static int run(boolean large) { Service svc = new Impl(); return svc.read(large); }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected construction followed by default dispatch");
+    };
+    let [Action::Let { .. }, Action::Return {
+        value: Node::InvokeVirtual { targets, .. },
+    }] = steps.as_slice()
+    else {
+        panic!("expected a virtual call on the interface reference");
+    };
+    assert_eq!(targets.len(), 1);
+    assert!(matches!(
+        &lowered.functions[&targets["Impl"]].body,
+        Node::If { .. }
+    ));
+    assert_eq!(lowered.functions.len(), 2);
+}
+
+#[test]
+fn private_generic_helper_cannot_duplicate_the_erased_default_signature() {
+    let Err(error) = lower_at(
+        "interface Service {
+             default int read(Object item) { return 19; }
+             private <Item> int read(Item item) { return 4; }
+         }
+         class Entry { static int run() { return 0; } }",
+        "src/Entry.java#Entry.run",
+    ) else {
+        panic!("the generic parameter has the same erased type as Object");
+    };
+    assert!(error.contains("NORM-OVERLOAD"));
+}
+
+#[test]
 fn an_assembled_final_field_keeps_its_constructor_argument_in_ir() {
     let declarations = [
         "class Counter {

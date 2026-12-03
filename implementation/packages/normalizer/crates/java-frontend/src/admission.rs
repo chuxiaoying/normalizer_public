@@ -215,6 +215,12 @@ fn scalar(t: &JavaType) -> bool {
         || matches!(t, JavaType::Class(n) if matches!(n.as_str(), "Object" | "java.lang.Object" | "String" | "java.lang.String"))
 }
 
+fn private_interface_type_parameter(class: &JavaClass, method: &JavaMethod, ty: &JavaType) -> bool {
+    class.is_interface()
+        && method.is_private()
+        && matches!(ty, JavaType::Class(name) if method.type_parameters().contains(name))
+}
+
 pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> bool {
     // Source layouts validate static fields independently of interface methods.
     class.is_interface()
@@ -232,9 +238,11 @@ pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> boo
                             normalizer_ir::exception_catalog::builtin_unchecked_exception(ty)
                         }))
                 && method.annotations().is_empty()
-                && method.type_parameters().is_empty()
+                && (method.type_parameters().is_empty() || method.is_private())
                 && scalar(method.return_type())
-                && method.params().iter().all(|(ty, _)| scalar(ty))
+                && method.params().iter().all(|(ty, _)| {
+                    scalar(ty) || private_interface_type_parameter(class, method, ty)
+                })
         })
 }
 
@@ -1623,6 +1631,25 @@ fn same_parameters(left: &JavaMethod, right: &JavaMethod) -> bool {
         .eq(right.params().iter().map(|(ty, _)| ty))
 }
 
+fn same_interface_parameters(
+    program: &JavaProgram,
+    left: (&JavaClass, &JavaMethod),
+    right: (&JavaClass, &JavaMethod),
+) -> bool {
+    let erases_to_object = |(owner, method), ty| {
+        private_interface_type_parameter(owner, method, ty) || root_object_type(program, ty)
+    };
+    left.1.arity() == right.1.arity()
+        && left
+            .1
+            .params()
+            .iter()
+            .zip(right.1.params())
+            .all(|((a, _), (b, _))| {
+                a == b || erases_to_object(left, a) && erases_to_object(right, b)
+            })
+}
+
 fn has_concrete_class_implementations(program: &JavaProgram, class: &JavaClass) -> bool {
     class.is_abstract() || class.is_interface()
         || source_class_chain(program, class).all(|declaring| {
@@ -1703,7 +1730,11 @@ pub(crate) fn validate_with_receiver(
                                 members.iter().any(|(parent, _, inherited)| {
                                     parent.full_name() != name
                                         && local.name() == inherited.name()
-                                        && same_parameters(local, inherited)
+                                        && same_interface_parameters(
+                                            program,
+                                            (c, local),
+                                            (parent, inherited),
+                                        )
                                 })
                             })
                 })
@@ -1772,6 +1803,9 @@ pub(crate) fn validate_with_receiver(
             if c.methods()[..index].iter().any(|prior| {
                 prior.name() == m.name()
                     && (match (prior.is_constructor(), m.is_constructor()) {
+                        (false, false) if c.is_interface() => {
+                            same_interface_parameters(program, (c, prior), (c, m))
+                        }
                         (true, true) | (false, false) => same_parameters(prior, m),
                         // A constructor and an ordinary method use different call syntax.
                         _ => false,
@@ -1802,7 +1836,9 @@ pub(crate) fn validate_with_receiver(
                 || (!m.is_constructor()
                     && !matches!(m.return_type(), JavaType::Void)
                     && !supported(m.return_type()))
-                || m.params().iter().any(|(t, _)| !supported(t))
+                || m.params()
+                    .iter()
+                    .any(|(t, _)| !supported(t) && !private_interface_type_parameter(c, m, t))
             {
                 return Err(error("NORM-METHOD-SHAPE", &id));
             }

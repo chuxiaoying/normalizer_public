@@ -1191,12 +1191,33 @@ impl Admission<'_> {
         self.expression_in_context(expr, scope, None)
     }
 
+    fn check_unbounded_parameter_use(&self, expr: &E) -> Result<(), String> {
+        if !self.class.is_interface()
+            || !self.method.is_private()
+            || self.method.type_parameters().is_empty()
+        {
+            return Ok(());
+        }
+        for (ty, name) in self.method.params() {
+            if super::private_interface_type_parameter(self.class, self.method, ty)
+                && uses_inferred_name(expr, name)
+            {
+                return Err(self.diagnostic(
+                    "NORM-SOURCE-TYPE",
+                    &format!("use of {name} needs an executable type for its unbounded parameter"),
+                ));
+            }
+        }
+        Ok(())
+    }
+
     fn expression_in_context(
         &self,
         expr: &E,
         scope: &Scope,
         target: Option<&JavaType>,
     ) -> Result<Kind, String> {
+        self.check_unbounded_parameter_use(expr)?;
         if let Some(field) = self.constant_field(expr, scope) {
             return Ok(Kind::declared(field.java_type()));
         }
@@ -2221,6 +2242,7 @@ impl Admission<'_> {
     }
 
     fn check_writable(&self, target: &E, scope: &Scope) -> Result<(), String> {
+        self.check_unbounded_parameter_use(target)?;
         if self.writes_static_assembly_field(target, scope) {
             return Err(self.diagnostic(
                 "NORM-ENTRY-ASSEMBLY",
@@ -2599,6 +2621,12 @@ impl Admission<'_> {
                 }
                 S::VarDecl { java_type, name, initializer, is_final, .. } => {
                     self.check_local_name(name, scope)?;
+                    if super::private_interface_type_parameter(self.class, self.method, java_type) {
+                        return Err(self.diagnostic(
+                            "NORM-SOURCE-TYPE",
+                            &format!("local {name} needs an executable type for its unbounded parameter"),
+                        ));
+                    }
                     if let Some(value) = initializer {
                         let actual = self.expression_in_context(value, scope, Some(java_type))?;
                         if super::generic_product::instantiated(self.program, java_type).is_some()
