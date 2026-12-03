@@ -98,6 +98,7 @@ pub(super) struct CheckedClosure<'a> {
     name: &'a str,
     function: &'a ExecutableFunction<'a>,
     captures: Vec<Value>,
+    unused_tail: usize,
 }
 
 pub(super) type DataFields = BTreeMap<String, AdmittedConstant>;
@@ -1070,18 +1071,22 @@ impl<'a> Engine<'a> {
         let Some(id) = self.checked_callback(Value::Term(Ty::Ref, reference))?.1 else {
             return self.node(fallback, env, path);
         };
-        let Some((actuals, path)) = self.call_arguments(arguments, env, path)? else {
-            return Ok(Value::Term(returns.clone(), b::lit_null()));
-        };
         let CheckedClosure {
             name,
             function,
             mut captures,
+            unused_tail,
         } = self
             .closure_captures
             .get(&id)
             .expect_invariant("a checked callback retains its registered closure")
             .clone();
+        let formals = &function.signature.parameters[captures.len()..];
+        let Some((actuals, path)) =
+            self.call_arguments(arguments, env, path, Some((formals, unused_tail)))?
+        else {
+            return Ok(Value::Term(returns.clone(), b::lit_null()));
+        };
         captures.extend(actuals);
         let nullable_decimal =
             function.signature.returns == Ty::UnknownInput && *returns == Ty::Decimal;
@@ -1189,13 +1194,16 @@ impl<'a> Engine<'a> {
         parts: &[normalizer_ir::carrier::CallPart],
         env: &mut Env,
         mut path: Expr,
+        closure: Option<(&[normalizer_ir::executable::Parameter<Ty>], usize)>,
     ) -> Result<Option<(Vec<Value>, Expr)>> {
         use normalizer_ir::carrier::CallPart;
         let mut values = Vec::new();
+        let mut text_spread_start = None;
         for part in parts {
             let node = match part {
                 CallPart::Value { value }
                 | CallPart::Spread { value }
+                | CallPart::SpreadText { value }
                 | CallPart::Discard { value } => value,
             };
             let Some((value, live)) = self.node_operand(node, env, path)? else {
@@ -1209,8 +1217,32 @@ impl<'a> Engine<'a> {
                         .into_iter()
                         .map(|item| Value::Term(item.ty, item.value)),
                 ),
+                CallPart::SpreadText { .. } => {
+                    need(
+                        value.ty() == Ty::Text && !value.scalar()?.is_null(),
+                        "text spread requires acquired non-null text",
+                    )?;
+                    let (formals, unused) = closure
+                        .ok_or_else(|| fail("text spread requires a checked optional closure"))?;
+                    need(
+                        *text_spread_start.get_or_insert(values.len()) >= formals.len() - unused,
+                        "text spread reaches a read formal without a closed iterator projection",
+                    )?;
+                }
                 CallPart::Discard { .. } => {}
             }
+        }
+        if let Some(start) = text_spread_start {
+            // The source still evaluated every operand on the selected call
+            // path. None of the positions filled by the text or later
+            // arguments is read, so no iterator elements enter the frame.
+            let (formals, _) = closure.expect_invariant("a checked text spread retains its closure");
+            values.truncate(start.min(formals.len()));
+            values.extend(
+                formals[values.len()..]
+                    .iter()
+                    .map(|formal| Value::UnreadArgument(formal.ty.clone())),
+            );
         }
         Ok(Some((values, path)))
     }
@@ -2140,7 +2172,7 @@ impl<'a> Engine<'a> {
                             )
                         });
                 let returns = &function.signature.returns;
-                let Some((mut values, mut path)) = self.call_arguments(arguments, env, path)?
+                let Some((mut values, mut path)) = self.call_arguments(arguments, env, path, None)?
                 else {
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
@@ -2845,6 +2877,7 @@ impl<'a> Engine<'a> {
                 function,
                 captures,
                 arity,
+                unused_tail,
             } => {
                 let program = self.executable;
                 let (name, target) =
@@ -2857,7 +2890,8 @@ impl<'a> Engine<'a> {
                             )
                         });
                 normalizer_feedback::assert_invariant!(
-                    captures.len().checked_add(*arity) == Some(target.signature.parameters.len()),
+                    unused_tail <= arity
+                        && captures.len().checked_add(*arity) == Some(target.signature.parameters.len()),
                     "closure captures and invocation arity do not match its function"
                 );
                 let mut acquired = Vec::with_capacity(captures.len());
@@ -2880,6 +2914,7 @@ impl<'a> Engine<'a> {
                         name: name.as_str(),
                         function: target,
                         captures: acquired,
+                        unused_tail: *unused_tail,
                     },
                 );
                 Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
@@ -2901,7 +2936,7 @@ impl<'a> Engine<'a> {
                 let Some((value, path)) = self.node_operand(callee, env, path)? else {
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
-                let Some((actuals, path)) = self.call_arguments(arguments, env, path)? else {
+                let Some((actuals, path)) = self.call_arguments(arguments, env, path, None)? else {
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
                 let Some(id) = self.checked_callback(value)?.1 else {
@@ -2916,6 +2951,7 @@ impl<'a> Engine<'a> {
                     name,
                     function,
                     mut captures,
+                    ..
                 } = self
                     .closure_captures
                     .get(&id)
@@ -2935,6 +2971,9 @@ impl<'a> Engine<'a> {
                     )
                 });
                 let value = match value {
+                    Value::UnreadArgument(_) => {
+                        return Err(fail("source read a formal declared unread"));
+                    }
                     Value::PendingLocal => return Err(fail("source local read precedes its first assignment")),
                     Value::ConditionalLocal { initialized_on, value } => {
                         need(

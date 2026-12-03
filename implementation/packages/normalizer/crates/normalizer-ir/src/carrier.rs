@@ -677,6 +677,9 @@ pub enum Node {
         /// Number of invocation slots after the captured prefix.
         #[serde(default)]
         arity: usize,
+        /// Trailing invocation slots provably unread in the source body.
+        #[serde(default)]
+        unused_tail: usize,
     },
     SameClosure {
         left: Box<Node>,
@@ -868,6 +871,9 @@ pub enum DataPart {
 pub enum CallPart {
     Value { value: Node },
     Spread { value: Node },
+    /// The checked primitive text iterator has no observations beyond its
+    /// produced positional values.
+    SpreadText { value: Node },
     #[serde(skip_deserializing)]
     Discard { value: Node },
 }

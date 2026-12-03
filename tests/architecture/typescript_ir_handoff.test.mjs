@@ -654,6 +654,28 @@ test('optional invocation retains the callable acquisition, lazy argument and fa
   });
 });
 
+test('optional text spread retains its place and the callback marks only unread trailing formals', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `function suffix(): string { return "last"; }
+    function select(): ((...items: string[]) => string) | null {
+      return (first: string, unused: string) => first;
+    }
+    export function run(text: string): string {
+      return select()?.("prefix", ...text, suffix()) ?? "absent";
+    }`);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const call = ir.functions[entry].body;
+  assert.equal(call.op, 'optional_closure');
+  assert.deepEqual(call.arguments.map(argument => argument.kind), ['value', 'spread_text', 'value']);
+  assert.deepEqual(call.arguments[1].value, {op: 'var', name: 'text'});
+  assert.equal(call.arguments[2].value.op, 'invoke_arguments');
+  const closure = ir.functions[call.callee.function].body;
+  assert.equal(closure.arity, 2);
+  assert.equal(closure.unused_tail, 1);
+  const selected = ir.functions[closure.function];
+  assert.deepEqual(selected.body, {op: 'var', name: selected.params[0].name});
+});
+
 test('an optional invocation keeps a nullable numeric callback result distinct from its fallback', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function choose(present: boolean, found: boolean): (() => number | null) | null {

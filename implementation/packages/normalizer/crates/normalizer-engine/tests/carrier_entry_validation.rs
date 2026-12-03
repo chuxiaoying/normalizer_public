@@ -304,6 +304,7 @@ fn widening_accepts_references_and_null() {
             function: "Probe.helper".into(),
             captures: vec![],
             arity: 0,
+            unused_tail: 0,
         },
     ] {
         assert_eq!(run(value).unwrap(), expected);
@@ -892,6 +893,7 @@ fn callback_preserves_the_allocated_closure_and_null_failure() {
         function: "Probe.helper".into(),
         captures: vec![],
         arity: 0,
+        unused_tail: 0,
     };
     let expected = Node::Const(AdmittedConstant {
         ty: Ty::Integer,
@@ -1179,6 +1181,7 @@ fn lexical_cell_retains_the_stored_closure() {
                     function: "Probe.helper".into(),
                     captures: vec![],
                     arity: 0,
+                    unused_tail: 0,
                 },
             },
             Action::Return {

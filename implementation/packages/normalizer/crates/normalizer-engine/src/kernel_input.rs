@@ -53,6 +53,7 @@ fn parse_ir_type(source: &str) -> Result<Ty> {
 #[derive(Clone, PartialEq)]
 enum Value {
     PendingLocal,
+    UnreadArgument(Ty),
     ConditionalLocal {
         initialized_on: Expr,
         value: Box<Value>,
@@ -98,7 +99,7 @@ impl Value {
         match self {
             Self::PendingLocal => Ty::UnknownInput,
             Self::ConditionalLocal { value, .. } => value.ty(),
-            Self::Term(t, _) => t.clone(),
+            Self::Term(t, _) | Self::UnreadArgument(t) => t.clone(),
             Self::TupleFlag(_) => Ty::Bool,
             Self::IntegerFloor { .. } => Ty::Integer,
             Self::Rows(_) => Ty::LocalRelation,

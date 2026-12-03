@@ -641,9 +641,14 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         const nullableResult = type === 'number?' && scalarAt(node) === 'number';
         if (!signature || others.length || !nullableResult && !['number', 'bool', 'text'].includes(type))
           fail('optional invocation fallback needs a checked scalar result on its callable arm');
-        return {op: 'optional-call-fallback', callee: lower(optional.expression),
-          args: optional.arguments.map(a => ts.isSpreadElement(a)
-            ? {kind: 'spread', value: lower(a.expression)} : {kind: 'value', value: lower(a)}),
+        const calleeOperand = lower(optional.expression);
+        const args = optional.arguments.map(argument => {
+          if (!ts.isSpreadElement(argument)) return {kind: 'value', value: lower(argument)};
+          const spreadType = bindings.getTypeAtLocation(argument.expression);
+          const kind = spreadType.flags & ts.TypeFlags.StringLike ? 'spread_text' : 'spread';
+          return {kind, value: lower(argument.expression)};
+        });
+        return {op: 'optional-call-fallback', callee: calleeOperand, args,
           otherwise: lower(node.right), type: scalarAt(node)};
       }
       const member = unwrap(node.left);
@@ -781,9 +786,12 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     helperBodies.set(key, {params, returns: wire(returned),
       origin: {path: sourceFile, excerpt: arrow.getText(ast)},
       body: returned === 'number?' ? asNullableNumber(value) : value.node});
+    const unusedTail = arrow.parameters.length - 1
+      - arrow.parameters.findLastIndex(formal => !unreferencedName(formal.name, arrow));
     return {returned, node: internal('allocate_closure', {
       function: key, captures: [...captures.keys()].map(variable),
       ...(arrow.parameters.length ? {arity: arrow.parameters.length} : {}),
+      ...(unusedTail ? {unused_tail: unusedTail} : {}),
     })};
   }
   function lowerNullableCallable(expression, lexical, ast) {
