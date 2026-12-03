@@ -699,7 +699,10 @@ impl Admission<'_> {
                 JavaType::Primitive(if long { "long" } else { "int" }.into())
             }),
             E::Cast { target_type, .. } => Some(target_type.clone()),
-            E::Assign { target, .. } => self.assigned_expression_local(target, scope).cloned(),
+            E::Assign { target, .. } => match target.as_ref() {
+                E::ArrayAccess { .. } => self.declared_type(target, scope).filter(super::integral),
+                _ => self.assigned_expression_local(target, scope).cloned(),
+            },
             E::FieldAccess { target, field } => {
                 if field == "length"
                     && self
@@ -1449,10 +1452,10 @@ impl Admission<'_> {
                 is_compound,
             } => {
                 let ty = self
-                    .assigned_expression_local(target, scope)
+                    .declared_type(expr, scope)
                     .ok_or_else(|| super::error("NORM-EXPRESSION", self.id))?;
                 self.assignment(target, value, *is_compound, scope)?;
-                Kind::declared(ty)
+                Kind::declared(&ty)
             }
             E::UnaryOp { op, operand } => {
                 if matches!(*op, U::PreInc | U::PreDec | U::PostInc | U::PostDec) {

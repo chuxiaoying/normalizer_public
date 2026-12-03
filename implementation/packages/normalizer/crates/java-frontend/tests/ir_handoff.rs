@@ -2352,6 +2352,39 @@ fn local_assignment_in_an_operand_is_delivered_as_a_store_and_a_value() {
 }
 
 #[test]
+fn array_assignment_preserves_the_slot_write_and_the_following_read() {
+    let lowered = lower(
+        "class Entry {
+            static int run(int value) {
+                int[] values = new int[] {2};
+                return (values[0] = value) + values[0];
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected an array allocation and executable operands");
+    };
+    let [
+        Action::Let { name, value: Node::NewIntegerArray { .. } },
+        Action::Return { value: Node::Add { left, right } },
+    ] = steps.as_slice() else {
+        panic!("expected one array allocation followed by the original two operands: {steps:?}");
+    };
+    assert_eq!(name, "values");
+    let Node::AssignArrayElement { array, index, value, out_of_bounds } = left.as_ref() else {
+        panic!("expected the left operand to store the original value");
+    };
+    assert!(matches!(array.as_ref(), Node::Var { name } if name == "values"));
+    assert!(matches!(value.as_ref(), Node::Var { name } if name == "value"));
+    assert_eq!(out_of_bounds, "java.lang.ArrayIndexOutOfBoundsException");
+    let Node::ArrayRead { array: read_array, index: read_index, .. } = right.as_ref() else {
+        panic!("expected the right operand to read the same slot after the write");
+    };
+    assert_eq!(read_array, array);
+    assert_eq!(read_index, index);
+}
+
+#[test]
 fn adjacent_integer_base_guards_hand_off_a_recurrence_on_the_acquired_formal() {
     let entry = lower(
         "class Entry {

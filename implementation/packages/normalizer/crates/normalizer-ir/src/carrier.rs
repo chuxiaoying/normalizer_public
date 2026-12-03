@@ -537,6 +537,13 @@ pub enum Node {
         index: Box<Node>,
         out_of_bounds: String,
     },
+    #[serde(skip_deserializing)]
+    AssignArrayElement {
+        array: Box<Node>,
+        index: Box<Node>,
+        value: Box<Node>,
+        out_of_bounds: String,
+    },
     ArrayNullTest {
         array: Box<Node>,
         present: bool,

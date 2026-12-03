@@ -2305,6 +2305,26 @@ impl<'a> Engine<'a> {
                 };
                 self.read_integer_array(array, index, path, out_of_bounds)
             }
+            Node::AssignArrayElement {
+                array,
+                index,
+                value,
+                out_of_bounds,
+            } => {
+                normalizer_feedback::assert_invariant!(
+                    self.project.type_only_exception(out_of_bounds),
+                    "array bounds failure must be declared"
+                );
+                let Some((array, index, path)) = self.node_pair(array, index, env, path)? else {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                };
+                // As with a statement store, an abrupt RHS precedes a slot access failure.
+                let Some((acquired, path)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                };
+                self.store_integer_array(array, index, acquired.clone(), path, out_of_bounds)?;
+                Ok(acquired)
+            }
             Node::ArrayNullTest { array, present } => {
                 let Some((array, path)) = self.node_operand(array, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));

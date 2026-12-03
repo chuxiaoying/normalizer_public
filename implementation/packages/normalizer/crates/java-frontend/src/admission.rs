@@ -2479,6 +2479,12 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
             // that the target is an initialized, writable primitive local.
             expr(value, at, calls)?
         }
+        E::Assign { target, value, is_compound: false }
+            if matches!(target.as_ref(), E::ArrayAccess { .. }) =>
+        {
+            expr(target, at, calls)?;
+            expr(value, at, calls)?;
+        }
         e if source_local_update(e).is_some() => (),
         E::UnaryOp {
             op: U::Not | U::Neg | U::BitNot,

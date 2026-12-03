@@ -501,7 +501,27 @@ impl Lowering<'_> {
             J::Lit(JavaLit::Str(value)) => Self::constant(Text, b::lit_str(value)),
             J::Lit(JavaLit::StrUnits(units)) => Self::constant(Text, b::text_units(units.to_vec())),
 
-            J::Assign { target, value, .. } => {
+            J::Assign { target, value, is_compound } => {
+                if let (false, J::ArrayAccess { target: array, index }) =
+                    (*is_compound, target.as_ref())
+                {
+                    let (Domain::Array | Domain::NonIntArray(_), array) =
+                        self.expression(array, scope)?
+                    else {
+                        return None;
+                    };
+                    let (Integer, index) = self.expression(index, scope)? else { return None };
+                    let (Integer, value) = self.expression(value, scope)? else { return None };
+                    return Some((
+                        Integer,
+                        Node::AssignArrayElement {
+                            array: Box::new(array),
+                            index: Box::new(index),
+                            value: Box::new(value),
+                            out_of_bounds: "java.lang.ArrayIndexOutOfBoundsException".into(),
+                        },
+                    ));
+                }
                 let J::Ident(name) = target.as_ref() else {
                     normalizer_feedback::unreachable!(
                         "assignment expression admission requires a lexical slot target"
