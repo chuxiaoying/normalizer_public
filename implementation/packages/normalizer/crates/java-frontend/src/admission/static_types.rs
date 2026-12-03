@@ -1462,6 +1462,15 @@ impl Admission<'_> {
                 }
                 Kind::Ref
             }
+            E::New {
+                java_type: java_type @ JavaType::Platform(_),
+                args,
+            } => {
+                for arg in args {
+                    self.expression(arg, scope)?;
+                }
+                Kind::declared(java_type)
+            }
             E::New { java_type, args } => {
                 let record = match java_type {
                     JavaType::Class(name) => self

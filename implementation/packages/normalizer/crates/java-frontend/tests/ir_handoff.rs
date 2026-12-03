@@ -244,6 +244,29 @@ fn platform_imports_and_same_named_nested_classes_keep_their_bindings() {
 }
 
 #[test]
+fn imported_platform_constructor_does_not_bind_a_same_named_project_constructor() {
+    let error = lower_at(
+        "import java.math.BigDecimal;
+         class java {
+             static class math {
+                 static class BigDecimal { BigDecimal(String text) {} }
+             }
+         }
+         class Entry {
+             static int run(int value) { return score(new BigDecimal(\"1.5\")); }
+             static int score(BigDecimal amount) { return 7; }
+         }",
+        "src/Entry.java#Entry.run",
+    )
+    .err()
+    .expect("the imported platform constructor has no project body");
+    assert!(
+        error.contains("[NORM-UNBOUND-CALL]") && error.contains("java.math.BigDecimal"),
+        "{error}"
+    );
+}
+
+#[test]
 fn nullable_decimal_parameter_keeps_the_presence_test() {
     let lowered = lower(
         "import java.math.BigDecimal;

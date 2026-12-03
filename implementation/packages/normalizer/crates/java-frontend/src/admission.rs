@@ -1958,6 +1958,9 @@ pub(crate) fn validate_with_receiver(
                     targets.push(target.2);
                     continue;
                 }
+                SourceCall::PlatformConstructor { carrier } => {
+                    return Err(error("NORM-UNBOUND-CALL", carrier.qualified_name()));
+                }
                 SourceCall::Constructor { owner, .. } => {
                     let class = program
                         .find_class(&owner)
@@ -2179,6 +2182,7 @@ enum SourceCall {
         site: usize,
     },
     Constructor { owner: String, site: usize },
+    PlatformConstructor { carrier: simulator_parser::PlatformCarrier },
     Computed { site: usize },
 }
 
@@ -2191,7 +2195,10 @@ impl SourceCall {
             | Self::Implicit { site, .. }
             | Self::Constructor { site, .. }
             | Self::Computed { site } => Some(*site),
-            Self::Resolved(_) | Self::ClassSuper { .. } | Self::InterfaceSuper { .. } => None,
+            Self::Resolved(_)
+            | Self::ClassSuper { .. }
+            | Self::InterfaceSuper { .. }
+            | Self::PlatformConstructor { .. } => None,
         }
     }
 }
@@ -2804,6 +2811,15 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
                 SourceCall::Constructor { owner: owner.clone(), site: CallSiteBindings::site(e) },
                 args.len(),
             ));
+        }
+        E::New {
+            java_type: JavaType::Platform(carrier),
+            args,
+        } => {
+            for arg in args {
+                expr(arg, at, calls)?;
+            }
+            calls.push((SourceCall::PlatformConstructor { carrier: *carrier }, args.len()));
         }
         E::New {
             java_type: JavaType::Generic(_, _),
