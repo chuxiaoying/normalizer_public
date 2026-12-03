@@ -795,25 +795,28 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     const callee = unwrap(call.expression);
     const plainName = !call.questionDotToken && ts.isIdentifier(callee);
     const bound = plainName ? linked?.helper(callee) : undefined;
-    const declaration = plainName ? bindings?.getSymbolAtLocation(callee)?.valueDeclaration : undefined;
-    const localFunction = declaration && ts.isFunctionDeclaration(declaration)
-      && declaration.body && declaration.getSourceFile() === sf;
+    const localDeclaration = plainName ? bindings?.getSymbolAtLocation(callee)?.valueDeclaration : undefined;
+    const localFunction = localDeclaration && ts.isFunctionDeclaration(localDeclaration)
+      && localDeclaration.body && localDeclaration.getSourceFile() === sf;
     if (awaited && !localFunction && !bound) fail('await requires a defined completion contract');
     let args;
     if (plainName) {
       args = call.arguments.map(a => ts.isSpreadElement(a) ? {kind: 'spread', value: lower(a.expression)}
         : {kind: 'value', value: lower(a)});
-      if (!bound && declaration && ts.isVariableDeclaration(declaration) && declaration.initializer
-          && ts.isArrowFunction(unwrap(declaration.initializer)))
+      if (!bound && localDeclaration && ts.isVariableDeclaration(localDeclaration) && localDeclaration.initializer
+          && ts.isArrowFunction(unwrap(localDeclaration.initializer)))
         return {op: 'closure-call', name: callee.text, args};
-      if (localFunction)
-        return {op: 'source-call', declaration, ast: sf, label: file, args, awaited};
     }
-    if (!linked) return;
-    if (!bound) panic.unexpected("coverage blind spot: frontend/standalone.mjs:551:17");
-    const {declaration: imported, origin, name = imported.name?.text} = bound;
-    return {op: 'source-call', declaration: imported, ast: origin.ast, label: origin.name + '#' + name,
-      kind: 'linked', args, awaited};
+    let source;
+    if (localFunction) {
+      source = {declaration: localDeclaration, ast: sf, label: file};
+    } else {
+      if (!linked) return;
+      if (!bound) panic.unexpected("coverage blind spot: frontend/standalone.mjs:551:17");
+      const {declaration, origin, name = declaration.name?.text} = bound;
+      source = {declaration, ast: origin.ast, label: origin.name + '#' + name, kind: 'linked'};
+    }
+    return {op: 'source-call', ...source, args, awaited};
 
   };
   // Keep each admitted receiver initializer, including unused fields, in
