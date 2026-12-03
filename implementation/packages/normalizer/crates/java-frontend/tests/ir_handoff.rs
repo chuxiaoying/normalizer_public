@@ -2675,6 +2675,37 @@ fn counted_header_binds_each_initializer_before_the_next_one() {
 }
 
 #[test]
+fn colon_switch_value_dispatch_keeps_the_prefix_before_the_next_yield() {
+    let lowered = lower(
+        "class Entry {
+             static int run(int mode) {
+                 int total = 1;
+                 return switch (mode) {
+                     case 0: total += 4;
+                     case 1: yield total;
+                     default: yield 20;
+                 };
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original result frame");
+    };
+    let [Action::Let { .. }, Action::Dispatch { selector: Node::Var { name }, groups }] =
+        steps.as_slice() else {
+        panic!("expected the local and the original dispatch");
+    };
+    assert_eq!(name, "mode");
+    assert_eq!(groups[0].labels, [0]);
+    assert!(groups[0].falls_through);
+    assert!(matches!(groups[0].body.as_slice(), [Action::AssignLocal { name, .. }] if name == "total"));
+    assert_eq!(groups[1].labels, [1]);
+    assert!(!groups[1].falls_through);
+    assert!(matches!(groups[1].body.as_slice(), [Action::Return { value: Node::Var { name } }] if name == "total"));
+    assert!(groups[2].fallback);
+}
+
+#[test]
 fn switch_value_arm_keeps_the_conditional_throw_before_the_yield() {
     let lowered = lower(
         "class Entry {

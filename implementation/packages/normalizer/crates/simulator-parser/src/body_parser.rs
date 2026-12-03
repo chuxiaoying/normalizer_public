@@ -329,9 +329,6 @@ impl<'a> Parser<'a> {
             };
             self.skip_ws();
             let arrow = self.starts_with("->");
-            if returning_value && !arrow {
-                return Err(self.err("[JAVA-SWITCH-EXPR] this source shape needs arrow value arms"));
-            }
             if arrow {
                 self.pos += 2;
             } else {
@@ -347,8 +344,10 @@ impl<'a> Parser<'a> {
                 (false, _) => TransferTargets::Switch,
             };
             let (mut body, enters_next) = self.with_transfer_targets(targets, |parser| {
-                if returning_value {
+                if returning_value && arrow {
                     Ok((parser.parse_return_switch_rule()?, false))
+                } else if returning_value {
+                    parser.parse_switch_value_body(false)
                 } else if arrow {
                     Ok((parser.parse_switch_rule()?, false))
                 } else {
@@ -368,6 +367,9 @@ impl<'a> Parser<'a> {
             let fallback = default.as_ref().ok_or_else(|| self.err(
                 "[JAVA-SWITCH-EXPR] constant-label switch expression must be exhaustive with default"
             ))?;
+            if continues.last() == Some(&true) {
+                return Err(self.err("[JAVA-SWITCH-EXPR] final group must yield a value or throw"));
+            }
             if !cases
                 .iter()
                 .map(|(_, body)| body)
@@ -449,6 +451,21 @@ impl<'a> Parser<'a> {
     // method frame. It is never a source return *inside* an arm; such a
     // return would illegally cross the switch-expression boundary.
     fn parse_return_switch_rule(&mut self) -> Result<Vec<JavaStatement>, ParseError> {
+        if self.eat_char(b'{') {
+            return self.parse_switch_value_body(true).map(|(body, _)| body);
+        }
+        if self.eat_keyword("throw") {
+            return Ok(vec![self.parse_throw()?]);
+        }
+        let value = self.parse_expression()?;
+        self.require_semicolon("switch arm result")?;
+        Ok(vec![JavaStatement::Return(Some(value))])
+    }
+
+    fn parse_switch_value_body(
+        &mut self,
+        braced_arm: bool,
+    ) -> Result<(Vec<JavaStatement>, bool), ParseError> {
         fn arm_statement(statement: &JavaStatement) -> bool {
             use JavaStatement::*;
             match statement {
@@ -462,38 +479,39 @@ impl<'a> Parser<'a> {
             }
         }
 
-        if self.eat_char(b'{') {
-            let mut body = Vec::new();
-            loop {
-                if self.eat_keyword("yield") {
-                    let value = self.parse_expression()?;
-                    self.require_semicolon("switch yield value")?;
-                    self.require_delimiter(b'}', "expected arm end after switch yield")?;
-                    body.push(JavaStatement::Return(Some(value)));
-                    return Ok(body);
-                }
-                if self.eat_char(b'}') {
-                    return Err(
-                        self.err("[JAVA-SWITCH-EXPR] arm block must yield a value or throw")
-                    );
-                }
+        let mut body = Vec::new();
+        loop {
+            if braced_arm && self.eat_char(b'}') {
+                return Err(self.err("[JAVA-SWITCH-EXPR] arm block must yield a value or throw"));
+            }
+            if !braced_arm && self.at_switch_group_end() {
+                return Ok((body, true));
+            }
+            let end_diagnostic = if self.eat_keyword("yield") {
+                let value = self.parse_expression()?;
+                self.require_semicolon("switch yield value")?;
+                body.push(JavaStatement::Return(Some(value)));
+                "expected arm end after switch yield"
+            } else {
                 let statement = self.parse_statement(&mut body)?;
                 if !arm_statement(&statement) {
                     return Err(self.err("[JAVA-SWITCH-EXPR] unsupported control before arm yield"));
                 }
-                body.push(statement);
-                if JavaStatement::block_can_complete(&body) == Some(false) {
-                    self.require_delimiter(b'}', "expected arm end after switch throw")?;
-                    return Ok(body);
+                if !braced_arm && matches!(statement, JavaStatement::VarDecl { .. }) {
+                    return Err(self.err("[JAVA-SWITCH] case-local declarations require an explicit block"));
                 }
+                body.push(statement);
+                "expected arm end after switch throw"
+            };
+            if JavaStatement::block_can_complete(&body) == Some(false) {
+                if braced_arm {
+                    self.require_delimiter(b'}', end_diagnostic)?;
+                } else if !self.at_switch_group_end() {
+                    return Err(self.err(end_diagnostic));
+                }
+                return Ok((body, false));
             }
         }
-        if self.eat_keyword("throw") {
-            return Ok(vec![self.parse_throw()?]);
-        }
-        let value = self.parse_expression()?;
-        self.require_semicolon("switch arm result")?;
-        Ok(vec![JavaStatement::Return(Some(value))])
     }
 
     fn parse_switch_rule(&mut self) -> Result<Vec<JavaStatement>, ParseError> {
@@ -512,17 +530,21 @@ impl<'a> Parser<'a> {
         }
     }
 
+    fn at_switch_group_end(&mut self) -> bool {
+        self.skip_ws();
+        let next = self.pos;
+        let boundary = self.peek() == Some(b'}')
+            || self.eat_keyword("case")
+            || self.eat_keyword("default");
+        self.pos = next;
+        boundary
+    }
+
     fn parse_switch_colon_group(&mut self) -> Result<(Vec<JavaStatement>, bool), ParseError> {
         let mut body = Vec::new();
         let mut breaks = false;
         loop {
-            self.skip_ws();
-            let next = self.pos;
-            let boundary = self.peek() == Some(b'}')
-                || self.eat_keyword("case")
-                || self.eat_keyword("default");
-            self.pos = next;
-            if boundary {
+            if self.at_switch_group_end() {
                 break;
             }
             if self.eat_keyword("break") {
