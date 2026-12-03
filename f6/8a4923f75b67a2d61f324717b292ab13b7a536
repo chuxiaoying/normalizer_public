@@ -1,0 +1,30 @@
+implementation/tools/frontend/module-event.mjs
+  s_bf25257a817dfa::t_0265e8d6048a12 8,16,68-71,83,115,119-120,211-212,348-357,360-366,777
+  s_bf25257a817dfa::t_73789968a7b0af 358-359
+implementation/tools/frontend/standalone.mjs
+  s_bf25257a817dfa::t_0265e8d6048a12 14,425
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_bf25257a817dfa::t_121fd0d50644c8 930,933,936,943
+  s_bf25257a817dfa::t_73789968a7b0af 931-932,934-935,937-942,944-948
+implementation/tools/frontend/module-event-project.mjs
+  s_bf25257a817dfa::t_0265e8d6048a12 2,9,47,54
+implementation/tools/frontend/typed-module.mjs
+  s_bf25257a817dfa::t_0265e8d6048a12 33-34,36-46
+  s_bf25257a817dfa::t_73789968a7b0af 35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f68a4923f75b67a2d61f324717b292ab13b7a536",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
