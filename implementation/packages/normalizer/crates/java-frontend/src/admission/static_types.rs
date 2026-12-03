@@ -571,6 +571,23 @@ impl Admission<'_> {
                 super::inherited_instance_method(self.program, self.class, owner, method, arity)
                     .map(|(_, _, member)| member)
             })
+            .or_else(|| {
+                let receiver = self.declared_type(target?, scope)?;
+                super::generic_product::instantiated(self.program, &receiver)?;
+                let (key, member) = self
+                    .interface_signature(owner, method, args, scope)
+                    .filter(|(_, member)| member.is_default())?;
+                let binding = super::CallSiteBinding {
+                    key,
+                    has_body: true,
+                    static_primary: false,
+                };
+                self.call_sites
+                    .borrow_mut()
+                    .methods
+                    .insert(super::CallSiteBindings::site(site), binding);
+                Some(member)
+            })
     }
 
     fn bind_interface_member<'a>(

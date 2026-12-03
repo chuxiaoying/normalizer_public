@@ -572,6 +572,20 @@ pub(crate) fn lexical_interface_method<'a>(
         })
 }
 
+fn dispatch_interface_roots<'a>(
+    program: &'a JavaProgram,
+    owner: &'a JavaClass,
+) -> impl Iterator<Item = &'a JavaClass> {
+    let declared = owner.is_interface().then_some(owner);
+    let implemented = owner
+        .interfaces()
+        .iter()
+        .filter(move |_| declared.is_none())
+        .filter_map(|name| program.find_class(name))
+        .filter(|interface| plain_source_interface(interface));
+    declared.into_iter().chain(implemented)
+}
+
 pub(crate) fn interface_member<'a>(
     program: &'a JavaProgram,
     interface: &'a JavaClass,
@@ -583,12 +597,12 @@ pub(crate) fn interface_member<'a>(
 
 pub(crate) fn interface_member_matching<'a>(
     program: &'a JavaProgram,
-    interface: &'a JavaClass,
+    owner: &'a JavaClass,
     member: &str,
     arity: usize,
     matches: impl Fn(&JavaMethod) -> bool,
 ) -> Option<InterfaceMember<'a>> {
-    let members = effective_interface_members(program, [interface])?;
+    let members = effective_interface_members(program, dispatch_interface_roots(program, owner))?;
     let mut methods = members
         .iter()
         .copied()
@@ -637,12 +651,7 @@ pub(crate) fn selected_interface_method(
     }
     // The runtime class can implement a more-specific interface than
     // the static receiver type. Do not select the static type's body.
-    let roots = class
-        .interfaces()
-        .iter()
-        .filter_map(|name| program.find_class(name))
-        .filter(|interface| plain_source_interface(interface));
-    let members = effective_interface_members(program, roots)?;
+    let members = effective_interface_members(program, dispatch_interface_roots(program, class))?;
     if conflicting_default(&members, signature) { raise(Unexpected, "coverage blind spot: java-frontend/src/admission.rs:495:8", None, None) }
     let (owner, index, method) = members.into_iter().find(|(_, _, candidate)| {
         candidate.is_default()
@@ -1512,6 +1521,9 @@ pub(crate) fn selected_class_method(
     declared: &JavaClass,
     signature: &JavaMethod,
 ) -> Option<String> {
+    if declared.is_interface() {
+        return selected_interface_method(program, actual, signature);
+    }
     for owner in source_class_chain(program, actual) {
         if std::ptr::eq(owner, declared) {
             let index = owner

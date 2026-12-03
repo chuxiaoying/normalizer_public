@@ -79,9 +79,14 @@ fn field_initializer(
 
 pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
     let parameters = class.type_parameters();
-    if ({ let condition = ({ let condition = parameters.is_empty()
-        || class.is_interface(); if !condition { normalizer_feedback::expect_condition((class.supertype().is_some()), false, "unobserved condition R45"); } condition })
-        || !class.interfaces().is_empty(); if !condition { normalizer_feedback::expect_condition((!class.static_initializers().is_empty()), false, "unobserved condition R47"); } condition })
+    if parameters.is_empty()
+        || class.is_interface()
+        || class.supertype().is_some()
+        || class
+            .interfaces()
+            .iter()
+            .any(|name| !class.interface_arguments(name).is_empty())
+        || !class.static_initializers().is_empty()
         || !class.annotations().is_empty()
         || !class.instance_initializers().is_empty()
     {

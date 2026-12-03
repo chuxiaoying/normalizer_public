@@ -2529,6 +2529,50 @@ fn generic_product_field_reads_respect_each_instantiated_reference_type() {
 }
 
 #[test]
+fn generic_product_default_dispatch_reads_the_same_receiver_and_proves_its_text_argument() {
+    let lowered = lower(
+        r#"interface Routed {
+               default String decorate(java.lang.String text) { return "base/" + text; }
+           }
+           interface Express extends Routed {
+               default String decorate(java.lang.String text) { return "express/" + text; }
+               default String decorate(int id) { return "order/" + id; }
+           }
+           class Label<T> implements Express {
+               final T text;
+               Label(T text) { this.text = text; }
+           }
+           class Entry {
+               static String run(boolean priority) {
+                   Label<String> label = new Label<>(priority ? "fast" : "regular");
+                   return label.decorate(label.text);
+               }
+           }"#,
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the local construction before the return");
+    };
+    let [Action::Let {
+        name,
+        value: Node::ConstructRecord { .. },
+    }, Action::Return {
+        value: Node::InvokeObject { function, args },
+    }] = steps.as_slice()
+    else {
+        panic!("expected the default call on the constructed object: {steps:?}");
+    };
+    assert_eq!(function, "owned:Label:Express.decorate@0");
+    let [Node::Var { name: receiver }, Node::AssertPresentText { value }] = args.as_slice() else {
+        panic!("expected the original receiver and its checked text argument: {args:?}");
+    };
+    assert_eq!(receiver, name);
+    assert!(
+        matches!(value.as_ref(), Node::ObjectField { field, object, .. }
+        if field == "text" && matches!(object.as_ref(), Node::Var { name: field_owner } if field_owner == name))
+    );
+}
+
+#[test]
 fn generic_product_construction_preserves_the_integral_slot_and_its_actual() {
     for arguments in ["<String>", "<>"] {
         let source = format!("class Label<T> {{
