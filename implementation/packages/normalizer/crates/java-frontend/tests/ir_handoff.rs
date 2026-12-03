@@ -52,6 +52,49 @@ fn interface_typed_assembly_selects_the_concrete_source_body() {
 }
 
 #[test]
+fn a_static_field_declared_as_an_interface_keeps_its_assembled_receiver() {
+    let sources = [
+        (
+            "interface Service { int read(int value); }
+             class Standard implements Service {
+                 public int read(int value) { return value + 1; }
+                 public int implementationOnly(int value) { return value + 2; }
+             }",
+            "owned:Standard:Standard.read",
+        ),
+        (
+            "interface Service { default int read(int value) { return value + 1; } }
+             class Standard implements Service {
+                 public int implementationOnly(int value) { return value + 2; }
+             }",
+            "owned:Standard:Service.read",
+        ),
+    ];
+    for (declarations, target) in sources {
+        let source = format!(
+            "{declarations}
+             class Registry {{ static final Service INSTANCE = new Standard(); }}
+             class Entry {{ static int run(int value) {{ return Registry.INSTANCE.read(value); }} }}"
+        );
+        let graph = lower(&source);
+        let Node::InvokeObject { function, args } = &graph.functions[&graph.entry].body else {
+            panic!("expected to invoke the method using the assembled object");
+        };
+        assert_eq!(function, target);
+        assert!(matches!(args.as_slice(),
+            [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+            if identity == "src/Entry.java#Registry.INSTANCE" && nominal == "Standard" && name == "value"));
+        assert!(matches!(graph.functions[target].body, Node::Add { .. }));
+
+        let wrong_member = source.replace("INSTANCE.read(", "INSTANCE.implementationOnly(");
+        let Err(error) = lower_at(&wrong_member, "src/Entry.java#Entry.run") else {
+            panic!("a method absent from the declared interface cannot be called");
+        };
+        assert!(error.contains("NORM-UNBOUND-CALL"), "{error}");
+    }
+}
+
+#[test]
 fn a_static_call_keeps_the_body_bound_through_an_interface_field() {
     let lowered = lower(
         "class Helper { int bump(int input) { return input + 2; } }

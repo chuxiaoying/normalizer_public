@@ -481,7 +481,7 @@ impl Admission<'_> {
             E::FieldAccess { target, field } if self.method.is_static() => match target.as_ref() {
                 E::Ident(holder) if self.binding(holder, scope).is_none() => {
                     let holder = self.program.find_class(holder)?;
-                    super::entry_binding::inert_call_receiver(self.program, holder, field)?
+                    super::entry_binding::inert_call_receiver(self.program, holder, field)?.declared
                 }
                 _ => return None,
             },
@@ -602,7 +602,8 @@ impl Admission<'_> {
                     return None;
                 }
                 let holder = self.program.find_class(holder)?;
-                let class = super::entry_binding::inert_call_receiver(self.program, holder, field)?;
+                let class =
+                    super::entry_binding::inert_call_receiver(self.program, holder, field)?.declared;
                 (class, Some(false), true)
             }
             (_, Some(target @ (E::Ident(_) | E::New { .. }))) => {

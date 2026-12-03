@@ -1075,15 +1075,17 @@ impl<'a> Lowering<'a> {
         site: &J,
         scope: &Scope,
     ) -> Option<(Domain, Node)> {
-        let (owner, method, key) = (entry_binding::inert_instance_method(
-            self.program,
-            self.owner,
-            holder,
-            field,
-            name,
-            args.len(),
-            self.evidence.call_site_bindings.selected(site),
-        )).unwrap_or_else(|| raise(Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit.rs:1032:1", None, None));
+        let receiver = entry_binding::inert_call_receiver(self.program, holder, field)
+            .expect_invariant("source admission proved the inert static receiver");
+        let (owner, method, key) = receiver
+            .method(
+                self.program,
+                self.owner,
+                name,
+                args.len(),
+                self.evidence.call_site_bindings.selected(site),
+            )
+            .unwrap_or_else(|| raise(Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit.rs:1032:1", None, None));
         let identity = format!(
             "{}#{}.{field}",
             Path::new(holder.source_file())
@@ -1112,6 +1114,23 @@ impl<'a> Lowering<'a> {
                 )
             })
             .collect::<Option<Vec<_>>>()?;
+        if receiver.declared.is_interface() {
+            let allocated = receiver.allocated;
+            let nominal = allocated.full_name();
+            let index = self
+                .program
+                .classes()
+                .iter()
+                .position(|class| std::ptr::eq(class, allocated))?;
+            let layout = ReceiverLayout::Object(index);
+            let old_public = self.public_receiver.replace(identity.clone());
+            let lowered = self.lower_receiver_callable(layout, &key);
+            self.public_receiver = old_public;
+            let (function, returns) = lowered?;
+            let receiver = Node::AssemblyReference { identity, nominal };
+            let arguments = std::iter::once(receiver).chain(arguments).collect();
+            return Some((returns, layout.invoke(function, arguments)));
+        }
         let source = Path::new(owner.source_file())
             .strip_prefix(self.root)
             .expect_invariant("a source file lives under the project root")

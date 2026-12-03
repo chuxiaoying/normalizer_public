@@ -559,16 +559,19 @@ fn inert_singleton_target<'a>(
     {
         return None;
     }
-    let JavaType::Class(target) = field.java_type() else {
+    let JavaType::Class(_) = field.java_type() else {
         return None;
     };
-    let Some(JavaExpr::New { java_type, args }) = field.initializer() else {
+    let Some(JavaExpr::New {
+        java_type: actual @ JavaType::Class(target),
+        args,
+    }) = field.initializer() else {
         return None;
     };
-    if java_type != field.java_type() {
+    let class = program.find_class(target)?;
+    if !assembly_dependency_assignable(program, field.java_type(), actual, class) {
         return None;
     }
-    let class = program.find_class(target)?;
     let fields = SourceReceiver::certify(program, owner, class, args).ok()?;
     if !fields.dependencies.is_empty() || !fields.scalars.is_empty() {
         return None;
@@ -576,42 +579,85 @@ fn inert_singleton_target<'a>(
     Some(class)
 }
 
+pub(crate) struct InertCallReceiver<'a> {
+    pub(crate) declared: &'a JavaClass,
+    pub(crate) allocated: &'a JavaClass,
+    holder: &'a JavaClass,
+    field: &'a JavaField,
+}
+
 /// Find a statically assembled receiver invoked inside ordinary Java code.
-pub(super) fn inert_call_receiver<'a>(
+pub(crate) fn inert_call_receiver<'a>(
     program: &'a JavaProgram,
-    owner: &JavaClass,
+    owner: &'a JavaClass,
     field: &str,
-) -> Option<&'a JavaClass> {
+) -> Option<InertCallReceiver<'a>> {
     let field = owner.fields().iter().find(|decl| decl.name() == field)?;
-    let class = inert_singleton_target(program, owner, field)?;
+    let allocated = inert_singleton_target(program, owner, field)?;
     // A distinct static receiver may use its certified external bindings.
     // A mutable E snapshot needs a separate rooted identity and is not
     // interchangeable with the selected entry receiver's existing state.
-    if class
+    if allocated
         .fields()
         .iter()
-        .any(|f| !f.is_static() && !crate::admission::source_ports::marked(class, f))
+        .any(|f| !f.is_static() && !crate::admission::source_ports::marked(allocated, f))
     {
         return None;
     }
-    Some(class)
+    let JavaType::Class(declared) = field.java_type() else {
+        return None;
+    };
+    Some(InertCallReceiver {
+        declared: program.find_class(declared)?,
+        allocated,
+        holder: owner,
+        field,
+    })
+}
+
+impl<'a> InertCallReceiver<'a> {
+    pub(crate) fn method(
+        &self,
+        program: &'a JavaProgram,
+        caller: &JavaClass,
+        name: &str,
+        arity: usize,
+        selected: Option<&str>,
+    ) -> Option<(&'a JavaClass, &'a JavaMethod, String)> {
+        if self.declared.is_interface() {
+            if !super::source_member_visible(
+                caller,
+                self.holder,
+                self.field.is_public(),
+                self.field.is_private(),
+            ) {
+                return None;
+            }
+            let (_, _, signature) = super::interface_member(program, self.declared, name, arity)?;
+            let key = super::selected_interface_method(program, self.allocated, signature)?;
+            let (body_owner, _) = key.rsplit_once('.')?;
+            let body_owner = program.find_class(body_owner)?;
+            return Some((body_owner, super::method_for_key(body_owner, &key)?, key));
+        }
+        let class = self.allocated;
+        let (key, method) = super::method_for_call(class, name, arity, selected)?;
+        (!method.is_static()
+            && method.body().is_some()
+            && super::instance_member_visible(caller, class, method))
+        .then_some((class, method, key))
+    }
 }
 
 pub(crate) fn inert_instance_method<'a>(
     program: &'a JavaProgram,
     caller: &JavaClass,
-    owner: &JavaClass,
+    owner: &'a JavaClass,
     field: &str,
     name: &str,
     arity: usize,
     selected: Option<&str>,
 ) -> Option<(&'a JavaClass, &'a JavaMethod, String)> {
-    let class = inert_call_receiver(program, owner, field)?;
-    let (key, method) = super::method_for_call(class, name, arity, selected)?;
-    (!method.is_static()
-        && method.body().is_some()
-        && crate::admission::instance_member_visible(caller, class, method))
-    .then_some((class, method, key))
+    inert_call_receiver(program, owner, field)?.method(program, caller, name, arity, selected)
 }
 
 fn assembly_argument<'a>(
