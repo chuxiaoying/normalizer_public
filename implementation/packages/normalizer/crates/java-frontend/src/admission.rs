@@ -2408,6 +2408,12 @@ fn statements(
                 ));
             }
             S::ExprStmt(e) if source_local_update(e).is_some() => {}
+            S::ExprStmt(e) if source_array_update(e).is_some() => {
+                let (target, index, _) = source_array_update(e)
+                    .expect_invariant("the statement guard identified an array update");
+                expr(target, at, calls)?;
+                expr(index, at, calls)?;
+            }
             S::Return(Some(e)) | S::ExprStmt(e) => expr(e, at, calls)?,
             S::Return(None) => (),
             S::Block(b) => statements(b, at, calls, catch_admission)?,
@@ -2603,6 +2609,22 @@ pub(crate) fn local_pre_test_operand(value: &E) -> bool {
             .all(|item| local_pre_test_operand(item)),
         _ => false,
     }
+}
+
+/// A unary update whose result is discarded by the statement.
+pub(crate) fn source_array_update(expression: &E) -> Option<(&E, &E, i64)> {
+    let E::UnaryOp { op, operand } = expression else {
+        return None;
+    };
+    let E::ArrayAccess { target, index } = operand.as_ref() else {
+        return None;
+    };
+    let delta = match op {
+        U::PreInc | U::PostInc => 1,
+        U::PreDec | U::PostDec => -1,
+        _ => return None,
+    };
+    Some((target, index, delta))
 }
 
 /// A direct unary update of a declared lexical slot; the engine applies it.

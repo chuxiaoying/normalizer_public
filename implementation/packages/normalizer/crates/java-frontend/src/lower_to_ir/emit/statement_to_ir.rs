@@ -23,6 +23,39 @@ fn fresh_assignment_slot(scope: &Scope, stem: &str) -> Option<String> {
         .find(|name| !scope.contains_key(name))
 }
 
+fn compound_array_store(
+    scope: &Scope,
+    array: Node,
+    index: Node,
+    op: B,
+    rhs: Node,
+    out_of_bounds: String,
+) -> Option<Action> {
+    // Acquire the array and index once, then read the old slot before the RHS.
+    let array_name = fresh_assignment_slot(scope, "array")?;
+    let index_name = fresh_assignment_slot(scope, "index")?;
+    let array_slot = Node::Var { name: array_name.clone() };
+    let index_slot = Node::Var { name: index_name.clone() };
+    let old = Node::ArrayRead {
+        array: Box::new(array_slot.clone()),
+        index: Box::new(index_slot.clone()),
+        out_of_bounds: out_of_bounds.clone(),
+    };
+    let value = exact_integer_arithmetic(op, Box::new(old), Box::new(rhs))?;
+    Some(Action::Scope {
+        body: vec![
+            Action::Let { name: array_name, value: array },
+            Action::Let { name: index_name, value: index },
+            Action::StoreArray {
+                array: array_slot,
+                index: index_slot,
+                value,
+                out_of_bounds,
+            },
+        ],
+    })
+}
+
 impl Lowering<'_> {
     fn decimal_sum_projection(
         &self,
@@ -699,41 +732,7 @@ impl Lowering<'_> {
                         if *is_compound {
                             let (op, rhs) = crate::admission::array_compound_rhs(value)?;
                             let (Domain::Integer, rhs) = self.primitive_expression(rhs, scope)? else { raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:617:33", None, None) };
-                            // The receiver and index are acquired once. The
-                            // old-slot read runs before the RHS. These nodes
-                            // describe evaluation; Java lowering does none.
-                            let array_name = fresh_assignment_slot(scope, "array")?;
-                            let index_name = fresh_assignment_slot(scope, "index")?;
-                            let array_slot = Node::Var {
-                                name: array_name.clone(),
-                            };
-                            let index_slot = Node::Var {
-                                name: index_name.clone(),
-                            };
-                            let old = Node::ArrayRead {
-                                array: Box::new(array_slot.clone()),
-                                index: Box::new(index_slot.clone()),
-                                out_of_bounds: out_of_bounds.clone(),
-                            };
-                            let value = exact_integer_arithmetic(op, Box::new(old), Box::new(rhs))?;
-                            steps.push(Action::Scope {
-                                body: vec![
-                                    Action::Let {
-                                        name: array_name,
-                                        value: array,
-                                    },
-                                    Action::Let {
-                                        name: index_name,
-                                        value: index,
-                                    },
-                                    Action::StoreArray {
-                                        array: array_slot,
-                                        index: index_slot,
-                                        value,
-                                        out_of_bounds,
-                                    },
-                                ],
-                            });
+                            steps.push(compound_array_store(scope, array, index, op, rhs, out_of_bounds)?);
                         } else {
                             let value = if reference_array {
                                 self.expression(value, scope)?.1
@@ -906,6 +905,20 @@ impl Lowering<'_> {
                 {
                     let (_, value) = self.expression(expression, scope)?;
                     (Action::Discard { value }, false)
+                }
+                S::ExprStmt(expression) if crate::admission::source_array_update(expression).is_some() => {
+                    let (target, index, delta) = crate::admission::source_array_update(expression)?;
+                    let (Domain::Array, array) = self.expression(target, scope)? else {
+                        return self.refuse("NORM-EXPRESSION", "array increment or decrement needs an int component");
+                    };
+                    let (Domain::Integer, index) = self.primitive_expression(index, scope)? else {
+                        return None;
+                    };
+                    let rhs = Self::constant(Domain::Integer, b::lit_int(delta)).1;
+                    let action = compound_array_store(
+                        scope, array, index, B::Add, rhs, "java.lang.ArrayIndexOutOfBoundsException".into(),
+                    )?;
+                    (action, false)
                 }
                 S::ExprStmt(expression @ (J::MethodCall { .. } | J::New { .. })) => {
                     let (_, value) = self.expression(expression, scope)?;

@@ -1783,6 +1783,40 @@ fn short_array_store_and_read_share_the_acquired_array() {
 }
 
 #[test]
+fn discarded_array_increment_acquires_the_array_and_index_once() {
+    let lowered = lower(
+        "class Entry {
+             static int index() { return 0; }
+             static int run(int[] values) {
+                 values[index()]++;
+                 return values.length;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the entry actions");
+    };
+    let [Action::Scope { body }, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected the checked array update before returning");
+    };
+    let [
+        Action::Let { name: array_name, value: Node::Var { name: source } },
+        Action::Let { name: index_name, value: Node::Invoke { function, args } },
+        Action::StoreArray { array, index, value: Node::Add { left, right }, out_of_bounds },
+    ] = body.as_slice() else {
+        panic!("expected one array acquisition, one index call, and the write");
+    };
+    assert_eq!(source, "values");
+    assert_eq!(function, "Entry.index");
+    assert!(args.is_empty());
+    assert!(matches!(array, Node::Var { name } if name == array_name));
+    assert!(matches!(index, Node::Var { name } if name == index_name));
+    assert!(matches!(left.as_ref(), Node::ArrayRead { array: old_array, index: old_index, out_of_bounds: read_bounds }
+        if old_array.as_ref() == array && old_index.as_ref() == index && read_bounds == out_of_bounds));
+    assert!(matches!(right.as_ref(), Node::Const(value) if value.value.as_lit().and_then(|lit| lit.as_integer()) == Some(1.into())));
+}
+
+#[test]
 fn covariant_array_store_hands_off_the_original_array_index_and_rhs() {
     let lowered = lower(
         "record Row(int id) {}
