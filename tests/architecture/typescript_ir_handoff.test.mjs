@@ -607,6 +607,26 @@ test('optional invocation retains the callable acquisition, lazy argument and fa
   });
 });
 
+test('an optional invocation keeps a nullable numeric callback result distinct from its fallback', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `function choose(present: boolean, found: boolean): (() => number | null) | null {
+    return present ? () => found ? 0 : null : null;
+  }
+  export function run(present: boolean, found: boolean): number { return choose(present, found)?.() ?? 9; }`);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const body = ir.functions[entry].body;
+  const factory = ir.functions[body.callee.function].body;
+  const closure = ir.functions[factory.then.function];
+  assert.equal(body.op, 'optional_closure');
+  assert.equal(body.returns, 'decimal');
+  assert.deepEqual(body.fallback, {op: 'widen_integer', value: {op: 'const', type: 'number', value: '9'}});
+  assert.equal(closure.returns, 'ts_unknown_input');
+  assert.equal(closure.body.op, 'if');
+  assert.deepEqual(closure.body.then, {op: 'as_wide_value',
+    value: {op: 'widen_integer', value: {op: 'const', type: 'number', value: '0'}}});
+  assert.deepEqual(closure.body.else, {op: 'as_wide_value', value: {op: 'const', type: 'text?', value: null}});
+});
+
 test('VO keeps task start order and two waits on the same task handle', t => {
   const file = 'src/Page.ts';
   const root = project(t, file, `interface Counter { read(): Promise<number>; }

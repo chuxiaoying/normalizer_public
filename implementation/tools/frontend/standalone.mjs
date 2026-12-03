@@ -528,12 +528,24 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (type.flags & ts.TypeFlags.StringLike) return 'text';
     return parameter(resolvedParameter(type, bindings));
   }
+  function scalarResult(type) {
+    if (type.flags === ts.TypeFlags.Null || (type.isUnion() && type.types.some(part => part.flags & ts.TypeFlags.Null)
+        && type.types.every(part => part.flags & (ts.TypeFlags.NumberLike | ts.TypeFlags.Null)))) return 'number?';
+    return scalarType(type);
+  }
   const wire = type => type === 'text' || type === 'text?' ? 'text?'
     : type === 'callable?' || type === 'data-record' ? 'ref?' : type === 'number' ? 'decimal'
-    : type === 'number[]' ? 'vector<decimal>' : type;
+    : type === 'number?' ? 'ts_unknown_input' : type === 'number[]' ? 'vector<decimal>' : type;
   const asDecimal = value => internal('widen_integer', {value});
+  function asNullableNumber(value) {
+    if (value.type === 'number?') return value.node;
+    if (value.type === 'number' || value.node.op === 'const' && value.node.value === null) {
+      return internal('as_wide_value', {value: value.node});
+    }
+    fail('nullable number requires a number or null');
+  }
   function helperResult(declaration) {
-    const type = scalarAt(declaration.type);
+    const type = scalarResult(bindings.getTypeAtLocation(declaration.type));
     if (type) return type;
     if (ts.isTypeLiteralNode(declaration.type) && declaration.type.members.every(member =>
         ts.isPropertySignature(member) && !member.questionToken && ts.isIdentifier(member.name)
@@ -615,8 +627,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       if (ts.isCallExpression(optional) && optional.questionDotToken && scalarAt(node)) {
         const callee = bindings.getNonNullableType(bindings.getTypeAtLocation(optional.expression));
         const [signature, ...others] = bindings.getSignaturesOfType(callee, ts.SignatureKind.Call);
-        if (!signature || others.length || !['number', 'bool', 'text'].includes(scalarType(bindings.getReturnTypeOfSignature(signature))))
-          fail('optional invocation fallback needs a non-null scalar result on its callable arm');
+        const type = signature && scalarResult(bindings.getReturnTypeOfSignature(signature));
+        const nullableNumber = type === 'number?' && scalarAt(node) === 'number';
+        if (!signature || others.length || !nullableNumber && !['number', 'bool', 'text'].includes(type))
+          fail('optional invocation fallback needs a checked scalar result on its callable arm');
         return {op: 'optional-call-fallback', callee: lower(optional.expression),
           args: optional.arguments.map(a => ts.isSpreadElement(a)
             ? {kind: 'spread', value: lower(a.expression)} : {kind: 'value', value: lower(a)}),
@@ -724,14 +738,14 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   // Describe the actual closure: captured slots first, then invocation
   // arguments. The engine acquires, allocates and calls it, not this adapter.
   function lowerClosedArrow(arrow, lexical, ast, entryScope = false) {
-    const returned = scalarAt(arrow.body);
+    const returned = scalarResult(bindings.getTypeAtLocation(arrow.body));
     const scalarDomains = ['number', 'bool', 'text', 'text?'];
-    if (ts.isBlock(arrow.body) || !scalarDomains.includes(returned)
+    if (ts.isBlock(arrow.body) || (returned !== 'number?' && !scalarDomains.includes(returned))
         || arrow.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword))
       fail('local arrow requires a closed scalar expression');
     const scoped = new Map(lexical), captures = new Map();
     for (const binding of lexical.values()) {
-      if (scalarDomains.includes(binding.type)) captures.set(binding.name, binding.type);
+      if (binding.type === 'number?' || scalarDomains.includes(binding.type)) captures.set(binding.name, binding.type);
     }
     if (entryScope) {
       for (const binding of initializerValues.values()) captures.set(binding.node.name, binding.type);
@@ -753,7 +767,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     const sourceFile = key + '.ts';
     helperSources.set(sourceFile, ast.text);
     helperBodies.set(key, {params, returns: wire(returned),
-      origin: {path: sourceFile, excerpt: arrow.getText(ast)}, body: value.node});
+      origin: {path: sourceFile, excerpt: arrow.getText(ast)},
+      body: returned === 'number?' ? asNullableNumber(value) : value.node});
     return {returned, node: internal('allocate_closure', {
       function: key, captures: [...captures.keys()].map(variable),
       ...(arrow.parameters.length ? {arity: arrow.parameters.length} : {}),
@@ -1081,6 +1096,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       }
       const yes = emitOperand(expr.whenTrue, yesScope, entryScope), no = emitOperand(expr.whenFalse, noScope, entryScope);
       const isNull = operand => operand.op === 'literal' && operand.type === 'null';
+      const numeric = type => type === 'number' || type === 'number?';
+      if (test.type === 'bool' && yes.type !== no.type
+          && (numeric(yes.type) || numeric(no.type))
+          && (numeric(yes.type) || isNull(expr.whenTrue)) && (numeric(no.type) || isNull(expr.whenFalse))) {
+        return {type: 'number?', node: internal('if', {cond: test.node,
+          then: asNullableNumber(yes), else: asNullableNumber(no)})};
+      }
       if (test.type === 'bool' && (yes.type === 'data-record' && isNull(expr.whenFalse)
           || no.type === 'data-record' && isNull(expr.whenTrue))) {
         const absent = internal('const', {type: 'ref?', value: null});
@@ -1098,6 +1120,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (target.returns === 'callable?') return lowerNullableCallable(node, scope, target.ast);
     if (target.orderedMap) return internal('value.ordered_text_map', {entries: mapEntries(node, scope, mapEntryArrays, bindings)});
     const value = emitOperand(lowerExpression(node, target.ast, lowerCall), scope, target.entryScope);
+    if (target.returns === 'number?') return asNullableNumber(value);
     if (value.type !== target.returns && !(isTextDomain(value.type) && isTextDomain(target.returns)))
       panic.unexpected("coverage blind spot: frontend/standalone.mjs:943:7");
     return value.node;

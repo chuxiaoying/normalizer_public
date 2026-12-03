@@ -1072,11 +1072,45 @@ impl<'a> Engine<'a> {
             .expect_invariant("a checked callback retains its registered closure")
             .clone();
         captures.extend(actuals);
+        let nullable_decimal =
+            function.signature.returns == Ty::UnknownInput && *returns == Ty::Decimal;
         normalizer_feedback::assert_invariant!(
-            function.signature.returns == *returns,
+            function.signature.returns == *returns || nullable_decimal,
             "optional callback return disagrees with its binding"
         );
-        self.execute_call_frame(name, function, captures, path)
+        let result = self.execute_call_frame(name, function, captures, path.clone())?;
+        if nullable_decimal {
+            return self.decimal_null_fallback(result, fallback, env, path);
+        }
+        Ok(result)
+    }
+
+    fn decimal_null_fallback(
+        &mut self,
+        value: Value,
+        fallback: &Node,
+        env: &mut Env,
+        path: Expr,
+    ) -> Result<Value> {
+        // A thrown call does not produce a nullish value.
+        let path = self.node_live_path(path);
+        if path.as_bool() == Some(false) {
+            return Ok(Value::Term(Ty::Decimal, b::lit_null()));
+        }
+        let value = value.scalar()?;
+        let missing = self.source_reference_equality(value.clone(), b::lit_null(), false)?;
+        self.conditional_value(
+            missing,
+            env,
+            path,
+            |engine, frame, active| engine.node(fallback, frame, active),
+            |engine, _, active| {
+                Ok(Value::Term(
+                    Ty::Decimal,
+                    engine.unboxed_payload(&value, active)?,
+                ))
+            },
+        )
     }
 
     fn fixed_tuple_fields(value: Value) -> Result<Vec<AdmittedConstant>> {
