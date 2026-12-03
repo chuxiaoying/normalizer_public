@@ -1,0 +1,9 @@
+intent: "短名构造的 IllegalStateException 由使用 java.lang 限定名的处理器捕获，正常分支仍返回原业务结果。"
+entry: src/Catalog.java#Catalog.price
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/Catalog.java#Catalog.price, returns: number }
+  P:
+    parameters:
+      invalid: { position: 0, type: bool }
+  R: CASE WHEN invalid THEN 4 ELSE 7 END
