@@ -799,7 +799,7 @@ pub(crate) fn source_layouts(
         }
         let declared_fields = class.fields().iter().chain(class.record_static_fields());
         if declared_fields.clone().next().is_none() {
-            if class.supertype().is_none()
+            if !exceptions.contains_key(&class.full_name())
                 && (!class.is_interface()
                     || effective_interface_members(program, [class]).is_some())
             {
@@ -1054,7 +1054,40 @@ pub(crate) fn exception_name(
     let lexical = format!("{owner}.{name}");
     parents.contains_key(&lexical).then_some(lexical)
 }
+pub(crate) fn source_class_chain<'a>(
+    program: &'a JavaProgram,
+    class: &'a JavaClass,
+) -> impl Iterator<Item = &'a JavaClass> {
+    std::iter::successors(Some(class), |class| {
+        class.supertype().and_then(|parent| program.find_class(parent))
+    })
+    .take(program.classes().len())
+}
+
+fn has_inert_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool {
+    source_class_chain(program, class)
+        .skip(1)
+        .take_while(|parent| {
+            !parent.is_interface()
+                && !parent.is_record()
+                && parent.fields().is_empty()
+                && parent.methods().is_empty()
+                && parent.interfaces().is_empty()
+                && parent.annotations().is_empty()
+                && parent.type_parameters().is_empty()
+                && parent.static_initializers().is_empty()
+        })
+        .last()
+        .is_some_and(|root| root.supertype().is_none())
+}
+
 pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String, String>, String> {
+    let declared_throws = program
+        .classes()
+        .iter()
+        .flat_map(|class| class.methods())
+        .flat_map(|method| method.throws())
+        .collect::<BTreeSet<_>>();
     let mut parents = BTreeMap::new();
     for class in program.classes() {
         // The tiny builtin hierarchy is authoritative only when source cannot
@@ -1073,6 +1106,10 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
             return Err(error("NORM-EXCEPTION-SHADOW", &class.full_name()));
         }
         if let Some(parent) = class.supertype() {
+            // Empty ancestor declarations contribute nominal identity only.
+            if !declared_throws.contains(&identity) && has_inert_source_ancestors(program, class) {
+                continue;
+            }
             if !class.methods().is_empty() || !class.annotations().is_empty() {
                 return Err(error("NORM-EXCEPTION-DECLARATION", &class.full_name()));
             }

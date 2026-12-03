@@ -1577,7 +1577,10 @@ impl<'a> Lowering<'a> {
                 Some(Node::AsWideValue { value: Box::new(node) })
             }
             (Domain::Object(actual), node)
-                if Self::object_implements_interface(program, actual, expected) =>
+                if matches!(expected, Domain::Object(target)
+                    if crate::admission::source_class_chain(program, &program.classes()[actual])
+                        .any(|class| class.full_name() == program.classes()[target].full_name()))
+                    || Self::object_implements_interface(program, actual, expected) =>
             {
                 Some(node)
             }

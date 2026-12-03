@@ -166,6 +166,34 @@ fn borrowed_nested_field_does_not_include_a_static_singleton_in_the_layout() {
 }
 
 #[test]
+fn inherited_nominal_test_keeps_the_allocated_class_and_all_matching_owners() {
+    let lowered = lower(
+        "class Parent {}
+         class Middle extends Parent {}
+         class Child extends Middle {}
+         class Entry {
+             static boolean run() {
+                 Middle item = new Child();
+                 return item instanceof Parent;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected object acquisition and the original type test");
+    };
+    let [
+        Action::Let { name, value: Node::NewObject { nominal, .. } },
+        Action::Return { value: Node::NominalTypeTest { value, accepted } },
+    ] = steps.as_slice() else {
+        panic!("expected the source allocation and a run-time nominal test");
+    };
+    assert_eq!(nominal, "Child");
+    assert!(matches!(value.as_ref(), Node::Var { name: actual } if actual == name));
+    let accepted: std::collections::BTreeSet<_> = accepted.iter().map(String::as_str).collect();
+    assert_eq!(accepted, ["Child", "Middle", "Parent"].into_iter().collect());
+}
+
+#[test]
 fn a_string_type_test_keeps_the_integer_division_inside_concatenation() {
     let lowered = lower(
         "class Entry { static boolean run(int divisor) {

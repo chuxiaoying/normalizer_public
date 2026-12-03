@@ -933,9 +933,12 @@ impl Admission<'_> {
                 self.program.find_class(&source),
                 self.program.find_class(target),
             ) {
-                if { let condition = { let condition = !source.is_interface()
+                if !source.is_interface()
                     && !target.is_interface()
-                    && source.full_name() != target.full_name(); if condition { normalizer_feedback::expect_condition((source.supertype().is_none()), true, "unobserved condition R62"); } condition }; if condition { normalizer_feedback::expect_condition((target.supertype().is_none()), true, "unobserved condition R64"); } condition }
+                    && !super::source_class_chain(self.program, source)
+                        .any(|class| class.full_name() == target.full_name())
+                    && !super::source_class_chain(self.program, target)
+                        .any(|class| class.full_name() == source.full_name())
                 {
                     return Err(self.diagnostic(
                         "NORM-SOURCE-TYPE",

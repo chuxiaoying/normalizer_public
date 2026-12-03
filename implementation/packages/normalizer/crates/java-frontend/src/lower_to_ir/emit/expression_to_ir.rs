@@ -645,7 +645,8 @@ impl<'a> Lowering<'a> {
                         .classes()
                         .iter()
                         .filter(|owner| {
-                            owner.full_name() == *name
+                            crate::admission::source_class_chain(self.program, owner)
+                                .any(|class| class.full_name() == *name)
                                 || crate::admission::implements_specialization(
                                     self.program,
                                     owner,
