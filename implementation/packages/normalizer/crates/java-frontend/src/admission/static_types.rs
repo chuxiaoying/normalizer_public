@@ -2457,7 +2457,10 @@ impl Admission<'_> {
                         readonly_loop_slot: false,
                         caught_completion: None,
                         blank: (initializer.is_none()
-                            && super::initializer_directive(java_type, name, &body[index + 1..]).is_none())
+                            && super::initializer_directive(java_type, name, &body[index + 1..])
+                                .is_none_or(|directive| {
+                                    matches!(directive, normalizer_ir::local::LocalIr::Relation(_))
+                                }))
                             .then_some(BlankLocal {
                                 assigned_on_every_path: false,
                                 assigned_on_some_path: false,
@@ -3001,6 +3004,21 @@ impl Admission<'_> {
                         }
                     }
                     match directive {
+                        LocalIr::Relation(query) => {
+                            if let Some(local) = scope.get_mut(&query.binding) {
+                                if let Some(blank) = &mut local.blank {
+                                    if query.accumulate && !blank.assigned_on_every_path {
+                                        return Err(self.diagnostic(
+                                            "NORM-SOURCE-TYPE",
+                                            &format!("local {} must be assigned before it is read", query.binding),
+                                        ));
+                                    }
+                                    blank.assigned_on_every_path = true;
+                                    blank.assigned_on_some_path = true;
+                                    local.initialized_local = true;
+                                }
+                            }
+                        }
                         LocalIr::LocalMapEmpty { binding } => {
                             if let Some(local) = scope.get_mut(binding) {
                                 let concrete = matches!(&local.ty, JavaType::Class(name)

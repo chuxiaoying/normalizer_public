@@ -127,7 +127,9 @@ pub(crate) fn initializer_directive<'a>(
     }).flatten();
     match decimal.or_else(|| following.first()) {
         Some(S::LocalIr(LocalIr::LocalMapEmpty { .. })) => None,
-        Some(S::LocalIr(instruction)) => Some(instruction),
+        Some(S::LocalIr(instruction)) if instruction.assigned_local() == Some(name) => {
+            Some(instruction)
+        }
         _ => None,
     }
 }

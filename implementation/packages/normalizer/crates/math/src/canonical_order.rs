@@ -1356,12 +1356,12 @@ pub fn canonical_let_plan(
         best: (inline_full, vec![]),
         budget,
     };
-    (search.search(
+    search.search(
         &mut Vec::new(),
         &mut Vec::new(),
         &mut Vec::new(),
         &mut selected,
-    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: math/src/canonical_order.rs:1348:1", None, None));
+    )?;
     let (key, definitions) = search.best;
     Ok(ValuePlan {
         key,
