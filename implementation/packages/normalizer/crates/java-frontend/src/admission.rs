@@ -709,7 +709,7 @@ fn closed_resource_close(program: &JavaProgram, class: &JavaClass) -> Option<Str
     if !method.is_public()
         || method.is_static()
         || *method.return_type() != JavaType::Void
-        || (method.body().is_none() && !method.is_native())
+        || method.body().is_none()
     {
         return None;
     }
