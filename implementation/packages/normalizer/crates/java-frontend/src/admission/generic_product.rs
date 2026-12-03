@@ -2,6 +2,7 @@
 //! proof maps real source parameters to declared fields; actual type arguments
 //! supply their types. Nothing is inferred from a class or field name.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
+use normalizer_ir::exception_catalog::builtin_unchecked_exception;
 use simulator_parser::{JavaClass, JavaExpr as E, JavaProgram, JavaStatement as S, JavaType};
 
 #[derive(Debug)]
@@ -30,7 +31,7 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
     let mut constructors = class.methods().iter().filter(|method| method.is_constructor());
     let constructor = constructors.next()?;
     if constructors.next().is_some()
-        || !constructor.throws().is_empty()
+        || !constructor.throws().iter().all(|ty| builtin_unchecked_exception(ty))
         || !constructor.annotations().is_empty()
     {
         return None;
