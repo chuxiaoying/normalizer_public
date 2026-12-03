@@ -3,7 +3,7 @@
 //! supply their types. Nothing is inferred from a class or field name.
 use normalizer_ir::exception_catalog::builtin_unchecked_exception;
 use simulator_parser::{
-    JavaBinOp, JavaClass, JavaExpr as E, JavaLit, JavaProgram, JavaStatement as S, JavaType,
+    JavaBinOp, JavaClass, JavaExpr as E, JavaLit, JavaMethod, JavaProgram, JavaStatement as S, JavaType,
 };
 
 #[derive(Debug)]
@@ -260,6 +260,18 @@ pub(crate) fn instantiated<'program>(
     })
 }
 
+pub(crate) fn specialized_supertype<'program>(
+    program: &'program JavaProgram,
+    child: &JavaClass,
+) -> Option<InstantiatedProduct<'program>> {
+    let arguments = child.supertype_arguments();
+    if arguments.is_empty() {
+        return None;
+    }
+    let ty = JavaType::Generic(child.supertype()?.to_owned(), arguments.to_vec());
+    instantiated(program, &ty)
+}
+
 /// A closed target constrains the parameters. Without one, compatible
 /// reference operands constrain a slot and an unconstrained slot uses Object.
 pub(super) fn infer_diamond(
@@ -299,6 +311,27 @@ pub(super) fn infer_diamond(
     Some(JavaType::Generic(class.full_name(), arguments))
 }
 
+pub(crate) fn assignable_to_specialization(
+    program: &JavaProgram,
+    source: &JavaType,
+    target: &JavaType,
+) -> bool {
+    if same_instantiation(program, source, target) {
+        return true;
+    }
+    let JavaType::Class(source) = source else {
+        return false;
+    };
+    let Some(class) = program.find_class(source) else {
+        return false;
+    };
+    super::source_class_chain(program, class).any(|child| {
+        specialized_supertype(program, child).is_some_and(|parent| {
+            same_instantiation(program, &parent.source_type(), target)
+        })
+    })
+}
+
 pub(crate) fn same_instantiation(program: &JavaProgram, a: &JavaType, b: &JavaType) -> bool {
     let (Some(a), Some(b)) = (instantiated(program, a), instantiated(program, b)) else {
         return false;
@@ -313,6 +346,18 @@ impl<'program> InstantiatedProduct<'program> {
 
     pub(crate) fn source_type(&self) -> JavaType {
         JavaType::Generic(self.name(), self.arguments.clone())
+    }
+
+    pub(super) fn declares(&self, method: &JavaMethod) -> bool {
+        self.proof.class.methods().iter().any(|declared| std::ptr::eq(declared, method))
+    }
+
+    pub(crate) fn type_argument(&self, ty: &JavaType) -> Option<&JavaType> {
+        let JavaType::Class(name) = ty else {
+            return None;
+        };
+        let slot = self.proof.class.type_parameters().iter().position(|param| param == name)?;
+        self.arguments.get(slot)
     }
 
     pub(crate) fn fields(&self) -> &[(&'program str, FieldInitializer)] {

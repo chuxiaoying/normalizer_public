@@ -73,6 +73,7 @@ pub struct JavaClass {
     pub(crate) methods: Vec<JavaMethod>,
     pub(crate) inner_classes: Vec<JavaClass>,
     pub(crate) supertype: Option<String>,
+    pub(crate) supertype_arguments: Vec<JavaType>,
     pub(crate) interfaces: Vec<String>,
     pub(crate) interface_arguments: std::collections::BTreeMap<String, Vec<JavaType>>,
     pub(crate) is_interface: bool,
@@ -188,6 +189,9 @@ impl JavaClass {
     }
     pub fn supertype(&self) -> Option<&str> {
         self.supertype.as_deref()
+    }
+    pub fn supertype_arguments(&self) -> &[JavaType] {
+        &self.supertype_arguments
     }
     pub fn interface_arguments(&self, name: &str) -> &[JavaType] {
         self.interface_arguments

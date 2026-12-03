@@ -619,7 +619,7 @@ impl Lowering<'_> {
                             self.expression(initializer, scope)?.1,
                         )
                     } else if let Some(
-                        shape @ (Domain::Interface(_) | Domain::SpecializedInterface(_, _) | Domain::Boxed(_)),
+                        shape @ (Domain::Interface(_) | Domain::SpecializedInterface(_, _) | Domain::Boxed(_) | Domain::GenericProduct(_)),
                     ) = shape
                     {
                         (
@@ -957,17 +957,18 @@ impl Lowering<'_> {
                     let owner = self.program.classes().get(owner_layout)?;
                     let (target, constructor) =
                         self.constructor_for_site(owner, statement, args.len())?;
-                    let lowered = args
-                        .iter()
-                        .zip(constructor.params())
-                        .map(|(arg, (t, _))| {
-                            self.destination_expression(arg, scope, self.local_domain(t)?)
-                        })
-                        .collect::<Option<Vec<_>>>()?;
                     let receiver = match lexical_receiver {
                         ReceiverLayout::GenericProduct(_) => lexical_receiver,
                         _ => ReceiverLayout::Object(owner_layout),
                     };
+                    let lowered = args
+                        .iter()
+                        .zip(constructor.params())
+                        .map(|(arg, (ty, name))| {
+                            let expected = self.formal_domain(owner, constructor, ty, name)?;
+                            self.destination_expression(arg, scope, expected)
+                        })
+                        .collect::<Option<Vec<_>>>()?;
                     let (function, _) = self.lower_receiver_callable(receiver, &target)?;
                     let args = std::iter::once(Node::Var {
                         name: "this".into(),

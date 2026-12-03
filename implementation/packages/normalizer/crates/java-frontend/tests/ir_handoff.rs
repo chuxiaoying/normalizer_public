@@ -5654,3 +5654,51 @@ fn blank_local_declaration_keeps_each_first_assignment_in_its_source_branch() {
         [Action::AssignLocal { name: target, value: Node::Const(value) }]
         if target == name && value.value.as_lit().and_then(|lit| lit.as_integer()).is_some()));
 }
+
+#[test]
+fn parameterized_superclass_keeps_constructor_and_virtual_targets() {
+    let lowered = lower(
+        r#"class Caption<T> {
+             private final T label;
+             Caption(T label) { this.label = label; }
+             T display() { return label; }
+         }
+         final class PriorityCaption extends Caption<String> {
+             PriorityCaption(String label) { super(label); }
+             @Override String display() { return "Priority: " + super.display(); }
+         }
+         class Entry {
+             static String run(boolean priority) {
+                 Caption<String> caption = priority
+                     ? new PriorityCaption("order") : new Caption<String>("order");
+                 return caption.display();
+             }
+         }"#,
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected allocation and virtual call");
+    };
+    let [
+        Action::Let { value: Node::If { then, otherwise, .. }, .. },
+        Action::Return { value: Node::AssertPresentText { value } },
+    ] = steps.as_slice() else {
+        panic!("expected a conditional allocation and a text result");
+    };
+    let Node::Construct { nominal, initializer, .. } = then.as_ref() else {
+        panic!("expected a constructed child receiver");
+    };
+    assert_eq!(nominal, "PriorityCaption");
+    assert!(matches!(otherwise.as_ref(), Node::ConstructRecord { nominal, .. } if nominal == "Caption"));
+    let Node::Action { steps, .. } = &lowered.functions[initializer].body else {
+        panic!("expected child constructor actions");
+    };
+    assert!(matches!(steps.first(),
+        Some(Action::Discard { value: Node::InvokeObject { function, args } })
+        if function.ends_with(":Caption.Caption")
+            && matches!(args.first(), Some(Node::Var { name }) if name == "this")));
+    let Node::InvokeVirtual { targets, .. } = value.as_ref() else {
+        panic!("expected dispatch through the declared superclass type");
+    };
+    assert!(targets["Caption"].ends_with(":Caption.display"));
+    assert!(targets["PriorityCaption"].ends_with(":PriorityCaption.display"));
+}

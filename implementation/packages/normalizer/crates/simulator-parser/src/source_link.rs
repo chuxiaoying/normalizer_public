@@ -284,6 +284,9 @@ impl JavaProgram {
             let member_names = &class_fields[&owner].names;
             if let Some(parent) = &mut class.supertype {
                 scope.bind_name(parent, &types);
+                for argument in &mut class.supertype_arguments {
+                    scope.ty(argument, &types);
+                }
             }
             for interface in &mut class.interfaces {
                 scope.bind_name(interface, &types);

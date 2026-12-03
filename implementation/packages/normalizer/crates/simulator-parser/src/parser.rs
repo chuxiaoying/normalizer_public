@@ -175,6 +175,7 @@ impl<'a> Parser<'a> {
             methods: Vec::new(),
             inner_classes: Vec::new(),
             supertype: None,
+            supertype_arguments: Vec::new(),
             interfaces: vec![interface],
             interface_arguments: BTreeMap::new(),
             is_interface: false,
@@ -441,32 +442,28 @@ impl<'a> Parser<'a> {
         Err(self.err(unclosed))
     }
 
-    fn parse_nominal_base(&mut self) -> Result<String, ParseError> {
-        let name = self
-            .read_qualified_ident()
-            .ok_or_else(|| self.err("expected nominal supertype"))?;
-        self.skip_ws();
-        if self.peek() == Some(b'<') {
-            return Err(self.err("generic supertype requires explicit preprocessing"));
-        }
-        Ok(name)
-    }
-
     fn parse_class_hierarchy(
         &mut self,
         is_interface: bool,
     ) -> Result<
         (
             Option<String>,
+            Vec<JavaType>,
             Vec<String>,
-            std::collections::BTreeMap<String, Vec<JavaType>>,
+            BTreeMap<String, Vec<JavaType>>,
         ),
         ParseError,
     > {
-        let supertype = if !is_interface && self.eat_keyword("extends") {
-            Some(self.parse_nominal_base()?)
+        let (supertype, supertype_arguments) = if !is_interface && self.eat_keyword("extends") {
+            match parse_type(self) {
+                Some(JavaType::Class(name)) => (Some(name), Vec::new()),
+                Some(JavaType::Generic(name, arguments)) if !arguments.is_empty() => {
+                    (Some(name), arguments)
+                }
+                _ => return Err(self.err("expected a declared superclass type")),
+            }
         } else {
-            None
+            (None, Vec::new())
         };
         let interfaces_keyword = if is_interface {
             "extends"
@@ -494,7 +491,7 @@ impl<'a> Parser<'a> {
                 }
             }
         }
-        Ok((supertype, interfaces, interface_arguments))
+        Ok((supertype, supertype_arguments, interfaces, interface_arguments))
     }
 
     fn parse_type_parameters(&mut self) -> Result<Vec<String>, ParseError> {
@@ -769,7 +766,7 @@ impl<'a> Parser<'a> {
         } else {
             Vec::new()
         };
-        let (supertype, interfaces, interface_arguments) =
+        let (supertype, supertype_arguments, interfaces, interface_arguments) =
             self.parse_class_hierarchy(is_interface)?;
         let mut class = JavaClass {
             source_file: self.file.clone(),
@@ -789,6 +786,7 @@ impl<'a> Parser<'a> {
             methods: Vec::new(),
             inner_classes: Vec::new(),
             supertype,
+            supertype_arguments,
             interfaces,
             interface_arguments,
             is_interface,
@@ -1200,7 +1198,7 @@ fn parse_class_body(
             } else {
                 Vec::new()
             };
-            let (nested_supertype, nested_interfaces, interface_arguments) =
+            let (supertype, supertype_arguments, interfaces, interface_arguments) =
                 p.parse_class_hierarchy(nested_is_interface)?;
             let mut nested_class = JavaClass {
                 source_file: file.to_owned(),
@@ -1219,8 +1217,9 @@ fn parse_class_body(
                 instance_initializers: Vec::new(),
                 methods: Vec::new(),
                 inner_classes: Vec::new(),
-                supertype: nested_supertype,
-                interfaces: nested_interfaces,
+                supertype,
+                supertype_arguments,
+                interfaces,
                 interface_arguments,
                 is_interface: nested_is_interface,
                 is_record: nested_is_record,

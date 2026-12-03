@@ -748,6 +748,9 @@ impl<'a> Lowering<'a> {
         ty: &JavaType,
         name: &str,
     ) -> Option<Domain> {
+        if let Some(ty) = self.receiver_layout.and_then(|receiver| self.receiver_type_argument(receiver, owner, ty)) {
+            return self.product_value_domain(&ty);
+        }
         if let Some(layout) = self
             .generic_constructor_receiver(owner)
             .filter(|_| method.is_constructor())
@@ -759,6 +762,9 @@ impl<'a> Lowering<'a> {
                 .iter()
                 .position(|(_, parameter)| parameter == name)?;
             return self.product_value_domain(proof.argument_type(index)?);
+        }
+        if method.is_constructor() && matches!(self.receiver_layout, Some(ReceiverLayout::GenericProduct(_))) {
+            return self.product_value_domain(ty);
         }
         let open_interface = crate::admission::method_for_key(owner, self.entry_target)
             .filter(|entry| std::ptr::eq(*entry, method)
@@ -793,13 +799,23 @@ impl<'a> Lowering<'a> {
         }
     }
 
+    fn receiver_return_domain(
+        &self,
+        receiver: Option<ReceiverLayout>,
+        owner: &simulator_parser::JavaClass,
+        method: &JavaMethod,
+    ) -> Option<Domain> {
+        if crate::admission::nullable_text_return(owner, method) {
+            return Some(Domain::NullableText);
+        }
+        if let Some(ty) = receiver.and_then(|receiver| self.receiver_type_argument(receiver, owner, method.return_type())) {
+            return self.product_value_domain(&ty);
+        }
+        self.local_domain(method.return_type())
+    }
+
     fn function(&mut self, method: &JavaMethod, key: &str) -> Option<Domain> {
-        let nullable_return = crate::admission::nullable_text_return(self.owner, method);
-        let mut returns = if nullable_return {
-            Domain::NullableText
-        } else {
-            self.local_domain(method.return_type())?
-        };
+        let mut returns = self.receiver_return_domain(self.receiver_layout, self.owner, method)?;
         let returns_integer_array = matches!(returns, Domain::Array | Domain::NonIntArray(_));
         if matches!(returns,
             Domain::NestedArray | Domain::NestedTextArray | Domain::RecordArray(_) | Domain::ReferenceArrayView)
@@ -1473,7 +1489,11 @@ impl<'a> Lowering<'a> {
         let ReceiverLayout::GenericProduct(layout) = self.receiver_layout? else {
             return None;
         };
-        std::ptr::eq(owner, self.program.classes().get(layout.class)?).then_some(layout)
+        let products = self.generic_products.borrow();
+        let JavaType::Generic(name, _) = &products[layout.specialization] else {
+            return None;
+        };
+        (owner.full_name() == *name).then_some(layout)
     }
 
     fn lower_generic_super(
@@ -1592,22 +1612,34 @@ impl<'a> Lowering<'a> {
 
     fn class_call(
         &mut self,
-        layout: usize,
+        declaring_receiver: ReceiverLayout,
         receiver: Node,
         member: &str,
         args: &[J],
         scope: &Scope,
         selected: Option<&str>,
     ) -> Option<(Domain, Node)> {
+        let layout = declaring_receiver.layout();
         let declared = self.program.classes().get(layout)?;
-        let candidates = self.program.classes().iter().enumerate().filter(|(_, class)| {
+        let generic = match declaring_receiver {
+            ReceiverLayout::GenericProduct(product) => Some(product),
+            _ => None,
+        };
+        let program = self.program;
+        let specialization = generic.map(|product| self.generic_products.borrow()[product.specialization].clone());
+        let candidates = program.classes().iter().enumerate().filter(|(_, class)| {
             !class.is_abstract()
-                && crate::admission::source_class_chain(self.program, class)
+                && crate::admission::source_class_chain(program, class)
                     .any(|ancestor| std::ptr::eq(ancestor, declared))
+                && (std::ptr::eq(*class, declared) || specialization.as_ref().is_none_or(|ty| {
+                    crate::admission::generic_product::assignable_to_specialization(
+                        program, &JavaType::Class(class.full_name()), ty,
+                    )
+                }))
         });
         if !declared.is_abstract() && candidates.clone().nth(1).is_none() {
             return self.local_call_bound(
-                ReceiverLayout::Object(layout),
+                declaring_receiver,
                 receiver,
                 member,
                 args,
@@ -1633,20 +1665,31 @@ impl<'a> Lowering<'a> {
                 self.destination_expression(
                     arg,
                     scope,
-                    self.formal_domain(declaring, signature, ty, name)?,
+                    if let Some(concrete) = self.receiver_type_argument(declaring_receiver, declaring, ty) {
+                        self.product_value_domain(&concrete)?
+                    } else {
+                        self.formal_domain(declaring, signature, ty, name)?
+                    },
                 )
             })
             .collect::<Option<Vec<_>>>()?;
         let mut targets = BTreeMap::new();
         let mut final_targets = BTreeSet::new();
-        let returns = self.local_domain(signature.return_type())?;
+        let mut returns = self.receiver_return_domain(Some(declaring_receiver), declaring, signature)?;
         for (index, actual) in candidates {
             let target =
                 crate::admission::selected_class_method(self.program, actual, declaring, signature)?;
-            let (function, actual_return) =
-                self.lower_virtual_target(ReceiverLayout::Object(index), &target)?;
-            if actual_return != returns {
-                return None;
+            let actual_receiver = generic.map_or(ReceiverLayout::Object(index), |mut product| {
+                product.class = index;
+                ReceiverLayout::GenericProduct(product)
+            });
+            let (function, actual_return) = self.lower_virtual_target(actual_receiver, &target)?;
+            match (returns, actual_return) {
+                (Domain::Text, Domain::NullableText) | (Domain::NullableText, Domain::Text) => {
+                    returns = Domain::NullableText;
+                }
+                (declared, actual) if declared == actual => {}
+                _ => return None,
             }
             let nominal = actual.full_name();
             if actual.is_final() {
@@ -1972,7 +2015,8 @@ impl<'a> Lowering<'a> {
                 },
             ));
         }
-        let fields = self.object_field_defaults(owner, None)?;
+        let product = self.inherited_product_layout(layout);
+        let fields = self.object_field_defaults(owner, product)?;
         let domain = Domain::Object(layout);
         if !owner.methods().iter().any(|method| method.is_constructor()) {
             return source_args.is_empty().then_some((
@@ -1989,6 +2033,9 @@ impl<'a> Lowering<'a> {
             .iter()
             .zip(constructor.params())
             .map(|(source, (ty, _))| {
+                if product.is_some() {
+                    return self.destination_expression(source, scope, self.product_value_domain(ty)?);
+                }
                 Self::assignment(
                     self.program,
                     self.expression(source, scope)?,
@@ -2004,7 +2051,8 @@ impl<'a> Lowering<'a> {
         let prior_owner = std::mem::replace(&mut self.owner, owner);
         let prior_source = std::mem::replace(&mut self.source, file);
         let prior_instance = std::mem::replace(&mut self.instance, true);
-        let prior_receiver = self.receiver_layout.replace(ReceiverLayout::Object(layout));
+        let receiver = product.map_or(ReceiverLayout::Object(layout), ReceiverLayout::GenericProduct);
+        let prior_receiver = self.receiver_layout.replace(receiver);
         let prior_state = std::mem::take(&mut self.state_domains);
         let initializer = self.ir_function_key(&key);
         let result = self.function(constructor, &key);
@@ -2171,6 +2219,39 @@ impl<'a> Lowering<'a> {
         )
     }
 
+    fn register_product(&self, class: usize, source_type: JavaType) -> GenericLayout {
+        let mut products = self.generic_products.borrow_mut();
+        let specialization = products.iter()
+            .position(|prior| prior == &source_type)
+            .unwrap_or_else(|| {
+                let index = products.len();
+                products.push(source_type);
+                index
+            });
+        GenericLayout { class, specialization }
+    }
+
+    fn inherited_product_layout(&self, class: usize) -> Option<GenericLayout> {
+        let owner = self.program.classes().get(class)?;
+        let parent = crate::admission::source_class_chain(self.program, owner)
+            .find_map(|child| crate::admission::generic_product::specialized_supertype(self.program, child))?;
+        Some(self.register_product(class, parent.source_type()))
+    }
+
+    fn receiver_type_argument(
+        &self,
+        receiver: ReceiverLayout,
+        owner: &simulator_parser::JavaClass,
+        ty: &JavaType,
+    ) -> Option<JavaType> {
+        let ReceiverLayout::GenericProduct(layout) = receiver else {
+            return None;
+        };
+        let products = self.generic_products.borrow();
+        let proof = crate::admission::generic_product::instantiated(self.program, &products[layout.specialization])?;
+        (proof.name() == owner.full_name()).then(|| proof.type_argument(ty).cloned()).flatten()
+    }
+
     fn local_domain(&self, ty: &JavaType) -> Option<Domain> {
         let name = match ty {
             JavaType::Void | JavaType::Primitive(_) | JavaType::Platform(_) => {
@@ -2203,20 +2284,7 @@ impl<'a> Lowering<'a> {
                     .classes()
                     .iter()
                     .position(|class| class.full_name() == *owner)?;
-                let source_type = proof.source_type();
-                let mut products = self.generic_products.borrow_mut();
-                let specialization = products
-                    .iter()
-                    .position(|prior| prior == &source_type)
-                    .unwrap_or_else(|| {
-                        let index = products.len();
-                        products.push(source_type);
-                        index
-                    });
-                return Some(Domain::GenericProduct(GenericLayout {
-                    class,
-                    specialization,
-                }));
+                return Some(Domain::GenericProduct(self.register_product(class, proof.source_type())));
             }
             JavaType::Class(name) => name,
         };
@@ -2442,7 +2510,7 @@ impl<'a> Lowering<'a> {
                 )
                 || matches!(
                     expected,
-                    Domain::Interface(_) | Domain::SpecializedInterface(_, _) | Domain::WideValue
+                    Domain::Interface(_) | Domain::SpecializedInterface(_, _) | Domain::WideValue | Domain::GenericProduct(_)
                 )
             {
                 // The static type check already proved the condition boolean.
@@ -2474,6 +2542,15 @@ impl<'a> Lowering<'a> {
     }
 
     fn bound_assignment(&self, acquired: (Domain, Node), expected: Domain) -> Option<Node> {
+        if let (Domain::Object(actual), Domain::GenericProduct(expected)) = (acquired.0, expected) {
+            let source = JavaType::Class(self.program.classes()[actual].full_name());
+            let products = self.generic_products.borrow();
+            if crate::admission::generic_product::assignable_to_specialization(
+                self.program, &source, &products[expected.specialization],
+            ) {
+                return Some(acquired.1);
+            }
+        }
         let integral_array = |domain| matches!(domain, Domain::Array | Domain::NonIntArray(_));
         if acquired.0 != expected && integral_array(acquired.0) && integral_array(expected) {
             return self.refuse(

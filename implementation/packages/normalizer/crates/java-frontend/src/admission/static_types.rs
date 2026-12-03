@@ -444,7 +444,16 @@ impl Admission<'_> {
                 ),
             ));
         }
+        let specialized_parent = (self.class.supertype() == Some(class.full_name().as_str()))
+            .then(|| super::generic_product::specialized_supertype(self.program, self.class))
+            .flatten();
         for ((expected, _), arg) in selected.params().iter().zip(args) {
+            if let Some(concrete) = specialized_parent.as_ref().and_then(|parent| parent.type_argument(expected)) {
+                let actual = self.expression_in_context(arg, scope, Some(concrete))?;
+                let reference = self.product_reference_actual(&class.full_name(), arg, actual, scope)?;
+                self.check_product_reference_argument(reference.as_ref(), concrete)?;
+                continue;
+            }
             let actual = self.expression_in_context(arg, scope, Some(expected))?;
             self.check_assignment_narrowing(Some(expected), arg, scope, "constructor argument")?;
             self.compatible(Kind::declared(expected), actual, "constructor argument")?;
@@ -937,7 +946,9 @@ impl Admission<'_> {
         Ok(nested)
     }
 
-    fn call_result_type(&self, method: &JavaMethod, args: &[E], scope: &Scope) -> Option<JavaType> {
+    fn call_result_type(
+        &self, method: &JavaMethod, receiver: Option<&E>, args: &[E], scope: &Scope,
+    ) -> Option<JavaType> {
         if super::generic_identity_parameter(method).is_some() {
             let [argument] = args else {
                 return None;
@@ -948,6 +959,24 @@ impl Admission<'_> {
                 }
                 _ => self.declared_type(argument, scope),
             };
+        }
+        if let Some(receiver) = receiver {
+            let product = if matches!(receiver, E::Ident(name) if name == "super") {
+                super::generic_product::specialized_supertype(self.program, self.class)
+            } else {
+                self.declared_type(receiver, scope).and_then(|ty| {
+                    super::generic_product::instantiated(self.program, &ty).or_else(|| {
+                        let class = self.source_class(&ty)?;
+                        super::source_class_chain(self.program, class)
+                            .find_map(|child| super::generic_product::specialized_supertype(self.program, child))
+                    })
+                })
+            };
+            if let Some(product) = product.filter(|product| product.declares(method)) {
+                if let Some(ty) = product.type_argument(method.return_type()) {
+                    return Some(ty.clone());
+                }
+            }
         }
         Some(method.return_type().clone())
     }
@@ -1011,11 +1040,11 @@ impl Admission<'_> {
                 }
                 let left = self.declared_type(then_expr, scope)?;
                 let right = self.declared_type(else_expr, scope)?;
-                if super::generic_product::instantiated(self.program, &left).is_some()
-                    && super::generic_product::instantiated(self.program, &right).is_some()
-                {
-                    return super::generic_product::same_instantiation(self.program, &left, &right)
-                        .then_some(left);
+                if super::generic_product::assignable_to_specialization(self.program, &right, &left) {
+                    return Some(left);
+                }
+                if super::generic_product::assignable_to_specialization(self.program, &left, &right) {
+                    return Some(right);
                 }
                 if let (JavaType::Class(left_name), JavaType::Class(right_name)) = (&left, &right) {
                     if let (Some(left), Some(right)) =
@@ -1080,7 +1109,7 @@ impl Admission<'_> {
                     super::method_for_key(self.program.find_class(owner)?, key)
                 });
                 if let Some(method) = selected {
-                    return self.call_result_type(method, args, scope);
+                    return self.call_result_type(method, target.as_deref(), args, scope);
                 }
                 if let Some(E::Ident(receiver)) = target.as_deref().filter(|receiver| {
                     matches!(receiver, E::Ident(name) if self.binding(name, scope).is_none())
@@ -1113,7 +1142,7 @@ impl Admission<'_> {
                             .map(|(_, member, _)| member)
                     })
                     .or_else(|| self.method(target.as_deref(), method, args, scope, expr))
-                    .and_then(|m| self.call_result_type(m, args, scope))
+                    .and_then(|m| self.call_result_type(m, target.as_deref(), args, scope))
             }
             _ => None,
         }
@@ -1679,7 +1708,7 @@ impl Admission<'_> {
                     }
                     if actual != Kind::Null
                         && self
-                            .call_result_type(callee, args, scope)
+                            .call_result_type(callee, target.as_deref(), args, scope)
                             .is_none_or(|source| {
                                 destination.is_some_and(|target| {
                                     !self.identity_result_assignable(&source, target)
@@ -2636,7 +2665,7 @@ impl Admission<'_> {
             if super::generic_product::instantiated(self.program, &target_ty).is_some()
                 && !matches!(value, E::Lit(JavaLit::Null))
                 && !self.declared_type(value, scope).is_some_and(|actual| {
-                    super::generic_product::same_instantiation(self.program, &target_ty, &actual)
+                    super::generic_product::assignable_to_specialization(self.program, &actual, &target_ty)
                 })
             {
                 return Err(self.diagnostic(
@@ -2848,7 +2877,7 @@ impl Admission<'_> {
                         if super::generic_product::instantiated(self.program, java_type).is_some()
                             && !matches!(value, E::Lit(JavaLit::Null))
                             && !self.declared_type(value, scope).is_some_and(|actual|
-                                super::generic_product::same_instantiation(self.program, java_type, &actual))
+                                super::generic_product::assignable_to_specialization(self.program, &actual, java_type))
                         {
                             return Err(self.diagnostic("NORM-SOURCE-TYPE", "generic product initializer has different type arguments"));
                         }

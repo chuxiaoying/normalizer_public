@@ -328,7 +328,9 @@ impl<'a> Lowering<'a> {
                 return match (kind, domain) {
                     (ComputedReceiver::Object, Domain::Object(layout)) => {
                         let key = self.evidence.call_site_bindings.selected(expression)?;
-                        self.class_call(layout, receiver, method, args, scope, Some(key))
+                        let receiver_layout = self.inherited_product_layout(layout)
+                            .map_or(ReceiverLayout::Object(layout), ReceiverLayout::GenericProduct);
+                        self.class_call(receiver_layout, receiver, method, args, scope, Some(key))
                     }
                     (ComputedReceiver::Component, Domain::Object(layout)) => {
                         self.record_component(layout, receiver, method, false)
@@ -1674,9 +1676,9 @@ impl<'a> Lowering<'a> {
                 let (Domain::GenericProduct(layout), receiver) = self.expression(receiver, scope)? else {
                     normalizer_feedback::unreachable!("the checked generic product slot retains its receiver domain");
                 };
-                return self.local_call_bound(
+                return self.class_call(
                     ReceiverLayout::GenericProduct(layout), receiver, method, args, scope,
-                    self.evidence.call_site_bindings.selected(expression).map(str::to_owned),
+                    self.evidence.call_site_bindings.selected(expression),
                 );
             }
             J::MethodCall {
@@ -1700,7 +1702,9 @@ impl<'a> Lowering<'a> {
                 };
                 let selected = self.evidence.call_site_bindings.selected(expression);
                 if local {
-                    return self.class_call(layout, receiver, method, args, scope, selected);
+                    let receiver_layout = self.inherited_product_layout(layout)
+                        .map_or(ReceiverLayout::Object(layout), ReceiverLayout::GenericProduct);
+                    return self.class_call(receiver_layout, receiver, method, args, scope, selected);
                 }
                 return self.local_call_bound(
                     ReceiverLayout::Object(layout), receiver, method, args, scope,

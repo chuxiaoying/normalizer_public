@@ -1123,10 +1123,32 @@ fn source_class_override(program: &JavaProgram, class: &JavaClass, method: &Java
                     && !declaration.is_private()
                     && instance_member_visible(class, parent, declaration)
                     && (!declaration.is_public() || method.is_public())
-                    && declaration.return_type() == method.return_type()
-                    && same_parameters(declaration, method)
+                    && class_override_signature(program, class, parent, declaration, method)
             })
         })
+}
+
+fn class_override_signature(
+    program: &JavaProgram,
+    class: &JavaClass,
+    parent: &JavaClass,
+    declaration: &JavaMethod,
+    method: &JavaMethod,
+) -> bool {
+    let specialization = source_class_chain(program, class)
+        .take_while(|owner| !std::ptr::eq(*owner, parent))
+        .find(|child| child.supertype() == Some(parent.full_name().as_str()))
+        .and_then(|child| generic_product::specialized_supertype(program, child));
+    let matches = |formal: &JavaType, actual: &JavaType| {
+        let expected = specialization.as_ref().and_then(|product| product.type_argument(formal))
+            .unwrap_or(formal);
+        expected == actual
+            || (platform_string_type(program, expected) && platform_string_type(program, actual))
+    };
+    matches(declaration.return_type(), method.return_type())
+        && declaration.params().len() == method.params().len()
+        && declaration.params().iter().zip(method.params())
+            .all(|((formal, _), (actual, _))| matches(formal, actual))
 }
 
 fn official_marker_name(class: &simulator_parser::JavaClass, name: &str, qualified: &str) -> bool {
@@ -1290,7 +1312,8 @@ fn has_closed_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool
                         && generic_product::zero_argument_super(child, parent).is_some()))
                 && parent.interfaces().is_empty()
                 && parent.annotations().is_empty()
-                && parent.type_parameters().is_empty()
+                && (parent.type_parameters().is_empty()
+                    || generic_product::specialized_supertype(program, child).is_some())
                 && parent.static_initializers().is_empty()
                 && parent.fields().iter().all(|field| {
                     !field.is_static()
@@ -1821,6 +1844,14 @@ pub(crate) fn validate_with_receiver(
         if class.supertype().and_then(|parent| program.find_class(parent)).is_some_and(JavaClass::is_final) {
             return Err(error("NORM-SOURCE-TYPE", &format!("{} cannot extend a final class", class.full_name())));
         }
+        if !class.supertype_arguments().is_empty()
+            && generic_product::specialized_supertype(program, class).is_none()
+        {
+            return Err(error("NORM-SOURCE-TYPE", &format!(
+                "{} requires an admitted superclass specialization",
+                class.full_name()
+            )));
+        }
     }
     let exceptions = source_exceptions(program)?;
     let mut static_constants = static_constants::StaticConstants::default();
@@ -1947,6 +1978,12 @@ pub(crate) fn validate_with_receiver(
         }
         for (index, m) in c.methods().iter().enumerate() {
             if generic_product && m.is_constructor() {
+                if program.classes().iter().any(|child| {
+                    child.supertype() == Some(name.as_str()) && !child.supertype_arguments().is_empty()
+                }) {
+                    // A subclass delegates to this checked constructor body on its own receiver.
+                    methods.insert(method_key(c, index, m), (c, m, false));
+                }
                 continue;
             }
             if c.methods()[..index].iter().any(|prior| {
@@ -1990,7 +2027,8 @@ pub(crate) fn validate_with_receiver(
                 || !identity
                     && ((!m.is_constructor()
                         && !matches!(m.return_type(), JavaType::Void)
-                        && !supported(m.return_type()))
+                        && !supported(m.return_type())
+                        && !(generic_product && source_record_accessor(c, m.name(), m.arity()).is_some()))
                         || m.params().iter().any(|(t, _)| {
                             !supported(t) && !private_interface_type_parameter(c, m, t)
                         }))
