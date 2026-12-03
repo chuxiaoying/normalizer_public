@@ -946,60 +946,47 @@ impl Lowering<'_> {
                     };
                     (Action::LeaveRegion { target }, true)
                 }
-                S::While { cond, body } | S::DoWhile { cond, body }
-                    if crate::admission::fixed_for::fixed_while_count(
-                        &statements[..index],
-                        cond,
-                        body,
-                        matches!(statement, S::DoWhile { .. }),
-                    )
-                    .is_some() =>
-                {
+                S::While { cond, body } | S::DoWhile { cond, body } => {
+                    let (Domain::Bool, condition) = self.primitive_expression(cond, scope)? else {
+                        return None;
+                    };
+                    // Use the resolved invocation for a bound proof. Keep that
+                    // invocation as the condition evaluated by the engine.
+                    let guard_call = match &condition {
+                        Node::Invoke { function, args } => match args.as_slice() {
+                            [Node::Var { name }] => function.rsplit_once('.').and_then(|(owner, _)| {
+                                let owner = self.program.find_class(owner)?;
+                                let method = crate::admission::method_for_key(owner, function)?;
+                                Some((name.as_str(), method))
+                            }),
+                            _ => None,
+                        },
+                        _ => None,
+                    };
+                    let post = matches!(statement, S::DoWhile { .. });
                     let max_iterations = crate::admission::fixed_for::fixed_while_count(
                         &statements[..index],
                         cond,
                         body,
-                        matches!(statement, S::DoWhile { .. }),
-                    )
-                    .expect_invariant("fixed while proof recomputation follows the same inputs");
-                    let (Domain::Bool, condition) = self.primitive_expression(cond, scope)? else { raise(PanicKind::Unexpected, "unobserved path R117", None, None) };
+                        post,
+                        guard_call,
+                    );
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
-                    let setup = if matches!(statement, S::DoWhile { .. }) {
-                        vec![Action::Scope { body: body.clone() }]
-                    } else {
-                        Vec::new()
+                    let action = match (post, max_iterations) {
+                        (true, None) => Action::PostTestLoop { body, condition },
+                        (post, max_iterations) => Action::BoundedLoop {
+                            max_iterations: max_iterations.unwrap_or(0),
+                            setup: if post {
+                                vec![Action::Scope { body: body.clone() }]
+                            } else {
+                                Vec::new()
+                            },
+                            condition,
+                            update: Vec::new(),
+                            body,
+                        },
                     };
-                    (
-                        Action::BoundedLoop {
-                            max_iterations,
-                            setup,
-                            condition,
-                            update: Vec::new(),
-                            body,
-                        },
-                        false,
-                    )
-                }
-                S::While { cond, body } => {
-                    let (Domain::Bool, condition) = self.primitive_expression(cond, scope)? else { raise(PanicKind::Unexpected, "unobserved path R120", None, None) };
-                    let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
-                    // Start with the zero-iteration candidate, preserving the
-                    // source body so nothing is folded away in this adapter.
-                    (
-                        Action::BoundedLoop {
-                            max_iterations: 0,
-                            setup: Vec::new(),
-                            condition,
-                            update: Vec::new(),
-                            body,
-                        },
-                        false,
-                    )
-                }
-                S::DoWhile { cond, body } => {
-                    let (Domain::Bool, condition) = self.primitive_expression(cond, scope)? else { raise(PanicKind::Unexpected, "unobserved path R121", None, None) };
-                    let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
-                    (Action::PostTestLoop { body, condition }, false)
+                    (action, false)
                 }
                 S::Switch {
                     selector,

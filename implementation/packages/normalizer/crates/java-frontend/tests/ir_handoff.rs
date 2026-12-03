@@ -1814,6 +1814,37 @@ fn bounded_while_keeps_the_array_read_before_the_counter_update() {
 }
 
 #[test]
+fn bounded_while_uses_the_resolved_predicate_without_replacing_the_call() {
+    let lowered = lower(
+        "class Entry {
+             static int run() {
+                 int index = 0;
+                 int result = 5;
+                 while (before(index)) {
+                     result += 3;
+                     index++;
+                 }
+                 return result;
+             }
+             static boolean before(int actual) { return actual < 2; }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original declarations, loop and return");
+    };
+    let [_, _, Action::BoundedLoop { max_iterations: 2, condition, body, .. }, _] =
+        steps.as_slice() else {
+        panic!("expected two possible iterations with the original test");
+    };
+    assert!(matches!(condition, Node::Invoke { function, args }
+        if function == "Entry.before" && matches!(args.as_slice(), [Node::Var { name }] if name == "index")));
+    assert!(matches!(body.as_slice(), [
+        Action::AssignLocal { name, .. },
+        Action::Discard { value: Node::UpdateIntegerLocal { name: counter, delta: 1, .. } },
+    ] if name == "result" && counter == "index"));
+}
+
+#[test]
 fn native_while_pretest_keeps_the_array_producer_inside_its_condition() {
     let lowered = lower(
         "class Entry {

@@ -1,7 +1,7 @@
 //! An induction variable with two literal endpoints has a closed integer trip count.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use simulator_parser::{
-    JavaBinOp as B, JavaExpr as E, JavaStatement as S, JavaType, JavaUnaryOp as U,
+    JavaBinOp as B, JavaExpr as E, JavaMethod, JavaStatement as S, JavaType, JavaUnaryOp as U,
 };
 
 pub(crate) struct FixedFor<'a> {
@@ -284,6 +284,7 @@ pub(crate) fn fixed_while_count(
     cond: &E,
     body: &[S],
     post: bool,
+    guard_call: Option<(&str, &JavaMethod)>,
 ) -> Option<usize> {
     let (update, prefix) = body.split_last()?;
     let target = match update {
@@ -321,7 +322,23 @@ pub(crate) fn fixed_while_count(
         S::ExprStmt(update) => update_stride(update, subject)?,
         _ => return None,
     };
-    let (end, op) = counter_comparison(counter, cond)?;
+    let (end, op) = if let Some((argument, method)) = guard_call {
+        if argument != counter || !method.is_static() {
+            return None;
+        }
+        let [(ty, formal)] = method.params() else {
+            return None;
+        };
+        if !super::integral(ty) {
+            return None;
+        }
+        let [S::Return(Some(comparison))] = method.body()? else {
+            return None;
+        };
+        counter_comparison(formal, comparison)?
+    } else {
+        counter_comparison(counter, cond)?
+    };
     let inclusive = comparison_includes_bound(op, step)?;
     // A post-test loop takes its first real body/update before it looks
     // at the condition. The remaining proof starts at that updated value.
