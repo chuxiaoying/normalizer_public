@@ -630,6 +630,19 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       }
       if (action && ts.isExpressionStatement(st)) {
         const expr = unwrapParens(st.expression);
+        if (ts.isAwaitExpression(expr) && index === statements.length - 1 && returns === 'void') {
+          const operand = unwrapParens(expr.expression);
+          if (ts.isCallExpression(operand)) {
+            const discard = Boolean(checker.getTypeAtLocation(operand).flags & ts.TypeFlags.Void);
+            const value = localHelperCall(operand, scope, {discard});
+            if (value) {
+              // Acquire and execute the known non-Promise operand. There is
+              // no business continuation after this body's final await.
+              steps.push({op: 'discard', value});
+              continue;
+            }
+          }
+        }
         const detached = ts.isVoidExpression(expr);
         const call = detached ? unwrapParens(expr.expression) : expr;
         if (ts.isCallExpression(call) && !call.questionDotToken

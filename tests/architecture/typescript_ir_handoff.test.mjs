@@ -831,6 +831,25 @@ test('a discarded local async result acquires the call argument in the caller fr
   assert.equal(write.op, 'write_state');
 });
 
+test('the final await in a local async body retains its bound ordinary call', t => {
+  const file = 'src/Page.ts';
+  const root = project(t, file, `
+    function consume<T>(value: T): void {}
+    async function run(input: number): Promise<void> { await consume<number>(input); }
+    export function load(input: number): void { void run(input); }
+  `);
+  const {project: ir, entry} = lowerScenario({scene: 'frontend-vo-production', root, file, name: 'load'});
+  assert.deepEqual(ir.ports, {});
+  const [acquire, start] = ir.functions[entry].body.steps;
+  assert.deepEqual(start.args, [acquire.name]);
+  const outer = ir.functions[start.function];
+  const [discard] = outer.body.steps;
+  assert.equal(discard.op, 'discard');
+  assert.equal(discard.value.op, 'invoke');
+  assert.deepEqual(discard.value.args, [{op: 'var', name: outer.params[0].name}]);
+  assert.equal(ir.functions[discard.value.function].returns, 'unit');
+});
+
 test('a returned closure keeps separate capture and invocation slots in the optional call', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function select(seed: number): ((arg: number) => number) | null {
