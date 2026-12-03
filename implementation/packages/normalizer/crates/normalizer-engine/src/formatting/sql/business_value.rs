@@ -385,6 +385,36 @@ fn protected_failure_prefix(
         .then(|| vec![normal.clone()])
 }
 
+/// A first-match list can expose a new two-way tail after the shared
+/// normalizer flattens its guards. Compare that tail in its remaining domain.
+fn canonical_acquired_failure_tail(
+    value: &Expr,
+    domain: Option<&Expr>,
+    ctx: &FormatCtx,
+) -> Option<Expr> {
+    use math::domains::completion;
+    let (arms, fallback) = value.as_total_case_when()?;
+    let ((guard, selected), prefix) = arms.split_last()?;
+    let (receipt, class) = completion::throw_tag(guard)?;
+    let binding_id = completion::throw_tag_binding(guard)?;
+    let normal = ctx.business_normal_completions.get(&binding_id)?;
+    (math::normalize(b::not(guard.clone())) == *normal).then_some(())?;
+    let remaining = prefix.iter().fold(
+        domain.cloned().unwrap_or_else(|| b::lit_bool(true)),
+        |remaining, (test, _)| super::observation_arm_domains(&remaining, test).1,
+    );
+    receipts_available(guard, Some(&remaining), ctx).then_some(())?;
+    let mut alternate = prefix.to_vec();
+    alternate.push((
+        completion::closed_return(receipt.clone(), &[class]),
+        fallback.clone(),
+    ));
+    let alternate = b::case_when(alternate, selected.clone());
+    math::canonical_order_compare(&alternate, value, &ctx.bound_order())
+        .is_lt()
+        .then_some(alternate)
+}
+
 /// The shared math tree has no operation ledger: a Boolean expression can
 /// have been flattened into AND/OR without knowledge of receipt existence.
 /// Restore lazy evaluation wherever a named receipt depends on that guard.
@@ -478,7 +508,11 @@ pub(crate) fn format_guarded_boolean(
     } else {
         &lazy
     };
-    Some(super::format_expr_with_ctx(protected, ctx))
+    let canonical = canonical_acquired_failure_tail(protected, domain, ctx);
+    Some(super::format_expr_with_ctx(
+        canonical.as_ref().unwrap_or(protected),
+        ctx,
+    ))
 }
 
 pub(crate) fn format_record(
