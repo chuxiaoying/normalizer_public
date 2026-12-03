@@ -286,6 +286,7 @@ struct Admission<'a> {
     product_constructors: std::cell::RefCell<super::ProductConstructorBindings>,
     local_receiver_owners: std::cell::RefCell<BTreeMap<usize, String>>,
     reassigned_reference_locals: std::cell::RefCell<std::collections::BTreeSet<usize>>,
+    literal_text_locals: std::cell::RefCell<BTreeMap<usize, std::collections::BTreeSet<usize>>>,
     resource_reference_locals: std::cell::RefCell<Vec<(usize, String)>>,
 }
 
@@ -1619,6 +1620,16 @@ impl Admission<'_> {
                 let (left_source, right_source) = (left.as_ref(), right.as_ref());
                 let left = self.expression(left_source, scope)?;
                 let right = self.expression(right_source, scope)?;
+                if matches!(op, B::Eq | B::Ne) && left == Kind::Text && right == Kind::Text {
+                    let mut declarations = std::collections::BTreeSet::new();
+                    if self.literal_text_sources(left_source, scope, &mut declarations).is_some()
+                        && self.literal_text_sources(right_source, scope, &mut declarations).is_some()
+                    {
+                        self.call_sites.borrow_mut().literal_text_comparisons.insert(
+                            super::CallSiteBindings::site(expr), declarations,
+                        );
+                    }
+                }
                 if left == Kind::CalendarDate || right == Kind::CalendarDate {
                     return Err(self.diagnostic("NORM-SOURCE-TYPE",
                         "the calendar-date carrier is a business value; no Java binary operation is admitted for it"));
@@ -1846,6 +1857,38 @@ impl Admission<'_> {
                 ), None, None)
             }
         })
+    }
+
+    fn literal_text_sources(
+        &self,
+        value: &E,
+        scope: &Scope,
+        declarations: &mut std::collections::BTreeSet<usize>,
+    ) -> Option<()> {
+        match value {
+            E::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_)) => Some(()),
+            E::Ternary { then_expr, else_expr, .. } => {
+                self.literal_text_sources(then_expr, scope, declarations)?;
+                self.literal_text_sources(else_expr, scope, declarations)
+            }
+            E::Ident(name) => {
+                let binding = scope.get(name)?.reference_local?;
+                let locals = self.literal_text_locals.borrow();
+                declarations.extend(locals.get(&binding)?.iter().copied());
+                declarations.insert(binding);
+                Some(())
+            }
+            _ => None,
+        }
+    }
+
+    fn remember_literal_text(&self, statement: &S, value: &E, scope: &Scope) {
+        let mut declarations = std::collections::BTreeSet::new();
+        if self.literal_text_sources(value, scope, &mut declarations).is_some() {
+            self.literal_text_locals
+                .borrow_mut()
+                .insert(super::CallSiteBindings::site(statement), declarations);
+        }
     }
 
     fn condition(&self, kind: Kind, label: &str) -> Result<(), String> {
@@ -2442,6 +2485,7 @@ impl Admission<'_> {
                     if *nullable && matches!(ty, JavaType::Primitive(_)) {
                         return Err(self.diagnostic("NORM-SOURCE-TYPE", "nullable local requires a reference type"));
                     }
+                    self.remember_literal_text(statement, value, scope);
                     scope.insert(name.clone(), Binding {
                         reference_local: matches!(&ty, JavaType::Class(_))
                             .then(|| super::CallSiteBindings::site(statement)),
@@ -2467,6 +2511,7 @@ impl Admission<'_> {
                         let label = format!("initializer for {name}");
                         self.check_assignment_narrowing(Some(java_type), value, scope, &label)?;
                         self.compatible(Kind::declared(java_type), actual, &label)?;
+                        self.remember_literal_text(statement, value, scope);
                     }
                     scope.insert(name.clone(), Binding {
                         reference_local: matches!(java_type, JavaType::Class(_))
@@ -3341,6 +3386,7 @@ pub(super) fn validate(
         product_constructors: Default::default(),
         local_receiver_owners: Default::default(),
         reassigned_reference_locals: Default::default(),
+        literal_text_locals: Default::default(),
         resource_reference_locals: Default::default(),
     };
     if method.initializes_instance() {
@@ -3351,6 +3397,9 @@ pub(super) fn validate(
         check.initializer_fields_before.set(None);
     }
     check.block(body, &mut scope)?;
+    check.call_sites.borrow_mut().literal_text_comparisons.retain(|_, declarations| {
+        declarations.is_disjoint(&check.reassigned_reference_locals.borrow())
+    });
     for (id, name) in check.resource_reference_locals.borrow().iter() {
         if check.reassigned_reference_locals.borrow().contains(id) {
             return Err(check.diagnostic("NORM-SOURCE-TYPE",

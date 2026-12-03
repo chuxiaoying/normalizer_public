@@ -1,10 +1,7 @@
-intent: "有符号文本引用不是封闭常量；条件选择为假时返回假，为真时保留对入口文本与标签比较的真实依赖。"
+intent: "Java 文本引用比较需要对象身份依据。入口只提供符号文本内容，在可达分支无法判断它与源码字面量是否为同一引用时，分析须明确拒绝。"
 entry: src/GuardedResult.java#GuardedResult.pure
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/GuardedResult.java#GuardedResult.pure, returns: bool}
-  P:
-    parameters:
-      urgent: {position: 0, type: bool}
-      label: {position: 1, type: text}
-  R: 'urgent AND label == "ready"'
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "matching text contents require a reference identity contract"

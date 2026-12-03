@@ -906,6 +906,19 @@ impl<'a> Lowering<'a> {
                             different: *op == B::Ne,
                         },
                     ),
+                    (B::Eq | B::Ne, Text | Domain::NullableText, Text | Domain::NullableText)
+                        if self.evidence.call_site_bindings.compares_interned_text(expression) =>
+                    {
+                        let test = Node::TextEqual { left, right };
+                        (
+                            Bool,
+                            if *op == B::Eq {
+                                test
+                            } else {
+                                Node::Not { value: Box::new(test) }
+                            },
+                        )
+                    }
                     (B::Eq | B::Ne, Domain::NullableDecimal, Domain::NullReference)
                     | (B::Eq | B::Ne, Domain::NullReference, Domain::NullableDecimal)
                     | (B::Eq | B::Ne, Text | Domain::NullableText, Text | Domain::NullableText) => (

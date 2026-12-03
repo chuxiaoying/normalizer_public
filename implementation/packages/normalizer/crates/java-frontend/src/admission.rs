@@ -1264,6 +1264,7 @@ pub(crate) struct CallSiteBindings {
     object_throws: BTreeSet<usize>,
     catch_object_reads: BTreeSet<usize>,
     local_map_declarations: BTreeSet<usize>,
+    literal_text_comparisons: BTreeMap<usize, BTreeSet<usize>>,
 }
 
 #[derive(Clone, Copy)]
@@ -1280,6 +1281,10 @@ struct CallSiteBinding {
 }
 
 impl CallSiteBindings {
+    pub(crate) fn compares_interned_text(&self, expression: &E) -> bool {
+        self.literal_text_comparisons.contains_key(&Self::site(expression))
+    }
+
     pub(crate) fn declares_local_map(&self, statement: &S) -> bool {
         self.local_map_declarations.contains(&Self::site(statement))
     }
@@ -1772,6 +1777,9 @@ pub(crate) fn validate_with_receiver(
         call_site_bindings
             .local_map_declarations
             .extend(method_call_bindings.local_map_declarations);
+        call_site_bindings
+            .literal_text_comparisons
+            .extend(method_call_bindings.literal_text_comparisons);
         let mut resource_calls: Vec<_> = method_call_bindings.resource_references.values().cloned().collect();
         resource_calls.sort_unstable();
         calls.extend(resource_calls.into_iter().map(|close| (SourceCall::Resolved(close), 0)));
