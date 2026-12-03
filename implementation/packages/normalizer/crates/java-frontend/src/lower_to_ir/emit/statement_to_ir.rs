@@ -1221,22 +1221,33 @@ impl Lowering<'_> {
                     } else {
                         let [start_root, test_root, update_root] = proof.receivers;
                         let start_receiver = self.expression(start_root, scope)?.1;
-                        let test_receiver = self.expression(test_root, scope)?.1;
                         let update_receiver = self.expression(update_root, scope)?.1;
-                        let mut setup = if let Some(progress_root) = proof.progress_receiver() {
-                            let progress_receiver = self.expression(progress_root, scope)?.1;
-                            vec![
-                                Action::RequirePrivateAlias {
-                                    references: vec![start_receiver.clone(), update_receiver.clone()],
-                                },
-                                Action::RequirePrivateAlias {
-                                    references: vec![test_receiver, progress_receiver],
-                                },
-                            ]
+                        // The bound path is unchanged by the loop body. Let
+                        // the initializer perform the first actual access.
+                        let uses_one_slot = proof.uses_one_receiver_path()
+                            && body.iter().all(|statement| {
+                                matches!(statement, S::Assign { target: J::Ident(name), .. }
+                                    if scope.contains_key(name))
+                            });
+                        let mut setup = if uses_one_slot {
+                            Vec::new()
                         } else {
-                            vec![Action::RequirePrivateAlias {
-                                references: vec![start_receiver.clone(), test_receiver, update_receiver.clone()],
-                            }]
+                            let test_receiver = self.expression(test_root, scope)?.1;
+                            if let Some(progress_root) = proof.progress_receiver() {
+                                let progress_receiver = self.expression(progress_root, scope)?.1;
+                                vec![
+                                    Action::RequirePrivateAlias {
+                                        references: vec![start_receiver.clone(), update_receiver.clone()],
+                                    },
+                                    Action::RequirePrivateAlias {
+                                        references: vec![test_receiver, progress_receiver],
+                                    },
+                                ]
+                            } else {
+                                vec![Action::RequirePrivateAlias {
+                                    references: vec![start_receiver.clone(), test_receiver, update_receiver.clone()],
+                                }]
+                            }
                         };
                         setup.push(Action::StoreObjectField {
                             object: start_receiver,

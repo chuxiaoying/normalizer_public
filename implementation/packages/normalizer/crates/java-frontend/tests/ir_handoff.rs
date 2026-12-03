@@ -3993,11 +3993,8 @@ fn field_induction_keeps_the_final_holder_link_at_each_access() {
     };
     let holder_link = |node: &Node| matches!(node, Node::ObjectField { object, field, .. }
         if field == "counter" && matches!(object.as_ref(), Node::Var { name } if name == "holder"));
-    assert!(matches!(setup.as_slice(), [
-        Action::RequirePrivateAlias { references },
-        Action::StoreObjectField { object, field, .. },
-    ] if references.len() == 3 && references.iter().all(holder_link)
-        && field == "position" && holder_link(object)));
+    assert!(matches!(setup.as_slice(), [Action::StoreObjectField { object, field, .. }]
+        if field == "position" && holder_link(object)));
     assert!(matches!(condition, Node::Lt { left, .. } if matches!(left.as_ref(),
         Node::ObjectField { object, field, .. } if field == "position" && holder_link(object))));
     assert!(matches!(update.as_slice(), [Action::StoreObjectField { object, field, .. }]

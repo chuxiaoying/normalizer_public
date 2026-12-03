@@ -915,8 +915,8 @@ pub(super) fn visit_induction_operands<E1>(
     Ok(())
 }
 
-/// Induction on one private object. The loop header may step its tested
-/// field directly, or the body may step it while the header moves a cursor.
+/// Induction on a stable field. The header may step its tested field
+/// directly, or the body may step it while the header moves a cursor.
 pub(crate) struct FixedFieldFor<'a> {
     pub initial_target: &'a E,
     pub initial_value: &'a E,
@@ -946,6 +946,17 @@ fn read_only_field_loop_operand(expr: &E) -> bool {
     }
 }
 
+fn same_field_loop_path(left: &E, right: &E) -> bool {
+    match (left, right) {
+        (E::Ident(left), E::Ident(right)) => left == right,
+        (
+            E::FieldAccess { target: left, field: left_field },
+            E::FieldAccess { target: right, field: right_field },
+        ) => left_field == right_field && same_field_loop_path(left, right),
+        _ => false,
+    }
+}
+
 impl<'a> FixedFieldFor<'a> {
     pub fn from_header(
         init: Option<&'a S>,
@@ -953,16 +964,6 @@ impl<'a> FixedFieldFor<'a> {
         update: Option<&'a E>,
         body: &'a [S],
     ) -> Option<Self> {
-        fn same_path(left: &E, right: &E) -> bool {
-            match (left, right) {
-                (E::Ident(left), E::Ident(right)) => left == right,
-                (
-                    E::FieldAccess { target: left, field: left_field },
-                    E::FieldAccess { target: right, field: right_field },
-                ) => left_field == right_field && same_path(left, right),
-                _ => false,
-            }
-        }
         fn field(expr: &E) -> Option<(&E, &str)> {
             let E::FieldAccess { target, field } = expr else { return None };
             field_loop_root(target)?;
@@ -999,7 +1000,7 @@ impl<'a> FixedFieldFor<'a> {
             return None;
         }
         let step = update_stride(update, |operand| field(operand).is_some_and(|(receiver, name)| {
-            name == stepped && same_path(receiver, step_root)
+            name == stepped && same_field_loop_path(receiver, step_root)
         }))?;
         let receivers = [start_root, test_root, step_root];
         let roots = [field_loop_root(start_root)?, field_loop_root(test_root)?, field_loop_root(step_root)?];
@@ -1021,7 +1022,7 @@ impl<'a> FixedFieldFor<'a> {
                         return None;
                     }
                     let delta = assignment_stride(value, &|operand| field(operand).is_some_and(|(receiver, name)| {
-                        name == tested && same_path(receiver, writer)
+                        name == tested && same_field_loop_path(receiver, writer)
                     }))?;
                     if !matches!((op, delta), (B::Lt, 1) | (B::Gt, -1)) {
                         return None;
@@ -1052,6 +1053,13 @@ impl<'a> FixedFieldFor<'a> {
         Some(Self {
             initial_target: target, initial_value: value, receivers, field: member, step, count, progress,
         })
+    }
+
+    pub fn uses_one_receiver_path(&self) -> bool {
+        let [start, test, update] = self.receivers;
+        self.count.is_some()
+            && same_field_loop_path(start, test)
+            && same_field_loop_path(start, update)
     }
 
     pub fn uses_this(&self) -> bool {
