@@ -10,4 +10,4 @@ expected:
       items: {position: 0, type: 'Item[]'}
       empty: {position: 1, type: Item}
       independent: {position: 2, type: Item}
-  R: "independent.amount + CHOOSE(items DEFAULT empty AS member0 YIELD member0.amount)"
+  R: "CHOOSE(items DEFAULT empty AS member0 YIELD member0.amount + independent.amount)"
