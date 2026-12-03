@@ -229,9 +229,9 @@ impl<'a> FixedFor<'a> {
                     if induction.replace((name, value)).is_some() {
                         return None;
                     }
-                } else if literal(value).is_none() && !matches!(value, E::Ident(_)) {
-                    // Extra declarators may use an earlier local, but may not
-                    // reassign the counter or have other execution effects.
+                } else if !closed_integer_value(value) {
+                    // Other initializers can compute from earlier bindings
+                    // without writing to the induction variable.
                     return None;
                 }
             }

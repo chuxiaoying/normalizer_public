@@ -2434,6 +2434,36 @@ fn a_block_bound_method_reference_keeps_its_snapshot_and_null_check_inside_the_a
 }
 
 #[test]
+fn counted_header_binds_each_initializer_before_the_next_one() {
+    let lowered = lower(
+        "class Entry {
+             static int run(int preparation) {
+                 int total = 0;
+                 for (int slot = 1, base = slot + preparation; slot < 8; slot += 3) {
+                     total += slot + base;
+                 }
+                 return total;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the counted loop in the executable frame");
+    };
+    let [Action::Let { .. }, Action::BoundedLoop {
+        max_iterations: 3, setup, update, ..
+    }, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected one loop with the proved count and original header");
+    };
+    assert!(matches!(setup.as_slice(),
+        [Action::Let { name: slot, value: Node::Const(_) },
+            Action::Let { name: base, value: Node::Add { left, right } }]
+        if slot == "slot" && base == "base"
+            && matches!(left.as_ref(), Node::Var { name } if name == slot)
+            && matches!(right.as_ref(), Node::Var { name } if name == "preparation")));
+    assert!(matches!(update.as_slice(), [Action::AssignLocal { name, .. }] if name == "slot"));
+}
+
+#[test]
 fn a_counted_loop_preserves_its_full_header_bound_and_original_break() {
     let lowered = lower(
         "class Entry {
