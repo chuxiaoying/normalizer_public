@@ -1,0 +1,35 @@
+implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs
+  s_85b97adf1e602f::t_28febf1773891c 58-60
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/fixed-divisor-does-not-make-a-nullable-array-length-total/case.yaml
+  s_85b97adf1e602f::t_28febf1773891c 12
+  s_85b97adf1e602f::t_832226249ac97c 1-11
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/fixed-divisor-does-not-make-a-nullable-array-length-total/src/Batch.java
+  s_85b97adf1e602f::t_832226249ac97c 1-7
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/short-circuit-guards-the-zero-capacity-divisor/src/Batch.java
+  s_85b97adf1e602f::t_832226249ac97c 1-5
+implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs
+  s_85b97adf1e602f::t_28febf1773891c 55-58
+  s_85b97adf1e602f::t_49e974214d4ef6 54,59-64
+implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs
+  s_85b97adf1e602f::t_28febf1773891c 43-47
+  s_85b97adf1e602f::t_49e974214d4ef6 36-42,48-49
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/short-circuit-guards-the-zero-capacity-divisor/case.yaml
+  s_85b97adf1e602f::t_28febf1773891c 13
+  s_85b97adf1e602f::t_832226249ac97c 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1746d1fd99e43cb7fba4e92b22e641abba154f27",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
