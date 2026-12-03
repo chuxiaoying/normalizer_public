@@ -1,0 +1,34 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs
+  s_85b97adf1e602f::t_b36c8379aa8129 154-171
+  s_85b97adf1e602f::t_d3cf75e919930a 178-191
+implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs
+  s_85b97adf1e602f::t_b36c8379aa8129 387,389-416,439-440
+  s_85b97adf1e602f::t_b5e22b7c18ee00 386,417-438
+  s_85b97adf1e602f::t_bfe9b71562c514 319-325,328-332,340,349-351
+  s_85b97adf1e602f::t_fa84572fe43848 360-368
+  s_85b97adf1e602f::t_3d90413ab11ecf 371
+  s_85b97adf1e602f::t_c4ccb8562434d5 159-174
+  s_85b97adf1e602f::t_a27c97dc401b86 212,289-318,326-327,333-339,341-348,352-359,369-370,372-385
+  s_85b97adf1e602f::t_491f19327c7701 388
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_85b97adf1e602f::t_318c7ef9cad835 415-417,912-946
+  s_85b97adf1e602f::t_bca9694d4fbba8 947-948
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_85b97adf1e602f::t_6c5577ddeab671 324-351,354-356
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8ef002ec068c843961f421fedbcbe22598e33cd0",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
