@@ -1028,6 +1028,12 @@ pub enum Action {
         target: Vec<String>,
         value: Node,
     },
+    #[serde(skip_deserializing)]
+    InitializeStaticField {
+        owner: String,
+        field: String,
+        value: Node,
+    },
     StoreArray {
         array: Node,
         index: Node,

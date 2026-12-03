@@ -2544,6 +2544,52 @@ fn generic_product_field_reads_respect_each_instantiated_reference_type() {
 }
 
 #[test]
+fn a_generic_product_initializes_its_static_integer_on_first_allocation() {
+    let source = r#"class Product<T> {
+                      static int revision;
+                      static { revision = 2 + 3; }
+                      final T label;
+                      final int amount;
+                      Product(T label, int amount) { this.label = label; this.amount = amount; }
+                  }
+                  class Entry {
+                      static int unused(int amount) { return amount; }
+                      static int run(int amount) { return new Product<String>("name", amount).amount; }
+                  }"#;
+    let unused = lower_at(source, "src/Entry.java#Entry.unused").unwrap();
+    assert_eq!(unused.functions.len(), 1);
+    let used = lower(source);
+    let Node::ObjectField { object, .. } = &used.functions[&used.entry].body else {
+        panic!("expected the original product field read");
+    };
+    let Node::InitializeOnce { key, body, .. } = object.as_ref() else {
+        panic!("expected first-use initialization before product allocation");
+    };
+    let Node::ConstructRecord {
+        field_arguments, ..
+    } = body.as_ref()
+    else {
+        panic!("expected the specialized instance layout");
+    };
+    assert_eq!(
+        field_arguments,
+        &[("label".into(), 0), ("amount".into(), 1)]
+    );
+    let Node::Action { steps, .. } = &used.functions[key].body else {
+        panic!("expected executable startup");
+    };
+    let [Action::Catch { body, .. }, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected class initializer and its failure handler");
+    };
+    let [Action::Scope { body }] = body.as_slice() else {
+        panic!("expected the initializer's own scope");
+    };
+    assert!(matches!(body.as_slice(),
+        [Action::InitializeStaticField { owner, field, value: Node::Add { .. } }]
+        if owner == "Product" && field == "revision"));
+}
+
+#[test]
 fn generic_product_store_uses_the_alias_and_preserves_the_other_field() {
     let lowered = lower(
         r#"class Pair<X, Y> {

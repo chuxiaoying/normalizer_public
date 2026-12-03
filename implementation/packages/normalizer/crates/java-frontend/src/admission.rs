@@ -945,12 +945,11 @@ pub(crate) fn source_layouts(
         } else {
             BTreeMap::new()
         };
-        if generic_product::prove(class).is_some() {
-            continue;
-        }
+        let generic_product = generic_product::prove(class).is_some();
         let declared_fields = class.fields().iter().chain(class.record_static_fields());
         if declared_fields.clone().next().is_none() {
-            if !exceptions.contains_key(&class.full_name())
+            if !generic_product
+                && !exceptions.contains_key(&class.full_name())
                 && (!class.is_interface()
                     || effective_interface_members(program, [class]).is_some())
             {
@@ -965,6 +964,9 @@ pub(crate) fn source_layouts(
         for field in declared_fields {
             if !declared_field_names.insert(field.name()) {
                 return Err(error("NORM-FIELD-DECLARATION", &class.full_name()));
+            }
+            if generic_product && !field.is_static() {
+                continue;
             }
             if receiver.is_some_and(|receiver| {
                 receiver.owner == class.full_name()
@@ -1048,7 +1050,7 @@ pub(crate) fn source_layouts(
         constants.record(class, constant_widths, startup_assignments);
         // A declared failure class identifies a completion. Its source fields
         // alone do not declare a DTO or an external payload.
-        if !exception {
+        if !exception && !generic_product {
             layouts.insert(class.full_name(), fields);
         }
     }

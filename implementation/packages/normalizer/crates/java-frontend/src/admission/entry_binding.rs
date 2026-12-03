@@ -213,22 +213,49 @@ impl StartupType {
     }
 }
 
-// Only certify closure and types here. The engine runs the guard and any
-// throw in the pre-entry phase, with no business inputs or state accesses.
-/// A closed validation block has no observable action except abrupt completion.
+/// Class startup may initialize its own closed integer slots and run local
+/// checks. The engine performs these operations at the first active use.
 pub(crate) fn closed_class_startup(program: &JavaProgram, class: &JavaClass) -> bool {
     class.supertype().is_none()
-        && class.type_parameters().is_empty()
         && class.interfaces().is_empty()
         && class.enum_members().is_none()
         && class
             .static_initializers()
             .iter()
-            .all(|(_, block)| closed_startup_check(program, block))
+            .all(|(_, block)| closed_startup_body(program, block, BTreeMap::new(), Some(class)))
+}
+
+pub(crate) fn closed_static_write<'a>(
+    class: &JavaClass,
+    statement: &'a JavaStatement,
+    is_local: impl FnOnce(&str) -> bool,
+) -> Option<(&'a str, &'a JavaExpr)> {
+    let JavaStatement::Assign {
+        target: JavaExpr::Ident(name),
+        value,
+        is_compound: false,
+    } = statement
+    else {
+        return None;
+    };
+    if is_local(name) {
+        return None;
+    }
+    let field = class.fields().iter().find(|field| field.name() == name)?;
+    if !super::uninitialized_static_integer(field)
+        || !matches!(
+            super::integral_source(field.java_type()),
+            Some(super::IntegralSource::Int)
+        )
+    {
+        return None;
+    }
+    super::static_constants::checked_int(value, &BTreeMap::new())?;
+    Some((name, value))
 }
 
 fn closed_startup_check(program: &JavaProgram, block: &[JavaStatement]) -> bool {
-    closed_startup_body(program, block, BTreeMap::new())
+    closed_startup_body(program, block, BTreeMap::new(), None)
 }
 
 fn startup_scalar_value(
@@ -279,7 +306,7 @@ fn startup_scalar_value(
         .keys()
         .map(|name| (*name, (*name).into()))
         .collect::<BTreeMap<_, _>>();
-    if !closed_startup_body(program, prefix, locals) {
+    if !closed_startup_body(program, prefix, locals, None) {
         return None;
     }
     for statement in prefix {
@@ -298,6 +325,7 @@ fn closed_startup_body<'a>(
     program: &JavaProgram,
     block: &'a [JavaStatement],
     mut locals: BTreeMap<&'a str, StartupType>,
+    static_owner: Option<&JavaClass>,
 ) -> bool {
     fn operand_type(value: &JavaExpr, locals: &BTreeMap<&str, StartupType>) -> Option<StartupType> {
         match value {
@@ -373,6 +401,9 @@ fn closed_startup_body<'a>(
                         })
                 })
         }
+        JavaStatement::Assign { .. } => static_owner.is_some_and(|owner| {
+            closed_static_write(owner, step, |name| locals.contains_key(name)).is_some()
+        }),
         _ => false,
     })
 }
@@ -503,7 +534,7 @@ impl SourceReceiver {
         }
         if !method
             .body()
-            .is_some_and(|body| closed_startup_body(program, body, locals))
+            .is_some_and(|body| closed_startup_body(program, body, locals, None))
         {
             return Err(invalid());
         }

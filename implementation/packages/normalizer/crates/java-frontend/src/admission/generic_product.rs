@@ -86,7 +86,6 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
             .interfaces()
             .iter()
             .any(|name| !class.interface_arguments(name).is_empty())
-        || !class.static_initializers().is_empty()
         || !class.annotations().is_empty()
         || !class.instance_initializers().is_empty()
     {
@@ -94,17 +93,14 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
     }
     let mut constructors = class.methods().iter().filter(|method| method.is_constructor());
     let Some(constructor) = constructors.next() else {
-        // A fieldless class with an implicit constructor has no payload to
-        // specialize. Its method bodies are still checked by admission.
-        return (class.fields().is_empty()
-            && class.record_static_fields().is_empty()
-            && class.static_initializers().is_empty()
-            && !class.is_abstract())
-        .then_some(Product {
-            class,
-            fields: Vec::new(),
-            argument_types: Vec::new(),
-        });
+        // An implicit constructor with no instance fields has no payload
+        // to specialize. Admission still checks the method bodies and startup.
+        return (class.fields().iter().all(|field| field.is_static()) && !class.is_abstract())
+            .then_some(Product {
+                class,
+                fields: Vec::new(),
+                argument_types: Vec::new(),
+            });
     };
     if constructors.next().is_some()
         || !constructor.throws().iter().all(|ty| builtin_unchecked_exception(ty))
@@ -161,7 +157,13 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
             field_initializer(value, constructor.params(), field.java_type())?,
         ));
     }
-    if fields.len() != class.fields().len() {
+    if fields.len()
+        != class
+            .fields()
+            .iter()
+            .filter(|field| !field.is_static())
+            .count()
+    {
         return None;
     }
     Some(Product {

@@ -647,7 +647,9 @@ impl<'a> Lowering<'a> {
                     .product_constructor_bindings
                     .selected(expression)
                     .unwrap_or(java_type);
-                let domain = self.local_domain(java_type)?;
+                let domain @ Domain::GenericProduct(layout) = self.local_domain(java_type)? else {
+                    return None;
+                };
                 let proof =
                     crate::admission::generic_product::instantiated(self.program, java_type)?;
                 if proof.arity() != args.len() {
@@ -663,7 +665,9 @@ impl<'a> Lowering<'a> {
                         self.destination_expression(arg, scope, expected)
                     })
                     .collect::<Option<Vec<_>>>()?;
-                (domain, self.construct_generic_product(&proof, arguments))
+                let body = self.construct_generic_product(&proof, arguments);
+                let owner = self.program.classes().get(layout.class)?;
+                (domain, self.with_class_startup(owner, body, domain.ty())?)
             }
             J::New { java_type, args } => {
                 let Domain::Object(layout) = self.local_domain(java_type)? else {

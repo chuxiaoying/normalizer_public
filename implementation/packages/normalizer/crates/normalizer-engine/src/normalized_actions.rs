@@ -1604,6 +1604,28 @@ impl Engine<'_> {
                 } => {
                     self.assign_numeric_range(range, slots, env, &self.action_path.clone())?;
                 }
+                Action::InitializeStaticField {
+                    owner,
+                    field,
+                    value,
+                } => {
+                    let Some((value, path)) =
+                        self.node_operand(value, env, self.action_path.clone())?
+                    else {
+                        continue;
+                    };
+                    need(
+                        value.ty() == Ty::Integer,
+                        "static integer initialization needs an integer",
+                    )?;
+                    let identity = self.acquire_source_state_root_id(format!("static:{owner}"));
+                    self.realtime_store.store_guarded(
+                        path,
+                        b::heap_ref(identity),
+                        field,
+                        value.scalar()?,
+                    );
+                }
                 Action::WriteState { target, value } => {
                     let (root, fields) =
                         split_declared_state_path(target, "empty state write path")?;

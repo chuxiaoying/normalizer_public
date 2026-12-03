@@ -1140,10 +1140,7 @@ impl<'a> Lowering<'a> {
             self.source = source;
             let steps = blocks
                 .iter()
-                .map(|(_, block)| {
-                    self.statements(block, &mut Scope::new(), Domain::Unit, &key)
-                        .map(|(body, _)| Action::Scope { body })
-                })
+                .map(|(_, block)| self.class_startup_block(owner, block, &key))
                 .collect::<Option<Vec<_>>>();
             self.owner = prior_owner;
             self.source = prior_source;
@@ -1190,6 +1187,38 @@ impl<'a> Lowering<'a> {
             body: Box::new(body),
             returns,
         })
+    }
+
+    fn class_startup_block(
+        &mut self,
+        owner: &'a simulator_parser::JavaClass,
+        statements: &[S],
+        key: &str,
+    ) -> Option<Action> {
+        let mut steps = Vec::new();
+        let mut scope = Scope::new();
+        for statement in statements {
+            if let Some((field, value)) =
+                entry_binding::closed_static_write(owner, statement, |name| {
+                    scope.contains_key(name)
+                })
+            {
+                steps.push(Action::InitializeStaticField {
+                    owner: owner.full_name(),
+                    field: field.into(),
+                    value: self.destination_expression(value, &scope, Domain::Integer)?,
+                });
+            } else {
+                let (actions, _) = self.statements(
+                    std::slice::from_ref(statement),
+                    &mut scope,
+                    Domain::Unit,
+                    key,
+                )?;
+                steps.extend(actions);
+            }
+        }
+        Some(Action::Scope { body: steps })
     }
 
     fn startup_actions(
