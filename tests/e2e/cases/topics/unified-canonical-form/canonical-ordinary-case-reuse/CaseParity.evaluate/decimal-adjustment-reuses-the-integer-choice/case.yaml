@@ -12,4 +12,4 @@ expected:
       adjustment: { position: 4, type: number }
   R: |-
     LET $l_0 = CASE WHEN enabled THEN a ELSE b END
-    IN adjustment * ((shift + $l_0) * ($l_0 - shift))
+    IN adjustment * (shift + $l_0) * ($l_0 - shift)

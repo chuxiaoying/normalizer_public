@@ -1110,6 +1110,10 @@ fn value_key_with_lets(
             1,
         );
     }
+    let ordered = order_let_arithmetic(expression, bindings, ctx);
+    let ordered_key = ordered.as_ref().map(|value| canonical_order_key(value, ctx));
+    let expression = ordered.as_ref().unwrap_or(expression);
+    let inline = ordered_key.as_ref().unwrap_or(inline);
     let children = let_eager_children(expression);
     if bindings.is_empty() || children.is_empty() {
         return inline.clone();
@@ -1126,46 +1130,42 @@ fn value_key_with_lets(
         key.operations += &new.operations;
         key.children[index] = Some(new);
     }
-    if matches!(
-        expression.as_binop(),
-        Some((BinOpKind::Add | BinOpKind::Mul, ..))
-    ) && crate::normalize::exact_acquired_arithmetic(expression, ctx)
-        && key.children[0] > key.children[1]
-    {
-        key.children.swap(0, 1);
-    }
     Rc::new(key)
 }
 
-/// Reorder the two strictly evaluated, exact operands by their actual
-/// output structure, which now contains lexical LET references.
-pub fn let_arithmetic_needs_swap(
+/// Rebuild the acquired arithmetic family using the keys of the operands
+/// as rendered with lexical LET references. A binding is a single operand.
+pub fn order_let_arithmetic(
     expression: &Expr,
     bindings: &[Expr],
     ctx: &dyn SortContext,
-) -> bool {
-    let Some((BinOpKind::Add | BinOpKind::Mul, left, right)) = expression.as_binop() else {
-        return false;
+) -> Option<Expr> {
+    let (op @ (BinOpKind::Add | BinOpKind::Mul), ..) = expression.as_binop()? else {
+        return None;
     };
     if bindings.is_empty() || !crate::normalize::exact_acquired_arithmetic(expression, ctx) {
-        return false;
+        return None;
     }
+    fn collect<'a>(value: &'a Expr, op: BinOpKind, bindings: &[Expr], terms: &mut Vec<&'a Expr>) {
+        match value.as_binop() {
+            Some((inner, left, right)) if inner == op && !bindings.contains(value) => {
+                collect(left, op, bindings, terms);
+                collect(right, op, bindings, terms);
+            }
+            _ => terms.push(value),
+        }
+    }
+    let mut terms = Vec::new();
+    collect(expression, op, bindings, &mut terms);
     let mut uses = vec![0; bindings.len()];
-    let left = value_key_with_lets(
-        left,
-        &canonical_order_key(left, ctx),
-        bindings,
-        &mut uses,
-        ctx,
-    );
-    let right = value_key_with_lets(
-        right,
-        &canonical_order_key(right, ctx),
-        bindings,
-        &mut uses,
-        ctx,
-    );
-    left > right
+    terms.sort_by_cached_key(|value| {
+        let inline = canonical_order_key(value, ctx);
+        value_key_with_lets(value, &inline, bindings, &mut uses, ctx)
+    });
+    terms
+        .into_iter()
+        .cloned()
+        .reduce(|left, right| crate::builder::binop_public(op, left, right))
 }
 
 /// A scoped RA-09 choice has two outer operands. The last child is

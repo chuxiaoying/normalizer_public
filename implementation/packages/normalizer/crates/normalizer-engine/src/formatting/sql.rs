@@ -668,8 +668,6 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
             slots: &keys.lexical,
             cases: &keys.cases,
         };
-        // Only an actual reversal changes the original operands. Both
-        // orientations use the established binary rendering below.
         let let_bindings = if let_arithmetic {
             ctx.business_projections
                 .iter()
@@ -678,12 +676,14 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
         } else {
             Vec::new()
         };
+        let ordered = math::order_let_arithmetic(expr, &let_bindings, &public);
+        let (op, left, right) = ordered
+            .as_ref()
+            .and_then(Expr::as_binop)
+            .unwrap_or((op, left, right));
         let (op, left, right) =
             match math::canonical_order_ordered_comparison(op, left, right, &public) {
                 Some((reversed, true)) => (reversed, right, left),
-                _ if math::let_arithmetic_needs_swap(expr, &let_bindings, &public) => {
-                    (op, right, left)
-                }
                 _ => (op, left, right),
             };
         let l = format_binop_child_with_precedence(op, left, false, ctx);
