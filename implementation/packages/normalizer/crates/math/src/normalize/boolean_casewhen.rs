@@ -3,7 +3,7 @@
 //! A Boolean result type alone does not establish receipt availability.
 
 use normalizer_feedback::{raise, PanicKind::Unexpected};
-use super::logical_chain::{rebuild_and, rebuild_or};
+use super::logical_chain::{flatten_and, rebuild_and, rebuild_or};
 use crate::expr::{BinOpKind, Expr, ExprKind, Lit, UnaryOpKind};
 
 pub(super) fn total_value(expr: &Expr) -> bool {
@@ -67,12 +67,26 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
     let Some((arms, fallback)) = expr.as_total_case_when() else {
         return expr.clone();
     };
+    if let [(guard, selected)] = arms {
+        if is_boolean_expr_in(guard, ctx) && !guard.may_observe_sql_unknown() {
+            // Both spellings evaluate the same guard once. Keeping the
+            // guard as a subtree also keeps any inner receipt protection.
+            match (selected.as_bool(), fallback.as_bool()) {
+                (Some(true), Some(false)) => return guard.clone(),
+                (Some(false), Some(true)) => return crate::builder::not(guard.clone()),
+                _ => {}
+            }
+        }
+    }
     if matches!(arms, [(_, selected)] if is_boolean_expr_in(selected, ctx))
         && fallback.as_bool() == Some(false)
         && !expr.may_observe_sql_unknown()
         && crate::domains::completion::requires_disjoint_outcomes(expr)
     {
         return crate::builder::lit_bool(false);
+    }
+    if let Some(reduced) = remove_repeated_guard_facts(arms, fallback) {
+        return reduced;
     }
     if !total_value_with_context(expr, ctx)
         || !arms.iter().all(|(_, value)| is_boolean_expr_in(value, ctx))
@@ -129,6 +143,67 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
         candidate
     } else {
         expr.clone()
+    }
+}
+
+// A previously tested predicate is still known in the effective arm.
+// Remove only the matching Boolean factor, leaving every protected read
+// and the controlling CASE in its original place.
+fn remove_repeated_guard_facts(arms: &[(Expr, Expr)], fallback: &Expr) -> Option<Expr> {
+    use crate::builder as b;
+
+    let mut preceding = Vec::with_capacity(arms.len());
+    let mut changed = false;
+    let mut strip = |value: &Expr, previous: &[Expr], selected: Option<&Expr>| {
+        let Some((BinOpKind::And, ..)) = value.as_binop() else {
+            return value.clone();
+        };
+        let mut factors = flatten_and(value);
+        let original = factors.len();
+        factors.retain(|factor| !previous.contains(factor) && selected != Some(factor));
+        changed |= factors.len() != original;
+        rebuild_and(&factors)
+    };
+    let output = arms
+        .iter()
+        .map(|(guard, value)| {
+            let selected = (!guard.may_observe_sql_unknown()).then_some(guard);
+            let reduced = strip(value, &preceding, selected);
+            if let Some(guard) = selected {
+                preceding.push(
+                    guard.as_not().cloned()
+                        .or_else(|| crate::domains::completion::failure_domain_of_typed_return(guard))
+                        .unwrap_or_else(|| b::not(guard.clone())),
+                );
+            }
+            (guard.clone(), reduced)
+        })
+        .collect();
+    let fallback = strip(fallback, &preceding, None);
+    changed.then(|| b::case_when(output, fallback))
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{builder as b, domains::completion, normalize, ScalarSymbolType};
+
+    #[test]
+    fn guard_protection_survives_removing_its_repeated_test() {
+        let earlier = b::external_completion(4);
+        let later = b::external_completion(5);
+        let normal = completion::closed_return(earlier.clone(), &["FirstFailure"]);
+        let failed = completion::is_throw(earlier, "FirstFailure");
+        let after = completion::is_throw(later, "LaterFailure");
+        let guarded = b::case_when(vec![(normal.clone(), b::lit_bool(false))], after.clone());
+        let redundant = b::case_when(vec![(normal, b::lit_bool(false))], b::and(failed, after));
+        let wrapped = b::case_when(vec![(redundant, b::lit_bool(true))], b::lit_bool(false));
+
+        assert_eq!(normalize(wrapped), guarded);
+        assert_eq!(normalize(guarded.clone()), guarded);
+
+        let flag = b::param("enabled", ScalarSymbolType::Boolean);
+        let inverse = b::case_when(vec![(flag.clone(), b::lit_bool(false))], b::lit_bool(true));
+        assert_eq!(normalize(inverse), b::not(flag));
     }
 }
 
