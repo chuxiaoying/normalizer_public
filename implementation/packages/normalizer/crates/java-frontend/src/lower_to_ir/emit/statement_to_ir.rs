@@ -898,12 +898,22 @@ impl Lowering<'_> {
                     let (_, value) = self.expression(expression, scope)?;
                     (Action::Discard { value }, false)
                 }
-                S::ThisConstructor(args) => {
-                    self.receiver_layout
-                        .as_ref()
+                S::ThisConstructor(args) | S::SuperConstructor(args) => {
+                    let lexical_receiver = self
+                        .receiver_layout
                         .expect_invariant("constructor delegation has a receiver layout");
+                    let owner_layout = if matches!(statement, S::SuperConstructor(_)) {
+                        let parent = self.owner.supertype()?;
+                        self.program
+                            .classes()
+                            .iter()
+                            .position(|class| class.full_name() == parent)?
+                    } else {
+                        lexical_receiver.layout()
+                    };
+                    let owner = self.program.classes().get(owner_layout)?;
                     let (target, constructor) =
-                        self.constructor_for_site(self.owner, statement, args.len())?;
+                        self.constructor_for_site(owner, statement, args.len())?;
                     let lowered = args
                         .iter()
                         .zip(constructor.params())
@@ -911,8 +921,8 @@ impl Lowering<'_> {
                             self.destination_expression(arg, scope, self.local_domain(t)?)
                         })
                         .collect::<Option<Vec<_>>>()?;
-                    let function = self.ir_function_key(&target);
-                    self.function(constructor, &target)?;
+                    let (function, _) =
+                        self.lower_receiver_callable(ReceiverLayout::Object(owner_layout), &target)?;
                     let args = std::iter::once(Node::Var {
                         name: "this".into(),
                     })

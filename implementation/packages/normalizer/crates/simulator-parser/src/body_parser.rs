@@ -48,9 +48,9 @@ pub(crate) fn parse_constructor_body_text(
         }
         let at = p.pos;
         let same_class = p.eat_keyword("this");
-        let object_parent = !same_class && implicit_object_parent && p.eat_keyword("super");
+        let superclass = !same_class && p.eat_keyword("super");
         p.skip_ws();
-        if (same_class || object_parent) && p.peek() == Some(b'(') {
+        if (same_class || superclass) && p.peek() == Some(b'(') {
             p.reject_after_direct_return(&body)?;
             if seen_invocation {
                 return Err(p.err_at(
@@ -60,15 +60,17 @@ pub(crate) fn parse_constructor_body_text(
             }
             let args = p.parse_arg_list()?;
             p.require_semicolon("explicit constructor invocation")?;
-            if object_parent && !args.is_empty() {
+            if superclass && implicit_object_parent && !args.is_empty() {
                 return Err(p.err(
                     "[JAVA-CONSTRUCTOR-DELEGATION] Object has only a zero-argument constructor",
                 ));
             }
             body.push(if same_class {
                 JavaStatement::ThisConstructor(args)
-            } else {
+            } else if implicit_object_parent {
                 JavaStatement::ObjectSuperConstructor
+            } else {
+                JavaStatement::SuperConstructor(args)
             });
             seen_invocation = true;
         } else {

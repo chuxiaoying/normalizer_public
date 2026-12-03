@@ -387,6 +387,8 @@ pub enum JavaStatement {
 
     /// Explicit `this(...)` after an optional checked constructor prologue.
     ThisConstructor(Vec<JavaExpr>),
+    /// Explicit delegation to the directly declared source superclass.
+    SuperConstructor(Vec<JavaExpr>),
     /// Explicit `super()` targeting the implicit Object constructor.
     ObjectSuperConstructor,
 

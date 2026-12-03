@@ -883,6 +883,84 @@ fn constructor_delegation_keeps_a_static_helper_as_an_ordered_operand() {
         && matches!(args.as_slice(), [Node::Var { name }] if name == "priority"))));
 }
 
+#[test]
+fn source_super_constructor_runs_on_the_same_object_before_the_child_update() {
+    let lowered = lower(
+        "class Base {
+            int units;
+            Base(int initial) { this.units = initial; }
+         }
+         class Child extends Base {
+            Child(boolean bulk) { super(bulk ? 7 : 4); units += 3; }
+         }
+         class Entry {
+            static int run(boolean bulk) { return new Child(bulk).units; }
+         }",
+    );
+    let entry = &lowered.functions[&lowered.entry].body;
+    let Node::ObjectField { object, field, .. } = entry else {
+        panic!("expected a field read on the constructed object");
+    };
+    assert_eq!(field, "units");
+    let Node::Construct {
+        nominal,
+        initializer,
+        args,
+        fields,
+    } = object.as_ref()
+    else {
+        panic!("expected a single construction");
+    };
+    assert_eq!(nominal, "Child");
+    assert!(fields.contains_key("units"));
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "bulk"));
+    let Node::Action { steps, .. } = &lowered.functions[initializer].body else {
+        panic!("expected executable child constructor");
+    };
+    let [Action::Discard {
+        value: Node::InvokeObject {
+            function: base,
+            args,
+        },
+    }, Action::StoreObjectField {
+        object,
+        field,
+        value: Node::Add { left, right },
+    }, Action::Return { .. }] = steps.as_slice()
+    else {
+        panic!("expected the parent call before the child update");
+    };
+    let [Node::Var { name }, Node::If {
+        cond,
+        then,
+        otherwise,
+    }] = args.as_slice()
+    else {
+        panic!("expected a receiver and a conditional argument");
+    };
+    assert_eq!(name, "this");
+    assert!(matches!(cond.as_ref(), Node::Var { name } if name == "bulk"));
+    for (branch, expected) in [(then, "7"), (otherwise, "4"), (right, "3")] {
+        assert!(matches!(branch.as_ref(), Node::Const(value)
+            if value.value.as_lit().unwrap().as_integer().unwrap().to_string() == expected));
+    }
+    assert_eq!(field, "units");
+    assert!(matches!(object, Node::Var { name } if name == "this"));
+    assert!(
+        matches!(left.as_ref(), Node::ObjectField { object, field, .. }
+        if field == "units" && matches!(object.as_ref(), Node::Var { name } if name == "this"))
+    );
+    let base = &lowered.functions[base];
+    assert_eq!(base.origin.excerpt, "Base");
+    let Node::Action { steps, .. } = &base.body else {
+        panic!("expected executable parent constructor");
+    };
+    assert!(matches!(steps.as_slice(), [
+        Action::StoreObjectField { object: Node::Var { name: receiver }, field, value: Node::Var { name } },
+        Action::Return { .. },
+    ] if receiver == "this" && field == "units" && name == "initial"));
+}
+
 fn lower_assembled(source: &str, locator: &str) -> LoweredEntry {
     lower_at(source, locator).expect("Java must deliver assembled IR")
 }

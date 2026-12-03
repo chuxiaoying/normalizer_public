@@ -1057,7 +1057,7 @@ pub(crate) fn exception_name(
 pub(crate) fn source_class_chain<'a>(
     program: &'a JavaProgram,
     class: &'a JavaClass,
-) -> impl Iterator<Item = &'a JavaClass> {
+) -> impl Iterator<Item = &'a JavaClass> + Clone {
     std::iter::successors(Some(class), |class| {
         class.supertype().and_then(|parent| program.find_class(parent))
     })
@@ -1080,7 +1080,7 @@ pub(crate) fn source_field<'a>(
     source_fields(program, class).find(|(_, field)| field.name() == name)
 }
 
-fn has_default_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool {
+fn has_closed_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool {
     // The heap uses simple field names within an object. A chain with
     // hidden fields needs distinct storage for the two declarations.
     let mut names = class
@@ -1088,12 +1088,15 @@ fn has_default_source_ancestors(program: &JavaProgram, class: &JavaClass) -> boo
         .iter()
         .map(simulator_parser::JavaField::name)
         .collect::<BTreeSet<_>>();
-    source_class_chain(program, class)
-        .skip(1)
-        .take_while(|parent| {
+    let chain = source_class_chain(program, class);
+    chain
+        .clone()
+        .zip(chain.skip(1))
+        .take_while(|(child, parent)| {
             !parent.is_interface()
                 && !parent.is_record()
-                && parent.methods().is_empty()
+                && parent.methods().iter().all(JavaMethod::is_constructor)
+                && (parent.methods().is_empty() || delegates_explicitly(child))
                 && parent.interfaces().is_empty()
                 && parent.annotations().is_empty()
                 && parent.type_parameters().is_empty()
@@ -1106,7 +1109,25 @@ fn has_default_source_ancestors(program: &JavaProgram, class: &JavaClass) -> boo
                 })
         })
         .last()
-        .is_some_and(|root| root.supertype().is_none())
+        .is_some_and(|(_, root)| root.supertype().is_none())
+}
+
+// A source parent constructor must execute. Implicit delegation to a
+// declared constructor has no call site in the parser's current IR path.
+fn delegates_explicitly(class: &JavaClass) -> bool {
+    let mut constructors = class
+        .methods()
+        .iter()
+        .filter(|method| method.is_constructor())
+        .peekable();
+    constructors.peek().is_some()
+        && constructors.all(|method| {
+            method.body().is_some_and(|body| {
+                body.iter().any(|step| {
+                    matches!(step, S::ThisConstructor(_) | S::SuperConstructor(_))
+                })
+            })
+        })
 }
 
 pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String, String>, String> {
@@ -1134,9 +1155,7 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
             return Err(error("NORM-EXCEPTION-SHADOW", &class.full_name()));
         }
         if let Some(parent) = class.supertype() {
-            // Ordinary ancestors with implicit constructors contribute
-            // nominal identity and default-initialized instance storage.
-            if !declared_throws.contains(&identity) && has_default_source_ancestors(program, class) {
+            if !declared_throws.contains(&identity) && has_closed_source_ancestors(program, class) {
                 continue;
             }
             if !class.methods().is_empty() || !class.annotations().is_empty() {
@@ -2320,11 +2339,20 @@ fn statements(
                 }
             }
             S::ObjectSuperConstructor => (),
-            S::ThisConstructor(args) => {
+            S::ThisConstructor(args) | S::SuperConstructor(args) => {
                 let owner = at
                     .rsplit_once('.')
                     .expect_invariant("constructor key has an owner")
                     .0;
+                let owner = if matches!(stmt, S::SuperConstructor(_)) {
+                    catch_admission
+                        .program
+                        .find_class(owner)
+                        .and_then(JavaClass::supertype)
+                        .ok_or_else(|| error("NORM-UNBOUND-CALL", at))?
+                } else {
+                    owner
+                };
                 for a in args {
                     expr(a, at, calls)?;
                 }

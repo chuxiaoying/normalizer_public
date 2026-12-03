@@ -751,15 +751,14 @@ impl<'a> Lowering<'a> {
                             .iter()
                             .any(|step| matches!(step, S::ThisConstructor(_)))
                     {
-                        // An explicit Object constructor invocation separates the prologue
-                        // from instance field initialization. Keep prologue locals in scope.
-                        if let Some(index) = statements
-                            .iter()
-                            .position(|step| matches!(step, S::ObjectSuperConstructor))
-                        {
+                        // Evaluate the explicit superclass call before
+                        // this class's initializers. Keep prologue locals in scope.
+                        if let Some(index) = statements.iter().position(|step| {
+                            matches!(step, S::SuperConstructor(_) | S::ObjectSuperConstructor)
+                        }) {
                             let (prologue, rest) = statements.split_at(index + 1);
-                            // statements() rejects a terminal step before the final super(),
-                            // and super() itself is nonterminal on every successful lowering.
+                            // The emitted call preserves exceptional completion,
+                            // so subsequent field initialization only runs on live paths.
                             let (actions, _) =
                                 self.statements(prologue, &mut lexical, returns, key)?;
                             steps.extend(actions);

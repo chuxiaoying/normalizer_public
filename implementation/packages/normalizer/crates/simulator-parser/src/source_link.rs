@@ -780,7 +780,7 @@ impl Names<'_> {
                     self.expr(target, types, locals);
                     self.expr(value, types, locals);
                 }
-                ThisConstructor(args) => {
+                ThisConstructor(args) | SuperConstructor(args) => {
                     for arg in args {
                         self.expr(arg, types, locals);
                     }

@@ -335,11 +335,9 @@ impl Admission<'_> {
             if self.method.is_static() {
                 return None;
             }
-            self.class
-                .fields()
-                .iter()
-                .find(|field| field.name() == name)
-                .map(|field| field.java_type())
+            let (owner, field) = super::source_field(self.program, self.class, name)?;
+            super::source_member_visible(self.class, owner, field.is_public(), field.is_private())
+                .then(|| field.java_type())
         })
     }
 
@@ -1981,10 +1979,11 @@ impl Admission<'_> {
                     &format!("external receiver {name} cannot be reassigned after its certified assembly")));
             }
             if !scope.contains_key(name)
-                && self.class.fields().iter().any(|field| {
-                    field.name() == name
-                        && field.is_final()
-                        && (!self.method.is_constructor() || field.has_initializer())
+                && super::source_field(self.program, self.class, name).is_some_and(|(owner, field)| {
+                    field.is_final()
+                        && (!self.method.is_constructor()
+                            || owner.full_name() != self.class.full_name()
+                            || field.has_initializer())
                 })
             {
                 return Err(self.diagnostic(
@@ -2161,7 +2160,10 @@ impl Admission<'_> {
             .is_constructor()
             .then(|| {
                 body.iter().position(|statement| {
-                    matches!(statement, S::ThisConstructor(_) | S::ObjectSuperConstructor)
+                    matches!(
+                        statement,
+                        S::ThisConstructor(_) | S::SuperConstructor(_) | S::ObjectSuperConstructor
+                    )
                 })
             })
             .flatten();
@@ -2236,7 +2238,8 @@ impl Admission<'_> {
                     });
                 }
                 S::ObjectSuperConstructor => {}
-                S::ThisConstructor(args) => {
+                S::ThisConstructor(args) | S::SuperConstructor(args) => {
+                    let superclass = matches!(statement, S::SuperConstructor(_));
                     let safe = |arg: &E| early_construction_expr(arg, &|name| scope.contains_key(name));
                     for arg in args {
                         let static_helper = match arg {
@@ -2247,11 +2250,26 @@ impl Admission<'_> {
                             _ => false,
                         };
                         if !safe(arg) && !static_helper {
-                            return Err(self.diagnostic("NORM-SOURCE-TYPE",
-                                "same-class delegation must not observe the receiver before construction"));
+                            let detail = if superclass {
+                                "superclass delegation must not observe the receiver before construction"
+                            } else {
+                                "same-class delegation must not observe the receiver before construction"
+                            };
+                            return Err(self.diagnostic("NORM-SOURCE-TYPE", detail));
                         }
                     }
-                    self.bind_constructor(self.class, statement, args, scope, "unresolved same-class constructor")?;
+                    let (owner, missing) = if superclass {
+                        let missing = "unresolved superclass constructor";
+                        let owner = self
+                            .class
+                            .supertype()
+                            .and_then(|parent| self.program.find_class(parent))
+                            .ok_or_else(|| self.diagnostic("NORM-UNBOUND-CALL", missing))?;
+                        (owner, missing)
+                    } else {
+                        (self.class, "unresolved same-class constructor")
+                    };
+                    self.bind_constructor(owner, statement, args, scope, missing)?;
                 }
                 S::Assign { target, value, is_compound } => {
                     self.assignment(target, value, *is_compound, scope)?;

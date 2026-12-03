@@ -897,7 +897,7 @@ fn walk<E>(
                 walk_expr(target, visit)?;
                 walk_expr(value, visit)?;
             }
-            ThisConstructor(args) => {
+            ThisConstructor(args) | SuperConstructor(args) => {
                 for arg in args {
                     walk_expr(arg, visit)?;
                 }
