@@ -2529,6 +2529,55 @@ fn generic_product_field_reads_respect_each_instantiated_reference_type() {
 }
 
 #[test]
+fn generic_product_store_uses_the_alias_and_preserves_the_other_field() {
+    let lowered = lower(
+        r#"class Pair<X, Y> {
+               X first;
+               final Y second;
+               Pair(X first, Y second) { this.first = first; this.second = second; }
+           }
+           class Entry {
+               static String run() {
+                   Pair<String, String> pair = new Pair<>("left", "right");
+                   Pair<String, String> alias = pair;
+                   alias.first = "changed";
+                   return pair.first + pair.second;
+               }
+           }"#,
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original sequence of actions");
+    };
+    let [Action::Let {
+        name: pair,
+        value: Node::ConstructRecord { .. },
+    }, Action::Let {
+        name: alias,
+        value: Node::Var { name: alias_source },
+    }, Action::StoreObjectField {
+        object: Node::Var { name: receiver },
+        field,
+        value: Node::Const(_),
+    }, Action::Return {
+        value: Node::TextConcatDisplayingNull { left, right },
+    }] = steps.as_slice()
+    else {
+        panic!(
+            "expected a store through the original alias before the ordered field reads: {steps:?}"
+        );
+    };
+    assert_eq!(alias_source, pair);
+    assert_eq!(receiver, alias);
+    assert_eq!(field, "first");
+    for (field, operand) in [("first", left), ("second", right)] {
+        assert!(
+            matches!(operand.as_ref(), Node::ObjectField { object, field: read, .. }
+            if read == field && matches!(object.as_ref(), Node::Var { name } if name == pair))
+        );
+    }
+}
+
+#[test]
 fn generic_product_default_dispatch_reads_the_same_receiver_and_proves_its_text_argument() {
     let lowered = lower(
         r#"interface Routed {

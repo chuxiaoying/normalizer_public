@@ -153,11 +153,7 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
             .fields()
             .iter()
             .find(|declaration| declaration.name() == field)?;
-        if field.is_static()
-            || !field.is_final()
-            || field.has_initializer()
-            || !field.annotations().is_empty()
-        {
+        if field.is_static() || field.has_initializer() || !field.annotations().is_empty() {
             return None;
         }
         fields.push((

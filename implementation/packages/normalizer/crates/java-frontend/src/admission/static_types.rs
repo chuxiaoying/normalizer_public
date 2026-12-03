@@ -2404,7 +2404,13 @@ impl Admission<'_> {
             }
             if self
                 .declared_type(value, scope)
-                .is_some_and(|ty| super::generic_product::instantiated(self.program, &ty).is_some())
+                .is_some_and(|ty| {
+                    super::generic_product::instantiated(self.program, &ty).is_some()
+                        && self
+                            .source_class(&ty)
+                            .and_then(|class| super::source_field(self.program, class, field))
+                            .is_some_and(|(_, member)| member.is_final())
+                })
             {
                 return Err(self.diagnostic(
                     "NORM-SOURCE-TYPE",

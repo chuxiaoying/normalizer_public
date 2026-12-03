@@ -107,20 +107,26 @@ impl<'a> Lowering<'a> {
         object: Node,
         field: &str,
     ) -> Option<(Domain, Node)> {
-        let ty = {
-            let products = self.generic_products.borrow();
-            crate::admission::generic_product::instantiated(
-                self.program,
-                &products[layout.specialization],
-            )?
-            .field_type(field)?
-        };
-        let domain = self.product_value_domain(&ty)?;
+        let domain = self.generic_product_field_domain(layout, field)?;
         Some((domain, Node::ObjectField {
             object: Box::new(object),
             field: field.to_owned(),
             returns: domain.ty(),
         }))
+    }
+
+    pub(super) fn generic_product_field_domain(
+        &self,
+        layout: GenericLayout,
+        field: &str,
+    ) -> Option<Domain> {
+        let products = self.generic_products.borrow();
+        let ty = crate::admission::generic_product::instantiated(
+            self.program,
+            &products[layout.specialization],
+        )?
+        .field_type(field)?;
+        self.product_value_domain(&ty)
     }
 
     fn product_value_domain(&self, ty: &JavaType) -> Option<Domain> {

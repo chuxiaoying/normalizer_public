@@ -794,10 +794,13 @@ impl Lowering<'_> {
                             ),
                             );
                         }
-                        let Domain::Object(layout) = shape else {
-                            return None;
+                        let expected = match shape {
+                            Domain::Object(layout) => self.layout_field(layout, field)?,
+                            Domain::GenericProduct(layout) => {
+                                self.generic_product_field_domain(layout, field)?
+                            }
+                            _ => return None,
                         };
-                        let expected = self.layout_field(layout, field)?;
                         if *is_compound && matches!(
                             expected, Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
                         ) {
@@ -880,11 +883,7 @@ impl Lowering<'_> {
                         } {
                             return None;
                         }
-                        let value = (Self::assignment(
-                            self.program,
-                            self.expression(value, scope)?,
-                            expected,
-                        )).unwrap_or_else(|| raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:743:1", None, None));
+                        let value = self.destination_expression(value, scope, expected)?;
                         steps.push(Action::StoreObjectField {
                             object,
                             field: field.clone(),
