@@ -899,6 +899,12 @@ pub fn integer_trip_count(start: i128, end: i128, step: i128, inclusive: bool) -
     (distance + width - 1) / width
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub enum LocalAction {
+    Relation(Box<crate::local::relation::Query>),
+    Decimal(Box<crate::local::decimal::Assignment>),
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Action {
@@ -908,8 +914,8 @@ pub enum Action {
         name: String,
     },
     LocalIr {
-        #[serde(rename = "source", deserialize_with = "read_relation_action")]
-        query: Box<crate::local::relation::Query>,
+        #[serde(rename = "source", deserialize_with = "read_local_action")]
+        operation: LocalAction,
     },
     #[serde(skip_deserializing)]
     ChooseIntegerMember {
@@ -1151,46 +1157,34 @@ pub struct DispatchGroup {
     pub body: Vec<Action>,
 }
 
-// The wire still carries the authored AIR string. Admit only relation
-// actions at input; the executor receives an already parsed query.
-fn read_local_action<'de, D, Value>(
-    decoder: D,
-    expected: &str,
-    accept: impl FnOnce(crate::local::LocalIr) -> Option<Value>,
-) -> std::result::Result<Value, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    #[derive(Deserialize)]
-    struct LocatedSource {
-        text: String,
-        location: String,
-    }
-    let LocatedSource { text, location } = LocatedSource::deserialize(decoder)?;
-    match crate::local::parse(&text) {
-        Ok(local) => accept(local)
-            .ok_or_else(|| serde::de::Error::custom(format!("{expected} at {location}"))),
-        Err(error) => Err(serde::de::Error::custom(format!(
-            "{expected} at {location}: {error}"
-        ))),
-    }
-}
-
-fn read_relation_action<'de, D>(
-    decoder: D,
-) -> std::result::Result<Box<crate::local::relation::Query>, D::Error>
+// Decode the authored local instruction with the shared parser before
+// execution. The event adapter supplies the source destination's type.
+fn read_local_action<'de, D>(decoder: D) -> std::result::Result<LocalAction, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
     use crate::local::LocalIr;
-    read_local_action(
-        decoder,
-        "expected a typed relation @normalizer-ir query",
-        |local| match local {
-            LocalIr::Relation(query) => Some(Box::new(query)),
-            _ => None,
-        },
-    )
+    #[derive(Deserialize)]
+    struct LocatedSource {
+        text: String,
+        location: String,
+        #[serde(default)]
+        numeric_destination: bool,
+    }
+    let LocatedSource {
+        text,
+        location,
+        numeric_destination,
+    } = LocatedSource::deserialize(decoder)?;
+    let error = |detail: &str| serde::de::Error::custom(format!("{detail} at {location}"));
+    match crate::local::parse(&text).map_err(|detail| error(&detail))? {
+        LocalIr::Relation(query) => Ok(LocalAction::Relation(Box::new(query))),
+        LocalIr::Decimal(operation) if numeric_destination => {
+            Ok(LocalAction::Decimal(Box::new(operation)))
+        }
+        LocalIr::Decimal(_) => Err(error("exact decimal directive requires a numeric destination")),
+        _ => Err(error("expected a typed relation or exact decimal @normalizer-ir action")),
+    }
 }
 
 /// Check the expression contract of TypeScript event and tuple observation producers.

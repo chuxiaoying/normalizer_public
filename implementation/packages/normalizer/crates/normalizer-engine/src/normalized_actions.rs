@@ -2,7 +2,7 @@
 //! simulator as pure definitions. Only the effect carrier lives in the executor.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
-use normalizer_ir::executable::source_identifier;
+use normalizer_ir::{carrier::LocalAction, executable::source_identifier};
 use normalizer_feedback::Invariant as _;
 pub use normalizer_ir::carrier::{Action, DispatchGroup, HandlerArm, Port};
 use realtime_state::Completion;
@@ -1327,7 +1327,9 @@ impl Engine<'_> {
             }
             self.budget();
             match action {
-                Action::LocalIr { query } => {
+                Action::LocalIr {
+                    operation: LocalAction::Relation(query),
+                } => {
                     self.execute_query(query, env, &self.action_path.clone())?;
                 }
                 Action::ChooseIntegerMember {
@@ -1453,7 +1455,12 @@ impl Engine<'_> {
 
                     Self::bind_local(env, binding, Value::Term(Ty::Text, value))?;
                 }
-                Action::LocalDecimal { operation } => self.execute_exact_decimal(operation, env)?,
+                Action::LocalDecimal { operation }
+                | Action::LocalIr {
+                    operation: LocalAction::Decimal(operation),
+                } => {
+                    self.execute_exact_decimal(operation, env)?;
+                }
                 Action::LocalRange { range, .. } => {
                     self.source_integer_range(range, env, &self.action_path.clone())?;
                 }

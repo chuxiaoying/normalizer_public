@@ -39,7 +39,7 @@ fn decimal(expr: &Decimal, env: &Env) -> Result<Expr> {
 }
 
 impl Engine<'_> {
-    pub(super) fn execute_exact_decimal(&self, op: &Assignment, env: &mut Env) -> Result<()> {
+    pub(super) fn execute_exact_decimal(&mut self, op: &Assignment, env: &mut Env) -> Result<()> {
         let value = decimal(&op.value, env)?;
         let value = match &op.round {
             None => value,
@@ -51,7 +51,11 @@ impl Engine<'_> {
                 number::round_at(value, b::lit_integer(scale.clone()), mode)
             }
         };
-        env.insert(op.binding.clone(), Value::Term(Ty::Decimal, value));
+        let value = Value::Term(Ty::Decimal, value);
+        if self.preserve_exited_slots(&self.realtime_completion) && env.contains_key(&op.binding) {
+            return self.assign_local_value(env, &op.binding, value);
+        }
+        env.insert(op.binding.clone(), value);
         Ok(())
     }
 }

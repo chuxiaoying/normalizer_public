@@ -361,6 +361,24 @@ test('an event write keeps the nullable source record and guards the member acqu
   assert.deepEqual(write.value.else, {op: 'widen_integer', value: {op: 'const', type: 'number', value: '0'}});
 });
 
+test('an event passes the original decimal directive and its numeric destination to IR', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `/** @N entryState */
+    const state = {total: 0};
+    export async function onLoad(): Promise<void> {
+      let total: number;
+      /* @normalizer-ir total = round(1.125, 2, HALF_EVEN) */
+      state.total = total;
+    }`);
+  const [directive, write] =
+    bodyOf(lowerScenario({scene: 'frontend-vo-production', root, file, name: 'onLoad'})).steps;
+  assert.equal(directive.op, 'local_ir');
+  assert.equal(directive.source.text.trim(), 'total = round(1.125, 2, HALF_EVEN)');
+  assert.equal(directive.source.location, file + ':5');
+  assert.equal(directive.source.numeric_destination, true);
+  assert.deepEqual(write, {op: 'write_state', target: ['state', 'total'], value: {op: 'var', name: 'total'}});
+});
+
 test('an event port keeps the declared exception identity in its serialized handoff', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `class __proto__ extends Error {}

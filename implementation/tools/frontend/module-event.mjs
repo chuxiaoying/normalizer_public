@@ -408,8 +408,12 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         if (!binding || !locals.get(binding[1])
             || uninitialized && (binding[1] !== uninitialized || binding[2] !== '='))
           fail('local IR requires a writable local assignment in this block and must initialize any pending binding');
-        steps.push({ op: 'local_ir', source: {text, location: modulePath + ':' + line} });
-        if (uninitialized === binding[1]) scope.get(binding[1]).assignedByDirective = true;
+        const slot = scope.get(binding[1]);
+        const numeric = checker.getTypeAtLocation(slot.declaration.name).flags === ts.TypeFlags.Number;
+        steps.push({op: 'local_ir', source: {
+          text, location: modulePath + ':' + line, ...(numeric && {numeric_destination: true}),
+        }});
+        if (uninitialized === binding[1]) slot.assignedByDirective = true;
         uninitialized = undefined;
       }
       if (!st) break;
