@@ -216,9 +216,11 @@ impl Engine<'_> {
         };
         let context = self.entry_context;
         need(
-            { normalizer_feedback::expect_condition((context.parameter_type(name) == Some(format!("{nominal}[]").as_str())), true, "unobserved condition R382"); normalizer_feedback::expect_condition((b::path_implies(&path, &b::not(null.clone()))), true, "unobserved condition R384"); !self.source_array_may_have_writes(name, &path) },
+            context.parameter_type(name) == Some(format!("{nominal}[]").as_str())
+                && b::path_implies(&path, &b::not(null.clone()))
+                && !self.source_array_may_have_writes(name, &path),
             "choice requires its unchanged non-null typed array",
-        ).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/member_choice.rs:169:1", None, None));
+        )?;
         let fallback = env
             .get(empty)
             .ok_or_else(|| fail("unbound record fallback"))?;
