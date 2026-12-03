@@ -52,7 +52,8 @@ impl Project {
             let validate = |ty: &Ty| -> Result<()> {
                 need(ty.port_value(), "port value requires a closed immutable data type, not void or an object reference")
             };
-            let returns = p.returns.resolve()?;
+            let invalid_type = |detail| fail(format!("external port {}: {detail}", p.endpoint));
+            let returns = p.returns.resolve().map_err(invalid_type)?;
             // Void is a normal completion without a value, not a value
             // type available to either parameters or composite fields.
             if returns != Ty::Unit {
@@ -65,7 +66,7 @@ impl Project {
                     source_identifier(&a.name) && names.insert(&a.name),
                     "invalid port parameter",
                 )?;
-                let ty = a.typ.resolve()?;
+                let ty = a.typ.resolve().map_err(invalid_type)?;
                 validate(&ty)?;
                 parameters.push(ty);
             }

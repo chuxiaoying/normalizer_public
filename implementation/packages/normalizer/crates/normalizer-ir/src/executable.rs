@@ -187,6 +187,7 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
                 .split_once(':')
                 .ok_or_else(|| "record field needs name:type".to_owned())?;
             let typ = ValueType::parse_wire(typ)?;
+            need(typ != ValueType::Unit, "record field cannot have type void")?;
             need(
                 valid_record_field(name, &typ) && fields.insert(name.into(), typ).is_none(),
                 "invalid/duplicate record field",
