@@ -1,0 +1,8 @@
+intent: "长度守卫保证第二行存在，仍允许该行备注为 NULL。用备注与标签比较时 SQL UNKNOWN 不能交付为 Java boolean。"
+entry: src/Review.java#Review.read
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Review.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "ordered scalar first requires a projected value that cannot be SQL UNKNOWN"
