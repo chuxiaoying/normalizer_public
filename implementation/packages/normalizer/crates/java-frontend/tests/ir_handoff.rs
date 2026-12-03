@@ -32,6 +32,36 @@ fn lower_at(source: &str, locator: &str) -> Result<LoweredEntry, String> {
 }
 
 #[test]
+fn acquired_local_map_keeps_its_presence_test_in_the_handoff() {
+    let lowered = lower(
+        "class Captions {}
+         class Entry {
+             static int run() {
+                 Captions captions;
+                 /* @normalizer-ir captions = value.map_empty(text, text?) */
+                 return captions == null ? 0 : 1;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected map initialization and return");
+    };
+    let [.., Action::LocalMapEmpty { binding }, Action::Return { value: Node::If { cond, .. } }] =
+        steps.as_slice()
+    else {
+        panic!("expected the return to branch after the map initialization");
+    };
+    let Node::Not { value } = cond.as_ref() else {
+        panic!("comparison to null must negate the presence check");
+    };
+    let Node::ReferencePresent { value } = value.as_ref() else {
+        panic!("the condition must test the acquired map");
+    };
+    assert_eq!(binding, "captions");
+    assert!(matches!(value.as_ref(), Node::Var { name } if name == binding));
+}
+
+#[test]
 fn integral_array_components_survive_the_public_number_array_type() {
     let lowered = lower(
         "class Entry {

@@ -1697,6 +1697,9 @@ impl<'a> Engine<'a> {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
+                if matches!(value, Value::LocalTextMap(_)) {
+                    return Ok(Value::Term(Ty::Bool, b::lit_bool(true)));
+                }
                 let scalar = value.scalar()?;
                 let test = match value.ty() {
                     Ty::UnknownInput

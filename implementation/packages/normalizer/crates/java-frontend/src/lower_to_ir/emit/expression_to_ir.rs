@@ -795,6 +795,23 @@ impl<'a> Lowering<'a> {
                 )
             }
             J::BinOp { op, left, right } => {
+                match (op, left.as_ref(), right.as_ref()) {
+                    (B::Eq | B::Ne, J::Ident(name), J::Lit(JavaLit::Null))
+                    | (B::Eq | B::Ne, J::Lit(JavaLit::Null), J::Ident(name))
+                        if scope.get(name) == Some(&Domain::LocalTextMap) =>
+                    {
+                        let present = Node::ReferencePresent {
+                            value: Box::new(Node::Var { name: name.clone() }),
+                        };
+                        let test = if *op == B::Eq {
+                            Node::Not { value: Box::new(present) }
+                        } else {
+                            present
+                        };
+                        return Some((Bool, test));
+                    }
+                    _ => {}
+                }
                 let (lhs, left_value) = self.expression(left, scope)?;
                 let (rhs, right_value) = self.expression(right, scope)?;
                 let (lhs, lhs_value, rhs, rhs_value) = if matches!(
