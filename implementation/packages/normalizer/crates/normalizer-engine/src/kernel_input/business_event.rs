@@ -160,7 +160,7 @@ pub(super) fn observations(
     // not the internal reference token. Throws remain distinct.
     let returned = projected_record
         .map(|fields| b::array_lit(fields.iter().map(|(_, field)| field.clone()).collect()))
-        .or_else(|| alternatives.value_on_normal_exit());
+        .or_else(|| alternatives.value_on_normal_exit(&result.realtime_effects));
     let mut add_declared_paths = |expression: &Expr| {
         expression.walk(&mut |part| {
             if let Some(SymVarOrigin::Parameter { name, .. }) = part.as_sym_var() {

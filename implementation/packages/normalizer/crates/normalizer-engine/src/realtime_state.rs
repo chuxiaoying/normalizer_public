@@ -184,7 +184,7 @@ impl TerminalAlternatives {
     /// R is observed only after normal completion. Once all exits are covered
     /// and throws are published separately, the last normal arm is exhaustive
     /// on that observation domain. Its guard need not retest a failed call.
-    pub(crate) fn value_on_normal_exit(&self) -> Option<Expr> {
+    pub(crate) fn value_on_normal_exit(&self, effects: &EffectSequence) -> Option<Expr> {
         let mut returns: Vec<_> = self
             .0
             .iter()
@@ -209,7 +209,7 @@ impl TerminalAlternatives {
         }
         Self::strip_redundant_normal_guards(&mut returns, &last_guard);
         let selected = canonicalize_realtime_case(math::normalize(b::case_when(returns, fallback)));
-        let selected = simplify_escaping_completions_in_return(&self.0, selected);
+        let selected = simplify_escaping_completions_in_return(&self.0, effects, selected);
         // Use the original facts before stripping any shared normal guard.
         Some(normal_boolean_parameter_partition(self.as_slice(), &selected).unwrap_or(selected))
     }
@@ -291,6 +291,7 @@ impl TerminalAlternatives {
 /// tests so no completion is inferred on an unissued path.
 fn simplify_escaping_completions_in_return(
     alternatives: &[TerminalAlternative],
+    effects: &EffectSequence,
     value: Expr,
 ) -> Expr {
     use math::{domains::completion, BinOpKind};
@@ -316,6 +317,18 @@ fn simplify_escaping_completions_in_return(
         return value;
     }
 
+    let closed_completions = effects
+        .events()
+        .iter()
+        .filter_map(EffectSequence::event_failure_contract)
+        .filter(|(_, classes)| classes.len() > 1)
+        .map(|(binding, classes)| {
+            let returned = completion::closed_return(b::external_completion(binding), &classes);
+            let failed = math::normalize(b::not(returned));
+            (math::normalize(b::not(failed.clone())), failed)
+        })
+        .collect::<Vec<_>>();
+
     fn all_excluded(failed: &Expr, excluded: &impl Fn(&Expr) -> bool) -> bool {
         if let Some((BinOpKind::Or, left, right)) = failed.as_binop() {
             return all_excluded(left, excluded) && all_excluded(right, excluded);
@@ -323,7 +336,12 @@ fn simplify_escaping_completions_in_return(
         excluded(failed)
     }
 
-    fn project(value: &Expr, path: &Expr, escaping: &[(Expr, Expr)]) -> Expr {
+    fn project(
+        value: &Expr,
+        path: &Expr,
+        escaping: &[(Expr, Expr)],
+        closed_completions: &[(Expr, Expr)],
+    ) -> Expr {
         let excluded = |test: &Expr| {
             escaping.iter().any(|(tag, required)| {
                 tag == test
@@ -333,6 +351,13 @@ fn simplify_escaping_completions_in_return(
         };
         if excluded(value) {
             return b::lit_bool(false);
+        }
+        // The closed return predicate costs one operation in PERS. Retain
+        // its full partition unless the domain excludes every failure tag.
+        if closed_completions.iter().any(|(normal, failed)| {
+            (value == normal || value == failed) && !all_excluded(failed, &excluded)
+        }) {
+            return value.clone();
         }
         if let Some((key, _)) = value.as_call() {
             if math::func_name(key) == "completion.is_return" {
@@ -349,32 +374,42 @@ fn simplify_escaping_completions_in_return(
                 if guard.may_observe_sql_unknown() {
                     return value.clone();
                 }
-                let guard = project(guard, &remaining, escaping);
+                let guard = project(guard, &remaining, escaping, closed_completions);
                 let (selected, later) = b::first_match_domains(remaining, &guard);
-                projected.push((guard, project(result, &selected, escaping)));
+                projected.push((
+                    guard,
+                    project(result, &selected, escaping, closed_completions),
+                ));
                 remaining = later;
             }
-            return b::case_when(projected, project(fallback, &remaining, escaping));
+            return b::case_when(
+                projected,
+                project(fallback, &remaining, escaping, closed_completions),
+            );
         }
         if let Some((op @ (BinOpKind::And | BinOpKind::Or), left, right)) = value.as_binop() {
             // A conjunct matters only if its peer is true. Use that fact
             // to specialize guarded alternatives without changing reads.
             if op == BinOpKind::And && !value.may_observe_sql_unknown() {
                 let left_path = b::and(path.clone(), right.clone());
-                let left = project(left, &left_path, escaping);
+                let left = project(left, &left_path, escaping, closed_completions);
                 let right_path = b::and(path.clone(), left.clone());
-                let right = project(right, &right_path, escaping);
+                let right = project(right, &right_path, escaping, closed_completions);
                 return b::and(left, right);
             }
-            return b::binop_public(op, project(left, path, escaping), project(right, path, escaping));
+            return b::binop_public(
+                op,
+                project(left, path, escaping, closed_completions),
+                project(right, path, escaping, closed_completions),
+            );
         }
         if let Some((math::UnaryOpKind::Not, operand)) = value.as_unary_op() {
-            return b::not(project(operand, path, escaping));
+            return b::not(project(operand, path, escaping, closed_completions));
         }
         value.clone()
     }
 
-    let candidate = project(&value, &b::lit_bool(true), &escaping);
+    let candidate = project(&value, &b::lit_bool(true), &escaping, &closed_completions);
     if candidate == value {
         return value;
     }
@@ -412,7 +447,10 @@ mod normal_exit_tests {
         );
         let expected = math::normalize(b::case_when(vec![(recover, escaped)], other));
 
-        assert_eq!(simplify_escaping_completions_in_return(&alternatives, value), expected);
+        assert_eq!(
+            simplify_escaping_completions_in_return(&alternatives, &EffectSequence::default(), value),
+            expected,
+        );
     }
 
     #[test]
@@ -428,11 +466,19 @@ mod normal_exit_tests {
             },
         };
         assert_eq!(
-            simplify_escaping_completions_in_return(&[escaped("First")], success.clone()),
+            simplify_escaping_completions_in_return(
+                &[escaped("First")],
+                &EffectSequence::default(),
+                success.clone(),
+            ),
             success,
         );
         assert_eq!(
-            simplify_escaping_completions_in_return(&[escaped("First"), escaped("Second")], success),
+            simplify_escaping_completions_in_return(
+                &[escaped("First"), escaped("Second")],
+                &EffectSequence::default(),
+                success,
+            ),
             b::lit_bool(true),
         );
     }
