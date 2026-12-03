@@ -704,6 +704,24 @@ test('an inherited generic event port uses the receiver’s instantiated signatu
   assert.deepEqual(wait.task, {op: 'var', name: call.name});
 });
 
+test('an immutable task alias reuses the original request for both waits', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `interface Reader { read(): Promise<number>; }
+    /** @N external */
+    declare const reader: Reader;
+    export async function load(): Promise<void> {
+      const task = reader.read();
+      const alias = (task);
+      const first = await alias;
+      const second = await task;
+    }`);
+  const handoff = lowerScenario({scene: 'frontend-vo-production', root, file, name: 'load'});
+  const steps = bodyOf(handoff).steps;
+  assert.deepEqual(steps.map(step => step.op), ['task_invoke', 'task_wait', 'task_wait', 'return']);
+  assert.deepEqual(steps[1].task, {op: 'var', name: steps[0].name});
+  assert.deepEqual(steps[2].task, steps[1].task);
+});
+
 test('shared event receipt records cross the handoff by name', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `type Leaf = { count: number };

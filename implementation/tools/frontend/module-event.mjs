@@ -639,8 +639,17 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           }
           continue;
         }
-        const wait = ts.isAwaitExpression(init);
-        const argument = wait ? unwrapParens(init.expression) : init;
+        const initializer = unwrapParens(init);
+        const wait = ts.isAwaitExpression(initializer);
+        const argument = wait ? unwrapParens(initializer.expression) : initializer;
+        if (!action && !wait && !writable && ts.isIdentifier(argument)) {
+          const pending = scope.get(argument.text);
+          if (pending?.task && pending.declaration === symbol(argument)) {
+            locals.delete(name);
+            scope.set(name, {declaration: dec, task: pending.task});
+            continue;
+          }
+        }
         if (!action && wait && ts.isIdentifier(argument)) {
           const pending = scope.get(argument.text);
           if (!pending?.task || pending.declaration !== symbol(argument)) panic.unexpected("coverage blind spot: frontend/module-event.mjs:384:75");
@@ -681,7 +690,6 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             continue;
           }
         }
-        const initializer = unwrapParens(init);
         if (action && ts.isIdentifier(initializer) && unreferencedName(dec.name, sf)) {
           const declaration = symbol(initializer);
           if (declaration?.parent === sf && ts.isFunctionDeclaration(declaration) && declaration.body) {
