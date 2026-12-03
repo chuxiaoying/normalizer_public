@@ -1167,37 +1167,44 @@ impl Lowering<'_> {
                         body,
                     )
                     .expect_invariant("fixed field loop proof was selected by the arm guard");
-                    let reference = |name: &str| Node::Var { name: name.into() };
-                    // FixedFieldFor proves a closed integer initializer and
-                    // an ordered comparison. Lower operands and preserve refusals.
+                    // Each source receiver remains the original field
+                    // path. The alias check can use it because admission
+                    // proved its links immutable over this loop.
                     let initial = self.expression(proof.initial_value, scope)?.1;
                     let condition_source = cond
                         .as_ref()
                         .expect_invariant("the fixed field loop proof checked the comparison");
                     let condition = self.expression(condition_source, scope)?.1;
                     let [start_root, test_root, update_root] = proof.receivers;
-                    let require_alias = |receivers: &[&str]| Action::RequirePrivateAlias {
-                        references: receivers.iter().copied().map(reference).collect(),
-                    };
+                    let start_receiver = self.expression(start_root, scope)?.1;
+                    let test_receiver = self.expression(test_root, scope)?.1;
+                    let update_receiver = self.expression(update_root, scope)?.1;
                     let mut setup = if let Some(progress_root) = proof.progress_receiver() {
+                        let progress_receiver = self.expression(progress_root, scope)?.1;
                         vec![
-                            require_alias(&[start_root, update_root]),
-                            require_alias(&[test_root, progress_root]),
+                            Action::RequirePrivateAlias {
+                                references: vec![start_receiver.clone(), update_receiver.clone()],
+                            },
+                            Action::RequirePrivateAlias {
+                                references: vec![test_receiver, progress_receiver],
+                            },
                         ]
                     } else {
-                        vec![require_alias(&proof.receivers)]
+                        vec![Action::RequirePrivateAlias {
+                            references: vec![start_receiver.clone(), test_receiver, update_receiver.clone()],
+                        }]
                     };
                     setup.push(Action::StoreObjectField {
-                        object: reference(start_root),
+                        object: start_receiver,
                         field: proof.field.into(),
                         value: initial,
                     });
                     let update = vec![Action::StoreObjectField {
-                        object: reference(proof.receivers[2]),
+                        object: update_receiver.clone(),
                         field: proof.field.into(),
                         value: Node::Add {
                             left: Box::new(Node::ObjectField {
-                                object: Box::new(reference(proof.receivers[2])),
+                                object: Box::new(update_receiver),
                                 field: proof.field.into(),
                                 returns: Ty::Integer,
                             }),

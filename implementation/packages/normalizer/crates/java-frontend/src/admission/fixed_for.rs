@@ -672,11 +672,11 @@ pub(super) fn visit_induction_operands<E1>(
 pub(crate) struct FixedFieldFor<'a> {
     pub initial_target: &'a E,
     pub initial_value: &'a E,
-    pub receivers: [&'a str; 3],
+    pub receivers: [&'a E; 3],
     pub field: &'a str,
     pub step: i128,
     pub count: Option<i128>,
-    progress: Option<(&'a E, i128, i128, &'a str)>,
+    progress: Option<(&'a E, i128, i128, &'a E)>,
 }
 
 impl<'a> FixedFieldFor<'a> {
@@ -686,15 +686,32 @@ impl<'a> FixedFieldFor<'a> {
         update: Option<&'a E>,
         body: &'a [S],
     ) -> Option<Self> {
-        fn field(expr: &E) -> Option<(&str, &str)> {
+        fn root_of(expr: &E) -> Option<&str> {
+            match expr {
+                E::Ident(name) => Some(name),
+                E::FieldAccess { target, .. } => root_of(target),
+                _ => None,
+            }
+        }
+        fn same_path(left: &E, right: &E) -> bool {
+            match (left, right) {
+                (E::Ident(left), E::Ident(right)) => left == right,
+                (
+                    E::FieldAccess { target: left, field: left_field },
+                    E::FieldAccess { target: right, field: right_field },
+                ) => left_field == right_field && same_path(left, right),
+                _ => false,
+            }
+        }
+        fn field(expr: &E) -> Option<(&E, &str)> {
             let E::FieldAccess { target, field } = expr else { return None };
-            let E::Ident(receiver) = target.as_ref() else { return None };
-            Some((receiver, field))
+            root_of(target)?;
+            Some((target, field))
         }
         fn read_only_operand(expr: &E) -> bool {
             match expr {
                 E::Ident(_) => true,
-                E::FieldAccess { target, .. } => matches!(target.as_ref(), E::Ident(_)),
+                E::FieldAccess { target, .. } => root_of(target).is_some(),
                 E::BinOp { op: B::Add | B::Sub | B::Mul | B::Div | B::Mod, left, right } => {
                     read_only_operand(left) && read_only_operand(right)
                 }
@@ -730,8 +747,11 @@ impl<'a> FixedFieldFor<'a> {
         if member != stepped {
             return None;
         }
-        let step = update_stride(update, |operand| field(operand) == Some((step_root, stepped)))?;
+        let step = update_stride(update, |operand| field(operand).is_some_and(|(receiver, name)| {
+            name == stepped && same_path(receiver, step_root)
+        }))?;
         let receivers = [start_root, test_root, step_root];
+        let roots = [root_of(start_root)?, root_of(test_root)?, root_of(step_root)?];
         let mut progress = None;
 
         // Binding and scalar types are checked independently. Plain field
@@ -740,15 +760,18 @@ impl<'a> FixedFieldFor<'a> {
         for statement in body {
             let S::Assign { target, value, .. } = statement else { return None };
             match target {
-                E::Ident(name) if !receivers.contains(&name.as_str()) && read_only_operand(value) => {}
+                E::Ident(name) if !roots.contains(&name.as_str()) && read_only_operand(value) => {}
                 target if tested != member && progress.is_none() => {
                     let (writer, field_name) = field(target)?;
+                    let writer_root = root_of(writer)?;
                     if field_name != tested || body.iter().any(|statement| {
-                        matches!(statement, S::Assign { target: E::Ident(name), .. } if name == writer)
+                        matches!(statement, S::Assign { target: E::Ident(name), .. } if name == writer_root)
                     }) {
                         return None;
                     }
-                    let delta = assignment_stride(value, &|operand| field(operand) == Some((writer, tested)))?;
+                    let delta = assignment_stride(value, &|operand| field(operand).is_some_and(|(receiver, name)| {
+                        name == tested && same_path(receiver, writer)
+                    }))?;
                     if !matches!((op, delta), (B::Lt, 1) | (B::Gt, -1)) {
                         return None;
                     }
@@ -769,11 +792,20 @@ impl<'a> FixedFieldFor<'a> {
         })
     }
 
+    pub fn fits_header_range(&self, cursor: &JavaType) -> bool {
+        let (Some(width), Some(start), Some(count)) = (
+            declared_counter_width(cursor), literal(self.initial_value), self.count,
+        ) else {
+            return false;
+        };
+        width.contains(start) && width.contains(start + count * self.step)
+    }
+
     pub fn progress_target(&self) -> Option<&E> {
         self.progress.map(|(target, _, _, _)| target)
     }
 
-    pub fn progress_receiver(&self) -> Option<&str> {
+    pub fn progress_receiver(&self) -> Option<&E> {
         self.progress.map(|(_, _, _, receiver)| receiver)
     }
 

@@ -3295,6 +3295,46 @@ fn an_inner_zero_trip_loop_keeps_its_outer_counter_write() {
 }
 
 #[test]
+fn field_induction_keeps_the_final_holder_link_at_each_access() {
+    let lowered = lower(
+        "class Counter { int position; }
+         class Holder {
+             final Counter counter;
+             Holder(Counter counter) { this.counter = counter; }
+         }
+         class Entry {
+             static int run() {
+                 Holder holder = new Holder(new Counter());
+                 int total = 0;
+                 for (holder.counter.position = 0;
+                      holder.counter.position < 3; holder.counter.position++) {
+                     total += holder.counter.position;
+                 }
+                 return total;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source field loop");
+    };
+    let [.., Action::BoundedLoop { max_iterations: 3, setup, condition, update, .. }, _] =
+        steps.as_slice() else {
+        panic!("expected the original initialized field induction");
+    };
+    let holder_link = |node: &Node| matches!(node, Node::ObjectField { object, field, .. }
+        if field == "counter" && matches!(object.as_ref(), Node::Var { name } if name == "holder"));
+    assert!(matches!(setup.as_slice(), [
+        Action::RequirePrivateAlias { references },
+        Action::StoreObjectField { object, field, .. },
+    ] if references.len() == 3 && references.iter().all(holder_link)
+        && field == "position" && holder_link(object)));
+    assert!(matches!(condition, Node::Lt { left, .. } if matches!(left.as_ref(),
+        Node::ObjectField { object, field, .. } if field == "position" && holder_link(object))));
+    assert!(matches!(update.as_slice(), [Action::StoreObjectField { object, field, .. }]
+        if field == "position" && holder_link(object)));
+}
+
+#[test]
 fn field_progress_loop_keeps_the_cursor_and_progress_in_their_source_slots() {
     let lowered = lower(
         "class Cursor { int next; }

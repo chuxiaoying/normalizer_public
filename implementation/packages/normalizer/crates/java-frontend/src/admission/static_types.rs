@@ -361,6 +361,21 @@ impl Admission<'_> {
         })
     }
 
+    fn stable_loop_receiver(&self, receiver: &E, scope: &Scope) -> Option<JavaType> {
+        match receiver {
+            E::Ident(name) => scope.get(name)
+                .filter(|binding| binding.initialized_local)
+                .map(|binding| binding.ty.clone()),
+            E::FieldAccess { target, field } => {
+                let primary = self.stable_loop_receiver(target, scope)?;
+                let owner = self.source_class(&primary)?;
+                let (_, field) = super::source_field(self.program, owner, field)?;
+                (field.is_final() && !field.is_static()).then(|| field.java_type().clone())
+            }
+            _ => None,
+        }
+    }
+
     fn check_constructor_visibility(
         &self,
         java_type: &JavaType,
@@ -2591,21 +2606,21 @@ impl Admission<'_> {
                     );
                     if let Some(header) = &field_counter {
                         self.assignment(header.initial_target, header.initial_value, false, scope)?;
+                        let resolve = |receiver: &E, field: &str| {
+                            let ty = self.stable_loop_receiver(receiver, scope)?;
+                            let owner = self.source_class(&ty)?;
+                            super::source_field(self.program, owner, field)
+                        };
+                        let same_slot = |left: &E, right: &E, field: &str| {
+                            let (left_owner, declaration) = resolve(left, field)?;
+                            let (right_owner, _) = resolve(right, field)?;
+                            (left_owner.full_name() == right_owner.full_name())
+                                .then_some(declaration.java_type())
+                        };
+                        let [start, test, update] = header.receivers;
                         if let Some(E::FieldAccess { field, .. }) = header.progress_target() {
                             let condition = cond.as_ref().expect_invariant("a progress field has a test");
                             self.condition(self.expression(condition, scope)?, "for condition")?;
-                            let resolve = |receiver: &str, field: &str| {
-                                let binding = scope.get(receiver)?;
-                                let owner = self.source_class(&binding.ty)?;
-                                super::source_field(self.program, owner, field)
-                            };
-                            let same_slot = |left: &str, right: &str, field: &str| {
-                                let (left_owner, declaration) = resolve(left, field)?;
-                                let (right_owner, _) = resolve(right, field)?;
-                                (left_owner.full_name() == right_owner.full_name())
-                                    .then_some(declaration.java_type())
-                            };
-                            let [start, test, update] = header.receivers;
                             let writer = header.progress_receiver()
                                 .expect_invariant("the progress proof identifies its writer");
                             let limits = same_slot(start, update, header.field)
@@ -2616,6 +2631,14 @@ impl Admission<'_> {
                             self.call_sites.borrow_mut().field_progress_limits.insert(
                                 super::CallSiteBindings::site(statement), limits,
                             );
+                        } else {
+                            let valid_slot = same_slot(start, test, header.field)
+                                .zip(same_slot(start, update, header.field))
+                                .is_some_and(|(cursor, _)| header.fits_header_range(cursor));
+                            if !valid_slot {
+                                return Err(self.diagnostic("NORM-LOOP",
+                                    "the counted field needs one declaration through stable paths and a native range without wrap"));
+                            }
                         }
                     } else if let Some((_, target, value)) = assignment {
                         self.assignment(target, value, false, &loop_scope)?;
