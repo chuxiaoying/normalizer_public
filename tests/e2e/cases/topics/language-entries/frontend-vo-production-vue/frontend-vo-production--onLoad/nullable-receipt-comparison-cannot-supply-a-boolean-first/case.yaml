@@ -1,0 +1,7 @@
+intent: "取得首行时，NULL 备注与固定文本比较仍可能是 UNKNOWN。空表时的 false 缺省不能让首行投影成为必定有值的布尔量。"
+entry: src/View.ts#onLoad
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "ordered scalar first requires a projected value that cannot be SQL UNKNOWN"

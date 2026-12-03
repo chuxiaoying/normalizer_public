@@ -702,16 +702,27 @@ impl Expr {
         }
     }
 
-    /// A nullable physical column can produce SQL UNKNOWN. Stop at
-    /// aggregate/relationship boundaries: an acquired COUNT is not a row value.
+    fn is_typed_relation_field(&self) -> bool {
+        matches!(
+            self.kind(),
+            ExprKind::RowValue { sql: Some(_), .. }
+                | ExprKind::RowValue {
+                    acquired_text_nullable: Some(_),
+                    ..
+                }
+        )
+    }
+
+    /// Physical columns and typed fields of an acquired row use SQL truth
+    /// inside the relation. An acquired aggregate has its own value domain.
     pub fn may_observe_sql_unknown(&self) -> bool {
         let mut nullable = false;
         self.walk_pruned(&mut |node| match node.kind() {
             ExprKind::RelationAggregate { .. } | ExprKind::Relation(_) => false,
             ExprKind::BinOp { op, left, right } if op.comparison().is_some() => {
-                let peer = if left.sql_column_type().is_some() {
+                let peer = if left.is_typed_relation_field() {
                     right
-                } else if right.sql_column_type().is_some() {
+                } else if right.is_typed_relation_field() {
                     left
                 } else {
                     return !nullable;
@@ -725,9 +736,12 @@ impl Expr {
                 !nullable
             }
             ExprKind::RowValue {
-                sql: Some(column), ..
+                sql,
+                acquired_text_nullable,
+                ..
             } => {
-                nullable |= column.scalar_type.ends_with('?');
+                nullable |= *acquired_text_nullable == Some(true)
+                    || sql.as_ref().is_some_and(|col| col.scalar_type.ends_with('?'));
                 false
             }
             _ => !nullable,

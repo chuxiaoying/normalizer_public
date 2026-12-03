@@ -80,3 +80,21 @@ fn conditional_text_requires_nonnull_evidence_on_each_returning_arm() {
     assert!(!implies_approval(or(approved.clone(), present.clone())));
     assert!(implies_approval(and(approved.clone(), present)));
 }
+
+#[test]
+fn acquired_text_field_comparisons_respect_the_declared_row_domain() {
+    use math::builder::acquired_text_row;
+
+    let flag = param("approved", ScalarSymbolType::Boolean);
+    for nullable in [true, false] {
+        let field = acquired_text_row("row.memo", nullable);
+        let compare = eq(field.clone(), lit_str("ready"));
+        assert_eq!(compare.may_observe_sql_unknown(), nullable);
+        assert_eq!(path_implies(&and(compare, flag.clone()), &flag), !nullable);
+        assert!(!eq(field, lit_null()).may_observe_sql_unknown());
+    }
+    let field = acquired_text_row("row.status", false);
+    let nullable_param = param("memo", ScalarSymbolType::NullableText);
+    assert!(eq(field.clone(), nullable_param.clone()).may_observe_sql_unknown());
+    assert!(eq(nullable_param, field).may_observe_sql_unknown());
+}

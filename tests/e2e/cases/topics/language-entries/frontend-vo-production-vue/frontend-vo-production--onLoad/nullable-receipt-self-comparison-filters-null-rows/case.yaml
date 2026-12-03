@@ -1,0 +1,33 @@
+intent: "对回执行的可空备注做自反比较时，NULL 行的结果为 UNKNOWN，不能计入筛选后的行数。"
+entry: src/View.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  types:
+    Line:
+      fields: {memo: 'text?', rank: number}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/View.ts#state
+      fields: {result: number}
+  S:
+    - call:
+        external: src/View.ts#reader.read
+        args: []
+        returns: 'Line[]'
+        result: $e_0
+    - write:
+        target: state.result
+        value: |-
+          COALESCE(
+            SUM(
+              SELECT 1
+              FROM $e_0 AS row
+              WHERE row.memo == row.memo
+            ),
+            0
+          )
+  R: void
