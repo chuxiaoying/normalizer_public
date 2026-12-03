@@ -477,7 +477,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
   const acquired = new WeakMap();
   function requiresAcquisition(node) {
     if (node === null || typeof node !== 'object') return false;
-    if (acquired.has(node)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:367:29");
+    const known = acquired.get(node);
+    if (known !== undefined) return known;
     const needed = node.op === 'source.unavailable_call' || node.op === 'source.clock'
       || node.op === 'throw'
       || (node.op === 'invoke' || node.op === 'invoke_arguments' || node.op === 'invoke_detached')

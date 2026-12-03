@@ -1006,6 +1006,31 @@ test('a receiver getter reads its acquired field in a separate call frame', t =>
   assert.deepEqual(result.value.right, {op: 'var', name: 'value'});
 });
 
+test('two receiver initializers retain separate calls to one pure helper', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    function offset(value: number): number { return value + 1; }
+    export const controller = {
+      left: offset(2),
+      right: offset(4),
+      read(value: number): number { return this.left + this.right + value; },
+    } as const;
+  `);
+  const {steps} = bodyOf(lowerModule(root, file + '#controller.read'));
+  const [left, right, result] = steps;
+  assert.deepEqual(steps.map(step => step.op), ['let', 'let', 'return']);
+  for (const [binding, value] of [[left, '2'], [right, '4']]) {
+    assert.equal(binding.value.op, 'invoke_arguments');
+    assert.deepEqual(binding.value.arguments, [
+      {kind: 'value', value: {op: 'widen_integer', value: {op: 'const', type: 'number', value}}},
+    ]);
+  }
+  assert.equal(left.value.function, right.value.function);
+  assert.notEqual(left.name, right.name);
+  assert.deepEqual(result.value.left.left, {op: 'var', name: left.name});
+  assert.deepEqual(result.value.left.right, {op: 'var', name: right.name});
+});
+
 test('a data-class parameter reads the incoming field rather than its initializer', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `class Box { units = 0; }
