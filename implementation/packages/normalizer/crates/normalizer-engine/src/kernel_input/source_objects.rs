@@ -562,6 +562,20 @@ impl Engine<'_> {
         self.compare_reference_roots(left, right, different)
     }
 
+    fn entry_receiver_cannot_alias(&self, receiver: &Expr, other: &Expr) -> bool {
+        if !self.source_objects.is_entry_receiver(receiver) {
+            return false;
+        }
+        // The entry receiver has its exact assembled type. A closed source
+        // layout declares a concrete type with no source superclass.
+        self.source_objects
+            .nominal_owner(receiver)
+            .zip(self.source_objects.nominal_owner(other))
+            .is_some_and(|(receiver, other)| {
+                receiver != other && self.entry_context.executable_layouts.contains_key(other)
+            })
+    }
+
     fn compare_reference_roots(
         &mut self,
         mut left: Expr,
@@ -618,6 +632,8 @@ impl Engine<'_> {
                 && self.source_objects.allocation_owner(&right).is_some())
             || (SourceObjects::is_open_parameter(&right)
                 && self.source_objects.allocation_owner(&left).is_some())
+            || self.entry_receiver_cannot_alias(&left, &right)
+            || self.entry_receiver_cannot_alias(&right, &left)
         {
             return Ok(b::lit_bool(different));
         }
