@@ -494,6 +494,7 @@ impl<'a> Parser<'a> {
             out.push(AnnotationRef {
                 name,
                 has_arguments,
+                host_binding: None,
             });
         }
         Ok(out)

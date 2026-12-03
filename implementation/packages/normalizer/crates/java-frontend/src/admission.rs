@@ -1188,6 +1188,14 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
             if !declared_throws.contains(&identity) && has_closed_source_ancestors(program, class) {
                 continue;
             }
+            if let Some(host) = class.annotations().iter().find_map(AnnotationRef::host_binding) {
+                return Err(crate::preprocess::required(
+                    "NORM-IMPORT",
+                    &identity,
+                    &format!("exception annotation @{host} is outside the source allowlist"),
+                    "核对异常注解的实际声明及准入合同。",
+                ));
+            }
             if class.methods().iter().any(|method| !method.is_constructor())
                 || !class.annotations().is_empty()
             {

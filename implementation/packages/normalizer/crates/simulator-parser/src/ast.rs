@@ -366,11 +366,12 @@ impl JavaType {
     }
 }
 
-/// Source annotation marker; only the name and presence of arguments matter.
+/// A source annotation marker and, where needed, its linked host identity.
 #[derive(Debug, Clone)]
 pub struct AnnotationRef {
     pub(crate) name: String,
     pub(crate) has_arguments: bool,
+    pub(crate) host_binding: Option<String>,
 }
 
 impl AnnotationRef {
@@ -379,6 +380,10 @@ impl AnnotationRef {
     }
     pub fn has_arguments(&self) -> bool {
         self.has_arguments
+    }
+
+    pub fn host_binding(&self) -> Option<&str> {
+        self.host_binding.as_deref()
     }
 }
 

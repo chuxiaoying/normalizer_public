@@ -252,6 +252,9 @@ impl JavaProgram {
                 .cloned()
                 .collect::<BTreeSet<_>>();
             let member_names = &class_fields[&owner].names;
+            for annotation in &mut class.annotations {
+                annotation.host_binding = scope.host_annotation_binding(&annotation.name);
+            }
             if let Some(parent) = &mut class.supertype {
                 scope.bind_name(parent, &types);
             }
@@ -524,6 +527,17 @@ impl Names<'_> {
             );
             format!("cross-package access to {target} requires a member access proof")
         });
+    }
+
+    fn host_annotation_binding(&self, name: &str) -> Option<String> {
+        if self.declared_name(name).is_some() {
+            return None;
+        }
+        if host_package(name) {
+            return Some(name.into());
+        }
+        matches!(name, "Deprecated" | "FunctionalInterface" | "SuppressWarnings")
+            .then(|| format!("java.lang.{name}"))
     }
 
     fn bind_name(&self, name: &mut String, type_parameters: &BTreeSet<String>) {
