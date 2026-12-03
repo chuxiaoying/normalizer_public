@@ -52,10 +52,17 @@ pub(super) fn total_value_with_context(expr: &Expr, ctx: &dyn crate::SortContext
                     total_value_with_context(guard, ctx) && total_value_with_context(value, ctx)
                 })
         }),
-        ExprKind::Call { .. } => matches!(
-            crate::domains::decimal::view(expr),
-            Some(crate::domains::decimal::View::Literal(..))
-        ),
+        ExprKind::Call { .. } => {
+            matches!(
+                crate::domains::decimal::view(expr),
+                Some(crate::domains::decimal::View::Literal(..))
+            )
+                || crate::domains::integer_quotient::dividend_with_nonzero_literal_divisor(expr)
+                    .is_some_and(|dividend| {
+                        super::integer_ac::exact_business_integer(dividend, ctx)
+                            && total_value_with_context(dividend, ctx)
+                    })
+        }
         // An acquisition, a lookup, or another partial expression must stay
         // within the source-selected arm unless the caller proves otherwise.
         _ => false,
