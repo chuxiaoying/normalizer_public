@@ -29,7 +29,19 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
         return None;
     }
     let mut constructors = class.methods().iter().filter(|method| method.is_constructor());
-    let constructor = constructors.next()?;
+    let Some(constructor) = constructors.next() else {
+        // A fieldless class with an implicit constructor has no payload to
+        // specialize. Its method bodies are still checked by admission.
+        return (class.fields().is_empty()
+            && class.record_static_fields().is_empty()
+            && class.static_initializers().is_empty()
+            && !class.is_abstract())
+        .then_some(Product {
+            class,
+            field_from_argument: Vec::new(),
+            argument_types: Vec::new(),
+        });
+    };
     if constructors.next().is_some()
         || !constructor.throws().iter().all(|ty| builtin_unchecked_exception(ty))
         || !constructor.annotations().is_empty()

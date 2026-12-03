@@ -932,6 +932,7 @@ pub(crate) fn source_layouts(
                 {
                     "ref?"
                 }
+                ty if wired && generic_product::instantiated(program, ty).is_some() => "ref?",
                 _ => return Err(error("NORM-FIELD-DECLARATION", &class.full_name())),
             };
             // Every field name was checked before any of the admission paths above.

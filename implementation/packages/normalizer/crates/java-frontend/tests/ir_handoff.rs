@@ -1063,6 +1063,32 @@ fn startup_interface_calls_keep_the_selected_allocation_identity() {
 }
 
 #[test]
+fn assembly_keeps_the_identity_of_a_specialized_generic_dependency() {
+    let lowered = lower_assembled(
+        "final class Step<Item> {
+             int advance(int value) { return value + 1; }
+         }
+         class Entry {
+             static final Entry INSTANCE = new Entry(new Step<String>());
+             private final Step<java.lang.String> step;
+             Entry(Step<java.lang.String> step) { this.step = step; }
+             int run(int value) { return step.advance(value); }
+         }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    );
+    let Node::InvokeObject { function, args } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a call to the source method on the assembled dependency");
+    };
+    assert!(function.ends_with(":Step.advance"));
+    assert!(lowered.functions.contains_key(function));
+    assert!(matches!(args.as_slice(), [
+        Node::AssemblyReference { identity, nominal, fields },
+        Node::Var { name }
+    ] if identity == "Entry.INSTANCE:argument:0" && nominal == "Step"
+        && fields.is_empty() && name == "value"));
+}
+
+#[test]
 fn assembled_dependency_uses_the_inherited_body_on_its_allocated_object() {
     let lowered = lower_at(
         "class Base {

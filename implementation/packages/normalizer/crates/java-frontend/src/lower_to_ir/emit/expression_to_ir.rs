@@ -1263,6 +1263,17 @@ impl<'a> Lowering<'a> {
                 let (domain, value) = self.expression(receiver, scope)?;
                 return match domain {
                     Domain::Object(layout) => self.local_call(ReceiverLayout::Object(layout), value, method, args, scope),
+                    Domain::GenericTextProduct(layout) => self.local_call_bound(
+                        ReceiverLayout::GenericProduct(layout),
+                        value,
+                        method,
+                        args,
+                        scope,
+                        self.evidence
+                            .call_site_bindings
+                            .selected(expression)
+                            .map(str::to_owned),
+                    ),
                     Domain::Interface(layout) => {
                         self.virtual_call(Domain::Interface(layout), value, method, args, scope, expression)
                     }

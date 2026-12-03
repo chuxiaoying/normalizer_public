@@ -1275,7 +1275,7 @@ fn dependency_allocation_class<'a>(
     arg: &JavaExpr,
 ) -> Option<&'a JavaClass> {
     let JavaExpr::New {
-        java_type: actual @ JavaType::Class(name),
+        java_type: actual @ (JavaType::Class(name) | JavaType::Generic(name, _)),
         args
     } = arg
     else {
@@ -1294,6 +1294,9 @@ fn assembly_dependency_assignable(
     actual: &JavaType,
     class: &JavaClass,
 ) -> bool {
+    if matches!(actual, JavaType::Generic(..)) {
+        return super::generic_product::same_instantiation(program, declared, actual);
+    }
     declared == actual
         || super::specialized_interface(program, declared).is_some()
             && super::implements_specialization(program, class, declared)

@@ -531,6 +531,11 @@ impl Admission<'_> {
                 let ty = self.declared_type(target, scope)?;
                 match &ty {
                     JavaType::Class(owner) => self.program.find_class(owner)?,
+                    JavaType::Generic(owner, _)
+                        if super::generic_product::instantiated(self.program, &ty).is_some() =>
+                    {
+                        self.program.find_class(owner)?
+                    }
                     _ => super::specialized_interface(self.program, &ty)?,
                 }
             }
