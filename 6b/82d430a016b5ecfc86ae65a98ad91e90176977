@@ -1,0 +1,25 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_e902ea767ae10a 1353-1354
+tests/e2e/cases/topics/basic-contracts/basic-nonnull-input/Greeting.label/coverage23-nullable-concat-preserves-the-borrowed-parameter-arm/case.yaml
+  s_bf25257a817dfa::t_cb1d841e934e18 9-12
+tests/e2e/cases/topics/basic-contracts/basic-nonnull-input/Greeting.label/deep-nullable-label-keeps-one-display-choice/case.yaml
+  s_bf25257a817dfa::t_9cd51cd4afa95c 14,19
+tests/e2e/cases/topics/basic-contracts/basic-nonnull-input/Greeting.label/wide-nullable-label-keeps-one-display-choice/case.yaml
+  s_bf25257a817dfa::t_c2418c9834c701 214
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6b82d430a016b5ecfc86ae65a98ad91e90176977",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
