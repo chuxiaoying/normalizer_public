@@ -1,6 +1,15 @@
 //! Translate source expressions into IR operands without acquiring values.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
+use normalizer_ir::carrier::{SignedShift, WordWidth};
 use super::*;
+
+fn literal_word_width(expression: &J) -> Option<WordWidth> {
+    Some(if expression.literal_word_is_long()? {
+        WordWidth::Int64
+    } else {
+        WordWidth::Int32
+    })
+}
 
 impl Lowering<'_> {
     fn static_constant(
@@ -487,6 +496,23 @@ impl Lowering<'_> {
             update if crate::admission::source_local_update(update).is_some() => {
                 let (name, op) = crate::admission::source_local_update(update)?;
                 (Integer, Self::update_integer_slot(scope, name, op)?)
+            }
+            J::UnaryOp { op: U::BitNot, operand } => {
+                let (Integer, value) = self.expression(operand, scope)? else { return None };
+                (Integer, Node::WordComplement {
+                    width: literal_word_width(operand)?,
+                    value: Box::new(value),
+                })
+            }
+            J::BinOp { op: op @ (B::ShiftLeft | B::ShiftRight), left, right } => {
+                let (Integer, value) = self.expression(left, scope)? else { return None };
+                let (Integer, distance) = self.expression(right, scope)? else { return None };
+                (Integer, Node::WordShift {
+                    width: literal_word_width(left)?,
+                    operator: if *op == B::ShiftLeft { SignedShift::Left } else { SignedShift::Right },
+                    value: Box::new(value),
+                    distance: Box::new(distance),
+                })
             }
             J::UnaryOp {
                 op: U::Neg,

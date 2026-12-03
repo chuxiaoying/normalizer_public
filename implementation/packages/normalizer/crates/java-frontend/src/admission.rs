@@ -2412,6 +2412,8 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
                 | B::EagerAnd
                 | B::EagerOr
                 | B::EagerXor
+                | B::ShiftLeft
+                | B::ShiftRight
                 | B::Add
                 | B::Sub
                 | B::Mul
@@ -2471,7 +2473,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
         }
         e if source_local_update(e).is_some() => (),
         E::UnaryOp {
-            op: U::Not | U::Neg,
+            op: U::Not | U::Neg | U::BitNot,
             operand,
         } => expr(operand, at, calls)?,
         E::InstanceOf { value, .. } => expr(value, at, calls)?,

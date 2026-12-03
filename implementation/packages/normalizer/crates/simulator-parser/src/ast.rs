@@ -654,6 +654,22 @@ pub struct JavaTypePattern<'a> {
 }
 
 impl JavaExpr {
+    /// Proves the width of a closed word expression without computing its value.
+    pub fn literal_word_is_long(&self) -> Option<bool> {
+        match self {
+            Self::Lit(JavaLit::Int(_) | JavaLit::Char(_)) => Some(false),
+            Self::Lit(JavaLit::Long(_)) => Some(true),
+            Self::UnaryOp { op: JavaUnaryOp::Neg | JavaUnaryOp::BitNot, operand } => {
+                operand.literal_word_is_long()
+            }
+            Self::BinOp { op: JavaBinOp::ShiftLeft | JavaBinOp::ShiftRight, left, right } => {
+                right.literal_word_is_long()?;
+                left.literal_word_is_long()
+            }
+            _ => None,
+        }
+    }
+
     pub fn direct_type_pattern(&self) -> Option<JavaTypePattern<'_>> {
         match self {
             Self::InstanceOf {
@@ -707,6 +723,8 @@ pub enum JavaBinOp {
     Mul,
     Div,
     Mod,
+    ShiftLeft,
+    ShiftRight,
     // 比较
     Eq,
     Ne,
@@ -728,6 +746,7 @@ pub enum JavaBinOp {
 pub enum JavaUnaryOp {
     Neg,     // -x
     Not,     // !x
+    BitNot,  // ~x
     PreInc,  // ++x
     PreDec,  // --x
     PostInc, // x++

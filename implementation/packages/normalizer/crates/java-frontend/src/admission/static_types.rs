@@ -693,6 +693,10 @@ impl Admission<'_> {
                 let right = self.declared_type(else_expr, scope)?;
                 (left == right && matches!(left, JavaType::Class(_) | JavaType::Array(_))).then_some(left)
             }
+            E::BinOp { op: B::ShiftLeft | B::ShiftRight, .. }
+            | E::UnaryOp { op: U::BitNot, .. } => expr.literal_word_is_long().map(|long| {
+                JavaType::Primitive(if long { "long" } else { "int" }.into())
+            }),
             E::Cast { target_type, .. } => Some(target_type.clone()),
             E::Assign { target, .. } => self.assigned_expression_local(target, scope).cloned(),
             E::FieldAccess { target, field } => {
@@ -1344,6 +1348,9 @@ impl Admission<'_> {
                     return Err(self.diagnostic("NORM-SOURCE-TYPE",
                         "the calendar-date carrier is a business value; no Java binary operation is admitted for it"));
                 }
+                if matches!(op, B::ShiftLeft | B::ShiftRight) {
+                    return Ok(Kind::Number);
+                }
                 if matches!(op, B::EagerAnd | B::EagerOr | B::EagerXor) {
                     return if left == Kind::Bool && right == Kind::Bool {
                         Ok(Kind::Bool)
@@ -1594,7 +1601,9 @@ impl Admission<'_> {
             | E::ArrayAccess { .. }
             | E::FieldAccess { .. }
             | E::MethodCall { .. }
-            | E::Cast { .. } => IntegerWidth::declared(&self.declared_type(expr, scope)?),
+            | E::Cast { .. }
+            | E::BinOp { op: B::ShiftLeft | B::ShiftRight, .. }
+            | E::UnaryOp { op: U::BitNot, .. } => IntegerWidth::declared(&self.declared_type(expr, scope)?),
             _ => None,
         }
     }

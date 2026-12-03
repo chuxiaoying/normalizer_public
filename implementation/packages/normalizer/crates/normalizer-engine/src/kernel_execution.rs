@@ -1,7 +1,20 @@
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 use normalizer_feedback::Invariant as _;
-use normalizer_ir::carrier::RecordSnapshot;
+use normalizer_ir::carrier::{RecordSnapshot, SignedShift, WordWidth};
+
+fn literal_word_operand(value: Value) -> Result<i128> {
+    value.scalar()?.as_lit().and_then(|lit| lit.as_integer())
+        .and_then(|integer| i128::try_from(integer).ok())
+        .ok_or_else(|| fail("word operation requires an acquired integer literal"))
+}
+
+fn signed_word(value: i128, width: WordWidth) -> i64 {
+    match width {
+        WordWidth::Int32 => i64::from(value as i32),
+        WordWidth::Int64 => value as i64,
+    }
+}
 
 fn intrinsically_present_text(value: &Expr) -> bool {
     if let Some(literal) = value.as_lit() {
@@ -2824,6 +2837,29 @@ impl<'a> Engine<'a> {
                     Ty::Bool,
                     self.normalize_execution_value(predicate),
                 ))
+            }
+            Node::WordComplement { width, value } => {
+                let Some((value, _)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                };
+                let complemented = signed_word(!literal_word_operand(value)?, *width);
+                Ok(Value::Term(Ty::Integer, b::lit_int(complemented)))
+            }
+            Node::WordShift { width, operator, value, distance } => {
+                let Some((value, distance, _)) = self.node_pair(value, distance, env, path)? else {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                };
+                let count_mask = match width {
+                    WordWidth::Int32 => 31,
+                    WordWidth::Int64 => 63,
+                };
+                let count = (literal_word_operand(distance)? & count_mask) as u32;
+                let value = i128::from(signed_word(literal_word_operand(value)?, *width));
+                let shifted = match operator {
+                    SignedShift::Left => value << count,
+                    SignedShift::Right => value >> count,
+                };
+                Ok(Value::Term(Ty::Integer, b::lit_int(signed_word(shifted, *width))))
             }
             Node::Neg { value } => {
                 let Some((value, _)) = self.node_operand(value, env, path)? else {

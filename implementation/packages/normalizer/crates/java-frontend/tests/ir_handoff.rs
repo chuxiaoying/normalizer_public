@@ -680,6 +680,31 @@ fn literal_condition_preserves_both_arms_and_the_unavailable_call() {
 }
 
 #[test]
+fn signed_word_literals_retain_their_operators_and_width_in_ir() {
+    use normalizer_ir::carrier::{SignedShift, WordWidth};
+
+    let lowered = lower(
+        "class Entry {
+            static long run(boolean selected) {
+                return selected ? (-9L >> 65) : (~(3L << 34));
+            }
+         }",
+    );
+    let Node::If { cond, then, otherwise } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected both original conditional arms");
+    };
+    assert!(matches!(cond.as_ref(), Node::Var { name } if name == "selected"));
+    assert!(matches!(then.as_ref(), Node::WordShift {
+        width: WordWidth::Int64, operator: SignedShift::Right, value, distance,
+    } if matches!(value.as_ref(), Node::Neg { .. }) && matches!(distance.as_ref(), Node::Const(_))));
+    assert!(matches!(otherwise.as_ref(), Node::WordComplement {
+        width: WordWidth::Int64, value,
+    } if matches!(value.as_ref(), Node::WordShift {
+        width: WordWidth::Int64, operator: SignedShift::Left, value, distance,
+    } if matches!(value.as_ref(), Node::Const(_)) && matches!(distance.as_ref(), Node::Const(_)))));
+}
+
+#[test]
 fn generic_constructor_keeps_even_unused_arguments_once_in_source_order() {
     let lowered = lower(
         "class Pair<T> {

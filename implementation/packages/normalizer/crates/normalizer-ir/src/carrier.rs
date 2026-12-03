@@ -239,6 +239,18 @@ impl From<String> for RecordSnapshot {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WordWidth {
+    Int32,
+    Int64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SignedShift {
+    Left,
+    Right,
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Node {
@@ -631,6 +643,19 @@ pub enum Node {
     },
     Neg {
         value: Box<Node>,
+    },
+    /// Explicit signed word operations use the operand's proved source width.
+    #[serde(skip_deserializing)]
+    WordComplement {
+        width: WordWidth,
+        value: Box<Node>,
+    },
+    #[serde(skip_deserializing)]
+    WordShift {
+        width: WordWidth,
+        operator: SignedShift,
+        value: Box<Node>,
+        distance: Box<Node>,
     },
     Eq {
         left: Box<Node>,

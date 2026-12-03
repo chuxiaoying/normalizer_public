@@ -1088,7 +1088,7 @@ impl<'a> Parser<'a> {
                 };
                 continue;
             }
-            if self.starts_with("<<") || self.starts_with(">>") {
+            if self.starts_with(">>>") {
                 return Err(self.raw_bitwise_error());
             }
             let (op, prec, len) = match self.peek_binop() {
@@ -1100,6 +1100,11 @@ impl<'a> Parser<'a> {
             }
             self.pos += len;
             let right = self.parse_binary(prec + 1)?;
+            if matches!(op, JavaBinOp::ShiftLeft | JavaBinOp::ShiftRight)
+                && (left.literal_word_is_long().is_none() || right.literal_word_is_long().is_none())
+            {
+                return Err(self.err_at(operator, "[JAVA-BITWISE] shift operands need closed integer words"));
+            }
             left = JavaExpr::BinOp {
                 op,
                 left: Box::new(left),
@@ -1118,6 +1123,12 @@ impl<'a> Parser<'a> {
             return None;
         }
         // 多字节运算符优先
+        if self.starts_with("<<") {
+            return Some((JavaBinOp::ShiftLeft, 10, 2));
+        }
+        if self.starts_with(">>") {
+            return Some((JavaBinOp::ShiftRight, 10, 2));
+        }
         if self.starts_with("||") {
             return Some((JavaBinOp::Or, 3, 2));
         }
@@ -1185,7 +1196,18 @@ impl<'a> Parser<'a> {
                     operand: Box::new(inner),
                 });
             }
-            Some(b'~') => return Err(self.raw_bitwise_error()),
+            Some(b'~') => {
+                let operator = self.pos;
+                self.pos += 1;
+                let inner = self.parse_unary()?;
+                if inner.literal_word_is_long().is_none() {
+                    return Err(self.err_at(operator, "[JAVA-BITWISE] complement needs a closed integer word"));
+                }
+                return Ok(JavaExpr::UnaryOp {
+                    op: JavaUnaryOp::BitNot,
+                    operand: Box::new(inner),
+                });
+            }
             Some(b'-') => {
                 if let Some(lit) = self.try_parse_negative_min_literal() {
                     return Ok(lit);
