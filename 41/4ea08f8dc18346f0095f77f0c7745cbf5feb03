@@ -1,0 +1,19 @@
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/MixedTemporal.settle/nested-groups-with-a-local-threshold-retain-row-identity/case.yaml
+  s_85b97adf1e602f::t_9097de1532f02d 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "414ea08f8dc18346f0095f77f0c7745cbf5feb03",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
