@@ -370,6 +370,7 @@ function addModuleLiterals(statement, source, literals) {
 
 function isWrittenBinding(target) {
   for (let parent = target.parent; ; target = parent, parent = parent.parent) {
+    if (ts.isDeleteExpression(parent)) return parent.expression === target;
     if (ts.isBinaryExpression(parent)) {
       const operator = parent.operatorToken.kind;
       return parent.left === target && operator >= ts.SyntaxKind.FirstAssignment && operator <= ts.SyntaxKind.LastAssignment;
@@ -578,6 +579,28 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (type === 'number') return internal('value.text_from_decimal', {value: node});
     return undefined;
   };
+  function closedMethodReceiver(receiver, method) {
+    if (!ts.isIdentifier(receiver)) return false;
+    const owner = bindings.getSymbolAtLocation(receiver);
+    const declaration = owner?.valueDeclaration;
+    if (!declaration || !ts.isVariableDeclaration(declaration) || !declaration.initializer
+        || !(declaration.parent.flags & ts.NodeFlags.Const)
+        || unwrap(declaration.initializer) !== method.parent
+        || method.parent.properties.some(ts.isSpreadAssignment)) return false;
+    // Keep the actual method field. Require the ordinary local record to
+    // remain accessible only through reads of its statically named members.
+    function escapes(node) {
+      if (ts.isIdentifier(node) && node !== declaration.name) {
+        const member = node.parent;
+        const referenced = ts.isShorthandPropertyAssignment(member) && member.name === node
+          ? bindings.getShorthandAssignmentValueSymbol(member) : bindings.getSymbolAtLocation(node);
+        if (referenced === owner) return member.expression !== node || member.questionDotToken
+          || staticMemberName(member) === undefined || isWrittenBinding(member);
+      }
+      return ts.forEachChild(node, escapes);
+    }
+    return !ts.forEachChild(declaration.getSourceFile(), escapes);
+  }
   const lowerCall = (node, lower) => {
     if (moduleLiterals.size && ts.isIdentifier(node)) {
       const literal = boundModuleLiteral(node);
@@ -595,10 +618,12 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         if (ts.isSpreadAssignment(prop)) return {kind: 'spread', value: lower(prop.expression)};
         if (ts.isShorthandPropertyAssignment(prop) && prop.name.text !== '__proto__')
           return {kind: 'field', name: prop.name.text, value: lower(prop.name)};
-        if (!ts.isPropertyAssignment(prop) ||
-            !(ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)) || prop.name.text === '__proto__')
+        if (!(ts.isPropertyAssignment(prop) || ts.isMethodDeclaration(prop))
+            || !(ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)) || prop.name.text === '__proto__')
           fail('local record needs plain source fields');
-        return {kind: 'field', name: prop.name.text, value: lower(prop.initializer)};
+        const value = ts.isMethodDeclaration(prop)
+          ? {op: 'local-method', declaration: prop, ast: node.getSourceFile()} : lower(prop.initializer);
+        return {kind: 'field', name: prop.name.text, value};
       })};
     }
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.InKeyword)
@@ -698,6 +723,14 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       };
       const directDispatch = (!callee.questionDotToken || nonnull(receiver))
         && (!call.questionDotToken || nonnull(callee));
+      if (!awaited && prop && !callee.questionDotToken && !call.questionDotToken
+          && declaration && ts.isMethodDeclaration(declaration)
+          && ts.isObjectLiteralExpression(declaration.parent)
+          && closedMethodReceiver(receiver, declaration)) {
+        const type = scalarResult(bindings.getReturnTypeOfSignature(signature));
+        return {op: 'local-method-call', receiver: lower(receiver), name: prop.text, type,
+          args: call.arguments.map(arg => ({kind: 'value', value: lower(arg)}))};
+      }
       const opaqueMethod = parameterReceiver && declaration && !declaration.body;
       if (directDispatch && (opaqueMethod || libraryDeclaration(declaration))) {
         const checked = bindings.getTypeAtLocation(node);
@@ -767,50 +800,64 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
   }
   // Describe the actual closure: captured slots first, then invocation
   // arguments. The engine acquires, allocates and calls it, not this adapter.
-  function lowerClosedArrow(arrow, lexical, ast, entryScope = false) {
-    const returned = scalarResult(bindings.getTypeAtLocation(arrow.body));
+  function lowerClosedCallable(callable, lexical, ast, entryScope = false) {
+    const method = ts.isMethodDeclaration(callable);
+    const returned = scalarResult(method
+      ? bindings.getReturnTypeOfSignature(bindings.getSignatureFromDeclaration(callable))
+      : bindings.getTypeAtLocation(callable.body));
     const scalarDomains = ['number', 'bool', 'text', 'text?'];
-    if (ts.isBlock(arrow.body) || (returned !== 'number?' && !scalarDomains.includes(returned))
-        || arrow.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword))
-      fail('local arrow requires a closed scalar expression');
-    const scoped = new Map(lexical), captures = new Map();
-    for (const binding of lexical.values()) {
-      if (binding.type === 'number?' || scalarDomains.includes(binding.type)) captures.set(binding.name, binding.type);
+    if (!callable.body || !method && ts.isBlock(callable.body)
+        || (returned !== 'number?' && !scalarDomains.includes(returned))
+        || callable.asteriskToken || callable.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword))
+      fail(method ? 'local method requires a closed scalar body' : 'local arrow requires a closed scalar expression');
+    const scoped = new Map(method ? [] : lexical), captures = new Map();
+    for (const [name, binding] of lexical) {
+      if (binding.type === 'number?' || scalarDomains.includes(binding.type)
+          || method && binding.type === 'data-record') {
+        captures.set(binding.name, binding.type);
+        scoped.set(name, binding);
+      }
     }
     if (entryScope) {
       for (const binding of initializerValues.values()) captures.set(binding.node.name, binding.type);
     }
     const params = [...captures].map(([name, type]) => ({name, type: wire(type)}));
-    for (const formal of arrow.parameters) {
+    for (const formal of callable.parameters) {
       const scalar = scalarAt(formal.name);
       const type = scalarDomains.includes(scalar) ? scalar : privateRecordFormal(formal.name);
       if (!ts.isIdentifier(formal.name) || formal.name.text === 'this'
           || formal.initializer || formal.questionToken || formal.dotDotDotToken
           || !type)
-        fail('closed arrow needs explicit scalar or data record positional parameters');
+        fail(method ? 'closed method needs explicit scalar or data record positional parameters'
+          : 'closed arrow needs explicit scalar or data record positional parameters');
       const name = acquisitionName();
       params.push({name, type: wire(type)});
       scoped.set(formal.name.text, {name, type});
     }
-    const value = emitOperand(lowerExpression(arrow.body, ast, lowerCall), scoped, entryScope);
-    const key = 'arrow_' + helperBodies.size;
+    let body;
+    if (method) {
+      body = lowerHelperBody(callable, ast, scoped, returned, []);
+    } else {
+      const value = emitOperand(lowerExpression(callable.body, ast, lowerCall), scoped, entryScope);
+      body = returned === 'number?' ? asNullableNumber(value) : value.node;
+    }
+    const key = (method ? 'method_' : 'arrow_') + helperBodies.size;
     const sourceFile = key + '.ts';
     helperSources.set(sourceFile, ast.text);
     helperBodies.set(key, {params, returns: wire(returned),
-      origin: {path: sourceFile, excerpt: arrow.getText(ast)},
-      body: returned === 'number?' ? asNullableNumber(value) : value.node});
-    const unusedTail = arrow.parameters.length - 1
-      - arrow.parameters.findLastIndex(formal => !unreferencedName(formal.name, arrow));
+      origin: {path: sourceFile, excerpt: callable.getText(ast)}, body});
+    const unusedTail = callable.parameters.length - 1
+      - callable.parameters.findLastIndex(formal => !unreferencedName(formal.name, callable));
     return {returned, node: internal('allocate_closure', {
       function: key, captures: [...captures.keys()].map(variable),
-      ...(arrow.parameters.length ? {arity: arrow.parameters.length} : {}),
+      ...(callable.parameters.length ? {arity: callable.parameters.length} : {}),
       ...(unusedTail ? {unused_tail: unusedTail} : {}),
     })};
   }
   function lowerNullableCallable(expression, lexical, ast) {
     const source = unwrap(expression);
     if (source.kind === ts.SyntaxKind.NullKeyword) return internal('const', {type: 'ref?', value: null});
-    if (ts.isArrowFunction(source)) return lowerClosedArrow(source, lexical, ast).node;
+    if (ts.isArrowFunction(source)) return lowerClosedCallable(source, lexical, ast).node;
     if (ts.isConditionalExpression(source)) {
       let condition = emitOperand(lowerExpression(source.condition, ast, lowerCall), lexical);
       if (condition.type === 'number') {
@@ -832,6 +879,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     const lowerChild = child => emitOperand(child, lexical, entryScope);
     if (expr.op === 'startup-field') return {type: expr.type, node: variable(expr.name)};
     if (expr.op === 'undefined') return {type: 'undefined', node: internal('value.undefined')};
+    if (expr.op === 'local-method') {
+      const {node} = lowerClosedCallable(expr.declaration, lexical, expr.ast, entryScope);
+      return {type: 'local-closure', node};
+    }
     if (expr.op === 'make-record') return {type: 'data-record', node: internal('value.data_record', {
       parts: expr.parts.map(part => ({...part, value: lowerChild(part.value).node})),
     })};
@@ -885,6 +936,14 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       })};
     }
     const argumentsFor = args => args.map(arg => ({kind: arg.kind, value: lowerChild(arg.value).node}));
+    if (expr.op === 'local-method-call') {
+      const receiver = lowerChild(expr.receiver);
+      if (receiver.type !== 'data-record') fail('local method requires its acquired source record');
+      return {type: expr.type, node: internal('invoke_closure', {
+        callee: internal('value.field', {value: receiver.node, name: expr.name}),
+        arguments: argumentsFor(expr.args), missing: 'TypeError', returns: wire(expr.type),
+      })};
+    }
     if (expr.op === 'optional-call-fallback') {
       const callee = lowerChild(expr.callee);
       if (!['callable?', 'local-closure'].includes(callee.type)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:669:66");
@@ -1295,7 +1354,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
             const arrow = unwrap(local.initializer);
             if (arrow.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)
                 && unreferencedName(local.name, ast)) continue;
-            const {returned, node} = lowerClosedArrow(arrow, scope, ast, entryScope);
+            const {returned, node} = lowerClosedCallable(arrow, scope, ast, entryScope);
             const name = acquisitionName();
             steps.push({op: 'let', name, value: node});
             scope.set(local.name.text, {name, type: 'local-closure', closureReturn: returned});

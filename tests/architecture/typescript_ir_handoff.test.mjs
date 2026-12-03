@@ -884,6 +884,31 @@ test('receiver startup reads the acquired field of an earlier module object', t 
   assert.deepEqual(result.value.left, {op: 'var', name: read.name});
 });
 
+test('a local method call selects the actual record field before invoking a linked helper', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    import { add } from "./helper";
+    export function run(input: number): number {
+      const calculator = { add(value: number): number { return add(value) + 2; } };
+      return calculator.add(input);
+    }
+  `);
+  writeFileSync(join(root, 'src/helper.ts'), 'export function add(value: number): number { return value + 1; }');
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const [record, result] = ir.functions[entry].body.steps;
+  assert.equal(record.value.op, 'value.data_record');
+  const [method] = record.value.parts;
+  assert.equal(method.name, 'add');
+  assert.equal(method.value.op, 'allocate_closure');
+  assert.equal(result.value.op, 'invoke_closure');
+  assert.deepEqual(result.value.callee, {op: 'value.field', value: {op: 'var', name: record.name}, name: 'add'});
+  assert.deepEqual(result.value.arguments, [{kind: 'value', value: {op: 'var', name: 'input'}}]);
+  const frame = ir.functions[method.value.function];
+  const imported = frame.body.left;
+  assert.equal(imported.op, 'invoke_arguments');
+  assert.match(ir.functions[imported.function].origin.excerpt, /return value \+ 1/);
+});
+
 test('a returned closure keeps separate capture and invocation slots in the optional call', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function select(seed: number): ((arg: number) => number) | null {
