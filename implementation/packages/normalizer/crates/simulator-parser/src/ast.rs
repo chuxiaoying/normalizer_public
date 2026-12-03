@@ -260,6 +260,7 @@ pub struct JavaMethod {
     pub(crate) params: Vec<(JavaType, String)>,
     pub(crate) param_annotations: std::collections::BTreeMap<String, Vec<AnnotationRef>>,
     pub(crate) final_params: std::collections::BTreeSet<String>,
+    pub(crate) variable_arity: bool,
     pub(crate) throws: Vec<String>,
     pub(crate) return_type: JavaType,
     pub(crate) is_static: bool,
@@ -298,6 +299,13 @@ impl JavaMethod {
                 body.iter()
                     .any(|step| matches!(step, JavaStatement::ThisConstructor(_)))
             })
+    }
+
+    pub fn varargs_element_type(&self) -> Option<&JavaType> {
+        let (JavaType::Array(element), _) = self.params.last()? else {
+            return None;
+        };
+        self.variable_arity.then_some(element.as_ref())
     }
 
     pub fn is_native(&self) -> bool {

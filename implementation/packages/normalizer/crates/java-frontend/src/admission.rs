@@ -1303,6 +1303,7 @@ pub(crate) fn type_only_throw_name<'a>(statement: &'a S) -> Option<&'a str> {
 #[derive(Default)]
 pub(crate) struct CallSiteBindings {
     methods: BTreeMap<usize, CallSiteBinding>,
+    expanded_varargs: BTreeSet<usize>,
     computed_receivers: BTreeMap<usize, ComputedReceiver>,
     integer_string_operands: BTreeSet<usize>,
     switch_update_storage: BTreeMap<usize, normalizer_ir::carrier::NarrowIntegerStorage>,
@@ -1340,6 +1341,10 @@ impl CallSiteBindings {
         self.methods
             .get(&Self::site(node))
             .map(|binding| binding.key.as_str())
+    }
+
+    pub(crate) fn expands_varargs(&self, expression: &E) -> bool {
+        self.expanded_varargs.contains(&Self::site(expression))
     }
 
     pub(crate) fn computed_receiver(&self, expression: &E) -> Option<ComputedReceiver> {
@@ -1954,6 +1959,9 @@ pub(crate) fn validate_with_receiver(
             return Err(error("NORM-METHOD-SHAPE", id));
         }
         call_site_bindings.methods.extend(method_call_bindings.methods);
+        call_site_bindings
+            .expanded_varargs
+            .extend(method_call_bindings.expanded_varargs);
         call_site_bindings
             .computed_receivers
             .extend(method_call_bindings.computed_receivers);

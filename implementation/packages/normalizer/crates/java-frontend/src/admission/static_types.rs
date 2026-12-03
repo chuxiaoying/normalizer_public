@@ -815,6 +815,69 @@ impl Admission<'_> {
             .then(|| (super::method_key(class, index, method), method))
     }
 
+    fn expanded_static_varargs(
+        &self,
+        target: Option<&E>,
+        name: &str,
+        args: &[E],
+        scope: &Scope,
+    ) -> Option<(String, &JavaMethod, &JavaType)> {
+        let class = match target {
+            None => self.class,
+            Some(E::Ident(owner))
+                if self.binding(owner, scope).is_none()
+                    && !self.class.fields().iter().any(|field| field.name() == owner) =>
+            {
+                self.program.find_class(owner)?
+            }
+            _ => return None,
+        };
+        // Expansion follows fixed-arity invocation. Rule it out if an
+        // inherited signature, including one on implicit Object, can compete.
+        let object_member = matches!(
+            (name, args.len()),
+            ("equals", 1)
+                | ("wait", 0..=2)
+                | ("clone" | "finalize" | "getClass" | "hashCode" | "notify" | "notifyAll" | "toString", 0)
+        );
+        if class.supertype().is_some()
+            || !class.interfaces().is_empty()
+            || (!class.is_interface() && object_member)
+        {
+            return None;
+        }
+        let mut declarations = class
+            .methods()
+            .iter()
+            .enumerate()
+            .filter(|(_, candidate)| !candidate.is_constructor() && candidate.name() == name);
+        let (index, method) = declarations.next()?;
+        let element = method.varargs_element_type()?;
+        if declarations.next().is_some()
+            || !method.is_static()
+            || !super::instance_member_visible(self.class, class, method)
+            || !matches!(
+                super::integral_source(element),
+                Some(super::IntegralSource::Int | super::IntegralSource::Long)
+            )
+        {
+            return None;
+        }
+        let fixed = method.arity() - 1;
+        if args.len() < fixed {
+            return None;
+        }
+        if let [last] = &args[fixed..] {
+            // A supplied array or a null array uses the ordinary invocation.
+            if matches!(last, E::Lit(JavaLit::Null))
+                || matches!(self.declared_type(last, scope), Some(JavaType::Array(_)))
+            {
+                return None;
+            }
+        }
+        Some((super::method_key(class, index, method), method, element))
+    }
+
     fn exact_argument_type(&self, expr: &E, scope: &Scope) -> Option<JavaType> {
         let ty = match expr {
             E::Lit(JavaLit::Bool(_)) => JavaType::Primitive("boolean".into()),
@@ -1040,6 +1103,10 @@ impl Admission<'_> {
                 self.static_primary_method(target.as_deref(), method, args.len(), scope)
                     .or_else(|| self.exact_method(target.as_deref(), method, args, scope))
                     .map(|(_, member)| member)
+                    .or_else(|| {
+                        self.expanded_static_varargs(target.as_deref(), method, args, scope)
+                            .map(|(_, member, _)| member)
+                    })
                     .or_else(|| self.method(target.as_deref(), method, args, scope, expr))
                     .and_then(|m| self.call_result_type(m, args, scope))
             }
@@ -1559,7 +1626,24 @@ impl Admission<'_> {
                 let static_primary =
                     self.static_primary_method(target.as_deref(), method, args.len(), scope);
                 let has_primary = static_primary.is_some();
-                let callee = if let Some((class, receiver)) = computed {
+                let expanded = self.expanded_static_varargs(target.as_deref(), method, args, scope);
+                let variadic = expanded
+                    .as_ref()
+                    .map(|(_, member, element)| (member.arity() - 1, *element));
+                let callee = if let Some((key, member, _)) = expanded {
+                    let site = super::CallSiteBindings::site(expr);
+                    let mut sites = self.call_sites.borrow_mut();
+                    sites.expanded_varargs.insert(site);
+                    sites.methods.insert(
+                        site,
+                        super::CallSiteBinding {
+                            key,
+                            has_body: member.body().is_some(),
+                            static_primary: false,
+                        },
+                    );
+                    Some(member)
+                } else if let Some((class, receiver)) = computed {
                     self.bind_computed_receiver(class, receiver, expr, method, args, scope)?
                 } else if let Some((key, member)) = static_primary
                     .or_else(|| self.exact_method(target.as_deref(), method, args, scope))
@@ -1619,10 +1703,17 @@ impl Admission<'_> {
                 }
                 for (i, arg) in args.iter().enumerate() {
                     let actual = self.expression(arg, scope)?;
+                    if let Some((_, element)) = variadic.filter(|(fixed, _)| i >= *fixed) {
+                        let label = format!("variadic argument {} of {method}", i + 1);
+                        self.check_assignment_narrowing(Some(element), arg, scope, &label)?;
+                        self.compatible(Kind::declared(element), actual, &label)?;
+                        continue;
+                    }
                     if let Some(callee) = callee {
                         let expected_type = &callee.params()[i].0;
                         let expected = Kind::declared(expected_type);
                         if computed.is_some()
+                            || variadic.is_some()
                             || callee.is_local_lambda_helper()
                             || self.method.is_local_lambda_helper()
                             || expected.is_boxed()

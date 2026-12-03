@@ -5050,6 +5050,32 @@ fn narrow_compound_local_store_and_result_share_the_conversion() {
 }
 
 #[test]
+fn primitive_varargs_retains_fixed_arguments_and_collects_only_the_tail() {
+    let lowered = lower(
+        "class Entry {
+             static int charge(int base, int... additional) {
+                 return base + 10 * additional[0] + additional[1];
+             }
+             static int run(int base, int first, int second) {
+                 return charge(base, first, second);
+             }
+         }",
+    );
+    let Node::Invoke { function, args } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the ordinary call with an explicit array argument");
+    };
+    assert_eq!(function, "Entry.charge");
+    let [Node::Var { name: base }, Node::NewIntegerArray { values }] = args.as_slice() else {
+        panic!("fixed arguments must precede the variadic array: {args:?}");
+    };
+    assert_eq!(base, "base");
+    assert!(
+        matches!(values.as_slice(), [Node::Var { name: first }, Node::Var { name: second }]
+        if first == "first" && second == "second")
+    );
+}
+
+#[test]
 fn array_assignment_preserves_the_slot_write_and_the_following_read() {
     let lowered = lower(
         "class Entry {

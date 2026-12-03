@@ -1025,7 +1025,9 @@ impl<'a> Lowering<'a> {
         }
         // Acquire actuals in the caller's lexical scope. Only lowering the
         // callee's declarations changes the compile-time owner.
-        let args = args
+        let expand = self.evidence.call_site_bindings.expands_varargs(site);
+        let (fixed, tail) = args.split_at_checked(method.arity() - usize::from(expand))?;
+        let mut args = fixed
             .iter()
             .zip(method.params())
             .map(|(arg, (ty, name))| {
@@ -1036,6 +1038,13 @@ impl<'a> Lowering<'a> {
                 )
             })
             .collect::<Option<Vec<_>>>()?;
+        if expand {
+            let values = tail
+                .iter()
+                .map(|argument| self.destination_expression(argument, scope, Domain::Integer))
+                .collect::<Option<Vec<_>>>()?;
+            args.push(Node::NewIntegerArray { values });
+        }
         if method.is_native() {
             let returns = self.local_domain(method.return_type())?;
             return Some((

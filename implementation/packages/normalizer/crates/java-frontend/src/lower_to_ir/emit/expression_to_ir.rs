@@ -1763,7 +1763,9 @@ impl<'a> Lowering<'a> {
                 } else {
                     (declared, key, signature)
                 };
-                if crate::admission::generic_identity_parameter(chosen).is_some() {
+                if crate::admission::generic_identity_parameter(chosen).is_some()
+                    || self.evidence.call_site_bindings.expands_varargs(expression)
+                {
                     return self.static_call(owner, method, args, expression, scope);
                 }
                 let mut args = args

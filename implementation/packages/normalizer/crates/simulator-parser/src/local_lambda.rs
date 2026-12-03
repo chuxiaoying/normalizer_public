@@ -618,6 +618,7 @@ fn make_helper(
     method.name = name.to_owned();
     method.params = params;
     method.final_params.clear();
+    method.variable_arity = false;
     method.is_static = true;
     method.is_public = false;
     method.is_private = true;

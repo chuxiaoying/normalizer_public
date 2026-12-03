@@ -789,6 +789,7 @@ impl<'a> Parser<'a> {
                 type_parameters: Vec::new(),
                 param_annotations: Default::default(),
                 final_params: Default::default(),
+                variable_arity: false,
                 throws: Vec::new(),
                 return_type: JavaType::Void,
                 is_static: false,
@@ -849,6 +850,7 @@ impl<'a> Parser<'a> {
                         type_parameters: Vec::new(),
                         param_annotations: Default::default(),
                         final_params: Default::default(),
+                        variable_arity: false,
                         throws: Vec::new(),
                         is_static: false,
                         is_constructor: false,
@@ -1218,7 +1220,7 @@ fn parse_class_body(
                 if is_static || is_final || native_modifier_conflict {
                     return Err(p.err("[JAVA-CONSTRUCTOR] invalid constructor modifier"));
                 }
-                let (params, param_annotations, final_params) = if compact {
+                let (params, param_annotations, final_params, variable_arity) = if compact {
                     (
                         class
                             .fields
@@ -1227,6 +1229,7 @@ fn parse_class_body(
                             .collect(),
                         std::collections::BTreeMap::new(),
                         std::collections::BTreeSet::new(),
+                        false,
                     )
                 } else {
                     parse_params(&mut p)?
@@ -1273,6 +1276,7 @@ fn parse_class_body(
                     params,
                     param_annotations,
                     final_params,
+                    variable_arity,
                     return_type: JavaType::Void,
                     is_static: false,
                     is_constructor: true,
@@ -1327,7 +1331,7 @@ fn parse_class_body(
             if is_native && native_modifier_conflict {
                 return Err(p.err("[JAVA-NATIVE-DECLARATION] incompatible native method modifier"));
             }
-            let (params, param_annotations, final_params) = parse_params(&mut p)?;
+            let (params, param_annotations, final_params, variable_arity) = parse_params(&mut p)?;
             p.skip_ws();
             let throws = parse_throws(&mut p)?;
             p.skip_ws();
@@ -1384,6 +1388,7 @@ fn parse_class_body(
                 params,
                 param_annotations,
                 final_params,
+                variable_arity,
                 return_type: java_type,
                 is_static,
                 is_constructor: false,
@@ -1515,11 +1520,12 @@ fn parse_type_atom(p: &mut Parser, allow_diamond: bool) -> Option<JavaType> {
     }
 }
 
-/// Parse an ordinary non-variadic method parameter list.
+/// A variable-arity formal has an array type and remains distinct at call binding.
 type ParsedParameters = (
     Vec<(JavaType, String)>,
     std::collections::BTreeMap<String, Vec<AnnotationRef>>,
     std::collections::BTreeSet<String>,
+    bool,
 );
 
 fn parse_params(p: &mut Parser<'_>) -> Result<ParsedParameters, ParseError> {
@@ -1529,7 +1535,7 @@ fn parse_params(p: &mut Parser<'_>) -> Result<ParsedParameters, ParseError> {
     let mut annotations = std::collections::BTreeMap::new();
     let mut final_params = std::collections::BTreeSet::new();
     if p.eat_char(b')') {
-        return Ok((params, annotations, final_params));
+        return Ok((params, annotations, final_params, false));
     }
     let mut names = std::collections::BTreeSet::new();
     loop {
@@ -1542,8 +1548,8 @@ fn parse_params(p: &mut Parser<'_>) -> Result<ParsedParameters, ParseError> {
             .filter(|ty| *ty != JavaType::Void)
             .ok_or_else(|| invalid(p, "expected a parameter type"))?;
         p.skip_ws();
-        let variadic_at = p.starts_with("...").then_some(p.pos);
-        if variadic_at.is_some() {
+        let variable_arity = p.starts_with("...");
+        if variable_arity {
             p.pos += 3;
         }
         p.skip_ws();
@@ -1554,17 +1560,12 @@ fn parse_params(p: &mut Parser<'_>) -> Result<ParsedParameters, ParseError> {
         if is_reserved_identifier(&name) || !names.insert(name.clone()) {
             return Err(p.err_at(at, "[JAVA-PARAMETER] reserved or duplicate parameter name"));
         }
-        if let Some(at) = variadic_at {
-            if p.eat_char(b')') {
-                return Err(p.err_at(
-                    at,
-                    "[JAVA-PARAMETER] variadic parameters require explicit preprocessing",
-                ));
-            }
-            return Err(invalid(p, "varargs must be the final parameter"));
-        }
-        ty = parse_array_type_suffix(p, ty)
-            .ok_or_else(|| invalid(p, "expected a closing array bracket"))?;
+        ty = if variable_arity {
+            JavaType::Array(Box::new(ty))
+        } else {
+            parse_array_type_suffix(p, ty)
+                .ok_or_else(|| invalid(p, "expected a closing array bracket"))?
+        };
         if !attributes.is_empty() {
             annotations.insert(name.clone(), attributes);
         }
@@ -1573,7 +1574,10 @@ fn parse_params(p: &mut Parser<'_>) -> Result<ParsedParameters, ParseError> {
         }
         params.push((ty, name));
         if p.eat_char(b')') {
-            return Ok((params, annotations, final_params));
+            return Ok((params, annotations, final_params, variable_arity));
+        }
+        if variable_arity {
+            return Err(invalid(p, "varargs must be the final parameter"));
         }
         if !p.eat_char(b',') {
             return Err(invalid(p, "expected a comma or closing parenthesis"));

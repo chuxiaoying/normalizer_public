@@ -357,6 +357,7 @@ impl JavaProgram {
                         type_parameters: Vec::new(),
                         param_annotations: BTreeMap::new(),
                         final_params: BTreeSet::new(),
+                        variable_arity: false,
                         throws: Vec::new(),
                         return_type: JavaType::Void,
                         is_static: false,
