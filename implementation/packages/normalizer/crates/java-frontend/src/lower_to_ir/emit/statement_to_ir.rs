@@ -83,6 +83,17 @@ impl Lowering<'_> {
         returns: Domain,
         key: &str,
     ) -> Option<(Vec<Action>, bool)> {
+        self.statements_in_case(statements, scope, returns, key, None)
+    }
+
+    fn statements_in_case(
+        &mut self,
+        statements: &[S],
+        scope: &mut Scope,
+        returns: Domain,
+        key: &str,
+        mut switch_locals: Option<&mut Vec<Action>>,
+    ) -> Option<(Vec<Action>, bool)> {
         let mut steps = Vec::with_capacity(statements.len());
         let mut exits = false;
         for (index, statement) in statements.iter().enumerate() {
@@ -109,7 +120,8 @@ impl Lowering<'_> {
                             domain
                         };
                         scope.insert(name.clone(), domain);
-                        steps.push(Action::DeclareLocal { name: name.clone() });
+                        switch_locals.as_deref_mut().unwrap_or(&mut steps)
+                            .push(Action::DeclareLocal { name: name.clone() });
                         continue;
                     };
                     let expected = match instruction {
@@ -646,13 +658,14 @@ impl Lowering<'_> {
                         }
                     };
                     { normalizer_feedback::expect_condition(scope.insert(name.clone(), expected).is_some(), false, "unobserved condition R110");  }
-                    (
-                        Action::Let {
-                            name: name.clone(),
-                            value,
-                        },
-                        false,
-                    )
+                    let name = name.clone();
+                    let action = if let Some(locals) = switch_locals.as_deref_mut() {
+                        locals.push(Action::DeclareLocal { name: name.clone() });
+                        Action::AssignLocal { name, value }
+                    } else {
+                        Action::Let { name, value }
+                    };
+                    (action, false)
                 }
                 S::Assign {
                     target,
@@ -1018,20 +1031,14 @@ impl Lowering<'_> {
                     ) {
                         return None;
                     }
-                    let mut source_groups = cases
-                        .iter()
-                        .map(|(labels, body)| (Some(labels.as_slice()), body.as_slice()))
-                        .collect::<Vec<_>>();
-                    if let Some(flow) = fall_through {
-                        if let Some(position) = flow.default_position {
-                            source_groups.insert(position, (None, default));
-                        }
-                    } else if !default.is_empty() {
-                        source_groups.push((None, default));
-                    }
+                    let source_groups = simulator_parser::ast::SwitchFallThrough::ordered_groups(
+                        fall_through.as_ref(), cases, default,
+                    );
                     let has_default = source_groups.iter().any(|(labels, _)| labels.is_none());
                     let mut groups = Vec::with_capacity(source_groups.len());
                     let mut completion = Vec::with_capacity(source_groups.len());
+                    let mut case_scope = scope.clone();
+                    let mut locals = Vec::new();
                     for (index, (source_labels, body)) in source_groups.into_iter().enumerate() {
                         let mut labels = Vec::new();
                         let mut text_labels = Vec::new();
@@ -1061,8 +1068,20 @@ impl Lowering<'_> {
                             Some((S::SwitchBreak, before)) => (before, true),
                             _ => (body, false),
                         };
-                        let (body, exits) =
-                            self.statements(body, &mut scope.clone(), returns, key)?;
+                        let (body, exits) = if fall_through.is_some() {
+                            let mut group_scope = case_scope.clone();
+                            let result = self.statements_in_case(
+                                body, &mut group_scope, returns, key, Some(&mut locals),
+                            )?;
+                            for statement in body {
+                                if let S::VarDecl { name, .. } = statement {
+                                    case_scope.insert(name.clone(), group_scope[name]);
+                                }
+                            }
+                            result
+                        } else {
+                            self.statements(body, &mut scope.clone(), returns, key)?
+                        };
                         let falls_through = !breaks
                             && fall_through
                                 .as_ref()
@@ -1082,7 +1101,13 @@ impl Lowering<'_> {
                         next_exits = exits || (group.falls_through && next_exits);
                         all_exit &= next_exits;
                     }
-                    (Action::Dispatch { selector, groups }, all_exit)
+                    let dispatch = Action::Dispatch { selector, groups };
+                    if locals.is_empty() {
+                        (dispatch, all_exit)
+                    } else {
+                        locals.push(dispatch);
+                        (Action::Scope { body: locals }, all_exit)
+                    }
                 }
                 S::Block(body) => {
                     let (body, exits) = self.statements(body, &mut scope.clone(), returns, key)?;

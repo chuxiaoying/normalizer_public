@@ -384,13 +384,10 @@ impl<'a> Parser<'a> {
                 return Err(self.err("[JAVA-SWITCH-EXPR] switch expression has no result arm"));
             }
         }
-        let fall_through = continues
-            .iter()
-            .any(|&next| next)
-            .then_some(SwitchFallThrough {
-                default_position,
-                continues,
-            });
+        let fall_through = (rule_style == Some(false)).then_some(SwitchFallThrough {
+            default_position,
+            continues,
+        });
         Ok(JavaStatement::Switch {
             selector,
             cases,
@@ -503,9 +500,6 @@ impl<'a> Parser<'a> {
                 if !arm_statement(&statement) {
                     return Err(self.err("[JAVA-SWITCH-EXPR] unsupported control before arm yield"));
                 }
-                if !braced_arm && matches!(statement, JavaStatement::VarDecl { .. }) {
-                    return Err(self.err("[JAVA-SWITCH] case-local declarations require an explicit block"));
-                }
                 body.push(statement);
                 "expected arm end after switch throw"
             };
@@ -561,12 +555,6 @@ impl<'a> Parser<'a> {
             }
             let statement = self.parse_statement(&mut body)?;
             body.push(statement);
-        }
-        if body
-            .iter()
-            .any(|statement| matches!(statement, JavaStatement::VarDecl { .. }))
-        {
-            return Err(self.err("[JAVA-SWITCH] case-local declarations require an explicit block"));
         }
         fn exits(statement: &JavaStatement) -> bool {
             match statement {

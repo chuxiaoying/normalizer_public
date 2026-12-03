@@ -648,6 +648,27 @@ pub struct SwitchFallThrough {
     pub continues: Vec<bool>,
 }
 
+impl SwitchFallThrough {
+    pub fn ordered_groups<'a>(
+        flow: Option<&Self>,
+        cases: &'a [(Vec<JavaExpr>, Vec<JavaStatement>)],
+        default: &'a [JavaStatement],
+    ) -> Vec<(Option<&'a [JavaExpr]>, &'a [JavaStatement])> {
+        let mut groups = cases
+            .iter()
+            .map(|(labels, body)| (Some(labels.as_slice()), body.as_slice()))
+            .collect::<Vec<_>>();
+        if let Some(flow) = flow {
+            if let Some(position) = flow.default_position {
+                groups.insert(position, (None, default));
+            }
+        } else if !default.is_empty() {
+            groups.push((None, default));
+        }
+        groups
+    }
+}
+
 /// A type-pattern condition and the Boolean branch where it binds.
 pub struct JavaTypePattern<'a> {
     pub operand: &'a JavaExpr,

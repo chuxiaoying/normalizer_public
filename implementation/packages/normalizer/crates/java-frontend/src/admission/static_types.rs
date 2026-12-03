@@ -2369,9 +2369,15 @@ impl Admission<'_> {
                         return Err(self.diagnostic("NORM-SOURCE-TYPE",
                             "switch selector requires a proven byte, short, char or int value or native String"));
                     }
-                    let mut group_scopes = Vec::with_capacity(cases.len() + 1);
-                    for (labels, body) in cases {
-                        for label in labels {
+                    let groups = simulator_parser::ast::SwitchFallThrough::ordered_groups(
+                        fall_through.as_ref(), cases, default,
+                    );
+                    let mut group_scopes = Vec::with_capacity(groups.len());
+                    let mut case_locals = Scope::new();
+                    let mut exhaustive = false;
+                    for (index, (labels, body)) in groups.into_iter().enumerate() {
+                        exhaustive |= labels.is_none();
+                        for label in labels.unwrap_or_default() {
                             let text_label = matches!(label, E::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_) | JavaLit::Null));
                             if text != text_label {
                                 return Err(self.diagnostic("NORM-SOURCE-TYPE",
@@ -2391,19 +2397,50 @@ impl Admission<'_> {
                             }
                         }
                         let mut group = with_unproved_first_writes(scope);
+                        group.extend(case_locals.clone());
                         self.block(body, &mut group)?;
+                        if let Some(flow) = fall_through {
+                            // The next label may enter directly, skipping every
+                            // earlier initializer. Earlier declarations still
+                            // own their names in the shared switch block.
+                            let continues = flow.continues[index];
+                            for (name, binding) in &mut case_locals {
+                                let after = group[name].blank.expect_invariant(
+                                    "a preceding case local remains visible",
+                                );
+                                binding.blank.as_mut().expect_invariant(
+                                    "each later label can skip the local initializer",
+                                ).assigned_on_some_path = continues && after.assigned_on_some_path;
+                            }
+                            for statement in body {
+                                if let S::VarDecl { name, is_final, .. } = statement {
+                                    let after = &group[name];
+                                    let mut binding = Binding::plain(after.ty.clone());
+                                    binding.initialized_local = false;
+                                    binding.blank = Some(BlankLocal {
+                                        assigned_on_every_path: false,
+                                        assigned_on_some_path: continues && (
+                                            after.initialized_local || after.blank.is_some_and(
+                                                |blank| blank.assigned_on_some_path
+                                            )
+                                        ),
+                                        is_final: *is_final,
+                                        first_write_needs_proof: false,
+                                    });
+                                    case_locals.insert(name.clone(), binding);
+                                }
+                            }
+                        }
                         group_scopes.push(group);
                     }
-                    let mut fallback = with_unproved_first_writes(scope);
-                    self.block(default, &mut fallback)?;
                     // A separate entry to every group can establish first writes
                     // when execution reaches that group's end. Earlier breaks
                     // and fall-through require their own path states.
-                    if !default.is_empty() && fall_through.is_none()
+                    if exhaustive
+                        && fall_through.as_ref().is_none_or(|flow| !flow.continues.contains(&true))
                         && !cases.iter().any(|(_, body)| leaves_enclosing_switch(body))
                         && !leaves_enclosing_switch(default)
                     {
-                        group_scopes.push(fallback);
                         merge_blank_locals(scope, &group_scopes.iter().collect::<Vec<_>>());
                     }
                 }

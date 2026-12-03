@@ -2946,6 +2946,76 @@ fn colon_switch_value_dispatch_keeps_the_prefix_before_the_next_yield() {
 }
 
 #[test]
+fn switch_colon_local_uses_one_slot_across_labels() {
+    let lowered = lower(
+        "class Entry {
+             static int run(int mode) {
+                 switch (mode) {
+                     case 0: final int adjustment;
+                     default: adjustment = 7; return adjustment;
+                 }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original switch frame");
+    };
+    let [Action::Scope { body }] = steps.as_slice() else {
+        panic!("expected the switch-local scope");
+    };
+    let [Action::DeclareLocal { name }, Action::Dispatch { groups, .. }] = body.as_slice() else {
+        panic!("expected one pending local and the original dispatch");
+    };
+    assert_eq!(name, "adjustment");
+    assert!(groups[0].body.is_empty());
+    assert!(groups[0].falls_through);
+    assert!(groups[1].fallback);
+    assert!(matches!(groups[1].body.as_slice(), [
+        Action::AssignLocal { name: assigned, .. },
+        Action::Return { value: Node::Var { name: read } },
+    ] if assigned == name && read == name));
+}
+
+#[test]
+fn switch_colon_local_requires_assignment_on_direct_entry() {
+    let result = lower_at(
+        "class Entry {
+             static int run(int mode) {
+                 switch (mode) {
+                     default: int adjustment = 3;
+                     case 1: return adjustment;
+                 }
+             }
+         }",
+        "src/Entry.java#Entry.run",
+    );
+    let Err(error) = result else {
+        panic!("the direct case entry must not read the skipped initializer");
+    };
+    assert!(error.contains("local adjustment must be assigned before it is read"), "{error}");
+}
+
+#[test]
+fn switch_colon_local_blocks_overlapping_declarations() {
+    let result = lower_at(
+        "class Entry {
+             static int run(int mode) {
+                 switch (mode) {
+                     default: int adjustment = 3; break;
+                     case 1: int adjustment = 7; return adjustment;
+                 }
+                 return 0;
+             }
+         }",
+        "src/Entry.java#Entry.run",
+    );
+    let Err(error) = result else {
+        panic!("both colon labels are part of the same lexical block");
+    };
+    assert!(error.contains("duplicate local declaration adjustment"), "{error}");
+}
+
+#[test]
 fn switch_value_arm_keeps_the_conditional_throw_before_the_yield() {
     let lowered = lower(
         "class Entry {
