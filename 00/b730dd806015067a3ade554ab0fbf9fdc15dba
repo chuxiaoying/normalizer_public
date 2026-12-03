@@ -1,0 +1,48 @@
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_bf25257a817dfa::t_83de0669444147 3526-3557
+  s_bf25257a817dfa::t_114b2d8abfe32a 3525
+implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs
+  s_bf25257a817dfa::t_b3cdd67e982be1 359
+implementation/packages/normalizer/crates/simulator-parser/src/ast.rs
+  s_bf25257a817dfa::t_b3cdd67e982be1 58,84-87,268,309-311
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_bf25257a817dfa::t_c622bcbfad2a7d 677-678,877
+  s_bf25257a817dfa::t_dd6ee4849360f2 679-682,870-876
+  s_bf25257a817dfa::t_0c55e23ce796e4 878,1581-1586
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_bf25257a817dfa::t_c622bcbfad2a7d 799-802
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_bf25257a817dfa::t_0c55e23ce796e4 1579-1593,1711-1713,1763,1782,1885,1890,1894-1896
+  s_bf25257a817dfa::t_c622bcbfad2a7d 1091-1098
+  s_bf25257a817dfa::t_83de0669444147 1872,1900
+  s_bf25257a817dfa::t_28e11971f4ffce 1395,1400,1420-1431,1476-1479,1886-1887
+implementation/packages/normalizer/crates/simulator-parser/src/parser.rs
+  s_bf25257a817dfa::t_b3cdd67e982be1 655-658,680,768,959,992-1000,1037-1039,1069,1221,1316-1320,1332,1348-1350
+implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs
+  s_bf25257a817dfa::t_28e11971f4ffce 13-25,111-116,118,121,143,187,316,376,804,828
+  s_bf25257a817dfa::t_b3cdd67e982be1 124,624
+implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs
+  s_bf25257a817dfa::t_0c55e23ce796e4 491,1167
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_bf25257a817dfa::t_7232e8bb12f849 1811-1812
+  s_bf25257a817dfa::t_28e11971f4ffce 1238-1240,1250,1258
+  s_bf25257a817dfa::t_22d78b87f9e46e 1530
+  s_bf25257a817dfa::t_0c55e23ce796e4 1218-1220,1222
+  s_bf25257a817dfa::t_c622bcbfad2a7d 1057-1060,1232-1237,1241-1242
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "00b730dd806015067a3ade554ab0fbf9fdc15dba",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
