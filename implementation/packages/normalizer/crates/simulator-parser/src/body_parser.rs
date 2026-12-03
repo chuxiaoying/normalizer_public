@@ -742,33 +742,52 @@ impl<'a> Parser<'a> {
         Ok(JavaStatement::Throw(expr))
     }
 
+    fn parse_resource_declaration(&mut self) -> Result<JavaStatement, ParseError> {
+        self.eat_keyword("final");
+        let java_type = parse_type(self)
+            .ok_or_else(|| self.err("[JAVA-RESOURCE] expected resource type"))?;
+        let name = self
+            .read_ident()
+            .ok_or_else(|| self.err("[JAVA-RESOURCE] expected resource binding"))?;
+        self.require_local_binding_name(&name)?;
+        self.require_delimiter(
+            b'=',
+            "[JAVA-RESOURCE] expected one initialized local resource",
+        )?;
+        let initializer = self.parse_expression()?;
+        self.eat_char(b';');
+        self.skip_ws();
+        if self.peek().is_some() {
+            return Err(self.err("[JAVA-RESOURCE] expected ')' after the local resource"));
+        }
+        Ok(JavaStatement::VarDecl {
+            java_type,
+            name,
+            initializer: Some(initializer),
+            is_final: true,
+            nullable: false,
+        })
+    }
+
     fn parse_try(&mut self) -> Result<JavaStatement, ParseError> {
         self.skip_ws();
         let resource = if self.eat_char(b'(') {
-            self.eat_keyword("final");
-            let java_type = parse_type(self)
-                .ok_or_else(|| self.err("[JAVA-RESOURCE] expected resource type"))?;
-            let name = self
-                .read_ident()
-                .ok_or_else(|| self.err("[JAVA-RESOURCE] expected resource binding"))?;
-            self.require_local_binding_name(&name)?;
-            self.require_delimiter(
-                b'=',
-                "[JAVA-RESOURCE] expected one initialized local resource",
+            // Establish the header's closing delimiter before interpreting
+            // its initializer. The protected block belongs to the statement.
+            let header_at = self.pos;
+            let header = self.skip_balanced_body(
+                b'(', b')', "[JAVA-RESOURCE] expected ')' after the local resource",
             )?;
-            let initializer = self.parse_expression()?;
-            self.eat_char(b';');
-            self.require_delimiter(
-                b')',
-                "[JAVA-RESOURCE] expected ')' after the local resource",
-            ).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: simulator-parser/src/body_parser.rs:703:1", None, None));
-            Some(Box::new(JavaStatement::VarDecl {
-                java_type,
-                name,
-                initializer: Some(initializer),
-                is_final: true,
-                nullable: false,
-            }))
+            let mut parser = Parser::new(header, &self.file)
+                .with_surrogates(self.surrogates.subspan(header_at));
+            parser.static_context = self.static_context;
+            parser.instance_initializer_context = self.instance_initializer_context;
+            parser.official_n = self.official_n;
+            parser.imports.clone_from(&self.imports);
+            parser.transfer_targets = self.transfer_targets;
+            let declaration = parser.parse_resource_declaration()
+                .map_err(|error| self.rebase_slice(header_at, error))?;
+            Some(Box::new(declaration))
         } else {
             None
         };

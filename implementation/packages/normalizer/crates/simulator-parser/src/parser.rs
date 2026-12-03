@@ -353,8 +353,8 @@ impl<'a> Parser<'a> {
         self.skip_balanced_body(b'{', b'}', "unclosed '{'")
     }
 
-    // Both callers have consumed their ASCII opener in the decoded source.
-    fn skip_balanced_body(
+    // The caller has consumed the ASCII opener in the decoded source.
+    pub(crate) fn skip_balanced_body(
         &mut self,
         opening: u8,
         closing: u8,
