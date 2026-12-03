@@ -3502,6 +3502,27 @@ fn default_method_invokes_the_sam_on_its_own_acquired_receiver() {
 }
 
 #[test]
+fn default_overload_argument_can_initialize_a_blank_final_local() {
+    let lowered = lower(
+        "interface Fee {
+             int apply(int input);
+             default int apply(boolean flag) { return flag ? 4 : 5; }
+         }
+         class Entry {
+             static int run(int input) {
+                 final int acquired;
+                 Fee fee = value -> value + 9;
+                 return fee.apply((acquired = input) > 0) + acquired;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source lexical declaration and return");
+    };
+    assert!(matches!(steps.last(), Some(Action::Return { value: Node::Add { .. } })));
+}
+
+#[test]
 fn bound_method_reference_keeps_the_generic_product_receiver_and_its_method_body() {
     let lowered = lower(
         "interface Pricing { int total(int value); }

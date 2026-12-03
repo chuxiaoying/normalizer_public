@@ -779,8 +779,14 @@ impl Admission<'_> {
         let (index, method) = if candidates.clone().next().is_none() {
             first
         } else {
-            let actual = args.iter().map(|arg| self.exact_argument_type(arg, scope)
-                .or_else(|| self.inferred_local_type(arg, self.expression(arg, scope).ok()?, scope)))
+            // Resolve argument types without marking the live lexical flow as
+            // having already evaluated the arguments.
+            let probe = scope.clone();
+            let actual = args.iter().map(|arg| {
+                let kind = self.expression(arg, &probe).ok()?;
+                self.exact_argument_type(arg, &probe)
+                    .or_else(|| self.inferred_local_type(arg, kind, &probe))
+            })
                 .collect::<Option<Vec<_>>>()?;
             let mut exact = std::iter::once(first).chain(candidates).filter(|(_, method)| {
                 method.params().iter().map(|(ty, _)| ty).eq(&actual)
@@ -815,8 +821,17 @@ impl Admission<'_> {
             E::Ident(name) if name == "this" => Some(JavaType::Class(self.class.full_name())),
             E::Ident(name) => self.binding(name, scope).cloned(),
             E::LinkedClosure { java_type, .. } => Some(java_type.clone()),
-            E::LinkedClosureCall { name, member, args } => self.local_closure_member(name, member, args, scope)
-                .map(|(_, method)| method.return_type().clone()),
+            E::LinkedClosureCall { name, member, args } => {
+                let interface = self.source_class(self.binding(name, scope)?)?;
+                if let Some(returns) = self.call_sites.borrow().selected(expr)
+                    .and_then(|key| super::method_for_key(interface, key))
+                    .map(|method| method.return_type().clone())
+                {
+                    return Some(returns);
+                }
+                self.local_closure_member(name, member, args, scope)
+                    .map(|(_, method)| method.return_type().clone())
+            }
             E::ScopedLocalValue { declaration, value } => {
                 self.declared_type(value, &self.scoped_declaration(declaration, scope).ok()?)
             }
