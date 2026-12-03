@@ -21,8 +21,70 @@ pub(crate) struct PortDeclaration {
     pub(super) parameters: Vec<Ty>,
 }
 
+struct PortRecords<'a> {
+    declarations: &'a BTreeMap<String, normalizer_ir::carrier::Record>,
+    resolved: BTreeMap<String, Ty>,
+    resolving: BTreeSet<String>,
+}
+
+impl PortRecords<'_> {
+    fn resolve(&mut self, declaration: &normalizer_ir::carrier::DeclaredPortType) -> Result<Ty> {
+        use normalizer_ir::carrier::DeclaredPortType;
+        let DeclaredPortType::NamedRecord { record, vector_depth } = declaration else {
+            return declaration.resolve();
+        };
+        if *vector_depth > 4096 {
+            return Err("structural type exceeds 4096 composite constructors".into());
+        }
+        Ok((0..*vector_depth).fold(self.record(record)?, |item, _| Ty::Vector(Box::new(item))))
+    }
+
+    fn record(&mut self, name: &str) -> Result<Ty> {
+        if let Some(ty) = self.resolved.get(name) {
+            return Ok(ty.clone());
+        }
+        let declaration = self.declarations.get(name)
+            .ok_or_else(|| format!("unknown port record {name}"))?;
+        if !self.resolving.insert(name.into()) {
+            return Err(format!("recursive port record {name}"));
+        }
+        let mut fields = BTreeMap::new();
+        for (field, domain) in &declaration.fields {
+            let ty = self.field_type(domain)?;
+            if ty == Ty::Unit {
+                return Err("record field cannot have type void".into());
+            }
+            if !normalizer_ir::executable::valid_record_field(field, &ty) {
+                return Err(format!("invalid port record field {name}.{field}"));
+            }
+            fields.insert(field.clone(), ty);
+        }
+        let ty = Ty::Record(fields.into());
+        self.resolving.remove(name);
+        self.resolved.insert(name.into(), ty.clone());
+        Ok(ty)
+    }
+
+    fn field_type(&mut self, domain: &str) -> Result<Ty> {
+        Ok(match domain {
+            "bool" => Ty::Bool,
+            "number" => Ty::Decimal,
+            "text" | "text?" => Ty::Text,
+            "void" => Ty::Unit,
+            vector if vector.ends_with("[]") => {
+                let element = self.field_type(&vector[..vector.len()-2])?;
+                Ty::Vector(Box::new(element))
+            }
+            name => self.record(name)?,
+        })
+    }
+}
+
 impl Project {
-    pub(super) fn validate_state_metadata(&self) -> Result<BTreeMap<String, CheckedPort>> {
+    pub(super) fn validate_state_metadata(
+        &self,
+        context: &business_entry::EntryContext,
+    ) -> Result<BTreeMap<String, CheckedPort>> {
         for (name, ty) in &self.heap_fields {
             let ty = parse_ir_type(ty)?;
             need(
@@ -41,6 +103,11 @@ impl Project {
             }
         }
         let mut ports = BTreeMap::new();
+        let mut records = PortRecords {
+            declarations: &context.types,
+            resolved: BTreeMap::new(),
+            resolving: BTreeSet::new(),
+        };
         for (name, p) in &self.ports {
             need(
                 name.split('.').all(source_identifier) && !p.endpoint.trim().is_empty(),
@@ -53,7 +120,7 @@ impl Project {
                 need(ty.port_value(), "port value requires a closed immutable data type, not void or an object reference")
             };
             let invalid_type = |detail| fail(format!("external port {}: {detail}", p.endpoint));
-            let returns = p.returns.resolve().map_err(invalid_type)?;
+            let returns = records.resolve(&p.returns).map_err(invalid_type)?;
             // Void is a normal completion without a value, not a value
             // type available to either parameters or composite fields.
             if returns != Ty::Unit {
@@ -66,7 +133,7 @@ impl Project {
                     source_identifier(&a.name) && names.insert(&a.name),
                     "invalid port parameter",
                 )?;
-                let ty = a.typ.resolve().map_err(invalid_type)?;
+                let ty = records.resolve(&a.typ).map_err(invalid_type)?;
                 validate(&ty)?;
                 parameters.push(ty);
             }

@@ -41,7 +41,7 @@ fn domain(
                     "recursive external record cannot be expanded into a finite value layout",
                 )?;
             }
-            let fields = class
+            let fields: BTreeMap<_, _> = class
                 .fields()
                 .iter()
                 .filter(|field| !field.is_static())
@@ -62,7 +62,7 @@ fn domain(
             if let Some(ancestors) = receipt_ancestors {
                 ancestors.remove(name);
             }
-            Ok(Ty::Record(fields))
+            Ok(Ty::Record(fields.into()))
         }
         _ => Err(fail("unsupported source port type")),
     }
@@ -97,7 +97,7 @@ fn interface_request(
             projections.insert(owner.full_name(), names);
         }
     }
-    Ok((Ty::Record(fields), RecordSnapshot::Projected(projections)))
+    Ok((Ty::Record(fields.into()), RecordSnapshot::Projected(projections)))
 }
 
 pub(super) fn contract(

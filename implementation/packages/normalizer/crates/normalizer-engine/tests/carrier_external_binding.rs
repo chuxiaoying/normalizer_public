@@ -40,7 +40,7 @@ fn invoke_config(
     let parameter = Parameter {
         name: "count".into(),
         typ: if record {
-            Ty::Record(BTreeMap::from([("count".into(), Ty::Integer)]))
+            Ty::Record(BTreeMap::from([("count".into(), Ty::Integer)]).into())
         } else {
             Ty::Integer
         },
@@ -187,7 +187,7 @@ fn vector_with_receipt(record: bool) -> String {
         "Remote.read".into(),
         vec![],
         if record {
-            Ty::Record(BTreeMap::from([("count".into(), Ty::Integer)]))
+            Ty::Record(BTreeMap::from([("count".into(), Ty::Integer)]).into())
         } else {
             Ty::Decimal
         },

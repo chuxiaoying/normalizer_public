@@ -9,7 +9,7 @@ fn record_type_rejects_malformed_fields_and_unknown_types() {
             "items".to_owned(),
             ValueType::Vector(Box::new(ValueType::Text)),
         ),
-    ]));
+    ]).into());
     assert_eq!(
         ValueType::parse_wire("record<count:number,items:vector<text?>>").unwrap(),
         expected

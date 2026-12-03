@@ -699,12 +699,28 @@ enum PortHeapEffect {
 #[derive(Debug)]
 pub enum DeclaredPortType {
     Adapter(String),
+    NamedRecord { record: String, vector_depth: usize },
     Source(Ty),
 }
 
 impl<'de> Deserialize<'de> for DeclaredPortType {
     fn deserialize<D: serde::Deserializer<'de>>(decoder: D) -> std::result::Result<Self, D::Error> {
-        String::deserialize(decoder).map(Self::Adapter)
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum Wire {
+            Structural(String),
+            Named(NamedPortRecord),
+        }
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct NamedPortRecord {
+            record: String,
+            vector_depth: usize,
+        }
+        Ok(match Wire::deserialize(decoder)? {
+            Wire::Structural(typ) => Self::Adapter(typ),
+            Wire::Named(named) => Self::NamedRecord { record: named.record, vector_depth: named.vector_depth },
+        })
     }
 }
 
@@ -712,6 +728,7 @@ impl DeclaredPortType {
     pub fn resolve(&self) -> Result<Ty> {
         match self {
             Self::Adapter(typ) => parse_ir_type(typ),
+            Self::NamedRecord { .. } => Err("named port records require entry type declarations".into()),
             // Source records have one level of scalar fields. Retain the
             // field-name admission formerly enforced by the wire parser.
             Self::Source(Ty::Record(fields))

@@ -1,7 +1,11 @@
 //! Language-neutral contracts for executable IR, not rendered PERS.
 use normalizer_feedback::{raise, Invariant as _, PanicKind::Unexpected};
-use std::collections::BTreeMap;
+use std::{
+    collections::{BTreeMap, HashSet},
+    sync::Arc,
+};
 
+pub type RecordFields = BTreeMap<String, ValueType>;
 /// An admitted invocation's positional signature. A front end supplies the
 /// evaluated type contract; source-language type syntax does not cross here.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -77,7 +81,7 @@ pub enum ValueType {
     UnknownInput,
     Text,
     Seq(Box<ValueType>),
-    Record(BTreeMap<String, ValueType>),
+    Record(Arc<RecordFields>),
     Vector(Box<ValueType>),
     Tuple(Vec<ValueType>),
     OrderedTextMap,
@@ -119,14 +123,15 @@ enum ValueBoundary {
 }
 
 impl ValueType {
-    fn value_allowed(&self, boundary: ValueBoundary) -> bool {
+    fn value_allowed(&self, boundary: ValueBoundary, checked: &mut HashSet<*const RecordFields>) -> bool {
         let state = boundary == ValueBoundary::State;
         match self {
             Self::Bool | Self::Integer | Self::Decimal | Self::Text => true,
             Self::CalendarDate => boundary == ValueBoundary::ImmutablePort,
             Self::OrderedTextMap | Self::Ref => state,
-            Self::Vector(t) => t.value_allowed(boundary),
-            Self::Record(fields) => fields.values().all(|field| field.value_allowed(boundary)),
+            Self::Vector(t) => t.value_allowed(boundary, checked),
+            Self::Record(fields) => !checked.insert(Arc::as_ptr(fields))
+                || fields.values().all(|field| field.value_allowed(boundary, checked)),
             Self::Unit
             | Self::Task(_)
             | Self::UnknownInput
@@ -138,13 +143,13 @@ impl ValueType {
     }
 
     pub fn state_value(&self) -> bool {
-        self.value_allowed(ValueBoundary::State)
+        self.value_allowed(ValueBoundary::State, &mut HashSet::new())
     }
 
     // External immutable values carry no identity, callbacks, or heap mutation.
     // They are typed response data, not guessed library implementations.
     pub fn port_value(&self) -> bool {
-        self.value_allowed(ValueBoundary::ImmutablePort)
+        self.value_allowed(ValueBoundary::ImmutablePort, &mut HashSet::new())
     }
 }
 
@@ -193,7 +198,7 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
                 "invalid/duplicate record field",
             )?;
         }
-        return Ok(Some(ValueType::Record(fields)));
+        return Ok(Some(ValueType::Record(fields.into())));
     }
     Ok(None)
 }

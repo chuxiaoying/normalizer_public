@@ -28,7 +28,7 @@ fn port_requires_immutable_argument_observation() {
 
 #[test]
 fn source_port_record_requires_valid_field_names_and_state_types() {
-    let record = |name: &str, ty| ValueType::Record(BTreeMap::from([(name.to_owned(), ty)]));
+    let record = |name: &str, ty| ValueType::Record(BTreeMap::from([(name.to_owned(), ty)]).into());
     let build = |ty| {
         Port::from_source(
             Origin {

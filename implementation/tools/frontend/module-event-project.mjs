@@ -28,11 +28,16 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
   }));
   const ports = {};
   const exceptions = Object.create(null), externalResults = {};
+  function portType(domain) {
+    const name = domain.replace(/(?:\[\])+$/, '');
+    if (!Object.hasOwn(event.types, name)) return kernelType(domain);
+    return {record: name, vector_depth: (domain.length - name.length) / 2};
+  }
   for (const port of event.ports) {
     ports[port.id] = {
       endpoint: port.endpoint, effect: port.effect, heap_effect: 'none', argument_observation: 'immutable_value',
-      params: port.params.map(({name, type}) => ({name, type: kernelType(type)})),
-      returns: kernelType(port.returns), throws: port.throws,
+      params: port.params.map(({name, type}) => ({name, type: portType(type)})),
+      returns: portType(port.returns), throws: port.throws,
       origin: {path: 'Prepared.ts', excerpt: port.excerpt},
     };
     externalResults[port.id] = port.returns;

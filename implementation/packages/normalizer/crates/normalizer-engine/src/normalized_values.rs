@@ -70,7 +70,7 @@ mod tests {
             (Ty::Decimal, Primitive::Composite),
             (Ty::Text, Primitive::String),
             (Ty::Vector(Box::new(Ty::Integer)), Primitive::Composite),
-            (Ty::Record(BTreeMap::new()), Primitive::Composite),
+            (Ty::Record(BTreeMap::new().into()), Primitive::Composite),
             (Ty::OrderedTextMap, Primitive::Composite),
         ] {
             assert_eq!(primitive_value(&ty).unwrap(), expected);
@@ -89,7 +89,7 @@ mod tests {
 
     #[test]
     fn direct_external_record_field_keeps_its_integer_type() {
-        let record_type = Ty::Record(BTreeMap::from([("count".to_owned(), Ty::Integer)]));
+        let record_type = Ty::Record(BTreeMap::from([("count".to_owned(), Ty::Integer)]).into());
         let record = Value::Term(record_type, b::external_completion(41));
         let Value::Term(actual_type, actual) = field(record.clone(), "count").unwrap() else {
             panic!("numeric record field must produce a term");

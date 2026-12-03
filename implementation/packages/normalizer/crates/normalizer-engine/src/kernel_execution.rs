@@ -819,14 +819,14 @@ impl<'a> Engine<'a> {
                 .map(|(index, field)| (index.to_string(), field))
                 .collect(),
             Ty::Record(members) => members
-                .into_keys()
+                .keys()
                 .map(|name| {
-                    let value = self.read_checked_field(source.clone(), &name)?;
+                    let value = self.read_checked_field(source.clone(), name)?;
                     let field = AdmittedConstant {
                         ty: value.ty(),
                         value: value.scalar()?,
                     };
-                    Ok((name, field))
+                    Ok((name.clone(), field))
                 })
                 .collect::<Result<_>>()?,
             Ty::Ref => {
@@ -2185,7 +2185,7 @@ impl<'a> Engine<'a> {
                             projections.push((active, reference, names));
                         }
                         let mut acquired_fields = Vec::with_capacity(fields.len());
-                        for (field, expected) in &fields {
+                        for (field, expected) in fields.iter() {
                             let reads = projections.iter().map(|&(path, reference, names)| {
                                 let name = names.map_or(field, |names| &names[field]);
                                 (path, reference, name.as_str())

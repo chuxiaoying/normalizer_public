@@ -243,6 +243,15 @@ impl EntryContext {
     }
 
     fn matches_adapter_domain(&self, ty: &super::Ty, domain: &str) -> bool {
+        self.matches_adapter_domain_in(ty, domain, &mut std::collections::HashSet::new())
+    }
+
+    fn matches_adapter_domain_in<'a>(
+        &'a self,
+        ty: &super::Ty,
+        domain: &'a str,
+        checked: &mut std::collections::HashSet<(*const normalizer_ir::executable::RecordFields, &'a str)>,
+    ) -> bool {
         use super::Ty;
         match ty {
             Ty::Unit => domain == "void",
@@ -255,14 +264,13 @@ impl EntryContext {
             Ty::Seq(item) | Ty::Vector(item) => domain
                 .trim_end_matches('?')
                 .strip_suffix("[]")
-                .is_some_and(|item_domain| self.matches_adapter_domain(item, item_domain)),
+                .is_some_and(|item_domain| self.matches_adapter_domain_in(item, item_domain, checked)),
             Ty::Record(fields) => self.types.get(domain).is_some_and(|record| {
-                { normalizer_feedback::expect_condition((record.fields.len() == fields.len()), true, "unobserved condition R332"); fields.iter().all(|(name, ty)| {
-                        record
-                            .fields
-                            .get(name)
-                            .is_some_and(|domain| self.matches_adapter_domain(ty, domain))
-                    }) }
+                !checked.insert((std::sync::Arc::as_ptr(fields), domain))
+                    || (record.fields.len() == fields.len() && fields.iter().all(|(name, ty)| {
+                        record.fields.get(name)
+                            .is_some_and(|field_domain| self.matches_adapter_domain_in(ty, field_domain, checked))
+                    }))
             }),
             Ty::Ref => self.types.contains_key(domain.trim_end_matches('?')),
             Ty::Tuple(_) => false,

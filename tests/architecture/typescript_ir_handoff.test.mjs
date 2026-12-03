@@ -441,6 +441,32 @@ test('VO production keeps an external call, its wait and the dependent write in 
   assert.deepEqual(write.value, { op: 'var', name: wait.name });
 });
 
+test('shared event receipt records cross the handoff by name', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `type Leaf = { count: number };
+    type Pair = { left: Leaf; right: Leaf };
+    type Quote = { left: Pair; right: Pair };
+    interface Reader { read(): Promise<Quote>; scan(): Promise<Quote[]>; }
+    /** @N external */
+    declare const reader: Reader;
+    /** @N entryState */
+    const view = {total: 0};
+    export async function load(): Promise<void> {
+      const quote = await reader.read();
+      const batch = await reader.scan();
+      view.total = 1;
+    }`);
+  const {project: ir, entry} = lowerScenario({scene: 'frontend-vo-production', root, file, name: 'load'});
+  const [read, scan] = ir.functions[entry].body.steps.filter(step => step.op === 'task_invoke');
+  assert.deepEqual(ir.ports[read.port].returns, {record: 'Quote', vector_depth: 0});
+  assert.deepEqual(ir.ports[scan.port].returns, {record: 'Quote', vector_depth: 1});
+  assert.deepEqual(JSON.parse(JSON.stringify(ir.entry_contexts[entry].types)), {
+    Leaf: {fields: {count: 'number'}},
+    Pair: {fields: {left: 'Leaf', right: 'Leaf'}},
+    Quote: {fields: {left: 'Pair', right: 'Pair'}},
+  });
+});
+
 test('optional invocation retains the callable acquisition, lazy argument and fallback', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function select(): ((value: string) => number) | null { return null; }

@@ -245,7 +245,7 @@ impl Engine<'_> {
         env.insert(
             binding.into(),
             Value::Term(
-                Ty::Record(layout.clone()),
+                Ty::Record(layout.clone().into()),
                 b::record_temporal_result(id as u64),
             ),
         );

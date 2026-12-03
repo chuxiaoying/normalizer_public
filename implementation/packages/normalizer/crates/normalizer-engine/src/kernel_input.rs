@@ -302,7 +302,7 @@ impl Loaded {
             });
         let signature = &function.signature;
         context.validate_ir_signature(signature)?;
-        let checked_ports = self.project.validate_state_metadata()?;
+        let checked_ports = self.project.validate_state_metadata(context)?;
         emit_stage_profile("prepare", started, "methods=1");
         let mut engine = self.engine(
             checked_ports,
