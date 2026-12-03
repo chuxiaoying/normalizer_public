@@ -6,12 +6,40 @@ tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/finite-array-l
   s_85b97adf1e602f::t_5328274393e622 1-6
 implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
   s_85b97adf1e602f::t_d229be48219c96 249-291
+  s_85b97adf1e602f::t_0aedc62cc31757 565,573-575,629-714
 tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/finite-array-dimension-does-not-reopen-an-exited-path/case.yaml
   s_85b97adf1e602f::t_5328274393e622 1-9
 tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/finite-array-dimension-keeps-the-selected-storage-and-bounds/case.yaml
   s_85b97adf1e602f::t_82dc9060808bde 1-9
 tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/finite-array-dimension-keeps-the-selected-storage-and-bounds/src/Batch.java
   s_85b97adf1e602f::t_7f38b2c140af42 1-13
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 27,112,168,612,683,1408-1412,1568
+  s_85b97adf1e602f::t_a48a87119a455f 666-667
+implementation/packages/normalizer/crates/normalizer-ir/src/exception_catalog.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 11
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/covariant-store-partitions-null-bounds-and-component-failures/case.yaml
+  s_85b97adf1e602f::t_0aedc62cc31757 1-21
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 676-677,679-680,725-730
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 1281,1794-1805,2047-2061
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 1450
+implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 36
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 374,631-632
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/covariant-store-partitions-null-bounds-and-component-failures/src/Batch.java
+  s_85b97adf1e602f::t_0aedc62cc31757 1-13
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 184-206,1000-1002,1377-1379
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 1443-1473
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 364,366-371,469,497
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_85b97adf1e602f::t_0aedc62cc31757 351,760-762,766-780,1456-1486
 ---
 {
   "schema_version": "authorship/3.0.0",
