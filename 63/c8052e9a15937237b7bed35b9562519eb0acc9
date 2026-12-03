@@ -1,0 +1,50 @@
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/generic-diamond-with-numeric-actual-does-not-invent-text/case.yaml
+  s_bf25257a817dfa::t_1bd84c8c2ba1f8 3
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_bf25257a817dfa::t_9d07365387241b 1643,1648,1653,1657,1667-1669,1672-1674,1701,1703,2049-2051,2053-2062,2069-2070,2083,2085
+  s_bf25257a817dfa::t_26f0b81b35220e 929,1996
+  s_bf25257a817dfa::t_9411f8fdbcabd6 1662-1664,1670-1671,1994-1995,2063-2065,2067-2068,2071-2082
+  s_bf25257a817dfa::t_1bd84c8c2ba1f8 1651,1702,2052,2066
+  s_85b97adf1e602f::t_87ad6a1bf860b9 2084
+implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs
+  s_bf25257a817dfa::t_57e711925e0917 185,187,190-196,200-203,209-211,215-217,219-220,225,234,238-240,244,248,251-253,255-267,272-274,281,284,289-292,302
+  s_bf25257a817dfa::t_9411f8fdbcabd6 197-199,204-208,212-214,228-231,270-271
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_bf25257a817dfa::t_3bf7394aa18d12 40,220-225,230,237-238,271,399,713-716,720,725-726,731-732,1973,1979-1980,1984-1988
+  s_bf25257a817dfa::t_432f15c981ecdb 133,175,246,694,2152
+  s_bf25257a817dfa::t_9411f8fdbcabd6 717-719,721-724,727-730,1981-1983,1989-1992
+  s_bf25257a817dfa::t_c918f29cb9be84 2162
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_bf25257a817dfa::t_9411f8fdbcabd6 104-109,112-116,176-177,180-183,903-906,910-913
+  s_bf25257a817dfa::t_3bf7394aa18d12 110-111,118,126-132,135,175,178-179,184-196,656
+  s_bf25257a817dfa::t_432f15c981ecdb 327,573,794,1167,1173,1364,1654-1655
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_bf25257a817dfa::t_d432e5192cc6c6 2505-2530
+  s_85b97adf1e602f::t_f14b6917ac9209 2504
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_9411f8fdbcabd6 2837-2845
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "63c8052e9a15937237b7bed35b9562519eb0acc9",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
