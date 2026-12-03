@@ -951,6 +951,22 @@ test('event IR retains unavailable input methods at their respective source stat
   assert.equal(write.value.target, 'input.read');
 });
 
+test('an unused lexical function reference does not execute the function body', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    /** @N entryState */
+    const state = { count: 0 };
+    function fail(): number { throw "not called"; }
+    export function run(): void {
+      const unused = fail;
+      state.count = 5;
+    }
+  `);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  assert.deepEqual(Object.keys(ir.functions), [entry]);
+  assert.deepEqual(ir.functions[entry].body.steps.map(step => step.op), ['write_state', 'return']);
+});
+
 test('a returned closure keeps separate capture and invocation slots in the optional call', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function select(seed: number): ((arg: number) => number) | null {

@@ -545,6 +545,14 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           }
         }
         const initializer = unwrapParens(init);
+        if (action && ts.isIdentifier(initializer) && unreferencedName(dec.name, sf)) {
+          const declaration = symbol(initializer);
+          if (declaration?.parent === sf && ts.isFunctionDeclaration(declaration) && declaration.body) {
+            // Reading an already bound module function does not execute it.
+            locals.delete(name);
+            continue;
+          }
+        }
         if (action && ts.isCallExpression(initializer) && unreferencedName(dec.name, sf)) {
           const call = localHelperCall(initializer, scope, {asyncBody: true});
           if (call) {
