@@ -3,5 +3,5 @@ entry: src/ArrearsPage.ts#onLoad
 reject:
   fragments:
     - "[NORM-PROJECT]"
-    - "@normalizer-ir query at src/ArrearsPage.ts:"
-    - "unknown local operation: unknown_operation"
+    - "cause=NORM-UNSUPPORTED-LOCAL-IR"
+    - "unknown local operation: unknown_operation at src/ArrearsPage.ts:64"

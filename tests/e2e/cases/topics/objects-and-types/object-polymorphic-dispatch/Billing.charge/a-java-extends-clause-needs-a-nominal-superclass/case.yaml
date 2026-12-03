@@ -4,4 +4,4 @@ reject:
   fragments:
     - "[SOURCE-PARSE-FAILED]"
     - "src/Billing.java:1:"
-    - "expected nominal supertype"
+    - "expected a declared superclass type"
