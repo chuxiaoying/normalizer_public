@@ -37,7 +37,7 @@ export function closedReceiver(sf, entry, fail, {linked = false} = {}) {
       continue;
     }
     if (!literal) fail('object entry requires an exported const receiver with literal as const assembly');
-    const fields = new Map(), methods = new Map(), used = new Set();
+    const fields = new Map(), methods = new Map(), getters = new Map(), used = new Set();
     for (const property of literal.properties) {
       // An identifier and its quoted spelling name the same static member.
       const name = property.name && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
@@ -51,6 +51,9 @@ export function closedReceiver(sf, entry, fail, {linked = false} = {}) {
       if (ts.isMethodDeclaration(property) && property.body && !property.asteriskToken
           && !property.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.AsyncKeyword)) {
         methods.set(name, property);
+      } else if (ts.isGetAccessorDeclaration(property) && property.body
+          && !property.parameters.length && !property.modifiers?.length) {
+        getters.set(name, property);
       } else if (ts.isPropertyAssignment(property)) {
         const initializer = unwrapParens(property.initializer);
         fields.set(name, initializer);
@@ -58,10 +61,10 @@ export function closedReceiver(sf, entry, fail, {linked = false} = {}) {
       } else fail('object receiver cannot use computed access, spreading, or a dynamic member: ' + name);
     }
     assembledFields.set(variable, fields);
-    if (variable.name.text === receiver) chosen = {fields, methods};
+    if (variable.name.text === receiver) chosen = {fields, methods, getters};
   }
   if (!chosen) fail('entry receiver is not an exported const object: ' + receiver);
   const fn = chosen.methods.get(member);
   if (!fn) fail('entry method is not declared on its exported receiver: ' + entry);
-  return {fn, fields: chosen.fields, assembly, assembledFields};
+  return {fn, fields: chosen.fields, getters: chosen.getters, assembly, assembledFields};
 }

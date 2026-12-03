@@ -260,10 +260,12 @@ function compile(source, file, entry, physicalPath, linked) {
   if (entry.includes('.')) {
     if (!linked) panic.unreachable('object receiver requires the admitted TypeScript project graph');
     const {ast: sf} = linked;
-    const {fn, fields, assembly, assembledFields} = closedReceiver(sf, entry, fail, {linked: true});
+    const {fn, fields, getters, assembly, assembledFields} = closedReceiver(sf, entry, fail, {linked: true});
     const formals = namedParameters(fn.parameters);
     if (formals.error) fail(file + ': ' + formals.error);
-    return lowerScalarBody(sf, fn, file, entry, formals.names, {receiverFields: fields, receiverAssembly: assembly, assembledFields, linked});
+    return lowerScalarBody(sf, fn, file, entry, formals.names, {
+      receiverFields: fields, receiverGetters: getters, receiverAssembly: assembly, assembledFields, linked,
+    });
   }
   if (linked) {
     const sf = linked.ast;
@@ -372,7 +374,7 @@ function isWrittenBinding(target) {
 }
 
 function lowerScalarBody(sf, fn, file, entry, formals, {
-  receiverFields, receiverAssembly = [], assembledFields, linked, typeChecker, officialChecker,
+  receiverFields, receiverGetters, receiverAssembly = [], assembledFields, linked, typeChecker, officialChecker,
 } = {}) {
   const bindings = linked?.checker ?? typeChecker;
   const moduleLiterals = new Map();
@@ -784,7 +786,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
   // Describe the actual closure: captured slots first, then invocation
   // arguments. The engine acquires, allocates and calls it, not this adapter.
   function lowerClosedCallable(callable, lexical, ast, entryScope = false) {
-    const method = ts.isMethodDeclaration(callable);
+    const getter = ts.isGetAccessorDeclaration(callable);
+    const method = getter || ts.isMethodDeclaration(callable);
     const returned = scalarResult(method
       ? bindings.getReturnTypeOfSignature(bindings.getSignatureFromDeclaration(callable))
       : bindings.getTypeAtLocation(callable.body));
@@ -819,7 +822,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     }
     let body;
     if (method) {
-      body = lowerHelperBody(callable, ast, scoped, returned, []);
+      body = lowerHelperBody(callable, ast, scoped, returned, [], getter && entryScope);
     } else {
       const value = emitOperand(lowerExpression(callable.body, ast, lowerCall), scoped, entryScope);
       body = returned === 'number?' ? asNullableNumber(value) : value.node;
@@ -1133,6 +1136,16 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       if (name === 'this') {
         if (!(entryScope && receiverFields))
           fail('entry receiver field is not a proved acquired scalar: ' + expr.target.join('.'));
+        const getter = expr.target.length === 2 && receiverGetters?.get(field);
+        if (getter) {
+          if (active.has(getter)) fail('receiver getter needs a closed finite call graph');
+          consumeHelperCall('getter', file + '#' + field, active.size >= 128);
+          active.add(getter);
+          try {
+            const {returned, node} = lowerClosedCallable(getter, new Map(), sf, true);
+            return {type: returned, node: internal('invoke', {function: node.function, args: node.captures})};
+          } finally { active.delete(getter); }
+        }
         const initializer = expr.target.length === 2 && receiverFields.get(field);
         const value = initializer && initializerValues.get(initializer);
         if (!value) panic.unexpected("coverage blind spot: frontend/standalone.mjs:881:21");
@@ -1212,13 +1225,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
 
   // Functions remain separate IR frames. Their return and abrupt completion
   // are interpreted by the engine only when a reached call acquires them.
-  function lowerHelperBody(declaration, ast, scope, returns, patterns) {
-    const target = {ast, returns, entryScope: false};
+  function lowerHelperBody(declaration, ast, scope, returns, patterns, entryScope = false) {
+    const target = {ast, returns, entryScope};
     if (!ts.isBlock(declaration.body)) return returnValue(declaration.body, scope, target);
     const [first, ...remaining] = declaration.body.statements;
     const terminal = first && !remaining.length && ts.isReturnStatement(first) && first.expression;
     if (terminal && !patterns.length) return returnValue(terminal, scope, target);
-    const expressionFor = expression => emitOperand(lowerExpression(expression, ast, lowerCall), scope, false);
+    const expressionFor = expression => emitOperand(lowerExpression(expression, ast, lowerCall), scope, entryScope);
     const steps = [];
     for (const {pattern, name} of patterns) bindRecordPattern(pattern, variable(name), scope, steps, expressionFor);
     return internal('action', {returns: wire(returns),

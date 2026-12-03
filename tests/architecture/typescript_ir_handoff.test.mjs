@@ -958,6 +958,26 @@ test('a scalar entry waits for a bound local async call even when its value is u
   assert.deepEqual(Object.keys(ir.ports ?? {}), []);
 });
 
+test('a receiver getter reads its acquired field in a separate call frame', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    export const controller = {
+      offset: 7,
+      get adjusted(): number { return this.offset + 1; },
+      read(value: number): number { return this.adjusted + value; },
+    } as const;
+  `);
+  const {project: ir, entry} = lowerModule(root, file + '#controller.read');
+  const [initialize, result] = ir.functions[entry].body.steps;
+  assert.equal(initialize.op, 'let');
+  const getter = result.value.left;
+  assert.equal(getter.op, 'invoke');
+  assert.deepEqual(getter.args, [{op: 'var', name: initialize.name}]);
+  const body = ir.functions[getter.function].body;
+  assert.deepEqual(body.left, {op: 'var', name: initialize.name});
+  assert.deepEqual(result.value.right, {op: 'var', name: 'value'});
+});
+
 test('receiver startup reads the acquired field of an earlier module object', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `
