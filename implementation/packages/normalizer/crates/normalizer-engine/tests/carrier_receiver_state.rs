@@ -18,6 +18,7 @@ fn write_entry_field() -> Result<String, String> {
             Action::StoreObjectField {
                 object: Node::EntryReceiverReference {
                     nominal: "Counter".into(),
+                    fields: BTreeMap::new(),
                 },
                 field: "count".into(),
                 value: integer(2),

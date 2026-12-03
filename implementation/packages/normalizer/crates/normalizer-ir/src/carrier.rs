@@ -626,6 +626,9 @@ pub enum Node {
     },
     EntryReceiverReference {
         nominal: String,
+        /// Closed field values acquired by the source assembly proof.
+        #[serde(skip)]
+        fields: BTreeMap<String, Node>,
     },
     AssemblyReference {
         identity: String,

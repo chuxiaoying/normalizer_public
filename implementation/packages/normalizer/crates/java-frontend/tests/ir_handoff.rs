@@ -1402,8 +1402,28 @@ fn an_unavailable_instance_call_keeps_the_original_receiver_and_argument() {
         [Action::Return { value: Node::UnavailableCall { target, operands, .. } }]
         if target == "Entry.estimate"
             && matches!(operands.as_slice(),
-                [Node::EntryReceiverReference { nominal }, Node::Var { name }]
-                if nominal == "Entry" && name == "units")));
+                [Node::EntryReceiverReference { nominal, fields }, Node::Var { name }]
+                if nominal == "Entry" && fields.is_empty() && name == "units")));
+}
+
+#[test]
+fn returning_the_entry_receiver_carries_its_proved_fields_on_the_same_identity() {
+    let lowered = lower_assembled(
+        "class Quote {
+             final int amount = 7;
+             Quote() {}
+             Quote snapshot() { return this; }
+         }
+         class Entry { static final Quote INSTANCE = new Quote(); }",
+        "src/Entry.java#Entry.INSTANCE.snapshot",
+    );
+    let Node::EntryReceiverReference { nominal, fields } = &lowered.functions[&lowered.entry].body
+    else {
+        panic!("expected the returned object to retain its entry receiver identity");
+    };
+    assert_eq!(nominal, "Quote");
+    assert!(matches!(&fields["amount"], Node::Const(value)
+        if value.value.as_lit().and_then(|lit| lit.as_integer()) == Some(7.into())));
 }
 
 #[test]

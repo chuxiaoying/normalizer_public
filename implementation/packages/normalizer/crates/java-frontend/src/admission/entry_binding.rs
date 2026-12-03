@@ -148,6 +148,19 @@ fn plain_or_nullable_field(owner: &JavaClass, field: &JavaField) -> bool {
         || super::official_marker(owner, field.annotations(), super::NULLABLE)
 }
 
+fn immutable_field_initializer<'a>(
+    class: &JavaClass,
+    field: &'a JavaField,
+) -> Option<&'a JavaExpr> {
+    field.initializer().filter(|value| {
+        !field.is_static()
+            && field.is_final()
+            && !super::entry_state(class, field)
+            && plain_or_nullable_field(class, field)
+            && super::accepts_field_initializer(field.java_type(), value)
+    })
+}
+
 pub(super) fn startup_scalar_type(ty: &JavaType) -> bool {
     StartupType::scalar(ty).is_some()
 }
@@ -672,6 +685,11 @@ impl SourceReceiver {
                     .iter()
                     .find(|f| f.name() == field && !f.is_static())
                     .ok_or("missing receiver field declaration")?;
+                if declaration.is_final() && declaration.has_initializer() {
+                    return Err(
+                        "receiver constructor cannot reassign an initialized final field".into(),
+                    );
+                }
                 let parameter = match value {
                     JavaExpr::Ident(parameter) => params
                         .iter()
@@ -765,6 +783,16 @@ impl SourceReceiver {
                 && !attached_ports.contains(f.name())
         }) {
             return Err("external receiver field must have a proven binding".into());
+        }
+        for declaration in class.fields() {
+            if let Some(value) = immutable_field_initializer(class, declaration).filter(|value| {
+                !matches!(value, JavaExpr::Lit(JavaLit::Null))
+                    || super::nullable_text_field(class, declaration)
+            }) {
+                fields
+                    .scalars
+                    .insert(declaration.name().into(), value.clone());
+            }
         }
         // Executable uses of plain receiver fields are rejected by the
         // scope-aware source gate; an unused declaration need not become E.
@@ -1119,16 +1147,8 @@ fn inert_singleton_target<'a>(
         return None;
     }
     let mut fields = SourceReceiver::certify(program, owner, class, args, false).ok()?;
-    for field in class.fields().iter().filter(|field| {
-        !field.is_static()
-            && field.is_final()
-            && !super::entry_state(class, field)
-            && plain_or_nullable_field(class, field)
-    }) {
-        if let Some(initializer) = field
-            .initializer()
-            .filter(|value| super::accepts_field_initializer(field.java_type(), value))
-        {
+    for field in class.fields() {
+        if let Some(initializer) = immutable_field_initializer(class, field) {
             fields
                 .scalars
                 .entry(field.name().into())

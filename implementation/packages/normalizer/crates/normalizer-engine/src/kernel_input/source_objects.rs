@@ -598,6 +598,12 @@ impl Engine<'_> {
             .objects
             .get(&id)
             .expect_invariant("an acquired field receiver retains its source identity");
+        if matches!(source_origin, Origin::EntryReceiver) {
+            if self.local_object_layouts[&id].contains_key(field) {
+                return self.read_source_field_on_path(reference, field, path);
+            }
+            return self.read_declared_state(&[field.to_owned()], path);
+        }
         if matches!(source_origin, Origin::Allocation) {
             return self.read_source_field_on_path(reference, field, path);
         }

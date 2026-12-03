@@ -416,6 +416,25 @@ impl<'a> Engine<'a> {
         )))
     }
 
+    fn install_assembled_fields(&mut self, id: i64, fields: &BTreeMap<String, Node>) -> Result<()> {
+        let layout = self.local_object_layouts.entry(id).or_default();
+        if layout.is_empty() && !fields.is_empty() {
+            let mut initialized = BTreeMap::new();
+            for (name, field) in fields {
+                let value = self.node(field, &mut Env::new(), b::lit_bool(true))?;
+                initialized.insert(
+                    name.clone(),
+                    AdmittedConstant {
+                        ty: value.ty(),
+                        value: value.scalar()?,
+                    },
+                );
+            }
+            self.local_object_layouts.insert(id, initialized);
+        }
+        Ok(())
+    }
+
     pub(super) fn node_operand(
         &mut self,
         operand: &Node,
@@ -2784,9 +2803,9 @@ impl<'a> Engine<'a> {
                 };
                 Ok(Value::Term(Ty::Bool, result))
             }
-            Node::EntryReceiverReference { nominal } => {
+            Node::EntryReceiverReference { nominal, fields } => {
                 let id = self.source_entry_receiver_id(nominal);
-                self.local_object_layouts.entry(id).or_default();
+                self.install_assembled_fields(id, fields)?;
                 Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
             }
             Node::AssemblyReference {
@@ -2795,26 +2814,8 @@ impl<'a> Engine<'a> {
                 fields,
             } => {
                 let reference = self.executable_assembly_object(identity, nominal);
-                if fields.is_empty() {
-                    return Ok(reference);
-                }
                 let id = reference.scalar()?.as_heap_ref().unwrap_invariant();
-                if self.local_object_layouts[&id].is_empty() {
-                    // Assembly values are closed and independent of the
-                    // invocation. Install them on the existing identity once.
-                    let mut layout = BTreeMap::new();
-                    for (name, field) in fields {
-                        let value = self.node(field, &mut Env::new(), b::lit_bool(true))?;
-                        layout.insert(
-                            name.clone(),
-                            AdmittedConstant {
-                                ty: value.ty(),
-                                value: value.scalar()?,
-                            },
-                        );
-                    }
-                    self.local_object_layouts.insert(id, layout);
-                }
+                self.install_assembled_fields(id, fields)?;
                 Ok(reference)
             }
             Node::ConstructRecord {
@@ -2976,14 +2977,6 @@ impl<'a> Engine<'a> {
                 let Some((value, path)) = self.node_operand(object, env, path)? else {
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
-                if self.source_objects.is_entry_receiver(&value.scalar()?) {
-                    let value = self.read_declared_state(&[field.clone()], &path)?;
-                    normalizer_feedback::assert_invariant!(
-                        value.ty() == *returns,
-                        "entry state field does not match its declared type"
-                    );
-                    return Ok(value);
-                }
                 let choices = self.executable_object_accesses(value, path)?;
                 let reads = choices.iter().map(|(path, reference)| (path, reference, field.as_str()));
                 let observed = self.read_source_field_choices(reads, returns, || {

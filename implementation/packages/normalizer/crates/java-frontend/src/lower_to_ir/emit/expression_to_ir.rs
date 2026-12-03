@@ -325,6 +325,11 @@ impl<'a> Lowering<'a> {
                     Domain::Object(idx),
                     Node::EntryReceiverReference {
                         nominal: self.entry_owner.clone(),
+                        fields: self
+                            .assembled_scalars
+                            .iter()
+                            .map(|(name, (_, value))| (name.clone(), value.clone()))
+                            .collect(),
                     },
                 )
             }
