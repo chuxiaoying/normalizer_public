@@ -1,0 +1,27 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-choice-matches-only-the-second-priority-label/case.yaml
+  s_bf25257a817dfa::t_8b2416bc88f80c 10
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.approved/different-inputs-are-not-a-complementary-pair/case.yaml
+  s_bf25257a817dfa::t_3bd9b3f2a89b2a 19
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.approved/negated-manual-flag-is-still-a-boolean-equality-operand/case.yaml
+  s_bf25257a817dfa::t_fbc5e87011d9b5 1,11
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.approved/nested-boolean-choice-keeps-only-the-independent-truth-set/case.yaml
+  s_bf25257a817dfa::t_2e9f37d86a7fec 19
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.remainder/different-predicates-are-not-complements/case.yaml
+  s_bf25257a817dfa::t_ad1e3dde344d99 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "fb369161f4b2439cd18803e849e6b3ae1013fa6f",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
