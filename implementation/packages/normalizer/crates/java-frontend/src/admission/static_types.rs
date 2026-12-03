@@ -1066,6 +1066,22 @@ impl Admission<'_> {
 
     fn instanceof_type(&self, value: &E, target: &JavaType, scope: &Scope) -> Result<Kind, String> {
         let kind = self.expression(value, scope)?;
+        if matches!(target, JavaType::Generic(..)) {
+            let exact = if kind == Kind::Null {
+                super::generic_product::instantiated(self.program, target).is_some()
+            } else {
+                self.declared_type(value, scope).is_some_and(|source| {
+                    super::generic_product::same_instantiation(self.program, &source, target)
+                })
+            };
+            if exact {
+                return Ok(Kind::Bool);
+            }
+            return Err(self.diagnostic(
+                "NORM-SOURCE-TYPE",
+                "parameterized instanceof requires the same proved source type arguments",
+            ));
+        }
         if kind == Kind::Sequence && self.root_object_target(target) {
             return Ok(Kind::Bool);
         }

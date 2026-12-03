@@ -696,7 +696,16 @@ impl<'a> Lowering<'a> {
                         | Domain::SpecializedInterface(_, _)
                         | Domain::NullReference
                 );
-                if crate::admission::platform_string_type(self.program, target)
+                if matches!(target, JavaType::Generic(..))
+                    && matches!(
+                        domain,
+                        Domain::GenericTextProduct(_) | Domain::NullReference
+                    )
+                {
+                    // Admission proved the instantiation. The runtime test
+                    // observes the acquired reference's presence.
+                    (Bool, Node::ReferencePresent { value })
+                } else if crate::admission::platform_string_type(self.program, target)
                     && matches!(
                         domain,
                         Domain::Text | Domain::NullableText | Domain::WideValue | Domain::NullReference

@@ -1132,7 +1132,10 @@ impl<'a> Parser<'a> {
                         "[JAVA-INSTANCEOF] expected a reference type after instanceof",
                     )
                 })?;
-                if !matches!(target, JavaType::Class(_) | JavaType::Array(_)) {
+                if !matches!(
+                    target,
+                    JavaType::Class(_) | JavaType::Array(_) | JavaType::Generic(..)
+                ) {
                     return Err(self.err_at(
                         type_at,
                         "[JAVA-INSTANCEOF] expected a reference type after instanceof",

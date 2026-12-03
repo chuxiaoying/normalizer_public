@@ -373,6 +373,39 @@ fn inherited_nominal_test_keeps_the_allocated_class_and_all_matching_owners() {
 }
 
 #[test]
+fn parameterized_type_test_observes_the_constructed_reference() {
+    let lowered = lower(
+        "final class Ticket<T> {
+             final T reference;
+             Ticket(T reference) { this.reference = reference; }
+         }
+         class Entry {
+             static String label() { return \"issued\"; }
+             static boolean run() {
+                 return new Ticket<String>(label()) instanceof Ticket<String>;
+             }
+         }",
+    );
+    let Node::ReferencePresent { value } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a runtime reference test");
+    };
+    let Node::ConstructRecord {
+        nominal,
+        arguments,
+        field_arguments,
+    } = value.as_ref()
+    else {
+        panic!("the test must evaluate the generic construction");
+    };
+    assert_eq!(nominal, "Ticket");
+    assert_eq!(field_arguments, &[("reference".into(), 0)]);
+    assert!(
+        matches!(arguments.as_slice(), [Node::Invoke { function, args }]
+        if function == "Entry.label" && args.is_empty())
+    );
+}
+
+#[test]
 fn a_string_type_test_keeps_the_integer_division_inside_concatenation() {
     let lowered = lower(
         "class Entry { static boolean run(int divisor) {
