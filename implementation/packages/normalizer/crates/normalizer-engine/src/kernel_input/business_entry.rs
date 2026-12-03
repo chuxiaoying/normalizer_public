@@ -823,7 +823,7 @@ impl EntryContext {
                             | math::domains::text::TRIM_KEY
                             | math::domains::text::UTF16_LENGTH_KEY => true,
                             math::domains::source_type_guard::TYPEOF | math::domains::source_type_guard::TEXT_PROJECTION =>
-                                (match args { [value] => match value.as_sym_var() { Some(SymVarOrigin::Parameter { name, primitive_type }) => { if !(primitive_type == "opaque_reference") { normalizer_feedback::expect_condition((math::domains::source_type_guard::is_native_unknown_parameter(value)), true, "unobserved condition R348"); } normalizer_feedback::expect_condition((self.parameter_type(name) == Some("unknown")), true, "unobserved condition R350"); true }, _ => false }, _ => false }),
+                                (match args { [value] => match value.as_sym_var() { Some(SymVarOrigin::Parameter { name, primitive_type }) => { if !(primitive_type == "opaque_reference") { normalizer_feedback::expect_condition((math::domains::source_type_guard::is_native_unknown_parameter(value)), true, "unobserved condition R348"); } normalizer_feedback::expect_condition((self.source_parameter_domain(name) == Some("unknown")), true, "unobserved condition R350"); true }, _ => false }, _ => false }),
                             _ => false,
                         }),
                 }
