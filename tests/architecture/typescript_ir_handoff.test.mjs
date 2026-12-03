@@ -756,7 +756,7 @@ test('optional numeric member access keeps receiver and field absence separate',
   assert.deepEqual(completion.value.fallback, {op: 'widen_integer', value: {op: 'const', type: 'number', value: '7'}});
 });
 
-test('VO keeps task start order and two waits on the same task handle', t => {
+test('VO keeps task start order and two waits on a task handle declared with let', t => {
   const file = 'src/Page.ts';
   const root = project(t, file, `interface Counter { read(): Promise<number>; }
   /** @N external */
@@ -764,7 +764,7 @@ test('VO keeps task start order and two waits on the same task handle', t => {
   /** @N entryState */
   const view = { first: 0, second: 0 };
   export async function load(): Promise<void> {
-    const pending = counter.read();
+    let pending = counter.read();
     const first = await pending;
     view.first = first;
     const second = await pending;

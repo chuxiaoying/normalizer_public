@@ -460,7 +460,6 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           if (!pending?.task || pending.declaration !== symbol(argument)) panic.unexpected("coverage blind spot: frontend/module-event.mjs:384:75");
           steps.push({op: 'task_wait', name, task: variable(pending.task)});
           scope.set(name, {declaration: dec});
-          for (const error of pending.throws) panic.unexpected("coverage blind spot: frontend/module-event.mjs:387:47");
           continue;
         }
         if (!synchronous && ts.isCallExpression(argument)) {
@@ -479,8 +478,10 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
               scope.set(name, {declaration: dec});
               for (const error of port.throws) outstanding.add(error);
             } else {
-              if (writable || port.throws.length) fail('deferred external task needs an immutable nonthrowing binding');
-              scope.set(name, {declaration: dec, task, throws: port.throws});
+              if (port.throws.length) fail('deferred external task needs an immutable nonthrowing binding');
+              // Pending task handles are not writable targets for local IR.
+              locals.delete(name);
+              scope.set(name, {declaration: dec, task});
             }
             continue;
           }
