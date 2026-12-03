@@ -1,0 +1,21 @@
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/recursive-getter-does-not-have-a-closed-call-graph/case.yaml
+  s_bf25257a817dfa::t_35d9e0e9264da3 1-7
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/recursive-getter-does-not-have-a-closed-call-graph/src/main.ts
+  s_bf25257a817dfa::t_35d9e0e9264da3 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1aaf722088f42b887d3a6e15e821b1af6a805341",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
