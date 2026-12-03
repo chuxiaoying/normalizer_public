@@ -1889,9 +1889,14 @@ impl Admission<'_> {
                     }
                 }
             }
-            E::Cast { operand, .. } => {
+            E::Cast { target_type, operand } => {
                 if self.expression(operand, scope)?.is_native_decimal() {
                     return Err(self.diagnostic("NORM-DECIMAL-OP", "尚无原生小数转整数的取整合同"));
+                }
+                if super::java_int(target_type)
+                    && self.integer_width(operand, scope) != Some(IntegerWidth::Long)
+                {
+                    return Err(super::error("NORM-EXPRESSION", self.id));
                 }
                 declared()
             }

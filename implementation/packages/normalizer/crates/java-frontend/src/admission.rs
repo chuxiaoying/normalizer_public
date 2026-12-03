@@ -2863,7 +2863,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
         E::Cast {
             target_type,
             operand,
-        } if matches!(target_type, JavaType::Primitive(n) if n == "long") => {
+        } if matches!(target_type, JavaType::Primitive(n) if matches!(n.as_str(), "int" | "long")) => {
             expr(operand, at, calls)?
         }
         E::BinOp {
@@ -2934,7 +2934,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
         E::ArrayAllocation {
             element_type,
             length,
-        } if java_int(element_type) => {
+        } if integral(element_type) => {
             expr(length, at, calls)?;
         }
         E::FieldAccess { target, .. } => expr(target, at, calls)?,

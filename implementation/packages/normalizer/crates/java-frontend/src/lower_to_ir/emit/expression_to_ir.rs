@@ -1,6 +1,6 @@
 //! Translate source expressions into IR operands without acquiring values.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
-use normalizer_ir::carrier::{SignedShift, WordWidth};
+use normalizer_ir::carrier::{NarrowIntegerStorage, SignedShift, WordWidth};
 use super::*;
 
 fn literal_word_width(expression: &J) -> Option<WordWidth> {
@@ -741,6 +741,16 @@ impl<'a> Lowering<'a> {
                 } else {
                     return None;
                 }
+            }
+            J::Cast { target_type, operand } if crate::admission::java_int(target_type) => {
+                let (_, value) = self.expression(operand, scope).filter(|(domain, _)| *domain == Integer)?;
+                (
+                    Integer,
+                    Node::NarrowInteger {
+                        storage: NarrowIntegerStorage::SignedInt,
+                        value: Box::new(value),
+                    },
+                )
             }
             J::Cast {
                 target_type: JavaType::Primitive(target),

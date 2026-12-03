@@ -117,6 +117,32 @@ fn a_source_call_keeps_the_returned_array_allocation_and_its_read() {
 }
 
 #[test]
+fn a_long_array_keeps_allocation_read_and_int_narrowing_in_the_handoff() {
+    use normalizer_ir::carrier::NarrowIntegerStorage::SignedInt;
+
+    let lowered = lower(
+        "class Entry {
+            static int run(int length) {
+                long[] items = new long[length];
+                return (int) items[0];
+            }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the allocation and return to remain executable");
+    };
+    let [
+        Action::Let { name, value: Node::ZeroIntegerArray { length, .. } },
+        Action::Return { value: Node::NarrowInteger { storage: SignedInt, value } },
+    ] = steps.as_slice() else {
+        panic!("expected allocation followed by int narrowing, found {steps:?}");
+    };
+    assert!(matches!(length.as_ref(), Node::Var { name } if name == "length"));
+    assert!(matches!(value.as_ref(), Node::ArrayRead { array, .. }
+        if matches!(array.as_ref(), Node::Var { name: array_name } if array_name == name)));
+}
+
+#[test]
 fn nullable_object_parameter_keeps_its_open_reference_and_original_value() {
     let lowered = lower(
         "import normalizer.intrinsics.N;

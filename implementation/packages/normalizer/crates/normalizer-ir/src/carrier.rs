@@ -267,6 +267,7 @@ pub enum NarrowIntegerStorage {
     SignedByte,
     SignedShort,
     UnsignedChar,
+    SignedInt,
 }
 
 impl NarrowIntegerStorage {
@@ -275,6 +276,7 @@ impl NarrowIntegerStorage {
             Self::SignedByte => (i64::from(i8::MIN), i64::from(i8::MAX)),
             Self::SignedShort => (i64::from(i16::MIN), i64::from(i16::MAX)),
             Self::UnsignedChar => (0, i64::from(u16::MAX)),
+            Self::SignedInt => (i64::from(i32::MIN), i64::from(i32::MAX)),
         }
     }
 }
