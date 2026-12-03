@@ -79,10 +79,10 @@ export function assertProfile(mode, input) {
     return;
   }
   if (mode === 'math-candidate-fallback') {
-    const { root, args } = input;
+    const { root, args, candidateBudget = 70 } = input;
     const limited = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
       cwd: root, encoding: 'utf8', timeout: 120_000,
-      env: { ...withoutProfile(process.env), NORMALIZER_MATH_MAX_CANDIDATE_NODES: '70' },
+      env: { ...withoutProfile(process.env), NORMALIZER_MATH_MAX_CANDIDATE_NODES: String(candidateBudget) },
     });
     if (limited.error) throw limited.error;
     assert.equal(limited.signal, null, file + ': CLI terminated by signal');

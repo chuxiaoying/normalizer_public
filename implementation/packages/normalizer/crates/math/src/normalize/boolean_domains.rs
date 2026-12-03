@@ -329,6 +329,74 @@ fn boolean_result(
     Some(result)
 }
 
+// Recover an AND/OR formula from a complete monotone Boolean CASE.
+fn monotone_formula(value: &Expr) -> Option<Expr> {
+    if value.as_bool().is_some()
+        || matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter {name, primitive_type})
+            if primitive_type == "boolean" && is_input(name))
+    {
+        return Some(value.clone());
+    }
+    let (op, left, right) = if let Some((op @ (Op::And | Op::Or), left, right)) = value.as_binop() {
+        (op, left, right)
+    } else {
+        let (arms, fallback) = value.as_total_case_when()?;
+        let (guard, selected) = arms.first().filter(|_| arms.len() == 1)?;
+        if fallback.as_bool() == Some(false) {
+            (Op::And, guard, selected)
+        } else {
+            (selected.as_bool() == Some(true)).then_some((Op::Or, guard, fallback))?
+        }
+    };
+    Some(b::binop_public(op, monotone_formula(left)?, monotone_formula(right)?))
+}
+
+// A read-once monotone formula needs one leaf for every essential input.
+// Any equally small expression is read-once, and a non-monotone gate
+// over disjoint essential inputs would make it non-monotone. Its AND/OR
+// decomposition is unique up to associativity and commutativity.
+fn read_once(value: &Expr) -> bool {
+    match value.as_binop() {
+        Some((Op::And | Op::Or, left, right)) => {
+            left.vars().is_disjoint(right.vars()) && read_once(left) && read_once(right)
+        }
+        _ => value.as_bool().is_some() || value.as_sym_var().is_some(),
+    }
+}
+
+// Independent conjunction factors share no assignment variables. Solve
+// each connected factor separately before sorting and rebuilding the AND.
+fn canonical_monotone_result(value: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
+    use super::logical_chain::{flatten_and, rebuild_and};
+    let formula = monotone_formula(value)?;
+    if read_once(&formula) {
+        return Some(crate::normalize_with(formula, ctx));
+    }
+    let mut components: Vec<Expr> = Vec::new();
+    for term in flatten_and(&formula) {
+        let mut connected = vec![term.clone()];
+        components.retain(|component| {
+            if component.vars().is_disjoint(term.vars()) {
+                true
+            } else {
+                connected.push(component.clone());
+                false
+            }
+        });
+        components.push(rebuild_and(&connected));
+    }
+    if components.len() < 2 {
+        return None;
+    }
+    for component in &mut components {
+        if !read_once(component) {
+            *component = canonical_closed_guard(component)?;
+        }
+    }
+    let formula = rebuild_and(&components);
+    Some(crate::normalize_with(formula, ctx))
+}
+
 pub(super) fn simplify_boolean_result(
     expr: &Expr,
     ctx: &dyn SortContext,
@@ -336,6 +404,22 @@ pub(super) fn simplify_boolean_result(
     scope: Option<&dyn SortContext>,
 ) -> Option<Expr> {
     expr.as_total_case_when()?;
+    if parent.is_none_or(|domain| domain.as_bool() == Some(true)) {
+        if let Some(value) = canonical_monotone_result(expr, ctx) {
+            return Some(value);
+        }
+        // A normalized guard may already imply the selected Boolean value.
+        // Keep that entire guard when its false arm is the only other result.
+        if let Some(([(guard, selected)], fallback)) = expr.as_total_case_when() {
+            if fallback.as_bool() == Some(false)
+                && is_closed_boolean_in_scope(guard, scope)
+                && is_closed_boolean_in_scope(selected, scope)
+                && b::path_implies(guard, selected)
+            {
+                return Some(guard.clone());
+            }
+        }
+    }
     let mut names = BTreeSet::new();
     boolean_result(
         expr,

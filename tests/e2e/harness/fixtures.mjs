@@ -83,9 +83,9 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId, pa
     keys.push('capacityDetail');
   }
   if (Object.hasOwn(fixture, 'candidateBudget')) {
-    assert.ok(profile === 'math-candidate-exhaustion' ||
+    assert.ok(['math-candidate-exhaustion', 'math-candidate-fallback'].includes(profile) ||
       fixture.capacityDetail === 'normalization candidate_nodes budget exhausted',
-      file + ': candidateBudget requires a candidate exhaustion check');
+      file + ': candidateBudget requires a candidate budget check');
     assert.ok(Number.isSafeInteger(fixture.candidateBudget) && fixture.candidateBudget >= 0,
       file + ': candidateBudget must be a nonnegative integer');
     keys.push('candidateBudget');

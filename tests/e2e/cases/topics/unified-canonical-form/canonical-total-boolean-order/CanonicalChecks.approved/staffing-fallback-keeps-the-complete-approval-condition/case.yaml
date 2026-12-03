@@ -1,6 +1,7 @@
 intent: "每对候补都要至少到一人，三名组长还要至少到两人；两个等价的组长条件可以合并，但不能省掉这个门槛或任何一对候补的覆盖条件。"
 entry: src/CanonicalChecks.java#CanonicalChecks.approved
-profile: math-path-proof
+profile: math-candidate-fallback
+candidateBudget: 32768
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}
@@ -55,6 +56,4 @@ expected:
     AND (a12 OR z12)
     AND (a13 OR z13)
     AND (a14 OR z14)
-    AND (leadA OR leadB)
-    AND (leadA OR leadC)
-    AND (leadB OR leadC)
+    AND leadA == (leadA == leadB OR leadA == leadC)
