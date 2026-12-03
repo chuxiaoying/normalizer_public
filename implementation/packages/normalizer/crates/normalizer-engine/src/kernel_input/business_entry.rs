@@ -108,8 +108,9 @@ impl EntryContext {
             return None;
         }
         let fields = &self.environment.get(root)?.fields;
-        fields.values().any(|field| matches!(field, Field::Record(_)))
-            .then_some(fields)
+        (fields.values().any(|field| matches!(field, Field::Record(_)))
+            || (!fields.is_empty() && self.nominal_fields(&self.returns).is_some()))
+        .then_some(fields)
     }
 
     pub(super) fn nominal_fields(&self, nominal: &str) -> Option<&BTreeMap<String, String>> {

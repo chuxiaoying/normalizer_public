@@ -6,6 +6,8 @@ use super::*;
 use normalizer_feedback::Invariant as _;
 use normalizer_ir::carrier::Field;
 
+const INLINE_STATE_RECORD: &str = "<inline-state-record>";
+
 #[derive(Clone)]
 enum Origin {
     Parameter {
@@ -313,7 +315,7 @@ impl Engine<'_> {
             layout.insert(field.clone(), AdmittedConstant { ty, value });
         }
         let origin = Origin::State { binding, path, nullable: false };
-        self.source_objects.objects.insert(id, ("<inline-state-record>".into(), origin));
+        self.source_objects.objects.insert(id, (INLINE_STATE_RECORD.into(), origin));
         self.local_object_layouts.insert(id, layout);
     }
 
@@ -829,11 +831,7 @@ impl Engine<'_> {
         Ok(())
     }
 
-    pub(super) fn snapshot_executable_result(
-        &mut self,
-        value: &Value,
-        fields: &[String],
-    ) -> Result<Option<Vec<(String, Expr)>>> {
+    pub(super) fn snapshot_executable_result(&mut self, value: &Value) -> Result<Option<Vec<(String, Expr)>>> {
         let terminal = self
             .realtime_completion
             .replace_continue(realtime_state::Completion::Return(value.scalar()?))
@@ -848,6 +846,28 @@ impl Engine<'_> {
                 )?);
             }
         }
+        // A read-only result can retain the identity of the acquired state
+        // record. Synthesizing its fields would change the public value.
+        if !references.is_empty() && self.realtime_effects.events().is_empty() {
+            let states = references
+                .iter()
+                .map(|(_, reference)| {
+                    let id = reference.as_heap_ref()?;
+                    let (owner, origin) = self.source_objects.objects.get(&id)?;
+                    match origin {
+                        Origin::State { binding, path, nullable: false } if owner == INLINE_STATE_RECORD => {
+                            Some((id, (*binding, path.clone())))
+                        }
+                        _ => None,
+                    }
+                })
+                .collect::<Option<Vec<_>>>();
+            if let Some(states) = states {
+                self.source_objects.compared_states.extend(states);
+                return Ok(None);
+            }
+        }
+        let fields = self.entry_context.executable_return_layout()?;
         if references.is_empty() {
             return Ok(None);
         }

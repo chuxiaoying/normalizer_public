@@ -41,7 +41,7 @@ function compileProjection(projection) {
       }
       type = type[name];
     }
-    if (typeof type === 'object') return { statePath };
+    if (typeof type === 'object') return { statePath, fields: type };
     if (!reads.has(key)) {
       reads.add(key);
       retainStateField(environment, root, path, state.source, type);
@@ -133,25 +133,32 @@ function compileProjection(projection) {
     bindings.set(local.name, { type, name, body });
   }
   const returned = compile(projection.expression);
-  if (!returned.type || !Object.hasOwn(carriers, returned.type)) {
+  let record;
+  let value = returned.body;
+  if (returned.statePath) {
+    record = projection.recordResult();
+    const [root, ...path] = returned.statePath;
+    retainStateField(environment, root, path, projection.states.get(root).source, returned.fields);
+    value = {op: 'source.state_value', path: returned.statePath};
+  } else if (!returned.type || !Object.hasOwn(carriers, returned.type)) {
     throw new Error('SCENARIO_MODULE_INPUT: projection result requires a supported scalar value');
   }
+  const returns = record ? 'ref?' : carriers[returned.type];
   const body = steps.length
-    ? { op: 'action', returns: carriers[returned.type], steps: [...steps, { op: 'return', value: returned.body }] }
-    : returned.body;
-  return { type: returned.type, body, environment };
+    ? { op: 'action', returns, steps: [...steps, { op: 'return', value }] }
+    : value;
+  return { type: record?.name ?? returned.type, types: record?.types, returns, body, environment };
 }
 
 function projectionContract(modulePath, moduleText, name) {
   const projection = readModuleProjection(modulePath, moduleText, name);
-  const { type, body, environment } = compileProjection(projection);
-  const returns = carriers[type];
+  const { type, types, returns, body, environment } = compileProjection(projection);
   const entry = 'run';
   const project = {
     schema: 'normalizer.kernel-input/1',
     entries: [entry],
     entry_contexts: { [entry]: {
-      function: projection.function, returns: type, parameters: {}, environment, dense_state_numbers: true,
+      function: projection.function, returns: type, parameters: {}, types, environment, dense_state_numbers: true,
     } },
     functions: { run: {
       params: [], returns,

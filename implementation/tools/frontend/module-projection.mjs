@@ -126,12 +126,13 @@ export function normalizerMarkers(node, reject = fail) {
   return markers;
 }
 
-// Retain one already checked leaf in the state observations handed to the kernel.
+// Retain an already checked field or whole record in the state observations.
 export function retainStateField(environment, root, path, source, type) {
   environment[root] ??= {kind: 'state', source, fields: Object.create(null)};
   let observed = environment[root].fields;
   for (const name of path.slice(0, -1)) observed = observed[name] ??= Object.create(null);
-  observed[path.at(-1)] = type;
+  if (path.length) observed[path.at(-1)] = type;
+  else Object.assign(observed, type);
 }
 
 const primitiveLiterals = new Set([ts.SyntaxKind.NumericLiteral, ts.SyntaxKind.StringLiteral,
@@ -141,6 +142,54 @@ const primitiveLiterals = new Set([ts.SyntaxKind.NumericLiteral, ts.SyntaxKind.S
 function unusedPrimitive(declaration, sf) {
   return ts.isIdentifier(declaration.name) && primitiveLiterals.has(declaration.initializer?.kind)
     && unreferencedName(declaration.name, sf);
+}
+
+function projectionRecordResult(type, checker, location) {
+  const types = Object.create(null);
+  const declaredTypes = new Map();
+  const source = location.getSourceFile();
+  const identifier = name => ts.isIdentifierText(name, ts.ScriptTarget.ES2022);
+
+  function fieldType(field) {
+    if (isNullableTextType(field)) return 'text?';
+    const alternatives = field.isUnion() ? field.types : [field];
+    for (const [flag, domain] of [[ts.TypeFlags.NumberLike, 'number'],
+      [ts.TypeFlags.BooleanLike, 'bool'], [ts.TypeFlags.StringLike, 'text']]) {
+      if (alternatives.every(member => member.flags & flag)) return domain;
+    }
+    return recordType(field);
+  }
+
+  function recordType(record) {
+    const symbol = record.aliasSymbol ?? record.getSymbol();
+    const name = symbol?.name;
+    const properties = checker.getPropertiesOfType(record);
+    if (!(record.flags & ts.TypeFlags.Object) || !name || !identifier(name)
+        || !symbol.declarations?.every(part => part.getSourceFile() === source
+          && (ts.isTypeAliasDeclaration(part) || ts.isInterfaceDeclaration(part)))
+        || checker.getIndexInfosOfType(record).length || !properties.length) {
+      fail('projection record result requires a named, closed record type in the prepared module');
+    }
+    if (declaredTypes.has(name)) {
+      if (declaredTypes.get(name) !== record) fail('projection record type has multiple layouts: ' + name);
+      return name;
+    }
+    declaredTypes.set(name, record);
+    const fields = Object.create(null);
+    types[name] = {fields};
+    for (const property of properties) {
+      const field = property.getName();
+      if (property.flags & ts.SymbolFlags.Optional || !identifier(field)
+          || !property.declarations?.every(ts.isPropertySignature)) {
+        fail('projection record result requires plain, present fields');
+      }
+      fields[field] = fieldType(checker.getTypeOfSymbolAtLocation(property, location));
+    }
+    return name;
+  }
+
+  const name = recordType(type);
+  return {name, types};
 }
 
 export function readModuleProjection(modulePath, source, entryName) {
@@ -224,5 +273,7 @@ export function readModuleProjection(modulePath, source, entryName) {
   }
   return { function: `${modulePath}#${entryName}`, prop, states, locals,
     excerpt: sf.text.slice(fn.getStart(sf), fn.body.getStart(sf)).trimEnd(),
+    recordResult: () => projectionRecordResult(checker.getTypeAtLocation(fn.type ?? returned.expression),
+      checker, returned.expression),
     expression: lowerExpression(returned.expression, sf, lowerLiteralKey) };
 }

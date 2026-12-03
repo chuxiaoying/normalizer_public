@@ -393,7 +393,7 @@ impl Loaded {
         let value = engine.execute_ir_body(name, function, args, b::lit_bool(true))?;
         engine.emit_stage_profile("entry_execute", started, "completed_entry_execute");
         let record = if signature.returns == Ty::Ref {
-            engine.snapshot_executable_result(&value, context.executable_return_layout()?)?
+            engine.snapshot_executable_result(&value)?
         } else {
             None
         };
