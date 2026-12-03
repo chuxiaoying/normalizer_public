@@ -45,11 +45,20 @@ pub(super) struct SourceObjects {
     entry_receiver: Option<i64>,
     borrowed_fields: BTreeMap<(i64, String), i64>,
     executable_reference_fields: BTreeMap<(i64, String), (String, bool)>,
+    parameter_record_writes: BTreeMap<i64, Expr>,
     pub(super) state_bindings: BTreeMap<u64, String>,
     pub(super) compared_parameters: BTreeMap<i64, String>,
     pub(super) compared_states: BTreeMap<i64, (u64, Vec<String>)>,
 }
 impl SourceObjects {
+    pub(super) fn parameter_record_was_written(&self, identity: i64, path: &Expr) -> bool {
+        self.parameter_record_writes
+            .get(&identity)
+            .is_some_and(|guard| {
+                math::normalize(b::and(guard.clone(), path.clone())).as_bool() != Some(false)
+            })
+    }
+
     pub(super) fn allocation_owner(&self, reference: &Expr) -> Option<&str> {
         let (owner, origin) = self.objects.get(&reference.as_heap_ref()?)?;
         matches!(origin, Origin::Allocation).then_some(owner.as_str())
@@ -342,6 +351,60 @@ impl Engine<'_> {
                 self.source_objects.compared_states.insert(id, (binding, path.to_vec()));
             }
             None => return Err(fail("a state record write needs a reference from declared input or state")),
+        }
+        Ok(())
+    }
+
+    pub(super) fn observe_parameter_record_write(
+        &mut self,
+        guard: Expr,
+        root: &str,
+        field: &str,
+        value: Expr,
+    ) -> Result<()> {
+        let nominal = self
+            .entry_context
+            .source_parameter_field_type(root, field)
+            .ok_or_else(|| fail("record write needs a declared parameter field"))?
+            .trim_end_matches('?');
+        let fields = self
+            .entry_context
+            .nominal_fields(nominal)
+            .ok_or_else(|| fail("record write needs a declared record layout"))?;
+        for (active, reference) in self.local_object_choices(Value::Term(Ty::Ref, value), guard)? {
+            need(
+                self.source_objects.allocation_owner(&reference) == Some(nominal),
+                "record write needs a fresh object with the declared parameter field type",
+            )?;
+            let mut snapshot = Vec::with_capacity(fields.len());
+            for (name, domain) in fields {
+                need(
+                    matches!(domain.as_str(), "number" | "bool" | "text" | "text?"),
+                    "record write needs a layout of observable scalar fields",
+                )?;
+                let value = self
+                    .read_guarded_source_scalar(&reference, name, &active)?
+                    .scalar()?;
+                need(
+                    domain != "text" || !value.is_null(),
+                    "record write needs initialized text fields",
+                )?;
+                snapshot.push((name.clone(), value));
+            }
+            let id = reference
+                .as_heap_ref()
+                .expect_invariant("an acquired record has a reference");
+            let write = self.source_objects.parameter_record_writes.entry(id);
+            write
+                .and_modify(|earlier| {
+                    *earlier = math::normalize(b::or(earlier.clone(), active.clone()));
+                })
+                .or_insert_with(|| active.clone());
+            self.realtime_effects.write_parameter_record(
+                active,
+                format!("{root}.{field}"),
+                snapshot,
+            );
         }
         Ok(())
     }

@@ -865,6 +865,10 @@ pub(crate) enum EffectOperation {
         target: FieldWriteTarget,
         value: Expr,
     },
+    ParameterRecordWrite {
+        target: String,
+        fields: Vec<String>,
+    },
     ArrayWrite {
         root: String,
         index: i64,
@@ -888,6 +892,7 @@ impl EffectEvent {
             | EffectOperation::ArrayWrite { value, .. } => std::slice::from_ref(value),
             EffectOperation::Port { .. }
             | EffectOperation::Sql { .. }
+            | EffectOperation::ParameterRecordWrite { .. }
             | EffectOperation::Acquire { .. } => &self.args,
         }
     }
@@ -989,6 +994,22 @@ impl EffectSequence {
         self.write_field(guard, FieldWriteTarget::Parameter(target), value);
     }
 
+    pub(super) fn write_parameter_record(
+        &mut self,
+        guard: Expr,
+        target: String,
+        snapshot: Vec<(String, Expr)>,
+    ) {
+        let (fields, args) = snapshot.into_iter().unzip();
+        self.push_live(EffectEvent {
+            sequence: self.events.len(),
+            operation: EffectOperation::ParameterRecordWrite { target, fields },
+            guard,
+            args,
+            callsite: String::new(),
+        });
+    }
+
     fn write_field(&mut self, guard: Expr, target: FieldWriteTarget, value: Expr) {
         self.push_live(EffectEvent {
             sequence: self.events.len(),
@@ -1074,7 +1095,9 @@ impl EffectSequence {
                 EffectOperation::Port { receipt, .. } | EffectOperation::Sql { receipt, .. } => {
                     Some((receipt.binding_id(), true))
                 }
-                EffectOperation::StateWrite { .. } | EffectOperation::ArrayWrite { .. } => None,
+                EffectOperation::StateWrite { .. }
+                | EffectOperation::ParameterRecordWrite { .. }
+                | EffectOperation::ArrayWrite { .. } => None,
             })
             .enumerate()
             .map(|(slot, (id, receipt))| {

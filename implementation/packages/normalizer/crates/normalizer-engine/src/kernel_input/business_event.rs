@@ -540,6 +540,24 @@ pub(super) fn observations(
                 };
                 ("write", json!({"target":target,"value":value}))
             }
+            EffectOperation::ParameterRecordWrite { target, fields, .. } => {
+                let target = entry
+                    .source_parameter_path(target)
+                    .ok_or_else(|| fail("record write needs a declared parameter path"))?;
+                let named = fields
+                    .iter()
+                    .cloned()
+                    .zip(event.arguments().iter().cloned())
+                    .collect::<Vec<_>>();
+                let value = ctx.with_business_evaluation_guard(&event.guard, |ctx| {
+                    crate::formatting::sql::business_value::format_record(
+                        &b::array_lit(event.arguments().to_vec()),
+                        &named,
+                        ctx,
+                    )
+                });
+                ("write", json!({"target":target,"value":value}))
+            }
             EffectOperation::ArrayWrite { root, index, value } => {
                 (need(
                     arrays.contains(root),

@@ -1710,6 +1710,11 @@ impl Engine<'_> {
                     let runtime_type = value.ty();
                     let value = value.scalar()?;
                     for (guard, reference) in self.executable_object_accesses(object, path)? {
+                        let id = reference.as_heap_ref().unwrap_invariant();
+                        need(
+                            !self.source_objects.parameter_record_was_written(id, &guard),
+                            "mutating a record already written to a parameter needs an alias observation contract",
+                        )?;
                         if self.source_objects.is_entry_receiver(&reference) {
                             let context = self.entry_context;
                             let (expected, _) = adapter_state_domain(
@@ -1735,16 +1740,13 @@ impl Engine<'_> {
                             );
                             continue;
                         }
-                        // A local graph may contain borrowed identities, but
-                        // changing a borrowed object's reference field requires
-                        // a separate public observation contract.
                         if runtime_type == Ty::Ref {
                             need(
-                                self.source_objects.allocation_owner(&reference).is_some(),
-                                "reference field writes require an invocation-local receiver",
+                                self.source_objects.allocation_owner(&reference).is_some()
+                                    || self.source_objects.borrowed_parameter(&reference).is_some(),
+                                "reference field writes require a local receiver or a declared parameter field",
                             )?;
                         }
-                        let id = reference.as_heap_ref().unwrap_invariant();
                         let layout = self
                             .local_object_layouts
                             .get(&id)
@@ -1761,11 +1763,20 @@ impl Engine<'_> {
                         );
                         if let Some((_, root)) = self.source_objects.borrowed_parameter(&reference)
                         {
-                            self.realtime_effects.write_parameter_field(
-                                guard.clone(),
-                                format!("{root}.{field}"),
-                                value.clone(),
-                            );
+                            if runtime_type == Ty::Ref {
+                                self.observe_parameter_record_write(
+                                    guard.clone(),
+                                    &root.to_owned(),
+                                    field,
+                                    value.clone(),
+                                )?;
+                            } else {
+                                self.realtime_effects.write_parameter_field(
+                                    guard.clone(),
+                                    format!("{root}.{field}"),
+                                    value.clone(),
+                                );
+                            }
                         }
                         if let Some(fields) =
                             self.source_objects.borrowed_state_field(&reference, field)
