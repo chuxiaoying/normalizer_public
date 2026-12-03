@@ -1,0 +1,32 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs
+  s_85b97adf1e602f::t_a03aee28053931 217,221,230,232-239,306-307,317,326-333,335
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_85b97adf1e602f::t_8664c5bf739068 129-133
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_8664c5bf739068 477-479,496-507,510-511,1702,1704,1784-1785
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_8664c5bf739068 895-896,905
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs
+  s_85b97adf1e602f::t_8664c5bf739068 286-300,303-317
+  s_85b97adf1e602f::t_91589958bf5619 301-302
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_b02f6825a61a06 143-178
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/receiver-alias-cannot-replace-the-declared-record-state-root/case.yaml
+  s_85b97adf1e602f::t_2f14e4e31056c3 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "186be9f33c02e4508b1e0eaf6293923797565266",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
