@@ -1,0 +1,458 @@
+implementation/packages/normalizer/crates/math/src/domains/relation/mod.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 94-101,108,158,169,220
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_values.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 10
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/point-above-step/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 15-16
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 56,95,120,529-549,557-560
+implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 661,718-721,724,924,1301,1338
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-plain-void-entry-observes-its-port-only-after-the-early-return/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-16
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/sibling-fields-of-the-same-source-type-keep-distinct-receipt-paths/src/ExternalTypeDemo.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-10
+tests/e2e/cases/topics/number-domain/number-division-zero/Ratio.unchecked/a-decimal-addend-and-an-integer-quotient-use-the-same-order/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-9
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/an-abrupt-first-argument-prevents-the-later-conversion-and-the-port-call/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-17
+tests/e2e/cases/topics/number-domain/number-division-zero/Ratio.unchecked/a-decimal-addend-and-an-integer-quotient-use-the-same-order/src/Ratio.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 198-204,206-207,268,285,287,296-297,309,347-350,354,451,1032,1057-1073,1075-1076,1079-1080,1084-1089,1197,1228-1230,1233-1238,1272,1297,1314,1330-1339
+  s_bf25257a817dfa::t_5c95db04c75a9b 104,1340
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/equivalent-registration-signatures-preserve-the-same-declared-failure/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-28
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 191
+implementation/packages/normalizer/crates/math/src/normalize/relation.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 29-51,123-130
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/sorting-inner-net-quantities-keeps-the-exact-sum/src/NestedValues.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-8
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/arrow-switch-discarded-expression-still-executes-call/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 3
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-plain-void-entry-observes-its-port-only-after-the-early-return/src/handler.ts
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/table-and-sequence-keep-distinct-bindings-even-when-the-row-alias-matches/src/Namesake.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-19
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/failed-array-acquisition-prevents-the-enhanced-loop-body/src/SmallLoop.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-11
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_external_binding.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 60,155-178
+  s_bf25257a817dfa::t_7e2ce819ba581f 179
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/visible-getter-can-add-one-to-the-received-score/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 17
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/a-bound-inner-quantity-is-not-a-boolean-filter/src/NestedValues.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-8
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/aliased-receiver-writes-the-same-decimal-state/src/Counter.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-9
+tests/e2e/cases/topics/number-domain/number-division-zero/Ratio.unchecked/a-direct-quotient-comparison-keeps-the-symbolic-zero-divisor/src/Ratio.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Recursive.finiteDown/the-first-matching-price-applies-to-every-later-period/src/Recursive.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-12
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/an-undispatched-callback-does-not-evaluate-its-host-return/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-11
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/each-implementation-snapshots-its-own-quantity-field/src/Dispatch.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-26
+tests/e2e/cases/topics/state-and-aliasing/state-nested-alias/Beans.ENTRY.read/a-zero-factor-keeps-the-null-receiver-completion/src/Alias.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-15
+tests/e2e/cases/topics/number-domain/number-division-zero/Ratio.unchecked/integer-quotient-stays-whole-before-adding-a-decimal/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 9
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/registration-snapshots-the-callback-result-before-the-scalar-port-call/src/handler.ts
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-16
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/first-item-break-does-not-scan-the-rest-of-a-large-array/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/enhanced-loop-observes-a-later-slot-write-before-breaking/src/SmallLoop.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-13
+implementation/packages/normalizer/crates/normalizer-ir/src/executable.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 126
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/each-implementation-snapshots-its-own-quantity-field/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-19
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/declared-decimal-request-transmits-the-exact-fraction/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-9
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/point-out-of-range/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 15-16
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Recursive.finiteDown/the-first-matching-price-applies-to-every-later-period/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-9
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/write-nonempty-status-from-distinct-accounts/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-29
+implementation/tools/frontend/module-projection.mjs
+  s_bf25257a817dfa::t_e9bc6d0fb6ed77 25-33
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 14-24,34-49
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 27-78,396-405,470,543-545,670-677,729,797-798,835,1181,1183,1186-1188,1196-1203,1325-1326,1328,1360,1663
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/failed-downcast-cannot-complete-the-startup-setter/src/Counter.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-13
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/failed-date-lookup-keeps-the-requested-calendar-day-as-fallback/src/ExternalTypeDemo.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-14
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/an-acquired-false-slot-preserves-the-default-for-absence/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-9
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/an-acquired-false-slot-preserves-the-default-for-absence/src/receipt.ts
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-11
+implementation/packages/normalizer/crates/simulator-parser/src/ast.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 690-691
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/ordered-defaults-read-the-saved-text-and-preserve-the-outer-boolean/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-20
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_ports.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 9,26,28-29
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/registration-branches-preserve-the-opposite-audit-and-notification-domains/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-22
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/identical-registration-signatures-disagree-on-the-possible-failure/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 6,150,397,413-455,596,599-601,616-627,699,708-713,716,722,724,767,771,800-809,812-814,819,823,835,869,874-876,977,982,1102-1104,1133,1205,1212-1214,1334,1340,1375,1385-1386,1504,1511,1516-1517,1577-1581,1586-1593,1601-1602,1623-1625
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/an-exact-decimal-parameter-and-receipt-preserve-the-declared-value/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-9
+tests/e2e/cases/topics/number-domain/number-business-unbounded/Balance.addFee/an-extreme-binary-exponent-exceeds-the-double-range/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/enhanced-loop-observes-a-later-slot-write-before-breaking/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+implementation/packages/normalizer/crates/math/src/primitive_enum.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 16-18,33
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 23-42,307-309,311-313,315-317,323-327,330-334,336-337,341-395
+tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/empty-relation-after-false-or-null-comparison/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1,3-10
+tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/false-or-does-not-coerce-a-nullable-comparison/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1,3-10
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/failed-date-lookup-keeps-the-requested-calendar-day-as-fallback/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-13
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/first-item-break-does-not-scan-the-rest-of-a-large-array/src/SmallLoop.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-11
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 260,266,276,296,306,313,415,738,747,802,811-816,820-821,837-841,1024,2048-2049,2229-2230,2232,2451,2463
+  s_bf25257a817dfa::t_e9bc6d0fb6ed77 762,1308
+  s_bf25257a817dfa::t_bd43e460d861ee 253-259,261-265,267-275,277-283,286-295,297-305,307-312
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/counting-other-rows-does-not-prove-the-first-position/src/DueDateService.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-14
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-parameterized-operation-does-not-declare-a-request-component/src/Dispatch.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-19
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/submitted-rows-cannot-stand-for-a-namesake-union-table/src/BillReport.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-20
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 726-730,1358-1360
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/boolean-cannot-initialize-numeric-entry-state-through-a-startup-setter/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/boolean-cannot-initialize-numeric-entry-state-through-a-startup-setter/src/Counter.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-12
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/scoped_relation.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 34,42-44
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/null-receiver-cannot-complete-the-startup-setter/src/Counter.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-12
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/a-short-slot-cannot-implicitly-narrow-a-variable-int/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/coverage23-port-record-field-name-boundary/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1,3-32
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/an-inaccessible-empty-constructor-cannot-bind-the-port/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-presence-guard-allows-the-borrowed-request/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-26
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-null-record-cannot-be-snapshotted/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-8
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-dispatched-argument-reads-the-callbacks-lexical-cell/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-23
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 4,41-73,1029,1775,1784-1787,1789-1827,2120,2130-2162,2165-2172,2176,2179,2228-2230,2232-2233,2249,2459,2509-2514,2685,2695,2697,3003-3005,3007-3008,3013,3321-3330
+  s_bf25257a817dfa::t_e9bc6d0fb6ed77 726-748,2702,3002,3006
+  s_bf25257a817dfa::t_5157eab77aff13 1026-1028,1034,2677-2684,2686-2694,2696,2698-2701
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/a-null-array-fails-before-its-first-enhanced-loop-item/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-11
+implementation/packages/normalizer/crates/java-frontend/src/admission/source_ports.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 49-50,54-60,96-98,101-102,104,108-123,128,142-143
+tests/e2e/cases/topics/number-domain/number-business-unbounded/Balance.addFee/an-extreme-negative-exponent-rounds-a-nonzero-double-to-zero/src/Balance.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-5
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/unused-entry-binding-still-evaluates-its-host-conversion/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-4
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/registration-branches-preserve-the-opposite-audit-and-notification-domains/src/handler.ts
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-14
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-null-record-cannot-be-snapshotted/src/Dispatch.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-26
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/startup-setter-binds-a-helper-with-a-visible-empty-constructor/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-9
+implementation/tools/frontend/module-listener.mjs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 5-7,15-19,23-28,36,38,40,59-60,62,64-79,82-84,87,89,107-108,136-138,145,165-228,232-237,239,242,274-280,286-302,304-310,312,314,321,324,326,329,331-332,334,337-338,343-344,359,361-362,366-382,384,388,403-414,416,420
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 169-196,200,208,211,258-273,280,283-284,292-293,349,474,478-480,484-486,488,494,584-589,670-671,682,751-760,765-766,777-803,887,893,898,905,948,958,961,973,1018,1241,1587-1593
+implementation/packages/normalizer/crates/java-frontend/src/admission/external_polling.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 3-5,14,34-35,37-40,55,57-60,65,72-77,80-83,87-123,125,128,134,145
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 6,10,15-20,25-28,35-36,38-43,49-58,62-64,71,73-144
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 117-128,142,152,190,193-199,235,254,312,332-339,348,379,384,389,400
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/a-matrix-helper-uses-the-argument-despite-a-namesake-input/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-14
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/a-required-recursive-value-cannot-describe-a-finite-port-receipt/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/startup-setter-binds-a-helper-with-a-visible-empty-constructor/src/InstanceEntry.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-14
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/a-zero-trip-body-still-requires-a-legal-assignment/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/a-reassigned-parameter-remains-the-switch-update-slot/src/SwitchMode.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-9
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-marker-interface-does-not-declare-request-components/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-4
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_receiver_state.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 38
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/enhanced-loop-cannot-narrow-an-int-element-to-byte/src/SmallLoop.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-8
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/failed-array-acquisition-prevents-the-enhanced-loop-body/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+tests/e2e/cases/topics/objects-and-types/java-closed-lambda/Quote.run/plain-null-receiver-does-not-admit-a-boolean-number-argument/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 6-8
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/zero-total-does-not-prove-an-empty-first-position/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-16
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_bf25257a817dfa::t_e9bc6d0fb6ed77 412,417-418,421-422
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 28-31,46,65,75,261-278,300-305,311,366,393-404,433,436-437,444-446,448,450-451,511,1193,1291,1362,1428-1429,1469-1476
+  s_bf25257a817dfa::t_58ac4be7148ebd 5,413-416,419-420,423,425,1477
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/a-nullable-marker-cannot-make-a-primitive-receipt-nullable/src/RiskService.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-13
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/write-nonempty-status-from-distinct-accounts/src/BillReport.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-15
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/registration-snapshots-the-callback-result-before-the-scalar-port-call/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-20
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/matching-endpoint-subscripts-do-not-prove-the-interior-slot/src/SlotService.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-8
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/one-immutable-implementation-cannot-certify-a-mutable-peer/src/Dispatch.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-26
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/submitted-rows-cannot-stand-for-a-namesake-union-table/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-8
+tests/e2e/cases/topics/number-domain/number-business-unbounded/Balance.addFee/nonzero-significand-with-an-exponent-beyond-the-carrier-is-rejected/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_entry_validation.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 188
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-presence-guard-allows-the-borrowed-request/src/Dispatch.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-26
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/a-null-array-fails-before-its-first-enhanced-loop-item/src/SmallLoop.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-10
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/identical-registration-signatures-disagree-on-the-possible-failure/src/handler.ts
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-20
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 404,409-414,786,788,832,834,838,958-960
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/an-unused-computed-view-does-not-change-the-acquired-request/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-18
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/constructor-parameter-cannot-narrow-into-short-entry-state/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/a-zero-trip-body-still-requires-a-legal-assignment/src/LoopOnce.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-9
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/an-abrupt-first-argument-prevents-the-later-conversion-and-the-port-call/src/handler.ts
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-8
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/non-array-foreach/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 5,7-8
+tests/e2e/cases/topics/number-domain/number-division-zero/Ratio.unchecked/a-direct-quotient-comparison-keeps-the-symbolic-zero-divisor/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-13
+tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/a-continued-path-reads-the-previous-count/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-15
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/a-conditional-array-read-keeps-the-long-component-even-with-a-null-arm/src/CanonicalArray.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 58-61
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 227-241,434-437,499,857-858,884-889,1213-1217,1232-1237,1249,1280-1281,1328-1330,1407-1414
+implementation/packages/normalizer/crates/math/src/normalize/integer_ranges.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 152
+implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 43,53,535-538,540-543,545,552
+implementation/packages/normalizer/crates/math/src/expr.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 632-633
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 5,42,88,96,101,120,156,158-159,167,205,304,313,443,484-487,524
+tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/a-continued-path-reads-the-previous-count/src/NullMemoService.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-25
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/equivalent-registration-signatures-preserve-the-same-declared-failure/src/handler.ts
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-20
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 52,63
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/matching-endpoint-subscripts-do-not-prove-the-interior-slot/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-dispatched-argument-reads-the-callbacks-lexical-cell/src/handler.ts
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-12
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/failed-downcast-cannot-complete-the-startup-setter/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 299-300,868-915
+  s_bf25257a817dfa::t_be21b2390a7cc3 916-917
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/a-conditional-array-read-keeps-the-long-component-even-with-a-null-arm/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+tests/e2e/cases/topics/number-domain/number-business-unbounded/Balance.addFee/an-extreme-negative-exponent-rounds-a-nonzero-double-to-zero/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 324-419,421-452,454,456-460,462-484,486-534,536-566,568-591,607-618,832-878,984-1011,1170-1196,1966-2038,2040-2065,2067-2086,2088-2105,2107-2123,2125-2139,2141-2159,2161-2172
+  s_bf25257a817dfa::t_e9bc6d0fb6ed77 322-323,420,453,455,461,485,535,567
+  s_bf25257a817dfa::t_d897bc469b5b51 2039,2066,2087,2106,2124,2140,2160
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 98,106-126,200-209,688,693,891,967-972,1192-1193,1197,1458-1467,1592-1604,1868,2142-2149,2152,2161-2166,2387-2391
+  s_bf25257a817dfa::t_6a3c1e89c28d4e 210-211,686-687,689-691,694,696-697
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/one-writable-field-prevents-an-immutable-request-snapshot/src/Dispatch.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-32
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/a-bound-inner-quantity-is-not-a-boolean-filter/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/counting-other-rows-does-not-prove-the-first-position/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-20
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/decimal-state-write-keeps-the-acquired-fraction/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-13
+tests/e2e/cases/topics/number-domain/number-business-unbounded/Balance.addFee/an-extreme-binary-exponent-exceeds-the-double-range/src/Balance.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-5
+implementation/packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 2-3,11,27-38,41,48,50,88,91-92,95,102,106-109,112-117,119-132,138
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/uninvoked-callback-leaves-its-default-host-conversion-unevaluated/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-15
+implementation/packages/normalizer/crates/math/src/builder.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 248
+implementation/packages/normalizer/crates/math/src/canonical_order.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 7,261-278,454,818-831,1171-1173
+  s_bf25257a817dfa::t_18edf74d46caec 1174
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/a-visible-receipt-method-adds-the-promotional-bonus-on-success/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 17
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/an-unused-computed-view-does-not-change-the-acquired-request/src/Dispatch.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-25
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/zero-and-negative-fractions-keep-their-truth-in-slots-and-fields/src/receipt.ts
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-11
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/a-short-slot-cannot-implicitly-narrow-a-variable-int/src/CanonicalArray.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/a-nullable-marker-cannot-make-a-primitive-receipt-nullable/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/a-required-recursive-value-cannot-describe-a-finite-port-receipt/src/ExternalTypeDemo.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-9
+implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 27
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/declared-decimal-request-transmits-the-exact-fraction/src/ExternalTypeDemo.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-13
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/sibling-fields-of-the-same-source-type-keep-distinct-receipt-paths/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-12
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/aliased-receiver-writes-the-same-decimal-state/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-13
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-reached-default-requires-the-host-conversion-at-invocation/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-4
+implementation/packages/normalizer/crates/normalizer-ir/src/local/relation.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 109,173-182,186,510,549-550,560
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/an-exact-decimal-parameter-and-receipt-preserve-the-declared-value/src/ExternalTypeDemo.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-14
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/the-fallback-call-cannot-throw-on-the-priority-path/src/Shipping.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-9
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/enhanced-loop-cannot-narrow-an-int-element-to-byte/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/null-receiver-cannot-complete-the-startup-setter/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+implementation/packages/normalizer/crates/math/src/normalize/rebuild.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 118
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 4,33-39,67-69,77-124,127-142
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-parameterized-operation-does-not-declare-a-request-component/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-4
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/an-inaccessible-empty-constructor-cannot-bind-the-port/src/RiskService.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-29
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-reached-default-requires-the-host-conversion-at-invocation/src/handler.ts
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-14
+implementation/tools/frontend/standalone.mjs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 13-14,290-291,296,300,305-307
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/sorting-inner-net-quantities-keeps-the-exact-sum/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-10
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/scalar-count-does-not-provide-elements-to-an-enhanced-loop/src/SmallLoop.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs
+  s_bf25257a817dfa::t_e9bc6d0fb6ed77 206,272,277-278,340-343,373,387-393,400,416-417,421-423
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 121-135,165,167,170,190,192-205,207-211,221,273-276,420,451-457,483,486,506,526,620,630,634,642,649,655,662-663
+tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/false-filter-absorbs-unknown-without-erasing-the-snapshot/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 3
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/selecting-different-primitive-array-types-does-not-produce-an-indexable-array/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/unused-entry-binding-still-evaluates-its-host-conversion/src/handler.ts
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-15
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/a-break-in-the-enhanced-loop-keeps-the-enclosing-batch-and-switch/src/SmallLoop.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-19
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/an-undispatched-callback-does-not-evaluate-its-host-return/src/handler.ts
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-12
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 5,11,111,114-130,141-142,146-196
+  s_bf25257a817dfa::t_0d78ab35ac6bec 197
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/a-reached-field-iteration-keeps-its-zero-divisor-failure/src/SmallLoop.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-16
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/a-reached-field-iteration-keeps-its-zero-divisor-failure/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-12
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/selecting-different-primitive-array-types-does-not-produce-an-indexable-array/src/CanonicalArray.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/a-nullable-marker-cannot-make-a-primitive-port-argument-nullable/src/RiskService.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-13
+implementation/tools/frontend/module-event.mjs
+  s_bf25257a817dfa::t_e9bc6d0fb6ed77 111-113,151
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 5
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/a-reassigned-parameter-remains-the-switch-update-slot/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/uninvoked-callback-leaves-its-default-host-conversion-unevaluated/src/handler.ts
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-14
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/scalar-count-does-not-provide-elements-to-an-enhanced-loop/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/decimal-state-write-keeps-the-acquired-fraction/src/Counter.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-10
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/table-and-sequence-keep-distinct-bindings-even-when-the-row-alias-matches/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-18
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 78,111-140,142,207,229-230,238,243
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/one-writable-field-prevents-an-immutable-request-snapshot/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/constructor-parameter-cannot-narrow-into-short-entry-state/src/Counter.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-10
+implementation/packages/normalizer/crates/math/src/normalize/boolean/implication.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 24-28
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-marker-interface-does-not-declare-request-components/src/Dispatch.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-18
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/zero-total-does-not-prove-an-empty-first-position/src/DueDateService.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-13
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/one-immutable-implementation-cannot-certify-a-mutable-peer/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 4,103-104
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/port-nullability-is-declared-by-an-argument-free-marker/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/the-fallback-call-cannot-throw-on-the-priority-path/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-9
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/an-empty-listener-cell-skips-a-conversion-of-a-captured-input/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-11
+implementation/tools/frontend/typed-module.mjs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 28-32
+implementation/packages/normalizer/crates/math/src/domains/completion.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 11
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/a-nullable-marker-cannot-make-a-primitive-port-argument-nullable/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/a-break-in-the-enhanced-loop-keeps-the-enclosing-batch-and-switch/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-7
+tests/e2e/cases/topics/number-domain/number-business-unbounded/Balance.addFee/nonzero-significand-with-an-exponent-beyond-the-carrier-is-rejected/src/Balance.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-5
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/a-matrix-helper-uses-the-argument-despite-a-namesake-input/src/NestedValues.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-13
+implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 559-560,1797,1802-1803,1814,1826-1838,1868
+implementation/tools/frontend/module-tuple.mjs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 4-5,22,27-28,58-60,75-81,84-86,88-89,94-95,101,105,108,111-112,117-130,132,134,137,141,143,145,165-170,176-177,179-181,188-195,200,209-213,224,227,230
+tests/e2e/cases/topics/state-and-aliasing/state-nested-alias/Beans.ENTRY.read/a-zero-factor-keeps-the-null-receiver-completion/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-16
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/port-nullability-is-declared-by-an-argument-free-marker/src/RiskService.java
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-13
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/ordered-defaults-read-the-saved-text-and-preserve-the-outer-boolean/src/handler.ts
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-17
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/an-empty-listener-cell-skips-a-conversion-of-a-captured-input/src/handler.ts
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-13
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 4,96-99,462-469,570,627,702,728
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/zero-and-negative-fractions-keep-their-truth-in-slots-and-fields/case.yaml
+  s_bf25257a817dfa::t_3e71a1d8fb5c1e 1-9
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/submit-uses-the-same-tier-when-both-rules-are-false/case.yaml
+  s_bf25257a817dfa::t_4d007752291e7c 24,27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8e7632a75126e2a3ec025c86cc37ccb39a846bf3",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
