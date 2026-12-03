@@ -1,0 +1,29 @@
+implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs
+  s_bf25257a817dfa::t_e3415f53324eaf 194-210,393,397,411,413,416,435-455,457,461-474,499,579,588,592-614,1098-1102
+  s_bf25257a817dfa::t_d0e23c95b623b9 458-460
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_bf25257a817dfa::t_3551ffd3c1c371 3405-3437
+  s_bf25257a817dfa::t_481c84d1b03ead 3404
+implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs
+  s_bf25257a817dfa::t_b2e8aa946d9a96 755,758-761
+implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs
+  s_bf25257a817dfa::t_b2e8aa946d9a96 930,935-938,940,944
+implementation/packages/normalizer/crates/simulator-parser/src/ast.rs
+  s_bf25257a817dfa::t_b2e8aa946d9a96 582-587,599
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6113fd5496a3c9629d3279b509984ab2c40875d3",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
