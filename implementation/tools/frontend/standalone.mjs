@@ -480,7 +480,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     const known = acquired.get(node);
     if (known !== undefined) return known;
     const needed = node.op === 'source.unavailable_call' || node.op === 'source.clock'
-      || node.op === 'throw'
+      || node.op === 'throw' || node.op === 'throw_value'
       || (node.op === 'invoke' || node.op === 'invoke_arguments' || node.op === 'invoke_detached')
         && requiresAcquisition(helperBodies.get(node.function)?.body)
       || Object.values(node).some(requiresAcquisition);
@@ -838,7 +838,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     };
     const value = emitOperand(lowerExpression(initializer, sf, lowerStartup), new Map());
     if (!['number', 'bool', 'text', 'text?', 'number[]'].includes(value.type)) fail('object receiver requires a closed pure scalar or numeric vector initializer');
-    if (requiresAcquisition(value.node)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:562:42");
+    if (requiresAcquisition(value.node)) {
+      const {line, character} = sf.getLineAndCharacterOfPosition(initializer.getStart(sf));
+      fail(`${file}:${line + 1}:${character + 1}: object receiver initializer must complete normally without observable effects`);
+    }
     const name = acquisitionName();
     startup.push({op: 'let', name, value: value.node});
     initializerValues.set(initializer, {type: value.type, node: internal('var', {name})});
