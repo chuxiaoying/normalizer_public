@@ -3402,6 +3402,40 @@ fn a_lambda_field_receiver_is_acquired_inside_the_invoked_helper() {
 }
 
 #[test]
+fn java_lambda_block_preserves_the_early_return_and_later_local_initialization() {
+    let lowered = lower(
+        "interface Fee { int quote(int quantity); }
+         class Entry {
+             static int run(int units, int surcharge) {
+                 Fee fee = quantity -> {
+                     if (quantity > 4) return quantity + surcharge;
+                     int handling = 2;
+                     return quantity + handling;
+                 };
+                 return fee.quote(units);
+             }
+         }",
+    );
+    let Node::Invoke { function, args } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected invocation of the admitted local lambda");
+    };
+    assert!(matches!(args.as_slice(), [Node::Var { name: input }, Node::Var { name: capture }]
+        if input == "units" && capture == "surcharge"));
+    let Node::Action { steps, .. } = &lowered.functions[function].body else {
+        panic!("expected the lambda's source block");
+    };
+    let [Action::Branch { yes, no, .. }, Action::Let { name, .. }, Action::Return { value }] = steps.as_slice() else {
+        panic!("expected the early return, local initializer and trailing return");
+    };
+    assert!(matches!(yes.as_slice(), [Action::Return { value: Node::Add { right, .. } }]
+        if matches!(right.as_ref(), Node::Var { name } if name == "surcharge")));
+    assert!(no.is_empty());
+    assert_eq!(name, "handling");
+    assert!(matches!(value, Node::Add { right, .. }
+        if matches!(right.as_ref(), Node::Var { name } if name == "handling")));
+}
+
+#[test]
 fn rebound_java_closure_keeps_its_assignment_and_invokes_the_lexical_slot() {
     let lowered = lower(
         "interface Reader { int get(int value); }

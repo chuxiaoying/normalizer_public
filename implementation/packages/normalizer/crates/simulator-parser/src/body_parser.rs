@@ -927,23 +927,21 @@ impl<'a> Parser<'a> {
             self.require_local_binding_name(name)?;
         }
         self.skip_ws();
-        let value = if self.peek() == Some(b'{') {
+        let body = if self.peek() == Some(b'{') {
             let initializer = std::mem::replace(&mut self.instance_initializer_context, false);
             let body = self.with_transfer_targets(TransferTargets::None, Self::parse_braced_statements);
             self.instance_initializer_context = initializer;
             let body = body?;
-            let [JavaStatement::Return(Some(value))] = body.as_slice() else {
-                return Err(self.err(
-                    "[JAVA-LAMBDA-BODY] expected a single value-return in the local lambda block",
-                ));
-            };
-            value.clone()
+            match body.as_slice() {
+                [JavaStatement::Return(Some(value))] => LocalLambdaBody::Expression(Box::new(value.clone())),
+                _ => LocalLambdaBody::Block(body),
+            }
         } else {
-            self.parse_expression()?
+            LocalLambdaBody::Expression(Box::new(self.parse_expression()?))
         };
         Ok(Some(JavaExpr::LocalLambda {
             parameters,
-            value: Box::new(value),
+            body,
         }))
     }
 

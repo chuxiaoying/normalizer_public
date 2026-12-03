@@ -191,14 +191,23 @@ fn lower(
             continue;
         };
         visible_names.insert(name.clone());
-        if let Some(JavaExpr::LocalLambda { parameters, value }) = initializer {
-            let qualified = qualified_static_call(value, static_members, caller_package, |owner| {
-                class_binding(owner)
-                    || visible_names.contains(owner)
-                    || parameters.iter().any(|parameter| parameter == owner)
-            });
-            let mut free = Names::new();
-            body_reads(value, &mut free, qualified.is_some())?;
+        if let Some(JavaExpr::LocalLambda { parameters, body }) = initializer {
+            let free = match body {
+                LocalLambdaBody::Expression(value) => {
+                    let qualified = qualified_static_call(value, static_members, caller_package, |owner| {
+                        class_binding(owner)
+                            || visible_names.contains(owner)
+                            || parameters.iter().any(|parameter| parameter == owner)
+                    });
+                    let mut free = Names::new();
+                    body_reads(value, &mut free, qualified.is_some())?;
+                    free
+                }
+                LocalLambdaBody::Block(statements) => {
+                    let (_, referenced) = block_bindings(statements)?;
+                    referenced.intersection(&visible_names).cloned().collect()
+                }
+            };
             captured_names.extend(free.into_iter().filter(|name| !parameters.contains(name)));
         }
     }
@@ -381,11 +390,11 @@ fn link_block(
                 sam,
                 &helper,
                 parameters,
-                JavaExpr::MethodCall {
+                vec![JavaStatement::Return(Some(JavaExpr::MethodCall {
                     target: Some(Box::new(JavaExpr::Ident(snapshot.clone()))),
                     method: member.clone(),
                     args,
-                },
+                }))],
             ));
             let closure = bind_closure(scope, name, target, sam, helper, vec![snapshot]);
             if linker.runtime_rebinding {
@@ -399,12 +408,12 @@ fn link_block(
             JavaStatement::VarDecl {
                 java_type,
                 name,
-                initializer: Some(JavaExpr::LocalLambda { parameters, value }),
+                initializer: Some(JavaExpr::LocalLambda { parameters, body }),
                 ..
-            } => Some((java_type, name, parameters, value.as_ref())),
+            } => Some((java_type, name, parameters, body)),
             _ => None,
         };
-        if let Some((ty, name, lambda_params, value)) = lambda {
+        if let Some((ty, name, lambda_params, body)) = lambda {
             if linker.declarations.get(name) != Some(&1) {
                 return Err(error("local closure may not be shadowed or rebound"));
             }
@@ -423,29 +432,46 @@ fn link_block(
                     "lambda parameters must match the interface arity and lexical bindings",
                 ));
             }
-            let qualified =
-                qualified_static_call(value, linker.static_members, linker.caller_package, |owner| {
-                    (linker.class_binding)(owner)
-                        || owner == name
-                        || scope.local_names.contains(owner)
-                        || formals.contains(owner)
-                });
-            let mut free = Names::new();
-            let receiver_bindings = body_reads(value, &mut free, qualified.is_some())?;
-            if let Some(member) = qualified {
-                if !scalar_assignable(&member.returns, &sam.return_type) {
-                    return Err(error("lambda static call result does not match its SAM"));
+            let (helper_body, free, receiver_bindings) = match body {
+                LocalLambdaBody::Expression(value) => {
+                    let qualified = qualified_static_call(
+                        value, linker.static_members, linker.caller_package, |owner| {
+                            (linker.class_binding)(owner) || owner == name
+                                || scope.local_names.contains(owner) || formals.contains(owner)
+                        },
+                    );
+                    let mut free = Names::new();
+                    let receivers = body_reads(value, &mut free, qualified.is_some())?;
+                    if let Some(member) = qualified {
+                        if !scalar_assignable(&member.returns, &sam.return_type) {
+                            return Err(error("lambda static call result does not match its SAM"));
+                        }
+                    } else {
+                        check_reference_body(
+                            value, &receivers, &scope.known, &sam.return_type,
+                            linker.source_members, linker.caller_package,
+                        )?;
+                    }
+                    (vec![JavaStatement::Return(Some(value.as_ref().clone()))], free, receivers)
                 }
-            } else {
-                check_reference_body(
-                    value,
-                    &receiver_bindings,
-                    &scope.known,
-                    &sam.return_type,
-                    linker.source_members,
-                    linker.caller_package,
-                )?;
-            }
+                LocalLambdaBody::Block(statements) => {
+                    if JavaStatement::block_can_complete(statements) == Some(true) {
+                        return Err(error("value-returning lambda block can finish without returning a value"));
+                    }
+                    let (declared, referenced) = block_bindings(statements)?;
+                    if declared.contains(name) || !declared.is_disjoint(&scope.local_names)
+                        || !declared.is_disjoint(&formals)
+                    {
+                        return Err(error("lambda block may not redeclare an enclosing local or parameter"));
+                    }
+                    let free: Names = referenced.intersection(&scope.local_names).cloned().collect();
+                    // The ordinary helper admission pass checks every use of these source objects.
+                    let receivers = free.iter().filter(|name| {
+                        matches!(scope.known.get(*name), Some(JavaType::Class(_)))
+                    }).cloned().collect();
+                    (statements.clone(), free, receivers)
+                }
+            };
             let captured = free.difference(&formals).cloned().collect::<Vec<_>>();
             let mut helper_params = Vec::new();
             for capture in &captured {
@@ -470,7 +496,7 @@ fn link_block(
             }
             // Angle brackets and colon cannot appear in a source identifier.
             let helper = format!("<lambda:{}>", linker.helpers.len());
-            linker.helpers.push(make_helper(sam, &helper, helper_params, value.clone()));
+            linker.helpers.push(make_helper(sam, &helper, helper_params, helper_body));
             let closure = bind_closure(scope, name, target, sam, helper, captured);
             if linker.runtime_rebinding {
                 let JavaStatement::VarDecl { initializer, .. } = &mut stmt else { unreachable!() };
@@ -550,7 +576,7 @@ fn make_helper(
     sam: &JavaMethod,
     name: &str,
     params: Vec<(JavaType, String)>,
-    value: JavaExpr,
+    body: Vec<JavaStatement>,
 ) -> JavaMethod {
     let mut method = sam.clone();
     method.name = name.to_owned();
@@ -559,8 +585,31 @@ fn make_helper(
     method.is_static = true;
     method.is_public = false;
     method.is_private = true;
-    method.body = Some(vec![JavaStatement::Return(Some(value))]);
+    method.body = Some(body);
     method
+}
+
+fn block_bindings(statements: &[JavaStatement]) -> Result<(Names, Names), String> {
+    let mut declared = Names::new();
+    let mut pattern_bindings = Names::new();
+    let mut referenced = Names::new();
+    walk(
+        &mut statements.to_vec(),
+        &mut |value| {
+            match value {
+                JavaExpr::Ident(name) => { referenced.insert(name.clone()); }
+                JavaExpr::InstanceOf { binding: Some(name), .. } => { pattern_bindings.insert(name.clone()); }
+                JavaExpr::LocalLambda { .. } | JavaExpr::LocalBoundMethodReference { .. } => {
+                    return Err(error("lambda block contains an unlinked nested callable"));
+                }
+                _ => {}
+            }
+            Ok(())
+        },
+        &mut |name, _| { declared.insert(name.to_owned()); },
+    )?;
+    declared.extend(pattern_bindings);
+    Ok((declared, referenced))
 }
 
 /// Keep initialization at its original execution point. A blank local may
@@ -1046,8 +1095,11 @@ fn walk_expr<E>(
             walk(std::slice::from_mut(declaration.as_mut()), visit, &mut |_, _| {})?;
             walk_expr(value, visit)?;
         }
-        LocalLambda { value, .. }
-        | FieldAccess { target: value, .. }
+        LocalLambda { body, .. } => match body {
+            LocalLambdaBody::Expression(value) => walk_expr(value, visit)?,
+            LocalLambdaBody::Block(statements) => walk(statements, visit, &mut |_, _| {})?,
+        },
+        FieldAccess { target: value, .. }
         | UnaryOp { operand: value, .. }
         | InstanceOf { value, .. }
         | Cast { operand: value, .. }

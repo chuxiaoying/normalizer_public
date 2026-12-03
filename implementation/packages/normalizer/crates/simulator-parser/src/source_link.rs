@@ -752,10 +752,13 @@ impl Names<'_> {
             Lit(_) | Ident(_) | LocalBoundMethodReference { .. } => {}
             // Closure binding introduces this wrapper after linking its original block.
             ScopedLocalValue { .. } | LinkedClosure { .. } | LinkedClosureCall { .. } => {}
-            LocalLambda { parameters, value } => {
+            LocalLambda { parameters, body } => {
                 let mut declared = locals.clone();
                 declared.extend(parameters.iter().cloned());
-                self.expr(value, types, &declared);
+                match body {
+                    LocalLambdaBody::Expression(value) => self.expr(value, types, &declared),
+                    LocalLambdaBody::Block(statements) => self.block(statements, types, &mut declared),
+                }
             }
             InstanceOf { value, target, .. }
             | Cast {

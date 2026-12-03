@@ -579,6 +579,12 @@ impl CatchClause {
 // 表达式 AST
 // ============================================================
 
+#[derive(Debug, Clone)]
+pub enum LocalLambdaBody {
+    Expression(Box<JavaExpr>),
+    Block(Vec<JavaStatement>),
+}
+
 /// Java 表达式。
 #[derive(Debug, Clone)]
 pub enum JavaExpr {
@@ -590,7 +596,7 @@ pub enum JavaExpr {
     /// Source-only lambda syntax; the linker must certify it before execution.
     LocalLambda {
         parameters: Vec<String>,
-        value: Box<JavaExpr>,
+        body: LocalLambdaBody,
     },
     /// A source-only method reference capturing its receiver at creation.
     LocalBoundMethodReference { receiver: String, member: String },
