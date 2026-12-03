@@ -1,0 +1,21 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs
+  s_85b97adf1e602f::t_d0a6412741412d 3,80-101,652,957
+implementation/packages/normalizer/crates/java-frontend/src/admission/source_ports.rs
+  s_85b97adf1e602f::t_ca4cc7bd710b41 86-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "86d5ffcbf08633f386dd417f787953d3162a20af",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
