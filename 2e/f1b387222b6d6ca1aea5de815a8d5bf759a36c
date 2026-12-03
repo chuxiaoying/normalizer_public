@@ -1,0 +1,46 @@
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_bf25257a817dfa::t_3c5ead38bb5fa4 630-638,640-641,650-651
+  s_bf25257a817dfa::t_71106b5c9962c6 639,643-649
+  s_bf25257a817dfa::t_41758b81e576b1 642
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_bf25257a817dfa::t_5231887794cec4 418-422
+  s_bf25257a817dfa::t_71106b5c9962c6 110
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs
+  s_bf25257a817dfa::t_5231887794cec4 378,542
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_4f8812fd9265f7 964-965,1141,1144,1505-1508
+  s_bf25257a817dfa::t_2d29075dfc8d7a 1112,1127,1129,1131,1135-1138,1142-1143,1148-1156,1158-1159
+  s_bf25257a817dfa::t_5231887794cec4 960-963,966-970,1147,1157,1501-1504,1509-1510,1608
+  s_bf25257a817dfa::t_a22d309dbf63d9 1128,1130,1132-1134,1139-1140,1145-1146,1160
+  s_bf25257a817dfa::t_d881fe1dca65e2 1161
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs
+  s_bf25257a817dfa::t_1dc697e966c525 234,245-253,263
+implementation/packages/normalizer/crates/normalizer-ir/src/executable.rs
+  s_bf25257a817dfa::t_5231887794cec4 79,106,132
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_bf25257a817dfa::t_1dc697e966c525 352-356
+  s_bf25257a817dfa::t_5231887794cec4 260,270
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-access-present-arm-cannot-return-a-null-field/case.yaml
+  s_bf25257a817dfa::t_4f8812fd9265f7 19-20
+implementation/tools/frontend/standalone.mjs
+  s_bf25257a817dfa::t_41758b81e576b1 641-642,855
+  s_bf25257a817dfa::t_71106b5c9962c6 850,857-860,862
+  s_bf25257a817dfa::t_01b9cd4904bbea 26-28,32-33,36,56-61,71,73,76,110-111,543,654,658,664,666,669,851,854,1369
+  s_bf25257a817dfa::t_4f8812fd9265f7 108-109
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2ef1b387222b6d6ca1aea5de815a8d5bf759a36c",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
