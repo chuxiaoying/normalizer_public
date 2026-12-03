@@ -40,11 +40,21 @@ impl JavaProgram {
     /// Adapters that only parse a signature carrier do not use this linker.
     pub fn bind_source_names(&mut self) -> Result<(), String> {
         let qualify_names = self.classes.iter().any(|class| !class.package.is_empty());
-        let units = self
-            .classes
-            .iter()
-            .map(|class| (class.full_name(), class.source_file.clone()))
-            .collect::<BTreeMap<_, _>>();
+        let mut units = BTreeMap::new();
+        for class in &self.classes {
+            if class.is_public_top_level()
+                && std::path::Path::new(&class.source_file)
+                    .file_stem()
+                    .and_then(|stem| stem.to_str())
+                    != Some(class.simple_name.as_str())
+            {
+                return Err(format!(
+                    "{}: public top-level type {} must be declared in {}.java",
+                    class.source_file, class.simple_name, class.simple_name
+                ));
+            }
+            units.insert(class.full_name(), class.source_file.clone());
+        }
         let packages = self
             .classes
             .iter()
@@ -165,10 +175,6 @@ impl JavaProgram {
                 class.is_public_top_level()
                     && !class.is_interface
                     && !class.is_record
-                    && std::path::Path::new(&class.source_file)
-                        .file_stem()
-                        .and_then(|name| name.to_str())
-                        == Some(class.simple_name.as_str())
                     && class.type_parameters.is_empty()
                     && class.supertype.is_none()
                     && class.has_trivial_noarg_constructor()
