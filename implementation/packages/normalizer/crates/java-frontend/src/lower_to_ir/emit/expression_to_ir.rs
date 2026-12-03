@@ -296,6 +296,7 @@ impl<'a> Lowering<'a> {
                     Node::AssemblyReference {
                         identity: slot.identity.clone(),
                         nominal: slot.nominal.clone(),
+                        fields: slot.fields.clone(),
                     },
                 )
             }

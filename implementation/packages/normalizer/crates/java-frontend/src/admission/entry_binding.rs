@@ -260,6 +260,16 @@ impl SourceReceiver {
         {
             return Err("unsupported receiver assembly class".into());
         }
+        for field in class.fields().iter().filter(|field| super::entry_state(class, field)) {
+            if let Some(value @ JavaExpr::New { .. }) = field.initializer() {
+                if !assembly_allocation(program, field.java_type(), value) {
+                    return Err(format!(
+                        "entry state {} requires a non-throwing startup allocation",
+                        field.name()
+                    ));
+                }
+            }
+        }
         let constructor = if class.methods().iter().any(|method| method.is_constructor()) {
             let (_, selected) = crate::admission::constructor_for_arity(class, args.len())
                 .ok_or("receiver assembly requires a unique constructor of the invoked arity")?;
@@ -748,11 +758,24 @@ fn allocated_dependency<'a>(
         return None;
     };
     let class = program.find_class(name)?;
-    (class.fields().is_empty()
+    let closed_fields = class.fields().is_empty() || (
+        class.has_trivial_noarg_constructor(|ctor| startup_throws_admitted(program, ctor))
+            && class.fields().iter().all(|field| assembled_scalar_field(class, field))
+    );
+    (closed_fields
         && args.is_empty()
         && SourceReceiver::certify(program, caller, class, args).is_ok()
         && assembly_dependency_assignable(program, declared, actual, class))
     .then_some(class)
+}
+
+fn assembled_scalar_field(owner: &JavaClass, field: &JavaField) -> bool {
+    let ty = field.java_type();
+    !field.is_static()
+        && plain_or_nullable_field(owner, field)
+        && (super::integral(ty) || matches!(ty, JavaType::Primitive(name) if name == "boolean")
+            || matches!(ty, JavaType::Class(name) if matches!(name.as_str(), "String" | "java.lang.String")))
+        && field.initializer().is_none_or(|value| super::accepts_field_initializer(ty, value))
 }
 
 fn assembly_dependency_assignable(
@@ -780,7 +803,8 @@ pub(crate) fn assembly_allocation(program: &JavaProgram, ty: &JavaType, arg: &Ja
                 && class
                     .fields()
                     .iter()
-                    .all(|f| { normalizer_feedback::expect_condition((!f.is_static()), true, "unobserved condition R31"); !f.has_initializer() })
+                    .all(|field| !field.is_static()
+                        && (!field.has_initializer() || assembled_scalar_field(class, field)))
         })
 }
 

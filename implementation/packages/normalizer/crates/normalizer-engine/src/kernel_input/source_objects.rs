@@ -64,6 +64,12 @@ impl SourceObjects {
             .is_some_and(|(_, origin)| matches!(origin, Origin::EntryReceiver))
     }
 
+    pub(super) fn is_assembled(&self, value: &Expr) -> bool {
+        value.as_heap_ref()
+            .and_then(|id| self.objects.get(&id))
+            .is_some_and(|(_, origin)| matches!(origin, Origin::Assembly))
+    }
+
     pub(super) fn nominal_owner(&self, reference: &Expr) -> Option<&str> {
         self.objects
             .get(&reference.as_heap_ref()?)
@@ -334,15 +340,21 @@ impl Engine<'_> {
         Ok(())
     }
 
-    pub(super) fn executable_assembly_object(&mut self, identity: &str, nominal: &str) -> Value {
+    pub(super) fn executable_assembly_object(
+        &mut self,
+        identity: &str,
+        nominal: &str,
+        fields: &BTreeMap<String, AdmittedConstant>,
+    ) -> Result<Value> {
         let id = self.acquire_source_state_root_id(format!("assembly:{identity}"));
         if let std::collections::btree_map::Entry::Vacant(slot) =
             self.source_objects.objects.entry(id)
         {
             slot.insert((nominal.to_owned(), Origin::Assembly));
-            self.local_object_layouts.insert(id, BTreeMap::new());
+            self.local_object_layouts.insert(id, fields.clone());
         }
-        Value::Term(Ty::Ref, b::heap_ref(id))
+        need(self.local_object_layouts.get(&id) == Some(fields), "assembled object references disagree on their initial fields")?;
+        Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
     }
 
     pub(super) fn register_executable_allocation(&mut self, identity: i64, nominal: &str) {

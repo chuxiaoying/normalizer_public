@@ -141,6 +141,32 @@ fn closed_startup_capacity_does_not_replace_the_entry_array_length() {
 }
 
 #[test]
+fn assembled_dependency_handoff_contains_initialized_and_default_fields() {
+    let lowered = lower_at(
+        "class Config { int offset = 19; int base; }
+         class Reader {
+             final Config config;
+             Reader(Config config) { this.config = config; }
+             int read() { return config.offset; }
+         }
+         class Entry { static final Reader INSTANCE = new Reader(new Config()); }",
+        "src/Entry.java#Entry.INSTANCE.read",
+    )
+    .expect("the assembled config retains its closed startup values");
+    let Node::ObjectField { object, field, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("the entry still reads the field of the acquired dependency");
+    };
+    assert_eq!(field, "offset");
+    let Node::AssemblyReference { identity, nominal, fields } = object.as_ref() else {
+        panic!("expected the existing config reference, with its initial field values");
+    };
+    assert_eq!(identity, "Entry.INSTANCE:argument:0");
+    assert_eq!(nominal, "Config");
+    assert_eq!(fields["offset"].value.as_lit().and_then(|lit| lit.as_integer()), Some(19.into()));
+    assert_eq!(fields["base"].value.as_lit().and_then(|lit| lit.as_integer()), Some(0.into()));
+}
+
+#[test]
 fn interface_typed_assembly_selects_the_concrete_source_body() {
     let source = "interface Step { int step(int input); }
         class AddTwo implements Step {
@@ -522,7 +548,7 @@ fn a_static_field_declared_as_an_interface_keeps_its_assembled_receiver() {
         };
         assert!(function.ends_with(target));
         assert!(matches!(args.as_slice(),
-            [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+            [Node::AssemblyReference { identity, nominal, .. }, Node::Var { name }]
             if identity == "src/Entry.java#Registry.INSTANCE" && nominal == "Standard" && name == "value"));
         assert!(matches!(graph.functions[function].body, Node::Add { .. }));
 
@@ -545,7 +571,7 @@ fn a_static_call_keeps_the_body_bound_through_an_interface_field() {
         panic!("expected a call on the object held in the interface field");
     };
     assert!(function.ends_with(":Helper.bump"));
-    assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+    assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal, .. }, Node::Var { name }]
         if identity == "src/Entry.java#Globals.ENTRY" && nominal == "Helper" && name == "input"));
     assert!(matches!(lowered.functions[function].body, Node::Add { .. }));
 }
@@ -578,7 +604,7 @@ fn a_static_wrapper_retains_the_identity_returned_by_its_assembled_helper() {
     let Node::InvokeObject { function: quote, args } = &lowered.functions[&lowered.entry].body else {
         panic!("expected the outer call to acquire its assembled receiver");
     };
-    assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+    assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal, .. }, Node::Var { name }]
         if identity == "src/Entry.java#Tariff.RETAIL" && nominal == "Tariff" && name == "units"));
     let Node::If { cond, .. } = &lowered.functions[quote].body else {
         panic!("expected the original identity-dependent conditional");
@@ -617,7 +643,7 @@ fn two_assembled_fields_keep_their_receiver_and_method_at_each_call() {
             panic!("expected {field} to be passed as the instance receiver");
         };
         assert!(function.ends_with(target));
-        assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+        assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal, .. }, Node::Var { name }]
             if identity == &format!("src/Entry.java#Entry.{field}") && nominal == class && name == "x"));
         assert!(matches!(&lowered.functions[function].body, Node::Var { name } if name == "x"));
     }
@@ -680,7 +706,7 @@ fn interface_default_uses_the_receiver_named_by_a_qualified_static_field() {
         panic!("expected the default body to call the object named by the qualified field");
     };
     assert!(function.ends_with(":SourceOffset.adjust"));
-    assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+    assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal, .. }, Node::Var { name }]
         if identity == "src/Entry.java#Holder.INSTANCE" && nominal == "SourceOffset" && name == "input"));
     assert!(matches!(&lowered.functions[function].body, Node::Add { .. }));
 }
@@ -838,7 +864,7 @@ fn a_later_local_only_shadows_the_enclosing_static_receiver_after_its_declaratio
         panic!("expected both calls and the local allocation between them: {steps:?}");
     };
     assert!(before.ends_with(":Worker.adjust"));
-    assert!(matches!(static_args.as_slice(), [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+    assert!(matches!(static_args.as_slice(), [Node::AssemblyReference { identity, nominal, .. }, Node::Var { name }]
         if identity == "src/Entry.java#Outer.primary" && nominal == "Worker" && name == "value"));
     assert_eq!(name, "primary");
     assert_eq!(nominal, "Alternate");
@@ -3333,10 +3359,10 @@ fn switch_enum_handoff_preserves_member_identity_and_nominal_type() {
     ] = steps.as_slice() else {
         panic!("expected the source choice and enum dispatch");
     };
-    let Node::AssemblyReference { identity: early, nominal } = then.as_ref() else {
+    let Node::AssemblyReference { identity: early, nominal, .. } = then.as_ref() else {
         panic!("expected the first declared enum member");
     };
-    let Node::AssemblyReference { identity: late, nominal: other_nominal } = otherwise.as_ref() else {
+    let Node::AssemblyReference { identity: late, nominal: other_nominal, .. } = otherwise.as_ref() else {
         panic!("expected the second declared enum member");
     };
     assert_eq!(nominal, "Mode");
@@ -4692,7 +4718,7 @@ fn a_port_default_and_a_native_overload_keep_the_selected_receiver_and_arguments
             };
             assert!(function.ends_with(":Client:Source.read"));
             assert!(matches!(args.as_slice(),
-                [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+                [Node::AssemblyReference { identity, nominal, .. }, Node::Var { name }]
                 if identity == "Beans.ENTRY:argument:0" && nominal == "Client" && name == "value"));
             assert!(matches!(graph.functions[function].body, Node::Add { .. }));
         }

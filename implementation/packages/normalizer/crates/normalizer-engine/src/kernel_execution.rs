@@ -2620,9 +2620,8 @@ impl<'a> Engine<'a> {
                 self.local_object_layouts.entry(id).or_default();
                 Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
             }
-            Node::AssemblyReference { identity, nominal } => {
-                Ok(self.executable_assembly_object(identity, nominal))
-            }
+            Node::AssemblyReference { identity, nominal, fields } =>
+                self.executable_assembly_object(identity, nominal, fields),
             Node::ConstructRecord {
                 nominal,
                 arguments,

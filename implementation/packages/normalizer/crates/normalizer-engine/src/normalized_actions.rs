@@ -1798,6 +1798,10 @@ impl Engine<'_> {
                             continue;
                         }
                         let value = value.scalar()?;
+                        need(
+                            !self.source_objects.is_assembled(&reference),
+                            "writing an assembled dependency requires a declared state contract",
+                        )?;
                         // A local graph may contain borrowed identities, but
                         // changing a borrowed object's reference field requires
                         // a separate public observation contract.

@@ -6,7 +6,7 @@ mod expression_to_ir;
 mod statement_to_ir;
 use super::*;
 use crate::admission::BoxedScalar;
-use normalizer_ir::carrier::{CallPart, PrimitiveArrayComponent};
+use normalizer_ir::carrier::{AdmittedConstant, CallPart, PrimitiveArrayComponent};
 use normalizer_ir::executable::{Parameter as IrParameter, Signature};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -183,6 +183,7 @@ fn enum_member_reference(owner: &str, name: &str) -> Node {
     Node::AssemblyReference {
         identity: format!("{owner}#{name}"),
         nominal: owner.into(),
+        fields: BTreeMap::new(),
     }
 }
 
@@ -196,6 +197,7 @@ struct BoundAssembly {
     domain: Domain,
     identity: String,
     nominal: String,
+    fields: BTreeMap<String, AdmittedConstant>,
 }
 
 type Scope = BTreeMap<String, Domain>;
@@ -440,6 +442,7 @@ fn lower_graph<'a>(
                         domain,
                         identity,
                         nominal: target.full_name(),
+                        fields: lowering.assembled_dependency_fields(target)?,
                     },
                 );
             }
@@ -529,6 +532,31 @@ fn lower_graph<'a>(
 }
 
 impl<'a> Lowering<'a> {
+    fn assembled_dependency_fields(
+        &self,
+        owner: &simulator_parser::JavaClass,
+    ) -> Option<BTreeMap<String, AdmittedConstant>> {
+        owner.fields().iter().map(|field| {
+            let domain = self.field_domain(owner, field)?;
+            let value = match field.initializer() {
+                Some(J::Lit(JavaLit::Bool(value))) => b::lit_bool(*value),
+                Some(J::Lit(JavaLit::Str(text))) => b::lit_str(text),
+                Some(J::Lit(JavaLit::StrUnits(units))) => b::text_units(units.to_vec()),
+                Some(J::Lit(JavaLit::Null)) => b::lit_null(),
+                Some(value) => b::lit_int(crate::admission::admitted_integral_field_value(
+                    field.java_type(), value,
+                )?),
+                None => match domain {
+                    Domain::Integer => b::lit_int(0),
+                    Domain::Bool => b::lit_bool(false),
+                    Domain::Text | Domain::NullableText => b::lit_null(),
+                    _ => return None,
+                },
+            };
+            Some((field.name().to_owned(), value.admit(domain.ty())))
+        }).collect()
+    }
+
     fn refuse<T>(&self, code: &'static str, detail: impl Into<String>) -> Option<T> {
         // A caller may supply a broader diagnostic after a nested expression fails.
         self.rejection.borrow_mut().get_or_insert_with(|| graph_error(code, self.entry_locator, &detail.into()));
@@ -1268,7 +1296,7 @@ impl<'a> Lowering<'a> {
         self.wrapper_receiver = old_wrapper;
         self.port_arguments = old_port_arguments;
         let (function, returns) = lowered?;
-        let receiver = Node::AssemblyReference { identity, nominal };
+        let receiver = Node::AssemblyReference { identity, nominal, fields: BTreeMap::new() };
         let arguments = std::iter::once(receiver).chain(arguments).collect();
         Some((returns, layout.invoke(function, arguments)))
     }
@@ -1291,6 +1319,7 @@ impl<'a> Lowering<'a> {
         let receiver = Node::AssemblyReference {
             identity: format!("{receiver}:argument:{argument}"),
             nominal: nominal.clone(),
+            fields: self.assembled_dependency_fields(&self.program.classes()[index])?,
         };
         let (owner, _) = target.rsplit_once('.')?;
         let owner = self.program.find_class(owner)?;

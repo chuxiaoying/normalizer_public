@@ -623,6 +623,8 @@ pub enum Node {
     AssemblyReference {
         identity: String,
         nominal: String,
+        #[serde(default)]
+        fields: BTreeMap<String, AdmittedConstant>,
     },
     ConstructRecord {
         nominal: String,

@@ -33,22 +33,28 @@ fn error(code: &str, at: &str) -> String {
     };
     crate::preprocess::required(code, at, "输入不满足当前规范 Java 合同。", action)
 }
-// Static source assignment legality. The proved number does not leave admission.
-pub(crate) fn accepts_field_initializer(t: &JavaType, e: &E) -> bool {
-    fn integer(e: &E) -> Option<(i128, bool)> {
-        match e {
-            E::Lit(JavaLit::Int(value)) => Some((i128::from(*value), false)),
-            E::Lit(JavaLit::Long(value)) => Some((i128::from(*value), true)),
-            E::Lit(JavaLit::Char(unit)) => Some((i128::from(*unit), false)),
-            E::UnaryOp {
-                op: U::Neg,
-                operand,
-            } => integer(operand).map(|(value, long)| (-value, long)),
-            _ => None,
-        }
+fn integral_literal(e: &E) -> Option<(i128, bool)> {
+    match e {
+        E::Lit(JavaLit::Int(value)) => Some((i128::from(*value), false)),
+        E::Lit(JavaLit::Long(value)) => Some((i128::from(*value), true)),
+        E::Lit(JavaLit::Char(unit)) => Some((i128::from(*unit), false)),
+        E::UnaryOp { op: U::Neg, operand } =>
+            integral_literal(operand).map(|(value, long)| (-value, long)),
+        _ => None,
     }
+}
+
+pub(crate) fn admitted_integral_field_value(t: &JavaType, e: &E) -> Option<i64> {
+    accepts_field_initializer(t, e)
+        .then(|| integral_literal(e))
+        .flatten()
+        .and_then(|(value, _)| i64::try_from(value).ok())
+}
+
+// Static source assignment legality.
+pub(crate) fn accepts_field_initializer(t: &JavaType, e: &E) -> bool {
     if let Some(kind) = integral_source(t) {
-        let Some((value, long)) = integer(e) else {
+        let Some((value, long)) = integral_literal(e) else {
             return false;
         };
         return match kind {
