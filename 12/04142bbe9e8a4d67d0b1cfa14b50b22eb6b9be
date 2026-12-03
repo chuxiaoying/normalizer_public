@@ -1,0 +1,34 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_85b97adf1e602f::t_9a67f3a47e0de5 506
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  s_85b97adf1e602f::t_9a67f3a47e0de5 862
+  s_85b97adf1e602f::t_03aeb4aa7816ec 859-861
+  s_85b97adf1e602f::t_1f7b004b76c41c 863-865
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_2eb9f8911b8790 1235-1251
+  s_85b97adf1e602f::t_96f9b12817f90d 1234
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_a2543a69806d67 16-41,429-430,459-479
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_ce86bd81e86ee4 2641-2646
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_2d5df25976c4f4 623-629
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/coverage23-ordered-record-array-field-retains-its-original-position/case.yaml
+  s_85b97adf1e602f::t_0658539de3558b 13-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1204142bbe9e8a4d67d0b1cfa14b50b22eb6b9be",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
