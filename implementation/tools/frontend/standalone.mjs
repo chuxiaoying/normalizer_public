@@ -91,15 +91,18 @@ function resolvedRecord(type, checker, node, nestedRecord) {
   if (declarations.some(part => part.getSourceFile().isDeclarationFile))
     panic.unexpected("coverage blind spot: frontend/standalone.mjs:74:54");
   if (isInterface) expectCondition(declarations.every(part => part.heritageClauses == null), 'unexpected interface heritage');
+  const dataClass = inertSourceClass(declaration, checker);
   const members = isInterface
     ? declarations.flatMap(part => [...part.members])
-    : ts.isTypeAliasDeclaration(declaration) && ts.isTypeLiteralNode(declaration.type)
-      ? declaration.type.members : undefined;
+    : dataClass ? checker.getPropertiesOfType(type).map(property => property.valueDeclaration)
+      : ts.isTypeAliasDeclaration(declaration) && ts.isTypeLiteralNode(declaration.type)
+        ? declaration.type.members : undefined;
   const name = symbol.name;
   if (!members?.length || !admissibleRecordName(name)) return;
   const fields = new Map();
   for (const member of members) {
-    if (!ts.isPropertySignature(member) || member.questionToken || !ts.isIdentifier(member.name)) return;
+    const plainField = member && (dataClass ? ts.isPropertyDeclaration(member) : ts.isPropertySignature(member));
+    if (!plainField || member.questionToken || !ts.isIdentifier(member.name)) return;
     const key = member.name.text;
     if (fields.has(key)) return;
     const property = checker.getPropertyOfType(type, key);

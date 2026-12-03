@@ -978,6 +978,17 @@ test('a receiver getter reads its acquired field in a separate call frame', t =>
   assert.deepEqual(result.value.right, {op: 'var', name: 'value'});
 });
 
+test('a data-class parameter reads the incoming field rather than its initializer', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `class Box { units = 0; }
+    export function run(input: Box): number { return input.units; }`);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  assert.deepEqual(ir.functions[entry].params, [{name: 'input', type: 'record<units:decimal>'}]);
+  assert.equal(ir.entry_contexts[entry].parameters.input.type, 'Box');
+  assert.deepEqual(ir.functions[entry].body,
+    {op: 'value.field', value: {op: 'var', name: 'input'}, name: 'units'});
+});
+
 test('receiver startup reads the acquired field of an earlier module object', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `
