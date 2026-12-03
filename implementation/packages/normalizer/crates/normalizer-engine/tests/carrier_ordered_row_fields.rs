@@ -68,6 +68,7 @@ fn select_row(rows: Node, field_name: &str) -> Result<String, String> {
         executable_layouts: BTreeMap::new(),
         open_references: BTreeSet::new(),
         bound_port_locations: BTreeMap::new(),
+        startup_checks: Vec::new(),
     };
     let entry = "Probe.run".to_string();
     let project = Project {

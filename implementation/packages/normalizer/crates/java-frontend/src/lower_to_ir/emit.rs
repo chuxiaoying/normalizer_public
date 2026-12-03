@@ -500,6 +500,29 @@ fn lower_graph<'a>(
     }
     if let Some(receiver) = &entry.receiver {
         let (file, _) = entry.locator.split_once('#')?;
+        for (index, check) in receiver.startup_checks.iter().enumerate() {
+            let function = format!("{}:<startup:{index}>", check.owner);
+            let declaration = program.find_class(&check.owner)?;
+            let source = Path::new(declaration.source_file())
+                .strip_prefix(lowering.root)
+                .ok()?;
+            let (mut steps, _) =
+                lowering.statements(&check.body, &mut Scope::new(), Domain::Unit, &function)?;
+            steps.push(unit_return());
+            lowering.functions.insert(
+                function.clone(),
+                Function {
+                    params: Vec::new(),
+                    returns: Domain::Unit.wire().into(),
+                    origin: Origin {
+                        path: source.to_str()?.into(),
+                        excerpt: "static receiver startup".into(),
+                    },
+                    body: Node::Action { returns: Ty::Unit, steps },
+                },
+            );
+            context.startup_checks.push(function);
+        }
         for (name, domain) in &lowering.state_domains {
             if let Domain::Object(layout) = domain {
                 lowering.register_public_layout(*layout, &mut context)?;

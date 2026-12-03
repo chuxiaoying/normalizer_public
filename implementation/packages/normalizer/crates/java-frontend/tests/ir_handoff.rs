@@ -966,6 +966,69 @@ fn lower_assembled(source: &str, locator: &str) -> LoweredEntry {
 }
 
 #[test]
+fn receiver_startup_checks_keep_their_guards_in_a_separate_pre_entry_graph() {
+    let lowered = lower_assembled(
+        r#"class Step {
+             static {
+                 int minimum = 0;
+                 int maximum = 100;
+                 if (minimum > maximum) throw new IllegalStateException("step");
+             }
+             int advance(int value) { return value + 2; }
+         }
+         class Counter {
+             private Step step;
+             void setStep(Step configured) { this.step = configured; }
+             int add(int value) { return step.advance(value); }
+         }
+         class Entry {
+             static final Step FIRST = new Step();
+             static final Step SECOND = new Step();
+             static final Counter INSTANCE = new Counter();
+             static { INSTANCE.setStep(SECOND); }
+             static {
+                 int minimum = 0;
+                 int maximum = 100;
+                 if (minimum > maximum) throw new IllegalStateException("entry");
+             }
+         }"#,
+        "src/Entry.java#Entry.INSTANCE.add",
+    );
+    let [dependency, host] = lowered.context.startup_checks.as_slice() else {
+        panic!("expected one startup check per class");
+    };
+    assert!(dependency.starts_with("Step:"));
+    assert!(host.starts_with("Entry:"));
+    for key in [dependency, host] {
+        let function = &lowered.functions[key];
+        assert!(function.params.is_empty());
+        assert_eq!(function.returns, "unit");
+        let Node::Action { steps, .. } = &function.body else {
+            panic!("expected the static initializer operations");
+        };
+        let [Action::Let { name: first, .. }, Action::Let { name: second, .. }, Action::Branch { condition, yes, no }, Action::Return { .. }] =
+            steps.as_slice()
+        else {
+            panic!("expected both local acquisitions before the startup guard");
+        };
+        assert!(matches!(condition, Node::Gt { left, right }
+            if matches!(left.as_ref(), Node::Var { name } if name == first)
+                && matches!(right.as_ref(), Node::Var { name } if name == second)));
+        assert!(
+            matches!(yes.as_slice(), [Action::Throw { class, payload: Some(_) }]
+            if class == "java.lang.IllegalStateException")
+        );
+        assert!(no.is_empty());
+    }
+    assert_eq!(lowered.context.parameters.len(), 1);
+    assert_eq!(lowered.context.parameters["value"].position, 0);
+    assert!(matches!(
+        lowered.functions[&lowered.entry].body,
+        Node::InvokeObject { .. }
+    ));
+}
+
+#[test]
 fn array_iteration_hands_off_the_selected_array_and_the_actual_body() {
     let entry = lower("class Entry {
         static int run(boolean priority) {

@@ -320,6 +320,43 @@ impl Loaded {
             &executable,
             context,
         );
+        for check in &context.startup_checks {
+            let body = executable
+                .functions
+                .get(check)
+                .ok_or_else(|| fail("missing closed receiver startup check"))?;
+            need(
+                body.signature.parameters.is_empty() && body.signature.returns == Ty::Unit,
+                "receiver startup checks require a closed unit signature",
+            )?;
+            engine.execute_ir_body(check, body, Vec::new(), b::lit_bool(true))?;
+            let continued = engine.realtime_completion.resume_after_normal_return();
+            if math::normalize(continued.continuing_guard()).as_bool() != Some(true) {
+                let terminal = engine.realtime_completion.terminal_alternatives();
+                let thrown = terminal.as_ref().and_then(|alternatives| {
+                    alternatives.as_slice().iter().find_map(|alternative| {
+                        if let realtime_state::TerminalOutcome::Throw { class, .. } =
+                            &alternative.outcome
+                        {
+                            Some(class.as_str())
+                        } else {
+                            None
+                        }
+                    })
+                });
+                let detail = thrown.map_or_else(
+                    || format!("receiver startup did not complete normally at {}", body.source_path),
+                    |class| format!("receiver startup threw {class} at {}", body.source_path),
+                );
+                return Err(crate::preprocess::required(
+                    "NORM-STATIC-INITIALIZER",
+                    &context.function,
+                    &detail,
+                    "修正启动输入或提供真实的已装配接收者，保留启动异常。",
+                ));
+            }
+            engine.realtime_completion = continued;
+        }
         let mut args = Vec::with_capacity(signature.parameters.len());
         for p in &signature.parameters {
             let (_, domain) = context.parameter_binding(&p.name)?;

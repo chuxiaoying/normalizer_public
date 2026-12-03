@@ -70,6 +70,7 @@ fn carrier_rejects_returned_temporal_without_a_definition() {
         executable_layouts: BTreeMap::new(),
         open_references: BTreeSet::new(),
         bound_port_locations: BTreeMap::new(),
+        startup_checks: Vec::new(),
     };
     let project = Project {
         schema: KERNEL_INPUT_SCHEMA.into(),

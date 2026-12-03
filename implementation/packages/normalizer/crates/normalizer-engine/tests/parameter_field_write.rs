@@ -64,6 +64,7 @@ fn dotted_field_key_requires_a_declared_parameter_path() {
         executable_layouts: BTreeMap::new(),
         open_references: BTreeSet::new(),
         bound_port_locations: BTreeMap::new(),
+        startup_checks: Vec::new(),
     };
     let entry = "Probe.run".to_string();
     let project = Project {

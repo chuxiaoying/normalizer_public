@@ -79,6 +79,7 @@ fn invoke_config(
         } else {
             BTreeMap::new()
         },
+        startup_checks: Vec::new(),
     };
     let project = Project {
         schema: KERNEL_INPUT_SCHEMA.into(),
@@ -287,6 +288,7 @@ fn vector_with_receipt(record: bool) -> String {
         executable_layouts: BTreeMap::new(),
         open_references: BTreeSet::new(),
         bound_port_locations: BTreeMap::from([("remote".into(), "Remote.read".into())]),
+        startup_checks: Vec::new(),
     };
     let project = Project {
         schema: KERNEL_INPUT_SCHEMA.into(),

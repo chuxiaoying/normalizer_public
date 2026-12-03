@@ -790,7 +790,7 @@ pub(crate) fn source_layouts(
     let mut layouts = BTreeMap::new();
     for class in program.classes() {
         if !class.static_initializers().is_empty()
-            && !receiver.is_some_and(|receiver| receiver.owner == class.full_name())
+            && !receiver.is_some_and(|receiver| receiver.covers_static_startup(class))
         {
             return Err(error("NORM-STATIC-INITIALIZER", &class.full_name()));
         }

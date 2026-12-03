@@ -45,6 +45,14 @@ pub(crate) struct SourceReceiver {
     links: BTreeMap<String, BTreeMap<String, AssemblyLink>>,
     scalar_fields: BTreeMap<String, JavaExpr>,
     pub(crate) startup_setters: BTreeSet<String>,
+    pub(crate) startup_checks: Vec<StartupCheck>,
+    checked_auxiliary_startups: BTreeSet<String>,
+}
+
+#[derive(Debug)]
+pub(crate) struct StartupCheck {
+    pub(crate) owner: String,
+    pub(crate) body: Vec<JavaStatement>,
 }
 
 #[derive(Clone, Debug)]
@@ -112,6 +120,72 @@ fn startup_scalar_expression(value: &JavaExpr, slots: &BTreeMap<&str, String>) -
     })
 }
 
+// Only certify closure and types here. The engine runs the guard and any
+// throw in the pre-entry phase, with no business inputs or state accesses.
+fn closed_startup_check(program: &JavaProgram, block: &[JavaStatement]) -> bool {
+    fn operand_type<'a>(value: &JavaExpr, locals: &BTreeMap<&str, &'a str>) -> Option<&'a str> {
+        match value {
+            JavaExpr::Lit(JavaLit::Int(_)) => Some("int"),
+            JavaExpr::Lit(JavaLit::Long(_)) => Some("long"),
+            JavaExpr::Lit(JavaLit::Bool(_)) => Some("boolean"),
+            JavaExpr::Ident(name) => locals.get(name.as_str()).copied(),
+            _ => None,
+        }
+    }
+
+    fn guard(value: &JavaExpr, locals: &BTreeMap<&str, &str>) -> bool {
+        if let JavaExpr::BinOp { op, left, right } = value {
+            use JavaBinOp::*;
+            if matches!(op, And | Or) {
+                return guard(left, locals) && guard(right, locals);
+            }
+            let (Some(left), Some(right)) =
+                (operand_type(left, locals), operand_type(right, locals))
+            else {
+                return false;
+            };
+            return match op {
+                Eq | Ne => (left == "boolean") == (right == "boolean"),
+                Lt | Le | Gt | Ge => left != "boolean" && right != "boolean",
+                _ => false,
+            };
+        }
+        operand_type(value, locals) == Some("boolean")
+    }
+
+    let mut locals = BTreeMap::new();
+    block.iter().all(|step| match step {
+        JavaStatement::VarDecl {
+            java_type: JavaType::Primitive(ty),
+            name,
+            initializer: Some(value),
+            nullable: false,
+            ..
+        } => {
+            operand_type(value, &locals)
+                .is_some_and(|from| from == ty || (from == "int" && ty == "long"))
+                && locals.insert(name.as_str(), ty.as_str()).is_none()
+        }
+        JavaStatement::If {
+            cond,
+            then_block,
+            else_block: None,
+        } => {
+            let [JavaStatement::Throw(value)] = then_block.as_slice() else {
+                return false;
+            };
+            guard(cond, &locals)
+                && super::native_throw_source(program, value).is_some_and(|(class, payload)| {
+                    normalizer_ir::exception_catalog::builtin_unchecked_exception(class)
+                        && payload.is_none_or(|value| {
+                            matches!(value, JavaExpr::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_)))
+                        })
+                })
+        }
+        _ => false,
+    })
+}
+
 fn startup_slot(name: &str) -> String {
     // Constructor bindings execute within a field projection, outside the
     // constructor's frame. A source local in the reader can have the same name.
@@ -134,6 +208,11 @@ fn assembled_receiver<'a>(
 }
 
 impl SourceReceiver {
+    pub(super) fn covers_static_startup(&self, class: &JavaClass) -> bool {
+        let owner = class.full_name();
+        self.owner == owner || self.checked_auxiliary_startups.contains(&owner)
+    }
+
     pub(crate) fn assembled_scalar(&self, member: &str) -> Option<&JavaExpr> {
         self.scalar_fields.get(member)
     }
@@ -238,10 +317,11 @@ impl SourceReceiver {
         caller: &JavaClass,
         class: &JavaClass,
         args: &[JavaExpr],
+        admits_static_startup: bool,
     ) -> Result<ConstructorFields> {
         if class.is_interface()
             || class.supertype().is_some()
-            || !class.static_initializers().is_empty()
+            || (!class.static_initializers().is_empty() && !admits_static_startup)
             || !class.instance_initializers().is_empty()
         {
             return Err("unsupported receiver assembly class".into());
@@ -433,6 +513,36 @@ impl SourceReceiver {
         // scope-aware source gate; an unused declaration need not become E.
         Ok(fields)
     }
+    fn certify_auxiliary_startup(
+        &mut self,
+        program: &JavaProgram,
+        root: &JavaClass,
+        ty: &JavaType,
+        allocation: &JavaExpr,
+    ) -> Option<()> {
+        let class = dependency_allocation_class(program, ty, allocation)?;
+        let owner = class.full_name();
+        let blocks = class.static_initializers();
+        if owner == self.owner || blocks.is_empty() {
+            return None;
+        }
+        Self::certify(program, root, class, &[], true).ok()?;
+        if !blocks
+            .iter()
+            .all(|(_, block)| closed_startup_check(program, block))
+        {
+            return None;
+        }
+        if self.checked_auxiliary_startups.insert(owner.clone()) {
+            self.startup_checks
+                .extend(blocks.iter().map(|(_, block)| StartupCheck {
+                    owner: owner.clone(),
+                    body: block.clone(),
+                }));
+        }
+        Some(())
+    }
+
     fn certify_static_assembly(&mut self, program: &JavaProgram, root: &JavaClass) -> Result<()> {
         self.assembly_fields.insert(self.field.clone());
         if root.static_initializers().is_empty() {
@@ -454,6 +564,7 @@ impl SourceReceiver {
                     let allocated = field.initializer().is_some_and(|arg| {
                         assembly_allocation(program, field.java_type(), arg)
                             || allocated_dependency(program, root, field.java_type(), arg).is_some()
+                            || self.certify_auxiliary_startup(program, root, field.java_type(), arg).is_some()
                     });
                     if !plain_or_nullable_field(root, field) || !allocated {
                         return Err("unverified auxiliary static assembly field".into());
@@ -463,6 +574,13 @@ impl SourceReceiver {
                 self.assembly_fields.insert(field.name().into());
             }
             next = *fields_before;
+            if closed_startup_check(program, block) {
+                self.startup_checks.push(StartupCheck {
+                    owner: self.owner.clone(),
+                    body: block.clone(),
+                });
+                continue;
+            }
             for stmt in block {
                 if let JavaStatement::ExprStmt(JavaExpr::MethodCall {
                     target: Some(target),
@@ -573,7 +691,7 @@ fn inert_singleton_target<'a>(
     if !assembly_dependency_assignable(program, field.java_type(), actual, class) {
         return None;
     }
-    let fields = SourceReceiver::certify(program, owner, class, args).ok()?;
+    let fields = SourceReceiver::certify(program, owner, class, args, false).ok()?;
     if !fields.dependencies.is_empty() || !fields.scalars.is_empty() {
         return None;
     }
@@ -696,6 +814,16 @@ fn allocated_dependency<'a>(
     declared: &JavaType,
     arg: &JavaExpr,
 ) -> Option<&'a JavaClass> {
+    let class = dependency_allocation_class(program, declared, arg)?;
+    SourceReceiver::certify(program, caller, class, &[], false).ok()?;
+    Some(class)
+}
+
+fn dependency_allocation_class<'a>(
+    program: &'a JavaProgram,
+    declared: &JavaType,
+    arg: &JavaExpr,
+) -> Option<&'a JavaClass> {
     let JavaExpr::New {
         java_type: actual @ JavaType::Class(name),
         args
@@ -706,7 +834,6 @@ fn allocated_dependency<'a>(
     let class = program.find_class(name)?;
     (class.fields().is_empty()
         && args.is_empty()
-        && SourceReceiver::certify(program, caller, class, args).is_ok()
         && assembly_dependency_assignable(program, declared, actual, class))
     .then_some(class)
 }
@@ -858,8 +985,13 @@ impl SourceEntry {
                 links: BTreeMap::new(),
                 scalar_fields: BTreeMap::new(),
                 startup_setters: BTreeSet::new(),
+                startup_checks: Vec::new(),
+                checked_auxiliary_startups: BTreeSet::new(),
             };
-            let fields = SourceReceiver::certify(program, class, declaration, args)
+            // The selected host's initializer is certified below. Other
+            // receiver types still need a separate startup proof.
+            let receiver_is_host = class.full_name() == declaration.full_name();
+            let fields = SourceReceiver::certify(program, class, declaration, args, receiver_is_host)
                 .map_err(|detail| fail(&detail))?;
             if !fields.dependencies.is_empty() {
                 receiver.links.insert(field.name().into(), fields.dependencies);

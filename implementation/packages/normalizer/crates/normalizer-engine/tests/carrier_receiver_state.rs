@@ -47,6 +47,7 @@ fn write_entry_field() -> Result<String, String> {
         executable_layouts: BTreeMap::new(),
         open_references: BTreeSet::new(),
         bound_port_locations: BTreeMap::new(),
+        startup_checks: Vec::new(),
     };
     let function = Function {
         params: vec![],

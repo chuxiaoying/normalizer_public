@@ -87,6 +87,7 @@ fn dotted_fallback_must_have_a_published_parameter_name() {
         executable_layouts: BTreeMap::new(),
         open_references: BTreeSet::new(),
         bound_port_locations: BTreeMap::new(),
+        startup_checks: Vec::new(),
     };
     let entry = "Probe.run".to_string();
     let project = Project {

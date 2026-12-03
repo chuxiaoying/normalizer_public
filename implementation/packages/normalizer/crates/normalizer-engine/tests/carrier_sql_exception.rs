@@ -50,6 +50,7 @@ fn sql_failure_declared_as_text_error() {
         executable_layouts: BTreeMap::new(),
         open_references: BTreeSet::new(),
         bound_port_locations: BTreeMap::new(),
+        startup_checks: Vec::new(),
     };
     let entry = "Probe.run".to_string();
     let project = Project {

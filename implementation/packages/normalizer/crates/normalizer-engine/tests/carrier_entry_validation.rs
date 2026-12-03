@@ -60,6 +60,7 @@ fn probe_body(
         executable_layouts: BTreeMap::new(),
         open_references: BTreeSet::new(),
         bound_port_locations: BTreeMap::new(),
+        startup_checks: Vec::new(),
     };
     let entry = "Probe.run".to_string();
     let helper = Function {
@@ -155,6 +156,7 @@ fn project_with_contexts(context_keys: &[&str]) -> Project {
                         executable_layouts: BTreeMap::new(),
                         open_references: BTreeSet::new(),
                         bound_port_locations: BTreeMap::new(),
+                        startup_checks: Vec::new(),
                     }),
                 )
             })

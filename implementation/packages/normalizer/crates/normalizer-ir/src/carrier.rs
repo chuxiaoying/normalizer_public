@@ -1431,6 +1431,9 @@ pub struct EntryContext {
     pub open_references: BTreeSet<String>,
     #[serde(skip)]
     pub bound_port_locations: BTreeMap<String, String>,
+    /// Closed preparations required before acquiring the invocation inputs.
+    #[serde(skip)]
+    pub startup_checks: Vec<String>,
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -1504,6 +1507,7 @@ impl EntryContext {
             executable_layouts: BTreeMap::new(),
             open_references: BTreeSet::new(),
             bound_port_locations: BTreeMap::new(),
+            startup_checks: Vec::new(),
         }
     }
 

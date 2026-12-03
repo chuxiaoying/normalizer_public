@@ -31,6 +31,7 @@ fn void_entry_with_non_null_carrier_value() {
         executable_layouts: BTreeMap::new(),
         open_references: BTreeSet::new(),
         bound_port_locations: BTreeMap::new(),
+        startup_checks: Vec::new(),
     };
     let entry = "Probe.run".to_string();
     let project = Project {

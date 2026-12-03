@@ -33,6 +33,7 @@ fn port_output_domain_mismatch() {
         executable_layouts: BTreeMap::new(),
         open_references: BTreeSet::new(),
         bound_port_locations: BTreeMap::from([("remote".into(), "Remote.read".into())]),
+        startup_checks: Vec::new(),
     };
     let port = Port::from_source(
         Origin {
