@@ -95,11 +95,11 @@ impl Guards<'_> {
         let cost = self.layers.len();
         let mut added = BTreeMap::<Truth, Expr>::new();
         let mut propose = |truth: Truth, expr: Expr| -> Option<()> {
-            if !super::require_candidate_budget(1 + (truth.bits() / 64) as usize, expr.size()) {
-                return None;
-            }
             if self.known.contains_key(&truth) {
                 return Some(());
+            }
+            if !super::require_candidate_budget(1 + (truth.bits() / 64) as usize, expr.size()) {
+                return None;
             }
             let expr = crate::normalize_with(expr, self.sort);
             if added
