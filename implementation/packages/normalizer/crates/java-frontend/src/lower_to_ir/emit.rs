@@ -503,16 +503,18 @@ fn lower_graph<'a>(
             context.declare_open_reference(name.clone());
         }
     }
-    for parameter in entry_method
+    let public_shapes = entry_method
         .params()
         .iter()
-        .map(|(ty, _)| ty)
-        .chain([entry_method.return_type()])
-    {
-        if let Domain::Object(layout) = lowering.local_domain(parameter)? {
-            lowering.register_public_layout(layout, &mut context)?;
-        } else if let Domain::RecordArray(layout) = lowering.local_domain(parameter)? {
-            lowering.register_record_tree(layout, &mut context, &mut BTreeSet::new())?;
+        .map(|(ty, name)| lowering.formal_domain(owner, entry_method, ty, name))
+        .chain(std::iter::once(lowering.local_domain(entry_method.return_type())));
+    for shape in public_shapes {
+        match shape? {
+            Domain::Object(layout) => lowering.register_public_layout(layout, &mut context)?,
+            Domain::RecordArray(layout) => {
+                lowering.register_record_tree(layout, &mut context, &mut BTreeSet::new())?;
+            }
+            _ => {}
         }
     }
     if let Some(receiver) = &entry.receiver {
@@ -686,17 +688,18 @@ impl<'a> Lowering<'a> {
         ty: &JavaType,
         name: &str,
     ) -> Option<Domain> {
-        let domain = match self.local_domain(ty)? {
-            Domain::Interface(layout) if !self.instance || self.receiver_layout.is_none() => {
-                if crate::admission::method_for_key(owner, self.entry_target)
-                    .is_some_and(|entry| std::ptr::eq(entry, method))
-                {
-                    Domain::OpenInterface(layout)
-                } else {
-                    Domain::Interface(layout)
-                }
-            }
-            domain => domain,
+        let open_interface = crate::admission::method_for_key(owner, self.entry_target)
+            .filter(|entry| std::ptr::eq(*entry, method)
+                && (!self.instance || self.receiver_layout.is_none()))
+            .and_then(|_| crate::admission::specialized_interface(self.program, ty));
+        let domain = if let Some(interface) = open_interface {
+            // An entry parameter is caller-supplied even when matching
+            // implementations are visible in this project.
+            let layout = self.program.classes().iter()
+                .position(|class| std::ptr::eq(class, interface))?;
+            Domain::OpenInterface(layout)
+        } else {
+            self.local_domain(ty)?
         };
         let nullable = match crate::admission::source_nullable_parameter(owner, method, name, ty) {
             Ok(nullable) => nullable,
