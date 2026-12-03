@@ -909,6 +909,24 @@ test('a local method call selects the actual record field before invoking a link
   assert.match(ir.functions[imported.function].origin.excerpt, /return value \+ 1/);
 });
 
+test('an aliased input stays the receiver of its unavailable source method', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    export function run(input: { read(): number }): number {
+      const first = input;
+      const second = first;
+      return second.read();
+    }
+  `);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const [first, second, result] = ir.functions[entry].body.steps;
+  assert.deepEqual(first.value, {op: 'var', name: 'input'});
+  assert.deepEqual(second.value, {op: 'var', name: first.name});
+  assert.equal(result.value.op, 'source.unavailable_call');
+  assert.equal(result.value.target, 'second.read');
+  assert.deepEqual(result.value.operands, [{op: 'var', name: second.name}]);
+});
+
 test('a returned closure keeps separate capture and invocation slots in the optional call', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function select(seed: number): ((arg: number) => number) | null {

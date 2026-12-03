@@ -438,11 +438,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       if (typeof field !== 'string') bindRecord(field);
     }
   };
-  const unavailableReceivers = new Map();
+  const unavailableReceivers = new Set();
   const params = fn.parameters.filter(param => param.name.text !== 'this').map((param, position) => {
     if (formals.has(param.name.text) && callableInput(param, bindings)) {
       const name = param.name.text;
-      unavailableReceivers.set(bindings.getSymbolAtLocation(param.name), name);
+      unavailableReceivers.add(bindings.getSymbolAtLocation(param.name));
       names.set(name, {name, type: 'opaque-callable'});
       return {publicName: name, name, domain: 'unknown', position, openReference: true};
     }
@@ -1379,7 +1379,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
             steps.push({op: 'invoke_detached', function: target, args});
             continue;
           }
-          if (value.type === 'opaque-callable') fail('callable inputs require a directly bound receiver');
+          if (value.type === 'opaque-callable') unavailableReceivers.add(bindings.getSymbolAtLocation(local.name));
           const name = acquisitionName();
           steps.push({op: 'let', name, value: value.node});
           scope.set(local.name.text, {name, type: value.type});
