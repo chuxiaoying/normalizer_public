@@ -1175,16 +1175,23 @@ impl Lowering<'_> {
                         .as_ref()
                         .expect_invariant("the fixed field loop proof checked the comparison");
                     let condition = self.expression(condition_source, scope)?.1;
-                    let setup = vec![
-                        Action::RequirePrivateAlias {
-                            references: proof.receivers.into_iter().map(reference).collect(),
-                        },
-                        Action::StoreObjectField {
-                            object: reference(proof.receivers[0]),
-                            field: proof.field.into(),
-                            value: initial,
-                        },
-                    ];
+                    let [start_root, test_root, update_root] = proof.receivers;
+                    let require_alias = |receivers: &[&str]| Action::RequirePrivateAlias {
+                        references: receivers.iter().copied().map(reference).collect(),
+                    };
+                    let mut setup = if let Some(progress_root) = proof.progress_receiver() {
+                        vec![
+                            require_alias(&[start_root, update_root]),
+                            require_alias(&[test_root, progress_root]),
+                        ]
+                    } else {
+                        vec![require_alias(&proof.receivers)]
+                    };
+                    setup.push(Action::StoreObjectField {
+                        object: reference(start_root),
+                        field: proof.field.into(),
+                        value: initial,
+                    });
                     let update = vec![Action::StoreObjectField {
                         object: reference(proof.receivers[2]),
                         field: proof.field.into(),
@@ -1206,17 +1213,21 @@ impl Lowering<'_> {
                         },
                     }];
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
-                    (
+                    let action = if let Some(count) = proof.count {
                         Action::BoundedLoop {
                             acquired_bound: None,
-                            max_iterations: loop_carrier_capacity(proof.count, "trip count", key),
-                            setup,
-                            condition,
-                            update,
-                            body,
-                        },
-                        false,
-                    )
+                            max_iterations: loop_carrier_capacity(count, "trip count", key),
+                            setup, condition, update, body,
+                        }
+                    } else {
+                        let (max_iterations, max_updates) =
+                            self.evidence.call_site_bindings.field_progress_limits(statement)?;
+                        Action::ClosedInductionLoop {
+                            max_iterations, max_updates, inactive_tail: None,
+                            setup, condition, update, body,
+                        }
+                    };
+                    (action, false)
                 }
                 S::For { .. }
                     if crate::admission::fixed_for::RepeatedLocalWrite::from_for(statement).is_some() =>

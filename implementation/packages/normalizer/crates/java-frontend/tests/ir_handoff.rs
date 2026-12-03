@@ -3295,6 +3295,52 @@ fn an_inner_zero_trip_loop_keeps_its_outer_counter_write() {
 }
 
 #[test]
+fn field_progress_loop_keeps_the_cursor_and_progress_in_their_source_slots() {
+    let lowered = lower(
+        "class Cursor { int next; }
+         class Progress { int done; }
+         class Entry {
+             static int run(boolean resumed) {
+                 Cursor cursor = new Cursor();
+                 Progress progress = new Progress();
+                 progress.done = resumed ? 1 : 0;
+                 int result = 0;
+                 for (cursor.next = 1; progress.done < 3; cursor.next++) {
+                     result += cursor.next;
+                     progress.done += 1;
+                 }
+                 return result;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source field loop");
+    };
+    let [.., Action::ClosedInductionLoop { setup, condition, update, body, .. }, Action::Return { .. }] =
+        steps.as_slice() else {
+        panic!("expected separate progress and cursor actions");
+    };
+    assert!(matches!(setup.as_slice(), [
+        Action::RequirePrivateAlias { references: cursor },
+        Action::RequirePrivateAlias { references: progress },
+        Action::StoreObjectField { field, .. },
+    ] if field == "next"
+        && cursor.iter().all(|node| matches!(node, Node::Var { name } if name == "cursor"))
+        && progress.iter().all(|node| matches!(node, Node::Var { name } if name == "progress"))));
+    assert!(matches!(condition, Node::Lt { left, .. }
+        if matches!(left.as_ref(), Node::ObjectField { field, .. } if field == "done")));
+    assert!(matches!(update.as_slice(), [Action::StoreObjectField { field, .. }] if field == "next"));
+    let [Action::AssignLocal { name, .. }, Action::Scope { body: progress_store }] = body.as_slice() else {
+        panic!("expected the original accumulation and progress assignment");
+    };
+    assert_eq!(name, "result");
+    assert!(matches!(progress_store.as_slice(), [
+        Action::Let { name: captured, value: Node::Var { name: receiver } },
+        Action::StoreObjectField { object: Node::Var { name }, field, .. },
+    ] if receiver == "progress" && name == captured && field == "done"));
+}
+
+#[test]
 fn inactive_induction_tail_keeps_the_original_test_and_continues() {
     let lowered = lower(
         "class Entry {

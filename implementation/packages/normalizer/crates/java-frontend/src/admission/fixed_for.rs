@@ -168,7 +168,7 @@ fn assignment_stride(value: &E, is_subject: &impl Fn(&E) -> bool) -> Option<i128
             B::Sub => Some(-literal(right)?),
             _ => None,
         }
-    } else if { let condition = *op == B::Add; if condition { normalizer_feedback::expect_condition((is_subject(right)), true, "unobserved condition R37"); } condition } {
+    } else if *op == B::Add && is_subject(right) {
         literal(left)
     } else {
         None
@@ -176,12 +176,7 @@ fn assignment_stride(value: &E, is_subject: &impl Fn(&E) -> bool) -> Option<i128
 }
 
 pub(crate) fn counter_assignment_stride(value: &E, counter: &str) -> Option<i128> {
-    let E::BinOp { left, right, .. } = value else { return None };
-    let subject = |expr: &E| is_counter(expr, counter);
-    if !subject(left) && !subject(right) {
-        return None;
-    }
-    assignment_stride(value, &subject)
+    assignment_stride(value, &|expr| is_counter(expr, counter))
 }
 
 fn checked_stride(stride: i128) -> Option<i128> {
@@ -672,16 +667,16 @@ pub(super) fn visit_induction_operands<E1>(
     Ok(())
 }
 
-/// Closed scalar induction on a private local object's field. The source
-/// header certifies finite motion; execution must independently bind all
-/// three receiver names to the same fresh object.
+/// Induction on one private object. The loop header may step its tested
+/// field directly, or the body may step it while the header moves a cursor.
 pub(crate) struct FixedFieldFor<'a> {
     pub initial_target: &'a E,
     pub initial_value: &'a E,
     pub receivers: [&'a str; 3],
     pub field: &'a str,
     pub step: i128,
-    pub count: i128,
+    pub count: Option<i128>,
+    progress: Option<(&'a E, i128, i128, &'a str)>,
 }
 
 impl<'a> FixedFieldFor<'a> {
@@ -692,51 +687,10 @@ impl<'a> FixedFieldFor<'a> {
         body: &'a [S],
     ) -> Option<Self> {
         fn field(expr: &E) -> Option<(&str, &str)> {
-            let E::FieldAccess { target, field } = expr else {
-                return None;
-            };
-            let E::Ident(receiver) = target.as_ref() else {
-                return None;
-            };
+            let E::FieldAccess { target, field } = expr else { return None };
+            let E::Ident(receiver) = target.as_ref() else { return None };
             Some((receiver, field))
         }
-        let S::ExprStmt(E::Assign {
-            target,
-            value,
-            is_compound: false,
-        }) = init?
-        else {
-            return None;
-        };
-        let (start_root, member) = field(target)?;
-        let E::BinOp { op, left, right } = cond? else {
-            return None;
-        };
-        let ((test_root, tested), op, end) = if let Some(field) = field(left) {
-            (field, *op, literal(right)?)
-        } else {
-            let swap = match op {
-                B::Lt => B::Gt,
-                B::Le => B::Ge,
-                B::Gt => B::Lt,
-                B::Ge => B::Le,
-                _ => return None,
-            };
-            (field(right)?, swap, literal(left)?)
-        };
-        let update = update?;
-        let (step_root, stepped) = field(updated_subject(update)?)?;
-        if member != tested || member != stepped {
-            return None;
-        }
-        let step = update_stride(update, |operand| {
-            field(operand) == Some((step_root, stepped))
-        })?;
-        let inclusive = comparison_includes_bound(op, step)?;
-        let receivers = [start_root, test_root, step_root];
-        // Binding and scalar types are checked independently. A plain field
-        // read can refer to a different object without changing the induction
-        // slot. Division can exit abruptly and remains in the executed body.
         fn read_only_operand(expr: &E) -> bool {
             match expr {
                 E::Ident(_) => true,
@@ -747,25 +701,100 @@ impl<'a> FixedFieldFor<'a> {
                 _ => literal(expr).is_some(),
             }
         }
-        // No call, receiver assignment, field write, or nested loop can
-        // mutate this counter behind the verified header update.
-        if !body.iter().all(|stmt| matches!(stmt,
-            S::Assign { target: E::Ident(name), value, .. }
-                if !receivers.contains(&name.as_str()) && read_only_operand(value)
-        )) { return None; }
+
+        let S::ExprStmt(E::Assign { target, value, is_compound: false }) = init? else {
+            return None;
+        };
+        let (start_root, member) = field(target)?;
         let start = literal(value)?;
-        let count = literal_iterations(start, end, step, inclusive);
-        // This header proves a finite count regardless of its size. The
-        // simulator charges each actual step and reports budget exhaustion
-        // separately from an unproved or unsupported loop.
+        let E::BinOp { op, left, right } = cond? else { return None };
+        let (tested_target, op, end) = if field(left).is_some() {
+            (left.as_ref(), *op, literal(right)?)
+        } else {
+            let swap = match op {
+                B::Lt => B::Gt,
+                B::Le => B::Ge,
+                B::Gt => B::Lt,
+                B::Ge => B::Le,
+                _ => return None,
+            };
+            (right.as_ref(), swap, literal(left)?)
+        };
+        let (test_root, tested) = field(tested_target)?;
+        let update = update?;
+        let update_target = match update {
+            E::UnaryOp { operand, .. } | E::Assign { target: operand, .. } => operand,
+            _ => return None,
+        };
+        let (step_root, stepped) = field(update_target)?;
+        if member != stepped {
+            return None;
+        }
+        let step = update_stride(update, |operand| field(operand) == Some((step_root, stepped)))?;
+        let receivers = [start_root, test_root, step_root];
+        let mut progress = None;
+
+        // Binding and scalar types are checked independently. Plain field
+        // reads do not mutate either induction slot. A call, receiver store,
+        // or second field write would need a separate motion proof.
+        for statement in body {
+            let S::Assign { target, value, .. } = statement else { return None };
+            match target {
+                E::Ident(name) if !receivers.contains(&name.as_str()) && read_only_operand(value) => {}
+                target if tested != member && progress.is_none() => {
+                    let (writer, field_name) = field(target)?;
+                    if field_name != tested || body.iter().any(|statement| {
+                        matches!(statement, S::Assign { target: E::Ident(name), .. } if name == writer)
+                    }) {
+                        return None;
+                    }
+                    let delta = assignment_stride(value, &|operand| field(operand) == Some((writer, tested)))?;
+                    if !matches!((op, delta), (B::Lt, 1) | (B::Gt, -1)) {
+                        return None;
+                    }
+                    progress = Some((tested_target, delta, end, writer));
+                }
+                _ => return None,
+            }
+        }
+        let count = if tested == member {
+            let inclusive = comparison_includes_bound(op, step)?;
+            Some(literal_iterations(start, end, step, inclusive))
+        } else {
+            progress.as_ref()?;
+            None
+        };
         Some(Self {
-            initial_target: target,
-            initial_value: value,
-            receivers,
-            field: member,
-            step,
-            count,
+            initial_target: target, initial_value: value, receivers, field: member, step, count, progress,
         })
+    }
+
+    pub fn progress_target(&self) -> Option<&E> {
+        self.progress.map(|(target, _, _, _)| target)
+    }
+
+    pub fn progress_receiver(&self) -> Option<&str> {
+        self.progress.map(|(_, _, _, receiver)| receiver)
+    }
+
+    pub fn progress_limits(&self, cursor: &JavaType, progress_type: &JavaType) -> Option<(usize, usize)> {
+        let (_, progress_step, end, _) = self.progress?;
+        let cursor_width = declared_counter_width(cursor)?;
+        let progress_width = declared_counter_width(progress_type)?;
+        let start = literal(self.initial_value)?;
+        if !cursor_width.contains(start) || !progress_width.contains(end) {
+            return None;
+        }
+        // An exclusive test and a unit progress step cannot wrap before
+        // the first failing comparison. The independent cursor may reach
+        // its native boundary sooner, so bound its actual updates separately.
+        let (lo, hi) = progress_width.bounds();
+        let first = if progress_step > 0 { lo } else { hi };
+        let iterations = literal_iterations(first, end, progress_step, false);
+        let (lo, hi) = cursor_width.bounds();
+        let edge = if self.step > 0 { hi } else { lo };
+        let updates = literal_iterations(start, edge, self.step, true) - 1;
+        Some((usize::try_from(iterations).unwrap_or(usize::MAX), usize::try_from(updates).unwrap_or(usize::MAX)))
     }
 }
 

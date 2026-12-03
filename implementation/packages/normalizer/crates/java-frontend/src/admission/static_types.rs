@@ -2591,6 +2591,32 @@ impl Admission<'_> {
                     );
                     if let Some(header) = &field_counter {
                         self.assignment(header.initial_target, header.initial_value, false, scope)?;
+                        if let Some(E::FieldAccess { field, .. }) = header.progress_target() {
+                            let condition = cond.as_ref().expect_invariant("a progress field has a test");
+                            self.condition(self.expression(condition, scope)?, "for condition")?;
+                            let resolve = |receiver: &str, field: &str| {
+                                let binding = scope.get(receiver)?;
+                                let owner = self.source_class(&binding.ty)?;
+                                super::source_field(self.program, owner, field)
+                            };
+                            let same_slot = |left: &str, right: &str, field: &str| {
+                                let (left_owner, declaration) = resolve(left, field)?;
+                                let (right_owner, _) = resolve(right, field)?;
+                                (left_owner.full_name() == right_owner.full_name())
+                                    .then_some(declaration.java_type())
+                            };
+                            let [start, test, update] = header.receivers;
+                            let writer = header.progress_receiver()
+                                .expect_invariant("the progress proof identifies its writer");
+                            let limits = same_slot(start, update, header.field)
+                                .zip(same_slot(test, writer, field))
+                                .and_then(|(cursor, progress)| header.progress_limits(cursor, progress))
+                                .ok_or_else(|| self.diagnostic("NORM-LOOP",
+                                    "the cursor and body progress need independently proved native bounds on their original fields"))?;
+                            self.call_sites.borrow_mut().field_progress_limits.insert(
+                                super::CallSiteBindings::site(statement), limits,
+                            );
+                        }
                     } else if let Some((_, target, value)) = assignment {
                         self.assignment(target, value, false, &loop_scope)?;
                     } else if let S::Block(declarations) = init.as_ref() {

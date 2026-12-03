@@ -1211,6 +1211,7 @@ pub(crate) struct CallSiteBindings {
     switch_update_storage: BTreeMap<usize, normalizer_ir::carrier::NarrowIntegerStorage>,
     enum_member_owners: BTreeMap<usize, String>,
     acquired_loop_bounds: BTreeMap<usize, normalizer_ir::carrier::AcquiredLoopBound>,
+    field_progress_limits: BTreeMap<usize, (usize, usize)>,
 }
 
 #[derive(Clone, Copy)]
@@ -1258,6 +1259,10 @@ impl CallSiteBindings {
 
     pub(crate) fn acquired_loop_bound(&self, statement: &S) -> Option<&normalizer_ir::carrier::AcquiredLoopBound> {
         self.acquired_loop_bounds.get(&Self::site(statement))
+    }
+
+    pub(crate) fn field_progress_limits(&self, statement: &S) -> Option<(usize, usize)> {
+        self.field_progress_limits.get(&Self::site(statement)).copied()
     }
 
     pub(crate) fn switch_update_storage(&self, expression: &E) -> Option<normalizer_ir::carrier::NarrowIntegerStorage> {
@@ -1670,6 +1675,7 @@ pub(crate) fn validate_with_receiver(
             .extend(method_call_bindings.switch_update_storage);
         call_site_bindings.enum_member_owners.extend(method_call_bindings.enum_member_owners);
         call_site_bindings.acquired_loop_bounds.extend(method_call_bindings.acquired_loop_bounds);
+        call_site_bindings.field_progress_limits.extend(method_call_bindings.field_progress_limits);
         product_constructor_bindings.0.extend(product_bindings.0);
         let mut targets = Vec::new();
         for (call, arity) in calls {
