@@ -1,0 +1,30 @@
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/second-initializer-still-checks-its-clock-argument/case.yaml
+  s_bf25257a817dfa::t_7c5de26fc57f7b 1-4,6-7
+  s_bf25257a817dfa::t_d25e626143276c 5,8
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/initializer-text-throw-is-outside-the-selected-method/src/main.ts
+  s_bf25257a817dfa::t_7c5de26fc57f7b 1-8
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/second-initializer-still-checks-its-clock-argument/src/main.ts
+  s_bf25257a817dfa::t_7c5de26fc57f7b 1-11
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/initializer-text-throw-is-outside-the-selected-method/case.yaml
+  s_bf25257a817dfa::t_7c5de26fc57f7b 1-4,6-7
+  s_bf25257a817dfa::t_d25e626143276c 5,8
+implementation/tools/frontend/standalone.mjs
+  s_bf25257a817dfa::t_f34d098518fa8a 483
+  s_bf25257a817dfa::t_d25e626143276c 841-844
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "821ba2f5588765974f8f1bf982eaf508db13a961",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
