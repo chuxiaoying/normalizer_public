@@ -1,0 +1,38 @@
+implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs
+  s_bf25257a817dfa::t_f1535a816e3e1c 307-309
+tests/e2e/cases/topics/unified-canonical-form/canonical-number-selection/CanonicalQuota.smaller/manual-selector-tail-does-not-cover-an-abrupt-inner-hole/case.yaml
+  s_bf25257a817dfa::t_c4788e63e0ae09 13-14
+  s_bf25257a817dfa::t_841fd8539e108e 19
+implementation/packages/normalizer/crates/math/src/normalize/mod.rs
+  s_bf25257a817dfa::t_bb1a6b80b456af 37
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs
+  s_bf25257a817dfa::t_5b53f332c8d110 752
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/prior-policy-throw-blocks-an-acquired-eager-projection-guard/case.yaml
+  s_bf25257a817dfa::t_0f9f1a27a31229 19
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/approval-guard-in-an-arrow-arm-can-throw-before-yield/case.yaml
+  s_bf25257a817dfa::t_a4dd663f1efb26 14
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/shared-cleanup-over-normal-and-exceptional-domain/case.yaml
+  s_bf25257a817dfa::t_0f061d369c5005 24
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/distinct-native-throws-keep-their-own-effects/case.yaml
+  s_bf25257a817dfa::t_ec7732c48a6eb9 21
+tests/e2e/cases/topics/loops-and-termination/loop-break-continue/BreakContinue.sum/break-path-does-not-inherit-a-later-explicit-throw/case.yaml
+  s_bf25257a817dfa::t_7e622c07e8efc7 14
+tests/e2e/cases/topics/loops-and-termination/loop-break-continue/BreakContinue.sum/local-phi-excludes-the-throwing-loop-domain/case.yaml
+  s_bf25257a817dfa::t_94d48e95d9c4d1 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "175a4fbfffce885072452f6bff37891870710288",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
