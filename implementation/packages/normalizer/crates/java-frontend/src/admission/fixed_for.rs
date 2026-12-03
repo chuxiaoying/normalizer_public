@@ -1,6 +1,5 @@
 //! An induction variable with two literal endpoints has a closed integer trip count.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
-use normalizer_feedback::Invariant as _;
 use simulator_parser::{
     JavaBinOp as B, JavaExpr as E, JavaStatement as S, JavaType, JavaUnaryOp as U,
 };
@@ -446,12 +445,11 @@ impl<'a> BoundedControlFor<'a> {
         {
             return None;
         }
-        // A literal header can bound a candidate without examining its body.
-        // An input-dependent header still has to discharge every live path in
-        // the executor. The cap is not a successful truncated loop.
-        let cap = PREFIX_LIMIT as i128;
-        let literal_count =
-            literal_end.map_or(cap, |end| literal_iterations(start, end, step, inclusive));
+        // A literal header already proves its full trip count. Only an
+        // input-dependent header needs a bounded prefix to prove completion.
+        let candidate_count = literal_end.map_or(PREFIX_LIMIT as i128, |end| {
+            literal_iterations(start, end, step, inclusive)
+        });
         let host_end = match (host, step.is_positive()) {
             (CounterWidth::Int, true) => i128::from(i32::MAX),
             (CounterWidth::Int, false) => i128::from(i32::MIN),
@@ -459,8 +457,7 @@ impl<'a> BoundedControlFor<'a> {
             (CounterWidth::Long, false) => i128::from(i64::MIN),
         };
         let host_limit = literal_iterations(start, host_end, step, true);
-        let candidate_limit = usize::try_from(literal_count.min(host_limit).min(cap))
-            .expect_invariant("nonnegative trip count is capped to PREFIX_LIMIT");
+        let candidate_limit = usize::try_from(candidate_count.min(host_limit)).ok()?;
         Some(Self {
             initial_declaration,
             counter,

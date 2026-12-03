@@ -2434,6 +2434,37 @@ fn a_block_bound_method_reference_keeps_its_snapshot_and_null_check_inside_the_a
 }
 
 #[test]
+fn a_counted_loop_preserves_its_full_header_bound_and_original_break() {
+    let lowered = lower(
+        "class Entry {
+             static int run() {
+                 int total = 0;
+                 for (int i = 0; i < 300; i++) {
+                     if (i == 257) break;
+                     total += i;
+                 }
+                 return total;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the loop to reach the engine");
+    };
+    let [Action::Let { .. }, Action::ClosedInductionLoop {
+        max_iterations, condition, update, body, ..
+    }, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected counted induction between initialization and return");
+    };
+    assert_eq!(*max_iterations, 300);
+    assert!(matches!(condition, Node::Lt { .. }));
+    assert!(matches!(update.as_slice(), [Action::AssignLocal { name, .. }] if name == "i"));
+    assert!(matches!(body.as_slice(),
+        [Action::Branch { yes, .. }, Action::AssignLocal { name, .. }]
+        if name == "total" && matches!(yes.as_slice(),
+            [Action::LeaveRegion { target: RegionExit::LoopBreak }])));
+}
+
+#[test]
 fn a_conditionless_for_keeps_its_first_body_and_abrupt_completion_in_ir() {
     let lowered = lower(
         "interface Reader { int get(int value); }
