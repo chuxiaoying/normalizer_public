@@ -475,7 +475,10 @@ fn is_record_choice(expr: &Expr) -> bool {
 }
 
 fn record_choice_projection(expr: &Expr) -> Option<&Expr> {
-    let (record, _, _) = math::domains::composite::field_projection(expr)?;
+    let (mut record, _, _) = math::domains::composite::field_projection(expr)?;
+    while let Some((parent, _, _)) = math::domains::composite::field_projection(record) {
+        record = parent;
+    }
     is_record_choice(record).then_some(record)
 }
 

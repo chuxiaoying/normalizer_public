@@ -362,14 +362,13 @@ impl Lowering<'_> {
                                 "record choice needs a same-type record parameter fallback",
                             );
                         }
-                        let shape = self.row_layout(layout)?;
                         let owner = self.program.classes().get(layout)?;
                         steps.push(Action::ChooseRecordMember {
                             binding: binding.clone(),
                             members: members.clone(),
                             empty: empty.clone(),
                             nominal: owner.full_name(),
-                            layout: shape.fields,
+                            layout: self.choice_record_fields(layout, &mut BTreeSet::new())?,
                         });
                         continue;
                     }

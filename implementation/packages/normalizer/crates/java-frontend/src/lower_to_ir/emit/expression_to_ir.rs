@@ -85,19 +85,23 @@ impl<'a> Lowering<'a> {
         let component = declaration.fields().iter().find(|f| f.name() == method)?;
         let domain = self.field_domain(declaration, component)?;
         let value = Box::new(receiver);
-        let node = if projected {
-            Node::Field {
-                value,
-                name: method.into(),
-            }
+        if projected {
+            Some(Self::projected_field(domain, value, method))
         } else {
-            Node::ObjectField {
+            Some((domain, Node::ObjectField {
                 object: value,
                 field: method.into(),
                 returns: domain.ty(),
-            }
+            }))
+        }
+    }
+
+    fn projected_field(domain: Domain, value: Box<Node>, name: &str) -> (Domain, Node) {
+        let domain = match domain {
+            Domain::Object(child) => Domain::ProjectedRecord(child),
+            scalar => scalar,
         };
-        Some((domain, node))
+        (domain, Node::Field { value, name: name.into() })
     }
 
     fn generic_product_field(&self, layout: usize, object: Node, field: &str) -> Option<(Domain, Node)> {
@@ -415,24 +419,15 @@ impl<'a> Lowering<'a> {
                         }
                         f.name() == field
                     })?;
-                    let domain = match self.field_domain(record, field_info)? {
-                        Domain::Object(child) => Domain::ProjectedRecord(child),
-                        scalar => scalar,
-                    };
+                    let domain = self.field_domain(record, field_info)?;
                     if !matches!(
                         domain,
                         Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
-                            | Domain::ProjectedRecord(_)
+                            | Domain::Object(_)
                     ) {
                         return None;
                     }
-                    return Some((
-                        domain,
-                        Node::Field {
-                            value: Box::new(object),
-                            name: field.clone(),
-                        },
-                    ));
+                    return Some(Self::projected_field(domain, Box::new(object), field));
                 }
                 let layout = match shape {
                     Domain::Object(layout) | Domain::OrderedRow(layout) => layout,
@@ -1352,7 +1347,7 @@ impl<'a> Lowering<'a> {
                 let owner = self.program.classes().get(layout)?;
                 if let Some((field, _)) = crate::admission::source_record_accessor(owner, method, args.len()) {
                     let domain = self.layout_field(layout, field)?;
-                    (domain, Node::Field { value: Box::new(value), name: field.into() })
+                    Self::projected_field(domain, Box::new(value), field)
                 } else {
                     return self.local_call(ReceiverLayout::Receipt(layout), value, method, args, scope);
                 }

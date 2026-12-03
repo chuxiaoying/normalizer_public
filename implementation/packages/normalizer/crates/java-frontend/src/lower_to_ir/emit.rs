@@ -1505,6 +1505,26 @@ impl<'a> Lowering<'a> {
         })
     }
 
+    fn choice_record_fields(
+        &self,
+        layout: usize,
+        active: &mut BTreeSet<usize>,
+    ) -> Option<BTreeMap<String, Ty>> {
+        if !active.insert(layout) {
+            return None;
+        }
+        let declaration = self.program.classes().get(layout)?;
+        let fields = declaration.fields().iter().map(|field| {
+            let ty = match self.field_domain(declaration, field)? {
+                Domain::Object(child) => Ty::Record(self.choice_record_fields(child, active)?.into()),
+                domain => domain.ty(),
+            };
+            Some((field.name().to_owned(), ty))
+        }).collect();
+        active.remove(&layout);
+        fields
+    }
+
     fn forward_counter_writes(
         statements: &[S], name: &str, step: i128, at: Option<i128>, farthest: i128,
     ) -> Option<i128> {

@@ -1043,6 +1043,7 @@ impl<'a> Engine<'a> {
     ) -> Result<Value> {
         fn is_source_reference(value: &Expr) -> bool {
             value.as_heap_ref().is_some()
+                || value.is_null()
                 || value.as_total_case_when().is_some_and(|(arms, fallback)| {
                     is_source_reference(fallback)
                         && arms.iter().all(|(_, value)| is_source_reference(value))
@@ -1052,10 +1053,15 @@ impl<'a> Engine<'a> {
         if let Value::Term(Ty::Record(fields), reference) = &acquired {
             if is_source_reference(reference) {
                 let ty = fields.get(name).ok_or_else(|| fail("unknown record field"))?;
+                let source_type = if matches!(ty, Ty::Record(_)) {
+                    &Ty::Ref
+                } else {
+                    ty
+                };
                 let receiver = Value::Term(Ty::Ref, reference.clone());
                 let choices = self.executable_object_accesses(receiver, path)?;
                 let reads = choices.iter().map(|(guard, reference)| (guard, reference, name));
-                let value = self.read_source_field_choices(reads, ty, || {
+                let value = self.read_source_field_choices(reads, source_type, || {
                     fail("source field does not match the selected record layout")
                 })?;
                 return Ok(Value::Term(ty.clone(), value));
