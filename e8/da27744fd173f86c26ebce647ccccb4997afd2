@@ -1,0 +1,32 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_4a7b7f6fd10a48 66,76,80,82-83,85-86,89-103,109-131,135,149-152,1992,2006-2007,2029-2031,2033-2035
+  s_85b97adf1e602f::t_198a3b800b562d 104-108,136-140,142-148,153-168,1998-2003,2008-2025,2028,2036-2045
+  s_85b97adf1e602f::t_283c1f51747a7a 132-134,141
+implementation/packages/normalizer/crates/math/src/normalize/mod.rs
+  s_85b97adf1e602f::t_283c1f51747a7a 725
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/wrong-base-value/case.yaml
+  s_85b97adf1e602f::t_198a3b800b562d 15
+implementation/packages/normalizer/crates/math/src/normalize/integer_equations.rs
+  s_85b97adf1e602f::t_283c1f51747a7a 59-95
+  s_85b97adf1e602f::t_3e14264f2bd913 96-117
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/duplicate-base-point/case.yaml
+  s_85b97adf1e602f::t_198a3b800b562d 15-16
+tests/e2e/cases/topics/unified-canonical-form/expr-associative-commutative-normal-form/Order.total/quotient-based-choice-does-not-duplicate-its-subtraction/case.yaml
+  s_85b97adf1e602f::t_283c1f51747a7a 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e8da27744fd173f86c26ebce647ccccb4997afd2",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
