@@ -967,6 +967,34 @@ test('an unused lexical function reference does not execute the function body', 
   assert.deepEqual(ir.functions[entry].body.steps.map(step => step.op), ['write_state', 'return']);
 });
 
+test('an unused event helper result still constructs its record in the called frame', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    type Row = { units: number };
+    /** @N entryState */
+    const state = { count: 0 };
+    function units(): number { state.count = 3; return 4; }
+    function read(): Row { return { units: units() }; }
+    export function run(): void {
+      const unused = read();
+      state.count = 8;
+    }
+  `);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const [call, write] = ir.functions[entry].body.steps;
+  assert.equal(call.op, 'let');
+  assert.equal(call.value.op, 'invoke');
+  const read = ir.functions[call.value.function];
+  assert.equal(read.returns, 'ref?');
+  const [acquired, returned] = read.body.steps;
+  assert.equal(acquired.value.op, 'invoke');
+  assert.equal(ir.functions[acquired.value.function].body.steps[0].op, 'write_state');
+  assert.equal(returned.op, 'return');
+  assert.equal(returned.value.op, 'value.data_record');
+  assert.deepEqual(returned.value.parts, [{kind: 'field', name: 'units', value: {op: 'var', name: acquired.name}}]);
+  assert.equal(write.op, 'write_state');
+});
+
 test('event destructuring keeps even unused literal fields before the extracted binding', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `

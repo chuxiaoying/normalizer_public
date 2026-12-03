@@ -380,8 +380,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const resultType = generic && (asyncBody ? checker.getAwaitedType(inferred) : inferred);
     const returns = generic ? (resultType.flags & ts.TypeFlags.Void ? 'void' : scalarDomain(resultType))
       : (asyncBody ? hostType(promiseValue(helper.type), checker) : formalDomain(helper));
+    const privateRecord = !asyncBody && Object.hasOwn(types, returns);
     if ((!asyncBody && (returns === 'void') !== discard)
-        || !['number', 'bool', 'text', 'void'].includes(returns)) return;
+        || (!privateRecord && !['number', 'bool', 'text', 'void'].includes(returns))) return;
     const domain = generic ? (_, index) => {
       const formal = signature.parameters[index];
       return formal && scalarDomain(checker.getTypeOfSymbolAtLocation(formal, call));
@@ -410,10 +411,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         return {name, type: param.type};
       });
       active.add(helper);
-      const body = sequence(helper.body, undefined, undefined, frame, new Set(), helper.body.statements, returns);
+      const carriedResult = privateRecord ? 'ref?' : returns;
+      const body = sequence(helper.body, undefined, undefined, frame, new Set(), helper.body.statements, carriedResult);
       active.delete(helper);
       if (returns === 'void') body.push(voidReturn());
-      helpers.set(key, {formals, returns, steps: body, excerpt: helper.getText(sf)});
+      helpers.set(key, {formals, returns: carriedResult, steps: body, excerpt: helper.getText(sf)});
     }
     return {op: 'invoke', function: key, args};
   }
@@ -705,6 +707,15 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         }
         if (returns === 'void' ? Boolean(st.expression) : !st.expression)
           fail('return does not match the checked helper signature');
+        if (returns === 'ref?') {
+          if (!ts.isObjectLiteralExpression(expression)) fail('event record result needs a local literal allocation');
+          const fields = acquireLocalRecord(expression, scope, steps);
+          const parts = Array.from(fields, ([name, slot]) => ({
+            kind: 'field', name, value: variable(slot),
+          }));
+          steps.push({op: 'return', value: {op: 'value.data_record', parts}});
+          continue;
+        }
         steps.push(st.expression ? {op: 'return', value: lowerValue(st.expression, scope)} : voidReturn());
         continue;
       }

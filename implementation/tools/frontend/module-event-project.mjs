@@ -16,7 +16,7 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
   }
   const functions = Object.fromEntries(Array.from(event.helpers, ([key, helper]) => {
     const params = helper.formals.map(({name, type}) => ({name, type: kernelType(type)}));
-    const returns = kernelType(helper.returns);
+    const returns = helper.returns === 'ref?' ? helper.returns : kernelType(helper.returns);
     return [key, {
       params, returns, origin: {path: 'Prepared.ts', excerpt: helper.excerpt},
       body: {op: 'action', returns, steps: helper.steps},
