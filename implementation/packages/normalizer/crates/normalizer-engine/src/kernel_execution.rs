@@ -1275,6 +1275,45 @@ impl<'a> Engine<'a> {
         })
     }
 
+    fn record_reference(&mut self, value: &Expr) -> Result<Expr> {
+        self.budget();
+        if value.is_null() {
+            return Ok(value.clone());
+        }
+        if let Some((arms, fallback)) = value.as_total_case_when() {
+            let arms = arms
+                .iter()
+                .map(|(guard, value)| Ok((guard.clone(), self.record_reference(value)?)))
+                .collect::<Result<Vec<_>>>()?;
+            let fallback = self.record_reference(fallback)?;
+            return Ok(self.normalize_execution_value(b::case_when(arms, fallback)));
+        }
+
+        // The declared input and its field path carry identity. The
+        // structural record's content projection supplies no alias proof.
+        let mut root = value;
+        let mut fields = Vec::new();
+        while let Some((owner, field, _)) = math::domains::composite::field_projection(root) {
+            fields.push(field);
+            root = owner;
+        }
+        let root = math::domains::composite::input_name(root)
+            .ok_or_else(|| fail("record reference comparison requires an acquired input identity"))?;
+        let name = std::iter::once(root)
+            .chain(fields.into_iter().rev())
+            .collect::<Vec<_>>()
+            .join(".");
+        let declared = self
+            .entry_context
+            .source_parameter_domain(&name)
+            .and_then(|domain| self.entry_context.nominal_fields(domain.trim_end_matches('?')));
+        need(
+            declared.is_some(),
+            "record reference comparison requires a declared input record",
+        )?;
+        Ok(b::param(name, ScalarSymbolType::OpaqueReference))
+    }
+
     fn fixed_tuple_fields(value: Value) -> Result<Vec<AdmittedConstant>> {
         let ty = value.ty();
         if !matches!(ty, Ty::Tuple(_) | Ty::Vector(_)) {
@@ -2906,7 +2945,15 @@ impl<'a> Engine<'a> {
                 };
                 let a = left.scalar()?;
                 let z = right.scalar()?;
-                let equal = if left.ty() == Ty::Text && right.ty() == Ty::Text {
+                let left_record = matches!(left.ty(), Ty::Record(_));
+                let right_record = matches!(right.ty(), Ty::Record(_));
+                let equal = if left_record && z.is_null() {
+                    let present = self.record_presence(&a);
+                    if *different { present } else { b::not(present) }
+                } else if right_record && a.is_null() {
+                    let present = self.record_presence(&z);
+                    if *different { present } else { b::not(present) }
+                } else if left.ty() == Ty::Text && right.ty() == Ty::Text {
                     let contents_match = math::domains::text::equal_literal_choice(&a, &z)
                         .unwrap_or_else(|| self.order_execution_comparison(BinOpKind::Eq, a, z));
                     // Different contents rule out a shared reference. Equal
@@ -2917,6 +2964,8 @@ impl<'a> Engine<'a> {
                     )?;
                     b::lit_bool(*different)
                 } else {
+                    let a = if left_record { self.record_reference(&a)? } else { a };
+                    let z = if right_record { self.record_reference(&z)? } else { z };
                     self.source_reference_equality(a, z, *different)?
                 };
                 Ok(Value::Term(

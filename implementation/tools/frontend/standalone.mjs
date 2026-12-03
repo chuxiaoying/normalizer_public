@@ -543,6 +543,16 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     || type === 'text?' && node.op === 'const' && node.value === null;
   const asPrimitiveChoice = value => value.type === 'primitive-choice' ? value.node
     : internal('as_wide_value', {value: value.node});
+  const isRecordReference = value => value.record !== undefined
+    || value.type === 'data-record' || value.type === 'data-record?';
+  const isNullReference = ({node}) => node.op === 'const' && node.value === null;
+  function recordComparison(left, right, different = false) {
+    const referencePair = (isRecordReference(left) && (isRecordReference(right) || isNullReference(right)))
+      || (isRecordReference(right) && isNullReference(left));
+    return referencePair ? internal('local_reference_equal', {
+      left: left.node, right: right.node, different,
+    }) : undefined;
+  }
   function asNullableNumber(value) {
     if (value.type === 'number?') return value.node;
     if (value.type === 'number' || value.node.op === 'const' && value.node.value === null) {
@@ -808,16 +818,17 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       fail(method ? 'local method requires a closed scalar body' : 'local arrow requires a closed scalar expression');
     const scoped = new Map(method ? [] : lexical), captures = new Map();
     for (const [name, binding] of lexical) {
-      if (binding.type === 'number?' || binding.type === 'primitive-choice' || scalarDomains.includes(binding.type)
+      if (binding.record || binding.type === 'number?' || binding.type === 'primitive-choice'
+          || scalarDomains.includes(binding.type)
           || method && binding.type === 'data-record') {
-        captures.set(binding.name, binding.type);
+        captures.set(binding.name, binding.record?.wire ?? wire(binding.type));
         scoped.set(name, binding);
       }
     }
     if (entryScope) {
-      for (const binding of initializerValues.values()) captures.set(binding.node.name, binding.type);
+      for (const binding of initializerValues.values()) captures.set(binding.node.name, wire(binding.type));
     }
-    const params = [...captures].map(([name, type]) => ({name, type: wire(type)}));
+    const params = [...captures].map(([name, type]) => ({name, type}));
     for (const formal of callable.parameters) {
       const scalar = scalarAt(formal.name);
       const type = scalarDomains.includes(scalar) ? scalar : privateRecordFormal(formal.name);
@@ -1017,7 +1028,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const binding = lexical.get(expr.name);
       if (!binding) fail('unbound scalar value ' + expr.name);
       expectCondition(!binding.node, 'unexpected bound vector node');
-      return {type: binding.type, node: internal('var', {name: binding.name})};
+      return {type: binding.type, record: binding.record, node: internal('var', {name: binding.name})};
     }
     if (expr.op === 'literal' && (expr.type === 'boolean' || expr.type === 'number')) {
       const type = scalar(expr.type);
@@ -1109,6 +1120,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (expr.op === 'binary' && Object.hasOwn(numericOperators, expr.operator)) {
       const [type, operator, negate] = numericOperators[expr.operator];
       const left = lowerChild(expr.left), right = lowerChild(expr.right);
+      const reference = operator === 'eq' && recordComparison(left, right, negate);
+      if (reference) return {type: 'bool', node: reference};
       if (operator === 'eq' && (left.type === 'primitive-choice' || right.type === 'primitive-choice')
           && canComparePrimitive(left) && canComparePrimitive(right)) {
         const equal = internal('native_primitive_equal', {
@@ -1178,7 +1191,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           value = internal('value.field', {value, name: member});
           declared = next;
         }
-        return {type: recordFieldDomain(declared), node: value};
+        return {
+          type: recordFieldDomain(declared),
+          record: typeof declared === 'string' ? undefined : declared,
+          node: value,
+        };
       }
       expectCondition(expr.target.length !== 2 || field !== 'length', 'unexpected direct vector length');
       fail('length requires a direct declared non-null readonly Vector');
@@ -1231,7 +1248,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         })};
       }
       if (test.type !== 'bool' || !joined) fail('conditional requires a Boolean and two matching business value types');
-      return {type: joined, node: internal('if', {cond: test.node, then: yes.node, else: no.node})};
+      return {type: joined, record: yes.record,
+        node: internal('if', {cond: test.node, then: yes.node, else: no.node})};
     }
     fail('unsupported standalone scalar operation ' + expr.op);
   }
@@ -1416,7 +1434,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           if (value.type === 'opaque-callable') unavailableReceivers.add(bindings.getSymbolAtLocation(local.name));
           const name = acquisitionName();
           steps.push({op: 'let', name, value: value.node});
-          scope.set(local.name.text, {name, type: value.type});
+          scope.set(local.name.text, {name, type: value.type, record: value.record});
           if (kind !== ts.NodeFlags.Const) writable.add(local.name.text);
         }
       } else if (ts.isReturnStatement(statement) && statement.expression) {
@@ -1455,7 +1473,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         steps.push({op: 'branch', condition: cond.node, yes: arm(statement.thenStatement), no: arm(statement.elseStatement)});
       } else if (ts.isSwitchStatement(statement)) {
         const selector = expressionFor(statement.expression);
-        if (!['number', 'bool', 'text', 'text?'].includes(selector.type)) fail('switch selector needs a supported scalar type');
+        if (!isRecordReference(selector) && !['number', 'bool', 'text', 'text?'].includes(selector.type))
+          fail('switch selector needs a supported scalar or record reference');
         const name = acquisitionName(), acquired = variable(name);
         steps.push({op: 'let', name, value: selector.node});
         const cases = [...statement.caseBlock.clauses].reverse();
@@ -1471,13 +1490,14 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         let chain = bodies.get(cases.find(ts.isDefaultClause)) ?? [];
         for (const clause of cases.filter(ts.isCaseClause)) {
           const label = expressionFor(clause.expression);
+          const reference = recordComparison({...selector, node: acquired}, label);
           const text = isTextDomain(selector.type) && isTextDomain(label.type);
-          if (!text && selector.type !== label.type) panic.unexpected("coverage blind spot: frontend/standalone.mjs:1046:54");
+          if (!reference && !text && selector.type !== label.type)
+            fail('switch case needs a comparable value');
           const arms = {left: acquired, right: label.node};
-          if (selector.type !== 'number') expectCondition(text, 'unexpected switch equality type');
-          const condition = selector.type === 'number'
+          const condition = reference ?? (selector.type === 'number'
             ? internal('exact_decimal_binary', {operator: 'Eq', ...arms})
-            : internal('value.text_equal', arms);
+            : internal(text ? 'value.text_equal' : 'eq', arms));
           chain = [{op: 'branch', condition, yes: bodies.get(clause), no: chain}];
         }
         steps.push(...chain);
