@@ -146,7 +146,7 @@ impl Engine<'_> {
     pub(super) fn scalar_needs_acquisition_guard(&self, value: &Expr, path: &Expr) -> bool {
         let mut partial = false;
         value.walk_pruned(&mut |part| {
-            if let Some(id) = integer_definition_id(part) {
+            if let Some(id) = temporal_definition_id(part) {
                 let super::temporal_graph::Definition::Choice(prior) =
                     &self.temporal_definitions[id as usize];
                 partial |= !b::path_implies(path, &prior.guard);

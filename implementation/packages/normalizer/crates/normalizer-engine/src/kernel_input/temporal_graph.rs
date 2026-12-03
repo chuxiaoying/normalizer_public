@@ -156,6 +156,10 @@ fn closed_computed_value(
         if !closed {
             return false;
         }
+        if let Some(record) = record_choice_projection(part) {
+            closed = acquired(record);
+            return false;
+        }
         if let Some((kind, relation, select, fallback)) = part.as_relation_aggregate() {
             use math::RelationAggregateKind::{Count, Exists, FirstValue, NthValue, Sum};
             if kind == Count
@@ -333,7 +337,7 @@ pub(super) fn publish(
         let mut dependencies = Vec::new();
         let Definition::Choice(choice) = node;
         if let Some(operand) = node.operand() {
-            operand.walk(&mut |part| dependencies.extend(integer_definition_id(part)));
+            operand.walk(&mut |part| dependencies.extend(temporal_definition_id(part)));
         }
         choice
             .guard
@@ -414,7 +418,7 @@ pub(super) fn publish(
                     let mut seen = BTreeSet::new();
                     let mut well_bound = true;
                     operand.walk(&mut |part| {
-                        if let Some(dep) = integer_definition_id(part) {
+                        if let Some(dep) = temporal_definition_id(part) {
                             let Definition::Choice(prior) = &nodes[dep as usize];
                             if b::path_implies(&current.guard, &prior.guard) {
                                 seen.insert(*published.aliases.get(&dep).expect_invariant(
@@ -451,7 +455,7 @@ pub(super) fn publish(
                             domains.get(name).is_some_and(|kind| kind == domain)
                                 && names.contains_key(name)
                         }
-                        _ => integer_definition_id(part).is_some(),
+                        _ => temporal_definition_id(part).is_some(),
                     };
                     let snapshot_available =
                         |table: &str, snapshot| acquired_table(table, snapshot, &current.guard);
