@@ -306,9 +306,10 @@ function compile(source, file, entry, physicalPath, linked) {
     && st.declarationList.flags & ts.NodeFlags.Let && st.declarationList.declarations.some(isListenerSlot));
   if (voidEntry && !isListener) return synchronousEvent();
   const first = fn.body.statements[0];
-  // An unrelated type-only declaration does not select the tuple adapter.
+  // Literal destructuring stays in the ordinary expression and statement path.
   const isTuple = first && ts.isVariableStatement(first)
-    && first.declarationList.declarations.some(decl => ts.isArrayBindingPattern(decl.name))
+    && first.declarationList.declarations.some(decl => ts.isArrayBindingPattern(decl.name)
+      && decl.initializer && !ts.isArrayLiteralExpression(unwrap(decl.initializer)))
     && sf.statements.some(node => ts.isTypeAliasDeclaration(node) && ts.isTupleTypeNode(node.type));
   if (isListener || isTuple) {
     if (usesStandard) fail('typed listener and tuple modules do not use the official text namespace');
@@ -1116,6 +1117,24 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
             continue;
           }
           if (ts.isIdentifier(local.name) && !local.initializer && unreferencedName(local.name, ast)) continue;
+          if (ts.isArrayBindingPattern(local.name) && local.initializer) {
+            const literal = unwrap(local.initializer);
+            const bindingElements = local.name.elements;
+            if (ts.isArrayLiteralExpression(literal) && bindingElements.length <= literal.elements.length
+                && bindingElements.every(item => ts.isBindingElement(item) && ts.isIdentifier(item.name)
+                  && !item.dotDotDotToken && !item.initializer)
+                && literal.elements.every(item => !ts.isOmittedExpression(item) && !ts.isSpreadElement(item))) {
+              // Acquire the complete literal before introducing any of the binding names.
+              const slots = literal.elements.map(item => {
+                const { type, node } = expressionFor(item);
+                const name = acquisitionName();
+                steps.push({op: 'let', name, value: node});
+                return {name, type};
+              });
+              bindingElements.forEach((item, index) => scope.set(item.name.text, slots[index]));
+              continue;
+            }
+          }
           if (ts.isObjectBindingPattern(local.name) && local.initializer) {
             const captured = expressionFor(local.initializer);
             const name = acquisitionName();

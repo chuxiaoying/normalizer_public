@@ -352,6 +352,25 @@ test('VO consumption retains both state reads under a literal guard', t => {
   });
 });
 
+test('literal tuple destructuring acquires all slots before selecting a return value', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `import * as N from '@normalizer/stdlib';
+    type Reading = [boolean, number, number];
+    export function run(flag: boolean): number {
+      const [first, second]: Reading = [flag, 4, N.currentTimeMillis()];
+      return first ? second : 0;
+    }`);
+  const {steps} = bodyOf(lowerModule(root, file + '#run'));
+  assert.deepEqual(steps.map(step => step.op), ['let', 'let', 'let', 'return']);
+  const [condition, result, clock, completion] = steps;
+  assert.deepEqual(condition.value, {op: 'var', name: 'flag'});
+  assert.equal(result.value.value.value, '4');
+  assert.deepEqual(clock.value.value, {op: 'source.clock'});
+  assert.deepEqual(completion.value.cond, {op: 'var', name: condition.name});
+  assert.deepEqual(completion.value.then, {op: 'var', name: result.name});
+  assert.equal(completion.value.else.value.value, '0');
+});
+
 test('tuple helper acquires arguments and hands off both return plans', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function unrelated(value: boolean): boolean { return !value; }
