@@ -1823,7 +1823,7 @@ pub(crate) fn validate_with_receiver(
                     owner: ref receiver_name,
                     member,
                     ..
-                } if receiver_name == "this" && !m.is_static() => {
+                } if receiver_name == "this" && !m.is_static() && !owner.is_interface() => {
                     // Explicit this and unqualified calls share the lexical
                     // declaration. Lowering selects the actual receiver body.
                     if let Some((_, key, _)) =
@@ -2782,6 +2782,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
             for value in args {
                 expr(value, at, calls)?;
             }
+            calls.push((SourceCall::Computed { site: CallSiteBindings::site(e) }, args.len()));
         }
         E::Cast {
             target_type,

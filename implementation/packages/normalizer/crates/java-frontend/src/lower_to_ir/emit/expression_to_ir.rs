@@ -146,6 +146,46 @@ impl<'a> Lowering<'a> {
             .then_some((owner, field))
     }
 
+    fn invoke_local_sam<'t>(
+        &mut self,
+        name: &str,
+        args: &[J],
+        parameters: impl Iterator<Item = &'t JavaType>,
+        returns: &JavaType,
+        scope: &Scope,
+    ) -> Option<(Domain, Node)> {
+        let arguments = args.iter().zip(parameters).map(|(arg, ty)| {
+            Some(CallPart::Value { value: self.destination_expression(arg, scope, self.local_domain(ty)?)? })
+        }).collect::<Option<Vec<_>>>()?;
+        let returns = self.local_domain(returns)?;
+        Some((returns, Node::InvokeClosure {
+            callee: Box::new(Node::Var { name: name.into() }), arguments,
+            missing: "java.lang.NullPointerException".into(), returns: returns.ty(),
+        }))
+    }
+
+    fn local_sam_member(
+        &mut self,
+        layout: usize,
+        receiver: &str,
+        member: &str,
+        args: &[J],
+        scope: &Scope,
+        selected: Option<&str>,
+    ) -> Option<(Domain, Node)> {
+        let interface = self.program.classes().get(layout)?;
+        let (key, method) = crate::admission::method_for_call(interface, member, args.len(), selected)?;
+        if method.body().is_none() {
+            return self.invoke_local_sam(
+                receiver, args, method.params().iter().map(|(ty, _)| ty), method.return_type(), scope,
+            );
+        }
+        self.local_call_bound(
+            ReceiverLayout::LocalSam(layout), Node::Var { name: receiver.into() },
+            member, args, scope, Some(key),
+        )
+    }
+
     pub(super) fn expression(&mut self, expression: &J, scope: &Scope) -> Option<(Domain, Node)> {
         use Domain::{Bool, Integer, Text};
         let constant = self.evidence.static_constants.binding(
@@ -158,6 +198,17 @@ impl<'a> Lowering<'a> {
             return Some((Integer, self.static_constant(owner, field)?));
         }
         if let J::MethodCall { method, args, target } = expression {
+            if let Some(shape @ ReceiverLayout::LocalSam(layout)) = self.receiver_layout {
+                if target.is_none() || matches!(target.as_deref(), Some(J::Ident(name)) if name == "this") {
+                    match crate::admission::lexical_interface_method(self.owner, method, args.len()) {
+                        Some((key, body)) if !body.is_static() => return self.local_call_bound(
+                            shape, Node::Var { name: "this".into() }, method, args, scope, Some(key),
+                        ),
+                        None => return self.local_sam_member(layout, "this", method, args, scope, None),
+                        Some(_) => {}
+                    }
+                }
+            }
             if let Some(kind) = self.evidence.call_site_bindings.computed_receiver(expression) {
                 use crate::admission::ComputedReceiver;
                 let (domain, receiver) = self.expression(target.as_deref()?, scope)?;
@@ -202,15 +253,10 @@ impl<'a> Lowering<'a> {
                     function: key, captures, arity: *arity, unused_tail: 0,
                 })
             }
-            J::LinkedClosureCall { name, args, parameters, returns } => {
-                let arguments = args.iter().zip(parameters).map(|(arg, ty)| {
-                    Some(CallPart::Value { value: self.destination_expression(arg, scope, self.local_domain(ty)?)? })
-                }).collect::<Option<Vec<_>>>()?;
-                let returns = self.local_domain(returns)?;
-                (returns, Node::InvokeClosure {
-                    callee: Box::new(Node::Var { name: name.clone() }), arguments,
-                    missing: "java.lang.NullPointerException".into(), returns: returns.ty(),
-                })
+            J::LinkedClosureCall { name, member, args } => {
+                let Domain::Interface(layout) = *scope.get(name)? else { return None };
+                let selected = self.evidence.call_site_bindings.selected(expression)?;
+                return self.local_sam_member(layout, name, member, args, scope, Some(selected));
             }
             J::ScopedLocalValue { declaration, value } => {
                 let mut nested = scope.clone();
@@ -290,7 +336,7 @@ impl<'a> Lowering<'a> {
                         self.layout_field(layout, field)?,
                         Node::Field { value: Box::new(value), name: field.clone() },
                     ),
-                    ReceiverLayout::Object(layout) => {
+                    ReceiverLayout::Object(layout) | ReceiverLayout::LocalSam(layout) => {
                         let domain = self.layout_field(layout, field)?;
                         (domain, Node::ObjectField {
                             object: Box::new(value), field: field.clone(), returns: domain.ty(),

@@ -737,18 +737,8 @@ impl Admission<'_> {
         if candidates.clone().nth(1).is_none() {
             return None;
         }
-        let actual = args
-            .iter()
-            .map(|expr| {
-                let ty = match expr {
-                    E::Lit(JavaLit::Bool(_)) => JavaType::Primitive("boolean".into()),
-                    E::Lit(JavaLit::Int(_)) => JavaType::Primitive("int".into()),
-                    E::Lit(JavaLit::Long(_)) => JavaType::Primitive("long".into()),
-                    E::Lit(JavaLit::Char(_)) => JavaType::Primitive("char".into()),
-                    _ => self.declared_type(expr, scope)?,
-                };
-                matches!(ty, JavaType::Primitive(_) | JavaType::Class(_)).then_some(ty)
-            })
+        let actual = args.iter()
+            .map(|arg| self.exact_argument_type(arg, scope))
             .collect::<Option<Vec<_>>>()?;
         let mut identical = candidates.filter(|(_, method)| {
             method.type_parameters().is_empty()
@@ -764,6 +754,44 @@ impl Admission<'_> {
             && must_be_static.is_none_or(|expected| method.is_static() == expected)
             && (!inert || method.body().is_some()))
             .then(|| (super::method_key(class, index, method), method))
+    }
+
+    fn exact_argument_type(&self, expr: &E, scope: &Scope) -> Option<JavaType> {
+        let ty = match expr {
+            E::Lit(JavaLit::Bool(_)) => JavaType::Primitive("boolean".into()),
+            E::Lit(JavaLit::Int(_)) => JavaType::Primitive("int".into()),
+            E::Lit(JavaLit::Long(_)) => JavaType::Primitive("long".into()),
+            E::Lit(JavaLit::Char(_)) => JavaType::Primitive("char".into()),
+            _ => self.declared_type(expr, scope)?,
+        };
+        matches!(ty, JavaType::Primitive(_) | JavaType::Class(_)).then_some(ty)
+    }
+
+    fn local_closure_member<'a>(
+        &'a self, receiver: &str, name: &str, args: &[E], scope: &Scope,
+    ) -> Option<(String, &'a JavaMethod)> {
+        let interface = self.source_class(self.binding(receiver, scope)?)?;
+        let mut candidates = interface.methods().iter().enumerate().filter(|(_, method)| {
+            !method.is_static() && !method.is_private()
+                && method.name() == name && method.arity() == args.len()
+        });
+        let first = candidates.next()?;
+        let (index, method) = if candidates.clone().next().is_none() {
+            first
+        } else {
+            let actual = args.iter().map(|arg| self.exact_argument_type(arg, scope)
+                .or_else(|| self.inferred_local_type(arg, self.expression(arg, scope).ok()?, scope)))
+                .collect::<Option<Vec<_>>>()?;
+            let mut exact = std::iter::once(first).chain(candidates).filter(|(_, method)| {
+                method.params().iter().map(|(ty, _)| ty).eq(&actual)
+            });
+            let selected = exact.next()?;
+            if exact.next().is_some() {
+                return None;
+            }
+            selected
+        };
+        Some((super::method_key(interface, index, method), method))
     }
 
     fn constant_field(&self, expr: &E, scope: &Scope) -> Option<&simulator_parser::ast::JavaField> {
@@ -786,7 +814,9 @@ impl Admission<'_> {
         match expr {
             E::Ident(name) if name == "this" => Some(JavaType::Class(self.class.full_name())),
             E::Ident(name) => self.binding(name, scope).cloned(),
-            E::LinkedClosure { java_type, .. } | E::LinkedClosureCall { returns: java_type, .. } => Some(java_type.clone()),
+            E::LinkedClosure { java_type, .. } => Some(java_type.clone()),
+            E::LinkedClosureCall { name, member, args } => self.local_closure_member(name, member, args, scope)
+                .map(|(_, method)| method.return_type().clone()),
             E::ScopedLocalValue { declaration, value } => {
                 self.declared_type(value, &self.scoped_declaration(declaration, scope).ok()?)
             }
@@ -1115,15 +1145,22 @@ impl Admission<'_> {
                 }
                 Kind::Ref
             }
-            E::LinkedClosureCall { name, args, parameters, returns } => {
+            E::LinkedClosureCall { name, member, args } => {
                 self.expression(&E::Ident(name.clone()), scope)?;
-                for (argument, parameter) in args.iter().zip(parameters) {
+                let (key, method) = self.local_closure_member(name, member, args, scope)
+                    .ok_or_else(|| self.diagnostic("NORM-UNBOUND-CALL",
+                        &format!("unresolved local closure member {member}/{}", args.len())))?;
+                for (argument, (parameter, _)) in args.iter().zip(method.params()) {
                     let actual = self.expression(argument, scope)?;
                     let label = "local closure argument";
                     self.check_assignment_narrowing(Some(parameter), argument, scope, label)?;
                     self.compatible(Kind::declared(parameter), actual, label)?;
                 }
-                Kind::declared(returns)
+                self.call_sites.borrow_mut().methods.insert(
+                    super::CallSiteBindings::site(expr),
+                    super::CallSiteBinding { key, has_body: method.body().is_some(), static_primary: false },
+                );
+                Kind::declared(method.return_type())
             }
             E::Lit(JavaLit::Bool(_)) => Kind::Bool,
             E::Lit(JavaLit::Int(_) | JavaLit::Long(_) | JavaLit::Char(_)) => Kind::Number,

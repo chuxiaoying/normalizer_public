@@ -3472,6 +3472,36 @@ fn rebound_java_closure_keeps_its_assignment_and_invokes_the_lexical_slot() {
 }
 
 #[test]
+fn default_method_invokes_the_sam_on_its_own_acquired_receiver() {
+    let lowered = lower(
+        "interface Fee {
+             int apply(int input);
+             default int flat(int input) { return this.apply(input); }
+         }
+         class Entry {
+             static int run(int input) {
+                 Fee fee = value -> value + 7;
+                 return fee.flat(input);
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a lexical closure and a return");
+    };
+    let [Action::Let { name: receiver, value: Node::AllocateClosure { .. } },
+         Action::Return { value: Node::Invoke { function, args } }] = steps.as_slice() else {
+        panic!("expected to pass the created closure to the source default");
+    };
+    assert!(matches!(args.as_slice(), [Node::Var { name }, Node::Var { name: input }]
+        if name == receiver && input == "input"));
+    let Node::InvokeClosure { callee, arguments, .. } = &lowered.functions[function].body else {
+        panic!("expected the source default body to invoke its own receiver");
+    };
+    assert!(matches!(callee.as_ref(), Node::Var { name } if name == "this"));
+    assert_eq!(arguments.len(), 1);
+}
+
+#[test]
 fn bound_method_reference_keeps_the_generic_product_receiver_and_its_method_body() {
     let lowered = lower(
         "interface Pricing { int total(int value); }

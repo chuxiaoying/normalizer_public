@@ -2,13 +2,18 @@
 //! published. The certified callee gets ordinary Java argument evaluation
 //! and completion; defining the lambda does not run that callee.
 use crate::ast::*;
-use normalizer_feedback::Invariant as _;
 use normalizer_ir::exception_catalog::builtin_unchecked_exception;
 use std::collections::{BTreeMap, BTreeSet};
 
 type Names = BTreeSet<String>;
 type Callables = BTreeMap<String, Callable>;
 type SourceMembers = BTreeMap<(String, String, usize), SourceSignature>;
+type LocalInterfaces = BTreeMap<String, LocalInterface>;
+
+struct LocalInterface {
+    sam: JavaMethod,
+    defaults: BTreeSet<(String, usize)>,
+}
 
 struct SourceSignature {
     package: String,
@@ -19,11 +24,8 @@ struct SourceSignature {
 #[derive(Clone)]
 struct Callable {
     interface: String,
-    member: String,
     helper: String,
     captured: Vec<String>,
-    parameters: Vec<JavaType>,
-    returns: JavaType,
 }
 
 fn error(message: &str) -> String {
@@ -46,7 +48,7 @@ fn scalar_assignable(source: &JavaType, target: &JavaType) -> bool {
 }
 
 pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
-    let interfaces: BTreeMap<_, _> = program
+    let interfaces: LocalInterfaces = program
         .classes
         .iter()
         .filter_map(|class| {
@@ -84,7 +86,13 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
                 && sam.throws.iter().all(|ty| builtin_unchecked_exception(ty))
                 && scalar(&sam.return_type)
                 && sam.params.iter().all(|(ty, _)| scalar(ty)))
-            .then(|| (class.full_name(), sam.clone()))
+            .then(|| (class.full_name(), LocalInterface {
+                sam: sam.clone(),
+                defaults: class.methods.iter()
+                    .filter(|method| method.is_default)
+                    .map(|method| (method.name.clone(), method.params.len()))
+                    .collect(),
+            }))
         })
         .collect();
     let mut source_members = SourceMembers::new();
@@ -159,7 +167,7 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
 fn lower(
     body: &mut Vec<JavaStatement>,
     parameters: &[(JavaType, String)],
-    interfaces: &BTreeMap<String, JavaMethod>,
+    interfaces: &LocalInterfaces,
     source_members: &SourceMembers,
     static_members: &SourceMembers,
     caller_package: &str,
@@ -167,6 +175,7 @@ fn lower(
     helpers: &mut Vec<JavaMethod>,
 ) -> Result<(), String> {
     let mut declarations = BTreeMap::<String, usize>::new();
+    let mut receiver_calls = BTreeMap::<String, BTreeSet<(String, usize)>>::new();
     let mut found = false;
     scan(
         body,
@@ -178,6 +187,12 @@ fn lower(
                 binding: Some(name),
                 ..
             } => *declarations.entry(name.clone()).or_default() += 1,
+            JavaExpr::MethodCall { target: Some(target), method, args } => {
+                if let JavaExpr::Ident(name) = target.as_ref() {
+                    receiver_calls.entry(name.clone()).or_default()
+                        .insert((method.clone(), args.len()));
+                }
+            }
             _ => {}
         },
         &mut |_, _| {},
@@ -213,10 +228,15 @@ fn lower(
         }
     }
     let mut sam_locals = Names::new();
+    let mut invokes_default = false;
     scan(body, &mut |_| {}, &mut |name, ty| {
         *declarations.entry(name.to_owned()).or_default() += 1;
-        if matches!(ty, Some(JavaType::Class(target)) if interfaces.contains_key(target)) {
-            sam_locals.insert(name.to_owned());
+        if let Some(JavaType::Class(target)) = ty {
+            if let Some(interface) = interfaces.get(target) {
+                sam_locals.insert(name.to_owned());
+                invokes_default |= receiver_calls.get(name)
+                    .is_some_and(|calls| !calls.is_disjoint(&interface.defaults));
+            }
         }
     });
     for (_, name) in parameters {
@@ -263,7 +283,7 @@ fn lower(
         helpers,
         declarations: &declarations,
         writes: &writes,
-        runtime_rebinding: !sam_locals.is_disjoint(&writes),
+        runtime_closures: invokes_default || !sam_locals.is_disjoint(&writes),
     };
     link_block(&mut linker, body, &mut scope)
 }
@@ -276,7 +296,7 @@ struct ClosureScope {
 }
 
 struct ClosureLinker<'a, F> {
-    interfaces: &'a BTreeMap<String, JavaMethod>,
+    interfaces: &'a LocalInterfaces,
     source_members: &'a SourceMembers,
     static_members: &'a SourceMembers,
     caller_package: &'a str,
@@ -284,7 +304,7 @@ struct ClosureLinker<'a, F> {
     helpers: &'a mut Vec<JavaMethod>,
     declarations: &'a BTreeMap<String, usize>,
     writes: &'a Names,
-    runtime_rebinding: bool,
+    runtime_closures: bool,
 }
 
 fn link_block(
@@ -310,7 +330,7 @@ fn link_block(
                 }
                 scope.callables.insert(name.clone(), callable.clone());
                 scope.local_names.insert(name.clone());
-                if linker.runtime_rebinding {
+                if linker.runtime_closures {
                     lowered.push(stmt);
                 }
                 continue;
@@ -326,9 +346,10 @@ fn link_block(
             if linker.declarations.get(name) != Some(&1) {
                 return Err(error("local closure may not be shadowed or rebound"));
             }
-            let sam = linker.interfaces.get(target).ok_or_else(|| {
+            let interface = linker.interfaces.get(target).ok_or_else(|| {
                 error("local method reference target must be a source-declared scalar SAM")
             })?;
+            let sam = &interface.sam;
             let Some(receiver_type @ (JavaType::Class(owner) | JavaType::Generic(owner, _))) = scope.known.get(receiver) else {
                 return Err(error(
                     "method reference needs an initialized source-class receiver",
@@ -382,7 +403,7 @@ fn link_block(
                 .map(|(_, name)| JavaExpr::Ident(name.clone()))
                 .collect();
             let capture = (receiver_type.clone(), snapshot.clone());
-            if linker.runtime_rebinding {
+            if linker.runtime_closures {
                 parameters.insert(0, capture);
             } else {
                 parameters.push(capture);
@@ -398,7 +419,7 @@ fn link_block(
                 }))],
             ));
             let closure = bind_closure(scope, name, target, sam, helper, vec![snapshot]);
-            if linker.runtime_rebinding {
+            if linker.runtime_closures {
                 let JavaStatement::VarDecl { initializer, .. } = &mut stmt else { unreachable!() };
                 *initializer = Some(closure);
                 lowered.push(stmt);
@@ -421,8 +442,9 @@ fn link_block(
             let JavaType::Class(target) = ty else {
                 return Err(error("local closure target must be a source-declared scalar SAM"));
             };
-            let sam = linker.interfaces.get(target)
+            let interface = linker.interfaces.get(target)
                 .ok_or_else(|| error("local closure target must be a source-declared scalar SAM"))?;
+            let sam = &interface.sam;
             let formals: Names = lambda_params.iter().cloned().collect();
             if formals.len() != lambda_params.len()
                 || lambda_params.len() != sam.params.len()
@@ -490,7 +512,7 @@ fn link_block(
             }
             let arguments = sam.params.iter().zip(lambda_params)
                 .map(|((ty, _), name)| (ty.clone(), name.clone()));
-            if linker.runtime_rebinding {
+            if linker.runtime_closures {
                 helper_params.extend(arguments);
             } else {
                 helper_params = arguments.chain(helper_params).collect();
@@ -499,7 +521,7 @@ fn link_block(
             let helper = format!("<lambda:{}>", linker.helpers.len());
             linker.helpers.push(make_helper(sam, &helper, helper_params, helper_body));
             let closure = bind_closure(scope, name, target, sam, helper, captured);
-            if linker.runtime_rebinding {
+            if linker.runtime_closures {
                 let JavaStatement::VarDecl { initializer, .. } = &mut stmt else { unreachable!() };
                 *initializer = Some(closure);
                 lowered.push(stmt);
@@ -522,7 +544,7 @@ fn link_block(
                 then_block,
                 else_block,
             } => {
-                walk_expr(cond, &mut |expr| rewrite(expr, &scope.callables, linker.runtime_rebinding))?;
+                walk_expr(cond, &mut |expr| rewrite(expr, &scope.callables, linker.interfaces, linker.runtime_closures))?;
                 for arm in std::iter::once(then_block).chain(else_block.iter_mut()) {
                     link_block(linker, arm, &mut scope.clone())?;
                 }
@@ -530,7 +552,7 @@ fn link_block(
             JavaStatement::Block(block) => link_block(linker, block, &mut scope.clone())?,
             _ => walk(
                 std::slice::from_mut(&mut stmt),
-                &mut |expr| rewrite(expr, &scope.callables, linker.runtime_rebinding),
+                &mut |expr| rewrite(expr, &scope.callables, linker.interfaces, linker.runtime_closures),
                 &mut |_, _| {},
             )?,
         }
@@ -559,11 +581,8 @@ fn bind_closure(
     scope.local_names.insert(name.to_owned());
     scope.callables.insert(name.to_owned(), Callable {
         interface: interface.to_owned(),
-        member: sam.name.clone(),
         helper: helper.clone(),
         captured: captures.clone(),
-        parameters: sam.params.iter().map(|(ty, _)| ty.clone()).collect(),
-        returns: sam.return_type.clone(),
     });
     JavaExpr::LinkedClosure {
         java_type: JavaType::Class(interface.to_owned()),
@@ -894,7 +913,12 @@ fn reads(expr: &JavaExpr, out: &mut Names) -> Result<(), String> {
     Ok(())
 }
 
-fn rewrite(expr: &mut JavaExpr, callables: &Callables, runtime_rebinding: bool) -> Result<(), String> {
+fn rewrite(
+    expr: &mut JavaExpr,
+    callables: &Callables,
+    interfaces: &LocalInterfaces,
+    runtime_closures: bool,
+) -> Result<(), String> {
     use JavaExpr::*;
     match expr {
         LocalLambda { .. } => {
@@ -917,15 +941,18 @@ fn rewrite(expr: &mut JavaExpr, callables: &Callables, runtime_rebinding: bool) 
         } => {
             if let Some(Ident(name)) = target.as_deref() {
                 if let Some(callable) = callables.get(name) {
-                    if *method != callable.member || args.len() != callable.parameters.len() {
+                    let interface = &interfaces[&callable.interface];
+                    let sam = &interface.sam;
+                    let calls_sam = *method == sam.name && args.len() == sam.params.len();
+                    let calls_default = interface.defaults.contains(&(method.clone(), args.len()));
+                    if !(calls_sam || calls_default) {
                         return Err(error(
                             "call does not match the local closure's declared SAM",
                         ));
                     }
-                    if runtime_rebinding {
+                    if runtime_closures || calls_default {
                         *expr = LinkedClosureCall {
-                            name: name.clone(), args: std::mem::take(args),
-                            parameters: callable.parameters.clone(), returns: callable.returns.clone(),
+                            name: name.clone(), member: method.clone(), args: std::mem::take(args),
                         };
                     } else {
                         *target = None;

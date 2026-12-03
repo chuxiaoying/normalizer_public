@@ -206,12 +206,14 @@ enum ReceiverLayout {
     Object(usize),
     Receipt(usize),
     GenericProduct(usize),
+    LocalSam(usize),
 }
 
 impl ReceiverLayout {
     fn layout(self) -> usize {
         match self {
-            Self::Object(layout) | Self::Receipt(layout) | Self::GenericProduct(layout) => layout,
+            Self::Object(layout) | Self::Receipt(layout) | Self::GenericProduct(layout)
+            | Self::LocalSam(layout) => layout,
         }
     }
 
@@ -220,13 +222,16 @@ impl ReceiverLayout {
             Self::Object(layout) => Domain::Object(layout),
             Self::Receipt(layout) => Domain::ProjectedRecord(layout),
             Self::GenericProduct(layout) => Domain::GenericTextProduct(layout),
+            Self::LocalSam(layout) => Domain::Interface(layout),
         }
     }
 
     fn invoke(self, function: String, args: Vec<Node>) -> Node {
         match self {
             Self::Object(_) | Self::GenericProduct(_) => Node::InvokeObject { function, args },
-            Self::Receipt(_) => Node::Invoke { function, args },
+            // The closure linker permits rebinding only from another proved
+            // closure. Its receiver is an acquired non-null reference.
+            Self::Receipt(_) | Self::LocalSam(_) => Node::Invoke { function, args },
         }
     }
 }
@@ -661,6 +666,7 @@ impl<'a> Lowering<'a> {
             let key = match receiver {
                 ReceiverLayout::Object(_) | ReceiverLayout::GenericProduct(_) => format!("owned:{owner}:{source_key}"),
                 ReceiverLayout::Receipt(_) => format!("receipt:{owner}:{source_key}"),
+                ReceiverLayout::LocalSam(_) => format!("closure:{owner}:{source_key}"),
             };
             // A static assembly may bind ports to a particular source field.
             // Keep equally typed methods on different assemblies distinct.

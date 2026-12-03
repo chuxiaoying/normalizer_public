@@ -610,9 +610,8 @@ pub enum JavaExpr {
     /// A call through a lexical slot containing a linked SAM value.
     LinkedClosureCall {
         name: String,
+        member: String,
         args: Vec<JavaExpr>,
-        parameters: Vec<JavaType>,
-        returns: JavaType,
     },
     /// 字面量
     Lit(JavaLit),
