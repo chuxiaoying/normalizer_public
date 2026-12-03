@@ -1,0 +1,26 @@
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/nullable-nested-selection-precedes-integer-fallback/case.yaml
+  s_85b97adf1e602f::t_cdbf040133e9ba 21
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_85b97adf1e602f::t_d8ecf90c238d8e 100,106,109,111,113-117,122-124,133-139,142,174,179,220,248,258
+  s_85b97adf1e602f::t_32c84b0261516a 112,118-121,125-130
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/nullable-short-circuit-with-nested-boolean-selection/case.yaml
+  s_85b97adf1e602f::t_cdbf040133e9ba 20
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/guarded-field-comparison-ternary/case.yaml
+  s_85b97adf1e602f::t_cdbf040133e9ba 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "bde6dc860940322d3dfe113e3dc6e8abbf5072a6",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
