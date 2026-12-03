@@ -1,0 +1,19 @@
+implementation/packages/normalizer/crates/math/src/builder.rs
+  s_85b97adf1e602f::t_b1796d6b706a9c 691-694,699-702,704-706
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a280d73bc5498917e90e732418d772294317c906",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
