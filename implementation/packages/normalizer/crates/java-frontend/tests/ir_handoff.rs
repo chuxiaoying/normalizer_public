@@ -20,15 +20,52 @@ fn lower(source: &str) -> LoweredEntry {
 }
 
 fn lower_at(source: &str, locator: &str) -> Result<LoweredEntry, String> {
+    lower_files(&[("src/Entry.java", source)], locator)
+}
+
+fn lower_files(files: &[(&str, &str)], locator: &str) -> Result<LoweredEntry, String> {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let project = Project(std::env::temp_dir().join(format!(
         "normalizer-java-handoff-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     )));
-    fs::create_dir_all(project.0.join("src")).unwrap();
-    fs::write(project.0.join("src/Entry.java"), source).unwrap();
+    for (name, source) in files {
+        let path = project.0.join(name);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, source).unwrap();
+    }
     java_frontend::lower(&project.0, locator)
+}
+
+#[test]
+fn published_class_entry_binds_the_declared_member_and_the_allocated_override() {
+    let files = [
+        ("src/app/Beans.java", "package app;
+            import services.Base;
+            import services.Retail;
+            public class Beans { public static final Base ROOT = new Retail(); }"),
+        ("src/services/Base.java", "package services;
+            public class Base { public int quote(int units) { return units; } }"),
+        ("src/services/Retail.java", "package services;
+            public class Retail extends Base {
+                @Override public int quote(int units) { return units + 3; }
+                public int internal(int units) { return units + 7; }
+            }"),
+    ];
+    let locator = "src/app/Beans.java#app.Beans.ROOT.quote";
+    let lowered = lower_files(&files, locator).expect("the source types prove a public upcast");
+    assert_eq!(lowered.context.function, locator);
+    assert_eq!(lowered.entry, "services.Retail.quote");
+    let body = &lowered.functions[&lowered.entry];
+    assert_eq!(body.origin.path, "src/services/Retail.java");
+    assert!(matches!(&body.body, Node::Add { left, .. }
+        if matches!(left.as_ref(), Node::Var { name } if name == "units")));
+
+    let Err(error) = lower_files(&files, "src/app/Beans.java#app.Beans.ROOT.internal") else {
+        panic!("a member available only on the allocation is not a published entry");
+    };
+    assert!(error.contains("no entry method matches"), "{error}");
 }
 
 #[test]

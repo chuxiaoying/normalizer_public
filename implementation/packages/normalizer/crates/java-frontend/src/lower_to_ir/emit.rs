@@ -341,6 +341,14 @@ fn lower_graph<'a>(
     let owner = program.find_class(owner)?;
     let entry_method = crate::admission::method_for_key(owner, &entry.target)?;
     let source = entry.canonical_function.split_once('#')?.0;
+    let body_source = Path::new(owner.source_file())
+        .strip_prefix(&entry.project_root)
+        .ok()?
+        .to_str()?;
+    let receiver_class = match &entry.receiver {
+        Some(receiver) => program.find_class(&receiver.allocated)?,
+        None => owner,
+    };
     let public_receiver = entry.receiver.as_ref().map(|receiver| {
         format!(
             "{source}#{}.{field}",
@@ -355,7 +363,7 @@ fn lower_graph<'a>(
         owner,
         entry_target: &entry.target,
         entry_locator: &entry.locator,
-        entry_owner: owner.full_name(),
+        entry_owner: receiver_class.full_name(),
         assembly: BTreeMap::new(),
         assembled_scalars: BTreeMap::new(),
         instance: entry.receiver.is_some(),
@@ -365,12 +373,13 @@ fn lower_graph<'a>(
         used_ports: BTreeMap::new(),
         wrapper_receiver: None,
         next_pattern: 0,
-        source,
+        source: body_source,
         root: &entry.project_root,
         visiting: BTreeSet::new(),
         functions: BTreeMap::new(),
     };
     if let Some(receiver) = &entry.receiver {
+        let owner = receiver_class;
         for field in owner
             .fields()
             .iter()
@@ -435,10 +444,10 @@ fn lower_graph<'a>(
         .iter()
         .map(|(ty, _)| ty)
         .chain(
-            owner
+            receiver_class
                 .fields()
                 .iter()
-                .filter(|field| crate::admission::entry_state(owner, field))
+                .filter(|field| crate::admission::entry_state(receiver_class, field))
                 .map(|field| field.java_type()),
         )
         .filter_map(|ty| match ty {

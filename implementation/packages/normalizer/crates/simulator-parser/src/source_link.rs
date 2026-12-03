@@ -84,6 +84,7 @@ impl JavaProgram {
             }
             for name in &unit.explicit {
                 let allowed = name == NORMALIZER_INTRINSICS_IMPORT
+                    || name == "java.lang.Override"
                     || PlatformCarrier::from_qualified_name(name).is_some()
                     || visible.get(name).is_some_and(|public| {
                         *public
@@ -186,7 +187,6 @@ impl JavaProgram {
                     && !class.is_interface
                     && !class.is_record
                     && class.type_parameters.is_empty()
-                    && class.supertype.is_none()
                     // The frontend checks declared exceptions after their names have been bound.
                     && class.has_trivial_noarg_constructor(|_| true)
             })
@@ -236,6 +236,7 @@ impl JavaProgram {
                 package: &class.package,
                 imports: &imports,
                 packages: &packages,
+                public_top_level: &visible,
                 class_fields: &class_fields,
                 qualify_names,
                 private_statics: &private_statics,
@@ -286,6 +287,7 @@ impl JavaProgram {
             for method in &mut class.methods {
                 let mut method_types = types.clone();
                 method_types.extend(method.type_parameters.iter().cloned());
+                scope.bind_override_annotations(&mut method.annotations, &method_types);
                 scope.check_intrinsic_annotations(&method.annotations, &method_types);
                 for annotations in method.param_annotations.values() {
                     scope.check_intrinsic_annotations(annotations, &method_types);
@@ -392,6 +394,7 @@ struct Names<'a> {
     package: &'a str,
     imports: &'a BTreeMap<String, String>,
     packages: &'a BTreeMap<String, String>,
+    public_top_level: &'a BTreeMap<String, bool>,
     class_fields: &'a BTreeMap<String, ClassFields>,
     qualify_names: bool,
     private_statics: &'a BTreeMap<String, BTreeSet<(String, usize)>>,
@@ -402,9 +405,8 @@ struct Names<'a> {
 }
 
 impl Names<'_> {
-    /// An explicit static immutable bootstrap root can name a public
-    /// top-level class and its public zero-argument constructor.
-    /// This proves those two references, not access to any of its members.
+    /// Bind the visible field type and the public zero-argument allocation.
+    /// Admission separately checks the assignment and the receiver's assembly.
     fn bind_public_bootstrap_allocation(&self, field: &mut JavaField) -> bool {
         if !self.qualify_names || !field.is_static || !field.is_final {
             return false;
@@ -422,17 +424,17 @@ impl Names<'_> {
         if !args.is_empty() {
             return false;
         }
-        let Some(qualified) = self.declared_name(ty) else {
+        let (Some(declared), Some(allocated)) = (self.declared_name(ty), self.declared_name(target)) else {
             return false;
         };
-        if !self.public_bootstrap_classes.contains(&qualified)
-            || self.packages[&qualified] == self.package
-            || self.declared_name(target).as_ref() != Some(&qualified)
+        if !self.public_bootstrap_classes.contains(&allocated)
+            || (self.packages[&declared] != self.package && !self.public_top_level[&declared])
+            || (self.packages[&declared] == self.package && self.packages[&allocated] == self.package)
         {
             return false;
         }
-        *ty = qualified.clone();
-        *target = qualified;
+        *ty = declared;
+        *target = allocated;
         true
     }
 
@@ -629,6 +631,25 @@ impl Names<'_> {
                 self.issue.borrow_mut().get_or_insert_with(|| {
                     format!("[NORM-INTRINSIC-SHADOW] @{name}: {head} resolves to a source type")
                 });
+            }
+        }
+    }
+
+    fn bind_override_annotations(&self, annotations: &mut [AnnotationRef], types: &BTreeSet<String>) {
+        for annotation in annotations {
+            match annotation.name() {
+                "Override" if !types.contains("Override")
+                    && self.declared_name("Override").is_none()
+                    && self.imports.get("Override").is_none_or(|name| name == "java.lang.Override") =>
+                {
+                    annotation.name = "java.lang.Override".into();
+                }
+                "java.lang.Override" if types.contains("java") || self.declared_name("java").is_some() => {
+                    self.issue.borrow_mut().get_or_insert_with(|| {
+                        "@java.lang.Override: java resolves to a source type".into()
+                    });
+                }
+                _ => {}
             }
         }
     }

@@ -954,6 +954,25 @@ fn bare_annotation(annotations: &[AnnotationRef]) -> Option<&str> {
     (!annotation.has_arguments()).then(|| annotation.name())
 }
 
+fn source_class_override(program: &JavaProgram, class: &JavaClass, method: &JavaMethod) -> bool {
+    bare_annotation(method.annotations()) == Some("java.lang.Override")
+        && !method.is_constructor()
+        && !method.is_static()
+        && !method.is_private()
+        && source_class_chain(program, class).skip(1).any(|parent| {
+            parent.methods().iter().any(|declaration| {
+                declaration.name() == method.name()
+                    && !declaration.is_constructor()
+                    && !declaration.is_static()
+                    && !declaration.is_private()
+                    && instance_member_visible(class, parent, declaration)
+                    && (!declaration.is_public() || method.is_public())
+                    && declaration.return_type() == method.return_type()
+                    && same_parameters(declaration, method)
+            })
+        })
+}
+
 fn official_marker_name(class: &simulator_parser::JavaClass, name: &str, qualified: &str) -> bool {
     name == qualified
         || (qualified.strip_prefix("normalizer.intrinsics.") == Some(name)
@@ -1410,7 +1429,8 @@ pub(crate) fn selected_class_method(
                 && method.name() == signature.name()
                 && same_parameters(signature, method)
         }) {
-            return Some(method_key(owner, index, method));
+            return (!signature.is_public() || method.is_public())
+                .then(|| method_key(owner, index, method));
         }
     }
     None
@@ -1671,7 +1691,9 @@ pub(crate) fn validate_with_receiver(
             });
             methods.insert(id.clone(), (c, m, shadows_source_type));
             if (m.body().is_none() && shadows_source_type)
-                || (!m.annotations().is_empty() && !nullable_text_return(c, m))
+                || (!m.annotations().is_empty()
+                    && !nullable_text_return(c, m)
+                    && !source_class_override(program, c, m))
                 || (!m.is_constructor()
                     && !matches!(m.return_type(), JavaType::Void)
                     && !supported(m.return_type()))
@@ -1718,7 +1740,10 @@ pub(crate) fn validate_with_receiver(
             continue;
         };
         let entry_owner = entry.rsplit_once('.').map(|(owner, _)| owner);
-        let closed_receiver = receiver.is_some() && entry_owner == Some(owner.full_name().as_str());
+        let owner_name = owner.full_name();
+        let closed_receiver = receiver.is_some_and(|receiver| {
+            receiver.allocated == owner_name || entry_owner == Some(owner_name.as_str())
+        });
         let mut catches = CatchAdmission {
             program,
             parents: &exceptions,

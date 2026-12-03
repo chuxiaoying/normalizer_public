@@ -39,6 +39,8 @@ pub(crate) struct ResolvedInstanceEntry<'a> {
 pub(crate) struct SourceReceiver {
     pub(crate) owner: String,
     pub(crate) field: String,
+    // The allocation's nominal class may differ from the method's owner.
+    pub(crate) allocated: String,
     pub(crate) assembly_fields: BTreeSet<String>,
     // The key is the real static receiver field and its injected member,
     // not the service class name (two roots may have the same class).
@@ -1240,7 +1242,7 @@ impl SourceEntry {
         if Path::new(declaration_file).strip_prefix(root).ok() != Some(Path::new(file)) {
             return Err(fail("file does not declare the invocation root class"));
         }
-        let (target_class, declared_members, receiver) = if let Some(field) = receiver_field {
+        let (target_class, published_class, declared_members, receiver) = if let Some(field) = receiver_field {
             let JavaType::Class(target) = field.java_type() else {
                 return Err(fail("receiver field must have a named class type"));
             };
@@ -1258,22 +1260,28 @@ impl SourceEntry {
             let declaration = program
                 .find_class(allocated)
                 .ok_or_else(|| fail("missing receiver assembly type"))?;
-            let declared_members = if allocated != target {
-                let interface = program
+            let (published_class, declared_members) = if allocated != target {
+                let published = program
                     .find_class(target)
-                    .filter(|interface| super::plain_source_interface(interface))
-                    .filter(|_| {
-                        super::implements_specialization(program, declaration, field.java_type())
-                    })
-                    .ok_or_else(|| {
-                        fail("receiver constructor does not implement the field's declared interface")
-                    })?;
-                Some(
-                    super::effective_interface_members(program, [interface])
-                        .ok_or_else(|| fail("receiver field interface members are not closed"))?,
-                )
+                    .ok_or_else(|| fail("missing receiver field type"))?;
+                if published.is_interface() {
+                    if !super::plain_source_interface(published)
+                        || !super::implements_specialization(program, declaration, field.java_type())
+                    {
+                        return Err(fail("receiver constructor does not implement the field's declared interface"));
+                    }
+                    let members = super::effective_interface_members(program, [published])
+                        .ok_or_else(|| fail("receiver field interface members are not closed"))?;
+                    (None, Some(members))
+                } else if super::source_class_chain(program, declaration)
+                    .any(|owner| std::ptr::eq(owner, published))
+                {
+                    (Some(published), None)
+                } else {
+                    return Err(fail("receiver allocation is not assignable to the field's declared type"));
+                }
             } else {
-                None
+                (None, None)
             };
             for port in declaration
                 .fields()
@@ -1285,6 +1293,7 @@ impl SourceEntry {
             let mut receiver = SourceReceiver {
                 owner: root_name.clone(),
                 field: field.name().into(),
+                allocated: declaration.full_name(),
                 assembly_fields: BTreeSet::new(),
                 links: BTreeMap::new(),
                 scalar_fields: BTreeMap::new(),
@@ -1304,26 +1313,31 @@ impl SourceEntry {
             receiver
                 .certify_static_assembly(program, class)
                 .map_err(|detail| fail(&detail))?;
-            (declaration, declared_members, Some(receiver))
+            (declaration, published_class, declared_members, Some(receiver))
         } else {
-            (class, None, None)
+            (class, None, None, None)
         };
-        let compatible = target_class
-            .methods()
-            .iter()
-            .enumerate()
-            .filter(|(_, method)| {
-                !method.is_constructor()
+        let signature_class = published_class.unwrap_or(target_class);
+        let declaration_count = if published_class.is_some() { program.classes().len() } else { 1 };
+        let mut compatible: Vec<(&JavaClass, usize, &JavaMethod)> = Vec::new();
+        for owner in super::source_class_chain(program, signature_class).take(declaration_count) {
+            for (index, method) in owner.methods().iter().enumerate() {
+                if !method.is_constructor()
                     && method.name() == method_name
                     && method.is_static() == receiver.is_none()
+                    && (std::ptr::eq(owner, signature_class) || !method.is_private())
                     && declared_members.as_ref().is_none_or(|members| {
-                        members
-                            .iter()
-                            .any(|(_, _, declared)| super::override_matches(declared, method))
+                        members.iter().any(|(_, _, declared)| super::override_matches(declared, method))
                     })
-            });
-        let overloaded = compatible.clone().nth(1).is_some();
-        let mut candidates = compatible.filter(|(_, method)| {
+                    && (std::ptr::eq(owner, signature_class)
+                        || !compatible.iter().any(|(_, _, prior)| super::same_parameters(prior, method)))
+                {
+                    compatible.push((owner, index, method));
+                }
+            }
+        }
+        let overloaded = compatible.len() > 1;
+        let mut candidates = compatible.into_iter().filter(|(_, _, method)| {
             signature.as_ref().is_none_or(|types| {
                 method
                     .params()
@@ -1332,7 +1346,7 @@ impl SourceEntry {
                     .eq(types.iter().copied().map(str::to_owned))
             })
         });
-        let (index, method) = candidates.next().ok_or_else(|| {
+        let (declaring_class, index, method) = candidates.next().ok_or_else(|| {
             fail("no entry method matches the invocation and source parameter signature")
         })?;
         if candidates.next().is_some() {
@@ -1344,9 +1358,9 @@ impl SourceEntry {
             ));
         }
         if receiver.is_some()
-            && !crate::admission::instance_member_visible(class, target_class, method)
+            && !crate::admission::instance_member_visible(class, declaring_class, method)
         {
-            let reason = if target_class.package() == class.package() {
+            let reason = if declaring_class.package() == class.package() {
                 "private receiver entry is not accessible from the assembly class"
             } else {
                 "cross-package receiver entry must name a public method"
@@ -1372,16 +1386,29 @@ impl SourceEntry {
         } else {
             String::new()
         };
-        let instance = receiver.as_ref().map(|_| ResolvedInstanceEntry {
-            owner: target_class,
-            method,
-        });
+        let (target, body_owner, body) = if published_class.is_some() {
+            let key = super::selected_class_method(program, target_class, declaring_class, method)
+                .ok_or_else(|| fail("the allocated receiver has no matching implementation"))?;
+            let (name, _) = key.rsplit_once('.')
+                .ok_or_else(|| fail("entry method needs a declaring class"))?;
+            let owner = program.find_class(name)
+                .ok_or_else(|| fail("missing entry implementation class"))?;
+            let body = super::method_for_key(owner, &key)
+                .ok_or_else(|| fail("missing entry implementation"))?;
+            if body.return_type() != method.return_type() {
+                return Err(fail("entry override requires the declared result type"));
+            }
+            (key, owner, body)
+        } else {
+            (super::method_key(declaring_class, index, method), declaring_class, method)
+        };
+        let instance = receiver.as_ref().map(|_| ResolvedInstanceEntry { owner: body_owner, method: body });
         Ok((
             Self {
                 locator: locator.into(),
                 canonical_function: format!("{file}#{canonical_root}.{method_name}{signature}"),
                 project_root: root.to_path_buf(),
-                target: crate::admission::method_key(target_class, index, method),
+                target,
                 receiver,
             },
             instance,
