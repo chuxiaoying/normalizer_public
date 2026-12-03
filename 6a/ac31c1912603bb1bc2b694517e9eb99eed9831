@@ -1,0 +1,48 @@
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_056a8dac484c1a 182-188
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_d952afd82a3723 2858,2885,2909,2934,2948-2983,3072,3132,3155
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_85b97adf1e602f::t_0e8f9a8e102a48 1212,1254-1257,1661
+implementation/packages/normalizer/crates/simulator-parser/src/ast.rs
+  s_85b97adf1e602f::t_78793b6b9f14bb 78,82-85,418,420
+implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs
+  s_85b97adf1e602f::t_78793b6b9f14bb 310,319,373-377,384,399,407,410-415
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_056a8dac484c1a 684-693,713-717
+  s_85b97adf1e602f::t_d952afd82a3723 652,666-667,683,1587,1591
+  s_85b97adf1e602f::t_311e7ed5126485 718-719
+implementation/packages/normalizer/crates/simulator-parser/src/parser.rs
+  s_85b97adf1e602f::t_78793b6b9f14bb 646-647,673,689,692-696,702-716,724-728,986-987,1001,1021,1037,1039-1043
+  s_85b97adf1e602f::t_0e8f9a8e102a48 717-723
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_entry_validation.rs
+  s_85b97adf1e602f::t_056a8dac484c1a 448
+  s_85b97adf1e602f::t_d952afd82a3723 470
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_056a8dac484c1a 1026,1029-1036,1041-1044,1052,1058-1064,1108,1115
+  s_85b97adf1e602f::t_d952afd82a3723 1120-1122,1743
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_85b97adf1e602f::t_0e8f9a8e102a48 351-360,778-780,796-798,1085-1090,1430-1432,1841-1850,1967-1969,2376,2405-2409,2413,2423-2434,2436,2490-2493
+  s_85b97adf1e602f::t_92b674a1300329 2411,2494
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_056a8dac484c1a 1106-1107
+  s_85b97adf1e602f::t_d952afd82a3723 981-982,1105
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_056a8dac484c1a 366-369
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6aac31c1912603bb1bc2b694517e9eb99eed9831",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
