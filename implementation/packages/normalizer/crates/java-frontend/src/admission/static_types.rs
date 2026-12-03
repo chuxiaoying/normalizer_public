@@ -796,16 +796,15 @@ impl Admission<'_> {
                 method,
                 args,
             } => {
-                if let Some(E::Ident(receiver)) = target.as_deref() {
-                    if self.binding(receiver, scope).is_none()
-                        && crate::text_bindings::clock_intrinsic(
-                            self.program,
-                            self.class,
-                            &format!("{receiver}.{method}"),
-                            args.len(),
-                        )
-                    {
+                if let Some(E::Ident(receiver)) = target.as_deref().filter(|receiver| {
+                    matches!(receiver, E::Ident(name) if self.binding(name, scope).is_none())
+                }) {
+                    let callee = format!("{receiver}.{method}");
+                    if crate::text_bindings::clock_intrinsic(self.program, self.class, &callee, args.len()) {
                         return Some(JavaType::Primitive("long".into()));
+                    }
+                    if crate::text_bindings::source_intrinsic(self.program, self.class, &callee, args.len()).is_some() {
+                        return Some(JavaType::Class("java.lang.String".into()));
                     }
                 }
                 if let Some(target) = target.as_deref() {

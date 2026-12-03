@@ -2703,6 +2703,30 @@ fn counted_header_binds_each_initializer_before_the_next_one() {
 }
 
 #[test]
+fn trimmed_text_dispatch_keeps_the_intrinsic_and_original_nullable_operand() {
+    let lowered = lower(
+        "import normalizer.intrinsics.N;
+         class Entry {
+             static int run(@N.Nullable String code) {
+                 switch (N.trim(code)) {
+                     case \"open\": return 41;
+                     default: return 17;
+                 }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the native text dispatch");
+    };
+    let [Action::Dispatch { selector: Node::TrimText { value }, groups }] = steps.as_slice() else {
+        panic!("expected the intrinsic to run as the selector");
+    };
+    assert!(matches!(value.as_ref(), Node::Var { name } if name == "code"));
+    assert_eq!(groups[0].text_labels.len(), 1);
+    assert!(groups[1].fallback);
+}
+
+#[test]
 fn switch_null_label_reaches_dispatch_with_the_original_text_selector() {
     let lowered = lower(
         "import normalizer.intrinsics.N;

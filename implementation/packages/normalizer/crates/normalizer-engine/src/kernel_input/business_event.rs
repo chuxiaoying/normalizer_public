@@ -112,7 +112,9 @@ fn impossible_under_required_null(guard: &Expr) -> bool {
         let (BinOpKind::Eq, left, right) = test.as_binop()? else {
             return None;
         };
-        if left.is_null() { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:116:12", None, None) } else if right.is_null() {
+        if left.is_null() {
+            right.as_heap_ref()
+        } else if right.is_null() {
             left.as_heap_ref()
         } else {
             None
