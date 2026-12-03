@@ -1,0 +1,41 @@
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/a-throwing-record-index-preempts-the-field-read/src/Batch.java
+  s_85b97adf1e602f::t_183450f9f0b63a 1-11
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/a-symbolic-record-index-uses-the-same-array-for-bounds-and-field/src/Batch.java
+  s_85b97adf1e602f::t_183450f9f0b63a 1-7
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_17569915963e77 486-489,491
+  s_85b97adf1e602f::t_2a0bbdaa3d05ee 490
+  s_85b97adf1e602f::t_1a658896fed93d 485
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_17569915963e77 14-17,22-34,136,161,163-167,177-181
+  s_85b97adf1e602f::t_1a658896fed93d 18-21,168-176
+  s_85b97adf1e602f::t_64d4437174dc42 6-13,135,162
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_1a658896fed93d 2095-2100
+  s_85b97adf1e602f::t_17569915963e77 2101-2105
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  s_85b97adf1e602f::t_17569915963e77 657-664,674-700
+  s_85b97adf1e602f::t_1a658896fed93d 665-673
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/coverage23-ordered-record-array-field-retains-its-original-position/case.yaml
+  s_85b97adf1e602f::t_183450f9f0b63a 13-14
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/a-symbolic-record-index-uses-the-same-array-for-bounds-and-field/case.yaml
+  s_85b97adf1e602f::t_183450f9f0b63a 1-15
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/a-throwing-record-index-preempts-the-field-read/case.yaml
+  s_85b97adf1e602f::t_183450f9f0b63a 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "202a008b96c2d54b99d6b0d2932467741f683be6",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
