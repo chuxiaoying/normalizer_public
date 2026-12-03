@@ -16,6 +16,6 @@ expected:
   R: |-
     CASE
       WHEN pair.inner == null THEN 3
-      WHEN 3 >= pair.inner.value THEN 1
+      WHEN 4 > pair.inner.value THEN 1
       ELSE 2
     END

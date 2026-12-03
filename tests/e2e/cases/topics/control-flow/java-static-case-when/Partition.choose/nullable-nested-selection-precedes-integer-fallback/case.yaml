@@ -23,6 +23,6 @@ expected:
         ELSE fallback
       END THEN 1
       WHEN pair.inner == null THEN 3
-      WHEN 3 >= pair.inner.value THEN 2
+      WHEN 4 > pair.inner.value THEN 2
       ELSE 4
     END

@@ -646,6 +646,11 @@ fn simplify_impl(
     if let Some(rewritten) = orient_complete_suffix(&filtered, ctx) {
         return rewritten;
     }
+    if let Some(rewritten) =
+        orient_snapshot_integer_suffix(&filtered, ctx).filter(|rewritten| rewritten != expr)
+    {
+        return rewritten;
+    }
     if let Some(((last_guard, fallback), prior)) = filtered.split_last() {
         if last_guard.as_bool() != Some(true)
             && super::integer_ranges::exhaustive_acquired_suffix(&filtered)
@@ -835,6 +840,127 @@ fn orient_complete_suffix(
     let mut arms = prefix.to_vec();
     arms.push((guard, selected));
     Some(crate::builder::case_when(arms, fallback))
+}
+
+/// The field becomes available only in the first-match domain after its
+/// enclosing snapshot reference tested unequal to null.
+fn snapshot_field_is_present(
+    subject: &Expr,
+    earlier: &[(Expr, Expr)],
+    ctx: &dyn crate::SortContext,
+) -> bool {
+    use crate::{BinOpKind::Eq, HeapBindingIdentity, ObservationIdentity, SymVarOrigin};
+    let Some(SymVarOrigin::External {
+        binding_id,
+        path,
+        primitive_type,
+    }) = subject.as_sym_var()
+    else {
+        return false;
+    };
+    let Some((_, parent)) = path.split_last() else {
+        return false;
+    };
+    let Some(ObservationIdentity::EntrySnapshot(root)) = ctx
+        .observation_identities()
+        .and_then(|ids| ids.get(binding_id))
+    else {
+        return false;
+    };
+    primitive_type == "integer"
+        && earlier.iter().any(|(guard, _)| {
+            let Some((Eq, reference, ())) = guard.as_binop().and_then(|comparison| {
+                super::constraint::comparison_literal_rhs(comparison, |value| {
+                    value.is_null().then_some(())
+                })
+            }) else {
+                return false;
+            };
+            matches!(
+                reference.as_heap_ref().and_then(|id| ctx.heap_binding_identity(id)),
+                Some(HeapBindingIdentity::EntrySnapshot(fields))
+                    if fields.iter().eq(root.iter().chain(parent))
+            )
+        })
+}
+
+/// Align the exact integer half-lines around the cut between k and k+1.
+fn integer_halfline(guard: &Expr) -> Option<(&Expr, num_bigint::BigInt, bool)> {
+    use super::constraint::{comparison_literal_rhs, integer_literal};
+    use crate::BinOpKind::{Ge, Gt, Le, Lt};
+    let (op, subject, end) = comparison_literal_rhs(guard.as_binop()?, integer_literal)?;
+    let (cut, above) = match op {
+        Gt => (end, true),
+        Ge => (end - 1, true),
+        Lt => (end - 1, false),
+        Le => (end, false),
+        _ => return None,
+    };
+    Some((subject, cut, above))
+}
+
+/// Select the same complete suffix whether Java supplied the complementary
+/// bound or reached an explicit fallback. Both new guards test the same
+/// acquired field in exactly the original non-null first-match domain.
+fn orient_snapshot_integer_suffix(
+    branches: &[(Expr, Expr)],
+    ctx: &dyn crate::SortContext,
+) -> Option<Expr> {
+    use crate::{
+        builder as b,
+        canonical_order::{canonical_order_compare, orient_ordered_expression},
+    };
+    let candidate = |prefix: &[(Expr, Expr)],
+                     field: &Expr,
+                     cut: num_bigint::BigInt,
+                     above: bool,
+                     yes: &Expr,
+                     no: &Expr| {
+        let (upper, lower) = if above { (yes, no) } else { (no, yes) };
+        [
+            (b::gt(field.clone(), b::lit_integer(cut.clone())), upper, lower),
+            (b::lt(field.clone(), b::lit_integer(cut + 1)), lower, upper),
+        ]
+        .into_iter()
+        .map(|(guard, value, default)| {
+            let mut arms = prefix.to_vec();
+            arms.push((orient_ordered_expression(&guard, ctx), value.clone()));
+            b::case_when(arms, default.clone())
+        })
+        .min_by(|left, right| canonical_order_compare(left, right, ctx))
+    };
+    let ((last_guard, fallback), prior) = branches.split_last()?;
+    let explicit_default = last_guard.as_bool() == Some(true);
+    let comparisons = if explicit_default { prior } else { branches };
+    if let [earlier @ .., (guard, yes), (other, no)] = comparisons {
+        if let (Some((field, cut, above)), Some((other_field, other_cut, other_above))) =
+            (integer_halfline(guard), integer_halfline(other))
+        {
+            if field == other_field
+                && cut == other_cut
+                && above != other_above
+                && snapshot_field_is_present(field, earlier, ctx)
+            {
+                return candidate(earlier, field, cut, above, yes, no);
+            }
+        }
+    }
+    if !explicit_default {
+        return None;
+    }
+    let ((guard, selected), earlier) = prior.split_last()?;
+    let (field, cut, above) = integer_halfline(guard)?;
+    // A preceding bound on this field may narrow the remaining integer
+    // domain. A complete two-way cut over the full domain would then miss
+    // candidates specific to the narrowed domain, such as equality.
+    if !snapshot_field_is_present(field, earlier, ctx)
+        || earlier.iter().any(|(guard, _)| {
+            integer_halfline(guard).is_some_and(|(previous, _, _)| previous == field)
+        })
+    {
+        return None;
+    }
+    candidate(earlier, field, cut, above, selected, fallback)
 }
 
 /// 嵌套 CaseWhen 展平：若 branch value 是 CaseWhen，展开为笛卡尔积。
