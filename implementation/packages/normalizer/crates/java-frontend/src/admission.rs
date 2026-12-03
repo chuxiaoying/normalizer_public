@@ -485,12 +485,12 @@ pub(crate) fn effective_interface_members<'a>(
             return Some(());
         }
         active.insert(name.clone());
-        if !interface.interfaces().is_empty() && !interface.type_parameters().is_empty() {
-            return None;
-        }
         for parent in interface.interfaces() {
             let declaration = program.find_class(parent)?;
-            if { normalizer_feedback::expect_condition((!interface.interface_arguments(parent).is_empty()), false, "unobserved condition R6"); !declaration.type_parameters().is_empty() }
+            // The parent signatures are independent of the child's
+            // specialization only when this inheritance edge has no arguments.
+            if !interface.interface_arguments(parent).is_empty()
+                || !declaration.type_parameters().is_empty()
             {
                 return None;
             }
