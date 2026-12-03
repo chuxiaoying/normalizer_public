@@ -1809,7 +1809,7 @@ impl Admission<'_> {
                 if binding.is_some() {
                     return Err(self.diagnostic(
                         "NORM-SOURCE-TYPE",
-                        "pattern binding requires a supported direct if condition",
+                        "pattern binding requires a supported if condition",
                     ));
                 }
                 self.instanceof_type(value, target, scope)?
@@ -2601,7 +2601,7 @@ impl Admission<'_> {
                     }
                 }
                 S::If { cond, then_block, else_block } => {
-                    let pattern = cond.direct_type_pattern();
+                    let pattern = cond.leading_type_pattern();
                     if let Some(pattern) = &pattern {
                         if !super::platform_string_type(self.program, pattern.target) {
                             return Err(self.diagnostic("NORM-SOURCE-TYPE", "pattern target requires a supported reference narrowing"));
@@ -2622,6 +2622,9 @@ impl Admission<'_> {
                         };
                         let matched = if pattern.matched_when_true { &mut yes } else { &mut no };
                         matched.insert(pattern.name.to_owned(), binding.clone());
+                        for (guard, _) in &pattern.guards {
+                            self.condition(self.expression(guard, matched)?, "short-circuit pattern condition")?;
+                        }
                         if S::pattern_in_continuation(pattern.matched_when_true, then_block, else_block.as_deref()) {
                             scope.insert(pattern.name.to_owned(), binding);
                         }

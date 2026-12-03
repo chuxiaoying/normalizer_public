@@ -1632,17 +1632,15 @@ impl Lowering<'_> {
                     cond,
                     then_block,
                     else_block,
-                } if cond.direct_type_pattern().is_some() => {
+                } if cond.leading_type_pattern().is_some() => {
                     let pattern = cond
-                        .direct_type_pattern()
-                        .expect_invariant("the direct type pattern was selected by the arm guard");
-                    // Admission already refuses a direct pattern whose target
+                        .leading_type_pattern()
+                        .expect_invariant("the type pattern was selected by the arm guard");
+                    // Admission already refuses a pattern whose target
                     // is not a platform string; only the scope collision below
                     // needs a local rejection.
                     if !crate::admission::platform_string_type(self.program, pattern.target) {
-                        normalizer_feedback::unreachable!(
-                            "admission refuses a non-text direct pattern"
-                        )
+                        normalizer_feedback::unreachable!("admission refuses a non-text pattern")
                     }
                     { normalizer_feedback::expect_condition(scope.contains_key(pattern.name), false, "unobserved condition R124");  }
                     let (domain, operand) = self.expression(pattern.operand, scope)?;
@@ -1664,13 +1662,50 @@ impl Lowering<'_> {
                     });
                     let mut matching = scope.clone();
                     matching.insert(pattern.name.into(), Domain::Text);
-                    let narrowed = Action::Let {
-                        name: pattern.name.into(),
-                        value: Node::WideTextProjection {
-                            value: Box::new(Node::Var {
-                                name: captured.clone(),
+                    let projection = Node::WideTextProjection {
+                        value: Box::new(Node::Var {
+                            name: captured.clone(),
+                        }),
+                    };
+                    let test = Node::WideTextTest {
+                        value: Box::new(Node::Var { name: captured }),
+                    };
+                    let condition = if pattern.guards.is_empty() {
+                        test
+                    } else {
+                        let rejected = Self::constant(Domain::Bool, b::lit_bool(false)).1;
+                        let mut guards = Vec::with_capacity(pattern.guards.len());
+                        for &(guard, required) in &pattern.guards {
+                            let value =
+                                self.destination_expression(guard, &matching, Domain::Bool)?;
+                            guards.push(if required {
+                                value
+                            } else {
+                                Node::Not {
+                                    value: Box::new(value),
+                                }
+                            });
+                        }
+                        let mut matched = guards
+                            .pop()
+                            .expect_invariant("a guarded pattern has a Boolean operand");
+                        for guard in guards.into_iter().rev() {
+                            matched = Node::If {
+                                cond: Box::new(guard),
+                                then: Box::new(matched),
+                                otherwise: Box::new(rejected.clone()),
+                            };
+                        }
+                        Node::If {
+                            cond: Box::new(test),
+                            then: Box::new(Node::LetValue {
+                                name: pattern.name.into(),
+                                initializer: Box::new(projection.clone()),
+                                body: Box::new(matched),
+                                returns: Ty::Bool,
                             }),
-                        },
+                            otherwise: Box::new(rejected),
+                        }
                     };
                     let no_block = else_block.as_deref().unwrap_or_default();
                     let ((mut yes, yes_exit), (mut no, no_exit)) = if pattern.matched_when_true {
@@ -1684,14 +1719,15 @@ impl Lowering<'_> {
                             self.statements(no_block, &mut matching, returns, key)?,
                         )
                     };
+                    let narrowed = Action::Let {
+                        name: pattern.name.into(),
+                        value: projection,
+                    };
                     if pattern.matched_when_true {
                         yes.insert(0, narrowed);
                     } else {
                         no.insert(0, narrowed);
                     }
-                    let condition = Node::WideTextTest {
-                        value: Box::new(Node::Var { name: captured }),
-                    };
                     let condition = if pattern.matched_when_true {
                         condition
                     } else {

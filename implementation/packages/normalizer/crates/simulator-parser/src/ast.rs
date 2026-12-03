@@ -750,6 +750,9 @@ pub struct JavaTypePattern<'a> {
     pub target: &'a JavaType,
     pub name: &'a str,
     pub matched_when_true: bool,
+    /// In source order, operands reached only after the type has matched,
+    /// and the Boolean value each must have for the binding to remain in scope.
+    pub guards: Vec<(&'a JavaExpr, bool)>,
 }
 
 impl JavaExpr {
@@ -769,7 +772,7 @@ impl JavaExpr {
         }
     }
 
-    pub fn direct_type_pattern(&self) -> Option<JavaTypePattern<'_>> {
+    pub fn leading_type_pattern(&self) -> Option<JavaTypePattern<'_>> {
         match self {
             Self::InstanceOf {
                 value,
@@ -780,13 +783,26 @@ impl JavaExpr {
                 target,
                 name,
                 matched_when_true: true,
+                guards: Vec::new(),
             }),
             Self::UnaryOp {
                 op: JavaUnaryOp::Not,
                 operand,
             } => {
-                let mut pattern = operand.direct_type_pattern()?;
+                let mut pattern = operand.leading_type_pattern()?;
                 pattern.matched_when_true = !pattern.matched_when_true;
+                Some(pattern)
+            }
+            Self::BinOp {
+                op: op @ (JavaBinOp::And | JavaBinOp::Or),
+                left,
+                right,
+            } => {
+                let mut pattern = left.leading_type_pattern()?;
+                if pattern.matched_when_true != (*op == JavaBinOp::And) {
+                    return None;
+                }
+                pattern.guards.push((right, pattern.matched_when_true));
                 Some(pattern)
             }
             _ => None,

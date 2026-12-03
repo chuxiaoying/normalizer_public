@@ -802,6 +802,19 @@ impl Names<'_> {
                 self.ty(element_type, types);
                 self.expr(length, types, locals);
             }
+            BinOp { op, left, right } if matches!(op, JavaBinOp::And | JavaBinOp::Or) => {
+                self.expr(left, types, locals);
+                if let Some(pattern) = left
+                    .leading_type_pattern()
+                    .filter(|pattern| pattern.matched_when_true == (*op == JavaBinOp::And))
+                {
+                    let mut matching = locals.clone();
+                    matching.insert(pattern.name.to_owned());
+                    self.expr(right, types, &matching);
+                } else {
+                    self.expr(right, types, locals);
+                }
+            }
             BinOp { left, right, .. }
             | Assign {
                 target: left,
@@ -871,7 +884,7 @@ impl Names<'_> {
                     self.expr(cond, types, locals);
                     let mut yes = locals.clone();
                     let mut no = locals.clone();
-                    if let Some(pattern) = cond.direct_type_pattern() {
+                    if let Some(pattern) = cond.leading_type_pattern() {
                         let arm = if pattern.matched_when_true {
                             &mut yes
                         } else {

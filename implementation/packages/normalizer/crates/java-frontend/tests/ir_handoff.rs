@@ -4293,6 +4293,73 @@ fn native_short_circuit_keeps_the_local_update_behind_its_ir_guard() {
 }
 
 #[test]
+fn pattern_matching_guards_the_short_circuit_operand_and_exports_the_binding() {
+    let lowered = lower(
+        "class Entry {
+            static boolean keep(String matched, boolean enabled) { return enabled; }
+            static String run(boolean ready, boolean enabled) {
+                Object label = ready ? \"available\" : null;
+                if (!(label instanceof String text && keep(text, enabled))) return \"\";
+                return text;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the guarded binding before the final return");
+    };
+    let [Action::Let { .. }, Action::Let {
+        name: captured,
+        value: Node::Var { name: source },
+    }, Action::PatternBranch {
+        condition: Node::Not {
+            value: match_condition,
+        },
+        export,
+        ..
+    }, Action::Return {
+        value: Node::Var { name: result },
+    }] = steps.as_slice()
+    else {
+        panic!("expected one acquisition, a short-circuit rejection and the exported read");
+    };
+    assert_eq!(source, "label");
+    assert_eq!(result, "text");
+    assert_eq!(export.as_ref(), Some(&("text".into(), false)));
+    let Node::If {
+        cond,
+        then,
+        otherwise,
+    } = match_condition.as_ref()
+    else {
+        panic!("the type test must guard operand evaluation");
+    };
+    assert!(matches!(cond.as_ref(), Node::WideTextTest { value }
+        if matches!(value.as_ref(), Node::Var { name } if name == captured)));
+    assert!(
+        matches!(otherwise.as_ref(), Node::Const(value) if value.value.as_bool() == Some(false))
+    );
+    let Node::LetValue {
+        name,
+        initializer,
+        body,
+        ..
+    } = then.as_ref()
+    else {
+        panic!("the short-circuit operand must use a matched text slot");
+    };
+    assert_eq!(name, "text");
+    assert!(
+        matches!(initializer.as_ref(), Node::WideTextProjection { value }
+        if matches!(value.as_ref(), Node::Var { name } if name == captured))
+    );
+    assert!(
+        matches!(body.as_ref(), Node::Invoke { function, args } if function == "Entry.keep"
+        && matches!(args.as_slice(), [Node::Var { name: bound }, Node::Var { name: enabled }]
+            if bound == "text" && enabled == "enabled"))
+    );
+}
+
+#[test]
 fn local_assignment_in_an_operand_is_delivered_as_a_store_and_a_value() {
     let lowered = lower(
         "class Entry {
