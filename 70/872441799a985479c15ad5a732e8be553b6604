@@ -1,0 +1,27 @@
+implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs
+  s_bf25257a817dfa::t_dfe467506e43c9 20-21
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/qualified-illegal-state-binds-to-the-native-exception/case.yaml
+  s_bf25257a817dfa::t_2cb8f0627589d7 1-9
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/qualified-array-exception-names-keep-distinct-handlers/case.yaml
+  s_bf25257a817dfa::t_2cb8f0627589d7 1-9
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/qualified-array-exception-names-keep-distinct-handlers/src/CanonicalArray.java
+  s_bf25257a817dfa::t_2cb8f0627589d7 1-13
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/qualified-illegal-state-binds-to-the-native-exception/src/Catalog.java
+  s_bf25257a817dfa::t_2cb8f0627589d7 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "70872441799a985479c15ad5a732e8be553b6604",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
