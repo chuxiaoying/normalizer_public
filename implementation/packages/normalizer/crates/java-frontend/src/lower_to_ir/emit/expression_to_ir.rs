@@ -423,7 +423,7 @@ impl<'a> Lowering<'a> {
                     if !matches!(
                         domain,
                         Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
-                            | Domain::Object(_)
+                            | Domain::Object(_) | Domain::WideValue
                     ) {
                         return None;
                     }

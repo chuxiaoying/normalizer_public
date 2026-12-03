@@ -205,6 +205,7 @@ impl Engine<'_> {
                 "bool" => Some((Ty::Bool, ScalarSymbolType::Boolean)),
                 "text" => Some((Ty::Text, ScalarSymbolType::Text)),
                 "text?" => Some((Ty::Text, ScalarSymbolType::NullableText)),
+                "unknown" => Some((Ty::UnknownInput, ScalarSymbolType::OpaqueReference)),
                 _ => None,
             };
             let constant = if let Some((ty, kind)) = scalar {

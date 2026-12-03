@@ -3703,7 +3703,7 @@ impl Engine<'_> {
             math::domains::completion::output_name(&math::func_name(key)) == "completion.value"
         }) {
             Observation::CompletedScalar(value)
-        } else if let Some((record, field, math::Primitive::Number | math::Primitive::Composite)) =
+        } else if let Some((record, field, Some(math::Primitive::Number | math::Primitive::Composite))) =
             math::domains::composite::field_projection(value)
         {
             Observation::ProjectedField(record, field)

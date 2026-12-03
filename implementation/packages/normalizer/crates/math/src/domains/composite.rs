@@ -17,15 +17,15 @@ pub fn output_name(name: &str) -> &str {
     }
 }
 fn field_intrinsics(
-) -> &'static std::sync::RwLock<std::collections::HashMap<crate::FuncKey, Primitive>> {
+) -> &'static std::sync::RwLock<std::collections::HashMap<crate::FuncKey, Option<Primitive>>> {
     static KEYS: std::sync::OnceLock<
-        std::sync::RwLock<std::collections::HashMap<crate::FuncKey, Primitive>>,
+        std::sync::RwLock<std::collections::HashMap<crate::FuncKey, Option<Primitive>>>,
     > = std::sync::OnceLock::new();
     KEYS.get_or_init(Default::default)
 }
 /// Evidence of a complete immutable field intrinsic actually registered by
-/// this factory. A matching function name or pure return type is insufficient.
-pub fn field_intrinsic_result(key: crate::FuncKey) -> Option<Primitive> {
+/// this factory. A registered opaque field has no primitive result type.
+fn field_intrinsic_result(key: crate::FuncKey) -> Option<Option<Primitive>> {
     field_intrinsics()
         .read()
         .unwrap_invariant()
@@ -34,7 +34,7 @@ pub fn field_intrinsic_result(key: crate::FuncKey) -> Option<Primitive> {
 }
 
 /// Read a checked field projection without assuming the shape of a generic Call.
-pub fn field_projection(expr: &Expr) -> Option<(&Expr, &str, Primitive)> {
+pub fn field_projection(expr: &Expr) -> Option<(&Expr, &str, Option<Primitive>)> {
     let (key, args) = expr.as_call()?;
     let result = field_intrinsic_result(key)?;
     let [record, field] = args else {
@@ -46,11 +46,11 @@ pub fn field_projection(expr: &Expr) -> Option<(&Expr, &str, Primitive)> {
     Some((record, name.as_str(), result))
 }
 
-fn field_key(registered: &str, result: Primitive) -> crate::FuncKey {
+fn field_key(registered: &str, result: Option<Primitive>) -> crate::FuncKey {
     let key = crate::register_func(
         registered,
         vec![Primitive::Composite, Primitive::String],
-        Some(result),
+        result,
         FuncSemantics::pure_function(),
     );
     field_intrinsics()
@@ -61,8 +61,13 @@ fn field_key(registered: &str, result: Primitive) -> crate::FuncKey {
 }
 
 pub fn field(record: Expr, name: &str, result: Primitive) -> Expr {
-    let key = field_key(&format!("value.field@{}", result.algebra_name()), result);
+    let key = field_key(&format!("value.field@{}", result.algebra_name()), Some(result));
     crate::normalize(b::call(key, vec![record, b::lit_str(name)]))
+}
+
+pub fn opaque_field(record: Expr, name: &str) -> Expr {
+    let key = field_key("value.field@identity", None);
+    b::call(key, vec![record, b::lit_str(name)])
 }
 
 // Decimal is a scalar business number, but keeps its own evidence. Using
@@ -70,7 +75,7 @@ pub fn field(record: Expr, name: &str, result: Primitive) -> Expr {
 static DECIMAL_FIELD: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
 
 pub fn decimal_field(record: Expr, name: &str) -> Expr {
-    let key = *DECIMAL_FIELD.get_or_init(|| field_key("value.field@decimal", Primitive::Composite));
+    let key = *DECIMAL_FIELD.get_or_init(|| field_key("value.field@decimal", Some(Primitive::Composite)));
     crate::normalize(b::call(key, vec![record, b::lit_str(name)]))
 }
 

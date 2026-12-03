@@ -112,7 +112,7 @@ pub(super) fn exact_business_integer(value: &Expr, ctx: &dyn SortContext) -> boo
             args.iter().all(|arg| exact_business_integer(arg, ctx))
         }
         ExprKind::Call { .. } => crate::domains::composite::field_projection(value)
-            .is_some_and(|(_, _, ty)| ty == crate::Primitive::Number),
+            .is_some_and(|(_, _, ty)| ty == Some(crate::Primitive::Number)),
         // Strict addition/multiplication require both operands on the
         // same live path regardless of their display order. This type
         // evidence does not authorize dropping an operand or its guard.

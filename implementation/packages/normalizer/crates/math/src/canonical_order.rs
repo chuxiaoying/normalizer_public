@@ -569,7 +569,7 @@ impl Keys<'_> {
                         vec![if crate::domains::composite::is_decimal_field(expression) {
                             crate::domains::decimal::VALUE_TAG.into()
                         } else {
-                            ty.algebra_name().into()
+                            ty.as_ref().map_or("unknown", crate::Primitive::algebra_name).into()
                         }],
                         vec![],
                         vec![Payload::Text(field.into())],
