@@ -250,7 +250,7 @@ fn lower(
                     error("method reference needs a unique closed instance declaration")
                 })?;
             if member_signature.package != caller_package
-                || member_signature.returns != sam.return_type
+                || !scalar_result_compatible(&member_signature.returns, &sam.return_type)
                 || !member_signature
                     .parameters
                     .iter()

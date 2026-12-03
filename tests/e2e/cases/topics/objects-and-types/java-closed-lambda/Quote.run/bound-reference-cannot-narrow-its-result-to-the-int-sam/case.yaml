@@ -1,0 +1,8 @@
+intent: "绑定到已取得接收者的方法引用须符合 SAM 的返回合同。声明返回 long 的成员不能作为返回 int 的方法，即使成员体原样返回 int 实参。"
+entry: src/Quote.java#Quote.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "[JAVA-LOCAL-LAMBDA]"
+    - "method reference needs a visible exact scalar signature"
