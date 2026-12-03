@@ -748,6 +748,7 @@ impl Engine<'_> {
         &mut self,
         setup: &[Action],
         body: &[Action],
+        present: &Node,
         release: &Node,
         ignored_primary: &BTreeSet<String>,
         env: &Env,
@@ -763,14 +764,21 @@ impl Engine<'_> {
             base.clone(),
             self.realtime_completion.continuing_guard(),
         )));
+        let close_path = if acquired.as_bool() == Some(false) {
+            acquired
+        } else {
+            let presence = self.node(present, &mut local, acquired.clone())?;
+            normalizer_feedback::assert_invariant!(presence.ty() == Ty::Bool, "resource presence is Boolean");
+            math::normalize(b::and(acquired, presence.scalar()?))
+        };
         self.action_path = base.clone();
         self.action_steps(body, &mut local, returns)?;
         let pending = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
         self.realtime_throws.truncate(throws_before);
-        let close = if acquired.as_bool() == Some(false) {
+        let close = if close_path.as_bool() == Some(false) {
             Completion::Continue
         } else {
-            let released = self.node(release, &mut local, acquired.clone())?;
+            let released = self.node(release, &mut local, close_path.clone())?;
             normalizer_feedback::assert_invariant!(
                 released.ty() == Ty::Unit,
                 "resource release must have a void result"
@@ -780,7 +788,7 @@ impl Engine<'_> {
         let closed = close.alternatives();
         let mut combined = Vec::new();
         for primary in pending.alternatives() {
-            let skipped = math::normalize(b::and(primary.guard.clone(), b::not(acquired.clone())));
+            let skipped = math::normalize(b::and(primary.guard.clone(), b::not(close_path.clone())));
             if skipped.as_bool() != Some(false) {
                 combined.push(CompletionAlternative {
                     guard: skipped,
@@ -790,7 +798,7 @@ impl Engine<'_> {
             for secondary in &closed {
                 let both = math::normalize(b::and(
                     primary.guard.clone(),
-                    b::and(acquired.clone(), secondary.guard.clone()),
+                    b::and(close_path.clone(), secondary.guard.clone()),
                 ));
                 if both.as_bool() == Some(false) {
                     continue;
@@ -1947,10 +1955,11 @@ impl Engine<'_> {
                 Action::ResourceScope {
                     setup,
                     body,
+                    present,
                     release,
                     ignored_primary,
                 } => {
-                    self.action_resource(setup, body, release, ignored_primary, env, returns)?;
+                    self.action_resource(setup, body, present, release, ignored_primary, env, returns)?;
                 }
                 Action::Unwind { protected, cleanup } => {
                     self.action_unwind(protected, cleanup, env, returns)?;

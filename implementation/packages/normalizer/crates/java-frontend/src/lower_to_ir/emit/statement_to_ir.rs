@@ -1603,16 +1603,20 @@ impl Lowering<'_> {
                                 })
                             })
                             .collect();
-                        Some((setup, release, known))
+                        let present = Node::ReferencePresent {
+                            value: Box::new(Node::Var { name: binding.into() }),
+                        };
+                        Some((setup, present, release, known))
                     } else {
                         None
                     };
                     let (mut protected, mut exits) =
                         self.statements(body, &mut lexical, returns, key)?;
-                    if let Some((setup, release, ignored_primary)) = resource_plan {
+                    if let Some((setup, present, release, ignored_primary)) = resource_plan {
                         protected = vec![Action::ResourceScope {
                             setup,
                             body: protected,
+                            present,
                             release,
                             ignored_primary,
                         }];

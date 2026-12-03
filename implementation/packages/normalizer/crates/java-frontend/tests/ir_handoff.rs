@@ -3334,9 +3334,11 @@ fn resource_release_keeps_the_bound_default_or_unavailable_call_in_ir() {
     let Node::Action { steps, .. } = &inherited.functions[&inherited.entry].body else {
         panic!("expected the protected resource");
     };
-    let [Action::ResourceScope { setup, release, body, .. }] = steps.as_slice() else {
+    let [Action::ResourceScope { setup, present, release, body, .. }] = steps.as_slice() else {
         panic!("expected resource acquisition, body and release");
     };
+    assert!(matches!(present, Node::ReferencePresent { value }
+        if matches!(value.as_ref(), Node::Var { name } if name == "lease")));
     assert!(matches!(setup.as_slice(), [Action::Let { name, .. }] if name == "lease"));
     assert!(matches!(body.as_slice(), [Action::Return { .. }]));
     assert!(matches!(release, Node::InvokeObject { function, args }
@@ -3358,6 +3360,32 @@ fn resource_release_keeps_the_bound_default_or_unavailable_call_in_ir() {
         release: Node::UnavailableCall { target, operands, .. }, ..
     }] if target == "Lease.close"
         && matches!(operands.as_slice(), [Node::Var { name }] if name == "lease")));
+}
+
+#[test]
+fn nullable_resource_delivers_the_conditional_initializer_and_presence_test() {
+    let lowered = lower(
+        "class Lease implements AutoCloseable { public void close() {} }
+         class Entry {
+             static int run(boolean leased) {
+                 try (var lease = leased ? new Lease() : null) { return 1; }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the resource scope");
+    };
+    let [Action::ResourceScope { setup, present, body, release, .. }] = steps.as_slice() else {
+        panic!("expected acquisition and release in one resource scope");
+    };
+    assert!(matches!(setup.as_slice(), [Action::Let { name, value: Node::If { cond, otherwise, .. } }]
+        if name == "lease" && matches!(cond.as_ref(), Node::Var { name } if name == "leased")
+            && matches!(otherwise.as_ref(), Node::Const(value) if value.value.is_null())));
+    assert!(matches!(present, Node::ReferencePresent { value }
+        if matches!(value.as_ref(), Node::Var { name } if name == "lease")));
+    assert!(matches!(body.as_slice(), [Action::Return { .. }]));
+    assert!(matches!(release, Node::InvokeObject { args, .. }
+        if matches!(args.as_slice(), [Node::Var { name }] if name == "lease")));
 }
 
 #[test]

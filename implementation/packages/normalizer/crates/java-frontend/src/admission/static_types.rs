@@ -795,7 +795,7 @@ impl Admission<'_> {
                 {
                     let ty = self.declared_type(other, scope)?;
                     return (matches!(ty, JavaType::Array(_)) || super::boxed_scalar(&ty).is_some()
-                        || self.source_class(&ty).is_some_and(|class| class.enum_members().is_some())
+                        || self.source_class(&ty).is_some_and(|class| !class.is_interface())
                     ).then_some(ty);
                 }
                 let left = self.declared_type(then_expr, scope)?;
@@ -1706,6 +1706,8 @@ impl Admission<'_> {
                         }
                     } else if matches!((yes, no), (Kind::Null, Kind::Sequence) | (Kind::Sequence, Kind::Null)) {
                         Kind::Sequence
+                    } else if matches!((yes, no), (Kind::Null, Kind::Ref) | (Kind::Ref, Kind::Null)) {
+                        Kind::Ref
                     } else if yes == no {
                         yes
                     } else {

@@ -765,26 +765,37 @@ fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::J
         })
 }
 
+// A proved initializer may produce null. Every nonnull arm must
+// allocate the same concrete resource so the implicit close is unambiguous.
+fn resource_initializer_class(value: &E) -> Option<Option<&str>> {
+    match value {
+        E::New { java_type: JavaType::Class(owner), .. } => Some(Some(owner)),
+        E::Lit(JavaLit::Null) => Some(None),
+        E::Ternary { then_expr, else_expr, .. } => {
+            let yes = resource_initializer_class(then_expr)?;
+            let no = resource_initializer_class(else_expr)?;
+            match (yes, no) {
+                (Some(a), Some(b)) if a != b => None,
+                (yes, no) => Some(yes.or(no)),
+            }
+        }
+        _ => None,
+    }
+}
+
 pub(crate) fn closed_resource_binding<'a>(
     program: &JavaProgram,
     resource: &'a S,
 ) -> Option<(&'a str, String)> {
-    let S::VarDecl {
-        name,
-        java_type: JavaType::Class(owner),
-        initializer:
-            Some(E::New {
-                java_type: JavaType::Class(allocation),
-                ..
-            }),
-        ..
-    } = resource
-    else {
+    let S::VarDecl { name, java_type, initializer: Some(initializer), .. } = resource else {
         return None;
     };
-    if owner != allocation {
-        return None;
-    }
+    let concrete = resource_initializer_class(initializer)?;
+    let owner = match java_type {
+        JavaType::Class(owner) if concrete.is_none_or(|class| class == owner) => owner,
+        inferred if inferred.is_inferred_local() => concrete?,
+        _ => return None,
+    };
     let class = program.find_class(owner)?;
     Some((name, closed_resource_close(program, class)?))
 }
@@ -2240,12 +2251,7 @@ fn statements(
                 if let Some(resource) = resource {
                     let (_, close) = closed_resource_binding(catch_admission.program, resource)
                         .ok_or_else(|| error("NORM-RESOURCE-CLOSURE", at))?;
-                    (statements(
-                        std::slice::from_ref(resource.as_ref()),
-                        at,
-                        calls,
-                        catch_admission,
-                    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: java-frontend/src/admission.rs:2008:1", None, None));
+                    statements(std::slice::from_ref(resource.as_ref()), at, calls, catch_admission)?;
                     calls.push((SourceCall::Resolved(close), 0));
                 }
                 // Protected code and handlers use the same statement contracts as other

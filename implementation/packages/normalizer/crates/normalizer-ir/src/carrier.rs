@@ -1099,6 +1099,7 @@ pub enum Action {
     ResourceScope {
         setup: Vec<Action>,
         body: Vec<Action>,
+        present: Node,
         release: Node,
         ignored_primary: BTreeSet<String>,
     },
