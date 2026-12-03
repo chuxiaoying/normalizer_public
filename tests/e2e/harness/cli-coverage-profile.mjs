@@ -220,7 +220,9 @@ export function assertCliCoverageProfile(mode, input, baseEnv) {
         } catch (error) {
           if (!['EACCES', 'EPERM'].includes(error.code)) throw error;
         }
-        assertRejection(run(args), file, ['[SOURCE-WALK-FAILED]', 'sealed']);
+        assertRejection(run(args), file, [
+          '[NORM-INPUT-MANIFEST]', 'kind=INPUT', 'stage=manifest', 'sealed',
+        ]);
       } finally {
         chmodSync(child, 0o700);
       }
