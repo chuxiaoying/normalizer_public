@@ -80,14 +80,9 @@ fn expression(
                     math::domains::relation::positional::minimum(left, right),
                 ));
             }
-            let cmp = if *bound == IntegerBound::Min {
-                b::lt
-            } else {
-                b::gt
-            };
             (
                 Ty::Integer,
-                b::case_when(vec![(cmp(left.clone(), right.clone()), left)], right),
+                math::case_orientation::integer_extremum(left, right, *bound == IntegerBound::Min),
             )
         }
         Scalar::Binary(op, lhs, rhs) => {

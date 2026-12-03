@@ -35,6 +35,29 @@ fn selection_comparison(condition: &Expr, yes: &Expr, no: &Expr) -> Option<BinOp
     op.swapped_comparison()
 }
 
+/// Build the minimum or maximum of two already acquired exact integers.
+pub fn integer_extremum(left: Expr, right: Expr, minimum: bool) -> Expr {
+    use crate::builder as b;
+    use BinOpKind::{Le, Lt};
+
+    for (value, bound) in [(&left, &right), (&right, &left)] {
+        let Some(([(guard, selected)], fallback)) = value.as_total_case_when() else {
+            continue;
+        };
+        if bound != selected && bound != fallback {
+            continue;
+        }
+        if let Some(op) = selection_comparison(guard, selected, fallback) {
+            // Selecting the same bound twice preserves the inner extremum.
+            // Selecting in the other direction yields the shared bound.
+            let nested_is_minimum = matches!(op, Le | Lt);
+            return if minimum == nested_is_minimum { value } else { bound }.clone();
+        }
+    }
+    let compare = if minimum { b::lt } else { b::gt };
+    b::case_when(vec![(compare(left.clone(), right.clone()), left)], right)
+}
+
 /// CF-04: choose the common binding only on the equality domain of
 /// these same two acquired, direct exact inputs. The caller must already
 /// have evaluated the comparison and must not execute an unselected arm.
