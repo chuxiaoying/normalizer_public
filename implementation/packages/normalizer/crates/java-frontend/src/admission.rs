@@ -789,11 +789,14 @@ pub(crate) fn source_layouts(
 ) -> Result<BTreeMap<String, BTreeMap<String, String>>, String> {
     let mut layouts = BTreeMap::new();
     for class in program.classes() {
-        if !class.static_initializers().is_empty()
+        let startup_assignments = if !class.static_initializers().is_empty()
             && !receiver.is_some_and(|receiver| receiver.covers_static_startup(class))
         {
-            return Err(error("NORM-STATIC-INITIALIZER", &class.full_name()));
-        }
+            static_constants::prove_startup(program, class)
+                .ok_or_else(|| error("NORM-STATIC-INITIALIZER", &class.full_name()))?
+        } else {
+            BTreeMap::new()
+        };
         if generic_product::prove(class).is_some() {
             continue;
         }
@@ -827,8 +830,13 @@ pub(crate) fn source_layouts(
             if source_ports::marked(class, field) {
                 continue;
             }
-            if let Some(value) = static_constants::prove(field, &constant_widths) {
+            if let Some(value) =
+                static_constants::prove(field, field.initializer(), &constant_widths)
+            {
                 constant_widths.insert(field.name(), value);
+                continue;
+            }
+            if startup_assignments.contains_key(field.name()) {
                 continue;
             }
             let state = entry_state(class, field);
@@ -883,7 +891,7 @@ pub(crate) fn source_layouts(
             // Every field name was checked before any of the admission paths above.
             fields.insert(field.name().into(), ty.into());
         }
-        constants.record(class, constant_widths);
+        constants.record(class, constant_widths, startup_assignments);
         // A declared failure class identifies a completion. Its source fields
         // alone do not declare a DTO or an external payload.
         if !exception {

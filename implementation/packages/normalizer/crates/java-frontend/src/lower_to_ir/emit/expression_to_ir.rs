@@ -29,7 +29,8 @@ impl<'a> Lowering<'a> {
         // field initializers distinct from source methods with the same name.
         let function = format!("{}#constant:{}", owner.full_name(), field.name());
         if !self.functions.contains_key(&function) {
-            let body = self.static_constant_expression(owner, field.initializer()?)?;
+            let initializer = self.evidence.static_constants.initializer(owner, field)?;
+            let body = self.static_constant_expression(owner, initializer)?;
             let source = Path::new(owner.source_file())
                 .strip_prefix(self.root)
                 .expect_invariant("a source file lives under the project root")

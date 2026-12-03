@@ -895,7 +895,7 @@ fn singleton_factory_allocation<'a>(
     Some(allocation)
 }
 
-fn inert_superclass_startup(program: &JavaProgram, owner: &JavaClass) -> bool {
+pub(super) fn inert_superclass_startup(program: &JavaProgram, owner: &JavaClass) -> bool {
     if owner.supertype().is_none() {
         return true;
     }

@@ -955,6 +955,55 @@ fn integer_constants_keep_their_declaring_owner_and_unexecuted_initializers() {
 }
 
 #[test]
+fn qualified_static_call_reads_the_original_blank_final_initializer() {
+    let lowered = lower(
+        "class Fees {
+             private static final int HANDLING;
+             static { HANDLING = 3 + 1; }
+             static int quote(int quantity) { return quantity + HANDLING; }
+         }
+         class Entry {
+             static int run(boolean express) { return Fees.quote(express ? 5 : 2); }
+         }",
+    );
+    let Node::Invoke { function, args } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a static call with the original argument");
+    };
+    assert!(matches!(args.as_slice(), [Node::If { cond, .. }]
+        if matches!(cond.as_ref(), Node::Var { name } if name == "express")));
+    let Node::Add { left, right } = &lowered.functions[function].body else {
+        panic!("expected the helper to read its declaring owner's field");
+    };
+    assert!(matches!(left.as_ref(), Node::Var { name } if name == "quantity"));
+    let Node::Invoke { function, args } = right.as_ref() else {
+        panic!("expected the bound initializer");
+    };
+    assert!(args.is_empty());
+    let initializer = &lowered.functions[function];
+    assert_eq!(initializer.origin.excerpt, "HANDLING");
+    assert!(matches!(&initializer.body, Node::Add { .. }));
+    assert!(lowered.context.startup_checks.is_empty());
+}
+
+#[test]
+fn blank_final_static_field_cannot_use_constant_expression_narrowing() {
+    let result = lower_at(
+        "class Fees {
+             static final int HANDLING;
+             static { HANDLING = 4; }
+         }
+         class Entry {
+             static int run() { byte amount = Fees.HANDLING; return amount; }
+         }",
+        "src/Entry.java#Entry.run",
+    );
+    let error = result
+        .err()
+        .expect("a blank final field may not implicitly narrow to byte");
+    assert!(error.contains("nonconstant int binding HANDLING cannot implicitly narrow to Java byte"));
+}
+
+#[test]
 fn constructor_delegation_keeps_a_static_helper_as_an_ordered_operand() {
     let lowered = lower(
         "class Fee {

@@ -1920,23 +1920,29 @@ impl Admission<'_> {
                 ));
             }
         }
-        // A parameter, mutable local or blank final is not a Java constant
-        // variable. Scope excludes fields; an initialized final may be a
-        // constant, so leave it to a separate constant-expression proof.
-        if let (Some(JavaType::Primitive(target)), E::Ident(name)) = (expected, value) {
-            if let Some(Binding {
-                ty: JavaType::Primitive(source),
-                initialized_final: false,
-                ..
-            }) = scope.get(name)
-            {
-                if matches!(
-                    (source.as_str(), target.as_str()),
-                    ("int", "byte" | "short" | "char")
-                        | ("short", "byte" | "char")
-                        | ("byte", "char")
-                        | ("char", "byte" | "short")
-                ) {
+        // Assigning a final field in a static block does not make it a Java
+        // constant variable. The same restriction already applies to locals.
+        if let (Some(JavaType::Primitive(target)), Some(JavaType::Primitive(source))) =
+            (expected, source.as_ref())
+        {
+            if matches!(
+                (source.as_str(), target.as_str()),
+                ("int", "byte" | "short" | "char")
+                    | ("short", "byte" | "char")
+                    | ("byte", "char")
+                    | ("char", "byte" | "short")
+            ) {
+                let nonconstant = match value {
+                    E::Ident(name) if scope.contains_key(name) => scope
+                        .get(name)
+                        .filter(|binding| !binding.initialized_final)
+                        .map(|_| name.as_str()),
+                    _ => self
+                        .constant_field(value, scope)
+                        .filter(|field| !field.has_initializer())
+                        .map(|field| field.name()),
+                };
+                if let Some(name) = nonconstant {
                     return Err(self.diagnostic("NORM-SOURCE-TYPE", &format!(
                         "{label}: nonconstant {source} binding {name} cannot implicitly narrow to Java {target}")));
                 }
