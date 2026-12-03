@@ -562,6 +562,20 @@ impl Engine<'_> {
         Ok(())
     }
 
+    pub(super) fn store_array(
+        &mut self,
+        array: Value,
+        index: Value,
+        rhs: Value,
+        path: Expr,
+        bounds: &str,
+    ) -> Result<()> {
+        if let Value::Sequence { item: Ty::Ref, name, null } = array {
+            return self.check_reference_array_store(&name, null, index, rhs, path, bounds);
+        }
+        self.store_integer_array(array, index, rhs, path, bounds)
+    }
+
     pub(super) fn store_integer_array(
         &mut self,
         array: Value,
@@ -621,6 +635,93 @@ impl Engine<'_> {
             self.realtime_effects.write_array(guard, root, index, value);
         }
         Ok(())
+    }
+
+    fn check_reference_array_store(
+        &mut self,
+        root: &str,
+        null: Expr,
+        index: Value,
+        rhs: Value,
+        path: Expr,
+        bounds: &str,
+    ) -> Result<()> {
+        let path = self.source_nonnull_array_path(path, null);
+        if path.as_bool() == Some(false) {
+            return Ok(());
+        }
+        need(index.ty() == Ty::Integer, "reference array subscript must be an exact integer")?;
+        let index = index.scalar()?;
+        let outside = b::or(
+            b::lt(index.clone(), b::lit_int(0)),
+            b::ge(index, borrowed_array_length(root)),
+        );
+        let outside = self.condition_under_path(outside, &path);
+        self.throw_source_on_path(b::and(path.clone(), outside), bounds);
+        let path = self.node_live_path(path);
+        if path.as_bool() == Some(false) {
+            return Ok(());
+        }
+
+        // The acquired array root carries the component contract; a local
+        // covariant view cannot replace it with the view's declared type.
+        let component = self.entry_context.parameter_type(root)
+            .and_then(|source| source.trim_end_matches('?').strip_suffix("[]"))
+            .ok_or_else(|| fail("reference array store needs an acquired source component"))?
+            .to_owned();
+        let value = rhs.scalar()?;
+        let incompatible = self.reference_array_component_mismatch(&value, &rhs.ty(), &component)?;
+        let incompatible = self.condition_under_path(incompatible, &path);
+        self.throw_source_on_path(
+            b::and(path.clone(), incompatible),
+            "java.lang.ArrayStoreException",
+        );
+        let live = self.node_live_path(path);
+        if live.as_bool() != Some(false) {
+            return Err(crate::preprocess::required(
+                "NORM-PROJECT", self.selected_entry.id,
+                "publishing a successful borrowed reference-array store needs a supported value contract",
+                "保留数组写入及别名关系，补齐可观察的引用写入合同。",
+            ).into());
+        }
+        Ok(())
+    }
+
+    fn reference_array_component_mismatch(
+        &mut self,
+        value: &Expr,
+        ty: &Ty,
+        component: &str,
+    ) -> Result<Expr> {
+        use math::domains::source_type_guard::{boxed_primitive_content, widened_text_content};
+
+        if value.is_null() {
+            return Ok(b::lit_bool(false));
+        }
+        if let Some(owner) = self.source_objects.nominal_owner(value) {
+            // The source record profile supports closed nominal layouts.
+            // A nullable source object can still contribute a null reference.
+            return Ok(if owner == component {
+                b::lit_bool(false)
+            } else {
+                b::not(self.source_object_null(value))
+            });
+        }
+        if *ty == Ty::Text {
+            return Ok(b::ne(value.clone(), b::lit_null()));
+        }
+        if boxed_primitive_content(value).is_some() || widened_text_content(value).is_some() {
+            return Ok(b::lit_bool(true));
+        }
+        let (arms, fallback) = value.as_total_case_when()
+            .ok_or_else(|| fail("reference array store needs a known value type"))?;
+        let mut checked = Vec::with_capacity(arms.len());
+        for (guard, arm) in arms {
+            self.budget();
+            checked.push((guard.clone(), self.reference_array_component_mismatch(arm, ty, component)?));
+        }
+        let fallback = self.reference_array_component_mismatch(fallback, ty, component)?;
+        Ok(b::case_when(checked, fallback))
     }
 
     pub(super) fn read_integer_array(

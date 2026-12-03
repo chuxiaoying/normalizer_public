@@ -33,6 +33,7 @@ fn implicit_java_type(raw: &str) -> bool {
                 | "RuntimeException"
                 | "NullPointerException"
                 | "ArithmeticException"
+                | "ArrayStoreException"
                 | "IllegalArgumentException"
                 | "IndexOutOfBoundsException"
         )

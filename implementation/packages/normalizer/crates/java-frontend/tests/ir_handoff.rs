@@ -1440,6 +1440,38 @@ fn short_array_store_and_read_share_the_acquired_array() {
 }
 
 #[test]
+fn covariant_array_store_hands_off_the_original_array_index_and_rhs() {
+    let lowered = lower(
+        "record Row(int id) {}
+        record Other(int id) {}
+        class Entry {
+            static Other make(int id) { return new Other(id); }
+            static int run(Row[] rows, int index, int value) {
+                Object[] view = rows;
+                view[index] = make(value);
+                return view.length;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected alias binding, checked write and length observation");
+    };
+    let [
+        Action::Let { name, value: Node::Var { name: source } },
+        Action::StoreArray { array, index, value: Node::Invoke { function, args }, .. },
+        Action::Return { value: Node::ArrayLength { array: receiver } },
+    ] = steps.as_slice() else {
+        panic!("expected the original store operands, got {steps:?}");
+    };
+    assert_eq!(source, "rows");
+    assert!(matches!(array, Node::Var { name: target } if target == name));
+    assert_eq!(receiver.as_ref(), array);
+    assert!(matches!(index, Node::Var { name } if name == "index"));
+    assert_eq!(function, "Entry.make");
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "value"));
+}
+
+#[test]
 fn local_array_allocation_does_not_replace_the_bound_relation_input() {
     let lowered = lower(
         "class Entry {

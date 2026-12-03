@@ -181,6 +181,29 @@ fn record_array_component(ty: &JavaType) -> Option<&JavaType> {
     }
 }
 
+pub(crate) fn supported_reference_array_component(
+    program: &JavaProgram,
+    component: &JavaType,
+) -> bool {
+    root_object_type(program, component)
+        || platform_string_type(program, component)
+        || boxed_scalar(component).is_some()
+        || matches!(component, JavaType::Class(name) if program.find_class(name).is_some())
+}
+
+pub(crate) fn reference_component_assignable(
+    program: &JavaProgram,
+    source: &JavaType,
+    target: &JavaType,
+) -> bool {
+    supported_reference_array_component(program, source)
+        && supported_reference_array_component(program, target)
+        && (source == target
+            || root_object_type(program, target)
+            || matches!(source, JavaType::Class(name) if program.find_class(name)
+                .is_some_and(|class| implements_specialization(program, class, target))))
+}
+
 fn scalar(t: &JavaType) -> bool {
     integral(t)
         || matches!(t, JavaType::Primitive(n) if n == "boolean")
@@ -974,7 +997,9 @@ pub(crate) fn source_nullable_parameter(
     match method.param_annotations(name) {
         [] => Ok(false),
         annotations @ [_]
-            if (matches!(ty, JavaType::Class(_)) || numeric_array(ty))
+            if (matches!(ty, JavaType::Class(_))
+                || numeric_array(ty)
+                || record_array_component(ty).is_some())
                 && official_marker(class, annotations, NULLABLE) =>
         {
             Ok(true)
@@ -1349,7 +1374,9 @@ pub(crate) fn validate_with_receiver(
             || native_decimal_type(ty)
             || exact_decimal_type(ty)
             || calendar_date_type(ty)
-            || matches!(ty, JavaType::Array(item) if integral(item) || declared_reference(item, &layouts) || matches!(item.as_ref(), JavaType::Array(scalar) if integral(scalar)))
+            || matches!(ty, JavaType::Array(item) if integral(item)
+                || supported_reference_array_component(program, item)
+                || matches!(item.as_ref(), JavaType::Array(scalar) if integral(scalar)))
             || declared_reference(ty, &layouts)
             || matches!(ty, JavaType::Class(name) if is_port_interface(name))
             || specialized_interface(program, ty).is_some()

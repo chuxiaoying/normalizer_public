@@ -371,6 +371,7 @@ impl<'a> Lowering<'a> {
                             | Domain::NonIntArray(_)
                             | Domain::NestedArray
                             | Domain::RecordArray(_)
+                            | Domain::ReferenceArrayView
                             | Domain::Rows(_)
                     )
                 {
@@ -627,7 +628,8 @@ impl<'a> Lowering<'a> {
                     (Bool, Node::WideTextTest { value })
                 } else if crate::admission::root_object_type(self.program, target) {
                     match domain {
-                        Domain::Array | Domain::NonIntArray(_) | Domain::NestedArray | Domain::RecordArray(_) => (
+                        Domain::Array | Domain::NonIntArray(_) | Domain::NestedArray
+                        | Domain::RecordArray(_) | Domain::ReferenceArrayView => (
                             Bool,
                             Node::ArrayNullTest { array: value, present: true },
                         ),

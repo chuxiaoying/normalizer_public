@@ -24,6 +24,7 @@ enum Domain {
     NonIntArray(PrimitiveArrayComponent),
     NestedArray,
     RecordArray(usize),
+    ReferenceArrayView,
     Object(usize),
     Interface(usize),
     OpenInterface(usize),
@@ -108,7 +109,7 @@ impl Domain {
             Self::Date => "date",
             Self::Array | Self::NonIntArray(_) => "seq<number>",
             Self::NestedArray => "seq<seq<number>>",
-            Self::RecordArray(_) => "seq<ref?>",
+            Self::RecordArray(_) | Self::ReferenceArrayView => "seq<ref?>",
             Self::Object(_)
             | Self::Interface(_)
             | Self::SpecializedInterface(_, _)
@@ -164,6 +165,7 @@ impl Domain {
             | Self::NonIntArray(_)
             | Self::NestedArray
             | Self::RecordArray(_)
+            | Self::ReferenceArrayView
             | Self::Rows(_)
             | Self::LocalTextMap
             | Self::WideValue
@@ -607,6 +609,7 @@ impl<'a> Lowering<'a> {
                 | Domain::SpecializedInterface(_, _)
                 | Domain::GenericTextProduct(_)
                 | Domain::Boxed(_)
+                | Domain::ReferenceArrayView
         ) {
             return None;
         }
@@ -660,7 +663,8 @@ impl<'a> Lowering<'a> {
         if nullable {
             match domain {
                 Domain::Text => Some(Domain::NullableText),
-                Domain::Object(_) | Domain::Array | Domain::WideValue | Domain::Boxed(_) => Some(domain),
+                Domain::Object(_) | Domain::Array | Domain::WideValue | Domain::Boxed(_)
+                | Domain::RecordArray(_) | Domain::ReferenceArrayView => Some(domain),
                 _ => None,
             }
         } else {
@@ -676,7 +680,7 @@ impl<'a> Lowering<'a> {
             self.local_domain(method.return_type())?
         };
         let returns_integer_array = matches!(returns, Domain::Array | Domain::NonIntArray(_));
-        if matches!(returns, Domain::NestedArray | Domain::RecordArray(_))
+        if matches!(returns, Domain::NestedArray | Domain::RecordArray(_) | Domain::ReferenceArrayView)
             || (returns_integer_array && key == self.entry_target)
         {
             return None;
@@ -1401,7 +1405,11 @@ impl<'a> Lowering<'a> {
             JavaType::Void | JavaType::Primitive(_) => return Domain::declared(ty, self.program),
             JavaType::Array(element) => {
                 return Domain::declared(ty, self.program)
-                    .or_else(|| self.declared_row_owner(element).map(Domain::RecordArray));
+                    .or_else(|| self.declared_row_owner(element).map(Domain::RecordArray))
+                    .or_else(|| {
+                        crate::admission::supported_reference_array_component(self.program, element)
+                            .then_some(Domain::ReferenceArrayView)
+                    });
             }
             JavaType::Generic(owner, _) => {
                 if let Some(interface) = crate::admission::specialized_interface(self.program, ty) {
@@ -1557,6 +1565,7 @@ impl<'a> Lowering<'a> {
             {
                 Some(node)
             }
+            (Domain::RecordArray(_), node) if expected == Domain::ReferenceArrayView => Some(node),
             (Domain::KnownWideReference, node) => Some(node),
             (Domain::NullReference, node) if matches!(expected, Domain::Object(_)) => Some(node),
             (Domain::NullReference, _) if expected == Domain::NullableText => {

@@ -1278,6 +1278,7 @@ impl Admission<'_> {
                             || self.method.is_local_lambda_helper()
                             || expected.is_boxed()
                             || actual.is_boxed()
+                            || super::record_array_component(expected_type).is_some()
                         {
                             let label = if computed.is_some() {
                                 format!("argument {} of {method}", i + 1)
@@ -1790,6 +1791,18 @@ impl Admission<'_> {
         }
         use super::{BoxedScalar, IntegralSource};
         let source = self.declared_type(value, scope);
+        if let Some(wanted) = expected.and_then(super::record_array_component) {
+            if !matches!(value, E::Lit(JavaLit::Null))
+                && !source.as_ref().and_then(super::record_array_component).is_some_and(|actual| {
+                    super::reference_component_assignable(self.program, actual, wanted)
+                })
+            {
+                return Err(self.diagnostic(
+                    "NORM-SOURCE-TYPE",
+                    &format!("{label} needs an array with an assignable declared component"),
+                ));
+            }
+        }
         if expected.and_then(super::boxed_scalar) == Some(BoxedScalar::Integer)
             && (matches!(value, E::Lit(JavaLit::Char(_)))
                 || matches!(
@@ -2031,12 +2044,21 @@ impl Admission<'_> {
             _ => "assignment".into(),
         };
         if !is_compound {
-            self.check_assignment_narrowing(
-                self.declared_type(target, scope).as_ref(),
-                value,
-                scope,
-                &label,
-            )?;
+            let target_type = self.declared_type(target, scope);
+            self.check_assignment_narrowing(target_type.as_ref(), value, scope, &label)?;
+            if matches!(target, E::ArrayAccess { target, .. }
+                if self.declared_type(target, scope).as_ref().and_then(super::record_array_component).is_some())
+                && !matches!(value, E::Lit(JavaLit::Null))
+                && !self.declared_type(value, scope).as_ref().zip(target_type.as_ref())
+                    .is_some_and(|(source, target)| {
+                        super::reference_component_assignable(self.program, source, target)
+                    })
+            {
+                return Err(self.diagnostic(
+                    "NORM-SOURCE-TYPE",
+                    "array store value must be assignable to its declared component",
+                ));
+            }
         }
         self.compatible(expected, actual, &label)
     }
@@ -2165,17 +2187,6 @@ impl Admission<'_> {
                             return Err(self.diagnostic("NORM-SOURCE-TYPE", "generic product initializer has different type arguments"));
                         }
                         let label = format!("initializer for {name}");
-                        // Structural admission already required a local name.
-                        // Record arrays share one sequence type, so resolve
-                        // that name and keep its exact Java component identity.
-                        if let Some(component) = super::record_array_component(java_type) {
-                            if !super::declared_reference(component, self.layouts)
-                                || self.declared_type(value, scope).as_ref() != Some(java_type)
-                            {
-                                return Err(self.diagnostic("NORM-SOURCE-TYPE", &format!(
-                                    "{label} must alias an array of the same declared record component")));
-                            }
-                        }
                         self.check_assignment_narrowing(Some(java_type), value, scope, &label)?;
                         self.compatible(Kind::declared(java_type), actual, &label)?;
                     }

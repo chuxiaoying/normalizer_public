@@ -8,6 +8,7 @@ const SOURCE_BUILTIN_EXCEPTIONS: &[(&str, Option<&str>)] = &[
     (RUNTIME_EXCEPTION, Some("java.lang.Exception")),
     ("java.lang.NullPointerException", Some(RUNTIME_EXCEPTION)),
     ("java.lang.ArithmeticException", Some(RUNTIME_EXCEPTION)),
+    ("java.lang.ArrayStoreException", Some(RUNTIME_EXCEPTION)),
     ("java.lang.IllegalStateException", Some(RUNTIME_EXCEPTION)),
     (
         "java.lang.IllegalArgumentException",

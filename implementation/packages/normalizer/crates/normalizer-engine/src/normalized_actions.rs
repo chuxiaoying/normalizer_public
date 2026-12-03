@@ -1447,7 +1447,7 @@ impl Engine<'_> {
                     let Some((value, path)) = self.node_operand(value, env, path)? else {
                         continue;
                     };
-                    self.store_integer_array(array, index, value, path, out_of_bounds)?;
+                    self.store_array(array, index, value, path, out_of_bounds)?;
                 }
                 Action::StoreObjectField {
                     object,

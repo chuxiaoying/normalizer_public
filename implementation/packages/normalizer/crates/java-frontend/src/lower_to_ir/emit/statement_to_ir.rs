@@ -673,8 +673,11 @@ impl Lowering<'_> {
                         let (domain, array) = self.expression(target, scope)?;
                         // A simple store has passed Java assignment conversion. A compound
                         // store to a narrow component also needs its implicit conversion.
+                        let reference_array =
+                            matches!(domain, Domain::RecordArray(_) | Domain::ReferenceArrayView);
                         if domain != Domain::Array
-                            && !matches!(domain, Domain::NonIntArray(_) if !is_compound)
+                            && (*is_compound
+                                || !(matches!(domain, Domain::NonIntArray(_)) || reference_array))
                         {
                             return None;
                         }
@@ -719,7 +722,12 @@ impl Lowering<'_> {
                                 ],
                             });
                         } else {
-                            let (Domain::Integer, value) = self.primitive_expression(value, scope)? else { raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:656:33", None, None) };
+                            let value = if reference_array {
+                                self.expression(value, scope)?.1
+                            } else {
+                                let (Domain::Integer, value) = self.primitive_expression(value, scope)? else { raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:656:33", None, None) };
+                                value
+                            };
                             steps.push(Action::StoreArray {
                                 array,
                                 index,

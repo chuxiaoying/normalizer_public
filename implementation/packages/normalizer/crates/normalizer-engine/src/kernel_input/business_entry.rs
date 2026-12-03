@@ -361,9 +361,14 @@ impl EntryContext {
                     None => ty,
                 };
                 let ty = ty.trim_end_matches('?');
-                // Keep root integer-array aliases as well as declared nested
+                // Keep root array aliases as well as declared nested
                 // record paths. Nested array identity is a separate contract.
-                { { let condition = !self.types.contains_key(ty); if condition { normalizer_feedback::expect_condition((fields.is_none()), true, "unobserved condition R336"); normalizer_feedback::expect_condition((ty == "number[]"), true, "unobserved condition R338"); } }  }
+                if !self.types.contains_key(ty) {
+                    normalizer_feedback::expect_condition(fields.is_none(), true, "unobserved condition R336");
+                    let known_array = ty == "number[]" || ty.strip_suffix("[]")
+                        .is_some_and(|component| self.types.contains_key(component));
+                    normalizer_feedback::expect_condition(known_array, true, "unobserved condition R338");
+                }
                 let public_root = self.qualified("P", parameter);
                 let display = fields.map_or_else(
                     || public_root.clone(),
@@ -461,7 +466,7 @@ impl EntryContext {
             .parameters
             .iter()
             .filter_map(|(name, p)| {
-                let record = self.types.get(p.ty.strip_suffix("[]")?)?;
+                let record = self.types.get(p.ty.trim_end_matches('?').strip_suffix("[]")?)?;
                 let paths = record
                     .fields
                     .iter()
@@ -489,7 +494,7 @@ impl EntryContext {
             .iter()
             .filter_map(|(name, param)| {
                 self.types
-                    .contains_key(param.ty.strip_suffix("[]")?)
+                    .contains_key(param.ty.trim_end_matches('?').strip_suffix("[]")?)
                     .then(|| name.clone())
             })
             .collect()

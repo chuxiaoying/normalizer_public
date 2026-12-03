@@ -348,7 +348,7 @@ fn simplify_impl(
     if let Some(value) = redundant_integer_point_arm(branches) {
         return value;
     }
-    if let Some(value) = redundant_cardinality_arm(expr) {
+    if let Some(value) = redundant_cardinality_arm(expr, ctx) {
         return value;
     }
     // An exhaustive binary partition may be complemented only together
@@ -757,10 +757,27 @@ fn redundant_integer_point_arm(branches: &[(Expr, Expr)]) -> Option<Expr> {
 // A comparison of a bare Count is total on the same acquired snapshot
 // used by its empty test. Reuse the OR absorption without moving any
 // acquisition, filtered projection or unrelated nullable read.
-fn redundant_cardinality_arm(expr: &Expr) -> Option<Expr> {
+fn redundant_cardinality_arm(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> {
+    use crate::RelationAggregateKind::{Count, Exists};
+
     let ([(guard, yes)], no) = expr.as_total_case_when()? else {
         return None;
     };
+    let (presence, on_empty, on_present) = match guard.as_not() {
+        Some(presence) => (presence, yes, no),
+        None => (guard, no, yes),
+    };
+    // The acquired length is zero on the empty domain of the same snapshot.
+    if matches!(
+        (on_present.as_relation_aggregate(), presence.as_relation_aggregate()),
+        (Some((Count, rows, None, None)), Some((Exists, tested, Some(term), None)))
+            if tested == rows && term.as_bool() == Some(true)
+    )
+        && on_empty.as_lit() == Some(&Lit::Int(0))
+        && ctx.is_total_integer_relation_observation(on_present)
+    {
+        return Some(on_present.clone());
+    }
     if let (Some(yes), Some(no)) = (yes.as_bool(), no.as_bool()) {
         if yes != no
             && (super::relation::relation_count_bound(guard).is_some()
@@ -1435,6 +1452,38 @@ fn select_first_default(expr: &Expr) -> Option<Expr> {
 #[cfg(test)]
 mod tests {
     use crate::{builder as b, normalize, ScalarSymbolType};
+
+    #[test]
+    fn cardinality_case_collapses_only_for_the_same_total_length() {
+        use crate::domains::relation::{relation_count, relation_exists, RelationExpr};
+        use crate::{normalize_with, Expr, SortContext};
+
+        struct AcquiredLength(Expr);
+
+        impl SortContext for AcquiredLength {
+            fn is_total_integer_relation_observation(&self, value: &Expr) -> bool {
+                value == &self.0
+            }
+        }
+
+        let rows = RelationExpr::borrowed_sequence("rows");
+        let present = relation_exists(rows.clone());
+        let length = relation_count(rows);
+        let empty_first = |fallback| {
+            b::case_when(vec![(b::not(present.clone()), b::lit_int(0))], fallback)
+        };
+        let guarded = empty_first(length.clone());
+        let acquired = AcquiredLength(length.clone());
+        assert_eq!(normalize_with(guarded.clone(), &acquired), length);
+        assert_eq!(normalize(guarded.clone()), guarded);
+
+        let other_length = relation_count(RelationExpr::borrowed_sequence("backup"));
+        let different = empty_first(other_length.clone());
+        assert_eq!(normalize_with(different.clone(), &AcquiredLength(other_length)), different);
+
+        let present_first = b::case_when(vec![(present, length.clone())], b::lit_int(0));
+        assert_eq!(normalize_with(present_first, &acquired), length);
+    }
 
     #[test]
     fn complete_suffix_orients_equivalent_total_guards_after_the_same_prefix() {
