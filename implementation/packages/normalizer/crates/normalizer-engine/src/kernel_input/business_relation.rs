@@ -439,15 +439,12 @@ impl<'a> Engine<'a> {
             Ok(())
         };
         for (name, expr) in fields {
-            if nullable_fields.contains(name.as_str()) {
-                let Scalar::Path(path) = expr else {
-                    return Err(fail("nullable table field requires a direct column"));
-                };
-                let [alias, column] = path.as_slice() else {
-                    return Err(fail("nullable table field requires a qualified column"));
-                };
-                need(alias == &query.alias, "unbound nullable table column alias")?;
-                nullable_columns.insert(column.clone());
+            if let Scalar::Path(path) = expr {
+                if let [alias, column] = path.as_slice() {
+                    if alias == &query.alias && nullable_fields.contains(name.as_str()) {
+                        nullable_columns.insert(column.clone());
+                    }
+                }
             }
             declare(
                 expr,
