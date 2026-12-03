@@ -734,27 +734,28 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         }
       }
     }
-    if (awaited) fail('await requires a defined completion contract');
-    const callee = unwrap(node.expression);
-    const plainName = !node.questionDotToken && ts.isIdentifier(callee);
-    let args, bound;
+    const callee = unwrap(call.expression);
+    const plainName = !call.questionDotToken && ts.isIdentifier(callee);
+    const bound = plainName ? linked?.helper(callee) : undefined;
+    const declaration = plainName ? bindings?.getSymbolAtLocation(callee)?.valueDeclaration : undefined;
+    const localFunction = declaration && ts.isFunctionDeclaration(declaration)
+      && declaration.body && declaration.getSourceFile() === sf;
+    if (awaited && !localFunction && !bound) fail('await requires a defined completion contract');
+    let args;
     if (plainName) {
-      bound = linked?.helper(callee);
-      const declaration = bindings?.getSymbolAtLocation(callee)?.valueDeclaration;
-      args = node.arguments.map(a => ts.isSpreadElement(a) ? {kind: 'spread', value: lower(a.expression)}
+      args = call.arguments.map(a => ts.isSpreadElement(a) ? {kind: 'spread', value: lower(a.expression)}
         : {kind: 'value', value: lower(a)});
       if (!bound && declaration && ts.isVariableDeclaration(declaration) && declaration.initializer
           && ts.isArrowFunction(unwrap(declaration.initializer)))
         return {op: 'closure-call', name: callee.text, args};
-      if (declaration && ts.isFunctionDeclaration(declaration) && declaration.body
-          && declaration.getSourceFile() === sf)
-        return {op: 'source-call', declaration, ast: sf, label: file, args};
+      if (localFunction)
+        return {op: 'source-call', declaration, ast: sf, label: file, args, awaited};
     }
     if (!linked) return;
     if (!bound) panic.unexpected("coverage blind spot: frontend/standalone.mjs:551:17");
-    const {declaration, origin, name = declaration.name?.text} = bound;
-    return {op: 'source-call', declaration, ast: origin.ast, label: origin.name + '#' + name,
-      kind: 'linked', args};
+    const {declaration: imported, origin, name = imported.name?.text} = bound;
+    return {op: 'source-call', declaration: imported, ast: origin.ast, label: origin.name + '#' + name,
+      kind: 'linked', args, awaited};
 
   };
   // Keep each admitted receiver initializer, including unused fields, in
@@ -945,13 +946,14 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const {declaration, ast, label, kind = 'local'} = expr;
       if (active.has(declaration)) fail('local helper needs a closed finite call graph');
       consumeHelperCall(kind, label, kind === 'linked' && active.size >= 128);
+      const useFulfillment = expr.awaited || unobservedAsync;
       if (declaration.asteriskToken
-          || !unobservedAsync && declaration.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword))
+          || !useFulfillment && declaration.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword))
         fail('local helper needs a synchronous completion contract');
       const args = argumentsFor(expr.args);
-      const fulfillment = unobservedAsync && declaration.type
+      const fulfillment = useFulfillment && declaration.type
         && bindings.getAwaitedType(bindings.getTypeAtLocation(declaration.type));
-      const returned = unobservedAsync ? fulfillment && scalarResult(fulfillment) : helperResult(declaration);
+      const returned = useFulfillment ? fulfillment && scalarResult(fulfillment) : helperResult(declaration);
       if (!returned) fail('unsupported local helper result');
       let key = helpers.get(declaration);
       const defaults = [], formals = [], patterns = [];
@@ -1345,7 +1347,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           if (!ts.isIdentifier(local.name) || !local.initializer)
             fail('scalar local requires a named initializer');
           const initializer = lowerExpression(local.initializer, ast, lowerCall);
-          const unobservedAsync = initializer.op === 'source-call'
+          const unobservedAsync = initializer.op === 'source-call' && !initializer.awaited
             && initializer.declaration.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)
             && unreferencedName(local.name, ast);
           const value = emitOperand(initializer, scope, entryScope, unobservedAsync);

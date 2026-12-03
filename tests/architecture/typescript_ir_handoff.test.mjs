@@ -939,6 +939,25 @@ test('a scalar module preserves an unobserved async call and returns its origina
   assert.deepEqual(result, {op: 'return', value: {op: 'var', name: 'value'}});
 });
 
+test('a scalar entry waits for a bound local async call even when its value is unused', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    async function inner(value: number): Promise<number> { return value + 1; }
+    export async function run(value: number): Promise<number> {
+      const unused = await inner(value);
+      return value;
+    }
+  `);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const [bound, result] = ir.functions[entry].body.steps;
+  assert.equal(bound.op, 'let');
+  assert.equal(bound.value.op, 'invoke_arguments');
+  assert.deepEqual(bound.value.arguments, [{kind: 'value', value: {op: 'var', name: 'value'}}]);
+  assert.equal(ir.functions[bound.value.function].returns, 'decimal');
+  assert.deepEqual(result, {op: 'return', value: {op: 'var', name: 'value'}});
+  assert.deepEqual(Object.keys(ir.ports ?? {}), []);
+});
+
 test('receiver startup reads the acquired field of an earlier module object', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `
