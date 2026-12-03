@@ -2175,6 +2175,10 @@ fn statements(
             .is_some() => {
                 fixed_for::visit_induction_operands(body, &mut |operand| expr(operand, at, calls))?;
             }
+            S::For { init, cond, update, body }
+                if fixed_for::IntegerSumFor::from_source(
+                    init.as_deref(), cond.as_ref(), update.as_ref(), body,
+                ).is_some() => {}
             S::For { init: Some(init), cond, update, body }
                 if fixed_for::AcquiredStartFor::from_source(
                     Some(init), cond.as_ref(), update.as_ref(), body,

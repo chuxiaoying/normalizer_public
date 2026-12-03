@@ -193,6 +193,14 @@ pub fn count_with_acquired_length(
 }
 
 pub fn interval_sum(lower: Expr, upper: Expr) -> Expr {
+    // Removing the leading zero contribution leaves the same sum even
+    // when it was the only element. Both spellings then use the same
+    // test for a nonempty interval of contributing integers.
+    let lower = if lower.as_lit().and_then(Lit::as_integer).is_some_and(|value| value == 0.into()) {
+        b::lit_int(1)
+    } else {
+        lower
+    };
     // Let a clipped endpoint contribute one formula per distinct bound,
     // rather than one result per integer in the interval.
     if let Some((arms, end)) = upper.as_total_case_when() {

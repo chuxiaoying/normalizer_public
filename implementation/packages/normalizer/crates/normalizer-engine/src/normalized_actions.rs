@@ -2,6 +2,7 @@
 //! simulator as pure definitions. Only the effect carrier lives in the executor.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
+use normalizer_ir::carrier::{AcquiredLoopBound, AcquiredLoopLimit};
 use normalizer_ir::executable::source_identifier;
 use normalizer_feedback::Invariant as _;
 pub use normalizer_ir::carrier::{Action, DispatchGroup, HandlerArm, Port};
@@ -1032,11 +1033,11 @@ impl Engine<'_> {
     }
 
     fn acquired_loop_limit(
-        &self, bound: &normalizer_ir::carrier::AcquiredLoopBound, frame: &Env,
+        &self, counter: &str, step: i64, end: i64, inclusive: bool, limits: (i64, i64), frame: &Env,
     ) -> Result<usize> {
-        let value = frame.get(&bound.counter)
+        let value = frame.get(counter)
             .expect_invariant("induction setup establishes its counter").scalar()?;
-        let (min, max) = (i128::from(bound.limits.0), i128::from(bound.limits.1));
+        let (min, max) = (i128::from(limits.0), i128::from(limits.1));
         let start = value.as_lit().and_then(|literal| literal.as_integer())
             .and_then(|integer| i128::try_from(integer).ok())
             .filter(|start| (min..=max).contains(start))
@@ -1045,9 +1046,9 @@ impl Engine<'_> {
                 "the acquired induction start needs an exact integer in its native range",
                 "保留原初始化表达式，补齐实际起点的有限范围证明。",
             ))?;
-        let step = i128::from(bound.step);
+        let step = i128::from(step);
         let count = normalizer_ir::carrier::integer_trip_count(
-            start, i128::from(bound.end), step, bound.inclusive,
+            start, i128::from(end), step, inclusive,
         );
         if !(min..=max).contains(&(start + count * step)) {
             return Err(crate::preprocess::required(
@@ -1059,13 +1060,55 @@ impl Engine<'_> {
         Ok(usize::try_from(count).unwrap_or(usize::MAX))
     }
 
+    fn execute_integer_sum_loop(
+        &self, frame: &Env, env: &mut Env, counter: &str, upper: &str, accumulator: &str,
+    ) -> Result<()> {
+        let read = |name| frame.get(name).expect_invariant("interval induction binds its operands").scalar();
+        let lower = read(counter)?;
+        let upper = read(upper)?;
+        let initial = read(accumulator)?;
+        let exact_int = |value: &Expr| value.as_lit().and_then(|literal| literal.as_integer())
+            .and_then(|integer| i32::try_from(integer).ok());
+        let start = i64::from(exact_int(&lower).expect_invariant("interval setup is a native int literal"));
+        let end = if upper.as_lit().is_some() {
+            i64::from(exact_int(&upper).ok_or_else(|| crate::preprocess::required(
+                "NORM-LOOP", self.selected_entry.id,
+                "the acquired end is outside the proved native int range",
+                "保留原循环与上界，补齐实际范围证明。",
+            ))?)
+        } else {
+            i64::from(i32::MAX)
+        };
+        // The negative prefix is the smallest change and the positive
+        // segment limits any growth. Both sums fit in long for int inputs.
+        let sum_between = |first: i64, end: i64| {
+            (end - first).max(0) * (first + end - 1) / 2
+        };
+        let minimum = sum_between(start, end.min(0));
+        let maximum = sum_between(start.max(0), end);
+        let safe = b::and(
+            b::ge(initial.clone(), b::lit_int(i64::MIN - minimum)),
+            b::le(initial.clone(), b::lit_int(i64::MAX - maximum)),
+        );
+        if self.condition_under_path(safe, &self.action_path).as_bool() != Some(true) {
+            return Err(crate::preprocess::required(
+                "NORM-LOOP", self.selected_entry.id,
+                "the acquired accumulator has no proven long range for every prefix",
+                "保留原循环与初值，补齐累加器值域证明。",
+            ).into());
+        }
+        let sum = math::domains::relation::positional::interval_sum(lower, upper);
+        env.insert(accumulator.into(), Value::Term(Ty::Integer, math::normalize(b::add(initial, sum))));
+        Ok(())
+    }
+
     /// A static bound certifies analysis cost, not a substitute for the
     /// original loop test. The final false test and each actual increment
     /// are still evaluated in the frame before the following statement.
     fn action_loop(
         &mut self,
         max_iterations: usize,
-        acquired_bound: Option<&normalizer_ir::carrier::AcquiredLoopBound>,
+        acquired_bound: Option<&AcquiredLoopBound>,
         setup: &[Action],
         condition: &Node,
         update: &[Action],
@@ -1102,7 +1145,16 @@ impl Engine<'_> {
         self.action_steps(setup, &mut frame, returns)?;
         let max_iterations = match acquired_bound {
             Some(bound) if self.node_live_path(entry.clone()).as_bool() != Some(false) => {
-                self.acquired_loop_limit(bound, &frame)?
+                match &bound.limit {
+                    AcquiredLoopLimit::FixedEnd { end, inclusive, limits } => {
+                        self.acquired_loop_limit(&bound.counter, bound.step, *end, *inclusive, *limits, &frame)?
+                    }
+                    AcquiredLoopLimit::IntegerSum { upper, accumulator } => {
+                        self.execute_integer_sum_loop(&frame, env, &bound.counter, upper, accumulator)?;
+                        self.action_path = entry;
+                        return Ok(());
+                    }
+                }
             }
             _ => max_iterations,
         };

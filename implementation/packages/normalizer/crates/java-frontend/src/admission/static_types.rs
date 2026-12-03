@@ -2730,6 +2730,24 @@ impl Admission<'_> {
                             super::CallSiteBindings::site(statement), bound,
                         );
                     }
+                    if let Some(sum) = super::fixed_for::IntegerSumFor::from_source(
+                        Some(init), cond.as_ref(), Some(update), body,
+                    ) {
+                        let is_local = |name: &str, kind: &str| scope.get(name).is_some_and(|slot| {
+                            slot.initialized_local
+                                && matches!(&slot.ty, JavaType::Primitive(ty) if ty == kind)
+                        });
+                        if !is_local(sum.upper, "int") || !is_local(sum.accumulator, "long")
+                        {
+                            return Err(self.diagnostic("NORM-LOOP",
+                                "an integer interval sum needs an int upper bound and a long accumulator"));
+                        }
+                        let condition = cond.as_ref().expect_invariant("an interval induction has a test");
+                        self.condition(self.expression(condition, &loop_scope)?, "for condition")?;
+                        self.call_sites.borrow_mut().acquired_loop_bounds.insert(
+                            super::CallSiteBindings::site(statement), sum.bound(),
+                        );
+                    }
                     let fixed = super::fixed_for::FixedFor::from_header(
                         Some(init), cond.as_ref(), Some(update),
                     );

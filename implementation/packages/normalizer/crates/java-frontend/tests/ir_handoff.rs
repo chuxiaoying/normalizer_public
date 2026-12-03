@@ -3291,10 +3291,49 @@ fn acquired_loop_start_keeps_one_linked_invocation_in_setup() {
     assert_eq!(name, "i");
     assert!(function.ends_with(".start") && args.is_empty());
     assert_eq!(bound.counter, *name);
-    assert_eq!((bound.end, bound.step, bound.inclusive), (4, 1, false));
-    assert_eq!(bound.limits, (i64::from(i32::MIN), i64::from(i32::MAX)));
+    assert_eq!(bound.step, 1);
+    assert_eq!(bound.limit, normalizer_ir::carrier::AcquiredLoopLimit::FixedEnd {
+        end: 4,
+        inclusive: false,
+        limits: (i64::from(i32::MIN), i64::from(i32::MAX)),
+    });
     assert!(matches!(condition, Node::Lt { left, .. }
         if matches!(left.as_ref(), Node::Var { name: tested } if tested == name)));
+}
+
+#[test]
+fn integer_sum_keeps_the_original_induction_in_ir() {
+    use normalizer_ir::carrier::AcquiredLoopLimit;
+    let lowered = lower(
+        "class Entry {
+             static long run(int hi) {
+                 long total = 0;
+                 for (int i = 0; i < hi; i++) total += i;
+                 return total;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source entry");
+    };
+    let [_, Action::BoundedLoop {
+        acquired_bound: Some(bound), setup, condition, update, body, ..
+    }, _] = steps.as_slice() else {
+        panic!("expected the original loop and acquired interval");
+    };
+    assert_eq!(bound.counter, "i");
+    assert_eq!(bound.step, 1);
+    assert_eq!(bound.limit, AcquiredLoopLimit::IntegerSum {
+        upper: "hi".into(), accumulator: "total".into(),
+    });
+    assert!(matches!(setup.as_slice(), [Action::Let { name, value: Node::Const(_) }] if name == "i"));
+    assert!(matches!(condition, Node::Lt { left, right }
+        if matches!(left.as_ref(), Node::Var { name } if name == "i")
+            && matches!(right.as_ref(), Node::Var { name } if name == "hi")));
+    assert!(matches!(body.as_slice(), [Action::AssignLocal { name, value: Node::Add { left, right } }]
+        if name == "total" && matches!(left.as_ref(), Node::Var { name } if name == "total")
+            && matches!(right.as_ref(), Node::Var { name } if name == "i")));
+    assert!(matches!(update.as_slice(), [Action::AssignLocal { name, value: Node::Add { .. } }] if name == "i"));
 }
 
 #[test]

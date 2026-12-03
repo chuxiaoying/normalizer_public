@@ -860,14 +860,20 @@ pub enum CallPart {
     Discard { value: Node },
 }
 
-/// Bounds for a source induction whose setup acquires its initial counter.
+/// Source induction evidence that depends on values in the loop frame.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AcquiredLoopBound {
     pub counter: String,
-    pub end: i64,
     pub step: i64,
-    pub inclusive: bool,
-    pub limits: (i64, i64),
+    pub limit: AcquiredLoopLimit,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum AcquiredLoopLimit {
+    FixedEnd { end: i64, inclusive: bool, limits: (i64, i64) },
+    /// An exclusive upper bound and a long accumulator. Only the private
+    /// int counter and this accumulator change during a unit-step loop.
+    IntegerSum { upper: String, accumulator: String },
 }
 
 pub fn integer_trip_count(start: i128, end: i128, step: i128, inclusive: bool) -> i128 {

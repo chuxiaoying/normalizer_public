@@ -1,6 +1,6 @@
 //! An induction variable with two literal endpoints has a closed integer trip count.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
-use normalizer_ir::carrier::{integer_trip_count as literal_iterations, AcquiredLoopBound, NarrowIntegerStorage};
+use normalizer_ir::carrier::{integer_trip_count as literal_iterations, AcquiredLoopBound, AcquiredLoopLimit, NarrowIntegerStorage};
 use simulator_parser::{
     JavaBinOp as B, JavaExpr as E, JavaMethod, JavaStatement as S, JavaType, JavaUnaryOp as U,
 };
@@ -546,11 +546,56 @@ impl<'a> AcquiredStartFor<'a> {
         let (min, max) = fixed_counter_type(ty, initial)?.bounds();
         Some(AcquiredLoopBound {
             counter: self.counter.into(),
-            end: self.end,
             step: self.step,
-            inclusive: self.inclusive,
-            limits: (min.try_into().ok()?, max.try_into().ok()?),
+            limit: AcquiredLoopLimit::FixedEnd {
+                end: self.end,
+                inclusive: self.inclusive,
+                limits: (min.try_into().ok()?, max.try_into().ok()?),
+            },
         })
+    }
+}
+
+/// A native interval sum has a private counter and one additive local
+/// write. There are no calls, abrupt completions or changing endpoints.
+pub(super) struct IntegerSumFor<'a> {
+    pub counter: &'a str,
+    pub upper: &'a str,
+    pub accumulator: &'a str,
+}
+
+impl<'a> IntegerSumFor<'a> {
+    pub fn from_source(
+        init: Option<&'a S>, cond: Option<&'a E>, update: Option<&E>, body: &'a [S],
+    ) -> Option<Self> {
+        let (counter, ty, initial) = declares_counter(init?)?;
+        if !super::java_int(ty) || i32::try_from(literal(initial)?).is_err() {
+            return None;
+        }
+        let (E::Ident(upper), 1, false) = induction(counter, cond, update)? else {
+            return None;
+        };
+        let [S::Assign { target: E::Ident(accumulator), value, .. }] = body else {
+            return None;
+        };
+        let E::BinOp { op: B::Add, left, right } = value else {
+            return None;
+        };
+        let adds_counter = (is_counter(left, accumulator) && is_counter(right, counter))
+            || (is_counter(right, accumulator) && is_counter(left, counter));
+        (adds_counter && counter != upper && accumulator != upper && accumulator != counter)
+            .then_some(Self { counter, upper, accumulator })
+    }
+
+    pub fn bound(&self) -> AcquiredLoopBound {
+        AcquiredLoopBound {
+            counter: self.counter.into(),
+            step: 1,
+            limit: AcquiredLoopLimit::IntegerSum {
+                upper: self.upper.into(),
+                accumulator: self.accumulator.into(),
+            },
+        }
     }
 }
 
