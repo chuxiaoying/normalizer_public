@@ -240,7 +240,7 @@ pub(crate) fn override_matches(
     interface.name() == concrete.name()
         && !concrete.is_static()
         && concrete.is_public()
-        && concrete.body().is_some()
+        && (concrete.body().is_some() || concrete.is_native())
         && interface.return_type() == concrete.return_type()
         && interface
             .params()

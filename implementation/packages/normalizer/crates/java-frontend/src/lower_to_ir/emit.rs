@@ -767,7 +767,16 @@ impl<'a> Lowering<'a> {
             scope.insert("this".into(), receiver.domain());
         }
         let affine = crate::admission::affine_recursion::prove(method);
-        let body = if let Some(proof) = affine {
+        let body = if method.is_native() {
+            // The caller acquires the receiver and arguments before entering
+            // this frame. Only a selected native target reports the boundary.
+            Node::UnavailableCall {
+                location: self.entry_locator.into(),
+                target: key.into(),
+                returns: returns.ty(),
+                operands: Vec::new(),
+            }
+        } else if let Some(proof) = affine {
             let (_, name) = method.params().first()?;
             Node::AffineRecurrence {
                 value: Box::new(Node::Var { name: name.clone() }),
@@ -1098,18 +1107,6 @@ impl<'a> Lowering<'a> {
             })
             .collect::<Option<Vec<_>>>()
             .or_else(|| self.refuse("NORM-PROJECT", "Java argument type mismatch"))?;
-        if method.is_native() {
-            let returns = self.local_domain(method.return_type())?;
-            return Some((
-                returns,
-                Node::UnavailableCall {
-                    location: self.entry_locator.into(),
-                    target: key,
-                    returns: returns.ty(),
-                    operands: std::iter::once(receiver).chain(actuals).collect(),
-                },
-            ));
-        }
         let file = Path::new(owner.source_file())
             .strip_prefix(self.root)
             .expect_invariant("a source file lives under the project root")
