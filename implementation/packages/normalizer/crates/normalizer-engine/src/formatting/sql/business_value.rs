@@ -178,16 +178,20 @@ pub(super) fn receipts_available(value: &Expr, domain: Option<&Expr>, ctx: &Form
             if b::path_implies(active, requirement) {
                 return true;
             }
-            if !active.has_case_when() {
+            if !active.has_case_when() && !requirement.has_case_when() {
                 return false;
             }
             normalizer_feedback::expect_condition(
                 !active.may_observe_sql_unknown(), true, "unobserved condition R229",
             );
-            // For example, a partial CASE can remain an opaque atom. In
-            // that case this alternate proof has learned nothing new.
-            proof_boolean_domain(active, &mut 32).is_some_and(|proof| {
-                proof != *active && b::path_implies(&math::normalize(proof), requirement)
+            // The acquisition predicate and the observed path may encode
+            // the same first-match domains with different CASE shapes.
+            let mut budget = 32;
+            let proof = proof_boolean_domain(active, &mut budget)
+                .zip(proof_boolean_domain(requirement, &mut budget));
+            proof.is_some_and(|(premise, conclusion)| {
+                (premise != *active || conclusion != *requirement)
+                    && b::path_implies(&math::normalize(premise), &math::normalize(conclusion))
             })
         })
     };

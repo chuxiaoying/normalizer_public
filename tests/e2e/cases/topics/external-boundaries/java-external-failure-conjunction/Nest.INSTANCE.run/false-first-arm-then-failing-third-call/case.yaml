@@ -10,7 +10,8 @@ expected:
       id: { position: 0, type: number }
   R: |-
     CASE
-      WHEN CASE WHEN $e_0 THEN false ELSE $e_1 END THEN $e_2
+      WHEN $e_0 THEN false
+      WHEN $e_1 THEN $e_2
       ELSE false
     END
   S:
@@ -35,6 +36,7 @@ expected:
     - type: NErr
       when: |-
         CASE
-          WHEN CASE WHEN $e_0 THEN false ELSE $e_1 END THEN completion.is_throw($e_2, NErr)
+          WHEN $e_0 THEN false
+          WHEN $e_1 THEN completion.is_throw($e_2, NErr)
           ELSE false
         END
