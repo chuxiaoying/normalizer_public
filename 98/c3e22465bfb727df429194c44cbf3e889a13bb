@@ -1,0 +1,30 @@
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/coverage23-sum-delta-does-not-share-an-inequivalent-adjustment/case.yaml
+  s_85b97adf1e602f::t_2b1b24c53c414f 14
+  s_85b97adf1e602f::t_757a2ec23aea14 1
+implementation/packages/normalizer/crates/math/src/normalize/mod.rs
+  s_85b97adf1e602f::t_794f4a01b090f1 24
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_85b97adf1e602f::t_8284ae7ce9c808 419-421
+  s_85b97adf1e602f::t_968903a0771b34 408-411,423-426,432-434,449-457
+  s_85b97adf1e602f::t_794f4a01b090f1 387-398,400,402-407,412-418,422,427-431,435-448,458-465
+  s_85b97adf1e602f::t_e800e12b47c319 399,401
+implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs
+  s_85b97adf1e602f::t_bdc4f46c4dc7ab 932-933
+  s_85b97adf1e602f::t_794f4a01b090f1 1475
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "98c3e22465bfb727df429194c44cbf3e889a13bb",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
