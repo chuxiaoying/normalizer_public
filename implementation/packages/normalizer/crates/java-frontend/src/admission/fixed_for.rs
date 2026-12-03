@@ -850,8 +850,19 @@ impl<'a> BoundedControlFor<'a> {
         } else {
             None
         };
+        // A non-unit prefix can still stop at an independent, leading
+        // counter comparison. Otherwise the acquired endpoint must establish
+        // the bound and exclude native wrap before execution.
+        let leading_constant_stop = matches!(
+            body.first(),
+            Some(S::If { cond, then_block, .. })
+                if matches!(then_block.as_slice(), [S::ScopedLoopBreak])
+                    && counter_comparison(counter, cond).is_some_and(|(end, _)| literal(end).is_some())
+        );
+        let prefix_has_break =
+            has_break && (bound.is_none() || step.abs() == 1 || leading_constant_stop);
         if comparison_limit.is_none() && literal_end.is_none()
-            && !has_break && tail.is_none() && moving_bound.is_none()
+            && !prefix_has_break && tail.is_none() && moving_bound.is_none()
         {
             return None;
         }
