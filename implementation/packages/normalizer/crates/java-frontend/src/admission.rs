@@ -1639,13 +1639,20 @@ pub(crate) fn validate_with_receiver(
             parents: &exceptions,
             assembled_constructor: (closed_receiver && m.is_constructor()).then_some(owner),
             resolved: exception_bindings.entry(id.clone()).or_default(),
+            unproved_declared_loop: None,
         };
-        if m.initializes_instance() {
-            for (_, block) in owner.instance_initializers() {
-                statements(block, id, &mut calls, &mut catches)?;
+        let structure = (|| {
+            if m.initializes_instance() {
+                for (_, block) in owner.instance_initializers() {
+                    statements(block, id, &mut calls, &mut catches)?;
+                }
             }
-        }
-        statements(body, id, &mut calls, &mut catches)?;
+            statements(body, id, &mut calls, &mut catches)
+        })();
+        let deferred_loop_error = match structure {
+            Err(diagnostic) if catches.unproved_declared_loop.is_some() => Some(diagnostic),
+            result => { result?; None }
+        };
         let (method_call_bindings, local_receiver_owners, product_bindings) =
             static_types::validate(
                 program,
@@ -1657,7 +1664,11 @@ pub(crate) fn validate_with_receiver(
                 &static_constants,
                 closed_receiver,
                 receiver,
+                catches.unproved_declared_loop,
             )?;
+        if let Some(diagnostic) = deferred_loop_error {
+            return Err(diagnostic);
+        }
         // A phantom parameter must still not acquire a concrete carrier.
         // Give the body checker first access to any invalid use site.
         if shadows_source_type {
@@ -2085,6 +2096,7 @@ pub(crate) fn native_throw_source<'a>(
 pub(crate) type ExceptionBindings = BTreeMap<String, BTreeMap<String, String>>;
 
 struct CatchAdmission<'a> {
+    unproved_declared_loop: Option<usize>,
     program: &'a JavaProgram,
     parents: &'a BTreeMap<String, String>,
     assembled_constructor: Option<&'a JavaClass>,
@@ -2448,6 +2460,19 @@ fn statements(
                 if !closed_terminal_block(body) {
                     return Err(error("NORM-LOOP", at));
                 }
+            }
+            S::For { init: Some(init), .. }
+                if matches!(init.as_ref(), S::VarDecl { .. } | S::Block(_)) =>
+            {
+                // The native declarations can carry a name or type error
+                // even when this loop has no supported execution shape.
+                let declarations = match init.as_ref() {
+                    S::Block(declarations) => declarations.as_slice(),
+                    declaration => std::slice::from_ref(declaration),
+                };
+                statements(declarations, at, calls, catch_admission)?;
+                catch_admission.unproved_declared_loop = Some(CallSiteBindings::site(stmt));
+                return Err(error("NORM-LOOP", at));
             }
             S::For { .. } | S::ForEach { .. } => {
                 return Err(error("NORM-LOOP", at))

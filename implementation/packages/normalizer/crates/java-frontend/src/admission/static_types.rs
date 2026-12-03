@@ -273,6 +273,7 @@ struct Admission<'a> {
     static_constants: &'a super::static_constants::StaticConstants,
     closed_receiver: bool,
     assembly: Option<&'a super::entry_binding::SourceReceiver>,
+    unproved_declared_loop: Option<usize>,
     initializer_fields_before: std::cell::Cell<Option<usize>>,
     call_sites: std::cell::RefCell<super::CallSiteBindings>,
     product_constructors: std::cell::RefCell<super::ProductConstructorBindings>,
@@ -1924,10 +1925,11 @@ impl Admission<'_> {
         if expected.and_then(IntegerWidth::declared) == Some(IntegerWidth::IntFamily)
             && self.integer_width(value, scope) == Some(IntegerWidth::Long)
         {
-            return Err(self.diagnostic(
-                "NORM-SOURCE-TYPE",
-                &format!("{label} cannot implicitly narrow a long expression"),
-            ));
+            let mut detail = format!("{label} cannot implicitly narrow a long expression");
+            if let Some(literal) = super::fixed_for::literal(value) {
+                detail.push_str(&format!(" (literal {literal})"));
+            }
+            return Err(self.diagnostic("NORM-SOURCE-TYPE", &detail));
         }
         if let (Some(JavaType::Primitive(name)), Some(literal)) =
             (expected, Self::signed_int_literal(value))
@@ -2596,6 +2598,16 @@ impl Admission<'_> {
                     }
                 }
                 S::ExprStmt(value) => { self.expression(value, scope)?; }
+                S::For { init: Some(init), .. }
+                    if self.unproved_declared_loop == Some(super::CallSiteBindings::site(statement)) =>
+                {
+                    let declarations = match init.as_ref() {
+                        S::Block(declarations) => declarations.as_slice(),
+                        declaration => std::slice::from_ref(declaration),
+                    };
+                    self.block(declarations, &mut with_unproved_first_writes(scope))?;
+                    return Err(super::error("NORM-LOOP", self.id));
+                }
                 // Structural admission already required both components of
                 // each fixed or rectangular loop. Only check their bindings here.
                 S::For { init: Some(init), cond, update: Some(update), body } => {
@@ -2964,6 +2976,7 @@ pub(super) fn validate(
     static_constants: &super::static_constants::StaticConstants,
     closed_receiver: bool,
     assembly: Option<&super::entry_binding::SourceReceiver>,
+    unproved_declared_loop: Option<usize>,
 ) -> Result<
     (
         super::CallSiteBindings,
@@ -3006,6 +3019,7 @@ pub(super) fn validate(
         static_constants,
         closed_receiver,
         assembly,
+        unproved_declared_loop,
         initializer_fields_before: Default::default(),
         call_sites: Default::default(),
         product_constructors: Default::default(),

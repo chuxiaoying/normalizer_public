@@ -15,7 +15,7 @@ pub(crate) struct FixedFor<'a> {
     counter_width: Option<CounterWidth>,
 }
 
-fn literal(expr: &E) -> Option<i128> {
+pub(super) fn literal(expr: &E) -> Option<i128> {
     if let E::UnaryOp {
         op: U::Neg,
         operand,
