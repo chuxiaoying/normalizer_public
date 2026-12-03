@@ -52,6 +52,37 @@ fn interface_typed_assembly_selects_the_concrete_source_body() {
 }
 
 #[test]
+fn a_checked_interface_upcast_preserves_both_operands_of_reference_equality() {
+    for (comparison, first, second, different) in
+        [("parent == child", "parent", "child", false), ("child != parent", "child", "parent", true)]
+    {
+        let lowered = lower(&format!(
+            "interface Parent {{ int fee(int units); }}
+             final class Child implements Parent {{ public int fee(int units) {{ return units; }} }}
+             class Entry {{ static boolean run() {{
+                 Child child = new Child();
+                 Parent parent = child;
+                 return {comparison};
+             }} }}"
+        ));
+        let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+            panic!("expected the allocation, upcast and reference comparison");
+        };
+        let [Action::Let { name: child, .. },
+             Action::Let { name: parent, value: Node::Var { name: alias } },
+             Action::Return { value: Node::LocalReferenceEqual { left, right, different: actual } }] =
+            steps.as_slice()
+        else {
+            panic!("the interface local must hold the already allocated reference");
+        };
+        assert_eq!((child.as_str(), parent.as_str(), alias.as_str()), ("child", "parent", "child"));
+        assert!(matches!(left.as_ref(), Node::Var { name } if name == first));
+        assert!(matches!(right.as_ref(), Node::Var { name } if name == second));
+        assert_eq!(*actual, different);
+    }
+}
+
+#[test]
 fn a_static_field_declared_as_an_interface_keeps_its_assembled_receiver() {
     let sources = [
         (

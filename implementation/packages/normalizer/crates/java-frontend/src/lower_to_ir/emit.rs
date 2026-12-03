@@ -1532,18 +1532,22 @@ impl<'a> Lowering<'a> {
         (domain, Node::Const(value.admit(domain.ty())))
     }
 
+    fn object_implements_interface(program: &JavaProgram, layout: usize, interface: Domain) -> bool {
+        let Some(contract) = Self::interface_contract(program, interface) else {
+            return false;
+        };
+        program.classes().get(layout).is_some_and(|class| {
+            crate::admission::implements_specialization(program, class, &contract)
+        })
+    }
+
     fn assignment(program: &JavaProgram, value: (Domain, Node), expected: Domain) -> Option<Node> {
         match value {
             (actual, node) if actual == expected => Some(node),
             (Domain::Object(actual), node)
-                if Self::interface_contract(program, expected).is_some() =>
+                if Self::object_implements_interface(program, actual, expected) =>
             {
-                crate::admission::implements_specialization(
-                    program,
-                    program.classes().get(actual)?,
-                    &Self::interface_contract(program, expected)?,
-                )
-                .then_some(node)
+                Some(node)
             }
             (Domain::KnownWideReference, node) => Some(node),
             (Domain::NullReference, node) if matches!(expected, Domain::Object(_)) => Some(node),

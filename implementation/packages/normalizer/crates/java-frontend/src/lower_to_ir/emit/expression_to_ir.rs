@@ -843,9 +843,20 @@ impl Lowering<'_> {
                     }
                     (
                         B::Eq | B::Ne,
-                        a @ (Domain::Object(_) | Domain::Interface(_) | Domain::NullReference),
-                        z @ (Domain::Object(_) | Domain::Interface(_) | Domain::NullReference),
-                    ) if a == z || a == Domain::NullReference || z == Domain::NullReference =>
+                        a @ (Domain::Object(_)
+                        | Domain::Interface(_)
+                        | Domain::SpecializedInterface(_, _)
+                        | Domain::NullReference),
+                        z @ (Domain::Object(_)
+                        | Domain::Interface(_)
+                        | Domain::SpecializedInterface(_, _)
+                        | Domain::NullReference),
+                    ) if a == z
+                        || a == Domain::NullReference
+                        || z == Domain::NullReference
+                        || matches!((a, z), (Domain::Object(layout), interface)
+                            | (interface, Domain::Object(layout))
+                            if Self::object_implements_interface(self.program, layout, interface)) =>
                     {
                         (
                             Bool,
