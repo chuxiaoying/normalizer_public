@@ -1408,16 +1408,35 @@ impl<'a> Lowering<'a> {
         })
     }
 
-    fn forward_counter_writes(statements: &[S], name: &str, step: i128, at: Option<i128>) -> bool {
-        statements.iter().all(|statement| match statement {
+    fn forward_counter_writes(
+        statements: &[S], name: &str, step: i128, at: Option<i128>, farthest: i128,
+    ) -> Option<i128> {
+        let later = |left: i128, right: i128| {
+            if step.is_positive() { left.max(right) } else { left.min(right) }
+        };
+        statements.iter().try_fold(farthest, |farthest, statement| match statement {
             S::Assign {
                 target: J::Ident(slot),
                 value,
                 ..
             } if slot == name => at
                 .zip(crate::admission::integer_token(value).map(i128::from))
-                .is_some_and(|(old, new)| (new - old) * step >= 0),
-            S::Block(body) => Self::forward_counter_writes(body, name, step, at),
+                .filter(|(old, new)| (new - old) * step >= 0)
+                .map(|(_, new)| later(farthest, new)),
+            S::Block(body) => Self::forward_counter_writes(body, name, step, at, farthest),
+            S::Switch { selector, cases, default, fall_through, .. } => {
+                // Every possible entry sees one evaluated selector. Visiting
+                // all groups bounds any suffix that falls through.
+                let (slot, op) = crate::admission::source_local_update(selector)?;
+                if slot != name || matches!(op, U::PreInc | U::PostInc) != step.is_positive() {
+                    return None;
+                }
+                simulator_parser::ast::SwitchFallThrough::ordered_groups(
+                    fall_through.as_ref(), cases, default,
+                ).into_iter().try_fold(farthest + step.signum(), |bound, (_, body)| {
+                    Self::forward_counter_writes(body, name, step, None, bound)
+                })
+            }
             S::If {
                 cond,
                 then_block,
@@ -1440,17 +1459,20 @@ impl<'a> Lowering<'a> {
                     }
                     _ => None,
                 };
-                Self::forward_counter_writes(then_block, name, step, equality.or(at))
-                    && else_block
-                        .as_ref()
-                        .is_none_or(|body| Self::forward_counter_writes(body, name, step, at))
+                let yes = Self::forward_counter_writes(
+                    then_block, name, step, equality.or(at), farthest,
+                )?;
+                let no = Self::forward_counter_writes(
+                    else_block.as_deref().unwrap_or_default(), name, step, at, farthest,
+                )?;
+                Some(later(yes, no))
             }
             S::Assign {
                 target: J::Ident(_),
                 ..
             }
-            | S::VarDecl { .. } => true,
-            _ => false,
+            | S::VarDecl { .. } => Some(farthest),
+            _ => None,
         })
     }
 

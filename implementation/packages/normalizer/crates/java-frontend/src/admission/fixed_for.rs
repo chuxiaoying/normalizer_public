@@ -10,6 +10,8 @@ pub(crate) struct FixedFor<'a> {
     pub step: i128,
     pub count: i128,
     pub assigns_outer: bool,
+    pub last_active_bound: i128,
+    counter_width: Option<CounterWidth>,
 }
 
 fn literal(expr: &E) -> Option<i128> {
@@ -65,9 +67,19 @@ pub(super) fn closed_assignment_counter(body: &[S], counter: &str, mutable_count
     })
 }
 
+#[derive(Clone, Copy)]
 enum CounterWidth {
     Int,
     Long,
+}
+
+impl CounterWidth {
+    fn contains(self, value: i128) -> bool {
+        match self {
+            Self::Int => i32::try_from(value).is_ok(),
+            Self::Long => i64::try_from(value).is_ok(),
+        }
+    }
 }
 
 fn counter_type(ty: &JavaType, initial: &E) -> Option<CounterWidth> {
@@ -213,9 +225,8 @@ fn literal_iterations(start: i128, end: i128, step: i128, inclusive: bool) -> i1
 impl<'a> FixedFor<'a> {
     pub fn from_header(init: Option<&'a S>, cond: Option<&E>, update: Option<&E>) -> Option<Self> {
         let init = init?;
-        let (name, value, assigns_outer) = if let Some((name, ty, value)) = declares_counter(init) {
-            counter_type(ty, value)?;
-            (name, value, false)
+        let (name, value, counter_width) = if let Some((name, ty, value)) = declares_counter(init) {
+            (name, value, Some(counter_type(ty, value)?))
         } else if let S::Block(declarations) = init {
             let counter = updated_subject(update?)?;
             let E::Ident(induction_name) = counter else {
@@ -224,9 +235,9 @@ impl<'a> FixedFor<'a> {
             let mut induction = None;
             for declaration in declarations {
                 let (name, ty, value) = declares_counter(declaration)?;
-                counter_type(ty, value)?;
+                let width = counter_type(ty, value)?;
                 if name == induction_name {
-                    if induction.replace((name, value)).is_some() {
+                    if induction.replace((name, value, width)).is_some() {
                         return None;
                     }
                 } else if !closed_integer_value(value) {
@@ -235,11 +246,11 @@ impl<'a> FixedFor<'a> {
                     return None;
                 }
             }
-            let (name, value) = induction?;
-            (name, value, false)
+            let (name, value, width) = induction?;
+            (name, value, Some(width))
         } else {
             let (name, _, value) = assignment_init(init)?;
-            (name, value, true)
+            (name, value, None)
         };
         let (bound, step, inclusive) = induction(name, cond, update)?;
         let start = literal(value)?;
@@ -249,8 +260,20 @@ impl<'a> FixedFor<'a> {
             start,
             step,
             count: literal_iterations(start, end, step, inclusive),
-            assigns_outer,
+            assigns_outer: counter_width.is_none(),
+            last_active_bound: end - step.signum() * i128::from(!inclusive),
+            counter_width,
         })
+    }
+
+    pub fn completes_update_without_wrap(&self, farthest: i128) -> bool {
+        self.counter_width.is_none_or(|width| width.contains(farthest + self.step))
+    }
+
+    pub fn constant_stride_fits(&self, selector_step: i64) -> bool {
+        let stride = self.step + i128::from(selector_step);
+        let iterations = (self.last_active_bound - self.start) / stride + 1;
+        self.counter_width.is_none_or(|width| width.contains(self.start + iterations * stride))
     }
 }
 
@@ -438,10 +461,7 @@ impl<'a> BoundedControlFor<'a> {
         let initial_declaration = init?;
         let (counter, ty, initial) = declares_counter(initial_declaration)?;
         let host = counter_type(ty, initial)?;
-        let fits = |value| match host {
-            CounterWidth::Int => i32::try_from(value).is_ok(),
-            CounterWidth::Long => i64::try_from(value).is_ok(),
-        };
+        let fits = |value| host.contains(value);
         let start = literal(initial)?;
         if !fits(start) {
             return None;

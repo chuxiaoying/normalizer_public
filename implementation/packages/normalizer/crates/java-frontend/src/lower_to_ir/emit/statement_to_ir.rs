@@ -1400,11 +1400,33 @@ impl Lowering<'_> {
                             ),
                         },
                     }];
-                    let forward = count == 0
-                        || Self::forward_counter_writes(body, header.counter, header.step, None);
+                    let farthest = Self::forward_counter_writes(
+                        body, header.counter, header.step, None, header.last_active_bound,
+                    );
                     let (body, _) = self.statements(body, &mut lexical, returns, key)?;
-                    if !forward && Self::assigns_slot(&body, header.counter) {
-                        return self.refuse("NORM-LOOP", "a source write to the induction slot invalidates the finite iteration proof");
+                    if count != 0
+                        && !farthest.is_some_and(|bound| header.completes_update_without_wrap(bound))
+                        && Self::assigns_slot(&body, header.counter)
+                    {
+                        // A lone selector write runs once on each continuing
+                        // iteration. Its exact stride can skip the last value
+                        // allowed by the comparison's interval.
+                        let mut writes = body.iter().filter(|step| {
+                            Self::assigns_slot(std::slice::from_ref(*step), header.counter)
+                        });
+                        let exact_bound = match (writes.next(), writes.next()) {
+                            (Some(Action::Dispatch {
+                                selector: Node::UpdateIntegerLocal { name, delta, storage: None, .. }, groups, ..
+                            }), None) if farthest.is_some() && name == header.counter
+                                && !groups.iter().any(|group| Self::assigns_slot(&group.body, name)) =>
+                            {
+                                header.constant_stride_fits(*delta)
+                            }
+                            _ => false,
+                        };
+                        if !exact_bound {
+                            return self.refuse("NORM-LOOP", "a source write to the induction slot invalidates the finite iteration proof");
+                        }
                     }
                     (
                         Action::BoundedLoop {
