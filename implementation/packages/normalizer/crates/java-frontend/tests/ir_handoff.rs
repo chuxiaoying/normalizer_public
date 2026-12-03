@@ -3302,6 +3302,42 @@ fn acquired_loop_start_keeps_one_linked_invocation_in_setup() {
 }
 
 #[test]
+fn symbolic_while_keeps_the_original_test_and_body_with_last_iteration_evidence() {
+    use normalizer_ir::carrier::AcquiredLoopLimit;
+    let lowered = lower(
+        "class Entry {
+             static int run(int limit) {
+                 int i = 0;
+                 int value = 0;
+                 while (i < limit) {
+                     value = 1 + (i < 2 ? 1 : 2);
+                     i = i + 1;
+                 }
+                 return value;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source locals and loop");
+    };
+    let [_, _, Action::BoundedLoop {
+        acquired_bound: Some(bound), condition: Node::Lt { left, right },
+        body, setup, update, ..
+    }, _] = steps.as_slice() else {
+        panic!("expected the original pre-test and local writes to reach IR");
+    };
+    assert_eq!(bound.counter, "i");
+    assert_eq!(bound.limit, AcquiredLoopLimit::LastIteration { upper: "limit".into() });
+    assert!(matches!(left.as_ref(), Node::Var { name } if name == "i"));
+    assert!(matches!(right.as_ref(), Node::Var { name } if name == "limit"));
+    assert!(setup.is_empty() && update.is_empty());
+    assert!(matches!(body.as_slice(), [
+        Action::AssignLocal { name: value, value: Node::Add { .. } },
+        Action::AssignLocal { name: counter, value: Node::Add { .. } },
+    ] if value == "value" && counter == "i"));
+}
+
+#[test]
 fn integer_sum_keeps_the_original_induction_in_ir() {
     use normalizer_ir::carrier::AcquiredLoopLimit;
     let lowered = lower(

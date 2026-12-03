@@ -599,6 +599,66 @@ impl<'a> IntegerSumFor<'a> {
     }
 }
 
+fn total_local_value(expr: &E, readable: &impl Fn(&str) -> bool) -> bool {
+    match expr {
+        E::Ident(name) => readable(name),
+        E::Lit(simulator_parser::JavaLit::Int(_) | simulator_parser::JavaLit::Long(_)
+            | simulator_parser::JavaLit::Char(_) | simulator_parser::JavaLit::Bool(_)) => true,
+        E::UnaryOp { op: U::Neg | U::Not, operand } => total_local_value(operand, readable),
+        E::BinOp {
+            op: B::Add | B::Sub | B::Mul | B::Lt | B::Le | B::Gt | B::Ge | B::Eq | B::Ne
+                | B::And | B::Or,
+            left, right,
+        } => total_local_value(left, readable) && total_local_value(right, readable),
+        E::Ternary { cond, then_expr, else_expr } => [cond, then_expr, else_expr]
+            .into_iter().all(|part| total_local_value(part, readable)),
+        _ => false,
+    }
+}
+
+pub(super) fn last_while_iteration(
+    cond: &E,
+    body: &[S],
+    is_int: impl Fn(&str) -> bool,
+    is_total_local: impl Fn(&str) -> bool,
+) -> Option<AcquiredLoopBound> {
+    let (S::Assign { target: E::Ident(counter), value, .. }, prefix) = body.split_last()? else {
+        return None;
+    };
+    let (E::Ident(upper), B::Lt) = counter_comparison(counter, cond)? else {
+        return None;
+    };
+    if counter == upper || counter_assignment_stride(value, counter) != Some(1)
+        || !is_int(counter) || !is_int(upper)
+    {
+        return None;
+    }
+    let writes = prefix.iter().map(|statement| {
+        let S::Assign { target: E::Ident(name), value, .. } = statement else {
+            return None;
+        };
+        (name != counter && name != upper && is_total_local(name))
+            .then_some((name.as_str(), value))
+    }).collect::<Option<Vec<_>>>()?;
+    let mut assigned_here = std::collections::BTreeSet::new();
+    for (name, value) in &writes {
+        // A previous value of a written slot must never escape the previous
+        // iteration into the one we keep.
+        let readable = |read: &str| is_total_local(read) && (
+            assigned_here.contains(read) || writes.iter().all(|(written, _)| *written != read)
+        );
+        if !total_local_value(value, &readable) {
+            return None;
+        }
+        assigned_here.insert(*name);
+    }
+    Some(AcquiredLoopBound {
+        counter: counter.clone(),
+        step: 1,
+        limit: AcquiredLoopLimit::LastIteration { upper: upper.clone() },
+    })
+}
+
 // Every leading test here reads only the private counter and a constant.
 // Once a monotone test always continues, no remaining body action can run.
 fn inactive_tail<'a>(body: &'a [S], counter: &str, start: i128, step: i128) -> Option<(i128, &'a E)> {

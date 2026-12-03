@@ -2812,6 +2812,21 @@ impl Admission<'_> {
                 S::While { cond, body } | S::DoWhile { cond, body } => {
                     self.condition(self.expression(cond, scope)?, "loop condition")?;
                     self.block(body, &mut with_unproved_first_writes(scope))?;
+                    if matches!(statement, S::While { .. }) {
+                        let local_type = |name: &str| scope.get(name)
+                            .filter(|slot| slot.initialized_local)
+                            .map(|slot| &slot.ty);
+                        let is_int = |name: &str| local_type(name).is_some_and(super::java_int);
+                        let is_total_local = |name: &str| matches!(local_type(name),
+                            Some(JavaType::Primitive(kind)) if matches!(kind.as_str(), "int" | "long" | "boolean"));
+                        if let Some(bound) = super::fixed_for::last_while_iteration(
+                            cond, body, is_int, is_total_local,
+                        ) {
+                            self.call_sites.borrow_mut().acquired_loop_bounds.insert(
+                                super::CallSiteBindings::site(statement), bound,
+                            );
+                        }
+                    }
                 }
                 S::LoopBreak | S::LoopContinue | S::SwitchBreak | S::ScopedLoopBreak | S::ScopedLoopContinue => {}
                 S::For { .. } => {}

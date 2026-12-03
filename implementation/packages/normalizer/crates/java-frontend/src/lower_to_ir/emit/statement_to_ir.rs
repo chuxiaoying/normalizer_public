@@ -1019,7 +1019,8 @@ impl Lowering<'_> {
                     let action = match (post, max_iterations) {
                         (true, None) => Action::PostTestLoop { body, condition },
                         (post, max_iterations) => Action::BoundedLoop {
-                            acquired_bound: None,
+                            acquired_bound: self.evidence.call_site_bindings
+                                .acquired_loop_bound(statement).cloned(),
                             max_iterations: max_iterations.unwrap_or(0),
                             setup: if post {
                                 vec![Action::Scope { body: body.clone() }]

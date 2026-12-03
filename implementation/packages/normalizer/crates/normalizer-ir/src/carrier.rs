@@ -874,6 +874,9 @@ pub enum AcquiredLoopLimit {
     /// An exclusive upper bound and a long accumulator. Only the private
     /// int counter and this accumulator change during a unit-step loop.
     IntegerSum { upper: String, accumulator: String },
+    /// Only local bindings change, and every value produced by the body
+    /// depends on the current counter or on bindings acquired in this trip.
+    LastIteration { upper: String },
 }
 
 pub fn integer_trip_count(start: i128, end: i128, step: i128, inclusive: bool) -> i128 {

@@ -1102,6 +1102,36 @@ impl Engine<'_> {
         Ok(())
     }
 
+    fn execute_last_while_iteration(
+        &mut self, condition: &Node, body: &[Action], env: &mut Env, returns: &Ty,
+        counter: &str, upper: &str,
+    ) -> Result<()> {
+        let test = self.action_value(condition, env)?;
+        need(test.ty() == Ty::Bool, "loop guard needs a Boolean")?;
+        self.action_alternatives(test.scalar()?, env, None, |engine, taken, frame| {
+            if taken {
+                let read = |name| frame.get(name).expect_invariant("loop binding is initialized").scalar();
+                let start = read(counter)?;
+                let end = read(upper)?;
+                if [&start, &end].iter().any(|value| value.as_lit().is_some_and(|literal| {
+                    !literal.as_integer().is_some_and(|integer| i32::try_from(integer).is_ok())
+                })) {
+                    return Err(crate::preprocess::required(
+                        "NORM-LOOP", engine.selected_entry.id,
+                        "the acquired counter and end must be within the native int range",
+                        "保留原循环，补齐起点及上界的整数范围证明。",
+                    ).into());
+                }
+                let previous = math::normalize(b::sub(end, b::lit_int(1)));
+                frame.insert(counter.into(), Value::Term(Ty::Integer, previous));
+                // This body's inputs are independent of all preceding trips.
+                // Its final statement performs the actual counter increment.
+                engine.action_steps(body, frame, returns)?;
+            }
+            Ok(())
+        })
+    }
+
     /// A static bound certifies analysis cost, not a substitute for the
     /// original loop test. The final false test and each actual increment
     /// are still evaluated in the frame before the following statement.
@@ -1117,7 +1147,7 @@ impl Engine<'_> {
         returns: &Ty,
     ) -> Result<()> {
         if {
-            let condition = max_iterations == 0 && setup.is_empty();
+            let condition = max_iterations == 0 && setup.is_empty() && acquired_bound.is_none();
             if condition {
                 normalizer_feedback::expect_condition(
                     (update.is_empty()),
@@ -1151,6 +1181,11 @@ impl Engine<'_> {
                     }
                     AcquiredLoopLimit::IntegerSum { upper, accumulator } => {
                         self.execute_integer_sum_loop(&frame, env, &bound.counter, upper, accumulator)?;
+                        self.action_path = entry;
+                        return Ok(());
+                    }
+                    AcquiredLoopLimit::LastIteration { upper } => {
+                        self.execute_last_while_iteration(condition, body, env, returns, &bound.counter, upper)?;
                         self.action_path = entry;
                         return Ok(());
                     }
