@@ -406,6 +406,52 @@ fn parameterized_type_test_observes_the_constructed_reference() {
 }
 
 #[test]
+fn wide_array_type_test_and_equality_use_the_original_allocation() {
+    let lowered = lower(
+        "class Entry { static boolean run() {
+            int[] counts = new int[] {2};
+            Object wide = counts;
+            return wide instanceof int[] && counts == wide;
+        }}",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a native allocation and its widened alias");
+    };
+    let [Action::Let {
+        name: source,
+        value: Node::NewIntegerArray { .. },
+    }, Action::Let {
+        name: alias,
+        value: Node::AsWideArrayReference { value, nominal },
+    }, Action::Return {
+        value: Node::If { cond, then, .. },
+    }] = steps.as_slice()
+    else {
+        panic!("expected the type test to guard the original reference comparison");
+    };
+    assert_eq!(nominal, "int[]");
+    assert!(matches!(value.as_ref(), Node::Var { name } if name == source));
+    assert!(
+        matches!(cond.as_ref(), Node::NominalTypeTest { value, accepted }
+        if accepted.len() == 1 && accepted.contains(nominal)
+            && matches!(value.as_ref(), Node::Var { name } if name == alias))
+    );
+    let Node::LocalReferenceEqual {
+        left,
+        right,
+        different: false,
+    } = then.as_ref()
+    else {
+        panic!("expected reference identity comparison on the matching path");
+    };
+    assert!(
+        matches!(left.as_ref(), Node::AsWideArrayReference { value, nominal }
+        if nominal == "int[]" && matches!(value.as_ref(), Node::Var { name } if name == source))
+    );
+    assert!(matches!(right.as_ref(), Node::Var { name } if name == alias));
+}
+
+#[test]
 fn a_string_type_test_keeps_the_integer_division_inside_concatenation() {
     let lowered = lower(
         "class Entry { static boolean run(int divisor) {

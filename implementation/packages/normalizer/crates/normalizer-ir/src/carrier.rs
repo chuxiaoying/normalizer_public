@@ -293,6 +293,11 @@ pub enum Node {
     AsWideValue {
         value: Box<Node>,
     },
+    #[serde(skip_deserializing)]
+    AsWideArrayReference {
+        value: Box<Node>,
+        nominal: String,
+    },
     UnboxScalar {
         value: Box<Node>,
         scalar: BoxedScalar,

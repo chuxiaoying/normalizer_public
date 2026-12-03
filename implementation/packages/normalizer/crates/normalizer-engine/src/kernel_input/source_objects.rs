@@ -419,6 +419,25 @@ impl Engine<'_> {
             .insert(identity, (nominal.to_owned(), Origin::Allocation));
     }
 
+    pub(super) fn register_borrowed_array(
+        &mut self,
+        identity: i64,
+        nominal: &str,
+        name: String,
+        nullable: bool,
+    ) {
+        self.source_objects.objects.insert(
+            identity,
+            (
+                nominal.into(),
+                Origin::Parameter {
+                    path: name,
+                    nullable,
+                },
+            ),
+        );
+    }
+
     pub(super) fn bind_executable_parameter(
         &mut self,
         name: &str,

@@ -651,6 +651,7 @@ impl<'a> Engine<'a> {
             &|id| {
                 self.local_object_layouts.contains_key(&id)
                     || self.data_record_layouts.contains_key(&id)
+                    || wide && self.source_objects.owns(&b::heap_ref(id))
             },
             value.scalar()?,
             path,
@@ -1771,6 +1772,15 @@ impl<'a> Engine<'a> {
                     "source wide conversion preserves references and null",
                 );
                 Ok(Value::Term(Ty::UnknownInput, scalar))
+            }
+            Node::AsWideArrayReference { value, nominal } => {
+                let Some((array, _)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::UnknownInput, b::lit_null()));
+                };
+                Ok(Value::Term(
+                    Ty::UnknownInput,
+                    self.wide_array_reference(array, nominal)?,
+                ))
             }
             Node::UnboxScalar { value, scalar } => {
                 let ty = scalar.result();

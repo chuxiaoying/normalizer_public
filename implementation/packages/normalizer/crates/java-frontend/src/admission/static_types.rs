@@ -1085,6 +1085,19 @@ impl Admission<'_> {
         if kind == Kind::Sequence && self.root_object_target(target) {
             return Ok(Kind::Bool);
         }
+        if super::numeric_array(target) {
+            if kind == Kind::Null
+                || self
+                    .declared_type(value, scope)
+                    .is_some_and(|source| &source == target || self.root_object_target(&source))
+            {
+                return Ok(Kind::Bool);
+            }
+            return Err(self.diagnostic(
+                "NORM-SOURCE-TYPE",
+                "primitive array instanceof requires Object or a compatible array",
+            ));
+        }
         if super::platform_string_type(self.program, target) {
             if kind == Kind::Null
                 || self.declared_type(value, scope).map_or(kind == Kind::Text, |source| {

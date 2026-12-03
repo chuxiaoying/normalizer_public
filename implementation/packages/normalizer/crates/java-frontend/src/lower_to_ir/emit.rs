@@ -50,6 +50,17 @@ enum PrimitiveArrayComponent {
 }
 
 impl Domain {
+    fn integral_array_nominal(self) -> Option<&'static str> {
+        Some(match self {
+            Self::Array => "int[]",
+            Self::NonIntArray(PrimitiveArrayComponent::Byte) => "byte[]",
+            Self::NonIntArray(PrimitiveArrayComponent::Short) => "short[]",
+            Self::NonIntArray(PrimitiveArrayComponent::Char) => "char[]",
+            Self::NonIntArray(PrimitiveArrayComponent::Long) => "long[]",
+            _ => return None,
+        })
+    }
+
     fn declared(ty: &JavaType, program: &JavaProgram) -> Option<Self> {
         if let JavaType::Array(item) = ty {
             use crate::admission::IntegralSource as I;
@@ -1948,6 +1959,14 @@ impl<'a> Lowering<'a> {
     fn assignment(program: &JavaProgram, value: (Domain, Node), expected: Domain) -> Option<Node> {
         match value {
             (actual, node) if actual == expected => Some(node),
+            (actual, node)
+                if expected == Domain::WideValue && actual.integral_array_nominal().is_some() =>
+            {
+                Some(Node::AsWideArrayReference {
+                    value: Box::new(node),
+                    nominal: actual.integral_array_nominal()?.into(),
+                })
+            }
             (Domain::Boxed(_), node) if expected == Domain::WideValue => Some(node),
             (actual @ Domain::Boxed(_), node) if expected == actual.primitive_operand() => {
                 Some(actual.unbox(node).1)

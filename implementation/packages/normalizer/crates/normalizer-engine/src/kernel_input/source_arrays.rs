@@ -179,6 +179,39 @@ fn guarded_slot_delta(arms: &[(Expr, Expr)], original: &Expr, path: &Expr) -> Ex
 }
 
 impl Engine<'_> {
+    pub(super) fn wide_array_reference(&mut self, value: Value, nominal: &str) -> Result<Expr> {
+        match value {
+            Value::LocalIntArray(LocalIntArray::Concrete(array)) => {
+                let reference = array.reference();
+                self.register_executable_allocation(
+                    reference
+                        .as_heap_ref()
+                        .expect_invariant("an acquired local array has an identity"),
+                    nominal,
+                );
+                Ok(reference)
+            }
+            Value::LocalIntArray(LocalIntArray::Selection { guard, yes, no }) => {
+                let yes =
+                    self.wide_array_reference(Value::LocalIntArray((*yes).clone()), nominal)?;
+                let no = self.wide_array_reference(Value::LocalIntArray((*no).clone()), nominal)?;
+                Ok(b::case_when(vec![(guard, yes)], no))
+            }
+            Value::Sequence {
+                item: Ty::Integer,
+                name,
+                null,
+            } if self.entry_context.parameters.contains_key(&name) => {
+                let id = self.source_array_identity(&name);
+                self.register_borrowed_array(id, nominal, name, null.as_bool() != Some(false));
+                Ok(b::heap_ref(id))
+            }
+            _ => Err(fail(
+                "widening requires an acquired primitive array identity",
+            )),
+        }
+    }
+
     /// Carry acquired arrays through the same guarded completion expressions
     /// as other references. The stored layout still points to the original
     /// array slots, including all writes made by either frame.

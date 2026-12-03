@@ -705,6 +705,22 @@ impl<'a> Lowering<'a> {
                     // Admission proved the instantiation. The runtime test
                     // observes the acquired reference's presence.
                     (Bool, Node::ReferencePresent { value })
+                } else if let Some(nominal) = self
+                    .local_domain(target)
+                    .and_then(Domain::integral_array_nominal)
+                {
+                    let test = if domain.integral_array_nominal() == Some(nominal) {
+                        Node::ArrayNullTest {
+                            array: value,
+                            present: true,
+                        }
+                    } else {
+                        Node::NominalTypeTest {
+                            value,
+                            accepted: BTreeSet::from([nominal.into()]),
+                        }
+                    };
+                    (Bool, test)
                 } else if crate::admission::platform_string_type(self.program, target)
                     && matches!(
                         domain,
@@ -1004,6 +1020,29 @@ impl<'a> Lowering<'a> {
                             different: *op == B::Ne,
                         },
                     ),
+                    (B::Eq | B::Ne, a, z)
+                        if (a.integral_array_nominal().is_some()
+                            && matches!(z, Domain::WideValue | Domain::KnownWideReference))
+                            || (z.integral_array_nominal().is_some()
+                                && matches!(a, Domain::WideValue | Domain::KnownWideReference)) =>
+                    {
+                        (
+                            Bool,
+                            Node::LocalReferenceEqual {
+                                left: Box::new(Self::assignment(
+                                    self.program,
+                                    (a, *left),
+                                    Domain::WideValue,
+                                )?),
+                                right: Box::new(Self::assignment(
+                                    self.program,
+                                    (z, *right),
+                                    Domain::WideValue,
+                                )?),
+                                different: *op == B::Ne,
+                            },
+                        )
+                    }
                     (B::Eq | B::Ne, a, z)
                         if (matches!(a, Domain::WideValue | Domain::KnownWideReference)
                             || matches!(z, Domain::WideValue | Domain::KnownWideReference)) =>
