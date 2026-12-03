@@ -2477,7 +2477,7 @@ impl Admission<'_> {
                 self.integer_width(value, &self.scoped_declaration(declaration, scope).ok()?)
             }
             E::UnaryOp {
-                op: U::Neg,
+                op: U::Neg | U::PreInc | U::PreDec | U::PostInc | U::PostDec,
                 operand,
             } => self.integer_width(operand, scope),
             E::BinOp {
@@ -2500,6 +2500,7 @@ impl Admission<'_> {
             | E::ArrayAccess { .. }
             | E::FieldAccess { .. }
             | E::MethodCall { .. }
+            | E::Assign { .. }
             | E::Cast { .. }
             | E::BinOp { op: B::EagerAnd | B::ShiftLeft | B::ShiftRight, .. }
             | E::UnaryOp { op: U::BitNot, .. } => IntegerWidth::declared(&self.declared_type(expr, scope)?),

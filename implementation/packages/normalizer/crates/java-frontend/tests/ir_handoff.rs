@@ -397,6 +397,35 @@ fn a_long_array_keeps_allocation_read_and_int_narrowing_in_the_handoff() {
 }
 
 #[test]
+fn int_narrowing_wraps_assignment_and_postfix_update_results() {
+    use normalizer_ir::carrier::NarrowIntegerStorage::SignedInt;
+
+    let lowered = lower(
+        "class Entry {
+            static int run() {
+                long value = 0L;
+                int assigned = (int) (value = 4294967297L);
+                return (int) value++;
+            }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected an executable local assignment and update");
+    };
+    let [
+        Action::Let { .. },
+        Action::Let { value: Node::NarrowInteger { storage: SignedInt, value: assigned }, .. },
+        Action::Return { value: Node::NarrowInteger { storage: SignedInt, value: updated } },
+    ] = steps.as_slice() else {
+        panic!("expected narrowing of both operand results, found {steps:?}");
+    };
+    assert!(matches!(assigned.as_ref(), Node::AssignLocal { name, .. } if name == "value"));
+    assert!(matches!(updated.as_ref(), Node::UpdateIntegerLocal {
+        name, delta: 1, yields_new: false, ..
+    } if name == "value"));
+}
+
+#[test]
 fn nullable_object_parameter_keeps_its_open_reference_and_original_value() {
     let lowered = lower(
         "import normalizer.intrinsics.N;
