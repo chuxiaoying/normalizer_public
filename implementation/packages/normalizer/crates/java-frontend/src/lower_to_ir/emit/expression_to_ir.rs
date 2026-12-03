@@ -816,6 +816,11 @@ impl<'a> Lowering<'a> {
                 let (rhs, right) = self.concat_operand(right, rhs, rhs_value);
                 if let Some(domain) = Self::native_number_join(lhs, rhs) {
                     use ExactDecimalOperator as O;
+                    if *op == B::Div {
+                        let left = Box::new(Self::assignment(self.program, (lhs, left), domain)?);
+                        let right = Box::new(Self::assignment(self.program, (rhs, right), domain)?);
+                        return Some((domain, Node::ExactDecimalQuotient { left, right }));
+                    }
                     let op = match op {
                         B::Add => O::Add,
                         B::Sub => O::Sub,

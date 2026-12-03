@@ -1667,11 +1667,11 @@ impl Admission<'_> {
                         )
                     })?;
                     return match op {
-                        B::Add | B::Sub | B::Mul => Ok(numeric),
+                        B::Add | B::Sub | B::Mul | B::Div => Ok(numeric),
                         B::Eq | B::Ne | B::Lt | B::Le | B::Gt | B::Ge => Ok(Kind::Bool),
                         _ => Err(self.diagnostic(
                             "NORM-DECIMAL-OP",
-                            "当前精确业务数值入口支持加、减、乘和比较，尚无该小数运算合同",
+                            "当前精确业务数值入口支持加、减、乘、可证明的精确除法和比较，尚无该小数运算合同",
                         )),
                     };
                 }

@@ -2002,6 +2002,29 @@ impl<'a> Engine<'a> {
                     )),
                 ))
             }
+            Node::ExactDecimalQuotient { left, right } => {
+                let Some((left, right, live)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(Ty::Decimal, b::lit_null()));
+                };
+                need(
+                    left.ty() == Ty::Decimal && right.ty() == Ty::Decimal,
+                    "exact decimal division requires two decimal operands",
+                )?;
+                let (left, right) = (left.scalar()?, right.scalar()?);
+                let quotient = self.map_acquired_decimal_cases(&left, live, &mut |engine, left, active| {
+                    engine.map_acquired_decimal_cases(&right, active, &mut |engine, right, _| {
+                        math::domains::decimal::divide_literals(left, right).map_err(|detail| {
+                            crate::preprocess::required(
+                                "NORM-DECIMAL-OP",
+                                engine.selected_entry.id,
+                                detail,
+                                "保留原除法，核对每条正常路径的数值及除法合同。",
+                            )
+                        })
+                    })
+                })?;
+                Ok(Value::Term(Ty::Decimal, self.normalize_execution_value(quotient)))
+            }
             Node::DecimalProduct { left, right } => {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
                     return Ok(Value::Term(Ty::Decimal, b::lit_null()));
@@ -3438,33 +3461,45 @@ impl<'a> Engine<'a> {
     fn decimal_to_signed_integer(
         &mut self, value: &Expr, path: Expr, (min, max): (i64, i64),
     ) -> Result<Expr> {
+        self.map_acquired_decimal_cases(value, path, &mut |engine, value, _| {
+            math::domains::decimal::to_saturated_integer_literal(value, min, max).ok_or_else(|| {
+                crate::preprocess::required(
+                    "NORM-DECIMAL-OP", engine.selected_entry.id,
+                    "integer conversion requires a proved finite decimal value on each acquired path",
+                    "保留原显式转换，补齐其实际小数取值证明。",
+                )
+            })
+        })
+    }
+
+    /// Map values already acquired by a complete first-match CASE, keeping
+    /// each operation within its original live domain.
+    fn map_acquired_decimal_cases(
+        &mut self,
+        value: &Expr,
+        path: Expr,
+        apply: &mut impl FnMut(&mut Self, &Expr, Expr) -> Result<Expr>,
+    ) -> Result<Expr> {
         self.budget();
-        if let Some(literal) = math::domains::decimal::to_saturated_integer_literal(value, min, max) {
-            return Ok(literal);
-        }
-        let (arms, fallback) = value.as_total_case_when().ok_or_else(|| {
-            crate::preprocess::required(
-                "NORM-DECIMAL-OP", self.selected_entry.id,
-                "integer conversion requires a proved finite decimal value on each acquired path",
-                "保留原显式转换，补齐其实际小数取值证明。",
-            )
-        })?;
+        let Some((arms, fallback)) = value.as_total_case_when() else {
+            return apply(self, value, path);
+        };
         let mut remaining = path;
-        let mut converted = Vec::with_capacity(arms.len());
+        let mut mapped = Vec::with_capacity(arms.len());
         for (test, arm) in arms {
             let guard = self.condition_under_path(test.clone(), &remaining);
             let (selected, later) = b::first_match_domains(remaining, &guard);
             if selected.as_bool() != Some(false) {
-                let branch = self.decimal_to_signed_integer(arm, selected, (min, max))?;
+                let branch = self.map_acquired_decimal_cases(arm, selected, apply)?;
                 if later.as_bool() == Some(false) {
-                    return Ok(b::case_when(converted, branch));
+                    return Ok(b::case_when(mapped, branch));
                 }
-                converted.push((guard, branch));
+                mapped.push((guard, branch));
             }
             remaining = later;
         }
-        let default = self.decimal_to_signed_integer(fallback, remaining, (min, max))?;
-        Ok(b::case_when(converted, default))
+        let default = self.map_acquired_decimal_cases(fallback, remaining, apply)?;
+        Ok(b::case_when(mapped, default))
     }
 
     fn acquired_integer_choice_operand(&self, value: &Expr, path: &Expr) -> bool {

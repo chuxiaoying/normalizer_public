@@ -487,6 +487,11 @@ pub enum Node {
         left: Box<Node>,
         right: Box<Node>,
     },
+    #[serde(skip_deserializing)]
+    ExactDecimalQuotient {
+        left: Box<Node>,
+        right: Box<Node>,
+    },
     DecimalProduct {
         left: Box<Node>,
         right: Box<Node>,
