@@ -2541,6 +2541,20 @@ fn nested_handler_and_outer_finally_remain_independent_ir_actions() {
 }
 
 #[test]
+fn text_matrix_parameter_keeps_its_nested_element_type_and_outer_length() {
+    let lowered = lower("class Entry {
+        static int run(java.lang.String[][] rows) { return rows.length; }
+    }");
+    assert_eq!(lowered.context.parameters["rows"].ty, "text[][]");
+    let entry = &lowered.functions[&lowered.entry];
+    assert_eq!(entry.params[0].typ, "seq<seq<text?>>");
+    let Node::ArrayLength { array } = &entry.body else {
+        panic!("expected to observe the borrowed outer array length");
+    };
+    assert!(matches!(array.as_ref(), Node::Var { name } if name == "rows"));
+}
+
+#[test]
 fn inline_matrix_length_keeps_each_row_operand_in_order() {
     let lowered = lower(
         "class Entry {

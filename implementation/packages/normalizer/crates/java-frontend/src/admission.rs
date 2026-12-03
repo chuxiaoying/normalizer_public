@@ -172,6 +172,11 @@ pub(crate) fn numeric_array(ty: &JavaType) -> bool {
     matches!(ty, JavaType::Array(item) if integral(item))
 }
 
+pub(crate) fn text_matrix(program: &JavaProgram, ty: &JavaType) -> bool {
+    matches!(ty, JavaType::Array(row) if matches!(row.as_ref(), JavaType::Array(item)
+        if platform_string_type(program, item)))
+}
+
 fn record_array_component(ty: &JavaType) -> Option<&JavaType> {
     match ty {
         JavaType::Array(component) if matches!(component.as_ref(), JavaType::Class(_)) => {
@@ -1670,6 +1675,7 @@ pub(crate) fn validate_with_receiver(
             || native_decimal_type(ty)
             || exact_decimal_type(ty)
             || calendar_date_type(ty)
+            || text_matrix(program, ty)
             || matches!(ty, JavaType::Array(item) if integral(item)
                 || supported_reference_array_component(program, item)
                 || matches!(item.as_ref(), JavaType::Array(scalar) if integral(scalar)))

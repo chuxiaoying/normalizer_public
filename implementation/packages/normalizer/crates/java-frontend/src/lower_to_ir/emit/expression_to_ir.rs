@@ -450,7 +450,7 @@ impl<'a> Lowering<'a> {
                         shape,
                         Domain::Array
                             | Domain::NonIntArray(_)
-                            | Domain::NestedArray
+                            | Domain::NestedArray | Domain::NestedTextArray
                             | Domain::RecordArray(_)
                             | Domain::ReferenceArrayView
                             | Domain::Rows(_)
@@ -705,7 +705,7 @@ impl<'a> Lowering<'a> {
                     (Bool, Node::WideTextTest { value })
                 } else if crate::admission::root_object_type(self.program, target) {
                     match domain {
-                        Domain::Array | Domain::NonIntArray(_) | Domain::NestedArray
+                        Domain::Array | Domain::NonIntArray(_) | Domain::NestedArray | Domain::NestedTextArray
                         | Domain::RecordArray(_) | Domain::ReferenceArrayView => (
                             Bool,
                             Node::ArrayNullTest { array: value, present: true },
@@ -948,14 +948,14 @@ impl<'a> Lowering<'a> {
                             "member choice record has content but no Java reference identity",
                         );
                     }
-                    (B::Eq | B::Ne, Domain::Array, Domain::NullReference) => (
+                    (B::Eq | B::Ne, Domain::Array | Domain::NestedTextArray, Domain::NullReference) => (
                         Bool,
                         Node::ArrayNullTest {
                             array: left,
                             present: *op == B::Ne,
                         },
                     ),
-                    (B::Eq | B::Ne, Domain::NullReference, Domain::Array) => (
+                    (B::Eq | B::Ne, Domain::NullReference, Domain::Array | Domain::NestedTextArray) => (
                         Bool,
                         Node::ArrayNullTest {
                             array: right,

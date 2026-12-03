@@ -525,7 +525,7 @@ impl EntryContext {
     pub(super) fn nested_array_symbols(&self) -> std::collections::BTreeSet<String> {
         self.parameters
             .iter()
-            .filter(|(_, param)| param.ty == "number[][]")
+            .filter(|(_, param)| matches!(param.ty.as_str(), "number[][]" | "text[][]"))
             .map(|(name, _)| name.clone())
             .collect()
     }

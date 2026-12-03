@@ -109,6 +109,7 @@ impl ValueType {
             "seq<number>" => Self::Seq(Box::new(Self::Integer)),
             "seq<decimal>" => Self::Seq(Box::new(Self::Decimal)),
             "seq<seq<number>>" => Self::Seq(Box::new(Self::Seq(Box::new(Self::Integer)))),
+            "seq<seq<text?>>" => Self::Seq(Box::new(Self::Seq(Box::new(Self::Text)))),
             "ref?" => Self::Ref,
             "unknown" | "ts_unknown_input" => Self::UnknownInput,
             "text?" => Self::Text,

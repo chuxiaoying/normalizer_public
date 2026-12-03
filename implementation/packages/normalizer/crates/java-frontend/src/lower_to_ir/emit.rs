@@ -24,6 +24,7 @@ enum Domain {
     Array,
     NonIntArray(PrimitiveArrayComponent),
     NestedArray,
+    NestedTextArray,
     RecordArray(usize),
     ReferenceArrayView,
     Object(usize),
@@ -73,6 +74,7 @@ impl Domain {
             {
                 Some(Self::NestedArray)
             }
+            t if crate::admission::text_matrix(program, t) => Some(Self::NestedTextArray),
             t if crate::admission::root_object_type(program, t) => Some(Self::WideValue),
             t if crate::admission::platform_string_type(program, t) => Some(Self::Text),
             t if crate::admission::exact_decimal_type(t) => Some(Self::Decimal),
@@ -110,6 +112,7 @@ impl Domain {
             Self::Date => "date",
             Self::Array | Self::NonIntArray(_) => "seq<number>",
             Self::NestedArray => "seq<seq<number>>",
+            Self::NestedTextArray => "seq<seq<text?>>",
             Self::RecordArray(_) | Self::ReferenceArrayView => "seq<ref?>",
             Self::Object(_)
             | Self::Interface(_)
@@ -140,6 +143,7 @@ impl Domain {
             Self::Decimal | Self::NativeDecimal => "number",
             Self::Array | Self::NonIntArray(_) => "number[]",
             Self::NestedArray => "number[][]",
+            Self::NestedTextArray => "text[][]",
             _ => self.wire(),
         }
     }
@@ -166,6 +170,7 @@ impl Domain {
             Self::Array
             | Self::NonIntArray(_)
             | Self::NestedArray
+            | Self::NestedTextArray
             | Self::RecordArray(_)
             | Self::ReferenceArrayView
             | Self::Rows(_)
@@ -745,7 +750,8 @@ impl<'a> Lowering<'a> {
             self.local_domain(method.return_type())?
         };
         let returns_integer_array = matches!(returns, Domain::Array | Domain::NonIntArray(_));
-        if matches!(returns, Domain::NestedArray | Domain::RecordArray(_) | Domain::ReferenceArrayView)
+        if matches!(returns,
+            Domain::NestedArray | Domain::NestedTextArray | Domain::RecordArray(_) | Domain::ReferenceArrayView)
             || (returns_integer_array && key == self.entry_target)
         {
             return None;
