@@ -27,12 +27,29 @@ nodes:
           heap-variable-reduction:
             title: 堆变量归约
             scope: 符号执行可以穿透长生命周期的堆内常驻变量
-      advanced-types:
-        title: 高级类型
-        scope: 符号执行支持的原生类型
+          struct-type:
+            title: 结构体类型
+            scope: 被穿透的堆变量、入口参数 P 和返回值 R 都支持 struct 对象作为 value 容器。
+          advanced-types:
+            title: 高级原生类型
+            scope: 符号执行按各原生类型的值语义执行运算。
+            children:
+              string:
+                title: 字符串
+                scope: 按字符串的值语义执行运算，例如拼接时保留各段文本的先后次序。
+              date:
+                title: 日期
+                scope: 按日期的值语义执行涉及日期的运算。
       collection-types:
         title: 集合类型
         scope: 符号执行支持的集合语义
+        children:
+          collection-container:
+            title: 集合容器
+            scope: 集合作为 value 容器，保留实际成员以及容器约定的位置和重复性。
+          relational-algebra:
+            title: 关系代数
+            scope: 将集合上的计算转为等价的关系代数表达，保留来源、成员依赖和结果。
       mathematical-simplification:
         title: 数学化简
         scope: 高难度的数学演算化简
