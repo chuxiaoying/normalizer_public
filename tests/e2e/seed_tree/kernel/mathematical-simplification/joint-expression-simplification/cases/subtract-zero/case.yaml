@@ -1,4 +1,4 @@
-intent: "MA-01 零作减数时可消去该层减法，与加零原例得到同一符号结果 [ref:exp-01]。"
+intent: "把对未知整数加零改成减零 [ref:exp-01]。减去零不改变该整数，返回式应直接保留 value。"
 expected:
   schema: normalizer.pers/1
   entry:

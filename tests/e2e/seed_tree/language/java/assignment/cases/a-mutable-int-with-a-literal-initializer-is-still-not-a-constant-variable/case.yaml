@@ -1,4 +1,4 @@
-intent: "可变 int 局部变量即使由范围内的字面量初始化，也没有常量变量的隐式窄化资格 [ref:exp-02]。"
+intent: "让 int 局部变量由范围内的字面量初始化，却保留它的可变声明 [ref:exp-02]。它不能享受常量变量的隐式窄化，赋给较窄类型时应报错。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:
   fragments:

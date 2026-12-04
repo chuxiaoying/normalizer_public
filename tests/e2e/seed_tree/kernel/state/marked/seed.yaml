@@ -1,5 +1,5 @@
 intent: >-
-  标记真实声明后，入口已有状态应按它在环境中的来源读取 [ref:design-state-declarations][ref:design-pers-01]。本例核对读取该快照字段再加一只改变返回值。
+  把字段 value 标为入口已有状态 [ref:design-state-declarations]，在入口中只读取它并返回 value + 1。预期 E 记录这次计算所依赖的原值 [ref:design-pers-01]，加一体现在 R，动作序列中没有字段写入。
 expand:
   - id: exp-01
     rule: 状态声明的位置、接收实例和装配初值，区分入口前已有的值与本次创建的对象。

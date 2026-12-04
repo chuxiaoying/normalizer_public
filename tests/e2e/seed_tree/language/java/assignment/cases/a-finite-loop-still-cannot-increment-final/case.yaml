@@ -1,4 +1,4 @@
-intent: "循环次数可以静态确定时，递增操作仍须遵守 final 局部变量禁止再次写入的约束 [ref:exp-03]。"
+intent: "把固定轮数 for 循环的计数器声明为 final，再用递增表达式更新它 [ref:exp-03]。循环次数可知也不允许写入该变量，应在更新 i 时指出错误。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "把等式改为 value - 1 == target。交换等式两侧后，满足条件的仍是 target 比 value 小 1 的输入 [ref:exp-02]。"
+intent: "把等式改为 value - 1 == target [ref:exp-02]。交换等式两侧后，满足条件的仍是 target 比 value 小 1 的输入。"
 expected:
   schema: normalizer.pers/1
   entry:

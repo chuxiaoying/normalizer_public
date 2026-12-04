@@ -1,4 +1,4 @@
-intent: "MA-01 加法单位元消去：符号输入加零应定形为输入本身 [ref:exp-01]。"
+intent: "给未知整数加上单位元 0 [ref:exp-01]。这个运算对任何输入都不改变数值，返回式应直接保留 value。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "原生数组 length 为只读成员；对其赋值应在准入拒绝，不能改变数组状态或伪造新长度 [ref:exp-03]。"
+intent: "选择数组的只读 length 作为赋值目标 [ref:exp-03]。静态检查应在写入前报告该成员不能修改。"
 entry: src/CanonicalArray.java#CanonicalArray.sized
 reject:
   fragments:

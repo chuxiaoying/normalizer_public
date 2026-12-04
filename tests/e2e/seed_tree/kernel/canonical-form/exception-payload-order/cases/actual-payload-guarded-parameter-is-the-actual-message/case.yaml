@@ -1,4 +1,4 @@
-intent: "由入参守卫触发的本地异常公开实际消息参数；它只在抛出域出现，正常返回域不伪造消息 [ref:exp-01]。"
+intent: "用入口参数提供异常消息，只在守卫成立时抛出 [ref:exp-01]。异常记录须在这条路径上保留消息参数，其余输入正常返回 code。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}

@@ -1,4 +1,4 @@
-intent: "即使后续只访问数组长度，元素必须先满足 Java 静态类型；不能把布尔元素忽略后返回常量长度 [ref:exp-04]。"
+intent: "在 int 数组的初始化列表中放入布尔值，随后只读取数组长度 [ref:exp-05]。类型检查仍须指出元素类型不匹配，不能直接交付常量长度。"
 entry: src/CanonicalArray.java#CanonicalArray.sized
 reject:
   fragments:

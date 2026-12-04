@@ -1,4 +1,4 @@
-intent: "同类构造器间委托应保持同一对象上的初始化结果，发布字段与直接赋值的原例一致 [ref:exp-03]。"
+intent: "让一个构造器委托同类的另一个构造器初始化字段 [ref:exp-03]。应在同一对象上读回 left 为 value、right 为 value + 1。"
 expected:
   schema: normalizer.pers/1
   types:

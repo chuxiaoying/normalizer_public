@@ -1,4 +1,4 @@
-intent: "CF-04 未知条件的真假两臂都有确定归属。交换两臂的返回值后，增量应只出现在真臂 [ref:exp-01]。"
+intent: "交换条件两臂的返回值，让加一只出现在 enabled 为真的一臂 [ref:exp-01]。R 应在开关打开时取 value + 1，关闭时取 value。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,5 +1,5 @@
 intent: >-
-  批量投影先取得整批值 [ref:design-eager-projection]；有序序列保留位置、null 和访问边界 [ref:design-ra-11]。本例先取得备注数组再取第二项，核对空备注与越界是不同结果。
+  将按优先级和编号排序的账单完整投影为备注数组 [ref:design-eager-projection]，再读第二项。序列必须保留位置和边界 [ref:design-ra-11]：第二行备注为空时返回 null，不足两行时是下标越界。
 expand:
   - id: exp-01
     rule: 排序、重复行与位置选择怎样确定被读到的记录。

@@ -1,4 +1,4 @@
-intent: "用于分配的长度调用需先完成；若其抛错，零初始化和取长度均未发生，正常路径仍可完成独立分配 [ref:exp-01]。"
+intent: "用于分配的长度调用需先完成；若其抛错，零初始化和取长度均未发生，正常路径仍可完成独立分配 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.guarded, returns: number}

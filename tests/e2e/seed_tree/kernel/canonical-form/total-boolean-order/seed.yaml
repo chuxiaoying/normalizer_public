@@ -1,5 +1,5 @@
 intent: >-
-  结构比较按同一套键选代表 [ref:design-cf-02]；布尔变换只作用于已取得且有定义的值 [ref:design-ma-03]。本例改变三个布尔入参合取的括号和排列，核对定形一致。
+  源码按 balance、address、consent 的顺序做合取，并给前两项加括号。三个布尔值都已取得，结合与换序保持真假 [ref:design-ma-03]；按统一的结构键排列后 [ref:design-cf-02]，R 应为 address AND balance AND consent。
 expand:
   - id: exp-01
     rule: 同类 AND 或 OR 的结合、排列、重复项与互补项。

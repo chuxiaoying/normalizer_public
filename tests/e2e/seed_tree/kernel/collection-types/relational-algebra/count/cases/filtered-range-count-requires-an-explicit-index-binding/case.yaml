@@ -1,4 +1,4 @@
-intent: "索引谓词只能引用已明确绑定的当前行槽；没有显式索引绑定的过滤不能猜测 offset 是区间元素 [ref:exp-01]。"
+intent: "在计数区间的筛选条件中使用 offset，却省去索引别名的声明 [ref:exp-04]。解析应指出缺少索引绑定，不能自行把 offset 当成当前位置。"
 entry: src/WindowSize.java#WindowSize.count
 reject:
   kind: PREPROCESS_REQUIRED

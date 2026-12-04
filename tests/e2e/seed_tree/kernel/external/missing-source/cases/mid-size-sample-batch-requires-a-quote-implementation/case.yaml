@@ -1,4 +1,4 @@
-intent: "长度严格介于二和七的批次确实可达，该路径调用的报价方法须有可分析实现 [ref:exp-01]。"
+intent: "把无实现的 quote 调用放在批次长度严格介于 2 和 7 的分支中 [ref:exp-01]。例如长度为 3 就会进入该分支，应在执行时报出缺少 review.quote 的实现。"
 entry: src/vector-case.ts#choose
 reject:
   kind: ABORT

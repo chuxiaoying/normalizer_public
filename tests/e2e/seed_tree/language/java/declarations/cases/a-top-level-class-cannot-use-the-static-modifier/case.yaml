@@ -1,4 +1,4 @@
-intent: "static 修饰适用于受允许的嵌套类型，而不是顶层类；源码形状须在符号执行入口之前验证 [ref:exp-03]。"
+intent: "把 static 修饰符从嵌套类型移到顶层类声明 [ref:exp-03]。解析器应在顶层声明处报告非法类型修饰符。"
 entry: src/Billing.java#Billing.charge
 reject:
   fragments:

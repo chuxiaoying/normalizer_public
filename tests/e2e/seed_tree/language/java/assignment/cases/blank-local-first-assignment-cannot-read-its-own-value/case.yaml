@@ -1,4 +1,4 @@
-intent: "赋值先求右侧值，首次赋值的右侧读取目标局部变量时，该局部变量仍未初始化 [ref:exp-03]。"
+intent: "给局部变量第一次赋值时，在右侧读取变量自身 [ref:exp-03]。右值先于写入求值，因此应报告此时局部变量尚未初始化。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:
   fragments: ['[NORM-SOURCE-TYPE]', 'local input must be assigned before it is read']

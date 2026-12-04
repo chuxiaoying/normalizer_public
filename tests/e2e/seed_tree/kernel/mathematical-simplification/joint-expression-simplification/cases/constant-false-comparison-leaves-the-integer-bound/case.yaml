@@ -1,4 +1,4 @@
-intent: "MA-03、MA-06：析取中恒假的常量比较可消去，剩余严格上下界在整数域中定形为唯一取值的等式 [ref:exp-01]。"
+intent: "在整数范围判断外加上一项恒假的析取条件 2 > 3 [ref:exp-01]。去掉该项后，只有整数 5 同时大于 4 且小于 6，结果应为 value == 5。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Constant.java#Constant.normalize, returns: bool}

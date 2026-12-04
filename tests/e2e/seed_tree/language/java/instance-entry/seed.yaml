@@ -1,5 +1,5 @@
 intent: >-
-  Java 服务入口应沿源码可定位的路径取得已装配实例 [ref:design-java-receiver][ref:design-entry-locator]。本例核对调用指定接收者的方法，无状态接收者不为加法凭空增加参数。
+  通过静态字段定位已装配的 Java 接收者 [ref:design-entry-locator]，再调用它的无状态加法方法 [ref:design-java-receiver]。如果接收者只用于确定调用目标，P 中应只有源码声明的两个数值入参，R 为二者之和。
 expand:
   - id: exp-01
     rule: 入口接收者的来源，包括静态装配、构造注入及不同实例。

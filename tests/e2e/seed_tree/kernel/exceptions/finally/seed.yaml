@@ -1,5 +1,5 @@
 intent: >-
-  路径只有执行完源码规定的收尾才完成 [ref:design-protected-completion]。本例让受保护代码分别正常、异常完成，核对两路都先执行 finally。
+  让外部查询成功时返回回执，抛出匹配异常时由 catch 返回零，两路共用一个更新计数的 finally。返回前须执行待处理的收尾 [ref:design-protected-completion]，所以两条路径都应完成计数更新，再交付各自的结果。
 expand:
   - id: exp-01
     rule: 进入清理前的完成方式，包括返回、抛出及被处理的异常。

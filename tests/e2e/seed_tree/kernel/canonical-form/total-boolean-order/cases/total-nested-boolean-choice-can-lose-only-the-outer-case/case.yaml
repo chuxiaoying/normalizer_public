@@ -1,4 +1,4 @@
-intent: "外层许可可改写成对完整内层判断的合取；无法证明等价的数值比较选择仍保留，不被布尔化简重复展开 [ref:exp-02]。"
+intent: "让外层许可控制一个含数值比较的内层选择 [ref:exp-02]。外层可以写成 permit 与内层结果的合取；内层仍要比较 cap 和实际选中的数值，再决定取 other 还是 accept。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}

@@ -1,4 +1,4 @@
-intent: "逐项累加器若反复乘二再加当前项，其结果依赖历史与顺序；无合法集合化合同就拒绝，不能冒充普通求和 [ref:exp-02]。"
+intent: "将每轮的更新改为“旧累计值乘二，再加当前项” [ref:exp-02]。结果依赖先后顺序，无法按各项独立贡献求和，应报告循环需要预处理。"
 entry: src/Weighted.java#Weighted.run
 reject:
   fragments:

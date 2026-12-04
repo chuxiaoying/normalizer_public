@@ -1,5 +1,5 @@
 intent: >-
-  调用点实际可达，且缺少源码、内置语义和合法外部合同，才触发分析缺口 [ref:design-missing-body]。本例走到只有 native 声明的方法，核对拒绝指出真实缺失目标。
+  让入口实际调用一个只有 native 声明的方法。可达调用需要源码、内置语义或有效的外部合同 [ref:design-missing-body]；三者都没有时，分析应在该调用点停止，诊断须指出缺少实现的 runtimeFormat。
 expand:
   - id: exp-01
     rule: 没有源码的调用是否可达，包括未调用、条件调用及等待异步结果。

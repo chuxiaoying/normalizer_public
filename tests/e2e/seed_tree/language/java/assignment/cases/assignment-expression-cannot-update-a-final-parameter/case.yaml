@@ -1,4 +1,4 @@
-intent: "给 final 形参赋值即违反只读约束，即使该赋值同时用于产生返回值 [ref:exp-03]。"
+intent: "把赋值本身作为返回值，左侧选用 final 形参 before [ref:exp-03]。返回表达式仍在修改只读形参，静态检查应拒绝这次写入。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:
   kind: PREPROCESS_REQUIRED

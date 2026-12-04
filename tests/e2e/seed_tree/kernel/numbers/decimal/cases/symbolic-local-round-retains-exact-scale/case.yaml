@@ -1,4 +1,4 @@
-intent: "未知精确值的舍入位数应按局部合同原样保留；大于机器常用位宽不导致位数截断或舍入被静默取消 [ref:exp-01]。"
+intent: "把未知金额的舍入位数设为 4294967296 [ref:exp-01]。返回式应保留这一完整位数以及 HALF_EVEN 模式，即使无法算出具体金额。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DecimalRound.java#DecimalRound.run, returns: number}

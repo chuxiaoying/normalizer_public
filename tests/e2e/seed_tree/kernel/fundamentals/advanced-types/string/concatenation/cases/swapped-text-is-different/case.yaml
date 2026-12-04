@@ -1,4 +1,4 @@
-intent: "两个文本字面量交换顺序改变业务结果；不能为了和原例共用规范形而重新排序字符内容 [ref:exp-01]。"
+intent: "将两个常量片段的顺序改为先拼 42，再拼 zone- [ref:exp-01]。结果应是“42zone-”，字符次序可以区分这两种拼法。"
 expected:
   schema: normalizer.pers/1
   entry:

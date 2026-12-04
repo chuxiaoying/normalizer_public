@@ -1,4 +1,4 @@
-intent: "组合键的每一项都须来自当前表的实际列；首键合法不使从请求值捕获的第二项自动成为物理列 [ref:exp-01]。"
+intent: "用两个值组成分组键，第一项绑定到表列，第二项来自入口请求 [ref:exp-01]。第二项没有物理列绑定，查询应指出组合键不合法。"
 entry: src/ParcelGroups.java#ParcelGroups.count
 reject:
   kind: PREPROCESS_REQUIRED

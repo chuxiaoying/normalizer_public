@@ -1,4 +1,4 @@
-intent: "源关系组键始终是物理列；同名入口参数不能冒充组键，空输入时仍无分组 [ref:exp-01]。"
+intent: "让入口参数与账单的分组列都叫 status [ref:exp-01]。组数应按 bill.status 计算，空表得到零组；入口参数只参与查询以外的加法。"
 expected:
   schema: normalizer.pers/1
   entry:

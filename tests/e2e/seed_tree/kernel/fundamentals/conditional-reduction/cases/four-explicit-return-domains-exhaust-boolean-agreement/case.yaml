@@ -1,4 +1,4 @@
-intent: "四个分别写出的守卫若覆盖两个已取得布尔量的所有组合，则只剩逻辑同意关系；其后的异常实际不可达 [ref:exp-01]。"
+intent: "用四个先后判断的守卫分别覆盖 a、b 的四种真假组合 [ref:exp-01]。两者相同返回真，不同返回假；所以 R 是 a == b，最后的 throw 不可达。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}

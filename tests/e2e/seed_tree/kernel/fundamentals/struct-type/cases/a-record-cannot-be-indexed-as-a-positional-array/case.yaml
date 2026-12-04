@@ -1,4 +1,4 @@
-intent: "记录的分量按声明成员访问，而不是按数组下标读取；索引写法不因仅在一个条件分支出现就可以通过源码准入 [ref:exp-01]。"
+intent: "改用数组下标读取记录分量，并把读取放在条件分支内 [ref:exp-01]。记录没有数组槽位，类型检查应在该读取处报错。"
 entry: src/Calculator.java#Calculator.summarize
 reject:
   fragments:

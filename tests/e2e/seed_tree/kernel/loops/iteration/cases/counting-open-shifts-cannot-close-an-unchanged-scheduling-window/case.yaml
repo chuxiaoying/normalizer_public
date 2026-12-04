@@ -1,4 +1,4 @@
-intent: "累加开放班次不推进控制测试的开放状态，计数器自身也不改变该状态；不允许从字段增长推断窗口会关闭 [ref:exp-01]。"
+intent: "让循环体只增加已开放班次的计数，保持控制循环的开关不变 [ref:exp-01]。即使计数每轮增长，也无法证明开关会关闭，应报告循环缺少终止依据。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   kind: PREPROCESS_REQUIRED

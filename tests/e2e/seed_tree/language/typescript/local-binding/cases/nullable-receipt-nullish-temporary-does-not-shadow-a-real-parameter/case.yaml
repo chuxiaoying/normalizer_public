@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "空值合并的中间取值不得遮蔽与内部生成名相撞的入口形参；null 路径应使用真实参数，非空路径仍读原回执字段 [ref:exp-01]。"
+intent: "让空值合并产生的临时名与入口形参同名 [ref:exp-01]。回执字段为空时应取真实形参作为备用值，非空时仍应取原回执字段。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

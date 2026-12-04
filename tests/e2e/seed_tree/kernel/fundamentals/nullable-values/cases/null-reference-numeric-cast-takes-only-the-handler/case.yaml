@@ -1,4 +1,4 @@
-intent: "空引用转换为 long 时在拆箱处抛出空指针异常。已有处理器捕获后，入口结果只保留处理器内的条件选择 [ref:exp-02]。"
+intent: "空引用转换为 long 时在拆箱处抛出空指针异常 [ref:exp-02]。已有处理器捕获后，入口结果只保留处理器内的条件选择。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "空白局部变量作为闭包捕获须在每条到达路径上至多赋值一次；同一路径的第二次赋值不能用最后一次赋值掩盖 [ref:exp-03]。"
+intent: "在同一条路径上给局部变量写两次，再由 Lambda 捕获它 [ref:exp-02]。该变量不再满足 effectively final 条件，应在链接时拒绝捕获。"
 entry: src/Quote.java#Quote.run
 reject:
   kind: PREPROCESS_REQUIRED

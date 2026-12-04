@@ -1,5 +1,5 @@
 intent: >-
-  等价比较按规定方向统一表示 [ref:design-equation-orientation]。本例交换等式两侧，核对两种写法交付同一种定形，且两个独立入参仍可区分。
+  把独立入参 target 和带偏移的 value + 1 放在等号两侧。规范表示应固定等式方向 [ref:design-equation-orientation]，所以源码从哪一侧开始比较，R 都应写成 target == value + 1。
 expand:
   - id: exp-01
     rule: 等式两边的方向、偏移和可逆移项。

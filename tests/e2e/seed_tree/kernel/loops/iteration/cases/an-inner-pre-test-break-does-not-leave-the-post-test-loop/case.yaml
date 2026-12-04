@@ -1,4 +1,4 @@
-intent: "内层前测循环的 break 只结束该循环；后测循环体的剩余部分仍执行，内层跳出不能冒充外层退出 [ref:exp-02]。"
+intent: "把带 break 的前测循环放进后测循环 [ref:exp-02]。break 只退出内层，外层本轮余下的语句继续执行；enabled 为真时返回 3，否则返回 1。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}

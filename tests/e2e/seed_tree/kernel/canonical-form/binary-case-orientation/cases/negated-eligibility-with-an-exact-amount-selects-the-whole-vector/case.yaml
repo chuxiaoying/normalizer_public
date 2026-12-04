@@ -1,4 +1,4 @@
-intent: "含布尔取反与严格数值阈值的资格条件可按补集表示，改用补集时必须对调整支向量，包括阈值等号的归属 [ref:exp-01]。"
+intent: "让完整二分的两臂返回不同的二元向量，再从互补条件看这两个结果 [ref:exp-01]。只有开关关闭且 amount 大于 0 时才返回 [amount, 4]；amount 恰为 0 时应和其余输入一样返回 [estimate, 7]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}

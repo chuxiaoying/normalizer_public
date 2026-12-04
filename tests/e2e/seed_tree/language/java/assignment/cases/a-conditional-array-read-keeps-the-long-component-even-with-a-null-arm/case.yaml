@@ -1,4 +1,4 @@
-intent: "条件分支可以提供 null；正常取到的元素仍是 long，返回 int 时需要显式窄化 [ref:exp-02]。"
+intent: "让条件数组读取包含 null 分支，正常读取时元素类型仍是 long [ref:exp-02]。直接从返回 int 的方法交付该值，应因缺少显式窄化而报错。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 reject:
   fragments:

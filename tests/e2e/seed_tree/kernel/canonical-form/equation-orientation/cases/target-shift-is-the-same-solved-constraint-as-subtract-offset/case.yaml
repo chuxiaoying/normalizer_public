@@ -1,4 +1,4 @@
-intent: "MA-02 等式两侧的常量偏移可精确相减；移项后的约束须与直接写出净偏移的等式定形一致 [ref:exp-01]。"
+intent: "让等式两边各带一个偏移，写成 value + 1 == target + 2 [ref:exp-01]。两侧相差 1，定形后应是 target == value - 1。"
 expected:
   schema: normalizer.pers/1
   entry:

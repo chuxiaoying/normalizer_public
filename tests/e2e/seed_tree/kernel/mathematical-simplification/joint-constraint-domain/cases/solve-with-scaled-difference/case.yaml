@@ -1,4 +1,4 @@
-intent: "同时缩放差值等式两侧保持联立解集；资格守卫和对应返回值均应与未缩放原例定形一致 [ref:exp-01]。"
+intent: "将差值等式两侧按同一倍数缩放，再与另一条方程联立 [ref:exp-01]。解仍是 x = 6、y = 4；只有这组输入返回 base，其他输入返回 0。"
 expected:
   schema: normalizer.pers/1
   entry:

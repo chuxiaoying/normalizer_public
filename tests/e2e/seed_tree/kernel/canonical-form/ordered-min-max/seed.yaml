@@ -1,5 +1,5 @@
 intent: >-
-  已取得且可全序比较的两值取小或取大时，相等处可换臂，再比较两棵严格候选 [ref:design-ordered-min-max]。本例把相等条件分给不同一臂，核对取小结果定形成同一写法。
+  源码在 total 小于等于 quota 时返回 total，否则返回 quota。两数相等时返回哪一个都得到同一数值 [ref:design-ordered-min-max]，因此定形可以改用严格比较：quota 大于 total 时取 total，其余情况取 quota。
 expand:
   - id: exp-01
     rule: 取小与取大时的换边、严格比较、含等比较及平局处理。

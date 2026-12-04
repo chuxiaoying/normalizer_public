@@ -1,3 +1,3 @@
-intent: "入口必须精确定位真实的导出对象与方法；类似的名称或别的成员不能替代未绑定目标 [ref:exp-01]。"
+intent: "保留真实方法名 read，把接收者改为未导出的 unknownController [ref:exp-01]。应先报告找不到导出对象，不能借用 controller 上的同名方法。"
 entry: "src/main.ts#unknownController.read"
 reject: {"fragments": ["[NORM-TS-MODULE]", "entry receiver is not an exported const object"]}

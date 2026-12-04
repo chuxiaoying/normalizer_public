@@ -1,4 +1,4 @@
-intent: "无条件返回之后的语句违反源码可达性规则，解析时也须检查未调用方法中的此类语句 [ref:exp-01]。"
+intent: "在从未被入口调用的方法中，将一条语句放在无条件 return 之后 [ref:exp-01]。静态检查仍应指出该方法中不可达的语句。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

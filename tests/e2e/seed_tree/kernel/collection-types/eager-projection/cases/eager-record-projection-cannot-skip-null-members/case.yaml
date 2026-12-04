@@ -1,4 +1,4 @@
-intent: "按源顺序执行的完整记录投影不接纳预先过滤空成员的改写，否则会抹去逐行解引用本可触发的异常 [ref:exp-01]。"
+intent: "在要求按原顺序完整投影的输入上，提前过滤会触发空指针异常的行 [ref:exp-01]。过滤会跳过原程序必须执行的读取，因此解析应拒绝这项改写。"
 entry: src/Batch.java#Batch.firstId
 reject:
   kind: PREPROCESS_REQUIRED

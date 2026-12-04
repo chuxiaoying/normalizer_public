@@ -1,4 +1,4 @@
-intent: "将正数判定写成零小于输入等价于原条件；守卫可统一写法，但两个状态写入及缺少写入的路径必须保留 [ref:exp-01]。"
+intent: "把正数条件反写成 0 < units [ref:exp-01]，并让不同分支写入状态或跳过写入 [ref:exp-02]。replace 为假时写入 2；为真且 units 为正时写入 units；为真且 units 非正时应返回原字段值，动作序列也不能出现写入。"
 expected:
   schema: normalizer.pers/1
   entry:

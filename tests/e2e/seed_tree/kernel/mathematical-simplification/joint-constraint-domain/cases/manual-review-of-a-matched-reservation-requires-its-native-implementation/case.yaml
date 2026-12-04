@@ -1,4 +1,4 @@
-intent: "数量偏移匹配、下限及审批标记可以同时成立，因此预约复核路径可达，缺少本地实现应触发执行中止 [ref:exp-01]。"
+intent: "将偏移等式、数量下限和审批条件放在同一个守卫中 [ref:exp-01]。例如数量为 3、预留量为 6，且审批和标记均为真时，约束有解，会进入 manualReview；分析应报告缺少该方法的实现。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   kind: ABORT

@@ -1,4 +1,4 @@
-intent: "结构相同的两个记录参数仍保留各自的引用身份。严格相等比较的是是否同一实例 [ref:exp-01]。"
+intent: "结构相同的两个记录参数仍保留各自的引用身份。严格相等比较的是是否同一实例 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "新分配的引用和早先入参的身份不等是对称的；调换操作数位置仍可依据来源定形为真 [ref:exp-01]。"
+intent: "让新建对象和入口已有引用互换比较位置 [ref:exp-03]。两者仍指向不同对象，所以不等比较应直接返回真。"
 expected:
   schema: normalizer.pers/1
   types:

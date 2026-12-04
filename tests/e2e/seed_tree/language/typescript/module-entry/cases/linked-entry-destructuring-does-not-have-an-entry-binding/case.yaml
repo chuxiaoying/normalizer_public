@@ -1,0 +1,6 @@
+intent: "让导出函数直接解构记录形参，再把取出的 value 交给正确导入的 scale [ref:exp-01]。导入可以解析，但入口没有可定位的整条记录参数名，准入应在 main.ts 指出形参问题。"
+reject:
+  fragments:
+    - "[NORM-TS-MODULE]"
+    - src/main.ts
+    - parameter

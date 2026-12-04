@@ -1,4 +1,4 @@
-intent: "模块内数值只在初始化时赋值。加法仍由两个入口实参和这个确定的增量组成 [ref:exp-02]。"
+intent: "模块内数值只在初始化时赋值 [ref:exp-02]。加法仍由两个入口实参和这个确定的增量组成。"
 expected:
   schema: normalizer.pers/1
   entry:

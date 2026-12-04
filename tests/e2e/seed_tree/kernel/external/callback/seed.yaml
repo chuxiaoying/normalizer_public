@@ -1,5 +1,5 @@
 intent: >-
-  发起请求时的登记与回执后的回调是不同观察点 [ref:design-completion-callback]，动作须记录实际发生时点 [ref:design-pers-02]。本例核对仅在实际派发时通知，登记时没有通知。
+  先登记监听器，仅在入口要求派发时执行它。登记与回调执行发生在不同时间 [ref:design-completion-callback]；S 应先记录登记，只有实际派发的路径才记录通知 [ref:design-pers-02]，入口仍返回 void。
 expand:
   - id: exp-01
     rule: 登记、派发和重复派发的次序，以及没有派发时仍可见的登记动作。

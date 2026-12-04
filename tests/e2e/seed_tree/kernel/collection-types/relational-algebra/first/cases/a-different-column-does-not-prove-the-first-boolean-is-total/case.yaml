@@ -1,4 +1,4 @@
-intent: "过滤另一列的空值只约束该列。首行仍可能以 NULL memo 参与文本比较，返回布尔时须先处理这个 UNKNOWN [ref:exp-02]。"
+intent: "用另一列的非空条件筛选首行，却仍比较可空的 memo [ref:exp-02]。这次筛选不能排除 memo 为 NULL，比较仍可能得到 SQL UNKNOWN，应拒绝把投影交付为必有真假的布尔值。"
 entry: src/FirstFlag.java#FirstFlag.earliest
 reject:
   kind: PREPROCESS_REQUIRED

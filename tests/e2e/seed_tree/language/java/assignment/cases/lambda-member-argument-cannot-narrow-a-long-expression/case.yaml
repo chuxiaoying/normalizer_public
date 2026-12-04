@@ -1,4 +1,4 @@
-intent: "Lambda 的形参和调用它的实参均为 int。Lambda 内的加法因 long 字面量产生 long，向接收者方法的 int 形参传递该表达式需要显式窄化 [ref:exp-02]。"
+intent: "将 long 字面量放进 Lambda 的加法，再把和传给 int 形参 [ref:exp-02]。即使 Lambda 自己接收的是 int，和的类型仍是 long，调用处应报告缺少显式窄化。"
 entry: src/Quote.java#Quote.run
 reject:
   kind: PREPROCESS_REQUIRED

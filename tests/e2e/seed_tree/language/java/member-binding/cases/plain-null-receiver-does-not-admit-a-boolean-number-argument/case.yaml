@@ -1,4 +1,4 @@
-intent: "静态实参类型检查不因实例接收者已知为空而跳过；布尔值不能用来绑定声明为整数的形参，不能发布一个伪造的异常结果 [ref:exp-02]。"
+intent: "让实例接收者为 null，同时向整数形参传入布尔值 [ref:exp-02]。应先在静态检查时指出实参类型错误，程序还未进入可能抛空指针异常的执行阶段。"
 entry: src/Quote.java#Quote.run
 reject:
   kind: PREPROCESS_REQUIRED

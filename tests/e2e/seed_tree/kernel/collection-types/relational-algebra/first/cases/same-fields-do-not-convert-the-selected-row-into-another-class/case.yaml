@@ -1,3 +1,3 @@
-intent: "用 first 取得的整行属于源投影的行模型；两个类即使成员同名同型，也不能在后继局部声明中偷做名义类型转换 [ref:exp-03]。"
+intent: "将 first 取得的整行赋给另一个同名同型字段的记录类 [ref:exp-03]。投影结果仍属于原声明的类型，给另一种记录赋值应报类型错误。"
 entry: "src/NullMemoService.java#NullMemoService.firstRowHasNullMemo"
 reject: {"fragments": ["[NORM-SOURCE-TYPE]"]}

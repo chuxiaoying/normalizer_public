@@ -1,0 +1,10 @@
+intent: "让入口有一个已声明的形参 value，却在加法中使用从未声明的 missing [ref:exp-01]。应在 total.ts 的读取位置报告找不到 missing，不能把它当作额外的环境输入。"
+entry: src/total.ts#total
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/total.ts
+  fragments:
+    - '[NORM-TS-TYPECHECK]'
+    - src/total.ts:2:12
+    - tool_code=TS2304
+    - "Cannot find name 'missing'"

@@ -1,4 +1,4 @@
-intent: "远端记录字段属于实际已取得回执；作为空候选默认值时，不伪造成入口记录字段或另一条观察 [ref:exp-03]。"
+intent: "将空候选的备用值改为先前一次远端调用返回的 amount [ref:exp-03]。没有候选时应使用这次回执的字段，不需要新增入口参数或再次调用。"
 expected:
   schema: normalizer.pers/1
   types:

@@ -1,4 +1,4 @@
-intent: "两种不同的原生数组可以作为引用择一取得，但没有可供下标读取的共同数组元素类型 [ref:exp-05]。"
+intent: "让条件的两臂分别提供不同的原生数组类型，再对合并后的值使用下标 [ref:exp-05]。两臂没有共同的可索引数组类型，应在读取处报告类型错误。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 reject:
   fragments:

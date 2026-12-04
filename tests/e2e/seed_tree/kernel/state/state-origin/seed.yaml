@@ -1,5 +1,5 @@
 intent: >-
-  形参来自本次调用，接收实例已有的字段来自入口环境 [ref:design-pers-01]。本例给形参和库存字段使用同一个名字，核对差值仍分别引用两种来源。
+  让入口参数和实例字段同名为 quota，分别读取两者的 units。参数来自本次调用，实例原有状态来自环境 [ref:design-pers-01]；返回式应在 adjustment 上加上 P.quota.units 与 E.quota.units 的差，两个来源都能辨认。
 expand:
   - id: exp-01
     rule: 同名、异名和局部别名下的来源辨认，包括何时需要写出 P 或 E 来消除歧义。

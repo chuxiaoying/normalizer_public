@@ -1,4 +1,4 @@
-intent: "显式小数转整数在正负两个方向都向零截断，负数分支尤其能区分向零截断与向下取整 [ref:exp-02]。"
+intent: "将正、负小数分别显式转换为整数 [ref:exp-02]。两条路径都应向零截断，修正分支返回 -2，另一支返回 3；负数结果能区分向零截断与向下取整。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Adjustment.java#Adjustment.adjust, returns: number}

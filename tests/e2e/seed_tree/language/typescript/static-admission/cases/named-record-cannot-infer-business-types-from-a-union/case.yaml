@@ -1,4 +1,4 @@
-intent: 入口记录的业务字段必须具有单一可核实的名义布局；不合约声明不能因未读取其值而伪造成已取得的 P [ref:exp-02]。
+intent: "让 Box.units 可取 number 或 string，同时让入口忽略 Box 并直接返回 7 [ref:exp-02]。字段没有单一的业务类型，准入仍应拒绝形参 data 的声明。"
 entry: src/total.ts#total
 reject:
   fragments:

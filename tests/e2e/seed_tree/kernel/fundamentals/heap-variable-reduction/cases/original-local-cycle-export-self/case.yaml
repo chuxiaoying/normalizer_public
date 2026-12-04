@@ -1,4 +1,4 @@
-intent: "本地循环对象允许在执行中构造，但出口要求完整内容；直接返回自环不得自动截断、展开无限层或假装非循环 [ref:exp-02]。"
+intent: "让局部对象指向自己，再要求入口返回整个对象 [ref:exp-02]。完整返回需要展开这条环，因此应在出口报告循环引用。"
 entry: src/LocalCycle.java#LocalCycle.exportSelf
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "在返回表达式中写入已初始化的 final 局部变量，同样违反单次赋值约束 [ref:exp-03]。"
+intent: "将对 final 局部变量的第二次赋值放进返回表达式 [ref:exp-03]。即使赋值的结果随即返回，也应指出 current 不能再次写入。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:
   kind: PREPROCESS_REQUIRED

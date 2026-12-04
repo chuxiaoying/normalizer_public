@@ -1,4 +1,4 @@
-intent: "日历日期具有独立的业务值类型，不能使用普通数值加法对日期加一，源码检查应报告类型错误 [ref:exp-04]。"
+intent: "将加法的左操作数换成 LocalDate，右边仍是整数 1 [ref:exp-04]。日期与整数相加应在源码类型检查时报错。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

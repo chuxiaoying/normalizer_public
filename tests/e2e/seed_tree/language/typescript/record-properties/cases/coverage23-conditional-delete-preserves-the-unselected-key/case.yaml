@@ -1,4 +1,4 @@
-intent: "条件删除只修改执行删除的路径；另一路的可选键仍存在。不能无条件删除，也不能用 undefined 假装键已移除 [ref:exp-01]。"
+intent: "让 remove 决定是否删除可选键，再检查键是否存在 [ref:exp-01]。删除路径得到假，另一条路径仍为真，返回式应是 remove 的取反。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: bool}

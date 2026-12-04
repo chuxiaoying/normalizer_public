@@ -1,4 +1,4 @@
-intent: "无条件插入可空文本不满足非空文本值合同；应报告类型不匹配，不能自动替调用方过滤空值 [ref:exp-03]。"
+intent: "无条件插入可空文本不满足非空文本值合同；应报告类型不匹配，不能自动替调用方过滤空值 [ref:exp-01]。"
 entry: src/ordered-map.ts#labels
 reject:
   fragments:

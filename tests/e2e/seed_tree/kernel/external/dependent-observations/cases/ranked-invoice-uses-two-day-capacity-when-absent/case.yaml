@@ -1,4 +1,4 @@
-intent: "有序首项选择按明确排序读取首个合格发票的用量；只有无合格项时才使用两天容量之和，而容量来自此前已取得的端口回执 [ref:exp-02]。"
+intent: "将无匹配发票时的备用值设为先前端口回执中两天的容量 [ref:exp-02]。按优先级和编号找到发票时取首张的用量；找不到时才取这次回执的 capacity 乘二。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/InvoiceSchedule.java#InvoiceSchedule.INSTANCE.next, returns: number}

@@ -1,4 +1,4 @@
-intent: "把回卷特例改为“当前编号为 0 就返回 1”。这一点的结果与普通加一相同，预期返回式在整个输入域都是 current + 1 [ref:exp-01]。"
+intent: "把回卷特例改为“当前编号为 0 就返回 1” [ref:exp-01]。这一点的结果与普通加一相同，预期返回式在整个输入域都是 current + 1。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "两个整数入参相加保持精确业务算术；未约定回卷的入口不因 Java 载体制造额外范围或分支 [ref:exp-02]。"
+intent: "让加法的两个操作数都来自未知整数形参 [ref:exp-02]。预期返回式是 balance + fee；源码没有约定回卷，因此也没有溢出分支。"
 expected:
   schema: normalizer.pers/1
   entry:

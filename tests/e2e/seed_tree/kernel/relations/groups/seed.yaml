@@ -1,5 +1,5 @@
 intent: >-
-  分组计数以分组键形成的组为单位 [ref:design-relation-groups-join]。本例重复同一个账单状态，核对这些记录只形成一个组。
+  按账单状态分组，再数结果有几组。分组后的计数单位是组 [ref:design-relation-groups-join]，所以相同状态出现多次仍只算一组，空表得到零组。
 expand:
   - id: exp-01
     rule: 分组键绑定到哪份表的哪些列，以及组合键、重复键和空表怎样决定组数。

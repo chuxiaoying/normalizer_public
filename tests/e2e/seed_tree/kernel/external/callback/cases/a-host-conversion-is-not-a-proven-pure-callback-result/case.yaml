@@ -1,4 +1,4 @@
-intent: "回调派发时，返回表达式中的宿主 String 调用也会求值。该调用没有交付源码或登记合同，丢弃返回值不会跳过这次求值 [ref:exp-02]。"
+intent: "把宿主 String 转换写进回调的返回表达式，派发后丢弃回调的返回值 [ref:exp-02]。转换仍会执行，缺少源码或登记合同就应在 String 调用处报告缺口。"
 entry: src/handler.ts#handle
 reject:
   fragments:

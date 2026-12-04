@@ -1,4 +1,4 @@
-intent: "在局部对象上反向书写等价比较不改变实际写路径；无写入者保留新对象默认值，局部修改不发布为 S [ref:exp-01]。"
+intent: "将反向书写的正数条件用于刚创建的局部对象 [ref:exp-01]。replace 为假时返回 2，为真且 amount 为正时返回 amount，未写入时返回初值 0。局部对象的修改不应出现在外部动作序列中。"
 expected:
   schema: normalizer.pers/1
   entry:

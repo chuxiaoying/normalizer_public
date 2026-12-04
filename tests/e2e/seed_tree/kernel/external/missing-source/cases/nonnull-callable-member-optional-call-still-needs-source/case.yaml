@@ -1,4 +1,4 @@
-intent: 已知成员非空时可选调用仍实际求值；无本地实现及正式外部合同时不能伪造回执 [ref:exp-02]。
+intent: "在已知非空的成员上使用可选调用 [ref:exp-02]。这条路径仍会实际调用 read；目标既无本地实现也无外部合同，应在调用点报告缺少源码。"
 entry: src/total.ts#total
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "取得库存长度后，返回真假常量的完整二分可还原为基数比较；未知预留量仍是符号阈值 [ref:exp-02]。"
+intent: "把库存长度与未知预留量的比较写成分别返回真、假的两个分支 [ref:exp-02]。合并后应直接返回这项比较，阈值仍取入口传入的预留量。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}

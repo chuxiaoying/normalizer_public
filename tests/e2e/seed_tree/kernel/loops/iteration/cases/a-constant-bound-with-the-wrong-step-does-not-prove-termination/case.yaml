@@ -1,4 +1,4 @@
-intent: "在普通业务整数域中，从零递减始终小于三。没有固定字宽回卷合同，因而没有能证明该循环退出的业务条件 [ref:exp-03]。"
+intent: "保持上界为 3，却让从 0 起步的计数器每轮减一 [ref:exp-03]。在精确整数域中它始终小于 3，分析应指出这个步长不能保证退出。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:

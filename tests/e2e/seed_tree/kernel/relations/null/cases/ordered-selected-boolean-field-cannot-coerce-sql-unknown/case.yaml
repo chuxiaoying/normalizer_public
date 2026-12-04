@@ -1,4 +1,4 @@
-intent: "先投影成记录再选首行不消除列比较可能产生的 SQL UNKNOWN；不能让该槽冒充确定的布尔字段 [ref:exp-01]。"
+intent: "将可能得到 SQL UNKNOWN 的列比较先投影成记录字段，再取首行 [ref:exp-01]。取首行不会消除 UNKNOWN，不能把该字段交付为必有真假的布尔值。"
 entry: src/FirstFlag.java#FirstFlag.earliest
 reject:
   kind: PREPROCESS_REQUIRED

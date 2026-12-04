@@ -1,4 +1,4 @@
-intent: "BigDecimal 是有明确合同的精确载体；没有标准操作绑定的原生加法不自动获得小数运算语义 [ref:exp-04]。"
+intent: "保留精确小数载体 BigDecimal，却把有明确合同的加法调用换成 Java 的 + [ref:exp-04]。源码检查应指出这个运算符不能执行 BigDecimal 加法。"
 entry: src/Balance.java#Balance.addFee
 reject:
   fragments:

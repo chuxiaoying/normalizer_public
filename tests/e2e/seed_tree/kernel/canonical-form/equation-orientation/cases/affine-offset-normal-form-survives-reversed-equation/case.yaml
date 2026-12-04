@@ -1,4 +1,4 @@
-intent: "MA-02 仿射等式换边并交换加数顺序，仍须消去两侧偏移，得到同一个已解等式 [ref:exp-01]。"
+intent: "让 target + 2 位于等号左侧，右侧倒过来写成 1 + value [ref:exp-01]。换边和合并偏移后应得到 target == value - 1。"
 expected:
   schema: normalizer.pers/1
   entry:

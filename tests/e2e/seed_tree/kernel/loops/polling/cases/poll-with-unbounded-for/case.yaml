@@ -1,4 +1,4 @@
-intent: "无初始化和步进的 for 仍按原条件反复取得外部就绪状态；换成 for 语法并不建立有限的轮询边界 [ref:exp-02]。"
+intent: "把轮询写成没有初始化和步进的 for，让每次条件判断重新查询外部状态 [ref:exp-02]。改用 for 没有给等待设定上限，仍应报告无法证明终止。"
 entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
 reject:
   fragments:

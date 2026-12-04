@@ -1,4 +1,4 @@
-intent: "长度仅由真实取得的非空数组提供；null 路径直接返回默认值，不用零伪造数组对象的长度 [ref:exp-01]。"
+intent: "允许数组参数为 null，并在读长度前先判空 [ref:exp-03]。数组存在时返回它的实际长度，引用为空时直接返回0。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

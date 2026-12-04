@@ -1,4 +1,4 @@
-intent: "外部端口按实际重载和形参次序记录快照。为第一个实参执行的回调通知发生在登记之前；后面的精确小数和布尔形参各自保留 [ref:exp-02]。"
+intent: "外部端口按实际重载和形参次序记录快照 [ref:exp-02]。为第一个实参执行的回调通知发生在登记之前；后面的精确小数和布尔形参各自保留。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/handler.ts#handle, returns: void}

@@ -1,4 +1,4 @@
-intent: "构造器中对另一对象的写入只有在调用构造器时才发生。恒等入口保留原输入且无写入 [ref:exp-03]。"
+intent: "构造器中对另一对象的写入只有在调用构造器时才发生 [ref:exp-03]。恒等入口保留原输入且无写入。"
 expected:
   schema: normalizer.pers/1
   entry:

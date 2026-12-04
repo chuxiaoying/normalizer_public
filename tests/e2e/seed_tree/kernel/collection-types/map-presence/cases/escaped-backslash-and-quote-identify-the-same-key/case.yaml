@@ -1,4 +1,4 @@
-intent: "读写两处的转义反斜线与引号解码为相同文本时，必须匹配同一键并保留其显式空值 [ref:exp-01]。"
+intent: "让写入和查询使用含反斜线与引号的转义键 [ref:exp-04]。解码后两处指向同一键；已写入时读回 null，未写入时才返回备用值。"
 expected:
   schema: normalizer.pers/1
   entry:

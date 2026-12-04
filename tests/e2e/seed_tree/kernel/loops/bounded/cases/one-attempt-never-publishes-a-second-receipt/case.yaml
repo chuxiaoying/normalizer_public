@@ -1,4 +1,4 @@
-intent: "把上限缩到一次。成功就返回这一轮的报价，暂时性失败走备用值，终止性失败向外抛出；任何路径都没有第二份回执 [ref:exp-01]。"
+intent: "把上限缩到一次 [ref:exp-01]。成功就返回这一轮的报价，暂时性失败走备用值，终止性失败向外抛出；任何路径都没有第二份回执。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/QuoteRetry.java#QuoteRetry.INSTANCE.quote, returns: number}

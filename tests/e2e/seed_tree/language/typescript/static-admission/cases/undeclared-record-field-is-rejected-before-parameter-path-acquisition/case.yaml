@@ -1,4 +1,4 @@
-intent: "AI-11 要求记录字段绑定在静态阶段成立；未声明字段必须在其源码位置拒绝，不能进入参数来源查找后再猜测类型 [ref:exp-02]。"
+intent: "让 Quote 只声明 amount，却在函数中读取 input.missing [ref:exp-02]。静态检查应在字段读取处指出 Quote 没有这个属性。"
 entry: src/Quote.ts#total
 reject:
   kind: PREPROCESS_REQUIRED

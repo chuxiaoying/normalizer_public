@@ -1,5 +1,5 @@
 intent: >-
-  求和由各自绑定的来源和逐项投影决定 [ref:design-relation-count][ref:design-ra-07]。本例对左右两组都加同一个偏移再求和，核对作差仍只从各自组中取成员。
+  对左右两个序列的每个成员各加一次 initial，再分别求和并相减。投影先绑定各自的成员 [ref:design-relation-count]，归约后的求和应保留这项逐项运算 [ref:design-ra-07]；即使偏移相同，减法两边也须分别引用 left 和 right。
 expand:
   - id: exp-01
     rule: 参与项来自哪里、经过哪些筛选，包括不同来源、空组和已筛过的查询结果。

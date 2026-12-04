@@ -1,4 +1,4 @@
-intent: "外部端口标记要求可作为接收者的声明类型；即使入口没有调用该字段，标量字段也不能充当端口 [ref:exp-02]。"
+intent: "外部端口标记要求可作为接收者的声明类型；即使入口没有调用该字段，标量字段也不能充当端口 [ref:exp-01]。"
 entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 reject:
   fragments:

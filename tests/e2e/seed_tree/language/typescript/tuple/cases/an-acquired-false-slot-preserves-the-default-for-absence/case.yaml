@@ -1,4 +1,4 @@
-intent: "解构默认值只在槽位缺失时生效。显式提供的布尔假值保留原值和对应业务结果，即使产生该值的形参与平台缺失值同名 [ref:exp-02]。"
+intent: "解构默认值只在槽位缺失时生效 [ref:exp-02]。显式提供的布尔假值保留原值和对应业务结果，即使产生该值的形参与平台缺失值同名。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/receipt.ts#traceCount, returns: number}

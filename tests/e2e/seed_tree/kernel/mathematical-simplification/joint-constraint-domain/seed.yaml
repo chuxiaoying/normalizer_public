@@ -1,5 +1,5 @@
 intent: >-
-  偏移等式和上下界的改写须保留同一解集 [ref:design-ma-02]，整数区间求交须保留准确端点 [ref:design-ma-06]。本例核对偏移约束与包含端点的上界同时成立才进入结果分支。
+  让目标同时满足 target 等于 value + 1 和 target 不超过 limit。改写等式不能改变解集 [ref:design-ma-02]，区间化简也须保留闭端点 [ref:design-ma-06]。因此只有两项约束都成立才返回真，target 恰等于 limit 时仍有可能命中。
 expand:
   - id: exp-01
     rule: 联立等式与上下界，包括无解、唯一解、整数整除条件和小数取值域。

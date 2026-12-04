@@ -1,4 +1,4 @@
-intent: "显式规范构造器的形参名称必须匹配记录分量；仅有相同类型及一次正确赋值不能弥补签名不合约 [ref:exp-03]。"
+intent: "改写记录的规范构造器，让形参类型与分量一致、名称却不同 [ref:exp-03]。即使构造器中有对应的赋值，声明仍应因形参名不匹配而被拒绝。"
 entry: src/Calculator.java#Calculator.summarize
 reject:
   fragments: ["[SOURCE-LINK-FAILED]", "[JAVA-RECORD-CONSTRUCTOR]"]

@@ -1,4 +1,4 @@
-intent: "向量长度的下界为零，严格小于零的分支可消去 [ref:exp-03]。"
+intent: "把向量长度与零作严格小于比较 [ref:exp-06]。空向量长度也等于零，任何输入都达不到负数分支，结果应恒为 11。"
 expected:
   schema: normalizer.pers/1
   entry:

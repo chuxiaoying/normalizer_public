@@ -1,4 +1,4 @@
-intent: "Java Unicode 翻译可改变词法上的行终结，但诊断仍须回指原源码物理位置；非法表达式不产生结果 [ref:exp-01]。"
+intent: "用 Unicode 转义改变源码的逻辑行结束位置，再放入非法表达式 [ref:exp-02]。解析应报告缺少表达式，位置仍应指向原文件第 3 行。"
 entry: src/CanonicalLabel.java#CanonicalLabel.label
 reject:
   fragments:

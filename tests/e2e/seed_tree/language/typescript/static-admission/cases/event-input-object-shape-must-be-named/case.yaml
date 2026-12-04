@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: 事件输入的业务记录需提供稳定可核实的名义布局；匿名交叉布局不能假装为声明的 P 类型 [ref:exp-02]。
+intent: "把事件入参的具名记录改为匿名交叉类型 [ref:exp-02]。准入时无法为该形参建立所要求的业务记录类型，应指出此输入类型不受支持。"
 entry: src/View.ts#onLoad
 reject:
   fragments:

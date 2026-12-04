@@ -1,4 +1,4 @@
-intent: "映射读取结果写入已有初值的 final 局部变量，仍违反 Java 单次赋值约束，应定位到该变量的再次写入 [ref:exp-03]。"
+intent: "以已有初值的 final 变量 label 接收映射查询结果 [ref:exp-03]。这会第二次写入 label，应在该变量的赋值处报错。"
 entry: src/Caption.java#Caption.select
 reject:
   kind: PREPROCESS_REQUIRED

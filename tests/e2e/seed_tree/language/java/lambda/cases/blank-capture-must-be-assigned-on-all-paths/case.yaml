@@ -1,4 +1,4 @@
-intent: "捕获空白局部变量前，所有能继续到闭包创建的路径都须已赋值；只有一臂初始化不允许以缺省值填补另一臂 [ref:exp-03]。"
+intent: "让闭包捕获一个只在 if 的一臂赋过值的局部变量 [ref:exp-02]。另一条路径也能创建闭包，却还没有可捕获的值，应报告该变量未确定赋值。"
 entry: src/Quote.java#Quote.run
 reject:
   kind: PREPROCESS_REQUIRED

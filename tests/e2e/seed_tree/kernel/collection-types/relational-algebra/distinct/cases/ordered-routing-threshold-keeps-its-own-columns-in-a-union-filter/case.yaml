@@ -1,4 +1,4 @@
-intent: "并集某支使用来自有序路由规则的首项阈值时，应保留阈值自身的列、排序和空集缺省，不把它们归到待处理账单表 [ref:exp-04]。"
+intent: "只给待处理账单这一支加金额筛选，阈值取按优先级和编号排序后的首条路由；没有路由时用入口阈值 [ref:exp-04]。只有通过筛选的待处理账户才与已入账账户一起去重计数。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}

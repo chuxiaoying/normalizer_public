@@ -1,5 +1,5 @@
 intent: >-
-  内连接计数对每个满足条件的行对计一次 [ref:design-relation-groups-join]。本例用账号键配对两张表，核对每对命中记录都贡献一。
+  按账户键连接两张表，只统计指定账户的开放账单。连接的计数单位是匹配行对 [ref:design-relation-groups-join]，所以每个满足条件的配对都应贡献一，同一账户可以贡献多次。
 expand:
   - id: exp-01
     rule: 连接键的来源、同键多行与未匹配行怎样决定配对数量。

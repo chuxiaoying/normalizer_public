@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "本地关系指令必须占据独立的语句位置，不能插入状态赋值的右值并冒充表达式的一部分；此类输入在场景准入时拒绝 [ref:exp-02]。"
+intent: "把本应独立出现的关系指令放到状态赋值的右侧 [ref:exp-02]。场景准入应指出指令只能出现在语句之间。"
 entry: src/ArrearsPage.ts#onLoad
 reject:
   fragments:

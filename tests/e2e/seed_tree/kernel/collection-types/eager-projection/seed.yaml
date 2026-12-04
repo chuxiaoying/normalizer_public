@@ -1,5 +1,5 @@
 intent: >-
-  完整投影在取首项之前执行，后续行的失败不能被首项读取掩盖 [ref:design-eager-projection]。本例核对即使只返回首项，PERS 仍保留任意一行的 `ticket` 为空时发生的异常条件。
+  先投影所有行的 ticket.id，再读取首项。整批投影须在取首项之前完成 [ref:design-eager-projection]，所以第二行的 ticket 为空也会抛错；数组本身为空时，异常发生在取首项。
 expand:
   - id: exp-01
     rule: 投影在何时、对哪些成员求值，包括首项之后仍要执行的读取。

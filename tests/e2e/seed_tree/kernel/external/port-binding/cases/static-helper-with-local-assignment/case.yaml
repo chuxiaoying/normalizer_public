@@ -1,4 +1,4 @@
-intent: "纯本地 helper 先把实参加一，之后外部 fetch 只调用一次。返回值由本地结果和该调用的回执共同决定 [ref:exp-03]。"
+intent: "纯本地 helper 先把实参加一，之后外部 fetch 只调用一次 [ref:exp-03]。返回值由本地结果和该调用的回执共同决定。"
 expected:
   schema: normalizer.pers/1
   entry:

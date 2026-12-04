@@ -1,4 +1,4 @@
-intent: "借入对象的实例字段读取不依赖同类型静态单例；不要把 unrelated DEFAULT 初始化当成取得实例成员的前提 [ref:exp-01]。"
+intent: "通过传入的 outer 读取 inner.value，同时在所属类中保留无关的静态字段 DEFAULT [ref:exp-01]。返回式应沿 outer.inner.value 取值，无需读取静态字段。"
 expected:
   schema: normalizer.pers/1
   types:

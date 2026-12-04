@@ -1,4 +1,4 @@
-intent: 入口记录的业务字段必须具有单一可核实的名义布局；不合约声明不能因未读取其值而伪造成已取得的 P [ref:exp-02]。
+intent: "将 Box.units 声明为可选数值字段，同时让入口直接返回 7 [ref:exp-02]。即使没有读取 units，也无法将它作为必有的数值槽交付，准入应指出 data 的类型不满足要求。"
 entry: src/total.ts#total
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "局部名改为小写不改变括号的分组含义，返回关系应与大写名原例一致 [ref:exp-01]。"
+intent: "把括号中的局部变量改为小写名称，保留后面的加号 [ref:exp-01]。该名字仍绑定到数值，返回式应为 value + 1。"
 expected:
   schema: normalizer.pers/1
   entry:

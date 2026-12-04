@@ -1,4 +1,4 @@
-intent: "空值检查仅收窄被检查的输入，独立输入仍须满足自身的可空类型约束 [ref:exp-02]。"
+intent: "先对一个可空文本判空，再把另一个独立的可空文本当作非空值使用 [ref:exp-02]。守卫只保护第一个形参，第二个仍可能为 null，应报告类型不匹配。"
 entry: src/total.ts#total
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "局部舍入指令也必须给出明确中点模式；缺少模式属于交付错误，不偷偷沿用宿主默认设置 [ref:exp-01]。"
+intent: "在舍入指令中保留数值和位数，省去中点舍入模式 [ref:exp-01]。解析应指出必须明确给出该模式。"
 entry: src/DecimalRound.java#DecimalRound.run
 reject:
   fragments:

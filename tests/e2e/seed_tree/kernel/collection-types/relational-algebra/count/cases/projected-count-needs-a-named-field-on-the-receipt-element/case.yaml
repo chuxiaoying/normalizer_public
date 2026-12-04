@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "带字段投影的计数要求向量元素提供该可解析字段；布尔标量向量不能冒充含 enabled 字段的记录，拒绝时保留源码归因 [ref:exp-02]。"
+intent: "把按 enabled 字段计数的输入换成布尔向量 [ref:exp-02]。每项都是标量，无法读取 enabled，应在原查询处报告元素缺少具名字段。"
 entry: src/Queue.ts#onLoad
 reject:
   kind: PREPROCESS_REQUIRED
