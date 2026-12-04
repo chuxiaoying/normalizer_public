@@ -27,7 +27,10 @@ def authorize(root, out):
               for _,how,_,span,kind,name in rows if how=='panic-message'}
     ledger_counts=Counter()
     tracked=set(subprocess.check_output(['git','ls-files','-z'],cwd=root).decode().split('\0'))
+    current=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
     def mapping(ref, path, line):
+        if ref==current:
+            return line
         if not re.fullmatch(r"[0-9a-fA-F]{7,40}",ref):return None
         key=(ref,path)
         if key not in diffs:

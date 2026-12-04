@@ -9,4 +9,9 @@ const entries = [...loadFixtureEntries(root)];
 loadJavaSyntaxCoverage(root, entries);
 const count = entries.reduce((n, entry) => n + entry.cases.length, 0);
 if (count <= 0) throw new Error('empty seed set');
-console.log(JSON.stringify({ count }));
+const result = { count };
+if (process.argv[3] === '--titles') {
+  result.titles = entries.flatMap(({ seedId, entry, cases }) =>
+    cases.map(fixture => [seedId, entry, fixture.name].join(' / ')));
+}
+console.log(JSON.stringify(result));

@@ -17,6 +17,8 @@ mkdir -p "$3"
 out=$(cd "$3" && pwd)
 baseline=$(git -C "$root" rev-parse --verify "$2^{commit}")
 ledger=${4:-"$root/tmp/断点账本.tsv"}
+timings="${NORMALIZER_REPLAY_TIMINGS:-}"
+if [[ -n "$timings" && "$timings" != /* ]]; then timings="$PWD/$timings"; fi
 [[ "$ledger" = /* ]] || ledger="$PWD/$ledger"
 test -r "$ledger"
 if [[ "$(git -C "$root" rev-parse HEAD)" != "$baseline" ]]; then
@@ -49,7 +51,16 @@ cd "$root"
 if [[ ! -f implementation/tools/frontend/node_modules/yaml/dist/index.js || ! -f implementation/tools/frontend/node_modules/typescript/lib/typescript.js || ! -f implementation/tools/frontend/node_modules/ajv/dist/2020.js ]]; then
   npm --prefix implementation/tools/frontend ci --prefer-offline --ignore-scripts --no-audit --no-fund --include=dev > "$out/dependencies.log" 2>&1
 fi
-node "$script/count-cases.mjs" "$root" > "$out/expected-cases.json"
+shards="${NORMALIZER_REPLAY_SHARDS:-1}"
+if [[ ! "$shards" =~ ^[1-9][0-9]*$ ]]; then
+  printf '%s\n' 'NORMALIZER_REPLAY_SHARDS must be a positive integer' >&2
+  exit 2
+fi
+if [[ "$shards" == 1 ]]; then
+  node "$script/count-cases.mjs" "$root" > "$out/expected-cases.json"
+else
+  node "$script/count-cases.mjs" "$root" --titles > "$out/expected-cases.json"
+fi
 git ls-files -z 'implementation/packages/normalizer/crates/*/src/**/*.rs' \
   'implementation/packages/normalizer/crates/*/src/*.rs' |
   xargs -0 "$out/scan-target/debug/coverage-source-scan" > "$out/panic-spans.tsv"
@@ -64,9 +75,17 @@ python3 "$script/collect_v8.py" "$root" "$out" > "$out/v8-collect.log" 2>&1 &
 collector=$!
 trap 'kill "$collector" 2>/dev/null || :' EXIT
 rc=0
-NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--test-reporter=tap" \
-  LLVM_PROFILE_FILE="$out/rust/%4m.profraw" NODE_V8_COVERAGE="$out/v8" \
-  implementation/tools/normalizer test business-examples > "$out/e2e.tap" 2>&1 || rc=$?
+if [[ "$shards" == 1 ]]; then
+  NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--test-reporter=tap" \
+    LLVM_PROFILE_FILE="$out/rust/%4m.profraw" NODE_V8_COVERAGE="$out/v8" \
+    implementation/tools/normalizer test business-examples > "$out/e2e.tap" 2>&1 || rc=$?
+else
+  shard_args=("$root" "$out" "$out/expected-cases.json" "$shards")
+  if [[ -n "$timings" ]]; then shard_args+=("$timings"); fi
+  LLVM_PROFILE_FILE="$out/rust/%16m.profraw" NODE_V8_COVERAGE="$out/v8" \
+    python3 "$script/shards.py" "${shard_args[@]}" \
+    > "$out/e2e.tap" 2> "$out/shards-summary.log" || rc=$?
+fi
 printf '%s\n' "$rc" > "$out/e2e.exit"
 wait "$collector"
 # The official command installs its locked JS dependencies if necessary.
