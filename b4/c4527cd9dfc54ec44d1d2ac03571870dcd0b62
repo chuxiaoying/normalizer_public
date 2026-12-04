@@ -1,0 +1,19 @@
+tests/regression/active-breakpoints.tsv
+  s_85b97adf1e602f::t_2ce85bf08c26eb 1860-1861,1892-1894,1973,1989-1991,2080,2222,2252-2253,2725-2728
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b4c4527cd9dfc54ec44d1d2ac03571870dcd0b62",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
