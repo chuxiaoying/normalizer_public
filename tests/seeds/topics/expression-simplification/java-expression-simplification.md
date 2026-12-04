@@ -1,5 +1,7 @@
 # 表达式化简
 
+当前主用例见[表达式化简](java-expression-simplification.primary.md)。本页保留原例及派生场景的来源。
+
 ## 设计意图
 
 **测试意图分类**　内核-数学化简-表达式化简

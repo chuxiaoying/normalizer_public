@@ -1,0 +1,424 @@
+version: 1
+baseline: a10b59238e508114dcbabd38cee3a2b4213e2535
+# source 以该基线的 tests/seeds 为根。case 以当前 tests/e2e/cases 为根。
+origins:
+  frontend-vo-consumption-vue:
+    source: topics/language-entries/frontend-vo-consumption-vue.md
+    status: pending
+  frontend-vo-production-vue:
+    source: topics/language-entries/frontend-vo-production-vue.md
+    status: pending
+  java-expression-simplification:
+    source: topics/expression-simplification/java-expression-simplification.md
+    status: primary
+    seed: java-expression-simplification
+  java-external-library:
+    source: topics/external-boundaries/java-external-library.md
+    status: pending
+  java-external-declaration-types:
+    source: topics/external-boundaries/java-external-declaration-types.md
+    status: pending
+  java-loop-bounded-retry:
+    source: topics/loops-and-termination/java-loop-bounded-retry.md
+    status: pending
+  java-loop-early-exit:
+    source: topics/loops-and-termination/java-loop-early-exit.md
+    status: pending
+  java-loop-fold:
+    source: topics/loops-and-termination/java-loop-fold.md
+    status: pending
+  java-loop-unknown:
+    source: topics/loops-and-termination/java-loop-unknown.md
+    status: pending
+  java-name-collision:
+    source: topics/basic-contracts/java-name-collision.md
+    status: pending
+  java-static-case-when:
+    source: topics/control-flow/java-static-case-when.md
+    status: pending
+  java-static-deep-calls:
+    source: topics/expression-simplification/java-static-deep-calls.md
+    status: primary
+    seed: java-static-deep-calls
+  java-static-external-sql:
+    source: topics/relational-data/java-static-external-sql.md
+    status: pending
+  java-static-object:
+    source: topics/objects-and-types/java-static-object.md
+    status: pending
+  java-static:
+    source: topics/expression-simplification/java-static.md
+    status: primary
+    seed: java-static
+  frontend-deferred-listener:
+    source: topics/external-boundaries/frontend-deferred-listener.md
+    status: pending
+  java-eager-first:
+    source: topics/collections/java-eager-first.md
+    status: pending
+  java-explicit-rollover:
+    source: topics/number-domain/java-explicit-rollover.md
+    status: pending
+  java-independent-choice:
+    source: topics/collections/java-independent-choice.md
+    status: pending
+  java-invalid-declaration:
+    source: topics/basic-contracts/java-invalid-declaration.md
+    status: pending
+  java-lexical-declaration-scope:
+    source: topics/basic-contracts/java-lexical-declaration-scope.md
+    status: pending
+  java-assignment-conversion:
+    source: topics/basic-contracts/java-assignment-conversion.md
+    status: pending
+  java-grouping-signed-operand:
+    source: topics/basic-contracts/java-grouping-signed-operand.md
+    status: pending
+  java-text-block-literal:
+    source: topics/basic-contracts/java-text-block-literal.md
+    status: pending
+  java-source-name-closure:
+    source: topics/basic-contracts/java-source-name-closure.md
+    status: pending
+  java-conditional-type-admission:
+    source: topics/basic-contracts/java-conditional-type-admission.md
+    status: pending
+  java-lifo-release:
+    source: topics/state-and-aliasing/java-lifo-release.md
+    status: pending
+  java-map-present-null:
+    source: topics/collections/java-map-present-null.md
+    status: pending
+  java-state-alias:
+    source: topics/state-and-aliasing/java-state-alias.md
+    status: pending
+  sql-projected-distinct:
+    source: topics/relational-data/sql-projected-distinct.md
+    status: pending
+  typescript-tuple-slots:
+    source: topics/collections/typescript-tuple-slots.md
+    status: pending
+  expr-boolean-algebra:
+    source: topics/expression-simplification/java-boolean-algebra.md
+    status: derived
+    seed: java-expression-simplification
+    case: topics/expression-simplification/java-expression-simplification/Eligibility.eligible/original/case.yaml
+  collection-filter:
+    source: topics/collections/java-filter.md
+    status: pending
+  basic-nonnull-input:
+    source: topics/basic-contracts/java-nonnull-input.md
+    status: pending
+  number-business-unbounded:
+    source: topics/number-domain/java-business-number.md
+    status: pending
+  external-scalar-success-failure:
+    source: topics/external-boundaries/java-external-scalar.md
+    status: pending
+  expr-constant-folding:
+    source: topics/expression-simplification/java-constant-folding.md
+    status: derived
+    seed: java-expression-simplification
+    case: topics/expression-simplification/java-expression-simplification/Constant.normalize/original/case.yaml
+  control-if-else:
+    source: topics/control-flow/java-clamp.md
+    status: pending
+  number-compare-boundaries:
+    source: topics/number-domain/java-compare-boundary.md
+    status: pending
+  external-exception-propagation:
+    source: topics/external-boundaries/java-exception-propagation.md
+    status: pending
+  basic-return-shape:
+    source: topics/basic-contracts/java-return-shape.md
+    status: pending
+  expr-associative-commutative-normal-form:
+    source: topics/unified-canonical-form/java-associative-normal-form.md
+    status: primary
+    seed: expr-associative-commutative-normal-form
+  canonical-binary-case:
+    source: topics/unified-canonical-form/java-binary-case.md
+    status: primary
+    seed: canonical-binary-case
+  canonical-pure-fold-definitions:
+    source: topics/unified-canonical-form/java-pure-fold-definitions.md
+    status: primary
+    seed: canonical-pure-fold-definitions
+  canonical-integer-partition:
+    source: topics/unified-canonical-form/java-integer-partition.md
+    status: derived
+    seed: expr-equation-inequality-normal-form
+    case: topics/expression-simplification/expr-equation-inequality-normal-form/CanonicalQuantity.band/original/case.yaml
+  canonical-total-boolean-order:
+    source: topics/unified-canonical-form/java-total-boolean-order.md
+    status: primary
+    seed: canonical-total-boolean-order
+  canonical-number-selection:
+    source: topics/unified-canonical-form/java-number-selection.md
+    status: primary
+    seed: canonical-number-selection
+  canonical-text-order:
+    source: topics/unified-canonical-form/java-text-order.md
+    status: primary
+    seed: canonical-text-order
+  canonical-constant-array:
+    source: topics/unified-canonical-form/java-constant-array.md
+    status: primary
+    seed: canonical-constant-array
+  canonical-constant-quotient:
+    source: topics/unified-canonical-form/java-constant-quotient.md
+    status: derived
+    seed: java-static
+    case: topics/expression-simplification/java-static/CanonicalQuotient.signed/original/case.yaml
+  canonical-exception-payload:
+    source: topics/unified-canonical-form/java-exception-payload.md
+    status: primary
+    seed: canonical-exception-payload
+  canonical-member-choice:
+    source: topics/unified-canonical-form/java-member-choice.md
+    status: primary
+    seed: canonical-member-choice
+  control-short-circuit:
+    source: topics/control-flow/java-short-circuit.md
+    status: pending
+  basic-nullable-input:
+    source: topics/basic-contracts/java-nullable-input.md
+    status: pending
+  external-object-success-failure:
+    source: topics/external-boundaries/java-external-object.md
+    status: pending
+  collection-find-first:
+    source: topics/collections/java-find-first.md
+    status: pending
+  expr-equation-normal-form:
+    source: topics/expression-simplification/java-equation-normal-form.md
+    status: primary
+    seed: expr-equation-normal-form
+  control-early-return:
+    source: topics/control-flow/java-early-return.md
+    status: pending
+  loop-constant-bound:
+    source: topics/loops-and-termination/java-constant-bound.md
+    status: pending
+  control-switch-branch:
+    source: topics/control-flow/java-switch-branch.md
+    status: pending
+  external-nondeterministic-result:
+    source: topics/external-boundaries/java-external-reused-result.md
+    status: pending
+  entry-java-instance:
+    source: topics/language-entries/java-instance-entry.md
+    status: pending
+  entry-java-wide-text-pattern:
+    source: topics/language-entries/java-wide-text-pattern.md
+    status: pending
+  number-money-precision:
+    source: topics/number-domain/java-money-precision.md
+    status: pending
+  basic-unsupported-source-boundary:
+    source: topics/basic-contracts/java-unsupported-source-boundary.md
+    status: pending
+  expr-unknown-condition-preservation:
+    source: topics/expression-simplification/java-unknown-condition.md
+    status: primary
+    seed: expr-unknown-condition-preservation
+  number-division-zero:
+    source: topics/number-domain/java-division-zero.md
+    status: pending
+  control-exception-path:
+    source: topics/control-flow/java-exception-path.md
+    status: pending
+  expr-equation-inequality-normal-form:
+    source: topics/expression-simplification/java-equation-inequality-system.md
+    status: primary
+    seed: expr-equation-inequality-normal-form
+  state-explicit-marker:
+    source: topics/state-and-aliasing/java-explicit-marker.md
+    status: pending
+  state-nested-alias:
+    source: topics/state-and-aliasing/java-nested-alias.md
+    status: pending
+  object-external-return-type:
+    source: topics/objects-and-types/java-external-return-type.md
+    status: pending
+  expr-case-when-let-extraction:
+    source: topics/expression-simplification/java-case-let-extraction.md
+    status: primary
+    seed: expr-case-when-let-extraction
+  object-nested-record:
+    source: topics/objects-and-types/java-nested-record.md
+    status: pending
+  object-optional-field:
+    source: topics/objects-and-types/java-optional-field.md
+    status: pending
+  object-structural-vs-identity:
+    source: topics/objects-and-types/java-structural-vs-identity.md
+    status: pending
+  object-collection-records:
+    source: topics/objects-and-types/java-collection-records.md
+    status: pending
+  control-try-catch-finally:
+    source: topics/control-flow/java-try-catch-finally.md
+    status: pending
+  state-multi-write-read-order:
+    source: topics/state-and-aliasing/java-multi-write-read-order.md
+    status: pending
+  state-call-to-call:
+    source: topics/state-and-aliasing/java-call-to-call.md
+    status: pending
+  state-collection-mutation:
+    source: topics/state-and-aliasing/java-collection-mutation.md
+    status: pending
+  loop-variable-finite-bound:
+    source: topics/loops-and-termination/java-variable-finite-bound.md
+    status: pending
+  java-loop-post-test-once:
+    source: topics/loops-and-termination/java-loop-post-test-once.md
+    status: pending
+  loop-break-continue:
+    source: topics/loops-and-termination/java-break-continue.md
+    status: pending
+  loop-recursive:
+    source: topics/loops-and-termination/java-recursive.md
+    status: pending
+  relation-delete:
+    source: topics/relational-data/java-delete.md
+    status: pending
+  relation-order-limit:
+    source: topics/relational-data/java-order-limit.md
+    status: pending
+  relation-null-semantics:
+    source: topics/relational-data/java-null-semantics.md
+    status: pending
+  relation-join:
+    source: topics/relational-data/java-join.md
+    status: pending
+  relation-group-aggregate:
+    source: topics/relational-data/java-group-aggregate.md
+    status: pending
+  number-decimal-rounding:
+    source: topics/number-domain/java-decimal-rounding.md
+    status: pending
+  collection-empty-and-singleton:
+    source: topics/collections/java-empty-singleton.md
+    status: pending
+  collection-map:
+    source: topics/collections/java-map.md
+    status: pending
+  collection-reduce:
+    source: topics/collections/java-reduce.md
+    status: pending
+  collection-order-and-duplicates:
+    source: topics/collections/java-order-duplicates.md
+    status: pending
+  collection-nested:
+    source: topics/collections/java-nested.md
+    status: pending
+  loop-nested:
+    source: topics/loops-and-termination/java-nested.md
+    status: pending
+  external-timeout:
+    source: topics/external-boundaries/java-external-timeout.md
+    status: pending
+  external-callback-order:
+    source: topics/external-boundaries/java-external-callback-order.md
+    status: pending
+  relation-batch-write:
+    source: topics/relational-data/java-batch-write.md
+    status: pending
+  entry-typescript-function:
+    source: topics/language-entries/typescript-function.md
+    status: pending
+  entry-javascript-module:
+    source: topics/language-entries/javascript-module.md
+    status: pending
+  entry-async-await:
+    source: topics/language-entries/javascript-async-function.md
+    status: pending
+  collection-alias-and-mutation:
+    source: topics/collections/java-alias-mutation.md
+    status: pending
+  java-closed-lambda:
+    source: topics/objects-and-types/java-closed-lambda.md
+    status: pending
+  object-polymorphic-dispatch:
+    source: topics/objects-and-types/java-polymorphic-dispatch.md
+    status: pending
+  state-cycle-and-observable-output:
+    source: topics/state-and-aliasing/java-cycle-observable.md
+    status: pending
+  composition-map-arithmetic:
+    source: compositions/collections-and-expression-simplification/java-map-arithmetic.md
+    status: pending
+  collection-eager-map-fallback:
+    source: topics/collections/java-eager-map-fallback.md
+    status: pending
+  composition-loop-filter-fold:
+    source: compositions/loops-and-collections/java-filter-fold-charge.md
+    status: pending
+  entry-typescript-object-receiver:
+    source: topics/language-entries/typescript-object-receiver.md
+    status: pending
+  composition-sql-write-and-inmemory-state:
+    source: compositions/relational-data-and-state/java-sql-write-then-state.md
+    status: pending
+  canonical-ordinary-case-reuse:
+    source: topics/unified-canonical-form/java-ordinary-case-reuse.md
+    status: pending
+  entry-typescript-project-import:
+    source: topics/language-entries/typescript-project-import.md
+    status: pending
+  external-clock-read:
+    source: topics/external-boundaries/external-clock-read.md
+    status: pending
+  relation-read-after-write:
+    source: topics/relational-data/relation-read-after-write-snapshots.md
+    status: pending
+  composition-retry-and-exception-path:
+    source: compositions/external-boundaries-and-control-flow/java-retry-by-completion-class.md
+    status: pending
+  composition-filter-boolean-equation:
+    source: compositions/collections-and-expression-simplification/java-filter-boolean-equation.md
+    status: pending
+  composition-reduce-case-let:
+    source: compositions/collections-and-expression-simplification/java-reduce-case-let.md
+    status: pending
+  entry-typescript-standard-binding:
+    source: topics/language-entries/typescript-standard-binding.md
+    status: pending
+  composition-loop-early-selection:
+    source: compositions/loops-and-collections/java-prefix-selection.md
+    status: pending
+  external-request-snapshot:
+    source: topics/external-boundaries/java-external-request-snapshot.md
+    status: pending
+  entry-event-handler:
+    source: topics/language-entries/typescript-event-handler.md
+    status: pending
+  composition-state-object-projection:
+    source: compositions/state-and-objects/java-state-object-projection.md
+    status: pending
+  composition-loop-nested-collection:
+    source: compositions/loops-and-collections/java-nested-bucket-impact.md
+    status: pending
+  composition-relation-to-array:
+    source: compositions/relational-data-and-collections/composition-relation-to-array.md
+    status: pending
+  composition-relation-distinct-aggregate:
+    source: compositions/relational-data-and-collections/composition-relation-distinct-aggregate.md
+    status: pending
+  entry-frontend-refactor:
+    source: topics/language-entries/frontend-quote-refactor.md
+    status: pending
+  composition-callback-and-state:
+    source: compositions/external-boundaries-and-control-flow/typescript-callback-and-state.md
+    status: pending
+  java-external-failure-conjunction:
+    source: topics/external-boundaries/java-external-failure-conjunction.md
+    status: pending
+  java-nonnull-text-first-projection:
+    source: topics/relational-data/java-nonnull-text-first-projection.md
+    status: pending
+  java-nonnull-text-first-integer-projection:
+    source: topics/relational-data/java-nonnull-text-first-integer-projection.md
+    status: pending

@@ -1,5 +1,7 @@
 # Hello World：等式比较的唯一方向
 
+当前主用例见[等式方向](java-equation-normal-form.primary.md)。本页保留原例及派生场景的来源。
+
 ## 设计意图
 
 **测试意图分类**　内核-统一定形-等式方向

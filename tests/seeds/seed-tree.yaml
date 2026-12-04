@@ -16,6 +16,12 @@ nodes:
             title: 表达式基本演算
             scope: 按源码顺序对 number 执行加、减、乘、除、余数及其组合。常量直接求值，未知参数保留为符号，整数商向零截断并保留零除数异常。
             seed: java-static
+            primary_intent: "value 未知时执行整数加一，入口仍只有一个参数，返回式应为 value + 1。"
+            primary_case: topics/expression-simplification/java-static/HelloWorld.addOne/original/case.yaml
+            expand:
+              - "以常量、符号分别作为操作数，组合加、减、乘和括号；比较具体代入值与符号返回式。"
+              - "改变符号位置或加数，保留实际依赖；用负数和超宿主字长的结果检查精确整数运算。"
+              - "扩散到整数商和余数：覆盖整除、负数向零截断、除数为零以及异常被捕获的路径。"
           local-variable-reduction:
             title: 中间变量归约
             scope: 符号执行可以穿透所有本地临时变量
@@ -23,10 +29,22 @@ nodes:
             title: 函数inline归约
             scope: 符号执行可以穿透所有函数调用
             seed: java-static-deep-calls
+            primary_intent: "沿三次纯函数调用依次加一、加 base、按 limit 封顶；最终比较使用加完的值。"
+            primary_case: topics/expression-simplification/java-static-deep-calls/Pricing.calculate/original/case.yaml
+            expand:
+              - "插入纯转发层、改私有函数名或用局部变量传参，比较完整返回式。"
+              - "改变某一层的运算、实参绑定或封顶位置，选择能观察到差异的输入。"
+              - "以低于、等于、高于上限的输入检查两臂；仅将有闭合实现的调用展开。"
           conditional-reduction:
             title: 条件分支归约
             scope: 符号执行可以将 if 控制流变成 CASE 表达式
             seed: expr-unknown-condition-preservation
+            primary_intent: "enabled 来自入口，真假均可达。真时返回 value，假时返回 value + 1，保留两臂和守卫。"
+            primary_case: topics/expression-simplification/expr-unknown-condition-preservation/Unknown.choose/original/case.yaml
+            expand:
+              - "分别将条件改为常真、常假和由调用方传入的未知值，核对可达路径。"
+              - "取反条件并交换两臂应保持结果；只改变一臂应仅影响对应路径。"
+              - "在一臂加入读取、动作或抛错，核对发生条件和已取得值的使用范围。"
           heap-variable-reduction:
             title: 堆变量归约
             scope: 符号执行可以穿透长生命周期的堆内常驻变量
@@ -41,6 +59,12 @@ nodes:
                 title: 字符串
                 scope: 按字符串的值语义执行运算，例如拼接时保留各段文本的先后次序。
                 seed: canonical-text-order
+                primary_intent: "依次拼接文本常量 \"zone-\" 与 \"42\"，返回 \"zone-42\"，保留前后缀次序。"
+                primary_case: topics/unified-canonical-form/canonical-text-order/CanonicalLabel.label/original/case.yaml
+                expand:
+                  - "移动前后缀或变更分段括号；相同字符序列得到同一结果，换序后按新内容断言。"
+                  - "组合空串、转义字符与未知文本，核对字符内容及符号位置。"
+                  - "对照字符参与数值加法与参与文本连接，依据真实操作数类型确定运算。"
               date:
                 title: 日期
                 scope: 按日期的值语义执行涉及日期的运算。
@@ -52,6 +76,12 @@ nodes:
             title: 集合容器
             scope: 集合作为 value 容器，保留实际成员以及容器约定的位置和重复性。
             seed: canonical-constant-array
+            primary_intent: "数组依次保存 2 和 7，读取十位与个位得到 27；每项按自己的位置参与运算。"
+            primary_case: topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/original/case.yaml
+            expand:
+              - "交换元素、写入重复值或改变读取下标，按实际位置验算。"
+              - "用空数组、单项、非零下标和越界下标对照；未执行的读取不产生异常。"
+              - "比较按长度分配与显式初始化，包括默认元素和初始化中先发生的异常。"
           relational-algebra:
             title: 关系代数
             scope: 将集合上的计算转为等价的关系代数表达，保留来源、成员依赖和结果。
@@ -60,10 +90,22 @@ nodes:
                 title: choose · 成员任选
                 scope: choose from … else … 每次执行选择一个成员。同一次选择的引用保持关联，再次执行可以选到另一个成员，候选为空时使用缺省值。
                 seed: canonical-member-choice
+                primary_intent: "从同一数组独立任选两次再相加；对 [2, 7] 允许 4、9、14，空数组两次使用 backup。"
+                primary_case: topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/original/case.yaml
+                expand:
+                  - "对照选一次后复用与独立选两次，用可返回的结果集合区分两者。"
+                  - "把元素改为记录，核对同一成员的多个字段及另一选择的字段来源。"
+                  - "覆盖空集、单项、重复成员以及受条件保护的选择；缺省复用已取得的值。"
               independent-fold-sources:
                 title: sum · 逐项求和
                 scope: sum from … yield … 从指定来源逐项取值，按投影表达式求和。空集、筛选、引用外层已取得的值以及分别对不同来源求和都属于此范围。
                 seed: canonical-pure-fold-definitions
+                primary_intent: "分别给 left 和 right 的每项加 initial，再用左和减右和；两个 SUM 各自引用自己的来源。"
+                primary_case: topics/unified-canonical-form/canonical-pure-fold-definitions/CanonicalFolds.difference/original/case.yaml
+                expand:
+                  - "改变 where 的阈值和端点，组合负数、零、正数、无匹配和空输入，核对参与求和的行。"
+                  - "令 yield 加偏移、乘系数或捕获已取得的值，检查每个入选元素贡献一次。"
+                  - "区分逐项偏移和只加一次的累加器初值；交换两个来源或减法方向应改变相应结果。"
       mathematical-simplification:
         title: 数学化简
         scope: 高难度的数学演算化简
@@ -72,10 +114,22 @@ nodes:
             title: 表达式化简
             scope: 以返回式为观察对象，组合常量折叠、算术抵消、布尔化简和路径上已知的约束，检验子式化简后能否继续化简整个返回式。
             seed: java-expression-simplification
+            primary_intent: "由和为 10、差为 2 得到唯一整数对 (6, 4)，消去互补开关及同项加减；命中返回 base，其余返回 0。"
+            primary_case: topics/expression-simplification/java-expression-simplification/Adjustment.adjust/original/case.yaml
+            expand:
+              - "组合已知常量、加零、乘一、同项抵消，检验子式化简能否继续化简返回式。"
+              - "把同一布尔开关的互补项换成独立输入，或改变阈值，保留仍影响结果的条件。"
+              - "在已满足的整数约束上继续化简分支，改变一个系数、输入身份或取值域时重新推导。"
           joint-constraint-domain:
             title: 约束与分区化简
             scope: 以输入的有效范围为观察对象，组合等式、不等式和分支先后，检验哪些输入能命中、哪些区间能合并、哪些端点或空隙必须保留。
             seed: expr-equation-inequality-normal-form
+            primary_intent: "value + 1 必须等于 target，且 target 可以等于 limit。完整条件保留偏移等式和闭上界。"
+            primary_case: topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/original/case.yaml
+            expand:
+              - "组合等式与严格或闭合上下界，检验唯一解、自由变量和矛盾。"
+              - "改变整数系数、符号和除尽条件，对照整数与精确小数的解域。"
+              - "沿首命中顺序计算有效区间，覆盖端点、相邻同值段、区间空隙及重叠时的优先级。"
       canonical-form:
         title: 统一定形
         scope: 等价且等量（化简程度相同）情况下的唯一表达式定形
@@ -84,27 +138,67 @@ nodes:
             title: 等式方向
             scope: 交换等号两端后，等价比较选定相同的规范方向。
             seed: expr-equation-normal-form
+            primary_intent: "将 value + 1 == target 规范为 target == value + 1，入口的两个独立参数都保留。"
+            primary_case: topics/expression-simplification/expr-equation-normal-form/Equation.matches/original/case.yaml
+            expand:
+              - "交换等式两侧或作可逆移项，检验等解集的规范方向。"
+              - "改变偏移、换成另一参数或增加独立约束，检查真正不同的解集。"
           case-let-eligibility:
             title: 含 CASE 子式的 LET 提取
             scope: 先化简；子式自身含 CASE、同域实际重复且提取能严格降低复杂度时才提取。
             seed: expr-case-when-let-extraction
+            primary_intent: "同一个含 CASE 的聚合在相同取得域内用于平方。共享整个聚合严格降低复杂度，返回式应只有一条 LET 定义。"
+            primary_case: topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.square/original/case.yaml
+            expand:
+              - "把引用次数减为一或把投影换为无 CASE 的值，重新判定提取资格。"
+              - "对照重复的普通标量 CASE：先化简完整返回式，再检查仍存的重复及共享收益。"
+              - "将引用移进条件臂或改变输入来源，核对提取不会跨取得域、合并不同值或重排依赖。"
           commutative-arithmetic-order:
             title: 加乘排列与结合
             scope: 已取得的精确数值加法和乘法在换序或换括号后收敛为同一写法。
             seed: expr-associative-commutative-normal-form
+            primary_intent: "value + base 与 base + value 对已取得的精确数值等价，两个参数的位置保留，返回式统一为 base + value。"
+            primary_case: topics/unified-canonical-form/expr-associative-commutative-normal-form/Order.total/original/case.yaml
+            expand:
+              - "交换加数或乘数、改变括号和常量位置，比较完整规范表达式。"
+              - "保留重复因子的次数；用减法、文本拼接或会产生动作的操作数检查换序的边界。"
           binary-case-orientation:
             title: 完整二分 CASE 的方向
             scope: 取反条件并交换两臂后，完整二分选择相同的规范写法。
             seed: canonical-binary-case
+            primary_intent: "count 非正时取零，正时取原值。等价地用正数守卫表示同一个完整 CASE。"
+            primary_case: topics/unified-canonical-form/canonical-binary-case/CanonicalCount.clamp/original/case.yaml
+            expand:
+              - "取反守卫并交换两臂，在负数、零、正数上核对同一规范结果。"
+              - "只改阈值或只换两臂，挑选能区别结果的边界值。"
+              - "将一臂改为抛错或加入动作，检查正常域、异常域和动作条件。"
           exception-payload-order:
             title: 终态异常载荷排序
             scope: 按载荷定形同类型的终态异常，保留每项的实际触发条件。
             seed: canonical-exception-payload
+            primary_intent: "三个互斥编号抛同类型异常：分别无消息、带 alpha 或 zeta。终态展示顺序由载荷确定，每项保留自己的触发条件。"
+            primary_case: topics/unified-canonical-form/canonical-exception-payload/CanonicalFailure.validate/original/case.yaml
+            expand:
+              - "调换互斥判断的源码顺序，完整 throws 保持稳定；使条件重叠时按首命中重算。"
+              - "区分无载荷、显式文本 null、空串和非空消息。"
+              - "若条件或载荷依赖一次回执，保留取得顺序以及正常与失败路径。"
           ordered-min-max:
             title: 全序取小取大
             scope: 比较两侧都是已取得的原值时，取小或取大的等价写法各自得到同一 CASE。
             seed: canonical-number-selection
+            primary_intent: "从 quota 和 total 取较小值，比较相等时取两侧任一原值结果相同；等价比较写法交付同一个严格 CASE。"
+            primary_case: topics/unified-canonical-form/canonical-number-selection/CanonicalQuota.smaller/original/case.yaml
+            expand:
+              - "用小于、等于、大于三个输入关系对照 <、<=、比较换边和交换结果臂。"
+              - "改取较大值或改变平局时的返回值，核对真正改变的结果。"
+              - "检查全序、类型和取得域前提；可能重新取得的值不能直接套用同一规则。"
           total-boolean-order:
             title: 总布尔项的排列与结合
             scope: 已取得的总布尔项按 AND 或 OR 分别规范排序和结合，保留短路取得边界。
             seed: canonical-total-boolean-order
+            primary_intent: "三个布尔入口值都已取得，(balance && address) && consent 定形为 address AND balance AND consent。"
+            primary_case: topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.approved/original/case.yaml
+            expand:
+              - "改变同种 AND 或 OR 的次序、括号和重复项，检验统一排序与折叠。"
+              - "混用 AND、OR 或将互补项改成独立输入，对照能区分真假的赋值。"
+              - "用受短路保护的读取或调用替换一个已取得值，验证不会提前取得或重排动作。"

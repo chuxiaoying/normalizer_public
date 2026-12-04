@@ -40,25 +40,63 @@ export function loadSeeds(root, parseYaml = parseFixtureYaml) {
     assert.match(id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Invalid seed ID');
     register(documents, relative, 'seed document');
   }
+  const leaves = validateSeedTree(root, seeds, parseYaml);
+  const ledger = readYaml(root, seedDirectory + '/seed-origins.yaml', parseYaml);
+  assert.equal(ledger.version, 1, 'Unsupported seed origins version');
+  assert.match(ledger.baseline, /^[a-f0-9]{40}$/, 'Missing legacy seed baseline');
+  const firstSources = new Set();
+  const origins = new Map(record(ledger.origins, 'legacy seed origins'));
+  for (const [oldId, origin] of origins) {
+    assert.match(origin.source, /^(topics|compositions)\/[a-z0-9-]+\/[a-z0-9-]+\.md$/, 'Invalid legacy source: ' + oldId);
+    if (origin.status === 'pending') {
+      assert.equal(seeds.get(oldId), origin.source, 'Pending legacy document changed: ' + oldId);
+      assert.ok(!leaves.has(oldId) && !origin.seed && !origin.case, 'Pending seed has a destination: ' + oldId);
+      continue;
+    }
+    const leaf = leaves.get(origin.seed);
+    assert.ok(leaf, 'Unknown destination seed for ' + oldId);
+    if (origin.status === 'primary') register(firstSources, origin.seed, 'first source');
+    else if (origin.status === 'merged') {
+      assert.match(origin.contribution, /\S/, 'Missing copied contribution: ' + oldId);
+      assert.ok(leaf.source.includes(origin.contribution) || leaf.expand.includes(origin.contribution),
+        'Contribution missing from destination seed: ' + oldId);
+    } else {
+      assert.equal(origin.status, 'derived', 'Unknown origin disposition: ' + oldId);
+      readSeedCase(root, seeds, origin.seed, origin.case, parseYaml);
+      assert.notEqual(origin.case, leaf.primary_case, 'Derived case is the primary: ' + oldId);
+    }
+    if (existsSync(join(root, seedDirectory, origin.source))) documents.add(origin.source);
+  }
+  for (const seed of seeds.keys()) {
+    if (!leaves.has(seed)) assert.equal(origins.get(seed)?.status, 'pending', 'Unreviewed seed missing from ledger: ' + seed);
+  }
   const published = inventory(root, seedDirectory, file => file.endsWith('.md') && !/(^|\/)README\.md$/.test(file));
   assert.deepEqual([...documents].sort(), published, 'Test seed catalog must cover all seed documents');
 
-  validateSeedTree(root, seeds, parseYaml);
   return seeds;
+}
+
+function readSeedCase(root, seeds, seed, relative, parseYaml) {
+  const base = posix.join(posix.dirname(seeds.get(seed)), seed) + '/';
+  assert.ok(typeof relative === 'string' && relative.startsWith(base)
+    && /^[^/]+\/[^/]+\/case\.yaml$/.test(relative.slice(base.length))
+    && posix.normalize(relative) === relative, 'Invalid fixture path for ' + seed + ': ' + relative);
+  return readYaml(root, 'tests/e2e/cases/' + relative, parseYaml);
 }
 
 function validateSeedTree(root, seeds, parseYaml) {
   const tree = readYaml(root, seedDirectory + '/seed-tree.yaml', parseYaml);
   assert.equal(tree.version, 1, 'Unsupported seed tree version');
   const nodeIds = new Set();
-  const seedPaths = new Map();
+  const leaves = new Map();
 
   function visit(nodes, parent) {
     const titles = new Set();
     for (const [id, node] of record(nodes, 'seed tree children')) {
       register(nodeIds, id, 'seed tree node');
       for (const [field] of record(node, id)) {
-        assert.ok(['title', 'scope', 'children', 'seed'].includes(field), 'Unknown seed tree field: ' + id + '.' + field);
+        assert.ok(['title', 'scope', 'children', 'seed'].includes(field)
+          || (Object.hasOwn(node, 'seed') && ['primary_intent', 'primary_case', 'expand'].includes(field)), 'Unknown seed tree field: ' + id + '.' + field);
       }
       assert.match(node.title, /\S/, 'Missing seed tree title: ' + id);
       assert.match(node.scope, /\S/, 'Missing seed tree scope: ' + id);
@@ -70,8 +108,11 @@ function validateSeedTree(root, seeds, parseYaml) {
       } else if (Object.hasOwn(node, 'seed')) {
         assert.equal(typeof node.seed, 'string', 'Expected one seed ID at leaf: ' + path);
         assert.ok(seeds.has(node.seed), 'Unknown seed at ' + path + ': ' + node.seed);
-        assert.ok(!seedPaths.has(node.seed), 'Seed assigned to multiple leaves: ' + node.seed);
-        seedPaths.set(node.seed, path);
+        assert.ok(!leaves.has(node.seed), 'Seed assigned to multiple leaves: ' + node.seed);
+        assert.match(node.primary_intent, /\S/, 'Missing primary intent: ' + path);
+        assert.ok(Array.isArray(node.expand) && node.expand.length > 0
+          && node.expand.every(rule => typeof rule === 'string' && rule.trim()), 'Missing expansion rules: ' + path);
+        leaves.set(node.seed, { ...node, path });
       }
     }
   }
@@ -79,9 +120,18 @@ function validateSeedTree(root, seeds, parseYaml) {
   for (const [seed, relative] of seeds) {
     const source = readFileSync(join(root, seedDirectory, relative), 'utf8');
     const labels = [...source.matchAll(/^\*\*测试意图分类\*\*([^\r\n]*)$/gm)].map(match => match[1].trim());
-    const expected = seedPaths.has(seed) ? [seedPaths.get(seed)] : [];
-    assert.deepEqual(labels, expected, 'Seed tree and document disagree: ' + seed);
+    const leaf = leaves.get(seed);
+    assert.deepEqual(labels, leaf ? [leaf.path] : [], 'Seed tree and document disagree: ' + seed);
+    if (leaf) {
+      leaf.source = source;
+      assert.ok(source.includes(leaf.primary_intent), 'Seed document lacks primary intent: ' + seed);
+      const fixture = readSeedCase(root, seeds, seed, leaf.primary_case, parseYaml);
+      const blocks = [...source.matchAll(/^```yaml\r?\n([\s\S]*?)\r?\n```$/gm)];
+      assert.equal(blocks.length, 1, 'Expected exactly one primary expectation: ' + seed);
+      assert.deepEqual(parseYaml(blocks[0][1]), fixture.expected ?? fixture.reject, 'Primary expectation differs: ' + seed);
+    }
   }
+  return leaves;
 }
 
 export function loadSeedManifest(root, seeds, parseYaml = parseFixtureYaml) {
