@@ -1,0 +1,20 @@
+intent: "排除备注为 suppressed 的账单也会排除备注为 NULL 的行。按 priority 和唯一 id 选出的首行能给出布尔标记，空表返回 true。"
+entry: src/FirstFlag.java#FirstFlag.earliest
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FirstFlag.java#FirstFlag.earliest, returns: bool}
+  P: {parameters: {}}
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns: {id: number, memo: "text?", priority: number, status: "text?"}
+  R: |-
+    COALESCE(
+      FIRST(bill.memo == "review"
+        FROM bill
+        WHERE bill.memo != "suppressed"
+        ORDER BY bill.priority, bill.id
+      ),
+      true
+    )

@@ -723,7 +723,7 @@ impl Expr {
         }
     }
 
-    fn is_typed_relation_field(&self) -> bool {
+    pub(crate) fn is_typed_relation_field(&self) -> bool {
         matches!(
             self.kind(),
             ExprKind::RowValue { sql: Some(_), .. }
@@ -737,6 +737,10 @@ impl Expr {
     /// Physical columns and typed fields of an acquired row use SQL truth
     /// inside the relation. An acquired aggregate has its own value domain.
     pub fn may_observe_sql_unknown(&self) -> bool {
+        self.may_observe_sql_unknown_unless(|_| false)
+    }
+
+    pub(crate) fn may_observe_sql_unknown_unless(&self, nonnull: impl Fn(&Expr) -> bool) -> bool {
         let mut nullable = false;
         self.walk_pruned(&mut |node| match node.kind() {
             ExprKind::RelationAggregate { .. } | ExprKind::Relation(_) => false,
@@ -753,7 +757,7 @@ impl Expr {
                 if matches!(op, BinOpKind::Eq | BinOpKind::Ne) && peer.is_null() {
                     return false;
                 }
-                nullable |= peer.nullable_sql_comparison_operand(&mut Vec::new());
+                nullable |= peer.nullable_sql_comparison_operand(&mut Vec::new()) && !nonnull(peer);
                 !nullable
             }
             ExprKind::RowValue {
@@ -761,8 +765,9 @@ impl Expr {
                 acquired_text_nullable,
                 ..
             } => {
-                nullable |= *acquired_text_nullable == Some(true)
-                    || sql.as_ref().is_some_and(|col| col.scalar_type.ends_with('?'));
+                nullable |= (*acquired_text_nullable == Some(true)
+                    || sql.as_ref().is_some_and(|col| col.scalar_type.ends_with('?')))
+                    && !nonnull(node);
                 false
             }
             _ => !nullable,

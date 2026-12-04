@@ -138,6 +138,23 @@ pub enum RelationExpr {
 
 const BORROWED_SEQUENCE_BINDER: &str = "value";
 
+// A strict SQL comparison can pass WHERE only when both operands are
+// non-null. Equality with a null literal encodes the distinct IS NULL test.
+fn filter_proves_nonnull(filter: &Expr, value: &Expr) -> bool {
+    use crate::builder;
+    if let Some((op, left, right)) = filter.as_binop() {
+        if op.comparison().is_some()
+            && (left.is_typed_relation_field() || right.is_typed_relation_field())
+            && !left.is_null()
+            && !right.is_null()
+            && (left == value || right == value)
+        {
+            return true;
+        }
+    }
+    builder::path_implies(filter, &builder::ne(value.clone(), builder::lit_null()))
+}
+
 impl RelationExpr {
     /// The base form minted for a borrowed sequence, not a physical snapshot.
     pub fn borrowed_sequence(name: impl Into<String>) -> Self {
@@ -167,6 +184,21 @@ impl RelationExpr {
             value,
             alias: alias.into(),
         }
+    }
+
+    /// Check the projection on surviving rows. A filter below a new row
+    /// binder cannot establish facts about that binder's projected fields.
+    pub fn projection_may_observe_sql_unknown(&self, projection: &Expr) -> bool {
+        projection.may_observe_sql_unknown_unless(|value| {
+            let mut rows = self;
+            while let Self::Select { predicate, input } = rows {
+                if filter_proves_nonnull(predicate, value) {
+                    return true;
+                }
+                rows = input;
+            }
+            false
+        })
     }
 
     pub fn select(predicate: Expr, input: RelationExpr) -> Self {

@@ -1226,7 +1226,7 @@ impl<'a> Engine<'a> {
                 // A known nullable text row contributes its real value,
                 // including NULL. SQL UNKNOWN is not a Java Boolean.
                 need(
-                    text_projection || !projection.may_observe_sql_unknown(),
+                    text_projection || !rows.input.projection_may_observe_sql_unknown(&projection),
                     "ordered scalar first requires a projected value that cannot be SQL UNKNOWN",
                 )?;
                 let fallback = fallback.scalar()?;
@@ -1433,7 +1433,7 @@ impl<'a> Engine<'a> {
         let select = field.scalar()?;
         need(
             ty == Ty::Integer
-                || (ty == Ty::Bool && !select.may_observe_sql_unknown())
+                || (ty == Ty::Bool && !row.input.projection_may_observe_sql_unknown(&select))
                 || (ty == Ty::Text && select.text_row_nullable().is_some()),
             "first scalar projection requires a number, Boolean, or declared text field",
         )?;

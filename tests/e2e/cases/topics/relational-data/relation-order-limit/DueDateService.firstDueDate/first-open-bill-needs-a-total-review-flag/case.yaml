@@ -1,0 +1,8 @@
+intent: "状态为 open 的账单仍可能缺少备注。若排在首位，其备注比较为 UNKNOWN，不能把空表缺省当作该行的布尔值。"
+entry: src/FirstFlag.java#FirstFlag.earliest
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/FirstFlag.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "ordered scalar first requires a projected value that cannot be SQL UNKNOWN"
