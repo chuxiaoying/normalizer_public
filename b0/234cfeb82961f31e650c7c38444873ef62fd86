@@ -1,0 +1,37 @@
+tests/practice/pine-chat/CONVERSATION.md
+  s_85b97adf1e602f::t_c84e229d4b19da 37-42
+  s_85b97adf1e602f::t_b858d1452524a0 1-36,43-57
+tests/practice/pine-chat/preprocessing/LESSON.md
+  s_85b97adf1e602f::t_b858d1452524a0 1-61,63-83
+  s_85b97adf1e602f::t_8f3a4568266b65 62
+design/reader/README.md
+  s_85b97adf1e602f::t_b5c0999915db79 11
+design/reader/practice.mjs
+  s_85b97adf1e602f::t_53a007705aca43 6-7,20-22
+tests/practice/pine-chat/README.md
+  s_85b97adf1e602f::t_5ccb3671d238bd 15-16
+tests/practice/pine-chat/preprocessing/DIFF.md
+  s_85b97adf1e602f::t_90887d69491c7d 112-134
+tests/practice/pine-chat/preprocessing/README.md
+  s_85b97adf1e602f::t_cf9c1d5d1e2148 34-49,59,61
+tests/practice/pine-chat/preprocessing/analysis/src/Bindings.ts
+  s_85b97adf1e602f::t_673e21b45ddbb5 15-21,62-99
+tests/practice/pine-chat/preprocessing/navigation/src/GroupPanel.ts
+  s_85b97adf1e602f::t_4811d35daba1b1 1,14-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b0234cfeb82961f31e650c7c38444873ef62fd86",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
