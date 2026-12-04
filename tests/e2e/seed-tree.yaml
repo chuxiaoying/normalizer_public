@@ -11,9 +11,6 @@ nodes:
           expression-evaluation:
             title: 表达式基本演算
             scope: 按源码顺序对 number 执行加、减、乘、除、余数及其组合。常量直接求值，未知参数保留为符号，整数商向零截断并保留零除数异常。
-          local-variable-reduction:
-            title: 中间变量归约
-            scope: 符号执行可以穿透所有本地临时变量
           function-inlining:
             title: 函数inline归约
             scope: 符号执行可以穿透所有函数调用
