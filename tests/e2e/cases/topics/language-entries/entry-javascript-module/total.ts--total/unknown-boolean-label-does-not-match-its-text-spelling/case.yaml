@@ -1,0 +1,7 @@
+intent: "本地调用经 unknown 返回布尔值 true。switch 按实际值严格匹配，字符串选择器不会命中同拼写的布尔标签。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P: {parameters: {}}
+  R: '"default"'
