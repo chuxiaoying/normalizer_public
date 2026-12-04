@@ -7,6 +7,7 @@ import { seedDirectory, seedTreePath } from '../../tests/tools/harness/catalog.m
 import { loadSeedTests } from './test-data.mjs';
 import { practiceSections } from './practice.mjs';
 import { attachTestPages } from './test-pages.mjs';
+import { sourceDiff } from './source-diff.mjs';
 
 const md = new MarkdownIt({ html: false });
 const escape = md.utils.escapeHtml;
@@ -100,6 +101,18 @@ function updateLink(token, attribute, from, pages) {
   } else if (!/^https?:\/\//i.test(href) && !(attribute === 'href' && /^mailto:/i.test(href))) {
     token.attrs = token.attrs.filter(([key]) => key !== attribute);
   }
+}
+
+function compareSeedSource(primary) {
+  const raw = md.parse(primary.source, {}).filter(token => token.type === 'fence');
+  const prepared = Object.entries(primary.input);
+  const writtenDiff = md.parse(primary.preprocessing ?? '', {}).some(token =>
+    token.type === 'fence' && token.info.trim().split(/\s+/)[0] === 'diff');
+  if (writtenDiff || raw.length !== 1 || prepared.length !== 1 ||
+      !/^(?:java|typescript|ts|vue|javascript|js)$/.test(raw[0].info.trim().split(/\s+/)[0])) return undefined;
+
+  const [[file, code]] = prepared;
+  return sourceDiff(raw[0].content, code, file);
 }
 
 function seedTokens(content, node, primary, expansionConfig) {
@@ -224,5 +237,5 @@ export async function loadContent(repoRoot) {
       '<h1>' + escape(doc.title) + '</h1>' + codeBlock(doc.content, codeLanguages[extname(path)] ?? 'yaml');
     return { path, group: group(path), title: displayTitles.get(path) || doc.title.replace(/^Hello World[：:]\s*/i, ''), headings: doc.headings, html };
   });
-  return { ...attachTestPages(documents, seedTests, seedNodes, codeBlock), practiceSections };
+  return { ...attachTestPages(documents, seedTests, seedNodes, codeBlock, compareSeedSource), practiceSections };
 }

@@ -41,7 +41,7 @@ function inlineCase(file, label) {
     escape(label) + '</summary></details>';
 }
 
-export function attachTestPages(pages, seedTests, seedNodes, codeBlock) {
+export function attachTestPages(pages, seedTests, seedNodes, codeBlock, compareSeedSource) {
   const byPath = new Map(pages.map(page => [page.path, page]));
   for (const node of seedNodes) {
     if (!node.path) continue;
@@ -51,7 +51,11 @@ export function attachTestPages(pages, seedTests, seedNodes, codeBlock) {
     seed.html = seed.html.replace('</h1>', () => '</h1><p class="tree-scope">' + escape(node.scope) + '</p>');
     const input = analysisInput(primary, codeBlock);
     const entry = '<p class="test-path">入口 <code>' + escape(primary.entry) + '</code></p>';
-    seed.html = seed.html.replace(/<h2 id="预期/, match => entry + input + match);
+    const patch = compareSeedSource(primary);
+    const prepared = patch
+      ? codeBlock(patch, 'diff') + '<details class="inline-case"><summary>完整分析输入</summary>' + input + '</details>'
+      : (patch === '' ? '<p class="test-path">相对原程序无文本改动</p>' : '') + input;
+    seed.html = seed.html.replace(/<h2 id="预期/, match => entry + prepared + match);
     pages.push(detail(seed, node.id, primary, true, input, codeBlock));
 
     const groups = new Map();
