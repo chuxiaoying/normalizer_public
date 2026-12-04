@@ -10,6 +10,7 @@ import { attachTestPages } from './test-pages.mjs';
 const md = new MarkdownIt({ html: false });
 const escape = md.utils.escapeHtml;
 const textDocument = /\.(md|ya?ml)$/i;
+const codeLanguages = { '.mjs': 'javascript', '.java': 'java', '.ts': 'typescript', '.vue': 'vue', '.tsv': 'text' };
 const referenceRoots = new Set(['design', 'usage', 'implementation', 'tests']);
 const sectionLabels = { java: 'Java', yaml: 'YAML', vue: 'Vue', typescript: 'TypeScript', diff: 'Diff', sql: 'SQL', text: '文本' };
 
@@ -78,7 +79,7 @@ function routePath(path) {
   return path.split('/').map(encodeURIComponent).join('/');
 }
 
-// Links from design pages become reference pages; links from those references can open raw files.
+// Local document links use reader routes so the HTML can travel with its references.
 function localLink(from, href) {
   if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('/') || href.startsWith('\\')) return null;
   let decoded;
@@ -144,8 +145,16 @@ export async function loadContent(repoRoot) {
   const entryPageFiles = new Set(Array.from(seedTests?.values() ?? []).flatMap(seed => seed.entries.flatMap(entry => entry.tests.map(test => test.file))));
   const pages = new Map();
   const aliases = new Map();
-  const refs = new Set();
-  for (const path of browse) {
+  const pending = new Set(browse);
+  for (const path of pending) {
+    if (!browsePaths.has(path)) {
+      const file = join(root, path);
+      const physical = await realpath(file).catch(error => {
+        if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return null;
+        throw error;
+      });
+      if (!physical || relative(root, physical) !== path || !(await stat(physical)).isFile()) continue;
+    }
     const doc = await readDocument(root, path);
     pages.set(path, doc);
     for (const token of doc.tokens) {
@@ -154,23 +163,14 @@ export async function loadContent(repoRoot) {
         if (children[i].type !== 'link_open') continue;
         const link = localLink(path, children[i].attrGet('href'));
         if (!link) continue;
-        if (!browsePaths.has(link.path) && textDocument.test(link.path)) refs.add(link.path);
+        if (!entryPageFiles.has(link.path) && (textDocument.test(link.path) || Object.hasOwn(codeLanguages, extname(link.path)))) {
+          pending.add(link.path);
+        }
         if (path.endsWith('/README.md') && browsePaths.has(link.path) && !aliases.has(link.path)) {
           const end = children.findIndex((item, index) => index > i && item.type === 'link_close');
           if (end !== -1) aliases.set(link.path, textOf(children.slice(i + 1, end)));
         }
       }
-    }
-  }
-  for (const path of refs) {
-    if (entryPageFiles.has(path)) continue;
-    const file = join(root, path);
-    const physicalPath = await realpath(file).catch(error => {
-      if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
-      return null;
-    });
-    if (physicalPath && relative(root, physicalPath) === path && (await stat(file)).isFile()) {
-      pages.set(path, await readDocument(root, path));
     }
   }
   const order = [...new Set(['design/README.md', ...aliases.keys(), ...pages.keys()])];
@@ -184,7 +184,7 @@ export async function loadContent(repoRoot) {
       }
     }
     const html = doc.markdown ? md.renderer.render(doc.tokens, md.options, {}) :
-      '<h1>' + escape(doc.title) + '</h1>' + codeBlock(doc.content, 'yaml');
+      '<h1>' + escape(doc.title) + '</h1>' + codeBlock(doc.content, codeLanguages[extname(path)] ?? 'yaml');
     return { path, group: group(path), title: aliases.get(path) || doc.title.replace(/^Hello World[：:]\s*/i, ''), headings: doc.headings, html };
   });
   if (seedTests) {

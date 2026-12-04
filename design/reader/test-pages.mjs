@@ -78,7 +78,7 @@ export function attachTestPages(pages, seedTests, tree, codeBlock) {
           if (primary) {
             for (const source of Object.keys(test.input)) {
               const route = (test.directory + '/' + source).split('/').map(encodeURIComponent).join('/');
-              seed.html = seed.html.replaceAll('href="/source/' + route + '"',
+              seed.html = seed.html.replaceAll('href="#/' + route + '"',
                 'href="#/' + primaryFile + '#source-' + encodeURIComponent(source) + '"');
             }
             continue;

@@ -15,4 +15,9 @@ fi
 if [[ ! -d node_modules/markdown-it || ! -d node_modules/highlight.js || ! -d node_modules/yaml ]]; then
   npm ci --ignore-scripts --no-audit --no-fund
 fi
-exec node reader.mjs --open
+html=$(node reader.mjs)
+printf '%s\n' "$html"
+if [[ "$(uname -s)" == Darwin ]]; then
+  exec open "$html"
+fi
+exec xdg-open "$html"

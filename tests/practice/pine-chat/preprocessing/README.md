@@ -5,7 +5,7 @@
 两个分析根和一个整页源码示范目录：
 
 - [analysis/src/Bindings.ts](analysis/src/Bindings.ts)：可单独送入正式 CLI 的、按绑定切出的最小闭合工程。同一生产/消费对使用同一份 VO 声明。此处不是整个页面已归一化的结论。
-- [navigation/](navigation/)：页签和群设置的独立切片，保留页签原有联合类型和本地函数调用；不影响原最小切片的验收。
+- [navigation/src/Navigation.ts](navigation/src/Navigation.ts)：页签和群设置的独立切片，保留页签原有联合类型和本地函数调用；不影响原最小切片的验收。
 - [workspace/src/ChatWorkspace.ts](workspace/src/ChatWorkspace.ts)：严格 TS 整页预处理示范，**不是分析根，不提交 CLI**。保留发送、已读、好友和群命令、生命周期、回执及选择后的状态投影；当前仍有无法交付的片段，它不是已获准的分析副本。列表逐项、日期显示和 DOM 观察仍有后文列出的宿主/运算缺口。
 
 ## 可交付的入口和出口

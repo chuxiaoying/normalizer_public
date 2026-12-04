@@ -11,7 +11,6 @@
   let pagePath;
   let outline = [];
   let resultLimit = 60;
-  let navigation = 0;
 
   function route(path, section) {
     return '#/' + path.split('/').map(encodeURIComponent).join('/') + (section ? '#' + encodeURIComponent(section) : '');
@@ -139,11 +138,10 @@
     compact.querySelector('nav').replaceChildren(...outline.map(record => record.link.cloneNode(true)));
   }
 
-  async function render() {
-    const ticket = ++navigation;
+  function render() {
     const {path, section} = readLocation();
     const page = byPath.get(path);
-    if (path !== pagePath || (page && page.html === undefined)) {
+    if (path !== pagePath) {
       pagePath = path;
       setMenu(false);
       drawDocuments();
@@ -157,25 +155,6 @@
       breadcrumb.append(group);
       document.title = (page ? shortTitle(page) : '未找到文档') + ' · Normalizer';
       if (page) {
-        if (page.html === undefined) {
-          article.textContent = '正在读取用例…';
-          drawOutline();
-          try {
-            const result = await fetch('/reader-page?path=' + encodeURIComponent(page.path));
-            if (!result.ok) throw Error(String(result.status));
-            page.html = await result.text();
-          } catch {
-            if (ticket !== navigation) return;
-            article.textContent = '用例读取失败。';
-            const retry = document.createElement('button');
-            retry.textContent = '重新读取';
-            retry.onclick = () => { pagePath = undefined; render(); };
-            article.append(retry);
-            pagePath = undefined;
-            return;
-          }
-          if (ticket !== navigation) return;
-        }
         article.innerHTML = page.html;
         for (const table of article.querySelectorAll('table')) {
           const wrap = document.createElement('div');
