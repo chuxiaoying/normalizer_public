@@ -1,0 +1,59 @@
+tests/e2e/harness/catalog.mjs
+  s_bf25257a817dfa::t_0b192ece569e44 46,50-86
+tests/seeds/README.md
+  s_bf25257a817dfa::t_c1932622b0d459 21-22
+tests/seeds/seed-tree.yaml
+  s_bf25257a817dfa::t_3773ffe72bb80c 18-26,33,37,51,62,66-74,78-98,102-130
+tests/seeds/topics/expression-simplification/java-boolean-algebra.md
+  s_bf25257a817dfa::t_9dae5a5b7a6780 5
+tests/seeds/topics/expression-simplification/java-case-let-extraction.md
+  s_bf25257a817dfa::t_ecf3f9904b8555 5
+tests/seeds/topics/expression-simplification/java-constant-folding.md
+  s_bf25257a817dfa::t_344d4860b0e90a 5
+tests/seeds/topics/expression-simplification/java-equation-inequality-system.md
+  s_bf25257a817dfa::t_566d3b0b99d454 5
+tests/seeds/topics/expression-simplification/java-equation-normal-form.md
+  s_bf25257a817dfa::t_df239ee1e6d0a5 5
+tests/seeds/topics/expression-simplification/java-expression-simplification.md
+  s_bf25257a817dfa::t_04fd41c1e01954 5
+tests/seeds/topics/expression-simplification/java-static.md
+  s_bf25257a817dfa::t_4ddbb525a20a52 5
+tests/seeds/topics/unified-canonical-form/java-associative-normal-form.md
+  s_bf25257a817dfa::t_6687cf40d18b8f 5
+tests/seeds/topics/unified-canonical-form/java-binary-case.md
+  s_bf25257a817dfa::t_ba00ea9e89ac65 4-5
+tests/seeds/topics/unified-canonical-form/java-constant-array.md
+  s_bf25257a817dfa::t_6f633b6d5fde0d 5-6
+tests/seeds/topics/unified-canonical-form/java-constant-quotient.md
+  s_bf25257a817dfa::t_f0e770457fd065 5-6
+tests/seeds/topics/unified-canonical-form/java-exception-payload.md
+  s_bf25257a817dfa::t_f71ae559a709e7 5-6
+tests/seeds/topics/unified-canonical-form/java-integer-partition.md
+  s_bf25257a817dfa::t_2bcdaffa8ba970 5-6
+tests/seeds/topics/unified-canonical-form/java-member-choice.md
+  s_bf25257a817dfa::t_37ceed079c0b07 5-6
+tests/seeds/topics/unified-canonical-form/java-number-selection.md
+  s_bf25257a817dfa::t_452bbc0f4b3f84 5-6
+tests/seeds/topics/unified-canonical-form/java-pure-fold-definitions.md
+  s_bf25257a817dfa::t_3f054724274d94 5-6
+tests/seeds/topics/unified-canonical-form/java-text-order.md
+  s_bf25257a817dfa::t_119d13ca82dca0 5-6
+tests/seeds/topics/unified-canonical-form/java-total-boolean-order.md
+  s_bf25257a817dfa::t_f17000b791e5b4 5-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2ea7cf127049138fd476239d01c68fde245c1aa4",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

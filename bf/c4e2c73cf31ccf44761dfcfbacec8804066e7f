@@ -1,0 +1,21 @@
+tests/seeds/README.md
+  s_bf25257a817dfa::t_09f8a3034ee4e5 19
+tests/seeds/seed-tree.yaml
+  s_bf25257a817dfa::t_f049f232bfbb22 1-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "bfc4e2c73cf31ccf44761dfcfbacec8804066e7f",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

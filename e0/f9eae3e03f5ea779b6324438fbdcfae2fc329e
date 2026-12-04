@@ -1,0 +1,36 @@
+design/README.md
+  s_bf25257a817dfa::t_bee5d03b0f0735 9
+design/reader/README.md
+  s_bf25257a817dfa::t_bee5d03b0f0735 3,9,21
+design/reader/open.command
+  s_bf25257a817dfa::t_bee5d03b0f0735 18-23
+design/reader/.gitignore
+  s_bf25257a817dfa::t_bee5d03b0f0735 2
+design/reader/content.mjs
+  s_bf25257a817dfa::t_a776a2594fd6e0 82,148-157,167
+  s_bf25257a817dfa::t_5b86885afaabda 13,166,168,187
+design/reader/reader.mjs
+  s_bf25257a817dfa::t_bee5d03b0f0735 1-3,10,18-19,29-39,41
+design/reader/reader.js
+  s_bf25257a817dfa::t_bee5d03b0f0735 141,144
+design/reader/test-pages.mjs
+  s_bf25257a817dfa::t_a0511e0bcbe3eb 81
+tests/practice/pine-chat/preprocessing/README.md
+  s_bf25257a817dfa::t_0c39f83004fd95 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e0f9eae3e03f5ea779b6324438fbdcfae2fc329e",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

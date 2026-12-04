@@ -1,0 +1,40 @@
+README.md
+  s_bf25257a817dfa::t_93401bd704d92c 20
+tests/seeds/seed-origins.yaml
+  s_bf25257a817dfa::t_93401bd704d92c 1,3,37,51,85,115,141,154,164,169,175,181,187,205,226,243,249,255,265,279,293,307,325,331,341,347,357,371,377,383,389,395,409,431,437,443,449,459,465,475,489,495,513,519,525,531,537,543,561,567,573,583,593,599,605,615,621,627,633,639,645
+usage/getting-started.md
+  s_bf25257a817dfa::t_93401bd704d92c 64,73,78
+tests/e2e/cli-diagnostics.mjs
+  s_bf25257a817dfa::t_93401bd704d92c 335
+tests/seeds/README.md
+  s_bf25257a817dfa::t_93401bd704d92c 21,29
+.gitattributes
+  s_bf25257a817dfa::t_93401bd704d92c 2
+tests/测控方法论.md
+  s_bf25257a817dfa::t_93401bd704d92c 25
+design/reader/content.mjs
+  s_bf25257a817dfa::t_93401bd704d92c 56
+tests/README.md
+  s_bf25257a817dfa::t_93401bd704d92c 23,25,29
+tests/regression/no-unit-tests.mjs
+  s_bf25257a817dfa::t_93401bd704d92c 11-12
+tests/e2e/harness/catalog.mjs
+  s_bf25257a817dfa::t_48ec35e1644d67 256,311
+  s_bf25257a817dfa::t_93401bd704d92c 65,67,75,125,244,249,255,257-260,281,312-313
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ab6e520a6acf6884260158a451f9c07fc6ad38ef",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

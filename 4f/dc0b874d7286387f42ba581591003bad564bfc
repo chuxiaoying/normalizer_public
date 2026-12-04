@@ -1,0 +1,41 @@
+tests/e2e/catalog.yaml
+  s_bf25257a817dfa::t_4eadc8520ff119 118-119,279-280,284-288
+tests/seeds/seed-manifest.yaml
+  s_bf25257a817dfa::t_656eae6c0f8d65 44,94
+tests/seeds/seed-plan.yaml
+  s_bf25257a817dfa::t_c9fd364199f62c 5-6,17,27,36
+tests/seeds/seed-tree.yaml
+  s_bf25257a817dfa::t_396a5c89dbc9bc 17-18,60-61,64-65,72-73,76-77
+tests/seeds/topics/expression-simplification/README.md
+  s_bf25257a817dfa::t_24882bc4930ddf 5
+tests/seeds/topics/expression-simplification/java-equation-inequality-system.md
+  s_bf25257a817dfa::t_47a114674f76be 1,5-7,89-212
+tests/seeds/topics/expression-simplification/java-expression-simplification.md
+  s_bf25257a817dfa::t_5af4bb7ac7684d 1,5-7,81-179
+tests/seeds/topics/expression-simplification/java-static.md
+  s_bf25257a817dfa::t_214676638fdcdc 1,5-7,102-230
+tests/seeds/topics/number-domain/java-division-zero.md
+  s_bf25257a817dfa::t_d7a3a5d7b2a062 54
+tests/seeds/topics/unified-canonical-form/README.md
+  s_bf25257a817dfa::t_41c27d1f086eb6 6-7
+tests/seeds/topics/unified-canonical-form/java-member-choice.md
+  s_bf25257a817dfa::t_7a43c6160a1878 5
+tests/seeds/topics/unified-canonical-form/java-pure-fold-definitions.md
+  s_bf25257a817dfa::t_32328233607374 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4fdc0b874d7286387f42ba581591003bad564bfc",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
