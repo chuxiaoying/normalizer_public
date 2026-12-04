@@ -265,6 +265,11 @@ pub enum Node {
         value: Box<Node>,
     },
 
+    #[serde(rename = "value.strict_scalar_equal")]
+    StrictScalarEqual {
+        left: Box<Node>,
+        right: Box<Node>,
+    },
     #[serde(rename = "value.text_equal")]
     TextEqual {
         left: Box<Node>,
@@ -983,6 +988,7 @@ pub fn expression_is_closed(node: &Node) -> bool {
         | Node::Gt { left, right }
         | Node::Lt { left, right }
         | Node::Eq { left, right }
+        | Node::StrictScalarEqual { left, right }
         | Node::TextEqual { left, right }
         | Node::TextConcat { left, right }
         | Node::ExactDecimalBinary { left, right, .. } => {

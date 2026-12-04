@@ -894,6 +894,25 @@ impl<'a> Engine<'a> {
                 let map = math::domains::composite::lifted_ordered_text_map(&acquired)?;
                 Ok(Value::Term(Ty::OrderedTextMap, map))
             }
+            Node::StrictScalarEqual { left, right } => {
+                let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                let (lhs, rhs) = (left.ty(), right.ty());
+                let scalar = |ty: &Ty| matches!(ty, Ty::Integer | Ty::Decimal | Ty::Text | Ty::Bool);
+                need(scalar(&lhs) && scalar(&rhs), "strict comparison requires scalar operands")?;
+                let (a, b) = (left.scalar()?, right.scalar()?);
+                let result = match (lhs, rhs) {
+                    (Ty::Integer | Ty::Decimal, Ty::Integer | Ty::Decimal) =>
+                        self.normalize_execution_value(math::domains::decimal::binary(
+                            math::domains::decimal::Operator::Eq, a, b,
+                        )),
+                    (Ty::Bool, Ty::Bool) => self.order_execution_comparison(BinOpKind::Eq, a, b),
+                    (Ty::Text, Ty::Text) => self.text_equality(a, b),
+                    _ => b::lit_bool(false),
+                };
+                Ok(Value::Term(Ty::Bool, result))
+            }
             Node::TextEqual { left, right } => {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
@@ -905,12 +924,7 @@ impl<'a> Engine<'a> {
                         && (right.ty() == Ty::Text || z.is_null()),
                     "source text comparison operands are text or null",
                 );
-                let equal = match (a.is_null(), z.is_null()) {
-                    (true, false) => self.text_null_condition(z, false),
-                    (false, true) => self.text_null_condition(a, false),
-                    _ => self.order_execution_comparison(BinOpKind::Eq, a, z),
-                };
-                Ok(Value::Term(Ty::Bool, equal))
+                Ok(Value::Term(Ty::Bool, self.text_equality(a, z)))
             }
             Node::TextConcat { left, right } => {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
@@ -2622,6 +2636,14 @@ impl Engine<'_> {
     }
     /// Reuse a resolved FIRST null test wherever native text tests it.
     /// The relation was already acquired; the test cannot move a read.
+    fn text_equality(&self, left: Expr, right: Expr) -> Expr {
+        match (left.is_null(), right.is_null()) {
+            (true, false) => self.text_null_condition(right, false),
+            (false, true) => self.text_null_condition(left, false),
+            _ => self.order_execution_comparison(BinOpKind::Eq, left, right),
+        }
+    }
+
     fn text_null_condition(&self, value: Expr, different: bool) -> Expr {
         self.compare_first_text_to_null(&value, different)
             .unwrap_or_else(|| {

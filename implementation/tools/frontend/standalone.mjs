@@ -406,6 +406,21 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     const type = scalarAt(declaration.type);
     if (type) return type;
     const checked = declaration.type && bindings?.getTypeAtLocation(declaration.type);
+    // A closed helper may expose unknown while all returning paths have a
+    // single scalar domain. The call and its body still execute in the kernel.
+    const terminal = declaration.body?.statements?.at(-1);
+    if ((checked?.flags & ts.TypeFlags.Unknown) && terminal && ts.isReturnStatement(terminal)) {
+      const domains = new Set();
+      const visit = node => {
+        if (ts.isReturnStatement(node)) domains.add(node.expression && scalarAt(node.expression));
+        else if (!ts.isFunctionLike(node)) ts.forEachChild(node, visit);
+      };
+      visit(declaration.body);
+      if (domains.size === 1) {
+        const [domain] = domains;
+        if (['number', 'bool', 'text', 'text?'].includes(domain)) return domain;
+      }
+    }
     if (checked?.isUnion() && checked.types.some(t => t.flags & ts.TypeFlags.Null)
         && checked.types.filter(t => !(t.flags & ts.TypeFlags.Null))
           .every(t => bindings.getSignaturesOfType(t, ts.SignatureKind.Call).length === 1)) return 'callable?';
@@ -1036,12 +1051,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         let chain = arm(cases.find(ts.isDefaultClause));
         for (const clause of cases.filter(ts.isCaseClause).reverse()) {
           const label = expressionFor(clause.expression);
-          const text = isTextDomain(selector.type) && isTextDomain(label.type);
-          if (!text && selector.type !== label.type) fail('switch label disagrees with its selector type');
-          const arms = {left: acquired, right: label.node};
-          const condition = selector.type === 'number'
-            ? internal('exact_decimal_binary', {operator: 'Eq', ...arms})
-            : internal(text ? 'value.text_equal' : 'eq', arms);
+          if (!['number', 'bool', 'text', 'text?'].includes(label.type))
+            fail('switch label needs a supported scalar type');
+          const condition = internal('value.strict_scalar_equal', {left: acquired, right: label.node});
           chain = [{op: 'branch', condition, yes: arm(clause), no: chain}];
         }
         steps.push(...chain);

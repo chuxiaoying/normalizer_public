@@ -317,3 +317,32 @@ test('local helper retains its own branch, message operand, and return in a sepa
   assert.deepEqual(branch.yes[0].payload, { op: 'var', name: invoked.params[1].name });
   assert.deepEqual(invoked.body.steps[1].value, { op: 'var', name: invoked.params[0].name });
 });
+
+test('a switch keeps the label call and its strict comparison on the reached branch', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    function label(stop: boolean): unknown {
+      if (stop) throw new Error("label");
+      return true;
+    }
+    export function run(key: string, stop: boolean): string {
+      switch (key) {
+        case "ready": return "ready";
+        case label(stop): return "matched";
+        default: return "other";
+      }
+    }
+  `);
+  const lowered = lowerModule(root, file + '#run');
+  const [selector, first] = bodyOf(lowered).steps;
+  assert.equal(selector.op, 'let');
+  assert.equal(first.op, 'branch');
+  const [later] = first.no;
+  assert.equal(later.condition.op, 'value.strict_scalar_equal');
+  assert.deepEqual(later.condition.left, {op: 'var', name: selector.name});
+  const call = later.condition.right;
+  assert.equal(call.op, 'invoke_arguments');
+  const [guard, result] = lowered.project.functions[call.function].body.steps;
+  assert.equal(guard.yes[0].op, 'throw');
+  assert.deepEqual(result.value, {op: 'const', type: 'bool', value: true});
+});
