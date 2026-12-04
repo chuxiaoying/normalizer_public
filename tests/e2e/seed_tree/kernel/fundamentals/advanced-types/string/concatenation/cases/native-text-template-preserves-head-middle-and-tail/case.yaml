@@ -1,0 +1,8 @@
+intent: "多段模板按源码顺序交替组合静态文本和插值，首尾及插值间的分隔符均属于结果 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  R: 'CASE WHEN enabled THEN "[true|ready]" ELSE "[false|ready]" END'

@@ -1,4 +1,4 @@
-intent: "接口限定 super 需要当前实例及继承声明；静态方法没有可用接收者，即使类实现该接口也不能执行。"
+intent: "接口限定 super 需要当前实例及继承声明；静态方法没有可用接收者，即使类实现该接口也不能执行 [ref:exp-04]。"
 entry: src/Billing.java#Billing.chargeClosed
 reject:
   kind: PREPROCESS_REQUIRED

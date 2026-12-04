@@ -1,4 +1,4 @@
-intent: "局部精确表达完整乘积后才执行一次显式舍入；不能提前对各因子单独舍入，也不能丢失负号。"
+intent: "局部精确表达完整乘积后才执行一次显式舍入；不能提前对各因子单独舍入，也不能丢失负号 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DecimalRound.java#DecimalRound.run, returns: number}

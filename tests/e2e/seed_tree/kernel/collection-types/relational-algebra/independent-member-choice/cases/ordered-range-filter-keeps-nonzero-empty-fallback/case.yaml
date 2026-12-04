@@ -1,9 +1,0 @@
-intent: "从有序范围取首值时，发生的关系不是入口数组读取，也不是计数；无命中时仍使用非零默认值。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
-  P:
-    parameters:
-      options: {position: 0, type: 'number[]'}
-      hi: {position: 1, type: number}
-  R: CHOOSE(options DEFAULT COALESCE(FIRST(i FROM range(2, hi) AS i WHERE i > 3 ORDER BY i), 6) AS member0 YIELD member0)

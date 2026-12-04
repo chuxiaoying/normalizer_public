@@ -1,0 +1,8 @@
+intent: "选择后与短数组比较依据对象身份；两种形状的元素内容不参与引用相等证明 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: bool}
+  P:
+    parameters:
+      shortSide: {position: 0, type: bool}
+  R: 'shortSide'

@@ -1,0 +1,12 @@
+intent: "空值合并只对缺失值使用后备文本；已存在的空字符串应原样返回 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P:
+    parameters:
+      value: {position: 0, type: "text?"}
+  R: |-
+    CASE
+      WHEN value == null THEN "fallback"
+      ELSE value
+    END

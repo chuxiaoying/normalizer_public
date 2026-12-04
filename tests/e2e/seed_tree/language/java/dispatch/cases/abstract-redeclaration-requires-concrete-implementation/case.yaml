@@ -1,4 +1,4 @@
-intent: "抽象重声明由实际具体类的方法满足后，应执行这一重写体，而不是回退到更上层的旧默认实现。"
+intent: "抽象重声明由实际具体类的方法满足后，应执行这一重写体，而不是回退到更上层的旧默认实现 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}

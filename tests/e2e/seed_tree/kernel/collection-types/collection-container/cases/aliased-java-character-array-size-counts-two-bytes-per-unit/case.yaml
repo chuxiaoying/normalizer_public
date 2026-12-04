@@ -1,0 +1,6 @@
+intent: "char 数组经别名读取的长度仍是原序列的码元数；字节数计算来自源码显式乘二，不是归一化对数组存储布局的推断 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FirstValue.java#FirstValue.firstRequired, returns: number}
+  P: {parameters: {values: {position: 0, type: 'number[]'}}}
+  R: '2 * LENGTH(values)'

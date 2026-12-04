@@ -1,4 +1,4 @@
-intent: "对同一精确整数的相反前测条件恒假，身体的递增永远不发生；返回的是原来取得的入参。"
+intent: "对同一精确整数的相反前测条件恒假，身体的递增永远不发生；返回的是原来取得的入参 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

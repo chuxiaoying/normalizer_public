@@ -1,4 +1,4 @@
-intent: "前缀常量在两条可空文本路径上都必须留在左侧；不能像精确加法那样交换显示出的 null 或非空值。"
+intent: "前缀常量在两条可空文本路径上都必须留在左侧；不能像精确加法那样交换显示出的 null 或非空值 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}

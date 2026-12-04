@@ -1,4 +1,4 @@
-intent: "修改无关局部数组不会改变入参序列的候选支持；只把确实读取的局部槽常量加入结果。"
+intent: "修改无关局部数组不会改变入参序列的候选支持；只把确实读取的局部槽常量加入结果 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}

@@ -1,2 +1,2 @@
-intent: "数组元素为 int 不要求累加槽为 int；经过三次有序累加后，起始精确小数仍保留在结果。"
+intent: "数组元素为 int 不要求累加槽为 int；经过三次有序累加后，起始精确小数仍保留在结果 [ref:exp-04]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "10.5"}

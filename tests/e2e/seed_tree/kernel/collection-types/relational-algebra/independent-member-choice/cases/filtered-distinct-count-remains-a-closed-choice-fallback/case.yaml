@@ -1,9 +1,0 @@
-intent: "去重计数统计的是满足筛选的实际投影值；它作为空候选后备时不能改成对原行或所有值计数。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
-  P:
-    parameters:
-      options: {position: 0, type: 'number[]'}
-      values: {position: 1, type: 'number[]'}
-  R: CHOOSE(options DEFAULT COUNT(DISTINCT value FROM values WHERE value > 0) AS member0 YIELD member0)

@@ -1,0 +1,15 @@
+runner: frontend-vo-production
+intent: "已确定为空字符串的左项仍是非空值，空值合并不得调用会读取时钟的后备函数；仅将空字符串写入页面 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#replaceNotice, returns: void}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/View.ts#state
+      fields: {caption: text}
+  S:
+    - write: {target: state.caption, value: '""'}
+  R: void

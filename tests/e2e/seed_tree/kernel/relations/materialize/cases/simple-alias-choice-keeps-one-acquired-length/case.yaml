@@ -1,4 +1,4 @@
-intent: "选择同一次关系取得的两个局部别名时，只观察该同一关系的基数，保留原筛选和单次取得。"
+intent: "选择同一次关系取得的两个局部别名时，只观察该同一关系的基数，保留原筛选和单次取得 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: number}

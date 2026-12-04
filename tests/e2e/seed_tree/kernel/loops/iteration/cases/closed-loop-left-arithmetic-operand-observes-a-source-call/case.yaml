@@ -1,2 +1,2 @@
-intent: "有限循环体算式的左项有闭合 helper 求值，正常路径中必须按实际操作数完成；不能把它按无条件常量步幅改写。"
+intent: "有限循环体算式的左项有闭合 helper 求值，正常路径中必须按实际操作数完成；不能把它按无条件常量步幅改写 [ref:exp-04]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "9"}

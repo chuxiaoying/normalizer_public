@@ -1,4 +1,4 @@
-intent: "维度写在变量名后的原生数组声明保留相同元素域和初始次序；不能把它解析成整数局部。"
+intent: "维度写在变量名后的原生数组声明保留相同元素域和初始次序；不能把它解析成整数局部 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

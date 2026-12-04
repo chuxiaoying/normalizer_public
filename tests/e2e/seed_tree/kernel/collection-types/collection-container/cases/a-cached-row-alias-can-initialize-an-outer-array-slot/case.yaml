@@ -1,4 +1,4 @@
-intent: "已经取得的行数组别名可作为外层数组的一个元素；仅在保留缓存行的路径外层长度增加。"
+intent: "已经取得的行数组别名可作为外层数组的一个元素；仅在保留缓存行的路径外层长度增加 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.sized, returns: number}

@@ -1,4 +1,4 @@
-intent: "负长度在分配时产生 NegativeArraySizeException；匹配捕获处理后，长度访问本身没有正常执行。"
+intent: "负长度在分配时产生 NegativeArraySizeException；匹配捕获处理后，长度访问本身没有正常执行 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry:

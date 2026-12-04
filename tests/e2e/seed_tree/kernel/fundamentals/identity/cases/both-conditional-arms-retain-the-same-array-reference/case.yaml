@@ -1,0 +1,8 @@
+intent: "两个条件臂都引用同一数组身份时可合并选择；别名不因为来源表达不同而成为另一块存储 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: bool}
+  P:
+    parameters:
+      first: {position: 0, type: bool}
+  R: 'true'

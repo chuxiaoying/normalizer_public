@@ -1,0 +1,7 @@
+intent: "允许精确小数舍入不等于定义了其宿主字符串拼接合同；直接拼接精确载体时，不能靠猜测显示格式产出结果 [ref:exp-02]。"
+entry: src/DecimalConcat.java#DecimalConcat.run
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "could not build a checked executable"

@@ -1,7 +1,0 @@
-intent: "常量文本拼接可以折叠为单个字面值，字符排列须遵循源码中的拼接顺序。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/total.ts#total, returns: text}
-  P:
-    parameters: {}
-  R: '"上海账单"'

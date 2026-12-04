@@ -1,0 +1,8 @@
+intent: "舍入的被处理值须为十进制数，但该要求不能替代访问器自身的返回类型校验 [ref:exp-02]。"
+entry: src/Quote.java#Quote.select
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Quote.java
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=Offer.read"

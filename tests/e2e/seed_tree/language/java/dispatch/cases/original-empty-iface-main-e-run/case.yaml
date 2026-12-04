@@ -1,4 +1,4 @@
-intent: "空标记接口不参与业务调用。按实际接收对象绑定源码方法后，返回值来自传入的参数。"
+intent: "空标记接口不参与业务调用。按实际接收对象绑定源码方法后，返回值来自传入的参数 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

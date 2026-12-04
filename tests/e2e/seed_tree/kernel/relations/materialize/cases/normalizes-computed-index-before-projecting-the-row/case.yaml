@@ -1,4 +1,4 @@
-intent: "计算所得的位置同时决定选中行和越界条件；字段投影与两侧边界检查都须使用偏移后的位置。"
+intent: "计算所得的位置同时决定选中行和越界条件；字段投影与两侧边界检查都须使用偏移后的位置 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }

@@ -1,4 +1,4 @@
-intent: "局部舍入扩展的位数合同限定为非负整数字面量；不能借用标准调用支持负位数而放宽此处语法。"
+intent: "局部舍入扩展的位数合同限定为非负整数字面量；不能借用标准调用支持负位数而放宽此处语法 [ref:exp-03]。"
 entry: src/DecimalRound.java#DecimalRound.run
 reject:
   fragments:

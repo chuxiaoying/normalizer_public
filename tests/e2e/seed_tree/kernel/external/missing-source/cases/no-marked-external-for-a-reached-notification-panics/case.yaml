@@ -1,0 +1,6 @@
+intent: "可达通知必须绑定到声明的外部端口或有源码的实现；目标无源码且缺少外部标记时应报告调用越界 [ref:exp-02]。"
+entry: src/handler.ts#handle
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - target=notices.notify

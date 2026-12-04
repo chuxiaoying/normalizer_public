@@ -1,4 +1,4 @@
-intent: "两个文本字面量交换顺序改变业务结果；不能为了和原例共用规范形而重新排序字符内容。"
+intent: "两个文本字面量交换顺序改变业务结果；不能为了和原例共用规范形而重新排序字符内容 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

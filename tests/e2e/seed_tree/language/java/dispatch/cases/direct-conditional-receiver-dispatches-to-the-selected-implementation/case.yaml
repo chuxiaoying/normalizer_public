@@ -1,4 +1,4 @@
-intent: "三元表达式直接作为接口调用接收者时，也必须先按条件选中已构造对象；接口声明不掩盖各自不同的源码实现。"
+intent: "三元表达式直接作为接口调用接收者时，也必须先按条件选中已构造对象；接口声明不掩盖各自不同的源码实现 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}

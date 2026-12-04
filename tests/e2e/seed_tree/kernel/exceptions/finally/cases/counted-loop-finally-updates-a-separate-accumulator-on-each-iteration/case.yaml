@@ -1,0 +1,9 @@
+intent: "每次已进入的迭代均执行 finally 并更新同一累加器；有界索引不允许把收尾仅执行一次或挪到循环外 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SmallLoop.java#SmallLoop.total
+    returns: number
+  P:
+    parameters: {}
+  R: "33"

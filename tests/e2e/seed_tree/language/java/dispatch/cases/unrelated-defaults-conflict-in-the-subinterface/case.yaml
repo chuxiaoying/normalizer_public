@@ -1,4 +1,4 @@
-intent: "继承冲突发生在子接口合并声明时；两个无关同签名默认体仍需明确裁决，不能延迟到一个任意实例调用。"
+intent: "继承冲突发生在子接口合并声明时；两个无关同签名默认体仍需明确裁决，不能延迟到一个任意实例调用 [ref:exp-03]。"
 entry: src/Billing.java#Billing.chargeClosed
 reject:
   fragments:

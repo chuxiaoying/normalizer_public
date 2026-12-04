@@ -1,2 +1,2 @@
-intent: "固定计数证明不能把含异常分支的循环体当作无控制转移；在已经进入的循环体真实抛出时，外围捕获应取得抛出前的状态。"
+intent: "固定计数证明不能把含异常分支的循环体当作无控制转移；在已经进入的循环体真实抛出时，外围捕获应取得抛出前的状态 [ref:exp-05]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "2"}

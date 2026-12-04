@@ -1,4 +1,4 @@
-intent: "回调的纯返回值只属于本次回调；调用方丢弃它时，入口保持 void，条件通知仍须保留。"
+intent: "回调的纯返回值只属于本次回调；调用方丢弃它时，入口保持 void，条件通知仍须保留 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

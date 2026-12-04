@@ -1,0 +1,12 @@
+intent: "交换精确整数加法的项不改变逐元素累加，只要每项仍依赖已取得的数组元素，且空数组回到零 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SmallLoop.java#SmallLoop.total
+    returns: number
+  P:
+    parameters:
+      items:
+        position: 0
+        type: number[]
+  R: COALESCE(SUM(SELECT value + 1 FROM items), 0)

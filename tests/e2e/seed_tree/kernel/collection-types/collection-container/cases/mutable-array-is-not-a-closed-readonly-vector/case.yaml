@@ -1,0 +1,16 @@
+intent: "原生可变数值数组在本入口只有长度被读取。空数组取十一，非空数组取七，保留入口序列来源 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/vector-case.ts#choose
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  R: |-
+    CASE
+      WHEN 0 == LENGTH(values) THEN 11
+      ELSE 7
+    END

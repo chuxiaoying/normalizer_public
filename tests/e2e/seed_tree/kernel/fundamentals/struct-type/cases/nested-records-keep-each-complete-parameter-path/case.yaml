@@ -1,0 +1,13 @@
+intent: "同一入口记录下的当前金额和历史金额须保留各自完整路径，二者的差不能按同名字段相消 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Price:
+      fields: {amount: number}
+    Quote:
+      fields: {current: Price, previous: Price}
+  entry: {function: src/Quote.ts#total, returns: number}
+  P:
+    parameters:
+      input: {position: 0, type: Quote}
+  R: input.current.amount - input.previous.amount

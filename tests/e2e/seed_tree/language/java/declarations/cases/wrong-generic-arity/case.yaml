@@ -1,0 +1,7 @@
+intent: "声明只有一个类型形参的泛型接口不能用两个类型实参实例化；错误参数元数应在调用之前拒绝 [ref:exp-03]。"
+entry: src/ArityDemo.java#ArityDemo.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-METHOD-SHAPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Calc.compute

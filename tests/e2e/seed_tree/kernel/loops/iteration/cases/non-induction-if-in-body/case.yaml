@@ -1,4 +1,4 @@
-intent: "循环体对局部标志的重复赋值可按发生域归并。正上界且开关为真时取一，其余输入取零。"
+intent: "循环体对局部标志的重复赋值可按发生域归并。正上界且开关为真时取一，其余输入取零 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry:

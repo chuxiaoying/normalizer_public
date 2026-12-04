@@ -1,4 +1,4 @@
-intent: "固定长度数组的三次迭代各累加同一入参，整体贡献为该值的三倍。"
+intent: "固定长度数组的三次迭代各累加同一入参，整体贡献为该值的三倍 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry:

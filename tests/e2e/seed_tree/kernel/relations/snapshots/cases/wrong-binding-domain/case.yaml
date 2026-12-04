@@ -1,7 +1,0 @@
-intent: "即使文本目标未初始化且不被返回，受影响行数仍要求整数回执槽，不能以返回常量为由放过错误绑定。"
-entry: src/WriteDemo.java#WriteDemo.run
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "could not build a checked executable"

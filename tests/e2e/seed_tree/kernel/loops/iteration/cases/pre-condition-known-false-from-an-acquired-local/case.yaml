@@ -1,4 +1,4 @@
-intent: "循环前由源码取得的局部值可直接证明前测恒假；不执行循环体，也不因一般 while 需要有界分析而虚构拒绝。"
+intent: "循环前由源码取得的局部值可直接证明前测恒假；不执行循环体，也不因一般 while 需要有界分析而虚构拒绝 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

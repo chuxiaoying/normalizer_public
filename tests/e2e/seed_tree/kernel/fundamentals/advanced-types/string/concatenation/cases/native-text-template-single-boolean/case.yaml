@@ -1,0 +1,8 @@
+intent: "仅含布尔插值的模板将两个真值分别表示为小写文本 true 和 false [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  R: 'CASE WHEN enabled THEN "true" ELSE "false" END'

@@ -1,4 +1,4 @@
-intent: "已知从零起到四前的常量循环可按四个真实索引执行；不能漏掉零轮值或把上界本身计入。"
+intent: "已知从零起到四前的常量循环可按四个真实索引执行；不能漏掉零轮值或把上界本身计入 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

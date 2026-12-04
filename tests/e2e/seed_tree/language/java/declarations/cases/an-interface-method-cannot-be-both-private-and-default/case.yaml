@@ -1,0 +1,7 @@
+intent: "default 实例体须满足接口的公开继承合同；不能标记 private 后仍让它替其他实例提供默认入口 [ref:exp-03]。"
+entry: src/Billing.java#Billing.charge
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Billing.java:2:"
+    - "[JAVA-DECLARATION-DEFAULT] expected a nonstatic public interface method"

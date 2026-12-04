@@ -1,4 +1,4 @@
-intent: "将数组长度保存到局部变量后，边界检查仍能证明对同一查询结果的读取安全。"
+intent: "将数组长度保存到局部变量后，边界检查仍能证明对同一查询结果的读取安全 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }

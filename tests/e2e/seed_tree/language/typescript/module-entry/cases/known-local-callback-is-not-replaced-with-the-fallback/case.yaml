@@ -1,6 +1,0 @@
-intent: "局部闭包已确定存在且返回数值时，可选调用应展开该闭包的计算，空值后备路径不可达。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/total.ts#total, returns: number}
-  P: {parameters: {value: {position: 0, type: number}}}
-  R: value + 3

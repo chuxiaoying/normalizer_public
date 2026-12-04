@@ -1,4 +1,4 @@
-intent: "只向本地槽写入闭包不会产生外部动作；缺少审计与实际派发时，入口没有可观察的调用效果。"
+intent: "只向本地槽写入闭包不会产生外部动作；缺少审计与实际派发时，入口没有可观察的调用效果 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,0 +1,8 @@
+intent: "即使推断出的局部变量随后被整数覆盖，初始化时调用的访问器仍须满足其整型返回声明 [ref:exp-02]。"
+entry: src/Quote.java#Quote.select
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Quote.java
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=Offer.read"

@@ -1,0 +1,12 @@
+intent: "将记录数组协变为 Object 数组视图不改变数组来源，长度应直接取自原记录数组 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Row:
+      fields:
+        itemId: number
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+  R: LENGTH(rows)

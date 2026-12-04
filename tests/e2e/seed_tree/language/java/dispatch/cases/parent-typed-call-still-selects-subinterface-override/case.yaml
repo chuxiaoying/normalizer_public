@@ -1,4 +1,4 @@
-intent: "以父接口声明的变量仍持有子接口实现对象；若有更具体默认体，应取它而非父接口默认业务值。"
+intent: "以父接口声明的变量仍持有子接口实现对象；若有更具体默认体，应取它而非父接口默认业务值 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}

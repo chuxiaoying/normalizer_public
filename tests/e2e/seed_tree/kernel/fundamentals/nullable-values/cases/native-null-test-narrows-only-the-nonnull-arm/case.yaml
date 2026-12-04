@@ -1,0 +1,12 @@
+intent: "可空文本在非空分支收窄为原文本，只有命中空值分支才替换为后备文本 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P:
+    parameters:
+      value: {position: 0, type: "text?"}
+  R: |-
+    CASE
+      WHEN value == null THEN "fallback"
+      ELSE value
+    END

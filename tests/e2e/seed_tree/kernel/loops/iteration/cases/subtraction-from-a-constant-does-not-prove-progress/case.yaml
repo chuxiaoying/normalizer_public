@@ -1,3 +1,3 @@
-intent: "常量减去计数器不是可交换的恒定步幅，两次更新在 0 和 2 间往返，不应生成有限结果。"
+intent: "常量减去计数器不是可交换的恒定步幅，两次更新在 0 和 2 间往返，不应生成有限结果 [ref:exp-03]。"
 entry: "src/SmallLoop.java#SmallLoop.total"
 reject: {"fragments": ["[NORM-LOOP]"]}

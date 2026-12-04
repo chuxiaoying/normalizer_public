@@ -1,4 +1,4 @@
-intent: "ON 引用的字段必须在已绑定的右侧行合同中存在；不能因为源表可能还有同名列就补齐投影未声明的成员。"
+intent: "ON 引用的字段必须在已绑定的右侧行合同中存在；不能因为源表可能还有同名列就补齐投影未声明的成员 [ref:exp-03]。"
 entry: src/JoinService.java#JoinService.openBillCount
 reject:
   fragments:

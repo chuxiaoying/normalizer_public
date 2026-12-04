@@ -1,4 +1,4 @@
-intent: "负下标访问已分配数组只在选定域产生越界终态；默认正常返回不表示该路径也成功。"
+intent: "负下标访问已分配数组只在选定域产生越界终态；默认正常返回不表示该路径也成功 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

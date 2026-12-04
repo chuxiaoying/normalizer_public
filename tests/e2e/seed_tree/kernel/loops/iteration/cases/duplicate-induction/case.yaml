@@ -1,8 +1,0 @@
-intent: "同一 for 初始化声明重复绑定局部名 i，Java 静态绑定失败。两个初值都不能作为进入执行阶段的计数依据。"
-entry: src/Demo.java#Demo.run
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/Demo.java
-  fragments:
-    - "[NORM-SOURCE-NAME]"
-    - i

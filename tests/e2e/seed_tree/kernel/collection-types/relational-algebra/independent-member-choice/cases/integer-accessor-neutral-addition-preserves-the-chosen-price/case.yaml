@@ -1,4 +1,4 @@
-intent: "记录访问器中的加零可按加法单位元消去，价格仍须来自原来选中的那条记录。"
+intent: "记录访问器中的加零可按加法单位元消去，价格仍须来自原来选中的那条记录 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   types:

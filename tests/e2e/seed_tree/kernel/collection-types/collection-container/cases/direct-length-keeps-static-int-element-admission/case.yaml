@@ -1,4 +1,4 @@
-intent: "即使后续只访问数组长度，元素必须先满足 Java 静态类型；不能把布尔元素忽略后返回常量长度。"
+intent: "即使后续只访问数组长度，元素必须先满足 Java 静态类型；不能把布尔元素忽略后返回常量长度 [ref:exp-04]。"
 entry: src/CanonicalArray.java#CanonicalArray.sized
 reject:
   fragments:

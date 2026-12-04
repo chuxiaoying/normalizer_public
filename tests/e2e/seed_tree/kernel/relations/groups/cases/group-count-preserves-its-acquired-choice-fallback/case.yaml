@@ -1,0 +1,21 @@
+intent: "按状态分组后的组数可用作空候选后备；不能拿原账单数或独立账户数替代组基数 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/GroupService.java#GroupService.statusGroupCount, returns: number}
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+  E:
+    bill: {kind: table, source: bill, columns: {status: text, account_id: number}}
+  R: |-
+    CHOOSE(options DEFAULT COALESCE(
+      SUM(
+        SELECT 1
+        FROM (
+          SELECT bill.status
+          FROM bill
+          GROUP BY bill.status
+        ) AS groups
+      ),
+      0
+    ) AS member0 YIELD member0)

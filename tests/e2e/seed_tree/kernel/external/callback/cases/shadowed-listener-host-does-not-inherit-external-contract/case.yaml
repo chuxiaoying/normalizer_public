@@ -1,7 +1,0 @@
-intent: "形参遮蔽了同名端口。对本地回调对象调用 toString 时，应报告所访问的宿主方法缺少源码。"
-entry: src/handler.ts#handle
-reject:
-  fragments:
-    - "[NORM-OUT-OF-SOURCE]"
-    - "Panic: not-support"
-    - toString

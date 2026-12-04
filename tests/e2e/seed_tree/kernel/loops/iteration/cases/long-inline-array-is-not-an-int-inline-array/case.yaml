@@ -1,2 +1,2 @@
-intent: "long 字面量数组属于已知实际元素类型，原生增强循环应按长整数元素顺序累加；不能套 int[] 的局部求和证明而丢失 32 位以上的整数。"
+intent: "long 字面量数组属于已知实际元素类型，原生增强循环应按长整数元素顺序累加；不能套 int[] 的局部求和证明而丢失 32 位以上的整数 [ref:exp-04]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "4294967299"}

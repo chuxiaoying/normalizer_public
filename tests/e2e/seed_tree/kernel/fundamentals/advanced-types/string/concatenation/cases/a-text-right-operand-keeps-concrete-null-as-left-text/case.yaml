@@ -1,4 +1,4 @@
-intent: "右侧文本使表达式成为有序拼接；左侧明确的 null 按 Java 文本显示合同成为文字，而不是空串。"
+intent: "右侧文本使表达式成为有序拼接；左侧明确的 null 按 Java 文本显示合同成为文字，而不是空串 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

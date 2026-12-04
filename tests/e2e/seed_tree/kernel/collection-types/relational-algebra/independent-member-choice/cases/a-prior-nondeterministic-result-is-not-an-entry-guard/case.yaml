@@ -1,4 +1,4 @@
-intent: "第二次任选取决于第一次实际取得的成员；守卫只能在其绑定作用域内判断，不能变成入口条件。"
+intent: "第二次任选取决于第一次实际取得的成员；守卫只能在其绑定作用域内判断，不能变成入口条件 [ref:exp-01]。"
 profile: kernel-node-choice-paths
 expected:
   schema: normalizer.pers/1

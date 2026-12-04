@@ -1,0 +1,16 @@
+intent: "金额标签采用原生数值插值。负整数的符号和正小数的小数点进入可见文本，货币前缀及空格保留 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: text
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN amount < 0 THEN "USD -2"
+      ELSE "USD 0.5"
+    END

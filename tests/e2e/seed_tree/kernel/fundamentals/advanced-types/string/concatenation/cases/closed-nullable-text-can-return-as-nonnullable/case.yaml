@@ -1,6 +1,0 @@
-intent: "局部声明允许空，不代表当下取得的文字可能为空；事实证明值存在时可以作为非空文本返回。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
-  P: {parameters: {}}
-  R: '"present"'

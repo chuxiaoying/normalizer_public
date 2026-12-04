@@ -1,0 +1,7 @@
+intent: "方法自己的泛型形参声明要求唯一名称；重复 T 即使方法未调用，也不能被消歧成一个合法作用域 [ref:exp-03]。"
+entry: src/Billing.java#Billing.charge
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Billing.java:4:"
+    - "duplicate type parameter"

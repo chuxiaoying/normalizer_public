@@ -1,0 +1,6 @@
+intent: "模板拼接保留 UTF-16 码元，分处字面文本和插值的代理项可以组成同一码点 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P: {parameters: {}}
+  R: '"𐀀"'

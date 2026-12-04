@@ -1,4 +1,4 @@
-intent: "国内外分支使用不同候选来源和后备；只能在各互斥实际域取得对应选择，不为共用结果将其合并。"
+intent: "国内外分支使用不同候选来源和后备；只能在各互斥实际域取得对应选择，不为共用结果将其合并 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}

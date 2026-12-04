@@ -1,4 +1,4 @@
-intent: "两种配送方式可以共享报价成员，但空源时的两份已取得费用独立；定形须保留真正使用的那一份。"
+intent: "两种配送方式可以共享报价成员，但空源时的两份已取得费用独立；定形须保留真正使用的那一份 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}

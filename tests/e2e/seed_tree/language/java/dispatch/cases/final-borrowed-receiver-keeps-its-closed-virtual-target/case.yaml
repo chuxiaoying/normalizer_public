@@ -1,4 +1,4 @@
-intent: "借入的 final 类身份在上转接口时不会失去唯一实现；方法对字段的读取仍来自原入口参数路径。"
+intent: "借入的 final 类身份在上转接口时不会失去唯一实现；方法对字段的读取仍来自原入口参数路径 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

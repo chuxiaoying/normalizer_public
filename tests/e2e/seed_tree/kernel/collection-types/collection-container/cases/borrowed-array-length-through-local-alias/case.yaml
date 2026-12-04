@@ -1,0 +1,12 @@
+intent: "局部别名保留入口数组的来源，通过别名读取长度只产生原数组的基数观察 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/FirstValue.java#FirstValue.firstRequired
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  R: LENGTH(values)

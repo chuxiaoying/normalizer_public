@@ -1,4 +1,4 @@
-intent: "显式规范构造器可以基于原实参计算后再初始化字段；访问器读取持久化的表达式而非直接转发原形参。"
+intent: "显式规范构造器可以基于原实参计算后再初始化字段；访问器读取持久化的表达式而非直接转发原形参 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

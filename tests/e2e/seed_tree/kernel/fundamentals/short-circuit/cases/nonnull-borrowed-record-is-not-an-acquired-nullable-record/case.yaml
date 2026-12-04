@@ -1,0 +1,16 @@
+intent: "非空记录和必有数值字段使两层空值后备都不可达，结果直接投影原字段 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      box:
+        position: 0
+        type: Box
+  types:
+    Box:
+      fields:
+        units: number
+  R: box.units

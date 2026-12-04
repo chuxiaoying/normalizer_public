@@ -1,0 +1,8 @@
+intent: "模板包含条件插值时，只有实际选中 null 的路径才输出其文本拼写，周围字面量在两条路径中均保留 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P:
+    parameters:
+      present: {position: 0, type: bool}
+  R: 'CASE WHEN present THEN "[on]" ELSE "[null]" END'

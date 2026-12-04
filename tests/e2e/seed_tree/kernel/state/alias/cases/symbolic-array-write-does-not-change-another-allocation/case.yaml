@@ -1,0 +1,10 @@
+intent: "长度和下标相同的两次分配仍产生独立数组。第一次数组的写入不影响第二次数组的零初值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Capacity.java#Capacity.checkedLength, returns: number}
+  P:
+    parameters:
+      length: {position: 0, type: number}
+      index: {position: 1, type: number}
+      value: {position: 2, type: number}
+  R: "0"

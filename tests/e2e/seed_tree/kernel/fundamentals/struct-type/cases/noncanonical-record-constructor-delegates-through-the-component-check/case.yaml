@@ -1,4 +1,4 @@
-intent: "非规范记录构造器先按输入选择委托实参，再经同一规范构造器加工分量；不能直接把委托值作为最终字段。"
+intent: "非规范记录构造器先按输入选择委托实参，再经同一规范构造器加工分量；不能直接把委托值作为最终字段 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

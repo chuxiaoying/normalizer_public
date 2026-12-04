@@ -1,4 +1,4 @@
-intent: "循环体在 i=1 把计数重置为零，导致头部的 i++ 无法证明退出；应拒绝而不是按固定三轮模拟。"
+intent: "循环体在 i=1 把计数重置为零，导致头部的 i++ 无法证明退出；应拒绝而不是按固定三轮模拟 [ref:exp-03]。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:

@@ -1,0 +1,20 @@
+intent: "可空记录与可空字段分别决定缺省。记录缺席时不读取成员，字段为空时取同一缺省值，包含零在内的现存数值按原值返回 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      box:
+        position: 0
+        type: Box?
+  types:
+    Box:
+      fields:
+        n: number?
+  R: |-
+    CASE
+      WHEN box != null AND null != box.n THEN box.n
+      ELSE 7
+    END

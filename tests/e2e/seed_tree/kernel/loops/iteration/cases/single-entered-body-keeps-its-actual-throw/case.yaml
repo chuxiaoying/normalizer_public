@@ -1,4 +1,4 @@
-intent: "命中前测时，循环首轮直接抛出声明的异常；只有未进循环的路径正常返回，不把抛出当成退出后的正常控制流。"
+intent: "命中前测时，循环首轮直接抛出声明的异常；只有未进循环的路径正常返回，不把抛出当成退出后的正常控制流 [ref:exp-05]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

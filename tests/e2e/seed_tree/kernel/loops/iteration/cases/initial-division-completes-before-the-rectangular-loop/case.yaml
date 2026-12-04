@@ -1,4 +1,4 @@
-intent: "进入矩形遍历前须先完成整数商初始化；零分母不进循环，正常路径保留精确商与完整矩形计数。"
+intent: "进入矩形遍历前须先完成整数商初始化；零分母不进循环，正常路径保留精确商与完整矩形计数 [ref:exp-05]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/NestedLoop.java#NestedLoop.count, returns: number}

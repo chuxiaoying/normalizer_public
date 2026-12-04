@@ -1,4 +1,4 @@
-intent: "入口参数与状态根同名时，任选的后备值仍分别引用参数和已取得的状态字段。"
+intent: "入口参数与状态根同名时，任选的后备值仍分别引用参数和已取得的状态字段 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

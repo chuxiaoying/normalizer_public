@@ -1,4 +1,4 @@
-intent: "只有条件路径执行 return 时，必须审查另一条继续路径；若其守卫可不变，不能宣称只需检查一次。"
+intent: "只有条件路径执行 return 时，必须审查另一条继续路径；若其守卫可不变，不能宣称只需检查一次 [ref:exp-01]。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   kind: PREPROCESS_REQUIRED

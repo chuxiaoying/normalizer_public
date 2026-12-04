@@ -1,8 +1,0 @@
-intent: "即使两块数组有相同内容也保持不同身份；选中一个并与其比较只能在该实际引用域成立。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: bool}
-  P:
-    parameters:
-      first: {position: 0, type: bool}
-  R: first

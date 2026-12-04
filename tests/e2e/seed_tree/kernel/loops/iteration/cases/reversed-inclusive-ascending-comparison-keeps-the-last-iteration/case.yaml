@@ -1,4 +1,4 @@
-intent: "把 i <= 3 反写为 3 >= i 仍包含相等端点；应执行索引 3 的最后一次累加，而不是改为半开范围。"
+intent: "把 i <= 3 反写为 3 >= i 仍包含相等端点；应执行索引 3 的最后一次累加，而不是改为半开范围 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

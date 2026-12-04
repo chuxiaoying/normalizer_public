@@ -1,0 +1,8 @@
+intent: "数组分配需要整数长度，但这个使用场景不能使访问器中从 Object 到 int 的非法返回通过源码检查 [ref:exp-02]。"
+entry: src/Quote.java#Quote.select
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Quote.java
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=Offer.read"

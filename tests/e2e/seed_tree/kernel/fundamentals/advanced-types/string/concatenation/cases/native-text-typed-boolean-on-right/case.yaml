@@ -1,0 +1,8 @@
+intent: "布尔值位于文本加法右侧时，其真值拼写构成结果的后缀 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  R: 'CASE WHEN enabled THEN "done:true" ELSE "done:false" END'

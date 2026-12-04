@@ -1,4 +1,4 @@
-intent: "两次任选即使共享成员来源，空源后备仍是每次独立定义的业务值；不能统一替换其中一项。"
+intent: "两次任选即使共享成员来源，空源后备仍是每次独立定义的业务值；不能统一替换其中一项 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

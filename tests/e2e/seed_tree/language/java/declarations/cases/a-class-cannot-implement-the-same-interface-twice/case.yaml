@@ -1,0 +1,7 @@
+intent: "同一直接接口不能在一个类的 implements 列表中重复；重复名不能按遍历顺序折叠成看似合法的类型声明 [ref:exp-03]。"
+entry: src/Billing.java#Billing.charge
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Billing.java:4:"
+    - "duplicate interface in class hierarchy"

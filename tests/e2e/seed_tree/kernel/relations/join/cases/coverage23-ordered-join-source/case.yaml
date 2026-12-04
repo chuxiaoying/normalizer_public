@@ -1,4 +1,4 @@
-intent: "按整数键排序左表不改变内连接的配对数。只观察计数时保留原连接条件和两表来源。"
+intent: "按整数键排序左表不改变内连接的配对数。只观察计数时保留原连接条件和两表来源 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

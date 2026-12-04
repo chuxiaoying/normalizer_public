@@ -1,4 +1,4 @@
-intent: "右侧预筛选可引用已从另一关系取得的储备阈值；合并连接时须保留该阈值的来源及右侧金额下界，不能只留下连接键。"
+intent: "右侧预筛选可引用已从另一关系取得的储备阈值；合并连接时须保留该阈值的来源及右侧金额下界，不能只留下连接键 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/JoinService.java#JoinService.openBillCount, returns: number}

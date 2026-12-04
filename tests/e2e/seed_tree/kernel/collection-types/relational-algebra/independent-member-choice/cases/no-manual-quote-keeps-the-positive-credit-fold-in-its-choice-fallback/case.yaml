@@ -1,4 +1,4 @@
-intent: "无人工报价时才使用正额信用聚合；人工路径采用独立后备，不把两者平均、合并或跨路径取得。"
+intent: "无人工报价时才使用正额信用聚合；人工路径采用独立后备，不把两者平均、合并或跨路径取得 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}

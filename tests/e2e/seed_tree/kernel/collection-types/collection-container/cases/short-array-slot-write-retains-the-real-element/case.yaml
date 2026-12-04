@@ -1,2 +1,2 @@
-intent: "short[] 仍是可写的一维源数组；常量窄化成功后，该次写入应改变被选择的元素而不改变其它槽。"
+intent: "short[] 仍是可写的一维源数组；常量窄化成功后，该次写入应改变被选择的元素而不改变其它槽 [ref:exp-01]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/CanonicalArray.java#CanonicalArray.digits", "returns": "number"}, "P": {"parameters": {}}, "R": "11"}

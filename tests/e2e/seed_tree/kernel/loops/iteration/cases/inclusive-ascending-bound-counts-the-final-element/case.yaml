@@ -1,4 +1,4 @@
-intent: "升序闭区间的相等端点仍进入循环体；先执行该项，再更新并退出，不套用排除端点的求和。"
+intent: "升序闭区间的相等端点仍进入循环体；先执行该项，再更新并退出，不套用排除端点的求和 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

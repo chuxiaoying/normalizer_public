@@ -1,0 +1,9 @@
+intent: "两个独立入口文本的不等比较可交换操作数以统一形式，同时须保留双方各自的参数位置和绑定 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: bool}
+  P:
+    parameters:
+      right: {position: 0, type: "text"}
+      left: {position: 1, type: "text"}
+  R: 'left != right'

@@ -1,4 +1,4 @@
-intent: "支配循环的提前返回已排除条件为真的全部路径；剩余路径一次都不进循环并保持原值。"
+intent: "支配循环的提前返回已排除条件为真的全部路径；剩余路径一次都不进循环并保持原值 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

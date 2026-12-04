@@ -1,4 +1,4 @@
-intent: "同一守卫内连续调用监听器两次，应产生两个依次发生的通知回执，两次均受同一条件约束。"
+intent: "同一守卫内连续调用监听器两次，应产生两个依次发生的通知回执，两次均受同一条件约束 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,9 +1,0 @@
-intent: "数组元素相同不等于引用相同；只有选中另一次分配、使引用不等比较成立时才返回数组元素，否则沿同一引用路径返回默认值。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/CanonicalArray.java#CanonicalArray.sized, returns: number}
-  P:
-    parameters:
-      independent: {position: 0, type: bool}
-      value: {position: 1, type: number}
-  R: 'CASE WHEN independent THEN value ELSE 5 END'

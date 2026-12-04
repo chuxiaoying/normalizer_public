@@ -1,0 +1,7 @@
+intent: "低代理项在高代理项之前时，文本拼接须保留两个未配对码元及其次序 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P:
+    parameters: {}
+  R: '"\uDC00\uD800"'

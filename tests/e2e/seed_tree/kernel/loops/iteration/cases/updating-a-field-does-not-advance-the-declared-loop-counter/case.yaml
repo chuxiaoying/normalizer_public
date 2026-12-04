@@ -1,4 +1,4 @@
-intent: "头部比较的是两个局部槽，更新私有对象字段不能推进任一槽；字段写入的存在不足以证明循环终止。"
+intent: "头部比较的是两个局部槽，更新私有对象字段不能推进任一槽；字段写入的存在不足以证明循环终止 [ref:exp-03]。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   kind: PREPROCESS_REQUIRED

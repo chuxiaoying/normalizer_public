@@ -1,4 +1,4 @@
-intent: "沿多层接口继承应按实际被调用签名找最具体默认体；中间接口提供的不同签名不影响末端覆盖关系。"
+intent: "沿多层接口继承应按实际被调用签名找最具体默认体；中间接口提供的不同签名不影响末端覆盖关系 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}

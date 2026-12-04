@@ -1,4 +1,4 @@
-intent: "经局部值证明前测为假，体内无源码调用并未到达；不得执行它或把未到达的调用当作分析拒绝。"
+intent: "经局部值证明前测为假，体内无源码调用并未到达；不得执行它或把未到达的调用当作分析拒绝 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

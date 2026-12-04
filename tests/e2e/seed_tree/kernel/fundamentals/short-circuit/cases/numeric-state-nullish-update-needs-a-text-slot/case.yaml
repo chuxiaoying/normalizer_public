@@ -1,0 +1,15 @@
+intent: "读取已有的非空数值状态时，空值合并赋值的写入分支不可达。入口正常完成且没有写动作 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters: {}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        count: number
+  R: void
