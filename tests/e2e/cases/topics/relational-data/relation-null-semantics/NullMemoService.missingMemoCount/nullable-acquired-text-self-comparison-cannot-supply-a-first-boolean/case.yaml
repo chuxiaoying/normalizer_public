@@ -1,0 +1,8 @@
+intent: "消息首行存在且备注为 NULL 时，标签查询里的备注自比较为 UNKNOWN。标签表有行时也不能把它作为 Java boolean 交付。"
+entry: src/Review.java#Review.read
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Review.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "ordered scalar first requires a projected value that cannot be SQL UNKNOWN"
