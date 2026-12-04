@@ -39,6 +39,7 @@
     return '#/' + path.split('/').map(encodeURIComponent).join('/') + (section ? '#' + encodeURIComponent(section) : '');
   }
 
+  $('chapters-tab').href = route(chapters[0].path);
   const seedHome = seeds[0].path;
   $('seeds-tab').href = route(seedHome);
 
@@ -58,10 +59,6 @@
     a.href = url;
     a.textContent = text;
     return a;
-  }
-
-  function shortTitle(page) {
-    return page.title.replace(/^Hello World\s*[:：]\s*/i, '');
   }
 
   function setOpen(row, open) {
@@ -260,7 +257,7 @@
       return;
     }
     if (!query) {
-      for (const page of chapters) item(nav, shortTitle(page), page.path, '', page.path === pagePath);
+      for (const page of chapters) item(nav, page.title, page.path, '', page.path === pagePath);
       return;
     }
     const results = [];
@@ -273,7 +270,7 @@
       }
       for (const page of pages) {
         if (page.group !== '测试用例' || !(page.title + ' ' + page.path + ' ' + page.intent).toLocaleLowerCase().includes(query)) continue;
-        results.push({title:shortTitle(page), path:page.path});
+        results.push({title:page.title, path:page.path});
       }
     } else {
       const entries = practiceView ? practiceEntries.map(({label, path}) => ({...byPath.get(path), title:label})) : chapters;
@@ -416,7 +413,7 @@
       const section = view === 'practice' && practiceSections.find(s => s.entries.some(entry => entry.path === path));
       group.textContent = section?.title || page?.group || '文档';
       breadcrumb.append(group);
-      document.title = (page ? shortTitle(page) : '未找到文档') + ' · Normalizer';
+      document.title = (page ? page.title : '未找到文档') + ' · Normalizer';
       if (page) {
         article.innerHTML = page.html;
         for (const table of article.querySelectorAll('table')) {
