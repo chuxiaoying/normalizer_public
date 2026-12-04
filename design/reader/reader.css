@@ -43,11 +43,31 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 .nav-group a { display: block; border-left: 2px solid transparent; border-radius: 0 4px 4px 0; padding: 5px 8px; font-size: 13px; line-height: 1.6; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 .nav-group a:hover, #sections a:hover { background: #e9ede4; color: var(--accent); }
 .nav-group a[aria-current] { border-left-color: var(--accent); background: #e0ece3; color: #07574d; font-weight: 650; }
-.nav-topic { margin: 1px 0 2px; }
-.nav-topic > summary { cursor: pointer; padding: 5px 8px; border-radius: 4px; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.6; }
-.nav-topic > summary a { display: inline-block; max-width: calc(100% - 20px); vertical-align: middle; padding: 2px 5px; }
-.nav-topic > summary:hover { background: #e9ede4; color: var(--accent); }
-.nav-topic-children { margin: 0 0 4px 14px; padding-left: 5px; border-left: 1px solid var(--line); }
+#sidebar { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+.side-tools { flex: none; }
+#documents { min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 3px 2px 24px; scrollbar-width: thin; }
+#tree-keys, #seed-position { font-size: 11px; color: var(--muted); }
+#tree-keys { display: block; margin-top: 4px; }
+#seed-steps { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+#seed-steps button { border: 0; border-radius: 3px; padding: 4px; background: transparent; color: var(--accent); font-size: 12px; }
+#seed-steps button:enabled:hover { text-decoration: underline; }
+#seed-steps button:disabled { color: var(--muted); opacity: .55; cursor: default; }
+#seed-position { font-variant-numeric: tabular-nums; }
+.seed-nav, .seed-nav ul { list-style: none; margin: 0; padding: 0; }
+.seed-nav ul { margin-inline-start: 9px; padding-inline-start: 7px; border-inline-start: 1px solid var(--line); }
+.seed-row { display: flex; align-items: stretch; border-radius: 4px; }
+.seed-row:hover { background: #e9ede4; }
+.seed-row a { flex: 1; min-width: 0; padding: 5px 4px; border: 0; }
+.seed-row a:hover, .seed-row a[aria-current] { background: transparent; }
+.seed-nav [aria-selected="true"] > .seed-row { background: #e0ece3; box-shadow: inset 2px 0 var(--accent); }
+.seed-nav li:focus-visible { outline: 0; }
+.seed-nav li:focus-visible > .seed-row { outline: 2px solid var(--accent); outline-offset: -2px; }
+.seed-nav [aria-expanded] > .seed-row a { font-weight: 650; }
+.seed-caret { flex: 0 0 20px; display: grid; place-items: center; }
+[aria-expanded] > .seed-row > .seed-caret { cursor: pointer; }
+[aria-expanded] > .seed-row > .seed-caret::before { content: ""; width: 5px; height: 5px; border: solid var(--muted); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+[aria-expanded="true"] > .seed-row > .seed-caret::before { transform: rotate(135deg); }
+.seed-nav + a { margin-top: 12px; border-top: 1px solid var(--line); }
 .no-results { margin: 0 6px; font-size: 13px; color: var(--muted); }
 .nav-group .case-match { margin-left: 12px; border-left-color: var(--line); font-family: var(--mono); font-size: 12px; color: var(--accent); }
 #main { min-width: 0; width: 100%; max-width: 1060px; margin-inline: auto; padding: 32px clamp(26px,3.7vw,68px) 72px; }
@@ -130,7 +150,7 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
   .mobile-only { display: inline-block; border: 1px solid #cdd3c8; background: var(--paper); border-radius: 4px; padding: 3px 8px; color: var(--ink); font-size: 13px; }
   .layout { display: block; }
   #sidebar { display: none; position: fixed; top: var(--header); bottom: 0; left: 0; width: min(82vw,310px); z-index: 7; }
-  body.menu-open #sidebar { display: block; }
+  body.menu-open #sidebar { display: flex; }
   body.menu-open { overflow: hidden; }
   body.menu-open #scrim { display: block; position: fixed; inset: var(--header) 0 0; background: rgb(24 44 67/.24); z-index: 6; }
   #main { padding: 22px 19px 55px; }

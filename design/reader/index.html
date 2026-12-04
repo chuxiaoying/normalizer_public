@@ -27,7 +27,11 @@
     <aside id="sidebar" aria-label="文档目录">
       <div class="side-tools">
         <div class="nav-head"><h2 id="nav-title">章节目录</h2><button class="mobile-only" type="button" id="menu-close">关闭</button></div>
+        <small id="tree-keys" hidden>↑ ↓ 切换节点　← → 收起或展开</small>
         <label class="search"><span class="magnifier" aria-hidden="true"></span><input type="search" id="filter" placeholder="查找章节" aria-label="查找章节"><kbd aria-hidden="true">/</kbd></label>
+        <nav id="seed-steps" aria-label="按种子顺序阅读" hidden>
+          <button type="button" id="prev-seed">上一颗</button><span id="seed-position"></span><button type="button" id="next-seed">下一颗</button>
+        </nav>
       </div>
       <nav id="documents" aria-labelledby="nav-title"></nav>
     </aside>

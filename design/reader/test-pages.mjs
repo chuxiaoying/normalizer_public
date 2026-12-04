@@ -48,7 +48,7 @@ export function attachTestPages(pages, seedTests, tree, codeBlock) {
 
   function renderNodes(nodes, directory, parents = [], parentId = null) {
     return Object.entries(nodes).map(([id, node]) => {
-      navigation.push({id, title:node.title, parentId});
+      navigation.push({id, title:node.title, parentId, hasSeed: Boolean(node.seed)});
       const folder = directory + '/' + id;
       const title = escape(node.title);
       const caption = '<p class="tree-scope">' + escape(node.scope) + '</p>';

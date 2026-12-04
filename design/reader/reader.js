@@ -11,7 +11,13 @@
     if (!children.has(node.parentId)) children.set(node.parentId, []);
     children.get(node.parentId).push(node);
   }
-  const expandedNodes = new Set();
+  const seeds = seedNodes.filter(node => node.hasSeed);
+  const treeRows = new Map();
+  const seedTree = document.createElement('ul');
+  seedTree.className = 'seed-nav';
+  seedTree.setAttribute('role', 'tree');
+  seedTree.setAttribute('aria-labelledby', 'nav-title');
+  seedTree.setAttribute('aria-describedby', 'tree-keys');
   const isSeedPage = path => path.startsWith('tests/seeds/');
   const $ = id => document.getElementById(id);
   const article = $('article');
@@ -51,10 +57,142 @@
     return page.title.replace(/^Hello World\s*[:：]\s*/i, '');
   }
 
+  function setOpen(row, open) {
+    row.item.setAttribute('aria-expanded', String(open));
+    row.group.hidden = !open;
+  }
+
+  function buildTree(container, parentId) {
+    for (const node of children.get(parentId) ?? []) {
+      const item = document.createElement('li');
+      item.setAttribute('role', 'treeitem');
+      item.setAttribute('aria-label', node.title);
+      item.dataset.node = node.id;
+      item.tabIndex = -1;
+      const line = document.createElement('div');
+      line.className = 'seed-row';
+      const caret = document.createElement('span');
+      caret.className = 'seed-caret';
+      caret.setAttribute('aria-hidden', 'true');
+      const label = link(node.title, route(tree, node.id));
+      label.tabIndex = -1;
+      line.append(caret, label);
+      item.append(line);
+      container.append(item);
+      const row = {node, item, line, label};
+      treeRows.set(node.id, row);
+      if (children.has(node.id)) {
+        const group = document.createElement('ul');
+        group.setAttribute('role', 'group');
+        row.group = group;
+        item.append(group);
+        buildTree(group, node.id);
+        setOpen(row, parentId === null);
+      }
+    }
+  }
+  buildTree(seedTree, null);
+
+  function selectedNode() {
+    return byPath.get(pagePath)?.seedNode ||
+      ((pagePath === tree || pagePath === expansions) && readLocation().section);
+  }
+
+  function showTreeRow(row) {
+    const panel = $('documents');
+    const bounds = panel.getBoundingClientRect();
+    const rect = row.line.getBoundingClientRect();
+    if (rect.top < bounds.top) panel.scrollTop += rect.top - bounds.top;
+    else if (rect.bottom > bounds.bottom) panel.scrollTop += rect.bottom - bounds.bottom;
+  }
+
+  function selectRow(row) {
+    row.item.focus({preventScroll: true});
+    const hash = route(tree, row.node.id);
+    if (location.hash !== hash) location.hash = hash;
+    else showTreeRow(row);
+  }
+
+  function toggleRow(row) {
+    const open = row.group.hidden;
+    if (!open && row.group.contains(treeRows.get(selectedNode())?.item)) selectRow(row);
+    setOpen(row, open);
+  }
+
+  seedTree.addEventListener('click', event => {
+    const line = event.target.closest('.seed-row');
+    if (!line) return;
+    const row = treeRows.get(line.parentElement.dataset.node);
+    if (event.target.closest('.seed-caret') && row.group) toggleRow(row);
+    else if (!event.target.closest('a')) row.label.click();
+    else if (!mobile.matches) row.item.focus({preventScroll: true});
+  });
+
+  seedTree.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const row = treeRows.get(event.target.closest('[data-node]')?.dataset.node);
+    if (!row) return;
+    const visible = [...treeRows.values()].filter(r => r.line.getClientRects().length);
+    const index = visible.indexOf(row);
+    let target;
+    switch (event.key) {
+      case 'ArrowDown': target = visible[index + 1]; break;
+      case 'ArrowUp': target = visible[index - 1]; break;
+      case 'Home': target = visible[0]; break;
+      case 'End': target = visible.at(-1); break;
+      case 'ArrowRight':
+        if (row.group?.hidden) setOpen(row, true);
+        else target = treeRows.get(children.get(row.node.id)?.[0].id);
+        break;
+      case 'ArrowLeft':
+        if (row.group && !row.group.hidden) toggleRow(row);
+        else target = treeRows.get(row.node.parentId);
+        break;
+      case 'Enter': case ' ': row.label.click(); break;
+      default: return;
+    }
+    event.preventDefault();
+    if (target) selectRow(target);
+  });
+
+  function syncTree(selected) {
+    const active = treeRows.get(selected);
+    for (let row = active; row?.node.parentId; ) {
+      row = treeRows.get(row.node.parentId);
+      setOpen(row, true);
+    }
+    const entry = active || treeRows.values().next().value;
+    for (const row of treeRows.values()) {
+      row.item.tabIndex = row === entry ? 0 : -1;
+      row.item.setAttribute('aria-selected', String(row === active));
+      if (row === active) row.label.setAttribute('aria-current', 'location');
+      else row.label.removeAttribute('aria-current');
+    }
+    if (active) showTreeRow(active);
+  }
+
+  function adjacentSeed(direction) {
+    let i = seedNodes.findIndex(node => node.id === selectedNode()) + direction;
+    while (i >= 0 && i < seedNodes.length) {
+      if (seedNodes[i].hasSeed) return seedNodes[i];
+      i += direction;
+    }
+  }
+
+  function stepSeed(direction) {
+    const node = adjacentSeed(direction);
+    if (!node) return;
+    filter.value = '';
+    setMenu(false);
+    location.hash = route(tree, node.id);
+  }
+  $('prev-seed').onclick = () => stepSeed(-1);
+  $('next-seed').onclick = () => stepSeed(1);
+
   function drawDocuments() {
     const query = filter.value.toLocaleLowerCase().trim();
     const nav = $('documents');
-    nav.replaceChildren();
+
     function group(label) {
       const section = document.createElement('section');
       section.className = 'nav-group';
@@ -66,8 +204,16 @@
     }
     const {section: anchor} = readLocation();
     const seedView = isSeedPage(pagePath);
-    const selected = byPath.get(pagePath)?.seedNode || ((pagePath === tree || pagePath === expansions) && anchor);
-    $('nav-title').textContent = seedView ? '种子分类' : '章节目录';
+    const selected = selectedNode();
+    $('nav-title').textContent = seedView ? '种子树' : '章节目录';
+    $('tree-keys').hidden = !seedView || !!query;
+    $('seed-steps').hidden = !seedView;
+    if (seedView) {
+      const index = seeds.findIndex(seed => seed.id === selected);
+      $('seed-position').textContent = index < 0 ? seeds.length + ' 颗种子' : (index + 1) + ' / ' + seeds.length;
+      $('prev-seed').disabled = !adjacentSeed(-1);
+      $('next-seed').disabled = !adjacentSeed(1);
+    }
     filter.placeholder = seedView ? '查找种子或用例' : '查找章节';
     filter.setAttribute('aria-label', filter.placeholder);
 
@@ -77,39 +223,21 @@
       container.append(a);
     }
 
-    function addNodes(container, parent) {
-      for (const node of children.get(parent) ?? []) {
-        if (!children.has(node.id)) {
-          item(container, node.title, tree, node.id, node.id === selected);
-          continue;
-        }
-        const branch = document.createElement('details');
-        branch.className = 'nav-topic';
-        const row = document.createElement('summary');
-        item(row, node.title, tree, node.id, node.id === selected);
-        const list = document.createElement('div');
-        list.className = 'nav-topic-children';
-        addNodes(list, node.id);
-        branch.append(row, list);
-        branch.open = expandedNodes.has(node.id) || !!branch.querySelector('[aria-current]');
-        row.addEventListener('click', event => {
-          if (event.target.closest('a')) return;
-          if (branch.open) expandedNodes.delete(node.id);
-          else expandedNodes.add(node.id);
-        });
-        container.append(branch);
+    nav.className = 'nav-group';
+    if (seedView && !query) {
+      if (seedTree.parentElement !== nav) {
+        nav.replaceChildren(seedTree);
+        if (byPath.has(expansions)) item(nav, '扩散用例索引', expansions);
       }
+      const indexLink = seedTree.nextElementSibling;
+      if (pagePath === expansions && !selected) indexLink?.setAttribute('aria-current', 'page');
+      else indexLink?.removeAttribute('aria-current');
+      syncTree(selected);
+      return;
     }
+    nav.replaceChildren();
     if (!query) {
-      nav.className = 'nav-group';
-      if (seedView) {
-        addNodes(nav, null);
-        if (byPath.has(expansions)) {
-          item(nav, '扩散用例索引', expansions, '', pagePath === expansions && !selected);
-        }
-      } else {
-        for (const page of chapters) item(nav, shortTitle(page), page.path, '', page.path === pagePath);
-      }
+      for (const page of chapters) item(nav, shortTitle(page), page.path, '', page.path === pagePath);
       return;
     }
     const results = [];
@@ -149,8 +277,13 @@
     $('menu-button').setAttribute('aria-expanded', String(active));
     $('scrim').hidden = !active;
     $('main').inert = active;
-    if (active) filter.focus();
-    else if (focusButton) $('menu-button').focus();
+    if (active) {
+      const entry = $('documents').querySelector('[role="treeitem"][tabindex="0"]');
+      if (entry) {
+        entry.focus({preventScroll: true});
+        showTreeRow(treeRows.get(entry.dataset.node));
+      } else filter.focus();
+    } else if (focusButton) $('menu-button').focus();
   }
 
   function setCurrentSection() {
@@ -249,6 +382,7 @@
   mobile.addEventListener('change', () => setMenu(false));
   filter.addEventListener('input', () => { resultLimit = 60; drawDocuments(); });
   $('documents').addEventListener('click', event => {
+    if (event.target.closest('a') && filter.value && isSeedPage(pagePath) && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) filter.value = '';
     if (event.target.closest('a') && mobile.matches) {
       setMenu(false);
       article.focus({preventScroll: true});
@@ -281,10 +415,11 @@
     if (event.key === '/' && !event.altKey && !event.ctrlKey && !event.metaKey &&
         !event.target.closest('input, textarea, [contenteditable="true"]')) {
       event.preventDefault();
-      if (mobile.matches) setMenu(true); else filter.focus();
+      if (mobile.matches) setMenu(true);
+      filter.focus();
     }
     if (event.key === 'Tab' && document.body.classList.contains('menu-open')) {
-      const focusables = Array.from($('sidebar').querySelectorAll('button, input, summary, a[href]'))
+      const focusables = Array.from($('sidebar').querySelectorAll('button:not(:disabled), input, [tabindex="0"], a[href]:not([tabindex="-1"])'))
         .filter(el => el.getClientRects().length);
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
