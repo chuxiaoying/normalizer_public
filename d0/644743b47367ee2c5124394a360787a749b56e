@@ -1,0 +1,25 @@
+tests/seeds/topics/expression-simplification/java-case-let-extraction.md
+  s_bf25257a817dfa::t_76292ab7d20a25 5-6
+tests/seeds/topics/expression-simplification/java-equation-inequality-system.md
+  s_bf25257a817dfa::t_169d755ca5a424 5-6
+tests/seeds/topics/expression-simplification/java-unknown-condition.md
+  s_bf25257a817dfa::t_caad90dd6edfc8 5-6
+tests/seeds/topics/unified-canonical-form/java-associative-normal-form.md
+  s_bf25257a817dfa::t_494cb866b20097 5-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d0644743b47367ee2c5124394a360787a749b56e",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
