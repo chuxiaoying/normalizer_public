@@ -726,7 +726,15 @@ impl Engine<'_> {
         }
         if enum_selector && ({ normalizer_feedback::expect_condition(!groups.iter().any(|group| {
             group.reference_labels.iter().any(|label| {
-                matches!(label, Node::Const(value) if value.value.is_null())
+                match label {
+                    Node::Const(_) => normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "coverage blind spot: c4771e051:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:729:55",
+                        None,
+                        None,
+                    ),
+                    _ => false,
+                }
             })
         }), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:751:29"); true }) {
             let null = self.source_reference_equality(selector.clone(), b::lit_null(), false)?;

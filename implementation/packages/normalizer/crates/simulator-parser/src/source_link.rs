@@ -723,7 +723,7 @@ impl Names<'_> {
                 {
                     annotation.name = "java.lang.Override".into();
                 }
-                "java.lang.Override" if types.contains("java") || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:741:67", None, None) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:741:107", None, None) }
+                "java.lang.Override" => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:741:107", None, None) }
                 _ => {}
             }
         }

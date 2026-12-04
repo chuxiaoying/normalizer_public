@@ -628,11 +628,12 @@ impl Engine<'_> {
                         if !matches!(origin, Origin::State { .. } | Origin::Parameter { .. }) {
                             return false;
                         }
-                        if { normalizer_feedback::expect_condition(!self.entry_context.dense_state_numbers, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:669:28"); true } {
-                            return owner == &source_owner;
-                        }
-                        let other_fixed_root = matches!(origin, Origin::State { path, .. } if path.is_empty());
-                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:673:25", None, None)
+                        normalizer_feedback::expect_condition(
+                            !self.entry_context.dense_state_numbers,
+                            true,
+                            "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:669:28",
+                        );
+                        owner == &source_owner
                     })
             })
             .collect::<BTreeSet<_>>();

@@ -893,7 +893,7 @@ fn resource_initializer_class(value: &E) -> Option<Option<&str>> {
             let yes = resource_initializer_class(then_expr)?;
             let no = resource_initializer_class(else_expr)?;
             match (yes, no) {
-                (Some(a), Some(b)) if a != b => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:944:49", None, None),
+                (Some(_), Some(_)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:944:49", None, None),
                 (yes, no) => Some(yes.or(no)),
             }
         }
@@ -3245,7 +3245,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
             elements,
         } if integral(element_type)
             || int_array_component(element_type)
-            || matches!(element_type, JavaType::Class(name) if ({ normalizer_feedback::expect_condition(name == "String", true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission.rs:3243:64"); true }) || name == "java.lang.String") =>
+            || matches!(element_type, JavaType::Class(name) if ({ normalizer_feedback::expect_condition(name == "String", true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission.rs:3243:64"); true })) =>
         {
             for element in elements {
                 expr(element, at, calls)?;

@@ -138,7 +138,7 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
         })
         .collect::<Option<Vec<_>>>()?;
     let statements = match constructor.body()? {
-        [S::SuperConstructor(args), rest @ ..] if args.is_empty() => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:145:70", None, None),
+        [S::SuperConstructor(_), ..] => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:145:70", None, None),
         statements => statements,
     };
     let mut fields = Vec::new();

@@ -354,11 +354,15 @@ fn closed_startup_body<'a>(
             let integers = left.is_integer() && right.is_integer();
             return match op {
                 Eq | Ne => {
-                    ({ normalizer_feedback::expect_condition(integers, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:379:21"); false })
-                        || matches!(
-                            (left, right),
-                            (Boolean, Boolean) | (Reference | Null, Null) | (Null, Reference)
-                        )
+                    normalizer_feedback::expect_condition(
+                        integers,
+                        false,
+                        "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:379:21",
+                    );
+                    matches!(
+                        (left, right),
+                        (Boolean, Boolean) | (Reference | Null, Null) | (Null, Reference)
+                    )
                 }
                 Lt | Le | Gt | Ge => integers,
                 _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:386:22", None, None),
@@ -938,7 +942,12 @@ impl SourceReceiver {
                     }).collect::<Vec<_>>();
                     if !self.certify_startup_static_call(
                         program, root, &initialized, target, method, &arguments,
-                    )? {
+                    ).unwrap_or_else(|_| normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "coverage blind spot: c4771e051:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:941:1",
+                        None,
+                        None,
+                    )) {
                         self.certify_setter(program, root, &initialized, target, method, &arguments)?;
                     }
                     continue;

@@ -1540,15 +1540,17 @@ impl<'a> Engine<'a> {
 
         // The declared input and its field path carry identity. The
         // structural record's content projection supplies no alias proof.
-        let mut root = value;
-        let mut fields = Vec::new();
-        while let Some((owner, field, _)) = math::domains::composite::field_projection(root) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1642:94", None, None) }
-        let root = math::domains::composite::input_name(root)
-            .ok_or_else(|| fail("record reference comparison requires an acquired input identity"))?;
-        let name = std::iter::once(root)
-            .chain(fields.into_iter().rev())
-            .collect::<Vec<_>>()
-            .join(".");
+        if math::domains::composite::field_projection(value).is_some() {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1642:94",
+                None,
+                None,
+            );
+        }
+        let name = math::domains::composite::input_name(value)
+            .ok_or_else(|| fail("record reference comparison requires an acquired input identity"))?
+            .to_owned();
         let declared = self
             .entry_context
             .source_parameter_domain(&name)

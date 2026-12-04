@@ -131,7 +131,7 @@ fn diagnose(raw: &str) -> Diagnostic {
     let mut lines = raw
         .trim()
         .lines()
-        .filter(|line| !line.trim().is_empty() && !line.trim_start().starts_with("[normalizer:"));
+        .filter(|line| !line.trim_start().starts_with("[normalizer:"));
     let first = lines.next().unwrap_or_default().trim_start();
     if let Some(payload) = first.strip_prefix("@normalizer-diagnostic ") {
         // A producer that claims the private protocol cannot fall through to

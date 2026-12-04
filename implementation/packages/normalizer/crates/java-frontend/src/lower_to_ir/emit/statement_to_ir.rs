@@ -1527,17 +1527,17 @@ impl Lowering<'_> {
                         let mut writes = body.iter().filter(|step| {
                             Self::assigns_slot(std::slice::from_ref(*step), header.counter)
                         });
-                        let exact_bound = match (writes.next(), writes.next()) {
-                            (Some(Action::Dispatch {
-                                selector: Node::UpdateIntegerLocal { name, delta, .. }, groups, ..
-                            }), None) if farthest.is_some() && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1596:64", None, None)
-                                && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1597:36", None, None) =>
-                            { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1598:29", None, None) }
-                            _ => false,
-                        };
-                        if { normalizer_feedback::expect_condition(!exact_bound, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1603:28"); true } {
-                            return self.refuse("NORM-LOOP", "a source write to the induction slot invalidates the finite iteration proof");
+                        if let (Some(Action::Dispatch { selector: Node::UpdateIntegerLocal { .. }, .. }), None) =
+                            (writes.next(), writes.next())
+                        {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "coverage blind spot: c4771e051:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1533:42",
+                                None,
+                                None,
+                            );
                         }
+                        return self.refuse("NORM-LOOP", "a source write to the induction slot invalidates the finite iteration proof");
                     }
                     let loop_action = if writes_counter || has_transfer {
                         // A body write or transfer can end each path at a
@@ -1578,7 +1578,12 @@ impl Lowering<'_> {
                             let (binding, close) = crate::admission::closed_resource_binding(self.program, r)?;
                             let setup = self.statements(
                                 std::slice::from_ref(r), &mut lexical, returns, key,
-                            )?.0;
+                            ).unwrap_or_else(|| normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "coverage blind spot: c4771e051:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1581:1",
+                                None,
+                                None,
+                            )).0;
                             (binding, close, setup)
                         };
                         let Domain::Object(layout) = lexical.get(binding).copied()? else {

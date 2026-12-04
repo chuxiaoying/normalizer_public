@@ -1197,7 +1197,12 @@ fn interval_to_constraints(subject: &Expr, interval: Interval) -> Vec<Expr> {
         match lower.value.compare(&upper.value) {
             std::cmp::Ordering::Greater => return vec![builder::lit_bool(false)],
             std::cmp::Ordering::Equal => {
-                return vec![if lower.inclusive && upper.inclusive {
+                return vec![if lower.inclusive {
+                    normalizer_feedback::expect_condition(
+                        upper.inclusive,
+                        true,
+                        "coverage blind spot: c4771e051:packages/normalizer/crates/math/src/normalize/boolean.rs:1200:51",
+                    );
                     builder::eq(subject.clone(), lower.value.expression())
                 } else {
                     builder::lit_bool(false)

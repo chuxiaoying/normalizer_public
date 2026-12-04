@@ -78,13 +78,18 @@ impl StaticConstants {
 }
 
 pub(super) fn is_int_constant_declaration(field: &JavaField) -> bool {
-    field.is_static()
-        && field.is_final()
-        && ({ normalizer_feedback::expect_condition(field.annotations().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:83:12"); true })
-        && matches!(
-            super::integral_source(field.java_type()),
-            Some(super::IntegralSource::Int)
-        )
+    if !field.is_static() || !field.is_final() {
+        return false;
+    }
+    normalizer_feedback::expect_condition(
+        field.annotations().is_empty(),
+        true,
+        "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:83:12",
+    );
+    matches!(
+        super::integral_source(field.java_type()),
+        Some(super::IntegralSource::Int)
+    )
 }
 
 pub(super) fn checked_int(expr: &E, prior: &BTreeMap<&str, i32>) -> Option<i32> {

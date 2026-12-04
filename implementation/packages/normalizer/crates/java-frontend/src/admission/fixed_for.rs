@@ -1115,7 +1115,6 @@ impl<'a> RepeatedLocalWrite<'a> {
                 let E::Ident(flag) = right.as_ref() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1163:58", None, None) };
                 flag
             }
-            E::BinOp { op: B::And, left, right } if test_must_hold(right) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1166:78", None, None) }
             _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1170:18", None, None),
         };
         if ({ normalizer_feedback::expect_condition(flag == target, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1172:12"); false }) || ({ normalizer_feedback::expect_condition(flag == counter, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1172:30"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1172:46", None, None) }

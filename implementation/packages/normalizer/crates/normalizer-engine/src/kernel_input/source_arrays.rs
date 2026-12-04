@@ -202,11 +202,6 @@ impl Engine<'_> {
                 Ok(reference)
             }
             Value::LocalIntArray(LocalIntArray::Selection { guard, yes, no }) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:210:82", None, None) }
-            Value::Sequence {
-                item: Ty::Integer,
-                name,
-                null,
-            } if self.entry_context.parameters.contains_key(&name) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:220:71", None, None) }
             _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:225:18", None, None),
         }
     }
