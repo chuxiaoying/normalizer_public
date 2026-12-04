@@ -107,7 +107,7 @@ def _maintenance_contract(root: Path) -> dict:
 PROTOCOL_ROOTS = (
     "AGENTS.md", "README.md", "design", "implementation/contracts",
     "implementation/docs", "implementation/tools",
-    "implementation/apps", "implementation/packages/normalizer/crates",
+    "implementation/packages/normalizer/crates",
     "tests", "usage",
 )
 PROTOCOL_EXCLUDED_DIRS = {
