@@ -1,0 +1,29 @@
+tests/tools/harness/fixtures.mjs
+  s_bf25257a817dfa::t_067e1156c2562b 3,10-11,45-58,61-66,82-87,171
+tests/README.md
+  s_bf25257a817dfa::t_067e1156c2562b 29,31
+tests/e2e/README.md
+  s_bf25257a817dfa::t_067e1156c2562b 11
+tests/e2e/seed_tree/kernel/fundamentals/nullable-values/cases/change-prefix/project/src/Main.java
+  s_bf25257a817dfa::t_838980911a6987 1-2
+tests/e2e/seed_tree/kernel/fundamentals/nullable-values/original/case.yaml
+  s_bf25257a817dfa::t_754992b69f5a79 17-18
+tests/e2e/seed_tree/kernel/fundamentals/nullable-values/original/project/src/Main.java
+  s_bf25257a817dfa::t_774c553b1e1304 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ae287cc70e9c2610fc2a8f6f047116f2631888a9",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
