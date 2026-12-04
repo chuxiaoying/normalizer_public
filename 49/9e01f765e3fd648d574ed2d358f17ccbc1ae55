@@ -1,0 +1,21 @@
+implementation/README.md
+  s_85b97adf1e602f::t_7a302971208e23 12
+implementation/contracts/kernel-release.md
+  s_85b97adf1e602f::t_7a302971208e23 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "499e01f765e3fd648d574ed2d358f17ccbc1ae55",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
