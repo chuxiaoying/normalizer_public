@@ -47,7 +47,3 @@ source: |
 
   class RiskUnavailable extends RuntimeException {}
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/RiskService.java#Beans.ENTRY.riskScore`。
-
-  [RiskService.java](project/src/RiskService.java)

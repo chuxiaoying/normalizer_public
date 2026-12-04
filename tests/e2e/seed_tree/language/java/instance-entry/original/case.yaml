@@ -23,7 +23,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/InstanceEntry.java#InstanceEntry.INSTANCE.add`。
-
-  [InstanceEntry.java](project/src/InstanceEntry.java)

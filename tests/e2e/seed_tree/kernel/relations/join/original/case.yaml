@@ -59,7 +59,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/JoinService.java#JoinService.openBillCount`。
-
-  [JoinService.java](project/src/JoinService.java)

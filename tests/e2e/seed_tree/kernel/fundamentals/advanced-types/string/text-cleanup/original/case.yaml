@@ -28,7 +28,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/LabelService.java#Beans.ENTRY.normalizeLabel`。
-
-  [LabelService.java](project/src/LabelService.java)

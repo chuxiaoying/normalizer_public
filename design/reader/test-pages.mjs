@@ -50,16 +50,8 @@ export function attachTestPages(pages, seedTests, seedNodes, codeBlock) {
     seed.seedNode = node.id;
     seed.html = seed.html.replace('</h1>', () => '</h1><p class="tree-scope">' + escape(node.scope) + '</p>');
     const input = analysisInput(primary, codeBlock);
-    for (const source of Object.keys(primary.input)) {
-      const route = (primary.directory + '/' + source).split('/').map(encodeURIComponent).join('/');
-      seed.html = seed.html.replaceAll('href="#/' + route + '"',
-        'href="#/' + seed.path + '#source-' + encodeURIComponent(source) + '"');
-    }
-    const entry = '<p>' + link(primary.file, '查看独立用例') + '</p><p class="test-path">' +
-      escape(primary.runner) + ' · <code>' + escape(primary.entry) + '</code></p>';
-    const files = '<details class="inline-case"><summary>查看实际分析输入</summary><section class="case-body"><p>' +
-      escape(primary.intent) + '</p>' + input + '</section></details>';
-    seed.html = seed.html.replace(/<h2 id="预期/, match => entry + files + match);
+    const entry = '<p class="test-path">入口 <code>' + escape(primary.entry) + '</code></p>';
+    seed.html = seed.html.replace(/<h2 id="预期/, match => entry + input + match);
     pages.push(detail(seed, node.id, primary, true, input, codeBlock));
 
     const groups = new Map();

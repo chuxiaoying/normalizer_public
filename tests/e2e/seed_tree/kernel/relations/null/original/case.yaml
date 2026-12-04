@@ -50,7 +50,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/NullMemoService.java#NullMemoService.firstRowHasNullMemo`。
-
-  [NullMemoService.java](project/src/NullMemoService.java)

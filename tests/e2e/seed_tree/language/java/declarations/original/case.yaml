@@ -16,7 +16,3 @@ source: |
       static native int return();
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/TicketCode.java#TicketCode.read`。
-
-  [TicketCode.java](project/src/TicketCode.java)

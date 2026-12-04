@@ -39,7 +39,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/QuotaService.java#QuotaService.INSTANCE.difference`。
-
-  [QuotaService.java](project/src/QuotaService.java)

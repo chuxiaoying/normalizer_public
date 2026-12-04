@@ -44,7 +44,3 @@ source: |
       void accept(int value);
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/NotifyService.java#Beans.ENTRY.send`。
-
-  [NotifyService.java](project/src/NotifyService.java)

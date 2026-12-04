@@ -26,7 +26,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/Caption.java#Caption.select`。
-
-  [Caption.java](project/src/Caption.java)

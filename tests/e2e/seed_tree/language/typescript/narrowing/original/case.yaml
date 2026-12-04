@@ -19,7 +19,3 @@ source: |
       return value;
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/value.ts#read`。
-
-  [value.ts](project/src/value.ts)

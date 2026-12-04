@@ -42,7 +42,3 @@ source: |
 
   class Probe { native int read(int value); }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed`。
-
-  [GuardWithProbe.java](project/src/GuardWithProbe.java)

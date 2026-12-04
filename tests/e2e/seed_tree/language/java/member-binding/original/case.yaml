@@ -21,7 +21,3 @@ source: |
       static int price() { return 99; }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/Catalog.java#Catalog.price`。
-
-  [Catalog.java](project/src/Catalog.java)

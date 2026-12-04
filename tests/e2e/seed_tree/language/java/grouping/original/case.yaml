@@ -21,7 +21,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/SignedGrouping.java#SignedGrouping.read`。
-
-  [SignedGrouping.java](project/src/SignedGrouping.java)

@@ -24,7 +24,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/Billing.java#Billing.charge`。
-
-  [Billing.java](project/src/Billing.java)

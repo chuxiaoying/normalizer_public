@@ -54,7 +54,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/OrderedMemo.java#OrderedMemo.atOffset`。
-
-  [OrderedMemo.java](project/src/OrderedMemo.java)

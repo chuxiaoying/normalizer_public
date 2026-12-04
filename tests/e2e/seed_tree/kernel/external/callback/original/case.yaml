@@ -39,7 +39,3 @@ source: |
       if (deliver) pending!()
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/handler.ts#handle`。
-
-  [handler.ts](project/src/handler.ts)

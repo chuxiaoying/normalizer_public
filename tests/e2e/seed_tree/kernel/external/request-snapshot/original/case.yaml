@@ -62,7 +62,3 @@ source: |
       static final Dispatch ENTRY = new Dispatch(new Broker());
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/Dispatch.java#Beans.ENTRY.send`。
-
-  [Dispatch.java](project/src/Dispatch.java)

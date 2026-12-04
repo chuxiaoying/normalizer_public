@@ -25,7 +25,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/NestedValues.java#NestedValues.total`。
-
-  [NestedValues.java](project/src/NestedValues.java)

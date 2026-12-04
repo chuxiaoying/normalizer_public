@@ -18,7 +18,3 @@ source: |
       static native String runtimeFormat(int value);
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/UnsupportedBoundary.java#UnsupportedBoundary.format`。
-
-  [UnsupportedBoundary.java](project/src/UnsupportedBoundary.java)

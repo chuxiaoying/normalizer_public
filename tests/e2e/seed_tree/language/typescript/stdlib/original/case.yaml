@@ -19,7 +19,3 @@ source: |
     return N.defaultIfBlank(N.trim(raw), fallback);
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/labels.ts#normalized`。
-
-  [labels.ts](project/src/labels.ts)

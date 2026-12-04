@@ -38,7 +38,3 @@ source: |
       int readScore(int accountId);
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady`。
-
-  [ReadinessService.java](project/src/ReadinessService.java)

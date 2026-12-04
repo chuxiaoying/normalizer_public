@@ -46,7 +46,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/CleanupService.java#CleanupService.removeClosed`。
-
-  [CleanupService.java](project/src/CleanupService.java)

@@ -80,7 +80,3 @@ source: |
 
   class RetryableScoreError extends RuntimeException {}
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/ScoreService.java#ScoreService.INSTANCE.fetchScore`。
-
-  [ScoreService.java](project/src/ScoreService.java)

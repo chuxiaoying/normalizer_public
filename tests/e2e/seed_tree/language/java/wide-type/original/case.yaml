@@ -21,7 +21,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/Entry.java#Entry.read`。
-
-  [Entry.java](project/src/Entry.java)

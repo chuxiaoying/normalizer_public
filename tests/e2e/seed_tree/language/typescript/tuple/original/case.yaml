@@ -35,7 +35,3 @@ source: |
       return error === undefined && result?.ok ? trace.length : 0
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/receipt.ts#traceCount`。
-
-  [receipt.ts](project/src/receipt.ts)

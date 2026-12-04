@@ -31,7 +31,3 @@ source: |
       static final Counter ENTRY = new Counter();
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/Counter.java#Beans.ENTRY.read`。
-
-  [Counter.java](project/src/Counter.java)

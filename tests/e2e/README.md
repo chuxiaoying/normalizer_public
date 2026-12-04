@@ -6,7 +6,7 @@
 
 [种子树](seed-tree.yaml)的节点 ID 逐级组成 `seed_tree/` 下的目录。枝干组织分类，叶子可留空作为待补位置。创建 `seed.yaml` 即落地一颗种子。文件只写 `intent` 和 `expand`，分别说明主例要证明的行为和变体方向。分类名称和范围由树提供。
 
-- `original/case.yaml` 是唯一主例，包含运行方式、入口、完整预期，以及原程序和预处理说明。执行器提交 `original/project/` 下的分析工程。
+- `original/case.yaml` 是唯一主例，包含运行方式、入口、完整预期，以及原程序和可选的预处理说明。执行器提交 `original/project/` 下的分析工程。
 - `cases/<用例名>/case.yaml` 是扩散用例。目录名用小写字母、数字和连字符，在本叶内唯一。每个变体记录自己的测试意图、入口和断言，完整分析工程放 `project/`。
 - `case.yaml` 的 `runner` 指定 Java 源码、独立 TypeScript 模块或前端场景，`entry` 保留完整定位符。定向运行时使用 `case.yaml` 的仓库相对路径。
 - [Java 分支扩散配置](seed_tree/language/java/expand.yaml)提供 Java 原生写法的变体方向。正式预期由各叶子中的具体用例定义。

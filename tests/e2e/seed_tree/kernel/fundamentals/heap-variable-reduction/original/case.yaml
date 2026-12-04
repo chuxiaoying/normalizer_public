@@ -29,7 +29,3 @@ source: |
       int read() { return root.next.value; }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/CycleState.java#Beans.ENTRY.read`。
-
-  [CycleState.java](project/src/CycleState.java)

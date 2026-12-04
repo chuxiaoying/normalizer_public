@@ -23,7 +23,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/Greeting.java#Greeting.label`。
-
-  [Greeting.java](project/src/Greeting.java)

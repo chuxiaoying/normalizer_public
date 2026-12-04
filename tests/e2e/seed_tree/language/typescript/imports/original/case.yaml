@@ -13,9 +13,5 @@ source: |
   import { plusOne } from "./helper.js";
   export function run(value: number): number { return plusOne(value); }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/main.ts#run`。
-
-  [helper.ts](project/src/helper.ts)
 
   [main.ts](project/src/main.ts)

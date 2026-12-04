@@ -56,7 +56,3 @@ source: |
       int fetch(int accountId) throws RemoteError;
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/FinallyService.java#FinallyService.INSTANCE.read`。
-
-  [FinallyService.java](project/src/FinallyService.java)

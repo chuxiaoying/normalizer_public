@@ -37,7 +37,3 @@ source: |
   interface Records { Packet lookup(int id); }
   class Packet { boolean approved; String label; }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/ExternalTypeDemo.java#Beans.ENTRY.label`。
-
-  [ExternalTypeDemo.java](project/src/ExternalTypeDemo.java)

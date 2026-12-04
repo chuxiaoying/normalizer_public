@@ -31,7 +31,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/Guarded.java#Guarded.read`。
-
-  [Guarded.java](project/src/Guarded.java)

@@ -65,7 +65,7 @@ function loadFixture(root, {directory: caseDirectory, primary}, inputs, parseYam
     assert.ok(primary && typeof fixture[field] === 'string' && fixture[field].trim(), file + ': invalid main case material ' + field);
     keys.push(field);
   }
-  if (primary) assert.ok(fixture.source && fixture.preprocessing, file + ': missing main case materials');
+  if (primary) assert.ok(fixture.source, file + ': missing original source');
   if (Object.hasOwn(fixture, 'profile') && cliCoverageModes.has(profile)) {
     const typed = ['cli-carrier-size-limit', 'cli-controlled-kernel-transport', 'cli-linked-module-budget', 'cli-ts-entry-symlink-non-ts', 'cli-scenario-bad-locator', 'cli-ts-linked-source-alias', 'cli-ts-linked-source-non-ts', 'cli-ts-linked-source-outside', 'cli-scenario-entry-symlink-non-ts'].includes(profile);
     const inputLanguage = typed ? 'typescript' : 'java';

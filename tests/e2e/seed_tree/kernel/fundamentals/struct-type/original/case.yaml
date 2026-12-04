@@ -63,7 +63,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/Calculator.java#Calculator.summarize`。
-
-  [Calculator.java](project/src/Calculator.java)

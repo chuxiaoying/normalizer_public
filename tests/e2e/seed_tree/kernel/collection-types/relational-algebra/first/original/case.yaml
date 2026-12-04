@@ -85,7 +85,3 @@ source: |
       int priority;
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/ArrearsService.java#ArrearsService.INSTANCE.firstPayableAmount`。
-
-  [ArrearsService.java](project/src/ArrearsService.java)

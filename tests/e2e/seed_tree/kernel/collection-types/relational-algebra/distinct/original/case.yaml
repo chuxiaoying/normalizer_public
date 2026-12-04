@@ -40,7 +40,3 @@ source: |
       long countAccounts();
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/BillReport.java#BillReport.countAccounts`。
-
-  [BillReport.java](project/src/BillReport.java)

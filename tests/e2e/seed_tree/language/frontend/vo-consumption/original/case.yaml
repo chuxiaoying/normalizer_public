@@ -35,7 +35,3 @@ source: |
   }
   </script>
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/OrderView.ts#cardUnits`。
-
-  [OrderView.ts](project/src/OrderView.ts)

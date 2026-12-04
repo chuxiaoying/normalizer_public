@@ -33,7 +33,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/Ledger.java#Beans.ENTRY.delta`。
-
-  [Ledger.java](project/src/Ledger.java)

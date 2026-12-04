@@ -64,7 +64,3 @@ source: |
       int amount;
   }
   ```
-preprocessing: |
-  本主例选取的正式入口是 `src/PositiveCount.java#PositiveCount.count`。
-
-  [PositiveCount.java](project/src/PositiveCount.java)
