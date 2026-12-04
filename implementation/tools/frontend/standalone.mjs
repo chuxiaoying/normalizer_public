@@ -408,8 +408,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     const checked = declaration.type && bindings?.getTypeAtLocation(declaration.type);
     // A closed helper may expose unknown while all returning paths have a
     // single scalar domain. The call and its body still execute in the kernel.
-    const terminal = declaration.body?.statements?.at(-1);
-    if ((checked?.flags & ts.TypeFlags.Unknown) && terminal && ts.isReturnStatement(terminal)) {
+    if ((checked?.flags & ts.TypeFlags.Unknown) && declaration.body
+        && !(declaration.flags & ts.NodeFlags.HasImplicitReturn)) {
       const domains = new Set();
       const visit = node => {
         if (ts.isReturnStatement(node)) {

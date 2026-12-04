@@ -1,0 +1,13 @@
+intent: "已取得的文本标签与布尔 false 严格比较后走默认项。标签缺失时，调用先抛出原异常。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P:
+    parameters:
+      available: {position: 0, type: bool}
+  R: '"default"'
+  throws:
+    - type: Error
+      payload: '"label missing"'
+      when: NOT (available)
