@@ -183,3 +183,9 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
   .shelves { gap: 12px; }
   .shelves a { font-size: 13px; }
 }
+
+@media (max-width: 380px) {
+  .masthead { padding-inline: 10px; gap: 8px; }
+  .shelves { gap: 10px; }
+  .identity { gap: 6px; font-size: 19px; }
+}

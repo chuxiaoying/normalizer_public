@@ -5,6 +5,7 @@ import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js/lib/common';
 import { seedDirectory } from '../../tests/e2e/harness/catalog.mjs';
 import { loadSeedTests } from './test-data.mjs';
+import { practiceSections } from './practice.mjs';
 import { attachTestPages } from './test-pages.mjs';
 
 const md = new MarkdownIt({ html: false });
@@ -133,6 +134,7 @@ async function readDocument(root, path) {
 export async function loadContent(repoRoot) {
   const root = await realpath(resolve(repoRoot));
   const browse = [...await browseFiles(root, 'design'), ...await browseFiles(root, seedDirectory)];
+  for (const section of practiceSections) browse.push(...section.entries.map(entry => entry.path));
   const browsePaths = new Set(browse);
   let seedTests;
   let catalogError;
@@ -189,12 +191,12 @@ export async function loadContent(repoRoot) {
   });
   if (seedTests) {
     const tree = YAML.parse(pages.get(seedDirectory + '/seed-tree.yaml').content);
-    return attachTestPages(documents, seedTests, tree, codeBlock);
+    return { ...attachTestPages(documents, seedTests, tree, codeBlock), practiceSections };
   }
 
   const notice = '<p class="seed-test-jump" role="status">关联测试暂不可用。' + escape(catalogError) + '</p>';
   for (const page of documents.filter(page => page.path.startsWith(seedDirectory + '/'))) {
     page.html = page.html.replace('</h1>', () => '</h1>' + notice);
   }
-  return { pages: documents };
+  return { pages: documents, practiceSections };
 }

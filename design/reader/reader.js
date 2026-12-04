@@ -2,10 +2,12 @@
   const home = 'design/README.md';
   const tree = 'tests/seeds/seed-tree.yaml';
   const expansions = 'tests/seeds/expanded-cases';
-  const { pages, aliases = {} } = JSON.parse(document.getElementById('reader-data').textContent);
+  const { pages, practiceSections, aliases = {} } = JSON.parse(document.getElementById('reader-data').textContent);
   const byPath = new Map(pages.map(page => [page.path, page]));
   const chapters = pages.filter(p => p.path.startsWith('design/chapters/')).sort((a,b) => a.path.localeCompare(b.path));
   const seedNodes = byPath.get(tree)?.navigation ?? [];
+  const practiceHome = practiceSections[0].entries[0].path;
+  const practiceEntries = practiceSections.flatMap(section => section.entries);
   const children = new Map();
   for (const node of seedNodes) {
     if (!children.has(node.parentId)) children.set(node.parentId, []);
@@ -19,6 +21,11 @@
   seedTree.setAttribute('aria-labelledby', 'nav-title');
   seedTree.setAttribute('aria-describedby', 'tree-keys');
   const isSeedPage = path => path.startsWith('tests/seeds/');
+  function shelf(path) {
+    if (isSeedPage(path)) return 'seeds';
+    return path.startsWith('tests/practice/') ? 'practice' : 'chapters';
+  }
+
   const $ = id => document.getElementById(id);
   const article = $('article');
   const filter = $('filter');
@@ -204,8 +211,9 @@
     }
     const {section: anchor} = readLocation();
     const seedView = isSeedPage(pagePath);
+    const practiceView = shelf(pagePath) === 'practice';
     const selected = selectedNode();
-    $('nav-title').textContent = seedView ? '种子树' : '章节目录';
+    $('nav-title').textContent = seedView ? '种子树' : practiceView ? '松果实战' : '章节目录';
     $('tree-keys').hidden = !seedView || !!query;
     $('seed-steps').hidden = !seedView;
     if (seedView) {
@@ -214,7 +222,7 @@
       $('prev-seed').disabled = !adjacentSeed(-1);
       $('next-seed').disabled = !adjacentSeed(1);
     }
-    filter.placeholder = seedView ? '查找种子或用例' : '查找章节';
+    filter.placeholder = seedView ? '查找种子或用例' : practiceView ? '查找实战材料' : '查找章节';
     filter.setAttribute('aria-label', filter.placeholder);
 
     function item(container, title, path, section, current) {
@@ -236,6 +244,13 @@
       return;
     }
     nav.replaceChildren();
+    if (!query && practiceView) {
+      for (const section of practiceSections) {
+        const container = group(section.title);
+        for (const {label, path} of section.entries) item(container, label, path, '', pagePath === path);
+      }
+      return;
+    }
     if (!query) {
       for (const page of chapters) item(nav, shortTitle(page), page.path, '', page.path === pagePath);
       return;
@@ -250,7 +265,8 @@
         results.push({title:shortTitle(page), path:page.path});
       }
     } else {
-      for (const page of chapters) {
+      const entries = practiceView ? practiceEntries.map(({label, path}) => ({...byPath.get(path), title:label})) : chapters;
+      for (const page of entries) {
         if ((page.title + page.path).toLocaleLowerCase().includes(query)) results.push(page);
         for (const h of page.headings) {
           if (h.text.toLocaleLowerCase().includes(query)) results.push({title:page.title + ' · ' + h.text, path:page.path, section:h.id});
@@ -330,7 +346,7 @@
   function render() {
     const {path, section} = readLocation();
     const page = byPath.get(path);
-    if (!pagePath || isSeedPage(path) !== isSeedPage(pagePath)) {
+    if (!pagePath || shelf(path) !== shelf(pagePath)) {
       filter.value = '';
       resultLimit = 60;
     }
@@ -340,14 +356,17 @@
     if (changed) {
       setMenu(false);
       const breadcrumb = $('breadcrumb');
-      const seedView = isSeedPage(path);
-      for (const [id, active] of [['seeds-tab', seedView], ['chapters-tab', !seedView]]) {
-        if (active) $(id).setAttribute('aria-current', 'true');
-        else $(id).removeAttribute('aria-current');
+      const view = shelf(path);
+      for (const tab of document.querySelectorAll('.shelves a')) {
+        if (tab.id === view + '-tab') tab.setAttribute('aria-current', 'true');
+        else tab.removeAttribute('aria-current');
       }
-      breadcrumb.replaceChildren(seedView ? link('种子树', route(tree, page?.seedNode)) : link('设计九章', route(home, '设计章节')));
+      const rootLink = view === 'seeds' ? link('种子树', route(tree, page?.seedNode)) :
+        view === 'practice' ? link('松果实战', route(practiceHome)) : link('设计九章', route(home, '设计章节'));
+      breadcrumb.replaceChildren(rootLink);
       const group = document.createElement('span');
-      group.textContent = page?.group || '文档';
+      const section = view === 'practice' && practiceSections.find(s => s.entries.some(entry => entry.path === path));
+      group.textContent = section?.title || page?.group || '文档';
       breadcrumb.append(group);
       document.title = (page ? shortTitle(page) : '未找到文档') + ' · Normalizer';
       if (page) {
