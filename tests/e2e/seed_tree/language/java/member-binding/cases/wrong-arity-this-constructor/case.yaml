@@ -1,0 +1,7 @@
+intent: "同类构造委托须能按实参数量绑定到构造器，找不到匹配声明时应报告未绑定调用 [ref:exp-02]。"
+entry: src/CalcDemo.java#CalcDemo.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-UNBOUND-CALL]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "unresolved same-class constructor"

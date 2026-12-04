@@ -1,4 +1,4 @@
-intent: "映射扩展赋值按显式目标绑定。作用域中新声明但未读取的变量不会接管原映射的再次赋值。"
+intent: "映射扩展赋值按显式目标绑定。作用域中新声明但未读取的变量不会接管原映射的再次赋值 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

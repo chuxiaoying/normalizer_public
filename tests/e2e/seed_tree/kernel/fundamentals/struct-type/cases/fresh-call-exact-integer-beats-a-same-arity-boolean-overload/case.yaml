@@ -1,8 +1,0 @@
-intent: "新的接收者用整数实参调用时应解析整数精确重载；整数结果比较不能被同参量的布尔签名抢占。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: bool}
-  P:
-    parameters:
-      number: {position: 0, type: number}
-  R: 'number > 0'

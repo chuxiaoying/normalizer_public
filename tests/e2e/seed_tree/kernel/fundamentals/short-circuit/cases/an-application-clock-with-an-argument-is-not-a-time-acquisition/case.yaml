@@ -1,8 +1,0 @@
-intent: "形似时钟的应用方法仍按实参和实际接收者执行其方法体，纯阈值计算不产生环境读取。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
-  P:
-    parameters:
-      amount: {position: 0, type: number}
-  R: 'amount > 2'

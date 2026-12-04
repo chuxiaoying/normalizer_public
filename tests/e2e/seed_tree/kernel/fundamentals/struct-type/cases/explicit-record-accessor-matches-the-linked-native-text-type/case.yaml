@@ -1,4 +1,4 @@
-intent: "显式访问器的源码返回类型按真实类型绑定判等；全限定 java.lang.String 与分量的 String 是同一类型，仍要执行文本拼接。"
+intent: "显式访问器的源码返回类型按真实类型绑定判等；全限定 java.lang.String 与分量的 String 是同一类型，仍要执行文本拼接 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: text}

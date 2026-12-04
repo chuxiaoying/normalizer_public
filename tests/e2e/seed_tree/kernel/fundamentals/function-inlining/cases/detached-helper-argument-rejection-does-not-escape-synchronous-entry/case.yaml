@@ -1,0 +1,8 @@
+runner: frontend-vo-production
+intent: "未等待的本地异步调用中，实参求值先抛出就不会发起端口调用；其 Promise 拒绝不冒充外层同步入口的抛出 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ArrearsPage.ts#onLoad, returns: void}
+  P:
+    parameters: {}
+  R: void

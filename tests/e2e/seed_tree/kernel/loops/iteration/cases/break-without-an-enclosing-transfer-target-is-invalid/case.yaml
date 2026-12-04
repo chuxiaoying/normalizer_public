@@ -1,0 +1,8 @@
+intent: "无标签 break 必须绑定到词法上包围它的可跳出结构。条件语句里的孤立 break 在静态检查时已非法 [ref:exp-02]。"
+entry: src/SwitchMode.java#SwitchMode.classify
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/SwitchMode.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - break

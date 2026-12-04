@@ -1,0 +1,17 @@
+intent: "省略 this 不改变已绑定的状态字段身份；读取长度仍观察该相同数组根，不把源码上的局部名称当成 P [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/StateList.java#Beans.ENTRY.update
+    returns: number
+  P:
+    parameters:
+      next:
+        position: 0
+        type: number
+  E:
+    values:
+      kind: state
+      source: src/StateList.java#Beans.ENTRY.values
+      type: number[]
+  R: LENGTH(values)

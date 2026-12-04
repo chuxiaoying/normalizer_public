@@ -1,4 +1,4 @@
-intent: "早返回与继续路径交付同一值时，路径选择对结果不可观察，返回式可消去守卫。"
+intent: "早返回与继续路径交付同一值时，路径选择对结果不可观察，返回式可消去守卫 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

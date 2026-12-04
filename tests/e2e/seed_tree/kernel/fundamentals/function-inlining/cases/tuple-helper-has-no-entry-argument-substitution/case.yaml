@@ -1,0 +1,2 @@
+intent: "零参助手依然取得真实回执；未被助手使用的入口形参不因局部运行过程归约而从 P 消失 [ref:exp-01]。"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/receipt.ts#traceCount", "returns": "number"}, "P": {"parameters": {"failed": {"position": 0, "type": "bool"}, "detailed": {"position": 1, "type": "bool"}}}, "R": "2"}

@@ -1,0 +1,7 @@
+intent: "可空文本入口显式返回 null 属于正常完成，结果公式须保留这个空值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: "text?"}
+  P:
+    parameters: {}
+  R: 'null'

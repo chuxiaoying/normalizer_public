@@ -1,4 +1,4 @@
-intent: "加法交换得到的同值底式可合并系数，净系数为一时只保留一份底式。"
+intent: "加法交换得到的同值底式可合并系数，净系数为一时只保留一份底式 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

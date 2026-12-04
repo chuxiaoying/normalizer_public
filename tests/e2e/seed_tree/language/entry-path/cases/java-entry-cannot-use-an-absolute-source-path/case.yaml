@@ -1,0 +1,6 @@
+intent: "入口源文件以项目为根定位；机器上的绝对路径不能作为可复用的 Java 入口标识 [ref:exp-01]。"
+entry: '/src/InstanceEntry.java#InstanceEntry.INSTANCE.add'
+reject:
+  fragments:
+    - '[NORM-ENTRY]'
+    - 'expected a project-relative .java file'

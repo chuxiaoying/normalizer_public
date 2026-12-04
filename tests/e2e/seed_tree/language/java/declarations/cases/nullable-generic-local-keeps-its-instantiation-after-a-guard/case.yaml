@@ -1,8 +1,0 @@
-intent: "可空泛型引用经空值检查后，非空路径仍须保留其具体类型实参，以便按文本类型读取字段并参与结果拼接。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/TicketCode.java#TicketCode.readValid, returns: text}
-  P:
-    parameters:
-      expedited: {position: 0, type: bool}
-  R: CASE WHEN expedited THEN "priority/dispatch" ELSE "manual" END

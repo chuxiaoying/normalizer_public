@@ -1,0 +1,13 @@
+intent: "以声明接口限定的静态方法应执行已绑定的源码体；即使时钟读数未进入返回式，也要保留一次运行时取得 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  R: 'value + 2'

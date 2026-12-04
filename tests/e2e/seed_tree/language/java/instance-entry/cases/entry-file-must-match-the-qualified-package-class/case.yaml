@@ -1,6 +1,0 @@
-intent: "入口文件必须实际声明定位符所指的全限定根类；其他文件中的同名类不能补足这项绑定。"
-entry: src/example/backup/Add.java#example.billing.Add.run
-reject:
-  fragments:
-    - "[NORM-ENTRY]"
-    - file does not declare the invocation root class

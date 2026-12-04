@@ -1,4 +1,4 @@
-intent: "交换互斥且各自立即返回的整数标签顺序，不应改变规范 CASE 或标签与返回值的对应关系。"
+intent: "交换互斥且各自立即返回的整数标签顺序，不应改变规范 CASE 或标签与返回值的对应关系 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

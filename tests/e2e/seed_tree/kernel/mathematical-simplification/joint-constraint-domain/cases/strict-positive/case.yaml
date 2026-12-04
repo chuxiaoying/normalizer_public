@@ -1,4 +1,4 @@
-intent: "原始严格正值边界不包含零；不能把它与非负整数守卫归成同一个真集。"
+intent: "原始严格正值边界不包含零；不能把它与非负整数守卫归成同一个真集 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

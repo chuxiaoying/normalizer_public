@@ -1,0 +1,13 @@
+intent: "对已取得装配引用的合法类型转换不会分配或换掉宿主；通过它初始化的是原状态字段，运行结果仍读取入口快照 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}
+  P:
+    parameters:
+      offset: {position: 0, type: number}
+  E:
+    value:
+      kind: state
+      source: src/Counter.java#Beans.ENTRY.value
+      type: number
+  R: value + offset

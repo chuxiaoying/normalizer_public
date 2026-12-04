@@ -1,0 +1,11 @@
+intent: "普通字段赋值必须写回接收者调用实际返回的引用；用原引用继续读取同一字段时，应看到右侧求值后写入的值 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P: {parameters: {}}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  R: '9'

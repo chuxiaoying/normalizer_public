@@ -1,4 +1,4 @@
-intent: "规范化行别名须避开同名入口参数。入口布尔值决定整批记录是否入选，行变量只提供各记录的待去重状态。"
+intent: "规范化行别名须避开同名入口参数。入口布尔值决定整批记录是否入选，行变量只提供各记录的待去重状态 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DistinctMemo.java#DistinctMemo.count, returns: number}

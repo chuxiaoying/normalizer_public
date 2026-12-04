@@ -1,4 +1,4 @@
-intent: "可选载荷缺失时返回独立结果；载荷存在时相邻的两个整数数量区间已穷尽全部取值。"
+intent: "可选载荷缺失时返回独立结果；载荷存在时相邻的两个整数数量区间已穷尽全部取值 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Pricing.java#Pricing.band, returns: number}

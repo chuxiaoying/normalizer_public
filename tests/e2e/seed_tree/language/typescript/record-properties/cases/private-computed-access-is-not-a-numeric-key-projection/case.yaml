@@ -1,0 +1,9 @@
+intent: "本地记录上的数值属性访问按源语言绑定到同名文本键，读取已构造的字段值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters: {}
+  R: "4"

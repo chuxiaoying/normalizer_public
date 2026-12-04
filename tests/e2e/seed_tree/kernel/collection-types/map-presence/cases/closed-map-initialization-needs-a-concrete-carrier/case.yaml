@@ -1,3 +1,3 @@
-intent: "局部映射的扩展赋值必须能给载体提供声明要求的行为。该接口另要求一个没有实现的 marker 方法，单凭空映射无法构成这个接口实例。"
+intent: "局部映射的扩展赋值必须能给载体提供声明要求的行为。该接口另要求一个没有实现的 marker 方法，单凭空映射无法构成这个接口实例 [ref:exp-03]。"
 entry: "src/Caption.java#Caption.select"
 reject: {"fragments": ["[NORM-PROJECT]", "could not build a checked executable"]}

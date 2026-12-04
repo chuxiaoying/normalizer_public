@@ -1,0 +1,7 @@
+intent: "格式良好的 XML 仍须是 Maven 工程文档，其他根元素不能证明符合零依赖合同 [ref:exp-03]。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  fragments:
+    - "[NORM-INPUT-MANIFEST]"
+    - "pom.xml"
+    - "Maven project"

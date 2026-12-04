@@ -1,4 +1,4 @@
-intent: "绑定方法引用的空值检查只在实际走到创建表达式的路径发生；提前正常返回的路径不应被另一臂的空指针异常污染。"
+intent: "绑定方法引用的空值检查只在实际走到创建表达式的路径发生；提前正常返回的路径不应被另一臂的空指针异常污染 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

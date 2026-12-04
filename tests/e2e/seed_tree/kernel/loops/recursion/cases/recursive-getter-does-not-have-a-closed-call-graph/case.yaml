@@ -1,0 +1,7 @@
+intent: "读取直接递归的 getter 时无法建立有限调用图。适配应报告该缺口，不产生 PERS [ref:exp-01]。"
+entry: src/main.ts#controller.read
+reject:
+  fragments:
+    - "[NORM-TS-MODULE]"
+    - "kind=ADAPTER"
+    - "receiver getter needs a closed finite call graph"

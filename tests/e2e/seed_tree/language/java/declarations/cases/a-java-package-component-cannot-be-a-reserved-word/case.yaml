@@ -1,4 +1,4 @@
-intent: "限定包名的每个组成部分都须是合法标识符，其中一段使用保留字即应在包声明处报错。"
+intent: "限定包名的每个组成部分都须是合法标识符，其中一段使用保留字即应在包声明处报错 [ref:exp-03]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

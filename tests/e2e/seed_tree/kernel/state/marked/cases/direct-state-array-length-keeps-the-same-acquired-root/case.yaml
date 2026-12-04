@@ -1,0 +1,17 @@
+intent: "显式 this.values 访问的是已声明的原状态数组根；即使已有一个局部别名，也只从同一入口观察取得动态长度 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/StateList.java#Beans.ENTRY.update
+    returns: number
+  P:
+    parameters:
+      next:
+        position: 0
+        type: number
+  E:
+    values:
+      kind: state
+      source: src/StateList.java#Beans.ENTRY.values
+      type: number[]
+  R: LENGTH(values)

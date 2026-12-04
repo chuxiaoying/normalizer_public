@@ -1,4 +1,4 @@
-intent: "启动 setter 仅声明可抛非受检异常、实际赋值正常完成时，仍可证明依赖绑定并展开其实现。"
+intent: "启动 setter 仅声明可抛非受检异常、实际赋值正常完成时，仍可证明依赖绑定并展开其实现 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}

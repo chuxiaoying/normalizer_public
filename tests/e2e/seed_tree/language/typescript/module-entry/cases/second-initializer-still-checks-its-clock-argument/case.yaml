@@ -1,4 +1,4 @@
-intent: "两个字段共享纯辅助函数时，第二个字段自己的时钟实参仍在模块初始化时取得，不能交付成已装配的入口接收者。"
+intent: "两个字段共享纯辅助函数时，第二个字段自己的时钟实参仍在模块初始化时取得，不能交付成已装配的入口接收者 [ref:exp-02]。"
 entry: src/main.ts#controller.read
 reject:
   kind: ADAPTER

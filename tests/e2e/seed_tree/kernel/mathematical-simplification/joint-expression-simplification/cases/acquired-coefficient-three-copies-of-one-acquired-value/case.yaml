@@ -1,4 +1,4 @@
-intent: "同一已取得值的重复加数应按出现次数收为一个乘数。"
+intent: "同一已取得值的重复加数应按出现次数收为一个乘数 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

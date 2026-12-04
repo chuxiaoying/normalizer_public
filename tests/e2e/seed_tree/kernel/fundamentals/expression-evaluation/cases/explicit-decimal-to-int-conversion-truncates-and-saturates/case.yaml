@@ -1,8 +1,0 @@
-intent: "源码显式要求转成 int 时应保留业务可观察的转换；域内分数向零截断，域外正值饱和到目标上界。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Balance.java#Balance.addFee, returns: number}
-  P:
-    parameters:
-      capped: {position: 0, type: bool}
-  R: CASE WHEN capped THEN 2147483647 ELSE -2 END

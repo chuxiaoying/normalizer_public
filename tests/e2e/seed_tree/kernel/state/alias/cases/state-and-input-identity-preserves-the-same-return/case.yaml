@@ -1,4 +1,4 @@
-intent: "状态数组与借入数组的身份比较不强迫它们相同或不同；两个正常分支返回同一个输入长度时可以化去判别，但仍保留实际执行的状态读取。"
+intent: "状态数组与借入数组的身份比较不强迫它们相同或不同；两个正常分支返回同一个输入长度时可以化去判别，但仍保留实际执行的状态读取 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/StateList.java#Beans.ENTRY.update, returns: number}

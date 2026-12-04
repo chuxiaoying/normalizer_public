@@ -1,0 +1,3 @@
+intent: "公开成员不会使其包私有声明跨包可访问；即使调用处没有执行到，也不得把源码私有边界默认为公开 [ref:exp-01]。"
+entry: "src/TicketCode.java#TicketCode.readValid"
+reject: {"fragments": ["[SOURCE-LINK-FAILED]", "[NORM-IMPORT]", "import rules.LocalSupport does not resolve to an approved binding"]}

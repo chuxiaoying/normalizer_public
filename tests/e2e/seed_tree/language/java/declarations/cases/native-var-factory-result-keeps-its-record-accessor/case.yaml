@@ -1,0 +1,8 @@
+intent: "局部类型从工厂方法的返回类型推断，记录访问器应取得工厂实际构造的分量值 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: 'x'

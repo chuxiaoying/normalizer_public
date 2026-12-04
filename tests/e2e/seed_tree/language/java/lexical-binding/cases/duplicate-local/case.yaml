@@ -1,0 +1,7 @@
+intent: "规范构造器的本地初始化中每个词法声明必须唯一；重复声明同名变量不能用最后一个表达式替换以绕过准入 [ref:exp-01]。"
+entry: src/Demo.java#Demo.run
+reject:
+  fragments:
+    - "[NORM-RECORD-CONSTRUCTOR]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Point.Point

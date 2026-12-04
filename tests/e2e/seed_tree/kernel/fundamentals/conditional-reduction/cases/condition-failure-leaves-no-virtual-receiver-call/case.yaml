@@ -1,0 +1,11 @@
+intent: "三元守卫先于任何分支中的虚方法调用；守卫抛出时，先前取得的接收者也不会被用来执行未选分支的方法 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Calculator.java#Calculator.summarize
+    returns: number
+  P:
+    parameters: {}
+  throws:
+    - type: java.lang.IllegalArgumentException
+      when: 'true'

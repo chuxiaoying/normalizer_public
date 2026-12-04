@@ -1,0 +1,8 @@
+intent: "直接在 new 表达式上调用实例方法时，按构造实际得到的类型绑定成员；方法读取的字段须来自该次构造传入的值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value'

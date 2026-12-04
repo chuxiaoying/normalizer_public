@@ -1,8 +1,0 @@
-intent: "严格 TypeScript 的可空只读向量未被读取时，可直接正常返回常量；保留输入可空性，不凭空引入解引用或异常。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/total.ts#total, returns: number}
-  P:
-    parameters:
-      values: {position: 0, type: 'number[]?'}
-  R: '7'

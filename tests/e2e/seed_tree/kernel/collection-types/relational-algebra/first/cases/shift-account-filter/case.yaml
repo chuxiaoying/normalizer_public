@@ -1,4 +1,4 @@
-intent: "物理过滤可引用账户值加一，而首项仍按同一全序取到期日；精确偏移应保留在筛选中。"
+intent: "物理过滤可引用账户值加一，而首项仍按同一全序取到期日；精确偏移应保留在筛选中 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

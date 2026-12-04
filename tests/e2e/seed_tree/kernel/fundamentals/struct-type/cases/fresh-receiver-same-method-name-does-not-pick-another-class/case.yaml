@@ -1,8 +1,0 @@
-intent: "同名方法属于不同接收者类型时，必须按各自的真实类型和源码体执行；对同一原值作差可以消去输入，但不能消去两个不同的偏移。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: '5'

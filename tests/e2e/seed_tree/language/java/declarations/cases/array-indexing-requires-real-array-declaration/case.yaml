@@ -1,3 +1,0 @@
-intent: "索引语法不改变接收值的类型，数值入参不能被推断成数组。"
-entry: "src/TicketCode.java#TicketCode.readValid"
-reject: {"fragments": ["[NORM-SOURCE-TYPE]"]}

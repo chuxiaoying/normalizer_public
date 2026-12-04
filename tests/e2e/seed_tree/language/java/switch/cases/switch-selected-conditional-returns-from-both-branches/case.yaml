@@ -1,4 +1,4 @@
-intent: "已选标签内，相同整数值自比较恒真，只保留真臂的提前返回；假的 return 和其余标签不能形成额外出口。"
+intent: "已选标签内，相同整数值自比较恒真，只保留真臂的提前返回；假的 return 和其余标签不能形成额外出口 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

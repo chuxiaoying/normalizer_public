@@ -1,0 +1,9 @@
+intent: "即使新数组一旦分配成功就必与入口引用不同，比较也须先求值分配表达式，负长度异常优先于布尔结果 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AliasCollection.java#AliasCollection.total, returns: bool}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  throws:
+    - {type: java.lang.NegativeArraySizeException, when: 'true'}

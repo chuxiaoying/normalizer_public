@@ -1,0 +1,6 @@
+intent: "Java 的装箱目标由源类型确定。原始 short 到 Integer 的赋值不能把数值域相同当成合法装箱 [ref:exp-02]。"
+entry: src/Guard.java#Guard.allowed
+reject:
+  fragments:
+    - '[NORM-SOURCE-TYPE]'
+    - cannot box a different Java primitive as Integer

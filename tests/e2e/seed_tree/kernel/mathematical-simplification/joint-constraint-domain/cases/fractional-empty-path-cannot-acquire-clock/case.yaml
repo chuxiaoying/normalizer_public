@@ -1,0 +1,8 @@
+intent: "相互矛盾的小数上下界使采样分支不可达；归一化可同时消去分支内的时钟读取并确定后备结果 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: '0'

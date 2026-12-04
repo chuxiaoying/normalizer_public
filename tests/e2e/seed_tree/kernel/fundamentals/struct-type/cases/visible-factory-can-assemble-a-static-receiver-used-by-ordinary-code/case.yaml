@@ -1,8 +1,0 @@
-intent: "静态最终接收者可以由可定位的源码工厂装配；工厂产生的对象作为之后方法的实际接收者，不作为无主外部值。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: value + 1

@@ -1,0 +1,12 @@
+intent: "调用实参求值必然越界时，异常先于外部端口分派，既无端口调用也无正常返回 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
+    returns: bool
+  P:
+    parameters:
+      values: {position: 0, type: "number[]"}
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: "true"

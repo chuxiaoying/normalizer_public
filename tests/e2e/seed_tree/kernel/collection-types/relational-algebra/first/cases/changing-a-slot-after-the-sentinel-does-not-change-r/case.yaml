@@ -1,4 +1,4 @@
-intent: "提前终止限定可观察前缀。只修改首个终止标记之后的费率，对任意阈值都应得到相同的选择结果。"
+intent: "提前终止限定可观察前缀。只修改首个终止标记之后的费率，对任意阈值都应得到相同的选择结果 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PrefixSelection.java#PrefixSelection.firstAbove, returns: number}

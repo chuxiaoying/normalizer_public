@@ -1,0 +1,7 @@
+intent: "带符号整型最小值的特殊读法不豁免数字分隔规则；末尾下划线依然导致源码解析失败 [ref:exp-01]。"
+entry: src/Balance.java#Balance.addFee
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Balance.java:3:"
+    - "invalid numeric literal suffix"

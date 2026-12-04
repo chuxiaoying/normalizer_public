@@ -1,4 +1,4 @@
-intent: "一次项和常数项在负到正的区间按各自行数与索引和值相加；不存在二次系数时不额外添加平方项。"
+intent: "一次项和常数项在负到正的区间按各自行数与索引和值相加；不存在二次系数时不额外添加平方项 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/RangeFold.java#RangeFold.total, returns: number}

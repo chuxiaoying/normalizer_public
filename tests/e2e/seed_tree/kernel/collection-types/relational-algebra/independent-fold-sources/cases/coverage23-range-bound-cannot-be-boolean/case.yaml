@@ -1,4 +1,4 @@
-intent: "有限整数域的上下界都要是整数；布尔条件不能以 0 或 1 偷换成迭代边界。"
+intent: "有限整数域的上下界都要是整数；布尔条件不能以 0 或 1 偷换成迭代边界 [ref:exp-04]。"
 entry: src/RangeFold.java#RangeFold.total
 reject:
   kind: PREPROCESS_REQUIRED

@@ -1,0 +1,8 @@
+intent: "计数的整数性保证长度与非整数值必定不等，可直接选择成立分支 [ref:exp-06]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-case.ts#choose, returns: 'number'}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  R: '7'

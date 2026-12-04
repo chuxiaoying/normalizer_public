@@ -1,0 +1,2 @@
+intent: "即使加载 DOM 库能让源码类型检查，也不能由源码指令将宿主声明注入纯净分析工程 [ref:exp-01]。"
+reject: {"fragments": ["[NORM-TS-CHECK-DIRECTIVE]", "compiler reference directives"]}

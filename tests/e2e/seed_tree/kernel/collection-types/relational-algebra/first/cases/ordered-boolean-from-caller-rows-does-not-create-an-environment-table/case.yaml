@@ -1,4 +1,4 @@
-intent: "从形参中的记录数组选有序布尔首项仍然依赖调用者给定行，不能把这份数组写成新增 E 表。"
+intent: "从形参中的记录数组选有序布尔首项仍然依赖调用者给定行，不能把这份数组写成新增 E 表 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FirstFlag.java#FirstFlag.earliest, returns: bool}

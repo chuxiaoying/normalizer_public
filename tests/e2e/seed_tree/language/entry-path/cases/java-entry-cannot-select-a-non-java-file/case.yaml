@@ -1,0 +1,7 @@
+runner: source
+intent: "Java 入口定位只接纳项目相对的 Java 源文件；其他文件类型即使带有合法调用名也应拒绝 [ref:exp-01]。"
+entry: 'src/InstanceEntry.ts#InstanceEntry.INSTANCE.add'
+reject:
+  fragments:
+    - '[NORM-ENTRY]'
+    - 'expected a project-relative .java file'

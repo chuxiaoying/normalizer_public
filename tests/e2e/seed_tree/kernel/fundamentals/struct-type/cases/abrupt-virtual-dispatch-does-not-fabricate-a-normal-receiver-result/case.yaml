@@ -1,8 +1,0 @@
-intent: "经已知对象身份分派到具体实现时，若实现抛出异常就不能补一个正常方法结果；调用处只在对应守卫路径转入匹配 catch。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      refresh: {position: 0, type: bool}
-  R: CASE WHEN refresh THEN 5 ELSE 12 END

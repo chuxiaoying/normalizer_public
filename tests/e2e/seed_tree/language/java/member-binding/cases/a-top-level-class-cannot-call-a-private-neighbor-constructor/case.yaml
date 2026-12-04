@@ -1,0 +1,7 @@
+intent: "同包顶层类之间并不共享 private 构造器权限；其他成员可见也不能让未获准的分配先执行 [ref:exp-01]。"
+entry: src/steps/Entry.java#steps.Entry.read
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - 'constructor steps.Box is not accessible from steps.Entry'

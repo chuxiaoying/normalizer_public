@@ -1,0 +1,6 @@
+intent: "依赖模块不能用文件级 @ts-nocheck 关闭严格预检，即使当前函数本身类型正确也须定位并拒绝该指令 [ref:exp-01]。"
+reject:
+  fragments:
+    - "[NORM-TS-CHECK-DIRECTIVE]"
+    - "src/helper.ts:1:1"
+    - "TypeScript checking directives cannot disable or suppress the strict preflight"

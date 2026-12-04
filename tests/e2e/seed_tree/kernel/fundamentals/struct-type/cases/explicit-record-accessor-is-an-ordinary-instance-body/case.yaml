@@ -1,4 +1,4 @@
-intent: "显式记录访问器应按普通本地实例方法执行其函数体；只有系统生成的访问器可以直接等同于读取分量。"
+intent: "显式记录访问器应按普通本地实例方法执行其函数体；只有系统生成的访问器可以直接等同于读取分量 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

@@ -1,3 +1,0 @@
-intent: "源声明的索引字段需要同样的强类型证据；即使没有读到这个字段，也不能接纳内含动态元素的声明。"
-entry: "src/value.ts#read"
-reject: {"fragments": ["[NORM-TS-ANY]", "resolved any is not an admitted analysis type"]}

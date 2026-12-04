@@ -1,4 +1,4 @@
-intent: "接收对象的私有初始化可包含局部序列。入口未读取该成员，返回值保留数值参数。"
+intent: "接收对象的私有初始化可包含局部序列。入口未读取该成员，返回值保留数值参数 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

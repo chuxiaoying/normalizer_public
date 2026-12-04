@@ -1,0 +1,9 @@
+runner: frontend-vo-production
+intent: "外部回执记录必须声明可承载业务值的字段类型；void 可描述无返回值，不能作为记录字段发布，即使字段未被读取也应拒绝 [ref:exp-01]。"
+entry: src/Event.ts#onLoad
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - void
+    - result=not-produced

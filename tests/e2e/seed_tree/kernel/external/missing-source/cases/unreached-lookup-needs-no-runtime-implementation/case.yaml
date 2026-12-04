@@ -1,0 +1,9 @@
+intent: "常假路径中的源码辅助不会被进入；其中无源码查找和未知接口分派既不执行，也不能让正常分支中止 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Billing.java#Billing.chargeClosed
+    returns: number
+  P:
+    parameters: {}
+  R: '7'

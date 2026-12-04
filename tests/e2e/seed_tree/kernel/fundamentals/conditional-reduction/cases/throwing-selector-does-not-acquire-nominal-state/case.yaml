@@ -1,0 +1,7 @@
+intent: "选择器除零会在取得名义状态对象之前终止；两臂引用同一对象不足以消去该失败或发布未发生的成员读取 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Account.java#Beans.ENTRY.read, returns: number}
+  P: {parameters: {x: {position: 0, type: number}}}
+  throws:
+    - {type: java.lang.ArithmeticException, when: 'true'}

@@ -1,0 +1,10 @@
+intent: "同一构造实参可初始化多个用途不同的字段，条件返回须保留这两个字段共同的值来源与独立的备用值 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/TicketCode.java#TicketCode.readValid, returns: text}
+  P:
+    parameters:
+      withAudit: {position: 0, type: bool}
+      label: {position: 1, type: text}
+      backup: {position: 2, type: text}
+  R: CASE WHEN withAudit THEN label + "/" + label ELSE backup END

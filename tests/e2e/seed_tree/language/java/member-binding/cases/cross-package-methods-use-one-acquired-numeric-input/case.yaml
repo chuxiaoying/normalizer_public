@@ -1,0 +1,8 @@
+intent: "两个包中的同名方法各自使用同一入口数量；分别展开各自的增量后，共有的输入项可在差值中相消 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/example/use/Entry.java#example.use.Entry.run, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: '-1'

@@ -1,4 +1,4 @@
-intent: "空映射指令要求可由指令定义的载体，Java 声明已用 null 初始化时，即使结果未被读取也应拒绝构建。"
+intent: "空映射指令要求可由指令定义的载体，Java 声明已用 null 初始化时，即使结果未被读取也应拒绝构建 [ref:exp-03]。"
 entry: src/Caption.java#Caption.select
 reject:
   fragments:

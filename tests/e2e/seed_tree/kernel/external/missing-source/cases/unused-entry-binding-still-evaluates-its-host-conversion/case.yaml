@@ -1,0 +1,4 @@
+intent: "入口局部绑定立即求值。即使该值未被读取且回调从未派发，可达的宿主转换仍须有执行依据 [ref:exp-01]。"
+entry: src/handler.ts#handle
+reject:
+  fragments: ['[NORM-OUT-OF-SOURCE]', 'Panic: not-support', 'String']

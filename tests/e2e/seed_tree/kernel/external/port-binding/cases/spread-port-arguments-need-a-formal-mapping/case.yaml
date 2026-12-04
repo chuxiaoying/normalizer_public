@@ -1,0 +1,17 @@
+runner: frontend-vo-production
+intent: "闭合元组展开后按位置绑定端口的唯一数值实参，调用由真实接收者发起一次 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/View.ts#onLoad
+    returns: void
+  P:
+    parameters: {}
+  S:
+    - call:
+        external: src/View.ts#service.read
+        args:
+          - "2"
+        returns: number
+        result: $e_0
+  R: void

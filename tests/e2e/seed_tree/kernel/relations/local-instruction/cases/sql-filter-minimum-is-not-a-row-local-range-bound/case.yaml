@@ -1,0 +1,8 @@
+intent: "符号最小值的整数区间界操作不能直接作为普通 SQL 逐行筛选的界表达式，交付须满足各自的准入合同 [ref:exp-01]。"
+entry: src/ReviewTotals.java#ReviewTotals.underBothCaps
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/ReviewTotals.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "integer bound operations require an integer range"

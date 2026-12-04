@@ -1,0 +1,9 @@
+intent: "已取得的两个布尔值作异或时，按二者不相等统一定形 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
+  P:
+    parameters:
+      left: {position: 0, type: bool}
+      right: {position: 1, type: bool}
+  R: 'left != right'

@@ -1,4 +1,4 @@
-intent: "账户号可以按真实列合同为非空文本参加去重；投影类型保留为文本，而最终基数才是整数。"
+intent: "账户号可以按真实列合同为非空文本参加去重；投影类型保留为文本，而最终基数才是整数 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

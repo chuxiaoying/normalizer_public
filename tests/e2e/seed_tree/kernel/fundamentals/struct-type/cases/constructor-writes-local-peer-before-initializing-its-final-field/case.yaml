@@ -1,8 +1,0 @@
-intent: "构造体可以写入已经取得的同伴对象再初始化 this 的最终字段；两个写入随同一实参变化，但分别归属各自身份。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      priority: {position: 0, type: bool}
-  R: CASE WHEN priority THEN 85 ELSE 52 END

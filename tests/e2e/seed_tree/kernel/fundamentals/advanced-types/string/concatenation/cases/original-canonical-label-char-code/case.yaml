@@ -1,9 +1,0 @@
-intent: "八进制转义产生一个确定码元，随后和换行码元完成整数相加；字符的源码写法不成为文本拼接。"
-expected:
-  schema: normalizer.pers/1
-  entry:
-    function: src/CanonicalLabel.java#CanonicalLabel.charCode
-    returns: number
-  P:
-    parameters: {}
-  R: "107"

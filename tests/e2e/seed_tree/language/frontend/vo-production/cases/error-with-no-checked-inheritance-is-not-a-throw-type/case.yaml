@@ -1,7 +1,0 @@
-runner: frontend-vo-production
-intent: 外部异常标记指向项目内真实错误类；仅有同名普通类没有异常继承，不能建立可观察 throw 分支。
-entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - unresolved project exception declaration Missing

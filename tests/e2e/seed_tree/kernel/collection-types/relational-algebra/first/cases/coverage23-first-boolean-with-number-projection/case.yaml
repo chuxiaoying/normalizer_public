@@ -1,4 +1,4 @@
-intent: "有序首项的选择值和缺省即使同为整数，也不能写入声明的布尔结果。"
+intent: "有序首项的选择值和缺省即使同为整数，也不能写入声明的布尔结果 [ref:exp-02]。"
 entry: src/FirstFlag.java#FirstFlag.earliest
 reject:
   kind: PREPROCESS_REQUIRED

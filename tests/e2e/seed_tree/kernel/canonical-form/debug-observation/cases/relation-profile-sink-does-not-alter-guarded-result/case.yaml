@@ -1,0 +1,11 @@
+intent: "数学诊断的开关和目标文件不可写不改变业务结果；只有加急为真时做偏移，其他路径保留 low [ref:exp-02]。"
+profile: math-profile-sink
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/GuardedResult.java#GuardedResult.pure, returns: number}
+  P:
+    parameters:
+      rush: {position: 0, type: bool}
+      low: {position: 1, type: number}
+      high: {position: 2, type: number}
+  R: 'CASE WHEN rush THEN high + 1 ELSE low END'

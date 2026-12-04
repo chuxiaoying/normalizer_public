@@ -1,0 +1,9 @@
+intent: "把已求得的整数商作为减数时，差值小于零意味着上限本身小于商；比较换位必须同时保持约束方向 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Ratio.java#Ratio.unchecked, returns: bool}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+      ceiling: {position: 1, type: number}
+  R: ceiling < QUOTIENT(units, 5)

@@ -1,0 +1,6 @@
+intent: "value 命名空间仅接纳已声明的完整操作名，带正确前缀的未知操作仍须在解析阶段拒绝 [ref:exp-01]。"
+entry: src/Caption.java#Caption.select
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - unknown local operation

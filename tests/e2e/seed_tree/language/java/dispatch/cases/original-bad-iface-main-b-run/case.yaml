@@ -1,4 +1,4 @@
-intent: "明确标记 default 的接口方法可以由不重写它的本地实现继承；通过实例调用后正常结果仍依赖原实参。"
+intent: "明确标记 default 的接口方法可以由不重写它的本地实现继承；通过实例调用后正常结果仍依赖原实参 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

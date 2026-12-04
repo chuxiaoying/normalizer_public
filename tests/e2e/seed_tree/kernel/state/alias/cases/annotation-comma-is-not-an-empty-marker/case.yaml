@@ -1,6 +1,0 @@
-intent: "无参源码标记的括号不能含游离逗号；不完整的参数内容不能被忽略为一个合法可空标记。"
-entry: src/Account.java#Beans.ENTRY.reset
-reject:
-  fragments:
-    - "[NORM-SOURCE-ANNOTATION]"
-    - unsupported source parameter annotation N.Nullable

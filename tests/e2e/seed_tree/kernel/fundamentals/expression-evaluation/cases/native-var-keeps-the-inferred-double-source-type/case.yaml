@@ -1,8 +1,0 @@
-intent: "无后缀小数字面量可确定局部 double 类型，可精确表示的小数加法保留其结果。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: '1.75'

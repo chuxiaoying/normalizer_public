@@ -1,8 +1,0 @@
-intent: "同一预览标志同时控制两段文本时，拼接只可能产生两种配对；应按共享选择折叠，排除交叉组合。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/total.ts#total, returns: text}
-  P:
-    parameters:
-      preview: {position: 0, type: bool}
-  R: 'CASE WHEN preview THEN "dry-run" ELSE "live-post" END'

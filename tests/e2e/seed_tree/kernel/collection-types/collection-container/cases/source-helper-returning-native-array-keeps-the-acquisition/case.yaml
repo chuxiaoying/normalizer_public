@@ -1,0 +1,2 @@
+intent: "源码方法返回局部数组时，调用者读取同一个已建成数组的真实元素；内部 helper 不需要拓展公开入口 PERS 的响应类型 [ref:exp-03]。"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/TicketCode.java#TicketCode.readValid", "returns": "number"}, "P": {"parameters": {"value": {"position": 0, "type": "number"}}}, "R": "value"}

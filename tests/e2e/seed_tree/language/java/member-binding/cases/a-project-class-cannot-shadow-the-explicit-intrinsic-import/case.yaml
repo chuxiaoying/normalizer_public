@@ -1,0 +1,6 @@
+intent: "显式导入内建 N 后，同一文件再声明工程类 N 应报告遮蔽冲突，即使入口未引用该名称 [ref:exp-02]。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-INTRINSIC-SHADOW]"
+    - normalizer.intrinsics.N

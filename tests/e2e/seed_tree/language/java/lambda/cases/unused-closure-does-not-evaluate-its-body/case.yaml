@@ -1,4 +1,4 @@
-intent: "函数体的计算和异常仅发生于调用；未调用的局部闭包即使包含确定的除零，也不能影响入口后续正常返回。"
+intent: "函数体的计算和异常仅发生于调用；未调用的局部闭包即使包含确定的除零，也不能影响入口后续正常返回 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

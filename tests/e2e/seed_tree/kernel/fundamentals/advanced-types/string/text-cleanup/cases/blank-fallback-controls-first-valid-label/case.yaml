@@ -1,0 +1,18 @@
+intent: "空白回退后的标签参与首次匹配，只有首项未命中才由次项决定返回，两项均未命中时保留异常 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/labels.ts#normalized, returns: text}
+  P:
+    parameters:
+      left: {position: 0, type: text}
+      fallback: {position: 1, type: text}
+      right: {position: 2, type: text}
+  R: |-
+    CASE
+      WHEN "ready" == N.defaultIfBlank(left, fallback) THEN "release"
+      ELSE "manual"
+    END
+  throws:
+    - type: TypeError
+      payload: '"unsupported"'
+      when: 'right != "review" AND "ready" != N.defaultIfBlank(left, fallback)'

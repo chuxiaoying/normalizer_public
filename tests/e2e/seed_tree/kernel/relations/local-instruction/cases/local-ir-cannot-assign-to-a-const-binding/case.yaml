@@ -1,0 +1,7 @@
+runner: frontend-vo-production
+intent: "本地关系指令只能更新当前块中可写的局部目标；const 不因所赋值来自扩展语义就变得可写，场景应拒绝 [ref:exp-02]。"
+entry: src/ArrearsPage.ts#onLoad
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - local IR requires a writable local assignment in this block

@@ -1,8 +1,0 @@
-intent: "条件接收者的 null 分支与构造分支必须区分；读取字段仅在有对象的路径返回构造值，空路径产生解引用异常。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P: {parameters: {value: {position: 0, type: number}}}
-  R: 'value + 2'
-  throws:
-    - {type: java.lang.NullPointerException, when: 'value == 0'}

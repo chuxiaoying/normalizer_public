@@ -1,4 +1,4 @@
-intent: "分别装配的两个状态对象各自持有 units 字段。对其中一个对象的写入不会改变另一个对象的字段值。"
+intent: "分别装配的两个状态对象各自持有 units 字段。对其中一个对象的写入不会改变另一个对象的字段值 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

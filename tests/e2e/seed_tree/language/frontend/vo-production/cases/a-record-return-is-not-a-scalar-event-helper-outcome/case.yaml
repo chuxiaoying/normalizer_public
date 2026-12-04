@@ -1,4 +1,4 @@
-intent: "本地 helper 产生的记录未逃逸。事件只对计数状态发布一次明确的写入。"
+intent: "本地 helper 产生的记录未逃逸。事件只对计数状态发布一次明确的写入 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "派生行含较大公因子时仍须检查整除性，非整数解使整个合取恒假。"
+intent: "派生行含较大公因子时仍须检查整除性，非整数解使整个合取恒假 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

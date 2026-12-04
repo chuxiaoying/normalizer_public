@@ -1,4 +1,4 @@
-intent: "接收对象的纯初始化只用已绑定的本地值。入口未观察该字段，结果保留原参数。"
+intent: "接收对象的纯初始化只用已绑定的本地值。入口未观察该字段，结果保留原参数 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

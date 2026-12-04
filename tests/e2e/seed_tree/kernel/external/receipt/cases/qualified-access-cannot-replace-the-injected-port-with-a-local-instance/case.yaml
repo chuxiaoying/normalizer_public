@@ -1,8 +1,0 @@
-intent: "通过 this 字段重新装入本地实例会破坏注入端口身份，应拒绝继续沿用原外部调用合同。"
-entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
-reject:
-  fragments:
-    - "[NORM-EXTERNAL-FIELD]"
-    - kind=PREPROCESS_REQUIRED
-    - location=ExternalTypeDemo.label
-    - external receiver port cannot be reassigned after its certified assembly

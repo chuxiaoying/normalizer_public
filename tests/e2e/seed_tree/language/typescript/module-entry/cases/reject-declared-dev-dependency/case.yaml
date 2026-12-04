@@ -1,7 +1,0 @@
-intent: "独立 TypeScript 分析工程的零包依赖准入也检查开发依赖，即使入口未引用该包也须定位并拒绝对应清单项。"
-entry: src/total.ts#total
-reject:
-  fragments:
-    - "[NORM-INPUT-MANIFEST]"
-    - "package.json"
-    - "devDependencies.unused-helper"

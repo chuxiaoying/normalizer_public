@@ -1,0 +1,9 @@
+intent: "按优先级生成的标签与第二候选判等时，既要满足该候选条件，也要排除优先级更高的标签 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: bool}
+  P:
+    parameters:
+      urgent: {position: 0, type: bool}
+      queued: {position: 1, type: bool}
+  R: 'queued != (queued AND urgent)'

@@ -1,4 +1,4 @@
-intent: "原生 float 后缀决定源码类型，不给业务加法引入二进制尾差；合法小数字面量在显式舍入前按精确数值求和。"
+intent: "原生 float 后缀决定源码类型，不给业务加法引入二进制尾差；合法小数字面量在显式舍入前按精确数值求和 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

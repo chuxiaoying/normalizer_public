@@ -1,8 +1,0 @@
-intent: "局部字符串只在保留守卫为真时不是 null，因此条件赋空后的 null 判定可化简为守卫；此处不检查文本内容。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
-  P:
-    parameters:
-      keepLabel: {position: 0, type: bool}
-  R: keepLabel

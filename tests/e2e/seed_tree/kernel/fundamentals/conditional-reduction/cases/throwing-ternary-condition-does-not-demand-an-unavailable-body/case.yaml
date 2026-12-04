@@ -1,0 +1,11 @@
+intent: "条件守卫必然抛出时，两个候选分支都不求值；仅在未到达臂出现的无源码调用不另报不支持，入口保留守卫抛出的异常 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Guard.java#Guard.allowed
+    returns: number
+  P:
+    parameters: {}
+  throws:
+    - type: java.lang.IllegalArgumentException
+      when: 'true'

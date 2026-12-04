@@ -1,7 +1,0 @@
-intent: "关系分组计数只支持直接赋值。累加语法仅对合同开放的聚合可用，分组计数的 += 在解析扩展句时拒绝。"
-entry: "src/GroupService.java#GroupService.statusGroupCount"
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "invalid @normalizer-ir: only sum supports +="

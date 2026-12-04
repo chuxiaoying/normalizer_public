@@ -1,4 +1,4 @@
-intent: "取负必须先执行操作数；操作数调用写入状态后抛异常时，保留该写入和异常，不产生取负结果。"
+intent: "取负必须先执行操作数；操作数调用写入状态后抛异常时，保留该写入和异常，不产生取负结果 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Balance.java#Balance.INSTANCE.addFee, returns: number}

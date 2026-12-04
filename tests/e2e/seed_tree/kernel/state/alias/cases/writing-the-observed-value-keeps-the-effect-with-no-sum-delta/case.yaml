@@ -1,4 +1,4 @@
-intent: "把读出的首项原样写回不产生总和差额，但非空路径的写入仍须保留，空数组仍在读取时越界。"
+intent: "把读出的首项原样写回不产生总和差额，但非空路径的写入仍须保留，空数组仍在读取时越界 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}

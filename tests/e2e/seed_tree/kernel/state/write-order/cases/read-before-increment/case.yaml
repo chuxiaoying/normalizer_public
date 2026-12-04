@@ -1,4 +1,4 @@
-intent: "在递增前先读取并保存的局部值是旧快照；随后写入仍产生 S，但不能倒流修改已经取得的返回候选。"
+intent: "在递增前先读取并保存的局部值是旧快照；随后写入仍产生 S，但不能倒流修改已经取得的返回候选 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

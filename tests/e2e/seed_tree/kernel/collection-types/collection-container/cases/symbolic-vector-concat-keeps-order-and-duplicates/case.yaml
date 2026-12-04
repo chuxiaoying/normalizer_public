@@ -1,0 +1,15 @@
+intent: "任意长度的两段向量按源码顺序拼接，中间两个相同的元素均保留，嵌套拼接共享同一规范形 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/vector-construction.ts#pair
+    returns: number[]
+  P:
+    parameters:
+      left:
+        position: 0
+        type: number[]
+      right:
+        position: 1
+        type: number[]
+  R: "VECTOR_CONCAT(VECTOR_CONCAT(left, [2, 2]), right)"

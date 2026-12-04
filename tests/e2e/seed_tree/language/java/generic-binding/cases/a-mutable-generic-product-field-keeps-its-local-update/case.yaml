@@ -1,0 +1,12 @@
+intent: "实例化的泛型对象须按字段维护状态，更新一个可变字段后，读取该字段应得新值，另一字段应保留构造值 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: text
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: '"changedright"'

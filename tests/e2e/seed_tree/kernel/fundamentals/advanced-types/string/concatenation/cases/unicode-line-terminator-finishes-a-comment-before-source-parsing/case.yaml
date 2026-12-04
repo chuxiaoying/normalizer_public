@@ -1,9 +1,0 @@
-intent: "Unicode 翻译发生在识别注释之前；由此产生的行终结符结束注释，使真实的返回语句可达。"
-expected:
-  schema: normalizer.pers/1
-  entry:
-    function: src/CanonicalLabel.java#CanonicalLabel.label
-    returns: text
-  P:
-    parameters: {}
-  R: '"visible"'

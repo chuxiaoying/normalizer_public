@@ -1,0 +1,8 @@
+intent: "即使后续成员按静态方法绑定，限定它的主表达式仍须完成求值；接收者构造先失败时，不运行静态体而转入匹配 catch [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      invalid: {position: 0, type: bool}
+  R: CASE WHEN invalid THEN 3 ELSE 8 END

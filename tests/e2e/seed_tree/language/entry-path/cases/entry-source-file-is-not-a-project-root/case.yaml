@@ -1,0 +1,9 @@
+intent: "指定入口源码文件不能代替提交工程目录，加载阶段应报告输入根类型错误 [ref:exp-01]。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+projectRoot: entry-file
+reject:
+  fragments:
+  - '[NORM-SOURCE]'
+  - kind=INPUT
+  - stage=load
+  - expected existing directory

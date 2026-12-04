@@ -1,0 +1,2 @@
+intent: "按两份取得的投影做联合去重后，临时计数在被保护域内确实完成赋值；finally 的无外部影响局部初始化不能擦掉返回与两个实际表来源 [ref:exp-01]。"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/BillReport.java#BillReport.countAccounts", "returns": "number"}, "P": {"parameters": {}}, "R": "SELECT COUNT(*) FROM (\n  SELECT account_id FROM pending_bill\n  UNION\n  SELECT account_id FROM posted_bill\n) AS accounts", "E": {"pending_bill": {"kind": "table", "source": "pending_bill", "columns": {"account_id": "number"}}, "posted_bill": {"kind": "table", "source": "posted_bill", "columns": {"account_id": "number"}}}}

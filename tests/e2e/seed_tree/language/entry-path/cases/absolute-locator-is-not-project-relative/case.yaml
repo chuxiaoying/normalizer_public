@@ -1,0 +1,6 @@
+intent: "入口源码须由工程相对路径定位，绝对路径应按工程根边界拒绝 [ref:exp-01]。"
+entry: '/src/main.ts#run'
+reject:
+  fragments:
+    - '[NORM-TS-MODULE]'
+    - '[SOURCE-OUTSIDE-ROOT]'

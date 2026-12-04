@@ -2,7 +2,7 @@ import { diagnosticCases } from '../../e2e/cli-diagnostics.mjs';
 import { loadFixtureEntries } from './fixtures.mjs';
 
 export function regressionCases(root) {
-  const entries = [...loadFixtureEntries(root)];
+  const entries = [...loadFixtureEntries(root, {includeCliContracts:true})];
   const business = entries.flatMap(({ scene, language, cases }) =>
     cases.map(fixture => ({
       title: fixture.file,

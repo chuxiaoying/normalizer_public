@@ -1,4 +1,4 @@
-intent: "被写入数组位于参数表前面也不改变来源绑定，引用已知不同时应按后一个数组的长度及元素求和。"
+intent: "被写入数组位于参数表前面也不改变来源绑定，引用已知不同时应按后一个数组的长度及元素求和 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DistinctArrays.java#DistinctArrays.run, returns: number}

@@ -1,0 +1,9 @@
+intent: "不同的相对导入可以各自引用工程内不同实现；如果第二个路径实际指向同一源码，必须拒绝重复源码身份 [ref:exp-01]。"
+profile: cli-ts-linked-source-alias
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 3'

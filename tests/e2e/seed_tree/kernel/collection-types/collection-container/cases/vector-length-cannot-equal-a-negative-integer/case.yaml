@@ -1,0 +1,8 @@
+intent: "向量长度非负，与负整数的相等比较恒假 [ref:exp-06]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-case.ts#choose, returns: 'number'}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  R: '11'

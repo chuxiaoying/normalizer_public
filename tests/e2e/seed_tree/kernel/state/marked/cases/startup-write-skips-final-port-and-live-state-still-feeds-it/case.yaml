@@ -1,4 +1,4 @@
-intent: "装配写入的是数值状态，不改动已构造的 final 外部端口；入口先更新实时状态，再把实际新值传给端口并返回其回执。"
+intent: "装配写入的是数值状态，不改动已构造的 final 外部端口；入口先更新实时状态，再把实际新值传给端口并返回其回执 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}

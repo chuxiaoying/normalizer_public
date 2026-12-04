@@ -1,0 +1,7 @@
+intent: "方法级同步修饰符同样引入监视器语义，即使方法体只返回形参，也应报告同步方法准入错误 [ref:exp-02]。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "[JAVA-MONITOR]"
+    - "synchronized method"

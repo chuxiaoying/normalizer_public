@@ -1,4 +1,4 @@
-intent: "立即求值的两项先后更新同一局部，两次递增须累积到后续读取。"
+intent: "立即求值的两项先后更新同一局部，两次递增须累积到后续读取 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: number}

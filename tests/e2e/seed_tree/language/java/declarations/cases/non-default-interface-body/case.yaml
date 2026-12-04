@@ -1,0 +1,7 @@
+intent: "接口实例方法不能在缺少允许的声明修饰时直接拥有方法体；不能把任意体默认为可继承的 default 实现 [ref:exp-03]。"
+entry: src/BadIface.java#MainB.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-CLASS-SHAPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=BadIface

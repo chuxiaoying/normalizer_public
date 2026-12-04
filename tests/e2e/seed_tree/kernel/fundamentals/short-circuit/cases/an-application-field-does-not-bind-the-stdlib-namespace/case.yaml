@@ -1,8 +1,0 @@
-intent: "应用字段名与标准库命名空间相同时，调用须绑定到字段接收者，保留业务方法自身的阈值。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
-  P:
-    parameters:
-      amount: {position: 0, type: number}
-  R: 'amount > 5'

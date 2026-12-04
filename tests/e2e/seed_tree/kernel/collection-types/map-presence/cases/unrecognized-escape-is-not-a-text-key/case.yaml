@@ -1,4 +1,4 @@
-intent: "字面键只能使用支持的文本转义，未知转义应在解析时报告，不能通过丢弃反斜线构造另一个键。"
+intent: "字面键只能使用支持的文本转义，未知转义应在解析时报告，不能通过丢弃反斜线构造另一个键 [ref:exp-04]。"
 entry: src/Caption.java#Caption.select
 reject:
   fragments:

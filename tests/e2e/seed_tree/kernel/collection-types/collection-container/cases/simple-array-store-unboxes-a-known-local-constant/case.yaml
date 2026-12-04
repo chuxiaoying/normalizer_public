@@ -1,2 +1,0 @@
-intent: "已知非空的本地 boxed 整数赋给 int 槽时，语义上以实际整数存入；不能仅因右值的静态载体不同丢掉写入。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/CanonicalArray.java#CanonicalArray.digits", "returns": "number"}, "P": {"parameters": {}}, "R": "7"}

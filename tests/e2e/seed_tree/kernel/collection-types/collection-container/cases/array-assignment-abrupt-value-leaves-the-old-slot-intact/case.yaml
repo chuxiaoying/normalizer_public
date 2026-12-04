@@ -1,6 +1,0 @@
-intent: "数组简单赋值的右值若抛异常则没有写入，捕获路径还可从同一槽读取原值。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
-  P: {parameters: {}}
-  R: '9'

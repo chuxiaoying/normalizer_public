@@ -1,4 +1,4 @@
-intent: "正负整数各自正常返回，但不覆盖零；零应保留独立终态异常，不能由正常 CASE 生成假返回。"
+intent: "正负整数各自正常返回，但不覆盖零；零应保留独立终态异常，不能由正常 CASE 生成假返回 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,0 +1,12 @@
+intent: "未调用构造器上的 throws 声明不产生异常路径，正常入口仍返回原输入 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

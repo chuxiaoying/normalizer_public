@@ -1,4 +1,4 @@
-intent: "同一已取得值的有符号系数相加为一时，规范结果为该值本身。"
+intent: "同一已取得值的有符号系数相加为一时，规范结果为该值本身 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

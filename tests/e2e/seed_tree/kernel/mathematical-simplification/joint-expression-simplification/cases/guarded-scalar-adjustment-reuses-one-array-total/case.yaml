@@ -1,0 +1,11 @@
+intent: "两条路径使用同一数组总和时可提取共同项，仅由开关选择是否加上标量替换产生的净差额 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      oldValue: {position: 1, type: number}
+      replacement: {position: 2, type: number}
+      adjust: {position: 3, type: bool}
+  R: COALESCE(SUM(SELECT value FROM values), 0) + CASE WHEN adjust THEN replacement - oldValue ELSE 0 END

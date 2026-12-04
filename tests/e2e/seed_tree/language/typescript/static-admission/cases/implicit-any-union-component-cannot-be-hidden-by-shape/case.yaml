@@ -1,0 +1,3 @@
+intent: "联合的一臂是有效数据记录，并不洗掉另一臂中从宿主声明带来的动态元素值域 [ref:exp-01]。"
+entry: "src/value.ts#read"
+reject: {"fragments": ["[NORM-TS-ANY]", "resolved any is not an admitted analysis type"]}

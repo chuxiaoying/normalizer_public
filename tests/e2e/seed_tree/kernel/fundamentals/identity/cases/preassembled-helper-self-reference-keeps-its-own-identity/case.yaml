@@ -1,0 +1,8 @@
+intent: "已装配接收者方法返回 this 时保持相同堆身份；与原接收者比较可据此证明相等，不按重建对象或同字段值猜测 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: units * 2

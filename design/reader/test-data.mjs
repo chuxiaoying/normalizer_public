@@ -7,7 +7,7 @@ import { loadFixtureEntries } from '../../tests/tools/harness/fixtures.mjs';
 export function loadSeedTests(root, anchors) {
   const documents = new Map();
   const seeds = loadSeeds(root, YAML.parse, anchors);
-  for (const { document, primary, cases:[test] } of loadFixtureEntries(root, seeds, YAML.parse)) {
+  for (const { document, primary, cases:[test] } of loadFixtureEntries(root, {seeds, parseYaml:YAML.parse, allowMissingReferences:true})) {
     if (!documents.has(document)) documents.set(document, { variants:[] });
     const seed = documents.get(document);
     test.manifestContents = Object.fromEntries(test.manifests.map(file =>

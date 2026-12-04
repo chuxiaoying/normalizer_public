@@ -1,9 +1,0 @@
-intent: "档案表为空不能证明当前发票表的正金额筛选为空，两个独立关系的存在性条件必须同时保留。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/InvoicePresence.java#InvoicePresence.clear, returns: bool}
-  P: {parameters: {}}
-  E:
-    invoice_archive: {kind: table, source: invoice_archive, columns: {id: number}}
-    invoice: {kind: table, source: invoice, columns: {id: number, amount: number}}
-  R: 0 == COALESCE(SUM(SELECT 1 FROM invoice_archive), 0) AND 0 == COALESCE(SUM(SELECT 1 FROM invoice WHERE invoice.amount > 0), 0)

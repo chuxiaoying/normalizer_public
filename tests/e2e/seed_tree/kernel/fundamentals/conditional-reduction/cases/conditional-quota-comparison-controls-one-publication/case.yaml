@@ -1,4 +1,4 @@
-intent: "按条件选取的额度决定是否发布；两条路径虽然都返回 5，只有额度等于限额时才发生一次端口调用，不得随返回值合并而丢失调用或放宽条件。"
+intent: "按条件选取的额度决定是否发布；两条路径虽然都返回 5，只有额度等于限额时才发生一次端口调用，不得随返回值合并而丢失调用或放宽条件 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quota.java#Quota.INSTANCE.assess, returns: number}

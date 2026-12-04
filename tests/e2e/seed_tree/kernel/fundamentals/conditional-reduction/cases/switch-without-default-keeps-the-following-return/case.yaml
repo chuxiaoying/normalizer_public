@@ -1,0 +1,16 @@
+intent: 没有 default 的 switch 只在匹配时返回指定值；其他输入还会执行原方法的后续返回 [ref:exp-01]。
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN amount == 2 THEN 9
+      ELSE 0
+    END

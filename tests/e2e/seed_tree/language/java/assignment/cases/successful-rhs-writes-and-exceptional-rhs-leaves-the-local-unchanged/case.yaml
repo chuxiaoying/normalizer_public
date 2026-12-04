@@ -1,4 +1,4 @@
-intent: "赋值是否生效取决于右侧调用是否正常返回，正常路径产生新值，捕获异常的路径保留旧值。"
+intent: "赋值是否生效取决于右侧调用是否正常返回，正常路径产生新值，捕获异常的路径保留旧值 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}

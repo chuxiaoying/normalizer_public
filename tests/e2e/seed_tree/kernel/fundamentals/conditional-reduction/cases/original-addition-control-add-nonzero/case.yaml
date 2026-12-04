@@ -1,0 +1,19 @@
+intent: "加法可按精确整数定形，但源码在零操作数路径返回零而非原总额；不能因零是加法单位元而消去业务分支 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/AdditionControl.java#AdditionControl.addNonzero
+    returns: number
+  P:
+    parameters:
+      total:
+        position: 0
+        type: number
+      operand:
+        position: 1
+        type: number
+  R: |-
+    CASE
+      WHEN operand == 0 THEN 0
+      ELSE operand + total
+    END

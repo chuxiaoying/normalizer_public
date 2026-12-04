@@ -1,4 +1,4 @@
-intent: "独立输入数组的总和作为每张账单的贡献，内层只读取数组，外层按实际账单行数累计，任一来源为空则结果为零。"
+intent: "独立输入数组的总和作为每张账单的贡献，内层只读取数组，外层按实际账单行数累计，任一来源为空则结果为零 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/NestedValues.java#NestedValues.total, returns: number}

@@ -1,4 +1,4 @@
-intent: "仅加急路径取得报价成员并将其当作严格门槛；共同计数按路径读取既定值，非加急使用真实零门槛。"
+intent: "仅加急路径取得报价成员并将其当作严格门槛；共同计数按路径读取既定值，非加急使用真实零门槛 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/OfferLimit.java#OfferLimit.count, returns: number}

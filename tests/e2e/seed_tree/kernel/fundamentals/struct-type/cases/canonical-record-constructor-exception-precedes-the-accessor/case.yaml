@@ -1,4 +1,4 @@
-intent: "记录构造失败就没有可用的接收者；即使自定义访问器也能抛同类异常，仍只观察先发生的构造异常。"
+intent: "记录构造失败就没有可用的接收者；即使自定义访问器也能抛同类异常，仍只观察先发生的构造异常 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

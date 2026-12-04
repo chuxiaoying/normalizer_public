@@ -1,4 +1,4 @@
-intent: "两个可空字段的组合按首个字段缺失优先划分；两者均存在及仅第二个缺失补齐其余输入域。"
+intent: "两个可空字段的组合按首个字段缺失优先划分；两者均存在及仅第二个缺失补齐其余输入域 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Partition.java#Beans.ENTRY.choose, returns: number}

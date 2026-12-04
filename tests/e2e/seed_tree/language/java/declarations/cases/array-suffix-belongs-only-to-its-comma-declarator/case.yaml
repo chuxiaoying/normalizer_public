@@ -1,0 +1,9 @@
+intent: "同条带逗号声明中数组后缀只属于对应变量；前一个局部仍是整数，可用作后一个数组的首元素 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalArray.java#CanonicalArray.digits
+    returns: number
+  P:
+    parameters: {}
+  R: "27"

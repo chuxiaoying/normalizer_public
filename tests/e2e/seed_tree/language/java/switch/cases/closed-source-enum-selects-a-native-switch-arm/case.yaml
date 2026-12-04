@@ -1,4 +1,4 @@
-intent: "源码内闭合枚举的各成员可直接选择对应分支，返回关系应保留决定枚举成员的入口条件。"
+intent: "源码内闭合枚举的各成员可直接选择对应分支，返回关系应保留决定枚举成员的入口条件 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

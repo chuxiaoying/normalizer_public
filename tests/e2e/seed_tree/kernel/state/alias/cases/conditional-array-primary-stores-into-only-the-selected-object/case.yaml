@@ -1,0 +1,8 @@
+intent: "条件接收者只选中一块数组；写入不能同时改两者，之后分别读它们应可区分路径 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+  R: CASE WHEN priority THEN 74 ELSE 17 END

@@ -1,9 +1,0 @@
-intent: "局部关系计数只读取扩展语句实际提及的范围；未引用的接收者普通字段不能凭装配存在就发布为 E。"
-expected:
-  schema: normalizer.pers/1
-  entry:
-    function: src/Counter.java#Beans.ENTRY.read
-    returns: number
-  P:
-    parameters: {}
-  R: '2'

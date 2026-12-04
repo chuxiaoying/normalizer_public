@@ -1,0 +1,7 @@
+intent: "通配导入同样受源码链接的准入范围约束，即使入口未使用包内成员也应报告 java.util.* [ref:exp-01]。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "[NORM-IMPORT]"
+    - "java.util.*"

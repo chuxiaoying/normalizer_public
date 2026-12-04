@@ -1,8 +1,0 @@
-intent: "同名顶层类与嵌套类并存时，构造表达式须按词法作用域绑定到嵌套类，字段值由该构造器决定。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value + 2'

@@ -1,0 +1,4 @@
+runner: frontend-vo-consumption
+intent: "任意字串可索引的对象不提供有限状态字段合同；不能用初始化器里单个键冒充全部可观察字段 [ref:exp-02]。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "@entryState requires a closed record type"]}

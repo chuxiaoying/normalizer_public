@@ -1,0 +1,8 @@
+intent: "布尔对立关系只适用于同一取得值。短路右侧先把局部重写为零再比较，不能与左侧读取的旧值相消 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: bool}
+  P:
+    parameters:
+      before: {position: 0, type: number}
+  R: "before < 0"

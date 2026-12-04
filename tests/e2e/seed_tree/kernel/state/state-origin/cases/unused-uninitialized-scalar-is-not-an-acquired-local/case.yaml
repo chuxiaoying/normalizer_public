@@ -1,0 +1,12 @@
+intent: "未读取的局部声明不增加输入依赖，也不改变来自已初始化参数的结果 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  R: amount

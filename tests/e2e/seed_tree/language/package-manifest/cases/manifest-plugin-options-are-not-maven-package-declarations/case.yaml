@@ -1,0 +1,12 @@
+intent: "Maven 包依赖按清单中的结构位置识别，插件自定义配置中同名的 dependency 元素不妨碍零依赖工程通过 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/HelloWorld.java#HelloWorld.addOne
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 1

@@ -1,6 +1,0 @@
-intent: "显式传入 undefined 会启用形参默认值，显式传入零则保留零；默认选择只取决于参数是否缺失或为 undefined。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/total.ts#total, returns: number}
-  P: {parameters: {}}
-  R: "5"

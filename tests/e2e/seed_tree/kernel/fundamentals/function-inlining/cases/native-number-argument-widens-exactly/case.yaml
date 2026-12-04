@@ -1,0 +1,15 @@
+intent: "已绑定的本地调用允许整数实参精确拓宽到声明的原生小数域；实参取得后按被调用者业务小数运算求值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Balance.java#Balance.addFee
+    returns: number
+  P:
+    parameters:
+      balance:
+        position: 0
+        type: number
+      fee:
+        position: 1
+        type: number
+  R: "3.25"

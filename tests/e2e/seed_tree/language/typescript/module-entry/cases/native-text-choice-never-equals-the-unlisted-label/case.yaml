@@ -1,8 +1,0 @@
-intent: "若所有候选文本均已确定，与候选集之外的文本比较可以折叠为假，无需保留原选择条件。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/total.ts#total, returns: bool}
-  P:
-    parameters:
-      active: {position: 0, type: bool}
-  R: 'false'

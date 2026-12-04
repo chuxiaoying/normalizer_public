@@ -1,0 +1,12 @@
+intent: "未调用的端口签名即使引用接口类型，返回本地常量的路径也不应产生外部回执 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ExternalTypeDemo.java#Beans.ENTRY.label
+    returns: text
+  P:
+    parameters:
+      id:
+        position: 0
+        type: number
+  R: '"offline"'

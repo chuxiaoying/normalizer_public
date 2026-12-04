@@ -1,0 +1,8 @@
+intent: "没有显式循环条件不等于必须反复展开；循环体第一次调用闭合 SAM 后无条件返回时，入口在该轮完成 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: units + 1

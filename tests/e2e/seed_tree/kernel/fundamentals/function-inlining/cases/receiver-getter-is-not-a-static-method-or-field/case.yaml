@@ -1,0 +1,12 @@
+intent: "读取本地 getter 时须执行已交付的方法体，使用其常量结果参与入口运算 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#controller.read
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 7

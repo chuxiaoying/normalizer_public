@@ -1,4 +1,4 @@
-intent: "固定整数差及其补集穷尽所有取值，独立授权条件在两种路径下都须保留。本例选定的四档仿射证明额度均应完成分析并交付同一完整结果。"
+intent: "固定整数差及其补集穷尽所有取值，独立授权条件在两种路径下都须保留。本例选定的四档仿射证明额度均应完成分析并交付同一完整结果 [ref:exp-01]。"
 profile: math-affine-budget
 expected:
   schema: normalizer.pers/1

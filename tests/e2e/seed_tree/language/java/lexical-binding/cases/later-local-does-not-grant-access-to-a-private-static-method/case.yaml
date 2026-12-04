@@ -1,0 +1,7 @@
+intent: "后来声明的同名局部变量不改变较早调用点的名称绑定；较早从另一类访问接口私有静态成员仍不合法 [ref:exp-02]。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - kind=PREPROCESS_REQUIRED
+    - private member Rule.shift is not accessible from Calculator

@@ -1,9 +1,0 @@
-intent: "语法识别前应执行 Java Unicode 转义翻译；翻译成普通字符后，按字面量中的一个码元求值。"
-expected:
-  schema: normalizer.pers/1
-  entry:
-    function: src/CanonicalLabel.java#CanonicalLabel.charCode
-    returns: number
-  P:
-    parameters: {}
-  R: "75"

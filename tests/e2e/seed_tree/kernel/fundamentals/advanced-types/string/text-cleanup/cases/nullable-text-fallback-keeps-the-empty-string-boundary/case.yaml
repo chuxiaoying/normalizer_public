@@ -1,0 +1,16 @@
+intent: 文本后备同时观察 null 和空字符串，只有这两个状态选择后备；其他值不变 [ref:exp-01]。
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: text
+  P:
+    parameters:
+      raw:
+        position: 0
+        type: text?
+  R: |-
+    CASE
+      WHEN raw != null AND raw != "" THEN raw
+      ELSE "missing"
+    END

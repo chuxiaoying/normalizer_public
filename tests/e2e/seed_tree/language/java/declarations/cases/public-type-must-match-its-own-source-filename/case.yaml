@@ -1,4 +1,4 @@
-intent: "公开顶层类型须与其自身源文件同名，即使入口在别处，链接错误也应指出冲突的文件与类型。"
+intent: "公开顶层类型须与其自身源文件同名，即使入口在别处，链接错误也应指出冲突的文件与类型 [ref:exp-03]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments: ['[SOURCE-LINK-FAILED]', 'src/Mismatched.java', 'PublicPrice']

@@ -1,4 +1,4 @@
-intent: "开放类型形参按原值返回，包括源码允许传入的 null。入口参数与返回值均保留 unknown 值域。"
+intent: "开放类型形参按原值返回，包括源码允许传入的 null。入口参数与返回值均保留 unknown 值域 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

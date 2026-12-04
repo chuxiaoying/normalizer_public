@@ -1,4 +1,4 @@
-intent: "显式访问器即使最终返回原分量，也须保留执行体内的时钟读取；结果表达式相同不能证明可省略环境观察。"
+intent: "显式访问器即使最终返回原分量，也须保留执行体内的时钟读取；结果表达式相同不能证明可省略环境观察 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

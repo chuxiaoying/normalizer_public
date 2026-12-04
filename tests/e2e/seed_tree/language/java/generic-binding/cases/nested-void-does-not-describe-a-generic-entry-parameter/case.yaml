@@ -1,0 +1,3 @@
+intent: "void 不能用作泛型实际类型；选择带签名的入口时仍要按声明核对，不能因格式化出名字就把非法入口交给执行 [ref:exp-01]。"
+entry: "src/TicketCode.java#TicketCode.readValid(int, int)"
+reject: {"fragments": ["[NORM-ENTRY]"]}

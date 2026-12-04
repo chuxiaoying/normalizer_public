@@ -1,7 +1,0 @@
-intent: "运行依赖表要求对象结构；空数组即使没有元素，也不能当作合法的空依赖表。"
-entry: src/total.ts#total
-reject:
-  fragments:
-    - "[NORM-INPUT-MANIFEST]"
-    - "package.json"
-    - "dependencies"

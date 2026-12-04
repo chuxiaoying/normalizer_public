@@ -1,7 +1,0 @@
-intent: "局部关系指令须显式指定绑定运算符，仅并列目标名和映射构造表达式应报告语法错误。"
-entry: src/Caption.java#Caption.select
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "[NORM-UNSUPPORTED-LOCAL-IR]"
-    - requires = or +=

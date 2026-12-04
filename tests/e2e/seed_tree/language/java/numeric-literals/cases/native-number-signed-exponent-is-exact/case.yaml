@@ -1,0 +1,15 @@
+intent: "有效数和带符号的十进制指数内部允许合法分隔符；解析后按真实负指数缩放，不丢失有效数末位 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Balance.java#Balance.addFee
+    returns: number
+  P:
+    parameters:
+      balance:
+        position: 0
+        type: number
+      fee:
+        position: 1
+        type: number
+  R: "0.0000000000000000000125"

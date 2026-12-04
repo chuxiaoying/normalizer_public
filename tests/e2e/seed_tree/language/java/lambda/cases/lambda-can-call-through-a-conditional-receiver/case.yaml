@@ -1,4 +1,4 @@
-intent: "Lambda 调用中的条件表达式可选择两个已知本地接收者；两臂取得不同对象，但只有其后续方法观察等价时才可化为同一个结果。"
+intent: "Lambda 调用中的条件表达式可选择两个已知本地接收者；两臂取得不同对象，但只有其后续方法观察等价时才可化为同一个结果 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

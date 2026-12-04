@@ -1,4 +1,4 @@
-intent: 本地记录字段读取同一作用域内已取得值；仅写宿主状态，不能为本地记录额外生成环境观察。
+intent: 本地记录字段读取同一作用域内已取得值；仅写宿主状态，不能为本地记录额外生成环境观察 [ref:exp-01]。
 expected:
   schema: normalizer.pers/1
   entry:

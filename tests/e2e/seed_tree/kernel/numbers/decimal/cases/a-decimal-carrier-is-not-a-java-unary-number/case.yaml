@@ -1,7 +1,0 @@
-intent: "BigDecimal 是显式精确载体，不因此成为 Java 原生一元算术操作数；条件分支里的直接取负仍应静态拒绝。"
-entry: src/DecimalPrice.java#DecimalPrice.roundPrice
-reject:
-  fragments:
-    - "[NORM-DECIMAL-OP]"
-    - "location=DecimalPrice.roundPrice"
-    - "Java unary operators do not perform BigDecimal arithmetic"

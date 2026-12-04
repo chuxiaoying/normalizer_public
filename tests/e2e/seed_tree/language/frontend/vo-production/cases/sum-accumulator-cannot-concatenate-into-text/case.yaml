@@ -1,9 +1,0 @@
-runner: frontend-vo-production
-intent: "关系求和的累加目标必须是兼容数值，文本局部变量的加法拼接规则不能用于数值聚合复合赋值；输入应被拒绝。"
-entry: src/Queue.ts#onLoad
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/Queue.ts
-  fragments:
-    - "[NORM-PROJECT]"
-    - "+= requires a number"

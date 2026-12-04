@@ -1,0 +1,8 @@
+intent: "对纯局部标量求值后只丢弃表达式结果，不产生外部效果；即使该标量由入口参数计算得到，最终仍返回源码指定的原参数 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: "number"}
+  R: value

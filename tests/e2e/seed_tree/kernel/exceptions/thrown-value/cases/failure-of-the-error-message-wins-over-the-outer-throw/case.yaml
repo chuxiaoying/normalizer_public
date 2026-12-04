@@ -1,0 +1,17 @@
+intent: "外层异常的消息必须先求值；消息计算抛出的异常决定该路径的完成结果，此前已取得的时钟样本仍须保留 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      reject: {position: 0, type: bool}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  R: $a_0
+  throws:
+    - type: Error
+      payload: '"message unavailable"'
+      when: reject

@@ -1,0 +1,4 @@
+intent: "完整索引区间不能证明向后偏移一位仍在界内，不能把可能越界的投影接纳为对每项都有效的求和 [ref:exp-04]。"
+entry: src/Batch.java#Batch.firstId
+reject:
+  fragments: ["[NORM-PROJECT]", "index projection cannot prove its subscript stays within the sequence"]

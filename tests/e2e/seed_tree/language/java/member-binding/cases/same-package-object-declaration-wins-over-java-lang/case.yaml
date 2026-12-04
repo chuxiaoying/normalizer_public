@@ -1,0 +1,7 @@
+intent: "同包另一个源文件声明的 Object 优先于隐式导入的根类型，异型原生值不能通过装箱转换到该工程类 [ref:exp-01]。"
+entry: src/demo/Shape.java#demo.Shape.read
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - location=demo.Shape.unused
+    - "branch result type mismatch: then=number else=bool"

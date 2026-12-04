@@ -1,0 +1,9 @@
+intent: "具名包不能借用未命名包中同名类的静态方法，未绑定诊断应保留具名包入口及其待解析调用 [ref:exp-02]。"
+entry: src/app/TicketCode.java#app.TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-UNBOUND-CALL]"
+    - kind=PREPROCESS_REQUIRED
+    - "location=app.TicketCode.readValid -> app.Tools.bump/1"
+    - entry=src/app/TicketCode.java#app.TicketCode.readValid
+    - result=not-produced

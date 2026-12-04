@@ -1,4 +1,4 @@
-intent: "gate 内稠密切点两侧有不同结果，恰好等于切点与 gate 关闭共用回退；不能把中点归到任一开放半区。"
+intent: "gate 内稠密切点两侧有不同结果，恰好等于切点与 gate 关闭共用回退；不能把中点归到任一开放半区 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}

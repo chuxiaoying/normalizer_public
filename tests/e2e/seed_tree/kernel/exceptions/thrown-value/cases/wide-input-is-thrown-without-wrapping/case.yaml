@@ -1,0 +1,11 @@
+intent: "直接抛出未知类型参数时，异常路径保留原值及其未知类型，无须构造 Error 包装 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: void}
+  P:
+    parameters:
+      value: {position: 0, type: unknown}
+  throws:
+    - when: 'true'
+      payload: value
+      payload_type: unknown

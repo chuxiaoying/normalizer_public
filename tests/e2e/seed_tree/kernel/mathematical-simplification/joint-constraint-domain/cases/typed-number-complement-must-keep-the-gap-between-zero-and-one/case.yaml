@@ -1,0 +1,8 @@
+intent: "数值域包含零与一之间的分数，两侧闭区间的并集仍有缺口，不能折叠为恒真 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: 'bool'}
+  P:
+    parameters:
+      x: {position: 0, type: 'number'}
+  R: 'x >= 1 OR x <= 0'

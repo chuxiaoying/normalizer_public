@@ -1,4 +1,4 @@
-intent: "已声明为可空文本的输入，其文本模式匹配条件可精确化为非空判断。"
+intent: "已声明为可空文本的输入，其文本模式匹配条件可精确化为非空判断 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.read, returns: bool}

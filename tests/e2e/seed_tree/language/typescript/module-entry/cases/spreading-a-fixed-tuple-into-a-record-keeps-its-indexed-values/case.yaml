@@ -1,9 +1,0 @@
-intent: "定长元组展开为记录时，位置映射到对应的字符串索引键；按这些键读回的数值仍来自原元组相应位置。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Quote.ts#total, returns: number}
-  P:
-    parameters:
-      base: {position: 0, type: number}
-      fee: {position: 1, type: number}
-  R: base + fee

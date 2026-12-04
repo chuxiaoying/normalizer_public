@@ -1,0 +1,7 @@
+intent: "非零十六进制有效数被极大的正二进制指数放大时，超过 Java 原生 double 的有限范围，源码数值准入须拒绝 [ref:exp-02]。"
+entry: src/Balance.java#Balance.addFee
+reject:
+  fragments:
+    - "[NORM-NUMBER-LITERAL]"
+    - kind=PREPROCESS_REQUIRED
+    - would round to infinity or zero

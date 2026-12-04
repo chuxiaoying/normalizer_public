@@ -1,0 +1,12 @@
+intent: "带 long 后缀的十六进制位型按 64 位解释符号，随后的精确减法可越过 long 下界 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/HelloWorld.java#HelloWorld.addOne
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: "-9223372036854775809"

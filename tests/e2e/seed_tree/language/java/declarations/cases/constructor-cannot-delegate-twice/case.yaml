@@ -1,0 +1,6 @@
+intent: "同一构造器不能显式委托两次，应在解析阶段报告重复构造调用 [ref:exp-03]。"
+entry: src/PairFactory.java#PairFactory.make
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - duplicate explicit constructor invocation

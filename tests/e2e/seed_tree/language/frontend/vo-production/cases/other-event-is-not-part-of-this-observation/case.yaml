@@ -1,4 +1,4 @@
-intent: "选定点击处理器后，其他事件处理器的状态和写入不属于本次观察。"
+intent: "选定点击处理器后，其他事件处理器的状态和写入不属于本次观察 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/Click.ts#onClick, returns: void }

@@ -1,4 +1,4 @@
-intent: "可空文本选择值未设置 null 标签时，空值分派产生空指针异常，默认返回仅覆盖未命中的正常输入。"
+intent: "可空文本选择值未设置 null 标签时，空值分派产生空指针异常，默认返回仅覆盖未命中的正常输入 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Stage.java#Stage.read, returns: number}

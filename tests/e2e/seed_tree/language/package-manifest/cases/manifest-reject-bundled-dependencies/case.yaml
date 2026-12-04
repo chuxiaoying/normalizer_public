@@ -1,0 +1,7 @@
+intent: "bundledDependencies 明确列出包名时，即使入口没有使用该包，也不满足封闭模块的输入要求 [ref:exp-01]。"
+entry: src/total.ts#total
+reject:
+  fragments:
+    - "[NORM-INPUT-MANIFEST]"
+    - "package.json"
+    - "bundledDependencies"

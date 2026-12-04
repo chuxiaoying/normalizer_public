@@ -1,0 +1,8 @@
+intent: "实例方法可沿已初始化的对象字段链定位真正的接收者；中间对象不是外部回执，最终调用应保留构造时写入的分支值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      retail: {position: 0, type: bool}
+  R: CASE WHEN retail THEN 11 ELSE 7 END

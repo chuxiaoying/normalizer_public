@@ -1,0 +1,9 @@
+intent: "从基础总和扣除另一数组的首项时，捕获空数组越界等价于本次扣减为零，基础总和只计入一次 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      debits: {position: 1, type: 'number[]'}
+  R: COALESCE(SUM(SELECT value FROM values), 0) - CASE WHEN 0 == LENGTH(debits) THEN 0 ELSE FIRST(value FROM debits) END

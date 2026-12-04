@@ -1,0 +1,8 @@
+intent: "从整数表达式推断类型不确定入口参数的具体值，规范结果须保留参数及常量偏移 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 2'

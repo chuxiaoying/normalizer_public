@@ -1,4 +1,4 @@
-intent: "未匹配路径只在部分条件下提前返回时，汇合处无法保证模式变量已绑定，应报告名称不可用。"
+intent: "未匹配路径只在部分条件下提前返回时，汇合处无法保证模式变量已绑定，应报告名称不可用 [ref:exp-02]。"
 entry: src/Entry.java#Entry.read
 reject:
   fragments:

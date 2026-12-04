@@ -1,4 +1,4 @@
-intent: "关系查询须保留仅用于筛选的布尔列及其类型；该列决定哪些行入选，去重计数的对象仍是入选行的积分。"
+intent: "关系查询须保留仅用于筛选的布尔列及其类型；该列决定哪些行入选，去重计数的对象仍是入选行的积分 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DistinctMemo.java#DistinctMemo.count, returns: number}

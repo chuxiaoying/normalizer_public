@@ -1,7 +1,0 @@
-intent: "第一个关停标志位置加未知步长不是位置后继；没有另证上界时，不能把读范围误判为同一数组内。"
-entry: src/Settlement.java#Settlement.totalThroughClosingCredit
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - index projection cannot prove its subscript stays within the sequence

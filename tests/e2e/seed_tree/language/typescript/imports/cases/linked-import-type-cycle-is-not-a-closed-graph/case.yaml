@@ -1,4 +1,4 @@
-intent: "跨模块的类型引用不触发运行时循环调用。已交付的 helper 按实传字段计算增量。"
+intent: "跨模块的类型引用不触发运行时循环调用。已交付的 helper 按实传字段计算增量 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

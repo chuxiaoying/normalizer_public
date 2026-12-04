@@ -1,0 +1,12 @@
+intent: "即使文本检查和正常返回完全相同，修改失败消息也须反映在 TypeError 的字面载荷中 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/value.ts#read, returns: text }
+  P:
+    parameters:
+      value: { position: 0, type: unknown }
+  R: value
+  throws:
+    - type: TypeError
+      when: '"string" != typeof(value)'
+      payload: '"Text required"'

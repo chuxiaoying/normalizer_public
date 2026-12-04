@@ -1,4 +1,4 @@
-intent: "早返回路径上的值不受后续计算影响；取负只作用于继续执行路径的返回值。"
+intent: "早返回路径上的值不受后续计算影响；取负只作用于继续执行路径的返回值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

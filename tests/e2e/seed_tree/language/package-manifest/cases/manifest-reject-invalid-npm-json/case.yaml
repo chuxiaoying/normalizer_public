@@ -1,0 +1,6 @@
+intent: "清单必须首先是可解析的 JSON；语法不完整时应在输入清单阶段拒绝，而不能假设依赖为空 [ref:exp-03]。"
+entry: src/total.ts#total
+reject:
+  fragments:
+    - "[NORM-INPUT-MANIFEST]"
+    - "package.json"

@@ -1,0 +1,12 @@
+intent: "即使引用声明为 Object，实例检查仍应按已知的实际分配类型判断，排除与其无继承关系的候选类型 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value

@@ -1,0 +1,8 @@
+intent: "两条条件路径构造同类对象时可确定共同接收者类型，字段值仍随所选实例变化 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  R: 'CASE WHEN enabled THEN 1 ELSE 2 END'

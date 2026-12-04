@@ -1,0 +1,6 @@
+intent: "同步事件模块的共享数据须有明确来源角色；未声明为入口状态时，应拒绝将其写入解释为事件效果 [ref:exp-01]。"
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - "[NORM-SCENARIO-INPUT]"
+  - "synchronous event module data requires a declared source role, such as @N entryState"

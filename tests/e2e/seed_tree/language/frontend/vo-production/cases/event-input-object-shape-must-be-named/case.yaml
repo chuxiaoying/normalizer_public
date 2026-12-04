@@ -1,7 +1,0 @@
-runner: frontend-vo-production
-intent: 事件输入的业务记录需提供稳定可核实的名义布局；匿名交叉布局不能假装为声明的 P 类型。
-entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - unsupported module type

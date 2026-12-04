@@ -1,0 +1,23 @@
+intent: "就绪或获准与二者皆否互补，覆盖所有计费路径，因此费用恒定；仍保留许可查询及仅在计时模式下发生的后续时钟采样 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Nest.java#Nest.INSTANCE.run, returns: number}
+  P:
+    parameters:
+      timed: {position: 0, type: bool}
+      express: {position: 1, type: bool}
+      amount: {position: 2, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: timed
+      afterS: 1
+  R: '10'
+  S:
+    - call:
+        external: src/Nest.java#Nest.INSTANCE.permits.allows
+        args: [amount]
+        result: $e_0
+        returns: bool

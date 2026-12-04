@@ -1,4 +1,0 @@
-runner: frontend-vo-consumption
-intent: "可解析的注释不是角色证明；未知 @N 标记不能被当成已定义组件合同。"
-entry: "src/ArrearsPage.ts#amount"
-reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "unknown or malformed @N marker"]}

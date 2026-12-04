@@ -1,0 +1,12 @@
+intent: "未引用的工程嵌套小数类型不会引入平台数值运算，入口仍原样交付数值参数 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value

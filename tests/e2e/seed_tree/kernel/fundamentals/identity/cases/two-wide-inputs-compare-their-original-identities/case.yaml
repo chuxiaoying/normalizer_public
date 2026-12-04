@@ -1,4 +1,4 @@
-intent: "两个 Object 类型入参仍携带各自的借入身份；宽类型不授权猜测实际成员或将相等比较改成具体类型测试。"
+intent: "两个 Object 类型入参仍携带各自的借入身份；宽类型不授权猜测实际成员或将相等比较改成具体类型测试 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}

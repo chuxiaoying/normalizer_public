@@ -1,4 +1,4 @@
-intent: "静态入口字段的接收者类型必须有可见的源码声明；无法确定装配类型时应在入口定位处拒绝。"
+intent: "静态入口字段的接收者类型必须有可见的源码声明；无法确定装配类型时应在入口定位处拒绝 [ref:exp-01]。"
 entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 reject:
   fragments:

@@ -1,0 +1,7 @@
+intent: "读取数值依赖实际调用输入对象的 read。只有签名且没有方法体或端口合同时，应在调用点中止 [ref:exp-01]。"
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - "Panic: not-support"
+    - read

@@ -1,4 +1,4 @@
-intent: "一次报价刷新以数量和加急标志为输入：加急只影响显示金额，启用状态只取决于数量是否为正；先写金额，再写启用状态。"
+intent: "一次报价刷新以数量和加急标志为输入：加急只影响显示金额，启用状态只取决于数量是否为正；先写金额，再写启用状态 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/QuotePanel.ts#refreshQuote, returns: void }

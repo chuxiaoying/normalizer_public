@@ -1,0 +1,7 @@
+intent: "可选依赖即使未被入口引用，非空声明仍超出封闭模块合同；诊断须指出可选依赖字段 [ref:exp-01]。"
+entry: src/total.ts#total
+reject:
+  fragments:
+    - "[NORM-INPUT-MANIFEST]"
+    - "package.json"
+    - "optionalDependencies"

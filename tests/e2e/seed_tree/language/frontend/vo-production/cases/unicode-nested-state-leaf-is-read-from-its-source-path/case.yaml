@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "读取嵌套页面状态应保留含中文字段名的完整路径；取的是当前实例的已有值，不用对象字面量初值代替。"
+intent: "读取嵌套页面状态应保留含中文字段名的完整路径；取的是当前实例的已有值，不用对象字面量初值代替 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.ts#onLoad, returns: void}

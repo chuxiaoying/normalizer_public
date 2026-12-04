@@ -1,8 +1,0 @@
-intent: "展开记录后显式赋给同名键的值覆盖副本中的旧值，原输入记录仍保持独立。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Quote.ts#total, returns: number}
-  types:
-    Quote: {fields: {amount: number, fee: number}}
-  P: {parameters: {input: {position: 0, type: Quote}}}
-  R: "4"

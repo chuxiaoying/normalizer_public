@@ -1,0 +1,8 @@
+intent: "数组长度非负，空数组也满足大于负一的约束；与判空合取时只需保留长度等于零 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Bounds.java#Bounds.run, returns: bool}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  R: 0 == LENGTH(values)

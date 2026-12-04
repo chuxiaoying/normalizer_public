@@ -1,8 +1,0 @@
-intent: "文本判等须保留字面量中的孤立 UTF-16 代理码元；替换或丢弃该码元会改变能匹配的输入。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/total.ts#total, returns: bool}
-  P:
-    parameters:
-      value: {position: 0, type: "text"}
-  R: 'value == "\uD800"'

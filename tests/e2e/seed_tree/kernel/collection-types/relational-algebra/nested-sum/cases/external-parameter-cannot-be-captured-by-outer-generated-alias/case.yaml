@@ -1,4 +1,4 @@
-intent: "生成外层行别名时须避开内层投影捕获的入口参数，确保内层遍历当前组并减去调用方的标量。"
+intent: "生成外层行别名时须避开内层投影捕获的入口参数，确保内层遍历当前组并减去调用方的标量 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry:

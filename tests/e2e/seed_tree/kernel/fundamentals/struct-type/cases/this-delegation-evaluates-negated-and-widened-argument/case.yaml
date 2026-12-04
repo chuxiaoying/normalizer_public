@@ -1,4 +1,4 @@
-intent: "this 委托应先将实参拓宽为 long 再取负，并把所得符号值绑定到目标构造器的对应字段；另一个字段仍来自原来的第二实参。"
+intent: "this 委托应先将实参拓宽为 long 再取负，并把所得符号值绑定到目标构造器的对应字段；另一个字段仍来自原来的第二实参 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   types:

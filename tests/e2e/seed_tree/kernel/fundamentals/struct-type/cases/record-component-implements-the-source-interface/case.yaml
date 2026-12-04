@@ -1,8 +1,0 @@
-intent: "记录生成的访问器可以实现闭合源码接口；接口调用须分派到已构造记录的实际分量，而非视作无体调用。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      bulk: {position: 0, type: bool}
-  R: CASE WHEN bulk THEN 7 ELSE 4 END

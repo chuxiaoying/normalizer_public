@@ -1,0 +1,16 @@
+intent: "穿透到同一返回语句的两个 switch 标签共享结果。数值不是整数专域，只有恰好等于二或三时才取九 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN n != 2 AND n != 3 THEN 0
+      ELSE 9
+    END

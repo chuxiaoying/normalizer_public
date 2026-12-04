@@ -1,0 +1,21 @@
+intent: "合规静态初始化块能给类辅助方法提供确定配置；方法调用计算要读取这一值，不丢掉条件化实参，也不额外创建实例。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      express: {position: 0, type: bool}
+  R: CASE WHEN express THEN 5 ELSE 8 END
+source: |
+  ```java
+  class DeliveryRate {
+      private static final int HANDLING;
+      static { HANDLING = 4; }
+      static int fee(int units) { return units + HANDLING; }
+  }
+  class Calculator {
+      static int summarize(boolean express) {
+          return 14 - DeliveryRate.fee(express ? 5 : 2);
+      }
+  }
+  ```

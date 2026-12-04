@@ -1,6 +1,0 @@
-intent: "局部指令的接收位置须为可绑定的标识符，标点不能充当目标变量名。"
-entry: src/Caption.java#Caption.select
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - expected identifier

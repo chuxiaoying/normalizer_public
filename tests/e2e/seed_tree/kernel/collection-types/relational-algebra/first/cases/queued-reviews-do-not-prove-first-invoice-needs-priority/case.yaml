@@ -1,4 +1,4 @@
-intent: "待审队列非空与发票中有序首行是否超过金额阈值是独立观察，合取须保留两种来源。"
+intent: "待审队列非空与发票中有序首行是否超过金额阈值是独立观察，合取须保留两种来源 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PriorityReview.java#PriorityReview.shouldEscalate, returns: bool}

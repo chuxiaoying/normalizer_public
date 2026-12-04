@@ -1,0 +1,13 @@
+intent: "同一局部对象上的同名重载按各自路径的实参类型绑定；布尔与整数方法都读取此前写入的附加费，不应误用另一重载 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      bulk: {position: 0, type: bool}
+      priority: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN bulk AND priority THEN 13
+      ELSE 7
+    END

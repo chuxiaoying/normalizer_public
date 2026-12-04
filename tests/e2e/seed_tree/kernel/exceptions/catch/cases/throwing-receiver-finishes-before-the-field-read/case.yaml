@@ -1,0 +1,6 @@
+intent: "字段接收者求值先于字段读取；接收者求值抛出的异常应由匹配处理器接住并决定返回值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: number}
+  P: {parameters: {}}
+  R: "19"

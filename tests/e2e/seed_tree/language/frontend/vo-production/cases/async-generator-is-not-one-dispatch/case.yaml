@@ -1,7 +1,0 @@
-runner: frontend-vo-production
-intent: 异步生成器的多次产出不同于观察一次回调完成；不能建立虚构的一次完成合同。
-entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - entry needs an exported async function

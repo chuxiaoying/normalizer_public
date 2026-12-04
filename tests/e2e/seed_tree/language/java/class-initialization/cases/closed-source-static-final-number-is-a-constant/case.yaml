@@ -1,0 +1,8 @@
+intent: "读取源码中可解析且闭合的 static final 数值常量时，可直接参与精确加法；不应将它当作外部环境值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: value + 3

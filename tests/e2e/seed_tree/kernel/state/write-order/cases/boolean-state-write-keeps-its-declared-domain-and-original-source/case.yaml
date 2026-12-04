@@ -1,0 +1,18 @@
+intent: "布尔入口状态的取反应在原布尔值域内完成；实际写回同一声明来源，返回读取刚更新的布尔值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Counter.java#Beans.ENTRY.read
+    returns: bool
+  P:
+    parameters: {}
+  E:
+    value:
+      kind: state
+      source: src/Counter.java#Beans.ENTRY.value
+      type: bool
+  R: NOT (value)
+  S:
+    - write:
+        target: value
+        value: NOT (value)

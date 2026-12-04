@@ -1,4 +1,4 @@
-intent: "给同一批有序行另取局部名称不改变其身份；非空守卫后的第零项仍使用原来源、排序和缺省。"
+intent: "给同一批有序行另取局部名称不改变其身份；非空守卫后的第零项仍使用原来源、排序和缺省 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DueDateService.java#DueDateService.firstDueDate, returns: number}

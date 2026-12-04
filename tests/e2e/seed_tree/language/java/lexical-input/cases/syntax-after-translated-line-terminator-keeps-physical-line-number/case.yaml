@@ -1,0 +1,8 @@
+intent: "Java Unicode 翻译可改变词法上的行终结，但诊断仍须回指原源码物理位置；非法表达式不产生结果 [ref:exp-01]。"
+entry: src/CanonicalLabel.java#CanonicalLabel.label
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - kind=PREPROCESS_REQUIRED
+    - "CanonicalLabel.java:3:"
+    - expected expression

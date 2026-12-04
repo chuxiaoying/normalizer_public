@@ -1,2 +1,2 @@
-intent: "记录构造器的条件分支完成后，合并的是两条都已赋值的同一组件；字段声明不能用来省略构造中的真实选择。"
+intent: "记录构造器的条件分支完成后，合并的是两条都已赋值的同一组件；字段声明不能用来省略构造中的真实选择 [ref:exp-03]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Calculator.java#Calculator.summarize", "returns": "number"}, "P": {"parameters": {}}, "R": "0"}

@@ -1,4 +1,4 @@
-intent: "字符标签中抛出空引用并捕获相应异常后，处理器的 return 结束方法，不能继续执行下一标签。"
+intent: "字符标签中抛出空引用并捕获相应异常后，处理器的 return 结束方法，不能继续执行下一标签 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

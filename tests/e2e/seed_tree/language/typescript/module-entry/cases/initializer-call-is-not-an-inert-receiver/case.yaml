@@ -1,4 +1,4 @@
-intent: "接收对象的配置由工程内函数初始化时，可从该调用的实际返回值推导方法结果。"
+intent: "接收对象的配置由工程内函数初始化时，可从该调用的实际返回值推导方法结果 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#controller.read, returns: number}

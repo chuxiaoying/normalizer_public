@@ -1,0 +1,8 @@
+intent: "从已构造对象的字段推断局部类型时，字段的实际初始化表达式应进入后续算术 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: '2 * (x + 1)'

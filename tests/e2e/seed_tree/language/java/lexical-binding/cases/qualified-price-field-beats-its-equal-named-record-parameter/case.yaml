@@ -1,0 +1,6 @@
+intent: "记录接收者也遵守显式字段与同名形参的词法区分；生成访问器读的是构建收据时保存的记录，不是方法实参 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P: {parameters: {}}
+  R: '11'

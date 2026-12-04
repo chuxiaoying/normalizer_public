@@ -1,0 +1,20 @@
+runner: frontend-vo-production
+intent: "异步取得的标量数值支持精确小数运算，写入状态时应保留回执与半个单位的加法关系 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {total: number}
+  S:
+    - call:
+        external: src/Amounts.ts#reader.read
+        args: []
+        returns: number
+        result: $e_0
+    - write: {target: state.total, value: '$e_0 + 0.5'}
+  R: void

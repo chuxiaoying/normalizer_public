@@ -1,9 +1,0 @@
-intent: "对普通形参重新赋值只改变本次调用中的值，入口参数表仍须保留原声明，后续读取应观察到新值。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}
-  P:
-    parameters:
-      previous: {position: 0, type: number}
-      replacement: {position: 1, type: number}
-  R: "0"

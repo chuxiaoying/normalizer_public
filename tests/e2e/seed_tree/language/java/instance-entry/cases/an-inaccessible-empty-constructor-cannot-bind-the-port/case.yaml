@@ -1,0 +1,6 @@
+intent: "外部接收者须由装配方有权调用的构造器提供。即使构造器没有业务动作，另一顶层类也不能越过 private 取得端口对象 [ref:exp-01]。"
+entry: src/RiskService.java#Beans.ENTRY.riskScore
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "location=Beans.ENTRY.riskScore"

@@ -1,0 +1,6 @@
+intent: "从标量参数无法推导增强循环的元素类型；var 不能把单一数量变成可遍历集合 [ref:exp-04]。"
+entry: src/SmallLoop.java#SmallLoop.total
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "enhanced loop requires a typed array"

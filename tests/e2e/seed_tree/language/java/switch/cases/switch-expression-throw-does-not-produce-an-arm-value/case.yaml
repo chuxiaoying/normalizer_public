@@ -1,4 +1,4 @@
-intent: "表达式分支抛出时只贡献带条件的异常，正常返回仅由能交付值的分支形成。"
+intent: "表达式分支抛出时只贡献带条件的异常，正常返回仅由能交付值的分支形成 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

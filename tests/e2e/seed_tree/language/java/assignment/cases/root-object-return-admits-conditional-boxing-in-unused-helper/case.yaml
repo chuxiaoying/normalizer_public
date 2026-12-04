@@ -1,4 +1,4 @@
-intent: "条件表达式处于根类型 Object 返回位置时，整数臂和布尔臂可分别装箱并向上转换，未调用该方法不改变入口结果。"
+intent: "条件表达式处于根类型 Object 返回位置时，整数臂和布尔臂可分别装箱并向上转换，未调用该方法不改变入口结果 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

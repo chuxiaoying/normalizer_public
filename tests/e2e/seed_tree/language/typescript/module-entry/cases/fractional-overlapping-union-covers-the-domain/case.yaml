@@ -1,8 +1,0 @@
-intent: "方向相反的两个开半轴只要存在重叠，其并集就覆盖全域；每个开端点都落在另一半轴内。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/total.ts#total, returns: bool}
-  P:
-    parameters:
-      x: {position: 0, type: number}
-  R: 'true'

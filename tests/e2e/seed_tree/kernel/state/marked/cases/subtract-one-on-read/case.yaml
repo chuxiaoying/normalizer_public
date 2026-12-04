@@ -1,0 +1,14 @@
+intent: "对旧状态读值作纯减法只改变返回表达式；未调用修改方法时，不能把减一解释成对状态字段的写入 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Counter.java#Beans.ENTRY.read
+    returns: number
+  P:
+    parameters: {}
+  E:
+    value:
+      kind: state
+      source: src/Counter.java#Beans.ENTRY.value
+      type: number
+  R: value - 1

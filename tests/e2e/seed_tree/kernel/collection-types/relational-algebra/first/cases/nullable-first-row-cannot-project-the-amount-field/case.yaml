@@ -1,4 +1,4 @@
-intent: "以可空记录接收首项时，查询必须投影当前记录；改为投影标量字段与该操作不相容，应在解析时拒绝。"
+intent: "以可空记录接收首项时，查询必须投影当前记录；改为投影标量字段与该操作不相容，应在解析时拒绝 [ref:exp-02]。"
 entry: src/First.java#First.first
 reject:
   kind: PREPROCESS_REQUIRED

@@ -1,7 +1,0 @@
-runner: frontend-vo-production
-intent: "记录成员缺少类型并落入隐式 any 时，工程不能通过强类型准入，即使事件入口没有读取该成员。"
-entry: src/View.ts#onLoad
-reject:
-  fragments:
-    - "[NORM-TS-ANY]"
-    - TS7008

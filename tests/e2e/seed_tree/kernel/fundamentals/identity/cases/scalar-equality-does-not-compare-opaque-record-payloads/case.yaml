@@ -1,0 +1,19 @@
+intent: "结构相同的两个记录参数仍保留各自的引用身份。严格相等比较的是是否同一实例 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: bool
+  P:
+    parameters:
+      left:
+        position: 0
+        type: Box
+      right:
+        position: 1
+        type: Box
+  types:
+    Box:
+      fields:
+        units: number
+  R: left == right

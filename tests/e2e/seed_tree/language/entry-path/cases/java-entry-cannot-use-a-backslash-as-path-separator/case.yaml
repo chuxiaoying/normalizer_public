@@ -1,0 +1,6 @@
+intent: "入口路径使用统一的项目相对路径语法；反斜杠分隔的名称不能作为 Java 源文件定位符 [ref:exp-01]。"
+entry: 'src\InstanceEntry.java#InstanceEntry.INSTANCE.add'
+reject:
+  fragments:
+    - '[NORM-ENTRY]'
+    - 'expected a project-relative .java file'

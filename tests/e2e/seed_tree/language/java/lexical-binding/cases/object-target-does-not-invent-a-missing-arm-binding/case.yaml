@@ -1,0 +1,7 @@
+intent: "即使返回目标能接收多种值，条件臂中的名称也必须有声明，未调用的方法同样应报告未绑定名称 [ref:exp-03]。"
+entry: src/Shape.java#Shape.read
+reject:
+  fragments:
+    - "[NORM-SOURCE-NAME]"
+    - location=Shape.unused
+    - undeclared value missing

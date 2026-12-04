@@ -1,0 +1,10 @@
+runner: frontend-vo-production
+intent: 端口的参数说明不是异常合同；未执行的真实边界不会因普通 JSDoc 产生虚假完成或动作 [ref:exp-03]。
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/View.ts#onLoad
+    returns: void
+  P:
+    parameters: {}
+  R: void

@@ -37,6 +37,9 @@ nodes:
                   text-cleanup:
                     title: 文本清理与缺省选择
                     scope: 文本经过清理后，在什么条件下保留原内容或使用备用值。
+                  text-value:
+                    title: 文本内容与长度
+                    scope: 文本判等和长度如何观察原始字符。
               date:
                 title: 日期
                 scope: 按日期的值语义执行涉及日期的运算。
@@ -154,6 +157,15 @@ nodes:
           total-boolean-order:
             title: 总布尔项的排列与结合
             scope: 已取得的总布尔项按 AND 或 OR 分别规范排序和结合，保留短路取得边界。
+          ordered-map:
+            title: 按插入顺序构造映射
+            scope: 成员依什么顺序进入映射，条件插入和重复写键留下哪些条目。
+          proof-budget:
+            title: 定形与证明的预算边界
+            scope: 证明与定形在限额内能否得到完整结果，耗尽时怎样结束。
+          debug-observation:
+            title: 执行观测与业务结果
+            scope: 开启或限制调试观测时，记录哪些事件以及业务结果是否相同。
       numbers:
         title: 业务数值
         scope: 在精确数值上执行源码明确的回卷、舍入等业务约定。
@@ -180,6 +192,9 @@ nodes:
           completion:
             title: 外部调用的成功与失败
             scope: 外部端口的正常返回和已声明的失败怎样继续影响入口。
+          port-binding:
+            title: 外部端口的绑定与实参
+            scope: 从接收者的装配和方法声明确定调用哪个端口、实际传入哪些值。
           missing-source:
             title: 可达调用缺少实现
             scope: 可达目标缺少实现时，是否有足够的显式合同继续归一化。
@@ -202,6 +217,9 @@ nodes:
           finally:
             title: 退出路径上的清理
             scope: 离开受保护代码时，哪些清理必须先执行，最后怎样完成。
+          thrown-value:
+            title: 抛出值与异常载荷
+            scope: 异常完成能观察到的类型、值和载荷来自哪里。
       relations:
         title: 关系数据读写
         scope: 按表、行和列追踪查询与写入，保留数据库对顺序、空值、快照和回执的约定。
@@ -224,6 +242,12 @@ nodes:
           materialize:
             title: 有序查询结果按位置读取
             scope: 有序查询物化成序列后，每个位置对应哪一行，缺少该行时会怎样。
+          local-instruction:
+            title: 局部扩展指令的绑定
+            scope: 嵌入源码的局部指令在什么位置、按什么语法给哪个变量赋值。
+          column-binding:
+            title: 物理列的绑定与类型
+            scope: 不同查询对物理列的引用是否指向同一声明，以及用法能否给出一致类型。
   language:
     title: 语言
     scope: 内核之外，语言相关
@@ -275,6 +299,21 @@ nodes:
           dispatch:
             title: 接口调用的实际接收者
             scope: 根据真正的接收对象选择实现，区分已知实现与开放的接口参数。
+          numeric-literals:
+            title: 数值字面量
+            scope: 从 Java 整数与小数字面量的拼写取得合法类型和数值。
+          lexical-input:
+            title: 字符与源码词法
+            scope: 源码字节、转义、注释和换行怎样组成 Java 词元。
+          generic-binding:
+            title: 泛型实例的类型绑定
+            scope: 类型参数实例化后怎样约束构造、字段访问和调用。
+          class-initialization:
+            title: 类初始化
+            scope: 首次使用 Java 类型时执行哪些初始化，以及失败后再次访问会怎样。
+          allowed-source:
+            title: 交付工程的引用来源
+            scope: Java 源码中哪些声明来自允许的工程、内置定义或宿主。
       typescript:
         title: TypeScript
         scope: 按工程中的导出、类型和绑定找到实际入口，保留源码给出的判断与取值。
@@ -294,3 +333,18 @@ nodes:
           stdlib:
             title: 标准库名称的绑定
             scope: 调用是否真正指向官方标准操作，由工程里的绑定和签名决定。
+          record-properties:
+            title: 记录的属性与解构
+            scope: 键是否存在，解构或展开时究竟读到哪一项。
+          static-admission:
+            title: 交付模块的静态校验
+            scope: 交付的 TypeScript 模块是否有明确类型、闭合布局和合法声明。
+          local-binding:
+            title: 局部绑定与闭包
+            scope: TypeScript 局部名字绑定到哪里，闭包在何时取得和使用该值。
+      package-manifest:
+        title: 交付工程零包依赖
+        scope: 包清单和本地继承链中是否引入工程外的包。
+      entry-path:
+        title: 工程根与入口定位
+        scope: 如何从交付工程找到唯一的源码文件和实际入口。

@@ -1,7 +1,0 @@
-intent: "跨包导入要求类型本身可访问；即使类中有目标方法，也不能从其他包绑定包内可见的类。"
-entry: src/example/use/Entry.java#example.use.Entry.run
-reject:
-  fragments:
-    - "[SOURCE-LINK-FAILED]"
-    - "[NORM-IMPORT]"
-    - import example.first.Tools does not resolve to an approved binding

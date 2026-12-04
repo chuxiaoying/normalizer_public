@@ -1,0 +1,27 @@
+intent: "块内同名局部变量只在其词法作用域内遮蔽外层绑定；离开该块的返回路径须使用外层增量。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN x < 0 THEN x + 4
+      ELSE x + 3
+    END
+source: |
+  ```typescript
+  export function total(x: number): number {
+    const delta = 3;
+    {
+      const delta = 4;
+      if (x < 0) return x + delta;
+    }
+    return x + delta;
+  }
+  ```

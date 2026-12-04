@@ -1,0 +1,19 @@
+intent: "已实例化的泛型函数作为语句调用且没有效果，状态写入仍只在后续赋值处发生 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters: {}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        count: number
+  S:
+    - write:
+        target: counter.count
+        value: "8"
+  R: void

@@ -1,0 +1,9 @@
+intent: "此本地关系筛选不接收 SQL 析取，小写 or 也不例外；不能改用普通二值 OR 而丢掉 SQL 真值合同 [ref:exp-01]。"
+entry: src/GroupService.java#GroupService.statusGroupCount
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/GroupService.java:4:9"
+    - "OR is not supported in local relation predicates; SQL UNKNOWN must be preserved"
+    - "entry=src/GroupService.java#GroupService.statusGroupCount"
+    - "result=not-produced"

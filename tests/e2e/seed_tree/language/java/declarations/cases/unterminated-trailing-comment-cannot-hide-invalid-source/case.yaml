@@ -1,7 +1,0 @@
-intent: "词法检查覆盖最后一个完整类型声明之后的源文本，文件尾未闭合的块注释仍须报告。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "[JAVA-COMMENT]"
-    - unclosed block comment

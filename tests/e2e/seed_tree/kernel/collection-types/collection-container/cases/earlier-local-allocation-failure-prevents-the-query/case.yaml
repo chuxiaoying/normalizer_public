@@ -1,0 +1,11 @@
+intent: "先于首项查询发生的负长度分配异常须终止该路径，只有正常路径才按输入是否为空选择首项 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FirstValue.java#FirstValue.firstOrZero, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      fail: {position: 1, type: bool}
+  R: CASE WHEN 0 == LENGTH(values) THEN 0 ELSE FIRST(value FROM values) END
+  throws:
+    - {type: java.lang.NegativeArraySizeException, when: fail}

@@ -1,0 +1,7 @@
+intent: "构造器经 super 赋值时必须能证明它写中了声明为端口的真实字段；本例没有提供这样的父类字段绑定，应在入口装配处拒绝，而不是假定实例端口已完成注入 [ref:exp-01]。"
+entry: src/Service.java#Service.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "ambiguous receiver field initialization"

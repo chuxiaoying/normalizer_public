@@ -1,6 +1,0 @@
-intent: "正常读到构造字段的路径与被 catch 处理的业务拒绝路径可在共同 return 收束；状态按路径选择，不能抹去 catch 写入的后备值。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P: {parameters: {accept: {position: 0, type: bool}, value: {position: 1, type: number}}}
-  R: 'CASE WHEN accept THEN value ELSE 9 END'

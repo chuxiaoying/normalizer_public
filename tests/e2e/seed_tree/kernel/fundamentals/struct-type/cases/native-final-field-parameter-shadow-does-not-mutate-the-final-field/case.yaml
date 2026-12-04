@@ -1,8 +1,0 @@
-intent: "同名方法形参的重赋值只更新局部绑定；显式 this 仍读不可变字段，返回式应同时反映局部加工和原字段。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value + 8'

@@ -1,2 +1,2 @@
-intent: "可见的本地新建表达式即使结果没有绑定，也应按源码语句执行；无副作用的构造不改变后续已确定的返回值。"
+intent: "可见的本地新建表达式即使结果没有绑定，也应按源码语句执行；无副作用的构造不改变后续已确定的返回值 [ref:exp-03]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/PairFactory.java#PairFactory.make", "returns": "number"}, "P": {"parameters": {}}, "R": "17"}

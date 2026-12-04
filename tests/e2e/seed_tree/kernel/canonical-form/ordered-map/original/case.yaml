@@ -1,0 +1,16 @@
+intent: "单个有序条目的键来自文本形参，值取固定文本。键的来源保留到公开映射。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ordered-map.ts#labels
+    returns: map<text,text>
+  P:
+    parameters:
+      label:
+        position: 0
+        type: text
+  R: MAP([[label, "ready"]])
+source: |
+  ```typescript
+  export function labels(label:string):ReadonlyMap<string,string> { return new Map([[label,"ready"]]); }
+  ```

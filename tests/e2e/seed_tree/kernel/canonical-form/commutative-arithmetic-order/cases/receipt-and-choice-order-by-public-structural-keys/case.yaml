@@ -1,0 +1,29 @@
+intent: "已取得的成员与回执参加可交换精确加法时可以按公共结构键统一；调用及取得顺序不可因此移动 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      code:
+        position: 1
+        type: number
+  S:
+    - call:
+        external: src/ReceiptPick.java#ReceiptPick.INSTANCE.checkpoints.read
+        args:
+          - code
+        returns: number
+        result: $e_0
+    - call:
+        external: src/ReceiptPick.java#ReceiptPick.INSTANCE.checkpoints.read
+        args:
+          - $e_0
+        returns: number
+        result: $e_1
+  R: |-
+    CHOOSE(values DEFAULT $e_1 AS member0 YIELD member0 + $e_1)

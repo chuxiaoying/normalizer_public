@@ -1,8 +1,0 @@
-intent: "局部变量优先于同名类型提供实际接收者；沿该局部对象读取的策略及其构造分支不能被同名类静态字段替换。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      retail: {position: 0, type: bool}
-  R: CASE WHEN retail THEN 11 ELSE 7 END

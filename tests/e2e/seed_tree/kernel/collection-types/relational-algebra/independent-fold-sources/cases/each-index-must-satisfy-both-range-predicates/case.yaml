@@ -1,4 +1,4 @@
-intent: "两个行谓词都约束同一个索引才可参加和值；区间上界仍是原边界，不能把 floor 与 ceiling 的过滤拆成不同选择。"
+intent: "两个行谓词都约束同一个索引才可参加和值；区间上界仍是原边界，不能把 floor 与 ceiling 的过滤拆成不同选择 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/RangeFold.java#RangeFold.total, returns: number}

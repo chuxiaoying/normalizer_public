@@ -1,0 +1,2 @@
+intent: "指定平台 String 的转换仅确定构造重载；只有操作数为 null 时才可移除转换并保存空消息。普通非空文本消息所在的异常路径仍要捕获 [ref:exp-02]。"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/TicketCode.java#TicketCode.readValid", "returns": "number"}, "P": {"parameters": {"value": {"position": 0, "type": "number"}}}, "R": "value"}

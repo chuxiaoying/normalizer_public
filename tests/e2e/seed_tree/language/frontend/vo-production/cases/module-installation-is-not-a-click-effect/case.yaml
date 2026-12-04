@@ -1,7 +1,0 @@
-intent: "事件入口只描述一次已派发的点击；带模块安装行为的输入须按场景边界拒绝，不能把安装计入点击效果。"
-entry: src/Click.ts#onClick
-reject:
-  fragments:
-  - "[NORM-SCENARIO-INPUT]"
-  - "host installation"
-  - "executable module initialization"

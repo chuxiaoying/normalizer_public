@@ -1,0 +1,12 @@
+intent: "块内局部变量的作用域随块结束而终止，之后允许重新声明同名变量，读取应绑定到新的声明 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value

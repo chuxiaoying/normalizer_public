@@ -1,4 +1,4 @@
-intent: "每条导入声明须以分号结束，后续类声明不能代替终止符，应在导入解析阶段报告缺失。"
+intent: "每条导入声明须以分号结束，后续类声明不能代替终止符，应在导入解析阶段报告缺失 [ref:exp-03]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

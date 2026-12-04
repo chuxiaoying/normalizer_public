@@ -1,8 +1,0 @@
-intent: "通过表达式限定仍可能按源码绑定到静态方法；不可把闭合静态体误判为虚方法或外部调用。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: value + 1

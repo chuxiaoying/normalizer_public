@@ -1,0 +1,7 @@
+runner: frontend-vo-production
+intent: "严格 TypeScript 的场景准入不得被源码内的关闭检查注释绕过；即使业务入口形状正常，禁用静态检查也应拒绝 [ref:exp-01]。"
+entry: src/ArrearsPage.ts#onLoad
+reject:
+  fragments:
+    - "[NORM-TS-CHECK-DIRECTIVE]"
+    - TypeScript checking directives cannot disable or suppress

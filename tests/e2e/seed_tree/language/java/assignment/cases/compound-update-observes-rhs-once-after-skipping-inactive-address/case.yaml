@@ -1,0 +1,15 @@
+intent: "已算出两个可能写地址后，紧凑路径提前返回数组长度，不读取调整量的时钟；另一条路径只取得一次时钟，更新并返回所选槽 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P:
+    parameters:
+      compact: {position: 0, type: bool}
+      adjustment: {position: 1, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: NOT (compact)
+  R: CASE WHEN compact THEN 2 ELSE adjustment + 4 END

@@ -1,4 +1,4 @@
-intent: "把空值结果推迟到非空高段、低段及中间段之后，不改变完整分区的规范表示。"
+intent: "把空值结果推迟到非空高段、低段及中间段之后，不改变完整分区的规范表示 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}

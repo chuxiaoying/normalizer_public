@@ -1,4 +1,4 @@
-intent: "即使 setter 接收者已可用，注入的依赖也必须先声明；不能用稍后才出现的依赖补全本次调用。"
+intent: "即使 setter 接收者已可用，注入的依赖也必须先声明；不能用稍后才出现的依赖补全本次调用 [ref:exp-01]。"
 entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 reject:
   fragments:

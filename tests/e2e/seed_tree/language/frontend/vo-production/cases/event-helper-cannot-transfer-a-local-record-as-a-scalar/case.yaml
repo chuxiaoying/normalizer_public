@@ -1,4 +1,4 @@
-intent: "把未逃逸记录传给空的本地函数不形成外部观察，事件只保留后续的计数写入。"
+intent: "把未逃逸记录传给空的本地函数不形成外部观察，事件只保留后续的计数写入 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

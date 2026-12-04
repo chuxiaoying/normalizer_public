@@ -1,0 +1,8 @@
+intent: "包内可见的静态成员允许同包其他类调用；源码链接应展开实际方法并保留其数值变换 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/demo/Entry.java#demo.Entry.run, returns: number}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: x + 1

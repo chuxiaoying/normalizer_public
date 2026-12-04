@@ -1,0 +1,2 @@
+intent: "入口装配中依赖对象自己的实例字段初始化会改变持有的值；不能按无效果零参构造把字段还原为缺省零值 [ref:exp-01]。"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Beans.java#Beans.ENTRY.read", "returns": "number"}, "P": {"parameters": {}}, "R": "19"}

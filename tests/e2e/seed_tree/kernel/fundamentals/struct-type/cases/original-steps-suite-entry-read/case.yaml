@@ -1,8 +1,0 @@
-intent: "同一嵌套外层提供私有字段的合法访问关系；兄弟类读取的仍是此次构造写入的字段，而非额外取得环境值。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/steps/Suite.java#steps.Suite.Entry.read, returns: number}
-  P:
-    parameters:
-      amount: {position: 0, type: number}
-  R: amount

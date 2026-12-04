@@ -1,0 +1,9 @@
+intent: "即使常量余数的除数已知为零，也应把失败交给匹配的本地捕获，得到正常回退，而不是在表达式层当作不可解析 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalQuotient.java#CanonicalQuotient.caught
+    returns: number
+  P:
+    parameters: {}
+  R: "11"

@@ -1,4 +1,4 @@
-intent: "复合乘法表达式产生的值须与写回后读取的值相等，两者相减恒为零。"
+intent: "复合乘法表达式产生的值须与写回后读取的值相等，两者相减恒为零 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}

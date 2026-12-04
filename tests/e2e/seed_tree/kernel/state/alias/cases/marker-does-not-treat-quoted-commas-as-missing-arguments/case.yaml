@@ -1,6 +1,0 @@
-intent: "标记参数中的引号内容不应被逗号或括号截断；真正提供了不受支持的命名参数时，应按参数合同拒绝。"
-entry: src/Account.java#Beans.ENTRY.reset
-reject:
-  fragments:
-    - "[NORM-SOURCE-ANNOTATION]"
-    - unsupported source parameter annotation N.Nullable

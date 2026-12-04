@@ -1,4 +1,4 @@
-intent: "物理账单的两次首项读取应分别绑定各自快照，两次都保留金额为正的筛选，不误用调用者同名数组。"
+intent: "物理账单的两次首项读取应分别绑定各自快照，两次都保留金额为正的筛选，不误用调用者同名数组 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BillEntry.java#BillEntry.run, returns: number}

@@ -1,4 +1,4 @@
-intent: "嵌套符号字段上的减法须保持字段是被减数；既保留原来源，也不将非交换操作按加法排序。"
+intent: "嵌套符号字段上的减法须保持字段是被减数；既保留原来源，也不将非交换操作按加法排序 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   types:

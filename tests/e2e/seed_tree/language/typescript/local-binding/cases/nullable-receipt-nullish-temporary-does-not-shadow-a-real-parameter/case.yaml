@@ -1,0 +1,30 @@
+runner: frontend-vo-production
+intent: "空值合并的中间取值不得遮蔽与内部生成名相撞的入口形参；null 路径应使用真实参数，非空路径仍读原回执字段 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  types:
+    Line:
+      fields: {memo: 'text?'}
+  P:
+    parameters:
+      observed_1: {position: 0, type: text}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {caption: 'text?'}
+  S:
+    - call:
+        external: src/Amounts.ts#reader.read
+        args: []
+        returns: Line
+        result: $e_0
+    - write:
+        target: state.caption
+        value: |-
+          CASE
+            WHEN null == $e_0.memo THEN observed_1
+            ELSE $e_0.memo
+          END
+  R: void

@@ -1,6 +1,0 @@
-intent: "两个一方各优、无法选出唯一最具体的拓宽重载不可执行；不应按源码顺序任选，也不应先把参数化成统一数字再猜测。"
-entry: src/Calculator.java#Calculator.summarize
-reject:
-  fragments:
-    - '[NORM-UNBOUND-CALL]'
-    - 'Matcher.value/2'

@@ -1,0 +1,23 @@
+intent: "端口声明的形参名只属于被调用方法；入口参数及送入端口的值仍由调用方绑定决定 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/RiskService.java#Beans.ENTRY.riskScore
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  S:
+    - call:
+        external: src/RiskService.java#Beans.ENTRY.riskClient.readScore
+        args:
+          - accountId
+        returns: number
+        result: $e_0
+  R: |-
+    CASE
+      WHEN completion.is_return($e_0) THEN $e_0
+      ELSE 0
+    END

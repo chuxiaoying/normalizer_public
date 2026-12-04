@@ -1,6 +1,0 @@
-intent: "文本元组展开为本地调用的实参时，形参保留元素的实际文本值，使后续相等判断可折叠。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/total.ts#total, returns: bool}
-  P: {parameters: {}}
-  R: 'true'

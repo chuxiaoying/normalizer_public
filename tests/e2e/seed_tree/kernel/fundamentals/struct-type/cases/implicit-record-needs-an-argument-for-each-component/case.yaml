@@ -1,4 +1,4 @@
-intent: "隐式记录构造器的参数数量须与分量数量相符，缺少分量实参时应指出构造目标并拒绝。"
+intent: "隐式记录构造器的参数数量须与分量数量相符，缺少分量实参时应指出构造目标并拒绝 [ref:exp-03]。"
 entry: src/PairFactory.java#PairFactory.make
 reject:
   kind: PREPROCESS_REQUIRED

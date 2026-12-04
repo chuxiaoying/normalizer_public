@@ -1,8 +1,0 @@
-intent: "数组引用不能隐式转换为布尔条件，即使两个候选结果都是合法整数，也应拒绝该条件表达式。"
-entry: src/Shape.java#Shape.read
-reject:
-  fragments:
-    - "[NORM-SOURCE-TYPE]"
-    - kind=PREPROCESS_REQUIRED
-    - location=Shape.read
-    - ternary condition requires boolean

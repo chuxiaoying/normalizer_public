@@ -1,0 +1,12 @@
+intent: "本地函数构造的记录未逃逸且未被读取。记录的分配不改变对原参数的返回 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: n

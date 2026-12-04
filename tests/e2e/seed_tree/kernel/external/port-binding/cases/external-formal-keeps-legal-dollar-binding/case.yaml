@@ -1,0 +1,23 @@
+runner: frontend-vo-production
+intent: "端口形参的合法美元符绑定不改写入口参数的身份；外部调用按位置传递实际入参，写入取该次调用的回执 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  P:
+    parameters:
+      limit: {position: 0, type: number}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {total: number}
+  S:
+    - call:
+        external: src/Amounts.ts#reader.read
+        args: [limit]
+        returns: number
+        result: $e_0
+    - write:
+        target: state.total
+        value: $e_0
+  R: void

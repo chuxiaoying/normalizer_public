@@ -1,4 +1,4 @@
-intent: "范围筛选必须提供布尔谓词；不要把位置值是否为零解释成是否纳入。"
+intent: "范围筛选必须提供布尔谓词；不要把位置值是否为零解释成是否纳入 [ref:exp-04]。"
 entry: src/RangeFold.java#RangeFold.total
 reject:
   kind: PREPROCESS_REQUIRED

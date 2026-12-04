@@ -1,4 +1,4 @@
-intent: "经辅助方法委托的嵌套聚合须绑定调用方传入的矩阵，每次内层求和只遍历当前外层行。"
+intent: "经辅助方法委托的嵌套聚合须绑定调用方传入的矩阵，每次内层求和只遍历当前外层行 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "官方空白回退操作的签名要求提供后备文本，缺少第二个实参须在 TypeScript 类型检查阶段拒绝。"
+intent: "官方空白回退操作的签名要求提供后备文本，缺少第二个实参须在 TypeScript 类型检查阶段拒绝 [ref:exp-02]。"
 entry: src/labels.ts#normalized
 reject:
   fragments:

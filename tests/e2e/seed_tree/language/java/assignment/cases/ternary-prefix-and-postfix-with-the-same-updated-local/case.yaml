@@ -1,0 +1,9 @@
+intent: "前缀与后缀递增的表达式值虽不同，后续观察同一局部时两臂均留下同一递增结果 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: number}
+  P:
+    parameters:
+      next: {position: 0, type: "number"}
+      choose: {position: 1, type: "bool"}
+  R: "next + 1"

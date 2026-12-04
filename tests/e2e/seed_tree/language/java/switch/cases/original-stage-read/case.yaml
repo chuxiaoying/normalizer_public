@@ -1,4 +1,4 @@
-intent: "原生 String 选择值按完整文本内容匹配；非 null 输入精确命中 ready 时走标签分支，其余走默认分支，不按引用身份判断。"
+intent: "原生 String 选择值按完整文本内容匹配；非 null 输入精确命中 ready 时走标签分支，其余走默认分支，不按引用身份判断 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Stage.java#Stage.read, returns: number}

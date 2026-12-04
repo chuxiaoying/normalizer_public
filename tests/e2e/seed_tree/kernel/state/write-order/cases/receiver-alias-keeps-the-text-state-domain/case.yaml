@@ -1,0 +1,10 @@
+intent: "别名接收者保存本次非空文本，后续读取返回刚写入的文本；P、已有状态来源及一次写入分别保留 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Counter.java#Beans.ENTRY.read, returns: text}
+  P: {parameters: {input: {position: 0, type: text}}}
+  E:
+    label: {kind: state, source: src/Counter.java#Beans.ENTRY.label, type: text}
+  S:
+    - write: {target: label, value: input}
+  R: input

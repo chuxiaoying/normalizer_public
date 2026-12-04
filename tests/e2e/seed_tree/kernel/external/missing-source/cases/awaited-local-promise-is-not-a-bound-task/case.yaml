@@ -1,0 +1,7 @@
+runner: frontend-vo-production
+intent: 未绑定到正式外部任务的 Promise 不产生可观测回执；仅有输入类型不足以满足等待合同 [ref:exp-02]。
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - await requires a bound external task

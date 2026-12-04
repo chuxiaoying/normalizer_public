@@ -1,0 +1,6 @@
+intent: "相同接收者、方法与实参对应互相冲突的失败合同。生成完成分支前必须指出这处歧义 [ref:exp-03]。"
+entry: src/handler.ts#handle
+reject:
+  fragments:
+    - "[NORM-TS-MODULE]"
+    - "duplicate listener member has inconsistent completion contracts: audit.registered"

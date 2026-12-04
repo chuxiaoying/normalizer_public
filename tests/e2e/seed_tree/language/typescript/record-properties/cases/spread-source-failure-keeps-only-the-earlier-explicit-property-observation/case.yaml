@@ -1,0 +1,14 @@
+intent: "记录展开源求值失败会中止剩余字段的构造；仅先于失败发生的显式字段读取可观察 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#total, returns: number}
+  P: {parameters: {}}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  throws:
+    - type: TypeError
+      payload: '"missing quote patch"'
+      when: 'true'

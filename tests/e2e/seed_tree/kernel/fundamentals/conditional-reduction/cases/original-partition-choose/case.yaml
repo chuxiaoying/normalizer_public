@@ -1,4 +1,4 @@
-intent: "对象存在性与独立开关共同限定首项，须区分对象缺失和对象存在但开关关闭两种回退结果。"
+intent: "对象存在性与独立开关共同限定首项，须区分对象缺失和对象存在但开关关闭两种回退结果 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Partition.java#Beans.ENTRY.choose, returns: number}

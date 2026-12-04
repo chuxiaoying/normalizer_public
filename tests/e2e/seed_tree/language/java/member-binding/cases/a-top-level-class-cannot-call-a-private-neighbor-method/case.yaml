@@ -1,0 +1,7 @@
+intent: "private 方法访问检查发生于源码绑定；同包相邻类可分配对象，但不能直接调用另一顶层类的私有成员 [ref:exp-01]。"
+entry: src/steps/Entry.java#steps.Entry.read
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - 'method steps.Box.twice is not accessible from steps.Entry'

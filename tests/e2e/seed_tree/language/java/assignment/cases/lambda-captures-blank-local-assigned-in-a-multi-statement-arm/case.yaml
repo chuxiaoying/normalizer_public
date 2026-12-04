@@ -1,0 +1,9 @@
+intent: "多语句分支可先在本块计算再对外层空白变量完成唯一赋值；闭包取得的是分支结束后的已求值标量，不泄露块内临时名称 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+      input: {position: 1, type: number}
+  R: input + CASE WHEN priority THEN 3 ELSE 8 END

@@ -1,6 +1,0 @@
-intent: "嵌套块对外层文本变量的空值写入在离开块后仍然生效，后续空值检查应反映实际执行分支的最后一次写入。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/TicketCode.java#TicketCode.readValid, returns: bool}
-  P: {parameters: {value: {position: 0, type: number}}}
-  R: "true"

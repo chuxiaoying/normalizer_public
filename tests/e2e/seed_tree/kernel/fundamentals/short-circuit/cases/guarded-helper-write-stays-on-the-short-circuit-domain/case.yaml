@@ -1,0 +1,15 @@
+intent: "短路右侧方法对字段的写入属于整个非空调用域，不随该方法返回真假而收窄 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Decision.java#Decision.choose, returns: number}
+  P: {parameters: {box: {position: 0, type: "Box?"}}}
+  types:
+    Box: {fields: {value: number, other: number }}
+  R: |-
+    CASE
+      WHEN box == null THEN 3
+      WHEN 2 > box.value THEN 9
+      ELSE 5
+    END
+  S:
+    - write: {target: box.other, value: 1 + box.other, when: box != null}

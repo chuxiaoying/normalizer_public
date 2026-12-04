@@ -1,0 +1,8 @@
+intent: "char 与可由 char 表示的 int 常量构成条件式时须保留字符类型，使后续调用按正确形参类型绑定 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+  R: CASE WHEN priority THEN 65536 ELSE 67 END

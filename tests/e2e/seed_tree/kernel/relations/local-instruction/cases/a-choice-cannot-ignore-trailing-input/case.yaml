@@ -1,0 +1,6 @@
+intent: "任选扩展必须完整解析所有子句；已读到合法候选源及后备之后，额外尾词仍应拒绝 [ref:exp-01]。"
+entry: src/CanonicalPick.java#CanonicalPick.total
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - trailing member choice clauses

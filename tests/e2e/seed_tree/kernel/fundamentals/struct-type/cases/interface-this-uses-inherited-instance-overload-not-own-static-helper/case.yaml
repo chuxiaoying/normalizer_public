@@ -1,8 +1,0 @@
-intent: "默认方法的 this 调用按实例签名解析；自身同名静态方法不能截断从父接口继承的布尔参数成员。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value + 3'

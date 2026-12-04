@@ -1,0 +1,25 @@
+intent: "直接使用严格比较与其补集应覆盖全部输入对，完整返回结果与按整数差划分的等价写法一致 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Adjustment.java#Adjustment.adjust
+    returns: number
+  P:
+    parameters:
+      base:
+        position: 0
+        type: number
+      x:
+        position: 1
+        type: number
+      y:
+        position: 2
+        type: number
+      preferred:
+        position: 3
+        type: bool
+  R: |-
+    CASE
+      WHEN x < y THEN 7
+      ELSE 9
+    END

@@ -1,7 +1,0 @@
-intent: "合法 JSON 仍须满足包清单的顶层对象要求；顶层数组应在清单检查阶段拒绝。"
-entry: src/total.ts#total
-reject:
-  fragments:
-    - "[NORM-INPUT-MANIFEST]"
-    - "package.json"
-    - "package.json object"

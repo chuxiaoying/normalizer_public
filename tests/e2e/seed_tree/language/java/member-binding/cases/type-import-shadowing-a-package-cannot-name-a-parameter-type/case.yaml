@@ -1,0 +1,4 @@
+intent: "显式导入的类型名也会遮蔽形参类型路径中的同名包；若导入类型没有对应嵌套类型，声明应在链接时被拒绝 [ref:exp-01]。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments: ['[SOURCE-LINK-FAILED]', 'src/app/Checkout.java', 'rates.Price']

@@ -1,0 +1,6 @@
+intent: "未命名包同样遵守私有访问限制；另一个顶层类的私有静态成员不能成为合法调用目标 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - private member Tools.value is not accessible from Entry

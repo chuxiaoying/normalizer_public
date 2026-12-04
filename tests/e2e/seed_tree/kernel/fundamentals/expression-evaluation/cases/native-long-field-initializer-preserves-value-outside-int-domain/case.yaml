@@ -1,0 +1,8 @@
+intent: "long 字面量初始化字段时保留整数的精确业务值；后续相加不能按 int 范围截断该偏移 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 4000000000'

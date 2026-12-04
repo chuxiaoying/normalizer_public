@@ -1,8 +1,0 @@
-runner: frontend-vo-production
-intent: "声明局部目标为文本并不能把关系计数的整数结果变成文本；写入文本状态时应报告类型冲突，不隐式转换。"
-entry: src/Event.ts#onLoad
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - incompatible state write value

@@ -1,0 +1,7 @@
+intent: "标准文本裁剪只接受文本域内的参数，传入整数应在准入阶段报告类型错误，不能隐式转成文本 [ref:exp-03]。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=TicketCode.readValid"
+    - "standard text intrinsic has an argument outside its declared text domain"

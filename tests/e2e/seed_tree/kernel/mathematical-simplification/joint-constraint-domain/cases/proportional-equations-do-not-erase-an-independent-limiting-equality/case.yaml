@@ -1,4 +1,4 @@
-intent: "合并成比例的方程时，独立输入上的限制等式仍须保留。"
+intent: "合并成比例的方程时，独立输入上的限制等式仍须保留 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

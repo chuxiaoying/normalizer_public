@@ -1,0 +1,9 @@
+intent: "前缀递增交付新值，后缀递减交付旧值；直接返回条件表达式时须区分两臂的表达式值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: number}
+  P:
+    parameters:
+      flag: {position: 0, type: bool}
+      start: {position: 1, type: number}
+  R: 'CASE WHEN flag THEN start + 1 ELSE start END'

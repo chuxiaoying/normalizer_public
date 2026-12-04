@@ -1,0 +1,7 @@
+intent: "十进制指数只有正号而无数字不成合法字面量；不能将指数推断成零再继续 [ref:exp-02]。"
+entry: src/Balance.java#Balance.addFee
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - kind=PREPROCESS_REQUIRED
+    - invalid numeric literal exponent

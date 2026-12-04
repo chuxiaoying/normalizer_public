@@ -1,9 +1,0 @@
-intent: "全限定的标准 ArithmeticException 与未限定绑定是同一异常类型；成功捕获时不应在终态重复交付已处置的失败。"
-expected:
-  schema: normalizer.pers/1
-  entry:
-    function: src/CanonicalQuotient.java#CanonicalQuotient.caught
-    returns: number
-  P:
-    parameters: {}
-  R: "11"

@@ -1,4 +1,4 @@
-intent: "调用处的常量实参可确定辅助函数返回的具体回执，入口声明的布尔参数仍须保留在参数表中。"
+intent: "调用处的常量实参可确定辅助函数返回的具体回执，入口声明的布尔参数仍须保留在参数表中 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "实例分配必须执行声明处的 final 规范初始值；构造器没有赋值也应返回已初始化值，不使用物理默认零。"
+intent: "实例分配必须执行声明处的 final 规范初始值；构造器没有赋值也应返回已初始化值，不使用物理默认零 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

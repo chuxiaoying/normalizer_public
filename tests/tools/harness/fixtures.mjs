@@ -37,7 +37,7 @@ function readParentPoms(root, directory, relative) {
   });
 }
 
-function loadFixture(root, {directory: caseDirectory, document, primary}, inputs, parseYaml) {
+function loadFixture(root, {directory: caseDirectory, document, primary}, inputs, parseYaml, allowMissingReferences) {
   const file = caseDirectory + '/case.yaml';
   const directory = caseDirectory + '/project';
   const children = readdirSync(join(root, directory), { withFileTypes: true });
@@ -77,7 +77,7 @@ function loadFixture(root, {directory: caseDirectory, document, primary}, inputs
     readParentPoms(root, directory, item.name))).sort();
   assert.ok(Object.hasOwn(fixture, 'intent'), file + ': missing required intent');
   assert.ok(typeof intent === 'string' && intent.trim(), file + ': intent must be a nonempty string');
-  if (!primary && referencePrefix.test(intent)) {
+  if (document && !primary && (!allowMissingReferences || referencePrefix.test(intent))) {
     const references = [...intent.matchAll(expansionReference)];
     const scenario = intent.replace(expansionReference, '');
     assert.ok(references.length && !referencePrefix.test(scenario) && /[\p{L}\p{N}]/u.test(scenario),
@@ -181,10 +181,25 @@ function loadFixture(root, {directory: caseDirectory, document, primary}, inputs
   return {language, scene, fixture:{file, directory, input, manifests, ...fixture, runner, entry:locator}};
 }
 
-export function* loadFixtureEntries(root, seeds, parseYaml = parseFixtureYaml) {
+function* cliContractDirectories(root) {
+  const folder = 'tests/e2e/cli-contracts';
+  for (const dir of readdirSync(join(root, folder), {withFileTypes:true}).sort((a, b) => a.name.localeCompare(b.name))) {
+    assert.ok(dir.isDirectory() && (cliCoverageModes.has(dir.name) || dir.name === 'math-budget-config'),
+      'Unknown CLI contract: ' + dir.name);
+    yield {name:dir.name, directory:folder + '/' + dir.name};
+  }
+}
+
+export function* loadFixtureEntries(root, {seeds, parseYaml = parseFixtureYaml, includeCliContracts = false, allowMissingReferences = false} = {}) {
   const inputs = new Map();
-  for (const registration of loadCases(root, seeds, parseYaml)) {
-    const {language, scene, fixture} = loadFixture(root, registration, inputs, parseYaml);
+  const registrations = loadCases(root, seeds, parseYaml);
+  if (includeCliContracts) registrations.push(...cliContractDirectories(root));
+  for (const registration of registrations) {
+    const {language, scene, fixture} = loadFixture(root, registration, inputs, parseYaml, allowMissingReferences);
+    if (!registration.document) {
+      assert.equal(fixture.profile, registration.name, fixture.file + ': expected the registered CLI contract profile');
+      assert.ok(!referencePrefix.test(fixture.intent), fixture.file + ': unexpected seed reference in CLI contract');
+    }
     yield {...registration, language, scene, cases:[{name:registration.name, ...fixture}]};
   }
 }

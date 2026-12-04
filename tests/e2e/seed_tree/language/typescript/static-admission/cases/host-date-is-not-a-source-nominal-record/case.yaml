@@ -1,0 +1,6 @@
+intent: 已允许的宿主类型标识不等于本工程记录定义；不能通过声明文件推造名义记录形状 [ref:exp-02]。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - expected declared business scalar or non-null readonly Vector for day

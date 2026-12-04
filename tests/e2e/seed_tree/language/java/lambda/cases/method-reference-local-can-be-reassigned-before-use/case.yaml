@@ -1,4 +1,4 @@
-intent: "已在创建点建立的两个方法引用可以通过合法赋值选择；调用使用当前局部变量中的方法值及它先前绑定的接收者。"
+intent: "已在创建点建立的两个方法引用可以通过合法赋值选择；调用使用当前局部变量中的方法值及它先前绑定的接收者 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

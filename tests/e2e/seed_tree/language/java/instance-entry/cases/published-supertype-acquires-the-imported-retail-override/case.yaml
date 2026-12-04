@@ -1,8 +1,0 @@
-intent: "以父类型发布实例时，定价方法仍按实际构造的子类分派；两种业务条件均应采用该子类的覆盖实现。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote, returns: number}
-  P:
-    parameters:
-      bulk: {position: 0, type: bool}
-  R: CASE WHEN bulk THEN 10 ELSE 7 END

@@ -1,0 +1,6 @@
+intent: "String 值不能被任意增添业务对象字段；对文本局部值写不存在的成员应拒绝，而不是把它升级成对象 [ref:exp-02]。"
+entry: src/Demo.java#Demo.run
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - kind=PREPROCESS_REQUIRED

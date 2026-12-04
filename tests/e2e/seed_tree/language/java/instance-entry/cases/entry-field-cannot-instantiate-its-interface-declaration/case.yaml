@@ -1,4 +1,4 @@
-intent: "接口声明不能直接实例化为入口接收者；缺少具体实现时，应在装配阶段拒绝该静态入口字段。"
+intent: "接口声明不能直接实例化为入口接收者；缺少具体实现时，应在装配阶段拒绝该静态入口字段 [ref:exp-01]。"
 entry: 'src/InstanceEntry.java#InstanceEntry.INSTANCE.add'
 reject:
   fragments:

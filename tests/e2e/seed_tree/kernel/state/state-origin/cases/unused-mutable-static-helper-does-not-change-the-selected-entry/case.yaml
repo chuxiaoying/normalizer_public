@@ -1,0 +1,13 @@
+intent: "同一装配宿主的无关可变静态辅助字段不是所选入口所读状态；其存在不应改变已确定的接收者或结果 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}
+  P:
+    parameters:
+      offset: {position: 0, type: number}
+  E:
+    value:
+      kind: state
+      source: src/Counter.java#Beans.ENTRY.value
+      type: number
+  R: value + offset

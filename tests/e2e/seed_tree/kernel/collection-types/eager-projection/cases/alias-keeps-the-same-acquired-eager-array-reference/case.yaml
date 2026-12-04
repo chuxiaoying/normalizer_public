@@ -1,4 +1,4 @@
-intent: "投影成功后，局部别名与投影数组的身份比较恒真，但比较结果可确定不能消除先前逐行解引用的异常。"
+intent: "投影成功后，局部别名与投影数组的身份比较恒真，但比较结果可确定不能消除先前逐行解引用的异常 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Batch.java#Batch.firstId, returns: bool}

@@ -1,0 +1,3 @@
+intent: "闭合已绑定的方法仍须验证每个实参；BigDecimal 是精确值载体，不因业务数值统一而成为无需转换的 int 参数 [ref:exp-02]。"
+entry: "src/TicketCode.java#TicketCode.readValid"
+reject: {"fragments": ["[NORM-SOURCE-TYPE]"]}

@@ -1,4 +1,4 @@
-intent: "短路合取控制后续端口调用时，后续调用条件须包含回执的取得前提，即使入口最终恒定返回。"
+intent: "短路合取控制后续端口调用时，后续调用条件须包含回执的取得前提，即使入口最终恒定返回 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

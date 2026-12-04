@@ -1,0 +1,65 @@
+intent: "回执参与可交换表达式的规范排序时按事件序号比较。序号 2 应排在 10 之前，全部十一笔调用仍保持执行顺序 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NumberService.java#Beans.ENTRY.doubled
+    returns: number
+  P:
+    parameters: {}
+  R: $e_2 + $e_10
+  S:
+    - call:
+        external: src/NumberService.java#Beans.ENTRY.issuer.issue
+        args: []
+        returns: number
+        result: $e_0
+    - call:
+        external: src/NumberService.java#Beans.ENTRY.issuer.issue
+        args: []
+        returns: number
+        result: $e_1
+    - call:
+        external: src/NumberService.java#Beans.ENTRY.issuer.issue
+        args: []
+        returns: number
+        result: $e_2
+    - call:
+        external: src/NumberService.java#Beans.ENTRY.issuer.issue
+        args: []
+        returns: number
+        result: $e_3
+    - call:
+        external: src/NumberService.java#Beans.ENTRY.issuer.issue
+        args: []
+        returns: number
+        result: $e_4
+    - call:
+        external: src/NumberService.java#Beans.ENTRY.issuer.issue
+        args: []
+        returns: number
+        result: $e_5
+    - call:
+        external: src/NumberService.java#Beans.ENTRY.issuer.issue
+        args: []
+        returns: number
+        result: $e_6
+    - call:
+        external: src/NumberService.java#Beans.ENTRY.issuer.issue
+        args: []
+        returns: number
+        result: $e_7
+    - call:
+        external: src/NumberService.java#Beans.ENTRY.issuer.issue
+        args: []
+        returns: number
+        result: $e_8
+    - call:
+        external: src/NumberService.java#Beans.ENTRY.issuer.issue
+        args: []
+        returns: number
+        result: $e_9
+    - call:
+        external: src/NumberService.java#Beans.ENTRY.issuer.issue
+        args: []
+        returns: number
+        result: $e_10

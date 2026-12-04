@@ -1,0 +1,26 @@
+runner: frontend-vo-production
+intent: "已取得回执上的计数即使和小数一起组成条件赋值，也不改变计数臂的整数语义；恒假筛选得到零，但不能消去先前的外部读取 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  types:
+    Line:
+      fields: {amount: number}
+  P:
+    parameters:
+      useCount: {position: 0, type: bool}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {total: number}
+  S:
+    - call:
+        external: src/Amounts.ts#reader.read
+        args: []
+        returns: 'Line[]'
+        result: $e_0
+    - write:
+        target: state.total
+        value: CASE WHEN useCount THEN 0 ELSE 0.5 END
+  R: void

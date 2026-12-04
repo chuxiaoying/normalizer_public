@@ -1,0 +1,20 @@
+intent: "筛选已取得的符号金额时，舍入结果减最小金额后大于零可改写为两者直接比较；保留半偶舍入和严格阈值，不把两个业务输入折成常量或删掉空备注谓词 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}
+  P:
+    parameters:
+      net: {position: 0, type: number}
+      minimum: {position: 1, type: number}
+  E:
+    bill: {kind: table, source: bill, columns: {memo: 'text?'}}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.memo IS NULL
+          AND minimum < N.round(net, 2, N.HALF_EVEN)
+      ),
+      0
+    )

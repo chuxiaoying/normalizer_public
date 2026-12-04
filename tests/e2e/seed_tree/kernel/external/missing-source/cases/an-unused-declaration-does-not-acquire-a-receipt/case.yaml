@@ -1,0 +1,12 @@
+intent: "声明一个返回记录的端口不会触发查询；只返回本地常量的入口无需外部调用或回执 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ExternalTypeDemo.java#Beans.ENTRY.label
+    returns: text
+  P:
+    parameters:
+      id:
+        position: 0
+        type: number
+  R: '"offline"'

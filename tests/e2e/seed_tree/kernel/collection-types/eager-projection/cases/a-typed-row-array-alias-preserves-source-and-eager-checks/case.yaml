@@ -1,4 +1,4 @@
-intent: "从输入行数组的局部别名建立投影，首项来源和全体行的空成员检查都应追溯到同一入口数组。"
+intent: "从输入行数组的局部别名建立投影，首项来源和全体行的空成员检查都应追溯到同一入口数组 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   types:

@@ -1,0 +1,28 @@
+intent: "同一物理列在多个查询中的类型必须一致。已按布尔值使用的列又被声明为数值时，应拒绝冲突的列布局。"
+entry: src/DistinctMemo.java#DistinctMemo.count
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/DistinctMemo.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "conflicting physical column type: bill.enabled"
+source: |
+  ```java
+  class Flag { boolean enabled; }
+  class Wrong { int enabled; }
+
+  class DistinctMemo {
+      static int count(int accountId) {
+          Flag[] rows;
+          /* @normalizer-ir rows = from bill as b
+             where b.account_id == accountId
+             yield { enabled: b.enabled }
+          */
+          Wrong[] wrong;
+          /* @normalizer-ir wrong = from bill as b yield { enabled: b.enabled } */
+          int result;
+          /* @normalizer-ir result = count distinct from rows as row yield row.enabled */
+          return result;
+      }
+  }
+  ```

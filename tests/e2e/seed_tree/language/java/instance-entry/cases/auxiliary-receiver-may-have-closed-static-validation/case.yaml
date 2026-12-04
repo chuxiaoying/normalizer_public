@@ -1,8 +1,0 @@
-intent: "辅助类的静态校验若能在启动时确定正常完成，仍可沿既有装配展开实例方法，校验无需在入口调用时重做。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: value + 2

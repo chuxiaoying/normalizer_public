@@ -1,5 +1,5 @@
 runner: frontend-vo-consumption
-intent: "布尔状态明确决定返回数值或文本。组件属性声明的联合返回域无法按单一标量类型发布，不能丢掉其中一臂。"
+intent: "布尔状态明确决定返回数值或文本。组件属性声明的联合返回域无法按单一标量类型发布，不能丢掉其中一臂 [ref:exp-02]。"
 entry: "src/ArrearsPage.ts#amount"
 reject:
   fragments:

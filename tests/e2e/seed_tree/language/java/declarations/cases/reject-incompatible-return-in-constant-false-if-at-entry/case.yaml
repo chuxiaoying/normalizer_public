@@ -1,0 +1,8 @@
+intent: "整型方法中不可达的返回语句仍须符合返回声明，恒假的控制流不能豁免布尔返回值的类型错误 [ref:exp-01]。"
+entry: src/Shape.java#Shape.read
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - kind=PREPROCESS_REQUIRED
+    - location=Shape.read
+    - return requires number, got bool

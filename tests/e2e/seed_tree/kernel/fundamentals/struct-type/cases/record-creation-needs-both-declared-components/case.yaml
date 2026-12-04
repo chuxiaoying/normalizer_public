@@ -1,0 +1,8 @@
+intent: "仅有规范构造器的 record 在创建时需要全部组件对应的实参，即使后续只读取其中一个组件也不能省略其余实参 [ref:exp-03]。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-RECORD-CONSTRUCTOR]"
+    - kind=PREPROCESS_REQUIRED
+    - "location=TicketCode.readValid -> Receipt"
+    - result=not-produced

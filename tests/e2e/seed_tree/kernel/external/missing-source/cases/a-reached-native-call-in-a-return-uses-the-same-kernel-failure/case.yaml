@@ -1,0 +1,8 @@
+intent: "返回值依赖实际执行到的 native 调用时，内核应报告缺失源码的目标并中止 [ref:exp-01]。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - target=TicketCode.booleanValue
+    - kind=ABORT
+    - not-support

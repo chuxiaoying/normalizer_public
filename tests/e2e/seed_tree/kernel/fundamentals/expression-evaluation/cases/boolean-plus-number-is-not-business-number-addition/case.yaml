@@ -1,0 +1,8 @@
+intent: "布尔值与数值相加不满足 TypeScript 源类型规则；进入数学加法化简之前应报告操作数类型错误 [ref:exp-04]。"
+entry: src/total.ts#total
+reject:
+  fragments:
+    - "[NORM-TS-TYPECHECK]"
+    - "Operator '+'"
+    - "boolean"
+    - "number"

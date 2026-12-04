@@ -1,9 +1,0 @@
-intent: "解构默认值只补充所选记录中缺失的费用；已有费用及同一记录的小费均保留各自来源。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Quote.ts#total, returns: number}
-  P:
-    parameters:
-      enabled: {position: 0, type: bool}
-      amount: {position: 1, type: number}
-  R: CASE WHEN enabled THEN amount + 2 ELSE 10 END

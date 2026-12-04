@@ -1,0 +1,6 @@
+intent: "接口静态辅助方法不是由子接口继承的成员；以子接口限定调用找不到正式声明，不能反向补齐 [ref:exp-02]。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - '[NORM-UNBOUND-CALL]'
+    - 'Child.shift/1'

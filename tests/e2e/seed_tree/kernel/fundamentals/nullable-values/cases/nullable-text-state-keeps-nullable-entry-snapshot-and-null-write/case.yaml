@@ -1,0 +1,14 @@
+intent: "声明为可空的入口文本可显式写入 null；E 保留原可空值，R 使用保存的旧标签或后备参数，不能读成新写入值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Account.java#Beans.ENTRY.read, returns: text}
+  P: {parameters: {fallback: {position: 0, type: text}}}
+  E:
+    label: {kind: state, source: src/Account.java#Beans.ENTRY.label, type: "text?"}
+  R: |-
+    CASE
+      WHEN label == null THEN fallback
+      ELSE label
+    END
+  S:
+    - write: {target: label, value: 'null'}

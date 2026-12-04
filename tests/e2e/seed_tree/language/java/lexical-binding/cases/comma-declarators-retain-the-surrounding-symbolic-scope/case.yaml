@@ -1,0 +1,12 @@
+intent: "同一声明内的局部绑定在后续语句中仍可读写，经中间变量传递并抵消的常量偏移应还原为原始入口参数 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value

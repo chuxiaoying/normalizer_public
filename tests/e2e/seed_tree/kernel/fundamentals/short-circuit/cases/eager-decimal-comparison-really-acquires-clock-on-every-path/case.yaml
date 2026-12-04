@@ -1,4 +1,4 @@
-intent: "立即求值的合取无论小数比较真假都取得时钟，只有返回条件同时依赖两项比较。"
+intent: "立即求值的合取无论小数比较真假都取得时钟，只有返回条件同时依赖两项比较 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}

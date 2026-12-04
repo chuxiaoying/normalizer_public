@@ -1,0 +1,13 @@
+intent: "非线性差值嵌套导致可选证明耗费高；无论两个阈值如何，两个出口均返回同一已取得授权位，不能把放弃证明当作 false [ref:exp-01]。"
+profile: math-proof-input-size
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: bool}
+  P:
+    parameters:
+      factor: {position: 0, type: number}
+      reserve: {position: 1, type: number}
+      high: {position: 2, type: number}
+      low: {position: 3, type: number}
+      authorized: {position: 4, type: bool}
+  R: 'authorized'

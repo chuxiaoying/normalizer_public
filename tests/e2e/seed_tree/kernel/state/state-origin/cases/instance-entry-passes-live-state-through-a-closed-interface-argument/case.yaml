@@ -1,0 +1,8 @@
+intent: "入口实时状态与方法参数可组成实参传给闭合接口方法；沿已取得具体实现计算后，仍保留状态、参数及本地附加量的来源 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  E:
+    adjustment: {kind: state, source: src/Counter.java#Beans.ENTRY.adjustment, type: number}
+  R: 'adjustment + value + 4'

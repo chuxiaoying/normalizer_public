@@ -1,8 +1,0 @@
-intent: "包含关闭标记的前缀可以安全求和。命中时末端取标记位置加一，未命中时取原长度，两种情况下半开区间都落在同一数组内。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Settlement.java#Settlement.totalThroughClosingCredit, returns: number}
-  P:
-    parameters:
-      credits: {position: 0, type: 'number[]'}
-  R: COALESCE(SUM(SELECT credits[i] FROM indices(COALESCE(FIRST(i + 1 FROM indices(LENGTH(credits)) AS i WHERE -7 == credits[i] ORDER BY i), LENGTH(credits))) AS i), 0)

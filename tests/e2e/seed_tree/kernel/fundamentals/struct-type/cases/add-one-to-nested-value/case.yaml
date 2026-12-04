@@ -1,4 +1,4 @@
-intent: "读入参的嵌套成员后可与常量合成精确表达式；加法定形不应丢失该成员的完整来源路径。"
+intent: "读入参的嵌套成员后可与常量合成精确表达式；加法定形不应丢失该成员的完整来源路径 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   types:

@@ -1,0 +1,8 @@
+intent: "复合取余沿用 Java 整数余数的符号规则，负被除数对正除数取余可得负值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}
+  P:
+    parameters:
+      unrelated: {position: 0, type: number}
+  R: "-2"

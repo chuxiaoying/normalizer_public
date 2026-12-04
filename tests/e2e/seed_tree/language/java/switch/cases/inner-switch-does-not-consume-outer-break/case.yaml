@@ -1,4 +1,4 @@
-intent: "内层 switch 只消费指向自身的 break；外层的 break 仍应在对应路径结束外层分派。"
+intent: "内层 switch 只消费指向自身的 break；外层的 break 仍应在对应路径结束外层分派 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

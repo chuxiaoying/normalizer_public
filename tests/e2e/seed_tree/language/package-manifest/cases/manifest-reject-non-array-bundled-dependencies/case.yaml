@@ -1,0 +1,7 @@
+intent: "打包依赖字段采用对象形式时不符合支持的清单结构，应将诊断定位到该字段 [ref:exp-03]。"
+entry: src/total.ts#total
+reject:
+  fragments:
+    - "[NORM-INPUT-MANIFEST]"
+    - "package.json"
+    - "bundledDependencies"

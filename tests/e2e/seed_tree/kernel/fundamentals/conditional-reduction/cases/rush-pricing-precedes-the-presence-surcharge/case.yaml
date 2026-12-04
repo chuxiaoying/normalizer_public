@@ -1,4 +1,4 @@
-intent: "加急价覆盖载荷存在和缺失两种情形，常规价才取决于载荷是否存在。"
+intent: "加急价覆盖载荷存在和缺失两种情形，常规价才取决于载荷是否存在 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Pricing.java#Pricing.band, returns: number}

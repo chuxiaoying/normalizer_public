@@ -1,4 +1,4 @@
-intent: "在已证明向量至少含两项的路径，索引式左乘零可化为原索引；仍读取第零、第一项，不能丢失长度约束。"
+intent: "在已证明向量至少含两项的路径，索引式左乘零可化为原索引；仍读取第零、第一项，不能丢失长度约束 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SlotService.java#SlotService.total, returns: number}

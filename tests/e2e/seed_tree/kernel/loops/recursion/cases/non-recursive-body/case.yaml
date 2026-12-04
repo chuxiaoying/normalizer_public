@@ -1,4 +1,4 @@
-intent: "没有自调用的正数算式按普通分支执行；不能只看基例形状就要求递归终止证明或替换其结果。"
+intent: "没有自调用的正数算式按普通分支执行；不能只看基例形状就要求递归终止证明或替换其结果 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

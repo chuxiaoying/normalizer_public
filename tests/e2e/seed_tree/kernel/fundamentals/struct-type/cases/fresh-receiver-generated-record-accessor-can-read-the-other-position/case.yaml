@@ -1,4 +1,4 @@
-intent: "新建记录的生成访问器须按自己的分量声明取值；读取第二分量不能误用首个位置传入的符号参数。"
+intent: "新建记录的生成访问器须按自己的分量声明取值；读取第二分量不能误用首个位置传入的符号参数 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

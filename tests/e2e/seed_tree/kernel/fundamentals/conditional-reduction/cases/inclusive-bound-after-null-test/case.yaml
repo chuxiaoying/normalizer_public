@@ -1,4 +1,4 @@
-intent: "可空对象的字段达到闭阈值即属于命中域，分离空对象时须保留等号端点。"
+intent: "可空对象的字段达到闭阈值即属于命中域，分离空对象时须保留等号端点 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Partition.java#Beans.ENTRY.choose, returns: number}

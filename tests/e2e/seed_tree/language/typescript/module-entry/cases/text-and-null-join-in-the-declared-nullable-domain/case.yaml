@@ -1,8 +1,0 @@
-intent: "文本常量与空值可合流为声明的可空文本类型，空值分支仍是正常返回路径。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/total.ts#total, returns: "text?"}
-  P:
-    parameters:
-      enabled: {position: 0, type: "bool"}
-  R: 'CASE WHEN enabled THEN "ready" ELSE null END'

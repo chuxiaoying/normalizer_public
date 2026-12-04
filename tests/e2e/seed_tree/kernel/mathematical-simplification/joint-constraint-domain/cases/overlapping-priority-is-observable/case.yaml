@@ -1,4 +1,4 @@
-intent: "带重叠的整数守卫先到先得，较宽前臂可遮住较窄后臂；不能按标签或结果排序复活后者。"
+intent: "带重叠的整数守卫先到先得，较宽前臂可遮住较窄后臂；不能按标签或结果排序复活后者 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

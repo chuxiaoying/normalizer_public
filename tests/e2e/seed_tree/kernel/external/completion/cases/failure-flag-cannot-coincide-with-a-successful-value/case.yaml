@@ -1,0 +1,10 @@
+intent: "同一次调用的失败标志与成功取得的真值互斥，因此二者合取恒假；启用时实际发生的端口调用仍须保留 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Nest.java#Nest.INSTANCE.run, returns: bool}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  R: 'false'
+  S:
+    - call: {external: 'src/Nest.java#Nest.INSTANCE.ports.first', args: [], returns: bool, result: '$e_0', when: enabled}

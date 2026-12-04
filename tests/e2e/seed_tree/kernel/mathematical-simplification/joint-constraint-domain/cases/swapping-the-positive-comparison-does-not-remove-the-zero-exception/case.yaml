@@ -1,4 +1,4 @@
-intent: "已取得整数的正值比较换边不改变正值域；真正未被正负守卫覆盖的零仍按原异常完成。"
+intent: "已取得整数的正值比较换边不改变正值域；真正未被正负守卫覆盖的零仍按原异常完成 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

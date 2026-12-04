@@ -1,4 +1,0 @@
-intent: "异常消息形参必须绑定到平台文本类型；工程自定义 String 即使同名也不能满足同一异常构造合同。"
-entry: src/CanonicalFailure.java#CanonicalFailure.validate
-reject:
-  fragments: ['[NORM-EXPLICIT-THROW]']

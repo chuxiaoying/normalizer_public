@@ -1,0 +1,9 @@
+intent: "接口默认方法中的隐式接收者调用必须能绑定到已声明的方法。找不到目标时应在准入阶段指出调用位置和实参数量 [ref:exp-02]。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-UNBOUND-CALL]"
+    - kind=PREPROCESS_REQUIRED
+    - stage=admission
+    - "location=FeeRule.read -> checkedValue/1"
+    - result=not-produced

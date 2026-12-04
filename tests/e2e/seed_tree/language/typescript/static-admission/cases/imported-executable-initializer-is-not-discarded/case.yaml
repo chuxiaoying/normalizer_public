@@ -1,0 +1,5 @@
+intent: "导入模块的顶层初始化即使未被入口引用也可能产生可观察行为，含随机采样的初始化不满足封闭声明要求 [ref:exp-03]。"
+reject:
+  fragments:
+  - "[NORM-TS-MODULE]"
+  - "src/helper.ts:1:1: linked modules require closed declarations without executable initialization"

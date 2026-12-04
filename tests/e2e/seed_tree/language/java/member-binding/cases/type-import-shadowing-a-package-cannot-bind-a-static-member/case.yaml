@@ -1,0 +1,4 @@
+intent: "显式导入的类型名遮蔽同名包后，解析静态调用的限定路径须从该类型出发，不能回退到包中的同名目标 [ref:exp-01]。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments: ['[SOURCE-LINK-FAILED]', 'src/app/Checkout.java', 'rates.Price']

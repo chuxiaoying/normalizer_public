@@ -1,4 +1,4 @@
-intent: "首项谓词恒假时可直接确定无匹配，返回空值分支的默认零，无需读取不存在记录的字段。"
+intent: "首项谓词恒假时可直接确定无匹配，返回空值分支的默认零，无需读取不存在记录的字段 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

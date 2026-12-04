@@ -1,4 +1,4 @@
-intent: "两个独立输入都为零时先进入第一个正常结果；另一零匹配只对先前未命中的域生效。"
+intent: "两个独立输入都为零时先进入第一个正常结果；另一零匹配只对先前未命中的域生效 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}

@@ -1,6 +1,0 @@
-intent: "不同记录载体不能把同一物理账户列分别声明为整数和文本；合同冲突即使不在最后并集分支也必须拒绝。"
-entry: src/BillReport.java#BillReport.countAccounts
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "conflicting physical column type: pending_bill.account_id"

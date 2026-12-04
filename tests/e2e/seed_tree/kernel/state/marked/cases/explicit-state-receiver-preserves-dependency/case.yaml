@@ -1,0 +1,19 @@
+intent: "使用显式 this 不改变入口状态子字段的身份；已读取字段可作为纯聚合的闭合输入，依赖仍记在 E [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalFolds.java#CanonicalFolds.INSTANCE.fromState
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  E:
+    seed:
+      kind: state
+      source: src/CanonicalFolds.java#CanonicalFolds.INSTANCE.seed
+      fields:
+        value: number
+  R: |-
+    COALESCE(SUM(SELECT value + seed.value FROM values), 0)

@@ -1,0 +1,8 @@
+runner: frontend-vo-production
+intent: "嵌套求和要求内层来源本身是序列；货运行记录即使含有数量字段，也不能作为第二维数值数组 [ref:exp-03]。"
+entry: src/Shipments.ts#onLoad
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "nested sum requires an acquired two-dimensional integer array"

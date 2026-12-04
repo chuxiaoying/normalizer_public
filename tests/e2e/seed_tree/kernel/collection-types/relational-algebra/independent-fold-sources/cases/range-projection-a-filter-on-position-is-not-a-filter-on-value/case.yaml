@@ -1,0 +1,12 @@
+intent: "按索引位置筛选时，应排除首个位置并保留其余位置的票号，即使这些票号为零或负数也参与求和 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket: {fields: {id: number}}
+    Row: {fields: {ticket: Ticket}}
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+  R: |-
+    COALESCE(SUM(SELECT (SELECT r.ticket.id FROM rows AS r)[i] FROM indices(LENGTH(rows)) AS i WHERE i > 0), 0)

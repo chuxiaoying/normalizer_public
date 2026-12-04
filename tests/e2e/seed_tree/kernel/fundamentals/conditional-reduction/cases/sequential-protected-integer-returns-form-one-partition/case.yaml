@@ -1,4 +1,4 @@
-intent: "先返回空对象结果再比较字段时，剩余输入已保证非空，顺序返回应归并为完整分区。"
+intent: "先返回空对象结果再比较字段时，剩余输入已保证非空，顺序返回应归并为完整分区 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}

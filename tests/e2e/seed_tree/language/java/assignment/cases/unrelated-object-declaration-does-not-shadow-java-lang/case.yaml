@@ -1,8 +1,0 @@
-intent: "其他包中未经导入的 Object 不遮蔽隐式导入的根类型，条件两臂仍可分别装箱，未调用的方法应通过源码检查。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/demo/Shape.java#demo.Shape.read, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: value + 1

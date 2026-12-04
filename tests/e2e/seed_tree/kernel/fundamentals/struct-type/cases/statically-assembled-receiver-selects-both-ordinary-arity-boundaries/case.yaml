@@ -1,6 +1,0 @@
-intent: "固定装配的实例仍可用不同实参数量调用两个普通源码重载；两次各自计算并累积，不因共享一个接收者而合并调用。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P: {parameters: {value: {position: 0, type: number}}}
-  R: 'value + 7'

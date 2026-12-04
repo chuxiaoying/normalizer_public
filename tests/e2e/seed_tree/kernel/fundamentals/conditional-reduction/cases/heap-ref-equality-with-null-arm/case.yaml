@@ -1,4 +1,4 @@
-intent: "引用相等的优先分支包含两者同为空的情形，后续判空不能抢占这一结果。"
+intent: "引用相等的优先分支包含两者同为空的情形，后续判空不能抢占这一结果 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Partition.java#Beans.ENTRY.choose, returns: number}

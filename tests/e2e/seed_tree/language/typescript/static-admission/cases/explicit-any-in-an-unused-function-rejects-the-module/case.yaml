@@ -1,0 +1,7 @@
+intent: "模块严格预检覆盖未使用的辅助函数；显式 any 不能因该函数不在入口调用链上而获得准入 [ref:exp-01]。"
+entry: src/total.ts#total
+reject:
+  fragments:
+    - "[NORM-TS-ANY]"
+    - "Panic: not-support"
+    - explicit any is not an admitted analysis type

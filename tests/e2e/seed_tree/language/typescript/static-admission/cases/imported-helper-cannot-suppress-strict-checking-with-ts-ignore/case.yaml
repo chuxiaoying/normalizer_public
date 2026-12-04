@@ -1,0 +1,6 @@
+intent: "依赖模块中的逐行 @ts-ignore 同样受严格预检约束，须在指令位置拒绝压制诊断的请求 [ref:exp-01]。"
+reject:
+  fragments:
+    - "[NORM-TS-CHECK-DIRECTIVE]"
+    - "src/helper.ts:1:1"
+    - "TypeScript checking directives cannot disable or suppress the strict preflight"

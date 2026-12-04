@@ -1,4 +1,4 @@
-intent: "两次回执按实际顺序取得后，终态比较在合法域才能使用已选成员；严格大小条件、已有回执与其他守卫不得合并丢失。"
+intent: "两次回执按实际顺序取得后，终态比较在合法域才能使用已选成员；严格大小条件、已有回执与其他守卫不得合并丢失 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose, returns: number}

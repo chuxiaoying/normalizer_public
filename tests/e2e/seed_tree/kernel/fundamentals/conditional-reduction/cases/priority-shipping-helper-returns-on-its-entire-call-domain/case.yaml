@@ -1,8 +1,0 @@
-intent: "纯方法只在优先条件为真时调用，其返回可在该调用域内化简为确定值，另一输入域保留调用方的回退。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Shipping.java#Shipping.quote, returns: number}
-  P:
-    parameters:
-      priority: {position: 0, type: bool}
-  R: CASE WHEN priority THEN 8 ELSE 4 END

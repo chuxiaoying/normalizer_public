@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "键盘提交入口将事件事实保留为文本与布尔入参，仅在非输入法组合、未按 Shift 的 Enter 路径先阻止默认行为再调用提交端口。"
+intent: "键盘提交入口将事件事实保留为文本与布尔入参，仅在非输入法组合、未按 Shift 的 Enter 路径先阻止默认行为再调用提交端口 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Panel.ts#onEditorKey, returns: void}

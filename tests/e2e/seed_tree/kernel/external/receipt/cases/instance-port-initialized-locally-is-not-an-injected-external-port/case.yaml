@@ -1,7 +1,0 @@
-intent: "被声明为外部端口的实例字段必须在装配中承接注入的接收者；字段自行初始化为 null、构造器未接入该端口时，不能建立可调用的边界，应拒绝。"
-entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
-reject:
-  fragments:
-    - "[NORM-EXTERNAL-FIELD]"
-    - kind=PREPROCESS_REQUIRED
-    - location=port

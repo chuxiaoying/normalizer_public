@@ -1,0 +1,8 @@
+intent: "源码检查须覆盖未调用方法的返回声明，整数方法返回布尔值时应在该方法处报告类型错误 [ref:exp-01]。"
+entry: src/Shape.java#Shape.read
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - kind=PREPROCESS_REQUIRED
+    - location=Shape.unused
+    - return requires number, got bool

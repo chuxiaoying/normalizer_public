@@ -1,4 +1,4 @@
-intent: "调用源码父构造器初始化继承字段后才执行子构造器增量；成功的两个分支都要从各自的父构造值出发再更新。"
+intent: "调用源码父构造器初始化继承字段后才执行子构造器增量；成功的两个分支都要从各自的父构造值出发再更新 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

@@ -1,0 +1,7 @@
+intent: "实例化泛型类型不会引入额外字段，读取源码未声明的成员应报告包含该字段名的类型错误 [ref:exp-02]。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "unknown generic product field missing"

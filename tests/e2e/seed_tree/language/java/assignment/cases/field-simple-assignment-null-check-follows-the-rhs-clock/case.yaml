@@ -1,0 +1,11 @@
+intent: "简单字段赋值不会先读取旧值；接收者为 null 时仍要先求值并保留右侧时钟，随后字段写入的空检查才失败 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P: {parameters: {}}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  R: '7'

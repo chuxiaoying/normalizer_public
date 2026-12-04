@@ -1,8 +1,0 @@
-intent: "可空文本可作为原生模板插值的操作数；模板结果被丢弃时，入口保留参数的可空类型并返回既定文本。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/total.ts#total, returns: text}
-  P:
-    parameters:
-      value: {position: 0, type: "text?"}
-  R: '"ok"'

@@ -1,0 +1,10 @@
+intent: "构造器实参若先抛异常，就没有对象可供随后的调用；该路径不能触发本会命中的无源码重载，正常路径仍可调用另一源码重载 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      blocked: {position: 0, type: bool}
+      value: {position: 1, type: number}
+      existing: {position: 2, type: number}
+  R: CASE WHEN blocked THEN value + 1 ELSE existing + value END

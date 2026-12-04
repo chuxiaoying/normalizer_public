@@ -1,4 +1,4 @@
-intent: "当相等端点与原默认域返回同一个输入值时，两者可以合并，剩余严格边界决定二分结果。"
+intent: "当相等端点与原默认域返回同一个输入值时，两者可以合并，剩余严格边界决定二分结果 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

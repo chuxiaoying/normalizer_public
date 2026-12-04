@@ -1,4 +1,4 @@
-intent: "同支由正账户号和已入账状态共同筛选，定形可重排合取但须保留两项且不得影响另一支。"
+intent: "同支由正账户号和已入账状态共同筛选，定形可重排合取但须保留两项且不得影响另一支 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry:

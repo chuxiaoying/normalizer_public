@@ -1,0 +1,7 @@
+intent: "文本字面量含非法转义时应拒绝源程序，不能在错误解码的基础上继续折叠文本操作 [ref:exp-01]。"
+entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - kind=PREPROCESS_REQUIRED
+    - invalid Java literal escape

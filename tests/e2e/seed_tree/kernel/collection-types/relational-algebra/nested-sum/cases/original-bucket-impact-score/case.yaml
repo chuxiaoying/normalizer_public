@@ -1,4 +1,4 @@
-intent: "嵌套归集保留分桶边界：分别求各桶净额并平方，汇总各桶影响后再施加权重。"
+intent: "嵌套归集保留分桶边界：分别求各桶净额并平方，汇总各桶影响后再施加权重 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BucketImpact.java#BucketImpact.score, returns: number}

@@ -1,0 +1,12 @@
+intent: "局部箭头函数按调用位置绑定实参。展开纯函数后，结果保留原输入和固定增量 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  R: amount + 4

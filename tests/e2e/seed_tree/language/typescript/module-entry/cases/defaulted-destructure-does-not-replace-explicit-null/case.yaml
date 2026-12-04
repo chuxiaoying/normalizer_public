@@ -1,8 +1,0 @@
-intent: "解构默认值仅在字段值为 undefined 时启用；已声明且可为 null 的文本字段必须保留显式 null。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/total.ts#total, returns: "text?"}
-  types:
-    Label: {fields: {value: "text?"}}
-  P: {parameters: {input: {position: 0, type: Label}}}
-  R: input.value

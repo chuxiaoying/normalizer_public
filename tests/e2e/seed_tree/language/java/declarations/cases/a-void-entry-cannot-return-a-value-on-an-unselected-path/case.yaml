@@ -1,4 +1,4 @@
-intent: "void 方法中的返回语句不能携带值，即使所在分支恒不可达也须报告类型错误。"
+intent: "void 方法中的返回语句不能携带值，即使所在分支恒不可达也须报告类型错误 [ref:exp-01]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   kind: PREPROCESS_REQUIRED

@@ -1,0 +1,19 @@
+intent: "有明确 break 的单轮循环仅在进入时执行状态写入；返回按同一守卫选择刚写入的参数或原快照，而非额外取得状态 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}
+  P:
+    parameters:
+      change: {position: 0, type: "bool"}
+      next: {position: 1, type: "number"}
+  E:
+    value:
+      kind: state
+      source: src/Counter.java#Beans.ENTRY.value
+      type: number
+  S:
+    - write:
+        target: 'value'
+        value: next
+        when: 'change'
+  R: "CASE WHEN change THEN next ELSE value END"

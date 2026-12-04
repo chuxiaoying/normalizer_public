@@ -1,0 +1,17 @@
+intent: "局部记录可能缺失时，缺失路径可通过新建回退记录满足非空返回合同；两个字段都须保留各自的条件值 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Pair:
+      fields:
+        left: number
+        right: number
+  entry: {function: src/PairFactory.java#PairFactory.make, returns: Pair}
+  P:
+    parameters:
+      preferred: {position: 0, type: bool}
+  R: |-
+    {
+      left: CASE WHEN preferred THEN 8 ELSE 2 END,
+      right: CASE WHEN preferred THEN 3 ELSE 4 END
+    }

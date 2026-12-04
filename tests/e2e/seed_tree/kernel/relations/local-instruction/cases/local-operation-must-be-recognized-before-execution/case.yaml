@@ -1,0 +1,7 @@
+intent: "普通局部定义的右侧须为已支持的操作，未知操作应在指令解析阶段拒绝 [ref:exp-01]。"
+entry: src/Caption.java#Caption.select
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "[NORM-UNSUPPORTED-LOCAL-IR]"
+    - unknown local operation

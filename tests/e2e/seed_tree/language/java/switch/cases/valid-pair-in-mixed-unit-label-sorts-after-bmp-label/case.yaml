@@ -1,4 +1,4 @@
-intent: "混合标签含孤立尾码元时，前面的合法代理对仍按补充码点比较，不能退化为按首个 UTF-16 码元排序。"
+intent: "混合标签含孤立尾码元时，前面的合法代理对仍按补充码点比较，不能退化为按首个 UTF-16 码元排序 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Stage.java#Stage.read, returns: number}

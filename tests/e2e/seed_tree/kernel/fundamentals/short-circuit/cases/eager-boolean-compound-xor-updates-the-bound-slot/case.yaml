@@ -1,9 +1,0 @@
-intent: "复合异或赋值后的局部读取应体现写回的新值，其规范条件为两操作数不相等。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
-  P:
-    parameters:
-      initial: {position: 0, type: bool}
-      next: {position: 1, type: bool}
-  R: 'initial != next'

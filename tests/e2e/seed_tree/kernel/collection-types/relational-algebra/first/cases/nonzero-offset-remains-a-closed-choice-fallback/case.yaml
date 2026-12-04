@@ -1,0 +1,9 @@
+intent: "非零切片偏移从原序列指定位置开始；长度不足才用零，合法首项则将实际下标值交给后备 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+      data: {position: 1, type: 'number[]'}
+  R: CHOOSE(options DEFAULT CASE WHEN 2 > LENGTH(data) THEN 0 ELSE data[1] END AS member0 YIELD member0)

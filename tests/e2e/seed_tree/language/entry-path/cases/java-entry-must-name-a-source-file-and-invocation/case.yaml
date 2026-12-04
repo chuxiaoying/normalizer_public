@@ -1,0 +1,7 @@
+runner: source
+intent: "Java 入口定位符必须同时给出项目相对源路径和调用目标；缺少两部分之间的完整定位结构时应报告入口格式错误 [ref:exp-02]。"
+entry: 'src/InstanceEntry.java'
+reject:
+  fragments:
+    - '[NORM-ENTRY]'
+    - 'expected project-relative Java path#static invocation'

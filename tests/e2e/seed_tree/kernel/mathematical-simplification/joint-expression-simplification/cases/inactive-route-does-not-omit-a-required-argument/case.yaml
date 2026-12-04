@@ -1,0 +1,12 @@
+intent: "同一路由同时要求许可成立和不成立，使计费调用不可达；正常结果只取后备输入，计费函数内的负数异常也不可达 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      preferred: {position: 0, type: bool}
+      amount: {position: 1, type: number}
+      primaryAllowed: {position: 2, type: bool}
+      backupAllowed: {position: 3, type: bool}
+      fallback: {position: 4, type: number}
+  R: fallback

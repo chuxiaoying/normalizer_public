@@ -1,4 +1,4 @@
-intent: "表达式分支的嵌套作用域可在 yield 前完成赋值，交付值须来自实际到达 yield 时的状态。"
+intent: "表达式分支的嵌套作用域可在 yield 前完成赋值，交付值须来自实际到达 yield 时的状态 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

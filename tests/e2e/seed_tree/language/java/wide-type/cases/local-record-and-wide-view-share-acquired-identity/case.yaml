@@ -1,2 +1,2 @@
-intent: "本地记录的别名穿过 Object 形参后仍是同一已取得参考值；通过局部互换比较顺序或再与 null 比较时应保持身份语义。"
+intent: "本地记录的别名穿过 Object 形参后仍是同一已取得参考值；通过局部互换比较顺序或再与 null 比较时应保持身份语义 [ref:exp-01]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Entry.java#Entry.read", "returns": "bool"}, "P": {"parameters": {}}, "R": "true"}

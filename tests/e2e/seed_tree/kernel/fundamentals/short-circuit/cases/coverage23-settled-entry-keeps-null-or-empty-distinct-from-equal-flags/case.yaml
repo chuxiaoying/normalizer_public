@@ -1,0 +1,19 @@
+runner: frontend-vo-production
+intent: "异步场景的可空文本逻辑赋值与布尔比较必须各自执行：仅空串或 null 触发补值，应用选择标志以布尔相等性而非数值大小决定 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P:
+    parameters:
+      incoming: {position: 0, type: text}
+      seen: {position: 1, type: bool}
+      expected: {position: 2, type: bool}
+  E:
+    state:
+      kind: state
+      source: src/Entry.ts#state
+      fields: {message: 'text?', agreed: bool}
+  S:
+    - write: {target: state.message, value: incoming, when: 'null == state.message OR "" == state.message'}
+    - write: {target: state.agreed, value: 'expected == seen'}
+  R: void

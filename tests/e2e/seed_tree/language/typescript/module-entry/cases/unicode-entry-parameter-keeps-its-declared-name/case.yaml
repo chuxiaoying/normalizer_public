@@ -1,0 +1,18 @@
+runner: frontend-vo-production
+intent: "合法的 TypeScript 中文入口形参应按声明名称和位置进入业务参数合同；写入公式继续引用原名，不引入替代符号 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P:
+    parameters:
+      数量: {position: 0, type: number}
+  E:
+    state:
+      kind: state
+      source: src/Entry.ts#state
+      fields: {count: number}
+  S:
+    - write:
+        target: state.count
+        value: 数量 + 1
+  R: void

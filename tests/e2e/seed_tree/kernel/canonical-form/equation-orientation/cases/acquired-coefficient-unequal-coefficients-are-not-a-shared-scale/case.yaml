@@ -1,0 +1,21 @@
+intent: "两个输入的系数绝对值不同时，不能按相同倍数的差约成两输入相等 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Adjustment.java#Adjustment.adjust
+    returns: bool
+  P:
+    parameters:
+      base:
+        position: 0
+        type: number
+      x:
+        position: 1
+        type: number
+      y:
+        position: 2
+        type: number
+      preferred:
+        position: 3
+        type: bool
+  R: '0 == x * 2 + y * -3'

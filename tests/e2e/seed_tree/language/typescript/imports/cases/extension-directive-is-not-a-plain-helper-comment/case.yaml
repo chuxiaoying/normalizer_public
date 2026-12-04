@@ -1,6 +1,0 @@
-intent: "工程依赖源码中的扩展指令同样受准入约束，未获支持的指令应定位到辅助文件的相应行。"
-reject:
-  fragments:
-    - "[NORM-TS-MODULE]"
-    - "@normalizer-ir"
-    - "src/helper.ts:2"

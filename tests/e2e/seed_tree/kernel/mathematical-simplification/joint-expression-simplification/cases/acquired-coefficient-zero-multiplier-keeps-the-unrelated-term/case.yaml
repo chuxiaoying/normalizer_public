@@ -1,4 +1,4 @@
-intent: "抵消同值项只消去该项的贡献，另一独立输入仍决定返回值。"
+intent: "抵消同值项只消去该项的贡献，另一独立输入仍决定返回值 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

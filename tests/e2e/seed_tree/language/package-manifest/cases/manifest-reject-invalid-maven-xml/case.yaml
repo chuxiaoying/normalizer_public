@@ -1,0 +1,6 @@
+intent: "清单 XML 无法解析时不能确证零依赖，入口应以清单诊断拒绝交付 [ref:exp-03]。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  fragments:
+    - "[NORM-INPUT-MANIFEST]"
+    - "pom.xml"

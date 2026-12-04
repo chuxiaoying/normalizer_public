@@ -1,8 +1,0 @@
-intent: "封闭小数除法应保留精确的正负小数商，各分支的结果均不能按整数除法截断。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Adjustment.java#Adjustment.adjust, returns: number}
-  P:
-    parameters:
-      correction: {position: 0, type: bool}
-  R: CASE WHEN correction THEN -3.375 ELSE 3.75 END

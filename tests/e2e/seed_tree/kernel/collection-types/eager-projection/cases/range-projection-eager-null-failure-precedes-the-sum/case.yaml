@@ -1,4 +1,4 @@
-intent: "顺序索引求和可化为按源行字段直接聚合，同时必须保留完整投影在聚合前的空成员失败条件。"
+intent: "顺序索引求和可化为按源行字段直接聚合，同时必须保留完整投影在聚合前的空成员失败条件 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   types:

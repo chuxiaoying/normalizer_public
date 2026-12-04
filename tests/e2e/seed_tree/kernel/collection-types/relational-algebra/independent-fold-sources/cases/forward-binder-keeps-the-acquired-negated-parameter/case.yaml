@@ -1,0 +1,13 @@
+intent: "把投影数组的顺序索引求和化为直接按行求和时，来自入口的否定开关仍须保留为筛选条件 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket: {fields: {id: number}}
+    Row: {fields: {ticket: Ticket}}
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+      take: {position: 1, type: bool}
+  R: |-
+    COALESCE(SUM(SELECT r.ticket.id FROM rows AS r WHERE NOT (take)), 0)

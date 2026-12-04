@@ -1,0 +1,8 @@
+intent: "跨入口调用可变化的未标注字段没有正式入口状态来源；应拒绝读取而不能从本地默认值推断业务快照 [ref:exp-01]。"
+entry: src/Counter.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[NORM-ENTRY-STATE]"
+    - "receiver field value is used but has no entry-state or external binding"
+    - "entry=src/Counter.java#Beans.ENTRY.read"
+    - "result=not-produced"

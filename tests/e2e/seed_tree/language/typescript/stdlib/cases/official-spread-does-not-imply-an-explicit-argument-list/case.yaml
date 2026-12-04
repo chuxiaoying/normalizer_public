@@ -1,4 +1,4 @@
-intent: "已闭合的元组展开按位置绑定登记的标准函数，先修剪原文本，再按空白规则使用后备文本。"
+intent: "已闭合的元组展开按位置绑定登记的标准函数，先修剪原文本，再按空白规则使用后备文本 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,0 +1,27 @@
+runner: frontend-vo-production
+intent: "精确加法可合并来自两项的常量偏移，但同一端口先后发生的两次读取不是同一个数；写入式保留两个回执与原发起顺序 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {total: number}
+  S:
+    - call:
+        external: src/Amounts.ts#reader.read
+        args: []
+        returns: number
+        result: $e_0
+    - call:
+        external: src/Amounts.ts#reader.read
+        args: []
+        returns: number
+        result: $e_1
+    - write:
+        target: state.total
+        value: '$e_0 + $e_1 + 0.5'
+  R: void

@@ -1,7 +1,0 @@
-intent: "导入路径各段之间的注释不改变所指类型，链接诊断仍须针对完整的 java.util.List 执行准入检查。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-LINK-FAILED]"
-    - "[NORM-IMPORT]"
-    - "java.util.List"

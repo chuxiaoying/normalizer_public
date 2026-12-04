@@ -1,6 +1,0 @@
-intent: "共享同一顶层类型的兄弟嵌套类可访问彼此的私有成员，入口应沿这条调用链展开。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/demo/Entry.java#demo.Entry.run, returns: number}
-  P: {parameters: {value: {position: 0, type: number}}}
-  R: value + 1

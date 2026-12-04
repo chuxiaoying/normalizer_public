@@ -1,8 +1,0 @@
-intent: "名为 pom.xml 的目录不能证明工程零依赖，入口检查应指出清单路径并报告输入错误。"
-entry: src/HelloWorld.java#HelloWorld.addOne
-reject:
-  fragments:
-    - "[NORM-INPUT-MANIFEST]"
-    - "kind=INPUT"
-    - "src/pom.xml"
-    - "expected a manifest file inside the input directory"

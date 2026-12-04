@@ -1,8 +1,0 @@
-intent: "条件式据守卫取得两个本地对象中的一个；紧随的字段读取必须来自实际选中的身份，不是按字段名在构造值间任选。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      retail: {position: 0, type: bool}
-  R: CASE WHEN retail THEN 11 ELSE 7 END

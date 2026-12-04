@@ -1,0 +1,3 @@
+intent: "方法级外部合同只描述已绑定的调用。回调改写端口方法成员时，缺少可写状态根，不能发布为状态写入 [ref:exp-01]。"
+entry: "src/handler.ts#handle"
+reject: {"fragments": ["[NORM-TS-MODULE]", "listener state write has no bound @N entryState root"]}

@@ -1,0 +1,6 @@
+intent: "私有静态接口方法只在允许的声明作用域可访问；从另一个类型直接限定调用不能按既有源码自动放行 [ref:exp-01]。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - '[SOURCE-LINK-FAILED]'
+    - 'private member Rule.privateShift is not accessible'

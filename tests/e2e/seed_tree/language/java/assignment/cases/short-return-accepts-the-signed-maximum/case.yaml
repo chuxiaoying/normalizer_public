@@ -1,4 +1,4 @@
-intent: "short 返回位置允许整数常量恰好取有符号上界，隐式窄化保持数值。"
+intent: "short 返回位置允许整数常量恰好取有符号上界，隐式窄化保持数值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

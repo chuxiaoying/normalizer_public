@@ -1,0 +1,8 @@
+runner: frontend-vo-production
+intent: "行计数要求来源为行向量，端口返回的标量计数即使已成功取得也不能作为可枚举的行来源 [ref:exp-02]。"
+entry: src/Inventory.ts#onLoad
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "expected a row vector"

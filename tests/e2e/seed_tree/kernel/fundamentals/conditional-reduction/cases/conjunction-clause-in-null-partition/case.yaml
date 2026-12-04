@@ -1,4 +1,4 @@
-intent: "空对象使首个条件为假，但仍可与独立开关共同选中后续分支；字段阈值仅约束非空域。"
+intent: "空对象使首个条件为假，但仍可与独立开关共同选中后续分支；字段阈值仅约束非空域 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: "src/N167.java#Beans.ENTRY.run", returns: number}

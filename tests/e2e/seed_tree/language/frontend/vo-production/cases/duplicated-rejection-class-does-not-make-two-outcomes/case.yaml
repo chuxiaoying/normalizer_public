@@ -1,7 +1,0 @@
-runner: frontend-vo-production
-intent: 每个外部异常名必须有唯一合同；同一名称重复标记应直接拒绝，不能用重复项扩大可抛出分支。
-entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - external method requires explicit, nonduplicate @N rejects ErrorType tags

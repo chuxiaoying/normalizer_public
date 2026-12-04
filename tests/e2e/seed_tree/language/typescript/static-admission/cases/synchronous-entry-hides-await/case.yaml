@@ -1,0 +1,7 @@
+runner: frontend-vo-production
+intent: "页面生产入口须在静态检查时满足宿主语言的等待位置规则；同步函数正文直接使用 await，不能在分析中偷偷改成异步入口 [ref:exp-03]。"
+entry: src/ArrearsPage.ts#onLoad
+reject:
+  fragments:
+    - "[NORM-TS-TYPECHECK]"
+    - "'await' expressions are only allowed within async functions"

@@ -1,4 +1,4 @@
-intent: "完整投影的末端字段必须在源类型中声明，后续使用整数数组不能为缺失字段推断出整数类型。"
+intent: "完整投影的末端字段必须在源类型中声明，后续使用整数数组不能为缺失字段推断出整数类型 [ref:exp-03]。"
 entry: src/Batch.java#Batch.firstId
 reject:
   fragments:

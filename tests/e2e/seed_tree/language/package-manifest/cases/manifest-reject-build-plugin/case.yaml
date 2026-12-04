@@ -1,0 +1,7 @@
+intent: "零包依赖约束覆盖构建插件声明的包依赖，即使业务入口未使用该包也须拒绝 [ref:exp-01]。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  fragments:
+    - "[NORM-INPUT-MANIFEST]"
+    - "pom.xml"
+    - "example:unused"

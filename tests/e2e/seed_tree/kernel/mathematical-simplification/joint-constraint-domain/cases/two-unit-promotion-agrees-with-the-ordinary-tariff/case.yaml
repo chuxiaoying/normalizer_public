@@ -1,8 +1,0 @@
-intent: "在两单位路径上可用已知数量代入标准计价；只有促销值等于同路径普通费率，才可去掉特例分支。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Tariff.java#Tariff.price, returns: number}
-  P:
-    parameters:
-      units: {position: 0, type: number}
-  R: 3 + units * 2

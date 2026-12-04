@@ -1,4 +1,4 @@
-intent: "分开的提前返回守卫可以合起来证明两个连续位置都在同一已取得向量内；任一边界失败都不执行这两项求和。"
+intent: "分开的提前返回守卫可以合起来证明两个连续位置都在同一已取得向量内；任一边界失败都不执行这两项求和 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/RangePayload.java#RangePayload.total, returns: number}

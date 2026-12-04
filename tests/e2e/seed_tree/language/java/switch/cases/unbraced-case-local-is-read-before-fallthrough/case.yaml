@@ -1,4 +1,4 @@
-intent: "无显式块的标签内也可读取刚初始化的局部，再把写入结果带入下一组；直接进入下一组不会执行该初始化。"
+intent: "无显式块的标签内也可读取刚初始化的局部，再把写入结果带入下一组；直接进入下一组不会执行该初始化 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

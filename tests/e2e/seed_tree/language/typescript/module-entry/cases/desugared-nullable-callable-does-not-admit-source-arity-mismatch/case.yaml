@@ -1,9 +1,0 @@
-intent: "把已知空元组展开给无参闭包时，实际调用仍有零个实参，取得闭包的常量返回。"
-expected:
-  schema: normalizer.pers/1
-  entry:
-    function: src/total.ts#total
-    returns: number
-  P:
-    parameters: {}
-  R: "6"

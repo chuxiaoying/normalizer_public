@@ -1,0 +1,9 @@
+intent: "本地记录的字段简写绑定到同名局部值。记录未被观察，常量返回保持不变 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters: {}
+  R: "4"

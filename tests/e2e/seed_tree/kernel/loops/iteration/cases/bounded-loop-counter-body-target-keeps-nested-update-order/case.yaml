@@ -1,0 +1,2 @@
+intent: "嵌套有限循环的局部写入不能被外层循环证明忽略；本例每段内循环取得自己真实的局部计数，再累加到外层 [ref:exp-04]。"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/PairFactory.java#PairFactory.make", "returns": "number"}, "P": {"parameters": {}}, "R": "9"}

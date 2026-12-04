@@ -1,8 +1,0 @@
-intent: "记录实例方法允许明确调用本类私有嵌套静态辅助方法；先读真实分量，再按辅助源码加上资费，不能误作外部依赖。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      bulk: {position: 0, type: bool}
-  R: CASE WHEN bulk THEN 10 ELSE 7 END

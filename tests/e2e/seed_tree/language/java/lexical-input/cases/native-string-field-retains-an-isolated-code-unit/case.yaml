@@ -1,0 +1,7 @@
+intent: "字符串字段可以持有孤立 UTF-16 代码单元；字段保存及返回定形不得将其替换为损坏字符 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: text}
+  P:
+    parameters: {}
+  R: '"\uD800"'

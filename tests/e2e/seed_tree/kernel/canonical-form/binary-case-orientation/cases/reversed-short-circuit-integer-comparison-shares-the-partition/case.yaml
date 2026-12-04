@@ -1,0 +1,13 @@
+intent: "带非空短路保护的整数比较改从互补一侧判断后，空值、高段与低段的结果均应保持 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Decision.java#Decision.choose, returns: number}
+  P: {parameters: {box: {position: 0, type: "Box?"}}}
+  types:
+    Box: {fields: {value: number }}
+  R: |-
+    CASE
+      WHEN box == null THEN 3
+      WHEN 2 > box.value THEN 9
+      ELSE 5
+    END

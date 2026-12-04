@@ -1,4 +1,4 @@
-intent: "字符常量作为数值标签时先取得码元值再应用一元符号，正负标签须区分不同输入。"
+intent: "字符常量作为数值标签时先取得码元值再应用一元符号，正负标签须区分不同输入 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

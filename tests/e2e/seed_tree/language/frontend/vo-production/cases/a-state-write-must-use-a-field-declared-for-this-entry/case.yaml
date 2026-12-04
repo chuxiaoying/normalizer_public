@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "入口状态的可写字段由实际声明限定，对未声明字段赋值须在静态类型检查阶段拒绝。"
+intent: "入口状态的可写字段由实际声明限定，对未声明字段赋值须在静态类型检查阶段拒绝 [ref:exp-01]。"
 entry: src/ArrearsPage.ts#onLoad
 reject:
   fragments:

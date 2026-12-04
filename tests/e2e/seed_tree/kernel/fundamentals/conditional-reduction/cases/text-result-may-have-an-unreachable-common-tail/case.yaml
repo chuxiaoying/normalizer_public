@@ -1,0 +1,2 @@
+intent: "两个显式臂都已完成后，额外的公共源码尾句不应制造正常输出；真实文本及明确异常域不变 [ref:exp-02]。"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#read", "returns": "text"}, "P": {"parameters": {"value": {"position": 0, "type": "unknown"}}}, "R": "value", "throws": [{"type": "TypeError", "when": "\"string\" != typeof(value)", "payload": "\"Expected text\""}]}

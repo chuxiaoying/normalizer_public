@@ -1,0 +1,26 @@
+runner: frontend-vo-production
+intent: "可空标量回执经过空值选择仍属于实际发起的调用；null 臂取后备文本，非空臂引用同一回执而非新参数 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/View.ts#state
+      fields: {caption: text}
+  S:
+    - call:
+        external: src/View.ts#reader.read
+        args: []
+        returns: 'text?'
+        result: $e_0
+    - write:
+        target: state.caption
+        value: |-
+          CASE
+            WHEN $e_0 == null THEN "fallback"
+            ELSE $e_0
+          END
+  R: void

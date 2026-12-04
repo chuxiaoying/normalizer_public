@@ -1,0 +1,12 @@
+intent: "记录构造器通过形参指向的对象写入字段。记录分量保存同一引用，构造后的读取能看到这笔写入 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.run
+    returns: number
+  P:
+    parameters:
+      a:
+        position: 0
+        type: number
+  R: "1"

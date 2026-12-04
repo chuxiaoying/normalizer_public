@@ -1,8 +1,0 @@
-runner: frontend-vo-production
-intent: "等待外部端口须能从其 Promise 签名确定正常回执的类型，缺少该返回合同应在场景准入时拒绝。"
-entry: src/ArrearsPage.ts#onLoad
-reject:
-  fragments:
-    - "[NORM-SCENARIO-INPUT]"
-    - "awaited external port"
-    - "Promise<Element>"

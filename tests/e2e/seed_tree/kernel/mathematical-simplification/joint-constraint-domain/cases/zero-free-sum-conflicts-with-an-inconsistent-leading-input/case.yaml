@@ -1,4 +1,4 @@
-intent: "即使部分自由变量之和可为零，代回首项后与独立取值冲突仍使系统无解。"
+intent: "即使部分自由变量之和可为零，代回首项后与独立取值冲突仍使系统无解 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

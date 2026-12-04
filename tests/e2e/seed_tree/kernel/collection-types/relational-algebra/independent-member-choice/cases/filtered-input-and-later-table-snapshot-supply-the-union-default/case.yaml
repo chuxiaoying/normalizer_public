@@ -1,4 +1,4 @@
-intent: "空候选域以已取得的两支并集基数为缺省。同名的账户参数与记录字段各自绑定，物理分支使用第二次表快照。"
+intent: "空候选域以已取得的两支并集基数为缺省。同名的账户参数与记录字段各自绑定，物理分支使用第二次表快照 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}

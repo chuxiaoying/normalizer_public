@@ -1,0 +1,4 @@
+runner: frontend-vo-consumption
+intent: "对象原型初始化不是普通的公开数据字段；不应从原型构造为组件状态多造一个分量 [ref:exp-02]。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "@entryState requires a plain data record with distinct named properties"]}

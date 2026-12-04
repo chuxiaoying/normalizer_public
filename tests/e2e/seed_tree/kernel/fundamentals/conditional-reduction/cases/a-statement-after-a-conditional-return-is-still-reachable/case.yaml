@@ -1,0 +1,16 @@
+intent: "条件返回只终止命中条件的路径，后续返回仍须为另一条路径提供结果，最终保留两者的条件关系 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN value > -1 THEN 2
+      ELSE 1
+    END

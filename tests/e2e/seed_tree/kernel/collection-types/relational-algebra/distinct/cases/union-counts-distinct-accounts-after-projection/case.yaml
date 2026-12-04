@@ -1,4 +1,4 @@
-intent: "以投影后的非空账户标量作为去重键，跨待处理和已入账两张表只统计不同账户值，不以各支计数之和代替。"
+intent: "以投影后的非空账户标量作为去重键，跨待处理和已入账两张表只统计不同账户值，不以各支计数之和代替 [ref:exp-01]。"
 profile: math-relation
 expected:
   schema: normalizer.pers/1

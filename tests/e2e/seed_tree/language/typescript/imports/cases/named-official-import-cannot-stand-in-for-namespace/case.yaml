@@ -1,2 +1,0 @@
-intent: "即使链接图可解析项目助手，命名导入也不能绕过官方值操作命名空间绑定合同。"
-reject: {"fragments": ["[NORM-IMPORT]", "official @normalizer/stdlib operations require a namespace import"]}

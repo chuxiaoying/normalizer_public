@@ -1,0 +1,9 @@
+intent: "可变循环计数器允许递增，累加结果应反映每次实际迭代的计数值 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/AssignmentConversion.java#AssignmentConversion.read
+    returns: number
+  P:
+    parameters: {}
+  R: "105"

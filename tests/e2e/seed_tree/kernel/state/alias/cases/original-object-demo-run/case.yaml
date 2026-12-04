@@ -1,0 +1,10 @@
+intent: "局部普通对象的明确整数字段可按同一实例写入再读取；该字段的业务值来自入参，不需新增输入项 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ObjectDemo.java#ObjectDemo.run
+    returns: number
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: x

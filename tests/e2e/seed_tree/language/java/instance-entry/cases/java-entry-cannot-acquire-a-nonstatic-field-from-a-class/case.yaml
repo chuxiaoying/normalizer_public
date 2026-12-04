@@ -1,4 +1,4 @@
-intent: "从类名定位实例入口需要可由该类直接取得的静态接收者；普通实例字段还依赖一个宿主对象，不能充当静态根。"
+intent: "从类名定位实例入口需要可由该类直接取得的静态接收者；普通实例字段还依赖一个宿主对象，不能充当静态根 [ref:exp-01]。"
 entry: 'src/InstanceEntry.java#Beans.ENTRY.add'
 reject:
   fragments:

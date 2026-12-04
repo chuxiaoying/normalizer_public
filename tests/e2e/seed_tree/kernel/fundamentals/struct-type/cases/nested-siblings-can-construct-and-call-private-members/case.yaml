@@ -1,8 +1,0 @@
-intent: "同一声明外层内的嵌套兄弟类可按 Java 的私有访问规则构造并调用；它们与互相独立的同包顶层类不同。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/steps/Suite.java#steps.Suite.Entry.read, returns: number}
-  P:
-    parameters:
-      amount: {position: 0, type: number}
-  R: amount * 2

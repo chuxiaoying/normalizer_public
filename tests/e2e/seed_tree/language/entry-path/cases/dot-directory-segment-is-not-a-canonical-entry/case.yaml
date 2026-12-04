@@ -1,0 +1,6 @@
+intent: "入口定位要求路径已规范化，指向同一文件的显式当前目录段也应拒绝 [ref:exp-01]。"
+entry: 'src/./main.ts#run'
+reject:
+  fragments:
+    - '[NORM-TS-MODULE]'
+    - 'expected a project-relative source path#exported entry'

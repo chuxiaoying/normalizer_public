@@ -1,0 +1,9 @@
+intent: "匹配已选标签时，可将文本判等还原为产生该标签的路径条件；紧急模式与开放阶段缺一不可 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: bool}
+  P:
+    parameters:
+      mode: {position: 0, type: text}
+      stage: {position: 1, type: text}
+  R: mode == "urgent" AND stage == "open"

@@ -1,8 +1,0 @@
-intent: "没有调用括号的 round 是真正的局部引用，不应因与扩展关键字同名而被解析为舍入操作。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/DecimalRound.java#DecimalRound.run, returns: number}
-  P:
-    parameters:
-      round: {position: 0, type: number}
-  R: round

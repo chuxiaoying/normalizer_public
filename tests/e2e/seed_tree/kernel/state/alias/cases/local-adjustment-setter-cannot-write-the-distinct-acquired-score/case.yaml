@@ -1,0 +1,27 @@
+intent: "对本地对象调用修改方法只改变该接收者；与另行取得的回执计算差值时，外部分数仍来自原回执 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Profile:
+      fields:
+        score: number
+        adjustment: number
+  entry:
+    function: src/ProfileService.java#Beans.ENTRY.score
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  R: $e_0.score - accountId
+  S:
+    - call:
+        external: src/ProfileService.java#Beans.ENTRY.client.fetch
+        args:
+          - accountId
+        returns: Profile
+        result: $e_0
+  throws:
+    - type: ProfileUnavailable
+      when: completion.is_throw($e_0, ProfileUnavailable)

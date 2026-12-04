@@ -1,0 +1,9 @@
+runner: frontend-vo-production
+intent: "对已取得的嵌套记录做投影须逐层绑定真实声明；内层没有对应字段就拒绝，不以零、空值或部分结果替代 [ref:exp-03]。"
+entry: src/Event.ts#onLoad
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - problem=unknown record field
+    - result=not-produced

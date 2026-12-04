@@ -1,0 +1,8 @@
+intent: "计数乘以精确小数费率时，保留符号长度与小数因子的乘积，结果可取非整数 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-case.ts#choose, returns: 'number'}
+  P:
+    parameters:
+      shipments: {position: 0, type: 'number[]'}
+  R: 1.5 * LENGTH(shipments)

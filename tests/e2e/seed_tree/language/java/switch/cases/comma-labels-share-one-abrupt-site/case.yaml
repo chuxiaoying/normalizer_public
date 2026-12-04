@@ -1,4 +1,4 @@
-intent: "多个标签共享抛出点时，异常发生条件取这些标签域的并集，其他输入保留正常返回。"
+intent: "多个标签共享抛出点时，异常发生条件取这些标签域的并集，其他输入保留正常返回 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

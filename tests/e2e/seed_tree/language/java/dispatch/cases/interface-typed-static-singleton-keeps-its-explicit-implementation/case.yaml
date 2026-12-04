@@ -1,0 +1,8 @@
+intent: "静态单例即使以抽象接口声明，只要装配明确给出具体对象，也应按该对象的源码实现分派，不新增环境获取 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: value + 1

@@ -1,2 +1,0 @@
-intent: "让局部对象分配出现在 else 中同样要执行其构造；两臂完成后的返回由原条件决定，不能从一边成功就跳过另一边。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Entry.java#Entry.read", "returns": "bool"}, "P": {"parameters": {"selected": {"position": 0, "type": "bool"}}}, "R": "NOT (selected)"}

@@ -1,0 +1,9 @@
+intent: "八进制字符转义允许三位且首位不超过三；最大合法值仍为一个码元，不拆成多个字符 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalLabel.java#CanonicalLabel.charCode
+    returns: number
+  P:
+    parameters: {}
+  R: "265"

@@ -1,4 +1,4 @@
-intent: "即使投影数组的值从未被读取，构建过程仍须检查所有行，空成员可阻止入口返回后续常量。"
+intent: "即使投影数组的值从未被读取，构建过程仍须检查所有行，空成员可阻止入口返回后续常量 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   types:

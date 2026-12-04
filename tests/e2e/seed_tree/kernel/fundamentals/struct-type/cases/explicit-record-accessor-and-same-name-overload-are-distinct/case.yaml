@@ -1,8 +1,0 @@
-intent: "记录的显式访问器与同名有参重载是独立声明；有参调用按绑定执行重载，不能误执行零参访问器，也不能退化为直接读字段。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value + 2'

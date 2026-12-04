@@ -1,4 +1,4 @@
-intent: "没有业务字段的两个记录分配依然具有不同对象身份；结构同为空不等于引用相等。"
+intent: "没有业务字段的两个记录分配依然具有不同对象身份；结构同为空不等于引用相等 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}

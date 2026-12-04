@@ -1,0 +1,9 @@
+intent: "条件两臂汇合后应分别保留两个局部的最终值；各自结果一致时，后续求和无需保留分支条件 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: number}
+  P:
+    parameters:
+      next: {position: 0, type: "number"}
+      choose: {position: 1, type: "bool"}
+  R: "next + next + 2"
