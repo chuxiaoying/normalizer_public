@@ -109,6 +109,29 @@
 
 **为什么改：** 让两个属性各有观察入口，保留原布尔短路和字符串真假。提示栏原先有 `v-if="problem || notice"`：只有通知时角色是 `status`，有错误时为 `alert`，两者都空时不调用。两个表达式原样交给内核；不在预处理里定形。
 
+## 从整页稿抽出的选择框和返回按钮
+
+三个选择框沿用 `query` 和 `draft` 的双向绑定改写。以群成员为例，模板给每个选项的值是成员 ID，选择后交付一个字符串。原件的 `v-if="room.group"` 和编辑区的会话条件共同决定控件是否挂载。
+
+```diff
+-<select v-if="room.group" v-model="mention" aria-label="提到群成员" :disabled="!room.canSend || busy">
++export function onMentionChanged(value: string): void { mention.value = value }
++/** @N componentProp Select#mention-member.value */
++export function mentionValue(): string { return mention.value }
+```
+
+账号选择框绑定 `account`，群主的邀请选择框绑定 `invitee`，处理方式相同。在[分析切片](analysis/src/Bindings.ts)中，按钮的 `busy || !invitee` 和提示条的 `problem || notice` 也各自原样提成无参消费入口。各取值时点及实际 CLI 结果见[绑定与交付范围](README.md)。
+
+```diff
+-<button class="back" @click="activeId=''; panel=false">‹ 会话</button>
++export function onBackClick(): void {
++  activeId.value = ''
++  panel.value = false
++}
+```
+
+回会话列表的点击由模板转交给应用，两个字段写入同一次调用。在[含群设置按钮的切片](navigation/src/GroupPanel.ts)复用同一份 `panel` 声明，因此返回后再读该面板状态的来源可定位到同一字段。
+
 ## 整页预处理示范：[ChatWorkspace.ts](workspace/src/ChatWorkspace.ts)
 
 ### 4. 暴露真实回调，不改等待方式

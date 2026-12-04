@@ -1,4 +1,4 @@
-// One selected App.vue instance. The group button is only bound in a group conversation.
+// One selected App.vue instance. The back button and the group settings button share the panel state.
 /** @N entryState */
 const panel = { value: false }
 
@@ -10,4 +10,13 @@ export function onGroupSettingsClick(): void {
 /** @N componentProp Button#group-settings.aria-expanded */
 export function groupExpanded(): boolean {
   return panel.value
+}
+
+/** @N entryState */
+const activeId = { value: '' }
+
+// The back button is mounted for either a group or a direct conversation.
+export function onBackClick(): void {
+  activeId.value = ''
+  panel.value = false
 }

@@ -31,6 +31,22 @@ implementation/tools/normalizer scenario frontend-vo-consumption "$root" --entry
 
 输入的观察点在 Vue 的文本绑定交付之后，不是在浏览器开始一次原始 `InputEvent` 时。输入法组字等 Vue 尚未交付值的事件不调用该入口。消费入口由原模板调用域限定；上层不挂载时不调用 supplier，返回值里不造 `null`、空文本或 `false` 作为「没有观察」的替代。
 
+### 选择框、提示和邀请按钮
+
+继续用上面的 `analysis` 根，将 `--entry` 设为 `src/Bindings.ts#导出名`。下表的「生产」和「消费」分别使用 `frontend-vo-production` 和 `frontend-vo-consumption`。两份完整的提及示例可在[实战讲解](LESSON.md)中对照。
+
+| 原绑定与调用域 | 入口 | 从原件可推出的观察 | CLI 结果 |
+| --- | --- | --- | --- |
+| 演示账号，页面上已挂载的 select | 生产 `onAccountValueChanged`、消费 `accountValue` | Vue 交付字符串后写入 `account.value`，属性读回该字段。另一个 `@change` 回调才负责重置页面并刷新。 | 两份 PERS |
+| 群聊编辑区，选中成员或「不提醒成员」 | 生产 `onMentionChanged`、消费 `mentionValue` | 写、读同一 `mention.value`，选择成员或清空都无 HTTP 动作。 | 两份 PERS |
+| 群主打开群设置，选中待邀请好友或空选项 | 生产 `onInviteeChanged`、消费 `inviteeValue` | 写、读同一 `invitee.value`。另点邀请按钮才提交命令。 | 两份 PERS |
+| 同一群主邀请区域的按钮 | 消费 `inviteDisabled` | `busy.value || !invitee.value`；空选择禁用，已选好友仍受忙碌约束。 | 引擎诊断，无 PERS |
+| 账号选择框的禁用属性 | 消费 `accountDisabled` | 忙碌或正在加载时禁用。 | PERS |
+| 提示条已挂载，可见错误或通知 | 消费 `noticeRole`、`noticeText` | 错误优先，角色为 alert，否则为 status；正文取第一个非空的错误或通知文本。 | 角色有 PERS，正文返回引擎诊断 |
+| 提示条上的关闭按钮 | 生产 `onCloseNotice` | 先清 `problem.value` 再清 `notice.value`；返回 void。 | PERS |
+
+`inviteDisabled` 和 `noticeText` 在正式 CLI 上均返回 `NORM-ENGINE-FAILURE`（`UNEXPECTED`），标准输出为空。可在 `scenario` 前加 `--diagnostic-format=json` 查看诊断。保留原有字符串取反和短路取值，供后续用同一入口复核。
+
 ## 补充切片：切换页签、展开群设置
 
 页签在 `navigation/src/Navigation.ts`，群设置在 `navigation/src/GroupPanel.ts`。两组没有共同读写的状态，分模块交付，各组的写入和读回共用自己的 VO；`query`、`notice`、`problem` 对应与原切片相同的 App.vue 槽位，但两个根的 PERS 标识不能自动合并。
@@ -40,8 +56,9 @@ implementation/tools/normalizer scenario frontend-vo-consumption "$root" --entry
 | 顶部两个页签按钮，宿主已经派发点击 | 生产 `onChatsClick()` / `onContactsClick()` | 无 P。沿原 `switchPage`，S 依次写 `page.value`、清空 `query.value`、`notice.value`、`problem.value`，R 为 `void`。点当前页也照常清空。保留 `switchPage(next)` 的原签名和函数体；只有模板绑定的两个固定实参被显式接回。 |
 | 同一个搜索框的占位文案，两页均挂载 | 消费 `searchPlaceholder()` | 无 P、无 S。读同一个 `page.value`，返回对应文案。不读取或清洗搜索文字。 |
 | 群设置按钮；处在会话页且选中的会话是群聊 | 生产 `onGroupSettingsClick()` / 消费 `groupExpanded()` | 前者无 P，读取并翻转 `panel.value`，R 为 `void`；后者无 P、无 S，读同一槽并返回模板实际绑定的布尔值（宿主序列化为 DOM 属性之前）。没有按钮时两者都不在调用域，不能用 `false` 代替没有观察。 |
+| 窄屏返回按钮；聊天页有选中会话 | 生产 `onBackClick()` | 依次写空的 `activeId.value` 和为假的 `panel.value`，无入参，R 为 void。 |
 
-定向查验用 `root=tests/practice/pine-chat/preprocessing/navigation` 和 `--entry 'src/Navigation.ts#<导出名>'` 或 `--entry 'src/GroupPanel.ts#<导出名>'`。源码保留原页签联合类型；生产仍拒绝该联合类型，消费仍拒绝这一比较表达式，不能把 `'chats' | 'contacts'` 当作普通 `string` 交付来迁就它。群设置的生产和消费均已通过正式 CLI 定向验证：生产写入 `NOT panel.value`，消费读回同一字段。
+定向查验用 `root=tests/practice/pine-chat/preprocessing/navigation` 和 `--entry 'src/Navigation.ts#<导出名>'` 或 `--entry 'src/GroupPanel.ts#<导出名>'`。原联合类型下，搜索占位文案已能产出两臂 CASE。两个页签点击仍在生产适配阶段触发 `NORM-ENGINE-FAILURE`（`UNEXPECTED`），没有 PERS。返回按钮的两次写入也可独立复现。群设置的生产和消费均已通过正式 CLI 定向验证：生产写入 `NOT panel.value`，消费读回同一字段。
 
 ## 工作台生产预处理稿
 

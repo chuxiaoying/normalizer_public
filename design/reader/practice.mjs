@@ -3,6 +3,8 @@ const root = 'tests/practice/pine-chat/';
 export const practiceSections = [
   ['松果聊天', [
     ['业务体验路线', 'README.md'],
+    ['双身份演练 · 发送、已读与撤回', 'CONVERSATION.md'],
+    ['从一次提及读懂 PERS', 'preprocessing/LESSON.md'],
   ]],
   ['原应用', [
     ['会话工作台 · Vue', 'frontend/src/App.vue'],
@@ -15,9 +17,9 @@ export const practiceSections = [
     ['逐项改写对照', 'preprocessing/DIFF.md'],
   ]],
   ['独立分析切片', [
-    ['搜索、草稿与提示', 'preprocessing/analysis/src/Bindings.ts'],
-    ['群设置展开状态', 'preprocessing/navigation/src/GroupPanel.ts'],
-    ['页签切换（当前受限）', 'preprocessing/navigation/src/Navigation.ts'],
+    ['输入、选择与提示', 'preprocessing/analysis/src/Bindings.ts'],
+    ['群设置与返回会话', 'preprocessing/navigation/src/GroupPanel.ts'],
+    ['页签点击与搜索占位文案', 'preprocessing/navigation/src/Navigation.ts'],
   ]],
   ['整页示范（非分析根）', [
     ['工作台预处理稿', 'preprocessing/workspace/src/ChatWorkspace.ts'],
