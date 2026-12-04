@@ -1,0 +1,37 @@
+design/reader/test-pages.mjs
+  s_bf25257a817dfa::t_20347b1d8ae11f 9,11,35-37,43-44
+design/README.md
+  s_bf25257a817dfa::t_f25adcb18994a5 27-28,30
+  s_bf25257a817dfa::t_22f3ae8a291d21 29
+design/reader/reader.css
+  s_bf25257a817dfa::t_f25adcb18994a5 199-203
+tests/tools/harness/catalog.mjs
+  s_bf25257a817dfa::t_c47660b2ffb9db 52,54
+  s_bf25257a817dfa::t_22f3ae8a291d21 18,53
+design/reader/reader.mjs
+  s_bf25257a817dfa::t_20347b1d8ae11f 29-53
+design/reader/reader.js
+  s_bf25257a817dfa::t_f25adcb18994a5 100,112-114,119-146,148,158-174,179,182,186,547-553,608-611
+  s_bf25257a817dfa::t_8d93e50059149b 106
+tests/tools/harness/fixtures.mjs
+  s_bf25257a817dfa::t_22f3ae8a291d21 4,80,83
+design/reader/content.mjs
+  s_bf25257a817dfa::t_20347b1d8ae11f 51-54,160,162-169,176,277,279,283,286,295,297-310
+  s_bf25257a817dfa::t_847bb2357c856d 161
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "73e4077f5feb214a4a0ae61b63556a7bb6ff175a",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
