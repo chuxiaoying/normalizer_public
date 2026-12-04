@@ -1827,21 +1827,28 @@ impl<'a> Parser<'a> {
             self.pos += 1;
         }
         self.check_numeric_suffix(false)?;
-        // Same bound as the explicit decimal IR spelling. Never allocate an
-        // arbitrarily expanded value just from an exponent written in source.
-        if self.pos - start > 4096 {
-            return Err(self.err_at(start, "exact decimal literal exceeds 4096 characters"));
+        // Bound the digits supplied to numeric conversion. Java punctuation,
+        // separators and the float/double suffix do not add numeric work.
+        let whole = &self.source[digits_start..whole_end];
+        let exponent_text = exponent_digits.map(|range| &self.source[range]);
+        let mut numeric_digits = whole
+            .bytes()
+            .chain(self.source[fraction.clone()].bytes())
+            .chain(exponent_text.unwrap_or_default().bytes())
+            .filter(u8::is_ascii_hexdigit);
+        if numeric_digits.nth(4096).is_some() {
+            return Err(self.err_at(start, "exact decimal literal exceeds 4096 digits"));
         }
         let fraction = self.source[fraction].replace('_', "");
         let scale = fraction.len() as i32 * if hex { 4 } else { 1 };
-        let digits = self.source[digits_start..whole_end].replace('_', "") + &fraction;
+        let digits = whole.replace('_', "") + &fraction;
         // Scaling zero never expands its value. Its spelling and suffix have
         // already passed the same lexical checks as any other significand.
         let power = if digits.bytes().all(|digit| digit == b'0') {
             0
         } else {
-            let exponent = match exponent_digits {
-                Some(range) => self.source[range]
+            let exponent = match exponent_text {
+                Some(text) => text
                     .replace('_', "")
                     .parse::<i32>()
                     .map_err(|_| self.decimal_exponent_limit(start))?,
