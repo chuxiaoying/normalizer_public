@@ -1,0 +1,1173 @@
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/private-receipt-name-does-not-renumber-the-actual-call/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-text-template-single-text/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/commuting-result-arithmetic-does-not-merge-the-choices/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/language/java/declarations/cases/duplicate-induction/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/native-field-stride-reversed-test-and-explicit-subtraction/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/a-choice-can-be-guarded-by-negation-of-an-acquired-boolean/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/always-failing-initializer-skips-the-bounded-condition/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-null-text-nullable-conditional-shows-the-correct-left-value/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/canonical-form/commutative-arithmetic-order/cases/module-right-associated-sum/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/unrelated-left-literal-guard-does-not-become-counter-evidence/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-null-text-template-single-nullable-text-is-checked-once/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/private-binding-rename-does-not-rename-its-occurrence/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/language/java/declarations/cases/a-method-cannot-declare-the-same-type-parameter-twice/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/catch-null-array-read-without-borrowing-an-element/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/descending-loop-left-literal-jump-preserves-the-reached-body-values/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/declarations/cases/var-ternary-condition-on-itself/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/independence-allows-the-fold-to-sort-before-the-choice/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/negative-allocation-is-a-different-exception/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-null-text-template-lone-null-becomes-text/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-fold-sources/cases/a-native-int-array-foreach-preserves-the-long-offset/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-null-text-literal-keeps-the-native-null-spelling/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/conditional-receipt-is-not-an-unconditionally-acquired-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/callback/cases/lexical-entry-receiver-is-really-shadowed/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/include-outer-upper-bound/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/symbolic-array-write-keeps-a-distinct-slot-zeroed/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/returning-the-second-price-uses-the-second-occurrence/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/language/java/dispatch/cases/original-native-impl-main-run/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/comparing-a-chosen-price-with-itself-always-matches/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/selected-record-accessor-keeps-its-declared-nested-value/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/conditional-reduction/cases/negation-of-true-selects-the-right-number-without-inventing-an-input/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/mismatched-members-record/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/callback/cases/direct-text-equality-is-not-a-closed-listener-gate/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/native-text-or-returns-the-actual-operand/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/coverage23-zero-trip-keeps-initializer-not-update/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/join/cases/coverage23-join-alias-visible-local/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/bounds-equivalence-guard-negative-and-too-large-independently/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/java/dispatch/cases/subinterface-overrides-parent-default/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/reversed-inclusive-ascending-comparison-keeps-the-last-iteration/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/first-test-contradiction-does-not-run-the-body/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/native-literal-stride-updates-the-outer-counter-after-the-last-body/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-display-left-boolean-failure-skips-text-operand/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/wide-type/cases/opaque-accessor-must-be-rejected-before-array-index/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/unchanged-literal-needs-no-machine-scale/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/field-loop-step-member-mismatch/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/private-field-reversed-inclusive-downward-test-keeps-the-last-iteration/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/round-taxed-value/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/wide-type/cases/opaque-accessor-must-be-rejected-before-array-length/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/write/seed.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 10-11
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/preserves-newline-and-quote-in-ordered-content/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-text-typed-boolean-on-left/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/identity/cases/identity-comparison-can-have-the-selection-on-the-right/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/commutative-result-does-not-change-graph-identity/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/bounds-equivalence-compare-length-first-on-the-same-acquired-array/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/java/dispatch/cases/super-abstract-member/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/null/cases/test-presence-of-the-selected-ordered-row/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/nullable-values/cases/nullable-vector-is-not-a-certified-length/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/wide-type/cases/opaque-accessor-must-be-rejected-before-ternary/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/text-matrix-outer-length/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/receipt-delta-keeps-both-acquisitions-in-the-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/optional-callback-fallback-throw-does-not-leak-to-present-arm/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/empty-price-choice-cannot-read-its-own-unbound-result/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/initial-division-completes-before-the-rectangular-loop/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/guarded-nested-optional-callback-keeps-selected-closure/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/exceptions/finally/cases/finally-keeps-both-integer-choice-identities/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/unicode-paired-escapes-form-the-supplementary-character/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/while-array-guard-executes-its-source-array-producer/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/for-each-variable-equals-accumulator/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/a-third-definition-transitively-depends-on-choice-and-fold/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/same-quoted-fees-keep-distinct-empty-delivery-fallbacks/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/guarded-length-prevents-the-second-row-bounds-exception/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/external/missing-source/cases/no-marked-external-for-a-reached-notification-panics/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/original-demo-run/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/bounds-equivalence-guard-the-positive-and-range-domains-with-and/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/optional-call-needs-a-closed-external-observation/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 2
+tests/e2e/seed_tree/kernel/loops/iteration/cases/repeatedly-resetting-the-counter-cannot-prove-completion/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-fold-sources/cases/constant-bound-for-each-without-an-offset-keeps-the-elements/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/external/callback/cases/a-closed-text-selection-explicitly-equivalent-to-the-dispatch-boolean/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/identity/cases/same-contents-do-not-conflate-selected-array-identity/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/original-canonical-array-guarded/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/java/dispatch/cases/transitive-default-override-is-not-the-unrelated-inherited-default/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/coverage23-nullable-member-choice-need-a-present-source/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/range-count-of-an-alias-keeps-the-materialized-source/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/java/dispatch/cases/original-empty-iface-main-e-run/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/external/missing-source/cases/mid-size-sample-batch-requires-a-quote-implementation/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/external/callback/cases/registered-without-invocation-has-no-state-or-notice/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/write/cases/insert-cannot-choose-between-two-values-for-the-same-column/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/closed-nullish-known-text-makes-no-backup-observation/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 2
+tests/e2e/seed_tree/kernel/loops/iteration/cases/counting-open-shifts-cannot-close-an-unchanged-scheduling-window/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/independent-choice-slots-are-not-lexical-local-names/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/known-length-zero-uses-fallback-without-choice/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/constant-prefix-does-not-become-a-suffix-in-either-arm/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/external/callback/cases/a-host-conversion-is-not-a-proven-pure-callback-result/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/identity/cases/both-conditional-arms-retain-the-same-array-reference/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/nullable-local-with-null-displays-the-literal-text/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/a-constant-bound-with-the-wrong-step-does-not-prove-termination/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-null-text-empty-suffix-still-displays-the-nullable-value/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/optional-callback-spreads-the-actual-string/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/exact-native-decimal-in-a-text-delivery-caption/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/declarations/cases/a-primitive-is-not-an-interface-implementation-target/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/heterogeneous-literal-is-known-but-each-selection-remains-independent/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/swapped-text-is-different/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/count-each-distinct-pair-of-four-teams-once/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/shadowed-record-root-does-not-hide-the-state-value/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/native-record-bracket-and-dot-choose-the-same-nested-field/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/relations/join/cases/submitted-payments-cannot-supply-the-right-table-of-a-join/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/java/dispatch/seed.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 8-11
+tests/e2e/seed_tree/language/java/dispatch/cases/class-qualified-super/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/join/cases/reject-unknown-join-column/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/qualified-array-exception-names-keep-distinct-handlers/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-display-known-true-keeps-lowercase/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/one-optional-body-return-does-not-prove-a-bound/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/native-nullish-fallback-preserves-empty-text/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/failed-offset-does-not-attempt-an-ordered-row-read/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/foreach-does-not-sum-when-its-array-expression-throws/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/disjunctive-empty-choice-guard-does-not-prove-one-fallback-value/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/snapshots/cases/unrelated-table-remains-a-distinct-source/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/choice-compares-the-support-after-a-local-write/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/always-failing-initializer-never-enters-the-rectangular-loop/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/dispatch/cases/qualified-super-cannot-bypass-a-more-specific-direct-parent/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/native-nullish-text-fallback-acquires-rhs-only-on-null/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/only-nonpriority-manual-orders-use-the-discount-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/non-induction-if-in-body/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/shared-nullable-annotation-applies-to-both-declarators/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/dispatch/cases/closed-interface-argument-in-a-local-instance-frame-keeps-its-caught-path/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/record-parameter-field-is-an-acquired-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/selecting-between-two-acquired-choices-does-not-collapse-their-bindings/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/language/java/dispatch/cases/different-nominal-receivers-with-equal-pure-results-collapse/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/caught-stale-cursor-is-not-an-absent-ordered-row/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/canonical-form/commutative-arithmetic-order/cases/module-left-associated-sum/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/coverage23-selected-record-field-and-ordinary-record-field-stay-distinct/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/missing-source/cases/non-method-reference-is-not-a-listener-observation/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/equal-initializer-values-still-occupy-two-distinct-slots/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/external/missing-source/cases/named-callable-cannot-change-owner-via-untracked-alias/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/dispatch/cases/direct-conditional-receiver-dispatches-to-the-selected-implementation/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/snapshots/cases/disjoint-read-first-has-the-same-complete-pers/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/qualified-record-accessor-retains-the-array-component-type/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/write/cases/wrong-binding-domain/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/expression-evaluation/cases/negative-exponent-and-fraction-share-the-same-exact-domain/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/selected-shape-read-the-slot-selected-on-each-actual-array/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/integer-is-not-a-record-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/two-iterations/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/dispatch/cases/subinterface-inherits-parent-default/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/write/cases/coverage23-sql-write-conflicts-with-acquired-column-type/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/native-record-field-uses-the-actually-chosen-local-object/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/assignment/cases/record-ternary-field-branch/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/failed-array-allocation-is-not-a-null-reference/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/count/cases/row-count-includes-nullable-rows-used-by-the-choice/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/missing-source-order-does-not-guess-an-index/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/external/callback/cases/uninvoked-callback-leaves-its-default-host-conversion-unevaluated/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/groups/cases/archive-mode-fallback-counts-acquired-memo-groups-including-null/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-display-left-text-failure-skips-boolean-operand/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/optional-call-present-arm-needs-a-nonnull-result/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/dispatch/cases/original-demo-instance-run/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/a-cached-row-alias-can-initialize-an-outer-array-slot/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/record-array-length-is-an-acquired-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/a-conditional-forward-write-counts-only-the-executed-values/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/assignment-loop-body-throw-is-not-a-fixed-count-proof/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/finite-array-dimension-does-not-reopen-an-exited-path/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/equality-to-another-input-does-not-bind-a-literal-choice-default/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/borrowed-array-length-after-an-earlier-scalar-parameter/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/acquired-record-amount-minus-code-is-the-empty-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/text-choice-binding/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/proves-both-bounds-for-an-acquired-symbolic-index/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/obtained-record-field-can-default-a-later-integer-choice/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/initialized-counter-rejects-semantic-update-in-else/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/select-the-already-materialized-array-before-reading-its-length/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/native-multiple-init-bindings-select-the-actual-update/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/implicit-record-keeps-the-two-component-arguments-in-order/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/noncanonical-record-constructor-delegates-through-the-component-check/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/declared-local-round-matches-intrinsic/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/a-dependent-guarded-choice-stays-inside-the-prior-choice-domain/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/initialized-decl-choice/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/normalizes-computed-index-before-projecting-the-row/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/external/callback/cases/callback-cannot-write-an-undeclared-state-field/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/explicit-canonical-record-both-branches-throw-before-accessor/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/aliasing-the-materialized-array-does-not-read-the-table-again/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/external/callback/cases/registration-that-calls-the-function-really-writes/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/null/cases/an-excluded-row-arm-cannot-supply-presence/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-text-template-keeps-escaped-code-units/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/relations/join/cases/coverage23-ordered-join-source/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/for-each-sum-non-item-operand/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/byte-array-emptiness-tests-cardinality-without-reading-an-element/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/aliased-java-character-array-size-counts-two-bytes-per-unit/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/seed.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 8-9
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/text-concatenation-folds-only-in-source-order/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/text-cleanup/cases/same-text-alias-is-its-own-blank-fallback/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/distinct/cases/guarded-distinct-bill-count-supplies-only-the-enabled-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/direct-length-keeps-static-int-element-admission/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/java/dispatch/cases/original-billing-charge-closed/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/exceptions/finally/cases/finally-observes-the-frame-at-the-single-loop-return/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/declarations/cases/var-call-on-itself/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/both-body-return-arms-prove-no-second-test/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/conditional-reduction/cases/negation-of-false-selects-the-left-number-without-inventing-an-input/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/operand-must-be-bound/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/identity/cases/equal-elements-do-not-hide-separate-array-reference-identity/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/return-stops-the-loop-and-the-method/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/nullable-values/cases/closed-nullable-text-can-return-as-nonnullable/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/dispatch/cases/parent-typed-call-still-selects-subinterface-override/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/selected-record-content-does-not-certify-reference-equality/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/language/java/wide-type/cases/opaque-accessor-must-be-rejected-before-multiply-right/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/callback/cases/extra-constant-is-not-a-listener-slot/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/language/java/dispatch/cases/diamond-sharing-one-default-is-unambiguous/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/text-concatenation-reversed-native-units-stay-unpaired/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/condition-can-stay-true-forever/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/join/cases/independent-input-filter-sort-is-invariant-to-clause-order/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/state/alias/cases/symbolic-array-write-does-not-change-another-allocation/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/a-short-array-length-is-the-same-business-cardinality/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/join/cases/join-on-needs-both-real-row-sources/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/closed-nullish-null-observes-backup-once/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 2
+tests/e2e/seed_tree/kernel/relations/materialize/cases/simple-alias-choice-keeps-one-acquired-length/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-text-template-keeps-escape-and-source-order/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-display-known-false-keeps-lowercase/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/uses-the-acquired-symbolic-index/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/snapshots/cases/conditional-write-only-dominates-its-successful-path/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/a-text-right-operand-keeps-concrete-null-as-left-text/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/waived-zero-stays-exact-at-the-same-negative-scale/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/relations/join/cases/projected-row-field-names-do-not-change-the-join-columns/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-text-typed-boolean-on-right/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/optional-access-present-arm-cannot-return-a-null-field/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/relations/join/cases/join-count-does-not-treat-acquired-array-rows-as-a-declared-table/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/join/cases/table-projection-cannot-give-one-member-two-values/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/numeric-nullish-left-is-not-nullable-text/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/dispatch/cases/qualified-super-cannot-run-from-a-static-method/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/snapshots/cases/unrelated-conditional-write-does-not-add-a-table-dependency/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/java/declarations/cases/an-interface-method-cannot-be-both-private-and-default/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/dispatch/cases/conflicting-generic-default-remains-invalid-with-a-different-parent-method/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-null-text-dynamic-nullable-right-acquires-the-label-once/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-fold-sources/cases/selected-quote-starts-the-native-adjustment-sum/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/a-fold-can-produce-the-empty-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/acquired-state-array-is-a-member-source/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/known-nonselected-path-allows-different-unused-candidates/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/original-zero-trip-run/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/a-false-initial-condition-keeps-the-initial-accumulator/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/original-nested-loop-count/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/snapshots/cases/delete-preserves-the-adapters-native-failure-type/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/join/cases/join-keeps-both-bindings-selected-by-the-same-condition/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-text-template-single-boolean/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/single-entered-body-keeps-its-actual-throw/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/external/callback/cases/a-real-host-argument-must-not-be-omitted-from-the-contract/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/var-keeps-the-intrinsic-decimal-product-until-explicit-rounding/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/double-total/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/write/cases/delete-without-an-explicit-where-does-not-become-a-full-table-write/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/expression-evaluation/cases/native-decimal-addition-does-not-round-through-the-machine/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/null-optional-call-does-not-evaluate-source-less-argument/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/dispatch/cases/equal-arity-defaults-bind-to-the-actual-integer-width/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/a-single-conditional-choice-is-absent-on-the-fallback-path/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/seed.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 10-13
+tests/e2e/seed_tree/language/java/dispatch/cases/abstract-redeclaration-cannot-fall-back-to-parent-default/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/dispatch/cases/override-can-call-the-ordinary-superclass-body/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/declarations/cases/record-compact-constructor-must-name-its-record/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/guarded-choice-reuses-an-unconditional-receipt-without-hoisting/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/callback/cases/writing-the-local-slot-alone-is-not-an-external-operation/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/distinct/cases/filtered-distinct-count-remains-a-closed-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/zero-quoted-fee-complement-proves-the-same-empty-default/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/assigned-short-counter-keeps-the-final-in-range-update/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/constant-short-counter-is-not-an-int-proof-by-spelling/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/conditional-arrays-ignore-order-and-multiplicity-only-for-choice/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/a-symbolic-index-does-not-invent-a-source-order/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/reversing-independent-source-definitions-keeps-the-same-mixed-numbering/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/numeric-logical-and-is-not-boolean-conjunction/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/relations/join/cases/join-does-not-infer-an-unbound-right-source-from-its-alias/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/count-only-distinct-row-and-column-positions/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/native-record-field-keeps-nested-local-object-paths/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/declarations/cases/a-java-extends-clause-needs-a-nominal-superclass/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/numeric-state-nullish-update-needs-a-text-slot/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/state/alias/cases/selected-shape-only-selected-alias-changes-on-a-write/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/nullable-values/cases/null-test-cannot-narrow-an-unrelated-input/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/empty-fallback-is-specific-to-each-occurrence/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/materialized-row-count-includes-null-fields/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-display-boolean-is-rendered-on-the-right/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/relations/join/cases/join-cannot-use-one-alias-for-two-row-bindings/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/range-count-of-the-materialized-ordered-rows/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/integer-fallback-must-be-integer/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/coverage23-ordered-record-array-field-retains-its-original-position/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/typescript/module-entry/cases/method-name-alone-does-not-bind-this/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/state-array-alias-prefers-its-own-environment-root/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/call-order/cases/choosing-the-first-fallback-does-not-delete-the-second-call/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/call-order/cases/original-receipt-pick-instance-choose/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-display-source-null-literal-and-nullable-text-both-display-null/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-text-template-preserves-child-boolean-expression/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/settlement-total-is-the-default-only-at-the-approved-point/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/language/java/dispatch/cases/qualified-super-selects-one-of-two-defaults/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/wide-type/cases/opaque-accessor-must-be-rejected-before-inferred-assignment/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/conditional-reduction/cases/multi-arm-vector-choice/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/closed-loop-left-arithmetic-operand-observes-a-source-call/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/dispatch/cases/ambiguous-defaults-cannot-be-resolved-by-interface-order/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/mutable-array-is-not-a-closed-readonly-vector/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-text-template-preserves-head-middle-and-tail/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/wide-type/cases/opaque-accessor-must-be-rejected-before-round-value/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/updating-a-field-does-not-advance-the-declared-loop-counter/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/declarations/cases/a-class-cannot-implement-the-same-interface-twice/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/guarded-ordered-materialization-keeps-its-acquired-count/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/seed.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 8-11
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/text-concatenation-preserves-source-operand-order/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/external/callback/cases/no-source-in-a-proven-dead-branch-is-not-encountered/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/language/java/dispatch/cases/unrelated-defaults-conflict-in-the-subinterface/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-null-text-dynamic-nullable-left-keeps-operand-order/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/a-ternary-may-still-enter-an-unbounded-loop/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/round-directive-rejects-a-negative-literal-scale/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/optional-callback-and-fallback-can-both-fail-without-a-return/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/dispatch/cases/original-cyclic-main-run/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/text-is-not-an-integer-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/zero-is-first-not-null-default/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/original-choice-demo-run/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/null/cases/project-the-field-of-the-selected-ordered-row/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/groups/cases/group-count-preserves-its-acquired-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/array-slot-order-must-not-sort/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/a-reached-field-iteration-keeps-its-zero-divisor-failure/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/snapshots/cases/matching-write-and-read-retain-the-actual-success-dependency/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/failed-array-acquisition-prevents-the-enhanced-loop-body/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/symbolic-local-round-retains-exact-scale/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/conjunction-guard-in-body/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/initial-table-sum-is-an-acquired-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/write/cases/original-write-demo-run/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/write/cases/delete-rejects-a-write-predicate-outside-the-equality-contract/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/borrowed-record-alias-preserves-the-public-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/numbers/decimal/seed.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 8-9
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/record-field-minus-fee-is-an-acquired-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/a-fractional-sum-cannot-supply-rounding-places/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/original-state-pick-instance-choose/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/reversed-strict-descending-comparison-keeps-the-first-iteration/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/original-decimal-concat-run/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/nested-lexical-scope-can-prove-the-body-does-not-repeat/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/materialize/seed.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 8-9
+tests/e2e/seed_tree/kernel/loops/iteration/cases/private-field-reversed-strict-upward-test-excludes-the-end/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/dispatch/cases/generic-subinterface-default-still-dispatches-to-the-actual-base-override/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/assignment/cases/canonical-record-explicit-constructor-missing-a-field-path-is-rejected/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/an-unrelated-local-store-does-not-change-an-entry-array-choice/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/join/cases/coverage23-join-with-a-nullable-source-column/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/join/seed.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 8-9
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/guarded-table-snapshot-remains-under-its-acquisition/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/record-priority-field-gates-the-member-choice/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/callback/cases/lexical-registrar-receiver-is-really-shadowed/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/first/cases/first-ordered-projection-is-closed-under-a-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/join/cases/retain-all-matches-without-where/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/java/wide-type/cases/opaque-accessor-must-be-rejected-before-round-scale/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/language/java/dispatch/cases/unused-implementation-delegates-to-a-terminal-rate/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/selecting-an-already-computed-fold-result-does-not-move-its-acquisition/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/expression-evaluation/cases/adjacent-large-source-integers-have-a-nonzero-difference/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/negative-index-is-a-business-throw/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/method-in-update-does-not-write-the-actual-counter/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/initial-division-finishes-before-the-bounded-loop/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/external/callback/cases/listener-registration-does-not-use-an-arbitrary-boolean-equality/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/canonical-form/binary-case-orientation/cases/negated-eligibility-with-an-exact-amount-selects-the-whole-vector/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/dispatch/cases/shift-argument-does-not-close-dispatch/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/a-prior-nondeterministic-result-is-not-an-entry-guard/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/optional-callback-argument-throw-does-not-leak-to-absent-arm/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/external/callback/cases/lexical-callback-captures-host-despite-registrar-parameter/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/join/cases/acquired-reserve-threshold-remains-in-the-prefiltered-join/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/association-keeps-text-order/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/assignment/cases/canonical-record-explicit-duplicate-field-store-is-rejected/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/inclusive-descending-bound-counts-zero-at-the-end/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/original-offers-sample/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/language/java/dispatch/cases/assigning-first-does-not-close-the-interface-dispatch/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/exact-carry-outside-binary64-precision/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/caught-negative-size-executes-its-fallback/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-null-text-nullable-conditional-shows-the-correct-right-value/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/acquired-compound-gate-preserves-both-terms-in-the-ordered-count/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/short-array-slot-write-retains-the-real-element/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/null/cases/the-selected-presence-guards-the-matching-field/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/first-test-can-throw-before-a-provably-single-return/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/external/missing-source/cases/shadowed-listener-host-does-not-inherit-external-contract/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/join/cases/join-count-keeps-both-sources-when-used-as-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/rectangular-iterations-preserve-the-business-number-accumulator/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/record-noarg-constructor-can-delegate-to-implicit-canonical/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/count/cases/column-count-excludes-null-in-the-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/record-choice-preserves-the-selected-opaque-java-value/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/language/java/dispatch/cases/default-body-this-keeps-the-virtual-receiver/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/two-guarded-tables-supply-separate-choice-fallback-terms/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/pre-condition-known-false-from-an-acquired-local/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/dispatch/cases/qualified-super-cannot-select-an-unimplemented-interface/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/an-unobserved-pure-fold-can-drop-but-the-earlier-choice-stays/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/known-selected-path-allows-different-unused-candidates/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/nullable-receipt-nullish-fallback-keeps-the-field-of-the-real-call/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 2
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/original-mixed-temporal-settle/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/language/java/dispatch/cases/aliasing-the-interface-object-does-not-close-dispatch/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/declarations/cases/wrong-generic-arity/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/a-null-array-fails-before-its-first-enhanced-loop-item/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/declarations/cases/cyclic-interface/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-display-boolean-is-rendered-on-the-left/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/closed-nullish-empty-text-makes-no-backup-observation/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 2
+tests/e2e/seed_tree/kernel/loops/iteration/cases/observable-array-store-is-not-pruned-by-the-impossible-second-pass/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/record-the-outer-shipment-count-without-reading-any-matrix-row/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/inclusive-ascending-bound-counts-the-final-element/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/bounded-break-preserves-a-boolean-frame-slot/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/reversing-the-comparison-operands-keeps-the-same-finite-range/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/exceptions/finally/cases/finally-keeps-both-record-choice-identities/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/round-directive-requires-a-literal-scale/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/private-field-reversed-inclusive-test-keeps-the-last-iteration/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/text-concatenation-joins-the-native-utf16-pair/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/catch-sees-the-local-written-before-the-single-loop-throw/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/snapshots/cases/retained-rows-are-not-an-acquisition/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/canonical-form/case-let-eligibility/cases/one-shared-rate-and-one-chosen-member-determine-the-spread/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/record-choice-retains-the-boolean-domain-of-its-declared-row/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/local-sparse-array-index-choices-leave-untouched-slots-zero/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/java/assignment/cases/enhanced-loop-cannot-narrow-an-int-element-to-byte/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/dispatch/cases/actual-runtime-class-default-collision-cannot-fall-back-to-static-receiver/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/long-inline-array-is-not-an-int-inline-array/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/text-concatenation-swapped-operands-preserve-the-different-result/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/known-local-callback-is-not-replaced-with-the-fallback/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/native-optional-record-field-uses-the-absence-fallback/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/direct-length-of-inline-multi-element-initializer/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/join/cases/a-repeated-filter-and-true-do-not-change-join-pairs/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/nested-forward-step-and-else-use-only-their-reached-values/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/covariant-object-array-view-retains-the-acquired-row-count/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/finite-array-length-throws-only-on-the-negative-alternative/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/array-declarator-can-keep-brackets-after-its-name/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/conditional-reduction/cases/native-number-truth-is-not-a-business-boolean/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/subtraction-from-a-constant-does-not-prove-progress/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/nullable-request-and-priority-define-the-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/conditionally-entered-loop-can-return-at-most-once/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/native-nullish-text-left-helper-is-acquired-once-before-fallback/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/optional-callback-on-already-selected-path-observes-its-argument/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/relations/join/cases/guarded-matching-bill-count-supplies-only-the-enabled-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/mismatched-fallback-record/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/rebalancing-two-depots-rereads-the-decreasing-source-stock/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/first/cases/ordered-range-filter-keeps-nonzero-empty-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-display-nullable-text-displays-null-beside-boolean/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/explicit-canonical-record-block-throws-before-component-store/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/entry-wide-counter-reassignment-needs-a-valid-static-induction-domain/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/dispatch/cases/repeated-condition-does-not-select-the-dead-implementation/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/nullable-receipt-strict-not-null-is-the-same-two-domains-as-nullish/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 2
+tests/e2e/seed_tree/kernel/loops/iteration/cases/an-entered-single-pass-records-the-array-store-and-its-bounds/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/indexed-row-is-present-even-when-its-memo-is-null/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/join/cases/same-field-layout-keeps-two-physical-join-identities/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/canonical-record-compact-preserves-exception-before-component-stores/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/java/dispatch/cases/internal-typed-helper-dispatches-the-acquired-implementation/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/bounded-while-call-throw-stops-only-the-actual-path/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/identity/cases/present-array-keeps-its-alias-but-not-a-same-content-allocation/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/pre-condition-possible-first-pass-is-not-silently-skipped/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/snapshots/cases/join-preserves-old-account-and-post-delete-bill-snapshots/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/first/cases/first-index-remains-a-closed-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/callback/cases/an-actual-invocation-during-registration-is-not-deferred/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/snapshots/cases/disjoint-write-first-keeps-the-independent-read/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/join/cases/ordered-join-compares-account-to-bill-in-that-direction/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/enhanced-loop-stores-sum-in-a-decimal-slot/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/acquired-array-integer-refutes-the-opposite-comparison/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/decimal-rounding-scale-is-not-parsed-from-text/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/empty-projected-ticket-ids-use-the-declared-choice-default/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/private-field-reversed-strict-downward-test-excludes-the-end/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/enhanced-for-infers-the-element-type-from-the-actual-array/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-text-typed-boolean-false/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/use-the-prior-choice-only-on-the-priority-path/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/count-arrivals-with-a-concrete-array-component/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/external/callback/cases/equivalent-registration-signatures-preserve-the-same-declared-failure/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/materialized-count-keeps-a-bound-negated-gate/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/catch-the-actual-negative-array-size-type/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/integer-quotient-is-an-acquired-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/private-record-variable-does-not-change-its-occurrence/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/comparison-is-not-generic-nesting/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/enhanced-for-subtracts-each-actual-debit-from-stock/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/compact-record-stores-either-of-two-normal-parameter-updates/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/ordinary-object-and-record-text-fields-keep-their-own-values/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/exact-half-even-local-value-is-written-without-an-external-call/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 2
+tests/e2e/seed_tree/kernel/external/callback/cases/listener-default-parameter-is-not-an-unbound-optional-slot/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/callback/cases/notification-moved-after-both-writes/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/coverage23-nullable-record-choice-need-a-present-source/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/identity/cases/selected-shape-compares-identities-not-element-data/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/native-nullish-text-fallback-throw-keeps-the-nonnull-value/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/typescript/module-entry/cases/the-selected-module-entry-must-be-exported/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/seed.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 8-9
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/qualified-record-accessor-reads-the-same-chosen-member/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/literal-order-and-duplicate-values-do-not-change-the-choice-support/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/language/java/dispatch/cases/final-borrowed-receiver-keeps-its-closed-virtual-target/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/mutually-exclusive-choices-keep-different-supports/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/nested-records-keep-each-complete-parameter-path/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/index-checks-the-selected-relation-before-reading-its-first-row/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/optional-callback-on-already-absent-path-observes-only-the-fallback/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/original-demo-run/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/guarded-bill-sum-supplies-only-the-enabled-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-null-text-template-shows-the-actual-null-branch/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/inverted-symbolic-callback-selection-has-the-same-normal-form/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/integer-accessor-neutral-addition-preserves-the-chosen-price/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/fixed-handling-cost-is-charged-once-per-parcel-regardless-of-weight/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/native-null-text-empty-text-is-not-missing/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/a-long-array-alias-observes-length-without-reading-an-element/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/text-concat-carrier/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/selected-record-is-not-a-mutable-heap-reference/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/priority-redraw-keeps-the-earlier-unconditional-choice/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/callback/cases/two-dispatches-have-distinct-receipts-even-on-the-same-guard/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/no-manual-quote-keeps-the-positive-credit-fold-in-its-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/field-loop-reversed-non-comparison/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/borrowed-nested-array-length-counts-rows/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/java/wide-type/cases/opaque-selected-field-cannot-invent-an-undeclared-member/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/same-source-choices-remain-distinct-when-picking-the-larger/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/acquired-record-integer-is-the-empty-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/strict-descending-bound-starts-with-the-supplied-counter/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/snapshots/cases/empty-before-insert-does-not-prove-the-new-first-invoice-is-small/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/write/cases/initialized-decl-write/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/java/dispatch/cases/abstract-redeclaration-requires-concrete-implementation/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/canonical-form/commutative-arithmetic-order/cases/module-reverse-addition-operands/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/numeric-template-needs-an-approved-business-text-projection/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/no-shadow-allows-unqualified-public-state-label/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/callback/cases/callback-result-does-not-become-the-void-entry-result/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/local-phi-excludes-the-throwing-loop-domain/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/explicit-canonical-record-constructor-stores-conditional-parameter/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/java/dispatch/cases/original-diamond-main-run/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/receipt-fallback-remains-the-later-acquired-value/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/callback/cases/equality-before-saving-the-callback-is-not-proved/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/callback/seed.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 8-9
+tests/e2e/seed_tree/kernel/loops/iteration/cases/four-iterations/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/dispatch/cases/a-second-nominal-interface-is-not-the-selected-call/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/join/cases/include-closed-bills/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/pre-condition-unavailable-body-is-not-executed/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/native-array-rejects-a-long-subscript/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/java/dispatch/cases/qualified-super-can-select-an-inherited-default/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/self-bounded-counter/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/dispatch/cases/generic-inherited-default-conflict-is-not-resolved-by-order/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/null-test-on-an-indexed-memo-keeps-the-bounds-failure/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/distinct/cases/projected-union-keeps-filtered-sources-in-choice-fallback/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/language/java/wide-type/cases/opaque-accessor-must-be-rejected-before-negate/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/zero-filled-array-is-homogeneous-without-materialization/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/language/java/dispatch/cases/fixed-dispatch/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/multistatement-accessor-preserves-the-chosen-code/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/closed-value-right-false/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/seed.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 8-9
+tests/e2e/seed_tree/language/java/declarations/cases/an-interface-method-cannot-be-both-final-and-default/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/declarations/cases/a-default-interface-method-must-have-a-body/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/boxed-copy-count-determines-the-new-array-length/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/guard-refuses-to-acquire-arguments-when-the-actual-closure-is-absent/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/dispatch/cases/conflicting-return-type/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/conditional-reduction/cases/ordinary-native-choice-has-no-null-return-from-the-throwing-arm/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/dispatch/cases/another-declared-interface-member-does-not-change-the-selected-call/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/constant-product-and-no-op-round-retain-exact-value/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/conditional-choice-must-not-be-hoisted-to-an-unconditional-definition/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/swapping-failing-initializer-elements-changes-first-exception/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-fold-sources/cases/commuted-integer-additions-still-prove-the-same-array-sum/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/seed.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 8-11
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/canonical-record-explicit-paths-both-initialize-the-field/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/language/java/assignment/cases/out-of-range-initial-literal/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/null-array-store-has-no-completed-write/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/terminal-return-does-not-spend-budget-on-unreachable-iterations/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/nonnull-borrowed-record-is-not-an-acquired-nullable-record/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/count/cases/null-filtered-row-count-does-not-become-a-column-count/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/a-simulated-choice-is-not-removed-when-only-the-dependent-fold-is-returned/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/private-local-rename-does-not-move-the-acquired-field/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/coverage23-integer-is-not-an-exact-decimal-binding/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/state/alias/cases/write-to-selected-array-does-not-change-the-other-array/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/unguarded-accumulator-loop/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/aliases-the-acquired-symbolic-index/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/cases/text-concatenation-stays-in-the-selected-branch/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/array-assignment-receiver-abort-skips-index-and-value/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/function-inlining/cases/native-helper-branches-return-in-its-own-frame/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/nullish-fallback-does-not-run-after-a-throwing-left-operand/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/declarations/cases/var-ternary-on-itself/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/language/java/wide-type/cases/opaque-accessor-must-be-rejected-before-multiply-left/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/canonical-record-compact-keeps-local-preparation-before-storing/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/while-with-guard-call-evaluates-sourced-first-test/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/numbers/decimal/cases/local-round-multiplies-all-exact-factors/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/relations/join/cases/cross-row-comparisons-cannot-be-silently-moved-from-where-to-on/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/exceptions/finally/cases/finally-returns-the-exact-rounded-price/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/entry-parameter-is-not-a-fresh-assignment-counter/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/borrowed-array-length-through-local-alias/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/materialize/cases/bounds-equivalence-guard-a-previously-bound-array-length/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/relations/write/cases/text-binding/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/external/call-order/cases/unreferenced-text-receipt-remains-separate-from-numeric-choice/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/nullable-values/cases/null-guard-proves-the-returned-text-is-present/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/optional-access-missing-value-is-consumed-by-nullish-fallback/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/language/java/dispatch/cases/original-conflict-main-run/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/pre-condition-parent-guard-prevents-even-the-first-pass/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/prior-audit-survives-the-first-bounded-while-body-failure/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/collection-types/collection-container/cases/successful-inline-element-is-not-an-exception/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/exceptions/finally/cases/counted-loop-finally-updates-a-separate-accumulator-on-each-iteration/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/loops/iteration/cases/multiple-header-locals-compute-the-offset-from-the-initial-slot/case.yaml
+  s_bf25257a817dfa::t_2897649e0a4117 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/canonical-record-explicit-initializes-from-the-original-operand/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/canonical-form/equation-orientation/cases/native-text-inequality-keeps-both-input-bindings/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/external/callback/cases/registration-branches-preserve-the-opposite-audit-and-notification-domains/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/callback/cases/selected-listener-needs-a-lexical-registrar/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/join/cases/count-unequal-join-keys-with-multiplicity/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/external/callback/cases/lexical-callback-captures-host-on-immediate-and-deferred-invocation/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/relations/write/cases/delete-predicate-cannot-use-an-undeclared-row-alias/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/cases/canonical-record-compact-writes-the-final-parameter-value/case.yaml
+  s_bf25257a817dfa::t_0fb216dd451b84 1
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/cases/multiple-returns-are-not-one-closed-callable-expression/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/a-scalar-is-not-a-member-source/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/external/callback/cases/method-marker-is-not-an-implicit-listener-completion/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/fundamentals/nullable-values/cases/native-null-test-narrows-only-the-nonnull-arm/case.yaml
+  s_bf25257a817dfa::t_6b917b1471996f 1
+tests/e2e/seed_tree/kernel/external/callback/cases/ordered-defaults-read-the-saved-text-and-preserve-the-outer-boolean/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/independent-member-choice/cases/choice-binder-does-not-capture-the-public-parameter/case.yaml
+  s_bf25257a817dfa::t_823b26ed94f0a1 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a8265f5bfacb6b1ccf137f72bb95ace4c78a0950",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
