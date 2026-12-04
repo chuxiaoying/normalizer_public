@@ -1,0 +1,23 @@
+tests/seeds/topics/expression-simplification/java-boolean-algebra.md
+  s_bf25257a817dfa::t_24c970a5db4f90 5-6
+tests/seeds/topics/expression-simplification/java-constant-folding.md
+  s_bf25257a817dfa::t_45732e2ca01f5c 5-6
+tests/seeds/topics/expression-simplification/java-equation-normal-form.md
+  s_bf25257a817dfa::t_3cf27a55199622 5-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "55abf5b54c8125c34db120faaacba46f1b338d49",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
