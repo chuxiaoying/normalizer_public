@@ -19,6 +19,7 @@ for path,rows in sites.items():
             marks[path].append((how,loc,span,kind,name))
 writer('panic-anchor-audit.tsv',['panic_kind','path','ledger_baseline','ledger_line','ledger_column','mapped_line','status'],mapping_audit)
 sources={}
+line_branch_witnesses=[]
 def lines(path):
     if path not in sources:sources[path]=(root/path).read_text().splitlines()
     return sources[path]
@@ -34,13 +35,13 @@ for line in (out/'rust.lcov').read_text().splitlines():
     elif line.startswith('DA:') and ownrust(file):
         l,n,*_=line[3:].split(',');byline[file][int(l)]=int(n)
 rt=defaultdict(Counter);blind=[];excluded=[];strict_extra=[];by_panic=defaultdict(Counter);obligations=[]
-directions={('let-false','false'),('if-true','true'),('if-false','false'),('match-guard','true'),('match-arm','true')}
+directions={('let-false','false'),('if-true','true'),('if-false','false'),('match-guard','true'),('match-arm','true'),('checked-bool-true','true'),('checked-bool-false','false')}
 for path,f in sorted(rc.items()):
     t=rt[path.removeprefix(rustprefix).split('/')[0]];fmarks=marks[path]
     # An unguarded pattern in a proven direct-Panic arm does not execute
     # independent work. Guard and ordinary-arm coordinates are not included.
     terminals=[(span if how=='terminal' else loc,kind,name) for how,loc,span,kind,name in fmarks
-               if how in {'terminal','panic-message','match-arm'}]
+               if how in {'terminal','panic-message','match-arm','panic-function','panic-block'}]
     zero=defaultdict(list)
     for current,nxt in zip(f['segments'],f['segments'][1:]):
         l,c,n,has,_,gap=current; el,ec=nxt[:2]
@@ -56,9 +57,17 @@ for path,f in sorted(rc.items()):
             if span[0]<=seg[0]<span[1] and seg[1][0]==span[1][0]:
                 tail=lines(path)[seg[1][0]-1].encode()[span[1][1]-1:seg[1][1]-1].strip()
                 if tail in (b'',b';',b','):return span,mac,msg
+    taken_on_line=defaultdict(list)
+    for l,c,e,ec,yes,no,*_ in f['branches']:
+        if yes or no:
+            taken_on_line[l].append((c,e,ec,yes,no))
     for l,n in sorted(byline[path].items()):
         t['lines_total']+=1
         if n:t['lines_hit']+=1;continue
+        if taken_on_line[l]:
+            best=max(taken_on_line[l],key=lambda evidence: evidence[3]+evidence[4])
+            line_branch_witnesses.append([path,l,*best])
+            t['lines_hit']+=1;continue
         matches=[pure(seg) for seg in zero[l]]
         if matches and all(matches) and len({m[1] for m in matches})==1:
             t['lines_panic']+=1
@@ -125,10 +134,18 @@ for path,funcs in sorted(v8.items()):
         # Nested closures are followed independently, never credited to parent.
         a,b,_=fk
         return union((x,y) for x,y,_ in funcs if a<=x<y<=b and (x,y)!=(a,b))
-    terms=[(a,b,p,kind,name) for how,(a,b),(p,_),kind,name in marks[path] if how=='js-terminal']
+    terms=[(a,b,p,kind,name) for how,(a,b),(p,_),kind,name in marks[path] if how in {'js-terminal','js-edge-terminal'}]
+    fn_terms={(a,b):(p,kind,name) for how,(a,b),(p,_),kind,name in marks[path] if how=='js-fn-terminal'}
     for fk,agg in sorted(funcs.items()):
         a,b,_=fk; jt['js-function_total']+=1
         if agg['root_hit']:jt['js-function_hit']+=1
+        elif (a,b) in fn_terms:
+            start,kind,name=fn_terms[a,b]
+            jt['js-function_panic']+=1
+            by_panic[kind]['js-function']+=1
+            excluded.append([*row('js-function',a,b,fk),*coord(start),kind,name])
+            if kind!='UNREACHABLE':
+                strict_extra.append([*row('js-function',a,b,fk),excerpt(a,b)])
         else:
             jt['js-function_blind']+=1
             blind.append([*row('js-function',a,b,fk),excerpt(a,b)])
@@ -167,6 +184,7 @@ for path,funcs in sorted(v8.items()):
             else:
                 jt['js-block_blind']+=1;jt['js-block_blind_utf16']+=y-x
                 blind.append([*prefix,excerpt(x,y)])
+writer('rust-line-branch-witnesses.tsv',['path','line','column','end_line','end_column','true_count','false_count'],line_branch_witnesses)
 writer('v8-normalization.tsv',['path','function','raw_intervals','disjoint_measured','hit','residual_before_exclusions','measured_utf16_units'],v8_norm)
 head=['metric','path','start_line','start_col','end_line','end_col','direction_or_function','count']
 writer('v8-lexical-residues.tsv',head+['reason'],lexical_residue)

@@ -47,6 +47,37 @@ fn block_terminal(block:&Block)->Option<Site> {
         _=>None,
     }
 }
+// A guarded constant block retains evaluation of the actual condition and
+// returns the checked value. The contradictory compiler edge cannot continue.
+fn checked_bool(expr: &Expr) -> Option<(bool, Site)> {
+    match expr {
+        Expr::Paren(paren) => checked_bool(&paren.expr),
+        Expr::Block(block) => {
+            let [Stmt::Expr(Expr::Call(call), Some(_)), Stmt::Expr(Expr::Lit(result), None)] =
+                block.block.stmts.as_slice()
+            else { return None };
+            let Expr::Path(callee) = call.func.as_ref() else { return None };
+            let names = callee.path.segments.iter().map(|part| part.ident.to_string()).collect::<Vec<_>>();
+            if names != ["normalizer_feedback", "expect_condition"] || call.args.len() != 3 {
+                return None;
+            }
+            let Expr::Lit(expected) = &call.args[1] else { return None };
+            let Expr::Lit(reason) = &call.args[2] else { return None };
+            let (syn::Lit::Bool(expected), syn::Lit::Bool(result), syn::Lit::Str(reason)) =
+                (&expected.lit, &result.lit, &reason.lit)
+            else { return None };
+            if expected.value != result.value || !reason.value().starts_with("coverage blind spot: ") {
+                return None;
+            }
+            Some((expected.value, Site {
+                kind: "UNEXPECTED", span: call.span(),
+                name: "normalizer_feedback::expect_condition".into(), direct: false,
+            }))
+        }
+        _ => None,
+    }
+}
+
 fn coords(span:Span)->String {
     let(s,e)=(span.start(),span.end());
     format!("{}\t{}\t{}\t{}",s.line,s.column+1,e.line,e.column+1)
@@ -65,6 +96,27 @@ impl Scanner<'_> {
     }
 }
 impl<'ast> Visit<'ast> for Scanner<'_> {
+    fn visit_block(&mut self, node: &'ast Block) {
+        if let Some(site) = block_terminal(node) {
+            self.emit("panic-block", node.span(), &site);
+        }
+        visit::visit_block(self, node);
+    }
+
+    fn visit_item_fn(&mut self, node: &'ast syn::ItemFn) {
+        if let Some(site) = block_terminal(&node.block) {
+            self.emit("panic-function", node.span(), &site);
+        }
+        visit::visit_item_fn(self, node);
+    }
+
+    fn visit_impl_item_fn(&mut self, node: &'ast syn::ImplItemFn) {
+        if let Some(site) = block_terminal(&node.block) {
+            self.emit("panic-function", node.span(), &site);
+        }
+        visit::visit_impl_item_fn(self, node);
+    }
+
     fn visit_macro(&mut self,node:&'ast Macro) {
         if let Some(s)=macro_site(node) {
             self.emit(if s.direct {"terminal"} else {"conditional"},s.span,&s);
@@ -90,6 +142,9 @@ impl<'ast> Visit<'ast> for Scanner<'_> {
         visit::visit_macro(self,node);
     }
     fn visit_expr(&mut self,node:&'ast Expr) {
+        if let Some((expected, proof)) = checked_bool(node) {
+            self.emit(if expected { "checked-bool-false" } else { "checked-bool-true" }, node.span(), &proof);
+        }
         if !matches!(node,Expr::Macro(_)) {
             if let Some(s)=expr_site(node) {self.emit(if s.direct {"terminal"} else {"conditional"},s.span,&s);}
         }

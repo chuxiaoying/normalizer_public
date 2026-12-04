@@ -14,8 +14,8 @@ def read_sites(out):
         l,c,e,ec,pl,pc,pe,pec = map(int, tail[:8])
         yield (path, mapping, ((l,c),(e,ec)), ((pl,pc),(pe,pec)), *tail[8:])
     for row in (out/'js-panic-spans.tsv').read_text().splitlines():
-        path,start,end,call,endcall,kind,name = row.split('\t')
-        yield (path,'js-terminal',(int(start),int(end)),(int(call),int(endcall)),kind,name)
+        path,start,end,call,endcall,kind,name,*mapping = row.split('\t')
+        yield (path,(mapping or ['js-terminal'])[0],(int(start),int(end)),(int(call),int(endcall)),kind,name)
 
 def inventory_present(counts):
     return sum(counts.values())>0
@@ -71,7 +71,7 @@ def authorize(root, out):
                 for site in sites[path]:
                     _,how,_,span,k,name=site
                     if k!=kind:continue
-                    start,end=tuple(js_coord(path,off) for off in span) if how=='js-terminal' else span
+                    start,end=tuple(js_coord(path,off) for off in span) if how in {'js-terminal','js-fn-terminal','js-edge-terminal'} else span
                     if how in {'conditional', 'panic-message'}:
                         if start<=(new,col)<end:conditional.add((span,k,name))
                     elif start<=(new,col)<end:
