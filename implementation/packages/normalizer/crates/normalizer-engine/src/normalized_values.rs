@@ -1,7 +1,7 @@
 //! Closed immutable state values in the existing typed simulator and math IR.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 use math::{domains::composite as data, Primitive};
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 
 pub(super) fn primitive_value(ty: &Ty) -> Result<Primitive> {
     Ok(match ty {
@@ -13,7 +13,12 @@ pub(super) fn primitive_value(ty: &Ty) -> Result<Primitive> {
         Ty::Decimal => Primitive::Composite,
         Ty::Text => Primitive::String,
         Ty::Vector(_) | Ty::Record(_) | Ty::OrderedTextMap => Primitive::Composite,
-        _ => raise(Unexpected, format_args!("closed structural observation has a supported field type"), None, None),
+        _ => raise(
+            Unexpected,
+            format_args!("closed structural observation has a supported field type"),
+            None,
+            None,
+        ),
     })
 }
 

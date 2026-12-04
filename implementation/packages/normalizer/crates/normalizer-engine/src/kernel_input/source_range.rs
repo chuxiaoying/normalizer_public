@@ -134,7 +134,10 @@ fn is_sequence_length(value: &Expr) -> bool {
         value.as_relation_aggregate(),
         Some((
             math::RelationAggregateKind::Count,
-            RelationExpr::Base { origin: math::domains::relation::BaseOrigin::Sequence, .. },
+            RelationExpr::Base {
+                origin: math::domains::relation::BaseOrigin::Sequence,
+                ..
+            },
             None,
             None
         ))
@@ -190,7 +193,11 @@ impl Position<'_, '_> {
             .filter(|[_, _, quadratic]| quadratic == &b::lit_int(0))
             .and_then(|[_, linear, _]| linear.as_lit()?.as_integer())
             .ok_or_else(|| fail("indexed projection needs a provable affine subscript"))?;
-        let (low, high) = if coefficient < 0.into() { (last, first) } else { (first, last) };
+        let (low, high) = if coefficient < 0.into() {
+            (last, first)
+        } else {
+            (first, last)
+        };
         let high_exclusive = math::normalize(b::add(high, b::lit_int(1)));
         let reverse = math::normalize(b::sub(b::sub(length.clone(), b::lit_int(1)), row.clone()));
         let direct_or_reversed_from_zero = self
@@ -203,7 +210,16 @@ impl Position<'_, '_> {
             b::path_implies(&nonempty, &math::normalize(b::not(null.clone()))),
             "index projection cannot prove a non-null sequence",
         )?;
-        { if !(projected_field.is_some() || ({ normalizer_feedback::expect_condition(!self.engine.source_array_may_have_writes(name, &nonempty), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:206:45"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:209:9", "index projection requires an unchanged acquired sequence"), None, None); } };
+        {
+            if !(projected_field.is_some()
+                || ({
+                    normalizer_feedback::expect_condition(!self.engine.source_array_may_have_writes(name, &nonempty), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:206:45");
+                    true
+                }))
+            {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:209:9", "index projection requires an unchanged acquired sequence"), None, None);
+            }
+        };
         let active = self.engine.normalize_execution_value(self.path.clone());
         let active_nonempty = self.engine.normalize_execution_value(nonempty.clone());
         need(
@@ -290,8 +306,14 @@ fn is_successor_of(value: &Expr, alias: &str) -> bool {
             .and_then(math::Lit::as_integer)
             .is_some_and(|number| number == 1.into())
     };
-    (({ normalizer_feedback::expect_condition(left.as_row_value() == Some(alias), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:306:6"); true }) && is_one(right))
-        || (({ normalizer_feedback::expect_condition(right.as_row_value() == Some(alias), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:307:13"); false }) && is_one(left))
+    (({
+        normalizer_feedback::expect_condition(left.as_row_value() == Some(alias), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:306:6");
+        true
+    }) && is_one(right))
+        || (({
+            normalizer_feedback::expect_condition(right.as_row_value() == Some(alias), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:307:13");
+            false
+        }) && is_one(left))
 }
 
 fn indexed_domain<'a, 'program>(
@@ -365,7 +387,9 @@ impl Engine<'_> {
             })
             .collect();
         let result = self.integer_range_value(range, &local, path)?;
-        let result = if range.accumulate { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:383:42", None, None) } else {
+        let result = if range.accumulate {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:383:42", None, None)
+        } else {
             result
         };
         let value = Value::Term(Ty::Decimal, self.normalize_execution_value(result));
@@ -398,7 +422,12 @@ impl Engine<'_> {
         Ok(())
     }
 
-    fn integer_range_value(&mut self, range: &IntegerRange, env: &Env, path: &Expr) -> Result<Expr> {
+    fn integer_range_value(
+        &mut self,
+        range: &IntegerRange,
+        env: &Env,
+        path: &Expr,
+    ) -> Result<Expr> {
         let lower = integer(expression(&range.lower, env, None, path)?)?;
         let upper = integer(expression(&range.upper, env, None, path)?)?;
         Ok(match &range.select {
@@ -434,25 +463,44 @@ impl Engine<'_> {
                 fallback,
             } => {
                 let local = match value {
-                    Scalar::Indexed { source, index, fields }
-                        if scope.filters.is_empty()
-                            && ({ normalizer_feedback::expect_condition(fields.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:457:32"); true })
-                            && ({ normalizer_feedback::expect_condition(source != &scope.alias, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:458:32"); true })
-                            && matches!(
-                                index.as_ref(),
-                                Scalar::Path(names) if ({ normalizer_feedback::expect_condition(names.as_slice() == [scope.alias.as_str()], true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:449:56"); true })
-                            ) => env.get(source),
+                    Scalar::Indexed {
+                        source,
+                        index,
+                        fields,
+                    } if scope.filters.is_empty()
+                        && ({
+                            normalizer_feedback::expect_condition(fields.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:457:32");
+                            true
+                        })
+                        && ({
+                            normalizer_feedback::expect_condition(source != &scope.alias, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:458:32");
+                            true
+                        })
+                        && matches!(
+                            index.as_ref(),
+                            Scalar::Path(names) if ({ normalizer_feedback::expect_condition(names.as_slice() == [scope.alias.as_str()], true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:449:56"); true })
+                        ) =>
+                    {
+                        env.get(source)
+                    }
                     _ => None,
                 };
                 if let Some(Value::LocalIntArray(array)) = local {
                     let length = math::normalize(array.length_expr());
-                    let nonempty = math::normalize(b::and(
-                        path.clone(),
-                        b::lt(lower.clone(), upper.clone()),
-                    ));
+                    let nonempty =
+                        math::normalize(b::and(path.clone(), b::lt(lower.clone(), upper.clone())));
                     let nonnegative = math::normalize(b::ge(lower.clone(), b::lit_int(0)));
-                    { if !(({ normalizer_feedback::expect_condition(b::path_implies(&nonempty, &nonnegative), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:473:25"); true })
-                            && ({ normalizer_feedback::expect_condition(upper_bounded_by(&upper, &length, &nonempty), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:455:32"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:460:21", "index projection cannot prove its subscript stays within the sequence"), None, None); } };
+                    {
+                        if !(({
+                            normalizer_feedback::expect_condition(b::path_implies(&nonempty, &nonnegative), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:473:25");
+                            true
+                        }) && ({
+                            normalizer_feedback::expect_condition(upper_bounded_by(&upper, &length, &nonempty), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:455:32");
+                            true
+                        })) {
+                            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:460:21", "index projection cannot prove its subscript stays within the sequence"), None, None);
+                        }
+                    };
                     let fallback = integer(expression(fallback, env, None, path)?)?;
                     (self.first_owned_integer_array(
                         array,

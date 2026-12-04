@@ -135,7 +135,9 @@ fn restore_subtracted_term(difference: &Expr, term: &Expr) -> Option<Expr> {
     if right == term {
         return Some(left.clone());
     }
-    if let Some(rest) = remove_additive_term(right, term) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/arithmetic.rs:138:59", None, None) }
+    if let Some(rest) = remove_additive_term(right, term) {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/arithmetic.rs:138:59", None, None)
+    }
     restore_subtracted_term(left, term).map(|rest| crate::builder::sub(rest, right.clone()))
 }
 
@@ -192,12 +194,19 @@ fn simplify_reflexive_equality(expr: &Expr) -> Option<Expr> {
     match op {
         BinOpKind::Eq => Some(crate::builder::lit_bool(true)),
         BinOpKind::Ne => Some(crate::builder::lit_bool(false)),
-        BinOpKind::Le | BinOpKind::Ge | BinOpKind::Lt | BinOpKind::Gt => { normalizer_feedback::expect_condition((left.has_exact_numeric_order()), true, "unobserved condition R180"); {
-            Some(crate::builder::lit_bool(matches!(
-                op,
-                BinOpKind::Le | BinOpKind::Ge
-            )))
-        } },
+        BinOpKind::Le | BinOpKind::Ge | BinOpKind::Lt | BinOpKind::Gt => {
+            normalizer_feedback::expect_condition(
+                (left.has_exact_numeric_order()),
+                true,
+                "unobserved condition R180",
+            );
+            {
+                Some(crate::builder::lit_bool(matches!(
+                    op,
+                    BinOpKind::Le | BinOpKind::Ge
+                )))
+            }
+        }
         _ => None,
     }
 }
@@ -285,7 +294,12 @@ fn simplify_sub_compare_zero(expr: &Expr) -> Option<Expr> {
         return None;
     };
 
-    if !x.has_exact_numeric_order() || ({ normalizer_feedback::expect_condition(!y.has_exact_numeric_order(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/arithmetic.rs:290:40"); false }) {
+    if !x.has_exact_numeric_order()
+        || ({
+            normalizer_feedback::expect_condition(!y.has_exact_numeric_order(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/arithmetic.rs:290:40");
+            false
+        })
+    {
         return None;
     }
     Some(crate::builder::binop_public(cmp_op, x.clone(), y.clone()))

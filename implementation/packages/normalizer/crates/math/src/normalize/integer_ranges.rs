@@ -1,7 +1,7 @@
 //! Exact finite partition of a proven integer subject. No sampling of
 //! inputs: every comparison endpoint partitions the entire integer domain.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::{builder as b, BinOpKind as B, Expr, Lit};
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use num_bigint::BigInt;
 
 // None endpoints are unbounded, not the host word's minimum and maximum.
@@ -149,7 +149,10 @@ fn guard_with_evidence(
         let closed_length = match s.as_relation_aggregate() {
             Some((
                 crate::RelationAggregateKind::Count,
-                crate::domains::relation::RelationExpr::Base { origin: crate::domains::relation::BaseOrigin::Sequence, .. },
+                crate::domains::relation::RelationExpr::Base {
+                    origin: crate::domains::relation::BaseOrigin::Sequence,
+                    ..
+                },
                 None,
                 None,
             )) => true,
@@ -201,7 +204,10 @@ fn is_input_integer_vector(value: &Expr) -> bool {
 
 fn split_cells(
     mut cuts: Vec<BigInt>,
-) -> ((Endpoint, Endpoint), impl Iterator<Item = (Endpoint, Endpoint)>) {
+) -> (
+    (Endpoint, Endpoint),
+    impl Iterator<Item = (Endpoint, Endpoint)>,
+) {
     cuts.sort();
     cuts.dedup();
     let mut cuts = cuts.into_iter();
@@ -649,7 +655,14 @@ pub(super) fn case_ranges(branches: &[(Expr, Expr)]) -> Option<(Vec<(Expr, Expr)
                 segment.1 = end;
                 continue;
             }
-        } else { raise(Unexpected, "coverage blind spot: math/src/normalize/integer_ranges.rs:646:16", None, None) }
+        } else {
+            raise(
+                Unexpected,
+                "coverage blind spot: math/src/normalize/integer_ranges.rs:646:16",
+                None,
+                None,
+            )
+        }
         segments.push((start, end, last.clone()));
     }
     // The first and final cells are unbounded. A shared value outside
@@ -662,13 +675,14 @@ pub(super) fn case_ranges(branches: &[(Expr, Expr)]) -> Option<(Vec<(Expr, Expr)
             .filter(|(_, _, value)| value != fallback)
             .map(|(lo, hi, value)| {
                 let point = lo.as_ref()?;
-                (hi.as_ref()? == point && value.as_lit().is_some() && distinct.insert(value))
-                    .then(|| {
+                (hi.as_ref()? == point && value.as_lit().is_some() && distinct.insert(value)).then(
+                    || {
                         (
                             b::eq(subject.clone(), b::lit_integer(point.clone())),
                             value.clone(),
                         )
-                    })
+                    },
+                )
             })
             .collect::<Option<Vec<_>>>();
         if let Some(points) = points.filter(|points| points.len() >= 2) {

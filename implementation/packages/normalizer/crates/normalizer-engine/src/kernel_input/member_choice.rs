@@ -1,8 +1,8 @@
 //! Independent source-owned choices. Every occurrence has
 //! an identity and stays in execution order even when candidate sets agree.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_ir::local::MemberChoiceFallback;
 
 #[derive(Clone, PartialEq, Eq)]
@@ -138,7 +138,8 @@ impl Engine<'_> {
                     partial |= self.realtime_effects.events().iter().any(|event| {
                         matches!(&event.operation, realtime_state::EffectOperation::Acquire {
                             binding_id, ..
-                        } if *binding_id == id) && !b::path_implies(path, &event.guard)
+                        } if *binding_id == id)
+                            && !b::path_implies(path, &event.guard)
                     });
                 });
             }
@@ -157,23 +158,28 @@ impl Engine<'_> {
                 let tail = (b::lit_bool(true), otherwise.clone());
                 for (test, value) in arms.iter().chain(std::iter::once(&tail)) {
                     let (selected, later) = b::first_match_domains(remaining, test);
-                    if { normalizer_feedback::expect_condition(selected.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:166:24"); true } {
+                    if {
+                        normalizer_feedback::expect_condition(selected.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:166:24");
+                        true
+                    } {
                         let choice = self.integer_choice_on_path(members, value, selected);
                         choices.push((test.clone(), choice));
                     }
                     remaining = later;
                 }
-                let (_, fallback) = choices.pop()
+                let (_, fallback) = choices
+                    .pop()
                     .expect_invariant("a total fallback has a reachable arm on the choice path");
                 return self.normalize_execution_value(b::case_when(choices, fallback));
             }
         }
         let id = self.temporal_definitions.len();
-        self.temporal_definitions.push(super::temporal_graph::Definition::Choice(Occurrence {
-            members: members.clone(),
-            empty: Fallback::Integer(empty.clone()),
-            guard: path,
-        }));
+        self.temporal_definitions
+            .push(super::temporal_graph::Definition::Choice(Occurrence {
+                members: members.clone(),
+                empty: Fallback::Integer(empty.clone()),
+                guard: path,
+            }));
         b::integer_temporal_result(id as u64)
     }
 
@@ -194,12 +200,20 @@ impl Engine<'_> {
             ..
         }) = env.get(members)
         else {
-            raise(Unexpected, "record choice needs its acquired array", None, None);
+            raise(
+                Unexpected,
+                "record choice needs its acquired array",
+                None,
+                None,
+            );
         };
         let context = self.entry_context;
         need(
             context.parameter_type(name) == Some(format!("{nominal}[]").as_str())
-                && ({ normalizer_feedback::expect_condition(b::path_implies(&path, &b::not(null.clone())), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:208:20"); true })
+                && ({
+                    normalizer_feedback::expect_condition(b::path_implies(&path, &b::not(null.clone())), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:208:20");
+                    true
+                })
                 && !self.source_array_may_have_writes(name, &path),
             "choice requires its unchanged non-null typed array",
         )?;
@@ -210,9 +224,13 @@ impl Engine<'_> {
         let empty_candidates = b::eq(b::lit_int(0), source_arrays::borrowed_array_length(name));
         if b::path_implies(&path, &empty_candidates) {
             let references = self.local_object_choices(fallback.clone(), path)?;
-            { if !(references.iter().all(|(_, reference)| {
+            {
+                if !(references.iter().all(|(_, reference)| {
                     self.source_objects.nominal_owner(reference) == Some(nominal)
-                })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:219:13", "choice fallback does not match the non-null declared element type"), None, None); } };
+                })) {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:219:13", "choice fallback does not match the non-null declared element type"), None, None);
+                }
+            };
             env.insert(
                 binding.into(),
                 Value::Term(Ty::Record(layout.clone().into()), reference),
@@ -223,7 +241,18 @@ impl Engine<'_> {
             .source_objects
             .borrowed_parameter(&reference)
             .ok_or_else(|| fail("choice requires its acquired record fallback"))?;
-        { if !({ normalizer_feedback::expect_condition((owner == nominal), true, "unobserved condition R386"); context.parameter_type(fallback) == Some(nominal) }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:235:9", "choice fallback does not match the non-null declared element type"), None, None); } };
+        {
+            if !({
+                normalizer_feedback::expect_condition(
+                    (owner == nominal),
+                    true,
+                    "unobserved condition R386",
+                );
+                context.parameter_type(fallback) == Some(nominal)
+            }) {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:235:9", "choice fallback does not match the non-null declared element type"), None, None);
+            }
+        };
         let occurrence = Occurrence {
             members: Candidates::Input(name.clone()),
             empty: Fallback::RecordParameter {

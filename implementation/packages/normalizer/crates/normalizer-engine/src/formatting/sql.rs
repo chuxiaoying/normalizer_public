@@ -543,10 +543,15 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
             return format!("MAP([{}])", rows.join(", "));
         }
         if let Some((left, right)) = math::domains::composite::vector_concat_operands(expr) {
-            return format!("VECTOR_CONCAT({}, {})",
-                format_expr_with_ctx(left, ctx), format_expr_with_ctx(right, ctx));
+            return format!(
+                "VECTOR_CONCAT({}, {})",
+                format_expr_with_ctx(left, ctx),
+                format_expr_with_ctx(right, ctx)
+            );
         }
-        if let Some((vector, index)) = math::domains::composite::vector_index_operands(expr) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs:549:94", None, None) }
+        if let Some((vector, index)) = math::domains::composite::vector_index_operands(expr) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs:549:94", None, None)
+        }
         if let Some(vector) = math::domains::composite::vector_length_input(expr) {
             return format!("LENGTH({})", format_expr_with_ctx(vector, ctx));
         }
@@ -775,7 +780,16 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
 fn array_exists_name(expr: &Expr) -> Option<&str> {
     use math::domains::relation::{BaseOrigin, RelationExpr::Base};
     match expr.as_relation_aggregate()? {
-        (RelationAggregateKind::Exists, Base { name, origin: BaseOrigin::Sequence, .. }, _, None) => Some(name),
+        (
+            RelationAggregateKind::Exists,
+            Base {
+                name,
+                origin: BaseOrigin::Sequence,
+                ..
+            },
+            _,
+            None,
+        ) => Some(name),
         _ => None,
     }
 }
@@ -812,13 +826,25 @@ pub(crate) fn format_array_failure_union(expr: &Expr, ctx: &FormatCtx) -> Option
         return None;
     }
     let name = extract(expr)?;
-    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs:815:5", None, None) }
+    {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs:815:5", None, None)
+    }
 }
 
 fn format_scalar_array_observation(expr: &Expr, ctx: &mut FormatCtx) -> Option<String> {
     use math::domains::relation::{BaseOrigin, RelationExpr::Base};
     use RelationAggregateKind::{Count, Exists, NthValue};
-    let (kind, Base { name, origin: BaseOrigin::Sequence, .. }, select, default) = expr.as_relation_aggregate()? else {
+    let (
+        kind,
+        Base {
+            name,
+            origin: BaseOrigin::Sequence,
+            ..
+        },
+        select,
+        default,
+    ) = expr.as_relation_aggregate()?
+    else {
         return None;
     };
     if !ctx.scalar_arrays.contains(name) {
@@ -943,7 +969,9 @@ fn format_case_when(branches: &[(Expr, Expr)], ctx: &mut FormatCtx) -> String {
             let Some((
                 RelationAggregateKind::NthValue,
                 math::domains::relation::RelationExpr::Base {
-                    name, origin: math::domains::relation::BaseOrigin::Sequence, ..
+                    name,
+                    origin: math::domains::relation::BaseOrigin::Sequence,
+                    ..
                 },
                 _,
                 _,

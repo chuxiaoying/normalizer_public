@@ -1,8 +1,8 @@
 //! Source-level entry identity and bindings for the business PERS document.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::{ExecutionResult, Loaded, Result};
 use math::{domains::relation::BaseOrigin, Expr, SymVarOrigin};
 use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_ir::carrier::{EntryContext as Data, Field, Record};
 use serde_json::json;
 use std::collections::BTreeMap;
@@ -40,10 +40,18 @@ impl math::SortContext for EntryContext {
         let Some((root, fields)) = name.split_once('.') else {
             return false;
         };
-        if self.is_open_reference(root) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:43:41", None, None) }
-        let Some(mut ty) = self.parameter_type(root) else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:46:59", None, None) };
+        if self.is_open_reference(root) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:43:41", None, None)
+        }
+        let Some(mut ty) = self.parameter_type(root) else {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:46:59", None, None)
+        };
         for field in fields.split('.') {
-            let Some(next) = self.types.get(ty).and_then(|record| record.fields.get(field)) else {
+            let Some(next) = self
+                .types
+                .get(ty)
+                .and_then(|record| record.fields.get(field))
+            else {
                 return false;
             };
             ty = next;
@@ -76,7 +84,11 @@ impl EntryContext {
     pub(super) fn uses_total_boolean_projection(&self, value: &Expr) -> bool {
         let mut found = false;
         value.walk_pruned(&mut |term| {
-            if let Some(SymVarOrigin::Parameter { name, primitive_type }) = term.as_sym_var() {
+            if let Some(SymVarOrigin::Parameter {
+                name,
+                primitive_type,
+            }) = term.as_sym_var()
+            {
                 found |= primitive_type == "boolean"
                     && math::SortContext::is_total_boolean_parameter_projection(self, name);
             }
@@ -117,14 +129,22 @@ impl EntryContext {
 
     pub(super) fn bound_state_root_domain(&self, name: &str) -> Option<&str> {
         let state = self.environment.get(name)?;
-        ({ normalizer_feedback::expect_condition((!state.source.is_empty()), true, "unobserved condition R310"); state.fields.is_empty() })
-            .then_some(state.ty.as_deref())
-            .flatten()
+        ({
+            normalizer_feedback::expect_condition(
+                (!state.source.is_empty()),
+                true,
+                "unobserved condition R310",
+            );
+            state.fields.is_empty()
+        })
+        .then_some(state.ty.as_deref())
+        .flatten()
     }
 
     pub(super) fn nominal_state_root(&self, root: &str, fields: &[String]) -> bool {
         fields.is_empty()
-            && self.bound_state_root_domain(root)
+            && self
+                .bound_state_root_domain(root)
                 .is_some_and(|domain| self.nominal_fields(domain).is_some())
     }
 
@@ -175,9 +195,18 @@ impl EntryContext {
                 false,
                 "unobserved condition R312",
             );
-            normalizer_feedback::expect_condition((source
-                .split('/')
-                .any(|part| { normalizer_feedback::expect_condition((part.is_empty()), false, "unobserved condition R316"); matches!(part, "." | "..") })), false, "unobserved condition R314");
+            normalizer_feedback::expect_condition(
+                (source.split('/').any(|part| {
+                    normalizer_feedback::expect_condition(
+                        (part.is_empty()),
+                        false,
+                        "unobserved condition R316",
+                    );
+                    matches!(part, "." | "..")
+                })),
+                false,
+                "unobserved condition R314",
+            );
             normalizer_feedback::expect_condition(
                 (target.is_empty()),
                 false,
@@ -229,7 +258,14 @@ impl EntryContext {
         let leaf = self
             .state_shape_at(root, fields)?
             .ok_or("expected a scalar state field")?;
-        if self.types.contains_key(leaf.trim_end_matches('?')) { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:171:12", None, None) }
+        if self.types.contains_key(leaf.trim_end_matches('?')) {
+            raise(
+                Unexpected,
+                "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:171:12",
+                None,
+                None,
+            )
+        }
         Ok(leaf)
     }
 
@@ -237,7 +273,14 @@ impl EntryContext {
     // can instead be a typed leaf without recursively unfolding its shape.
     pub(super) fn state_shape_at(&self, root: &str, fields: &[String]) -> Result<Option<&str>> {
         let state = self.environment.get(root).ok_or("undeclared state root")?;
-        if state.source.is_empty() { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:181:12", None, None) }
+        if state.source.is_empty() {
+            raise(
+                Unexpected,
+                "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:181:12",
+                None,
+                None,
+            )
+        }
         if state.fields.is_empty() {
             let domain = state.ty.as_deref().ok_or("undeclared state field")?;
             return self
@@ -249,7 +292,14 @@ impl EntryContext {
         for (i, name) in fields.iter().enumerate() {
             match members.get(name).ok_or("undeclared state field")? {
                 Field::Record(record) => members = record,
-                Field::Leaf(ty) => { normalizer_feedback::expect_condition((i + 1 == fields.len()), true, "unobserved condition R326"); return Ok(Some(ty.as_str())) },
+                Field::Leaf(ty) => {
+                    normalizer_feedback::expect_condition(
+                        (i + 1 == fields.len()),
+                        true,
+                        "unobserved condition R326",
+                    );
+                    return Ok(Some(ty.as_str()));
+                }
             }
         }
         Ok(None)
@@ -262,18 +312,33 @@ impl EntryContext {
         for parameter in &signature.parameters {
             let (_, domain) = self.parameter_binding(&parameter.name)?;
             let nullable_decimal = parameter.ty == super::Ty::UnknownInput && domain == "number?";
-            if !nullable_decimal && ({ normalizer_feedback::expect_condition(!self.matches_adapter_domain(&parameter.ty, domain), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:269:37"); false }) {
-                raise(Unexpected, format_args!(
-                    "adapter parameter {} disagrees with its declared domain {domain}",
-                    parameter.name,
-                ), None, None);
+            if !nullable_decimal
+                && ({
+                    normalizer_feedback::expect_condition(!self.matches_adapter_domain(&parameter.ty, domain), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:269:37");
+                    false
+                })
+            {
+                raise(
+                    Unexpected,
+                    format_args!(
+                        "adapter parameter {} disagrees with its declared domain {domain}",
+                        parameter.name,
+                    ),
+                    None,
+                    None,
+                );
             }
         }
         if !self.matches_adapter_domain(&signature.returns, &self.returns) {
-            raise(Unexpected, format_args!(
-                "adapter result disagrees with declared domain {}",
-                self.returns
-            ), None, None);
+            raise(
+                Unexpected,
+                format_args!(
+                    "adapter result disagrees with declared domain {}",
+                    self.returns
+                ),
+                None,
+                None,
+            );
         }
         Ok(())
     }
@@ -283,7 +348,14 @@ impl EntryContext {
         let Some(domain) = path
             .next()
             .and_then(|name| self.parameter_binding(name).ok().map(|(_, ty)| ty))
-        else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:234:13", None, None) };
+        else {
+            raise(
+                Unexpected,
+                "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:234:13",
+                None,
+                None,
+            )
+        };
         self.declared_field_type(domain, path)
             .is_some_and(|domain| match primitive {
                 "integer" => domain == "number",
@@ -301,7 +373,10 @@ impl EntryContext {
         &'a self,
         ty: &super::Ty,
         domain: &'a str,
-        checked: &mut std::collections::HashSet<(*const normalizer_ir::executable::RecordFields, &'a str)>,
+        checked: &mut std::collections::HashSet<(
+            *const normalizer_ir::executable::RecordFields,
+            &'a str,
+        )>,
     ) -> bool {
         use super::Ty;
         match ty {
@@ -359,7 +434,11 @@ impl EntryContext {
         let generated_spelling = ["$e_", "$a_", "$l_"].iter().any(|prefix| {
             name.strip_prefix(prefix).is_some_and(|suffix| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:364:60", None, None) })
         });
-        if ({ normalizer_feedback::expect_condition(generated_spelling, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:368:12"); false }) || (self.parameters.contains_key(name) && self.environment.contains_key(name)) {
+        if ({
+            normalizer_feedback::expect_condition(generated_spelling, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:368:12");
+            false
+        }) || (self.parameters.contains_key(name) && self.environment.contains_key(name))
+        {
             format!("{kind}.{name}")
         } else {
             name.into()
@@ -525,11 +604,12 @@ impl EntryContext {
     }
 
     fn record_input_paths(&self) -> BTreeMap<String, std::collections::BTreeSet<String>> {
-        self
-            .parameters
+        self.parameters
             .iter()
             .filter_map(|(name, p)| {
-                let record = self.types.get(p.ty.trim_end_matches('?').strip_suffix("[]")?)?;
+                let record = self
+                    .types
+                    .get(p.ty.trim_end_matches('?').strip_suffix("[]")?)?;
                 let paths = record
                     .fields
                     .iter()
@@ -659,11 +739,29 @@ impl EntryContext {
         use super::realtime_state::{Acquisition, EffectOperation};
         let table_available = |source: &str, snapshot, active: &Expr| {
             result.realtime_effects.events().iter().any(|event| {
-                let EffectOperation::Acquire { acquisition: Acquisition::Sql { source: acquired, .. }, binding_id } = &event.operation else {
-                    raise(Unexpected, "a table snapshot requires an SQL acquisition", None, None);
+                let EffectOperation::Acquire {
+                    acquisition:
+                        Acquisition::Sql {
+                            source: acquired, ..
+                        },
+                    binding_id,
+                } = &event.operation
+                else {
+                    raise(
+                        Unexpected,
+                        "a table snapshot requires an SQL acquisition",
+                        None,
+                        None,
+                    );
                 };
-                if *binding_id != snapshot { return false; }
-                normalizer_feedback::expect_condition(acquired == source, true, "unobserved condition R340");
+                if *binding_id != snapshot {
+                    return false;
+                }
+                normalizer_feedback::expect_condition(
+                    acquired == source,
+                    true,
+                    "unobserved condition R340",
+                );
                 math::builder::path_implies(active, &event.guard)
             })
         };
@@ -681,8 +779,17 @@ impl EntryContext {
     }
 
     fn certifies_composite_return(&self, typed: &super::Ty) -> bool {
-        ({ let condition = matches!(typed, super::Ty::Vector(item) if matches!(**item, super::Ty::Integer | super::Ty::Decimal)); if condition { normalizer_feedback::expect_condition((self.returns == "number[]"), true, "unobserved condition R342"); } condition })
-            || (*typed == super::Ty::OrderedTextMap && self.returns == "map<text,text>")
+        ({
+            let condition = matches!(typed, super::Ty::Vector(item) if matches!(**item, super::Ty::Integer | super::Ty::Decimal));
+            if condition {
+                normalizer_feedback::expect_condition(
+                    (self.returns == "number[]"),
+                    true,
+                    "unobserved condition R342",
+                );
+            }
+            condition
+        }) || (*typed == super::Ty::OrderedTextMap && self.returns == "map<text,text>")
     }
 
     fn render_source(&self, project: &super::Project, result: &ExecutionResult) -> Result<String> {
@@ -715,7 +822,8 @@ impl EntryContext {
                 );
             }
         }
-        let observations = super::business_event::observations(project, self, result, names.clone())?;
+        let observations =
+            super::business_event::observations(project, self, result, names.clone())?;
         self.render_output(
             BusinessOutput::Observed(observations),
             result,
@@ -882,7 +990,9 @@ impl EntryContext {
                         }),
                 }
             });
-            if !closed { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:891:24", None, None) }
+            if !closed {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:891:24", None, None)
+            }
             // The boundary checks both identity and definition references
             // before passing their stable identities to the typed normalizer.
             let mut ctx = crate::FormatCtx::for_business(
@@ -986,7 +1096,9 @@ impl EntryContext {
         }
         if let Some(observations) = observations {
             for (identity, acquisition) in &observations.acquisitions {
-                if doc["E"].get(identity).is_some() { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:870:20", None, None) }
+                if doc["E"].get(identity).is_some() {
+                    raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:870:20", None, None)
+                }
                 doc["E"][identity] = acquisition.clone();
             }
             if !observations.effects.is_empty() {

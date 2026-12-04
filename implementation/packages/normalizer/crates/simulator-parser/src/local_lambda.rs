@@ -17,9 +17,11 @@ struct InstanceMembers {
 
 impl InstanceMembers {
     fn member(&self, owner: &str, name: &str, arity: usize) -> Option<&SourceSignature> {
-        std::iter::successors(Some(owner), |owner| self.parents.get(*owner).map(String::as_str))
-            .take(self.parents.len() + 1)
-            .find_map(|owner| self.declared.get(&(owner.into(), name.into(), arity)))
+        std::iter::successors(Some(owner), |owner| {
+            self.parents.get(*owner).map(String::as_str)
+        })
+        .take(self.parents.len() + 1)
+        .find_map(|owner| self.declared.get(&(owner.into(), name.into(), arity)))
     }
 }
 
@@ -110,15 +112,24 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
         .collect();
     let mut source_members = InstanceMembers {
         declared: SourceMembers::new(),
-        parents: program.classes.iter().filter_map(|class| {
-            Some((class.full_name(), class.supertype.clone()?))
-        }).collect(),
+        parents: program
+            .classes
+            .iter()
+            .filter_map(|class| Some((class.full_name(), class.supertype.clone()?)))
+            .collect(),
     };
     let mut static_members = SourceMembers::new();
     for class in program.classes.iter().filter(|class| !class.is_interface) {
         for method in &class.methods {
             if method.is_private
-                || (method.is_static && (({ normalizer_feedback::expect_condition(!class.type_parameters.is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:121:42"); false }) || ({ normalizer_feedback::expect_condition(class.supertype.is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:121:79"); false })))
+                || (method.is_static
+                    && (({
+                        normalizer_feedback::expect_condition(!class.type_parameters.is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:121:42");
+                        false
+                    }) || ({
+                        normalizer_feedback::expect_condition(class.supertype.is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:121:79");
+                        false
+                    })))
                 || method.is_native
                 || method.is_constructor
                 || (method.body.is_none() && !method.is_abstract)
@@ -157,10 +168,16 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
         let mut helpers = Vec::new();
         for method in &mut class.methods {
             let class_binding = |name: &str| {
-                ({ normalizer_feedback::expect_condition(class.fields.iter()
+                ({
+                    normalizer_feedback::expect_condition(class.fields.iter()
                     .chain(&class.record_static_fields)
-                    .any(|field| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:162:34", None, None)), false, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:160:17"); false })
-                    || class.type_parameters.iter().chain(&method.type_parameters).any(|ty| ty == name)
+                    .any(|field| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:162:34", None, None)), false, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:160:17");
+                    false
+                }) || class
+                    .type_parameters
+                    .iter()
+                    .chain(&method.type_parameters)
+                    .any(|ty| ty == name)
             };
             if let Some(body) = &mut method.body {
                 lower(
@@ -203,9 +220,15 @@ fn lower(
                 binding: Some(name),
                 ..
             } => *declarations.entry(name.clone()).or_default() += 1,
-            JavaExpr::MethodCall { target: Some(target), method, args } => {
+            JavaExpr::MethodCall {
+                target: Some(target),
+                method,
+                args,
+            } => {
                 if let JavaExpr::Ident(name) = target.as_ref() {
-                    receiver_calls.entry(name.clone()).or_default()
+                    receiver_calls
+                        .entry(name.clone())
+                        .or_default()
                         .insert((method.clone(), args.len()));
                 }
             }
@@ -217,20 +240,33 @@ fn lower(
         return Ok(());
     }
     let mut captured_names = Names::new();
-    let mut visible_names = parameters.iter().map(|(_, name)| name.clone()).collect::<Names>();
+    let mut visible_names = parameters
+        .iter()
+        .map(|(_, name)| name.clone())
+        .collect::<Names>();
     for stmt in body.iter() {
-        let JavaStatement::VarDecl { name, initializer, .. } = stmt else {
+        let JavaStatement::VarDecl {
+            name, initializer, ..
+        } = stmt
+        else {
             continue;
         };
         visible_names.insert(name.clone());
         if let Some(JavaExpr::LocalLambda { parameters, body }) = initializer {
             let free = match body {
                 LocalLambdaBody::Expression(value) => {
-                    let qualified = qualified_static_call(value, static_members, caller_package, |owner| {
-                        ({ normalizer_feedback::expect_condition(class_binding(owner), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:230:25"); false })
-                            || visible_names.contains(owner)
-                            || parameters.iter().any(|parameter| parameter == owner)
-                    });
+                    let qualified = qualified_static_call(
+                        value,
+                        static_members,
+                        caller_package,
+                        |owner| {
+                            ({
+                                normalizer_feedback::expect_condition(class_binding(owner), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:230:25");
+                                false
+                            }) || visible_names.contains(owner)
+                                || parameters.iter().any(|parameter| parameter == owner)
+                        },
+                    );
                     let mut free = Names::new();
                     body_reads(value, &mut free, qualified.is_some())?;
                     free
@@ -250,7 +286,8 @@ fn lower(
         if let Some(JavaType::Class(target)) = ty {
             if let Some(interface) = interfaces.get(target) {
                 sam_locals.insert(name.to_owned());
-                invokes_default |= receiver_calls.get(name)
+                invokes_default |= receiver_calls
+                    .get(name)
                     .is_some_and(|calls| !calls.is_disjoint(&interface.defaults));
             }
         }
@@ -338,11 +375,17 @@ fn link_block(
         } = &stmt
         {
             if let Some(callable) = scope.callables.get(source) {
-                if target != &callable.interface { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:341:50", None, None) }
-                if linker.declarations.get(name) != Some(&1) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:344:62", None, None) }
+                if target != &callable.interface {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:341:50", None, None)
+                }
+                if linker.declarations.get(name) != Some(&1) {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:344:62", None, None)
+                }
                 scope.callables.insert(name.clone(), callable.clone());
                 scope.local_names.insert(name.clone());
-                if linker.runtime_closures { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:349:44", None, None) }
+                if linker.runtime_closures {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:349:44", None, None)
+                }
                 continue;
             }
         }
@@ -360,7 +403,11 @@ fn link_block(
                 error("local method reference target must be a source-declared scalar SAM")
             })?;
             let sam = &interface.sam;
-            let Some(receiver_type @ (JavaType::Class(owner) | JavaType::Generic(owner, _))) = scope.known.get(receiver) else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:369:127", None, None) };
+            let Some(receiver_type @ (JavaType::Class(owner) | JavaType::Generic(owner, _))) =
+                scope.known.get(receiver)
+            else {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:369:127", None, None)
+            };
             let member_signature = linker
                 .source_members
                 .member(owner, member, sam.params.len())
@@ -368,12 +415,18 @@ fn link_block(
                     error("method reference needs a unique closed instance declaration")
                 })?;
             if member_signature.package != linker.caller_package
-                || ({ normalizer_feedback::expect_condition(!scalar_assignable(&member_signature.returns, &sam.return_type), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:381:20"); false })
-                || ({ normalizer_feedback::expect_condition(!member_signature
+                || ({
+                    normalizer_feedback::expect_condition(!scalar_assignable(&member_signature.returns, &sam.return_type), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:381:20");
+                    false
+                })
+                || ({
+                    normalizer_feedback::expect_condition(!member_signature
                     .parameters
                     .iter()
                     .zip(&sam.params)
-                    .all(|(parameter, (argument, _))| scalar_assignable(argument, parameter)), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:382:20"); false })
+                    .all(|(parameter, (argument, _))| scalar_assignable(argument, parameter)), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:382:20");
+                    false
+                })
             {
                 return Err(error(
                     "method reference needs a visible exact scalar signature",
@@ -426,7 +479,9 @@ fn link_block(
             ));
             let closure = bind_closure(scope, name, target, sam, helper, vec![snapshot]);
             if linker.runtime_closures {
-                let JavaStatement::VarDecl { initializer, .. } = &mut stmt else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:439:81", None, None) };
+                let JavaStatement::VarDecl { initializer, .. } = &mut stmt else {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:439:81", None, None)
+                };
                 *initializer = Some(closure);
                 lowered.push(stmt);
             }
@@ -446,10 +501,13 @@ fn link_block(
                 return Err(error("local closure may not be shadowed or rebound"));
             }
             let JavaType::Class(target) = ty else {
-                return Err(error("local closure target must be a source-declared scalar SAM"));
+                return Err(error(
+                    "local closure target must be a source-declared scalar SAM",
+                ));
             };
-            let interface = linker.interfaces.get(target)
-                .ok_or_else(|| error("local closure target must be a source-declared scalar SAM"))?;
+            let interface = linker.interfaces.get(target).ok_or_else(|| {
+                error("local closure target must be a source-declared scalar SAM")
+            })?;
             let sam = &interface.sam;
             let formals: Names = lambda_params.iter().cloned().collect();
             if formals.len() != lambda_params.len()
@@ -464,30 +522,63 @@ fn link_block(
             let (helper_body, free, receiver_bindings) = match body {
                 LocalLambdaBody::Expression(value) => {
                     let qualified = qualified_static_call(
-                        value, linker.static_members, linker.caller_package, |owner| {
-                            ({ normalizer_feedback::expect_condition((linker.class_binding)(owner), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:478:29"); false }) || ({ normalizer_feedback::expect_condition(owner == name, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:478:62"); false })
-                                || scope.local_names.contains(owner) || formals.contains(owner)
+                        value,
+                        linker.static_members,
+                        linker.caller_package,
+                        |owner| {
+                            ({
+                                normalizer_feedback::expect_condition((linker.class_binding)(owner), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:478:29");
+                                false
+                            }) || ({
+                                normalizer_feedback::expect_condition(owner == name, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:478:62");
+                                false
+                            }) || scope.local_names.contains(owner)
+                                || formals.contains(owner)
                         },
                     );
                     let mut free = Names::new();
                     let receivers = body_reads(value, &mut free, qualified.is_some())?;
                     if let Some(member) = qualified {
-                        if !scalar_assignable(&member.returns, &sam.return_type) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:485:82", None, None) }
+                        if !scalar_assignable(&member.returns, &sam.return_type) {
+                            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:485:82", None, None)
+                        }
                     } else {
                         check_reference_body(
-                            value, &receivers, &scope.known, &sam.return_type,
-                            linker.source_members, linker.caller_package,
+                            value,
+                            &receivers,
+                            &scope.known,
+                            &sam.return_type,
+                            linker.source_members,
+                            linker.caller_package,
                         )?;
                     }
-                    (vec![JavaStatement::Return(Some(value.as_ref().clone()))], free, receivers)
+                    (
+                        vec![JavaStatement::Return(Some(value.as_ref().clone()))],
+                        free,
+                        receivers,
+                    )
                 }
                 LocalLambdaBody::Block(statements) => {
-                    if JavaStatement::block_can_complete(statements) == Some(true) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:497:84", None, None) }
+                    if JavaStatement::block_can_complete(statements) == Some(true) {
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:497:84", None, None)
+                    }
                     let (declared, referenced) = block_bindings(statements)?;
-                    if ({ normalizer_feedback::expect_condition(declared.contains(name), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:501:24"); false }) || ({ normalizer_feedback::expect_condition(!declared.is_disjoint(&scope.local_names), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:501:51"); false })
-                        || ({ normalizer_feedback::expect_condition(!declared.is_disjoint(&formals), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:502:28"); false })
-                    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:503:21", None, None) }
-                    let free: Names = referenced.intersection(&scope.local_names).cloned().collect();
+                    if ({
+                        normalizer_feedback::expect_condition(declared.contains(name), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:501:24");
+                        false
+                    }) || ({
+                        normalizer_feedback::expect_condition(!declared.is_disjoint(&scope.local_names), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:501:51");
+                        false
+                    }) || ({
+                        normalizer_feedback::expect_condition(!declared.is_disjoint(&formals), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:502:28");
+                        false
+                    }) {
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:503:21", None, None)
+                    }
+                    let free: Names = referenced
+                        .intersection(&scope.local_names)
+                        .cloned()
+                        .collect();
                     // The ordinary helper admission pass checks every use of these source objects.
                     let receivers = free.iter().filter(|name| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:508:63", None, None) }).cloned().collect();
                     (statements.clone(), free, receivers)
@@ -508,7 +599,10 @@ fn link_block(
                     })?;
                 helper_params.push((ty.clone(), capture.clone()));
             }
-            let arguments = sam.params.iter().zip(lambda_params)
+            let arguments = sam
+                .params
+                .iter()
+                .zip(lambda_params)
                 .map(|((ty, _), name)| (ty.clone(), name.clone()));
             if linker.runtime_closures {
                 helper_params.extend(arguments);
@@ -517,30 +611,52 @@ fn link_block(
             }
             // Angle brackets and colon cannot appear in a source identifier.
             let helper = format!("<lambda:{}>", linker.helpers.len());
-            linker.helpers.push(make_helper(sam, &helper, helper_params, helper_body));
+            linker
+                .helpers
+                .push(make_helper(sam, &helper, helper_params, helper_body));
             let closure = bind_closure(scope, name, target, sam, helper, captured);
             if linker.runtime_closures {
-                let JavaStatement::VarDecl { initializer, .. } = &mut stmt else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:541:81", None, None) };
+                let JavaStatement::VarDecl { initializer, .. } = &mut stmt else {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:541:81", None, None)
+                };
                 *initializer = Some(closure);
                 lowered.push(stmt);
             }
             continue;
         }
         match &mut stmt {
-            JavaStatement::Assign { target: JavaExpr::Ident(name), value, is_compound }
-                if scope.callables.contains_key(name) => {
+            JavaStatement::Assign {
+                target: JavaExpr::Ident(name),
+                value,
+                is_compound,
+            } if scope.callables.contains_key(name) => {
                 let assigned = match value {
                     JavaExpr::Ident(source) => scope.callables.get(source),
                     _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:552:26", None, None),
                 };
-                if ({ normalizer_feedback::expect_condition(*is_compound, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:554:20"); false }) || ({ normalizer_feedback::expect_condition(!assigned.is_some_and(|source| source.interface == scope.callables[name].interface), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:554:36"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:554:120", None, None) }
+                if ({
+                    normalizer_feedback::expect_condition(*is_compound, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:554:20");
+                    false
+                }) || ({
+                    normalizer_feedback::expect_condition(!assigned.is_some_and(|source| source.interface == scope.callables[name].interface), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:554:36");
+                    false
+                }) {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:554:120", None, None)
+                }
             }
             JavaStatement::If {
                 cond,
                 then_block,
                 else_block,
             } => {
-                walk_expr(cond, &mut |expr| rewrite(expr, &scope.callables, linker.interfaces, linker.runtime_closures))?;
+                walk_expr(cond, &mut |expr| {
+                    rewrite(
+                        expr,
+                        &scope.callables,
+                        linker.interfaces,
+                        linker.runtime_closures,
+                    )
+                })?;
                 for arm in std::iter::once(then_block).chain(else_block.iter_mut()) {
                     link_block(linker, arm, &mut scope.clone())?;
                 }
@@ -548,7 +664,14 @@ fn link_block(
             JavaStatement::Block(block) => link_block(linker, block, &mut scope.clone())?,
             _ => walk(
                 std::slice::from_mut(&mut stmt),
-                &mut |expr| rewrite(expr, &scope.callables, linker.interfaces, linker.runtime_closures),
+                &mut |expr| {
+                    rewrite(
+                        expr,
+                        &scope.callables,
+                        linker.interfaces,
+                        linker.runtime_closures,
+                    )
+                },
                 &mut |_, _| {},
             )?,
         }
@@ -571,15 +694,22 @@ fn link_block(
 }
 
 fn bind_closure(
-    scope: &mut ClosureScope, name: &str, interface: &str, sam: &JavaMethod,
-    helper: String, captures: Vec<String>,
+    scope: &mut ClosureScope,
+    name: &str,
+    interface: &str,
+    sam: &JavaMethod,
+    helper: String,
+    captures: Vec<String>,
 ) -> JavaExpr {
     scope.local_names.insert(name.to_owned());
-    scope.callables.insert(name.to_owned(), Callable {
-        interface: interface.to_owned(),
-        helper: helper.clone(),
-        captured: captures.clone(),
-    });
+    scope.callables.insert(
+        name.to_owned(),
+        Callable {
+            interface: interface.to_owned(),
+            helper: helper.clone(),
+            captured: captures.clone(),
+        },
+    );
     JavaExpr::LinkedClosure {
         java_type: JavaType::Class(interface.to_owned()),
         helper,
@@ -654,7 +784,13 @@ fn initialize_captured_blanks(
         // scalar and nominal candidates. The later SAM binder still checks
         // that a nominal capture is the visible receiver of its own method.
         let capture_type = capturable_value(java_type) || matches!(java_type, JavaType::Class(_));
-        if !captures.contains(name) || declarations.get(name) != Some(&1) || ({ normalizer_feedback::expect_condition(!capture_type, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:679:78"); false }) {
+        if !captures.contains(name)
+            || declarations.get(name) != Some(&1)
+            || ({
+                normalizer_feedback::expect_condition(!capture_type, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:679:78");
+                false
+            })
+        {
             index += 1;
             continue;
         }
@@ -731,9 +867,21 @@ fn captured_arm(body: &[JavaStatement], name: &str) -> Result<JavaExpr, String> 
             initializer: Some(initializer),
             ..
         } = declaration
-        else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:756:14", None, None) };
-        if ({ normalizer_feedback::expect_condition(local == name, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:759:12"); false }) || ({ normalizer_feedback::expect_condition(mentions(initializer, name), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:759:29"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:759:57", None, None) }
-        if !scalar(java_type) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:762:31", None, None) }
+        else {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:756:14", None, None)
+        };
+        if ({
+            normalizer_feedback::expect_condition(local == name, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:759:12");
+            false
+        }) || ({
+            normalizer_feedback::expect_condition(mentions(initializer, name), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:759:29");
+            false
+        }) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:759:57", None, None)
+        }
+        if !scalar(java_type) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:762:31", None, None)
+        }
         value = JavaExpr::ScopedLocalValue {
             declaration: Box::new(declaration.clone()),
             value: Box::new(value),
@@ -786,12 +934,19 @@ fn check_reference_body(
         return Ok(());
     };
     let JavaExpr::Ident(receiver) = target.as_ref() else {
-        if !receiver_bindings.iter().all(|name| matches!(known.get(name), Some(JavaType::Class(_)))) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:817:102", None, None) }
+        if !receiver_bindings
+            .iter()
+            .all(|name| matches!(known.get(name), Some(JavaType::Class(_))))
+        {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:817:102", None, None)
+        }
         // The ordinary typed call pass checks the computed receiver path and
         // member inside the generated helper, even if it is never invoked.
         return Ok(());
     };
-    let Some(JavaType::Class(owner)) = known.get(receiver) else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:824:65", None, None) };
+    let Some(JavaType::Class(owner)) = known.get(receiver) else {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:824:65", None, None)
+    };
     let Some(member) = members.member(owner, method, args.len()) else {
         return Err(error(
             "lambda receiver call needs a unique closed instance declaration",
@@ -799,7 +954,12 @@ fn check_reference_body(
     };
     // The generated helper keeps the original argument expressions and types.
     // Its ordinary instance call checks argument conversions after source linking.
-    if member.package != caller_package || ({ normalizer_feedback::expect_condition(!scalar_assignable(&member.returns, result), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:836:44"); false }) {
+    if member.package != caller_package
+        || ({
+            normalizer_feedback::expect_condition(!scalar_assignable(&member.returns, result), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:836:44");
+            false
+        })
+    {
         return Err(error(
             "lambda receiver call needs a visible exact scalar signature",
         ));
@@ -817,7 +977,8 @@ fn qualified_static_call<'a>(
         target: Some(target),
         method,
         args,
-    } = value else {
+    } = value
+    else {
         return None;
     };
     let JavaExpr::Ident(owner) = target.as_ref() else {
@@ -851,7 +1012,11 @@ fn body_reads(expr: &JavaExpr, out: &mut Names, static_qualifier: bool) -> Resul
     Ok(receivers)
 }
 
-fn receiver_reads(expr: &JavaExpr, values: &mut Names, receivers: &mut Names) -> Result<(), String> {
+fn receiver_reads(
+    expr: &JavaExpr,
+    values: &mut Names,
+    receivers: &mut Names,
+) -> Result<(), String> {
     match expr {
         JavaExpr::Ident(name) => {
             values.insert(name.clone());
@@ -972,7 +1137,10 @@ fn walk<E>(
     for stmt in body {
         match stmt {
             VarDecl {
-                name, java_type, initializer, ..
+                name,
+                java_type,
+                initializer,
+                ..
             } => {
                 declare(name, Some(java_type));
                 if let Some(expr) = initializer {
@@ -1094,7 +1262,11 @@ fn walk_expr<E>(
     match expr {
         Lit(_) | Ident(_) | LocalBoundMethodReference { .. } => {}
         ScopedLocalValue { declaration, value } => {
-            walk(std::slice::from_mut(declaration.as_mut()), visit, &mut |_, _| {})?;
+            walk(
+                std::slice::from_mut(declaration.as_mut()),
+                visit,
+                &mut |_, _| {},
+            )?;
             walk_expr(value, visit)?;
         }
         LocalLambda { body, .. } => match body {
@@ -1114,8 +1286,12 @@ fn walk_expr<E>(
                 walk_expr(arg, visit)?;
             }
         }
-        New { args: elements, .. } | ArrayInitializer { elements, .. }
-        | LinkedClosure { captures: elements, .. } | LinkedClosureCall { args: elements, .. } => {
+        New { args: elements, .. }
+        | ArrayInitializer { elements, .. }
+        | LinkedClosure {
+            captures: elements, ..
+        }
+        | LinkedClosureCall { args: elements, .. } => {
             for value in elements {
                 walk_expr(value, visit)?;
             }

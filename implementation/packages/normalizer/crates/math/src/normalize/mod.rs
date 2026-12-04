@@ -11,8 +11,8 @@
 //!
 //! 新增规则 = 修改本模块。外部无法注入规则（杜绝"散落的化简规则"）。
 
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 mod arithmetic;
 pub use arithmetic::fold_allocated_reference_comparison;
 mod binop_casewhen;
@@ -58,7 +58,8 @@ pub fn canonicalize_boolean_case_in_domain(
             ctx,
             (!full_domain).then_some(domain),
             projected_inputs.is_some(),
-        ).unwrap_or(value))
+        )
+        .unwrap_or(value))
     })
     .unwrap_or_else(|error| normalizer_feedback::capacity(error))
 }
@@ -175,7 +176,14 @@ impl NormalizeBudget {
                 error,
                 exhausted_kind: self.exhausted_kind(),
             });
-        } else { raise(Unexpected, "coverage blind spot: math/src/normalize/mod.rs:143:12", None, None) }
+        } else {
+            raise(
+                Unexpected,
+                "coverage blind spot: math/src/normalize/mod.rs:143:12",
+                None,
+                None,
+            )
+        }
     }
 
     fn has_deferred_failure(&self) -> bool {
@@ -377,16 +385,36 @@ impl std::fmt::Display for NormalizationLimit {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let (label, peak) = match self.budget_kind {
             Some(kind) => (kind.label(), Some(self.peak_intermediate_size)),
-            None => { raise(Unexpected, "coverage blind spot: math/src/normalize/mod.rs:350:1", None, None) },
+            None => raise(
+                Unexpected,
+                "coverage blind spot: math/src/normalize/mod.rs:350:1",
+                None,
+                None,
+            ),
         };
         (write!(
             f,
             "normalization {label} budget exhausted after {} steps (remaining expression size {}",
             self.iterations, self.remaining_size
-        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: math/src/normalize/mod.rs:356:1", None, None));
+        ))
+        .unwrap_or_else(|_| {
+            raise(
+                Unexpected,
+                "coverage blind spot: math/src/normalize/mod.rs:356:1",
+                None,
+                None,
+            )
+        });
         if let Some(peak) = peak {
             write!(f, ", peak intermediate size {peak}")?;
-        } else { raise(Unexpected, "coverage blind spot: math/src/normalize/mod.rs:357:16", None, None) }
+        } else {
+            raise(
+                Unexpected,
+                "coverage blind spot: math/src/normalize/mod.rs:357:16",
+                None,
+                None,
+            )
+        }
         f.write_str("); no canonical result was produced")
     }
 }
@@ -402,7 +430,10 @@ pub fn normalize_with(expr: Expr, ctx: &dyn crate::sort_context::SortContext) ->
 /// Strict dense arithmetic must preserve SQL UNKNOWN observation.
 fn admits_strict_dense_arithmetic(value: &Expr) -> bool {
     value.has_dense_number_type()
-        && ({ normalizer_feedback::expect_condition(value.has_exact_numeric_order(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/mod.rs:405:12"); true })
+        && ({
+            normalizer_feedback::expect_condition(value.has_exact_numeric_order(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/mod.rs:405:12");
+            true
+        })
         && !value.may_observe_sql_unknown()
 }
 
@@ -511,7 +542,12 @@ fn normalize_with_impl(
         }
         current = next;
     }
-    raise(Unexpected, "coverage blind spot: math/src/normalize/mod.rs:484:1", None, None);
+    raise(
+        Unexpected,
+        "coverage blind spot: math/src/normalize/mod.rs:484:1",
+        None,
+        None,
+    );
 }
 
 /// Select the CASE arm proved by the already acquired facts of a read path.

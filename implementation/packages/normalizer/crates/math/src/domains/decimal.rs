@@ -1,9 +1,9 @@
 //! Finite exact decimals as signed integer coefficients and powers of ten.
 //! Operations are distinct from fixed-width words and IEEE binary values.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::domains::primitive::registry::FuncSemantics;
 use crate::{builder as b, BinOpKind, Expr, Primitive};
 use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use num_bigint::{BigInt, Sign};
 use std::cmp::Ordering;
 
@@ -31,7 +31,14 @@ fn check_expansion(digits: u32) {
 
 /// Check the actual expansion budget before narrowing a count from exact arithmetic.
 fn checked_rounding_expansion(digits: BigInt) -> u32 {
-    if digits > BigInt::from(MAX_RADIX_EXPANSION) { raise(Unexpected, "coverage blind spot: math/src/domains/decimal.rs:34:8", None, None) }
+    if digits > BigInt::from(MAX_RADIX_EXPANSION) {
+        raise(
+            Unexpected,
+            "coverage blind spot: math/src/domains/decimal.rs:34:8",
+            None,
+            None,
+        )
+    }
     digits
         .try_into()
         .expect_invariant("removed places are positive and bounded by the expansion budget")
@@ -161,13 +168,19 @@ fn coefficient(expr: &Expr) -> Option<(BigInt, u32)> {
 
 /// Divide two acquired decimal literals when their exact quotient terminates.
 pub fn divide_literals(left: &Expr, right: &Expr) -> Result<Expr, &'static str> {
-    let (mut numerator, left_scale) =
-        coefficient(left).ok_or("decimal division needs an acquired exact dividend on each path")?;
-    let (divisor, right_scale) =
-        coefficient(right).ok_or("decimal division needs an acquired exact divisor on each path")?;
-    if divisor.sign() == Sign::NoSign { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:168:39", None, None) }
-    if numerator.sign() == Sign::NoSign { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:171:41", None, None) }
-    if divisor.sign() == Sign::Minus { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:174:38", None, None) }
+    let (mut numerator, left_scale) = coefficient(left)
+        .ok_or("decimal division needs an acquired exact dividend on each path")?;
+    let (divisor, right_scale) = coefficient(right)
+        .ok_or("decimal division needs an acquired exact divisor on each path")?;
+    if divisor.sign() == Sign::NoSign {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:168:39", None, None)
+    }
+    if numerator.sign() == Sign::NoSign {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:171:41", None, None)
+    }
+    if divisor.sign() == Sign::Minus {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:174:38", None, None)
+    }
     let mut denominator = BigInt::from(divisor.magnitude().clone());
 
     fn count_factors(denominator: &mut BigInt, prime: u32) -> u32 {
@@ -183,13 +196,17 @@ pub fn divide_literals(left: &Expr, right: &Expr) -> Result<Expr, &'static str> 
     let twos = count_factors(&mut denominator, 2);
     let fives = count_factors(&mut denominator, 5);
     // All other factors must cancel against the unscaled dividend.
-    if (&numerator % &denominator).sign() != Sign::NoSign { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:192:59", None, None) }
+    if (&numerator % &denominator).sign() != Sign::NoSign {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:192:59", None, None)
+    }
     numerator /= denominator;
 
     let scale = twos.max(fives);
     numerator *= BigInt::from(2).pow(scale - twos) * BigInt::from(5).pow(scale - fives);
     let scale = i64::from(scale) + i64::from(left_scale) - i64::from(right_scale);
-    if scale < 0 { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:200:18", None, None) }
+    if scale < 0 {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:200:18", None, None)
+    }
     let scale = scale
         .try_into()
         .unwrap_or_else(|_| resource_limit("exact decimal scale exceeds its representation"));
@@ -200,7 +217,9 @@ pub fn to_saturated_integer_literal(expr: &Expr, min: i64, max: i64) -> Option<E
     let (value, scale) = coefficient(expr)?;
     check_expansion(scale);
     let whole = value / BigInt::from(10).pow(scale);
-    Some(b::lit_integer(whole.clamp(BigInt::from(min), BigInt::from(max))))
+    Some(b::lit_integer(
+        whole.clamp(BigInt::from(min), BigInt::from(max)),
+    ))
 }
 
 /// Lower integral lattice endpoint for a literal that is actually fractional.

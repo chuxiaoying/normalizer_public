@@ -36,16 +36,18 @@ impl<'a> RoundMode<'a> {
         use simulator_parser::JavaExpr as E;
 
         match mode {
-            E::FieldAccess { target, field }
-                if matches!(target.as_ref(), E::Ident(name) if name == "N") =>
-            {
+            E::FieldAccess { target, field } if matches!(target.as_ref(), E::Ident(name) if name == "N") => {
                 match field.as_str() {
                     "HALF_UP" => Some(Self::Fixed(DecimalRounding::HalfUp)),
                     "HALF_EVEN" => Some(Self::Fixed(DecimalRounding::HalfEven)),
                     _ => None,
                 }
             }
-            E::Ternary { cond, then_expr, else_expr } => Some(Self::Conditional {
+            E::Ternary {
+                cond,
+                then_expr,
+                else_expr,
+            } => Some(Self::Conditional {
                 condition: cond,
                 when_true: Box::new(Self::parse(then_expr)?),
                 when_false: Box::new(Self::parse(else_expr)?),
@@ -60,7 +62,11 @@ impl<'a> RoundMode<'a> {
     ) -> Result<(), String> {
         match self {
             Self::Fixed(_) => Ok(()),
-            Self::Conditional { condition, when_true, when_false } => {
+            Self::Conditional {
+                condition,
+                when_true,
+                when_false,
+            } => {
                 check(condition)?;
                 when_true.check_guards(check)?;
                 when_false.check_guards(check)

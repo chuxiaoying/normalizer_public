@@ -102,18 +102,26 @@ fn inert_local_call(owner: &JavaClass, expr: &JavaExpr) -> bool {
         method,
         args,
     } = expr
-    else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/external_polling.rs:105:10", None, None) };
+    else {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/external_polling.rs:105:10", None, None)
+    };
     let mut candidates = owner
         .methods()
         .iter()
         .filter(|m| m.name() == method && m.arity() == args.len());
-    let Some(callee) = candidates.next() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/external_polling.rs:112:47", None, None) };
-    ({ normalizer_feedback::expect_condition(candidates.next().is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/external_polling.rs:115:5"); true })
-        && ({ normalizer_feedback::expect_condition(args.iter().all(plain_argument), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/external_polling.rs:116:12"); true })
-        && matches!(
-            callee.body(),
-            Some([] | [JavaStatement::Return(None | Some(JavaExpr::Lit(_)))])
-        )
+    let Some(callee) = candidates.next() else {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/external_polling.rs:112:47", None, None)
+    };
+    ({
+        normalizer_feedback::expect_condition(candidates.next().is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/external_polling.rs:115:5");
+        true
+    }) && ({
+        normalizer_feedback::expect_condition(args.iter().all(plain_argument), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/external_polling.rs:116:12");
+        true
+    }) && matches!(
+        callee.body(),
+        Some([] | [JavaStatement::Return(None | Some(JavaExpr::Lit(_)))])
+    )
 }
 
 fn external_call<'a>(
@@ -127,7 +135,13 @@ fn external_call<'a>(
             target: Some(receiver),
             method,
             args,
-        } if ({ normalizer_feedback::expect_condition(args.iter().all(plain_argument), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/external_polling.rs:134:14"); true }) => (receiver.as_ref(), method, args),
+        } if ({
+            normalizer_feedback::expect_condition(args.iter().all(plain_argument), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/external_polling.rs:134:14");
+            true
+        }) =>
+        {
+            (receiver.as_ref(), method, args)
+        }
         _ => return None,
     };
     let field = match receiver {

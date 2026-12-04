@@ -30,7 +30,8 @@ mod source_link;
 
 pub use ast::{
     AnnotationRef, CatchClause, JavaBinOp, JavaClass, JavaExpr, JavaField, JavaLit, JavaMethod,
-    JavaProgram, JavaStatement, JavaType, JavaUnaryOp, PlatformCarrier, NORMALIZER_INTRINSICS_IMPORT,
+    JavaProgram, JavaStatement, JavaType, JavaUnaryOp, PlatformCarrier,
+    NORMALIZER_INTRINSICS_IMPORT,
 };
 pub use parser::{parse, ParseError};
 pub(crate) mod body_parser;

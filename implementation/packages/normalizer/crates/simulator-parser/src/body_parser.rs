@@ -5,12 +5,12 @@
 //! - 解析失败 → ParseError，不静默跳过
 //! - 复用 parser.rs 的 Parser struct 和 helper（通过 pub(crate)）
 
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::ast::*;
 use crate::parser::{
     parse_array_type_suffix, parse_creation_type, parse_type, ParseError, Parser, TransferTargets,
 };
 use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 
 pub(crate) enum BodyContext {
     InstanceMethod,
@@ -158,7 +158,9 @@ impl<'a> Parser<'a> {
             return self.parse_for_or_foreach();
         }
         if self.eat_keyword("return") {
-            if self.instance_initializer_context { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:161:50", None, None) }
+            if self.instance_initializer_context {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:161:50", None, None)
+            }
             return self.parse_return();
         }
         if self.eat_keyword("throw") {
@@ -185,8 +187,16 @@ impl<'a> Parser<'a> {
         }
         let jump_at = self.pos;
         for (keyword, statement, has_target) in [
-            ("break", JavaStatement::LoopBreak, self.transfer_targets != TransferTargets::None),
-            ("continue", JavaStatement::LoopContinue, self.transfer_targets == TransferTargets::Loop),
+            (
+                "break",
+                JavaStatement::LoopBreak,
+                self.transfer_targets != TransferTargets::None,
+            ),
+            (
+                "continue",
+                JavaStatement::LoopContinue,
+                self.transfer_targets == TransferTargets::Loop,
+            ),
         ] {
             if self.eat_keyword(keyword) {
                 if !self.eat_char(b';') {
@@ -194,9 +204,10 @@ impl<'a> Parser<'a> {
                         "[JAVA-LOOP-CONTROL] labeled or malformed loop transfer requires explicit preprocessing"));
                 }
                 if !has_target {
-                    return Err(self.err_at(jump_at, &format!(
-                        "[JAVA-LOOP-CONTROL] {keyword} has no enclosing transfer target"
-                    )));
+                    return Err(self.err_at(
+                        jump_at,
+                        &format!("[JAVA-LOOP-CONTROL] {keyword} has no enclosing transfer target"),
+                    ));
                 }
                 return Ok(statement);
             }
@@ -305,12 +316,23 @@ impl<'a> Parser<'a> {
             let labels = if self.eat_keyword("case") {
                 let mut group = Vec::new();
                 loop {
-                    group.push(self.parse_switch_label(&mut seen, &mut seen_reference, &mut seen_members)?);
+                    group.push(self.parse_switch_label(
+                        &mut seen,
+                        &mut seen_reference,
+                        &mut seen_members,
+                    )?);
                     if !self.eat_char(b',') {
                         break;
                     }
                 }
-                if group.len() > 1 && ({ normalizer_feedback::expect_condition(group.iter().any(|label| matches!(label, JavaExpr::Lit(JavaLit::Null))), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:315:39"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:315:111", None, None) }
+                if group.len() > 1
+                    && ({
+                        normalizer_feedback::expect_condition(group.iter().any(|label| matches!(label, JavaExpr::Lit(JavaLit::Null))), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:315:39");
+                        false
+                    })
+                {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:315:111", None, None)
+                }
                 Some(group)
             } else if self.eat_keyword("default") {
                 if default.is_some() {
@@ -362,7 +384,9 @@ impl<'a> Parser<'a> {
                     "[JAVA-SWITCH-EXPR] constant-label switch expression must be exhaustive with default"
                 ));
             }
-            if continues.last() == Some(&true) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:369:48", None, None) }
+            if continues.last() == Some(&true) {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:369:48", None, None)
+            }
             if !cases
                 .iter()
                 .map(|(_, body)| body)
@@ -393,7 +417,9 @@ impl<'a> Parser<'a> {
     ) -> Result<JavaExpr, ParseError> {
         let expression = self.parse_expression()?;
         if let JavaExpr::Ident(name) = &expression {
-            if !seen_members.insert(name.clone()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:402:51", None, None) }
+            if !seen_members.insert(name.clone()) {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:402:51", None, None)
+            }
             return Ok(expression);
         }
         let reference = match &expression {
@@ -490,14 +516,18 @@ impl<'a> Parser<'a> {
                 "expected arm end after switch yield"
             } else {
                 let statement = self.parse_statement(&mut body)?;
-                if !arm_statement(&statement) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:502:47", None, None) }
+                if !arm_statement(&statement) {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:502:47", None, None)
+                }
                 body.push(statement);
                 "expected arm end after switch throw"
             };
             if JavaStatement::block_can_complete(&body) == Some(false) {
                 if braced_arm {
                     self.require_delimiter(b'}', end_diagnostic)?;
-                } else if !self.at_switch_group_end() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:511:55", None, None) }
+                } else if !self.at_switch_group_end() {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:511:55", None, None)
+                }
                 return Ok((body, false));
             }
         }
@@ -522,9 +552,8 @@ impl<'a> Parser<'a> {
     fn at_switch_group_end(&mut self) -> bool {
         self.skip_ws();
         let next = self.pos;
-        let boundary = self.peek() == Some(b'}')
-            || self.eat_keyword("case")
-            || self.eat_keyword("default");
+        let boundary =
+            self.peek() == Some(b'}') || self.eat_keyword("case") || self.eat_keyword("default");
         self.pos = next;
         boundary
     }
@@ -563,7 +592,8 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_do_while(&mut self) -> Result<JavaStatement, ParseError> {
-        let mut body = self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
+        let mut body =
+            self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
         if !self.eat_keyword("while") {
             return Err(self.err("[JAVA-POST-TEST-LOOP] expected while after do body"));
         }
@@ -579,7 +609,8 @@ impl<'a> Parser<'a> {
         self.require_delimiter(b'(', "expected '(' after 'while'")?;
         let condition = self.parse_expression()?;
         self.require_delimiter(b')', "expected ')' after while condition")?;
-        let mut body = self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
+        let mut body =
+            self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
         bind_loop_exits(&mut body);
         Ok(JavaStatement::While {
             cond: condition,
@@ -591,7 +622,8 @@ impl<'a> Parser<'a> {
         self.require_delimiter(b'(', "expected '(' after 'for'")?;
         // 尝试识别 for-each: Type name : expr
         if let Some(fe) = self.try_parse_foreach_head()? {
-            let mut body = self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
+            let mut body =
+                self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
             bind_loop_exits(&mut body);
             return Ok(JavaStatement::ForEach {
                 var_type: fe.0,
@@ -639,7 +671,8 @@ impl<'a> Parser<'a> {
             Some(self.parse_expression()?)
         };
         self.require_delimiter(b')', "expected ')' after for clauses")?;
-        let mut body = self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
+        let mut body =
+            self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
         bind_loop_exits(&mut body);
         Ok(JavaStatement::For {
             init,
@@ -711,7 +744,10 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_resource_header(&mut self) -> Result<JavaStatement, ParseError> {
-        if { normalizer_feedback::expect_condition(!self.eat_keyword("final"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:727:12"); true } {
+        if {
+            normalizer_feedback::expect_condition(!self.eat_keyword("final"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:727:12");
+            true
+        } {
             let start = self.pos;
             if let Some(name) = self.read_ident() {
                 self.eat_char(b';');
@@ -723,8 +759,8 @@ impl<'a> Parser<'a> {
             }
             self.pos = start;
         }
-        let java_type = parse_type(self)
-            .ok_or_else(|| self.err("[JAVA-RESOURCE] expected resource type"))?;
+        let java_type =
+            parse_type(self).ok_or_else(|| self.err("[JAVA-RESOURCE] expected resource type"))?;
         let name = self
             .read_ident()
             .ok_or_else(|| self.err("[JAVA-RESOURCE] expected resource binding"))?;
@@ -736,7 +772,9 @@ impl<'a> Parser<'a> {
         let initializer = self.parse_expression()?;
         self.eat_char(b';');
         self.skip_ws();
-        if self.peek().is_some() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:752:34", None, None) }
+        if self.peek().is_some() {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:752:34", None, None)
+        }
         Ok(JavaStatement::VarDecl {
             java_type,
             name,
@@ -753,10 +791,13 @@ impl<'a> Parser<'a> {
             // its initializer. The protected block belongs to the statement.
             let header_at = self.pos;
             let header = self.skip_balanced_body(
-                b'(', b')', "[JAVA-RESOURCE] expected ')' after the local resource",
+                b'(',
+                b')',
+                "[JAVA-RESOURCE] expected ')' after the local resource",
             )?;
             let mut parser = self.body_fragment(header, header_at);
-            let declaration = parser.parse_resource_header()
+            let declaration = parser
+                .parse_resource_header()
                 .map_err(|error| self.rebase_slice(header_at, error))?;
             Some(Box::new(declaration))
         } else {
@@ -919,20 +960,20 @@ impl<'a> Parser<'a> {
         self.skip_ws();
         let body = if self.peek() == Some(b'{') {
             let initializer = std::mem::replace(&mut self.instance_initializer_context, false);
-            let body = self.with_transfer_targets(TransferTargets::None, Self::parse_braced_statements);
+            let body =
+                self.with_transfer_targets(TransferTargets::None, Self::parse_braced_statements);
             self.instance_initializer_context = initializer;
             let body = body?;
             match body.as_slice() {
-                [JavaStatement::Return(Some(value))] => LocalLambdaBody::Expression(Box::new(value.clone())),
+                [JavaStatement::Return(Some(value))] => {
+                    LocalLambdaBody::Expression(Box::new(value.clone()))
+                }
                 _ => LocalLambdaBody::Block(body),
             }
         } else {
             LocalLambdaBody::Expression(Box::new(self.parse_expression()?))
         };
-        Ok(Some(JavaExpr::LocalLambda {
-            parameters,
-            body,
-        }))
+        Ok(Some(JavaExpr::LocalLambda { parameters, body }))
     }
 
     fn require_local_binding_name(&self, name: &str) -> Result<(), ParseError> {
@@ -960,7 +1001,9 @@ impl<'a> Parser<'a> {
                 && (annotation.name() == "normalizer.intrinsics.N.Nullable"
                     || (self.official_n && annotation.name() == "N.Nullable"))
         };
-        let mut markers = annotations.iter().filter(|annotation| nullable_marker(annotation));
+        let mut markers = annotations
+            .iter()
+            .filter(|annotation| nullable_marker(annotation));
         let nullable = markers.next().cloned();
         if markers.next().is_some()
             || annotations.iter().any(|annotation| {
@@ -1068,8 +1111,12 @@ impl<'a> Parser<'a> {
             if matches!(
                 op,
                 JavaBinOp::EagerAnd | JavaBinOp::EagerOr | JavaBinOp::EagerXor
-            ) && ({ normalizer_feedback::expect_condition(!matches!(&target, JavaExpr::Ident(_) | JavaExpr::FieldAccess { .. }), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1086:18"); false })
-            { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1087:13", None, None) }
+            ) && ({
+                normalizer_feedback::expect_condition(!matches!(&target, JavaExpr::Ident(_) | JavaExpr::FieldAccess { .. }), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1086:18");
+                false
+            }) {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1087:13", None, None)
+            }
             let rhs = self.parse_assignment()?;
             let value = JavaExpr::BinOp {
                 op,
@@ -1132,7 +1179,9 @@ impl<'a> Parser<'a> {
                 if !matches!(
                     target,
                     JavaType::Class(_) | JavaType::Array(_) | JavaType::Generic(..)
-                ) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1154:19", None, None) }
+                ) {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1154:19", None, None)
+                }
                 let binding_at = self.pos;
                 let binding = self.read_ident();
                 if binding
@@ -1150,7 +1199,9 @@ impl<'a> Parser<'a> {
                 };
                 continue;
             }
-            if self.starts_with(">>>") { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1177:40", None, None) }
+            if self.starts_with(">>>") {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1177:40", None, None)
+            }
             let (op, prec, len) = match self.peek_binop() {
                 Some(t) => t,
                 None => break,
@@ -1161,8 +1212,16 @@ impl<'a> Parser<'a> {
             self.pos += len;
             let right = self.parse_binary(prec + 1)?;
             if matches!(op, JavaBinOp::ShiftLeft | JavaBinOp::ShiftRight)
-                && (({ normalizer_feedback::expect_condition(left.literal_word_is_long().is_none(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1190:21"); false }) || ({ normalizer_feedback::expect_condition(right.literal_word_is_long().is_none(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1190:62"); false }))
-            { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1191:13", None, None) }
+                && (({
+                    normalizer_feedback::expect_condition(left.literal_word_is_long().is_none(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1190:21");
+                    false
+                }) || ({
+                    normalizer_feedback::expect_condition(right.literal_word_is_long().is_none(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1190:62");
+                    false
+                }))
+            {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1191:13", None, None)
+            }
             left = JavaExpr::BinOp {
                 op,
                 left: Box::new(left),
@@ -1221,7 +1280,9 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn raw_bitwise_error(&self) -> ParseError { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1252:47", None, None) }
+    fn raw_bitwise_error(&self) -> ParseError {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1252:47", None, None)
+    }
 
     /// 一元运算 + cast。
     fn parse_unary(&mut self) -> Result<JavaExpr, ParseError> {
@@ -1262,7 +1323,9 @@ impl<'a> Parser<'a> {
                 let operator = self.pos;
                 self.pos += 1;
                 let inner = self.parse_unary()?;
-                if inner.literal_word_is_long().is_none() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1295:59", None, None) }
+                if inner.literal_word_is_long().is_none() {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1295:59", None, None)
+                }
                 return Ok(JavaExpr::UnaryOp {
                     op: JavaUnaryOp::BitNot,
                     operand: Box::new(inner),
@@ -1498,7 +1561,9 @@ impl<'a> Parser<'a> {
         for keyword in ["this", "super"] {
             if self.eat_keyword(keyword) {
                 self.skip_ws();
-                if self.peek() == Some(b'(') { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1533:46", None, None) }
+                if self.peek() == Some(b'(') {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1533:46", None, None)
+                }
                 if keyword == "this" && self.static_context {
                     return Err(self.err_at(
                         receiver_at,
@@ -1560,7 +1625,9 @@ impl<'a> Parser<'a> {
             let args = self.parse_arg_list()?;
             self.skip_ws();
             if self.peek() == Some(b'{') {
-                if !args.is_empty() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1600:37", None, None) }
+                if !args.is_empty() {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1600:37", None, None)
+                }
                 return self.anonymous_interface(ty);
             }
             return Ok(JavaExpr::New {
@@ -2118,7 +2185,12 @@ fn decode_literal_escape(mut bytes: impl Iterator<Item = u8>) -> Option<(char, u
 /// differs from Rust's Unicode White_Space in the information separators.
 fn java_incidental_space(unit: u16) -> bool {
     match unit {
-        0x2000..=0x2006 | 0x2008..=0x200a | 0x2028 | 0x2029 | 0x205f | 0x3000 => raise(Unexpected, "coverage blind spot: simulator-parser/src/body_parser.rs:2054:1", None, None),
+        0x2000..=0x2006 | 0x2008..=0x200a | 0x2028 | 0x2029 | 0x205f | 0x3000 => raise(
+            Unexpected,
+            "coverage blind spot: simulator-parser/src/body_parser.rs:2054:1",
+            None,
+            None,
+        ),
         _ => matches!(unit, 0x0009..=0x000d | 0x001c..=0x0020 | 0x1680),
     }
 }

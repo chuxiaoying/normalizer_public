@@ -35,8 +35,12 @@ fn compound_array_store(
     // Acquire the array and index once, then read the old slot before the RHS.
     let array_name = fresh_assignment_slot(scope, "array")?;
     let index_name = fresh_assignment_slot(scope, "index")?;
-    let array_slot = Node::Var { name: array_name.clone() };
-    let index_slot = Node::Var { name: index_name.clone() };
+    let array_slot = Node::Var {
+        name: array_name.clone(),
+    };
+    let index_slot = Node::Var {
+        name: index_name.clone(),
+    };
     let old = Node::ArrayRead {
         array: Box::new(array_slot.clone()),
         index: Box::new(index_slot.clone()),
@@ -56,8 +60,14 @@ fn compound_array_store(
     };
     Some(Action::Scope {
         body: vec![
-            Action::Let { name: array_name, value: array },
-            Action::Let { name: index_name, value: index },
+            Action::Let {
+                name: array_name,
+                value: array,
+            },
+            Action::Let {
+                name: index_name,
+                value: index,
+            },
             Action::StoreArray {
                 array: array_slot,
                 index: index_slot,
@@ -75,14 +85,17 @@ impl Lowering<'_> {
         projection: &normalizer_ir::local::relation::Scalar,
         scope: &Scope,
     ) -> bool {
-        use normalizer_ir::local::relation::{Clause, Op, Scalar};
         use normalizer_feedback::Invariant as _;
+        use normalizer_ir::local::relation::{Clause, Op, Scalar};
 
         fn is_decimal(value: &Scalar, path_is_decimal: &impl Fn(&[String]) -> bool) -> bool {
             match value {
                 Scalar::Path(path) => path_is_decimal(path),
                 Scalar::Binary(Op::Add | Op::Sub | Op::Mul, left, right) => {
-                    ({ normalizer_feedback::expect_condition(is_decimal(left, path_is_decimal), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:85:21"); false }) || is_decimal(right, path_is_decimal)
+                    ({
+                        normalizer_feedback::expect_condition(is_decimal(left, path_is_decimal), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:85:21");
+                        false
+                    }) || is_decimal(right, path_is_decimal)
                 }
                 _ => false,
             }
@@ -90,7 +103,9 @@ impl Lowering<'_> {
 
         let mut bindings = BTreeMap::new();
         let path_is_decimal = |path: &[String], bindings: &BTreeMap<&str, bool>| {
-            let (root, fields) = path.split_first().expect_invariant("parsed row path has an identifier");
+            let (root, fields) = path
+                .split_first()
+                .expect_invariant("parsed row path has an identifier");
             if let [name] = path {
                 if let Some(&decimal) = bindings.get(name.as_str()) {
                     return decimal;

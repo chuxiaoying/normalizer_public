@@ -134,8 +134,13 @@ impl JavaClass {
     /// A zero-argument constructor that adds no behavior to ordinary
     /// default construction. For a named constructor this proof deliberately
     /// requires public visibility; its caller need not guess access rights.
-    pub fn has_trivial_noarg_constructor(&self, admitted: impl FnOnce(&JavaMethod) -> bool) -> bool {
-        if !self.instance_initializers.is_empty() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/ast.rs:138:51", None, None) }
+    pub fn has_trivial_noarg_constructor(
+        &self,
+        admitted: impl FnOnce(&JavaMethod) -> bool,
+    ) -> bool {
+        if !self.instance_initializers.is_empty() {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/ast.rs:138:51", None, None)
+        }
         let mut declared = self
             .methods
             .iter()
@@ -387,7 +392,9 @@ pub enum PlatformCarrier {
 }
 
 impl PlatformCarrier {
-    pub fn qualified_name(self) -> &'static str { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/ast.rs:392:49", None, None) }
+    pub fn qualified_name(self) -> &'static str {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/ast.rs:392:49", None, None)
+    }
 
     pub(crate) fn from_qualified_name(name: &str) -> Option<Self> {
         match name {
@@ -545,9 +552,18 @@ impl JavaStatement {
             None | Some(VarDecl { .. } | Assign { .. } | ExprStmt(_) | LocalIr(_)) => Some(true),
             Some(Return(_) | Throw(_)) => Some(false),
             Some(Block(inner)) => Self::block_can_complete(inner),
-            Some(If { else_block: None, .. }) => Some(true),
-            Some(If { then_block, else_block: Some(other), .. }) => {
-                match (Self::block_can_complete(then_block), Self::block_can_complete(other)) {
+            Some(If {
+                else_block: None, ..
+            }) => Some(true),
+            Some(If {
+                then_block,
+                else_block: Some(other),
+                ..
+            }) => {
+                match (
+                    Self::block_can_complete(then_block),
+                    Self::block_can_complete(other),
+                ) {
                     (Some(true), _) | (_, Some(true)) => Some(true),
                     (Some(false), Some(false)) => Some(false),
                     _ => None,
@@ -810,7 +826,9 @@ impl JavaExpr {
                 right,
             } => {
                 let mut pattern = left.leading_type_pattern()?;
-                if pattern.matched_when_true != (*op == JavaBinOp::And) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/ast.rs:820:73", None, None) }
+                if pattern.matched_when_true != (*op == JavaBinOp::And) {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/ast.rs:820:73", None, None)
+                }
                 pattern.guards.push((right, pattern.matched_when_true));
                 Some(pattern)
             }

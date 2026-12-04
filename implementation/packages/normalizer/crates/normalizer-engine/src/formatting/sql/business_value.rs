@@ -1,9 +1,13 @@
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::FormatCtx;
 use math::{builder as b, BinOpKind, Expr, SymVarOrigin};
 use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 fn direct_input(value: &Expr, ctx: &FormatCtx) -> bool {
-    let Some(SymVarOrigin::Parameter { name, primitive_type }) = value.as_sym_var() else {
+    let Some(SymVarOrigin::Parameter {
+        name,
+        primitive_type,
+    }) = value.as_sym_var()
+    else {
         return false;
     };
     if !matches!(primitive_type.as_str(), "integer" | "boolean" | "text")
@@ -49,7 +53,10 @@ fn total_value(value: &Expr, ctx: &FormatCtx, row: Option<&str>) -> bool {
 }
 
 pub(super) fn closed_candidate(value: &Expr, ctx: &FormatCtx) -> bool {
-    use math::{domains::relation::{BaseOrigin, RelationExpr}, RelationAggregateKind};
+    use math::{
+        domains::relation::{BaseOrigin, RelationExpr},
+        RelationAggregateKind,
+    };
     if total_value(value, ctx, None) {
         return true;
     }
@@ -66,8 +73,14 @@ pub(super) fn closed_candidate(value: &Expr, ctx: &FormatCtx) -> bool {
         None,
     )) = value.as_relation_aggregate()
     {
-        return ({ normalizer_feedback::expect_condition((!name.starts_with('$')), true, "unobserved condition R227"); ctx.scalar_arrays.contains(name) })
-            && total_value(select, ctx, Some(alias));
+        return ({
+            normalizer_feedback::expect_condition(
+                (!name.starts_with('$')),
+                true,
+                "unobserved condition R227",
+            );
+            ctx.scalar_arrays.contains(name)
+        }) && total_value(select, ctx, Some(alias));
     }
     false
 }
@@ -299,7 +312,14 @@ fn plan_short_circuit(
     let mut terms = Vec::new();
     collect(op, left, &mut terms);
     collect(op, right, &mut terms);
-    if terms.iter().any(|expr| expr.may_observe_sql_unknown()) { raise(Unexpected, "coverage blind spot: normalizer-engine/src/formatting/sql/business_value.rs:296:8", None, None) }
+    if terms.iter().any(|expr| expr.may_observe_sql_unknown()) {
+        raise(
+            Unexpected,
+            "coverage blind spot: normalizer-engine/src/formatting/sql/business_value.rs:296:8",
+            None,
+            None,
+        )
+    }
     let and = op == BinOpKind::And;
     let stop = b::lit_bool(!and);
     let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true));
@@ -337,7 +357,9 @@ fn protected_failure_prefix(
     if let Some((BinOpKind::And, left, right)) = test.as_binop() {
         let (test, rest, selected) = lazy_operands(ShortCircuit::And, left, right, domain, ctx)?;
         let mut prefix = protected_failure_prefix(test, domain, ctx)?;
-        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:358:9", None, None) };
+        {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:358:9", None, None)
+        };
     }
     if let Some((arms, tail)) = test.as_total_case_when() {
         let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true));
@@ -463,7 +485,10 @@ pub(crate) fn format_guarded_boolean(
     if matches!(op, ShortCircuit::And) {
         if let Some(guard_plan) = planned_guard.as_ref() {
             let flat = flatten_protected_conjunction(guard_plan, value);
-            if { normalizer_feedback::expect_condition(math::canonical_order_compare(&flat, &lazy, &ctx.bound_order()).is_lt(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:485:16"); true } {
+            if {
+                normalizer_feedback::expect_condition(math::canonical_order_compare(&flat, &lazy, &ctx.bound_order()).is_lt(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:485:16");
+                true
+            } {
                 let canonical = canonical_acquired_failure_tail(&flat, domain, ctx);
                 return Some(super::format_expr_with_ctx(
                     canonical.as_ref().unwrap_or(&flat),
@@ -517,7 +542,9 @@ pub(crate) fn format_guarded_boolean(
     // original CASE through the same arm-domain and layout rules.
     let protected = if ready.as_case_when().is_some() {
         &ready
-    } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:539:12", None, None) };
+    } else {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:539:12", None, None)
+    };
     let canonical = canonical_acquired_failure_tail(protected, domain, ctx);
     Some(super::format_expr_with_ctx(
         canonical.as_ref().unwrap_or(protected),

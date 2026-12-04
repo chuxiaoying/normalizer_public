@@ -93,8 +93,11 @@ fn admit_source(
         nullable_parameters: source_nullable_entry_parameters,
         exception_parents: &source_exception_parents,
     };
-    let emit::LoweredGraph { functions, context, ports } =
-        emit::closed_scalar_graph(program, &source_entry, &evidence)?;
+    let emit::LoweredGraph {
+        functions,
+        context,
+        ports,
+    } = emit::closed_scalar_graph(program, &source_entry, &evidence)?;
     Ok(LoweredEntry {
         entry: entry.to_owned(),
         functions,

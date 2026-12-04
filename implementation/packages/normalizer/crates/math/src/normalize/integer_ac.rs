@@ -200,12 +200,7 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
     output
 }
 
-fn simplify_admitted(
-    expr: &Expr,
-    op: B,
-    total: bool,
-    ctx: &dyn SortContext,
-) -> Expr {
+fn simplify_admitted(expr: &Expr, op: B, total: bool, ctx: &dyn SortContext) -> Expr {
     if !total {
         if !exact_business_integer(expr, ctx)
             || !crate::canonical_order::comparison_operands_are_bound(expr, ctx)
@@ -316,8 +311,9 @@ fn simplify_admitted(
     if op == B::Mul && constant.is_zero() {
         return b::lit_int(0);
     }
-    let negative_offset = (op == B::Add && constant.sign() == num_bigint::Sign::Minus
-        && !terms.is_empty()).then(|| std::mem::take(&mut constant));
+    let negative_offset =
+        (op == B::Add && constant.sign() == num_bigint::Sign::Minus && !terms.is_empty())
+            .then(|| std::mem::take(&mut constant));
     let identity = if op == B::Add {
         constant.is_zero()
     } else {

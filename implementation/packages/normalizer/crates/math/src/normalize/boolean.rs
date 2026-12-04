@@ -16,12 +16,12 @@
 //!
 //! 先展开同族连接，再按有效域消去冗余，最后用共享结构键固定次序。
 
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::logical_chain::{flatten_and, flatten_or, rebuild_and, rebuild_or};
 use crate::expr::{BinOpKind, Expr, ExprKind, Lit, RelationAggregateKind, UnaryOpKind};
 use crate::{builder, domains::completion::different_throw_tags};
 use implication::*;
 use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 
 pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -> Expr {
     if let Some((op @ (BinOpKind::And | BinOpKind::Or), _, _)) = expr.as_binop() {
@@ -32,7 +32,14 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) 
             let (absorber, terms, rebuild): (bool, _, fn(&[Expr]) -> Expr) = if op == BinOpKind::And
             {
                 (false, flatten_and(expr), rebuild_and)
-            } else { raise(Unexpected, "coverage blind spot: math/src/normalize/boolean.rs:31:81", None, None) };
+            } else {
+                raise(
+                    Unexpected,
+                    "coverage blind spot: math/src/normalize/boolean.rs:31:81",
+                    None,
+                    None,
+                )
+            };
             if terms.iter().any(|term| term.as_bool() == Some(absorber)) {
                 return builder::lit_bool(absorber);
             }
@@ -41,7 +48,14 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) 
                 .into_iter()
                 .filter(|term| term.as_bool().is_none())
                 .collect();
-            return if remaining.len() < len { raise(Unexpected, "coverage blind spot: math/src/normalize/boolean.rs:45:23", None, None) } else {
+            return if remaining.len() < len {
+                raise(
+                    Unexpected,
+                    "coverage blind spot: math/src/normalize/boolean.rs:45:23",
+                    None,
+                    None,
+                )
+            } else {
                 expr.clone()
             };
         }
@@ -224,10 +238,19 @@ fn factor_common_and_conjuncts_under_or(disjuncts: &[Expr]) -> Option<Expr> {
 
     let mut common: Vec<Expr> = Vec::new();
     for candidate in &all_conjs[0] {
-        if { let condition = all_conjs[1..]
-            .iter()
-            .all(|conjs| conjs.iter().any(|expr| expr == candidate)); if condition { normalizer_feedback::expect_condition((!common.iter().any(|expr| expr == candidate)), true, "unobserved condition R192"); } condition }
-        {
+        if {
+            let condition = all_conjs[1..]
+                .iter()
+                .all(|conjs| conjs.iter().any(|expr| expr == candidate));
+            if condition {
+                normalizer_feedback::expect_condition(
+                    (!common.iter().any(|expr| expr == candidate)),
+                    true,
+                    "unobserved condition R192",
+                );
+            }
+            condition
+        } {
             common.push(candidate.clone());
         }
     }
@@ -272,7 +295,14 @@ fn factor_common_or_disjunct_under_and(conjuncts: &[Expr]) -> Option<Expr> {
                 if right_or.iter().any(|right| right == left) {
                     if !common.iter().any(|expr| expr == left) {
                         common.push(left.clone());
-                    } else { raise(Unexpected, "coverage blind spot: math/src/normalize/boolean.rs:252:24", None, None) }
+                    } else {
+                        raise(
+                            Unexpected,
+                            "coverage blind spot: math/src/normalize/boolean.rs:252:24",
+                            None,
+                            None,
+                        )
+                    }
                 } else {
                     left_rest.push(left.clone());
                 }
@@ -331,17 +361,24 @@ fn strip_fact_implied_by_guarded_choice(terms: &[Expr]) -> Option<Expr> {
         let Some((arms, fallback)) = choice.as_total_case_when() else {
             continue;
         };
-        if ({ normalizer_feedback::expect_condition(arms.is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:334:12"); false }) || !arms.iter().all(|(test, value)| {
-            value.as_bool() == Some(false) && !test.may_observe_sql_unknown()
-        }) {
+        if ({
+            normalizer_feedback::expect_condition(arms.is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:334:12");
+            false
+        }) || !arms
+            .iter()
+            .all(|(test, value)| value.as_bool() == Some(false) && !test.may_observe_sql_unknown())
+        {
             continue;
         }
         let mut facts = flatten_and(fallback);
         facts.extend(arms.iter().map(|(test, _)| builder::not(test.clone())));
-        if let Some(index) = terms.iter().position(|term| {
-            term != choice && expr_is_true_under_and_context(term, &facts)
-        }) {
-            let retained: Vec<_> = terms.iter().enumerate()
+        if let Some(index) = terms
+            .iter()
+            .position(|term| term != choice && expr_is_true_under_and_context(term, &facts))
+        {
+            let retained: Vec<_> = terms
+                .iter()
+                .enumerate()
                 .filter(|(position, _)| *position != index)
                 .map(|(_, term)| term.clone())
                 .collect();
@@ -425,7 +462,14 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
                     if existing_op != BinOpKind::Eq || existing_subject != subject {
                         continue;
                     }
-                    if atom == other { raise(Unexpected, "coverage blind spot: math/src/normalize/boolean.rs:376:24", None, None) }
+                    if atom == other {
+                        raise(
+                            Unexpected,
+                            "coverage blind spot: math/src/normalize/boolean.rs:376:24",
+                            None,
+                            None,
+                        )
+                    }
                     skip_item = true;
                     break;
                 }
@@ -733,7 +777,12 @@ fn diagonal_boolean_pair(left: &Expr, right: &Expr) -> Option<Expr> {
             let (other_q, _) = sign(r);
             // Equal signed terms were removed as shared. Equal residual bases
             // therefore have opposite signs.
-            if q != other_q || ({ normalizer_feedback::expect_condition(!boolean_parameter(q), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:736:32"); false }) {
+            if q != other_q
+                || ({
+                    normalizer_feedback::expect_condition(!boolean_parameter(q), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:736:32");
+                    false
+                })
+            {
                 continue;
             }
             let guard = if positive == q_positive {
@@ -799,7 +848,14 @@ fn simplify_or_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) ->
                     .is_lt()
                 {
                     best = Some(candidate);
-                } else { raise(Unexpected, "coverage blind spot: math/src/normalize/boolean.rs:748:20", None, None) }
+                } else {
+                    raise(
+                        Unexpected,
+                        "coverage blind spot: math/src/normalize/boolean.rs:748:20",
+                        None,
+                        None,
+                    )
+                }
             }
         }
     }
@@ -1359,7 +1415,14 @@ fn ordered_comparison_interval(
 ) -> Option<(Expr, Interval)> {
     let (op, subject, value) =
         super::constraint::comparison_literal_rhs(expr.as_binop()?, NumberBound::exact_literal)?;
-    if matches!(value, NumberBound::Fraction(_)) && ({ normalizer_feedback::expect_condition(!is_total_dense_subject(subject, ctx), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1357:53"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1357:91", None, None) }
+    if matches!(value, NumberBound::Fraction(_))
+        && ({
+            normalizer_feedback::expect_condition(!is_total_dense_subject(subject, ctx), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1357:53");
+            false
+        })
+    {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1357:91", None, None)
+    }
     let bound = |inclusive| {
         Some(Bound {
             value: value.clone(),
@@ -1399,8 +1462,10 @@ fn tighter_bound(
 
 // This proof is shared by an explicit OR and a short-circuit CASE.
 pub(super) fn absorbed_cardinality_disjunction(left: &Expr, right: &Expr) -> Option<Expr> {
-    if ({ normalizer_feedback::expect_condition(borrowed_empty_and_positive_cover(left, right), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1399:8"); false })
-        || borrowed_empty_and_positive_cover(right, left)
+    if ({
+        normalizer_feedback::expect_condition(borrowed_empty_and_positive_cover(left, right), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1399:8");
+        false
+    }) || borrowed_empty_and_positive_cover(right, left)
     {
         return Some(builder::lit_bool(true));
     }
@@ -1415,7 +1480,10 @@ pub(super) fn absorbed_cardinality_disjunction(left: &Expr, right: &Expr) -> Opt
 
 fn is_total_dense_subject(subject: &Expr, ctx: &dyn crate::SortContext) -> bool {
     subject.has_dense_number_type()
-        && ({ normalizer_feedback::expect_condition(subject.has_exact_numeric_order(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1415:12"); true })
+        && ({
+            normalizer_feedback::expect_condition(subject.has_exact_numeric_order(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1415:12");
+            true
+        })
         && super::boolean_casewhen::total_value_with_context(subject, ctx)
 }
 
@@ -1516,8 +1584,26 @@ fn inverse_acquired_comparison<'a>(
     let (op, left, right) = expression.as_binop()?;
     let left_acquired = ctx.is_total_integer_relation_observation(left);
     let right_acquired = ctx.is_total_integer_relation_observation(right);
-    if ({ let condition = !(left_acquired || right_acquired); if !condition { { let condition = left_acquired; if !condition { normalizer_feedback::expect_condition((left.has_exact_numeric_order()), true, "unobserved condition R194"); } } } condition })
-        || !(right_acquired || ({ normalizer_feedback::expect_condition(right.has_exact_numeric_order(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1517:32"); true }))
+    if ({
+        let condition = !(left_acquired || right_acquired);
+        if !condition {
+            {
+                let condition = left_acquired;
+                if !condition {
+                    normalizer_feedback::expect_condition(
+                        (left.has_exact_numeric_order()),
+                        true,
+                        "unobserved condition R194",
+                    );
+                }
+            }
+        }
+        condition
+    }) || !(right_acquired
+        || ({
+            normalizer_feedback::expect_condition(right.has_exact_numeric_order(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1517:32");
+            true
+        }))
     {
         return None;
     }

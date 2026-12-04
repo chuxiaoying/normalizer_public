@@ -17,11 +17,11 @@
 //! 完成、任务与复合时序绑定使用各自的构造器。
 //! 业务 Pojo 必须用 HeapRef，禁止用 SymVar 表达。
 
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::domains::primitive::registry::FuncKey;
 use crate::expr::{BinOpKind, Expr, ExprKind, Lit, UnaryOpKind};
 use crate::symvar::{ScalarSymbolType, SymVarOrigin};
 use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::AtomicU64;
@@ -489,7 +489,9 @@ pub fn conditions_cover_all(conds: &[Expr]) -> bool {
                 crate::profile::count(
                     &CONDITIONS_COVER_TRUTH_TABLE_PRECHECKS,
                     "math.proof.conditions_cover_all.truth_table_precheck",
-                    |_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/builder.rs:492:25", None, None),
+                    |_| {
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/builder.rs:492:25", None, None)
+                    },
                 );
                 false
             }
@@ -839,9 +841,11 @@ pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
                 Some(crate::SymVarOrigin::Parameter {
                     name,
                     primitive_type,
-                }) => primitive_type == "boolean"
-                    && !name.starts_with('$')
-                    && !name.contains(['.', '[', ']']),
+                }) => {
+                    primitive_type == "boolean"
+                        && !name.starts_with('$')
+                        && !name.contains(['.', '[', ']'])
+                }
                 _ => false,
             } {
                 if !inputs.contains(node) {
@@ -861,7 +865,12 @@ pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
         });
     }
     let assignments = 1usize << inputs.len();
-    if !closed || ({ normalizer_feedback::expect_condition(!crate::normalize::consume_proof_budget(size * assignments, size), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/builder.rs:864:19"); false }) {
+    if !closed
+        || ({
+            normalizer_feedback::expect_condition(!crate::normalize::consume_proof_budget(size * assignments, size), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/builder.rs:864:19");
+            false
+        })
+    {
         return false;
     }
     let mut facts = HashMap::new();
@@ -914,7 +923,14 @@ fn prove_path_implication(active: &Expr, expr: &Expr) -> bool {
     if active == expr {
         return true;
     }
-    if Expr::any_may_observe_sql_unknown([active, expr]) { raise(Unexpected, "coverage blind spot: math/src/builder.rs:911:8", None, None) }
+    if Expr::any_may_observe_sql_unknown([active, expr]) {
+        raise(
+            Unexpected,
+            "coverage blind spot: math/src/builder.rs:911:8",
+            None,
+            None,
+        )
+    }
     if active.as_bool() == Some(true) {
         // Include an un-folded literal NOT/AND/OR, without recursively
         // launching normalization from a proof about the whole domain.
@@ -1220,7 +1236,14 @@ fn find_boolean_model(
     next_atom: usize,
     budget: &mut usize,
 ) -> bool {
-    if *budget == 0 { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/builder.rs:1223:21", None, None) }
+    if *budget == 0 {
+        normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/builder.rs:1223:21",
+            None,
+            None,
+        )
+    }
     *budget -= 1;
 
     if conditions.iter().any(|condition| {

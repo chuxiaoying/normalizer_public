@@ -48,8 +48,8 @@ pub(crate) fn namespace_declared_in_unit(
     program: &simulator_parser::JavaProgram,
     class: &simulator_parser::JavaClass,
 ) -> bool {
-    program.classes().iter().any(|other| {
-        other.source_file() == class.source_file()
-            && other.simple_name() == "N"
-    })
+    program
+        .classes()
+        .iter()
+        .any(|other| other.source_file() == class.source_file() && other.simple_name() == "N")
 }

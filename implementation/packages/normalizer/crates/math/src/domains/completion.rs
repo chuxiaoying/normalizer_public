@@ -3,16 +3,15 @@
 //! A boundary's declared variants are exhaustive and mutually exclusive.
 //! is_throw is total. value/payload are partial projections, defined only in
 //! the corresponding variant; callers must retain the appropriate domain.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::{builder as b, Expr, FuncSemantics, Primitive};
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 
 pub fn output_name(name: &str) -> &str {
     match name.split_once('@') {
-        Some((base, "number" | "decimal" | "date" | "boolean" | "string" | "identity" | "composite"))
-            if base == "completion.value" =>
-        {
-            base
-        }
+        Some((
+            base,
+            "number" | "decimal" | "date" | "boolean" | "string" | "identity" | "composite",
+        )) if base == "completion.value" => base,
         _ => name,
     }
 }
@@ -29,7 +28,14 @@ pub fn class_observation<'a>(
     let [receipt, class] = args else {
         raise(Unexpected, "unobserved path R158", None, None)
     };
-    let crate::Lit::Str(class) = class.as_lit()? else { raise(Unexpected, "coverage blind spot: math/src/domains/completion.rs:31:9", None, None) };
+    let crate::Lit::Str(class) = class.as_lit()? else {
+        raise(
+            Unexpected,
+            "coverage blind spot: math/src/domains/completion.rs:31:9",
+            None,
+            None,
+        )
+    };
     Some((operation, receipt, class))
 }
 
@@ -41,7 +47,14 @@ fn typed_throw_tag(test: &Expr) -> Option<(&Expr, u64, &str)> {
         primitive_type,
         ..
     } = receipt.as_sym_var()?
-    else { raise(Unexpected, "coverage blind spot: math/src/domains/completion.rs:40:9", None, None) };
+    else {
+        raise(
+            Unexpected,
+            "coverage blind spot: math/src/domains/completion.rs:40:9",
+            None,
+            None,
+        )
+    };
     if {
         let condition = operation != "completion.is_throw";
         if !condition {
@@ -194,7 +207,12 @@ pub fn multi_failure_return<'a>(name: &str, args: &'a [Expr]) -> Option<(&'a Exp
         .iter()
         .map(|class| match class.as_lit()? {
             crate::Lit::Str(name) => Some(name.as_str()),
-            _ => { raise(Unexpected, "coverage blind spot: math/src/domains/completion.rs:190:1", None, None) },
+            _ => raise(
+                Unexpected,
+                "coverage blind spot: math/src/domains/completion.rs:190:1",
+                None,
+                None,
+            ),
         })
         .collect::<Option<Vec<_>>>()?;
     Some((receipt, classes))
@@ -264,11 +282,18 @@ pub(crate) fn requires_disjoint_outcomes(value: &Expr) -> bool {
         };
         if !matches!(receipt.as_sym_var(), Some(crate::SymVarOrigin::External {
             primitive_type, path, ..
-        }) if ({ normalizer_feedback::expect_condition(primitive_type == "normalized.completion", true, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/domains/completion.rs:267:15"); true }) && ({ normalizer_feedback::expect_condition(path.is_empty(), true, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/domains/completion.rs:267:60"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/completion.rs:267:77", None, None) }
+        }) if ({ normalizer_feedback::expect_condition(primitive_type == "normalized.completion", true, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/domains/completion.rs:267:15"); true }) && ({ normalizer_feedback::expect_condition(path.is_empty(), true, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/domains/completion.rs:267:60"); true }))
+        {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/completion.rs:267:77", None, None)
+        }
         if exact_tests
             .insert(atom, positive)
             .is_some_and(|truth| truth != positive)
-            || (positive && ({ normalizer_feedback::expect_condition(outcomes.insert(receipt, outcome).is_some_and(|other| other != outcome), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/completion.rs:273:29"); false }))
+            || (positive
+                && ({
+                    normalizer_feedback::expect_condition(outcomes.insert(receipt, outcome).is_some_and(|other| other != outcome), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/completion.rs:273:29");
+                    false
+                }))
         {
             return true;
         }

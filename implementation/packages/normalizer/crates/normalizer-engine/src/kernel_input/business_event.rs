@@ -1,6 +1,5 @@
 //! Project source ports and settled host operations from online execution.
 //! The settled action scope admits only fully awaited calls and explicit state writes.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::{
     business_entry::BusinessObservations,
     business_entry::EntryContext,
@@ -8,6 +7,7 @@ use super::{
     *,
 };
 use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use serde_json::json;
 
 // Guards use the same PERS grammar and precedence as every value.
@@ -55,7 +55,14 @@ fn guarded_closed_return(
         spec.exceptions.len() >= 2,
         "a closed port has multiple exception variants"
     );
-    if guard.may_observe_sql_unknown() { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:57:8", None, None) }
+    if guard.may_observe_sql_unknown() {
+        raise(
+            Unexpected,
+            "coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:57:8",
+            None,
+            None,
+        )
+    }
     let without = |mut required: std::collections::HashSet<Expr>| {
         let mut terms = Vec::new();
         guard.for_each_conjunct(|term| {
@@ -178,7 +185,10 @@ pub(super) fn observations(
         match &alternative.outcome {
             TerminalOutcome::Return(value)
             | TerminalOutcome::ThrowValue(value)
-            | TerminalOutcome::Throw { payload: Some(value), .. } => add_declared_paths(value),
+            | TerminalOutcome::Throw {
+                payload: Some(value),
+                ..
+            } => add_declared_paths(value),
             TerminalOutcome::Throw { payload: None, .. } => {}
         }
     }
@@ -222,15 +232,30 @@ pub(super) fn observations(
         if let Some(domain) = reference_assignment {
             let mut pending = vec![expr];
             while let Some(value) = pending.pop() {
-                if let Some((arms, fallback)) = value.as_total_case_when() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:225:76", None, None) }
-                let Some(id) = value.as_heap_ref() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:230:57", None, None) };
+                if let Some((arms, fallback)) = value.as_total_case_when() {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:225:76", None, None)
+                }
+                let Some(id) = value.as_heap_ref() else {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:230:57", None, None)
+                };
                 if domain == "number[]" {
-                    let parameter = result.source_identity_parameters.get(&id)
+                    let parameter = result
+                        .source_identity_parameters
+                        .get(&id)
                         .is_some_and(|name| arrays.contains(name));
-                    let state = result.source_identity_states.get(&id)
-                        .and_then(|(binding, path)| path.is_empty().then(|| result.source_state_bindings.get(binding)).flatten())
+                    let state = result
+                        .source_identity_states
+                        .get(&id)
+                        .and_then(|(binding, path)| {
+                            path.is_empty()
+                                .then(|| result.source_state_bindings.get(binding))
+                                .flatten()
+                        })
                         .is_some_and(|root| arrays.contains(&super::source_state_symbol(root)));
-                    closed &= ({ normalizer_feedback::expect_condition(parameter, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:239:31"); true }) || state;
+                    closed &= ({
+                        normalizer_feedback::expect_condition(parameter, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:239:31");
+                        true
+                    }) || state;
                 }
                 heap_operands.entry(id).or_default().1 += 1;
             }
@@ -308,22 +333,27 @@ pub(super) fn observations(
             while let Some(value) = values.pop() {
                 if let Some(id) = value.as_heap_ref() {
                     heap_operands.entry(id).or_default().1 += 1;
-                } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:317:24", None, None) }
+                } else {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:317:24", None, None)
+                }
             }
         }
         // Bare source identities are public only as reference-valued writes.
         // In other expressions they can only participate in identity tests.
         need(
-            ({ normalizer_feedback::expect_condition(closed, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:328:13"); true })
-                && heap_operands
-                    .values()
-                    .all(|(actual, allowed)| actual == allowed),
+            ({
+                normalizer_feedback::expect_condition(closed, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:328:13");
+                true
+            }) && heap_operands
+                .values()
+                .all(|(actual, allowed)| actual == allowed),
             "unbound local or external value in settled output",
         )
     };
-    let validate_ids = |expr: &Expr, issued: &BTreeSet<u64>, temporals: Option<&BTreeMap<u64, usize>>| {
-        validate_output_ids(expr, issued, temporals, None, false)
-    };
+    let validate_ids =
+        |expr: &Expr, issued: &BTreeSet<u64>, temporals: Option<&BTreeMap<u64, usize>>| {
+            validate_output_ids(expr, issued, temporals, None, false)
+        };
     let event_identities = result
         .realtime_effects
         .observation_identities()
@@ -342,7 +372,13 @@ pub(super) fn observations(
             _ => (None, false),
         };
         for arg in event.arguments() {
-            validate_output_ids(arg, &issued, None, reference_assignment, nested_reference_write)?;
+            validate_output_ids(
+                arg,
+                &issued,
+                None,
+                reference_assignment,
+                nested_reference_write,
+            )?;
         }
         // Port/state guard text is rendered before registering any receipt.
         // SQL uses its original expression formatter after projecting the SQL item.
@@ -372,7 +408,8 @@ pub(super) fn observations(
                 binding_id,
             } => {
                 use super::realtime_state::Acquisition;
-                let label = acquisition_names.next()
+                let label = acquisition_names
+                    .next()
                     .expect_invariant("finite source names leave an acquisition label available");
                 let mut item = match acquisition {
                     Acquisition::Clock => {
@@ -411,7 +448,11 @@ pub(super) fn observations(
                 if let Some(guard) = condition {
                     item["when"] = json!(guard);
                 }
-                { if !(issued.insert(*binding_id)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:414:17", "duplicate environment acquisition identity"), None, None); } };
+                {
+                    if !(issued.insert(*binding_id)) {
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:414:17", "duplicate environment acquisition identity"), None, None);
+                    }
+                };
                 ctx.bind_acquisition(
                     *binding_id,
                     label.clone(),
@@ -628,14 +669,27 @@ pub(super) fn observations(
     for alternative in alternatives.as_slice() {
         validate_ids(&alternative.guard, &issued, None)?;
         match &alternative.outcome {
-            TerminalOutcome::Throw { class, payload, object } => {
+            TerminalOutcome::Throw {
+                class,
+                payload,
+                object,
+            } => {
                 if impossible_under_required_null(&alternative.guard) {
                     continue;
                 }
-                if object.is_some() && ({ normalizer_feedback::expect_condition(payload.is_none(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:649:40"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:649:58", None, None) }
+                if object.is_some()
+                    && ({
+                        normalizer_feedback::expect_condition(payload.is_none(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:649:40");
+                        false
+                    })
+                {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:649:58", None, None)
+                }
                 if let Some(value) = payload {
                     let valid = if let Some(fields) = project.record_exception(class, entry) {
-                        value.as_array_lit().is_some_and(|values| values.len() == fields.len())
+                        value
+                            .as_array_lit()
+                            .is_some_and(|values| values.len() == fields.len())
                     } else {
                         crate::exception_catalog::native_text_exception_type(class)
                             || (matches!(class.as_str(), "Error" | "TypeError")
@@ -666,14 +720,27 @@ pub(super) fn observations(
                 validate_ids(value, &issued, None)?;
                 if value.as_lit().is_none() {
                     let Some(SymVarOrigin::Parameter { name, .. }) = value.as_sym_var() else {
-                        raise(Unexpected, "a classless throw requires a literal or parameter", None, None);
+                        raise(
+                            Unexpected,
+                            "a classless throw requires a literal or parameter",
+                            None,
+                            None,
+                        );
                     };
-                    normalizer_feedback::expect_condition(entry.parameter_type(name) == Some("unknown"), true, "unobserved condition R363");
+                    normalizer_feedback::expect_condition(
+                        entry.parameter_type(name) == Some("unknown"),
+                        true,
+                        "unobserved condition R363",
+                    );
                 }
-                if let Some((_, _, guard)) = exceptions
-                    .iter_mut()
-                    .find(|(class, payload, _)| { normalizer_feedback::expect_condition((class.is_none()), true, "unobserved condition R364"); payload.as_ref() == Some(value) })
-                {
+                if let Some((_, _, guard)) = exceptions.iter_mut().find(|(class, payload, _)| {
+                    normalizer_feedback::expect_condition(
+                        (class.is_none()),
+                        true,
+                        "unobserved condition R364",
+                    );
+                    payload.as_ref() == Some(value)
+                }) {
                     *guard = math::normalize(b::or(guard.clone(), alternative.guard.clone()));
                 } else {
                     exceptions.push((None, Some(value.clone()), alternative.guard.clone()));
@@ -700,13 +767,12 @@ pub(super) fn observations(
     };
     for (_, _, guard) in &mut exceptions {
         let stable_guard = math::normalize_with(guard.clone(), &public_guards);
-        let stable_guard = if stable_guard.has_case_when()
-            && entry.uses_total_boolean_projection(&stable_guard)
-        {
-            math::normalize_with(stable_guard, entry)
-        } else {
-            stable_guard
-        };
+        let stable_guard =
+            if stable_guard.has_case_when() && entry.uses_total_boolean_projection(&stable_guard) {
+                math::normalize_with(stable_guard, entry)
+            } else {
+                stable_guard
+            };
         *guard = math::normalize::canonical_terminal_guard(stable_guard);
     }
     exceptions.retain(|(_, _, guard)| guard.as_bool() != Some(false));
@@ -768,10 +834,21 @@ pub(super) fn observations(
             }
             if let Some(value) = payload {
                 record["payload"] = json!(ctx.with_business_evaluation_guard(&cond, |ctx| {
-                    if let Some(fields) = name.as_ref().and_then(|class| project.record_exception(class, entry)) {
-                        let values = value.as_array_lit().expect_invariant("checked exception record");
-                        let fields = fields.keys().cloned().zip(values.iter().cloned()).collect::<Vec<_>>();
-                        return crate::formatting::sql::business_value::format_record(&value, &fields, ctx);
+                    if let Some(fields) = name
+                        .as_ref()
+                        .and_then(|class| project.record_exception(class, entry))
+                    {
+                        let values = value
+                            .as_array_lit()
+                            .expect_invariant("checked exception record");
+                        let fields = fields
+                            .keys()
+                            .cloned()
+                            .zip(values.iter().cloned())
+                            .collect::<Vec<_>>();
+                        return crate::formatting::sql::business_value::format_record(
+                            &value, &fields, ctx,
+                        );
                     }
                     crate::format_expr_with_ctx(&value, ctx)
                 }));
@@ -780,7 +857,14 @@ pub(super) fn observations(
                 if let Some(ty) = name
                     .as_ref()
                     .and_then(|name| project.exceptions.get(name))
-                    .filter(|ty| { normalizer_feedback::expect_condition((ty.as_str() != "unit"), true, "unobserved condition R366"); value.as_lit().is_none() })
+                    .filter(|ty| {
+                        normalizer_feedback::expect_condition(
+                            (ty.as_str() != "unit"),
+                            true,
+                            "unobserved condition R366",
+                        );
+                        value.as_lit().is_none()
+                    })
                 {
                     record["payload_type"] = json!(ty);
                 } else if name.is_none() && value.as_lit().is_none() {
@@ -851,7 +935,7 @@ pub(super) fn observations(
         );
         let projected_inputs = (entry.uses_total_boolean_projection(&returned)
             || entry.uses_total_boolean_projection(&normal_domain))
-            .then_some(entry as &dyn math::SortContext);
+        .then_some(entry as &dyn math::SortContext);
         let returned = math::normalize::canonicalize_boolean_case_in_domain(
             returned,
             &normal_domain,

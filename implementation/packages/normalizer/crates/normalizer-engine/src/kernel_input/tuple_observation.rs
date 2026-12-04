@@ -1,7 +1,7 @@
 //! Shape-preserving, nonescaping tuple construction and scoped projection.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_ir::carrier::{
     expression_is_closed, Observation, Plan, ScalarField, Slot, TupleBinding,
 };
@@ -16,7 +16,15 @@ impl Engine<'_> {
         (need(
             expression_is_closed(&observation.body),
             "tuple observation requires a pure scalar body",
-        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:17:1", None, None));
+        ))
+        .unwrap_or_else(|_| {
+            raise(
+                Unexpected,
+                "coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:17:1",
+                None,
+                None,
+            )
+        });
         self.tuple_plan(&observation.tuple, observation, env, path)
     }
 
@@ -29,7 +37,12 @@ impl Engine<'_> {
     ) -> Result<Value> {
         self.budget();
         match plan {
-            Plan::NoResult => { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:30:1", None, None) },
+            Plan::NoResult => raise(
+                Unexpected,
+                "coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:30:1",
+                None,
+                None,
+            ),
             Plan::Bind { name, value, body } => {
                 normalizer_ir::carrier::assert_closed_expression(value);
                 let mut scope = env.clone();
@@ -65,7 +78,8 @@ impl Engine<'_> {
             Plan::Literal { items } => {
                 let mut scope = env.clone();
                 for binding in &observation.observations {
-                    let (name, value) = bind_observation(items, &observation.defaults, binding, env);
+                    let (name, value) =
+                        bind_observation(items, &observation.defaults, binding, env);
                     Self::bind_local(&mut scope, name, value)?;
                 }
                 self.node(&observation.body, &mut scope, path)
@@ -118,18 +132,25 @@ fn bind_observation<'a>(
                 None | Some(Slot::Undefined) => false,
                 Some(Slot::Text { value }) => !value.is_empty(),
                 Some(Slot::Record { .. }) => true,
-                Some(Slot::Number { value }) => return (name, Value::Term(Ty::Bool, number_truth(value))),
+                Some(Slot::Number { value }) => {
+                    return (name, Value::Term(Ty::Bool, number_truth(value)))
+                }
                 Some(Slot::BoundBoolean { name: source }) => {
-                    let value = env.get(source).expect_invariant("a tuple slot retains its acquired Boolean binding");
+                    let value = env
+                        .get(source)
+                        .expect_invariant("a tuple slot retains its acquired Boolean binding");
                     return (name, value.clone());
                 }
             };
             (name, Value::Term(Ty::Bool, b::lit_bool(flag)))
         }
-        TupleBinding::OptionalFlag { name, index, field } => (name, Value::TupleFlag(FieldRead {
-            receiver: slot(*index).cloned().map(std::rc::Rc::new),
-            field: field.clone(),
-        })),
+        TupleBinding::OptionalFlag { name, index, field } => (
+            name,
+            Value::TupleFlag(FieldRead {
+                receiver: slot(*index).cloned().map(std::rc::Rc::new),
+                field: field.clone(),
+            }),
+        ),
         TupleBinding::RestLength { name, from } => {
             let count = items.len().saturating_sub(*from);
             (name, Value::Term(Ty::Integer, b::lit_integer(count)))

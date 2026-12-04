@@ -1,6 +1,6 @@
 //! Filesystem transport for the private typed carrier; no source interpretation.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_engine::kernel_input::{fail, need, Loaded, Project};
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use std::{
     io::{self, Read},
     path::{Path, PathBuf},
@@ -15,7 +15,9 @@ fn local_path(root: &Path, relative: &str) -> Result<PathBuf> {
     // The frontend writes fresh private snapshots and emits relative origins.
     // Keep the independent realpath containment check for filesystem changes.
     if Path::new(relative).is_absolute() {
-        normalizer_feedback::unreachable!("the TypeScript adapter emits only relative source origins");
+        normalizer_feedback::unreachable!(
+            "the TypeScript adapter emits only relative source origins"
+        );
     }
     let p = canonicalize(&root.join(relative))?;
     need(p.starts_with(root), "source escapes project")?;
@@ -33,7 +35,14 @@ fn check_file_size(size: u64) {
 fn read_snapshot(path: &Path) -> io::Result<String> {
     let file = std::fs::File::open(path)?;
     let metadata = file.metadata()?;
-    if !metadata.is_file() { raise(Unexpected, "coverage blind spot: pipeline/src/bin/input/carrier.rs:39:8", None, None) }
+    if !metadata.is_file() {
+        raise(
+            Unexpected,
+            "coverage blind spot: pipeline/src/bin/input/carrier.rs:39:8",
+            None,
+            None,
+        )
+    }
     check_file_size(metadata.len());
     // Check the actual snapshot too; the observed length can change while
     // reading. Never pass a truncated prefix off as the complete source.

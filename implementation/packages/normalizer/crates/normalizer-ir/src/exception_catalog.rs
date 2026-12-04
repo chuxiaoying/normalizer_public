@@ -64,7 +64,9 @@ pub fn builtin_exception_name(name: &str) -> Option<&'static str> {
 pub fn native_text_exception_type(class: &str) -> bool {
     matches!(
         class,
-        RUNTIME_EXCEPTION | "java.lang.IllegalArgumentException" | "java.lang.IllegalStateException"
+        RUNTIME_EXCEPTION
+            | "java.lang.IllegalArgumentException"
+            | "java.lang.IllegalStateException"
     )
 }
 

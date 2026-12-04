@@ -2,9 +2,9 @@
 //! inspected condition and result is a total value in the current scope.
 //! A Boolean result type alone does not establish receipt availability.
 
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::logical_chain::{flatten_and, rebuild_and, rebuild_or};
 use crate::expr::{BinOpKind, Expr, ExprKind, Lit, UnaryOpKind};
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 
 pub(super) fn total_value(expr: &Expr) -> bool {
     total_value_with_context(expr, &crate::DefaultSortContext)
@@ -76,7 +76,12 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
         return expr.clone();
     };
     if let [(guard, selected)] = arms {
-        if is_boolean_expr_in(guard, ctx) && ({ normalizer_feedback::expect_condition(!guard.may_observe_sql_unknown(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:79:46"); true }) {
+        if is_boolean_expr_in(guard, ctx)
+            && ({
+                normalizer_feedback::expect_condition(!guard.may_observe_sql_unknown(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:79:46");
+                true
+            })
+        {
             // Both spellings evaluate the same guard once. Keeping the
             // guard as a subtree also keeps any inner receipt protection.
             match (selected.as_bool(), fallback.as_bool()) {
@@ -88,9 +93,17 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
     }
     if matches!(arms, [(_, selected)] if is_boolean_expr_in(selected, ctx))
         && fallback.as_bool() == Some(false)
-        && ({ normalizer_feedback::expect_condition(!expr.may_observe_sql_unknown(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:91:12"); true })
-        && ({ normalizer_feedback::expect_condition(crate::domains::completion::requires_disjoint_outcomes(expr), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:92:12"); false })
-    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:93:5", None, None) }
+        && ({
+            normalizer_feedback::expect_condition(!expr.may_observe_sql_unknown(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:91:12");
+            true
+        })
+        && ({
+            normalizer_feedback::expect_condition(crate::domains::completion::requires_disjoint_outcomes(expr), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:92:12");
+            false
+        })
+    {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:93:5", None, None)
+    }
     if let Some(reduced) = remove_repeated_guard_facts(arms, fallback) {
         return reduced;
     }
@@ -106,16 +119,28 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
     // candidate, not an expanded expression with removable literal terms.
     if let [(guard, selected)] = arms {
         let candidate = match fallback.as_bool() {
-            Some(true) => Some(crate::builder::or(crate::builder::not(guard.clone()), selected.clone())),
+            Some(true) => Some(crate::builder::or(
+                crate::builder::not(guard.clone()),
+                selected.clone(),
+            )),
             Some(false) => Some(crate::builder::and(guard.clone(), selected.clone())),
             None => None,
         };
         if let Some(candidate) = candidate {
             if crate::canonical_order_compare(&candidate, expr, ctx).is_lt() {
                 return candidate;
-            } else { raise(Unexpected, "coverage blind spot: math/src/normalize/boolean_casewhen.rs:86:16", None, None) }
+            } else {
+                raise(
+                    Unexpected,
+                    "coverage blind spot: math/src/normalize/boolean_casewhen.rs:86:16",
+                    None,
+                    None,
+                )
+            }
         }
-    } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:107:5", None, None) }
+    } else {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:107:5", None, None)
+    }
 
     // 展开为 OR-of-AND：每个 branch 生成一个 AND 项 (path_cond AND value)
     // 其中 path_cond = 前面 branches.cond 全部 NOT 后 AND 当前 cond（若 cond 是 true，省略当前 cond）

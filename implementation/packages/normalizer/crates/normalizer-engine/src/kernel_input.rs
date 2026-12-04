@@ -172,7 +172,8 @@ impl Value {
 
     fn scalar(&self) -> Result<Expr> {
         match self {
-            Self::Term(_, e) | Self::IntegerFloor { value: e, .. }
+            Self::Term(_, e)
+            | Self::IntegerFloor { value: e, .. }
             | Self::DisplayedDecimal { value: e, .. } => Ok(e.clone()),
             Self::TupleFlag(read) => read.evaluate(),
             _ => Err(fail("expected scalar")),
@@ -374,10 +375,22 @@ impl Loaded {
                 .functions
                 .get(check)
                 .ok_or_else(|| fail("missing closed receiver startup check"))?;
-            { if !(({ normalizer_feedback::expect_condition(body.signature.parameters.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:387:17"); true }) && ({ normalizer_feedback::expect_condition(body.signature.returns == Ty::Unit, true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:377:223"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:380:13", "receiver startup checks require a closed unit signature"), None, None); } };
+            {
+                if !(({
+                    normalizer_feedback::expect_condition(body.signature.parameters.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:387:17");
+                    true
+                }) && ({
+                    normalizer_feedback::expect_condition(body.signature.returns == Ty::Unit, true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:377:223");
+                    true
+                })) {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:380:13", "receiver startup checks require a closed unit signature"), None, None);
+                }
+            };
             engine.execute_ir_body(check, body, Vec::new(), b::lit_bool(true))?;
             let continued = engine.realtime_completion.resume_after_normal_return();
-            if math::normalize(continued.continuing_guard()).as_bool() != Some(true) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:392:86", None, None) }
+            if math::normalize(continued.continuing_guard()).as_bool() != Some(true) {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:392:86", None, None)
+            }
             engine.realtime_completion = continued;
         }
         engine.source_objects.startup_complete = true;
@@ -497,7 +510,14 @@ pub fn binding_identifier(s: &str) -> bool {
         .or_else(|| s.strip_prefix("<pattern:"))
         .and_then(|s| s.strip_suffix('>'))
     {
-        return { normalizer_feedback::expect_condition((!id.is_empty()), true, "unobserved condition R302"); id.bytes().all(|b| b.is_ascii_digit()) };
+        return {
+            normalizer_feedback::expect_condition(
+                (!id.is_empty()),
+                true,
+                "unobserved condition R302",
+            );
+            id.bytes().all(|b| b.is_ascii_digit())
+        };
     }
     {
         normalizer_feedback::expect_condition((!s.is_empty()), true, "unobserved condition R304");

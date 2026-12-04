@@ -73,31 +73,47 @@ fn interface_request(
     java_type: &JavaType,
     interface: &simulator_parser::JavaClass,
 ) -> Result<(Ty, RecordSnapshot)> {
-    let members = crate::admission::effective_interface_members(program, [interface])
-        .unwrap_or_default();
-    need(!members.is_empty(), "external request interface needs observable components")?;
+    let members =
+        crate::admission::effective_interface_members(program, [interface]).unwrap_or_default();
+    need(
+        !members.is_empty(),
+        "external request interface needs observable components",
+    )?;
     let mut fields = BTreeMap::new();
     for (_, _, member) in &members {
         let ty = scalar_domain(member.return_type(), program)
             .filter(|_| member.arity() == 0)
-            .ok_or_else(|| fail("external request components require scalar, zero-argument accessors"))?;
+            .ok_or_else(|| {
+                fail("external request components require scalar, zero-argument accessors")
+            })?;
         fields.insert(member.name().to_owned(), ty);
     }
 
     let mut projections = BTreeMap::new();
     for owner in program.classes().iter().filter(|owner| {
-        !owner.is_interface() && crate::admission::implements_specialization(program, owner, java_type)
+        !owner.is_interface()
+            && crate::admission::implements_specialization(program, owner, java_type)
     }) {
-        let names: Option<BTreeMap<_, _>> = members.iter().map(|(_, _, signature)| {
-            let (name, _) = crate::admission::source_record_accessor(owner, signature.name(), 0)?;
-            let field = owner.fields().iter().find(|field| field.name() == name && field.is_final())?;
-            Some((signature.name().to_owned(), field.name().to_owned()))
-        }).collect();
+        let names: Option<BTreeMap<_, _>> = members
+            .iter()
+            .map(|(_, _, signature)| {
+                let (name, _) =
+                    crate::admission::source_record_accessor(owner, signature.name(), 0)?;
+                let field = owner
+                    .fields()
+                    .iter()
+                    .find(|field| field.name() == name && field.is_final())?;
+                Some((signature.name().to_owned(), field.name().to_owned()))
+            })
+            .collect();
         if let Some(names) = names {
             projections.insert(owner.full_name(), names);
         }
     }
-    Ok((Ty::Record(fields.into()), RecordSnapshot::Projected(projections)))
+    Ok((
+        Ty::Record(fields.into()),
+        RecordSnapshot::Projected(projections),
+    ))
 }
 
 pub(super) fn contract(
@@ -119,7 +135,8 @@ pub(super) fn contract(
         } else {
             let ty = domain(source_type, program, None)?;
             if let Ty::Record(_) = ty {
-                let owner = class.expect_invariant("a request record was bound from a source class");
+                let owner =
+                    class.expect_invariant("a request record was bound from a source class");
                 need(
                     owner.fields().iter().all(|field| ({ normalizer_feedback::expect_condition(field.is_static(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs:124:55"); false }) || field.is_final()),
                     "source port arguments must be immutable scalars or immutable records; a mutable object does not declare when its request fields are read",
@@ -128,7 +145,10 @@ pub(super) fn contract(
             }
             ty
         };
-        params.push(Parameter { name: parameter.name.clone(), typ: ty });
+        params.push(Parameter {
+            name: parameter.name.clone(),
+            typ: ty,
+        });
     }
     let origin = Origin {
         path: p.source_path.clone(),

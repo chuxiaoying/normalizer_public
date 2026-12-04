@@ -28,7 +28,13 @@ pub fn concat_acquired(left: Expr, right: Expr) -> Expr {
         (left.as_total_case_when(), right.as_total_case_when())
     {
         let paired = left_arms.iter().zip(right_arms);
-        if ({ normalizer_feedback::expect_condition(left_arms.len() == right_arms.len(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:31:12"); true }) && ({ normalizer_feedback::expect_condition(paired.clone().all(|(a, z)| a.0 == z.0), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:31:51"); true }) {
+        if ({
+            normalizer_feedback::expect_condition(left_arms.len() == right_arms.len(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:31:12");
+            true
+        }) && ({
+            normalizer_feedback::expect_condition(paired.clone().all(|(a, z)| a.0 == z.0), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:31:51");
+            true
+        }) {
             let arms = paired
                 .map(|((guard, a), (_, z))| (guard.clone(), concat_acquired(a.clone(), z.clone())))
                 .collect();
@@ -57,7 +63,9 @@ fn concat_literal_choice(literal: &Expr, choice: &Expr, prepend: bool) -> Option
         }
     };
     Some(b::case_when(
-        arms.iter().map(|(guard, value)| (guard.clone(), join(value))).collect(),
+        arms.iter()
+            .map(|(guard, value)| (guard.clone(), join(value)))
+            .collect(),
         join(fallback),
     ))
 }
@@ -67,7 +75,9 @@ static INTEGER_TEXT: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::
 /// Decimal text of an acquired integer. A symbolic conversion is internal
 /// until it reduces to text expressions supported by the publication contract.
 pub fn from_integer(value: Expr) -> Expr {
-    if let Some((arms, fallback)) = value.as_total_case_when() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:70:64", None, None) }
+    if let Some((arms, fallback)) = value.as_total_case_when() {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:70:64", None, None)
+    }
     let key = *INTEGER_TEXT.get_or_init(|| {
         crate::register_func(
             "normalized.text.integer_decimal",
@@ -80,7 +90,9 @@ pub fn from_integer(value: Expr) -> Expr {
 }
 
 pub fn is_integer_text(value: &Expr) -> bool {
-    value.as_call().is_some_and(|(key, _)| INTEGER_TEXT.get() == Some(&key))
+    value
+        .as_call()
+        .is_some_and(|(key, _)| INTEGER_TEXT.get() == Some(&key))
 }
 
 static DECIMAL_TEXT: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
@@ -107,14 +119,18 @@ pub fn from_decimal(value: Expr) -> Expr {
 }
 
 pub fn is_decimal_text(value: &Expr) -> bool {
-    value.as_call().is_some_and(|(key, _)| DECIMAL_TEXT.get() == Some(&key))
+    value
+        .as_call()
+        .is_some_and(|(key, _)| DECIMAL_TEXT.get() == Some(&key))
 }
 
 pub(crate) fn fold_decimal_text(key: crate::FuncKey, args: &[Expr]) -> Option<Expr> {
     if DECIMAL_TEXT.get() != Some(&key) {
         return None;
     }
-    let [value] = args else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:127:29", None, None) };
+    let [value] = args else {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:127:29", None, None)
+    };
     super::decimal::text_literal(value).map(b::lit_str)
 }
 
@@ -179,7 +195,10 @@ pub fn utf16_length(value: Expr, path: &Expr) -> Expr {
             }),
         )
     });
-    crate::normalize(b::call(key, vec![known_text(&value, path).unwrap_or(value)]))
+    crate::normalize(b::call(
+        key,
+        vec![known_text(&value, path).unwrap_or(value)],
+    ))
 }
 
 pub(crate) fn compare_length_with_zero(op: BinOpKind, left: &Expr, right: &Expr) -> Option<Expr> {
@@ -194,9 +213,10 @@ pub(crate) fn compare_length_with_zero(op: BinOpKind, left: &Expr, right: &Expr)
     } else {
         return None;
     };
-    let (key, [text]) = length.as_call()? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:209:48", None, None) };
-    (UTF16_LENGTH.get() == Some(&key))
-        .then(|| b::binop_public(op, text.clone(), b::lit_str("")))
+    let (key, [text]) = length.as_call()? else {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:209:48", None, None)
+    };
+    (UTF16_LENGTH.get() == Some(&key)).then(|| b::binop_public(op, text.clone(), b::lit_str("")))
 }
 
 static DEFAULT_IF_BLANK: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();

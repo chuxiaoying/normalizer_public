@@ -16,7 +16,9 @@ impl StaticConstants {
     ) {
         if !declarations.is_empty() || !assignments.is_empty() {
             let declarations = declarations.into_keys().map(|name| (name, None));
-            let assignments = assignments.into_iter().map(|(name, value)| (name, Some(value)));
+            let assignments = assignments
+                .into_iter()
+                .map(|(name, value)| (name, Some(value)));
             let initializers = declarations
                 .chain(assignments)
                 .map(|(name, value)| (name.to_owned(), value.cloned()));
@@ -125,10 +127,18 @@ pub(super) fn prove_startup<'a>(
     program: &JavaProgram,
     class: &'a JavaClass,
 ) -> Option<BTreeMap<&'a str, &'a E>> {
-    if ({ normalizer_feedback::expect_condition(class.enum_members().is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:123:8"); false })
-        || ({ normalizer_feedback::expect_condition(!class.interfaces().is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:124:12"); false })
-        || ({ normalizer_feedback::expect_condition(!super::entry_binding::inert_superclass_startup(program, class), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:125:12"); false })
-    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:126:5", None, None) }
+    if ({
+        normalizer_feedback::expect_condition(class.enum_members().is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:123:8");
+        false
+    }) || ({
+        normalizer_feedback::expect_condition(!class.interfaces().is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:124:12");
+        false
+    }) || ({
+        normalizer_feedback::expect_condition(!super::entry_binding::inert_superclass_startup(program, class), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:125:12");
+        false
+    }) {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:126:5", None, None)
+    }
     let mut assignments = BTreeMap::new();
     let no_reads = BTreeMap::new();
     for (_, block) in class.static_initializers() {
@@ -138,13 +148,17 @@ pub(super) fn prove_startup<'a>(
                 value,
                 is_compound: false,
             } = statement
-            else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:138:18", None, None) };
+            else {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:138:18", None, None)
+            };
             let field = class
                 .fields()
                 .iter()
                 .find(|field| ({ normalizer_feedback::expect_condition(field.name() == name, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:144:31"); true }) && !field.has_initializer())?;
             prove(field, Some(value), &no_reads)?;
-            if assignments.insert(field.name(), value).is_some() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:146:66", None, None) }
+            if assignments.insert(field.name(), value).is_some() {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:146:66", None, None)
+            }
         }
     }
     Some(assignments)

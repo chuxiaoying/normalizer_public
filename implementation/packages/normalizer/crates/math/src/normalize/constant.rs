@@ -1,8 +1,8 @@
 //! 常量折叠规则。
 
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::builder;
 use crate::expr::{BinOpKind, Expr, ExprKind, IntegerRingOperator, Lit, UnaryOpKind};
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 
 /// 常量折叠和已认证 Vector 的自然域边界事实。
 pub(crate) fn fold(expr: &Expr) -> Expr {
@@ -70,11 +70,14 @@ fn fold_binop(op: BinOpKind, a: &Lit, b: &Lit) -> Option<Expr> {
     }
     let text_pair = a.is_text() && b.is_text();
     match (op, a, b) {
-        (Add, _, _) => { normalizer_feedback::expect_condition((text_pair), true, "unobserved condition R223"); {
-            let mut joined = a.text_units()?;
-            joined.extend(b.text_units()?);
-            Some(builder::lit(Lit::from_text_units(joined)))
-        } },
+        (Add, _, _) => {
+            normalizer_feedback::expect_condition((text_pair), true, "unobserved condition R223");
+            {
+                let mut joined = a.text_units()?;
+                joined.extend(b.text_units()?);
+                Some(builder::lit(Lit::from_text_units(joined)))
+            }
+        }
         (Eq | Ne, _, _)
             if text_pair || matches!((a, b), (Null, _) | (_, Null) | (Bool(_), Bool(_))) =>
         {
@@ -83,7 +86,12 @@ fn fold_binop(op: BinOpKind, a: &Lit, b: &Lit) -> Option<Expr> {
         (And, Bool(x), Bool(y)) => Some(builder::lit_bool(*x && *y)),
         (Or, Bool(x), Bool(y)) => Some(builder::lit_bool(*x || *y)),
 
-        _ => { raise(Unexpected, "coverage blind spot: math/src/normalize/constant.rs:84:1", None, None) },
+        _ => raise(
+            Unexpected,
+            "coverage blind spot: math/src/normalize/constant.rs:84:1",
+            None,
+            None,
+        ),
     }
 }
 

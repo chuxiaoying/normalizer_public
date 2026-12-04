@@ -2,7 +2,9 @@
 //! proves decreasing distance from a boundary; the base cases describe the first
 //! period before the same increment is added on every later step.
 use super::fixed_for::literal;
-use simulator_parser::{JavaBinOp as B, JavaExpr as E, JavaMethod, JavaStatement as S, JavaType, JavaUnaryOp as U};
+use simulator_parser::{
+    JavaBinOp as B, JavaExpr as E, JavaMethod, JavaStatement as S, JavaType, JavaUnaryOp as U,
+};
 
 pub(crate) enum BasePrice<'a> {
     Literal(i128),
@@ -35,14 +37,29 @@ fn integral(ty: &JavaType) -> bool {
 // guard nor any base price is evaluated by the front end.
 fn formal_offset(expr: &E, name: &str) -> Option<i128> {
     match expr {
-        E::Ident(formal) if ({ normalizer_feedback::expect_condition(formal == name, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:38:29"); true }) => Some(0),
-        E::BinOp { op: B::Add, left, right } => {
-            if let Some(offset) = literal(left) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:40:49", None, None) }
+        E::Ident(formal)
+            if ({
+                normalizer_feedback::expect_condition(formal == name, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:38:29");
+                true
+            }) =>
+        {
+            Some(0)
+        }
+        E::BinOp {
+            op: B::Add,
+            left,
+            right,
+        } => {
+            if let Some(offset) = literal(left) {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:40:49", None, None)
+            }
             formal_offset(left, name)?.checked_add(literal(right)?)
         }
-        E::BinOp { op: B::Sub, left, right } => {
-            formal_offset(left, name)?.checked_sub(literal(right)?)
-        }
+        E::BinOp {
+            op: B::Sub,
+            left,
+            right,
+        } => formal_offset(left, name)?.checked_sub(literal(right)?),
         _ => None,
     }
 }
@@ -79,16 +96,36 @@ fn pure_integer(expr: &E, bindings: &[&str]) -> bool {
 
 fn point_price<'a>(body: &'a [S], formal: &str) -> Option<BasePrice<'a>> {
     let (result, bindings) = body.split_last()?;
-    let S::Return(Some(result)) = result else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:84:47", None, None) };
+    let S::Return(Some(result)) = result else {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:84:47", None, None)
+    };
     if bindings.is_empty() {
         if let Some(value) = literal(result) {
             return Some(BasePrice::Literal(value));
-        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:84:9", None, None) }
+        } else {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:84:9", None, None)
+        }
     }
     let mut available = vec![formal];
     for binding in bindings {
-        let S::VarDecl { java_type, name, initializer: Some(initializer), .. } = binding else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:94:95", None, None) };
-        if ({ normalizer_feedback::expect_condition(!integral(java_type), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:97:12"); false }) || ({ normalizer_feedback::expect_condition(!pure_integer(initializer, &available), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:97:36"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:97:75", None, None) }
+        let S::VarDecl {
+            java_type,
+            name,
+            initializer: Some(initializer),
+            ..
+        } = binding
+        else {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:94:95", None, None)
+        };
+        if ({
+            normalizer_feedback::expect_condition(!integral(java_type), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:97:12");
+            false
+        }) || ({
+            normalizer_feedback::expect_condition(!pure_integer(initializer, &available), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:97:36");
+            false
+        }) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:97:75", None, None)
+        }
         available.push(name);
     }
     pure_integer(result, &available).then_some(BasePrice::Body(body))
@@ -117,7 +154,10 @@ pub(crate) fn prove(method: &JavaMethod) -> Option<Recurrence<'_>> {
             }
         }
         if matches!(op, B::Eq | B::Ge) {
-            return Some((*op == B::Ge, literal(left)?.checked_sub(formal_offset(right, name)?)?));
+            return Some((
+                *op == B::Ge,
+                literal(left)?.checked_sub(formal_offset(right, name)?)?,
+            ));
         }
         None
     };
@@ -157,9 +197,13 @@ pub(crate) fn prove(method: &JavaMethod) -> Option<Recurrence<'_>> {
     if callee != method.name() {
         return None;
     }
-    let [argument] = args.as_slice() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:168:43", None, None) };
+    let [argument] = args.as_slice() else {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:168:43", None, None)
+    };
     let increment = literal(increment_expr)?;
-    if explicit.is_empty() && constant_argument(argument, name).is_some_and(|value| value <= boundary) {
+    if explicit.is_empty()
+        && constant_argument(argument, name).is_some_and(|value| value <= boundary)
+    {
         return Some(Recurrence::OneStep {
             stop: first,
             base: base_expr,
@@ -190,12 +234,24 @@ pub(crate) fn prove(method: &JavaMethod) -> Option<Recurrence<'_>> {
             then_block,
             else_block: None,
         } = statement
-        else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:203:14", None, None) };
+        else {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:203:14", None, None)
+        };
         let (upper, point) = base_guard(cond)?;
         // Earlier returns have consumed the whole lower half-line. An upper
         // guard selects a single additional point only if no lower gap remains.
         let value = point_price(then_block, name)?;
-        if ({ normalizer_feedback::expect_condition(point > boundary + step, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:210:12"); false }) || (upper && ({ normalizer_feedback::expect_condition(point > next_point, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:210:49"); false })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:210:69", None, None) }
+        if ({
+            normalizer_feedback::expect_condition(point > boundary + step, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:210:12");
+            false
+        }) || (upper
+            && ({
+                normalizer_feedback::expect_condition(point > next_point, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:210:49");
+                false
+            }))
+        {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:210:69", None, None)
+        }
         if point > boundary {
             covered.entry(point).or_insert(value);
             while covered.contains_key(&next_point) {
@@ -207,10 +263,10 @@ pub(crate) fn prove(method: &JavaMethod) -> Option<Recurrence<'_>> {
     // An explicit return there can override that default like any other point.
     let uniform = increment % step == 0
         && next_point >= boundary + step
-        && covered
-            .iter()
-            .all(|(&point, value)| matches!(value, BasePrice::Literal(value)
-                if *value - base == (point - boundary) * (increment / step)));
+        && covered.iter().all(|(&point, value)| {
+            matches!(value, BasePrice::Literal(value)
+                if *value - base == (point - boundary) * (increment / step))
+        });
     let positive_bases = (!uniform).then(|| {
         covered
             .into_iter()

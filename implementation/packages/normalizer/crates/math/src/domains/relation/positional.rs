@@ -196,7 +196,11 @@ pub fn interval_sum(lower: Expr, upper: Expr) -> Expr {
     // Removing the leading zero contribution leaves the same sum even
     // when it was the only element. Both spellings then use the same
     // test for a nonempty interval of contributing integers.
-    let lower = if lower.as_lit().and_then(Lit::as_integer).is_some_and(|value| value == 0.into()) {
+    let lower = if lower
+        .as_lit()
+        .and_then(Lit::as_integer)
+        .is_some_and(|value| value == 0.into())
+    {
         b::lit_int(1)
     } else {
         lower

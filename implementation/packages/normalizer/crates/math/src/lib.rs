@@ -24,8 +24,8 @@ pub mod symvar;
 
 pub use canonical_order::{
     canonical_let_plan, canonical_order_compare, canonical_order_key,
-    canonical_order_ordered_comparison, let_eager_children, order_let_arithmetic,
-    named_parameter_key, wrap_choices, CanonicalKey, ChoiceOperands, ValuePlan,
+    canonical_order_ordered_comparison, let_eager_children, named_parameter_key,
+    order_let_arithmetic, wrap_choices, CanonicalKey, ChoiceOperands, ValuePlan,
 };
 pub use domains::primitive::registry::{func_name, FuncKey};
 pub(crate) use domains::primitive::registry::{register_func, FuncSemantics};

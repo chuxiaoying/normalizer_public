@@ -1,6 +1,5 @@
 //! CF-02: structural keys for already bound IR. Constructing a key does not
 //! prove equivalence or normalize a child. Callers prove movement separately.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::domains::{
     decimal,
     primitive::registry,
@@ -10,6 +9,7 @@ use crate::expr::{BinOpKind, Expr, ExprKind, RelationAggregateKind, UnaryOpKind}
 use crate::sort_context::{HeapBindingIdentity, ObservationIdentity, SortContext};
 use crate::symvar::SymVarOrigin;
 use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use num_bigint::{BigInt, BigUint, Sign};
 use std::{cell::RefCell, cmp::Ordering, collections::HashMap, rc::Rc};
 
@@ -98,7 +98,13 @@ impl CanonicalKey {
             Some("bool" | "boolean") => OperandKind::Boolean,
             Some("reference" | "opaque_reference") => OperandKind::Reference,
             Some("null") => OperandKind::Null,
-            None if ({ normalizer_feedback::expect_condition(self.operation == Operation::Not, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:101:21"); false }) => OperandKind::Boolean,
+            None if ({
+                normalizer_feedback::expect_condition(self.operation == Operation::Not, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:101:21");
+                false
+            }) =>
+            {
+                OperandKind::Boolean
+            }
             None if self.class == Class::Construct && self.operation == named("case") => {
                 // Infer only the common type of CASE results, never from a
                 // guard or from a path proof. Individual slots already have keys.
@@ -264,15 +270,11 @@ fn external_identity(ctx: &dyn SortContext, binding_id: u64, parts: &[String]) -
             root.extend(parts.iter().cloned());
             Identity::EntrySnapshot(root)
         }
-        ObservationIdentity::Receipt(slot) => {
-            Identity::Receipt(slot, parts.to_vec())
-        }
+        ObservationIdentity::Receipt(slot) => Identity::Receipt(slot, parts.to_vec()),
         ObservationIdentity::RuntimeObservation(slot) => {
             Identity::RuntimeObservation(slot, parts.to_vec())
         }
-        ObservationIdentity::Internal(id) => {
-            Identity::InternalExternal(id, parts.to_vec())
-        }
+        ObservationIdentity::Internal(id) => Identity::InternalExternal(id, parts.to_vec()),
     }
 }
 
@@ -569,7 +571,9 @@ impl Keys<'_> {
                         vec![if crate::domains::composite::is_decimal_field(expression) {
                             crate::domains::decimal::VALUE_TAG.into()
                         } else {
-                            ty.as_ref().map_or("unknown", crate::Primitive::algebra_name).into()
+                            ty.as_ref()
+                                .map_or("unknown", crate::Primitive::algebra_name)
+                                .into()
                         }],
                         vec![],
                         vec![Payload::Text(field.into())],
@@ -611,8 +615,22 @@ impl Keys<'_> {
                                     0,
                                 );
                             }
-                        } else { raise(Unexpected, "coverage blind spot: math/src/canonical_order.rs:595:28", None, None) }
-                    } else { raise(Unexpected, "coverage blind spot: math/src/canonical_order.rs:589:28", None, None) }
+                        } else {
+                            raise(
+                                Unexpected,
+                                "coverage blind spot: math/src/canonical_order.rs:595:28",
+                                None,
+                                None,
+                            )
+                        }
+                    } else {
+                        raise(
+                            Unexpected,
+                            "coverage blind spot: math/src/canonical_order.rs:589:28",
+                            None,
+                            None,
+                        )
+                    }
                 }
                 let ty = result
                     .map(|result| result.algebra_name().into())
@@ -665,11 +683,16 @@ impl Keys<'_> {
                     );
                 }
                 let class = if crate::domains::composite::vector_length_input(expression).is_some()
-                    || ({ normalizer_feedback::expect_condition(crate::domains::composite::vector_index_operands(expression).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:668:24"); false })
-                {
+                    || ({
+                        normalizer_feedback::expect_condition(crate::domains::composite::vector_index_operands(expression).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:668:24");
+                        false
+                    }) {
                     Class::Read
                 } else if crate::domains::composite::ordered_text_map_entries(expression).is_some()
-                    || ({ normalizer_feedback::expect_condition(crate::domains::composite::vector_concat_operands(expression).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:672:24"); false })
+                    || ({
+                        normalizer_feedback::expect_condition(crate::domains::composite::vector_concat_operands(expression).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:672:24");
+                        false
+                    })
                 {
                     Class::Construct
                 } else {
@@ -786,7 +809,12 @@ impl Keys<'_> {
                     1,
                 )
             }
-            Relation(relation) => { raise(Unexpected, "coverage blind spot: math/src/canonical_order.rs:787:1", None, None) },
+            Relation(relation) => raise(
+                Unexpected,
+                "coverage blind spot: math/src/canonical_order.rs:787:1",
+                None,
+                None,
+            ),
             RelationAggregate {
                 kind,
                 relation,
@@ -828,7 +856,12 @@ impl Keys<'_> {
 
     fn relation(&mut self, relation: &RelationExpr) -> Rc<CanonicalKey> {
         let (operation, payload, children) = match relation {
-            RelationExpr::Empty => { raise(Unexpected, "coverage blind spot: math/src/canonical_order.rs:817:1", None, None) },
+            RelationExpr::Empty => raise(
+                Unexpected,
+                "coverage blind spot: math/src/canonical_order.rs:817:1",
+                None,
+                None,
+            ),
             RelationExpr::Base { name, origin, .. } => {
                 // The source is a bound input. Local row aliases are introduced
                 // by the relation and do not participate in its source identity.
@@ -836,8 +869,17 @@ impl Keys<'_> {
                 ("base", vec![], vec![Some(source)])
             }
             RelationExpr::Vector { value, alias } => {
-                if { let condition = alias == "ordered"; if condition { normalizer_feedback::expect_condition((crate::domains::relation::order_value_components(value).is_some()), true, "unobserved condition R148"); } condition }
-                {
+                if {
+                    let condition = alias == "ordered";
+                    if condition {
+                        normalizer_feedback::expect_condition(
+                            (crate::domains::relation::order_value_components(value).is_some()),
+                            true,
+                            "unobserved condition R148",
+                        );
+                    }
+                    condition
+                } {
                     // The constructor wraps ORDER BY only to carry it in
                     // RelationExpr. This adapter is not another operation.
                     return self.expr(value);
@@ -953,9 +995,9 @@ pub fn canonical_order_key(expr: &Expr, ctx: &dyn SortContext) -> Rc<CanonicalKe
     };
     if {
         let condition = expr.has_heap_ref()
-        || ctx.temporal_aliases().is_some()
-        || ctx.observation_identities().is_some()
-        || ctx.has_case_arm_keys();
+            || ctx.temporal_aliases().is_some()
+            || ctx.observation_identities().is_some()
+            || ctx.has_case_arm_keys();
         if !condition {
             normalizer_feedback::expect_condition(
                 (ctx.choice_slots().is_some()),
@@ -1111,7 +1153,9 @@ fn value_key_with_lets(
         );
     }
     let ordered = order_let_arithmetic(expression, bindings, ctx);
-    let ordered_key = ordered.as_ref().map(|value| canonical_order_key(value, ctx));
+    let ordered_key = ordered
+        .as_ref()
+        .map(|value| canonical_order_key(value, ctx));
     let expression = ordered.as_ref().unwrap_or(expression);
     let inline = ordered_key.as_ref().unwrap_or(inline);
     let children = let_eager_children(expression);
@@ -1143,12 +1187,23 @@ pub fn order_let_arithmetic(
     let (op @ (BinOpKind::Add | BinOpKind::Mul), ..) = expression.as_binop()? else {
         return None;
     };
-    if bindings.is_empty() || ({ normalizer_feedback::expect_condition(!crate::normalize::exact_acquired_arithmetic(expression, ctx), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:1146:31"); false }) {
+    if bindings.is_empty()
+        || ({
+            normalizer_feedback::expect_condition(!crate::normalize::exact_acquired_arithmetic(expression, ctx), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:1146:31");
+            false
+        })
+    {
         return None;
     }
     fn collect<'a>(value: &'a Expr, op: BinOpKind, bindings: &[Expr], terms: &mut Vec<&'a Expr>) {
         match value.as_binop() {
-            Some((inner, left, right)) if inner == op && ({ normalizer_feedback::expect_condition(!bindings.contains(value), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:1151:58"); true }) => {
+            Some((inner, left, right))
+                if inner == op
+                    && ({
+                        normalizer_feedback::expect_condition(!bindings.contains(value), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:1151:58");
+                        true
+                    }) =>
+            {
                 collect(left, op, bindings, terms);
                 collect(right, op, bindings, terms);
             }

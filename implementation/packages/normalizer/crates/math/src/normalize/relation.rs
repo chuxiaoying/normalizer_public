@@ -4,10 +4,10 @@
 //! relation aggregate queries that are already represented as `ExprKind` nodes;
 //! it must not introduce parallel Bool/Count expression systems.
 
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::builder;
 use crate::domains::relation::RelationExpr;
 use crate::expr::{Expr, RelationAggregateKind};
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use std::time::Instant;
 
 /// Admit only a bare Count with an exact integer bound. Both source
@@ -28,12 +28,21 @@ pub(super) fn relation_count_bound(
 
 pub(super) fn sum_comparison(
     expr: &Expr,
-) -> Option<(crate::expr::Comparison, &RelationExpr, &Expr, crate::Integer)> {
+) -> Option<(
+    crate::expr::Comparison,
+    &RelationExpr,
+    &Expr,
+    crate::Integer,
+)> {
     let (op, left, right) = expr.as_binop()?;
     let (op, subject, bound) = super::constraint::align_comparison_literal(
-        op.comparison()?, left, right, super::constraint::integer_literal,
+        op.comparison()?,
+        left,
+        right,
+        super::constraint::integer_literal,
     )?;
-    let (RelationAggregateKind::Sum, rows, Some(term), None) = subject.as_relation_aggregate()? else {
+    let (RelationAggregateKind::Sum, rows, Some(term), None) = subject.as_relation_aggregate()?
+    else {
         return None;
     };
     Some((op, rows, term, bound))
@@ -129,12 +138,17 @@ fn rewrite_full_projected_sum(expr: &Expr) -> Option<Expr> {
     });
     let position = position?;
     if index != &position
-        && ({ normalizer_feedback::expect_condition(index
+        && ({
+            normalizer_feedback::expect_condition(index
             != &crate::normalize(builder::sub(
                 builder::sub(length.clone(), builder::lit_int(1)),
                 position,
-            )), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/relation.rs:132:12"); false })
-    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/relation.rs:137:5", None, None) }
+            )), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/relation.rs:132:12");
+            false
+        })
+    {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/relation.rs:137:5", None, None)
+    }
 
     fn rebind(predicate: &Expr, index_read: &Expr, row_read: &Expr) -> Option<Expr> {
         if predicate == index_read {
@@ -243,14 +257,27 @@ fn relation_profile_size(relation: &RelationExpr) -> usize {
         RelationExpr::Empty | RelationExpr::Base { .. } | RelationExpr::RecordProjection { .. } => {
             1
         }
-        RelationExpr::Vector { value, .. } => { raise(Unexpected, "coverage blind spot: math/src/normalize/relation.rs:205:1", None, None) },
-        RelationExpr::Project { value, input, .. } => raise(Unexpected, "coverage blind spot: math/src/normalize/relation.rs:210:1", None, None),
-RelationExpr::Select {
+        RelationExpr::Vector { value, .. } => raise(
+            Unexpected,
+            "coverage blind spot: math/src/normalize/relation.rs:205:1",
+            None,
+            None,
+        ),
+        RelationExpr::Project { value, input, .. } => raise(
+            Unexpected,
+            "coverage blind spot: math/src/normalize/relation.rs:210:1",
+            None,
+            None,
+        ),
+        RelationExpr::Select {
             predicate: value,
             input,
-        } => {
-            raise(Unexpected, "coverage blind spot: math/src/normalize/relation.rs:211:1", None, None)
-        }
+        } => raise(
+            Unexpected,
+            "coverage blind spot: math/src/normalize/relation.rs:211:1",
+            None,
+            None,
+        ),
         RelationExpr::Distinct(input) => 1 + relation_profile_size(input),
         RelationExpr::ProjectedUnion(columns) => 1 + columns.iter().len(),
         RelationExpr::Grouped(group) => 1 + group.columns().count(),

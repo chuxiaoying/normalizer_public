@@ -1,10 +1,13 @@
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_ir::carrier::{RecordSnapshot, RecurrenceBase, SignedShift, WordWidth};
 
 fn literal_word_operand(value: Value) -> Result<i128> {
-    value.scalar()?.as_lit().and_then(|lit| lit.as_integer())
+    value
+        .scalar()?
+        .as_lit()
+        .and_then(|lit| lit.as_integer())
         .and_then(|integer| i128::try_from(integer).ok())
         .ok_or_else(|| fail("word operation requires an acquired integer literal"))
 }
@@ -20,7 +23,12 @@ fn intrinsically_present_text(value: &Expr) -> bool {
     if let Some(literal) = value.as_lit() {
         return literal.is_text();
     }
-    if math::domains::text::is_integer_text(value) || ({ normalizer_feedback::expect_condition(math::domains::text::is_decimal_text(value), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:23:55"); false }) {
+    if math::domains::text::is_integer_text(value)
+        || ({
+            normalizer_feedback::expect_condition(math::domains::text::is_decimal_text(value), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:23:55");
+            false
+        })
+    {
         return true;
     }
     if matches!(
@@ -86,7 +94,10 @@ fn periodic_price(
             prices.insert(residue, value);
         }
     }
-    Ok((b::add(charge, b::case_when(adjustments, base.clone())), prices))
+    Ok((
+        b::add(charge, b::case_when(adjustments, base.clone())),
+        prices,
+    ))
 }
 
 /// On d > 0, write d = step*q + r. An integral slope charges slope*d
@@ -102,9 +113,18 @@ fn flat_periodic_price(
 ) -> Option<Expr> {
     let slope = increment / step;
     if distance.as_lit().is_some()
-        || ({ normalizer_feedback::expect_condition(slope == 0, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:105:12"); false })
-        || ({ normalizer_feedback::expect_condition(increment % step != 0, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:106:12"); false })
-        || ({ normalizer_feedback::expect_condition(Expr::any_may_observe_sql_unknown([distance, positive]), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:107:12"); false })
+        || ({
+            normalizer_feedback::expect_condition(slope == 0, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:105:12");
+            false
+        })
+        || ({
+            normalizer_feedback::expect_condition(increment % step != 0, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:106:12");
+            false
+        })
+        || ({
+            normalizer_feedback::expect_condition(Expr::any_may_observe_sql_unknown([distance, positive]), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:107:12");
+            false
+        })
     {
         return None;
     }
@@ -112,14 +132,20 @@ fn flat_periodic_price(
     // they already require more arms than the round-count representation,
     // additional explicit prices cannot make enumerating them profitable.
     let explicit = prices.len() as i128;
-    if step - explicit > explicit + 2 { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:115:39", None, None) }
+    if step - explicit > explicit + 2 {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:115:39", None, None)
+    }
 
     let base = lower.as_lit()?.as_integer()?;
     let mut groups = BTreeMap::<_, Vec<i128>>::new();
     for residue in 0..step {
         let offset = match prices.get(&residue) {
             Some(price) => {
-                let first = if residue == 0 { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:124:45", None, None) } else { residue };
+                let first = if residue == 0 {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:124:45", None, None)
+                } else {
+                    residue
+                };
                 price.as_lit()?.as_integer()? - slope * first
             }
             None => &base + slope * ((step - residue) % step),
@@ -128,7 +154,8 @@ fn flat_periodic_price(
     }
 
     let remainder = math::domains::integer_quotient::remainder_on_nonzero_path(
-        distance.clone(), b::lit_integer(step),
+        distance.clone(),
+        b::lit_integer(step),
     );
     let linear = b::mul(b::lit_integer(slope), distance.clone());
     let mut alternatives: Vec<_> = groups
@@ -319,7 +346,14 @@ fn specialize_effect_guard(value: &Expr, domain: &Expr, depth: usize) -> Expr {
         if b::path_implies(domain, condition) {
             return specialize_effect_guard(yes, domain, depth - 1);
         }
-        if b::path_implies(domain, &b::not(condition.clone())) { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:144:12", None, None) }
+        if b::path_implies(domain, &b::not(condition.clone())) {
+            raise(
+                Unexpected,
+                "coverage blind spot: normalizer-engine/src/kernel_execution.rs:144:12",
+                None,
+                None,
+            )
+        }
         let yes_path = b::and(domain.clone(), condition.clone());
         let no_path = b::and(domain.clone(), b::not(condition.clone()));
         let yes = specialize_effect_guard(yes, &yes_path, depth - 1);
@@ -360,7 +394,9 @@ fn project_port_argument(value: Expr, domain: &Expr) -> Expr {
     };
     if Expr::any_may_observe_sql_unknown(
         std::iter::once(domain).chain(arms.iter().map(|(test, _)| test)),
-    ) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:365:7", None, None) }
+    ) {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:365:7", None, None)
+    }
     let mut remaining = domain.clone();
     let mut reachable = Vec::new();
     for (test, result) in arms {
@@ -370,10 +406,17 @@ fn project_port_argument(value: Expr, domain: &Expr) -> Expr {
         }
         if specialized.as_bool() == Some(true) {
             let result = project_port_argument(result.clone(), &remaining);
-            return if reachable.is_empty() { result } else { b::case_when(reachable, result) };
+            return if reachable.is_empty() {
+                result
+            } else {
+                b::case_when(reachable, result)
+            };
         }
         let (selected, later) = b::first_match_domains(remaining, &specialized);
-        reachable.push((specialized, project_port_argument(result.clone(), &selected)));
+        reachable.push((
+            specialized,
+            project_port_argument(result.clone(), &selected),
+        ));
         remaining = later;
     }
     // A partial CASE may become total in the action domain. If the proof
@@ -582,7 +625,10 @@ impl<'a> Engine<'a> {
             self.throw_source_on_path(failed_path, retry_exception);
         }
         let first_use = self.node_live_path(b::and(path.clone(), b::not(state.started.clone())));
-        if { normalizer_feedback::expect_condition(first_use.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:589:12"); true } {
+        if {
+            normalizer_feedback::expect_condition(first_use.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:589:12");
+            true
+        } {
             // Mark the first use before running it so a path cannot start the
             // initializer again from within its own call.
             self.initializations.insert(
@@ -594,7 +640,11 @@ impl<'a> Engine<'a> {
             );
             let before = self.realtime_throws.len();
             if let Some((result, _)) = self.node_operand(initializer, env, first_use)? {
-                { if !(result.ty() == Ty::Unit) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:597:17", "initialization must have no result value"), None, None); } };
+                {
+                    if !(result.ty() == Ty::Unit) {
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:597:17", "initialization must have no result value"), None, None);
+                    }
+                };
             }
             if let Some(guard) = self.realtime_throws[before..].iter().cloned().reduce(b::or) {
                 let state = self
@@ -700,7 +750,9 @@ impl<'a> Engine<'a> {
         }
 
         fn native_scalar(value: &Expr) -> Option<(Option<Primitive>, &Expr)> {
-            if value.is_null() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:710:32", None, None) }
+            if value.is_null() {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:710:32", None, None)
+            }
             if let Some(text) = widened_text_content(value) {
                 return Some((Some(Primitive::String), text));
             }
@@ -731,12 +783,14 @@ impl<'a> Engine<'a> {
         nominal: &str,
         fields: &BTreeMap<String, AdmittedConstant>,
     ) -> Result<i64> {
-        { if !(fields
+        {
+            if !(fields
                 .values()
                 .all(|constant| {
                     matches!(constant.ty, Ty::Integer | Ty::Decimal | Ty::Bool | Ty::Text | Ty::Ref)
                         || (({ normalizer_feedback::expect_condition(constant.ty == Ty::UnknownInput, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:754:29"); true }) && constant.value.is_null())
-                })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:737:9", "local object layout needs closed scalar fields"), None, None); } };
+                })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:737:9", "local object layout needs closed scalar fields"), None, None); }
+        };
         let id = self.heap.new_path_object().id();
         self.register_executable_allocation(id, nominal);
         self.local_object_layouts.insert(id, fields.clone());
@@ -771,14 +825,25 @@ impl<'a> Engine<'a> {
                 (need(
                     allocated(id),
                     "reference is outside the allocated object region",
-                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:455:1", None, None));
+                ))
+                .unwrap_or_else(|_| {
+                    raise(
+                        Unexpected,
+                        "coverage blind spot: normalizer-engine/src/kernel_execution.rs:455:1",
+                        None,
+                        None,
+                    )
+                });
                 choices.push((path, reference));
                 return Ok(());
             }
             if wide
                 && (math::domains::source_type_guard::widened_text_content(&reference).is_some()
-                    || ({ normalizer_feedback::expect_condition(math::domains::source_type_guard::boxed_primitive_content(&reference)
-                        .is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:798:24"); false }))
+                    || ({
+                        normalizer_feedback::expect_condition(math::domains::source_type_guard::boxed_primitive_content(&reference)
+                        .is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:798:24");
+                        false
+                    }))
             {
                 return Ok(());
             }
@@ -862,7 +927,15 @@ impl<'a> Engine<'a> {
         (need(
             value.ty() == Ty::Ref,
             "lexical cell requires an acquired reference",
-        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:521:1", None, None));
+        ))
+        .unwrap_or_else(|_| {
+            raise(
+                Unexpected,
+                "coverage blind spot: normalizer-engine/src/kernel_execution.rs:521:1",
+                None,
+                None,
+            )
+        });
         let reference = value.scalar()?;
         normalizer_feedback::assert_invariant!(
             reference
@@ -939,7 +1012,16 @@ impl<'a> Engine<'a> {
         let Some((left, right, path)) = self.node_pair(left, right, env, path)? else {
             return Ok(Value::Term(Ty::Integer, b::lit_null()));
         };
-        { if !(left.ty() == Ty::Integer && ({ normalizer_feedback::expect_condition(right.ty() == Ty::Integer, true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:942:44"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:948:9", "exact arithmetic requires business numbers"), None, None); } };
+        {
+            if !(left.ty() == Ty::Integer
+                && ({
+                    normalizer_feedback::expect_condition(right.ty() == Ty::Integer, true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:942:44");
+                    true
+                }))
+            {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:948:9", "exact arithmetic requires business numbers"), None, None);
+            }
+        };
         self.arithmetic_with_integer_floors(op, left, right, &path)
     }
 
@@ -951,7 +1033,17 @@ impl<'a> Engine<'a> {
         remainder: bool,
         zero_exception: &str,
     ) -> Result<Value> {
-        { if !(({ normalizer_feedback::expect_condition(left.ty() == Ty::Integer, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:976:13"); true }) && ({ normalizer_feedback::expect_condition(right.ty() == Ty::Integer, true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:954:211"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:963:9", "division and remainder require integer operands"), None, None); } };
+        {
+            if !(({
+                normalizer_feedback::expect_condition(left.ty() == Ty::Integer, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:976:13");
+                true
+            }) && ({
+                normalizer_feedback::expect_condition(right.ty() == Ty::Integer, true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:954:211");
+                true
+            })) {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:963:9", "division and remainder require integer operands"), None, None);
+            }
+        };
         let (left, right) = (
             math::normalize(left.scalar()?),
             math::normalize(right.scalar()?),
@@ -982,7 +1074,15 @@ impl<'a> Engine<'a> {
         (need(
             self.data_record_layouts.contains_key(&id),
             "expected a private data-record allocation",
-        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:648:1", None, None));
+        ))
+        .unwrap_or_else(|_| {
+            raise(
+                Unexpected,
+                "coverage blind spot: normalizer-engine/src/kernel_execution.rs:648:1",
+                None,
+                None,
+            )
+        });
         Ok(id)
     }
 
@@ -995,7 +1095,9 @@ impl<'a> Engine<'a> {
         let mut terms = Vec::with_capacity(choices.len());
         for (guard, reference, field) in choices {
             let observed = self.read_guarded_source_scalar(reference, field, guard)?;
-            if observed.ty() != *expected { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1022:43", None, None) }
+            if observed.ty() != *expected {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1022:43", None, None)
+            }
             terms.push((guard.clone(), observed.scalar()?));
         }
         let fallback = terms.pop().map_or_else(b::lit_null, |(_, value)| value);
@@ -1039,9 +1141,13 @@ impl<'a> Engine<'a> {
             let mut updated = Vec::new();
             for (domain, mut fields) in layouts {
                 self.budget();
-                if !fields.contains_key(name) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1068:47", None, None) }
+                if !fields.contains_key(name) {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1068:47", None, None)
+                }
                 let (deleted, unchanged) = b::first_match_domains(domain, &selected);
-                if deleted.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1073:53", None, None) }
+                if deleted.as_bool() == Some(false) {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1073:53", None, None)
+                }
                 if unchanged.as_bool() != Some(false) {
                     updated.push((unchanged, fields.clone()));
                 }
@@ -1053,11 +1159,7 @@ impl<'a> Engine<'a> {
         Ok(())
     }
 
-    fn data_spread_choices(
-        &self,
-        source: Value,
-        active: Expr,
-    ) -> Result<Vec<(Expr, DataFields)>> {
+    fn data_spread_choices(&self, source: Value, active: Expr) -> Result<Vec<(Expr, DataFields)>> {
         let fields = match source.ty() {
             Ty::Tuple(_) | Ty::Vector(_) => Self::fixed_tuple_fields(source)?
                 .into_iter()
@@ -1110,7 +1212,9 @@ impl<'a> Engine<'a> {
             {
                 let value = if layout.contains_key(name) {
                     self.read_guarded_source_scalar(&reference, name, &selected)?
-                } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1145:24", None, None) };
+                } else {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1145:24", None, None)
+                };
                 values.push((selected, value));
                 continue;
             }
@@ -1133,19 +1237,30 @@ impl<'a> Engine<'a> {
             });
             if let Some((value, live)) = self.node_operand(fallback, env, missing)? {
                 values.push((live, value));
-            } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1146:13", None, None) }
+            } else {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1146:13", None, None)
+            }
         }
-        let Some((_, mut value)) = values.pop() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1172:54", None, None) };
+        let Some((_, mut value)) = values.pop() else {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1172:54", None, None)
+        };
         for (guard, alternative) in values.into_iter().rev() {
             let condition = self.condition_under_path(guard, &path);
-            value = if condition.as_bool() == Some(true) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1177:58", None, None) } else {
+            value = if condition.as_bool() == Some(true) {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1177:58", None, None)
+            } else {
                 self.choose(condition, alternative, value)?
             };
         }
         Ok(value)
     }
 
-    fn read_computed_data_field(&mut self, record: &Value, key: &Expr, path: Expr) -> Result<Value> {
+    fn read_computed_data_field(
+        &mut self,
+        record: &Value,
+        key: &Expr,
+        path: Expr,
+    ) -> Result<Value> {
         let Some((arms, fallback)) = key.as_total_case_when() else {
             let key = data_key_text(key)?;
             return match record {
@@ -1158,7 +1273,10 @@ impl<'a> Engine<'a> {
         for (test, selected) in arms {
             let guard = self.condition_under_path(test.clone(), &remaining);
             let (selected_path, rest) = b::first_match_domains(remaining, &guard);
-            if { normalizer_feedback::expect_condition(selected_path.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1199:16"); true } {
+            if {
+                normalizer_feedback::expect_condition(selected_path.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1199:16");
+                true
+            } {
                 self.budget();
                 fields.push((
                     guard,
@@ -1166,15 +1284,22 @@ impl<'a> Engine<'a> {
                 ));
             }
             remaining = rest;
-            if remaining.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1207:51", None, None) }
+            if remaining.as_bool() == Some(false) {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1207:51", None, None)
+            }
         }
-        if { normalizer_feedback::expect_condition(remaining.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1211:12"); true } {
+        if {
+            normalizer_feedback::expect_condition(remaining.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1211:12");
+            true
+        } {
             fields.push((
                 b::lit_bool(true),
                 self.read_computed_data_field(record, fallback, remaining)?,
             ));
         }
-        let Some((_, mut value)) = fields.pop() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1217:54", None, None) };
+        let Some((_, mut value)) = fields.pop() else {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1217:54", None, None)
+        };
         for (guard, selected) in fields.into_iter().rev() {
             value = self.choose(guard, selected, value)?;
         }
@@ -1198,13 +1323,19 @@ impl<'a> Engine<'a> {
 
         if let Value::Term(Ty::Record(fields), reference) = &acquired {
             if is_source_reference(reference) {
-                let ty = fields.get(name).ok_or_else(|| fail("unknown record field"))?;
-                let source_type = if matches!(ty, Ty::Record(_)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1244:66", None, None) } else {
+                let ty = fields
+                    .get(name)
+                    .ok_or_else(|| fail("unknown record field"))?;
+                let source_type = if matches!(ty, Ty::Record(_)) {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1244:66", None, None)
+                } else {
                     ty
                 };
                 let receiver = Value::Term(Ty::Ref, reference.clone());
                 let choices = self.executable_object_accesses(receiver, path)?;
-                let reads = choices.iter().map(|(guard, reference)| (guard, reference, name));
+                let reads = choices
+                    .iter()
+                    .map(|(guard, reference)| (guard, reference, name));
                 let value = self.read_source_field_choices(reads, source_type, || { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1252:83", None, None) })?;
                 return Ok(Value::Term(ty.clone(), value));
             }
@@ -1238,12 +1369,19 @@ impl<'a> Engine<'a> {
                             "an acquired record parameter field has its checked source domain"
                         )
                     });
-                if fields.get(name) == Some(&Ty::NullableDecimal) && ({ normalizer_feedback::expect_condition(domain == "number?", true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1287:70"); true }) {
+                if fields.get(name) == Some(&Ty::NullableDecimal)
+                    && ({
+                        normalizer_feedback::expect_condition(domain == "number?", true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1287:70");
+                        true
+                    })
+                {
                     let field = format!("{input}.{name}");
                     let nullable = b::param(&field, ScalarSymbolType::OpaqueReference);
                     let number = b::param(&field, ScalarSymbolType::ExactDecimal);
-                    let boxed =
-                        math::domains::source_type_guard::box_primitive(number, math::Primitive::Composite);
+                    let boxed = math::domains::source_type_guard::box_primitive(
+                        number,
+                        math::Primitive::Composite,
+                    );
                     return Ok(Value::Term(
                         Ty::NullableDecimal,
                         b::case_when(vec![(b::eq(nullable, b::lit_null()), b::lit_null())], boxed),
@@ -1303,8 +1441,13 @@ impl<'a> Engine<'a> {
         let mut scope = env.clone();
         scope.insert(slots.0.into(), Value::Term(Ty::Decimal, element));
         scope.insert(slots.1.into(), Value::Term(Ty::Decimal, position));
-        let Some((value, _)) = self.node_operand(predicate, &mut scope, path)? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1352:85", None, None) };
-        need(value.ty() == Ty::Bool, "vector every requires a Boolean predicate")?;
+        let Some((value, _)) = self.node_operand(predicate, &mut scope, path)? else {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1352:85", None, None)
+        };
+        need(
+            value.ty() == Ty::Bool,
+            "vector every requires a Boolean predicate",
+        )?;
         value.scalar()
     }
 
@@ -1320,25 +1463,40 @@ impl<'a> Engine<'a> {
         use math::domains::composite::{
             certified_vector_length, vector_concat_operands, vector_number_at,
         };
-        if let Some((left, right)) = vector_concat_operands(vector) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1371:69", None, None) }
-        if let Some(items) = vector.as_array_lit() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1381:52", None, None) }
+        if let Some((left, right)) = vector_concat_operands(vector) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1371:69", None, None)
+        }
+        if let Some(items) = vector.as_array_lit() {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1381:52", None, None)
+        }
         let length = certified_vector_length(vector.clone());
         let empty = math::normalize(b::eq(length.clone(), b::lit_int(0)));
-        if b::path_implies(&path, &empty) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1398:43", None, None) }
+        if b::path_implies(&path, &empty) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1398:43", None, None)
+        }
         let index = b::acquired_integer_row(slots.1);
-        let domain = math::normalize(b::and(path, b::and(
-            b::ge(index.clone(), b::lit_int(0)), b::lt(index.clone(), length),
-        )));
+        let domain = math::normalize(b::and(
+            path,
+            b::and(
+                b::ge(index.clone(), b::lit_int(0)),
+                b::lt(index.clone(), length),
+            ),
+        ));
         let element = vector_number_at(vector, &index, &domain)
             .ok_or_else(|| fail("vector every needs a symbolic element over its index domain"))?;
         let position = math::normalize(b::add(offset, index));
         let value = (self.vector_predicate_value(
             predicate, slots, element, position, env, domain.clone(),
         )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1335:21", None, None));
-        if { normalizer_feedback::expect_condition(b::path_implies(&domain, &value), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1411:12"); true } {
+        if {
+            normalizer_feedback::expect_condition(b::path_implies(&domain, &value), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1411:12");
+            true
+        } {
             return Ok(b::lit_bool(true));
         }
-        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1414:9", None, None) };
+        {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1414:9", None, None)
+        };
     }
 
     fn invoke_acquired_closure(
@@ -1352,7 +1510,9 @@ impl<'a> Engine<'a> {
         if let Some((arms, fallback)) = reference.as_total_case_when() {
             let mut remaining = path;
             let mut choices = Vec::with_capacity(arms.len() + 1);
-            let cases = arms.iter().map(|(test, value)| (Some(test), value))
+            let cases = arms
+                .iter()
+                .map(|(test, value)| (Some(test), value))
                 .chain(std::iter::once((None, fallback)));
             for (test, value) in cases {
                 self.budget();
@@ -1362,13 +1522,26 @@ impl<'a> Engine<'a> {
                 };
                 remaining = next;
                 let guard = self.normal_path(guard);
-                if guard.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1440:51", None, None) }
-                let value = self.invoke_acquired_closure(value.clone(), actuals, returns, missing, guard.clone())?;
-                if { normalizer_feedback::expect_condition(self.normal_path(guard.clone()).as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1444:20"); true } {
+                if guard.as_bool() == Some(false) {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1440:51", None, None)
+                }
+                let value = self.invoke_acquired_closure(
+                    value.clone(),
+                    actuals,
+                    returns,
+                    missing,
+                    guard.clone(),
+                )?;
+                if {
+                    normalizer_feedback::expect_condition(self.normal_path(guard.clone()).as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1444:20");
+                    true
+                } {
                     choices.push((guard, value));
                 }
             }
-            let Some((_, mut result)) = choices.pop() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1448:60", None, None) };
+            let Some((_, mut result)) = choices.pop() else {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1448:60", None, None)
+            };
             for (guard, value) in choices.into_iter().rev() {
                 result = self.choose(guard, value, result)?;
             }
@@ -1382,8 +1555,16 @@ impl<'a> Engine<'a> {
             self.throw_source_on_path(path, missing);
             return Ok(Value::Term(returns.clone(), b::lit_null()));
         };
-        let CheckedClosure { name, function, mut captures, .. } = self.closure_captures
-            .get(&id).expect_invariant("a checked callback retains its registered closure").clone();
+        let CheckedClosure {
+            name,
+            function,
+            mut captures,
+            ..
+        } = self
+            .closure_captures
+            .get(&id)
+            .expect_invariant("a checked callback retains its registered closure")
+            .clone();
         captures.extend_from_slice(actuals);
         normalizer_feedback::assert_invariant!(
             function.signature.returns == *returns,
@@ -1416,11 +1597,15 @@ impl<'a> Engine<'a> {
                     b::case_when(rest.to_vec(), default.clone())
                 }
             };
-            if let Some(taken) = guard.as_bool() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1498:50", None, None) }
+            if let Some(taken) = guard.as_bool() {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1498:50", None, None)
+            }
             self.branch_splits += 1;
             let mut observe = |reference, path: Expr| -> Result<Option<Value>> {
                 let path = self.normal_path(path);
-                if path.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1507:50", None, None) }
+                if path.as_bool() == Some(false) {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1507:50", None, None)
+                }
                 let value = (self.call_optional_closure(
                     reference,
                     arguments,
@@ -1428,7 +1613,15 @@ impl<'a> Engine<'a> {
                     returns,
                     &mut env.clone(),
                     path.clone(),
-                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:786:1", None, None));
+                ))
+                .unwrap_or_else(|_| {
+                    raise(
+                        Unexpected,
+                        "coverage blind spot: normalizer-engine/src/kernel_execution.rs:786:1",
+                        None,
+                        None,
+                    )
+                });
                 Ok((self.normal_path(path).as_bool() != Some(false)).then_some(value))
             };
             let yes = observe(present.clone(), b::and(path.clone(), guard.clone()))?;
@@ -1481,7 +1674,9 @@ impl<'a> Engine<'a> {
     ) -> Result<Value> {
         // A thrown call does not produce a nullish value.
         let path = self.node_live_path(path);
-        if path.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1570:42", None, None) }
+        if path.as_bool() == Some(false) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1570:42", None, None)
+        }
         let value = value.scalar()?;
         let missing = Self::selected_value_condition(&value, &|value| b::lit_bool(value.is_null()));
         self.conditional_value(
@@ -1525,18 +1720,30 @@ impl<'a> Engine<'a> {
                     .entry_context
                     .source_parameter_domain(name)
                     .is_some_and(|domain| domain.ends_with('?'));
-                if { normalizer_feedback::expect_condition(nullable, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1616:20"); true } {
-                    return b::ne(b::param(name, ScalarSymbolType::OpaqueReference), b::lit_null());
+                if {
+                    normalizer_feedback::expect_condition(nullable, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1616:20");
+                    true
+                } {
+                    return b::ne(
+                        b::param(name, ScalarSymbolType::OpaqueReference),
+                        b::lit_null(),
+                    );
                 }
-            } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1535:13", None, None) }
+            } else {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1535:13", None, None)
+            }
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1620:13", None, None)
         })
     }
 
     fn record_reference(&mut self, value: &Expr) -> Result<Expr> {
         self.budget();
-        if value.is_null() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1626:28", None, None) }
-        if let Some((arms, fallback)) = value.as_total_case_when() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1629:68", None, None) }
+        if value.is_null() {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1626:28", None, None)
+        }
+        if let Some((arms, fallback)) = value.as_total_case_when() {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1629:68", None, None)
+        }
 
         // The declared input and its field path carry identity. The
         // structural record's content projection supplies no alias proof.
@@ -1554,14 +1761,23 @@ impl<'a> Engine<'a> {
         let declared = self
             .entry_context
             .source_parameter_domain(&name)
-            .and_then(|domain| self.entry_context.nominal_fields(domain.trim_end_matches('?')));
-        { if !(declared.is_some()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1568:9", "record reference comparison requires a declared input record"), None, None); } };
+            .and_then(|domain| {
+                self.entry_context
+                    .nominal_fields(domain.trim_end_matches('?'))
+            });
+        {
+            if !(declared.is_some()) {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1568:9", "record reference comparison requires a declared input record"), None, None);
+            }
+        };
         Ok(b::param(name, ScalarSymbolType::OpaqueReference))
     }
 
     fn fixed_tuple_fields(value: Value) -> Result<Vec<AdmittedConstant>> {
         let ty = value.ty();
-        if !matches!(ty, Ty::Tuple(_) | Ty::Vector(_)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1665:56", None, None) }
+        if !matches!(ty, Ty::Tuple(_) | Ty::Vector(_)) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1665:56", None, None)
+        }
         let array = value.scalar()?;
         let items = array
             .as_array_lit()
@@ -1611,10 +1827,26 @@ impl<'a> Engine<'a> {
                     }
                 }
                 CallPart::SpreadText { .. } => {
-                    { if !(({ normalizer_feedback::expect_condition(value.ty() == Ty::Text, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1718:25"); true }) && ({ normalizer_feedback::expect_condition(!value.scalar()?.is_null(), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1612:222"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1627:21", "text spread requires acquired non-null text"), None, None); } };
+                    {
+                        if !(({
+                            normalizer_feedback::expect_condition(value.ty() == Ty::Text, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1718:25");
+                            true
+                        }) && ({
+                            normalizer_feedback::expect_condition(!value.scalar()?.is_null(), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1612:222");
+                            true
+                        })) {
+                            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1627:21", "text spread requires acquired non-null text"), None, None);
+                        }
+                    };
                     let (formals, unused) = closure
                         .ok_or_else(|| fail("text spread requires a checked optional closure"))?;
-                    { if !(*text_spread_start.get_or_insert(values.len()) >= formals.len() - unused) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1633:21", "text spread reaches a read formal without a closed iterator projection"), None, None); } };
+                    {
+                        if !(*text_spread_start.get_or_insert(values.len())
+                            >= formals.len() - unused)
+                        {
+                            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1633:21", "text spread reaches a read formal without a closed iterator projection"), None, None);
+                        }
+                    };
                 }
                 CallPart::Discard { .. } => {}
             }
@@ -1623,7 +1855,8 @@ impl<'a> Engine<'a> {
             // The source still evaluated every operand on the selected call
             // path. None of the positions filled by the text or later
             // arguments is read, so no iterator elements enter the frame.
-            let (formals, _) = closure.expect_invariant("a checked text spread retains its closure");
+            let (formals, _) =
+                closure.expect_invariant("a checked text spread retains its closure");
             values.truncate(start.min(formals.len()));
             values.extend(
                 formals[values.len()..]
@@ -1652,7 +1885,15 @@ impl<'a> Engine<'a> {
         (need(
             function.signature.parameters.len() == args.len(),
             "executable argument count mismatch",
-        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:1674:1", None, None));
+        ))
+        .unwrap_or_else(|_| {
+            raise(
+                Unexpected,
+                "coverage blind spot: normalizer-engine/src/kernel_execution.rs:1674:1",
+                None,
+                None,
+            )
+        });
         let active = |this: &Self| {
             this.normal_path(math::normalize(b::and(
                 path.clone(),
@@ -1691,7 +1932,9 @@ impl<'a> Engine<'a> {
         let live = self.executable_object_accesses(receiver, path)?;
         Ok(math::normalize(
             live.into_iter()
-                .fold(b::lit_bool(false), |domain, (guard, _)| b::or(domain, guard)),
+                .fold(b::lit_bool(false), |domain, (guard, _)| {
+                    b::or(domain, guard)
+                }),
         ))
     }
 
@@ -3782,9 +4025,13 @@ impl<'a> Engine<'a> {
             && left.scalar()? == right.scalar()?
         {
             let path = self.normal_path(path.clone());
-            if ({ normalizer_feedback::expect_condition(left.certified_integer_floor(&path).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4048:16"); true })
-                && ({ normalizer_feedback::expect_condition(right.certified_integer_floor(&path).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4049:20"); true })
-            {
+            if ({
+                normalizer_feedback::expect_condition(left.certified_integer_floor(&path).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4048:16");
+                true
+            }) && ({
+                normalizer_feedback::expect_condition(right.certified_integer_floor(&path).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4049:20");
+                true
+            }) {
                 return Ok(Value::Term(Ty::Integer, b::lit_int(0)));
             }
         }
@@ -3817,8 +4064,7 @@ impl<'a> Engine<'a> {
         }
         if op == Arithmetic::Mul {
             let zero = b::lit_int(0);
-            if (left == zero && acquired(&right)) || (right == zero && acquired(&left))
-            {
+            if (left == zero && acquired(&right)) || (right == zero && acquired(&left)) {
                 // The product no longer needs the value. Its already
                 // recorded call and unsuccessful completions still matter.
                 return Ok(Value::Term(Ty::Integer, zero));
@@ -3844,21 +4090,30 @@ impl<'a> Engine<'a> {
         };
         let mut remaining = path.clone();
         for (guard, selected) in arms {
-            if !self.acquired_integer_choice_guard(guard, &remaining) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4110:71", None, None) }
+            if !self.acquired_integer_choice_guard(guard, &remaining) {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4110:71", None, None)
+            }
             let (selected_path, later) = b::first_match_domains(remaining, guard);
-            if ({ normalizer_feedback::expect_condition(selected_path.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4114:16"); true })
-                && !result_is_acquired(self, selected, &selected_path)
+            if ({
+                normalizer_feedback::expect_condition(selected_path.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4114:16");
+                true
+            }) && !result_is_acquired(self, selected, &selected_path)
             {
                 return false;
             }
-            if later.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4119:47", None, None) }
+            if later.as_bool() == Some(false) {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4119:47", None, None)
+            }
             remaining = later;
         }
         result_is_acquired(self, fallback, &remaining)
     }
 
     fn decimal_to_signed_integer(
-        &mut self, value: &Expr, path: Expr, (min, max): (i64, i64),
+        &mut self,
+        value: &Expr,
+        path: Expr,
+        (min, max): (i64, i64),
     ) -> Result<Expr> {
         self.map_acquired_decimal_cases(value, path, &mut |engine, value, _| {
             math::domains::decimal::to_saturated_integer_literal(value, min, max).ok_or_else(|| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4131:97", None, None) })
@@ -3882,9 +4137,14 @@ impl<'a> Engine<'a> {
         for (test, arm) in arms {
             let guard = self.condition_under_path(test.clone(), &remaining);
             let (selected, later) = b::first_match_domains(remaining, &guard);
-            if { normalizer_feedback::expect_condition(selected.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4158:16"); true } {
+            if {
+                normalizer_feedback::expect_condition(selected.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4158:16");
+                true
+            } {
                 let branch = self.map_acquired_decimal_cases(arm, selected, apply)?;
-                if later.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4160:51", None, None) }
+                if later.as_bool() == Some(false) {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4160:51", None, None)
+                }
                 mapped.push((guard, branch));
             }
             remaining = later;
@@ -3902,13 +4162,17 @@ impl<'a> Engine<'a> {
     }
 
     fn acquired_integer_choice_guard(&self, guard: &Expr, path: &Expr) -> bool {
-        if ({ normalizer_feedback::expect_condition(guard.as_bool().is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4180:12"); false })
-            || matches!(guard.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
+        if ({
+            normalizer_feedback::expect_condition(guard.as_bool().is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4180:12");
+            false
+        }) || matches!(guard.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
                 if ({ normalizer_feedback::expect_condition(primitive_type == "boolean", true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3965:20"); true }) && ({ normalizer_feedback::expect_condition(!name.starts_with('$'), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3965:51"); true }))
         {
             return true;
         }
-        if let Some((math::UnaryOpKind::Not, operand)) = guard.as_unary_op() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4186:78", None, None) }
+        if let Some((math::UnaryOpKind::Not, operand)) = guard.as_unary_op() {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4186:78", None, None)
+        }
         match guard.as_binop() {
             Some((BinOpKind::And | BinOpKind::Or, left, right)) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4190:68", None, None) }
             Some((BinOpKind::Eq | BinOpKind::Ne | BinOpKind::Lt | BinOpKind::Le
@@ -3948,7 +4212,9 @@ impl<'a> Engine<'a> {
                 b::ne(reference.clone(), b::lit_null())
             };
             (present, reference)
-        } else if let Some(text) = math::domains::source_type_guard::widened_text_content(&reference) {
+        } else if let Some(text) =
+            math::domains::source_type_guard::widened_text_content(&reference)
+        {
             (b::not(self.widened_text_null(text)), text.clone())
         } else if matches!(reference.as_sym_var(), Some(math::SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "opaque_reference")
             || math::domains::source_type_guard::is_native_unknown_parameter(&reference)
@@ -3956,10 +4222,15 @@ impl<'a> Engine<'a> {
             use math::domains::source_type_guard::{certified_text, is_native_text};
             (is_native_text(reference.clone()), certified_text(reference))
         } else if self.source_objects.nominal_owner(&reference).is_some()
-            || ({ normalizer_feedback::expect_condition(math::domains::source_type_guard::boxed_primitive_content(&reference).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4239:16"); true })
+            || ({
+                normalizer_feedback::expect_condition(math::domains::source_type_guard::boxed_primitive_content(&reference).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4239:16");
+                true
+            })
         {
             (b::lit_bool(false), b::lit_null())
-        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4242:16", None, None) };
+        } else {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4242:16", None, None)
+        };
         Ok((guard, Value::Term(Ty::Text, text)))
     }
 }
@@ -3967,7 +4238,9 @@ impl<'a> Engine<'a> {
 // An exact equality with acquired non-null text proves the same value
 // and tag on that path, including after the rejecting branch has exited.
 fn native_text_equality_peer(value: &Expr, domain: &Expr) -> Option<Expr> {
-    if !math::domains::source_type_guard::is_native_unknown_parameter(value) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4252:78", None, None) }
+    if !math::domains::source_type_guard::is_native_unknown_parameter(value) {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4252:78", None, None)
+    }
     let mut peer = None;
     domain.for_each_conjunct(|guard| {
         if let Some((BinOpKind::Eq, a, b)) = guard.as_binop() {
@@ -4002,12 +4275,17 @@ fn compare_integer_floor(
     ) -> Option<Expr> {
         if let Value::Term(Ty::Integer, value) = subject {
             value.as_lit()?.as_integer()?;
-            return Some(math::normalize(b::binop_public(op, value.clone(), bound.clone())));
+            return Some(math::normalize(b::binop_public(
+                op,
+                value.clone(),
+                bound.clone(),
+            )));
         }
         let Value::IntegerFloor {
             evidence: IntegerFloor::Selected { condition, yes, no },
             ..
-        } = subject else {
+        } = subject
+        else {
             let lower = &subject.certified_integer_floor(domain)?;
             let proof = match op {
                 BinOpKind::Lt if lower >= limit => Some(false),
@@ -4019,8 +4297,12 @@ fn compare_integer_floor(
             return proof.map(b::lit_bool);
         };
         let (yes_path, no_path) = b::first_match_domains(domain.clone(), condition);
-        if yes_path.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4306:46", None, None) }
-        if no_path.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4309:45", None, None) }
+        if yes_path.as_bool() == Some(false) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4306:46", None, None)
+        }
+        if no_path.as_bool() == Some(false) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4309:45", None, None)
+        }
         let yes_cmp = against_literal(op, yes, bound, limit, &yes_path);
         let no_cmp = against_literal(op, no, bound, limit, &no_path);
         if ({ normalizer_feedback::expect_condition(yes_cmp.is_none(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4314:12"); false }) && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4314:33", None, None) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4314:50", None, None) }
@@ -4033,7 +4315,9 @@ fn compare_integer_floor(
             compare(no, no_cmp)?,
         ))
     }
-    if domain.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4326:40", None, None) }
+    if domain.as_bool() == Some(false) {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4326:40", None, None)
+    }
     let compare = |op, subject: &Value, bound: &Value| {
         let Value::Term(Ty::Integer, bound) = bound else {
             return None;
@@ -4094,7 +4378,12 @@ impl Engine<'_> {
         if let Some((arms, fallback)) = value.as_total_case_when() {
             let arms = arms
                 .iter()
-                .map(|(guard, value)| (guard.clone(), self.text_null_condition(value.clone(), different)))
+                .map(|(guard, value)| {
+                    (
+                        guard.clone(),
+                        self.text_null_condition(value.clone(), different),
+                    )
+                })
                 .collect();
             return b::case_when(arms, self.text_null_condition(fallback.clone(), different));
         }
@@ -4104,8 +4393,12 @@ impl Engine<'_> {
         if value.is_null() {
             return b::lit_bool(!different);
         }
-        if let Some(input) = math::domains::text::trim_input(&value) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4399:70", None, None) }
-        if let Some((arms, fallback)) = value.as_total_case_when() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4402:68", None, None) }
+        if let Some(input) = math::domains::text::trim_input(&value) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4399:70", None, None)
+        }
+        if let Some((arms, fallback)) = value.as_total_case_when() {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4402:68", None, None)
+        }
         self.compare_first_text_to_null(&value, different)
             .unwrap_or_else(|| {
                 self.order_execution_comparison(
@@ -4156,8 +4449,11 @@ impl Engine<'_> {
             math::domains::completion::output_name(&math::func_name(key)) == "completion.value"
         }) {
             Observation::CompletedScalar(value)
-        } else if let Some((record, field, Some(math::Primitive::Number | math::Primitive::Composite))) =
-            math::domains::composite::field_projection(value)
+        } else if let Some((
+            record,
+            field,
+            Some(math::Primitive::Number | math::Primitive::Composite),
+        )) = math::domains::composite::field_projection(value)
         {
             Observation::ProjectedField(record, field)
         } else {
@@ -4232,9 +4528,9 @@ impl Engine<'_> {
         if let Some(payload) = boxed_primitive_content(reference) {
             return Ok(payload.clone());
         }
-        let (arms, fallback) = reference
-            .as_total_case_when()
-            .ok_or_else(|| fail("unboxing requires a known primitive payload on every normal path"))?;
+        let (arms, fallback) = reference.as_total_case_when().ok_or_else(|| {
+            fail("unboxing requires a known primitive payload on every normal path")
+        })?;
         let mut remaining = path;
         let mut projected = Vec::with_capacity(arms.len());
         for (guard, arm) in arms {
@@ -4319,13 +4615,26 @@ impl Engine<'_> {
         self.budget();
         self.semantic_calls += 1;
         let signature = &f.signature;
-        { if !({ normalizer_feedback::expect_condition((signature.parameters.len() == args.len()), true, "unobserved condition R287"); signature
+        {
+            if !({
+                normalizer_feedback::expect_condition(
+                    (signature.parameters.len() == args.len()),
+                    true,
+                    "unobserved condition R287",
+                );
+                signature
                     .parameters
                     .iter()
                     .zip(&args)
-                    .all(|(parameter, value)| parameter.ty == value.ty()) }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4376:9", "executable argument type mismatch"), None, None); } };
+                    .all(|(parameter, value)| parameter.ty == value.ty())
+            }) {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4376:9", "executable argument type mismatch"), None, None);
+            }
+        };
         let frame = format!("semantic:{name}");
-        if !self.active.insert(frame.clone()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4633:47", None, None) }
+        if !self.active.insert(frame.clone()) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4633:47", None, None)
+        }
         let mut env = signature
             .parameters
             .iter()
@@ -4344,7 +4653,11 @@ impl Engine<'_> {
         });
         self.active.remove(&frame);
         let value = value?;
-        { if !(value.ty() == signature.returns) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4404:9", "semantic result type mismatch"), None, None); } };
+        {
+            if !(value.ty() == signature.returns) {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4404:9", "semantic result type mismatch"), None, None);
+            }
+        };
         Ok(value)
     }
     pub(super) fn node(&mut self, n: &Node, env: &mut Env, path: Expr) -> Result<Value> {
@@ -4367,9 +4680,14 @@ impl Engine<'_> {
         // Calls may nest far deeper than the other operations in this
         // interpreter. Keep their frame separate from the general dispatch.
         let result = match n {
-            Node::Invoke { function, args } | Node::InvokeObject { function, args } => {
-                self.invoke_node(function, args, env, path, matches!(n, Node::InvokeObject { .. }))
-            }
+            Node::Invoke { function, args } | Node::InvokeObject { function, args } => self
+                .invoke_node(
+                    function,
+                    args,
+                    env,
+                    path,
+                    matches!(n, Node::InvokeObject { .. }),
+                ),
             _ => self.node_inner(n, env, path),
         };
         self.node_depth -= 1;
@@ -4380,7 +4698,11 @@ impl Engine<'_> {
 fn data_key(value: &Value) -> Result<String> {
     let scalar = value.scalar()?;
     let key = data_key_text(&scalar)?;
-    normalizer_feedback::expect_condition(value.ty() == Ty::Text, true, "unobserved condition R289");
+    normalizer_feedback::expect_condition(
+        value.ty() == Ty::Text,
+        true,
+        "unobserved condition R289",
+    );
     Ok(key.to_owned())
 }
 

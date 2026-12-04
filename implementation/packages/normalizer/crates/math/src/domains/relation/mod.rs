@@ -158,7 +158,15 @@ impl RelationExpr {
     /// Check the whole base form before reusing a borrowed sequence's rows.
     pub fn as_borrowed_sequence(&self) -> Option<(&str, &str)> {
         match self {
-            Self::Base { name, alias, origin: BaseOrigin::Sequence } if ({ normalizer_feedback::expect_condition(alias == BORROWED_SEQUENCE_BINDER, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:161:73"); true }) => {
+            Self::Base {
+                name,
+                alias,
+                origin: BaseOrigin::Sequence,
+            } if ({
+                normalizer_feedback::expect_condition(alias == BORROWED_SEQUENCE_BINDER, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:161:73");
+                true
+            }) =>
+            {
                 Some((name, alias))
             }
             _ => None,
@@ -220,7 +228,8 @@ impl RelationExpr {
     pub fn visit_acquisitions(&self, visit: &mut impl FnMut(u64)) {
         match self {
             Self::Base {
-                origin: BaseOrigin::Table(Some(id)), ..
+                origin: BaseOrigin::Table(Some(id)),
+                ..
             } => visit(*id),
             Self::Select { input, .. } | Self::Project { input, .. } | Self::Distinct(input) => {
                 input.visit_acquisitions(visit)
@@ -359,7 +368,9 @@ fn normalize_relation_children(expr: RelationExpr) -> RelationExpr {
 }
 
 fn closed_table_aggregate(value: &Expr) -> bool {
-    let Some((_, mut input, select, None)) = value.as_relation_aggregate() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:362:81", None, None) };
+    let Some((_, mut input, select, None)) = value.as_relation_aggregate() else {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:362:81", None, None)
+    };
     let mut expressions: Vec<_> = select.into_iter().collect();
     loop {
         match input {
@@ -373,7 +384,9 @@ fn closed_table_aggregate(value: &Expr) -> bool {
         alias,
         origin: BaseOrigin::Table(snapshot),
     } = input
-    else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:381:10", None, None) };
+    else {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:381:10", None, None)
+    };
 
     expressions.into_iter().all(|expression| {
         let mut closed = true;

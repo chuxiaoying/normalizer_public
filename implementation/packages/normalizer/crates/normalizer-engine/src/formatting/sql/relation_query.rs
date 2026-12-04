@@ -1,10 +1,10 @@
 //! Business SELECT output for native relational aggregates.
 
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use math::{
     domains::relation::{self as r, RelationExpr},
     BinOpKind, Expr,
 };
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 
 fn predicate_text(expr: &Expr, ctx: &mut crate::FormatCtx) -> String {
     // SQL NULL spelling is a rendering rule, not an operand priority.
@@ -105,7 +105,12 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
                 value = Some(projection);
                 nth = Some(index);
             }
-            _ => { raise(Unexpected, "coverage blind spot: normalizer-engine/src/formatting/sql/relation_query.rs:98:1", None, None) },
+            _ => raise(
+                Unexpected,
+                "coverage blind spot: normalizer-engine/src/formatting/sql/relation_query.rs:98:1",
+                None,
+                None,
+            ),
         }
     }
     if let RelationExpr::ProjectedUnion(branches) = relation {
@@ -224,10 +229,17 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
     }
     let (mut input, keys) = r::order_components(relation).unwrap_or((relation, &[]));
     let distinct = match input {
-        RelationExpr::Distinct(inner) => { normalizer_feedback::expect_condition((kind == math::RelationAggregateKind::Count), true, "unobserved condition R235"); {
-            input = inner;
-            true
-        } },
+        RelationExpr::Distinct(inner) => {
+            normalizer_feedback::expect_condition(
+                (kind == math::RelationAggregateKind::Count),
+                true,
+                "unobserved condition R235",
+            );
+            {
+                input = inner;
+                true
+            }
+        }
         _ => false,
     };
     let mut predicates = Vec::new();
@@ -240,7 +252,11 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         input = inner;
     }
     let scalar_array = match input {
-        RelationExpr::Base { name, origin: BaseOrigin::Sequence, .. } if ctx.scalar_arrays.contains(name) => Some(name),
+        RelationExpr::Base {
+            name,
+            origin: BaseOrigin::Sequence,
+            ..
+        } if ctx.scalar_arrays.contains(name) => Some(name),
         _ => None,
     };
     // Never convert the math layer's ordered first/null observation back
@@ -261,8 +277,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
             "CASE WHEN 0 == LENGTH({array}) THEN {empty} ELSE FIRST(value FROM {array}) END"
         ));
     }
-    let record_array =
-        matches!(input, RelationExpr::Base { name, origin: BaseOrigin::Sequence, .. } if ctx.record_arrays.contains(name));
+    let record_array = matches!(input, RelationExpr::Base { name, origin: BaseOrigin::Sequence, .. } if ctx.record_arrays.contains(name));
     let nested = matches!(input, RelationExpr::Base {name, origin: BaseOrigin::Sequence, ..} if ctx.nested_arrays.contains(name));
     let correlated =
         matches!(input, RelationExpr::Vector {value, ..} if value.as_row_value().is_some());
@@ -347,7 +362,10 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
     }
     if kind == math::RelationAggregateKind::Count
         && matches!(input, RelationExpr::Base { .. })
-        && ({ normalizer_feedback::expect_condition(!nested, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:350:12"); true })
+        && ({
+            normalizer_feedback::expect_condition(!nested, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:350:12");
+            true
+        })
     {
         let prefix = if distinct { "DISTINCT " } else { "" };
         return Some(format!(
@@ -376,10 +394,21 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         // trigger this fallback. Use the same FIRST observation as a
         // zero index; do not render a second SELECT/LIMIT convention.
         let fallback = fmt(default?, ctx);
-        if ({ let condition = ({ normalizer_feedback::expect_condition(scalar_array.is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:379:31"); false })
-            || record_array
-            || nested; if !condition { normalizer_feedback::expect_condition((correlated), false, "unobserved condition R237"); } condition })
-            || finite_indices.is_some()
+        if ({
+            let condition = ({
+                normalizer_feedback::expect_condition(scalar_array.is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:379:31");
+                false
+            }) || record_array
+                || nested;
+            if !condition {
+                normalizer_feedback::expect_condition(
+                    (correlated),
+                    false,
+                    "unobserved condition R237",
+                );
+            }
+            condition
+        }) || finite_indices.is_some()
         {
             return Some(format!(
                 "COALESCE(FIRST({projection} {}), {fallback})",
@@ -391,7 +420,9 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
             clauses.join("\n    ")
         ));
     }
-    if kind != math::RelationAggregateKind::Sum { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:394:49", None, None) }
+    if kind != math::RelationAggregateKind::Sum {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:394:49", None, None)
+    }
     let (lead, default) = ("SUM(", "0");
     if scalar_array.is_some()
         || scalar_vector

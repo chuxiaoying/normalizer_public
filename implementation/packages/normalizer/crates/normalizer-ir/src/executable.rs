@@ -48,13 +48,17 @@ type Result<T> = std::result::Result<T, String>;
 fn need(valid: bool, reason: &str) -> Result<()> {
     if valid {
         Ok(())
-    } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/executable.rs:51:12", None, None) }
+    } else {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/executable.rs:51:12", None, None)
+    }
 }
 /// Public source names follow the identifier production in the PERS schema.
 pub fn source_identifier(name: &str) -> bool {
     static IDENTIFIER: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-        regex::Regex::new(r"\A[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u{200C}\u{200D}]*\z")
-            .expect_invariant("valid PERS identifier grammar")
+        regex::Regex::new(
+            r"\A[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u{200C}\u{200D}]*\z",
+        )
+        .expect_invariant("valid PERS identifier grammar")
     });
     IDENTIFIER.is_match(name)
 }
@@ -64,7 +68,10 @@ pub fn valid_record_field(name: &str, typ: &ValueType) -> bool {
         !name.is_empty(),
         "source record fields have a nonempty name"
     );
-    ({ normalizer_feedback::expect_condition(source_identifier(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/executable.rs:69:5"); true }) && typ.state_value()
+    ({
+        normalizer_feedback::expect_condition(source_identifier(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/executable.rs:69:5");
+        true
+    }) && typ.state_value()
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -113,7 +120,12 @@ impl ValueType {
             "unknown" | "ts_unknown_input" => Self::UnknownInput,
             "text?" => Self::Text,
             "map<text,text>" => Self::OrderedTextMap,
-            _ => { raise(Unexpected, "coverage blind spot: normalizer-ir/src/executable.rs:100:1", None, None) },
+            _ => raise(
+                Unexpected,
+                "coverage blind spot: normalizer-ir/src/executable.rs:100:1",
+                None,
+                None,
+            ),
         })
     }
 }
@@ -125,7 +137,11 @@ enum ValueBoundary {
 }
 
 impl ValueType {
-    fn value_allowed(&self, boundary: ValueBoundary, checked: &mut HashSet<*const RecordFields>) -> bool {
+    fn value_allowed(
+        &self,
+        boundary: ValueBoundary,
+        checked: &mut HashSet<*const RecordFields>,
+    ) -> bool {
         let state = boundary == ValueBoundary::State;
         match self {
             Self::Bool | Self::Integer | Self::Decimal | Self::Text => true,
@@ -179,7 +195,11 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
                         "source adapters emit balanced structural wire types"
                     );
                 }
-                ',' if ({ normalizer_feedback::expect_condition(depth == 0, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/executable.rs:184:24"); true }) => {
+                ',' if ({
+                    normalizer_feedback::expect_condition(depth == 0, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/executable.rs:184:24");
+                    true
+                }) =>
+                {
                     declarations.push(&t[start..index]);
                     start = index + 1;
                 }
@@ -187,7 +207,10 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
             }
         }
         need(depth == 0, "unbalanced record field type")?;
-        if { normalizer_feedback::expect_condition(!t.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/executable.rs:192:12"); true } {
+        if {
+            normalizer_feedback::expect_condition(!t.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/executable.rs:192:12");
+            true
+        } {
             declarations.push(&t[start..]);
         }
         for p in declarations {

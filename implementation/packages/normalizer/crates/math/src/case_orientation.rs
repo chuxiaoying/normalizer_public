@@ -2,8 +2,8 @@
 //!
 //! This only chooses between `(condition, yes, no)` and its complemented,
 //! swapped form. It neither evaluates an arm nor expands CASE into AND/OR.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::{expr::BinOpKind, sort_context::SortContext, symvar::SymVarOrigin, Expr, Lit};
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 
 fn direct_exact_number(value: &Expr) -> bool {
     matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
@@ -44,13 +44,23 @@ pub fn integer_extremum(left: Expr, right: Expr, minimum: bool) -> Expr {
         let Some(([(guard, selected)], fallback)) = value.as_total_case_when() else {
             continue;
         };
-        if ({ normalizer_feedback::expect_condition(bound != selected, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:47:12"); true }) && ({ normalizer_feedback::expect_condition(bound != fallback, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:47:33"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:47:51", None, None) }
+        if ({
+            normalizer_feedback::expect_condition(bound != selected, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:47:12");
+            true
+        }) && ({
+            normalizer_feedback::expect_condition(bound != fallback, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:47:33");
+            false
+        }) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:47:51", None, None)
+        }
         if let Some(op) = selection_comparison(guard, selected, fallback) {
             // Selecting the same bound twice preserves the inner extremum.
             // Selecting in the other direction yields the shared bound.
             let nested_is_minimum = matches!(op, Le | Lt);
             return if minimum == nested_is_minimum { value } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:54:67", None, None) }.clone();
-        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/math/src/case_orientation.rs:48:9", None, None) }
+        } else {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/math/src/case_orientation.rs:48:9", None, None)
+        }
     }
     let compare = if minimum { b::lt } else { b::gt };
     b::case_when(vec![(compare(left.clone(), right.clone()), left)], right)
@@ -183,10 +193,17 @@ fn has_total_number_selection_evidence(value: &Expr, context: &dyn SortContext) 
         primitive_type,
     }) = value.as_sym_var()
     {
-        return { normalizer_feedback::expect_condition((primitive_type == "integer"), true, "unobserved condition R154"); (context.temporal_is_total(*binding_id)
+        return {
+            normalizer_feedback::expect_condition(
+                (primitive_type == "integer"),
+                true,
+                "unobserved condition R154",
+            );
+            (context.temporal_is_total(*binding_id)
                 || context
                     .choice_slots()
-                    .is_some_and(|slots| slots.contains_key(binding_id))) };
+                    .is_some_and(|slots| slots.contains_key(binding_id)))
+        };
     }
     if let Some(SymVarOrigin::External {
         binding_id,
@@ -354,7 +371,14 @@ fn orient_binary_arms_against(
                 .is_lt()
             {
                 return Some(candidate);
-            } else { raise(Unexpected, "coverage blind spot: math/src/case_orientation.rs:320:16", None, None) }
+            } else {
+                raise(
+                    Unexpected,
+                    "coverage blind spot: math/src/case_orientation.rs:320:16",
+                    None,
+                    None,
+                )
+            }
         }
     }
     if yes.as_case_when().is_some() || no.as_case_when().is_some() {

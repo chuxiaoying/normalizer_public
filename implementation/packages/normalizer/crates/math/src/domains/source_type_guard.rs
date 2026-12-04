@@ -1,9 +1,9 @@
 //! Symbolic observations of the runtime tag of an untrusted source value.
 //! The typed projection is not a conversion. The caller must introduce it
 //! only on the success branch of the corresponding native type guard.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::domains::primitive::registry::FuncSemantics;
 use crate::{builder as b, BinOpKind, Expr, Primitive};
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 
 pub const TYPEOF: &str = "normalized.source.typeof";
 pub const TEXT_PROJECTION: &str = "normalized.source.narrow_text";
@@ -45,8 +45,12 @@ pub fn boxed_primitive_content(value: &Expr) -> Option<&Expr> {
 pub fn boxed_primitive_parts(value: &Expr) -> Option<(Primitive, &Expr)> {
     let (key, args) = value.as_call()?;
     let (name, domains, _) = crate::domains::primitive::registry::func_signature(key);
-    if name != BOXED_PRIMITIVE { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/source_type_guard.rs:48:32", None, None) }
-    let ([domain], [content]) = (domains.as_slice(), args) else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/source_type_guard.rs:51:65", None, None) };
+    if name != BOXED_PRIMITIVE {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/source_type_guard.rs:48:32", None, None)
+    }
+    let ([domain], [content]) = (domains.as_slice(), args) else {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/source_type_guard.rs:51:65", None, None)
+    };
     Some((*domain, content))
 }
 
@@ -59,7 +63,9 @@ fn marked_content<'a>(value: &'a Expr, marker: &str) -> Option<&'a Expr> {
 }
 
 /// A known text symbol excludes null by its acquisition contract.
-pub fn is_nonnull_text_symbol(value: &Expr) -> bool { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/source_type_guard.rs:66:53", None, None) }
+pub fn is_nonnull_text_symbol(value: &Expr) -> bool {
+    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/source_type_guard.rs:66:53", None, None)
+}
 
 pub fn is_native_text(value: Expr) -> Expr {
     has_native_type(value, b::lit_str("string"))
@@ -86,7 +92,14 @@ pub fn is_positive_text_guard(expr: &Expr) -> bool {
     };
     matches!(label, crate::Lit::Str(name) if name == "string")
         && tagged.as_call().is_some_and(|(key, args)| {
-            if crate::func_name(key) != TYPEOF { raise(Unexpected, "coverage blind spot: math/src/domains/source_type_guard.rs:31:16", None, None) }
+            if crate::func_name(key) != TYPEOF {
+                raise(
+                    Unexpected,
+                    "coverage blind spot: math/src/domains/source_type_guard.rs:31:16",
+                    None,
+                    None,
+                )
+            }
             normalizer_feedback::assert_invariant!(
                 args.len() == 1,
                 "registered native source type observation must have one operand"

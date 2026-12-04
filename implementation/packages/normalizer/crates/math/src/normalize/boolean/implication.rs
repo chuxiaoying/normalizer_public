@@ -24,12 +24,18 @@ pub(super) fn relation_count_nonzero_implies_exists(left: &Expr, right: &Expr) -
     // Every SUM on empty rows is zero, also for a nonconstant projection.
     // A guard excluding zero therefore proves presence, in this direction only.
     if let Some((op, source, _, bound)) = crate::normalize::relation::sum_comparison(left) {
-        return !op.test()(&0.into(), &bound) && relation_exists_true_relation(right) == Some(source);
+        return !op.test()(&0.into(), &bound)
+            && relation_exists_true_relation(right) == Some(source);
     }
     let Some((op, left_relation, bound)) = relation_count_bound(left) else {
         return false;
     };
-    if op != BinOpKind::Gt || ({ normalizer_feedback::expect_condition(bound < 0.into(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean/implication.rs:32:31"); false }) {
+    if op != BinOpKind::Gt
+        || ({
+            normalizer_feedback::expect_condition(bound < 0.into(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean/implication.rs:32:31");
+            false
+        })
+    {
         return false;
     }
     let Some(right_relation) = relation_exists_true_relation(right) else {
@@ -53,7 +59,9 @@ pub(super) fn borrowed_empty_and_positive_cover(empty: &Expr, positive: &Expr) -
         let (op, relation, lower) = relation_count_bound(positive)?;
         (op == BinOpKind::Gt && lower == 0.into()).then_some(relation)
     });
-    empty.zip(positive).is_some_and(|(empty, positive)| same_borrowed_sequence(empty, positive))
+    empty
+        .zip(positive)
+        .is_some_and(|(empty, positive)| same_borrowed_sequence(empty, positive))
 }
 
 /// The empty member of an exact cardinality interval is the length-zero

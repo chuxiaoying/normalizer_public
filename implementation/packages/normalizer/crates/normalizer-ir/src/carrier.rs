@@ -1,8 +1,8 @@
 //! Language-neutral instruction and boundary data shared by compilers and the engine.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::executable::{RegionExit, ValueType as Ty};
 use math::{builder as b, Expr};
 use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 type Result<T> = std::result::Result<T, String>;
@@ -113,7 +113,28 @@ impl TryFrom<WireConstant> for AdmittedConstant {
                 // The source adapter uses a canonical decimal string so the
                 // JSON transport cannot round an admitted integer.
                 let digits = value.strip_prefix('-').unwrap_or(&value);
-                { normalizer_feedback::expect_condition((!digits.is_empty()), true, "unobserved condition R465"); normalizer_feedback::expect_condition((digits.bytes().all(|byte| byte.is_ascii_digit())), true, "unobserved condition R467"); { let condition = !digits.starts_with('0'); if !condition { normalizer_feedback::expect_condition((value == "0"), true, "unobserved condition R469"); } }  }
+                {
+                    normalizer_feedback::expect_condition(
+                        (!digits.is_empty()),
+                        true,
+                        "unobserved condition R465",
+                    );
+                    normalizer_feedback::expect_condition(
+                        (digits.bytes().all(|byte| byte.is_ascii_digit())),
+                        true,
+                        "unobserved condition R467",
+                    );
+                    {
+                        let condition = !digits.starts_with('0');
+                        if !condition {
+                            normalizer_feedback::expect_condition(
+                                (value == "0"),
+                                true,
+                                "unobserved condition R469",
+                            );
+                        }
+                    }
+                }
                 b::lit_integer(value.parse::<math::Integer>().unwrap_or_else(|_| {
                     normalizer_feedback::unreachable!(
                         "validated decimal digits must parse as an exact integer"
@@ -884,7 +905,10 @@ impl<'de> Deserialize<'de> for DeclaredPortType {
         }
         Ok(match Wire::deserialize(decoder)? {
             Wire::Structural(typ) => Self::Adapter(typ),
-            Wire::Named(named) => Self::NamedRecord { record: named.record, vector_depth: named.vector_depth },
+            Wire::Named(named) => Self::NamedRecord {
+                record: named.record,
+                vector_depth: named.vector_depth,
+            },
         })
     }
 }
@@ -964,7 +988,10 @@ impl Port {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum DataPart {
-    Field { name: String, value: Node },
+    Field {
+        name: String,
+        value: Node,
+    },
     Spread {
         value: Node,
         #[serde(default)]
@@ -975,13 +1002,21 @@ pub enum DataPart {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum CallPart {
-    Value { value: Node },
-    Spread { value: Node },
+    Value {
+        value: Node,
+    },
+    Spread {
+        value: Node,
+    },
     /// The checked primitive text iterator has no observations beyond its
     /// produced positional values.
-    SpreadText { value: Node },
+    SpreadText {
+        value: Node,
+    },
     #[serde(skip_deserializing)]
-    Discard { value: Node },
+    Discard {
+        value: Node,
+    },
 }
 
 /// Source induction evidence that depends on values in the loop frame.
@@ -994,12 +1029,26 @@ pub struct AcquiredLoopBound {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum AcquiredLoopLimit {
-    FixedEnd { end: i64, inclusive: bool, limits: (i64, i64) },
+    FixedEnd {
+        end: i64,
+        inclusive: bool,
+        limits: (i64, i64),
+    },
     /// The initializer is a native integer literal, and the tested bound
     /// is an already initialized frame slot that the body cannot write.
-    LocalEnd { start: i64, end: String, inclusive: bool, limits: (i64, i64) },
+    LocalEnd {
+        start: i64,
+        end: String,
+        inclusive: bool,
+        limits: (i64, i64),
+    },
     /// The counter is a field of the object held in the bound frame slot.
-    FixedFieldEnd { field: String, end: i64, inclusive: bool, limits: (i64, i64) },
+    FixedFieldEnd {
+        field: String,
+        end: i64,
+        inclusive: bool,
+        limits: (i64, i64),
+    },
     /// An exclusive upper bound and a long accumulator. Only the private
     /// int counter and this accumulator change during a unit-step loop.
     IntegerSum { upper: String, accumulator: String },
@@ -1334,8 +1383,12 @@ where
     let error = |detail: &str| serde::de::Error::custom(format!("{detail} at {location}"));
     let operation = crate::local::parse(&text).map_err(|detail| error(&detail))?;
     if let Some(slots) = range_slots {
-        let LocalIr::IntegerRange(range) = operation else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1337:59", None, None) };
-        if !slots.contains_key(&range.binding) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1340:48", None, None) }
+        let LocalIr::IntegerRange(range) = operation else {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1337:59", None, None)
+        };
+        if !slots.contains_key(&range.binding) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1340:48", None, None)
+        }
         return Ok(LocalAction::NumericRange {
             range: Box::new(range),
             slots,
@@ -1360,7 +1413,6 @@ where
         _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1366:14", None, None),
     }
 }
-
 
 /// Unknown-length iteration may abstract only a total, effect-free predicate.
 pub fn numeric_vector_predicate(node: &Node) -> bool {
@@ -1487,13 +1539,21 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
             Action::Throw {
                 payload: Some(Node::ConstructRecord { nominal, .. }),
                 class,
-            } if ({ normalizer_feedback::expect_condition(nominal == class, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1508:18"); true }) => {}
+            } if ({
+                normalizer_feedback::expect_condition(nominal == class, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1508:18");
+                true
+            }) => {}
             Action::Guarded { body, .. } => validate_sync_scope(body)?,
             Action::Branch { yes, no, .. } => {
                 validate_sync_scope(yes)?;
                 validate_sync_scope(no)?;
             }
-            Action::BoundedLoop { setup, update, body, .. } => {
+            Action::BoundedLoop {
+                setup,
+                update,
+                body,
+                ..
+            } => {
                 validate_sync_scope(setup)?;
                 validate_sync_scope(update)?;
                 validate_sync_scope(body)?;
@@ -1517,7 +1577,10 @@ fn validate_settled_scope<'a>(
     for action in steps {
         match action {
             Action::Rethrow { .. } | Action::LocalIr { .. } => {}
-            Action::Let { value: Node::Invoke { args, .. }, .. } => {
+            Action::Let {
+                value: Node::Invoke { args, .. },
+                ..
+            } => {
                 args.iter().for_each(assert_closed_expression);
             }
             Action::WriteState { value, .. }
@@ -1783,13 +1846,16 @@ impl EntryContext {
         self.external_results.insert(contract, ty);
     }
     pub fn declare_state(&mut self, name: String, source: String, ty: String, exact_decimal: bool) {
-        self.environment.insert(name, State {
-            kind: StateKind::State,
-            source,
-            ty: Some(ty),
-            fields: BTreeMap::new(),
-            exact_decimal,
-        });
+        self.environment.insert(
+            name,
+            State {
+                kind: StateKind::State,
+                source,
+                ty: Some(ty),
+                fields: BTreeMap::new(),
+                exact_decimal,
+            },
+        );
     }
 }
 

@@ -1,10 +1,10 @@
 //! One identity and publication graph for independent member choices.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::member_choice::{Candidates, Fallback, Occurrence};
 use super::*;
-use math::domains::relation::BaseOrigin;
 use crate::formatting::sql::scoped_relation::{ChoiceOuter, ChoiceShape, Operand, Slot};
+use math::domains::relation::BaseOrigin;
 use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 
 #[derive(PartialEq, Eq)]
 pub(super) enum Definition {
@@ -51,7 +51,10 @@ struct RelationSources<'a> {
 enum RowSlot<'a> {
     Scalar(&'a str),
     NestedArray(&'a str),
-    Record { alias: &'a str, fields: &'a BTreeSet<String> },
+    Record {
+        alias: &'a str,
+        fields: &'a BTreeSet<String>,
+    },
     Table {
         alias: &'a str,
         columns: &'a BTreeMap<String, String>,
@@ -141,7 +144,9 @@ fn acquired_columns<'a>(
     if table
         .snapshot
         .is_some_and(|snapshot| !acquired(&table.name, snapshot))
-    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:144:5", None, None) }
+    {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:144:5", None, None)
+    }
     tables.get(&table.name)
 }
 
@@ -387,8 +392,10 @@ pub(super) fn publish(
                         "opaque_reference" => "unknown",
                         _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:400:30", None, None),
                     };
-                    ({ normalizer_feedback::expect_condition(domains.get(name).is_some_and(|kind| kind == domain), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:402:21"); true })
-                        && names.contains_key(name)
+                    ({
+                        normalizer_feedback::expect_condition(domains.get(name).is_some_and(|kind| kind == domain), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:402:21");
+                        true
+                    }) && names.contains_key(name)
                 }
                 _ => temporal_definition_id(part).is_some(),
             };
@@ -443,7 +450,11 @@ pub(super) fn publish(
                 } else if let Some(n) = operand.as_lit().and_then(math::Lit::as_integer) {
                     Operand::Integer(n)
                 } else if let Some(SymVarOrigin::Parameter { name, .. }) = operand.as_sym_var() {
-                    { if !(domains.get(name).is_some_and(|domain| domain == "number")) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:446:21", "temporal parameter must be a declared number"), None, None); } };
+                    {
+                        if !(domains.get(name).is_some_and(|domain| domain == "number")) {
+                            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:446:21", "temporal parameter must be a declared number"), None, None);
+                        }
+                    };
                     Operand::Parameter(
                         names
                             .get(name)
@@ -462,8 +473,11 @@ pub(super) fn publish(
                     )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:412:1", None, None));
                     Operand::Acquired(acquired_path(*binding_id, path).ok_or_else::<String, _>(|| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:478:86", None, None) })?)
                 } else {
-                    computed_operand(operand.clone(), std::slice::from_ref(operand),
-                        "member choice fallback must be an acquired integer expression")?
+                    computed_operand(
+                        operand.clone(),
+                        std::slice::from_ref(operand),
+                        "member choice fallback must be an acquired integer expression",
+                    )?
                 }
             }
         };
@@ -491,15 +505,25 @@ pub(super) fn publish(
                 };
                 let (members, source) = match &choice.members {
                     Candidates::State(root) => (
-                        Operand::Acquired(names.get(&source_state_symbol(root))
-                            .expect_invariant("an acquired entry array has a published state name")
-                            .clone()),
+                        Operand::Acquired(
+                            names
+                                .get(&source_state_symbol(root))
+                                .expect_invariant(
+                                    "an acquired entry array has a published state name",
+                                )
+                                .clone(),
+                        ),
                         ChoiceOuter::EntryState(root.clone()),
                     ),
                     Candidates::Input(name) => (
-                        Operand::Parameter(names.get(name)
-                            .expect_invariant("an admitted temporal operand retains its published name")
-                            .clone()),
+                        Operand::Parameter(
+                            names
+                                .get(name)
+                                .expect_invariant(
+                                    "an admitted temporal operand retains its published name",
+                                )
+                                .clone(),
+                        ),
                         ChoiceOuter::Parameter {
                             name: name.clone(),
                             kind: format!("{element}[]"),
@@ -508,8 +532,11 @@ pub(super) fn publish(
                     Candidates::Local(values) => {
                         let array = b::array_lit(values.clone());
                         (
-                            computed_operand(array.clone(), values,
-                                "member choice source must contain acquired integer values")?,
+                            computed_operand(
+                                array.clone(),
+                                values,
+                                "member choice source must contain acquired integer values",
+                            )?,
                             ChoiceOuter::Expression(array),
                         )
                     }
@@ -540,7 +567,14 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
     };
     let left = integer_definition_id(selected)?;
     let right = integer_definition_id(otherwise)?;
-    if left == right { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:562:8", None, None) }
+    if left == right {
+        raise(
+            Unexpected,
+            "coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:562:8",
+            None,
+            None,
+        )
+    }
     let Definition::Choice(left) = definitions.get(left as usize)?;
     let Definition::Choice(right) = definitions.get(right as usize)?;
     if left.members != right.members {
@@ -548,7 +582,14 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
     }
     let (Fallback::Integer(left_empty), Fallback::Integer(right_empty)) =
         (&left.empty, &right.empty)
-    else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:570:9", None, None) };
+    else {
+        raise(
+            Unexpected,
+            "coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:570:9",
+            None,
+            None,
+        )
+    };
     // The guard and both alternative fallbacks must use entry values only,
     // never an observation or another choice in a different scope.
     fn closed(value: &Expr) -> bool {
@@ -578,8 +619,24 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
         return None;
     }
     let complement = math::normalize(b::not(condition.clone()));
-    if ({ let condition = { normalizer_feedback::expect_condition((!b::path_implies(condition, &left.guard)), false, "unobserved condition R417"); !b::path_implies(&left.guard, condition) }; if !condition { normalizer_feedback::expect_condition((!b::path_implies(&complement, &right.guard)), false, "unobserved condition R419"); } condition })
-        || !b::path_implies(&right.guard, &complement)
+    if ({
+        let condition = {
+            normalizer_feedback::expect_condition(
+                (!b::path_implies(condition, &left.guard)),
+                false,
+                "unobserved condition R417",
+            );
+            !b::path_implies(&left.guard, condition)
+        };
+        if !condition {
+            normalizer_feedback::expect_condition(
+                (!b::path_implies(&complement, &right.guard)),
+                false,
+                "unobserved condition R419",
+            );
+        }
+        condition
+    }) || !b::path_implies(&right.guard, &complement)
     {
         return None;
     }
@@ -610,7 +667,11 @@ pub(super) fn validate_reads(expression: &Expr, nodes: &[Definition]) -> Result<
                 .ok_or_else(|| fail("unknown temporal reference"))?;
             return match def {
                 Definition::Choice(choice) => {
-                    { if !(b::path_implies(active, &choice.guard)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:616:21", "member choice read outside its acquisition guard"), None, None); } };
+                    {
+                        if !(b::path_implies(active, &choice.guard)) {
+                            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:616:21", "member choice read outside its acquisition guard"), None, None);
+                        }
+                    };
                     for value in def.operands() {
                         check(value, &choice.guard, nodes)?;
                     }

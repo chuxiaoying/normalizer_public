@@ -42,7 +42,14 @@ fn slow_threshold_ms() -> u128 {
 }
 
 pub(crate) fn event(category: &str, detail: &str) {
-    let Some(path) = profile_path() else { raise(Unexpected, "coverage blind spot: math/src/profile.rs:44:9", None, None) };
+    let Some(path) = profile_path() else {
+        raise(
+            Unexpected,
+            "coverage blind spot: math/src/profile.rs:44:9",
+            None,
+            None,
+        )
+    };
     if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) {
         let _ = writeln!(file, "{} {}", category, detail);
     }

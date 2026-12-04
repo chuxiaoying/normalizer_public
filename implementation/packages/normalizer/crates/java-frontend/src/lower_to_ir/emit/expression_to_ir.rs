@@ -1,19 +1,28 @@
 //! Translate source expressions into IR operands without acquiring values.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
-use normalizer_ir::carrier::{NarrowIntegerStorage, SignedShift, WordWidth};
 use super::*;
 use crate::decimal_bindings::RoundMode;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
+use normalizer_ir::carrier::{NarrowIntegerStorage, SignedShift, WordWidth};
 
 fn literal_word_width(expression: &J) -> Option<WordWidth> {
-    Some(if expression.literal_word_is_long()? { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:8:48", None, None) } else {
+    Some(if expression.literal_word_is_long()? {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:8:48", None, None)
+    } else {
         WordWidth::Int32
     })
 }
 
 impl<'a> Lowering<'a> {
-    fn array_operands(&mut self, target: &J, index: &J, scope: &Scope) -> Option<(Domain, Node, Node)> {
+    fn array_operands(
+        &mut self,
+        target: &J,
+        index: &J,
+        scope: &Scope,
+    ) -> Option<(Domain, Node, Node)> {
         let (domain, array) = self.expression(target, scope)?;
-        let (Domain::Integer, index) = self.primitive_expression(index, scope)? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:18:86", None, None) };
+        let (Domain::Integer, index) = self.primitive_expression(index, scope)? else {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:18:86", None, None)
+        };
         Some((domain, array, index))
     }
 
@@ -41,16 +50,28 @@ impl<'a> Lowering<'a> {
         slot
     }
 
-    fn round_with_mode(&mut self, mode: RoundMode<'_>, value: &Node, scale: &Node, scope: &Scope) -> Option<Node> {
+    fn round_with_mode(
+        &mut self,
+        mode: RoundMode<'_>,
+        value: &Node,
+        scale: &Node,
+        scope: &Scope,
+    ) -> Option<Node> {
         Some(match mode {
             RoundMode::Fixed(mode) => Node::DecimalRound {
                 value: Box::new(value.clone()),
                 scale: Box::new(scale.clone()),
                 mode,
             },
-            RoundMode::Conditional { condition, when_true, when_false } => {
+            RoundMode::Conditional {
+                condition,
+                when_true,
+                when_false,
+            } => {
                 let (domain, condition) = self.expression(condition, scope)?;
-                let (Domain::Bool, condition) = domain.unbox(condition) else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:57:78", None, None) };
+                let (Domain::Bool, condition) = domain.unbox(condition) else {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:57:78", None, None)
+                };
                 Node::If {
                     cond: Box::new(condition),
                     then: Box::new(self.round_with_mode(*when_true, value, scale, scope)?),
@@ -60,7 +81,13 @@ impl<'a> Lowering<'a> {
         })
     }
 
-    fn decimal_round(&mut self, mode: RoundMode<'_>, value: Node, scale: Node, scope: &Scope) -> Option<Node> {
+    fn decimal_round(
+        &mut self,
+        mode: RoundMode<'_>,
+        value: Node,
+        scale: Node,
+        scope: &Scope,
+    ) -> Option<Node> {
         if let RoundMode::Fixed(mode) = mode {
             return Some(Node::DecimalRound {
                 value: Box::new(value),
@@ -72,8 +99,12 @@ impl<'a> Lowering<'a> {
         // Only read those same acquired values in the selected rounding arm.
         let value_name = self.fresh_scoped_slot("round-value");
         let scale_name = self.fresh_scoped_slot("round-scale");
-        let value_ref = Node::Var { name: value_name.clone() };
-        let scale_ref = Node::Var { name: scale_name.clone() };
+        let value_ref = Node::Var {
+            name: value_name.clone(),
+        };
+        let scale_ref = Node::Var {
+            name: scale_name.clone(),
+        };
         let body = self.round_with_mode(mode, &value_ref, &scale_ref, scope)?;
         Some(Node::LetValue {
             name: value_name,
@@ -89,8 +120,18 @@ impl<'a> Lowering<'a> {
     }
 
     fn concat_operand(&self, source: &J, domain: Domain, value: Node) -> (Domain, Node) {
-        if domain == Domain::Integer && self.evidence.call_site_bindings.integer_string_operand(source) {
-            (Domain::Text, Node::TextFromInteger { value: Box::new(value) })
+        if domain == Domain::Integer
+            && self
+                .evidence
+                .call_site_bindings
+                .integer_string_operand(source)
+        {
+            (
+                Domain::Text,
+                Node::TextFromInteger {
+                    value: Box::new(value),
+                },
+            )
         } else {
             (domain, value)
         }
@@ -165,11 +206,14 @@ impl<'a> Lowering<'a> {
         if projected {
             Some(Self::projected_field(domain, value, method))
         } else {
-            Some((domain, Node::ObjectField {
-                object: value,
-                field: method.into(),
-                returns: domain.ty(),
-            }))
+            Some((
+                domain,
+                Node::ObjectField {
+                    object: value,
+                    field: method.into(),
+                    returns: domain.ty(),
+                },
+            ))
         }
     }
 
@@ -178,7 +222,13 @@ impl<'a> Lowering<'a> {
             Domain::Object(child) => Domain::ProjectedRecord(child),
             scalar => scalar,
         };
-        (domain, Node::Field { value, name: name.into() })
+        (
+            domain,
+            Node::Field {
+                value,
+                name: name.into(),
+            },
+        )
     }
 
     fn generic_product_field(
@@ -188,11 +238,14 @@ impl<'a> Lowering<'a> {
         field: &str,
     ) -> Option<(Domain, Node)> {
         let domain = self.generic_product_field_domain(layout, field)?;
-        Some((domain, Node::ObjectField {
-            object: Box::new(object),
-            field: field.to_owned(),
-            returns: domain.ty(),
-        }))
+        Some((
+            domain,
+            Node::ObjectField {
+                object: Box::new(object),
+                field: field.to_owned(),
+                returns: domain.ty(),
+            },
+        ))
     }
 
     pub(super) fn generic_product_field_domain(
@@ -203,7 +256,9 @@ impl<'a> Lowering<'a> {
         let ty = self.generic_products.borrow()[layout.specialization].field_type(field);
         if let Some(ty) = ty {
             self.product_value_domain(&ty)
-        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:212:16", None, None) }
+        } else {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:212:16", None, None)
+        }
     }
 
     pub(super) fn product_value_domain(&self, ty: &JavaType) -> Option<Domain> {
@@ -310,8 +365,18 @@ impl<'a> Lowering<'a> {
         let J::FieldAccess { target, field } = receiver else {
             return None;
         };
-        let J::Ident(holder) = target.as_ref() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:327:53", None, None) };
-        if ({ normalizer_feedback::expect_condition(scope.contains_key(holder), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:330:12"); false }) || ({ normalizer_feedback::expect_condition(self.owner.fields().iter().any(|f| f.name() == holder), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:330:42"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:330:97", None, None) }
+        let J::Ident(holder) = target.as_ref() else {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:327:53", None, None)
+        };
+        if ({
+            normalizer_feedback::expect_condition(scope.contains_key(holder), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:330:12");
+            false
+        }) || ({
+            normalizer_feedback::expect_condition(self.owner.fields().iter().any(|f| f.name() == holder), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:330:42");
+            false
+        }) {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:330:97", None, None)
+        }
         let owner = self.program.find_class(holder)?;
         owner
             .fields()
@@ -328,14 +393,25 @@ impl<'a> Lowering<'a> {
         returns: &JavaType,
         scope: &Scope,
     ) -> Option<(Domain, Node)> {
-        let arguments = args.iter().zip(parameters).map(|(arg, ty)| {
-            Some(CallPart::Value { value: self.destination_expression(arg, scope, self.local_domain(ty)?)? })
-        }).collect::<Option<Vec<_>>>()?;
+        let arguments = args
+            .iter()
+            .zip(parameters)
+            .map(|(arg, ty)| {
+                Some(CallPart::Value {
+                    value: self.destination_expression(arg, scope, self.local_domain(ty)?)?,
+                })
+            })
+            .collect::<Option<Vec<_>>>()?;
         let returns = self.local_domain(returns)?;
-        Some((returns, Node::InvokeClosure {
-            callee: Box::new(Node::Var { name: name.into() }), arguments,
-            missing: "java.lang.NullPointerException".into(), returns: returns.ty(),
-        }))
+        Some((
+            returns,
+            Node::InvokeClosure {
+                callee: Box::new(Node::Var { name: name.into() }),
+                arguments,
+                missing: "java.lang.NullPointerException".into(),
+                returns: returns.ty(),
+            },
+        ))
     }
 
     fn local_sam_member(
@@ -348,33 +424,55 @@ impl<'a> Lowering<'a> {
         selected: Option<&str>,
     ) -> Option<(Domain, Node)> {
         let interface = self.program.classes().get(layout)?;
-        let (key, method) = crate::admission::method_for_call(interface, member, args.len(), selected)?;
+        let (key, method) =
+            crate::admission::method_for_call(interface, member, args.len(), selected)?;
         if method.body().is_none() {
             return self.invoke_local_sam(
-                receiver, args, method.params().iter().map(|(ty, _)| ty), method.return_type(), scope,
+                receiver,
+                args,
+                method.params().iter().map(|(ty, _)| ty),
+                method.return_type(),
+                scope,
             );
         }
         self.local_call_bound(
-            ReceiverLayout::LocalSam(layout), Node::Var { name: receiver.into() },
-            member, args, scope, Some(key),
+            ReceiverLayout::LocalSam(layout),
+            Node::Var {
+                name: receiver.into(),
+            },
+            member,
+            args,
+            scope,
+            Some(key),
         )
     }
 
     pub(super) fn expression(&mut self, expression: &J, scope: &Scope) -> Option<(Domain, Node)> {
         self.require_static_slot_contract(expression, scope)?;
         use Domain::{Bool, Integer, Text};
-        let constant = self.evidence.static_constants.binding(
-            self.program,
-            self.owner,
-            expression,
-            |name| scope.contains_key(name),
-        );
+        let constant =
+            self.evidence
+                .static_constants
+                .binding(self.program, self.owner, expression, |name| {
+                    scope.contains_key(name)
+                });
         if let Some((owner, field)) = constant {
             return Some((Integer, self.static_constant(owner, field)?));
         }
-        if let J::MethodCall { method, args, target } = expression {
-            if let Some(shape @ ReceiverLayout::LocalSam(layout)) = self.receiver_layout { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:394:90", None, None) }
-            if let Some(kind) = self.evidence.call_site_bindings.computed_receiver(expression) {
+        if let J::MethodCall {
+            method,
+            args,
+            target,
+        } = expression
+        {
+            if let Some(shape @ ReceiverLayout::LocalSam(layout)) = self.receiver_layout {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:394:90", None, None)
+            }
+            if let Some(kind) = self
+                .evidence
+                .call_site_bindings
+                .computed_receiver(expression)
+            {
                 use crate::admission::ComputedReceiver;
                 let (domain, receiver) = self.expression(target.as_deref()?, scope)?;
                 return match (kind, domain) {

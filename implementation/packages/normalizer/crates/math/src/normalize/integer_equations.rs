@@ -28,11 +28,20 @@ pub(super) fn isolate_offset(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr>
     // Two row values may belong to different scopes. This rule admits a
     // single acquired row against one exact entry input, not comparisons
     // between rows; preserve the original scoped operand.
-    if integer_row(left).is_some() && ({ normalizer_feedback::expect_condition(integer_row(right).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:31:39"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:31:68", None, None) }
+    if integer_row(left).is_some()
+        && ({
+            normalizer_feedback::expect_condition(integer_row(right).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:31:39");
+            false
+        })
+    {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:31:68", None, None)
+    }
     if left_offset.is_zero() && right_offset.is_zero() {
         return None;
     }
-    if left == right { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:37:22", None, None) }
+    if left == right {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:37:22", None, None)
+    }
     if crate::canonical_order_compare(left, right, ctx).is_gt() {
         std::mem::swap(&mut left, &mut right);
         std::mem::swap(&mut left_offset, &mut right_offset);
@@ -57,28 +66,48 @@ pub(super) fn isolate_remainder(expr: &Expr, ctx: &dyn SortContext) -> Option<Ex
     let operands @ (BinOpKind::Eq | BinOpKind::Ne, ..) = expr.as_binop()? else {
         return None;
     };
-    let (op, value, residue) = super::constraint::comparison_literal_rhs(operands, |value| {
-        value.as_lit()?.as_integer()
-    })?;
+    let (op, value, residue) =
+        super::constraint::comparison_literal_rhs(operands, |value| value.as_lit()?.as_integer())?;
     let (BinOpKind::Sub, dividend, multiple) = value.as_binop()? else {
         return None;
     };
-    let (BinOpKind::Mul, left, right) = multiple.as_binop()? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:72:67", None, None) };
-    let (factor, quotient) = if left.as_lit().is_some() { (left, right) } else { (right, left) };
+    let (BinOpKind::Mul, left, right) = multiple.as_binop()? else {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:72:67", None, None)
+    };
+    let (factor, quotient) = if left.as_lit().is_some() {
+        (left, right)
+    } else {
+        (right, left)
+    };
     if !crate::domains::integer_quotient::is_quotient(quotient) {
         return None;
     }
-    let (_, [number, divisor]) = quotient.as_call()? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:79:59", None, None) };
-    if ({ normalizer_feedback::expect_condition(number != dividend, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:82:8"); false })
-        || ({ normalizer_feedback::expect_condition(divisor != factor, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:83:12"); false })
-        || ({ normalizer_feedback::expect_condition(value.may_observe_sql_unknown(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:84:12"); false })
-        || ({ normalizer_feedback::expect_condition(!super::integer_ac::total_with_temporals(value, ctx), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:85:12"); false })
-    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:86:5", None, None) }
+    let (_, [number, divisor]) = quotient.as_call()? else {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:79:59", None, None)
+    };
+    if ({
+        normalizer_feedback::expect_condition(number != dividend, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:82:8");
+        false
+    }) || ({
+        normalizer_feedback::expect_condition(divisor != factor, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:83:12");
+        false
+    }) || ({
+        normalizer_feedback::expect_condition(value.may_observe_sql_unknown(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:84:12");
+        false
+    }) || ({
+        normalizer_feedback::expect_condition(!super::integer_ac::total_with_temporals(value, ctx), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:85:12");
+        false
+    }) {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_equations.rs:86:5", None, None)
+    }
     let adjusted = crate::normalize_with(b::add(multiple.clone(), b::lit_integer(residue)), ctx);
     let candidate = crate::canonical_order::orient_ordered_expression(
-        &b::binop_public(op, dividend.clone(), adjusted), ctx,
+        &b::binop_public(op, dividend.clone(), adjusted),
+        ctx,
     );
-    crate::canonical_order_compare(&candidate, expr, ctx).is_lt().then_some(candidate)
+    crate::canonical_order_compare(&candidate, expr, ctx)
+        .is_lt()
+        .then_some(candidate)
 }
 
 fn integer_row(expr: &Expr) -> Option<&str> {

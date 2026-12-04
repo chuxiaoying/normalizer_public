@@ -1,9 +1,9 @@
 //! Opaque immutable inputs and their typed projections.
 //! The caller must supply a checked structural type.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::primitive::registry::FuncSemantics;
 use crate::{builder as b, BinOpKind, Expr, Primitive, SymVarOrigin, UnaryOpKind};
 use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 
 pub fn output_name(name: &str) -> &str {
     match name {
@@ -61,7 +61,10 @@ fn field_key(registered: &str, result: Option<Primitive>) -> crate::FuncKey {
 }
 
 pub fn field(record: Expr, name: &str, result: Primitive) -> Expr {
-    let key = field_key(&format!("value.field@{}", result.algebra_name()), Some(result));
+    let key = field_key(
+        &format!("value.field@{}", result.algebra_name()),
+        Some(result),
+    );
     crate::normalize(b::call(key, vec![record, b::lit_str(name)]))
 }
 
@@ -75,7 +78,8 @@ pub fn opaque_field(record: Expr, name: &str) -> Expr {
 static DECIMAL_FIELD: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
 
 pub fn decimal_field(record: Expr, name: &str) -> Expr {
-    let key = *DECIMAL_FIELD.get_or_init(|| field_key("value.field@decimal", Some(Primitive::Composite)));
+    let key =
+        *DECIMAL_FIELD.get_or_init(|| field_key("value.field@decimal", Some(Primitive::Composite)));
     crate::normalize(b::call(key, vec![record, b::lit_str(name)]))
 }
 
@@ -134,17 +138,20 @@ pub fn concatenate_number_vectors(parts: Vec<Expr>) -> Expr {
     if !literals.is_empty() {
         segments.push(number_vector(literals));
     }
-    segments.into_iter().reduce(|left, right| {
-        let key = *VECTOR_CONCAT.get_or_init(|| {
-            crate::register_func(
-                "value.vector_concat",
-                vec![Primitive::Composite, Primitive::Composite],
-                Some(Primitive::Composite),
-                FuncSemantics::pure_function(),
-            )
-        });
-        b::call(key, vec![left, right])
-    }).unwrap_or_else(|| number_vector(Vec::new()))
+    segments
+        .into_iter()
+        .reduce(|left, right| {
+            let key = *VECTOR_CONCAT.get_or_init(|| {
+                crate::register_func(
+                    "value.vector_concat",
+                    vec![Primitive::Composite, Primitive::Composite],
+                    Some(Primitive::Composite),
+                    FuncSemantics::pure_function(),
+                )
+            });
+            b::call(key, vec![left, right])
+        })
+        .unwrap_or_else(|| number_vector(Vec::new()))
 }
 
 /// Project the length of an already acquired vector with known literal shapes.
@@ -204,7 +211,9 @@ fn integer_index(index: &Expr) -> bool {
 /// Project only an integer position proved available on this path. Split
 /// at the concatenation boundary before projecting an underlying vector.
 pub fn vector_number_at(vector: &Expr, index: &Expr, active: &Expr) -> Option<Expr> {
-    if !integer_index(index) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:210:30", None, None) }
+    if !integer_index(index) {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:210:30", None, None)
+    }
     if let Some(items) = vector.as_array_lit() {
         let index = usize::try_from(index.as_lit()?.as_integer()?).ok()?;
         return items.get(index).cloned();
@@ -215,16 +224,24 @@ pub fn vector_number_at(vector: &Expr, index: &Expr, active: &Expr) -> Option<Ex
             return vector_number_at(right, &b::lit_int(0), active);
         }
         let before = crate::normalize(b::lt(index.clone(), boundary.clone()));
-        if { normalizer_feedback::expect_condition(b::path_implies(active, &before), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:223:12"); true } {
+        if {
+            normalizer_feedback::expect_condition(b::path_implies(active, &before), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:223:12");
+            true
+        } {
             return vector_number_at(left, index, active);
         }
-        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/domains/composite.rs:221:9", None, None) }
+        {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/domains/composite.rs:221:9", None, None)
+        }
     }
     let length = certified_vector_length(vector.clone());
     let bounds = crate::normalize(b::and(
-        b::ge(index.clone(), b::lit_int(0)), b::lt(index.clone(), length),
+        b::ge(index.clone(), b::lit_int(0)),
+        b::lt(index.clone(), length),
     ));
-    if !b::path_implies(active, &bounds) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:236:42", None, None) }
+    if !b::path_implies(active, &bounds) {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:236:42", None, None)
+    }
     let key = *VECTOR_NUMBER_AT.get_or_init(|| {
         crate::register_func(
             "value.vector_number_at",
@@ -324,10 +341,14 @@ impl<F: Fn(&Expr, &Expr) -> bool> VectorProof<F> {
             primitive_type,
         }) = expr.as_sym_var()
         {
-            return matches!(primitive_type.as_str(), "integer" | super::decimal::VALUE_TAG)
-                && direct_parameter(name);
+            return matches!(
+                primitive_type.as_str(),
+                "integer" | super::decimal::VALUE_TAG
+            ) && direct_parameter(name);
         }
-        if let Some((BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul, left, right)) = expr.as_binop() {
+        if let Some((BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul, left, right)) =
+            expr.as_binop()
+        {
             return self.number(left, path) && self.number(right, path);
         }
         self.case(expr, path, Self::number) || (self.0)(expr, path)
@@ -351,10 +372,18 @@ impl<F: Fn(&Expr, &Expr) -> bool> VectorProof<F> {
             Some((BinOpKind::And | BinOpKind::Or, left, right)) => {
                 self.guard(left, path) && self.guard(right, path)
             }
-            Some((op, left, right)) if ({ normalizer_feedback::expect_condition(op.swapped_comparison().is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:365:40"); true }) => {
+            Some((op, left, right))
+                if ({
+                    normalizer_feedback::expect_condition(op.swapped_comparison().is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:365:40");
+                    true
+                }) =>
+            {
                 (matches!(op, BinOpKind::Eq | BinOpKind::Ne)
                     && self.guard(left, path)
-                    && ({ normalizer_feedback::expect_condition(self.guard(right, path), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:368:24"); true }))
+                    && ({
+                        normalizer_feedback::expect_condition(self.guard(right, path), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:368:24");
+                        true
+                    }))
                     || (self.number(left, path) && self.number(right, path))
             }
             _ => self.case(expr, path, Self::guard),
@@ -410,7 +439,10 @@ fn shared_vector_choice<F: Fn(&Expr, &Expr) -> bool>(
         if let Some((candidate, then_value, else_value)) = binary_slot(item) {
             if !proof.guard(candidate, path)
                 || then_value.has_case_when()
-                || ({ normalizer_feedback::expect_condition(else_value.has_case_when(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:424:20"); false })
+                || ({
+                    normalizer_feedback::expect_condition(else_value.has_case_when(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:424:20");
+                    false
+                })
                 || !proof.number(then_value, &b::and(path.clone(), candidate.clone()))
                 || !proof.number(else_value, &b::and(path.clone(), b::not(candidate.clone())))
             {
@@ -419,7 +451,14 @@ fn shared_vector_choice<F: Fn(&Expr, &Expr) -> bool>(
             let base = *guard.get_or_insert(candidate);
             let (then_value, else_value) = if base == candidate {
                 (then_value, else_value)
-            } else if crate::normalize(b::not(candidate.clone())) == *base { raise(Unexpected, "coverage blind spot: math/src/domains/composite.rs:273:23", None, None) } else {
+            } else if crate::normalize(b::not(candidate.clone())) == *base {
+                raise(
+                    Unexpected,
+                    "coverage blind spot: math/src/domains/composite.rs:273:23",
+                    None,
+                    None,
+                )
+            } else {
                 return None;
             };
             varying += 1;
@@ -499,7 +538,9 @@ fn factor_one_vector_slot(
     let mut changed = None;
     for (index, (left, right)) in yes.iter().zip(no).enumerate() {
         if left == right {
-            if !common_is_acquired(left) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:513:42", None, None) }
+            if !common_is_acquired(left) {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:513:42", None, None)
+            }
         } else if changed.replace((index, left, right)).is_some() {
             return None;
         }
@@ -539,7 +580,9 @@ pub fn ordered_text_map_entries(expr: &Expr) -> Option<&[Expr]> {
     entries.as_array_lit()
 }
 
-pub fn lifted_ordered_text_map(entries: &[(Expr, Expr, Option<Expr>)]) -> Result<Expr, &'static str> {
+pub fn lifted_ordered_text_map(
+    entries: &[(Expr, Expr, Option<Expr>)],
+) -> Result<Expr, &'static str> {
     // Explore the last distinct null decision first, as for source-order
     // insertion. A repeated null test is one decision, not another product
     // axis. A constant null check consumes no decision at all.

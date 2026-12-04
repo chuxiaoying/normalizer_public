@@ -1,7 +1,7 @@
 //! Load the closed UTF-8 Java source tree for the formal source entry.
 
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::error::PipelineError;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use simulator_parser::{parse, JavaProgram};
 use std::{
     collections::BTreeMap,
@@ -21,7 +21,12 @@ fn collect_java_paths(dir: &Path, paths: &mut Vec<PathBuf>) -> Result<(), Pipeli
             raise(Unexpected, "cannot read a Java source entry", None, None);
         };
         let Ok(kind) = entry.file_type() else {
-            raise(Unexpected, "cannot determine the Java source entry type", None, None);
+            raise(
+                Unexpected,
+                "cannot determine the Java source entry type",
+                None,
+                None,
+            );
         };
         let path = entry.path();
         if kind.is_dir() {
@@ -73,7 +78,12 @@ pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError>
             )));
         }
         let Ok(metadata) = fs::metadata(&resolved) else {
-            raise(Unexpected, "could not read Java source metadata", None, None);
+            raise(
+                Unexpected,
+                "could not read Java source metadata",
+                None,
+                None,
+            );
         };
         if !metadata.is_file() {
             return Err(PipelineError::Resolve(format!(
@@ -86,7 +96,12 @@ pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError>
             )));
         }
         let Ok(bytes) = fs::read(resolved) else {
-            raise(Unexpected, "could not read a resolved Java source file", None, None);
+            raise(
+                Unexpected,
+                "could not read a resolved Java source file",
+                None,
+                None,
+            );
         };
         let content = std::str::from_utf8(&bytes).map_err(|_| {
             PipelineError::Resolve(format!(

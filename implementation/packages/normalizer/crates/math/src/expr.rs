@@ -11,9 +11,9 @@
 //! - 未通过注册表的 Func 不能出现在 Expr 中
 //! - SymVar 的 origin 不能凭空构造
 
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::domains::primitive::registry::FuncKey;
 use crate::symvar::SymVarOrigin;
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use std::collections::hash_map::DefaultHasher;
 use std::collections::BTreeSet;
 use std::fmt;
@@ -566,10 +566,12 @@ impl Expr {
                 op: UnaryOpKind::Neg,
                 operand,
             } => operand.has_dense_number_type(),
-            ExprKind::CaseWhen { .. } => self.as_total_case_when().is_some_and(|(arms, fallback)| {
-                fallback.has_dense_number_type()
-                    || arms.iter().any(|(_, value)| value.has_dense_number_type())
-            }),
+            ExprKind::CaseWhen { .. } => {
+                self.as_total_case_when().is_some_and(|(arms, fallback)| {
+                    fallback.has_dense_number_type()
+                        || arms.iter().any(|(_, value)| value.has_dense_number_type())
+                })
+            }
             ExprKind::RelationAggregate {
                 kind: RelationAggregateKind::Sum,
                 select_expr: Some(selected),
@@ -901,7 +903,10 @@ fn walk_relation_expr<F: FnMut(&Expr) -> bool>(
         | RelationExpr::RecordProjection { .. } => {}
         RelationExpr::ProjectedUnion(branches) => branches.iter().for_each(|branch| {
             branch.value.walk_pruned(f);
-            branch.filters.iter().for_each(|predicate| predicate.walk_pruned(f));
+            branch
+                .filters
+                .iter()
+                .for_each(|predicate| predicate.walk_pruned(f));
         }),
         RelationExpr::Vector { value, .. } => value.walk_pruned(f),
         RelationExpr::Select { predicate, input } => {
