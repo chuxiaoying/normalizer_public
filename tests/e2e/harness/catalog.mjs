@@ -43,7 +43,45 @@ export function loadSeeds(root, parseYaml = parseFixtureYaml) {
   const published = inventory(root, seedDirectory, file => file.endsWith('.md') && !/(^|\/)README\.md$/.test(file));
   assert.deepEqual([...documents].sort(), published, 'Test seed catalog must cover all seed documents');
 
+  validateSeedTree(root, seeds, parseYaml);
   return seeds;
+}
+
+function validateSeedTree(root, seeds, parseYaml) {
+  const tree = readYaml(root, seedDirectory + '/seed-tree.yaml', parseYaml);
+  assert.equal(tree.version, 1, 'Unsupported seed tree version');
+  const nodeIds = new Set();
+  const seedPaths = new Map();
+
+  function visit(nodes, parent) {
+    const titles = new Set();
+    for (const [id, node] of record(nodes, 'seed tree children')) {
+      register(nodeIds, id, 'seed tree node');
+      for (const [field] of record(node, id)) {
+        assert.ok(['title', 'scope', 'children', 'seed'].includes(field), 'Unknown seed tree field: ' + id + '.' + field);
+      }
+      assert.match(node.title, /\S/, 'Missing seed tree title: ' + id);
+      assert.match(node.scope, /\S/, 'Missing seed tree scope: ' + id);
+      register(titles, node.title, 'sibling title under ' + parent);
+      const path = parent ? parent + '-' + node.title : node.title;
+      if (Object.hasOwn(node, 'children')) {
+        assert.ok(!Object.hasOwn(node, 'seed'), 'Only a leaf can bind a seed: ' + path);
+        visit(node.children, path);
+      } else if (Object.hasOwn(node, 'seed')) {
+        assert.equal(typeof node.seed, 'string', 'Expected one seed ID at leaf: ' + path);
+        assert.ok(seeds.has(node.seed), 'Unknown seed at ' + path + ': ' + node.seed);
+        assert.ok(!seedPaths.has(node.seed), 'Seed assigned to multiple leaves: ' + node.seed);
+        seedPaths.set(node.seed, path);
+      }
+    }
+  }
+  visit(tree.nodes, '');
+  for (const [seed, relative] of seeds) {
+    const source = readFileSync(join(root, seedDirectory, relative), 'utf8');
+    const labels = [...source.matchAll(/^\*\*测试意图分类\*\*([^\r\n]*)$/gm)].map(match => match[1].trim());
+    const expected = seedPaths.has(seed) ? [seedPaths.get(seed)] : [];
+    assert.deepEqual(labels, expected, 'Seed tree and document disagree: ' + seed);
+  }
 }
 
 export function loadSeedManifest(root, seeds, parseYaml = parseFixtureYaml) {
