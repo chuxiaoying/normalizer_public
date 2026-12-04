@@ -1,0 +1,83 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_85b97adf1e602f::t_aeb14adbf6ca14 214,240,443,461,846,859,1070,1072,1396,1655,1897,1899,3243
+implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs
+  s_85b97adf1e602f::t_3b9c349e174591 385-386,509,518,715,1056
+implementation/packages/normalizer/crates/java-frontend/src/admission/external_polling.rs
+  s_85b97adf1e602f::t_0f05a72d1a1b98 38,82
+implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs
+  s_85b97adf1e602f::t_060532b837607f 370,423,995,1110
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_85b97adf1e602f::t_748cd11af28901 431,771,1257,1259,1384,1536-1537,2697,3202-3203,3276,3332,3591-3593,3595
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_ff47cdc1b58b43 837,983,1487,1489,2566-2567
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_53e16c12e7c860 588,1267,1528,1694,1742,1762,1795
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_208c6ceb9cfcc1 324,378,400,402,741,1232
+implementation/packages/normalizer/crates/math/src/domains/completion.rs
+  s_85b97adf1e602f::t_9f7932c7c96b18 267
+implementation/packages/normalizer/crates/math/src/domains/composite.rs
+  s_85b97adf1e602f::t_183a725a05af55 196,221
+implementation/packages/normalizer/crates/math/src/domains/decimal.rs
+  s_85b97adf1e602f::t_c0965aedfb0ab2 394
+implementation/packages/normalizer/crates/math/src/domains/text.rs
+  s_85b97adf1e602f::t_60aedbe4612033 266
+implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs
+  s_85b97adf1e602f::t_c6aee581e13757 69,71,73,78
+implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs
+  s_85b97adf1e602f::t_2adad4e96b61a6 336
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_85b97adf1e602f::t_39d75ef3158b78 423,893,968,970,1048
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs
+  s_85b97adf1e602f::t_734cb0a1d4a34b 815
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_9eb27a9868c6c0 37,2246,2379,3137,3953,3961,4032
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_85b97adf1e602f::t_41385662b48b3d 869,871
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_85b97adf1e602f::t_f0e9dc03cc565d 142,637,1137,1965,1988
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  s_85b97adf1e602f::t_9c2b8e2baddd48 822
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs
+  s_85b97adf1e602f::t_ccd3607709594f 198
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs
+  s_85b97adf1e602f::t_c7339e12ae3cc9 449
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs
+  s_85b97adf1e602f::t_f0cae2ce8719d9 166,480
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_add8d1fb4f0acf 247,751,755,1785,2256
+implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs
+  s_85b97adf1e602f::t_50048ce9cc1ed9 1553,1562
+implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs
+  s_85b97adf1e602f::t_b33a565625d337 60,160,162
+implementation/packages/normalizer/crates/simulator-parser/src/parser.rs
+  s_85b97adf1e602f::t_a0f602c86411f6 586,805,1467
+implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs
+  s_85b97adf1e602f::t_cbdced21b3fe5f 548,550,722
+implementation/tools/frontend/module-event.mjs
+  s_85b97adf1e602f::t_42012be55c8df1 155,762,882
+implementation/tools/frontend/module-receiver.mjs
+  s_85b97adf1e602f::t_086b6ebd58a947 51
+implementation/tools/frontend/module-unknown-text.mjs
+  s_85b97adf1e602f::t_ba4939e07d354e 67
+implementation/tools/frontend/standalone.mjs
+  s_85b97adf1e602f::t_a6b1edc5c72545 342,856,863,1461
+implementation/tools/scenarios/module-project.mjs
+  s_85b97adf1e602f::t_aea31fa15f98b3 29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "eb29e503af19331d7fdd7fe99800955d56837241",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
