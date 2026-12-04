@@ -119,10 +119,21 @@ impl Scanner<'_> {
         });
     }
 
+    fn pattern(&self, mapping: &str, pattern: &syn::Pat, site: &Site) {
+        match pattern {
+            syn::Pat::Type(ascribed) => self.pattern(mapping, &ascribed.pat, site),
+            syn::Pat::Ident(binding) if binding.subpat.is_some() => {
+                self.emit(mapping, pattern.span(), site);
+                self.emit(mapping, binding.ident.span(), site);
+            }
+            _ => self.emit(mapping, pattern.span(), site),
+        }
+    }
+
     fn condition(&self,map:&str,expr:&Expr,s:&Site) {
         match expr {
             Expr::Paren(p)=>self.condition(map,&p.expr,s),
-            Expr::Let(e)=>self.emit(map,e.pat.span(),s),
+            Expr::Let(e)=>self.pattern(map,&e.pat,s),
             _=>self.emit(map,expr.span(),s),
         }
     }
@@ -213,7 +224,7 @@ impl<'ast> Visit<'ast> for Scanner<'_> {
             self.emit("panic-local", node.span(), &site);
         }
         if let Some((_,expr))=node.init.as_ref().and_then(|i|i.diverge.as_ref()) {
-            if let Some(s)=terminal(expr) {self.emit("let-false",node.pat.span(),&s);}
+            if let Some(s)=terminal(expr) {self.pattern("let-false",&node.pat,&s);}
         }
         visit::visit_local(self,node);
     }
