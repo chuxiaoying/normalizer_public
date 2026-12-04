@@ -1,0 +1,41 @@
+version: 1
+# nodes 和 children 的键是全树唯一的稳定分类 ID。
+nodes:
+  language:
+    title: 语言
+    scope: 内核之外，语言相关
+  kernel:
+    title: 内核
+    scope: 忽略原生语言，认为天下程序大同；专注于符号化执行，模拟执行大同程序；得到 PERS 作为归一化结果。
+    children:
+      fundamentals:
+        title: 基础
+        scope: 符号执行的基础能力
+        children:
+          expression-evaluation:
+            title: 表达式基本演算
+            scope: 符号执行可以穿透表达式基本演算
+          local-variable-reduction:
+            title: 中间变量归约
+            scope: 符号执行可以穿透所有本地临时变量
+          function-inlining:
+            title: 函数inline归约
+            scope: 符号执行可以穿透所有函数调用
+          conditional-reduction:
+            title: 条件分支归约
+            scope: 符号执行可以将 if 控制流变成 CASE 表达式
+          heap-variable-reduction:
+            title: 堆变量归约
+            scope: 符号执行可以穿透长生命周期的堆内常驻变量
+      advanced-types:
+        title: 高级类型
+        scope: 符号执行支持的原生类型
+      collection-types:
+        title: 集合类型
+        scope: 符号执行支持的集合语义
+      mathematical-simplification:
+        title: 数学化简
+        scope: 高难度的数学演算化简
+      canonical-form:
+        title: 统一定形
+        scope: 等价且等量（化简程度相同）情况下的唯一表达式定形
