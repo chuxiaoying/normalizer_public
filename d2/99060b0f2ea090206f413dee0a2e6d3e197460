@@ -1,0 +1,163 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_85b97adf1e602f::t_b78d77e1ff3264 213,222-223,225,255-256,258,260,275,279-283,297,307,309-311,313,317,332,354,372,416-418,421,426,436-437,567,574,807,815-816,834,844-848,851,865,891,895,903,907-908,928,941,1003,1021,1024,1033,1057,1059,1072,1117-1119,1123-1127,1148,1150-1151,1305-1306,1308,1310-1313,1315-1316,1318-1320,1336,1368-1370,1603-1608,1649,1653-1656,1668,1689-1691,1693,1701,1717-1718,1766-1767,1825-1826,1829,1836,1849,1875,1877-1878,1923,1982,1987,1992,2011-2012,2020,2038,2046,2131,2134,2190,2195,2200,2218,2220-2221,2248,2275,2293,2330,2336,2362-2363,2382,2396,2405,2409-2410,2451,2589,2821,2844,2970,2986,3004,3038,3118,3125,3128-3129,3157,3252,3353
+implementation/packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs
+  s_85b97adf1e602f::t_6e3215e39a308e 38,40,58,65,73,75,82,90-91,160,193,198
+implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs
+  s_85b97adf1e602f::t_ff359c06c1cc3e 134-135,150,183-184,206,226-228,240-242,262,265,268,297,299-304,307-308,311-312,315,320-321,338,342,350,353,357,364,381-383,386,394-395,397,420,422-424,452,502,513-517,521-526,535,569,571,585-586,594,606,630-631,633,681,696-698,708,717-718,729,735,740-744,757-761,782,794,797,816-817,838,843-844,865,867-869,871,887,904,926,937,939,954,957,997-998,1021,1029,1050,1055,1060-1061,1086-1088,1090-1094,1101,1104-1105,1118-1120,1128,1132,1142,1146-1147,1159,1161,1177,1179,1191,1194-1195,1222-1223,1248,1257,1325,1332,1339-1340,1356,1367-1368,1375-1376,1472-1474,1482,1530-1532,1534-1536,1601,1623
+implementation/packages/normalizer/crates/java-frontend/src/admission/external_polling.rs
+  s_85b97adf1e602f::t_0718c3821a9837 78,94-95,105,110-112,130
+implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs
+  s_85b97adf1e602f::t_e36ddbb60d485d 96,108,129,131,170,230,272,287,312,377,381,384-387,410,420,422-425,469,474-475,487,497,521,557,597,656-658,679,684,687,703-705,707-708,715-716,718,733,737,742,765,772,809,868,909,918,930-931,963,971,978,988,990-991,994,996,998,1000,1003,1012,1042-1043,1059,1064,1067,1087,1104-1106,1108,1114-1115,1118-1119,1121
+implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs
+  s_85b97adf1e602f::t_e9bc7a2fbdebd9 40,58,61,65,68,81-83,91,94,96,112-113,137,141,152-153,159-161,163,201,203,251-253,310
+implementation/packages/normalizer/crates/java-frontend/src/admission/source_ports.rs
+  s_85b97adf1e602f::t_d6ab593b55b1b8 22,80,83,107
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_constants.rs
+  s_85b97adf1e602f::t_23a4d3c20531d9 70-72,83,99,123-126,136,140,142
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_85b97adf1e602f::t_8748a9850af0fc 51-52,134,223-224,328,330,392,394,462,525,529,540,577,584,676,683,700,727,756,759,773,793,795,833-834,861-862,903,914-917,920-921,923-924,954,966,989,991,1017-1021,1040,1060,1088,1092,1116,1154,1245,1252,1257,1260,1262,1266,1269,1273,1289,1308-1309,1322-1326,1365-1367,1393,1395,1409,1434,1547,1616,1630,1633-1635,1716-1718,1724-1725,1728,1753,1757,1791,1867,1874,1916,1946,1962-1963,1968,1988,1992,2003,2007,2022,2029,2073,2088,2100,2165,2170-2171,2181,2269,2304,2308,2310-2311,2416,2419,2493,2497,2515,2532,2537,2545,2569,2599,2629-2630,2641,2662,2691,2712,2718,2739-2740,2743-2744,2811-2812,2825,2837,2841-2843,2881,2892,2914,2919-2921,2953,2989-2990,3046,3048,3050,3086,3090-3091,3106,3123,3133-3134,3148,3155,3165,3167,3169,3204-3205,3223,3272,3277-3279,3281,3284,3287,3292,3303,3306,3308,3318-3319,3323-3324,3332,3341,3344-3345,3362,3436,3464,3526-3527,3534,3568,3596,3614,3621,3654,3657,3668,3806
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_ff7001c3a314e8 48-50,52,308,444,461,623-626,632-634,665,704,732,754,806,857,860-861,879-880,885-886,889-893,914,929,931,1005,1081,1084,1114,1128,1195,1330-1331,1377,1489-1490,1582,1643,1661-1662,1721,1724,1733,1754-1755,1857,1889,1962,2052,2195,2206,2232,2244,2270,2336,2476,2554-2555,2560,2572,2577,2599,2646,2675,2677
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_606724c4bbb2bd 8,16,34,53,150,206,266,313-314,376,396,424,437,450,471,532,555,568,612,664,706,723,729,761-763,780,801,808-809,826,833,868,900,922,940,949,968,993,1032,1078,1192,1278,1281,1341-1342,1353-1354,1380,1497,1624,1645,1693,1723,1760,1777,1794,1812,1828,1881
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_447ba86b64f062 55,85,111,272,401,403,445,665,674,696,735,740,761-763,795,813,855,858-860,864,883-885,887,898,902,927-928,1008,1018,1063,1090,1295,1350,1520,1533-1535,1538,1762,1793,1802,1878,1937,1942,1961-1964,1968,1970-1971,1983
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs
+  s_85b97adf1e602f::t_3fb98d62c26ea5 34,52,67,124
+implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs
+  s_85b97adf1e602f::t_f6d85232ba6554 39
+implementation/packages/normalizer/crates/math/src/builder.rs
+  s_85b97adf1e602f::t_a5f74b7bd3d3d1 492,864,1223
+implementation/packages/normalizer/crates/math/src/canonical_order.rs
+  s_85b97adf1e602f::t_0e74c3a29527d5 101,668,672,1146,1151
+implementation/packages/normalizer/crates/math/src/case_orientation.rs
+  s_85b97adf1e602f::t_e9eb6c9f0455d5 47,52
+implementation/packages/normalizer/crates/math/src/domains/completion.rs
+  s_85b97adf1e602f::t_103cfd25c6847e 267,271
+implementation/packages/normalizer/crates/math/src/domains/composite.rs
+  s_85b97adf1e602f::t_ed28f5f2c7af4c 196,200-201,207,218,221-222,228,355,358,414,503
+implementation/packages/normalizer/crates/math/src/domains/decimal.rs
+  s_85b97adf1e602f::t_ccef29dae89243 168-170,186,192,386,394,396
+implementation/packages/normalizer/crates/math/src/domains/relation/mod.rs
+  s_85b97adf1e602f::t_bd0ff939cf9af5 161,362,366-367,376,384-386,392-393,413,417,423
+implementation/packages/normalizer/crates/math/src/domains/source_type_guard.rs
+  s_85b97adf1e602f::t_6b21a4e1276790 48-49,62
+implementation/packages/normalizer/crates/math/src/domains/text.rs
+  s_85b97adf1e602f::t_bea7cd8f9713d1 31,70,76,117,157-158,161,175-176,197
+implementation/packages/normalizer/crates/math/src/expr.rs
+  s_85b97adf1e602f::t_2722e1eb100ab1 611,630,637,651
+implementation/packages/normalizer/crates/math/src/normalize/arithmetic.rs
+  s_85b97adf1e602f::t_d6bcc63191fbfd 138,288
+implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs
+  s_85b97adf1e602f::t_16300ae96531cb 27,40,44,71,77,83,117,119,124,139,157,170,177,249,252,277,299-300,311,314
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_85b97adf1e602f::t_e65c677bf87962 135,185,334,736,1357,1397,1413,1515
+implementation/packages/normalizer/crates/math/src/normalize/boolean/implication.rs
+  s_85b97adf1e602f::t_0adfe19535cc34 32
+implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs
+  s_85b97adf1e602f::t_647411a83ae2d3 62,79,91-93
+implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs
+  s_85b97adf1e602f::t_50b9b604f1b6ef 71,361,434,532,546,560,562,583,594
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_85b97adf1e602f::t_490677456aeda0 249,268,270-271,280,283,298,366,425,450,464,720,836,881,969,1132,1137,1168,1269,1567,1765-1767,1772
+implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs
+  s_85b97adf1e602f::t_1998ac9ecc5f69 167-168
+implementation/packages/normalizer/crates/math/src/normalize/integer_equations.rs
+  s_85b97adf1e602f::t_a6f68b84e6d111 31,35,66,71-76
+implementation/packages/normalizer/crates/math/src/normalize/mod.rs
+  s_85b97adf1e602f::t_606baaac8d2dc4 405
+implementation/packages/normalizer/crates/math/src/normalize/relation.rs
+  s_85b97adf1e602f::t_68cd23645923cd 132,136-137,177
+implementation/packages/normalizer/crates/math/src/symvar.rs
+  s_85b97adf1e602f::t_42e73b6d5e9d14 73
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs
+  s_85b97adf1e602f::t_ed58460362e1ee 549,753,815-816,826
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs
+  s_85b97adf1e602f::t_e64b05fca6307b 193,358-359,388,462,485,539
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs
+  s_85b97adf1e602f::t_7ae4fccebdea2c 125,250-251,284,290,350,379,394
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_11d85504ee0193 15,23,105-107,115,122,363,381,585,706,714-715,726-727,742,786-787,820,828,964,1010,1054,1056,1097,1125,1150,1153,1173,1181,1183,1189,1204,1206-1207,1214,1220,1253,1318,1335-1336,1339,1350,1353-1354,1378,1380,1384,1432,1436,1497,1541,1545,1551-1552,1558,1578,1586,1629,1670,1697,1859,1864,1875-1876,1893,1897,1924,1973,1986,2017,2068,2076,2140-2142,2174,2224-2225,2234-2235,2238-2239,2247,2249-2250,2253-2254,2267,2305,2337,2373,2411,2451,2456,2491,2493,2499,2626,2638-2639,2743,2837,2878,2940,2971,2984,3066,3079,3081,3294,3309,3360,3462,3470,3472-3473,3532,3645,3665,3670,3673,3843-3844,3905,3907,3912,3922,3943,3945,3963,3969,3971,3974,3977,4017,4020,4028,4080-4081,4084,4094,4165-4166,4211,4259,4261,4389,4454
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs
+  s_85b97adf1e602f::t_497dab438905d6 104-105,137,147,153,160-162,169,212,381,386,494,609,630-631
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_85b97adf1e602f::t_880ed8bb8f992d 43-44,146,222,226,265,322,328,360,362,454,795,867,870-871,881,885
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs
+  s_85b97adf1e602f::t_8c1b76939085e4 225-226,233,272,311,317,339,638
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_85b97adf1e602f::t_def33f073a40a9 620,633,636,641,643,647,841-842,851,882,888,890-892,922,944,949,1083,1119,1129,1142,1148,1375,1590,1797,1808,1834,1908
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs
+  s_85b97adf1e602f::t_a3b019db41c880 120,166,208
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  s_85b97adf1e602f::t_c47d32fe30e821 123,142,181,204,209-210,220,222-223,243-244,288,299,354,404-405,412,427-428,445-446,469,471,480,491-492,498-499,507,516,547,573,612,657,724,778,788,804,816,820,824-825,828-829,831,842,845,852,871,1015,1055,1126,1245,1305,1335
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_decimal.rs
+  s_85b97adf1e602f::t_f5492348d7ae3a 55
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs
+  s_85b97adf1e602f::t_dec1dafce240ac 38,66,191,203-204,346-347,356-357,393,403,425,436-437,441,524,614,617,643,647,677,681,684,743-744,749,804,819,849,890,893,896,987
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs
+  s_85b97adf1e602f::t_8d44035e80712e 164,169,299-300,366-367,374,445-446,461
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs
+  s_85b97adf1e602f::t_6ce2de703d733d 67,96,104,109,112,128,132,144,157,167,200,219,247,363,388,390,398,466,562,646
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs
+  s_85b97adf1e602f::t_3d59b33d3dae65 93,95
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_d4e353af9b4559 39,49,56,71,104,118,138,148,342,346,355,481-482,493,1044,1046,1130,1135,1152,1190,1204,1223,1254,1289,1302,1306,1318,1344,1435,1443,1459,1471,1478,1484,1487,1504,1507,1525,1539,1546-1547,1551,1564,1681,1711,1774,1802,2076,2265,2284,2343,2346,2352
+implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs
+  s_85b97adf1e602f::t_040c96d16ddc8b 110,153,155,161,342,357,363,380,406,654,668-669,875,877-878,881,886,942,945,968,997,1547,1555,1564,1568-1570
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_832721e45d2b29 896,1337-1338,1346,1349,1354,1359-1360,1370,1372,1375,1377-1378,1400-1402,1490
+implementation/packages/normalizer/crates/normalizer-ir/src/executable.rs
+  s_85b97adf1e602f::t_3cfb951e3471f1 51,67,144,182,190,200
+implementation/packages/normalizer/crates/normalizer-ir/src/source_literals.rs
+  s_85b97adf1e602f::t_7774525667d003 20,31,33,39,43,45,49,54-55
+implementation/packages/normalizer/crates/simulator-parser/src/ast.rs
+  s_85b97adf1e602f::t_970ff42c9ecd7f 138,151-152,390,774,782,813
+implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs
+  s_85b97adf1e602f::t_d0e1d167055d03 161,313,365,396,411,439,442,471,474,493,500,714,739,1071-1072,1135,1153,1164-1165,1224,1265,1501,1563
+implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs
+  s_85b97adf1e602f::t_7b1cdf0ab7370d 99,121,162,230,341-342,345,363,371-372,376,429,468,475,485,487-489,492,523,534,536,619-620,623,657,734-736,789,794,802,866,895,908-910,927
+implementation/packages/normalizer/crates/simulator-parser/src/parser.rs
+  s_85b97adf1e602f::t_d277e36b2af589 163,477,578,580,582-583,586,765,804-806,818-819,823,826,847-848,850,877,1097,1133,1139,1148,1183-1184,1194-1195,1199,1398-1400,1429,1433,1465-1466
+implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs
+  s_85b97adf1e602f::t_d57e3f8e80ced5 70-71,338,342,351,402,427-428,431-432,448,483,504-505,546-547,549,568,617-618,635,659-660,680,707,713,720-722,726,762,773,776-777,801
+implementation/tools/frontend/module-event.mjs
+  s_85b97adf1e602f::t_6e702e33592a8c 18,31,70-71,73-76,78,144-145,173,176,179,184,235,241,245-247,265-267,301,306,318-319,321,329,344,349,355,360,402,423,425,428,430,433,435,439,442,452,454,459,465-466,517,525,527,544,549,552-554,558,560-562,568,602,616,623,630,632,646,678,687,692-693,742,750,762,774,793,799,815,836,885,927
+implementation/tools/frontend/module-links.mjs
+  s_85b97adf1e602f::t_b861d56037a340 101-102,133
+implementation/tools/frontend/module-listener.mjs
+  s_85b97adf1e602f::t_91477711c460e0 59,64,102,144,198,201,203,222,226,285,288,344,353
+implementation/tools/frontend/module-projection.mjs
+  s_85b97adf1e602f::t_3a56e992b022a9 98,111,135,154-155,160,164,169-171,178,209,235-236,241,246,249,251,259,267
+implementation/tools/frontend/module-receiver.mjs
+  s_85b97adf1e602f::t_7389dbc2930719 1,10,37,44-45,57
+implementation/tools/frontend/module-tuple.mjs
+  s_85b97adf1e602f::t_f51d6d3035fab7 37,65,89,94,99,135,142,191,201,210,213,220
+implementation/tools/frontend/module-unknown-text.mjs
+  s_85b97adf1e602f::t_c3f637664327b3 23,25,61,101,110,112,129,151,180,182
+implementation/tools/frontend/source-syntax.mjs
+  s_85b97adf1e602f::t_938e3db2896eb6 151,159,165,241
+implementation/tools/frontend/standalone.mjs
+  s_85b97adf1e602f::t_0c94d0b257dd8c 57,62,88,100,108,155,163,187,192,200,207,211,215,315-316,343,345,348-351,359,362,365-366,369-370,373,386-387,393,395,399,409,497,540,545,547-548,554,558,581,584,590,596-597,634,685,704,730,794-795,798,811,825,836,856-857,862,877,912,952,964,976,993,1008,1021,1026,1037,1074,1109,1121,1157-1158,1175,1193,1239,1249,1254,1259,1265,1275,1280,1309,1323,1327,1333,1349,1364,1375,1386-1388,1394,1396,1398,1400,1404,1406,1408,1413-1415,1418,1424,1432,1444,1461,1467-1468,1482,1484,1510-1511,1513,1515,1517,1521-1522,1529-1530,1533-1536,1554,1567,1613,1622,1650,1660,1668,1678,1697,1701,1707,1716
+implementation/tools/frontend/standard-library.mjs
+  s_85b97adf1e602f::t_a3ecfa1793b887 1,50
+implementation/tools/frontend/typed-module.mjs
+  s_85b97adf1e602f::t_c16f74aede2e15 117
+implementation/tools/scenarios/module-project.mjs
+  s_85b97adf1e602f::t_b79b5e746d5068 40,52,88,93-94,96,114,139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d299060b0f2ea090206f413dee0a2e6d3e197460",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
