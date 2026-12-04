@@ -9,8 +9,9 @@ export function sourceDiff(original, prepared, file) {
   try {
     writeFileSync(join(workspace, 'original'), original);
     writeFileSync(join(workspace, 'prepared'), prepared);
+    const contextLines = Math.max(original.split('\n').length, prepared.split('\n').length);
     const result = spawnSync('git', ['diff', '--no-index', '--no-color', '--no-ext-diff',
-      '--no-textconv', '--text', '--unified=3', '--', 'original', 'prepared'],
+      '--no-textconv', '--text', '--unified=' + contextLines, '--', 'original', 'prepared'],
     { cwd:workspace, encoding:'utf8' });
     if (result.error) throw result.error;
     if (result.status !== 1) throw new Error('Could not compare ' + file + ': ' + result.stderr.trim());
