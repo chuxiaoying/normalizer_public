@@ -111,7 +111,7 @@ impl Project {
             resolving: BTreeSet::new(),
         };
         for (name, p) in &self.ports {
-            { if !(({ normalizer_feedback::expect_condition(name.split('.').all(source_identifier), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:127:17"); true }) && !p.endpoint.trim().is_empty()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:117:13", "invalid port/endpoint"), None, None); } };
+            { if !(({ normalizer_feedback::expect_condition(name.split('.').all(source_identifier), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:127:17"); true }) && ({ normalizer_feedback::expect_condition(!p.endpoint.trim().is_empty(), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:114:231"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:117:13", "invalid port/endpoint"), None, None); } };
             if !matches!(p.effect.as_str(), "sync" | "async-barrier") {
                 normalizer_feedback::unreachable!("source adapters emit supported port effects");
             }
@@ -128,7 +128,7 @@ impl Project {
             let mut names = BTreeSet::new();
             let mut parameters = Vec::with_capacity(p.params.len());
             for a in &p.params {
-                { if !(({ normalizer_feedback::expect_condition(source_identifier(&a.name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:147:21"); true }) && names.insert(&a.name)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:137:17", "invalid port parameter"), None, None); } };
+                { if !(({ normalizer_feedback::expect_condition(source_identifier(&a.name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:147:21"); true }) && ({ normalizer_feedback::expect_condition(names.insert(&a.name), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:131:223"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:137:17", "invalid port parameter"), None, None); } };
                 let ty = records.resolve(&a.typ).map_err(invalid_type)?;
                 validate(&ty)?;
                 parameters.push(ty);
@@ -136,7 +136,7 @@ impl Project {
             let mut exceptions = BTreeSet::new();
             for exception in &p.throws {
                 { if !((builtin_exception(exception) || ({ normalizer_feedback::expect_condition(self.exceptions.contains_key(exception), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:157:54"); true }))
-                        && exceptions.insert(exception.clone())) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:147:17", "unknown/duplicate port exception"), None, None); } };
+                        && ({ normalizer_feedback::expect_condition(exceptions.insert(exception.clone()), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:139:28"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:147:17", "unknown/duplicate port exception"), None, None); } };
             }
             ports.insert(
                 name.clone(),
@@ -336,7 +336,7 @@ impl Engine<'_> {
     /// Snapshot the observations that disqualify an expression from a
     /// side-effect-free and total operand position.
     pub(super) fn bind_local(env: &mut Env, name: &str, value: Value) -> Result<()> {
-        { if !(({ normalizer_feedback::expect_condition(binding_identifier(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:364:13"); true }) && !env.contains_key(name)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:354:9", "action locals must be fresh lexical names"), None, None); } };
+        { if !(({ normalizer_feedback::expect_condition(binding_identifier(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:364:13"); true }) && ({ normalizer_feedback::expect_condition(!env.contains_key(name), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:339:213"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:354:9", "action locals must be fresh lexical names"), None, None); } };
         env.insert(name.into(), value);
         Ok(())
     }
@@ -1129,9 +1129,9 @@ impl Engine<'_> {
             if let Some(end) = value.as_lit().and_then(|number| number.as_integer())
                 .and_then(|integer| i64::try_from(integer).ok())
             {
-                limit = limit.max(self.acquired_loop_limit(
+                limit = limit.max((self.acquired_loop_limit(
                     b::lit_int(start), step, end, inclusive, limits,
-                )?);
+                )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1132:35", None, None)));
                 continue;
             }
             let (arms, fallback) = value.as_total_case_when().ok_or_else(|| {
@@ -1677,9 +1677,9 @@ impl Engine<'_> {
                         remaining,
                     },
                 } => {
-                    let count = self.projected_union_count(
+                    let count = (self.projected_union_count(
                         first, remaining, env, &self.action_path.clone(),
-                    )?;
+                    )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1680:33", None, None));
                     let count = Value::Term(Ty::Decimal, count.scalar()?);
                     if env.contains_key(binding) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1799:50", None, None) } else {
                         env.insert(binding.clone(), count);
@@ -1886,7 +1886,7 @@ impl Engine<'_> {
                         // a separate public observation contract.
                         if runtime_type == Ty::Ref {
                             { if !(self.source_objects.allocation_owner(&reference).is_some()
-                                    || self.source_objects.borrowed_parameter(&reference).is_some()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1921:29", "reference field writes require a local receiver or a declared parameter field"), None, None); } };
+                                    || ({ normalizer_feedback::expect_condition(self.source_objects.borrowed_parameter(&reference).is_some(), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1889:40"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1921:29", "reference field writes require a local receiver or a declared parameter field"), None, None); } };
                         }
                         let layout = self
                             .local_object_layouts
@@ -1905,12 +1905,12 @@ impl Engine<'_> {
                         if let Some((_, root)) = self.source_objects.borrowed_parameter(&reference)
                         {
                             if runtime_type == Ty::Ref {
-                                self.observe_parameter_record_write(
+                                (self.observe_parameter_record_write(
                                     guard.clone(),
                                     &root.to_owned(),
                                     field,
                                     value.clone(),
-                                )?;
+                                )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1908:33", None, None));
                             } else {
                                 self.realtime_effects.write_parameter_field(
                                     guard.clone(),
@@ -1947,21 +1947,21 @@ impl Engine<'_> {
                     no,
                     export,
                 } => {
-                    self.action_branch(
+                    (self.action_branch(
                         condition,
                         yes,
                         no,
                         env,
                         returns,
                         export.as_ref().map(|(name, when)| (name.as_str(), *when)),
-                    )?;
+                    )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1950:21", None, None));
                 }
                 Action::Dispatch { selector, groups, enum_selector } => {
-                    self.action_region(
+                    (self.action_region(
                         realtime_state::RegionExit::Switch,
                         env,
                         |engine, scope| engine.action_dispatch(selector, groups, *enum_selector, scope, returns),
-                    )?;
+                    )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1960:21", None, None));
                 }
                 Action::Scope { body } => {
                     let mut local = env.clone();
@@ -2051,7 +2051,7 @@ impl Engine<'_> {
                     update,
                     body,
                 } => {
-                    self.action_induction_loop(
+                    (self.action_induction_loop(
                         *max_iterations,
                         *max_updates,
                         inactive_tail.as_ref(),
@@ -2061,7 +2061,7 @@ impl Engine<'_> {
                         body,
                         env,
                         returns,
-                    )?;
+                    )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2054:21", None, None));
                 }
                 Action::BoundedLoop {
                     max_iterations,

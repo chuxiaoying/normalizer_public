@@ -237,10 +237,6 @@ impl Engine<'_> {
             return arrays.get(&identity).cloned()
                 .ok_or_else(|| fail("array return reference has no acquired layout"));
         } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:236:9", None, None) }
-        let (arms, fallback) = reference.as_total_case_when()
-            .ok_or_else(|| fail("array return requires a reference on every normal path"))?;
-        let mut selected = self.returned_array(fallback, arrays)?;
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:264:9", None, None);
     }
 
     pub(super) fn source_local_array_initializer(
@@ -420,10 +416,6 @@ impl Engine<'_> {
             };
             return Ok(Value::Sequence { item: Ty::Integer, name, null });
         } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:409:9", None, None) }
-        let (arms, fallback) = reference.as_total_case_when()
-            .expect_invariant("an array field stores an acquired array or a complete selection");
-        let mut value = self.borrowed_array_from_reference(fallback)?;
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:460:9", None, None);
     }
 
     pub(super) fn nullable_source_array_root(&mut self, root: &str) -> Expr {
@@ -819,13 +811,6 @@ impl Engine<'_> {
                 b::not(self.source_object_null(value))
             });
         } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:815:9", None, None) }
-        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:824:9", None, None) }
-        let (arms, fallback) = value.as_total_case_when()
-            .ok_or_else(|| fail("reference array store needs a known value type"))?;
-        let _checked: Vec<(Expr, Expr)> = Vec::with_capacity(arms.len());
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:914:9", None, None);
-        let fallback = self.reference_array_component_mismatch(fallback, ty, component)?;
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:919:9", None, None)
     }
 
     pub(super) fn read_record_array_field(

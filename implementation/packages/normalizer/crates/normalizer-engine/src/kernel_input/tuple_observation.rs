@@ -48,12 +48,12 @@ impl Engine<'_> {
                 if let Some(taken) = condition.as_bool() {
                     return self.tuple_plan(if taken { yes } else { no }, observation, env, path);
                 }
-                let a = self.tuple_plan(
+                let a = (self.tuple_plan(
                     yes,
                     observation,
                     env,
                     b::and(path.clone(), condition.clone()),
-                )?;
+                )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs:51:25", None, None));
                 let z = (self.tuple_plan(
                     no,
                     observation,

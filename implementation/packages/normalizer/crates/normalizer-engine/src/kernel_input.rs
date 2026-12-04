@@ -208,7 +208,7 @@ impl CheckFunction for Function {
             .params
             .iter()
             .map(|p| {
-                { if !(({ normalizer_feedback::expect_condition(binding_identifier(&p.name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:218:21"); true }) && names.insert(&p.name)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:211:17", "duplicate/invalid executable parameter"), None, None); } };
+                { if !(({ normalizer_feedback::expect_condition(binding_identifier(&p.name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:218:21"); true }) && ({ normalizer_feedback::expect_condition(names.insert(&p.name), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:211:218"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:211:17", "duplicate/invalid executable parameter"), None, None); } };
                 Ok(IrParameter {
                     name: p.name.clone(),
                     ty: parse_ir_type(&p.typ)?,
@@ -374,7 +374,7 @@ impl Loaded {
                 .functions
                 .get(check)
                 .ok_or_else(|| fail("missing closed receiver startup check"))?;
-            { if !(({ normalizer_feedback::expect_condition(body.signature.parameters.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:387:17"); true }) && body.signature.returns == Ty::Unit) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:380:13", "receiver startup checks require a closed unit signature"), None, None); } };
+            { if !(({ normalizer_feedback::expect_condition(body.signature.parameters.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:387:17"); true }) && ({ normalizer_feedback::expect_condition(body.signature.returns == Ty::Unit, true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:377:223"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:380:13", "receiver startup checks require a closed unit signature"), None, None); } };
             engine.execute_ir_body(check, body, Vec::new(), b::lit_bool(true))?;
             let continued = engine.realtime_completion.resume_after_normal_return();
             if math::normalize(continued.continuing_guard()).as_bool() != Some(true) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:392:86", None, None) }

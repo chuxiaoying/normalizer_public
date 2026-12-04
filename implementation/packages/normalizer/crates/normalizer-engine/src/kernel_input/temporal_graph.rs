@@ -394,7 +394,7 @@ pub(super) fn publish(
             };
             let snapshot_available =
                 |table: &str, snapshot| acquired_table(table, snapshot, &choice.guard);
-            need(
+            (need(
                 ({ normalizer_feedback::expect_condition(well_bound, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:410:17"); true }) && operands.iter().all(|operand| closed_computed_value(
                     operand,
                     &[],
@@ -403,7 +403,7 @@ pub(super) fn publish(
                     &snapshot_available,
                 )),
                 reason,
-            )?;
+            )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:397:13", None, None));
             Ok(Operand::Computed {
                 value,
                 dependencies: dependencies.into_iter().collect(),

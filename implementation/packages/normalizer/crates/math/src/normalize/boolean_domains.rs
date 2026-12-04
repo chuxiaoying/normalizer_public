@@ -528,7 +528,7 @@ pub(super) fn simplify_integer_arithmetic(expr: &Expr, ctx: &dyn SortContext) ->
     }
     let calculate: fn(BigInt, BigInt) -> BigInt = match op {
         Op::Add => |left, right| left + right,
-        Op::Sub => |left, right| left - right,
+        Op::Sub => |left, right| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/math/src/normalize/boolean_domains.rs:531:34", None, None),
         Op::Mul => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_domains.rs:534:20", None, None),
         _ => return None,
     };

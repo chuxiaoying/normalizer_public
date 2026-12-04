@@ -427,12 +427,12 @@ impl<'a> Lowering<'a> {
             }
             J::ScopedLocalValue { declaration, value } => {
                 let mut nested = scope.clone();
-                let (actions, _) = self.statements(
+                let (actions, _) = (self.statements(
                     std::slice::from_ref(declaration.as_ref()),
                     &mut nested,
                     Domain::Unit,
                     self.entry_target,
-                )?;
+                )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:430:36", None, None));
                 let [Action::Let { name, value: initializer }]: [Action; 1] =
                     actions.try_into().ok()? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:466:51", None, None) };
                 let (domain, body) = self.expression(value, &nested)?;
@@ -793,9 +793,9 @@ impl<'a> Lowering<'a> {
 
             update if crate::admission::source_local_update(update).is_some() => {
                 let (name, op) = crate::admission::source_local_update(update)?;
-                (Integer, Self::update_integer_slot(
+                (Integer, (Self::update_integer_slot(
                     scope, name, op, self.evidence.call_site_bindings.switch_update_storage(update),
-                )?)
+                )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:796:27", None, None)))
             }
             J::UnaryOp { op: U::BitNot, operand } => {
                 let (Integer, value) = self.expression(operand, scope)? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:855:78", None, None) };
@@ -994,9 +994,9 @@ impl<'a> Lowering<'a> {
                         let divisor = Self::constant(Integer,
                             b::integral_from_radix_digits(&modulus.to_string(), 10, 0)?,
                         ).1;
-                        let remainder = exact_integer_arithmetic(
+                        let remainder = (exact_integer_arithmetic(
                             B::Mod, Box::new(operand), Box::new(divisor.clone()),
-                        )?;
+                        )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:997:41", None, None));
                         let name = self.fresh_scoped_slot("mask-remainder");
                         let value = Node::Var { name: name.clone() };
                         let condition = Node::Lt {
@@ -1211,16 +1211,16 @@ impl<'a> Lowering<'a> {
                         (
                             Bool,
                             Node::LocalReferenceEqual {
-                                left: Box::new(Self::assignment(
+                                left: Box::new((Self::assignment(
                                     self.program,
                                     (a, *left),
                                     Domain::WideValue,
-                                )?),
-                                right: Box::new(Self::assignment(
+                                )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1214:48", None, None))),
+                                right: Box::new((Self::assignment(
                                     self.program,
                                     (z, *right),
                                     Domain::WideValue,
-                                )?),
+                                )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1219:49", None, None))),
                                 different: *op == B::Ne,
                             },
                         )
@@ -1549,9 +1549,9 @@ impl<'a> Lowering<'a> {
                     );
                 };
                 let interface = self.program.classes().get(layout)?;
-                let declaration = crate::admission::interface_call_signature(
+                let declaration = (crate::admission::interface_call_signature(
                     self.program, interface, method, args.len(), self.evidence.call_site_bindings.selected(expression),
-                )?;
+                )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1552:35", None, None));
                 let returns = self.local_domain(declaration.return_type())?;
                 let operands = std::iter::once(Some(acquired))
                     .chain(args.iter().zip(declaration.params()).map(|(arg, (ty, _))| {
@@ -1585,7 +1585,7 @@ impl<'a> Lowering<'a> {
             } if matches!(qualifier.as_ref(), J::Ident(name) if name == "super")
                 || crate::admission::interface_super_qualifier(qualifier).is_some() =>
             {
-                let (target, signature) = if let Some(interface) =
+                let (target, signature) = (if let Some(interface) =
                     crate::admission::interface_super_qualifier(qualifier)
                 {
                     crate::admission::interface_super_method(
@@ -1595,7 +1595,7 @@ impl<'a> Lowering<'a> {
                     crate::admission::class_super_method(
                         self.program, self.owner, method, args.len(),
                     )
-                }?;
+                }).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1588:43", None, None));
                 let values = args
                     .iter()
                     .zip(signature.params())
@@ -1693,9 +1693,9 @@ impl<'a> Lowering<'a> {
                 && ({ normalizer_feedback::expect_condition(self.receiver_layout.is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1785:20"); true })
                 && (target.is_none() || matches!(target.as_deref(), Some(J::Ident(name)) if ({ normalizer_feedback::expect_condition(name == "this", true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1694:93"); true }))) =>
             {
-                let signature = crate::admission::interface_call_signature(
+                let signature = (crate::admission::interface_call_signature(
                     self.program, self.owner, method, args.len(), self.evidence.call_site_bindings.selected(expression),
-                )?;
+                )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1696:33", None, None));
                 let shape = self.receiver_layout?;
                 let actual = self.program.classes().get(shape.layout())?;
                 let target =
@@ -1813,9 +1813,9 @@ impl<'a> Lowering<'a> {
                     && declared.full_name() != self.entry_owner
                 {
                     let actual = self.program.find_class(&self.entry_owner)?;
-                    let key = crate::admission::selected_class_method(
+                    let key = (crate::admission::selected_class_method(
                         self.program, actual, declared, signature,
-                    )?;
+                    )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1816:31", None, None));
                     let (owner, _) = key.rsplit_once('.')?;
                     let owner = self.program.find_class(owner)?;
                     let chosen = crate::admission::method_for_key(owner, &key)?;

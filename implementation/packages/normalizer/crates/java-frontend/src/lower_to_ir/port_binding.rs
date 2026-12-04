@@ -30,11 +30,11 @@ fn domain(
             let class = program
                 .find_class(name)
                 .ok_or_else(|| fail("unknown external result domain"))?;
-            need(
+            (need(
                 ({ normalizer_feedback::expect_condition(!class.is_interface(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs:34:17"); true })
                     && class.fields().iter().any(|field| !field.is_static()),
                 "port data needs source-declared instance fields",
-            )?;
+            )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs:33:13", None, None));
             if let Some(ancestors) = receipt_ancestors.as_deref_mut() {
                 need(
                     ancestors.insert(name.clone()),

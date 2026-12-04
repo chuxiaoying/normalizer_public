@@ -611,7 +611,7 @@ fn block_bindings(statements: &[JavaStatement]) -> Result<(Names, Names), String
     let mut declared = Names::new();
     let mut pattern_bindings = Names::new();
     let mut referenced = Names::new();
-    walk(
+    (walk(
         &mut statements.to_vec(),
         &mut |value| {
             match value {
@@ -623,7 +623,7 @@ fn block_bindings(statements: &[JavaStatement]) -> Result<(Names, Names), String
             Ok::<(), String>(())
         },
         &mut |name, _| { declared.insert(name.to_owned()); },
-    )?;
+    )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:614:5", None, None));
     declared.extend(pattern_bindings);
     Ok((declared, referenced))
 }

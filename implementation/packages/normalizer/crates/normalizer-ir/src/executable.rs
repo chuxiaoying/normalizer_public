@@ -89,10 +89,10 @@ pub enum ValueType {
 }
 impl ValueType {
     pub fn parse_wire(s: &str) -> Result<Self> {
-        need(
+        (need(
             s.chars().filter(|c| *c == '<').count() <= 4096,
             "structural type exceeds 4096 composite constructors",
-        )?;
+        )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-ir/src/executable.rs:92:9", None, None));
         if let Some(ty) = structural_type(s)? {
             return Ok(ty);
         }
@@ -196,10 +196,10 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
                 .ok_or_else(|| "record field needs name:type".to_owned())?;
             let typ = ValueType::parse_wire(typ)?;
             need(typ != ValueType::Unit, "record field cannot have type void")?;
-            need(
+            (need(
                 ({ normalizer_feedback::expect_condition(valid_record_field(name, &typ), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/executable.rs:202:17"); true }) && fields.insert(name.into(), typ).is_none(),
                 "invalid/duplicate record field",
-            )?;
+            )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-ir/src/executable.rs:199:13", None, None));
         }
         return Ok(Some(ValueType::Record(fields.into())));
     }

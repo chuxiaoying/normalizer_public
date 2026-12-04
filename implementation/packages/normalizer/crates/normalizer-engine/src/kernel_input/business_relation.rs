@@ -640,7 +640,7 @@ impl<'a> Engine<'a> {
             let active = self.normal_path(path.clone());
             if active.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:669:48", None, None) }
             self.budget();
-            if matches!(&row, Value::Term(Ty::Ref, null) if null.is_null()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:673:77", None, None) }
+            if matches!(&row, Value::Term(Ty::Ref, null) if normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:643:61", None, None)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:673:77", None, None) }
             let sum = if whole_row {
                 self.sum_acquired_integer_array(row, b::lit_int(0), 0, active)?
                     .scalar()?
@@ -942,7 +942,7 @@ impl<'a> Engine<'a> {
                     || expression.as_sym_var().is_some_and(|input| input.primitive_type() == "text?");
                 let present = !requires_presence
                     || filters.iter().any(|filter| filter_proves_nonnull(filter, expression));
-                { if !(({ normalizer_feedback::expect_condition(present, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1008:21"); true }) && !expression.is_null()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:948:17", "projected union requires a nonnull scalar projection"), None, None); } };
+                { if !(({ normalizer_feedback::expect_condition(present, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1008:21"); true }) && ({ normalizer_feedback::expect_condition(!expression.is_null(), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:945:217"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:948:17", "projected union requires a nonnull scalar projection"), None, None); } };
                 Ok((
                     r::ProjectedColumn {
                         name: name.clone(),
@@ -1105,10 +1105,10 @@ impl<'a> Engine<'a> {
                 // Sort keys are checked in their own scope. Reordering the
                 // resulting exact summands cannot change the sum.
                 let mut ordering = Vec::new();
-                let filters = self.row_filters(
+                let filters = (self.row_filters(
                     &query.alias, &query.clauses, &BTreeMap::new(), &mut locals, &mut ordering,
                     "outer where requires bool", guard,
-                )?;
+                )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1108:31", None, None));
                 let summed = match env.get(&query.source) {
                     Some(Value::Sequence { item: Ty::Seq(element), name, .. }) if ({ normalizer_feedback::expect_condition(**element == Ty::Integer, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1180:83"); true }) => {
                         let fresh = |prefix: &str| {

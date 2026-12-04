@@ -624,9 +624,9 @@ impl<'a> Lowering<'a> {
                 Some(J::Lit(JavaLit::Str(text))) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:628:53", None, None),
                 Some(J::Lit(JavaLit::StrUnits(units))) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:629:59", None, None),
                 Some(J::Lit(JavaLit::Null)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:630:48", None, None),
-                Some(value) => b::lit_int(crate::admission::admitted_integral_field_value(
+                Some(value) => b::lit_int((crate::admission::admitted_integral_field_value(
                     field.java_type(), value,
-                )?),
+                )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:627:43", None, None))),
                 None => match domain {
                     Domain::Integer => b::lit_int(0),
                     Domain::Bool => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:636:37", None, None),
@@ -962,9 +962,9 @@ impl<'a> Lowering<'a> {
             }
         } else if let Some(Recurrence::OneStep { stop, base, argument, increment }) = recurrence {
             let mut lexical = scope.clone();
-            let (mut steps, _) = self.statements(
+            let (mut steps, _) = (self.statements(
                 std::slice::from_ref(stop), &mut lexical, returns, key,
-            )?;
+            )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:965:34", None, None));
             let (_, argument) = self.expression(argument, &scope)?;
             let (_, base) = self.expression(base, &scope)?;
             let (_, increment) = self.expression(increment, &scope)?;
@@ -1329,12 +1329,12 @@ impl<'a> Lowering<'a> {
             if let Some((field, value)) =
                 entry_binding::closed_static_write(owner, statement, |name| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1385:77", None, None) })
             { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1388:13", None, None) } else {
-                let (actions, _) = self.statements(
+                let (actions, _) = (self.statements(
                     std::slice::from_ref(statement),
                     &mut scope,
                     Domain::Unit,
                     key,
-                )?;
+                )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1332:36", None, None));
                 steps.extend(actions);
             }
         }
@@ -1628,9 +1628,9 @@ impl<'a> Lowering<'a> {
     ) -> Option<(Domain, Node)> {
         let contract = Self::interface_contract(self.program, interface)?;
         let interface = crate::admission::specialized_interface(self.program, &contract)?;
-        let signature = crate::admission::interface_call_signature(
+        let signature = (crate::admission::interface_call_signature(
             self.program, interface, member, args.len(), self.evidence.call_site_bindings.selected(site),
-        )?;
+        )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1631:25", None, None));
         let args = args
             .iter()
             .zip(signature.params())
@@ -2253,9 +2253,9 @@ impl<'a> Lowering<'a> {
             S::Try { resource: None, body, catches, finally_block } => {
                 let protected = Self::forward_counter_writes(body, name, step, at, farthest)?;
                 let after_handler = catches.iter().try_fold(protected, |bound, handler| {
-                    let caught = Self::forward_counter_writes(
+                    let caught = (Self::forward_counter_writes(
                         handler.body(), name, step, None, protected,
-                    )?;
+                    )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2256:34", None, None));
                     Some(later(bound, caught))
                 })?;
                 Self::forward_counter_writes(
@@ -2263,9 +2263,9 @@ impl<'a> Lowering<'a> {
                 )
             }
             S::For { init, cond, update, .. } => {
-                let header = crate::admission::fixed_for::FixedFor::from_header(
+                let header = (crate::admission::fixed_for::FixedFor::from_header(
                     init.as_deref(), cond.as_ref(), update.as_ref(),
-                )?;
+                )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2266:30", None, None));
                 // A zero-trip loop still executes its initialization.
                 (header.count == 0 && header.assigns_outer && ({ normalizer_feedback::expect_condition(header.counter == name, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2386:63"); true })
                     && (header.start - farthest).signum() * step.signum() >= 0)

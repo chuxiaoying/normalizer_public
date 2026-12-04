@@ -203,7 +203,7 @@ impl Position<'_, '_> {
             b::path_implies(&nonempty, &math::normalize(b::not(null.clone()))),
             "index projection cannot prove a non-null sequence",
         )?;
-        { if !(projected_field.is_some() || !self.engine.source_array_may_have_writes(name, &nonempty)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:209:9", "index projection requires an unchanged acquired sequence"), None, None); } };
+        { if !(projected_field.is_some() || ({ normalizer_feedback::expect_condition(!self.engine.source_array_may_have_writes(name, &nonempty), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:206:45"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:209:9", "index projection requires an unchanged acquired sequence"), None, None); } };
         let active = self.engine.normalize_execution_value(self.path.clone());
         let active_nonempty = self.engine.normalize_execution_value(nonempty.clone());
         need(
@@ -452,15 +452,15 @@ impl Engine<'_> {
                     ));
                     let nonnegative = math::normalize(b::ge(lower.clone(), b::lit_int(0)));
                     { if !(({ normalizer_feedback::expect_condition(b::path_implies(&nonempty, &nonnegative), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:473:25"); true })
-                            && upper_bounded_by(&upper, &length, &nonempty)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:460:21", "index projection cannot prove its subscript stays within the sequence"), None, None); } };
+                            && ({ normalizer_feedback::expect_condition(upper_bounded_by(&upper, &length, &nonempty), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:455:32"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:460:21", "index projection cannot prove its subscript stays within the sequence"), None, None); } };
                     let fallback = integer(expression(fallback, env, None, path)?)?;
-                    self.first_owned_integer_array(
+                    (self.first_owned_integer_array(
                         array,
                         &lower,
                         Some(&upper),
                         &Value::Term(Ty::Integer, fallback),
                         path.clone(),
-                    )?
+                    )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:457:21", None, None))
                     .scalar()?
                 } else {
                     let (domain, local, position) =

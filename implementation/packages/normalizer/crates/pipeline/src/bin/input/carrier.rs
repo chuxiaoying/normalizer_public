@@ -75,10 +75,10 @@ pub(super) fn read_project(path: &Path) -> Result<Loaded> {
                 "the TypeScript adapter emits nonempty declaration excerpts"
             );
         }
-        need(
+        (need(
             original.contains(&origin.excerpt),
             "origin excerpt missing or changed",
-        )?;
+        )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/pipeline/src/bin/input/carrier.rs:78:9", None, None));
     }
     Loaded::from_carrier(project)
 }
