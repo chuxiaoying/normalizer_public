@@ -1,0 +1,19 @@
+input: |
+  ```java
+  class Recursive {
+      static int down(int value) {
+          if (value <= 0) return 0;
+          return down(value) + 1;
+      }
+  }
+  ```
+preprocessing: |
+  [旧种子的原程序与预处理对照](../../../../topics/loops-and-termination/java-recursive.md)。本主例选取的正式入口是 `src/Recursive.java#Recursive.down`。
+
+  [Recursive.java](original/src/Recursive.java)
+reject:
+  fragments:
+    - "[NORM-RECURSION]"
+    - kind=PREPROCESS_REQUIRED
+    - Recursive.down
+  kind: PREPROCESS_REQUIRED

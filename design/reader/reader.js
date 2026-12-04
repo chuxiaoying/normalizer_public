@@ -43,14 +43,17 @@
     const hash = location.hash.slice(1);
     if (!hash.startsWith('/')) return { path: pagePath || chapters[0]?.path || home, section: decode(hash) };
     const [path, section] = hash.slice(1).split('#');
-    const key = decode(path);
+    const requested = decode(path);
+    const current = requested.replace(/\/seed\.md$/, '/seed.yaml');
+    const key = byPath.has(current) ? current : requested;
     const anchor = decode(section || '');
     const aliasKey = anchor ? key + '#' + anchor : key;
     if (Object.hasOwn(aliases, aliasKey)) return {path:aliases[aliasKey], section:''};
     if (key === tree) return {path:aliases[tree], section:''};
-    if ((anchor === '分析副本' || anchor === 'seed-primary') && key.startsWith('tests/seeds/primary/') && key.endsWith('/seed.md')) {
+    if ((anchor === '分析副本' || anchor === 'seed-primary') && key.startsWith('tests/seeds/primary/') && key.endsWith('/seed.yaml')) {
       return {path:key, section:'预处理结果'};
     }
+    if (key !== requested && ['原程序', '输入原始代码'].includes(anchor)) return {path:key, section:'输入'};
     return {path:key, section:anchor};
   }
 

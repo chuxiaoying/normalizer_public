@@ -90,7 +90,7 @@ export function attachTestPages(pages, seedTests, tree, codeBlock, catalog) {
         firstPath ??= childPath;
         continue;
       }
-      const seed = node.seed && byPath.get(folder + '/seed.md');
+      const seed = node.seed && byPath.get(folder + '/seed.yaml');
       if (!seed) continue;
       item.path = seed.path;
       seed.seedNode = id;
@@ -122,7 +122,7 @@ export function attachTestPages(pages, seedTests, tree, codeBlock, catalog) {
               seed.html = seed.html.replaceAll('href="#/' + route + '"',
                 'href="#/' + seed.path + '#source-' + encodeURIComponent(source) + '"');
             }
-            const entry = '<p class="test-path">' + escape(registration.seedId) + ' · ' + escape(registration.runner) + ' · <code>' + escape(test.entry) + '</code></p>';
+            const entry = '<p>' + link(primaryFile, '查看独立用例') + '</p><p class="test-path">' + escape(registration.seedId) + ' · ' + escape(registration.runner) + ' · <code>' + escape(test.entry) + '</code></p>';
             const files = '<details class="inline-case"><summary>查看实际分析输入</summary><section class="case-body"><p>' +
               escape(test.intent) + '</p>' + input + '</section></details>';
             seed.html = seed.html.replace(/<h2 id="预期/, match => entry + files + match);

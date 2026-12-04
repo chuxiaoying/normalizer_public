@@ -1,6 +1,6 @@
 # Java 常量数组：按源码位置执行，不按元素值排序
 
-当前主用例见[集合容器](../../primary/kernel/collection-types/collection-container/seed.md)。本页保留原例及派生场景的来源。
+当前主用例见[集合容器](../../primary/kernel/collection-types/collection-container/seed.yaml)。本页保留原例及派生场景的来源。
 
 ## 设计意图
 

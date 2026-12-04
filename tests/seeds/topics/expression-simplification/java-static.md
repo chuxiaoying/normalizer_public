@@ -1,6 +1,6 @@
 # 表达式基本演算
 
-当前主用例见[表达式基本演算](../../primary/kernel/fundamentals/expression-evaluation/seed.md)。本页保留原例及派生场景的来源。
+当前主用例见[表达式基本演算](../../primary/kernel/fundamentals/expression-evaluation/seed.yaml)。本页保留原例及派生场景的来源。
 
 ## 设计意图
 

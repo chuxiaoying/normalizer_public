@@ -1,0 +1,21 @@
+input: |
+  ```java
+  class HelloWorld {
+      static int addOne(int value) {
+          return value + 1;
+      }
+  }
+  ```
+preprocessing: |
+  原样交付。
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/HelloWorld.java#HelloWorld.addOne
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 1

@@ -1,0 +1,67 @@
+input: |
+  ```java
+  import java.util.List;
+  import org.apache.ibatis.annotations.Select;
+
+  class PositiveCount {
+      private final BillMapper billMapper;
+
+      PositiveCount(BillMapper billMapper) {
+          this.billMapper = billMapper;
+      }
+
+      int count(int accountId) {
+          int count = 0;
+          for (BillRow row : billMapper.selectRows(accountId)) {
+              if (row.amount > 0) {
+                  count++;
+              }
+          }
+          return count;
+      }
+  }
+
+  interface BillMapper {
+      @Select("""
+          SELECT amount
+          FROM bill
+          WHERE account_id = #{accountId}
+      """)
+      List<BillRow> selectRows(int accountId);
+  }
+
+  class BillRow {
+      int amount;
+  }
+  ```
+preprocessing: |
+  [旧种子的原程序与预处理对照](../../../../../topics/collections/java-filter.md)。本主例选取的正式入口是 `src/PositiveCount.java#PositiveCount.count`。
+
+  [PositiveCount.java](original/src/PositiveCount.java)
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/PositiveCount.java#PositiveCount.count
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    bill:
+      columns:
+        account_id: number
+        amount: number
+      kind: table
+      source: bill
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.account_id == accountId
+          AND bill.amount > 0
+      ),
+      0
+    )

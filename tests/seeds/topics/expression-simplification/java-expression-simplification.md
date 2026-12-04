@@ -1,6 +1,6 @@
 # 表达式化简
 
-当前主用例见[表达式化简](../../primary/kernel/mathematical-simplification/joint-expression-simplification/seed.md)。本页保留原例及派生场景的来源。
+当前主用例见[表达式化简](../../primary/kernel/mathematical-simplification/joint-expression-simplification/seed.yaml)。本页保留原例及派生场景的来源。
 
 ## 设计意图
 

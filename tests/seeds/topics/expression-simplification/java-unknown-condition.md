@@ -1,6 +1,6 @@
 # Hello World：未知布尔条件保留为路径条件
 
-当前主用例见[条件分支归约](../../primary/kernel/fundamentals/conditional-reduction/seed.md)。本页保留原例及派生场景的来源。
+当前主用例见[条件分支归约](../../primary/kernel/fundamentals/conditional-reduction/seed.yaml)。本页保留原例及派生场景的来源。
 
 ## 设计意图
 

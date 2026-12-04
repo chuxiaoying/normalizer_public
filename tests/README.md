@@ -24,7 +24,7 @@ implementation/tools/normalizer test business-examples --case 'control-early-ret
 
 [测试入口](e2e/business_examples.test.mjs)运行同一个用例集合。生产 CLI 的诊断合同放在 [CLI 诊断用例](e2e/cli-diagnostics.mjs)，业务输入由[登记清单](e2e/catalog.yaml)和各叶子目录管理，`harness/` 负责登记、加载和断言。用例树只存正式用例所需要的输入与断言；发现额外路径会报错。
 
-已归类主用例按[种子树](seeds/seed-tree.yaml)的节点 ID 存放在 `seeds/primary/<大类 ID>/…/<叶子 ID>/`，其中 `seed.md` 是正文，`original/case.yaml` 和 `original/src/` 是正式断言与输入。收集器按主用例的实际入口将它作为 `original` 运行。
+已归类主用例按[种子树](seeds/seed-tree.yaml)的节点 ID 存放在 `seeds/primary/<大类 ID>/…/<叶子 ID>/`，其中 `seed.yaml` 是正文，`original/case.yaml` 和 `original/src/` 是正式断言与输入。收集器按主用例的实际入口将它作为 `original` 运行。
 
 其他入口原例和具名变体存放在所属叶子的 `cases/<测试登记 ID>/<入口>/<用例名>/`。同一叶子可以承接多个历史登记，[CLI 清单](e2e/catalog.yaml)按种子 ID 登记运行方式和入口。Java 入口目录使用调用名，独立 TypeScript 将定位符里的 `#` 写作 `--`，前端场景用「场景名--入口名」区分。参见[早返回原例](seeds/primary/kernel/fundamentals/conditional-reduction/cases/control-early-return/Early.choose/original/case.yaml)和[取负变体](seeds/primary/kernel/fundamentals/conditional-reduction/cases/control-early-return/Early.choose/select-negative-fallback/case.yaml)。
 

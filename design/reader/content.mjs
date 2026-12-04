@@ -105,10 +105,31 @@ function updateLink(token, attribute, from, pages) {
   }
 }
 
-async function readDocument(root, path) {
+function seedTokens(content, node) {
+  const data = YAML.parse(content);
+  const heading = (level, text) => {
+    const tokens = md.parse('#'.repeat(level) + ' title', {});
+    tokens[1].children[0].content = text;
+    return tokens;
+  };
+  const reject = Object.hasOwn(data, 'reject');
+  return [
+    ...heading(1, node.title),
+    ...md.parse(node.primary_intent, {}),
+    ...heading(2, '输入'),
+    ...md.parse(data.input, {}),
+    ...heading(2, '预处理结果'),
+    ...md.parse(data.preprocessing, {}),
+    ...heading(2, reject ? '预期拒绝' : '预期 PERS'),
+    ...md.parse('```yaml\n' + YAML.stringify(reject ? data.reject : data.expected, {lineWidth: 0}) + '```', {}),
+    ...md.parse(data.notes ?? '', {}),
+  ];
+}
+
+async function readDocument(root, path, seedNode) {
   const content = await readFile(join(root, path), 'utf8');
-  const markdown = extname(path).toLowerCase() === '.md';
-  const tokens = markdown ? md.parse(content, {}) : [];
+  const markdown = seedNode || extname(path).toLowerCase() === '.md';
+  const tokens = seedNode ? seedTokens(content, seedNode) : markdown ? md.parse(content, {}) : [];
   const headings = [];
   const used = new Set();
   let title = path.endsWith('/seeds.yaml') ? '种子清单' : basename(path);
@@ -133,6 +154,19 @@ async function readDocument(root, path) {
 
 export async function loadContent(repoRoot) {
   const root = await realpath(resolve(repoRoot));
+  let tree;
+  try {
+    tree = YAML.parse(await readFile(join(root, seedDirectory, 'seed-tree.yaml'), 'utf8'));
+  } catch { /* A draft tree may be incomplete. */ }
+  const seedNodes = new Map();
+  function registerSeeds(nodes, folder) {
+    for (const [id, node] of Object.entries(nodes)) {
+      const directory = folder + '/' + id;
+      if (node.children) registerSeeds(node.children, directory);
+      else if (node.seed) seedNodes.set(directory + '/seed.yaml', node);
+    }
+  }
+  registerSeeds(tree?.nodes ?? {}, seedDirectory + '/primary');
   const browse = [...await browseFiles(root, 'design'), ...await browseFiles(root, seedDirectory)];
   for (const section of practiceSections) browse.push(...section.entries.map(entry => entry.path));
   const browsePaths = new Set(browse);
@@ -157,7 +191,7 @@ export async function loadContent(repoRoot) {
       });
       if (!physical || relative(root, physical) !== path || !(await stat(physical)).isFile()) continue;
     }
-    const doc = await readDocument(root, path);
+    const doc = await readDocument(root, path, seedNodes.get(path));
     pages.set(path, doc);
     for (const token of doc.tokens) {
       const children = token.children ?? [];
@@ -195,14 +229,12 @@ export async function loadContent(repoRoot) {
       origins: seedFile('seed-origins'), manifest: seedFile('seed-manifest'),
       plan: seedFile('seed-plan'), syntax: seedFile('java-syntax-coverage'),
     };
-    return { ...attachTestPages(documents, seedTests, seedFile('seed-tree'), codeBlock, catalog), practiceSections };
+    return { ...attachTestPages(documents, seedTests, tree, codeBlock, catalog), practiceSections };
   }
 
   const notice = '<p class="seed-test-jump" role="status">关联测试暂不可用。' + escape(catalogError) + '</p>';
   for (const page of documents.filter(page => page.path.startsWith(seedDirectory + '/'))) {
     page.html = page.html.replace('</h1>', () => '</h1>' + notice);
   }
-  let tree;
-  try { tree = seedFile('seed-tree'); } catch { /* A draft tree may be incomplete. */ }
   return { ...attachTestPages(documents, null, tree, codeBlock), practiceSections };
 }

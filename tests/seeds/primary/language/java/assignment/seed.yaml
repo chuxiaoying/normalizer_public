@@ -1,0 +1,22 @@
+input: |
+  ```java
+  class AssignmentConversion {
+      static int read() {
+          int value = 99;
+          value += 99L;
+          return value;
+      }
+  }
+  ```
+preprocessing: |
+  [旧种子的原程序与预处理对照](../../../../topics/basic-contracts/java-assignment-conversion.md)。本主例选取的正式入口是 `src/AssignmentConversion.java#AssignmentConversion.read`。
+
+  [AssignmentConversion.java](original/src/AssignmentConversion.java)
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/AssignmentConversion.java#AssignmentConversion.read
+    returns: number
+  P:
+    parameters: {}
+  R: "198"

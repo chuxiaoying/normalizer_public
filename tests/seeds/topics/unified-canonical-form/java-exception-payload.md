@@ -1,6 +1,6 @@
 # 终态异常：按载荷排序，不按源码抛出先后排序
 
-当前主用例见[终态异常载荷排序](../../primary/kernel/canonical-form/exception-payload-order/seed.md)。本页保留原例及派生场景的来源。
+当前主用例见[终态异常载荷排序](../../primary/kernel/canonical-form/exception-payload-order/seed.yaml)。本页保留原例及派生场景的来源。
 
 ## 设计意图
 

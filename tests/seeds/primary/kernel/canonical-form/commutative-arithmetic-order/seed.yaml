@@ -1,0 +1,24 @@
+input: |
+  ```java
+  class Order {
+      static int total(int base, int value) {
+          return value + base;
+      }
+  }
+  ```
+preprocessing: |
+  原样交付。
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Order.java#Order.total
+    returns: number
+  P:
+    parameters:
+      base:
+        position: 0
+        type: number
+      value:
+        position: 1
+        type: number
+  R: base + value

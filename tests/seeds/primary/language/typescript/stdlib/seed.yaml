@@ -1,0 +1,26 @@
+input: |
+  ```ts
+  import * as N from "@normalizer/stdlib";
+
+  export function normalized(raw: string | null, fallback: string): string {
+    return N.defaultIfBlank(N.trim(raw), fallback);
+  }
+  ```
+preprocessing: |
+  [旧种子的原程序与预处理对照](../../../../topics/language-entries/typescript-standard-binding.md)。本主例选取的正式入口是 `src/labels.ts#normalized`。
+
+  [labels.ts](original/src/labels.ts)
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/labels.ts#normalized
+    returns: text
+  P:
+    parameters:
+      raw:
+        position: 0
+        type: text?
+      fallback:
+        position: 1
+        type: text
+  R: N.defaultIfBlank(N.trim(raw), fallback)

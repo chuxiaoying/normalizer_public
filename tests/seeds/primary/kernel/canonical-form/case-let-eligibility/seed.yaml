@@ -1,0 +1,54 @@
+input: |
+  ```java
+  class CaseReuse {
+      static int square(int[] values, boolean enabled, int extra) {
+          int offset = enabled ? extra : 0;
+          int total = 0;
+          for (int value : values) {
+              total += value + offset;
+          }
+          return total * total;
+      }
+  }
+  ```
+preprocessing: |
+  应用以下替换，其余源码原样交付。
+
+  ```diff
+  --- a/src/CaseReuse.java
+  +++ b/src/CaseReuse.java
+  @@ -1,10 +1,10 @@
+   class CaseReuse {
+       static int square(int[] values, boolean enabled, int extra) {
+           int offset = enabled ? extra : 0;
+  -        int total = 0;
+  -        for (int value : values) {
+  -            total += value + offset;
+  -        }
+  +        int total;
+  +        /* @normalizer-ir
+  +           total = sum from values as value yield value + offset
+  +        */
+           return total * total;
+       }
+   }
+  ```
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CaseReuse.java#CaseReuse.square
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      enabled:
+        position: 1
+        type: bool
+      extra:
+        position: 2
+        type: number
+  R: |-
+    LET $l_0 = COALESCE(SUM(SELECT value + CASE WHEN enabled THEN extra ELSE 0 END FROM values), 0)
+    IN $l_0 * $l_0

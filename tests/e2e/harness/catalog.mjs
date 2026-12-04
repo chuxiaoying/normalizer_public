@@ -80,7 +80,7 @@ export function loadSeeds(root, parseYaml = parseFixtureYaml) {
     if (leaves.has(seed)) assert.ok(firstSources.has(seed), 'Primary seed missing from ledger: ' + seed);
     else assert.ok(['pending', 'derived'].includes(origins.get(seed)?.status), 'Unclassified registration: ' + seed);
   }
-  const published = inventory(root, seedDirectory, file => file.endsWith('.md') && !/(^|\/)README\.md$/.test(file));
+  const published = inventory(root, seedDirectory, file => file.endsWith('/seed.yaml') || (file.endsWith('.md') && !/(^|\/)README\.md$/.test(file)));
   assert.deepEqual([...documents].sort(), published, 'Test seed catalog must cover all seed documents');
 
   return seeds;
@@ -116,7 +116,7 @@ function loadSeedTree(root, seeds, parseYaml) {
         assert.ok(Array.isArray(node.expand) && node.expand.length > 0
           && node.expand.every(rule => typeof rule === 'string' && rule.trim()), 'Missing expansion rules: ' + path);
         assert.ok(!seeds.has(node.seed), 'Primary seed must only be registered in the tree: ' + node.seed);
-        seeds.set(node.seed, posix.join(nodeDirectory, 'seed.md'));
+        seeds.set(node.seed, posix.join(nodeDirectory, 'seed.yaml'));
         leaves.set(node.seed, { ...node, path });
       }
     }
@@ -128,17 +128,19 @@ function loadSeedTree(root, seeds, parseYaml) {
 
   for (const [seed, relative] of seeds) {
     const source = readFileSync(join(root, seedDirectory, relative), 'utf8');
-    const labels = [...source.matchAll(/^\*\*测试意图分类\*\*([^\r\n]*)$/gm)].map(match => match[1].trim());
-    const leaf = leaves.get(seed);
-    assert.deepEqual(labels, leaf ? [leaf.path] : [], 'Seed tree and document disagree: ' + seed);
-    if (leaf) {
-      leaf.source = source;
-      assert.ok(source.includes(leaf.primary_intent), 'Seed document lacks primary intent: ' + seed);
-      const fixture = readYaml(root, posix.join(seedDirectory, posix.dirname(relative), 'original/case.yaml'), parseYaml);
-      const blocks = [...source.matchAll(/^```yaml\r?\n([\s\S]*?)\r?\n```$/gm)];
-      assert.equal(blocks.length, 1, 'Expected exactly one primary expectation: ' + seed);
-      assert.deepEqual(parseYaml(blocks[0][1]), fixture.expected ?? fixture.reject, 'Primary expectation differs: ' + seed);
+    const doc = parseYaml(source);
+    record(doc, relative);
+    const fixture = readYaml(root, posix.join(seedDirectory, posix.dirname(relative), 'original/case.yaml'), parseYaml);
+    const outcome = Object.hasOwn(fixture, 'reject') ? 'reject' : 'expected';
+    const sections = ['input', 'preprocessing'];
+    if (Object.hasOwn(doc, 'notes')) sections.push('notes');
+    assert.deepEqual(Object.keys(doc).sort(), [...sections, outcome].sort(),
+      'Invalid seed fields: ' + seed);
+    for (const section of sections) {
+      assert.match(doc[section], /\S/, 'Empty seed section: ' + seed + '.' + section);
     }
+    leaves.get(seed).source = source;
+    assert.deepEqual(doc[outcome], fixture[outcome], 'Primary expectation differs: ' + seed);
   }
   return leaves;
 }

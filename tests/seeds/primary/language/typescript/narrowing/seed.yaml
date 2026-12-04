@@ -1,0 +1,26 @@
+input: |
+  ```typescript
+  export function read(value: unknown): string {
+      if (typeof value !== "string") throw new TypeError("Expected text");
+      return value;
+  }
+  ```
+preprocessing: |
+  [旧种子的原程序与预处理对照](../../../../topics/language-entries/typescript-function.md)。本主例选取的正式入口是 `src/value.ts#read`。
+
+  [value.ts](original/src/value.ts)
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/value.ts#read
+    returns: text
+  P:
+    parameters:
+      value:
+        position: 0
+        type: unknown
+  R: value
+  throws:
+    - type: TypeError
+      when: '"string" != typeof(value)'
+      payload: '"Expected text"'

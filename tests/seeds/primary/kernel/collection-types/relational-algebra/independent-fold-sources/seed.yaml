@@ -1,0 +1,62 @@
+input: |
+  ```java
+  class CanonicalFolds {
+      static int difference(int[] left, int[] right, int initial) {
+          int leftValue = 0;
+          for (int leftItem : left) {
+              leftValue += leftItem + initial;
+          }
+          int rightValue = 0;
+          for (int rightItem : right) {
+              rightValue += rightItem + initial;
+          }
+          return leftValue - rightValue;
+      }
+  }
+  ```
+preprocessing: |
+  应用以下替换，其余源码原样交付。
+
+  ```diff
+  --- a/src/CanonicalFolds.java
+  +++ b/src/CanonicalFolds.java
+  @@ -1,13 +1,13 @@
+   class CanonicalFolds {
+       static int difference(int[] left, int[] right, int initial) {
+  -        int leftValue = 0;
+  -        for (int leftItem : left) {
+  -            leftValue += leftItem + initial;
+  -        }
+  -        int rightValue = 0;
+  -        for (int rightItem : right) {
+  -            rightValue += rightItem + initial;
+  -        }
+  +        int leftValue;
+  +        /* @normalizer-ir
+  +           leftValue = sum from left as leftItem yield leftItem + initial
+  +        */
+  +        int rightValue;
+  +        /* @normalizer-ir
+  +           rightValue = sum from right as rightItem yield rightItem + initial
+  +        */
+           return leftValue - rightValue;
+       }
+   }
+  ```
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalFolds.java#CanonicalFolds.difference
+    returns: number
+  P:
+    parameters:
+      left:
+        position: 0
+        type: number[]
+      right:
+        position: 1
+        type: number[]
+      initial:
+        position: 2
+        type: number
+  R: COALESCE(SUM(SELECT value + initial FROM left), 0) - COALESCE(SUM(SELECT value + initial FROM right), 0)

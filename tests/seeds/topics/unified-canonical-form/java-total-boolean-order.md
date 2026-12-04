@@ -1,6 +1,6 @@
 # 总布尔同类项：排列与括号不改变一次判断
 
-当前主用例见[总布尔项的排列与结合](../../primary/kernel/canonical-form/total-boolean-order/seed.md)。本页保留原例及派生场景的来源。
+当前主用例见[总布尔项的排列与结合](../../primary/kernel/canonical-form/total-boolean-order/seed.yaml)。本页保留原例及派生场景的来源。
 
 ## 设计意图
 

@@ -1,0 +1,24 @@
+input: |
+  ```java
+  class SignedGrouping {
+      static long read(long value) {
+          long Upper = value;
+          return (Upper) + 1;
+      }
+  }
+  ```
+preprocessing: |
+  [旧种子的原程序与预处理对照](../../../../topics/basic-contracts/java-grouping-signed-operand.md)。本主例选取的正式入口是 `src/SignedGrouping.java#SignedGrouping.read`。
+
+  [SignedGrouping.java](original/src/SignedGrouping.java)
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SignedGrouping.java#SignedGrouping.read
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 1

@@ -1,0 +1,31 @@
+input: |
+  ```java
+  import org.apache.commons.lang3.StringUtils;
+
+  class LabelService {
+      String normalizeLabel(String raw, String fallback) {
+          return StringUtils.defaultIfBlank(
+              StringUtils.trim(raw),
+              fallback
+          );
+      }
+  }
+  ```
+preprocessing: |
+  [旧种子的原程序与预处理对照](../../../../../../topics/external-boundaries/java-external-library.md)。本主例选取的正式入口是 `src/LabelService.java#Beans.ENTRY.normalizeLabel`。
+
+  [LabelService.java](original/src/LabelService.java)
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/LabelService.java#Beans.ENTRY.normalizeLabel
+    returns: text
+  P:
+    parameters:
+      raw:
+        position: 0
+        type: text?
+      fallback:
+        position: 1
+        type: text
+  R: N.defaultIfBlank(N.trim(raw), fallback)

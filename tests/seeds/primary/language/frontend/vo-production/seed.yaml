@@ -1,0 +1,46 @@
+input: |
+  [第九章的页面原例](../../../../../../design/chapters/09-场景归一.md)。
+
+  ```vue
+  <template>
+    <button @click="addOne">加一件</button>
+    <OrderCard id="summary" :units="draft.ready ? draft.units : 0" />
+  </template>
+
+  <script setup lang="ts">
+  import { reactive } from "vue";
+
+  const draft = reactive({ units: 0, ready: false });
+
+  function addOne(): void {
+      draft.units += 1;
+      draft.ready = true;
+  }
+  </script>
+  ```
+preprocessing: |
+  [旧种子的原程序与预处理对照](../../../../topics/language-entries/frontend-vo-production-vue.md)。本主例选取的正式入口是 `src/OrderPage.ts#addOne`。
+
+  [OrderPage.ts](original/src/OrderPage.ts)
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/OrderPage.ts#addOne
+    returns: void
+  P:
+    parameters: {}
+  E:
+    draft:
+      kind: state
+      source: src/OrderPage.ts#draft
+      fields:
+        ready: bool
+        units: number
+  S:
+    - write:
+        target: draft.units
+        value: 1 + draft.units
+    - write:
+        target: draft.ready
+        value: true
+  R: void

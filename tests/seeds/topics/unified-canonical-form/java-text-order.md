@@ -1,6 +1,6 @@
 # 文本连接不交换：按顺序组成业务标签
 
-当前主用例见[字符串](../../primary/kernel/fundamentals/advanced-types/string/concatenation/seed.md)。本页保留原例及派生场景的来源。
+当前主用例见[字符串](../../primary/kernel/fundamentals/advanced-types/string/concatenation/seed.yaml)。本页保留原例及派生场景的来源。
 
 ## 设计意图
 

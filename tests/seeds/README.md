@@ -16,7 +16,9 @@
 
 ## 主用例、扩散与来源
 
-从[种子树](seed-tree.yaml)自顶向下取各节点的稳定 ID，从 `primary/` 起逐级组成目录。在叶子目录读 `seed.md`（原始源码、预处理结果与预期）和 `original/case.yaml`（正式主用例），可执行输入放在 `original/src/`。例如，`kernel → collection-types → relational-algebra → independent-fold-sources` 对应[逐项求和主用例](primary/kernel/collection-types/relational-algebra/independent-fold-sources/seed.md)及其[正式断言](primary/kernel/collection-types/relational-algebra/independent-fold-sources/original/case.yaml)。
+从[种子树](seed-tree.yaml)自顶向下取各节点的稳定 ID，从 `primary/` 起逐级组成目录。在叶子目录读 `seed.yaml`（原始源码、预处理结果与预期）和 `original/case.yaml`（正式主用例），可执行输入放在 `original/src/`。例如，`kernel → collection-types → relational-algebra → independent-fold-sources` 对应[逐项求和主用例](primary/kernel/collection-types/relational-algebra/independent-fold-sources/seed.yaml)及其[正式断言](primary/kernel/collection-types/relational-algebra/independent-fold-sources/original/case.yaml)。
+
+`seed.yaml` 的 `input`、`preprocessing` 和可选的 `notes` 使用 Markdown 文本，可放代码块和相对链接。预期使用结构化的 `expected` 或 `reject`，收集器核对它与正式主用例的断言一致。标题、分类、主用例意图与扩散规则取自种子树。
 
 树上的 `primary_intent` 用一个原例说明要证明的行为。`expand` 写围绕这条行为可成组变化的方向。例如“组件属性与页面状态字段的绑定关系”可以生成多个 VO 消费用例；具体字段名、一次替换及对应断言留在派生用例里。同一叶子的 `cases/<测试登记 ID>/<入口>/<用例名>/` 保存其余正式用例，详见[测试区的布局](../README.md#登记及文件布局)保存。
 

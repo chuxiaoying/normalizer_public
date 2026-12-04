@@ -1,6 +1,6 @@
 # 完整二分 CASE：正计数保留原值，其余归零
 
-当前主用例见[完整二分 CASE 的方向](../../primary/kernel/canonical-form/binary-case-orientation/seed.md)。本页保留原例及派生场景的来源。
+当前主用例见[完整二分 CASE 的方向](../../primary/kernel/canonical-form/binary-case-orientation/seed.yaml)。本页保留原例及派生场景的来源。
 
 ## 设计意图
 

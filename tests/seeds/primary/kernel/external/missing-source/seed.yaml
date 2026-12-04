@@ -1,0 +1,21 @@
+input: |
+  ```java
+  class UnsupportedBoundary {
+      static String format(int value) {
+          return runtimeFormat(value);
+      }
+
+      static native String runtimeFormat(int value);
+  }
+  ```
+preprocessing: |
+  [旧种子的原程序与预处理对照](../../../../topics/basic-contracts/java-unsupported-source-boundary.md)。本主例选取的正式入口是 `src/UnsupportedBoundary.java#UnsupportedBoundary.format`。
+
+  [UnsupportedBoundary.java](original/src/UnsupportedBoundary.java)
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - kind=ABORT
+    - UnsupportedBoundary.runtimeFormat
+    - not-support
+  kind: ABORT
