@@ -17,7 +17,7 @@ impl LiteralOperand {
         let exact = self.admit(ValueType::Decimal);
         match display {
             Some(display) => Node::DisplayedDecimalLiteral { exact, display },
-            None => Node::Const(exact),
+            None => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:20:21", None, None),
         }
     }
 }
@@ -28,49 +28,31 @@ fn exact_native_display(value: &Expr, single: bool) -> Option<String> {
 
     let (coefficient, scale) = if let Some(View::Literal(coefficient, scale)) = view(value) {
         (coefficient, scale)
-    } else {
-        (value.as_lit()?.as_integer()?, 0)
-    };
+    } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:31:12", None, None) };
     let digits = coefficient.to_str_radix(10);
-    if digits == "0" {
-        return Some("0.0".into());
-    }
+    if digits == "0" { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:35:22", None, None) }
 
     // For normal IEEE values the half-ULP is at most 2^-p times the
     // magnitude. With at most 6 (binary32) or 15 (binary64) significant
     // digits, even the nearest finer decimal grid at a decade boundary
     // puts any other equally short or shorter decimal outside that interval.
-    let (precision, max_digits, min_exponent, max_exponent) = if single {
-        (24, 6, -126, 127)
-    } else {
+    let (precision, max_digits, min_exponent, max_exponent) = if single { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:43:73", None, None) } else {
         (53, 15, -1022, 1023)
     };
     let significant = digits.trim_end_matches('0');
-    if significant.len() > max_digits {
-        return None;
-    }
+    if significant.len() > max_digits { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:49:39", None, None) }
     let divisor = BigInt::from(5).pow(scale);
-    if &coefficient % &divisor != BigInt::from(0) {
-        return None;
-    }
+    if &coefficient % &divisor != BigInt::from(0) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:53:51", None, None) }
     let binary = coefficient.clone() / divisor;
     let exponent = i64::try_from(binary.bits()).ok()? - 1 - i64::from(scale);
     let width = binary.bits() - binary.trailing_zeros()?;
-    if width > precision || !(min_exponent..=max_exponent).contains(&exponent) {
-        return None;
-    }
+    if ({ normalizer_feedback::expect_condition(width > precision, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:59:8"); false }) || ({ normalizer_feedback::expect_condition(!(min_exponent..=max_exponent).contains(&exponent), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:59:29"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:59:80", None, None) }
 
     // With that proof, both a float and its exact widening use the same
     // selected decimal. Java changes notation at decimal exponents -3 and 7.
     let exponent = i64::try_from(digits.len()).ok()? - 1 - i64::from(scale);
-    if !(-3..7).contains(&exponent) {
-        let (first, rest) = significant.split_at(1);
-        let fraction = if rest.is_empty() { "0" } else { rest };
-        return Some(format!("{first}.{fraction}E{exponent}"));
-    }
-    if scale == 0 {
-        return Some(format!("{digits}.0"));
-    }
+    if !(-3..7).contains(&exponent) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:66:37", None, None) }
+    if scale == 0 { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:71:19", None, None) }
     Some(display_literal(coefficient, scale))
 }
 

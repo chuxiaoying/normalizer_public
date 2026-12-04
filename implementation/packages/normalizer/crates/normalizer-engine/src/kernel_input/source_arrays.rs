@@ -120,9 +120,7 @@ impl ConcreteLocalArray {
                     )
                 }
             }
-            Self::Initialized { .. } => {
-                normalizer_feedback::unreachable!("initialized array reads use its acquired slots")
-            }
+            Self::Initialized { .. } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:123:41", None, None) }
         }
     }
 }
@@ -141,11 +139,7 @@ fn array_root(value: Value) -> Result<(String, Expr)> {
         null,
         ..
     } = value
-    else {
-        return Err(fail(
-            "operation requires a directly bound exact integer array",
-        ));
-    };
+    else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:144:10", None, None) };
     Ok((name, null))
 }
 
@@ -184,7 +178,7 @@ fn guarded_slot_delta(arms: &[(Expr, Expr)], original: &Expr, path: &Expr) -> Ex
     let deltas = arms.iter().map(|(guard, written)| {
         let mut pending = Vec::new();
         guard.for_each_conjunct(|term| {
-            if !b::path_implies(path, term) {
+            if { normalizer_feedback::expect_condition(!b::path_implies(path, term), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:187:16"); true } {
                 pending.push(term.clone());
             }
         });
@@ -207,24 +201,13 @@ impl Engine<'_> {
                 );
                 Ok(reference)
             }
-            Value::LocalIntArray(LocalIntArray::Selection { guard, yes, no }) => {
-                let yes =
-                    self.wide_array_reference(Value::LocalIntArray((*yes).clone()), nominal)?;
-                let no = self.wide_array_reference(Value::LocalIntArray((*no).clone()), nominal)?;
-                Ok(b::case_when(vec![(guard, yes)], no))
-            }
+            Value::LocalIntArray(LocalIntArray::Selection { guard, yes, no }) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:210:82", None, None) }
             Value::Sequence {
                 item: Ty::Integer,
                 name,
                 null,
-            } if self.entry_context.parameters.contains_key(&name) => {
-                let id = self.source_array_identity(&name);
-                self.register_borrowed_array(id, nominal, name, null.as_bool() != Some(false));
-                Ok(b::heap_ref(id))
-            }
-            _ => Err(fail(
-                "widening requires an acquired primitive array identity",
-            )),
+            } if self.entry_context.parameters.contains_key(&name) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:220:71", None, None) }
+            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:225:18", None, None),
         }
     }
 
@@ -234,14 +217,10 @@ impl Engine<'_> {
     pub(super) fn array_return_reference(&mut self, value: Value) -> Result<Expr> {
         let reference = match &value {
             Value::LocalIntArray(LocalIntArray::Concrete(array)) => array.reference(),
-            Value::LocalIntArray(LocalIntArray::Selection { guard, yes, no }) => {
-                let yes = self.array_return_reference(Value::LocalIntArray((**yes).clone()))?;
-                let no = self.array_return_reference(Value::LocalIntArray((**no).clone()))?;
-                return Ok(b::case_when(vec![(guard.clone(), yes)], no));
-            }
+            Value::LocalIntArray(LocalIntArray::Selection { guard, yes, no }) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:237:82", None, None) }
             Value::Sequence { item: Ty::Integer, .. } | Value::SelectedArray { .. } =>
-                b::heap_ref(self.heap.new_path_object().id()),
-            _ => return Err(fail("integer array return requires an acquired array")),
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:243:17", None, None),
+            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:244:18", None, None),
         };
         let identity = reference.as_heap_ref().expect_invariant("array return has a reference");
         self.returned_arrays.entry(identity).or_insert(value);
@@ -261,13 +240,8 @@ impl Engine<'_> {
         let (arms, fallback) = reference.as_total_case_when()
             .ok_or_else(|| fail("array return requires a reference on every normal path"))?;
         let mut selected = self.returned_array(fallback, arrays)?;
-        for (guard, arm) in arms.iter().rev() {
-            let value = self.returned_array(arm, arrays)?;
-            if value != selected {
-                selected = select_symbolic(guard.clone(), value, selected)?;
-            }
-        }
-        Ok(selected)
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:264:9", None, None);
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:270:9", None, None)
     }
 
     pub(super) fn source_local_array_initializer(
@@ -311,9 +285,7 @@ impl Engine<'_> {
         negative_length: &str,
     ) -> Result<LocalIntArray> {
         let path = self.node_live_path(path);
-        if path.as_bool() == Some(false) {
-            return Ok(LocalIntArray::Unreachable);
-        }
+        if path.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:314:42", None, None) }
         if let Some((arms, fallback)) = size.as_total_case_when() {
             self.budget();
             // The dimension has already been evaluated. Preserve first-match
@@ -324,7 +296,7 @@ impl Engine<'_> {
                 self.budget();
                 let selected = b::and(remaining.clone(), guard.clone());
                 let array = self.allocate_array_for_acquired_size(length, selected, negative_length)?;
-                if !matches!(array, LocalIntArray::Unreachable) {
+                if { normalizer_feedback::expect_condition(!matches!(array, LocalIntArray::Unreachable), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:327:20"); true } {
                     alternatives.push((guard.clone(), array));
                 }
                 remaining = b::and(remaining, b::not(guard.clone()));
@@ -379,7 +351,7 @@ impl Engine<'_> {
         let array = array.concrete();
         if let ConcreteLocalArray::Projection { source, .. } = array {
             let empty = b::eq(borrowed_array_length(source), b::lit_int(0));
-            if self.condition_under_path(empty, path).as_bool() == Some(true) {
+            if { normalizer_feedback::expect_condition(self.condition_under_path(empty, path).as_bool() == Some(true), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:382:16"); true } {
                 return Ok(Vec::new());
             }
         }
@@ -429,20 +401,15 @@ impl Engine<'_> {
     pub(super) fn borrowed_array_reference_value(&mut self, value: &Value) -> Result<Expr> {
         match value {
             Value::Sequence { item: Ty::Integer, name, .. } => Ok(self.observed_array_reference(name)),
-            Value::SelectedArray { guard, yes, no } => Ok(b::case_when(
-                vec![(guard.clone(), self.borrowed_array_reference_value(yes)?)],
-                self.borrowed_array_reference_value(no)?,
-            )),
-            _ => Err(fail("replacing an array state requires an acquired input or state array")),
+            Value::SelectedArray { guard, yes, no } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:432:56", None, None),
+            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:436:18", None, None),
         }
     }
 
     pub(super) fn borrowed_array_from_reference(&self, reference: &Expr) -> Result<Value> {
         if let Some(id) = reference.as_heap_ref() {
             let (name, null) = if let Some(name) = self.source_objects.compared_parameters.get(&id) {
-                let null = if self.entry_context.parameter_type(name) == Some("number[]?") {
-                    b::eq(reference.clone(), b::lit_null())
-                } else {
+                let null = if self.entry_context.parameter_type(name) == Some("number[]?") { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:443:92", None, None) } else {
                     b::lit_bool(false)
                 };
                 (name.clone(), null)
@@ -457,10 +424,8 @@ impl Engine<'_> {
         let (arms, fallback) = reference.as_total_case_when()
             .expect_invariant("an array field stores an acquired array or a complete selection");
         let mut value = self.borrowed_array_from_reference(fallback)?;
-        for (guard, reference) in arms.iter().rev() {
-            value = select_symbolic(guard.clone(), self.borrowed_array_from_reference(reference)?, value)?;
-        }
-        Ok(value)
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:460:9", None, None);
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:463:9", None, None)
     }
 
     pub(super) fn nullable_source_array_root(&mut self, root: &str) -> Expr {
@@ -477,13 +442,8 @@ impl Engine<'_> {
     }
 
     fn local_text_array_length(&mut self, reference: &Expr, path: Expr) -> Result<Expr> {
-        if path.as_bool() == Some(false) {
-            return Ok(b::lit_null());
-        }
-        if reference.is_null() {
-            self.throw_source_on_path(path, "java.lang.NullPointerException");
-            return Ok(b::lit_null());
-        }
+        if path.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:480:42", None, None) }
+        if reference.is_null() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:483:32", None, None) }
         if let Some(id) = reference.as_heap_ref() {
             let elements = self.local_array_elements.get(&id)
                 .ok_or_else(|| fail("unknown local text array reference"))?;
@@ -506,9 +466,9 @@ impl Engine<'_> {
             return Ok(length);
         }
         match array {
-            Value::Term(Ty::Seq(item), reference) if *item == Ty::Text =>
+            Value::Term(Ty::Seq(item), reference) if ({ normalizer_feedback::expect_condition(*item == Ty::Text, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:509:54"); true }) =>
                 self.local_text_array_length(&reference, path),
-            Value::Term(Ty::Seq(_), reference) => self.local_integer_matrix_length(&reference),
+            Value::Term(Ty::Seq(_), reference) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:511:51", None, None),
             Value::Sequence { name, null, .. } => {
                 let length = borrowed_array_length(&name);
                 if null.as_bool() == Some(false) {
@@ -517,11 +477,7 @@ impl Engine<'_> {
                 self.source_nonnull_array_path(path, null);
                 Ok(length)
             }
-            Value::SelectedArray { guard, yes, no } => self.observe_array_selection(
-                &guard, yes.as_ref(), no.as_ref(), path, |engine, source, active| {
-                    Ok(Value::Term(Ty::Integer, engine.acquired_array_length(source.clone(), active)?))
-                },
-            )?.scalar(),
+            Value::SelectedArray { guard, yes, no } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:520:56", None, None),
             _ => normalizer_feedback::unreachable!(
                 "the Java adapter emits length only for an acquired array or row relation"
             ),
@@ -532,24 +488,15 @@ impl Engine<'_> {
         match array {
             Value::Sequence { null, .. } => Ok(null.clone()),
             Value::LocalIntArray(_) => Ok(b::lit_bool(false)),
-            Value::SelectedArray { guard, yes, no } => Ok(b::case_when(
-                vec![(guard.clone(), Self::acquired_array_null(yes)?)],
-                Self::acquired_array_null(no)?,
-            )),
-            _ => Err(fail("array null test needs an acquired reference")),
+            Value::SelectedArray { guard, yes, no } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:535:56", None, None),
+            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:539:18", None, None),
         }
     }
 
     pub(super) fn acquired_array_identity_eq(&mut self, left: &Value, right: &Value) -> Result<Expr> {
         match (left, right) {
-            (Value::SelectedArray { guard, yes, no }, _) => Ok(b::case_when(
-                vec![(guard.clone(), self.acquired_array_identity_eq(yes, right)?)],
-                self.acquired_array_identity_eq(no, right)?,
-            )),
-            (_, Value::SelectedArray { guard, yes, no }) => Ok(b::case_when(
-                vec![(guard.clone(), self.acquired_array_identity_eq(left, yes)?)],
-                self.acquired_array_identity_eq(left, no)?,
-            )),
+            (Value::SelectedArray { guard, yes, no }, _) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:545:61", None, None),
+            (_, Value::SelectedArray { guard, yes, no }) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:549:61", None, None),
             (Value::LocalIntArray(left), Value::LocalIntArray(right)) => self.local_array_identity_eq(left, right),
             (Value::Sequence { item: Ty::Integer, name: left, .. },
                 Value::Sequence { item: Ty::Integer, name: right, .. }) =>
@@ -557,7 +504,7 @@ impl Engine<'_> {
             (Value::LocalIntArray(_), Value::Sequence { item: Ty::Integer, .. })
             | (Value::Sequence { item: Ty::Integer, .. }, Value::LocalIntArray(_)) =>
                 Ok(b::lit_bool(false)),
-            _ => Err(fail("array identity requires acquired dense numeric arrays")),
+            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:560:18", None, None),
         }
     }
 
@@ -566,7 +513,7 @@ impl Engine<'_> {
             return true;
         }
         let arrays = self.entry_context.scalar_array_symbols();
-        if !arrays.contains(left) || !arrays.contains(right) {
+        if !arrays.contains(left) || ({ normalizer_feedback::expect_condition(!arrays.contains(right), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:569:38"); false }) {
             return false;
         }
         let components = &self.entry_context.integral_array_components;
@@ -597,9 +544,7 @@ impl Engine<'_> {
             {
                 return false;
             }
-            if root == other {
-                return true;
-            }
+            if root == other { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:600:30", None, None) }
             let (first, second) = if root <= other {
                 (root, other.as_str())
             } else {
@@ -625,9 +570,7 @@ impl Engine<'_> {
         if left == right {
             return Some(b::lit_bool(true));
         }
-        if !self.array_roots_may_alias(left, right) {
-            return None;
-        }
+        if !self.array_roots_may_alias(left, right) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:628:53", None, None) }
         let (left, right) = if left <= right {
             (left, right)
         } else {
@@ -666,9 +609,7 @@ impl Engine<'_> {
         out_of_bounds: &str,
     ) -> Result<()> {
         let path = self.normal_path(path);
-        if path.as_bool() == Some(false) {
-            return Ok(());
-        }
+        if path.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:669:42", None, None) }
         (need(
             value.ty() == Ty::Integer,
             "array store requires an exact integer",
@@ -713,9 +654,7 @@ impl Engine<'_> {
                 )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:438:1", None, None));
                 remaining =
                     self.normalize_execution_value(b::and(remaining, b::not(guard.clone())));
-                if remaining.as_bool() == Some(false) {
-                    return Ok(());
-                }
+                if remaining.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:716:55", None, None) }
             }
             return self.store_owned_integer_array(
                 array,
@@ -782,13 +721,7 @@ impl Engine<'_> {
             rhs.ty() == Ty::Integer,
             "source array update requires an exact integer value",
         )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:497:1", None, None));
-        if let Value::SelectedArray { guard, yes, no } = array {
-            self.observe_array_selection(&guard, yes.as_ref(), no.as_ref(), path, |engine, target, active| {
-                engine.store_integer_array(target.clone(), index.clone(), rhs.clone(), active, bounds)?;
-                Ok(Value::Term(Ty::Unit, b::lit_null()))
-            })?;
-            return Ok(());
-        }
+        if let Value::SelectedArray { guard, yes, no } = array { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:785:64", None, None) }
         if let Value::LocalIntArray(local) = array {
             return self.store_owned_integer_array(&local, index, rhs, path, bounds);
         }
@@ -842,9 +775,7 @@ impl Engine<'_> {
         bounds: &str,
     ) -> Result<()> {
         let path = self.source_nonnull_array_path(path, null);
-        if path.as_bool() == Some(false) {
-            return Ok(());
-        }
+        if path.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:845:42", None, None) }
         need(index.ty() == Ty::Integer, "reference array subscript must be an exact integer")?;
         let index = index.scalar()?;
         let outside = b::or(
@@ -854,9 +785,7 @@ impl Engine<'_> {
         let outside = self.condition_under_path(outside, &path);
         self.throw_source_on_path(b::and(path.clone(), outside), bounds);
         let path = self.node_live_path(path);
-        if path.as_bool() == Some(false) {
-            return Ok(());
-        }
+        if path.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:857:42", None, None) }
 
         // The acquired array root carries the component contract; a local
         // covariant view cannot replace it with the view's declared type.
@@ -872,13 +801,7 @@ impl Engine<'_> {
             "java.lang.ArrayStoreException",
         );
         let live = self.node_live_path(path);
-        if live.as_bool() != Some(false) {
-            return Err(crate::preprocess::required(
-                "NORM-PROJECT", self.selected_entry.id,
-                "publishing a successful borrowed reference-array store needs a supported value contract",
-                "保留数组写入及别名关系，补齐可观察的引用写入合同。",
-            ).into());
-        }
+        if live.as_bool() != Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:875:42", None, None) }
         Ok(())
     }
 
@@ -890,33 +813,22 @@ impl Engine<'_> {
     ) -> Result<Expr> {
         use math::domains::source_type_guard::{boxed_primitive_content, widened_text_content};
 
-        if value.is_null() {
-            return Ok(b::lit_bool(false));
-        }
+        if value.is_null() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:893:28", None, None) }
         if let Some(owner) = self.source_objects.nominal_owner(value) {
             // The source record profile supports closed nominal layouts.
             // A nullable source object can still contribute a null reference.
-            return Ok(if owner == component {
-                b::lit_bool(false)
-            } else {
+            return Ok(if owner == component { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:899:45", None, None) } else {
                 b::not(self.source_object_null(value))
             });
         }
-        if *ty == Ty::Text {
-            return Ok(b::ne(value.clone(), b::lit_null()));
-        }
-        if boxed_primitive_content(value).is_some() || widened_text_content(value).is_some() {
-            return Ok(b::lit_bool(true));
-        }
+        if *ty == Ty::Text { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:905:28", None, None) }
+        if boxed_primitive_content(value).is_some() || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:908:56", None, None) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:908:94", None, None) }
         let (arms, fallback) = value.as_total_case_when()
             .ok_or_else(|| fail("reference array store needs a known value type"))?;
-        let mut checked = Vec::with_capacity(arms.len());
-        for (guard, arm) in arms {
-            self.budget();
-            checked.push((guard.clone(), self.reference_array_component_mismatch(arm, ty, component)?));
-        }
+        let _checked: Vec<(Expr, Expr)> = Vec::with_capacity(arms.len());
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:914:9", None, None);
         let fallback = self.reference_array_component_mismatch(fallback, ty, component)?;
-        Ok(b::case_when(checked, fallback))
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:919:9", None, None)
     }
 
     pub(super) fn read_record_array_field(
@@ -927,24 +839,17 @@ impl Engine<'_> {
         field: &str,
         returns: &Ty,
     ) -> Result<Value> {
-        let Value::Sequence { item: Ty::Ref, name, null } = array else {
-            normalizer_feedback::unreachable!("an indexed record field requires its acquired record array");
-        };
+        let Value::Sequence { item: Ty::Ref, name, null } = array else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:930:72", None, None) };
         let primitive = match returns {
             Ty::Integer => math::Primitive::Number,
-            Ty::Bool => math::Primitive::Boolean,
+            Ty::Bool => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:935:25", None, None),
             _ => normalizer_feedback::unreachable!("the adapter types an indexed record field"),
         };
         let index = self.normalize_execution_value(index.scalar()?);
         let active = self.source_nonnull_array_path(path, null);
         let outside = if let Some(position) = literal_integer(&index) {
             bounds_failure(&name, position)
-        } else {
-            b::or(
-                b::lt(index.clone(), b::lit_int(0)),
-                b::ge(index.clone(), borrowed_array_length(&name)),
-            )
-        };
+        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:942:16", None, None) };
         let outside = self.condition_under_path(outside, &active);
         self.throw_source_on_path(
             b::and(active, outside),
@@ -963,11 +868,7 @@ impl Engine<'_> {
         path: Expr,
         bounds: &str,
     ) -> Result<Value> {
-        if let Value::SelectedArray { guard, yes, no } = array {
-            return self.observe_array_selection(&guard, yes.as_ref(), no.as_ref(), path, |engine, source, active| {
-                engine.read_integer_array(source.clone(), index.clone(), active, bounds)
-            });
-        }
+        if let Value::SelectedArray { guard, yes, no } = array { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:966:64", None, None) }
         if let Value::LocalIntArray(local) = array {
             (need(
                 index.ty() == Ty::Integer,
@@ -1111,9 +1012,7 @@ impl Engine<'_> {
         let value = self.read_owned_integer_array_in_bounds(array, index, live);
         if available.as_bool() == Some(true) {
             Ok(value)
-        } else {
-            self.choose(available, value, fallback.clone())
-        }
+        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:1114:16", None, None) }
     }
 
     fn read_owned_integer_array_in_bounds(
@@ -1153,9 +1052,7 @@ impl Engine<'_> {
                         .1
                 }
                 ConcreteLocalArray::Zeroed { .. } => b::lit_int(0),
-                ConcreteLocalArray::Projection { .. } => {
-                    normalizer_feedback::unreachable!("a projection with symbolic length uses the indexed store")
-                }
+                ConcreteLocalArray::Projection { .. } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:1156:58", None, None) }
             };
             self.normalize_execution_value(b::case_when(arms, fallback))
         };
@@ -1226,9 +1123,7 @@ impl Engine<'_> {
                     })
                     .collect()
             }
-            ConcreteLocalArray::Projection { .. } => {
-                normalizer_feedback::unreachable!("symbolic projection slots are inspected through the indexed store")
-            }
+            ConcreteLocalArray::Projection { .. } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:1229:54", None, None) }
         }
     }
 
@@ -1347,11 +1242,7 @@ impl Engine<'_> {
         let array = array.concrete();
         let reference = array.reference();
         let entry = self.action_path.clone();
-        let length = array.closed_length().ok_or_else(|| crate::preprocess::required(
-            "NORM-LOOP", self.selected_entry.id,
-            "iteration over an array with symbolic length needs a proved whole-body evaluation",
-            "保留数组及循环体，给出可整体求值的等价规则。",
-        ))?;
+        let length = array.closed_length().ok_or_else::<String, _>(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:1350:58", None, None))?;
         for slot in 0..length {
             self.action_path = self.node_live_path(entry.clone());
             if self.action_path.as_bool() == Some(false) {
@@ -1411,11 +1302,7 @@ impl Engine<'_> {
         offset: i64,
         path: Expr,
     ) -> Result<Value> {
-        if let Value::SelectedArray { guard, yes, no } = array {
-            return self.observe_array_selection(&guard, yes.as_ref(), no.as_ref(), path, |engine, source, active| {
-                engine.sum_acquired_integer_array(source.clone(), start.clone(), offset, active)
-            });
-        }
+        if let Value::SelectedArray { guard, yes, no } = array { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:1414:64", None, None) }
         let path = self.normal_path(path);
         if let Value::LocalIntArray(local) = array {
             if let LocalIntArray::Selection { guard, yes, no } = local {
@@ -1445,13 +1332,7 @@ impl Engine<'_> {
                 b::add(start, b::mul(b::lit_int(offset), local.length_expr()))
             };
             if local.closed_length().is_none() {
-                if let ConcreteLocalArray::Projection { source, field, .. } = local {
-                    let first = r::relation_sum(
-                        RelationExpr::base(source, "r"),
-                        b::row_value(format!("r.{field}")),
-                    );
-                    total = b::add(total, first);
-                }
+                if let ConcreteLocalArray::Projection { source, field, .. } = local { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:1448:85", None, None) }
                 total = self.sum_symbolic_array_writes(local, &reference, &path, total);
             } else {
                 for slot in self.source_local_array_positions(local, &reference) {

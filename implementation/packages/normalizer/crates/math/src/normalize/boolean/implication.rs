@@ -29,7 +29,7 @@ pub(super) fn relation_count_nonzero_implies_exists(left: &Expr, right: &Expr) -
     let Some((op, left_relation, bound)) = relation_count_bound(left) else {
         return false;
     };
-    if op != BinOpKind::Gt || bound < 0.into() {
+    if op != BinOpKind::Gt || ({ normalizer_feedback::expect_condition(bound < 0.into(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean/implication.rs:32:31"); false }) {
         return false;
     }
     let Some(right_relation) = relation_exists_true_relation(right) else {

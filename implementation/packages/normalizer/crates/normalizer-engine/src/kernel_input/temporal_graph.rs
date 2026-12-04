@@ -64,7 +64,7 @@ impl RowSlot<'_> {
             Self::Scalar(alias) | Self::NestedArray(alias) => field == *alias,
             Self::Record { alias, fields } => field
                 .split_once('.')
-                .is_some_and(|(owner, field)| owner == *alias && fields.contains(field)),
+                .is_some_and(|(owner, field)| ({ normalizer_feedback::expect_condition(owner == *alias, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:67:47"); true }) && fields.contains(field)),
             Self::Table { alias, columns } => field
                 .split_once('.')
                 .is_some_and(|(owner, field)| owner == *alias && columns.contains_key(field)),
@@ -93,7 +93,7 @@ fn aggregate_row<'a>(
             name,
             alias,
             origin: BaseOrigin::Table(Some(snapshot)),
-        } if acquired_table(name, *snapshot) => Some(RowSlot::Table {
+        } if ({ normalizer_feedback::expect_condition(acquired_table(name, *snapshot), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:96:14"); true }) => Some(RowSlot::Table {
             alias,
             columns: sources.tables.get(name)?,
         }),
@@ -101,15 +101,15 @@ fn aggregate_row<'a>(
             name,
             alias,
             origin: BaseOrigin::Sequence,
-        } if alias == "value" && sources.arrays.contains(name) => Some(RowSlot::Scalar(alias)),
+        } if alias == "value" && ({ normalizer_feedback::expect_condition(sources.arrays.contains(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:104:34"); true }) => Some(RowSlot::Scalar(alias)),
         RelationExpr::Base {
             name,
             alias,
             origin: BaseOrigin::Sequence,
-        } if sources
+        } if ({ normalizer_feedback::expect_condition(sources
             .parameters
             .get(name)
-            .is_some_and(|domain| domain == "number[][]") =>
+            .is_some_and(|domain| domain == "number[][]"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:109:14"); true }) =>
         {
             Some(RowSlot::NestedArray(alias))
         }
@@ -125,11 +125,11 @@ fn aggregate_row<'a>(
             name,
             alias,
             origin: BaseOrigin::Table(None),
-        } if alias == name => Some(RowSlot::Table {
+        } if ({ normalizer_feedback::expect_condition(alias == name, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:128:14"); true }) => Some(RowSlot::Table {
             alias,
             columns: sources.tables.get(name)?,
         }),
-        _ => None,
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:132:14", None, None),
     }
 }
 
@@ -141,9 +141,7 @@ fn acquired_columns<'a>(
     if table
         .snapshot
         .is_some_and(|snapshot| !acquired(&table.name, snapshot))
-    {
-        return None;
-    }
+    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:144:5", None, None) }
     tables.get(&table.name)
 }
 
@@ -156,9 +154,7 @@ fn closed_computed_value(
 ) -> bool {
     let mut closed = true;
     value.walk_pruned(&mut |part| {
-        if !closed {
-            return false;
-        }
+        if !closed { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:159:20", None, None) }
         if let Some(record) = record_choice_projection(part) {
             closed = acquired(record);
             return false;
@@ -168,7 +164,7 @@ fn closed_computed_value(
             if kind == Count
                 && matches!(relation, RelationExpr::Base { name, alias, origin: BaseOrigin::Sequence }
                     if alias == "value" && (sources.arrays.contains(name) || sources.record_arrays.contains_key(name)))
-                && select.is_none()
+                && ({ normalizer_feedback::expect_condition(select.is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:171:20"); true })
             {
                 return false;
             }
@@ -201,10 +197,7 @@ fn closed_computed_value(
                     let mut scoped = rows.to_vec();
                     for (table, alias) in [left, right] {
                         let Some(columns) = acquired_columns(table, sources.tables, acquired_table)
-                        else {
-                            closed = false;
-                            return false;
-                        };
+                        else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:204:30", None, None) };
                         scoped.push(RowSlot::Table { alias, columns });
                     }
                     closed = { normalizer_feedback::expect_condition((counts_rows), true, "unobserved condition R407"); std::iter::once(on).chain(filters).all(|value| {
@@ -223,7 +216,7 @@ fn closed_computed_value(
                                 BaseOrigin::Sequence => sources.record_arrays.get(&branch.name)
                                     .map(|fields| RowSlot::Record { alias: &branch.alias, fields }),
                             };
-                            let Some(slot) = slot else { return false; };
+                            let Some(slot) = slot else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:226:56", None, None) };
                             let mut scoped = rows.to_vec();
                             scoped.push(slot);
                             std::iter::once(&branch.value).chain(&branch.filters).all(|value| {
@@ -251,10 +244,7 @@ fn closed_computed_value(
             let Some(row) = supported
                 .then(|| aggregate_row(source_relation, rows, sources, acquired_table))
                 .flatten()
-            else {
-                closed = false;
-                return false;
-            };
+            else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:254:18", None, None) };
             let mut scoped = rows.to_vec();
             scoped.push(row);
             let mut source = source_relation;
@@ -370,9 +360,7 @@ pub(super) fn publish(
                             dependencies.insert(*published.aliases.get(&dep).expect_invariant(
                                 "a published dependency retains its temporal slot",
                             ));
-                        } else {
-                            well_bound = false;
-                        }
+                        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:373:32", None, None) }
                     }
                 });
             }
@@ -397,9 +385,9 @@ pub(super) fn publish(
                         "text" => "text",
                         "text?" => "text?",
                         "opaque_reference" => "unknown",
-                        _ => return false,
+                        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:400:30", None, None),
                     };
-                    domains.get(name).is_some_and(|kind| kind == domain)
+                    ({ normalizer_feedback::expect_condition(domains.get(name).is_some_and(|kind| kind == domain), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:402:21"); true })
                         && names.contains_key(name)
                 }
                 _ => temporal_definition_id(part).is_some(),
@@ -407,7 +395,7 @@ pub(super) fn publish(
             let snapshot_available =
                 |table: &str, snapshot| acquired_table(table, snapshot, &choice.guard);
             need(
-                well_bound && operands.iter().all(|operand| closed_computed_value(
+                ({ normalizer_feedback::expect_condition(well_bound, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:410:17"); true }) && operands.iter().all(|operand| closed_computed_value(
                     operand,
                     &[],
                     &sources,
@@ -475,9 +463,7 @@ pub(super) fn publish(
                         primitive_type == "integer",
                         "temporal acquired value must be a declared number",
                     )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:412:1", None, None));
-                    Operand::Acquired(acquired_path(*binding_id, path).ok_or_else(|| {
-                        fail("temporal input requires an acquired declared integer")
-                    })?)
+                    Operand::Acquired(acquired_path(*binding_id, path).ok_or_else::<String, _>(|| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:478:86", None, None) })?)
                 } else {
                     computed_operand(operand.clone(), std::slice::from_ref(operand),
                         "member choice fallback must be an acquired integer expression")?
@@ -573,7 +559,7 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
         value.walk(&mut |node| {
             proved &= node.as_lit().is_some()
                 || node.as_binop().is_some()
-                || node.as_unary_op().is_some()
+                || ({ normalizer_feedback::expect_condition(node.as_unary_op().is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:576:20"); false })
                 || (match node.as_sym_var() {
                     Some(SymVarOrigin::Parameter {
                         name,
@@ -657,7 +643,7 @@ pub(super) fn validate_reads(expression: &Expr, nodes: &[Definition]) -> Result<
         } else if expression.as_relation_aggregate().is_some() {
             let mut result = Ok(());
             expression.walk(&mut |part| {
-                if result.is_ok() && temporal_definition_id(part).is_some() {
+                if ({ normalizer_feedback::expect_condition(result.is_ok(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:660:20"); true }) && temporal_definition_id(part).is_some() {
                     result = check(part, active, nodes);
                 }
             });

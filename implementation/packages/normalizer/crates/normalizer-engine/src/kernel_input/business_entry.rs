@@ -40,12 +40,8 @@ impl math::SortContext for EntryContext {
         let Some((root, fields)) = name.split_once('.') else {
             return false;
         };
-        if self.is_open_reference(root) {
-            return false;
-        }
-        let Some(mut ty) = self.parameter_type(root) else {
-            return false;
-        };
+        if self.is_open_reference(root) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:43:41", None, None) }
+        let Some(mut ty) = self.parameter_type(root) else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:46:59", None, None) };
         for field in fields.split('.') {
             let Some(next) = self.types.get(ty).and_then(|record| record.fields.get(field)) else {
                 return false;
@@ -147,7 +143,7 @@ impl EntryContext {
         }
         let fields = &self.environment.get(root)?.fields;
         (fields.values().any(|field| matches!(field, Field::Record(_)))
-            || (!fields.is_empty() && self.nominal_fields(&self.returns).is_some()))
+            || (({ normalizer_feedback::expect_condition(!fields.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:150:17"); true }) && self.nominal_fields(&self.returns).is_some()))
         .then_some(fields)
     }
 
@@ -223,11 +219,11 @@ impl EntryContext {
             let state = self.environment.get(root).ok_or("undeclared state root")?;
             return match state.ty.as_deref() {
                 Some(ty)
-                    if { normalizer_feedback::expect_condition((!state.source.is_empty()), true, "unobserved condition R322"); normalizer_feedback::expect_condition((state.fields.is_empty()), true, "unobserved condition R324"); !self.types.contains_key(ty.trim_end_matches('?')) } =>
+                    if ({ normalizer_feedback::expect_condition({ normalizer_feedback::expect_condition(!state.source.is_empty(), true, "unobserved condition R322"); normalizer_feedback::expect_condition(state.fields.is_empty(), true, "unobserved condition R324"); !self.types.contains_key(ty.trim_end_matches('?')) }, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:226:24"); true }) =>
                 {
                     Ok(ty)
                 }
-                _ => Err("state path requires a scalar root or field".into()),
+                _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:230:22", None, None),
             };
         }
         let leaf = self
@@ -266,7 +262,7 @@ impl EntryContext {
         for parameter in &signature.parameters {
             let (_, domain) = self.parameter_binding(&parameter.name)?;
             let nullable_decimal = parameter.ty == super::Ty::UnknownInput && domain == "number?";
-            if !nullable_decimal && !self.matches_adapter_domain(&parameter.ty, domain) {
+            if !nullable_decimal && ({ normalizer_feedback::expect_condition(!self.matches_adapter_domain(&parameter.ty, domain), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:269:37"); false }) {
                 raise(Unexpected, format_args!(
                     "adapter parameter {} disagrees with its declared domain {domain}",
                     parameter.name,
@@ -323,13 +319,13 @@ impl EntryContext {
                 .is_some_and(|item_domain| self.matches_adapter_domain_in(item, item_domain, checked)),
             Ty::Record(fields) => self.types.get(domain.trim_end_matches('?')).is_some_and(|record| {
                 !checked.insert((std::sync::Arc::as_ptr(fields), domain))
-                    || (record.fields.len() == fields.len() && fields.iter().all(|(name, ty)| {
+                    || (({ normalizer_feedback::expect_condition(record.fields.len() == fields.len(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:326:25"); true }) && fields.iter().all(|(name, ty)| {
                         record.fields.get(name)
                             .is_some_and(|field_domain| self.matches_adapter_domain_in(ty, field_domain, checked))
                     }))
             }),
             Ty::Ref => self.types.contains_key(domain.trim_end_matches('?')),
-            Ty::Tuple(_) => false,
+            Ty::Tuple(_) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:332:29", None, None),
             Ty::Task(_) | Ty::LocalRelation | Ty::LocalTextMap => raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:273:1", None, None),
         }
     }
@@ -361,11 +357,9 @@ impl EntryContext {
         // Public bindings retain their names. Qualification keeps a source
         // reference distinct from a generated receipt, acquisition or LET.
         let generated_spelling = ["$e_", "$a_", "$l_"].iter().any(|prefix| {
-            name.strip_prefix(prefix).is_some_and(|suffix| {
-                !suffix.is_empty() && suffix.bytes().all(|digit| digit.is_ascii_digit())
-            })
+            name.strip_prefix(prefix).is_some_and(|suffix| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:364:60", None, None) })
         });
-        if generated_spelling || (self.parameters.contains_key(name) && self.environment.contains_key(name)) {
+        if ({ normalizer_feedback::expect_condition(generated_spelling, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:368:12"); false }) || (self.parameters.contains_key(name) && self.environment.contains_key(name)) {
             format!("{kind}.{name}")
         } else {
             name.into()
@@ -457,7 +451,7 @@ impl EntryContext {
                         );
                         if layout.is_some_and(|ty|
                             !self.types.contains_key(ty.trim_end_matches('?'))
-                                && !(path.is_empty() && ty == "number[]"))
+                                && !(({ normalizer_feedback::expect_condition(path.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:460:38"); true }) && ty == "number[]"))
                         { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:379:28", None, None) }
                         let public = self.qualified("E", root);
                         let display = if path.is_empty() {
@@ -798,7 +792,7 @@ impl EntryContext {
                             relation_base(relation),
                             select.and_then(Expr::as_relation_aggregate),
                         ) {
-                            if nested_arrays.contains(source) {
+                            if { normalizer_feedback::expect_condition(nested_arrays.contains(source), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:801:32"); true } {
                                 if let Some((from, element)) = correlated_array_relation(inner) {
                                     { normalizer_feedback::expect_condition((from == group), true, "unobserved condition R344"); normalizer_feedback::expect_condition((group != element), true, "unobserved condition R346"); {
                                         correlated.insert((group.into(), element.into()));
@@ -870,11 +864,11 @@ impl EntryContext {
                         || node.as_lit().is_some() || node.as_binop().is_some() || node.as_unary_op().is_some()
                         || node.as_case_when().is_some() || math::domains::decimal::is_decimal(node)
                         || math::domains::integer_quotient::is_quotient(node)
-                        || (certified_composite_return && self.returns == "number[]"
+                        || (certified_composite_return && ({ normalizer_feedback::expect_condition(self.returns == "number[]", true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:873:59"); true })
                             && math::domains::composite::vector_concat_operands(node).is_some())
                         || math::domains::composite::vector_index_operands(node)
-                            .and_then(|(vector, _)| math::domains::composite::input_name(vector))
-                            .is_some_and(|name| arrays.contains(name))
+                            .and_then::<&str, _>(|(vector, _)| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:876:53", None, None))
+                            .is_some_and(|name| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:877:49", None, None))
                         || math::domains::composite::vector_length_input(node)
                             .and_then(math::domains::composite::input_name).is_some_and(|name| arrays.contains(name))
                         || math::domains::composite::input_name(node).is_some_and(|name| arrays.contains(name))
@@ -884,16 +878,11 @@ impl EntryContext {
                             | math::domains::text::UTF16_LENGTH_KEY => true,
                             math::domains::source_type_guard::TYPEOF | math::domains::source_type_guard::TEXT_PROJECTION =>
                                 (match args { [value] => match value.as_sym_var() { Some(SymVarOrigin::Parameter { name, primitive_type }) => { if !(primitive_type == "opaque_reference") { normalizer_feedback::expect_condition((math::domains::source_type_guard::is_native_unknown_parameter(value)), true, "unobserved condition R348"); } normalizer_feedback::expect_condition((self.source_parameter_domain(name) == Some("unknown")), true, "unobserved condition R350"); true }, _ => false }, _ => false }),
-                            _ => false,
+                            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:887:34", None, None),
                         }),
                 }
             });
-            if !closed {
-                return Err(
-                    "[NORM-BUSINESS-EXPRESSION] expression has an unsupported operation or input"
-                        .into(),
-                );
-            }
+            if !closed { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:891:24", None, None) }
             // The boundary checks both identity and definition references
             // before passing their stable identities to the typed normalizer.
             let mut ctx = crate::FormatCtx::for_business(

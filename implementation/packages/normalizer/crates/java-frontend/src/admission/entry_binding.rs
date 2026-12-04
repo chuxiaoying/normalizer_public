@@ -131,8 +131,8 @@ impl ConstructorFields {
     fn covers_immutable_field(&self, owner: &JavaClass, field: &JavaField) -> bool {
         field.is_static()
             || super::source_ports::marked(owner, field)
-            || field.is_final()
-                && !super::entry_state(owner, field)
+            || ({ normalizer_feedback::expect_condition(field.is_final(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:134:16"); true })
+                && ({ normalizer_feedback::expect_condition(!super::entry_state(owner, field), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:135:20"); true })
                 && (self.scalars.contains_key(field.name())
                     || self.dependencies.contains_key(field.name()))
     }
@@ -147,9 +147,7 @@ impl ConstructorFields {
             let Some(&index) = self.port_arguments.get(field.name()) else {
                 continue;
             };
-            let JavaExpr::New { java_type: JavaType::Class(name), .. } = &args[index] else {
-                normalizer_feedback::unreachable!("a certified port argument is an allocation");
-            };
+            let JavaExpr::New { java_type: JavaType::Class(name), .. } = &args[index] else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:150:92", None, None) };
             let allocated = program.find_class(name)
                 .expect_invariant("a certified port argument has a source declaration");
             super::source_ports::validate_assembled_port(program, field, allocated)?;
@@ -182,8 +180,8 @@ fn immutable_field_initializer<'a>(
     field.initializer().filter(|value| {
         !field.is_static()
             && field.is_final()
-            && !super::entry_state(class, field)
-            && plain_or_nullable_field(class, field)
+            && ({ normalizer_feedback::expect_condition(!super::entry_state(class, field), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:185:16"); true })
+            && ({ normalizer_feedback::expect_condition(plain_or_nullable_field(class, field), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:186:16"); true })
             && super::accepts_field_initializer(field.java_type(), value)
     })
 }
@@ -205,7 +203,7 @@ fn startup_scalar_expression(value: &JavaExpr, slots: &BTreeMap<&str, String>) -
             left: Box::new(startup_scalar_expression(left, slots)?),
             right: Box::new(startup_scalar_expression(right, slots)?),
         },
-        _ => return None,
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:208:14", None, None),
     })
 }
 
@@ -225,9 +223,9 @@ impl StartupType {
         };
         Some(match ty.as_str() {
             "int" => Self::Int,
-            "long" => Self::Long,
-            "boolean" => Self::Boolean,
-            _ => return None,
+            "long" => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:228:23", None, None),
+            "boolean" => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:229:26", None, None),
+            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:230:18", None, None),
         })
     }
 
@@ -239,9 +237,9 @@ impl StartupType {
 /// Class startup may initialize its own closed integer slots and run local
 /// checks. The engine performs these operations at the first active use.
 pub(crate) fn closed_class_startup(program: &JavaProgram, class: &JavaClass) -> bool {
-    class.supertype().is_none()
-        && class.interfaces().is_empty()
-        && class.enum_members().is_none()
+    ({ normalizer_feedback::expect_condition(class.supertype().is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:242:5"); true })
+        && ({ normalizer_feedback::expect_condition(class.interfaces().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:243:12"); true })
+        && ({ normalizer_feedback::expect_condition(class.enum_members().is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:244:12"); true })
         && class
             .static_initializers()
             .iter()
@@ -261,15 +259,13 @@ pub(crate) fn closed_static_write<'a>(
     else {
         return None;
     };
-    if is_local(name) {
-        return None;
-    }
+    if is_local(name) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:264:23", None, None) }
     let field = class.fields().iter().find(|field| field.name() == name)?;
     if !super::uninitialized_static_integer(field)
-        || !matches!(
+        || ({ normalizer_feedback::expect_condition(!matches!(
             super::integral_source(field.java_type()),
             Some(super::IntegralSource::Int)
-        )
+        ), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:269:12"); false })
     {
         return None;
     }
@@ -298,45 +294,31 @@ fn startup_scalar_value(
         method,
         args,
     } = value
-    else {
-        return None;
-    };
+    else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:301:10", None, None) };
     let (target, helper) = super::named_method_for_arity(owner, method, args.len())?;
-    if !helper.is_static()
-        || helper.return_type() != expected
-        || !helper.type_parameters().is_empty()
-        || !helper.annotations().is_empty()
-        || !startup_throws_admitted(program, helper)
-    {
-        return None;
-    }
+    if ({ normalizer_feedback::expect_condition(!helper.is_static(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:305:8"); false })
+        || ({ normalizer_feedback::expect_condition(helper.return_type() != expected, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:306:12"); false })
+        || ({ normalizer_feedback::expect_condition(!helper.type_parameters().is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:307:12"); false })
+        || ({ normalizer_feedback::expect_condition(!helper.annotations().is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:308:12"); false })
+        || ({ normalizer_feedback::expect_condition(!startup_throws_admitted(program, helper), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:309:12"); false })
+    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:310:5", None, None) }
     let mut locals = BTreeMap::new();
     for ((ty, name), value) in helper.params().iter().zip(args) {
-        if !helper.param_annotations(name).is_empty()
-            || !matches!(
+        if ({ normalizer_feedback::expect_condition(!helper.param_annotations(name).is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:315:12"); false })
+            || ({ normalizer_feedback::expect_condition(!matches!(
                 assembly_argument(program, owner, ty, value),
                 Some(AssemblyArgument::Literal)
-            )
-        {
-            return None;
-        }
+            ), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:316:16"); false })
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:320:9", None, None) }
         locals.insert(name.as_str(), StartupType::scalar(ty)?);
     }
-    let (JavaStatement::Return(Some(returned)), prefix) = helper.body()?.split_last()? else {
-        return None;
-    };
+    let (JavaStatement::Return(Some(returned)), prefix) = helper.body()?.split_last()? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:325:93", None, None) };
     let mut slots = locals
         .keys()
         .map(|name| (*name, (*name).into()))
         .collect::<BTreeMap<_, _>>();
-    if !closed_startup_body(program, prefix, locals, None) {
-        return None;
-    }
-    for statement in prefix {
-        if let JavaStatement::VarDecl { name, .. } = statement {
-            slots.insert(name.as_str(), name.clone());
-        }
-    }
+    if !closed_startup_body(program, prefix, locals, None) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:332:60", None, None) }
+    for statement in prefix { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:335:29", None, None) }
     startup_scalar_expression(returned, &slots)?;
     Some(StartupScalarValue::Call {
         target,
@@ -353,11 +335,11 @@ fn closed_startup_body<'a>(
     fn operand_type(value: &JavaExpr, locals: &BTreeMap<&str, StartupType>) -> Option<StartupType> {
         match value {
             JavaExpr::Lit(JavaLit::Int(_)) => Some(StartupType::Int),
-            JavaExpr::Lit(JavaLit::Long(_)) => Some(StartupType::Long),
+            JavaExpr::Lit(JavaLit::Long(_)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:356:48", None, None),
             JavaExpr::Lit(JavaLit::Bool(_)) => Some(StartupType::Boolean),
             JavaExpr::Lit(JavaLit::Null) => Some(StartupType::Null),
             JavaExpr::Ident(name) => locals.get(name.as_str()).copied(),
-            _ => None,
+            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:360:18", None, None),
         }
     }
 
@@ -365,25 +347,21 @@ fn closed_startup_body<'a>(
         if let JavaExpr::BinOp { op, left, right } = value {
             use JavaBinOp::*;
             use StartupType::{Boolean, Null, Reference};
-            if matches!(op, And | Or) {
-                return guard(left, locals) && guard(right, locals);
-            }
+            if matches!(op, And | Or) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:368:39", None, None) }
             let (Some(left), Some(right)) =
                 (operand_type(left, locals), operand_type(right, locals))
-            else {
-                return false;
-            };
+            else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:373:18", None, None) };
             let integers = left.is_integer() && right.is_integer();
             return match op {
                 Eq | Ne => {
-                    integers
+                    ({ normalizer_feedback::expect_condition(integers, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:379:21"); false })
                         || matches!(
                             (left, right),
                             (Boolean, Boolean) | (Reference | Null, Null) | (Null, Reference)
                         )
                 }
                 Lt | Le | Gt | Ge => integers,
-                _ => false,
+                _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:386:22", None, None),
             };
         }
         operand_type(value, locals) == Some(StartupType::Boolean)
@@ -400,12 +378,12 @@ fn closed_startup_body<'a>(
             use StartupType::*;
             let to = match ty.as_str() {
                 "int" => Int,
-                "long" => Long,
-                "boolean" => Boolean,
-                _ => return false,
+                "long" => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:403:27", None, None),
+                "boolean" => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:404:30", None, None),
+                _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:405:22", None, None),
             };
             operand_type(value, &locals)
-                .is_some_and(|from| from == to || (from == Int && to == Long))
+                .is_some_and(|from| ({ normalizer_feedback::expect_condition(from == to, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:408:37"); true }) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:408:51", None, None))
                 && locals.insert(name.as_str(), to).is_none()
         }
         JavaStatement::If {
@@ -413,12 +391,10 @@ fn closed_startup_body<'a>(
             then_block,
             else_block: None,
         } => {
-            let [JavaStatement::Throw(value)] = then_block.as_slice() else {
-                return false;
-            };
-            guard(cond, &locals)
+            let [JavaStatement::Throw(value)] = then_block.as_slice() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:416:76", None, None) };
+            ({ normalizer_feedback::expect_condition(guard(cond, &locals), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:419:13"); true })
                 && super::native_throw_source(program, value).is_some_and(|(class, payload)| {
-                    normalizer_ir::exception_catalog::builtin_unchecked_exception(class)
+                    ({ normalizer_feedback::expect_condition(normalizer_ir::exception_catalog::builtin_unchecked_exception(class), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:421:21"); true })
                         && payload.is_none_or(|value| {
                             matches!(value, JavaExpr::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_)))
                         })
@@ -441,11 +417,11 @@ fn startup_slot(name: &str) -> String {
 /// Admit a closed chain when it has no startup work to account for.
 fn inert_assembly_ancestors(program: &JavaProgram, host: &JavaClass) -> bool {
     let ancestors: Vec<_> = super::source_class_chain(program, host).skip(1).collect();
-    ancestors.last().is_some_and(|root| root.supertype().is_none())
+    ({ normalizer_feedback::expect_condition(ancestors.last().is_some_and(|root| root.supertype().is_none()), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:444:5"); true })
         && ancestors.into_iter().all(|class| {
-            class.interfaces().is_empty()
-                && class.static_initializers().is_empty()
-                && class.fields().iter().all(|field| !field.is_static() || !field.has_initializer())
+            ({ normalizer_feedback::expect_condition(class.interfaces().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:446:13"); true })
+                && ({ normalizer_feedback::expect_condition(class.static_initializers().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:447:20"); true })
+                && class.fields().iter().all(|field| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:448:54", None, None))
         })
 }
 
@@ -473,9 +449,7 @@ fn startup_reference(root: &JavaClass, name: &str) -> Option<StartupReference> {
         java_type: JavaType::Class(nominal),
         ..
     } = field.initializer()?
-    else {
-        return None;
-    };
+    else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:476:10", None, None) };
     Some(StartupReference {
         field: name.into(),
         nominal: nominal.clone(),
@@ -525,9 +499,7 @@ impl SourceReceiver {
         let Some(holder) = program
             .find_class(owner)
             .filter(|class| !class.is_interface())
-        else {
-            return Ok(false);
-        };
+        else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:528:14", None, None) };
         let Some((target, method)) = super::named_method_for_arity(holder, name, args.len())
             .filter(|(_, method)| method.is_static())
         else {
@@ -538,30 +510,20 @@ impl SourceReceiver {
             "static startup call needs a visible, closed void method and checked arguments"
                 .to_owned()
         };
-        if *method.return_type() != JavaType::Void
-            || !super::instance_member_visible(root, holder, method)
-            || !startup_throws_admitted(program, method)
-            || !method.annotations().is_empty()
-        {
-            return Err(invalid());
-        }
+        if ({ normalizer_feedback::expect_condition(*method.return_type() != JavaType::Void, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:541:12"); false })
+            || ({ normalizer_feedback::expect_condition(!super::instance_member_visible(root, holder, method), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:542:16"); false })
+            || ({ normalizer_feedback::expect_condition(!startup_throws_admitted(program, method), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:543:16"); false })
+            || ({ normalizer_feedback::expect_condition(!method.annotations().is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:544:16"); false })
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:545:9", None, None) }
         let mut locals = BTreeMap::new();
         let mut arguments = Vec::new();
         for ((expected, parameter), actual) in method.params().iter().zip(args) {
-            if !matches!(expected, JavaType::Class(name) if program.find_class(name).is_some_and(|class| !class.is_interface()))
-                || !method.param_annotations(parameter).is_empty()
-            {
-                return Err(invalid());
-            }
-            let argument = if matches!(actual, JavaExpr::Lit(JavaLit::Null)) {
-                StartupArgument::Null
-            } else {
-                let JavaExpr::Ident(field) = actual else {
-                    return Err(invalid());
-                };
-                if initialized.get(field.as_str()).copied() != Some(expected) {
-                    return Err(invalid());
-                }
+            if ({ normalizer_feedback::expect_condition(!matches!(expected, JavaType::Class(name) if program.find_class(name).is_some_and(|class| !class.is_interface())), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:551:16"); false })
+                || ({ normalizer_feedback::expect_condition(!method.param_annotations(parameter).is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:552:20"); false })
+            { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:553:13", None, None) }
+            let argument = if matches!(actual, JavaExpr::Lit(JavaLit::Null)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:556:78", None, None) } else {
+                let JavaExpr::Ident(field) = actual else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:559:58", None, None) };
+                if initialized.get(field.as_str()).copied() != Some(expected) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:562:79", None, None) }
                 StartupArgument::Reference(startup_reference(root, field).ok_or_else(invalid)?)
             };
             locals.insert(parameter.as_str(), StartupType::Reference);
@@ -570,9 +532,7 @@ impl SourceReceiver {
         if !method
             .body()
             .is_some_and(|body| closed_startup_body(program, body, locals, None))
-        {
-            return Err(invalid());
-        }
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:573:9", None, None) }
         self.startup_checks.push(StartupCheck {
             owner: self.owner.clone(),
             body: StartupCheckBody::StaticCall {
@@ -606,9 +566,9 @@ impl SourceReceiver {
             .ok_or("missing static assembly setter owner")?;
         let (key, name) = crate::admission::named_method_for_arity(holder, method, 1)
             .filter(|(_, setter)| {
-                !setter.is_static()
+                ({ normalizer_feedback::expect_condition(!setter.is_static(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:609:17"); true })
                     && crate::admission::instance_member_visible(root, holder, setter)
-                    && startup_throws_admitted(program, setter)
+                    && ({ normalizer_feedback::expect_condition(startup_throws_admitted(program, setter), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:611:24"); true })
                     && setter.annotations().is_empty()
             })
             .and_then(|(key, setter)| {
@@ -622,8 +582,8 @@ impl SourceReceiver {
             .ok_or("static assembly setter needs a plain internal object field")?;
         let JavaExpr::Ident(operand) = argument else {
             // A verified startup write leaves the invocation's E snapshot independent.
-            return (receiver == self.field
-                && super::entry_state(holder, assigned)
+            return (({ normalizer_feedback::expect_condition(receiver == self.field, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:625:21"); true })
+                && ({ normalizer_feedback::expect_condition(super::entry_state(holder, assigned), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:626:20"); true })
                 && matches!(
                     assembly_argument(program, root, assigned.java_type(), argument),
                     Some(AssemblyArgument::Literal)
@@ -631,9 +591,7 @@ impl SourceReceiver {
             .then_some(())
             .ok_or_else(|| "static assembly setter requires a compatible entry-state literal".into());
         };
-        if !plain_or_nullable_field(holder, assigned) {
-            return Err("static assembly setter needs a plain internal object field".into());
-        }
+        if !plain_or_nullable_field(holder, assigned) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:634:55", None, None) }
         let Some(actual @ JavaType::Class(target)) = initialized.get(operand.as_str()).copied() else {
             return Err("static assembly setter dependency used before its declaration".into());
         };
@@ -645,9 +603,7 @@ impl SourceReceiver {
             assigned.java_type(),
             actual,
             dependency,
-        ) {
-            return Err("static assembly setter needs an exact source dependency".into());
-        }
+        ) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:648:11", None, None) }
         self.links.entry(receiver.to_owned()).or_default().insert(
             name.to_owned(),
             AssemblyLink {
@@ -671,10 +627,10 @@ impl SourceReceiver {
         admits_static_startup: bool,
     ) -> Result<ConstructorFields> {
         if class.is_interface()
-            || class.is_abstract()
-            || !inert_receiver_ancestors(program, class)
+            || ({ normalizer_feedback::expect_condition(class.is_abstract(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:674:16"); false })
+            || ({ normalizer_feedback::expect_condition(!inert_receiver_ancestors(program, class), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:675:16"); false })
             || (!class.static_initializers().is_empty() && !admits_static_startup)
-            || !class.instance_initializers().is_empty()
+            || ({ normalizer_feedback::expect_condition(!class.instance_initializers().is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:677:16"); false })
         {
             return Err("unsupported receiver assembly class".into());
         }
@@ -722,9 +678,7 @@ impl SourceReceiver {
         let mut fields = ConstructorFields::default();
         let mut stores = Vec::new();
         if let Some(constructor) = constructor {
-            if !startup_throws_admitted(program, constructor) {
-                return Err("receiver constructor may throw".into());
-            }
+            if !startup_throws_admitted(program, constructor) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:725:63", None, None) }
             let mut seen = BTreeSet::new();
             let mut slots = BTreeMap::new();
             let mut declarations = Vec::new();
@@ -739,11 +693,9 @@ impl SourceReceiver {
                     let value = startup_scalar_expression(value, &slots)
                         .ok_or("receiver constructor needs closed scalar declarations")?;
                     let slot = startup_slot(name);
-                    if !startup_scalar_type(java_type)
-                        || slots.insert(name, slot.clone()).is_some()
-                    {
-                        return Err("receiver constructor needs closed scalar declarations".into());
-                    }
+                    if ({ normalizer_feedback::expect_condition(!startup_scalar_type(java_type), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:742:24"); false })
+                        || ({ normalizer_feedback::expect_condition(slots.insert(name, slot.clone()).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:743:28"); false })
+                    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:744:21", None, None) }
                     declarations.push(JavaStatement::VarDecl {
                         java_type: java_type.clone(),
                         name: slot,
@@ -753,9 +705,7 @@ impl SourceReceiver {
                     });
                     continue;
                 }
-                let JavaStatement::Assign { target, value, is_compound: false } = stmt else {
-                    return Err("only direct receiver constructor assignments are supported".into());
-                };
+                let JavaStatement::Assign { target, value, is_compound: false } = stmt else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:756:93", None, None) };
                 let field = match target {
                     JavaExpr::FieldAccess { target, field }
                         if matches!(target.as_ref(), JavaExpr::Ident(name) if name == "this")
@@ -764,8 +714,8 @@ impl SourceReceiver {
                         field
                     }
                     JavaExpr::Ident(field)
-                        if !slots.contains_key(field.as_str())
-                            && !params.iter().any(|(_, name)| name == field) =>
+                        if ({ normalizer_feedback::expect_condition(!slots.contains_key(field.as_str()), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:767:28"); true })
+                            && !params.iter().any(|(_, name)| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:768:63", None, None)) =>
                     {
                         field
                     }
@@ -776,32 +726,22 @@ impl SourceReceiver {
                     .iter()
                     .find(|f| f.name() == field && !f.is_static())
                     .ok_or("missing receiver field declaration")?;
-                if declaration.is_final() && declaration.has_initializer() {
-                    return Err(
-                        "receiver constructor cannot reassign an initialized final field".into(),
-                    );
-                }
+                if declaration.is_final() && ({ normalizer_feedback::expect_condition(declaration.has_initializer(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:779:46"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:779:76", None, None) }
                 let parameter = match value {
                     JavaExpr::Ident(parameter) => params
                         .iter()
                         .position(|(ty, name)| {
                             name == parameter && (ty == declaration.java_type()
-                                || super::integral(ty) && super::integral(declaration.java_type()))
+                                || ({ normalizer_feedback::expect_condition(super::integral(ty), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:789:36"); true }) && super::integral(declaration.java_type()))
                         }),
                     _ => None,
                 };
                 let Some(index) = parameter else {
-                    if !declaration.is_final()
-                        || !plain_or_nullable_field(class, declaration)
-                        || !startup_scalar_type(declaration.java_type())
-                    {
-                        return Err(
-                            "receiver constructor must assign a parameter of the declared field type".into(),
-                        );
-                    }
-                    if !seen.insert(field.as_str()) {
-                        return Err("ambiguous receiver field initialization".into());
-                    }
+                    if ({ normalizer_feedback::expect_condition(!declaration.is_final(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:794:24"); false })
+                        || ({ normalizer_feedback::expect_condition(!plain_or_nullable_field(class, declaration), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:795:28"); false })
+                        || ({ normalizer_feedback::expect_condition(!startup_scalar_type(declaration.java_type()), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:796:28"); false })
+                    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:797:21", None, None) }
+                    if !seen.insert(field.as_str()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:802:53", None, None) }
                     let value = startup_scalar_expression(value, &slots)
                         .ok_or("receiver constructor needs a closed scalar field initializer")?;
                     let value = declarations.iter().rev().fold(value, |value, declaration| {
@@ -814,13 +754,11 @@ impl SourceReceiver {
                     continue;
                 };
                 if !seen.insert(field.as_str())
-                    && (declaration.is_final()
-                        || super::source_ports::marked(class, declaration)
-                        || super::entry_state(class, declaration)
-                        || !matches!(checked_args[index], Ok(AssemblyArgument::Object(_))))
-                {
-                    return Err("ambiguous receiver field initialization".into());
-                }
+                    && (({ normalizer_feedback::expect_condition(declaration.is_final(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:817:25"); false })
+                        || ({ normalizer_feedback::expect_condition(super::source_ports::marked(class, declaration), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:818:28"); false })
+                        || ({ normalizer_feedback::expect_condition(super::entry_state(class, declaration), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:819:28"); false })
+                        || ({ normalizer_feedback::expect_condition(!matches!(checked_args[index], Ok(AssemblyArgument::Object(_))), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:820:28"); false }))
+                { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:821:17", None, None) }
                 stores.push((declaration, index));
             }
         } else if class.is_record() {
@@ -841,9 +779,7 @@ impl SourceReceiver {
                 fields.port_arguments.insert(field.into(), index);
             } else if !crate::admission::entry_state(class, declaration) {
                 let outside_contract = "receiver constructor writes a field outside its entry contract";
-                if !plain_or_nullable_field(class, declaration) {
-                    return Err(outside_contract.into());
-                }
+                if !plain_or_nullable_field(class, declaration) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:844:65", None, None) }
                 match checked_args[index]? {
                     AssemblyArgument::Object(dependency) => {
                         fields.dependencies.insert(
@@ -855,10 +791,10 @@ impl SourceReceiver {
                             },
                         );
                     }
-                    AssemblyArgument::Literal if declaration.is_final() => {
+                    AssemblyArgument::Literal if ({ normalizer_feedback::expect_condition(declaration.is_final(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:858:50"); true }) => {
                         fields.scalars.insert(field.to_owned(), args[index].clone());
                     }
-                    AssemblyArgument::Literal => return Err(outside_contract.into()),
+                    AssemblyArgument::Literal => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:861:50", None, None),
                 }
             } else {
                 checked_args[index]?;
@@ -877,8 +813,8 @@ impl SourceReceiver {
         }
         for declaration in class.fields() {
             if let Some(value) = immutable_field_initializer(class, declaration).filter(|value| {
-                !matches!(value, JavaExpr::Lit(JavaLit::Null))
-                    || super::nullable_text_field(class, declaration)
+                ({ normalizer_feedback::expect_condition(!matches!(value, JavaExpr::Lit(JavaLit::Null)), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:880:17"); true })
+                    || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:881:24", None, None)
             }) {
                 fields
                     .scalars
@@ -899,17 +835,13 @@ impl SourceReceiver {
         let class = dependency_allocation_class(program, ty, allocation)?;
         let owner = class.full_name();
         let blocks = class.static_initializers();
-        if owner == self.owner || blocks.is_empty() {
-            return None;
-        }
+        if ({ normalizer_feedback::expect_condition(owner == self.owner, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:902:12"); false }) || ({ normalizer_feedback::expect_condition(blocks.is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:902:35"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:902:53", None, None) }
         Self::certify(program, root, class, &[], true).ok()?;
         if !blocks
             .iter()
             .all(|(_, block)| closed_startup_check(program, block))
-        {
-            return None;
-        }
-        if self.checked_auxiliary_startups.insert(owner.clone()) {
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:909:9", None, None) }
+        if { normalizer_feedback::expect_condition(self.checked_auxiliary_startups.insert(owner.clone()), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:912:12"); true } {
             self.startup_checks
                 .extend(blocks.iter().map(|(_, block)| StartupCheck {
                     owner: owner.clone(),
@@ -930,19 +862,13 @@ impl SourceReceiver {
             java_type: actual @ JavaType::Class(name),
             args,
         } = allocation
-        else {
-            return None;
-        };
+        else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:933:14", None, None) };
         let class = program.find_class(name)?;
-        if !assembly_dependency_assignable(program, field.java_type(), actual, class)
-            || class.fields().is_empty()
-        {
-            return None;
-        }
+        if ({ normalizer_feedback::expect_condition(!assembly_dependency_assignable(program, field.java_type(), actual, class), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:937:12"); false })
+            || ({ normalizer_feedback::expect_condition(class.fields().is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:938:16"); false })
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:939:9", None, None) }
         let fields = Self::certify(program, root, class, args, false).ok()?;
-        if !fields.dependencies.is_empty() || fields.scalars.len() != class.fields().len() {
-            return None;
-        }
+        if ({ normalizer_feedback::expect_condition(!fields.dependencies.is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:943:12"); false }) || ({ normalizer_feedback::expect_condition(fields.scalars.len() != class.fields().len(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:943:47"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:943:92", None, None) }
         self.startup_checks.push(StartupCheck {
             owner: self.owner.clone(),
             body: StartupCheckBody::ConfiguredDependency {
@@ -958,9 +884,7 @@ impl SourceReceiver {
         if root.static_initializers().is_empty() {
             return Ok(());
         }
-        if root.supertype().is_some() && !inert_assembly_ancestors(program, root) {
-            return Err("unsupported assembly host".into());
-        }
+        if root.supertype().is_some() && ({ normalizer_feedback::expect_condition(!inert_assembly_ancestors(program, root), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:961:42"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:961:83", None, None) }
         let mut initialized = std::collections::BTreeMap::new();
         let mut next = 0;
         for (fields_before, block) in root.static_initializers() {
@@ -977,7 +901,7 @@ impl SourceReceiver {
                             || self.certify_auxiliary_startup(program, root, field.java_type(), arg).is_some()
                             || self.certify_configured_dependency(program, root, field, arg).is_some()
                     });
-                    if !plain_or_nullable_field(root, field) || !allocated {
+                    if ({ normalizer_feedback::expect_condition(!plain_or_nullable_field(root, field), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:980:24"); false }) || !allocated {
                         return Err("unverified auxiliary static assembly field".into());
                     }
                 }
@@ -999,9 +923,7 @@ impl SourceReceiver {
                     let known = integer.then(|| super::static_constants::checked_int(value, &integer_locals))
                         .flatten()
                         .ok_or("static assembly local needs a closed int initializer")?;
-                    if integer_locals.insert(name.as_str(), known).is_some() {
-                        return Err("duplicate static assembly local".into());
-                    }
+                    if integer_locals.insert(name.as_str(), known).is_some() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1002:78", None, None) }
                     continue;
                 }
                 if let JavaStatement::ExprStmt(JavaExpr::MethodCall {
@@ -1012,13 +934,9 @@ impl SourceReceiver {
                 {
                     if assembled_receiver(target, &initialized)
                         .is_some_and(|name| integer_locals.contains_key(name))
-                    {
-                        return Err("static assembly local cannot serve as a receiver".into());
-                    }
+                    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1015:21", None, None) }
                     let arguments = args.iter().map(|argument| match argument {
-                        JavaExpr::Ident(name) if integer_locals.contains_key(name.as_str()) => {
-                            JavaExpr::Lit(JavaLit::Int(integer_locals[name.as_str()]))
-                        }
+                        JavaExpr::Ident(name) if ({ normalizer_feedback::expect_condition(integer_locals.contains_key(name.as_str()), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1019:50"); false }) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1019:96", None, None) }
                         _ => argument.clone(),
                     }).collect::<Vec<_>>();
                     if !self.certify_startup_static_call(
@@ -1033,14 +951,10 @@ impl SourceReceiver {
                     value,
                     is_compound: false,
                 } = stmt
-                else {
-                    return Err("static assembly only supports direct field assignments".into());
-                };
+                else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1036:22", None, None) };
                 let Some(receiver) = assembled_receiver(target, &initialized)
                     .filter(|name| !integer_locals.contains_key(name))
-                else {
-                    return Err("static assembly write must target a freshly assembled root".into());
-                };
+                else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1041:22", None, None) };
                 let Some(JavaType::Class(owner)) = initialized.get(receiver).copied()
                 else {
                     return Err("static assembly receiver used before its declaration".into());
@@ -1080,8 +994,8 @@ impl SourceReceiver {
                         })
                         .filter(|_| {
                             declaration.fields().iter().all(|field| {
-                                !field.is_static()
-                                    && startup_scalar_type(field.java_type())
+                                ({ normalizer_feedback::expect_condition(!field.is_static(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1083:33"); true })
+                                    && ({ normalizer_feedback::expect_condition(startup_scalar_type(field.java_type()), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1084:40"); true })
                                     && field.annotations().is_empty()
                             })
                         })
@@ -1104,9 +1018,7 @@ impl SourceReceiver {
                 }
                 let valid = match value {
                     JavaExpr::Ident(name) => {
-                        if let Some(&value) = integer_locals.get(name.as_str()) {
-                            assembly_argument(program, root, assigned_type, &JavaExpr::Lit(JavaLit::Int(value))).is_some()
-                        } else {
+                        if let Some(&value) = integer_locals.get(name.as_str()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1107:81", None, None) } else {
                             initialized.get(name.as_str()).copied() == Some(assigned_type)
                         }
                     }
@@ -1114,7 +1026,7 @@ impl SourceReceiver {
                         element_type,
                         length,
                     } if matches!(assigned_type, JavaType::Array(item) if item.as_ref() == element_type)
-                        && super::integral(element_type) =>
+                        && ({ normalizer_feedback::expect_condition(super::integral(element_type), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1117:28"); true }) =>
                     {
                         super::static_constants::checked_int(length, &integer_locals)
                             .is_some_and(|length| length >= 0)
@@ -1135,25 +1047,18 @@ impl SourceReceiver {
         // Injection binds an identity that can acquire its configuration from
         // the constructor or from a later write in the same startup.
         for link in self.links.values().flat_map(|members| members.values()) {
-            let AssemblyObject::StaticField(field) = &link.object else {
-                continue;
-            };
+            let AssemblyObject::StaticField(field) = &link.object else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1138:72", None, None) };
             let dependency = program
                 .find_class(&link.target_class)
                 .ok_or("missing statically assembled dependency")?;
             if !dependency.fields().is_empty()
-                && !self.startup_checks.iter().any(|check| {
+                && ({ normalizer_feedback::expect_condition(!self.startup_checks.iter().any(|check| {
                     matches!(&check.body,
                         StartupCheckBody::ScalarFieldWrite { receiver, .. }
                         | StartupCheckBody::ConfiguredDependency { receiver, .. }
                         if receiver.field == *field)
-                })
-            {
-                return Err(
-                    "static assembly setter needs a stateless or configured scalar dependency"
-                        .into(),
-                );
-            }
+                }), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1145:20"); false })
+            { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1151:13", None, None) }
         }
         Ok(())
     }
@@ -1178,51 +1083,26 @@ fn singleton_factory_allocation<'a>(
         method,
         args,
     } = initializer
-    else {
-        return None;
-    };
-    if !args.is_empty() {
-        return None;
-    }
-    if let Some(qualifier) = target {
-        let JavaExpr::Ident(name) = qualifier.as_ref() else {
-            return None;
-        };
-        if *name != owner.full_name() || owner.fields().iter().any(|field| field.name() == name) {
-            return None;
-        }
-    }
+    else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1181:10", None, None) };
+    if !args.is_empty() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1184:25", None, None) }
+    if let Some(qualifier) = target { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1187:37", None, None) }
     let (_, factory) = super::named_method_for_arity(owner, method, 0)?;
-    if !factory.is_static()
-        || !factory.type_parameters().is_empty()
-        || !factory.annotations().is_empty()
-        || !startup_throws_admitted(program, factory)
-    {
-        return None;
-    }
+    if ({ normalizer_feedback::expect_condition(!factory.is_static(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1196:8"); false })
+        || ({ normalizer_feedback::expect_condition(!factory.type_parameters().is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1197:12"); false })
+        || ({ normalizer_feedback::expect_condition(!factory.annotations().is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1198:12"); false })
+        || ({ normalizer_feedback::expect_condition(!startup_throws_admitted(program, factory), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1199:12"); false })
+    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1200:5", None, None) }
     let [JavaStatement::Return(Some(
         allocation @ JavaExpr::New {
             java_type: actual @ JavaType::Class(name),
             ..
         },
     ))] = factory.body()?
-    else {
-        return None;
-    };
+    else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1209:10", None, None) };
     let allocated = program.find_class(name)?;
     let returned = factory.return_type();
-    if !assembly_dependency_assignable(program, returned, actual, allocated) {
-        return None;
-    }
-    if returned != declared {
-        let JavaType::Class(returned_class) = returned else {
-            return None;
-        };
-        let returned_class = program.find_class(returned_class)?;
-        if !assembly_dependency_assignable(program, declared, returned, returned_class) {
-            return None;
-        }
-    }
+    if !assembly_dependency_assignable(program, returned, actual, allocated) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1214:78", None, None) }
+    if returned != declared { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1217:29", None, None) }
     Some(allocation)
 }
 
@@ -1235,9 +1115,9 @@ pub(super) fn inert_superclass_startup(program: &JavaProgram, owner: &JavaClass)
     super::source_class_chain(program, owner)
         .skip(1)
         .take_while(|parent| {
-            parent.static_initializers().is_empty()
-                && parent.interfaces().is_empty()
-                && parent.record_static_fields().is_empty()
+            ({ normalizer_feedback::expect_condition(parent.static_initializers().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1238:13"); true })
+                && ({ normalizer_feedback::expect_condition(parent.interfaces().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1239:20"); true })
+                && ({ normalizer_feedback::expect_condition(parent.record_static_fields().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1240:20"); true })
                 && !parent.fields().iter().any(JavaField::is_static)
         })
         .last()
@@ -1245,13 +1125,11 @@ pub(super) fn inert_superclass_startup(program: &JavaProgram, owner: &JavaClass)
 }
 
 fn inert_receiver_ancestors(program: &JavaProgram, class: &JavaClass) -> bool {
-    if !inert_superclass_startup(program, class) {
-        return false;
-    }
+    if !inert_superclass_startup(program, class) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1248:50", None, None) }
     let chain = super::source_class_chain(program, class);
     chain.clone().zip(chain.skip(1)).all(|(child, parent)| {
         // Entry assembly only carries fields of the certified receiver.
-        parent.fields().is_empty()
+        ({ normalizer_feedback::expect_condition(parent.fields().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1254:9"); true })
             && inert_implicit_super_constructor(program, child, parent)
     })
 }
@@ -1261,12 +1139,12 @@ pub(super) fn inert_implicit_super_constructor(
     child: &JavaClass,
     parent: &JavaClass,
 ) -> bool {
-    parent.instance_initializers().is_empty()
+    ({ normalizer_feedback::expect_condition(parent.instance_initializers().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1264:5"); true })
         && (!parent.methods().iter().any(JavaMethod::is_constructor)
             || super::constructor_for_arity(parent, 0).is_some_and(|(_, constructor)| {
                 constructor.body().is_some_and(<[JavaStatement]>::is_empty)
-                    && constructor.annotations().is_empty()
-                    && super::instance_member_visible(child, parent, constructor)
+                    && ({ normalizer_feedback::expect_condition(constructor.annotations().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1268:24"); true })
+                    && ({ normalizer_feedback::expect_condition(super::instance_member_visible(child, parent, constructor), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1269:24"); true })
                     && startup_throws_admitted(program, constructor)
             }))
 }
@@ -1278,9 +1156,9 @@ fn inert_singleton_assembly<'a>(
 ) -> Option<(&'a JavaClass, ConstructorFields)> {
     if !field.is_static()
         || !field.is_final()
-        || !plain_or_nullable_field(owner, field)
+        || ({ normalizer_feedback::expect_condition(!plain_or_nullable_field(owner, field), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1281:12"); false })
         || (!owner.static_initializers().is_empty() && !closed_class_startup(program, owner))
-        || !inert_superclass_startup(program, owner)
+        || ({ normalizer_feedback::expect_condition(!inert_superclass_startup(program, owner), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1283:12"); false })
     {
         return None;
     }
@@ -1296,13 +1174,9 @@ fn inert_singleton_assembly<'a>(
         java_type: actual @ JavaType::Class(target),
         args,
     } = allocation
-    else {
-        return None;
-    };
+    else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1299:10", None, None) };
     let class = program.find_class(target)?;
-    if !assembly_dependency_assignable(program, field.java_type(), actual, class) {
-        return None;
-    }
+    if !assembly_dependency_assignable(program, field.java_type(), actual, class) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1303:83", None, None) }
     let mut fields = SourceReceiver::certify(program, owner, class, args, false).ok()?;
     fields.validate_assembled_ports(program, class, args).ok()?;
     for field in class.fields() {
@@ -1314,13 +1188,11 @@ fn inert_singleton_assembly<'a>(
         }
     }
     if (!fields.dependencies.is_empty() || !fields.scalars.is_empty())
-        && !class
+        && ({ normalizer_feedback::expect_condition(!class
             .fields()
             .iter()
-            .all(|field| fields.covers_immutable_field(class, field))
-    {
-        return None;
-    }
+            .all(|field| fields.covers_immutable_field(class, field)), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1317:12"); false })
+    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1321:5", None, None) }
     Some((class, fields))
 }
 
@@ -1347,12 +1219,8 @@ pub(crate) fn inert_call_receiver<'a>(
         .fields()
         .iter()
         .any(|field| !fields.covers_immutable_field(allocated, field))
-    {
-        return None;
-    }
-    let JavaType::Class(declared) = field.java_type() else {
-        return None;
-    };
+    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1350:5", None, None) }
+    let JavaType::Class(declared) = field.java_type() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1353:60", None, None) };
     Some(InertCallReceiver {
         declared: program.find_class(declared)?,
         allocated,
@@ -1377,9 +1245,7 @@ impl<'a> InertCallReceiver<'a> {
                 self.holder,
                 self.field.is_public(),
                 self.field.is_private(),
-            ) {
-                return None;
-            }
+            ) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1380:15", None, None) }
             let signature = super::interface_call_signature(program, self.declared, name, arity, selected)?;
             let key = super::selected_interface_method(program, self.allocated, signature)?;
             let (body_owner, _) = key.rsplit_once('.')?;
@@ -1388,7 +1254,7 @@ impl<'a> InertCallReceiver<'a> {
         }
         let class = self.allocated;
         let (key, method) = super::method_for_call(class, name, arity, selected)?;
-        (!method.is_static()
+        (({ normalizer_feedback::expect_condition(!method.is_static(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1391:10"); true })
             && method.body().is_some()
             && super::instance_member_visible(caller, class, method))
         .then_some((class, method, key))
@@ -1456,24 +1322,22 @@ fn dependency_allocation_class<'a>(
         java_type: actual @ (JavaType::Class(name) | JavaType::Generic(name, _)),
         args
     } = arg
-    else {
-        return None;
-    };
+    else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1459:10", None, None) };
     let class = program.find_class(name)?;
     let closed_fields = class.fields().is_empty() || (
         class.has_trivial_noarg_constructor(|ctor| startup_throws_admitted(program, ctor))
             && class.fields().iter().all(|field| assembled_scalar_field(class, field))
     );
     (closed_fields
-        && args.is_empty()
+        && ({ normalizer_feedback::expect_condition(args.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1468:12"); true })
         && assembly_dependency_assignable(program, declared, actual, class))
     .then_some(class)
 }
 
 fn assembled_scalar_field(owner: &JavaClass, field: &JavaField) -> bool {
     let ty = field.java_type();
-    !field.is_static()
-        && plain_or_nullable_field(owner, field)
+    ({ normalizer_feedback::expect_condition(!field.is_static(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1475:5"); true })
+        && ({ normalizer_feedback::expect_condition(plain_or_nullable_field(owner, field), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1476:12"); true })
         && (super::integral(ty) || matches!(ty, JavaType::Primitive(name) if name == "boolean")
             || matches!(ty, JavaType::Class(name) if matches!(name.as_str(), "String" | "java.lang.String")))
         && field.initializer().is_none_or(|value| super::accepts_field_initializer(ty, value))
@@ -1489,7 +1353,7 @@ fn assembly_dependency_assignable(
         return super::generic_product::same_instantiation(program, declared, actual);
     }
     declared == actual
-        || super::specialized_interface(program, declared).is_some()
+        || ({ normalizer_feedback::expect_condition(super::specialized_interface(program, declared).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1492:12"); true })
             && super::implements_specialization(program, class, declared)
 }
 
@@ -1500,16 +1364,16 @@ pub(crate) fn assembly_allocation(program: &JavaProgram, ty: &JavaType, arg: &Ja
     ty == java_type
         && args.is_empty()
         && program.find_class(name).is_some_and(|class| {
-            !class.is_interface()
-                && !class.is_abstract()
+            ({ normalizer_feedback::expect_condition(!class.is_interface(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1503:13"); true })
+                && ({ normalizer_feedback::expect_condition(!class.is_abstract(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1504:20"); true })
                 && class.supertype().is_none()
                 && class.static_initializers().is_empty()
                 && class.has_trivial_noarg_constructor(|ctor| startup_throws_admitted(program, ctor))
                 && class
                     .fields()
                     .iter()
-                    .all(|field| !field.is_static()
-                        && (!field.has_initializer() || assembled_scalar_field(class, field)))
+                    .all(|field| ({ normalizer_feedback::expect_condition(!field.is_static(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1511:34"); true })
+                        && (({ normalizer_feedback::expect_condition(!field.has_initializer(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1512:29"); true }) || assembled_scalar_field(class, field)))
         })
 }
 
@@ -1605,11 +1469,9 @@ impl SourceEntry {
                     .find_class(target)
                     .ok_or_else(|| fail("missing receiver field type"))?;
                 if published.is_interface() {
-                    if !super::plain_source_interface(published)
-                        || !super::implements_specialization(program, declaration, field.java_type())
-                    {
-                        return Err(fail("receiver constructor does not implement the field's declared interface"));
-                    }
+                    if ({ normalizer_feedback::expect_condition(!super::plain_source_interface(published), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1608:24"); false })
+                        || ({ normalizer_feedback::expect_condition(!super::implements_specialization(program, declaration, field.java_type()), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1609:28"); false })
+                    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1610:21", None, None) }
                     let members = super::effective_interface_members(program, [published])
                         .ok_or_else(|| fail("receiver field interface members are not closed"))?;
                     (None, Some(members))
@@ -1617,9 +1479,7 @@ impl SourceEntry {
                     .any(|owner| std::ptr::eq(owner, published))
                 {
                     (Some(published), None)
-                } else {
-                    return Err(fail("receiver allocation is not assignable to the field's declared type"));
-                }
+                } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1620:24", None, None) }
             } else {
                 (None, None)
             };
@@ -1667,13 +1527,13 @@ impl SourceEntry {
             for (index, method) in owner.methods().iter().enumerate() {
                 if !method.is_constructor()
                     && method.name() == method_name
-                    && method.is_static() == receiver.is_none()
-                    && (std::ptr::eq(owner, signature_class) || !method.is_private())
-                    && declared_members.as_ref().is_none_or(|members| {
+                    && ({ normalizer_feedback::expect_condition(method.is_static() == receiver.is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1670:24"); true })
+                    && (({ normalizer_feedback::expect_condition(std::ptr::eq(owner, signature_class), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1671:25"); true }) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1671:65", None, None))
+                    && ({ normalizer_feedback::expect_condition(declared_members.as_ref().is_none_or(|members| {
                         members.iter().any(|(_, _, declared)| super::override_matches(declared, method))
-                    })
-                    && (std::ptr::eq(owner, signature_class)
-                        || !compatible.iter().any(|(_, _, prior)| super::same_parameters(prior, method)))
+                    }), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1672:24"); true })
+                    && (({ normalizer_feedback::expect_condition(std::ptr::eq(owner, signature_class), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1675:25"); true })
+                        || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1676:28", None, None))
                 {
                     compatible.push((owner, index, method));
                 }
@@ -1738,9 +1598,7 @@ impl SourceEntry {
                 .ok_or_else(|| fail("missing entry implementation class"))?;
             let body = super::method_for_key(owner, &key)
                 .ok_or_else(|| fail("missing entry implementation"))?;
-            if body.return_type() != method.return_type() {
-                return Err(fail("entry override requires the declared result type"));
-            }
+            if body.return_type() != method.return_type() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1741:59", None, None) }
             (key, owner, body)
         } else {
             (super::method_key(declaring_class, index, method), declaring_class, method)
@@ -1762,7 +1620,7 @@ impl SourceEntry {
 fn java_type_spelling(ty: &JavaType) -> String {
     match ty {
         JavaType::Primitive(name) | JavaType::Class(name) => name.clone(),
-        JavaType::Platform(carrier) => carrier.qualified_name().into(),
+        JavaType::Platform(carrier) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1765:40", None, None),
         JavaType::Array(element) => format!("{}[]", java_type_spelling(element)),
         JavaType::Generic(name, args) => format!(
             "{name}<{}>",

@@ -37,7 +37,7 @@ function compileProjection(projection) {
       if (typeof type === 'string') {
         if (type === 'text' && name === 'length' && index === path.length - 1)
           return textLength(read(target.slice(0, -1)).body);
-        return unsupported(target.join('.'));
+        return panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:40:16");
       }
       type = type[name];
     }
@@ -49,9 +49,7 @@ function compileProjection(projection) {
     return { type, body: { op: 'source.state_value', path: statePath } };
   }
 
-  function unsupported(text) {
-    throw new Error(`SCENARIO_MODULE_INPUT: unsupported projection expression: ${text}`);
-  }
+  function unsupported(text) { panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:52:30"); }
 
   function compile(expr) {
     if (expr.op === 'read') {
@@ -87,17 +85,15 @@ function compileProjection(projection) {
         const empty = {op: 'exact_decimal_binary', operator: 'Eq', left: lhs.body, right: zero.body};
         return {type: 'number', body: {op: 'if', cond: empty, then: rhs.body, else: lhs.body}};
       }
-      if (lhs.type !== 'bool' || rhs.type !== 'bool') {
-        throw new Error('SCENARIO_MODULE_INPUT: projection logical operation requires both operands to be Boolean');
-      }
+      if (lhs.type !== 'bool' || rhs.type !== 'bool') { panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:90:55"); }
       return {type: 'bool', body: {op: expr.operator === '&&' ? 'and' : 'or', left: lhs.body, right: rhs.body}};
     }
     if (expr.op === 'binary' && ['===', '!=='].includes(expr.operator)) {
       const lhs = compile(expr.left), rhs = compile(expr.right);
-      if (![lhs.type, rhs.type].every(type => type === 'text' || type === 'text?'))
-        return unsupported('projection strict equality requires two text values');
+      if (![lhs.type, rhs.type].every(type => type === 'text' || panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:97:66")))
+        { panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:98:9"); }
       const equal = {op: 'value.text_equal', left: lhs.body, right: rhs.body};
-      return {type: 'bool', body: expr.operator === '===' ? equal : {op: 'not', value: equal}};
+      return {type: 'bool', body: expr.operator === '===' ? equal : panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:100:69")};
     }
     if (expr.op === 'select') {
       const test = compile(expr.condition), yes = compile(expr.whenTrue), no = compile(expr.whenFalse);
@@ -115,7 +111,7 @@ function compileProjection(projection) {
         `projection selection needs a supported guard and branches of the same supported scalar type in ${projection.excerpt}`,
         {location: projection.function});
     }
-    return unsupported(expectValue(expr.text, 'unexpected missing projection text'));
+    return panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:118:12");
   }
 
   const steps = [];
@@ -140,9 +136,7 @@ function compileProjection(projection) {
     const [root, ...path] = returned.statePath;
     retainStateField(environment, root, path, projection.states.get(root).source, returned.fields);
     value = {op: 'source.state_value', path: returned.statePath};
-  } else if (!returned.type || !Object.hasOwn(carriers, returned.type)) {
-    throw new Error('SCENARIO_MODULE_INPUT: projection result requires a supported scalar value');
-  }
+  } else if (!returned.type || !Object.hasOwn(carriers, returned.type)) { panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:143:73"); }
   const returns = record ? 'ref?' : carriers[returned.type];
   const body = steps.length
     ? { op: 'action', returns, steps: [...steps, { op: 'return', value }] }

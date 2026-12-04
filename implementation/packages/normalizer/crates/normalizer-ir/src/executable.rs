@@ -48,9 +48,7 @@ type Result<T> = std::result::Result<T, String>;
 fn need(valid: bool, reason: &str) -> Result<()> {
     if valid {
         Ok(())
-    } else {
-        Err(reason.to_owned())
-    }
+    } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/executable.rs:51:12", None, None) }
 }
 /// Public source names follow the identifier production in the PERS schema.
 pub fn source_identifier(name: &str) -> bool {
@@ -66,7 +64,7 @@ pub fn valid_record_field(name: &str, typ: &ValueType) -> bool {
         !name.is_empty(),
         "source record fields have a nonempty name"
     );
-    source_identifier(name) && typ.state_value()
+    ({ normalizer_feedback::expect_condition(source_identifier(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/executable.rs:69:5"); true }) && typ.state_value()
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -143,7 +141,7 @@ impl ValueType {
             | Self::LocalTextMap
             | Self::LocalRelation
             | Self::Tuple(_)
-            | Self::Seq(_) => false,
+            | Self::Seq(_) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/executable.rs:146:31", None, None),
         }
     }
 
@@ -181,7 +179,7 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
                         "source adapters emit balanced structural wire types"
                     );
                 }
-                ',' if depth == 0 => {
+                ',' if ({ normalizer_feedback::expect_condition(depth == 0, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/executable.rs:184:24"); true }) => {
                     declarations.push(&t[start..index]);
                     start = index + 1;
                 }
@@ -189,7 +187,7 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
             }
         }
         need(depth == 0, "unbalanced record field type")?;
-        if !t.is_empty() {
+        if { normalizer_feedback::expect_condition(!t.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/executable.rs:192:12"); true } {
             declarations.push(&t[start..]);
         }
         for p in declarations {
@@ -199,7 +197,7 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
             let typ = ValueType::parse_wire(typ)?;
             need(typ != ValueType::Unit, "record field cannot have type void")?;
             need(
-                valid_record_field(name, &typ) && fields.insert(name.into(), typ).is_none(),
+                ({ normalizer_feedback::expect_condition(valid_record_field(name, &typ), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/executable.rs:202:17"); true }) && fields.insert(name.into(), typ).is_none(),
                 "invalid/duplicate record field",
             )?;
         }

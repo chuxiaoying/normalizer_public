@@ -59,7 +59,7 @@ pub(super) fn total_value_with_context(expr: &Expr, ctx: &dyn crate::SortContext
             )
                 || crate::domains::integer_quotient::dividend_with_nonzero_literal_divisor(expr)
                     .is_some_and(|dividend| {
-                        super::integer_ac::exact_business_integer(dividend, ctx)
+                        ({ normalizer_feedback::expect_condition(super::integer_ac::exact_business_integer(dividend, ctx), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:62:25"); true })
                             && total_value_with_context(dividend, ctx)
                     })
         }
@@ -76,7 +76,7 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
         return expr.clone();
     };
     if let [(guard, selected)] = arms {
-        if is_boolean_expr_in(guard, ctx) && !guard.may_observe_sql_unknown() {
+        if is_boolean_expr_in(guard, ctx) && ({ normalizer_feedback::expect_condition(!guard.may_observe_sql_unknown(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:79:46"); true }) {
             // Both spellings evaluate the same guard once. Keeping the
             // guard as a subtree also keeps any inner receipt protection.
             match (selected.as_bool(), fallback.as_bool()) {
@@ -88,11 +88,9 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
     }
     if matches!(arms, [(_, selected)] if is_boolean_expr_in(selected, ctx))
         && fallback.as_bool() == Some(false)
-        && !expr.may_observe_sql_unknown()
-        && crate::domains::completion::requires_disjoint_outcomes(expr)
-    {
-        return crate::builder::lit_bool(false);
-    }
+        && ({ normalizer_feedback::expect_condition(!expr.may_observe_sql_unknown(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:91:12"); true })
+        && ({ normalizer_feedback::expect_condition(crate::domains::completion::requires_disjoint_outcomes(expr), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:92:12"); false })
+    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:93:5", None, None) }
     if let Some(reduced) = remove_repeated_guard_facts(arms, fallback) {
         return reduced;
     }

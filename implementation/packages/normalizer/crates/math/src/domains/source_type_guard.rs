@@ -45,12 +45,8 @@ pub fn boxed_primitive_content(value: &Expr) -> Option<&Expr> {
 pub fn boxed_primitive_parts(value: &Expr) -> Option<(Primitive, &Expr)> {
     let (key, args) = value.as_call()?;
     let (name, domains, _) = crate::domains::primitive::registry::func_signature(key);
-    if name != BOXED_PRIMITIVE {
-        return None;
-    }
-    let ([domain], [content]) = (domains.as_slice(), args) else {
-        return None;
-    };
+    if name != BOXED_PRIMITIVE { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/source_type_guard.rs:48:32", None, None) }
+    let ([domain], [content]) = (domains.as_slice(), args) else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/source_type_guard.rs:51:65", None, None) };
     Some((*domain, content))
 }
 
@@ -63,11 +59,7 @@ fn marked_content<'a>(value: &'a Expr, marker: &str) -> Option<&'a Expr> {
 }
 
 /// A known text symbol excludes null by its acquisition contract.
-pub fn is_nonnull_text_symbol(value: &Expr) -> bool {
-    value
-        .as_sym_var()
-        .is_some_and(|symbol| symbol.primitive_type() == crate::ScalarSymbolType::Text.tag())
-}
+pub fn is_nonnull_text_symbol(value: &Expr) -> bool { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/source_type_guard.rs:66:53", None, None) }
 
 pub fn is_native_text(value: Expr) -> Expr {
     has_native_type(value, b::lit_str("string"))

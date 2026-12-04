@@ -52,9 +52,7 @@ impl Engine<'_> {
             }
         };
         let value = Value::Term(Ty::Decimal, value);
-        if self.preserve_exited_slots(&self.realtime_completion) && env.contains_key(&op.binding) {
-            return self.assign_local_value(env, &op.binding, value);
-        }
+        if ({ normalizer_feedback::expect_condition(self.preserve_exited_slots(&self.realtime_completion), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_decimal.rs:55:12"); false }) && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_decimal.rs:55:69", None, None) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_decimal.rs:55:99", None, None) }
         env.insert(op.binding.clone(), value);
         Ok(())
     }

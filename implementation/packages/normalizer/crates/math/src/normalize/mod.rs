@@ -402,7 +402,7 @@ pub fn normalize_with(expr: Expr, ctx: &dyn crate::sort_context::SortContext) ->
 /// Strict dense arithmetic must preserve SQL UNKNOWN observation.
 fn admits_strict_dense_arithmetic(value: &Expr) -> bool {
     value.has_dense_number_type()
-        && value.has_exact_numeric_order()
+        && ({ normalizer_feedback::expect_condition(value.has_exact_numeric_order(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/mod.rs:405:12"); true })
         && !value.may_observe_sql_unknown()
 }
 

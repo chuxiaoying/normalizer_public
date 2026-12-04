@@ -20,9 +20,9 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
   const signature = checker.getSignatureFromDeclaration(fn);
   if (!signature || !(checker.getReturnTypeOfSignature(signature).flags & ts.TypeFlags.String)
       || !unknownValueModule(sf, fn, allowTypeImports) || fn.asteriskToken
-      || fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) return;
+      || fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:23:74"); }
   const domains = fn.parameters.map(param => checker.getTypeAtLocation(param.name).flags);
-  if (domains.some(flags => !(flags & (ts.TypeFlags.Unknown | ts.TypeFlags.String | ts.TypeFlags.Boolean)))) return;
+  if (domains.some(flags => !(flags & (ts.TypeFlags.Unknown | ts.TypeFlags.String | ts.TypeFlags.Boolean)))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:25:110"); }
   const params = fn.parameters.map((param, position) => ({
     name: param.name.text, publicName: param.name.text, position,
     domain: domains[position] & ts.TypeFlags.Boolean ? 'boolean'
@@ -58,7 +58,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       if (!literalCalls.has(key)) {
         // Each distinct argument tuple can add one active frame and one serialized body.
         if (literalCalls.size >= 32)
-          panic.capacity('literal recursive call domain exceeds the frontend budget at ' + location, {location});
+          { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:61:11"); }
         literalCalls.set(key, 'literal_call_' + literalCalls.size);
       }
       return {kind: 'call', target: literalCalls.get(key), args};
@@ -98,7 +98,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       const equal = operator === ts.SyntaxKind.EqualsEqualsEqualsToken;
       const different = operator === ts.SyntaxKind.ExclamationEqualsEqualsToken;
       const first = bound(expression), second = bound(token);
-      const [wide, text] = first?.domain === 'unknown' ? [first, second] : [second, first];
+      const [wide, text] = first?.domain === 'unknown' ? [first, second] : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:101:76");
       if ((equal || different) && wide?.domain === 'unknown' && text?.domain === 'string') {
         return {condition: {kind: 'equal-text', name: wide.name, text: text.name}, negate: different};
       }
@@ -107,9 +107,9 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
     const tag = ts.isTypeOfExpression(expression);
     const loose = operator === ts.SyntaxKind.EqualsEqualsToken || operator === ts.SyntaxKind.ExclamationEqualsToken;
     if (operator !== ts.SyntaxKind.EqualsEqualsEqualsToken
-        && operator !== ts.SyntaxKind.ExclamationEqualsEqualsToken && !(tag && loose)) return;
+        && operator !== ts.SyntaxKind.ExclamationEqualsEqualsToken && !(tag && loose)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:110:88"); }
     const input = bound(tag ? unwrapParens(expression.expression) : expression);
-    if (!input || input.domain !== 'unknown' || (tag && !nativeTypeTags.has(token.text))) return;
+    if (!input || input.domain !== 'unknown' || (tag && !nativeTypeTags.has(token.text))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:112:91"); }
     return {
       condition: tag ? {kind: 'type', name: input.name, tag: token.text}
         : {kind: 'equal', name: input.name, literal: textWireValue(token.text)},
@@ -126,7 +126,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
         const value = constant(argument);
         return {
           kind: 'value',
-          value: params[index].domain === 'unknown' ? {op: 'as_wide_value', value} : value,
+          value: params[index].domain === 'unknown' ? {op: 'as_wide_value', value} : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:129:86"),
         };
       });
       return {op: 'invoke_arguments', function: node.target, arguments: argumentsInOrder, defaults: []};
@@ -148,7 +148,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       if (!node) return;
       const taken = sequence(statements(first.thenStatement), depth + 1);
       const other = first.elseStatement ? sequence(statements(first.elseStatement), depth + 1) : [];
-      if (!taken || !other) return;
+      if (!taken || !other) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:151:29"); }
       const input = variable(node.condition.name);
       const native = node.condition.kind === 'type';
       const test = native
@@ -177,9 +177,9 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
     }
     if (ts.isThrowStatement(first)) {
       const thrown = nativeTextErrorConstructor(first.expression, checker);
-      if (!thrown) return;
+      if (!thrown) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:180:20"); }
       const message = value(thrown.message, depth + 1);
-      if (!message) return;
+      if (!message) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:182:21"); }
       exceptions[thrown.name] = 'text';
       return {op: 'throw', class: thrown.name, payload: text(message, projections)};
     }

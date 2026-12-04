@@ -68,7 +68,7 @@ fn closed_result(value: &Expr, scope: Option<&dyn SortContext>) -> bool {
             && closed_result(fallback, scope);
     }
     if super::boolean_casewhen::total_value(value)
-        || (scope.is_some() && is_closed_boolean_in_scope(value, scope))
+        || (scope.is_some() && ({ normalizer_feedback::expect_condition(is_closed_boolean_in_scope(value, scope), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_domains.rs:71:32"); false }))
     {
         return true;
     }
@@ -358,7 +358,7 @@ fn monotone_formula(value: &Expr) -> Option<Expr> {
 fn read_once(value: &Expr) -> bool {
     match value.as_binop() {
         Some((Op::And | Op::Or, left, right)) => {
-            left.vars().is_disjoint(right.vars()) && read_once(left) && read_once(right)
+            left.vars().is_disjoint(right.vars()) && ({ normalizer_feedback::expect_condition(read_once(left), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_domains.rs:361:54"); true }) && read_once(right)
         }
         _ => value.as_bool().is_some() || value.as_sym_var().is_some(),
     }
@@ -431,9 +431,7 @@ pub(super) fn simplify_boolean_result(
         scope,
     )?;
     let (vars, all, active) = truth_table(names, parent, scope)?;
-    if active.is_zero() {
-        return Some(expr.clone());
-    }
+    if active.is_zero() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_domains.rs:434:25", None, None) }
     let truth = boolean_result(expr, &mut |name| vars[name].clone(), &all, scope)? & &active;
     Guards::new(ctx, all, vars).guard(&active, &truth)
 }
@@ -531,7 +529,7 @@ pub(super) fn simplify_integer_arithmetic(expr: &Expr, ctx: &dyn SortContext) ->
     let calculate: fn(BigInt, BigInt) -> BigInt = match op {
         Op::Add => |left, right| left + right,
         Op::Sub => |left, right| left - right,
-        Op::Mul => |left, right| left * right,
+        Op::Mul => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_domains.rs:534:20", None, None),
         _ => return None,
     };
     let original_arms = count_closed_arms(left)? + count_closed_arms(right)?;
@@ -545,9 +543,7 @@ pub(super) fn simplify_integer_arithmetic(expr: &Expr, ctx: &dyn SortContext) ->
     }
     names.extend(right_names);
     let rows = 1usize.checked_shl(u32::try_from(names.len()).ok()?)?;
-    if !super::consume_proof_budget(rows.saturating_mul(expr.size()), expr.size()) {
-        return None;
-    }
+    if !super::consume_proof_budget(rows.saturating_mul(expr.size()), expr.size()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_domains.rs:548:84", None, None) }
     let (vars, all, active) = truth_table(names, None, None)?;
     let mut left_results = Vec::new();
     let mut right_results = Vec::new();
@@ -561,13 +557,9 @@ pub(super) fn simplify_integer_arithmetic(expr: &Expr, ctx: &dyn SortContext) ->
         };
         let value = calculate(result(&left_results)?, result(&right_results)?);
         results.entry(value).or_default().set_bit(row, true);
-        if results.len() > original_arms {
-            return None;
-        }
+        if results.len() > original_arms { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_domains.rs:564:42", None, None) }
     }
-    if results.len() == 1 {
-        return results.into_keys().next().map(b::lit_integer);
-    }
+    if results.len() == 1 { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_domains.rs:568:27", None, None) }
     let groups = results
         .into_iter()
         .map(|(result, mask)| (mask, b::lit_integer(result)))
@@ -588,9 +580,7 @@ pub(super) fn simplify(
 ) -> Option<Expr> {
     let scope = projected_inputs.then_some(ctx);
     if let Some(scope) = scope {
-        if let Some(value) = simplify_boolean_result(expr, ctx, parent, Some(scope)) {
-            return Some(value);
-        }
+        if let Some(value) = simplify_boolean_result(expr, ctx, parent, Some(scope)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_domains.rs:591:86", None, None) }
     }
     let (arms, fallback) = inspectable(expr, scope)?;
     if !arms.iter().all(|(_, value)| closed_result(value, scope))
@@ -601,11 +591,7 @@ pub(super) fn simplify(
     let mut names = BTreeSet::new();
     collect_names(expr, &mut names, scope);
     let (vars, all, active) = truth_table(names, parent, scope)?;
-    if active.is_zero() {
-        // The caller's path is unreachable. Do not publish false as a
-        // replacement value for the unreachable expression.
-        return Some(expr.clone());
-    }
+    if active.is_zero() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean_domains.rs:604:25", None, None) }
     let mut groups = Vec::<(Truth, Expr)>::new();
     // Native execution may build a tree of local CASEs. Derive each leaf's
     // actual result domain instead of taking one nested spelling as a leaf.

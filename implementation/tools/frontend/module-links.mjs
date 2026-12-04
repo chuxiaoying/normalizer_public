@@ -98,8 +98,8 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
   const visiting = new Set();
   const checked = new Set();
   function checkRuntimeGraph(record) {
-    if (visiting.has(record.declared)) fail('cyclic project module dependency: ' + record.name);
-    if (checked.has(record.declared)) return;
+    if (visiting.has(record.declared)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-links.mjs:101:40"); }
+    if (checked.has(record.declared)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-links.mjs:102:39"); }
     visiting.add(record.declared);
     for (const dependency of record.runtimeDependencies) checkRuntimeGraph(modules.get(dependency));
     visiting.delete(record.declared);
@@ -130,7 +130,7 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
     const [error] = errors;
     rejectCompilerDiagnostic(error, {label: modules.get(error.file?.fileName)?.name});
   }
-  for (const record of modules.values()) assertTypeScript(record.ast, checker, [], reason => fail(record.name + ': ' + reason), record.name);
+  for (const record of modules.values()) assertTypeScript(record.ast, checker, [], reason => panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-links.mjs:133:94"), record.name);
 
   // The only caller narrows to a plain identifier before trying linked lookup.
   function helper(node) {

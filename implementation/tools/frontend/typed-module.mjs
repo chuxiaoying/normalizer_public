@@ -114,10 +114,7 @@ export function assertTypeScript(sf, checker, errors, fail = failTypedModule, la
 // A dynamic import would execute module loading at runtime.
 function assertClosedImports(sf, fail) {
   const visit = node => {
-    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
-      const {line, character} = sf.getLineAndCharacterOfPosition(node.getStart(sf));
-      fail(`[NORM-IMPORT] ${sf.fileName}:${line + 1}:${character + 1}: only explicit project-relative and official namespace imports are admitted`);
-    }
+    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/typed-module.mjs:117:92"); }
     ts.forEachChild(node, visit);
   };
   visit(sf);

@@ -101,14 +101,8 @@ impl DecimalDisplay {
                 negated: join(guard.clone(), yes.negated, no.negated),
                 acquired_on: join(guard, yes.acquired_on, no.acquired_on),
             },
-            (Some(yes), None) => Self {
-                acquired_on: b::and(guard, yes.acquired_on),
-                ..yes
-            },
-            (None, Some(no)) => Self {
-                acquired_on: b::and(b::not(guard), no.acquired_on),
-                ..no
-            },
+            (Some(yes), None) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:104:34", None, None),
+            (None, Some(no)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:108:33", None, None),
             (None, None) => normalizer_feedback::unreachable!("a decimal join has display evidence"),
         }
     }
@@ -140,7 +134,7 @@ impl Value {
 
     fn ty(&self) -> Ty {
         match self {
-            Self::PendingLocal => Ty::UnknownInput,
+            Self::PendingLocal => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:143:35", None, None),
             Self::ConditionalLocal { value, .. } => value.ty(),
             Self::Term(t, _) | Self::UnreadArgument(t) => t.clone(),
             Self::DisplayedDecimal { .. } => Ty::Decimal,
@@ -150,29 +144,29 @@ impl Value {
             Self::LocalTextMap(_) => Ty::LocalTextMap,
             Self::LocalIntArray(_) => Ty::Seq(Box::new(Ty::Integer)),
             Self::Sequence { item, .. } => Ty::Seq(Box::new(item.clone())),
-            Self::SelectedArray { yes, .. } => yes.ty(),
+            Self::SelectedArray { yes, .. } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:153:48", None, None),
         }
     }
     fn certified_integer_floor(&self, path: &Expr) -> Option<math::Integer> {
         match self {
             Self::IntegerFloor { evidence: IntegerFloor::Lower { lower, domain }, .. }
-                if { normalizer_feedback::expect_condition((path.as_bool() != Some(false)), true, "unobserved condition R291"); b::path_implies(path, domain) } =>
+                if ({ normalizer_feedback::expect_condition({ normalizer_feedback::expect_condition(path.as_bool() != Some(false), true, "unobserved condition R291"); b::path_implies(path, domain) }, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:159:20"); true }) =>
             {
                 Some(lower.clone())
             }
             Self::IntegerFloor { evidence: IntegerFloor::Selected { condition, yes, no }, .. } => {
                 let (yes_path, no_path) = b::first_match_domains(path.clone(), condition);
                 match (yes_path.as_bool(), no_path.as_bool()) {
-                    (Some(false), Some(false)) => None,
-                    (Some(false), _) => no.certified_integer_floor(&no_path),
-                    (_, Some(false)) => yes.certified_integer_floor(&yes_path),
+                    (Some(false), Some(false)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:166:51", None, None),
+                    (Some(false), _) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:167:41", None, None),
+                    (_, Some(false)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:168:41", None, None),
                     _ => Some(yes.certified_integer_floor(&yes_path)?.min(
                         no.certified_integer_floor(&no_path)?,
                     )),
                 }
             }
             Self::Term(Ty::Integer, value) => value.as_lit()?.as_integer(),
-            _ => None,
+            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:175:18", None, None),
         }
     }
 
@@ -215,7 +209,7 @@ impl CheckFunction for Function {
             .iter()
             .map(|p| {
                 need(
-                    binding_identifier(&p.name) && names.insert(&p.name),
+                    ({ normalizer_feedback::expect_condition(binding_identifier(&p.name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:218:21"); true }) && names.insert(&p.name),
                     "duplicate/invalid executable parameter",
                 )?;
                 Ok(IrParameter {
@@ -384,35 +378,12 @@ impl Loaded {
                 .get(check)
                 .ok_or_else(|| fail("missing closed receiver startup check"))?;
             need(
-                body.signature.parameters.is_empty() && body.signature.returns == Ty::Unit,
+                ({ normalizer_feedback::expect_condition(body.signature.parameters.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:387:17"); true }) && body.signature.returns == Ty::Unit,
                 "receiver startup checks require a closed unit signature",
             )?;
             engine.execute_ir_body(check, body, Vec::new(), b::lit_bool(true))?;
             let continued = engine.realtime_completion.resume_after_normal_return();
-            if math::normalize(continued.continuing_guard()).as_bool() != Some(true) {
-                let terminal = engine.realtime_completion.terminal_alternatives();
-                let thrown = terminal.as_ref().and_then(|alternatives| {
-                    alternatives.as_slice().iter().find_map(|alternative| {
-                        if let realtime_state::TerminalOutcome::Throw { class, .. } =
-                            &alternative.outcome
-                        {
-                            Some(class.as_str())
-                        } else {
-                            None
-                        }
-                    })
-                });
-                let detail = thrown.map_or_else(
-                    || format!("receiver startup did not complete normally at {}", body.source_path),
-                    |class| format!("receiver startup threw {class} at {}", body.source_path),
-                );
-                return Err(crate::preprocess::required(
-                    "NORM-STATIC-INITIALIZER",
-                    &context.function,
-                    &detail,
-                    "修正启动输入或提供真实的已装配接收者，保留启动异常。",
-                ));
-            }
+            if math::normalize(continued.continuing_guard()).as_bool() != Some(true) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:392:86", None, None) }
             engine.realtime_completion = continued;
         }
         engine.source_objects.startup_complete = true;
@@ -520,7 +491,7 @@ pub fn identifier(s: &str) -> bool {
         normalizer_feedback::expect_condition((!s.is_empty()), true, "unobserved condition R300");
         s.bytes()
             .enumerate()
-            .all(|(i, c)| c == b'_' || c.is_ascii_alphabetic() || (i > 0 && c.is_ascii_digit()))
+            .all(|(i, c)| c == b'_' || c.is_ascii_alphabetic() || (({ normalizer_feedback::expect_condition(i > 0, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:523:68"); true }) && c.is_ascii_digit()))
     }
 }
 // Source bindings also include the private slots used by bound references and patterns.
@@ -635,7 +606,7 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
             let value = realtime_state::join_value(c.clone(), yes.scalar()?, no.scalar()?);
             let evidence = |value| match value {
                 Value::DisplayedDecimal { display, .. } => Some(display),
-                _ => None,
+                _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:638:22", None, None),
             };
             return Ok(Value::DisplayedDecimal {
                 value,
@@ -656,17 +627,8 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
         (yes, no)
             if matches!(yes, Value::LocalIntArray(_) | Value::Sequence { item: Ty::Integer, .. }
                     | Value::SelectedArray { .. })
-                && matches!(no, Value::LocalIntArray(_) | Value::Sequence { item: Ty::Integer, .. }
-                    | Value::SelectedArray { .. }) =>
-        {
-            return Ok(if yes == no { yes } else {
-                Value::SelectedArray {
-                    guard: c,
-                    yes: Box::new(yes),
-                    no: Box::new(no),
-                }
-            });
-        }
+                && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:659:20", None, None) =>
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:661:9", None, None) }
         other => other,
     };
     if ty == Ty::Integer

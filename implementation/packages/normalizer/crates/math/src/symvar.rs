@@ -70,7 +70,7 @@ impl SymVarOrigin {
     pub fn integer_temporal_id(&self) -> Option<u64> {
         match self {
             Self::Temporal { binding_id, primitive_type }
-                if primitive_type == ScalarSymbolType::Integer.tag() => Some(*binding_id),
+                if ({ normalizer_feedback::expect_condition(primitive_type == ScalarSymbolType::Integer.tag(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/symvar.rs:73:20"); true }) => Some(*binding_id),
             _ => None,
         }
     }

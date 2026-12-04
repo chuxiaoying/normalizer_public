@@ -67,8 +67,8 @@ impl JavaProgram {
             }
             for name in &unit.explicit {
                 let allowed = name == NORMALIZER_INTRINSICS_IMPORT
-                    || name == "java.lang.Override"
-                    || name == "java.lang.SuppressWarnings"
+                    || ({ normalizer_feedback::expect_condition(name == "java.lang.Override", false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:70:24"); false })
+                    || ({ normalizer_feedback::expect_condition(name == "java.lang.SuppressWarnings", false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:71:24"); false })
                     || PlatformCarrier::from_qualified_name(name).is_some()
                     || visible.get(name).is_some_and(|public| {
                         *public
@@ -335,11 +335,11 @@ impl JavaProgram {
                     let delegates = method.body.iter().flatten()
                         .any(|step| matches!(step, JavaStatement::ThisConstructor(_)));
                     if canonical_signature {
-                        if canonical
+                        if ({ normalizer_feedback::expect_condition(canonical, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:338:28"); false })
                             || method.is_private
                             || (class.is_public && !method.is_public)
                             || !method.throws.is_empty()
-                            || delegates
+                            || ({ normalizer_feedback::expect_condition(delegates, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:342:32"); false })
                             || !components.clone().all(|((_, name), field)| name == &field.name)
                         {
                             return Err(format!(
@@ -348,12 +348,7 @@ impl JavaProgram {
                             ));
                         }
                         canonical = true;
-                    } else if !delegates {
-                        return Err(format!(
-                            "{}: [JAVA-RECORD-CONSTRUCTOR] noncanonical constructor of {owner} must delegate",
-                            class.source_file
-                        ));
-                    }
+                    } else if !delegates { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:351:42", None, None) }
                 }
                 if let Some(name) = constructor_name.filter(|_| !canonical) {
                     // The implicit canonical constructor is callable by an
@@ -404,9 +399,7 @@ impl JavaProgram {
 
 fn strip_constructor_warning_metadata(class: &mut JavaClass, packages: &BTreeMap<String, String>) {
     const WARNING: &str = "java.lang.SuppressWarnings";
-    if packages.contains_key(WARNING) {
-        return;
-    }
+    if packages.contains_key(WARNING) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:407:39", None, None) }
     let owner = class.full_name();
     let package = class.package.as_str();
     let nested = |name: &str| {
@@ -431,12 +424,12 @@ fn strip_constructor_warning_metadata(class: &mut JavaClass, packages: &BTreeMap
         })
     };
     let type_parameter = |name: &str| class.type_parameters.iter().any(|ty| ty == name);
-    let implicit = !nested("SuppressWarnings")
-        && !type_parameter("SuppressWarnings")
+    let implicit = ({ normalizer_feedback::expect_condition(!nested("SuppressWarnings"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:434:20"); true })
+        && ({ normalizer_feedback::expect_condition(!type_parameter("SuppressWarnings"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:435:12"); true })
         && imported("SuppressWarnings")
             .map_or_else(|| !in_package("SuppressWarnings"), |path| path == WARNING);
-    let qualified = !nested("java")
-        && !type_parameter("java")
+    let qualified = ({ normalizer_feedback::expect_condition(!nested("java"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:438:21"); true })
+        && ({ normalizer_feedback::expect_condition(!type_parameter("java"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:439:12"); true })
         && !in_package("java")
         && imported("java").is_none();
     for method in class
@@ -452,7 +445,7 @@ fn strip_constructor_warning_metadata(class: &mut JavaClass, packages: &BTreeMap
             WARNING => qualified,
             _ => false,
         };
-        if matched && annotation.warning_literals {
+        if matched && ({ normalizer_feedback::expect_condition(annotation.warning_literals, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:455:23"); true }) {
             method.annotations.clear();
         }
     }
@@ -487,7 +480,7 @@ impl Names<'_> {
     fn bind_public_bootstrap_allocation(&self, field: &mut JavaField, has_startup: bool) -> bool {
         if !self.qualify_names
             || !field.is_static
-            || !(field.is_final || field.is_private && has_startup)
+            || !(field.is_final || ({ normalizer_feedback::expect_condition(field.is_private, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:490:36"); true }) && ({ normalizer_feedback::expect_condition(has_startup, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:490:56"); true }))
         {
             return false;
         }
@@ -508,8 +501,8 @@ impl Names<'_> {
             return false;
         };
         if !self.public_bootstrap_classes.contains(&allocated)
-            || (self.packages[&declared] != self.package && !self.public_top_level[&declared])
-            || (self.packages[&declared] == self.package && self.packages[&allocated] == self.package)
+            || (self.packages[&declared] != self.package && ({ normalizer_feedback::expect_condition(!self.public_top_level[&declared], false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:511:61"); false }))
+            || (self.packages[&declared] == self.package && ({ normalizer_feedback::expect_condition(self.packages[&allocated] == self.package, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:512:61"); true }))
         {
             return false;
         }
@@ -550,10 +543,10 @@ impl Names<'_> {
             // An imported type takes precedence over a same-spelled package.
             // In expression position its member could also be a field.
             if declared.is_none()
-                && self.packages.contains_key(raw)
-                && !tail.contains('.')
+                && ({ normalizer_feedback::expect_condition(self.packages.contains_key(raw), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:553:20"); true })
+                && ({ normalizer_feedback::expect_condition(!tail.contains('.'), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:554:20"); true })
                 && self.class_fields.get(import).is_some_and(|fields| {
-                    !fields.may_inherit && !fields.names.contains(tail)
+                    ({ normalizer_feedback::expect_condition(!fields.may_inherit, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:556:21"); true }) && !fields.names.contains(tail)
                 })
             {
                 self.issue.borrow_mut().get_or_insert_with(|| {
@@ -572,7 +565,7 @@ impl Names<'_> {
         }
         if raw.contains('.')
             && self.packages.get(raw).is_some_and(|package| {
-                !package.is_empty() || PlatformCarrier::from_qualified_name(raw).is_none()
+                ({ normalizer_feedback::expect_condition(!package.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:575:17"); true }) || PlatformCarrier::from_qualified_name(raw).is_none()
             })
         {
             return Some(raw.into());
@@ -621,12 +614,8 @@ impl Names<'_> {
     }
 
     fn host_annotation_binding(&self, name: &str) -> Option<String> {
-        if self.declared_name(name).is_some() {
-            return None;
-        }
-        if host_package(name) {
-            return Some(name.into());
-        }
+        if self.declared_name(name).is_some() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:624:47", None, None) }
+        if host_package(name) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:627:31", None, None) }
         matches!(name, "Deprecated" | "FunctionalInterface" | "SuppressWarnings")
             .then(|| format!("java.lang.{name}"))
     }
@@ -643,7 +632,7 @@ impl Names<'_> {
                 *name = bound;
             }
         } else if host_package(name)
-            && PlatformCarrier::from_qualified_name(name).is_none()
+            && ({ normalizer_feedback::expect_condition(PlatformCarrier::from_qualified_name(name).is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:646:16"); true })
             && !implicit_java_type(name)
         {
             self.issue.borrow_mut().get_or_insert_with(|| {
@@ -667,8 +656,8 @@ impl Names<'_> {
         {
             // Named packages cannot refer to the unnamed package.
             *name = format!("{}.{name}", self.package);
-        } else if name != "AutoCloseable"
-            && normalizer_ir::exception_catalog::builtin_exception_name(name).is_none()
+        } else if ({ normalizer_feedback::expect_condition(name != "AutoCloseable", true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:670:19"); true })
+            && ({ normalizer_feedback::expect_condition(normalizer_ir::exception_catalog::builtin_exception_name(name).is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:671:16"); true })
             && self.packages.iter().any(|(qualified, package)| {
                 !package.is_empty()
                     && qualified
@@ -688,7 +677,7 @@ impl Names<'_> {
             JavaType::Class(name) => {
                 let qualified = self.imports.get(name).unwrap_or(name);
                 if let Some(carrier) = PlatformCarrier::from_qualified_name(qualified)
-                    .filter(|_| !types.contains(name) && self.declared_name(name).is_none())
+                    .filter(|_| ({ normalizer_feedback::expect_condition(!types.contains(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:691:33"); true }) && self.declared_name(name).is_none())
                 {
                     *ty = JavaType::Platform(carrier);
                 } else {
@@ -715,34 +704,26 @@ impl Names<'_> {
             {
                 "normalizer"
             } else if name.starts_with("N.")
-                && self.imports.get("N").is_some_and(|name| name == NORMALIZER_INTRINSICS_IMPORT)
+                && ({ normalizer_feedback::expect_condition(self.imports.get("N").is_some_and(|name| name == NORMALIZER_INTRINSICS_IMPORT), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:718:20"); true })
             {
                 "N"
             } else {
                 continue;
             };
-            if types.contains(head) || self.declared_name(head).is_some() {
-                self.issue.borrow_mut().get_or_insert_with(|| {
-                    format!("[NORM-INTRINSIC-SHADOW] @{name}: {head} resolves to a source type")
-                });
-            }
+            if ({ normalizer_feedback::expect_condition(types.contains(head), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:724:16"); false }) || ({ normalizer_feedback::expect_condition(self.declared_name(head).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:724:40"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:724:75", None, None) }
         }
     }
 
     fn bind_override_annotations(&self, annotations: &mut [AnnotationRef], types: &BTreeSet<String>) {
         for annotation in annotations {
             match annotation.name() {
-                "Override" if !types.contains("Override")
-                    && self.declared_name("Override").is_none()
-                    && self.imports.get("Override").is_none_or(|name| name == "java.lang.Override") =>
+                "Override" if ({ normalizer_feedback::expect_condition(!types.contains("Override"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:735:31"); true })
+                    && ({ normalizer_feedback::expect_condition(self.declared_name("Override").is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:736:24"); true })
+                    && self.imports.get("Override").is_none_or(|name| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:737:71", None, None)) =>
                 {
                     annotation.name = "java.lang.Override".into();
                 }
-                "java.lang.Override" if types.contains("java") || self.declared_name("java").is_some() => {
-                    self.issue.borrow_mut().get_or_insert_with(|| {
-                        "@java.lang.Override: java resolves to a source type".into()
-                    });
-                }
+                "java.lang.Override" if types.contains("java") || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:741:67", None, None) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:741:107", None, None) }
                 _ => {}
             }
         }
@@ -778,9 +759,7 @@ impl Names<'_> {
     fn enclosing_static_field(&self, field: &str) -> Option<&str> {
         let mut owner = self.owner;
         while let Some((parent, _)) = owner.rsplit_once('.') {
-            if self.class_fields[owner].may_inherit {
-                return None;
-            }
+            if self.class_fields[owner].may_inherit { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:781:53", None, None) }
             let fields = self.class_fields.get(parent)?;
             if fields.names.contains(field) {
                 return fields.static_names.contains(field).then_some(parent);
@@ -791,13 +770,11 @@ impl Names<'_> {
     }
 
     fn reject_enclosing_value(&self, name: &str, locals: &BTreeSet<String>) -> bool {
-        if !self.enclosing_values.contains(name) || locals.contains(name) {
+        if !self.enclosing_values.contains(name) || ({ normalizer_feedback::expect_condition(locals.contains(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:794:53"); true }) {
             return false;
         }
-        self.issue.borrow_mut().get_or_insert_with(|| {
-            format!("[JAVA-ANONYMOUS-CAPTURE] enclosing value {name} requires capture support")
-        });
-        true
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:797:9", None, None) };
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:800:9", None, None)
     }
 
     fn receiver(
@@ -821,9 +798,7 @@ impl Names<'_> {
                 Some((first, _)) => first,
                 None => raw.as_str(),
             };
-            if self.reject_enclosing_value(first, locals) {
-                return;
-            }
+            if self.reject_enclosing_value(first, locals) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:824:59", None, None) }
             if !locals.contains(first) && !types.contains(first) && first != "this" {
                 if let JavaExpr::Ident(field) = value {
                     if let Some(holder) = self.enclosing_static_field(field) {

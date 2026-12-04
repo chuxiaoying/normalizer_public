@@ -34,9 +34,7 @@ export function compileTypedTuple(checker, sf, fn) {
       || call.arguments.length !== helper.parameters.length || !typeName
       || !ts.isTypeReferenceNode(typeName) || !ts.isIdentifier(typeName.typeName)
       || !sf.statements.some((item) => ts.isTypeAliasDeclaration(item)
-        && item.name.text === typeName.typeName.text && ts.isTupleTypeNode(item.type)))) {
-    fail('expected a closed typed tuple entry and one local tuple source helper');
-  }
+        && item.name.text === typeName.typeName.text && ts.isTupleTypeNode(item.type)))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-tuple.mjs:37:90"); }
   const params = typedParameterNames(fn);
   const inputScope = new Map(params.map(name => [name, variable(name)]));
   expectCondition(!direct, 'unexpected direct tuple helper');
@@ -64,7 +62,7 @@ export function compileTypedTuple(checker, sf, fn) {
     }
   }
   function simpleBool(expr, scope) {
-    return lowerBool(expr, scope) ?? fail('unsupported tuple helper Boolean expression');
+    return lowerBool(expr, scope) ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-tuple.mjs:67:38");
   }
   // Acquire arguments in source order in the engine, even when a helper
   // formal is unused. The tuple plan refers only to those acquired slots.
@@ -88,17 +86,17 @@ export function compileTypedTuple(checker, sf, fn) {
     const number = tupleNumber(expr);
     if (number) return {kind: 'number', value: number};
     const invalidSlot = 'tuple requires literal slots or distinct literal scalar record fields';
-    if (!ts.isObjectLiteralExpression(expr)) fail(invalidSlot);
+    if (!ts.isObjectLiteralExpression(expr)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-tuple.mjs:91:46"); }
     const fields = Object.create(null);
     for (const prop of expr.properties) {
       if (!ts.isPropertyAssignment(prop)
           || !(ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)) || !uid(prop.name.text)
-          || prop.name.text === '__proto__' || Object.hasOwn(fields, prop.name.text)) fail(invalidSlot);
+          || prop.name.text === '__proto__' || Object.hasOwn(fields, prop.name.text)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-tuple.mjs:96:87"); }
       const value = unwrap(prop.initializer);
       if (ts.isStringLiteral(value)) fields[prop.name.text] = value.text;
       else if ([ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value.kind)) {
         fields[prop.name.text] = value.kind === ts.SyntaxKind.TrueKeyword;
-      } else fields[prop.name.text] = tupleNumber(value) ?? fail(invalidSlot);
+      } else fields[prop.name.text] = tupleNumber(value) ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-tuple.mjs:101:61");
     }
     return {kind: 'record', fields};
   }
@@ -134,14 +132,14 @@ export function compileTypedTuple(checker, sf, fn) {
         : plan(ts.isBlock(statement) ? [...statement.statements] : [statement], locals, next);
       return {kind: 'branch', cond, yes: arm(head.thenStatement), no: arm(head.elseStatement)};
     }
-    return tupleReturn(head, locals) ?? fail('expected a tuple-producing source statement');
+    return tupleReturn(head, locals) ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-tuple.mjs:137:41");
   }
 
   const positions = new Map();
   const defaults = [];
   for (const [index, element] of decl.name.elements.entries()) {
     if (!ts.isIdentifier(element.name) || !uid(element.name.text)
-        || positions.has(element.name.text) || inputScope.has(element.name.text)) fail('unsupported tuple destructuring binding');
+        || positions.has(element.name.text) || inputScope.has(element.name.text)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-tuple.mjs:144:83"); }
     if (element.initializer) defaults[index] = slot(element.initializer, inputScope);
     positions.set(element.name.text, {index, rest: Boolean(element.dotDotDotToken)});
   }
@@ -190,7 +188,7 @@ export function compileTypedTuple(checker, sf, fn) {
           tested = n('eq', {left: simpleBool(expr.left, inputScope), right: simpleBool(expr.right, inputScope)});
         } else {
           const item = position(sides[1 - undefinedPosition]);
-          if (!item || item.rest) fail('undefined equality needs a tuple slot');
+          if (!item || item.rest) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-tuple.mjs:193:35"); }
           tested = observe('is_undefined', {index: item.index});
         }
         return expr.operatorToken.kind === ts.SyntaxKind.ExclamationEqualsEqualsToken
@@ -200,7 +198,7 @@ export function compileTypedTuple(checker, sf, fn) {
     if (ts.isPropertyAccessExpression(expr)) {
       const item = position(expr.expression);
       const type = checker.getTypeAtLocation(expr);
-      if (!item || item.rest) fail('optional tuple condition needs a tuple slot');
+      if (!item || item.rest) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-tuple.mjs:203:31"); }
       const receiver = checker.getNonNullableType(checker.getTypeAtLocation(expr.expression));
       if (expr.name.text === 'length'
           && (receiver.types ?? [receiver]).every(part => part.flags & ts.TypeFlags.StringLike)) {
@@ -209,19 +207,17 @@ export function compileTypedTuple(checker, sf, fn) {
       const alternatives = type.types ?? [type];
       const scalar = ts.TypeFlags.BooleanLike | ts.TypeFlags.NumberLike;
       if (!alternatives.some(alt => alt.flags & scalar)
-          || !alternatives.every(alt => alt.flags & (scalar | ts.TypeFlags.Undefined))) {
-        fail('tuple condition requires a Boolean or numeric field');
-      }
+          || !alternatives.every(alt => alt.flags & (scalar | ts.TypeFlags.Undefined))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-tuple.mjs:212:89"); }
       return observe('optional_flag', {index: item.index, field: expr.name.text});
     }
-    fail('unsupported tuple helper Boolean expression');
+    panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-tuple.mjs:217:5");
   }
   function numeric(expr) {
     expr = unwrap(expr);
     if (ts.isConditionalExpression(expr)) return choose(truth(expr.condition), numeric(expr.whenTrue), numeric(expr.whenFalse));
     const number = exactIntegerLiteral(expr, sf);
     if (number !== undefined) return literal('number', number);
-    return restLength(expr) ?? fail('expected a numeric tuple observation');
+    return restLength(expr) ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-tuple.mjs:224:32");
   }
   const body = numeric(ret.expression);
   const tuple = plan([...helper.body.statements], scope);

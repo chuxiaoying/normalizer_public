@@ -190,7 +190,7 @@ pub(super) fn receipts_available(value: &Expr, domain: Option<&Expr>, ctx: &Form
             let proof = proof_boolean_domain(active, &mut budget)
                 .zip(proof_boolean_domain(requirement, &mut budget));
             proof.is_some_and(|(premise, conclusion)| {
-                (premise != *active || conclusion != *requirement)
+                (premise != *active || ({ normalizer_feedback::expect_condition(conclusion != *requirement, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:193:40"); true }))
                     && b::path_implies(&math::normalize(premise), &math::normalize(conclusion))
             })
         })
@@ -355,8 +355,8 @@ fn protected_failure_prefix(
     if let Some((BinOpKind::And, left, right)) = test.as_binop() {
         let (test, rest, selected) = lazy_operands(ShortCircuit::And, left, right, domain, ctx)?;
         let mut prefix = protected_failure_prefix(test, domain, ctx)?;
-        prefix.extend(protected_failure_prefix(rest, Some(&selected), ctx)?);
-        return Some(prefix);
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:358:9", None, None) };
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:359:9", None, None) };
     }
     if let Some((arms, tail)) = test.as_total_case_when() {
         let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true));
@@ -385,7 +385,7 @@ fn protected_failure_prefix(
     }
     let binding_id = math::domains::completion::throw_tag_binding(test)?;
     let normal = ctx.business_normal_completions.get(&binding_id)?;
-    (math::normalize(b::not(test.clone())) == *normal && receipts_available(test, domain, ctx))
+    (({ normalizer_feedback::expect_condition(math::normalize(b::not(test.clone())) == *normal, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:388:6"); true }) && receipts_available(test, domain, ctx))
         .then(|| vec![normal.clone()])
 }
 
@@ -459,7 +459,7 @@ pub(crate) fn format_guarded_boolean(
     let Some((guard, value, _)) = lazy_operands(op, left, right, domain, ctx) else {
         let operation = match op {
             ShortCircuit::And => BinOpKind::And,
-            ShortCircuit::Or => BinOpKind::Or,
+            ShortCircuit::Or => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:462:33", None, None),
         };
         let plan = plan_short_circuit(operation, left, right, domain, ctx)?;
         return Some(super::format_expr_with_ctx(&plan, ctx));
@@ -482,7 +482,7 @@ pub(crate) fn format_guarded_boolean(
     if matches!(op, ShortCircuit::And) {
         if let Some(guard_plan) = planned_guard.as_ref() {
             let flat = flatten_protected_conjunction(guard_plan, value);
-            if math::canonical_order_compare(&flat, &lazy, &ctx.bound_order()).is_lt() {
+            if { normalizer_feedback::expect_condition(math::canonical_order_compare(&flat, &lazy, &ctx.bound_order()).is_lt(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:485:16"); true } {
                 let canonical = canonical_acquired_failure_tail(&flat, domain, ctx);
                 return Some(super::format_expr_with_ctx(
                     canonical.as_ref().unwrap_or(&flat),
@@ -536,9 +536,7 @@ pub(crate) fn format_guarded_boolean(
     // original CASE through the same arm-domain and layout rules.
     let protected = if ready.as_case_when().is_some() {
         &ready
-    } else {
-        &lazy
-    };
+    } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:539:12", None, None) };
     let canonical = canonical_acquired_failure_tail(protected, domain, ctx);
     Some(super::format_expr_with_ctx(
         canonical.as_ref().unwrap_or(protected),

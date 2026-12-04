@@ -165,15 +165,9 @@ pub fn divide_literals(left: &Expr, right: &Expr) -> Result<Expr, &'static str> 
         coefficient(left).ok_or("decimal division needs an acquired exact dividend on each path")?;
     let (divisor, right_scale) =
         coefficient(right).ok_or("decimal division needs an acquired exact divisor on each path")?;
-    if divisor.sign() == Sign::NoSign {
-        return Err("native decimal division by zero needs a non-finite number contract");
-    }
-    if numerator.sign() == Sign::NoSign {
-        return Ok(b::lit_int(0));
-    }
-    if divisor.sign() == Sign::Minus {
-        numerator = -numerator;
-    }
+    if divisor.sign() == Sign::NoSign { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:168:39", None, None) }
+    if numerator.sign() == Sign::NoSign { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:171:41", None, None) }
+    if divisor.sign() == Sign::Minus { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:174:38", None, None) }
     let mut denominator = BigInt::from(divisor.magnitude().clone());
 
     fn count_factors(denominator: &mut BigInt, prime: u32) -> u32 {
@@ -189,20 +183,13 @@ pub fn divide_literals(left: &Expr, right: &Expr) -> Result<Expr, &'static str> 
     let twos = count_factors(&mut denominator, 2);
     let fives = count_factors(&mut denominator, 5);
     // All other factors must cancel against the unscaled dividend.
-    if (&numerator % &denominator).sign() != Sign::NoSign {
-        return Err("exact quotient does not terminate as a decimal");
-    }
+    if (&numerator % &denominator).sign() != Sign::NoSign { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:192:59", None, None) }
     numerator /= denominator;
 
     let scale = twos.max(fives);
     numerator *= BigInt::from(2).pow(scale - twos) * BigInt::from(5).pow(scale - fives);
     let scale = i64::from(scale) + i64::from(left_scale) - i64::from(right_scale);
-    if scale < 0 {
-        let shift = scale.unsigned_abs().try_into()
-            .unwrap_or_else(|_| expansion_limit());
-        check_expansion(shift);
-        return Ok(literal(numerator * BigInt::from(10).pow(shift), 0));
-    }
+    if scale < 0 { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:200:18", None, None) }
     let scale = scale
         .try_into()
         .unwrap_or_else(|_| resource_limit("exact decimal scale exceeds its representation"));
@@ -396,7 +383,7 @@ pub(crate) fn text_literal(expr: &Expr) -> Option<String> {
     let (value, scale) = coefficient(expr)?;
     let digits = value.magnitude().to_string();
     let exponent = i64::try_from(digits.len()).ok()? - i64::from(scale) - 1;
-    if (-6..21).contains(&exponent) {
+    if { normalizer_feedback::expect_condition((-6..21).contains(&exponent), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:399:8"); true } {
         return Some(if scale == 0 {
             value.to_string()
         } else {
@@ -404,9 +391,7 @@ pub(crate) fn text_literal(expr: &Expr) -> Option<String> {
         });
     }
     let mut significand = digits.trim_end_matches('0').to_owned();
-    if significand.len() > 1 {
-        significand.insert(1, '.');
-    }
+    if significand.len() > 1 { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:407:30", None, None) }
     let sign = if value.sign() == Sign::Minus { "-" } else { "" };
-    Some(format!("{sign}{significand}e{exponent:+}"))
+    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:411:5", None, None)
 }

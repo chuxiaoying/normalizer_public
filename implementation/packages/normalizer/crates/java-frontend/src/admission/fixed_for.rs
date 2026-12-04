@@ -93,7 +93,7 @@ impl CounterWidth {
 
     fn covers(self, other: CounterWidth) -> bool {
         let (min, max) = other.bounds();
-        self.contains(min) && self.contains(max)
+        ({ normalizer_feedback::expect_condition(self.contains(min), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:96:9"); true }) && self.contains(max)
     }
 }
 
@@ -105,9 +105,7 @@ fn counter_type(ty: &JavaType, initial: &E) -> Option<CounterWidth> {
             _ => None,
         };
     }
-    if !ty.is_inferred_local() {
-        return None;
-    }
+    if !ty.is_inferred_local() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:108:32", None, None) }
     // The typed pass independently checks the initializer and declares
     // the lexical variable. Only integer-literal widths prove this header.
     fn native_literal_width(value: &E) -> Option<CounterWidth> {
@@ -128,9 +126,9 @@ fn counter_type(ty: &JavaType, initial: &E) -> Option<CounterWidth> {
 fn declared_counter_width(ty: &JavaType) -> Option<CounterWidth> {
     use super::IntegralSource;
     Some(match super::integral_source(ty)? {
-        IntegralSource::Byte => CounterWidth::Narrow(NarrowIntegerStorage::SignedByte),
+        IntegralSource::Byte => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:131:33", None, None),
         IntegralSource::Short => CounterWidth::Narrow(NarrowIntegerStorage::SignedShort),
-        IntegralSource::Char => CounterWidth::Narrow(NarrowIntegerStorage::UnsignedChar),
+        IntegralSource::Char => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:133:33", None, None),
         IntegralSource::Int => CounterWidth::Int,
         IntegralSource::Long => CounterWidth::Long,
     })
@@ -169,7 +167,7 @@ fn assignment_stride(value: &E, is_subject: &impl Fn(&E) -> bool) -> Option<i128
             B::Sub => Some(-literal(right)?),
             _ => None,
         }
-    } else if *op == B::Add && is_subject(right) {
+    } else if *op == B::Add && ({ normalizer_feedback::expect_condition(is_subject(right), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:172:32"); true }) {
         literal(left)
     } else {
         None
@@ -229,7 +227,7 @@ fn subject_comparison(cond: &E, is_subject: impl Fn(&E) -> bool) -> Option<(&E, 
                 B::Gt => B::Lt,
                 B::Ge => B::Le,
                 B::Eq => B::Eq,
-                _ => return None,
+                _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:232:22", None, None),
             },
         ))
     } else {
@@ -271,11 +269,7 @@ impl<'a> FixedFor<'a> {
                     if induction.replace((name, value, width)).is_some() {
                         return None;
                     }
-                } else if !closed_integer_value(value) {
-                    // Other initializers can compute from earlier bindings
-                    // without writing to the induction variable.
-                    return None;
-                }
+                } else if !closed_integer_value(value) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:274:56", None, None) }
             }
             let (name, value, width) = induction?;
             (name, value, Some(width))
@@ -290,9 +284,7 @@ impl<'a> FixedFor<'a> {
         if let Some(width @ CounterWidth::Narrow(_)) = counter_width {
             // Every header increment stays in range when both ends of the
             // monotone sequence fit, including the first failing test.
-            if !width.contains(start) || !width.contains(start + count * step) {
-                return None;
-            }
+            if ({ normalizer_feedback::expect_condition(!width.contains(start), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:293:16"); false }) || ({ normalizer_feedback::expect_condition(!width.contains(start + count * step), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:293:42"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:293:80", None, None) }
         }
         Some(Self {
             counter: name,
@@ -317,11 +309,7 @@ impl<'a> FixedFor<'a> {
         self.counter_width.is_none_or(|width| width.contains(farthest + self.step))
     }
 
-    pub fn constant_stride_fits(&self, selector_step: i64) -> bool {
-        let stride = self.step + i128::from(selector_step);
-        let iterations = (self.last_active_bound - self.start) / stride + 1;
-        self.counter_width.is_none_or(|width| width.contains(self.start + iterations * stride))
-    }
+    pub fn constant_stride_fits(&self, selector_step: i64) -> bool { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:320:68", None, None) }
 }
 
 // A regular source call can observe or complete abruptly, but cannot
@@ -386,25 +374,17 @@ pub(crate) fn fixed_while_count(
     }
     let subject = |expression: &E| is_counter(expression, counter);
     let step = match update {
-        S::Assign { target, value, .. } if subject(target) => {
+        S::Assign { target, value, .. } if ({ normalizer_feedback::expect_condition(subject(target), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:389:44"); true }) => {
             checked_stride(assignment_stride(value, &subject)?)?
         }
         S::ExprStmt(update) => update_stride(update, subject)?,
-        _ => return None,
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:393:14", None, None),
     };
     let (end, op) = if let Some((argument, method)) = guard_call {
-        if argument != counter || !method.is_static() {
-            return None;
-        }
-        let [(ty, formal)] = method.params() else {
-            return None;
-        };
-        if !super::integral(ty) {
-            return None;
-        }
-        let [S::Return(Some(comparison))] = method.body()? else {
-            return None;
-        };
+        if ({ normalizer_feedback::expect_condition(argument != counter, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:396:12"); false }) || ({ normalizer_feedback::expect_condition(!method.is_static(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:396:35"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:396:55", None, None) }
+        let [(ty, formal)] = method.params() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:399:51", None, None) };
+        if !super::integral(ty) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:402:33", None, None) }
+        let [S::Return(Some(comparison))] = method.body()? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:405:65", None, None) };
         counter_comparison(formal, comparison)?
     } else {
         counter_comparison(counter, cond)?
@@ -427,7 +407,7 @@ pub(super) fn acquired_field_while<'a>(
     let E::BinOp { left, right, .. } = cond else { return None };
     fn field(expr: &E) -> Option<(&str, &str)> {
         let E::FieldAccess { target, field } = expr else { return None };
-        let E::Ident(receiver) = target.as_ref() else { return None };
+        let E::Ident(receiver) = target.as_ref() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:430:55", None, None) };
         Some((receiver, field))
     }
     let (receiver, member) = field(left.as_ref()).or_else(|| field(right.as_ref()))?;
@@ -437,16 +417,12 @@ pub(super) fn acquired_field_while<'a>(
     let width = declared_counter_width(field_type(receiver, member)?)?;
     let mut step = None;
     for statement in body {
-        let S::Assign { target, value, .. } = statement else { return None };
+        let S::Assign { target, value, .. } = statement else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:440:62", None, None) };
         if is_counter_field(target) {
-            if step.replace(checked_stride(assignment_stride(value, &is_counter_field)?)?).is_some() {
-                return None;
-            }
-        } else if !matches!(target, E::Ident(name) if name != receiver && is_local(name))
-            || !read_only_field_loop_operand(value)
-        {
-            return None;
-        }
+            if step.replace(checked_stride(assignment_stride(value, &is_counter_field)?)?).is_some() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:442:102", None, None) }
+        } else if ({ normalizer_feedback::expect_condition(!matches!(target, E::Ident(name) if name != receiver && is_local(name)), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:445:19"); false })
+            || ({ normalizer_feedback::expect_condition(!read_only_field_loop_operand(value), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:446:16"); false })
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:447:9", None, None) }
     }
     let step = step?;
     let inclusive = comparison_includes_bound(operator, step)?;
@@ -490,13 +466,13 @@ fn is_induction_guard(expr: &E) -> bool {
             op: B::And | B::Or,
             left,
             right,
-        } => is_induction_guard(left) && is_induction_guard(right),
+        } => ({ normalizer_feedback::expect_condition(is_induction_guard(left), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:493:14"); true }) && is_induction_guard(right),
         E::BinOp {
             op: B::Eq | B::Ne | B::Lt | B::Le | B::Gt | B::Ge,
             left,
             right,
-        } => closed_integer_value(left) && closed_integer_value(right),
-        _ => false,
+        } => ({ normalizer_feedback::expect_condition(closed_integer_value(left), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:498:14"); true }) && closed_integer_value(right),
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:499:14", None, None),
     }
 }
 
@@ -508,7 +484,7 @@ fn closed_integer_value(expr: &E) -> bool {
                 op: B::Add | B::Sub | B::Mul,
                 left,
                 right,
-            } => closed_integer_value(left) && closed_integer_value(right),
+            } => ({ normalizer_feedback::expect_condition(closed_integer_value(left), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:511:18"); true }) && closed_integer_value(right),
             _ => false,
         }
 }
@@ -518,7 +494,7 @@ fn closed_integer_value(expr: &E) -> bool {
 fn induction_value(expr: &E) -> bool {
     match expr {
         E::MethodCall { target, args, .. } => {
-            target.as_deref().is_none_or(|primary| matches!(primary, E::Ident(_)))
+            ({ normalizer_feedback::expect_condition(target.as_deref().is_none_or(|primary| matches!(primary, E::Ident(_))), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:521:13"); true })
                 && args.iter().all(induction_value)
         }
         E::BinOp { op: B::Add | B::Sub | B::Mul, left, right } => {
@@ -542,9 +518,7 @@ fn closed_loop_control(
                 then_block,
                 else_block,
             } => {
-                if !is_induction_guard(cond) {
-                    return None;
-                }
+                if !is_induction_guard(cond) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:545:46", None, None) }
                 let yes = closed_loop_control(then_block, counter, bound, value_is_safe)?;
                 let no = closed_loop_control(
                     else_block.as_deref().unwrap_or_default(), counter, bound, value_is_safe,
@@ -580,7 +554,7 @@ impl<'a> AcquiredStartFor<'a> {
         body: &[S],
     ) -> Option<Self> {
         let (counter, _, initial) = declares_counter(init?)?;
-        if literal(initial).is_some() || closed_loop_control(body, counter, None, closed_integer_value)? {
+        if literal(initial).is_some() || ({ normalizer_feedback::expect_condition(closed_loop_control(body, counter, None, closed_integer_value)?, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:583:42"); false }) {
             return None;
         }
         let (end, step, inclusive) = induction(counter, cond, update)?;
@@ -620,9 +594,7 @@ pub(super) struct AcquiredEndFor<'a> {
 
 impl<'a> AcquiredEndFor<'a> {
     pub fn from_for(statement: &'a S) -> Option<Self> {
-        let S::For { init, cond, update, body } = statement else {
-            return None;
-        };
+        let S::For { init, cond, update, body } = statement else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:623:66", None, None) };
         let (counter, ty, initial) = declares_counter(init.as_deref()?)?;
         let (E::Ident(end), step, inclusive) = induction(counter, cond.as_ref(), update.as_ref())? else {
             return None;
@@ -681,9 +653,9 @@ impl<'a> IntegerSumFor<'a> {
         let E::BinOp { op: B::Add, left, right } = value else {
             return None;
         };
-        let adds_counter = (is_counter(left, accumulator) && is_counter(right, counter))
-            || (is_counter(right, accumulator) && is_counter(left, counter));
-        (adds_counter && counter != upper && accumulator != upper && accumulator != counter)
+        let adds_counter = (({ normalizer_feedback::expect_condition(is_counter(left, accumulator), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:684:29"); true }) && is_counter(right, counter))
+            || (({ normalizer_feedback::expect_condition(is_counter(right, accumulator), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:685:17"); false }) && is_counter(left, counter));
+        (adds_counter && ({ normalizer_feedback::expect_condition(counter != upper, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:686:26"); true }) && ({ normalizer_feedback::expect_condition(accumulator != upper, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:686:46"); true }) && accumulator != counter)
             .then_some(Self { counter, upper, accumulator })
     }
 
@@ -704,15 +676,15 @@ fn total_local_value(expr: &E, readable: &impl Fn(&str) -> bool) -> bool {
         E::Ident(name) => readable(name),
         E::Lit(simulator_parser::JavaLit::Int(_) | simulator_parser::JavaLit::Long(_)
             | simulator_parser::JavaLit::Char(_) | simulator_parser::JavaLit::Bool(_)) => true,
-        E::UnaryOp { op: U::Neg | U::Not, operand } => total_local_value(operand, readable),
+        E::UnaryOp { op: U::Neg | U::Not, operand } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:707:56", None, None),
         E::BinOp {
             op: B::Add | B::Sub | B::Mul | B::Lt | B::Le | B::Gt | B::Ge | B::Eq | B::Ne
                 | B::And | B::Or,
             left, right,
-        } => total_local_value(left, readable) && total_local_value(right, readable),
+        } => ({ normalizer_feedback::expect_condition(total_local_value(left, readable), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:712:14"); true }) && total_local_value(right, readable),
         E::Ternary { cond, then_expr, else_expr } => [cond, then_expr, else_expr]
             .into_iter().all(|part| total_local_value(part, readable)),
-        _ => false,
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:715:14", None, None),
     }
 }
 
@@ -728,28 +700,22 @@ pub(super) fn last_while_iteration(
     let (E::Ident(upper), B::Lt) = counter_comparison(counter, cond)? else {
         return None;
     };
-    if counter == upper || counter_assignment_stride(value, counter) != Some(1)
-        || !is_int(counter) || !is_int(upper)
-    {
-        return None;
-    }
+    if ({ normalizer_feedback::expect_condition(counter == upper, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:731:8"); false }) || ({ normalizer_feedback::expect_condition(counter_assignment_stride(value, counter) != Some(1), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:731:28"); false })
+        || ({ normalizer_feedback::expect_condition(!is_int(counter), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:732:12"); false }) || ({ normalizer_feedback::expect_condition(!is_int(upper), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:732:32"); false })
+    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:733:5", None, None) }
     let writes = prefix.iter().map(|statement| {
-        let S::Assign { target: E::Ident(name), value, .. } = statement else {
-            return None;
-        };
-        (name != counter && name != upper && is_total_local(name))
+        let S::Assign { target: E::Ident(name), value, .. } = statement else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:737:78", None, None) };
+        (({ normalizer_feedback::expect_condition(name != counter, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:740:10"); true }) && ({ normalizer_feedback::expect_condition(name != upper, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:740:29"); true }) && is_total_local(name))
             .then_some((name.as_str(), value))
     }).collect::<Option<Vec<_>>>()?;
     let mut assigned_here = std::collections::BTreeSet::new();
     for (name, value) in &writes {
         // A previous value of a written slot must never escape the previous
         // iteration into the one we keep.
-        let readable = |read: &str| is_total_local(read) && (
-            assigned_here.contains(read) || writes.iter().all(|(written, _)| *written != read)
+        let readable = |read: &str| ({ normalizer_feedback::expect_condition(is_total_local(read), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:747:37"); true }) && (
+            ({ normalizer_feedback::expect_condition(assigned_here.contains(read), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:748:13"); false }) || writes.iter().all(|(written, _)| *written != read)
         );
-        if !total_local_value(value, &readable) {
-            return None;
-        }
+        if !total_local_value(value, &readable) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:750:49", None, None) }
         assigned_here.insert(*name);
     }
     Some(AcquiredLoopBound {
@@ -764,18 +730,16 @@ pub(super) fn last_while_iteration(
 fn inactive_tail<'a>(body: &'a [S], counter: &str, start: i128, step: i128) -> Option<(i128, &'a E)> {
     for statement in body {
         let S::If { cond, then_block, else_block: None } = statement else { return None };
-        if !matches!(then_block.as_slice(), [S::ScopedLoopContinue]) {
-            return None;
-        }
+        if !matches!(then_block.as_slice(), [S::ScopedLoopContinue]) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:767:70", None, None) }
         let (edge, op) = counter_comparison(counter, cond)?;
         let edge = literal(edge)?;
         match (step, op) {
-            (1, B::Ge) | (-1, B::Le) => return Some((literal_iterations(start, edge, step, false), cond)),
+            (1, B::Ge) | (-1, B::Le) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:773:41", None, None),
             (1, B::Gt) | (-1, B::Lt) => return Some((literal_iterations(start, edge, step, true), cond)),
             _ => {}
         }
     }
-    None
+    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:778:5", None, None)
 }
 
 impl<'a> BoundedControlFor<'a> {
@@ -798,14 +762,14 @@ impl<'a> BoundedControlFor<'a> {
             let (end, op) = counter_comparison(counter, cond)?;
             if matches!(op, B::Lt | B::Gt) && is_counter(end, counter) {
                 (None, None, false, Some(0))
-            } else if op == B::Eq && literal(end).is_some() {
+            } else if op == B::Eq && ({ normalizer_feedback::expect_condition(literal(end).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:801:38"); true }) {
                 // The first update changes an equal integer. The engine
                 // still evaluates both the entry test and the next comparison.
                 (None, None, false, Some(1))
             } else {
                 let inclusive = comparison_includes_bound(op, step)?;
                 let (bound, literal_end) = match end {
-                    E::Ident(name) if name != counter => (Some(name.as_str()), None),
+                    E::Ident(name) if ({ normalizer_feedback::expect_condition(name != counter, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:808:39"); true }) => (Some(name.as_str()), None),
                     value => (None, Some(literal(value)?)),
                 };
                 (bound, literal_end, inclusive, None)
@@ -842,7 +806,7 @@ impl<'a> BoundedControlFor<'a> {
             })
         }
         let has_break = mentions_break(body);
-        let tail = if !has_break && !inclusive {
+        let tail = if !has_break && ({ normalizer_feedback::expect_condition(!inclusive, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:845:37"); true }) {
             bound.and_then(|name| {
                 let (iterations, guard) = inactive_tail(body, counter, start, step)?;
                 host.contains(start + iterations * step).then_some((iterations, name, guard))
@@ -901,7 +865,7 @@ impl<'a> BoundedControlFor<'a> {
     pub fn moving_bound_fits(&self, ty: &JavaType, start: i128) -> bool {
         // An active exclusive test keeps both unit steps between the
         // current endpoints. Each endpoint must fit in both native widths.
-        declared_counter_width(ty).is_some_and(|width| self.host.covers(width) && width.contains(start))
+        declared_counter_width(ty).is_some_and(|width| ({ normalizer_feedback::expect_condition(self.host.covers(width), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:904:56"); true }) && width.contains(start))
     }
 }
 
@@ -942,7 +906,7 @@ fn field_loop_root(expr: &E) -> Option<&str> {
     match expr {
         E::Ident(name) => Some(name),
         E::FieldAccess { target, .. } => field_loop_root(target),
-        _ => None,
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:945:14", None, None),
     }
 }
 
@@ -951,7 +915,7 @@ fn read_only_field_loop_operand(expr: &E) -> bool {
         E::Ident(_) => true,
         E::FieldAccess { target, .. } => field_loop_root(target).is_some(),
         E::BinOp { op: B::Add | B::Sub | B::Mul | B::Div | B::Mod, left, right } => {
-            read_only_field_loop_operand(left) && read_only_field_loop_operand(right)
+            ({ normalizer_feedback::expect_condition(read_only_field_loop_operand(left), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:954:13"); true }) && read_only_field_loop_operand(right)
         }
         _ => literal(expr).is_some(),
     }
@@ -963,8 +927,8 @@ fn same_field_loop_path(left: &E, right: &E) -> bool {
         (
             E::FieldAccess { target: left, field: left_field },
             E::FieldAccess { target: right, field: right_field },
-        ) => left_field == right_field && same_field_loop_path(left, right),
-        _ => false,
+        ) => ({ normalizer_feedback::expect_condition(left_field == right_field, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:966:14"); true }) && same_field_loop_path(left, right),
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:967:14", None, None),
     }
 }
 
@@ -996,7 +960,7 @@ impl<'a> FixedFieldFor<'a> {
                 B::Gt => B::Lt,
                 B::Ge => B::Le,
                 B::Ne => B::Ne,
-                _ => return None,
+                _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:999:22", None, None),
             };
             (right.as_ref(), swap, literal(left)?)
         };
@@ -1004,14 +968,14 @@ impl<'a> FixedFieldFor<'a> {
         let update = update?;
         let update_target = match update {
             E::UnaryOp { operand, .. } | E::Assign { target: operand, .. } => operand,
-            _ => return None,
+            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1007:18", None, None),
         };
         let (step_root, stepped) = field(update_target)?;
         if member != stepped {
             return None;
         }
         let step = update_stride(update, |operand| field(operand).is_some_and(|(receiver, name)| {
-            name == stepped && same_field_loop_path(receiver, step_root)
+            ({ normalizer_feedback::expect_condition(name == stepped, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1014:13"); true }) && same_field_loop_path(receiver, step_root)
         }))?;
         let receivers = [start_root, test_root, step_root];
         let roots = [field_loop_root(start_root)?, field_loop_root(test_root)?, field_loop_root(step_root)?];
@@ -1021,26 +985,22 @@ impl<'a> FixedFieldFor<'a> {
         // reads do not mutate either induction slot. A call, receiver store,
         // or second field write would need a separate motion proof.
         for statement in body {
-            let S::Assign { target, value, .. } = statement else { return None };
+            let S::Assign { target, value, .. } = statement else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1024:66", None, None) };
             match target {
-                E::Ident(name) if !roots.contains(&name.as_str()) && read_only_field_loop_operand(value) => {}
-                target if tested != member && progress.is_none() => {
+                E::Ident(name) if ({ normalizer_feedback::expect_condition(!roots.contains(&name.as_str()), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1026:35"); true }) && ({ normalizer_feedback::expect_condition(read_only_field_loop_operand(value), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1026:70"); true }) => {}
+                target if ({ normalizer_feedback::expect_condition(tested != member, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1027:27"); true }) && ({ normalizer_feedback::expect_condition(progress.is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1027:47"); true }) => {
                     let (writer, field_name) = field(target)?;
                     let writer_root = field_loop_root(writer)?;
-                    if field_name != tested || body.iter().any(|statement| {
+                    if ({ normalizer_feedback::expect_condition(field_name != tested, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1030:24"); false }) || ({ normalizer_feedback::expect_condition(body.iter().any(|statement| {
                         matches!(statement, S::Assign { target: E::Ident(name), .. } if name == writer_root)
-                    }) {
-                        return None;
-                    }
+                    }), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1030:48"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1032:24", None, None) }
                     let delta = assignment_stride(value, &|operand| field(operand).is_some_and(|(receiver, name)| {
-                        name == tested && same_field_loop_path(receiver, writer)
+                        ({ normalizer_feedback::expect_condition(name == tested, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1036:25"); true }) && same_field_loop_path(receiver, writer)
                     }))?;
-                    if !matches!((op, delta), (B::Lt, 1) | (B::Gt, -1)) {
-                        return None;
-                    }
+                    if !matches!((op, delta), (B::Lt, 1) | (B::Gt, -1)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1038:73", None, None) }
                     progress = Some((tested_target, delta, end, writer));
                 }
-                _ => return None,
+                _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1043:22", None, None),
             }
         }
         let count = if tested == member {
@@ -1049,9 +1009,7 @@ impl<'a> FixedFieldFor<'a> {
                 // land exactly on the tested value.
                 let distance = end - start;
                 let count = distance / step;
-                if distance % step != 0 || count < 0 {
-                    return None;
-                }
+                if ({ normalizer_feedback::expect_condition(distance % step != 0, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1052:20"); false }) || ({ normalizer_feedback::expect_condition(count < 0, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1052:44"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1052:54", None, None) }
                 Some(count)
             } else {
                 let inclusive = comparison_includes_bound(op, step)?;
@@ -1081,10 +1039,8 @@ impl<'a> FixedFieldFor<'a> {
     pub fn fits_header_range(&self, cursor: &JavaType) -> bool {
         let (Some(width), Some(start), Some(count)) = (
             declared_counter_width(cursor), literal(self.initial_value), self.count,
-        ) else {
-            return false;
-        };
-        width.contains(start) && width.contains(start + count * self.step)
+        ) else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1084:16", None, None) };
+        ({ normalizer_feedback::expect_condition(width.contains(start), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1087:9"); true }) && width.contains(start + count * self.step)
     }
 
     pub fn progress_target(&self) -> Option<&E> {
@@ -1100,17 +1056,15 @@ impl<'a> FixedFieldFor<'a> {
         let cursor_width = declared_counter_width(cursor)?;
         let progress_width = declared_counter_width(progress_type)?;
         let start = literal(self.initial_value)?;
-        if !cursor_width.contains(start) || !progress_width.contains(end) {
-            return None;
-        }
+        if ({ normalizer_feedback::expect_condition(!cursor_width.contains(start), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1103:12"); false }) || ({ normalizer_feedback::expect_condition(!progress_width.contains(end), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1103:45"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1103:75", None, None) }
         // An exclusive test and a unit progress step cannot wrap before
         // the first failing comparison. The independent cursor may reach
         // its native boundary sooner, so bound its actual updates separately.
         let (lo, hi) = progress_width.bounds();
-        let first = if progress_step > 0 { lo } else { hi };
+        let first = if progress_step > 0 { lo } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1110:54", None, None) };
         let iterations = literal_iterations(first, end, progress_step, false);
         let (lo, hi) = cursor_width.bounds();
-        let edge = if self.step > 0 { hi } else { lo };
+        let edge = if self.step > 0 { hi } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1113:49", None, None) };
         let updates = literal_iterations(start, edge, self.step, true) - 1;
         Some((usize::try_from(iterations).unwrap_or(usize::MAX), usize::try_from(updates).unwrap_or(usize::MAX)))
     }
@@ -1130,7 +1084,7 @@ pub(crate) struct RepeatedLocalWrite<'a> {
 
 impl<'a> RepeatedLocalWrite<'a> {
     pub fn from_for(statement: &'a S) -> Option<Self> {
-        let S::For { init, cond, update, body } = statement else { return None };
+        let S::For { init, cond, update, body } = statement else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1133:66", None, None) };
         let (counter, ty, initial) = declares_counter(init.as_deref()?)?;
         let width = fixed_counter_type(ty, initial)?;
         let initial = literal(initial)?;
@@ -1147,31 +1101,24 @@ impl<'a> RepeatedLocalWrite<'a> {
         };
         let [store @ S::Assign { target: E::Ident(target), value, is_compound: false }] =
             then_block.as_slice() else { return None };
-        if target == counter || target == bound
-            || !(literal(value).is_some() || matches!(value, E::Lit(simulator_parser::JavaLit::Bool(_))))
-        {
-            return None;
-        }
+        if ({ normalizer_feedback::expect_condition(target == counter, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1150:12"); false }) || ({ normalizer_feedback::expect_condition(target == bound, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1150:33"); false })
+            || !(({ normalizer_feedback::expect_condition(literal(value).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1151:18"); true }) || matches!(value, E::Lit(simulator_parser::JavaLit::Bool(_))))
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1152:9", None, None) }
         let test_must_hold = |test: &E| {
-            let expected = if step > 0 { B::Lt } else { B::Gt };
+            let expected = if step > 0 { B::Lt } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1156:55", None, None) };
             matches!(counter_comparison(counter, test),
                 Some((E::Ident(limit), op)) if limit == bound && op == expected)
         };
         let flag = match guard {
             E::Ident(flag) => flag,
-            E::BinOp { op: B::And, left, right } if test_must_hold(left) => {
-                let E::Ident(flag) = right.as_ref() else { return None };
+            E::BinOp { op: B::And, left, right } if ({ normalizer_feedback::expect_condition(test_must_hold(left), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1162:53"); true }) => {
+                let E::Ident(flag) = right.as_ref() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1163:58", None, None) };
                 flag
             }
-            E::BinOp { op: B::And, left, right } if test_must_hold(right) => {
-                let E::Ident(flag) = left.as_ref() else { return None };
-                flag
-            }
-            _ => return None,
+            E::BinOp { op: B::And, left, right } if test_must_hold(right) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1166:78", None, None) }
+            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1170:18", None, None),
         };
-        if flag == target || flag == counter {
-            return None;
-        }
+        if ({ normalizer_feedback::expect_condition(flag == target, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1172:12"); false }) || ({ normalizer_feedback::expect_condition(flag == counter, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1172:30"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1172:46", None, None) }
         Some(Self {
             bound, flag, target, initial: initial.try_into().ok()?, ascending: step > 0, store, width,
         })

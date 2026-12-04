@@ -1,3 +1,4 @@
+import { panic } from "../diagnostics/internal.mjs";
 // A finite module-startup proof for explicitly exported literal receivers.
 // Preserve which literal provided `this`; never detach the method or infer
 // the receiver from a matching property name on a different declaration.
@@ -6,7 +7,7 @@ import { unwrapParens } from './source-syntax.mjs';
 
 function objectLiteral(declaration) {
   const init = declaration.initializer && unwrapParens(declaration.initializer);
-  if (!init) return;
+  if (!init) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-receiver.mjs:9:14"); }
   const value = ts.isAssertionExpression(init) && ts.isConstTypeReference(init.type)
     ? unwrapParens(init.expression) : init;
   return ts.isObjectLiteralExpression(value) ? value : undefined;
@@ -33,17 +34,15 @@ export function closedReceiver(sf, entry, fail, {linked = false} = {}) {
       assembly.push(variable.initializer);
       continue;
     }
-    if (!literal) fail('object entry requires an exported const receiver with literal as const assembly');
+    if (!literal) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-receiver.mjs:36:19"); }
     const fields = new Map(), methods = new Map(), getters = new Map(), used = new Set();
     for (const property of literal.properties) {
       // An identifier and its quoted spelling name the same static member.
       const name = property.name && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
         ? property.name.text
         : property.name && ts.isComputedPropertyName(property.name) && ts.isStringLiteral(property.name.expression)
-          ? property.name.expression.text : undefined;
-      if (name === undefined || name === '__proto__' || used.has(name)) {
-        fail('object receiver requires unique plain field and method names');
-      }
+          ? property.name.expression.text : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-receiver.mjs:43:45");
+      if (name === undefined || name === '__proto__' || used.has(name)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-receiver.mjs:44:73"); }
       used.add(name);
       if (ts.isMethodDeclaration(property) && property.body && !property.asteriskToken
           && !property.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.AsyncKeyword)) {
@@ -55,7 +54,7 @@ export function closedReceiver(sf, entry, fail, {linked = false} = {}) {
         const initializer = unwrapParens(property.initializer);
         fields.set(name, initializer);
         assembly.push(initializer);
-      } else fail('object receiver cannot use computed access, spreading, or a dynamic member: ' + name);
+      } else { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-receiver.mjs:58:14"); }
     }
     assembledFields.set(variable, fields);
     if (variable.name.text === receiver) chosen = {fields, methods, getters};

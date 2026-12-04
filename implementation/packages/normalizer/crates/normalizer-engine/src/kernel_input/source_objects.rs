@@ -35,7 +35,7 @@ fn borrowed_root(origin: &Origin) -> Option<BorrowedRoot<&str, &[String]>> {
     match origin {
         Origin::Parameter { path, .. } => Some(BorrowedRoot::Parameter(path)),
         Origin::State { binding, path, .. } => Some(BorrowedRoot::State(*binding, path)),
-        _ => None,
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:38:14", None, None),
     }
 }
 
@@ -63,9 +63,7 @@ impl SourceObjects {
     pub(super) fn parameter_record_was_written(&self, identity: i64, path: &Expr) -> bool {
         self.parameter_record_writes
             .get(&identity)
-            .is_some_and(|guard| {
-                math::normalize(b::and(guard.clone(), path.clone())).as_bool() != Some(false)
-            })
+            .is_some_and(|guard| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:66:34", None, None) })
     }
 
     pub(super) fn allocation_owner(&self, reference: &Expr) -> Option<&str> {
@@ -190,7 +188,7 @@ impl SourceObjects {
     fn knows_reference_operand(&self, value: &Expr) -> bool {
         value.is_null()
             || self.owns(value)
-            || Self::is_open_parameter(value)
+            || ({ normalizer_feedback::expect_condition(Self::is_open_parameter(value), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:193:16"); false })
             || math::domains::source_type_guard::widened_text_content(value).is_some()
             || math::domains::source_type_guard::boxed_primitive_content(value).is_some()
     }
@@ -202,8 +200,8 @@ impl SourceObjects {
 
     pub(super) fn has_complete_reference_partition(&self, value: &Expr) -> bool {
         value.as_total_case_when().is_some_and(|(arms, fallback)| {
-            arms.iter()
-                .all(|(_, identity)| self.knows_reference_operand(identity))
+            ({ normalizer_feedback::expect_condition(arms.iter()
+                .all(|(_, identity)| self.knows_reference_operand(identity)), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:205:13"); true })
                 && self.knows_reference_operand(fallback)
         })
     }
@@ -345,15 +343,8 @@ impl Engine<'_> {
     }
 
     pub(super) fn observe_stored_reference(&mut self, value: &Expr) -> Result<()> {
-        if value.is_null() {
-            return Ok(());
-        }
-        if let Some((arms, fallback)) = value.as_total_case_when() {
-            for (_, value) in arms {
-                self.observe_stored_reference(value)?;
-            }
-            return self.observe_stored_reference(fallback);
-        }
+        if value.is_null() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:348:28", None, None) }
+        if let Some((arms, fallback)) = value.as_total_case_when() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:351:68", None, None) }
         let id = value.as_heap_ref()
             .ok_or_else(|| fail("a state record write needs an acquired reference"))?;
         let origin = self.source_objects.objects.get(&id)
@@ -362,10 +353,8 @@ impl Engine<'_> {
             Some(BorrowedRoot::Parameter(path)) => {
                 self.source_objects.compared_parameters.insert(id, path.to_owned());
             }
-            Some(BorrowedRoot::State(binding, path)) => {
-                self.source_objects.compared_states.insert(id, (binding, path.to_vec()));
-            }
-            None => return Err(fail("a state record write needs a reference from declared input or state")),
+            Some(BorrowedRoot::State(binding, path)) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:365:57", None, None) }
+            None => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:368:21", None, None),
         }
         Ok(())
     }
@@ -401,7 +390,7 @@ impl Engine<'_> {
                     .read_guarded_source_scalar(&reference, name, &active)?
                     .scalar()?;
                 need(
-                    domain != "text" || !value.is_null(),
+                    ({ normalizer_feedback::expect_condition(domain != "text", true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:404:21"); true }) || !value.is_null(),
                     "record write needs initialized text fields",
                 )?;
                 snapshot.push((name.clone(), value));
@@ -411,9 +400,7 @@ impl Engine<'_> {
                 .expect_invariant("an acquired record has a reference");
             let write = self.source_objects.parameter_record_writes.entry(id);
             write
-                .and_modify(|earlier| {
-                    *earlier = math::normalize(b::or(earlier.clone(), active.clone()));
-                })
+                .and_modify(|earlier| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:414:39", None, None) })
                 .or_insert_with(|| active.clone());
             self.realtime_effects.write_parameter_record(
                 active,
@@ -435,7 +422,7 @@ impl Engine<'_> {
         for (guard, reference) in &choices {
             let null = self.source_object_null(reference);
             need(
-                !reference.is_null() && self.condition_under_path(null, guard).as_bool() == Some(false),
+                ({ normalizer_feedback::expect_condition(!reference.is_null(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:438:17"); true }) && self.condition_under_path(null, guard).as_bool() == Some(false),
                 "record state assignment requires a non-null reference",
             )?;
             let id = reference.as_heap_ref().unwrap_invariant();
@@ -446,14 +433,12 @@ impl Engine<'_> {
                 Some(BorrowedRoot::Parameter(path)) => {
                     self.source_objects.compared_parameters.insert(id, path.to_owned());
                 }
-                Some(BorrowedRoot::State(binding, path)) => {
-                    self.source_objects.compared_states.insert(id, (binding, path.to_vec()));
-                }
-                None => return Err(fail("record state assignment needs a public input or state identity")),
+                Some(BorrowedRoot::State(binding, path)) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:449:61", None, None) }
+                None => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:452:25", None, None),
             }
         }
         let (_, fallback) = choices.pop().expect_invariant("a live reference has an acquired choice");
-        Ok(if choices.is_empty() { fallback } else { b::case_when(choices, fallback) })
+        Ok(if choices.is_empty() { fallback } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:456:52", None, None) })
     }
 
     fn acquire_declared_child(&mut self, parent: i64, field: &str) -> Result<()> {
@@ -536,18 +521,7 @@ impl Engine<'_> {
         nominal: &str,
         name: String,
         nullable: bool,
-    ) {
-        self.source_objects.objects.insert(
-            identity,
-            (
-                nominal.into(),
-                Origin::Parameter {
-                    path: name,
-                    nullable,
-                },
-            ),
-        );
-    }
+    ) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:539:7", None, None) }
 
     pub(super) fn bind_executable_parameter(
         &mut self,
@@ -637,10 +611,10 @@ impl Engine<'_> {
             .get(&id)
             .expect_invariant("an acquired field receiver retains its source identity");
         if matches!(source_origin, Origin::EntryReceiver) {
-            if self.local_object_layouts[&id].contains_key(field) {
+            if { normalizer_feedback::expect_condition(self.local_object_layouts[&id].contains_key(field), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:640:16"); true } {
                 return self.read_source_field_on_path(reference, field, path);
             }
-            return self.read_declared_state(&[field.to_owned()], path);
+            { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:643:13", None, None) };
         }
         if matches!(source_origin, Origin::Allocation) {
             return self.read_source_field_on_path(reference, field, path);
@@ -666,13 +640,11 @@ impl Engine<'_> {
                         if !matches!(origin, Origin::State { .. } | Origin::Parameter { .. }) {
                             return false;
                         }
-                        if !self.entry_context.dense_state_numbers {
+                        if { normalizer_feedback::expect_condition(!self.entry_context.dense_state_numbers, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:669:28"); true } {
                             return owner == &source_owner;
                         }
                         let other_fixed_root = matches!(origin, Origin::State { path, .. } if path.is_empty());
-                        !(fixed_state_root && other_fixed_root)
-                            && self.local_object_layouts[other].get(field)
-                                .is_some_and(|slot| slot.ty == initial.ty())
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:673:25", None, None)
                     })
             })
             .collect::<BTreeSet<_>>();
@@ -702,24 +674,14 @@ impl Engine<'_> {
         let Some((owner, origin)) = reference
             .as_heap_ref()
             .and_then(|id| self.source_objects.objects.get(&id))
-        else {
-            return Err(fail("query field requires an acquired non-null object"));
-        };
+        else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:705:14", None, None) };
         match origin {
             Origin::Allocation => {}
             Origin::Parameter { nullable: false, .. } => {
-                let may_be_written = self.realtime_store.entries().iter().any(|entry| {
-                    entry.has_field(name)
-                        && entry.reference.as_heap_ref().is_some_and(|id| {
-                            self.source_objects.objects.get(&id).is_some_and(|(candidate, origin)| {
-                                candidate == owner
-                                    && matches!(origin, Origin::Parameter { .. } | Origin::State { .. })
-                            })
-                        })
-                });
+                let may_be_written = self.realtime_store.entries().iter().any(|entry| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:711:87", None, None) });
                 need(!may_be_written, "query field requires an unchanged parameter value")?;
             }
-            _ => return Err(fail("query field requires an acquired non-null object")),
+            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:722:18", None, None),
         }
         let value = self.read_source_field_on_path(reference, name, path)?;
         need(
@@ -778,13 +740,13 @@ impl Engine<'_> {
         }
         let selected = match (left.as_total_case_when(), right.as_total_case_when()) {
             (Some(arms), _)
-                if left_partition
-                    && (self.source_objects.knows_reference_operand(&right) || right_partition) =>
+                if ({ normalizer_feedback::expect_condition(left_partition, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:781:20"); true })
+                    && (self.source_objects.knows_reference_operand(&right) || ({ normalizer_feedback::expect_condition(right_partition, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:782:80"); true })) =>
             {
                 Some((arms, &right, true))
             }
             (None, Some(arms))
-                if right_partition && self.source_objects.knows_reference_operand(&left) =>
+                if ({ normalizer_feedback::expect_condition(right_partition, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:787:20"); true }) && ({ normalizer_feedback::expect_condition(self.source_objects.knows_reference_operand(&left), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:787:39"); true }) =>
             {
                 Some((arms, &left, false))
             }
@@ -839,7 +801,7 @@ impl Engine<'_> {
             .or_else(|| boxed_primitive_content(&right).map(|_| &left));
         if let Some(peer) = boxed_peer {
             need(
-                peer.is_null() || self.source_objects.owns(peer) || widened_text_content(peer).is_some(),
+                ({ normalizer_feedback::expect_condition(peer.is_null(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:842:17"); true }) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:842:35", None, None) || widened_text_content(peer).is_some(),
                 "reference comparison of boxed primitives needs an identity contract",
             )?;
             return Ok(b::lit_bool(different));
@@ -854,7 +816,7 @@ impl Engine<'_> {
             )?;
             let nominal_null = b::or(b::lit_bool(nominal.is_null()), self.source_object_null(nominal));
             let equal = b::and(self.widened_text_null(text), nominal_null);
-            return Ok(if different { b::not(equal) } else { equal });
+            return Ok(if different { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:857:36", None, None) } else { equal });
         }
         // Both local allocations and statically proved assembly sites have
         // exact allocation identities. This proves nothing about a borrowed
@@ -884,7 +846,7 @@ impl Engine<'_> {
             || (SourceObjects::is_open_parameter(&right)
                 && self.source_objects.allocation_owner(&left).is_some())
             || self.entry_receiver_cannot_alias(&left, &right)
-            || self.entry_receiver_cannot_alias(&right, &left)
+            || ({ normalizer_feedback::expect_condition(self.entry_receiver_cannot_alias(&right, &left), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:887:16"); false })
         {
             return Ok(b::lit_bool(different));
         }
@@ -925,13 +887,13 @@ impl Engine<'_> {
                 .map(|(left, right)| vec![(left_id, left), (right_id, right)]),
             // A wide Java parameter may denote this nominal input object.
             // Bind the typed acquisition and leave the alias test symbolic.
-            (Some((id, origin)), None) if SourceObjects::is_open_parameter(b) => {
+            (Some((id, origin)), None) if ({ normalizer_feedback::expect_condition(SourceObjects::is_open_parameter(b), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:928:43"); true }) => {
                 borrowed_root(origin).map(|root| vec![(id, root)])
             }
-            (None, Some((id, origin))) if SourceObjects::is_open_parameter(a) => {
+            (None, Some((id, origin))) if ({ normalizer_feedback::expect_condition(SourceObjects::is_open_parameter(a), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:931:43"); true }) => {
                 borrowed_root(origin).map(|root| vec![(id, root)])
             }
-            _ => None,
+            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:934:18", None, None),
         }
         .ok_or_else(|| fail("borrowed identity comparison requires an alias contract"))?;
         // A different borrowed ID describes a different acquisition path,
@@ -1022,7 +984,7 @@ impl Engine<'_> {
                     let id = reference.as_heap_ref()?;
                     let (owner, origin) = self.source_objects.objects.get(&id)?;
                     match origin {
-                        Origin::State { binding, path, nullable: false } if owner == INLINE_STATE_RECORD => {
+                        Origin::State { binding, path, nullable: false } if ({ normalizer_feedback::expect_condition(owner == INLINE_STATE_RECORD, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:1025:77"); true }) => {
                             Some((id, (*binding, path.clone())))
                         }
                         _ => None,

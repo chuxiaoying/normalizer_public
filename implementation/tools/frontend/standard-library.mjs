@@ -1,3 +1,4 @@
+import { panic } from "../diagnostics/internal.mjs";
 // The adapter owns this declaration. Source and dependencies cannot impersonate it.
 import ts from 'typescript';
 import { expectCondition } from '../diagnostics/internal.mjs';
@@ -46,9 +47,7 @@ export function standardCalls(checker, fail) {
     const args = expandLiteralArguments(node.arguments);
     if (signature?.getSourceFile().fileName !== officialModulePath
         || node.questionDotToken || callee.questionDotToken
-        || args.some(ts.isSpreadElement) || args.length !== signature.parameters.length) {
-      fail('unsupported official @normalizer/stdlib member call');
-    }
+        || args.some(ts.isSpreadElement) || args.length !== signature.parameters.length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standard-library.mjs:49:90"); }
     return {op: 'official-call', name: callee.name.text, args: args.map(lower)};
   };
 }

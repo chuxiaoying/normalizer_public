@@ -617,20 +617,7 @@ impl<'a> Engine<'a> {
         Ok(r::relation_sum(rows.input, value.scalar()?))
     }
 
-    pub(super) fn local_integer_matrix_length(&self, reference: &Expr) -> Result<Expr> {
-        if let Some(identity) = reference.as_heap_ref() {
-            let rows = self.local_array_elements.get(&identity)
-                .ok_or_else(|| fail("unknown local integer matrix reference"))?;
-            return Ok(b::lit_integer(math::Integer::from(rows.len())));
-        }
-        let (arms, otherwise) = reference.as_total_case_when()
-            .ok_or_else(|| fail("matrix length needs an acquired matrix"))?;
-        let arms = arms
-            .iter()
-            .map(|(guard, row)| Ok((guard.clone(), self.local_integer_matrix_length(row)?)))
-            .collect::<Result<Vec<_>>>()?;
-        Ok(b::case_when(arms, self.local_integer_matrix_length(otherwise)?))
-    }
+    pub(super) fn local_integer_matrix_length(&self, reference: &Expr) -> Result<Expr> { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:620:88", None, None) }
 
     // Each slot holds the already evaluated row reference. Even two slots
     // containing the same reference each contribute a group to the sum.
@@ -643,57 +630,21 @@ impl<'a> Engine<'a> {
         locals: &Env,
         path: &Expr,
     ) -> Result<Value> {
-        let Some(identity) = reference.as_heap_ref() else {
-            let (arms, fallback) = reference.as_total_case_when()
-                .ok_or_else(|| fail("nested sum needs an acquired integer matrix"))?;
-            let Some(((test, yes), rest)) = arms.split_first() else {
-                return self.sum_local_integer_matrix(fallback, alias, clauses, value, locals, path);
-            };
-            let no = if rest.is_empty() {
-                fallback.clone()
-            } else {
-                b::case_when(rest.to_vec(), fallback.clone())
-            };
-            return self.with_row_choice(test, path, &mut |engine, taken, active| {
-                let selected = if taken { yes } else { &no };
-                engine.sum_local_integer_matrix(selected, alias, clauses, value, locals, active)
-            });
-        };
+        let Some(identity) = reference.as_heap_ref() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:646:59", None, None) };
         let rows = self.local_array_elements.get(&identity)
             .ok_or_else(|| fail("unknown local integer matrix reference"))?.clone();
-        let whole_row = clauses.is_empty()
+        let whole_row = ({ normalizer_feedback::expect_condition(clauses.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:664:25"); true })
             && matches!(value, Scalar::Path(parts) if parts.as_slice() == [alias]);
         let mut total = b::lit_int(0);
         for row in rows {
             let active = self.normal_path(path.clone());
-            if active.as_bool() == Some(false) {
-                break;
-            }
+            if active.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:669:48", None, None) }
             self.budget();
-            if matches!(&row, Value::Term(Ty::Ref, null) if null.is_null()) {
-                self.source_nonnull_array_path(active, b::lit_bool(true));
-                break;
-            }
+            if matches!(&row, Value::Term(Ty::Ref, null) if null.is_null()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:673:77", None, None) }
             let sum = if whole_row {
                 self.sum_acquired_integer_array(row, b::lit_int(0), 0, active)?
                     .scalar()?
-            } else {
-                let Value::Sequence { name, item: Ty::Integer, null } = row else {
-                    return Err(fail("filtered nested sum needs an acquired integer sequence"));
-                };
-                let live = self.source_nonnull_array_path(active, null);
-                if live.as_bool() == Some(false) {
-                    break;
-                }
-                need(
-                    !self.source_array_may_have_writes(&name, &live),
-                    "filtered nested sum needs the current sequence after row writes",
-                )?;
-                self.nested_row_sum(
-                    RelationExpr::base(name, "value"), b::acquired_integer_row("value"),
-                    alias, clauses, value, locals, &live,
-                )?
-            };
+            } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:680:20", None, None) };
             total = b::add(total, sum);
         }
         Ok(Value::Term(Ty::Integer, self.normalize_execution_value(total)))
@@ -887,8 +838,8 @@ impl<'a> Engine<'a> {
             let ((condition, yes), rest) = arms.split_first()?;
             // Only an available, two-valued guard can select the query
             // branch before any of its operands are read.
-            (!condition.may_observe_sql_unknown()
-                && !self.scalar_needs_acquisition_guard(condition, path)
+            (({ normalizer_feedback::expect_condition(!condition.may_observe_sql_unknown(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:890:14"); true })
+                && ({ normalizer_feedback::expect_condition(!self.scalar_needs_acquisition_guard(condition, path), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:891:20"); true })
                 && self.scalar_needs_acquisition_guard(value, path))
             .then_some((name, ty, condition, yes, rest, fallback))
         });
@@ -897,9 +848,7 @@ impl<'a> Engine<'a> {
         };
         let no = if rest.is_empty() {
             fallback.clone()
-        } else {
-            b::case_when(rest.to_vec(), fallback.clone())
-        };
+        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:900:16", None, None) };
         self.with_row_choice(condition, path, &mut |engine, taken, active| {
             let mut local = env.clone();
             let value = if taken { yes } else { &no };
@@ -930,23 +879,17 @@ impl<'a> Engine<'a> {
         input: &Expr,
         field: &str,
     ) -> Result<(r::ProjectedColumn, &'static str)> {
-        let Ty::Record(fields) = item else {
-            return Err(fail("projected union requires a record sequence"));
-        };
+        let Ty::Record(fields) = item else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:933:44", None, None) };
         let name = math::domains::composite::input_name(input)
             .ok_or_else(|| fail("projected union requires an acquired entry record sequence"))?;
         let alias = "row";
         let path = format!("{alias}.{field}");
         let (value, domain) = match fields.get(field) {
-            Some(Ty::Integer) => (b::acquired_integer_row(path), "number"),
+            Some(Ty::Integer) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:941:34", None, None),
             Some(Ty::Decimal) => (b::acquired_decimal_row(path), "number"),
-            Some(Ty::Text) => (b::acquired_text_row(path, false), "text"),
-            Some(Ty::Bool) => (b::row_value(path), "bool"),
-            _ => {
-                return Err(fail(format!(
-                    "projected union requires a declared scalar field: {name}.{field}"
-                )));
-            }
+            Some(Ty::Text) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:943:31", None, None),
+            Some(Ty::Bool) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:944:31", None, None),
+            _ => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:945:18", None, None) }
         };
         need(
             self.entry_context.has_record_array_field(name, field, domain),
@@ -976,9 +919,7 @@ impl<'a> Engine<'a> {
                 if let Some(Value::Term(Ty::Vector(item), value)) = acquired {
                     return self.projected_record_input(item, value, field);
                 }
-                let Some(Value::Rows(AcquiredRows::Bound(rows))) = acquired else {
-                    return Err(fail("projected union needs a declared table row source"));
-                };
+                let Some(Value::Rows(AcquiredRows::Bound(rows))) = acquired else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:979:82", None, None) };
                 let mut input = &rows.input;
                 let mut filters = Vec::new();
                 while let RelationExpr::Select {
@@ -1000,12 +941,12 @@ impl<'a> Engine<'a> {
                 let domain = super::business_sql::column_type(ty, false)
                     .ok_or_else(|| fail("projected union requires a business scalar projection"))?;
                 let requires_presence = expression.may_observe_sql_unknown()
-                    || expression.text_row_nullable() == Some(true)
+                    || ({ normalizer_feedback::expect_condition(expression.text_row_nullable() == Some(true), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1003:24"); false })
                     || expression.as_sym_var().is_some_and(|input| input.primitive_type() == "text?");
                 let present = !requires_presence
                     || filters.iter().any(|filter| filter_proves_nonnull(filter, expression));
                 need(
-                    present && !expression.is_null(),
+                    ({ normalizer_feedback::expect_condition(present, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1008:21"); true }) && !expression.is_null(),
                     "projected union requires a nonnull scalar projection",
                 )?;
                 Ok((
@@ -1139,9 +1080,7 @@ impl<'a> Engine<'a> {
                     name,
                     ..
                 }) = env.get(&query.source)
-                else {
-                    return Err(fail("scalar first needs a bound numeric array"));
-                };
+                else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1142:22", None, None) };
                 let relation = RelationExpr::base(name, "value");
                 let default = fallback()?;
                 let length = r::relation_count(relation.clone());
@@ -1177,7 +1116,7 @@ impl<'a> Engine<'a> {
                     "outer where requires bool", guard,
                 )?;
                 let summed = match env.get(&query.source) {
-                    Some(Value::Sequence { item: Ty::Seq(element), name, .. }) if **element == Ty::Integer => {
+                    Some(Value::Sequence { item: Ty::Seq(element), name, .. }) if ({ normalizer_feedback::expect_condition(**element == Ty::Integer, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1180:83"); true }) => {
                         let fresh = |prefix: &str| {
                             let mut name = prefix.to_owned();
                             while env.contains_key(&name) || self.source_relations.tables.contains_key(&name) {
@@ -1187,9 +1126,7 @@ impl<'a> Engine<'a> {
                         };
                         let group = fresh("grp");
                         let item = fresh("value");
-                        let outer = filters.into_iter().fold(RelationExpr::base(name, &group), |rows, predicate| {
-                            RelationExpr::select(predicate, rows)
-                        });
+                        let outer = filters.into_iter().fold(RelationExpr::base(name, &group), |rows, predicate| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1190:114", None, None) });
                         let inner = self.nested_row_sum(
                             RelationExpr::vector(b::row_value(&group), &item), b::row_value(&item),
                             alias, clauses, value, &locals, guard,
@@ -1202,17 +1139,13 @@ impl<'a> Engine<'a> {
                         let included = filters.into_iter().reduce(b::and).unwrap_or_else(|| b::lit_bool(true));
                         let included = self.condition_under_path(included, guard);
                         let active = self.normal_path(b::and(guard.clone(), included.clone()));
-                        if active.as_bool() == Some(false) {
-                            b::lit_int(0)
-                        } else {
+                        if active.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1205:60", None, None) } else {
                             let sum = self
                                 .sum_local_integer_matrix(reference, alias, clauses, value, &locals, &active)?
                                 .scalar()?;
                             if included.as_bool() == Some(true) {
                                 sum
-                            } else {
-                                b::case_when(vec![(included, sum)], b::lit_int(0))
-                            }
+                            } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1213:36", None, None) }
                         }
                     }
                     _ => return Err(fail("nested sum requires an acquired two-dimensional integer array")),
@@ -1439,9 +1372,7 @@ impl<'a> Engine<'a> {
                 }
                 let fields = match item.as_ref() {
                     kind @ (Ty::Integer | Ty::Decimal) => {
-                        let element = if *kind == Ty::Integer {
-                            b::acquired_integer_row(&alias)
-                        } else {
+                        let element = if *kind == Ty::Integer { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1442:63", None, None) } else {
                             b::acquired_decimal_row(&alias)
                         };
                         BTreeMap::from([(String::new(), Value::Term(kind.clone(), element))])
@@ -1656,7 +1587,7 @@ impl<'a> Engine<'a> {
                 let text_nullable = projection.text_value_nullable();
                 let text_projection = ty == Ty::Text && text_nullable.is_some();
                 need(
-                    (matches!(ty, Ty::Integer | Ty::Decimal | Ty::Bool) || text_projection)
+                    (matches!(ty, Ty::Integer | Ty::Decimal | Ty::Bool) || ({ normalizer_feedback::expect_condition(text_projection, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1659:76"); true }))
                         && fallback.ty() == ty,
                     "ordered scalar first requires matching scalar projection and fallback",
                 )?;
@@ -1863,7 +1794,7 @@ impl<'a> Engine<'a> {
                     true,
                 ),
             );
-            if active.as_bool() != Some(false) {
+            if { normalizer_feedback::expect_condition(active.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1866:16"); true } {
                 values.push((guard.clone(), self.observe_selected_row(value, active, observe)?));
             }
             remaining = self.normalize_execution_value(
@@ -1874,9 +1805,7 @@ impl<'a> Engine<'a> {
                 ),
             );
         }
-        let fallback = if remaining.as_bool() == Some(false) {
-            values.pop().map_or_else(b::lit_null, |(_, value)| value)
-        } else {
+        let fallback = if remaining.as_bool() == Some(false) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1877:62", None, None) } else {
             self.observe_selected_row(fallback, remaining, observe)?
         };
         Ok(math::normalize(b::case_when(values, fallback)))
@@ -1902,9 +1831,7 @@ impl<'a> Engine<'a> {
         let Some(row) = reference
             .as_heap_ref()
             .and_then(|id| self.source_relations.first_rows.get(&id))
-        else {
-            return Ok(None);
-        };
+        else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1905:14", None, None) };
         let exists = r::relation_exists(row.input.clone());
         if row.index.is_none() {
             need(b::path_implies(path, &exists), "selected row may be absent")?;
@@ -1978,7 +1905,7 @@ pub(super) fn correlated_array_relation(relation: &RelationExpr) -> Option<(&str
     }
     match base {
         RelationExpr::Vector { value, alias } => Some((value.as_row_value()?, alias)),
-        _ => None, // A nested SUM can read an independent table or input array.
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1981:14", None, None), // A nested SUM can read an independent table or input array.
     }
 }
 

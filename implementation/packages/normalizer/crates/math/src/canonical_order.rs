@@ -98,7 +98,7 @@ impl CanonicalKey {
             Some("bool" | "boolean") => OperandKind::Boolean,
             Some("reference" | "opaque_reference") => OperandKind::Reference,
             Some("null") => OperandKind::Null,
-            None if self.operation == Operation::Not => OperandKind::Boolean,
+            None if ({ normalizer_feedback::expect_condition(self.operation == Operation::Not, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:101:21"); false }) => OperandKind::Boolean,
             None if self.class == Class::Construct && self.operation == named("case") => {
                 // Infer only the common type of CASE results, never from a
                 // guard or from a path proof. Individual slots already have keys.
@@ -665,11 +665,11 @@ impl Keys<'_> {
                     );
                 }
                 let class = if crate::domains::composite::vector_length_input(expression).is_some()
-                    || crate::domains::composite::vector_index_operands(expression).is_some()
+                    || ({ normalizer_feedback::expect_condition(crate::domains::composite::vector_index_operands(expression).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:668:24"); false })
                 {
                     Class::Read
                 } else if crate::domains::composite::ordered_text_map_entries(expression).is_some()
-                    || crate::domains::composite::vector_concat_operands(expression).is_some()
+                    || ({ normalizer_feedback::expect_condition(crate::domains::composite::vector_concat_operands(expression).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:672:24"); false })
                 {
                     Class::Construct
                 } else {
@@ -1143,12 +1143,12 @@ pub fn order_let_arithmetic(
     let (op @ (BinOpKind::Add | BinOpKind::Mul), ..) = expression.as_binop()? else {
         return None;
     };
-    if bindings.is_empty() || !crate::normalize::exact_acquired_arithmetic(expression, ctx) {
+    if bindings.is_empty() || ({ normalizer_feedback::expect_condition(!crate::normalize::exact_acquired_arithmetic(expression, ctx), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:1146:31"); false }) {
         return None;
     }
     fn collect<'a>(value: &'a Expr, op: BinOpKind, bindings: &[Expr], terms: &mut Vec<&'a Expr>) {
         match value.as_binop() {
-            Some((inner, left, right)) if inner == op && !bindings.contains(value) => {
+            Some((inner, left, right)) if inner == op && ({ normalizer_feedback::expect_condition(!bindings.contains(value), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:1151:58"); true }) => {
                 collect(left, op, bindings, terms);
                 collect(right, op, bindings, terms);
             }

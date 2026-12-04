@@ -44,14 +44,12 @@ pub fn integer_extremum(left: Expr, right: Expr, minimum: bool) -> Expr {
         let Some(([(guard, selected)], fallback)) = value.as_total_case_when() else {
             continue;
         };
-        if bound != selected && bound != fallback {
-            continue;
-        }
+        if ({ normalizer_feedback::expect_condition(bound != selected, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:47:12"); true }) && ({ normalizer_feedback::expect_condition(bound != fallback, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:47:33"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:47:51", None, None) }
         if let Some(op) = selection_comparison(guard, selected, fallback) {
             // Selecting the same bound twice preserves the inner extremum.
             // Selecting in the other direction yields the shared bound.
             let nested_is_minimum = matches!(op, Le | Lt);
-            return if minimum == nested_is_minimum { value } else { bound }.clone();
+            return if minimum == nested_is_minimum { value } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:54:67", None, None) }.clone();
         }
     }
     let compare = if minimum { b::lt } else { b::gt };

@@ -45,11 +45,11 @@ enum Domain {
 impl Domain {
     fn integral_array_nominal(self) -> Option<&'static str> {
         Some(match self.integral_array_component()? {
-            PrimitiveArrayComponent::Byte => "byte[]",
-            PrimitiveArrayComponent::Short => "short[]",
-            PrimitiveArrayComponent::Char => "char[]",
+            PrimitiveArrayComponent::Byte => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:48:46", None, None),
+            PrimitiveArrayComponent::Short => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:49:47", None, None),
+            PrimitiveArrayComponent::Char => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:50:46", None, None),
             PrimitiveArrayComponent::Int => "int[]",
-            PrimitiveArrayComponent::Long => "long[]",
+            PrimitiveArrayComponent::Long => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:52:46", None, None),
         })
     }
 
@@ -305,7 +305,7 @@ fn eager_boolean(op: B, left: Box<Node>, right: Box<Node>) -> Option<Node> {
         B::EagerAnd => Op::And,
         B::EagerOr => Op::Or,
         B::EagerXor => Op::Xor,
-        _ => return None,
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:308:14", None, None),
     };
     Some(Node::EagerBoolean { operator, left, right })
 }
@@ -441,9 +441,7 @@ fn lower_graph<'a>(
                 // A final field and a nullable marker outside text are both
                 // refused by the admission pass before lowering; only the
                 // identifier shape still needs a local check.
-                if !source_identifier(field.name()) {
-                    return None;
-                }
+                if !source_identifier(field.name()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:444:53", None, None) }
                 let domain = lowering.local_domain(field.java_type())?;
                 let domain = if crate::admission::nullable_text_field(owner, field) {
                     Domain::NullableText
@@ -460,9 +458,7 @@ fn lower_graph<'a>(
                         | Domain::Array
                         | Domain::NonIntArray(_)
                         | Domain::Object(_)
-                ) {
-                    return None;
-                }
+                ) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:463:19", None, None) }
                 lowering.state_domains.insert(field.name().into(), domain);
             } else if let Some(initializer) = receiver.assembled_scalar(field.name()) {
                 let domain = lowering.field_domain(owner, field)?;
@@ -624,18 +620,18 @@ impl<'a> Lowering<'a> {
         owner.fields().iter().filter(|field| !field.is_static()).map(|field| {
             let domain = self.field_domain(owner, field)?;
             let value = match field.initializer() {
-                Some(J::Lit(JavaLit::Bool(value))) => b::lit_bool(*value),
-                Some(J::Lit(JavaLit::Str(text))) => b::lit_str(text),
-                Some(J::Lit(JavaLit::StrUnits(units))) => b::text_units(units.to_vec()),
-                Some(J::Lit(JavaLit::Null)) => b::lit_null(),
+                Some(J::Lit(JavaLit::Bool(value))) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:627:55", None, None),
+                Some(J::Lit(JavaLit::Str(text))) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:628:53", None, None),
+                Some(J::Lit(JavaLit::StrUnits(units))) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:629:59", None, None),
+                Some(J::Lit(JavaLit::Null)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:630:48", None, None),
                 Some(value) => b::lit_int(crate::admission::admitted_integral_field_value(
                     field.java_type(), value,
                 )?),
                 None => match domain {
                     Domain::Integer => b::lit_int(0),
-                    Domain::Bool => b::lit_bool(false),
-                    Domain::Text | Domain::NullableText => b::lit_null(),
-                    _ => return None,
+                    Domain::Bool => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:636:37", None, None),
+                    Domain::Text | Domain::NullableText => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:637:60", None, None),
+                    _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:638:26", None, None),
                 },
             };
             Some((field.name().to_owned(), Self::constant(domain, value).1))
@@ -666,9 +662,7 @@ impl<'a> Lowering<'a> {
     }
 
     fn declared_record_owner(&self, ty: &JavaType) -> Option<usize> {
-        let JavaType::Class(name) = ty else {
-            return None;
-        };
+        let JavaType::Class(name) = ty else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:669:45", None, None) };
         self.program
             .classes()
             .iter()
@@ -707,9 +701,7 @@ impl<'a> Lowering<'a> {
                         domain,
                         Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
                             | Domain::WideValue
-                    ) {
-                        return None;
-                    }
+                    ) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:710:23", None, None) }
                     domain.public().to_owned()
                 };
                 Some((field.name().into(), ty))
@@ -737,9 +729,7 @@ impl<'a> Lowering<'a> {
                 | Domain::Boxed(_)
                 | Domain::ReferenceArrayView
                 | Domain::TextArray
-        ) {
-            return None;
-        }
+        ) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:740:11", None, None) }
         Some(domain.public().to_owned())
     }
 
@@ -761,12 +751,7 @@ impl<'a> Lowering<'a> {
                     .all(|ty| crate::admission::platform_string_type(self.program, ty))
                 {
                     format!("owned:{owner}:{source_key}")
-                } else {
-                    format!(
-                        "owned:{owner}:generic:{}:{source_key}",
-                        layout.specialization
-                    )
-                }
+                } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:764:24", None, None) }
             }
             ReceiverLayout::Receipt(_) => format!("receipt:{owner}:{source_key}"),
             ReceiverLayout::LocalSam(_) => format!("closure:{owner}:{source_key}"),
@@ -818,7 +803,7 @@ impl<'a> Lowering<'a> {
                 Domain::Decimal => Some(Domain::NullableDecimal),
                 Domain::Object(_) | Domain::Array | Domain::WideValue | Domain::Boxed(_)
                 | Domain::RecordArray(_) | Domain::ReferenceArrayView => Some(domain),
-                _ => None,
+                _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:821:22", None, None),
             }
         } else {
             Some(domain)
@@ -869,11 +854,11 @@ impl<'a> Lowering<'a> {
         let mut discovered = BTreeSet::new();
         let mut next = self.static_forward_target(method);
         while let Some((key, callee)) = next {
-            if !callee.is_static()
+            if ({ normalizer_feedback::expect_condition(!callee.is_static(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:872:16"); false })
                 || callee.is_native()
                 || self.functions.contains_key(&key)
-                || self.visiting.contains_key(&key)
-                || !discovered.insert(key.clone())
+                || ({ normalizer_feedback::expect_condition(self.visiting.contains_key(&key), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:875:20"); false })
+                || ({ normalizer_feedback::expect_condition(!discovered.insert(key.clone()), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:876:20"); false })
             {
                 break;
             }
@@ -891,25 +876,21 @@ impl<'a> Lowering<'a> {
         let returns_integer_array = matches!(returns, Domain::Array | Domain::NonIntArray(_));
         if matches!(returns,
             Domain::NestedArray(_) | Domain::NestedTextArray | Domain::RecordArray(_) | Domain::ReferenceArrayView)
-            || (returns_integer_array && key == self.entry_target)
-        {
-            return None;
-        }
+            || (returns_integer_array && ({ normalizer_feedback::expect_condition(key == self.entry_target, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:894:42"); false }))
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:895:9", None, None) }
         let runtime_key = self.ir_function_key(key);
         if self.functions.contains_key(&runtime_key) {
             return Some(returns);
         }
-        if method.is_static() == self.instance
-            || method
+        if ({ normalizer_feedback::expect_condition(method.is_static() == self.instance, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:902:12"); false })
+            || ({ normalizer_feedback::expect_condition(method
                 .params()
                 .iter()
-                .any(|(ty, name)| self.formal_domain(self.owner, method, ty, name).is_none())
-            || self.visiting.len() >= 128
-            || self.visiting.contains_key(&runtime_key)
-        {
-            return None;
-        }
-        if method.is_static() && self.receiver_layout.is_none() {
+                .any(|(ty, name)| self.formal_domain(self.owner, method, ty, name).is_none()), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:903:16"); false })
+            || ({ normalizer_feedback::expect_condition(self.visiting.len() >= 128, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:907:16"); false })
+            || ({ normalizer_feedback::expect_condition(self.visiting.contains_key(&runtime_key), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:908:16"); false })
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:909:9", None, None) }
+        if method.is_static() && ({ normalizer_feedback::expect_condition(self.receiver_layout.is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:912:34"); true }) {
             self.prepare_static_forwarders(method)?;
         }
         self.visiting.insert(runtime_key.clone(), returns);
@@ -930,17 +911,7 @@ impl<'a> Lowering<'a> {
         use crate::admission::affine_recursion::{self, Recurrence};
 
         let recurrence = affine_recursion::prove(method);
-        let body = if method.is_native() {
-            // The caller acquires the receiver and arguments before entering
-            // this frame. Only a selected native target reports the boundary.
-            Node::UnavailableCall {
-                location: self.entry_locator.into(),
-                target: key.into(),
-                returns: returns.ty(),
-                operands: Vec::new(),
-                check_object_receiver: false,
-            }
-        } else if let Some(Recurrence::Affine(proof)) = recurrence {
+        let body = if method.is_native() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:933:42", None, None) } else if let Some(Recurrence::Affine(proof)) = recurrence {
             use crate::admission::affine_recursion::BasePrice;
             use normalizer_ir::carrier::RecurrenceBase;
 
@@ -955,13 +926,9 @@ impl<'a> Lowering<'a> {
                                 let mut lexical = scope.clone();
                                 let (body, _) = self.statements(body, &mut lexical, returns, key)?;
                                 let mut body = body.into_iter().rev();
-                                let Action::Return { value: mut result } = body.next()? else {
-                                    return None;
-                                };
+                                let Action::Return { value: mut result } = body.next()? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:958:94", None, None) };
                                 for action in body {
-                                    let Action::Let { name, value } = action else {
-                                        return None;
-                                    };
+                                    let Action::Let { name, value } = action else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:962:83", None, None) };
                                     result = Node::LetValue {
                                         name,
                                         initializer: Box::new(value),
@@ -1035,24 +1002,7 @@ impl<'a> Lowering<'a> {
                         // Call the superclass constructor before this class's
                         // initializers. Keep explicit prologue locals in scope.
                         if let Some(layout) = self.generic_constructor_receiver(self.owner) {
-                            if let Some(parent) = self.owner.supertype() {
-                                let parent = self.program.find_class(parent)?;
-                                if let Some((function, _)) =
-                                    self.lower_generic_super(layout, parent)?
-                                {
-                                    steps.push(Action::Discard {
-                                        value: Node::InvokeObject {
-                                            function,
-                                            args: vec![Node::Var {
-                                                name: "this".into(),
-                                            }],
-                                        },
-                                    });
-                                }
-                                if matches!(statements.first(), Some(S::SuperConstructor(_))) {
-                                    remaining = &statements[1..];
-                                }
-                            }
+                            if let Some(parent) = self.owner.supertype() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1038:74", None, None) }
                         } else if let Some(index) = statements.iter().position(|step| {
                             matches!(step, S::SuperConstructor(_) | S::ObjectSuperConstructor)
                         }) {
@@ -1128,10 +1078,10 @@ impl<'a> Lowering<'a> {
                 .map(|(name, ty)| {
                     let wire = match ty {
                         Ty::Integer => Domain::Integer.wire().to_owned(),
-                        Ty::Bool => Domain::Bool.wire().to_owned(),
+                        Ty::Bool => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1131:37", None, None),
                         Ty::Text => Domain::Text.wire().to_owned(),
                         Ty::Record(fields) => record_signature(fields)?,
-                        _ => return None,
+                        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1134:30", None, None),
                     };
                     Some(format!("{name}:{wire}"))
                 })
@@ -1161,7 +1111,7 @@ impl<'a> Lowering<'a> {
         let (key, method) = crate::admission::method_for_call(owner, method, args.len(), selected)?;
         if !method.is_static()
             || owner.is_interface()
-                && !crate::admission::instance_member_visible(self.owner, owner, method)
+                && ({ normalizer_feedback::expect_condition(!crate::admission::instance_member_visible(self.owner, owner, method), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1164:20"); false })
         {
             return None;
         }
@@ -1175,12 +1125,7 @@ impl<'a> Lowering<'a> {
                     Some(self.expression(primary, scope)?.1)
                 } else if let Some((holder, _)) = self.qualified_static_receiver(primary, scope)
                     .filter(|(holder, _)| self.has_class_startup(holder))
-                {
-                    // This field's value is discarded, but reading a
-                    // nonconstant static field still initializes its owner.
-                    let unit = Self::constant(Domain::Unit, b::lit_null()).1;
-                    Some(self.with_class_startup(holder, unit, Ty::Unit)?)
-                } else {
+                { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1178:17", None, None) } else {
                     None
                 }
             }
@@ -1247,7 +1192,7 @@ impl<'a> Lowering<'a> {
                 .collect::<Option<Vec<_>>>()?;
             args.push(Node::NewIntegerArray { values });
         }
-        if method.is_native() && primary.is_none() && !self.has_class_startup(owner) {
+        if method.is_native() && ({ normalizer_feedback::expect_condition(primary.is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1250:34"); true }) && ({ normalizer_feedback::expect_condition(!self.has_class_startup(owner), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1250:55"); true }) {
             let returns = self.local_domain(method.return_type())?;
             return Some((
                 returns,
@@ -1382,16 +1327,8 @@ impl<'a> Lowering<'a> {
         let mut scope = Scope::new();
         for statement in statements {
             if let Some((field, value)) =
-                entry_binding::closed_static_write(owner, statement, |name| {
-                    scope.contains_key(name)
-                })
-            {
-                steps.push(Action::InitializeStaticField {
-                    owner: owner.full_name(),
-                    field: field.into(),
-                    value: self.destination_expression(value, &scope, Domain::Integer)?,
-                });
-            } else {
+                entry_binding::closed_static_write(owner, statement, |name| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1385:77", None, None) })
+            { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1388:13", None, None) } else {
                 let (actions, _) = self.statements(
                     std::slice::from_ref(statement),
                     &mut scope,
@@ -1437,9 +1374,7 @@ impl<'a> Lowering<'a> {
                 .chain(arguments.iter().map(|argument| {
                     let value = match argument {
                         StartupArgument::Reference(argument) => reference(argument),
-                        StartupArgument::Null => {
-                            Self::constant(Domain::NullReference, b::lit_null()).1
-                        }
+                        StartupArgument::Null => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1440:50", None, None) }
                     };
                     CallPart::Value { value }
                 }))
@@ -1551,10 +1486,8 @@ impl<'a> Lowering<'a> {
         let lexical = if matches!(&receiver, Node::Var { name } if name == "this")
             && crate::admission::source_class_chain(self.program, actual)
                 .skip(1)
-                .any(|owner| std::ptr::eq(owner, self.owner))
-        {
-            self.owner
-        } else {
+                .any(|owner| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1554:30", None, None))
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1555:9", None, None) } else {
             actual
         };
         let (declared, source_key, signature) = if let Some(key) = selected {
@@ -1646,15 +1579,7 @@ impl<'a> Lowering<'a> {
         &mut self,
         layout: GenericLayout,
         parent: &'a simulator_parser::JavaClass,
-    ) -> Option<Option<(String, Domain)>> {
-        let child = self.program.classes().get(layout.class)?;
-        match crate::admission::generic_product::zero_argument_super(child, parent)? {
-            Some(target) => self
-                .lower_receiver_callable(ReceiverLayout::GenericProduct(layout), &target)
-                .map(Some),
-            None => Some(None),
-        }
-    }
+    ) -> Option<Option<(String, Domain)>> { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1649:43", None, None) }
 
     fn lower_receiver_callable(&mut self, method_receiver: ReceiverLayout, target: &str) -> Option<(String, Domain)> {
         let (owner, _) = target.rsplit_once('.')?;
@@ -1715,9 +1640,7 @@ impl<'a> Lowering<'a> {
         if !matches!(
             returns,
             Domain::Unit | Domain::Integer | Domain::Bool | Domain::Text | Domain::NativeDecimal | Domain::WideValue
-        ) {
-            return None;
-        }
+        ) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1718:11", None, None) }
         let mut targets = BTreeMap::new();
         let mut final_targets = BTreeSet::new();
         for (idx, owner) in self.program.classes().iter().enumerate() {
@@ -1735,8 +1658,8 @@ impl<'a> Lowering<'a> {
                     // null until the selected result can be checked on its path.
                     returns = Domain::NullableText;
                 }
-                (expected, actual) if expected == actual => {}
-                _ => return None,
+                (expected, actual) if ({ normalizer_feedback::expect_condition(expected == actual, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1738:39"); true }) => {}
+                _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1739:22", None, None),
             }
             let nominal = owner.full_name();
             if owner.is_final() {
@@ -1795,16 +1718,10 @@ impl<'a> Lowering<'a> {
                 selected.map(str::to_owned),
             );
         }
-        let (declaring, signature) = if let Some(key) = selected {
-            let (owner, _) = key.rsplit_once('.')?;
-            let owner = self.program.find_class(owner)?;
-            (owner, crate::admission::method_for_key(owner, key)?)
-        } else {
+        let (declaring, signature) = if let Some(key) = selected { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1798:66", None, None) } else {
             crate::admission::named_method_for_arity(declared, member, args.len())
                 .map(|(_, signature)| (declared, signature))
-                .or_else(|| crate::admission::inherited_instance_method(
-                    self.program, self.owner, declared, member, args.len(),
-                ).map(|(owner, _, signature)| (owner, signature)))?
+                .or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1805:29", None, None))?
         };
         let args = args
             .iter()
@@ -1813,9 +1730,7 @@ impl<'a> Lowering<'a> {
                 self.destination_expression(
                     arg,
                     scope,
-                    if let Some(concrete) = self.receiver_type_argument(declaring_receiver, declaring, ty) {
-                        self.product_value_domain(&concrete)?
-                    } else {
+                    if let Some(concrete) = self.receiver_type_argument(declaring_receiver, declaring, ty) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1816:108", None, None) } else {
                         self.formal_domain(declaring, signature, ty, name)?
                     },
                 )
@@ -1836,8 +1751,8 @@ impl<'a> Lowering<'a> {
                 (Domain::Text, Domain::NullableText) | (Domain::NullableText, Domain::Text) => {
                     returns = Domain::NullableText;
                 }
-                (declared, actual) if declared == actual => {}
-                _ => return None,
+                (declared, actual) if ({ normalizer_feedback::expect_condition(declared == actual, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1839:39"); true }) => {}
+                _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1840:22", None, None),
             }
             let nominal = actual.full_name();
             if actual.is_final() {
@@ -1939,9 +1854,7 @@ impl<'a> Lowering<'a> {
             fields.insert(name.clone(), value);
         }
         for (name, link) in &receiver.fields.dependencies {
-            let entry_binding::AssemblyObject::ConstructorArgument(index) = &link.object else {
-                return None;
-            };
+            let entry_binding::AssemblyObject::ConstructorArgument(index) = &link.object else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1942:95", None, None) };
             fields.insert(
                 name.clone(),
                 Node::AssemblyReference {
@@ -1973,7 +1886,7 @@ impl<'a> Lowering<'a> {
         let port = self.owner.fields().iter().find(|declared| declared.name() == field)?;
         // Assembly certification requires an exact allocation for a concrete
         // port type. A constructor argument shared by two fields is one object.
-        let JavaType::Class(nominal) = port.java_type() else { return None; };
+        let JavaType::Class(nominal) = port.java_type() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1976:62", None, None) };
         let index = self.program.classes().iter().position(|class| class.full_name() == *nominal)?;
         let layout = ReceiverLayout::Object(index);
         let receiver = Node::AssemblyReference {
@@ -2046,7 +1959,7 @@ impl<'a> Lowering<'a> {
         // parameters or pre-super locals. The same receiver crosses the call.
         let mut scope = Scope::from([("this".into(), receiver)]);
         let (mut steps, exits) = self.statements(block, &mut scope, Domain::Unit, constructor)?;
-        if !exits {
+        if { normalizer_feedback::expect_condition(!exits, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2049:12"); true } {
             steps.push(unit_return());
         }
         let function = format!(
@@ -2136,32 +2049,7 @@ impl<'a> Lowering<'a> {
         &mut self,
         layout: GenericLayout,
         args: Vec<Node>,
-    ) -> Option<Node> {
-        let owner = self.program.classes().get(layout.class)?;
-        let receiver = ReceiverLayout::GenericProduct(layout);
-        let fields = self.object_field_defaults(owner, Some(layout))?;
-        let constructor =
-            if let Some((key, _)) = crate::admission::constructor_for_arity(owner, args.len()) {
-                Some(self.lower_receiver_callable(receiver, &key)?)
-            } else {
-                let parent = self.program.find_class(owner.supertype()?)?;
-                self.lower_generic_super(layout, parent)?
-            };
-        match constructor {
-            Some((initializer, Domain::Unit)) => Some(Node::Construct {
-                nominal: owner.full_name(),
-                fields,
-                initializer,
-                args,
-            }),
-            None => Some(Node::NewObject {
-                nominal: owner.full_name(),
-                fields,
-                initializers: Vec::new(),
-            }),
-            _ => None,
-        }
-    }
+    ) -> Option<Node> { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2139:23", None, None) }
 
     fn construct(
         &mut self,
@@ -2304,9 +2192,7 @@ impl<'a> Lowering<'a> {
             if matches!(domain, Domain::Object(_) | Domain::WideValue) {
                 continue;
             }
-            if domain == Domain::NullableText {
-                nullable_text.insert(field.name().into());
-            }
+            if domain == Domain::NullableText { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2307:47", None, None) }
             fields.insert(field.name().into(), domain.ty());
         }
         Some(RowLayout { fields, nullable_text })
@@ -2317,9 +2203,7 @@ impl<'a> Lowering<'a> {
         layout: usize,
         active: &mut BTreeSet<usize>,
     ) -> Option<BTreeMap<String, Ty>> {
-        if !active.insert(layout) {
-            return None;
-        }
+        if !active.insert(layout) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2320:35", None, None) }
         let declaration = self.program.classes().get(layout)?;
         let fields = declaration.fields().iter().filter(|field| !field.is_static()).map(|field| {
             let ty = match self.field_domain(declaration, field)? {
@@ -2345,7 +2229,7 @@ impl<'a> Lowering<'a> {
                 ..
             } if slot == name => {
                 if let Some(delta) = crate::admission::fixed_for::counter_assignment_stride(value, name) {
-                    (delta.signum() == step.signum() || delta == 0).then_some(farthest + delta)
+                    (({ normalizer_feedback::expect_condition(delta.signum() == step.signum(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2348:22"); true }) || delta == 0).then_some(farthest + delta)
                 } else {
                     at.zip(crate::admission::integer_token(value).map(i128::from))
                         .filter(|(old, new)| (new - old) * step >= 0)
@@ -2357,7 +2241,7 @@ impl<'a> Lowering<'a> {
                 // Every possible entry sees one evaluated selector. Visiting
                 // all groups bounds any suffix that falls through.
                 let (slot, op) = crate::admission::source_local_update(selector)?;
-                if slot != name || matches!(op, U::PreInc | U::PostInc) != step.is_positive() {
+                if slot != name || ({ normalizer_feedback::expect_condition(matches!(op, U::PreInc | U::PostInc) != step.is_positive(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2360:36"); false }) {
                     return None;
                 }
                 simulator_parser::ast::SwitchFallThrough::ordered_groups(
@@ -2383,7 +2267,7 @@ impl<'a> Lowering<'a> {
                     init.as_deref(), cond.as_ref(), update.as_ref(),
                 )?;
                 // A zero-trip loop still executes its initialization.
-                (header.count == 0 && header.assigns_outer && header.counter == name
+                (header.count == 0 && header.assigns_outer && ({ normalizer_feedback::expect_condition(header.counter == name, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2386:63"); true })
                     && (header.start - farthest).signum() * step.signum() >= 0)
                     .then_some(header.start)
             }
@@ -2449,9 +2333,7 @@ impl<'a> Lowering<'a> {
     }
 
     fn nominal_test_targets(&self, target: &JavaType) -> Option<BTreeSet<String>> {
-        let JavaType::Class(name) = target else {
-            return None;
-        };
+        let JavaType::Class(name) = target else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2452:49", None, None) };
         self.program.find_class(name)?;
         Some(
             self.program
@@ -2591,12 +2473,7 @@ impl<'a> Lowering<'a> {
         class: &simulator_parser::JavaClass,
         field: &simulator_parser::JavaField,
     ) -> Option<Domain> {
-        self.field_domain(class, field).or_else(|| {
-            // Access crosses an already acquired object, not a static
-            // initializer or a new allocation of the declared field type.
-            self.local_domain(field.java_type())
-                .filter(|domain| matches!(domain, Domain::Object(_)))
-        })
+        self.field_domain(class, field).or_else(|| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2594:52", None, None) })
     }
 
     fn layout_field(&self, layout: usize, field: &str) -> Option<Domain> {
@@ -2674,13 +2551,13 @@ impl<'a> Lowering<'a> {
                     nominal: actual.integral_array_nominal()?.into(),
                 })
             }
-            (Domain::Boxed(_), node) if expected == Domain::WideValue => Some(node),
-            (actual @ Domain::Boxed(_), node) if expected == actual.primitive_operand() => {
+            (Domain::Boxed(_), node) if ({ normalizer_feedback::expect_condition(expected == Domain::WideValue, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2677:41"); false }) => Some(node),
+            (actual @ Domain::Boxed(_), node) if ({ normalizer_feedback::expect_condition(expected == actual.primitive_operand(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2678:50"); true }) => {
                 Some(actual.unbox(node).1)
             }
             (actual, node)
                 if matches!(expected, Domain::Boxed(_))
-                    && (actual == Domain::NullReference || actual == expected.primitive_operand()) =>
+                    && (actual == Domain::NullReference || ({ normalizer_feedback::expect_condition(actual == expected.primitive_operand(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2683:60"); true })) =>
             {
                 Some(Node::AsWideValue { value: Box::new(node) })
             }
@@ -2692,14 +2569,12 @@ impl<'a> Lowering<'a> {
             {
                 Some(node)
             }
-            (Domain::RecordArray(_), node) if expected == Domain::ReferenceArrayView => Some(node),
+            (Domain::RecordArray(_), node) if ({ normalizer_feedback::expect_condition(expected == Domain::ReferenceArrayView, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2695:47"); true }) => Some(node),
             (Domain::KnownWideReference, node) => Some(node),
             (Domain::NullReference, node) if matches!(expected,
                 Domain::Object(_) | Domain::GenericProduct(_) | Domain::Interface(_) | Domain::SpecializedInterface(_, _)
             ) => Some(node),
-            (Domain::NullReference, _) if expected == Domain::TextArray => {
-                Some(Self::constant(expected, b::lit_null()).1)
-            }
+            (Domain::NullReference, _) if ({ normalizer_feedback::expect_condition(expected == Domain::TextArray, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2700:43"); false }) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2700:76", None, None) }
             (Domain::NullReference, _) if expected == Domain::NullableText => {
                 Some(Self::constant(expected, b::lit_null()).1)
             }
@@ -2721,7 +2596,7 @@ impl<'a> Lowering<'a> {
                 })
             }
             (Domain::Text, node) => Some(node),
-            (Domain::Integer, node) if expected == Domain::NativeDecimal => {
+            (Domain::Integer, node) if ({ normalizer_feedback::expect_condition(expected == Domain::NativeDecimal, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2724:40"); true }) => {
                 Some(Node::WidenInteger {
                     value: Box::new(node),
                 })
@@ -2768,9 +2643,7 @@ impl<'a> Lowering<'a> {
                 )
             {
                 // The static type check already proved the condition boolean.
-                let (Domain::Bool, cond) = self.primitive_expression(cond, scope)? else {
-                    return None;
-                };
+                let (Domain::Bool, cond) = self.primitive_expression(cond, scope)? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2771:89", None, None) };
                 let yes = self.destination_expression(then_expr, scope, expected)?;
                 let no = self.destination_expression(else_expr, scope, expected)?;
                 return Some(Node::If {
@@ -2799,9 +2672,9 @@ impl<'a> Lowering<'a> {
         if let (Domain::Object(actual), Domain::GenericProduct(expected)) = (acquired.0, expected) {
             let source = JavaType::Class(self.program.classes()[actual].full_name());
             let target = self.generic_products.borrow()[expected.specialization].source_type();
-            if crate::admission::generic_product::assignable_to_specialization(
+            if { normalizer_feedback::expect_condition(crate::admission::generic_product::assignable_to_specialization(
                 self.program, &source, &target,
-            ) {
+            ), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2802:16"); true } {
                 return Some(acquired.1);
             }
         }

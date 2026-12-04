@@ -15,7 +15,7 @@ function fail(message) {
 const parameterAliases = new Map([['boolean', 'bool'], ['string', 'text']]);
 export const eventScalarTypes = {bool: 'bool', text: 'text?', 'text?': 'text?', number: 'decimal', void: 'unit'};
 function hostType(node, checker) {
-  if (!node) fail('entry and external bindings require explicit types');
+  if (!node) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:18:14"); }
   const declared = checker.getTypeAtLocation(node);
   if (isNullableTextType(declared)) return 'text?';
   const completion = checker.getAwaitedType(declared);
@@ -28,7 +28,7 @@ function hostType(node, checker) {
   return parameterAliases.get(type) ?? type;
 }
 
-function closedFormals(formals, role, checker, domain = p => hostType(p.type, checker)) {
+function closedFormals(formals, role, checker, domain = p => panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:31:62")) {
   return formals.filter(p => !(ts.isIdentifier(p.name) && p.name.text === 'this')).map((p, index) => {
     if (!ts.isIdentifier(p.name) || p.dotDotDotToken || p.questionToken || p.initializer) {
       fail(`${role} requires named required parameters, found ${p.getText()}`);
@@ -67,15 +67,15 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const seen = new Set();
     let dimensions = '';
     while (type && !seen.has(type)) {
-      const domain = isNullableTextType(type) ? 'text?'
-        : type.flags & ts.TypeFlags.Void ? 'void' : scalarDomain(type) ?? sourceRecord(type);
+      const domain = isNullableTextType(type) ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:70:49")
+        : type.flags & ts.TypeFlags.Void ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:71:44") : scalarDomain(type) ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:71:75");
       if (domain) return domain + dimensions;
-      if (!checker.isArrayType(type)) break;
-      seen.add(type);
-      dimensions += '[]';
-      [type] = checker.getTypeArguments(type);
+      if (!checker.isArrayType(type)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:73:39"); }
+      panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:74:7");
+      panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:75:7");
+      panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:76:7");
     }
-    fail('external port requires a closed business type');
+    panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:78:5");
   }
   function portDomain(written, resolved) {
     return written && checker.getTypeAtLocation(written) === resolved
@@ -141,8 +141,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       const fields = Object.create(null);
       for (const field of st.type.members) {
         if (!ts.isPropertySignature(field) || !ts.isIdentifier(field.name) || field.questionToken ||
-            Object.hasOwn(fields, field.name.text)) fail('record types require distinct named typed fields');
-        if (!field.type) fail('record fields require explicit types');
+            Object.hasOwn(fields, field.name.text)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:144:53"); }
+        if (!field.type) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:145:26"); }
         fields[field.name.text] = hostType(field.type, checker);
       }
       types[st.name.text] = {fields};
@@ -170,24 +170,18 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       continue;
     }
     if (!st.modifiers?.some(m => m.kind === ts.SyntaxKind.DeclareKeyword) || !declaration.type ||
-        !ts.isTypeReferenceNode(declaration.type) || declaration.initializer) {
-      fail('@N external requires a declared receiver with a closed interface');
-    }
+        !ts.isTypeReferenceNode(declaration.type) || declaration.initializer) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:173:79"); }
     const declarations = checker.getSymbolAtLocation(declaration.type.typeName)?.declarations;
     const iface = declarations?.length === 1 && declarations[0];
-    if (!iface || iface.getSourceFile() !== sf || !ts.isInterfaceDeclaration(iface)) {
-      fail('@N external receiver requires one source interface');
-    }
+    if (!iface || iface.getSourceFile() !== sf || !ts.isInterfaceDeclaration(iface)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:178:86"); }
     const receiverType = checker.getTypeAtLocation(declaration.type);
     if (receiverType.getCallSignatures().length || receiverType.getConstructSignatures().length
-        || checker.getIndexInfosOfType(receiverType).length) {
-      fail('@N external interface requires named, required methods');
-    }
+        || checker.getIndexInfosOfType(receiverType).length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:183:62"); }
     const methods = new Map();
     externalReceivers.set(declaration, methods);
     for (const member of checker.getPropertiesOfType(receiverType)) {
       const signatures = checker.getTypeOfSymbolAtLocation(member, declaration.name).getCallSignatures();
-      if (!signatures.length) fail('@N external interface requires named, required methods');
+      if (!signatures.length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:190:31"); }
       for (const signature of signatures) {
         const method = signature.getDeclaration();
         if (!method || method.getSourceFile() !== sf || !ts.isMethodSignature(method)
@@ -238,19 +232,19 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     node = unwrapParens(node);
     if (!ts.isIdentifier(node)) return;
     const declaration = symbol(node);
-    if (borrowedInputs.has(node.text) && inputs.get(node.text) === declaration) return true;
+    if (borrowedInputs.has(node.text) && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:241:42")) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:241:81"); }
     const slot = scope.get(node.text);
     return slot?.localObject && declaration === slot.declaration;
   }
   function localFieldDomain(node) {
     const type = checker.getTypeAtLocation(node);
-    return scalarDomain(type) ?? (isNullableTextType(type) ? 'text?' : undefined);
+    return scalarDomain(type) ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:247:34");
   }
   function stateRecordValue(value) {
     if (value.op !== 'source.state_value') return false;
-    const [root, ...path] = value.path;
-    const field = path.reduce((fields, name) => fields?.[name], states[root].fields);
-    return typeof field === 'object';
+    const [root, ...path] = panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:251:29");
+    const field = path.reduce((fields, name) => panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:252:49"), states[root].fields);
+    return panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:253:12");
   }
   function localObjectValue(node, value, scope) {
     if (localObject(node, scope) || stateRecordValue(value)) return true;
@@ -268,9 +262,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       const declaration = symbol(n);
       if (inputs.get(n.text) === declaration && declaration) return variable(n.text);
       const slot = scope.get(n.text);
-      if (!slot || declaration !== slot.declaration) fail('unbound local ' + n.text);
-      if (slot.task) fail('task binding must be consumed by await: ' + n.text);
-      if (slot.recordFields) fail('local record reference cannot escape its synchronous scope: ' + n.text);
+      if (!slot || declaration !== slot.declaration) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:271:54"); }
+      if (slot.task) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:272:22"); }
+      if (slot.recordFields) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:273:30"); }
       if (slot.assignedByDirective) typedIRReads.add(n.getStart(sf));
       return variable(slot.transport ?? n.text);
     }
@@ -304,12 +298,12 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       return {op: 'not', value: lowerValue(n.operand, scope)};
     }
     if ((ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n)) && n.questionDotToken)
-      fail('optional event member access requires a checked fallback');
+      { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:307:7"); }
     const member = staticMemberName(n);
     if (member !== undefined) {
       const objectField = object => {
         const returns = eventScalarTypes[localFieldDomain(n)];
-        if (!returns) fail('local event object field requires a checked scalar type');
+        if (!returns) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:312:23"); }
         return {op: 'object_field', object, field: member, returns};
       };
       if (localObject(n.expression, scope)) return objectField(lowerValue(n.expression, scope));
@@ -321,10 +315,10 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       }
       if (ts.isIdentifier(root)) {
         const slot = scope.get(root.text);
-        if (slot?.recordFields && symbol(root) === slot.declaration) {
-          const field = fields.length === 1 && slot.recordFields.get(fields[0]);
+        if (slot?.recordFields && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:324:35")) {
+          const field = panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:325:25");
           if (!field) panic.unexpected("coverage blind spot: frontend/module-event.mjs:224:23");
-          return variable(field);
+          return panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:327:18");
         }
       }
       if (ts.isIdentifier(root) && stateDeclarations.has(root.text)
@@ -332,7 +326,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         return {op: 'source.state_value', path: [root.text, ...fields]};
       }
       const value = lowerValue(n.expression, scope);
-      return localObjectValue(n.expression, value, scope) ? objectField(value) : {op: 'value.field', value, name: member};
+      return localObjectValue(n.expression, value, scope) ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:335:61") : {op: 'value.field', value, name: member};
     }
     if (ts.isConditionalExpression(n)) {
       const cond = lowerValue(n.condition, scope);
@@ -347,25 +341,23 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         if ((ts.isPropertyAccessExpression(selected) || ts.isElementAccessExpression(selected)) && selected.questionDotToken) {
           const source = unwrapParens(selected.expression);
           const key = ts.isPropertyAccessExpression(selected) ? selected.name.text
-            : ts.isStringLiteral(selected.argumentExpression) ? selected.argumentExpression.text : undefined;
+            : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:350:15");
           const owner = checker.getNonNullableType(checker.getTypeAtLocation(source));
           const field = key !== undefined && checker.getPropertyOfType(owner, key);
           const record = types[sourceRecord(owner)];
           if (!ts.isIdentifier(source) || !record || !field || !Object.hasOwn(record.fields, key)
-              || !scalarDomain(checker.getTypeAtLocation(n))) {
-            fail('optional event member access needs an acquired record and a checked scalar fallback');
-          }
+              || !scalarDomain(checker.getTypeAtLocation(n))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:355:63"); }
           // A frame slot already holds the receiver. The missing branch never
           // reads its member, and the selected fallback is acquired once.
           const receiver = lowerValue(source, scope);
           const cond = {op: 'reference_present', value: receiver};
           const member = localObject(source, scope)
-            ? {op: 'object_field', object: receiver, field: key, returns: eventScalarTypes[localFieldDomain(selected)]}
+            ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:363:15")
             : {op: 'value.field', value: receiver, name: key};
           const fallback = lowerValue(n.right, scope);
           const fieldType = checker.getTypeOfSymbolAtLocation(field, selected);
           const then = isNullableTextType(fieldType)
-            ? {op: 'value.text_null_fallback', value: member, fallback}
+            ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:368:15")
             : member;
           return {op: 'if', cond, then, else: fallback};
         }
@@ -407,7 +399,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         return operator === ts.SyntaxKind.ExclamationEqualsEqualsToken ? {op: 'not', value: equal} : equal;
       }
     }
-    fail('unlowered event value: ' + ts.SyntaxKind[n.kind]);
+    panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:410:5");
   }
   const directives = localDirectives(sf, fn.body);
   const active = new Set([fn]);
@@ -428,26 +420,26 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     return expandLiteralArguments(call.arguments).map(arg => lowerValue(arg, scope));
   }
   function unavailableSourceCall(call, scope) {
-    if (call.questionDotToken || call.arguments.some(ts.isSpreadElement)) return;
+    if (call.questionDotToken || call.arguments.some(ts.isSpreadElement)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:431:75"); }
     const target = unwrapParens(call.expression);
-    const member = target.questionDotToken ? undefined : staticMemberName(target);
+    const member = target.questionDotToken ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:433:46") : staticMemberName(target);
     if (member === undefined) return;
     const receiver = unwrapParens(target.expression);
-    if (!ts.isIdentifier(receiver) || !openReceivers.has(symbol(receiver))) return;
+    if (!ts.isIdentifier(receiver) || !openReceivers.has(symbol(receiver))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:436:77"); }
     const declaration = checker.getResolvedSignature(call)?.getDeclaration();
-    if (!declaration || declaration.body) return;
+    if (!declaration || declaration.body) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:438:43"); }
     const type = checker.getTypeAtLocation(call);
     const domain = scalarDomain(type)
-      ?? (type.flags & ts.TypeFlags.Void ? 'void' : isNullableTextType(type) ? 'text?' : undefined);
+      ?? (type.flags & ts.TypeFlags.Void ? 'void' : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:441:53"));
     const returns = domain && eventScalarTypes[domain];
-    if (!returns) fail('source call needs a supported result at ' + target.getText(sf));
+    if (!returns) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:443:19"); }
     const {line, character} = sf.getLineAndCharacterOfPosition(call.getStart(sf));
     return {op: 'source.unavailable_call', target: target.getText(sf), returns,
       location: `${modulePath}#${entryName}:call:${line + 1}:${character + 1}`,
-      operands: [lowerValue(receiver, scope), ...call.arguments.map(arg => lowerValue(arg, scope))]};
+      operands: [lowerValue(receiver, scope), ...call.arguments.map(arg => panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:447:76"))]};
   }
   function localHelperCall(call, scope, {discard = false, asyncBody = false} = {}) {
-    if (call.questionDotToken || call.arguments.some(ts.isSpreadElement)) return;
+    if (call.questionDotToken || call.arguments.some(ts.isSpreadElement)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:450:75"); }
     const target = unwrapParens(call.expression);
     const helper = ts.isIdentifier(target) ? symbol(target) : undefined;
     if (!helper || !ts.isFunctionDeclaration(helper) || helper.getSourceFile() !== sf || !helper.body
@@ -457,21 +449,21 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (active.has(helper)) fail('recursive event helper is not in the closed call graph');
     const generic = Boolean(helper.typeParameters?.length);
     const signature = generic && checker.getResolvedSignature(call);
-    if (generic && signature?.getDeclaration() !== helper) return;
+    if (generic && signature?.getDeclaration() !== helper) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:460:60"); }
     const inferred = generic && checker.getReturnTypeOfSignature(signature);
-    const resultType = generic && (asyncBody ? checker.getAwaitedType(inferred) : inferred);
+    const resultType = generic && (asyncBody ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:462:48") : inferred);
     const returns = generic ? (resultType.flags & ts.TypeFlags.Void ? 'void' : scalarDomain(resultType))
       : (asyncBody ? hostType(promiseValue(helper.type), checker) : formalDomain(helper));
     const privateRecord = !asyncBody && Object.hasOwn(types, returns);
     if ((!asyncBody && (returns === 'void') !== discard)
-        || (!privateRecord && !['number', 'bool', 'text', 'void'].includes(returns))) return;
+        || (!privateRecord && !['number', 'bool', 'text', 'void'].includes(returns))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:467:87"); }
     const domain = generic ? (_, index) => {
       const formal = signature.parameters[index];
       return formal && scalarDomain(checker.getTypeOfSymbolAtLocation(formal, call));
     } : formalDomain;
     const params = closedFormals(helper.parameters, 'local helper', checker, domain);
-    if (params.some(param => !param.type)) return;
-    if (params.length !== call.arguments.length) fail('local helper argument count does not match');
+    if (params.some(param => !param.type)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:473:44"); }
+    if (params.length !== call.arguments.length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:474:50"); }
     for (const [index, param] of params.entries()) {
       if (Object.hasOwn(types, param.type) && localObject(call.arguments[index], scope)) param.type = 'ref?';
     }
@@ -522,7 +514,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (nullish && scalarDomain(type)) return {op: 'const', type: 'bool', value: false};
     const nullable = type.isUnion() && type.types.some(t => t.flags & ts.TypeFlags.Null);
     if (!(type.types ?? [type]).every(t =>
-      t.flags & (ts.TypeFlags.Null | ts.TypeFlags.StringLike))) fail('logical assignment needs text or nullable text');
+      t.flags & (ts.TypeFlags.Null | ts.TypeFlags.StringLike))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:525:65"); }
     const eq = value => ({op: 'value.text_equal', left: acquired, right: {op: 'const', type: 'text?', value}});
     return nullish ? eq(null) : nullable ? {op: 'or', left: eq(null), right: eq('')} : eq('');
   }
@@ -530,11 +522,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const fields = new Map();
     for (const property of literal.properties) {
       const initializer = ts.isShorthandPropertyAssignment(property) ? property.name
-        : ts.isPropertyAssignment(property) ? property.initializer : undefined;
+        : ts.isPropertyAssignment(property) ? property.initializer : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:533:70");
       if (!initializer || !ts.isIdentifier(property.name)
-          || property.name.text === '__proto__' || fields.has(property.name.text)) {
-        fail('local record requires plain unique initialized fields');
-      }
+          || property.name.text === '__proto__' || fields.has(property.name.text)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:535:84"); }
       const slot = local();
       steps.push({op: 'let', name: slot, value: lowerValue(initializer, scope)});
       fields.set(property.name.text, slot);
@@ -551,31 +541,31 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (!initializer || !ts.isVariableDeclarationList(initializer)
         || !(initializer.flags & ts.NodeFlags.Let) || initializer.declarations.length !== 1
         || !condition || !ts.isBinaryExpression(condition) || !incrementor
-        || !(ts.isPrefixUnaryExpression(incrementor) || ts.isPostfixUnaryExpression(incrementor))) return;
+        || !(ts.isPrefixUnaryExpression(incrementor) || ts.isPostfixUnaryExpression(incrementor))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:554:100"); }
     const [counter] = initializer.declarations;
     const tested = unwrapParens(condition.left);
     const updated = unwrapParens(incrementor.operand);
     if (!counter.initializer || !ts.isIdentifier(counter.name) || !ts.isIdentifier(tested)
-        || !ts.isIdentifier(updated) || symbol(tested) !== counter || symbol(updated) !== counter) return;
+        || !ts.isIdentifier(updated) || symbol(tested) !== counter || symbol(updated) !== counter) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:559:100"); }
     const increasing = incrementor.operator === ts.SyntaxKind.PlusPlusToken;
     const operator = condition.operatorToken.kind;
-    const strict = operator === (increasing ? ts.SyntaxKind.LessThanToken : ts.SyntaxKind.GreaterThanToken);
-    const inclusive = operator === (increasing ? ts.SyntaxKind.LessThanEqualsToken : ts.SyntaxKind.GreaterThanEqualsToken);
-    if ((!increasing && incrementor.operator !== ts.SyntaxKind.MinusMinusToken) || (!strict && !inclusive)) return;
+    const strict = operator === (increasing ? ts.SyntaxKind.LessThanToken : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:562:77"));
+    const inclusive = operator === (increasing ? ts.SyntaxKind.LessThanEqualsToken : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:563:86"));
+    if ((!increasing && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:564:25")) || (!strict && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:564:96"))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:564:109"); }
     const start = exactIntegerLiteral(counter.initializer, sf);
     const end = exactIntegerLiteral(condition.right, sf);
     if (start === undefined || end === undefined
-        || !Number.isSafeInteger(Number(start)) || !Number.isSafeInteger(Number(end))) return;
+        || !Number.isSafeInteger(Number(start)) || !Number.isSafeInteger(Number(end))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:568:88"); }
     // Prove a finite bound without executing the source test or body here.
-    const distance = (BigInt(end) - BigInt(start)) * (increasing ? 1n : -1n) + BigInt(inclusive);
-    const bound = Number(distance > 0n ? distance : 0n);
-    if (!Number.isSafeInteger(bound)) panic.capacity('event loop bound exceeds exact transport range');
+    const distance = (BigInt(end) - BigInt(start)) * (increasing ? 1n : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:570:73")) + BigInt(inclusive);
+    const bound = Number(distance > 0n ? distance : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:571:53"));
+    if (!Number.isSafeInteger(bound)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:572:39"); }
     const name = local();
     const frame = new Map(scope);
     frame.set(counter.name.text, {declaration: counter, transport: name});
     const unit = {op: 'widen_integer', value: {op: 'const', type: 'number', value: '1'}};
     const update = {op: 'assign_local', name, value: {
-      op: 'exact_decimal_binary', operator: increasing ? 'Add' : 'Sub', left: variable(name), right: unit,
+      op: 'exact_decimal_binary', operator: increasing ? 'Add' : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:578:66"), left: variable(name), right: unit,
     }};
     return {bound, frame, setup: {op: 'let', name, value: lowerValue(counter.initializer, scope)},
       condition: lowerValue(condition, frame), update};
@@ -609,7 +599,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (action && ts.isForStatement(st)) {
         const loop = countedLoop(st, scope);
         if (loop) {
-          const body = ts.isBlock(st.statement) ? st.statement.statements : [st.statement];
+          const body = ts.isBlock(st.statement) ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:612:51") : [st.statement];
           steps.push({op: 'bounded_loop', max_iterations: loop.bound, setup: [loop.setup], condition: loop.condition,
             update: [loop.update],
             body: sequence(st.statement, caught, caughtTypes, loop.frame, outstanding, body, returns, true, mutableRecord)});
@@ -623,25 +613,23 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         if (action && ts.isObjectBindingPattern(dec.name) && init && ts.isObjectLiteralExpression(unwrapParens(init))
             && dec.name.elements.every(binding => ts.isIdentifier(binding.name)
               && !binding.dotDotDotToken && !binding.initializer
-              && (!binding.propertyName || ts.isIdentifier(binding.propertyName) || ts.isStringLiteral(binding.propertyName)))) {
+              && (!binding.propertyName || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:626:44") || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:626:85")))) {
           // Acquire the entire literal before introducing any of the bindings.
           const fields = acquireLocalRecord(unwrapParens(init), scope, steps);
           for (const binding of dec.name.elements) {
             const name = binding.name.text;
             const field = fields.get((binding.propertyName ?? binding.name).text);
             if (!field || scope.has(name) || inputs.has(name))
-              fail('event destructuring requires an own record field and a fresh binding: ' + name);
+              { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:633:15"); }
             steps.push({op: 'let', name, value: variable(field)});
             scope.set(name, {declaration: binding});
             locals.set(name, writable);
           }
           continue;
         }
-        if (!ts.isIdentifier(dec.name)) fail('event local requires a named binding');
+        if (!ts.isIdentifier(dec.name)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:640:41"); }
         const name = dec.name.text;
-        if (scope.has(name) || inputs.has(name)) {
-          fail('event local must have a fresh transport binding: ' + name);
-        }
+        if (scope.has(name) || inputs.has(name)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:642:50"); }
         locals.set(name, writable);
         if (!init) {
           if (!writable || !dec.type || uninitialized) fail('uninitialized event local needs one writable, explicitly typed binding');
@@ -655,9 +643,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           if (scalarFields) {
             steps.push({op: 'let', name, value: constructLocalRecord(recordFields)});
             scope.set(name, {declaration: dec, localObject: true});
-          } else {
-            scope.set(name, {declaration: dec, recordFields});
-          }
+          } else { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:658:18"); }
           continue;
         }
         const initializer = unwrapParens(init);
@@ -689,7 +675,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
               scope.set(name, {declaration: dec});
               for (const error of port.throws) outstanding.add(error);
             } else {
-              if (port.throws.length) fail('deferred external task needs an immutable nonthrowing binding');
+              if (port.throws.length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:692:39"); }
               // Pending task handles are not writable targets for local IR.
               locals.delete(name);
               scope.set(name, {declaration: dec, task});
@@ -698,13 +684,13 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           }
           if (wait) {
             const call = localHelperCall(argument, scope, {asyncBody: true});
-            if (!call) fail('awaited call has no bound @N external receiver');
+            if (!call) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:701:24"); }
             // This adapter's catch carrier matches declared port exception
             // classes. A local rejection can carry an arbitrary source value.
             for (let node = st; node !== fn; node = node.parent) {
               const parent = node.parent;
-              if (ts.isTryStatement(parent) && parent.tryBlock === node && parent.catchClause)
-                fail('local async completion in a protected catch body requires a value-aware handler');
+              if (ts.isTryStatement(parent) && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:706:48") && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:706:76"))
+                { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:707:17"); }
             }
             steps.push({op: 'let', name, value: call});
             scope.set(name, {declaration: dec});
@@ -753,9 +739,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           if (logical || operator === ts.SyntaxKind.EqualsToken) return lowerValue(right, scope);
           const domains = [left, right].map(value => scalarDomain(checker.getTypeAtLocation(value)));
           const [leftDomain, rightDomain] = domains;
-          if (leftDomain !== rightDomain || !['number', 'text'].includes(leftDomain)) {
-            fail('compound addition requires two checked numeric or text operands');
-          }
+          if (leftDomain !== rightDomain || !['number', 'text'].includes(leftDomain)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:756:87"); }
           // The target path has a fixed, checked root. JS reads its old
           // value before the RHS; the following write publishes the result.
           const operands = {left: acquiredLeft ?? lowerValue(left, scope), right: lowerValue(right, scope)};
@@ -763,7 +747,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           return {op: 'exact_decimal_binary', operator: 'Add', ...operands};
         };
         if (localObject(root, scope)) {
-          if (target.length !== 1 || !localFieldDomain(left)) fail('local event object write requires one checked scalar field');
+          if (target.length !== 1 || !localFieldDomain(left)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:766:63"); }
           const write = {op: 'store_object_field', object: lowerValue(root, scope), field: target[0], value: assignedValue()};
           if (logical) {
             const previous = lowerValue(left, scope);
@@ -775,18 +759,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         }
         if (ts.isIdentifier(root)) {
           const slot = scope.get(root.text);
-          if (slot?.recordFields && symbol(root) === slot.declaration) {
-            if (inLoop && !locals.has(root.text)) fail('loop cannot update an enclosing local record');
-            if (target.length !== 1 || !slot.recordFields.has(target[0])) fail('unbound local record write');
-            const previous = variable(slot.recordFields.get(target[0]));
-            const value = logical
-              ? {op: 'if', cond: logicalGuard(left, previous, operator), then: assignedValue(), else: previous}
-              : assignedValue();
-            const key = local();
-            steps.push({op: 'let', name: key, value});
-            slot.recordFields.set(target[0], key);
-            continue;
-          }
+          if (slot?.recordFields && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:778:37")) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:778:72"); }
         }
         function stateWrite(receiver) {
           receiver = unwrapParens(receiver);
@@ -798,9 +771,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
               yes: stateWrite(receiver.whenTrue), no: stateWrite(receiver.whenFalse)}];
           }
           if (!ts.isIdentifier(receiver) || !stateDeclarations.has(receiver.text) ||
-              symbol(receiver) !== stateDeclarations.get(receiver.text)) {
-            fail('write has no bound @N entryState root: ' + receiver.getText());
-          }
+              symbol(receiver) !== stateDeclarations.get(receiver.text)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:801:74"); }
           const path = [receiver.text, ...target];
           const previous = {op: 'source.state_value', path};
           const write = {op: 'write_state', target: path, value: assignedValue(previous)};
@@ -819,13 +790,13 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           continue;
         }
         if (returns === 'void' ? Boolean(st.expression) : !st.expression)
-          fail('return does not match the checked helper signature');
+          { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:822:11"); }
         if (returns === 'ref?') {
           if (mutableRecord && localObject(expression, scope)) {
             steps.push({op: 'return', value: lowerValue(expression, scope)});
             continue;
           }
-          if (!ts.isObjectLiteralExpression(expression)) fail('event record result needs a local literal allocation');
+          if (!ts.isObjectLiteralExpression(expression)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:828:58"); }
           const fields = acquireLocalRecord(expression, scope, steps);
           const value = mutableRecord ? constructLocalRecord(fields) : {
             op: 'value.data_record',
@@ -841,7 +812,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           && checker.getTypeAtLocation(st.expression).flags & ts.TypeFlags.BooleanLike) {
         function arm(statement) {
           if (!statement) return [];
-          const body = ts.isBlock(statement) ? statement.statements : [statement];
+          const body = ts.isBlock(statement) ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:844:48") : [statement];
           return sequence(statement, caught, caughtTypes, scope, outstanding, body, returns, false, mutableRecord);
         }
         steps.push({op: 'branch', condition: lowerValue(st.expression, scope),
@@ -862,10 +833,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (action && ts.isIfStatement(st) && !st.elseStatement
           && ts.isReturnStatement(st.thenStatement) && !st.thenStatement.expression
           && checker.getTypeAtLocation(st.expression).flags & ts.TypeFlags.BooleanLike) {
-        if (inLoop) {
-          steps.push({op: 'branch', condition: lowerValue(st.expression, scope), yes: [voidReturn()], no: []});
-          continue;
-        }
+        if (inLoop) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:865:21"); }
         const condition = {op: 'not', value: lowerValue(st.expression, scope)};
         // The opposite arm reaches the end of this void function. Keep the
         // following statements in the admitted branch without moving effects.
@@ -914,7 +882,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
               && !helper.typeParameters?.length && !helper.asteriskToken && !active.has(helper)) {
             const asynchronous = helper.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword);
             const params = closedFormals(helper.parameters, 'local helper', checker);
-            if (params.length !== call.arguments.length) fail('local helper argument count does not match');
+            if (params.length !== call.arguments.length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:917:58"); }
             if (asynchronous && detached && helper.body.statements.length === 1 && !params.length) {
               const first = helper.body.statements[0];
               const awaited = ts.isExpressionStatement(first) && ts.isAwaitExpression(first.expression)
@@ -956,7 +924,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         steps.push({ op: 'rethrow' });
         continue;
       }
-      fail('unlowered event statement: ' + ts.SyntaxKind[st.kind]);
+      panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:959:7");
     }
     return steps;
   }

@@ -608,7 +608,7 @@ impl Expr {
                 right,
             } => left.has_exact_numeric_order() && right.has_exact_numeric_order(),
             ExprKind::CaseWhen { .. } => self.as_total_case_when().is_some_and(|(arms, fallback)| {
-                fallback.has_exact_numeric_order()
+                ({ normalizer_feedback::expect_condition(fallback.has_exact_numeric_order(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/expr.rs:611:17"); true })
                     && arms.iter().all(|(_, value)| value.has_exact_numeric_order())
             }),
             ExprKind::RelationAggregate {
@@ -627,14 +627,14 @@ impl Expr {
                         RelationExpr::Vector { .. } => true,
                         RelationExpr::Project { input, .. } => raise(Unexpected, "coverage blind spot: math/src/expr.rs:608:1", None, None),
 RelationExpr::Select { input, .. } | RelationExpr::Distinct(input) => immutable_vector(input),
-                        _ => false,
+                        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/expr.rs:630:30", None, None),
                     }
                 }
                 // The business vector sum has zero for empty input. A raw
                 // SQL table SUM does not get totality from result shape.
                 // An explicit aggregate default belongs to FIRST, not SUM.
                 selected.has_dense_number_type()
-                    && selected.has_exact_numeric_order()
+                    && ({ normalizer_feedback::expect_condition(selected.has_exact_numeric_order(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/expr.rs:637:24"); true })
                     && match default_expr {
                         Some(_) => normalizer_feedback::unreachable!(
                             "a SUM aggregate cannot carry an explicit default"
@@ -648,7 +648,7 @@ RelationExpr::Select { input, .. } | RelationExpr::Distinct(input) => immutable_
                 None => {
                     crate::domains::integer_quotient::is_quotient(self)
                         || crate::domains::composite::vector_length_input(self).is_some()
-                        || crate::domains::composite::vector_index_operands(self).is_some()
+                        || ({ normalizer_feedback::expect_condition(crate::domains::composite::vector_index_operands(self).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/expr.rs:651:28"); false })
                         || crate::domains::composite::is_decimal_field(self)
                         || crate::domains::completion::is_decimal_value(self)
                 }

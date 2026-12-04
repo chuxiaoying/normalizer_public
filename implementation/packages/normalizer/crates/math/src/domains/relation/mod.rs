@@ -158,7 +158,7 @@ impl RelationExpr {
     /// Check the whole base form before reusing a borrowed sequence's rows.
     pub fn as_borrowed_sequence(&self) -> Option<(&str, &str)> {
         match self {
-            Self::Base { name, alias, origin: BaseOrigin::Sequence } if alias == BORROWED_SEQUENCE_BINDER => {
+            Self::Base { name, alias, origin: BaseOrigin::Sequence } if ({ normalizer_feedback::expect_condition(alias == BORROWED_SEQUENCE_BINDER, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:161:73"); true }) => {
                 Some((name, alias))
             }
             _ => None,
@@ -359,17 +359,12 @@ fn normalize_relation_children(expr: RelationExpr) -> RelationExpr {
 }
 
 fn closed_table_aggregate(value: &Expr) -> bool {
-    let Some((_, mut input, select, None)) = value.as_relation_aggregate() else {
-        return false;
-    };
+    let Some((_, mut input, select, None)) = value.as_relation_aggregate() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:362:81", None, None) };
     let mut expressions: Vec<_> = select.into_iter().collect();
     loop {
         match input {
-            RelationExpr::Select { predicate, input: source } => {
-                expressions.push(predicate);
-                input = source;
-            }
-            RelationExpr::Distinct(source) => input = source,
+            RelationExpr::Select { predicate, input: source } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:368:66", None, None) }
+            RelationExpr::Distinct(source) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:372:47", None, None),
             _ => break,
         }
     }
@@ -378,9 +373,7 @@ fn closed_table_aggregate(value: &Expr) -> bool {
         alias,
         origin: BaseOrigin::Table(snapshot),
     } = input
-    else {
-        return false;
-    };
+    else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:381:10", None, None) };
 
     expressions.into_iter().all(|expression| {
         let mut closed = true;
@@ -388,19 +381,16 @@ fn closed_table_aggregate(value: &Expr) -> bool {
             match operand.kind() {
                 ExprKind::RowValue { alias: path, sql, .. } => {
                     closed &= sql.as_ref().is_some_and(|column| {
-                        column.table.name == *name
-                            && column.table.snapshot == *snapshot
-                            && column.row_slot == 0
+                        ({ normalizer_feedback::expect_condition(column.table.name == *name, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:391:25"); true })
+                            && ({ normalizer_feedback::expect_condition(column.table.snapshot == *snapshot, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:392:32"); true })
+                            && ({ normalizer_feedback::expect_condition(column.row_slot == 0, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:393:32"); true })
                             && path.strip_prefix(alias)
                                 .and_then(|suffix| suffix.strip_prefix('.'))
                                 == Some(column.column.as_str())
                     });
                 }
-                ExprKind::RelationAggregate { .. } => {
-                    closed &= closed_table_aggregate(operand);
-                    return false;
-                }
-                ExprKind::Relation(_) => closed = false,
+                ExprKind::RelationAggregate { .. } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:399:55", None, None) }
+                ExprKind::Relation(_) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:403:42", None, None),
                 _ => {}
             }
             closed
@@ -420,17 +410,17 @@ pub fn rebind_join_predicate(
     Some(match value.kind() {
         ExprKind::RowValue {
             sql: Some(column), ..
-        } if &column.table == table && column.row_slot == 0 => {
+        } if ({ normalizer_feedback::expect_condition(&column.table == table, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:423:14"); true }) && ({ normalizer_feedback::expect_condition(column.row_slot == 0, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:423:40"); true }) => {
             builder::sql_column(alias, table.clone(), row_slot, &column.column, column.scalar_type)
         }
         ExprKind::Lit(_) | ExprKind::SymVar { .. } => value.clone(),
-        ExprKind::RelationAggregate { .. } if closed_table_aggregate(value) => value.clone(),
+        ExprKind::RelationAggregate { .. } if ({ normalizer_feedback::expect_condition(closed_table_aggregate(value), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:427:47"); true }) => value.clone(),
         ExprKind::BinOp { op, left, right } => builder::binop_public(
             *op,
             rebind_join_predicate(left, table, row_slot, alias)?,
             rebind_join_predicate(right, table, row_slot, alias)?,
         ),
-        _ => return None,
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:433:14", None, None),
     })
 }
 

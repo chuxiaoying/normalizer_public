@@ -67,9 +67,9 @@ impl StaticConstants {
                 }
                 let owner = program.find_class(qualifier)?;
                 let declaration = self.field(owner, field)?;
-                (std::ptr::eq(owner, caller)
-                    || !declaration.is_private() && owner.package() == caller.package()
-                    || declaration.is_public() && owner.is_public_top_level())
+                (({ normalizer_feedback::expect_condition(std::ptr::eq(owner, caller), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:70:18"); false })
+                    || ({ normalizer_feedback::expect_condition(!declaration.is_private(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:71:24"); true }) && ({ normalizer_feedback::expect_condition(owner.package() == caller.package(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:71:53"); true })
+                    || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:72:24", None, None))
                 .then_some((owner, declaration))
             }
             _ => None,
@@ -80,7 +80,7 @@ impl StaticConstants {
 pub(super) fn is_int_constant_declaration(field: &JavaField) -> bool {
     field.is_static()
         && field.is_final()
-        && field.annotations().is_empty()
+        && ({ normalizer_feedback::expect_condition(field.annotations().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:83:12"); true })
         && matches!(
             super::integral_source(field.java_type()),
             Some(super::IntegralSource::Int)
@@ -96,7 +96,7 @@ pub(super) fn checked_int(expr: &E, prior: &BTreeMap<&str, i32>) -> Option<i32> 
             left,
             right,
         } => checked_int(left, prior)?.checked_add(checked_int(right, prior)?),
-        _ => None,
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:99:14", None, None),
     }
 }
 
@@ -120,12 +120,10 @@ pub(super) fn prove_startup<'a>(
     program: &JavaProgram,
     class: &'a JavaClass,
 ) -> Option<BTreeMap<&'a str, &'a E>> {
-    if class.enum_members().is_some()
-        || !class.interfaces().is_empty()
-        || !super::entry_binding::inert_superclass_startup(program, class)
-    {
-        return None;
-    }
+    if ({ normalizer_feedback::expect_condition(class.enum_members().is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:123:8"); false })
+        || ({ normalizer_feedback::expect_condition(!class.interfaces().is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:124:12"); false })
+        || ({ normalizer_feedback::expect_condition(!super::entry_binding::inert_superclass_startup(program, class), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:125:12"); false })
+    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:126:5", None, None) }
     let mut assignments = BTreeMap::new();
     let no_reads = BTreeMap::new();
     for (_, block) in class.static_initializers() {
@@ -135,17 +133,13 @@ pub(super) fn prove_startup<'a>(
                 value,
                 is_compound: false,
             } = statement
-            else {
-                return None;
-            };
+            else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:138:18", None, None) };
             let field = class
                 .fields()
                 .iter()
-                .find(|field| field.name() == name && !field.has_initializer())?;
+                .find(|field| ({ normalizer_feedback::expect_condition(field.name() == name, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:144:31"); true }) && !field.has_initializer())?;
             prove(field, Some(value), &no_reads)?;
-            if assignments.insert(field.name(), value).is_some() {
-                return None;
-            }
+            if assignments.insert(field.name(), value).is_some() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:146:66", None, None) }
         }
     }
     Some(assignments)

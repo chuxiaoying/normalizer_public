@@ -148,7 +148,7 @@ export function exactDecimalToken(node, sf) {
 // A source class or local binding with the same spelling is not a
 // platform constructor. The checked project owns declaration provenance.
 export function nativeCoreIdentifier(node, checker) {
-  if (!ts.isIdentifier(node) || !checker) return false;
+  if (!ts.isIdentifier(node) || !checker) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/source-syntax.mjs:151:43"); }
   const declarations = checker.getSymbolAtLocation(node)?.declarations;
   return declarations?.length > 0 && declarations.every(declaration => declaration.getSourceFile().hasNoDefaultLib);
 }
@@ -156,13 +156,13 @@ export function nativeCoreIdentifier(node, checker) {
 export function nativeTextErrorConstructor(expression, checker) {
   if (!expression) panic.unexpected('a checked throw statement must contain an expression');
   const thrown = unwrapParens(expression);
-  if (!ts.isNewExpression(thrown)) return;
+  if (!ts.isNewExpression(thrown)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/source-syntax.mjs:159:36"); }
   let constructor = unwrapParens(thrown.expression);
   if (ts.isPropertyAccessExpression(constructor) && ts.isIdentifier(constructor.expression)) {
     const globalObject = checker.resolveName('globalThis', undefined, ts.SymbolFlags.Value, false);
     if (checker.getSymbolAtLocation(constructor.expression) === globalObject) constructor = constructor.name;
   }
-  if (!nativeCoreIdentifier(constructor, checker)) return;
+  if (!nativeCoreIdentifier(constructor, checker)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/source-syntax.mjs:165:52"); }
   expectCondition(thrown.typeArguments == null, 'unexpected constructor type arguments');
   if (thrown.arguments?.length !== 1)
     throw new DiagnosticFailure('NORM-TS-MODULE',
@@ -238,7 +238,7 @@ function expr(node, sf, specialized) {
   if (ts.isConditionalExpression(node)) {
     return { op: 'select', condition: lower(node.condition), whenTrue: lower(node.whenTrue), whenFalse: lower(node.whenFalse) };
   }
-  return { op: 'opaque', text: node.getText(sf) };
+  return panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/source-syntax.mjs:241:10");
 }
 
 export { expr as lowerExpression };

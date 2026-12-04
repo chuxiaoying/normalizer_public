@@ -164,10 +164,8 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
                 }
                 return apply_offset(&b::sub(left_base.clone(), right_base.clone()), offset);
             }
-            (Some((base, offset)), _) if base == right && total_with_temporals(base, ctx) => {
-                return b::lit_integer(offset)
-            }
-            (_, Some((base, offset))) if left == base && total_with_temporals(base, ctx) => {
+            (Some((base, offset)), _) if ({ normalizer_feedback::expect_condition(base == right, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_ac.rs:167:42"); false }) && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_ac.rs:167:59", None, None) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_ac.rs:167:94", None, None) }
+            (_, Some((base, offset))) if left == base && ({ normalizer_feedback::expect_condition(total_with_temporals(base, ctx), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/integer_ac.rs:170:58"); true }) => {
                 return b::lit_integer(-offset)
             }
             (Some((base, offset)), _) if exact_business_integer(base, ctx) => {

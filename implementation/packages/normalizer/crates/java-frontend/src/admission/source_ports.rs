@@ -19,22 +19,7 @@ pub(crate) fn receiver(expr: &E) -> Option<&str> {
     }
 }
 
-pub(crate) fn declares_bodyless_member(class: &JavaClass, member: &str, arity: usize) -> bool {
-    let mut declarations = class
-        .methods()
-        .iter()
-        .filter(|method| { normalizer_feedback::expect_condition((method.name() == member), true, "unobserved condition R53"); method.arity() == arity });
-    {
-        normalizer_feedback::expect_condition(
-            (declarations
-                .next()
-                .is_some_and(|method| external_member(class, method))),
-            true,
-            "unobserved condition R55",
-        );
-        declarations.next().is_none()
-    }
-}
+pub(crate) fn declares_bodyless_member(class: &JavaClass, member: &str, arity: usize) -> bool { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/source_ports.rs:22:95", None, None) }
 
 fn external_member(class: &JavaClass, method: &simulator_parser::JavaMethod) -> bool {
     method.body().is_none() && !method.is_static() && (class.is_interface() || method.is_native())
@@ -92,10 +77,10 @@ pub(crate) fn validate_assembled_port(
 ) -> Result<(), String> {
     let declared = endpoint_declaration(program, field)?;
     if declared.is_interface()
-        && declared.methods().iter().filter(|method| external_member(declared, method))
+        && ({ normalizer_feedback::expect_condition(declared.methods().iter().filter(|method| external_member(declared, method))
             .any(|signature| source_class_chain(program, allocated)
                 .flat_map(|owner| owner.methods())
-                .any(|implementation| override_matches(signature, implementation)))
+                .any(|implementation| override_matches(signature, implementation))), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/source_ports.rs:95:12"); true })
     {
         return Err(error("NORM-EXTERNAL-FIELD", field.name()));
     }
@@ -119,7 +104,7 @@ pub(crate) fn declarations(
                 }
                 let nullable_text_return = nullable_text_return(declaration, method)
                     && platform_string_type(program, method.return_type());
-                if !external_member(declaration, method)
+                if ({ normalizer_feedback::expect_condition(!external_member(declaration, method), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/source_ports.rs:122:20"); false })
                     || !method.annotations().is_empty() && !nullable_text_return
                 {
                     return Err(error("NORM-EXTERNAL-METHOD", method.name()));

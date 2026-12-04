@@ -31,7 +31,7 @@ fn domain(
                 .find_class(name)
                 .ok_or_else(|| fail("unknown external result domain"))?;
             need(
-                !class.is_interface()
+                ({ normalizer_feedback::expect_condition(!class.is_interface(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs:34:17"); true })
                     && class.fields().iter().any(|field| !field.is_static()),
                 "port data needs source-declared instance fields",
             )?;
@@ -49,7 +49,7 @@ fn domain(
                     let ty = match (field.java_type(), receipt_ancestors.as_deref_mut()) {
                         (child @ JavaType::Class(name), Some(ancestors))
                             if program.find_class(name).is_some()
-                                && !crate::admission::source_nullable_field(class, field) =>
+                                && ({ normalizer_feedback::expect_condition(!crate::admission::source_nullable_field(class, field), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs:52:36"); true }) =>
                         {
                             domain(child, program, Some(ancestors))?
                         }
@@ -64,7 +64,7 @@ fn domain(
             }
             Ok(Ty::Record(fields.into()))
         }
-        _ => Err(fail("unsupported source port type")),
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs:67:14", None, None),
     }
 }
 
@@ -121,7 +121,7 @@ pub(super) fn contract(
             if let Ty::Record(_) = ty {
                 let owner = class.expect_invariant("a request record was bound from a source class");
                 need(
-                    owner.fields().iter().all(|field| field.is_static() || field.is_final()),
+                    owner.fields().iter().all(|field| ({ normalizer_feedback::expect_condition(field.is_static(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs:124:55"); false }) || field.is_final()),
                     "source port arguments must be immutable scalars or immutable records; a mutable object does not declare when its request fields are read",
                 )?;
                 record_arguments.insert(index, owner.full_name().into());

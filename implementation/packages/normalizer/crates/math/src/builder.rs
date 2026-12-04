@@ -489,7 +489,7 @@ pub fn conditions_cover_all(conds: &[Expr]) -> bool {
                 crate::profile::count(
                     &CONDITIONS_COVER_TRUTH_TABLE_PRECHECKS,
                     "math.proof.conditions_cover_all.truth_table_precheck",
-                    |_| format!("conds={} result=false_exact", relevant.len()),
+                    |_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/builder.rs:492:25", None, None),
                 );
                 false
             }
@@ -861,7 +861,7 @@ pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
         });
     }
     let assignments = 1usize << inputs.len();
-    if !closed || !crate::normalize::consume_proof_budget(size * assignments, size) {
+    if !closed || ({ normalizer_feedback::expect_condition(!crate::normalize::consume_proof_budget(size * assignments, size), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/builder.rs:864:19"); false }) {
         return false;
     }
     let mut facts = HashMap::new();
@@ -1220,9 +1220,7 @@ fn find_boolean_model(
     next_atom: usize,
     budget: &mut usize,
 ) -> bool {
-    if *budget == 0 {
-        return false;
-    }
+    if *budget == 0 { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/builder.rs:1223:21", None, None) }
     *budget -= 1;
 
     if conditions.iter().any(|condition| {

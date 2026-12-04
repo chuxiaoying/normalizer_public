@@ -161,19 +161,12 @@ impl Position<'_, '_> {
             ))) => {
                 let reference = b::heap_ref(*identity);
                 need(
-                    !self.engine.realtime_store.entries().iter().any(|entry| {
-                        entry.reference == reference
-                            && !b::path_implies(self.path, &b::not(entry.guard.clone()))
-                    }),
+                    !self.engine.realtime_store.entries().iter().any(|entry| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:164:78", None, None) }),
                     "index projection needs its acquired sequence without potentially overlapping writes",
                 )?;
                 (&Ty::Integer, source, b::lit_bool(false), Some(field))
             }
-            _ => {
-                return Err(fail(format!(
-                    "index projection needs an acquired sequence: {source}"
-                )))
-            }
+            _ => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:172:18", None, None) }
         };
         let length = super::source_arrays::borrowed_array_length(name);
         let mut endpoints = env.clone();
@@ -303,8 +296,8 @@ fn is_successor_of(value: &Expr, alias: &str) -> bool {
             .and_then(math::Lit::as_integer)
             .is_some_and(|number| number == 1.into())
     };
-    (left.as_row_value() == Some(alias) && is_one(right))
-        || (right.as_row_value() == Some(alias) && is_one(left))
+    (({ normalizer_feedback::expect_condition(left.as_row_value() == Some(alias), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:306:6"); true }) && is_one(right))
+        || (({ normalizer_feedback::expect_condition(right.as_row_value() == Some(alias), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:307:13"); false }) && is_one(left))
 }
 
 fn indexed_domain<'a, 'program>(
@@ -370,20 +363,15 @@ impl Engine<'_> {
                 let value = &env[slot];
                 let acquired = match value {
                     Value::Term(Ty::Decimal, expr)
-                        if expr.as_lit().and_then(|n| n.as_integer()).is_some() =>
-                    {
-                        Value::Term(Ty::Integer, expr.clone())
-                    }
+                        if expr.as_lit().and_then::<i64, _>(|n| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:373:55", None, None)).is_some() =>
+                    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:374:21", None, None) }
                     _ => value.clone(),
                 };
                 (source.clone(), acquired)
             })
             .collect();
         let result = self.integer_range_value(range, &local, path)?;
-        let result = if range.accumulate {
-            use math::domains::decimal::{binary, Operator};
-            binary(Operator::Add, env[binding].scalar()?, result)
-        } else {
+        let result = if range.accumulate { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:383:42", None, None) } else {
             result
         };
         let value = Value::Term(Ty::Decimal, self.normalize_execution_value(result));
@@ -454,8 +442,8 @@ impl Engine<'_> {
                 let local = match value {
                     Scalar::Indexed { source, index, fields }
                         if scope.filters.is_empty()
-                            && fields.is_empty()
-                            && source != &scope.alias
+                            && ({ normalizer_feedback::expect_condition(fields.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:457:32"); true })
+                            && ({ normalizer_feedback::expect_condition(source != &scope.alias, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:458:32"); true })
                             && matches!(
                                 index.as_ref(),
                                 Scalar::Path(names) if names.as_slice() == [scope.alias.as_str()]
@@ -470,7 +458,7 @@ impl Engine<'_> {
                     ));
                     let nonnegative = math::normalize(b::ge(lower.clone(), b::lit_int(0)));
                     need(
-                        b::path_implies(&nonempty, &nonnegative)
+                        ({ normalizer_feedback::expect_condition(b::path_implies(&nonempty, &nonnegative), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:473:25"); true })
                             && upper_bounded_by(&upper, &length, &nonempty),
                         "index projection cannot prove its subscript stays within the sequence",
                     )?;

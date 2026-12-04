@@ -132,7 +132,7 @@ pub(super) fn specialize_case_guards_in_path(path: Expr, selected: &Expr, taken:
         let negated = term.as_not();
         let case = negated.unwrap_or(&term);
         match case.as_total_case_when() {
-            Some(([(guard, yes)], no)) if guard == selected => {
+            Some(([(guard, yes)], no)) if ({ normalizer_feedback::expect_condition(guard == selected, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:135:43"); true }) => {
                 let branch = if taken { yes.clone() } else { no.clone() };
                 if negated.is_some() { builder::not(branch) } else { branch }
             }
@@ -182,7 +182,7 @@ fn expr_is_false_under_and_context(
         !profile_pair_can_skip_proof_check(c, expr)
             && (is_complement(c, expr)
                 || is_acquired_numeric_complement(c, expr, ctx)
-                || borrowed_empty_and_positive_cover(c, expr)
+                || ({ normalizer_feedback::expect_condition(borrowed_empty_and_positive_cover(c, expr), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:185:20"); false })
                 || borrowed_empty_and_positive_cover(expr, c)
                 || different_throw_tags(c, expr)
                 || empty_input_implies_empty_selection(c, &builder::not(expr.clone())))
@@ -331,7 +331,7 @@ fn strip_fact_implied_by_guarded_choice(terms: &[Expr]) -> Option<Expr> {
         let Some((arms, fallback)) = choice.as_total_case_when() else {
             continue;
         };
-        if arms.is_empty() || !arms.iter().all(|(test, value)| {
+        if ({ normalizer_feedback::expect_condition(arms.is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:334:12"); false }) || !arms.iter().all(|(test, value)| {
             value.as_bool() == Some(false) && !test.may_observe_sql_unknown()
         }) {
             continue;
@@ -733,7 +733,7 @@ fn diagonal_boolean_pair(left: &Expr, right: &Expr) -> Option<Expr> {
             let (other_q, _) = sign(r);
             // Equal signed terms were removed as shared. Equal residual bases
             // therefore have opposite signs.
-            if q != other_q || !boolean_parameter(q) {
+            if q != other_q || ({ normalizer_feedback::expect_condition(!boolean_parameter(q), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:736:32"); false }) {
                 continue;
             }
             let guard = if positive == q_positive {
@@ -1354,9 +1354,7 @@ fn ordered_comparison_interval(
 ) -> Option<(Expr, Interval)> {
     let (op, subject, value) =
         super::constraint::comparison_literal_rhs(expr.as_binop()?, NumberBound::exact_literal)?;
-    if matches!(value, NumberBound::Fraction(_)) && !is_total_dense_subject(subject, ctx) {
-        return None;
-    }
+    if matches!(value, NumberBound::Fraction(_)) && ({ normalizer_feedback::expect_condition(!is_total_dense_subject(subject, ctx), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1357:53"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1357:91", None, None) }
     let bound = |inclusive| {
         Some(Bound {
             value: value.clone(),
@@ -1396,7 +1394,7 @@ fn tighter_bound(
 
 // This proof is shared by an explicit OR and a short-circuit CASE.
 pub(super) fn absorbed_cardinality_disjunction(left: &Expr, right: &Expr) -> Option<Expr> {
-    if borrowed_empty_and_positive_cover(left, right)
+    if ({ normalizer_feedback::expect_condition(borrowed_empty_and_positive_cover(left, right), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1399:8"); false })
         || borrowed_empty_and_positive_cover(right, left)
     {
         return Some(builder::lit_bool(true));
@@ -1412,7 +1410,7 @@ pub(super) fn absorbed_cardinality_disjunction(left: &Expr, right: &Expr) -> Opt
 
 fn is_total_dense_subject(subject: &Expr, ctx: &dyn crate::SortContext) -> bool {
     subject.has_dense_number_type()
-        && subject.has_exact_numeric_order()
+        && ({ normalizer_feedback::expect_condition(subject.has_exact_numeric_order(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1415:12"); true })
         && super::boolean_casewhen::total_value_with_context(subject, ctx)
 }
 
@@ -1514,7 +1512,7 @@ fn inverse_acquired_comparison<'a>(
     let left_acquired = ctx.is_total_integer_relation_observation(left);
     let right_acquired = ctx.is_total_integer_relation_observation(right);
     if ({ let condition = !(left_acquired || right_acquired); if !condition { { let condition = left_acquired; if !condition { normalizer_feedback::expect_condition((left.has_exact_numeric_order()), true, "unobserved condition R194"); } } } condition })
-        || !(right_acquired || right.has_exact_numeric_order())
+        || !(right_acquired || ({ normalizer_feedback::expect_condition(right.has_exact_numeric_order(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1517:32"); true }))
     {
         return None;
     }

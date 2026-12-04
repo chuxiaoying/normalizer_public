@@ -122,7 +122,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
                         peer.name == branch.name && (peer.origin == BaseOrigin::Sequence)
                             != (branch.origin == BaseOrigin::Sequence)
                     });
-                    if collides && !name.starts_with(&format!("{namespace}.")) {
+                    if collides && ({ normalizer_feedback::expect_condition(!name.starts_with(&format!("{namespace}.")), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:125:36"); true }) {
                         format!("{namespace}.{name}")
                     } else {
                         name
@@ -247,8 +247,8 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
     // to an index. Explicit non-null fallbacks remain a separate contract.
     if let Some(name) = scalar_array.filter(|_| {
         kind == math::RelationAggregateKind::FirstValue
-            && predicates.is_empty()
-            && keys.is_empty()
+            && ({ normalizer_feedback::expect_condition(predicates.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:250:16"); true })
+            && ({ normalizer_feedback::expect_condition(keys.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:251:16"); true })
             && value.as_row_value() == Some("value")
     }) {
         let array = super::array_name(name, ctx).to_owned();
@@ -281,13 +281,13 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
             super::array_name(name, ctx).to_owned()
         }
         RelationExpr::Base { name, origin: BaseOrigin::Table(snapshot), .. } => table_reference(name, *snapshot, ctx)?,
-        RelationExpr::Vector { value, alias } if scalar_vector && alias == "value" => {
+        RelationExpr::Vector { value, alias } if scalar_vector && ({ normalizer_feedback::expect_condition(alias == "value", true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:284:67"); true }) => {
             crate::format_expr_with_ctx(value, ctx)
         }
         RelationExpr::Vector { value, alias } => {
             format!("{} AS {alias}", crate::format_expr_with_ctx(value, ctx))
         }
-        _ => return None,
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:290:14", None, None),
     };
     let fmt = |e: &Expr, ctx: &mut crate::FormatCtx| {
         if let Some(path) = e.as_row_value() {
@@ -347,7 +347,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
     }
     if kind == math::RelationAggregateKind::Count
         && matches!(input, RelationExpr::Base { .. })
-        && !nested
+        && ({ normalizer_feedback::expect_condition(!nested, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:350:12"); true })
     {
         let prefix = if distinct { "DISTINCT " } else { "" };
         return Some(format!(
@@ -376,7 +376,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         // trigger this fallback. Use the same FIRST observation as a
         // zero index; do not render a second SELECT/LIMIT convention.
         let fallback = fmt(default?, ctx);
-        if ({ let condition = scalar_array.is_some()
+        if ({ let condition = ({ normalizer_feedback::expect_condition(scalar_array.is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:379:31"); false })
             || record_array
             || nested; if !condition { normalizer_feedback::expect_condition((correlated), false, "unobserved condition R237"); } condition })
             || finite_indices.is_some()
@@ -391,9 +391,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
             clauses.join("\n    ")
         ));
     }
-    if kind != math::RelationAggregateKind::Sum {
-        return None;
-    }
+    if kind != math::RelationAggregateKind::Sum { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:394:49", None, None) }
     let (lead, default) = ("SUM(", "0");
     if scalar_array.is_some()
         || scalar_vector

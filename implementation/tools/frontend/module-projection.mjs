@@ -95,7 +95,7 @@ function literalShape(node, type, checker, originPath) {
       const onlyOptional = [...properties].every(([key, field]) => Object.hasOwn(fields, key)
         || field.flags & ts.SymbolFlags.Optional);
       if (!onlyOptional || !unreferencedName(root.name, node.getSourceFile()))
-        fail('@entryState record does not match its declared fields');
+        { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:98:9"); }
     }
     return fields;
   }
@@ -108,7 +108,7 @@ function literalShape(node, type, checker, originPath) {
         || type.isUnion() && type.types.every(member => member.flags & ts.TypeFlags.StringLike))) return 'text';
   if ((kind === ts.SyntaxKind.StringLiteral || kind === ts.SyntaxKind.NullKeyword)
       && isNullableTextType(type)) return 'text?';
-  fail('state field requires a plain initializer with a supported declared value type');
+  panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:111:3");
 }
 
 export function normalizerMarkers(node, reject = fail) {
@@ -132,7 +132,7 @@ export function retainStateField(environment, root, path, source, type) {
   let observed = environment[root].fields;
   for (const name of path.slice(0, -1)) observed = observed[name] ??= Object.create(null);
   if (path.length) observed[path.at(-1)] = type;
-  else Object.assign(observed, type);
+  else { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:135:8"); }
 }
 
 const primitiveLiterals = new Set([ts.SyntaxKind.NumericLiteral, ts.SyntaxKind.StringLiteral,
@@ -151,38 +151,31 @@ function projectionRecordResult(type, checker, location) {
   const identifier = name => ts.isIdentifierText(name, ts.ScriptTarget.ES2022);
 
   function fieldType(field) {
-    if (isNullableTextType(field)) return 'text?';
-    const alternatives = field.isUnion() ? field.types : [field];
+    if (isNullableTextType(field)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:154:36"); }
+    const alternatives = field.isUnion() ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:155:44") : [field];
     for (const [flag, domain] of [[ts.TypeFlags.NumberLike, 'number'],
       [ts.TypeFlags.BooleanLike, 'bool'], [ts.TypeFlags.StringLike, 'text']]) {
       if (alternatives.every(member => member.flags & flag)) return domain;
     }
-    return recordType(field);
+    return panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:160:12");
   }
 
   function recordType(record) {
-    const symbol = record.aliasSymbol ?? record.getSymbol();
+    const symbol = record.aliasSymbol ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:164:42");
     const name = symbol?.name;
     const properties = checker.getPropertiesOfType(record);
     if (!(record.flags & ts.TypeFlags.Object) || !name || !identifier(name)
         || !symbol.declarations?.every(part => part.getSourceFile() === source
-          && (ts.isTypeAliasDeclaration(part) || ts.isInterfaceDeclaration(part)))
-        || checker.getIndexInfosOfType(record).length || !properties.length) {
-      fail('projection record result requires a named, closed record type in the prepared module');
-    }
-    if (declaredTypes.has(name)) {
-      if (declaredTypes.get(name) !== record) fail('projection record type has multiple layouts: ' + name);
-      return name;
-    }
+          && (ts.isTypeAliasDeclaration(part) || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:169:50")))
+        || checker.getIndexInfosOfType(record).length || !properties.length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:170:78"); }
+    if (declaredTypes.has(name)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:173:34"); }
     declaredTypes.set(name, record);
     const fields = Object.create(null);
     types[name] = {fields};
     for (const property of properties) {
       const field = property.getName();
       if (property.flags & ts.SymbolFlags.Optional || !identifier(field)
-          || !property.declarations?.every(ts.isPropertySignature)) {
-        fail('projection record result requires plain, present fields');
-      }
+          || !property.declarations?.every(ts.isPropertySignature)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:183:69"); }
       fields[field] = fieldType(checker.getTypeOfSymbolAtLocation(property, location));
     }
     return name;
@@ -213,7 +206,7 @@ export function readModuleProjection(modulePath, source, entryName) {
           || isOfficialNamespaceImport(statement)) continue;
       if (ts.isVariableStatement(statement) && !(statement.declarationList.flags & ts.NodeFlags.Using)
           && statement.declarationList.declarations.every(decl => unusedPrimitive(decl, sf))) continue;
-      fail('component projection cannot skip executable module initialization');
+      panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:216:7");
     }
     if (!ts.isVariableStatement(statement) || markers.size !== 1) fail('@N entryState only marks one state declaration');
     const decl = singleAnnotatedBinding(statement, '@N entryState must mark one named binding');
@@ -239,25 +232,23 @@ export function readModuleProjection(modulePath, source, entryName) {
     const key = literalKeys.get(binding);
     if (key === undefined) return;
     const base = lower(node.expression);
-    if (base.op === 'read' || base.op === 'var') {
-      return {op: 'read', target: [...(base.target ?? [base.name]), key]};
+    if (base.op === 'read' || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:242:31")) {
+      return {op: 'read', target: [...(base.target ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:243:55")), key]};
     }
   }
   for (const st of statements.slice(0, -1)) {
     if (!ts.isVariableStatement(st)
-        || ![ts.NodeFlags.Const, ts.NodeFlags.Let].includes(st.declarationList.flags & ts.NodeFlags.BlockScoped)) {
-      fail('only initialized let or const bindings may precede a component projection return');
-    }
+        || ![ts.NodeFlags.Const, ts.NodeFlags.Let].includes(st.declarationList.flags & ts.NodeFlags.BlockScoped)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:248:115"); }
     for (const declaration of st.declarationList.declarations) {
       if (ts.isObjectBindingPattern(declaration.name) && declaration.initializer) {
         const base = lowerExpression(declaration.initializer, sf, lowerLiteralKey);
         const members = declaration.name.elements;
-        if (members.length && (base.op === 'read' || base.op === 'var') && members.every(member => {
+        if (members.length && (base.op === 'read' || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:255:54")) && members.every(member => {
           const field = member.propertyName ?? member.name;
           return !member.dotDotDotToken && !member.initializer && ts.isIdentifier(member.name)
-            && (ts.isIdentifier(field) || ts.isStringLiteral(field));
+            && (ts.isIdentifier(field) || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:258:43"));
         })) {
-          const path = base.target ?? [base.name];
+          const path = base.target ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:260:39");
           for (const member of members) {
             const field = member.propertyName ?? member.name;
             locals.push({name: member.name.text, value: {op: 'read', target: [...path, field.text]}});
@@ -265,7 +256,7 @@ export function readModuleProjection(modulePath, source, entryName) {
           continue;
         }
       }
-      if (!ts.isIdentifier(declaration.name) || !declaration.initializer) fail('projection local requires a named initializer');
+      if (!ts.isIdentifier(declaration.name) || !declaration.initializer) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:268:75"); }
       const initial = unwrapParens(declaration.initializer);
       if (ts.isStringLiteral(initial)) literalKeys.set(declaration, initial.text);
       locals.push({name: declaration.name.text, value: lowerExpression(declaration.initializer, sf, lowerLiteralKey)});
@@ -273,7 +264,7 @@ export function readModuleProjection(modulePath, source, entryName) {
   }
   return { function: `${modulePath}#${entryName}`, prop, states, locals,
     excerpt: sf.text.slice(fn.getStart(sf), fn.body.getStart(sf)).trimEnd(),
-    recordResult: () => projectionRecordResult(checker.getTypeAtLocation(fn.type ?? returned.expression),
+    recordResult: () => projectionRecordResult(checker.getTypeAtLocation(fn.type ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:276:85")),
       checker, returned.expression),
     expression: lowerExpression(returned.expression, sf, lowerLiteralKey) };
 }

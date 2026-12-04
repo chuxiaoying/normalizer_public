@@ -222,21 +222,15 @@ pub(super) fn observations(
         if let Some(domain) = reference_assignment {
             let mut pending = vec![expr];
             while let Some(value) = pending.pop() {
-                if let Some((arms, fallback)) = value.as_total_case_when() {
-                    pending.extend(arms.iter().map(|(_, value)| value));
-                    pending.push(fallback);
-                    continue;
-                }
-                let Some(id) = value.as_heap_ref() else {
-                    return Err(fail("reference state assignment needs an acquired reference"));
-                };
+                if let Some((arms, fallback)) = value.as_total_case_when() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:225:76", None, None) }
+                let Some(id) = value.as_heap_ref() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:230:57", None, None) };
                 if domain == "number[]" {
                     let parameter = result.source_identity_parameters.get(&id)
                         .is_some_and(|name| arrays.contains(name));
                     let state = result.source_identity_states.get(&id)
                         .and_then(|(binding, path)| path.is_empty().then(|| result.source_state_bindings.get(binding)).flatten())
                         .is_some_and(|root| arrays.contains(&super::source_state_symbol(root)));
-                    closed &= parameter || state;
+                    closed &= ({ normalizer_feedback::expect_condition(parameter, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:239:31"); true }) || state;
                 }
                 heap_operands.entry(id).or_default().1 += 1;
             }
@@ -275,7 +269,7 @@ pub(super) fn observations(
                                 if primitive_type == "opaque_reference" {
                                     let nullable_input = other.is_null()
                                         && entry.source_parameter_domain(name).is_some_and(|domain| {
-                                            domain == "number?"
+                                            ({ normalizer_feedback::expect_condition(domain == "number?", false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:278:45"); false })
                                                 || domain.strip_suffix('?')
                                                     .is_some_and(|nominal| entry.nominal_fields(nominal).is_some())
                                         });
@@ -314,18 +308,13 @@ pub(super) fn observations(
             while let Some(value) = values.pop() {
                 if let Some(id) = value.as_heap_ref() {
                     heap_operands.entry(id).or_default().1 += 1;
-                } else if let Some((arms, fallback)) = value.as_total_case_when() {
-                    values.extend(arms.iter().map(|(_, value)| value));
-                    values.push(fallback);
-                } else if !value.is_null() {
-                    closed = false;
-                }
+                } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:317:24", None, None) }
             }
         }
         // Bare source identities are public only as reference-valued writes.
         // In other expressions they can only participate in identity tests.
         need(
-            closed
+            ({ normalizer_feedback::expect_condition(closed, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:328:13"); true })
                 && heap_operands
                     .values()
                     .all(|(actual, allowed)| actual == allowed),
@@ -347,7 +336,7 @@ pub(super) fn observations(
                 match path.split_first() {
                     Some((root, [])) => (entry.reference_state_root_domain(root), false),
                     Some((root, fields)) => (None, matches!(entry.state_shape_at(root, fields), Ok(None))),
-                    None => (None, false),
+                    None => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:350:29", None, None),
                 }
             }
             _ => (None, false),
@@ -646,14 +635,7 @@ pub(super) fn observations(
                 if impossible_under_required_null(&alternative.guard) {
                     continue;
                 }
-                if object.is_some() && payload.is_none() {
-                    return Err(crate::preprocess::required(
-                        "NORM-EXPLICIT-THROW",
-                        &entry.function,
-                        "the escaping source exception object needs a public payload contract",
-                        "保留实际异常对象，并明确终态应公开的载荷合同。",
-                    ).into());
-                }
+                if object.is_some() && ({ normalizer_feedback::expect_condition(payload.is_none(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:649:40"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:649:58", None, None) }
                 if let Some(value) = payload {
                     let valid = if let Some(fields) = project.record_exception(class, entry) {
                         value.as_array_lit().is_some_and(|values| values.len() == fields.len())

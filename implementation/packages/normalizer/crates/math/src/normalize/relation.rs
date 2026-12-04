@@ -129,14 +129,12 @@ fn rewrite_full_projected_sum(expr: &Expr) -> Option<Expr> {
     });
     let position = position?;
     if index != &position
-        && index
+        && ({ normalizer_feedback::expect_condition(index
             != &crate::normalize(builder::sub(
                 builder::sub(length.clone(), builder::lit_int(1)),
                 position,
-            ))
-    {
-        return None;
-    }
+            )), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/relation.rs:132:12"); false })
+    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/relation.rs:137:5", None, None) }
 
     fn rebind(predicate: &Expr, index_read: &Expr, row_read: &Expr) -> Option<Expr> {
         if predicate == index_read {
@@ -176,7 +174,7 @@ fn rewrite_invariant_first(expr: &Expr) -> Option<Expr> {
     else {
         return None;
     };
-    (value == fallback && (value.as_lit().is_some() || value.as_sym_var().is_some()))
+    (value == fallback && (({ normalizer_feedback::expect_condition(value.as_lit().is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/relation.rs:179:28"); false }) || value.as_sym_var().is_some()))
         .then(|| value.clone())
 }
 

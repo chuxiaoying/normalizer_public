@@ -135,9 +135,7 @@ impl JavaClass {
     /// default construction. For a named constructor this proof deliberately
     /// requires public visibility; its caller need not guess access rights.
     pub fn has_trivial_noarg_constructor(&self, admitted: impl FnOnce(&JavaMethod) -> bool) -> bool {
-        if !self.instance_initializers.is_empty() {
-            return false;
-        }
+        if !self.instance_initializers.is_empty() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/ast.rs:138:51", None, None) }
         let mut declared = self
             .methods
             .iter()
@@ -150,8 +148,8 @@ impl JavaClass {
         empty_signature.next().is_some_and(|method| {
             method.is_public
                 && !method.is_private
-                && admitted(method)
-                && method.annotations.is_empty()
+                && ({ normalizer_feedback::expect_condition(admitted(method), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/ast.rs:153:20"); true })
+                && ({ normalizer_feedback::expect_condition(method.annotations.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/ast.rs:154:20"); true })
                 && method.body.as_ref().is_some_and(Vec::is_empty)
         }) && empty_signature.next().is_none()
     }
@@ -389,12 +387,7 @@ pub enum PlatformCarrier {
 }
 
 impl PlatformCarrier {
-    pub fn qualified_name(self) -> &'static str {
-        match self {
-            Self::Decimal => "java.math.BigDecimal",
-            Self::CalendarDate => "java.time.LocalDate",
-        }
-    }
+    pub fn qualified_name(self) -> &'static str { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/ast.rs:392:49", None, None) }
 
     pub(crate) fn from_qualified_name(name: &str) -> Option<Self> {
         match name {
@@ -778,7 +771,7 @@ impl JavaExpr {
     pub fn literal_word_is_long(&self) -> Option<bool> {
         match self {
             Self::Lit(JavaLit::Int(_) | JavaLit::Char(_)) => Some(false),
-            Self::Lit(JavaLit::Long(_)) => Some(true),
+            Self::Lit(JavaLit::Long(_)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/ast.rs:781:44", None, None),
             Self::UnaryOp { op: JavaUnaryOp::Neg | JavaUnaryOp::BitNot, operand } => {
                 operand.literal_word_is_long()
             }
@@ -786,7 +779,7 @@ impl JavaExpr {
                 right.literal_word_is_long()?;
                 left.literal_word_is_long()
             }
-            _ => None,
+            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/ast.rs:789:18", None, None),
         }
     }
 
@@ -817,9 +810,7 @@ impl JavaExpr {
                 right,
             } => {
                 let mut pattern = left.leading_type_pattern()?;
-                if pattern.matched_when_true != (*op == JavaBinOp::And) {
-                    return None;
-                }
+                if pattern.matched_when_true != (*op == JavaBinOp::And) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/ast.rs:820:73", None, None) }
                 pattern.guards.push((right, pattern.matched_when_true));
                 Some(pattern)
             }

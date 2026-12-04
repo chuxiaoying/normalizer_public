@@ -90,9 +90,9 @@ impl FieldRead {
                 None => false,
                 Some(ScalarField::Flag(value)) => *value,
                 Some(ScalarField::Number(number)) => return Ok(number_truth(number)),
-                Some(ScalarField::Text(_)) => return Err("optional tuple property is not Boolean".into()),
+                Some(ScalarField::Text(_)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs:93:47", None, None),
             },
-            Some(Slot::Text { .. } | Slot::Number { .. } | Slot::BoundBoolean { .. }) => return Err("optional tuple receiver is not a record".into()),
+            Some(Slot::Text { .. } | Slot::Number { .. } | Slot::BoundBoolean { .. }) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs:95:90", None, None),
         };
         Ok(b::lit_bool(flag))
     }

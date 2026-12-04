@@ -117,7 +117,7 @@ impl Engine<'_> {
                 };
                 Choice::Independent(source)
             }
-            _ => return Err(fail("member choice requires a direct integer source array")),
+            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:120:18", None, None),
         };
         let members = match choice {
             Choice::Fixed(value) => {
@@ -163,7 +163,7 @@ impl Engine<'_> {
                 let tail = (b::lit_bool(true), otherwise.clone());
                 for (test, value) in arms.iter().chain(std::iter::once(&tail)) {
                     let (selected, later) = b::first_match_domains(remaining, test);
-                    if selected.as_bool() != Some(false) {
+                    if { normalizer_feedback::expect_condition(selected.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:166:24"); true } {
                         let choice = self.integer_choice_on_path(members, value, selected);
                         choices.push((test.clone(), choice));
                     }
@@ -205,7 +205,7 @@ impl Engine<'_> {
         let context = self.entry_context;
         need(
             context.parameter_type(name) == Some(format!("{nominal}[]").as_str())
-                && b::path_implies(&path, &b::not(null.clone()))
+                && ({ normalizer_feedback::expect_condition(b::path_implies(&path, &b::not(null.clone())), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:208:20"); true })
                 && !self.source_array_may_have_writes(name, &path),
             "choice requires its unchanged non-null typed array",
         )?;

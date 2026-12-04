@@ -546,10 +546,7 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
             return format!("VECTOR_CONCAT({}, {})",
                 format_expr_with_ctx(left, ctx), format_expr_with_ctx(right, ctx));
         }
-        if let Some((vector, index)) = math::domains::composite::vector_index_operands(expr) {
-            return format!("VECTOR_AT({}, {})",
-                format_expr_with_ctx(vector, ctx), format_expr_with_ctx(index, ctx));
-        }
+        if let Some((vector, index)) = math::domains::composite::vector_index_operands(expr) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs:549:94", None, None) }
         if let Some(vector) = math::domains::composite::vector_length_input(expr) {
             return format!("LENGTH({})", format_expr_with_ctx(vector, ctx));
         }
@@ -753,9 +750,7 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
             (math::domains::text::TRIM_KEY, [value]) => {
                 return format!("N.trim({})", format_expr_with_ctx(value, ctx));
             }
-            (math::domains::text::UTF16_LENGTH_KEY, [value]) => {
-                return format!("UTF16_LENGTH({})", format_expr_with_ctx(value, ctx));
-            }
+            (math::domains::text::UTF16_LENGTH_KEY, [value]) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs:756:65", None, None) }
             (math::domains::text::DEFAULT_IF_BLANK_KEY, [value, fallback]) => {
                 return format!(
                     "N.defaultIfBlank({}, {})",
@@ -817,10 +812,8 @@ pub(crate) fn format_array_failure_union(expr: &Expr, ctx: &FormatCtx) -> Option
         return None;
     }
     let name = extract(expr)?;
-    if !ctx.scalar_arrays.contains(name) {
-        return None;
-    }
-    Some(format!("0 == LENGTH({})", array_name(name, ctx)))
+    if !ctx.scalar_arrays.contains(name) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs:820:42", None, None) }
+    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs:823:5", None, None)
 }
 
 fn format_scalar_array_observation(expr: &Expr, ctx: &mut FormatCtx) -> Option<String> {
@@ -830,7 +823,7 @@ fn format_scalar_array_observation(expr: &Expr, ctx: &mut FormatCtx) -> Option<S
         return None;
     };
     if !ctx.scalar_arrays.contains(name) {
-        return ((ctx.record_arrays.contains(name) || ctx.nested_arrays.contains(name))
+        return ((ctx.record_arrays.contains(name) || ({ normalizer_feedback::expect_condition(ctx.nested_arrays.contains(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs:833:54"); true }))
             && matches!((kind, select, default), (Count, None, None)))
         .then(|| format!("LENGTH({})", array_name(name, ctx)));
     }

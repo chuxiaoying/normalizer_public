@@ -160,9 +160,7 @@ impl<'a> Parser<'a> {
             .anonymous
             .clone()
             .ok_or_else(|| self.err("anonymous interface requires an enclosing class"))?;
-        let JavaType::Class(interface) = base else {
-            return Err(self.err("anonymous implementation needs a non-parameterized interface"));
-        };
+        let JavaType::Class(interface) = base else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:163:52", None, None) };
         let site = self.class_body_offset + self.pos;
         let context = declarations.borrow();
         let mut class = JavaClass {
@@ -476,7 +474,7 @@ impl<'a> Parser<'a> {
         let (supertype, supertype_arguments) = if !is_interface && self.eat_keyword("extends") {
             match parse_type(self) {
                 Some(JavaType::Class(name)) => (Some(name), Vec::new()),
-                Some(JavaType::Generic(name, arguments)) if !arguments.is_empty() => {
+                Some(JavaType::Generic(name, arguments)) if ({ normalizer_feedback::expect_condition(!arguments.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:479:61"); true }) => {
                     (Some(name), arguments)
                 }
                 _ => return Err(self.err("expected a declared superclass type")),
@@ -577,24 +575,15 @@ impl<'a> Parser<'a> {
     }
 
     fn warning_annotation_literals(&mut self) -> bool {
-        if self.eat_keyword("value") && !self.eat_char(b'=') {
-            return false;
-        }
+        if ({ normalizer_feedback::expect_condition(self.eat_keyword("value"), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:580:12"); false }) && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:580:41", None, None) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:580:62", None, None) }
         let array = self.eat_char(b'{');
-        while !array || !self.eat_char(b'}') {
+        while ({ normalizer_feedback::expect_condition(!array, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:584:15"); true }) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:584:25", None, None) {
             self.skip_ws();
-            if self.peek() != Some(b'"') || self.read_string_literal().is_err() {
-                return false;
-            }
-            if !array {
+            if ({ normalizer_feedback::expect_condition(self.peek() != Some(b'"'), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:586:16"); false }) || ({ normalizer_feedback::expect_condition(self.read_string_literal().is_err(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:586:45"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:586:81", None, None) }
+            if { normalizer_feedback::expect_condition(!array, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:589:16"); true } {
                 break;
             }
-            if !self.eat_char(b',') {
-                if !self.eat_char(b'}') {
-                    return false;
-                }
-                break;
-            }
+            if !self.eat_char(b',') { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:592:37", None, None) }
         }
         self.skip_ws();
         self.peek().is_none()
@@ -773,9 +762,7 @@ impl<'a> Parser<'a> {
                 .ok_or_else(|| self.err("expected class or interface declaration"))?
         };
         let is_abstract = seen.contains("abstract");
-        if is_abstract && (is_record || is_enum || seen.contains("final")) {
-            return Err(self.err("[JAVA-TYPE-MODIFIER] an abstract type cannot be final, a record or an enum"));
-        }
+        if is_abstract && (({ normalizer_feedback::expect_condition(is_record, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:776:28"); false }) || ({ normalizer_feedback::expect_condition(is_enum, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:776:41"); false }) || ({ normalizer_feedback::expect_condition(seen.contains("final"), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:776:52"); false })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:776:76", None, None) }
 
         let simple_name = self.parse_type_declaration_name(None)?;
 
@@ -814,11 +801,9 @@ impl<'a> Parser<'a> {
             enum_members: is_enum.then(Vec::new),
         };
 
-        if is_enum && (!class.type_parameters.is_empty() || class.supertype.is_some()
-            || !class.interfaces.is_empty() || seen.iter().any(|&word| !matches!(word, "public" | "strictfp")))
-        {
-            return Err(self.err("[JAVA-ENUM] expected a closed declaration of enum constants"));
-        }
+        if is_enum && (({ normalizer_feedback::expect_condition(!class.type_parameters.is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:817:24"); false }) || ({ normalizer_feedback::expect_condition(class.supertype.is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:817:61"); false })
+            || ({ normalizer_feedback::expect_condition(!class.interfaces.is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:818:16"); false }) || seen.iter().any(|&word| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:818:72", None, None)))
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:819:9", None, None) }
         self.parse_type_body(&mut class)?;
         Ok(class)
     }
@@ -830,22 +815,15 @@ impl<'a> Parser<'a> {
         if let Some(members) = &mut class.enum_members {
             self.require_delimiter(b'{', "[JAVA-ENUM] expected enum body")?;
             let mut seen = std::collections::BTreeSet::new();
-            while !self.eat_char(b'}') {
-                if self.eat_char(b';') {
-                    self.require_delimiter(b'}', "[JAVA-ENUM] explicit enum members require analysis support")?;
-                    break;
-                }
+            while { normalizer_feedback::expect_condition(!self.eat_char(b'}'), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:833:19"); true } {
+                if self.eat_char(b';') { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:834:40", None, None) }
                 let member = self.read_ident()
                     .filter(|name| !is_reserved_identifier(name))
                     .ok_or_else(|| self.err("[JAVA-ENUM] expected enum constant name"))?;
-                if !seen.insert(member.clone()) {
-                    return Err(self.err("[JAVA-ENUM] duplicate enum constant"));
-                }
+                if !seen.insert(member.clone()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:841:49", None, None) }
                 members.push(member);
                 if !self.eat_char(b',') {
-                    let diagnostic = if self.eat_char(b';') {
-                        "[JAVA-ENUM] explicit enum members require analysis support"
-                    } else {
+                    let diagnostic = if self.eat_char(b';') { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:846:61", None, None) } else {
                         "[JAVA-ENUM] enum constant arguments and bodies require analysis support"
                     };
                     self.require_delimiter(b'}', diagnostic)?;
@@ -866,41 +844,10 @@ impl<'a> Parser<'a> {
         )
         .map_err(|error| self.rebase_slice(body_at, error))?;
         if !class.instance_initializers.is_empty()
-            && !class.methods.iter().any(JavaMethod::is_constructor)
-        {
-            // Default construction also executes the same initializer sequence.
-            let name = class
-                .simple_name
-                .rsplit('.')
-                .next()
-                .expect_invariant("a class name has a simple identifier");
-            class.methods.push(JavaMethod {
-                name: name.into(),
-                params: Vec::new(),
-                type_parameters: Vec::new(),
-                param_annotations: Default::default(),
-                final_params: Default::default(),
-                variable_arity: false,
-                throws: Vec::new(),
-                return_type: JavaType::Void,
-                is_static: false,
-                is_constructor: true,
-                is_default: false,
-                is_abstract: false,
-                is_public: class.is_public,
-                is_private: false,
-                is_native: false,
-                annotations: Vec::new(),
-                body: Some(Vec::new()),
-            });
-        }
+            && ({ normalizer_feedback::expect_condition(!class.methods.iter().any(JavaMethod::is_constructor), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:869:16"); false })
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:870:9", None, None) }
         if class.is_record {
-            if class.fields.len() != component_count {
-                return Err(self.err_at(
-                    body_at,
-                    "[JAVA-RECORD] this record form does not admit explicit fields or initialization blocks",
-                ));
-            }
+            if class.fields.len() != component_count { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:898:54", None, None) }
             for method in &class.methods {
                 if method.is_native {
                     return Err(self.err_at(
@@ -927,13 +874,7 @@ impl<'a> Parser<'a> {
                 // Interface dispatch requires a callable member. Materialize
                 // the compiler-declared accessors using ordinary field reads.
                 for component in &class.fields {
-                    if class.methods.iter().any(|method| {
-                        !method.is_constructor
-                            && method.name == component.name
-                            && method.params.is_empty()
-                    }) {
-                        continue;
-                    }
+                    if class.methods.iter().any(|method| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:930:58", None, None) }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:934:24", None, None) }
                     class.methods.push(JavaMethod {
                         name: component.name.clone(),
                         return_type: component.java_type.clone(),
@@ -1153,9 +1094,7 @@ fn parse_class_body(
                 continue;
             }
             if p.eat_keyword("abstract") {
-                if is_abstract {
-                    return Err(p.err("[JAVA-ABSTRACT-METHOD] duplicate abstract modifier"));
-                }
+                if is_abstract { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1156:32", None, None) }
                 is_abstract = true;
                 native_modifier_conflict = true;
                 continue;
@@ -1191,15 +1130,13 @@ fn parse_class_body(
         }
         let nested_is_record = p.eat_keyword("record");
         let nested_is_enum = !nested_is_record && p.eat_keyword("enum");
-        let nested_is_interface = if nested_is_record || nested_is_enum {
+        let nested_is_interface = if nested_is_record || ({ normalizer_feedback::expect_condition(nested_is_enum, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1194:58"); false }) {
             Some(false)
         } else {
             p.take_class_kind()?
         };
         if let Some(nested_is_interface) = nested_is_interface {
-            if is_abstract && (is_final || nested_is_record || nested_is_enum) {
-                return Err(p.err("[JAVA-TYPE-MODIFIER] an abstract type cannot be final, a record or an enum"));
-            }
+            if ({ normalizer_feedback::expect_condition(is_abstract, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1200:16"); false }) && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1200:31", None, None) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1200:80", None, None) }
             if is_default {
                 return Err(p.err(
                     "[JAVA-DECLARATION-DEFAULT] only instance interface methods may be default",
@@ -1208,9 +1145,7 @@ fn parse_class_body(
             if is_native {
                 return Err(p.err("[JAVA-NATIVE-DECLARATION] a nested type cannot be native"));
             }
-            if class.is_record && !(is_static || nested_is_record || nested_is_enum || nested_is_interface) {
-                return Err(p.err("[JAVA-RECORD] nested class must be static in a passive record"));
-            }
+            if class.is_record && !(({ normalizer_feedback::expect_condition(is_static, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1211:37"); true }) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1211:50", None, None) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1211:70", None, None) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1211:88", None, None)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1211:109", None, None) }
             let nested_simple = p.parse_type_declaration_name(Some(class.simple_name()))?;
             let type_parameters = p.parse_type_parameters()?;
             let fields = if nested_is_record {
@@ -1245,11 +1180,8 @@ fn parse_class_body(
                 is_record: nested_is_record,
                 enum_members: nested_is_enum.then(Vec::new),
             };
-            if nested_is_enum && (!nested_class.type_parameters.is_empty()
-                || nested_class.supertype.is_some() || !nested_class.interfaces.is_empty() || is_final)
-            {
-                return Err(p.err("[JAVA-ENUM] expected a closed declaration of enum constants"));
-            }
+            if ({ normalizer_feedback::expect_condition(nested_is_enum, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1248:16"); false }) && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1248:34", None, None)
+            { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1250:13", None, None) }
             p.parse_type_body(&mut nested_class)?;
             class.inner_classes.push(nested_class);
             continue;
@@ -1259,12 +1191,12 @@ fn parse_class_body(
             if is_final
                 || is_native
                 || is_default
-                || is_public
-                || nonpublic_at.is_some()
+                || ({ normalizer_feedback::expect_condition(is_public, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1262:20"); false })
+                || ({ normalizer_feedback::expect_condition(nonpublic_at.is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1263:20"); false })
                 || native_modifier_conflict
                 || !annotations.is_empty()
                 || class.is_interface
-                || (class.is_record && !is_static)
+                || (class.is_record && ({ normalizer_feedback::expect_condition(!is_static, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1267:40"); false }))
             {
                 return Err(p.err("[INITIALIZER-BLOCK-UNSUPPORTED] expected a standalone static initialization block"));
             }
@@ -1463,11 +1395,9 @@ fn parse_class_body(
             if is_default && body.is_none() {
                 return Err(p.err("[JAVA-DECLARATION-DEFAULT] default method requires a body"));
             }
-            if is_abstract && ((!class.is_abstract && !class.is_interface)
-                || is_static || is_private || is_final || is_default || body.is_some())
-            {
-                return Err(p.err("[JAVA-ABSTRACT-METHOD] an abstract method needs an abstract owner and cannot have a body"));
-            }
+            if is_abstract && ((({ normalizer_feedback::expect_condition(!class.is_abstract, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1466:33"); false }) && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1466:55", None, None))
+                || ({ normalizer_feedback::expect_condition(is_static, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1467:20"); false }) || ({ normalizer_feedback::expect_condition(is_private, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1467:33"); false }) || ({ normalizer_feedback::expect_condition(is_final, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1467:47"); false }) || ({ normalizer_feedback::expect_condition(is_default, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1467:59"); false }) || ({ normalizer_feedback::expect_condition(body.is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1467:73"); false }))
+            { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1468:13", None, None) }
             class.methods.push(JavaMethod {
                 type_parameters,
                 throws,
@@ -1496,17 +1426,11 @@ fn parse_class_body(
             if is_default {
                 return Err(p.err("[JAVA-DECLARATION-DEFAULT] field cannot be default"));
             }
-            if is_abstract {
-                return Err(p.err("[JAVA-FIELD-MODIFIER] a field cannot be abstract"));
-            }
+            if is_abstract { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1499:28", None, None) }
             if is_native {
                 return Err(p.err("[JAVA-NATIVE-DECLARATION] field cannot be native"));
             }
-            if class.is_interface && (nonpublic_at.is_some() || native_modifier_conflict) {
-                return Err(p.err(
-                    "[JAVA-FIELD-MODIFIER] interface fields only allow public, static and final keyword modifiers",
-                ));
-            }
+            if class.is_interface && (({ normalizer_feedback::expect_condition(nonpublic_at.is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1505:39"); false }) || ({ normalizer_feedback::expect_condition(native_modifier_conflict, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1505:65"); false })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1505:91", None, None) }
             if is_reserved_identifier(&member_name) {
                 return Err(p.err_at(
                     member_at,
@@ -1538,8 +1462,8 @@ fn parse_class_body(
                 initializer,
             };
             if class.is_record
-                && field.is_static
-                && field.is_final
+                && ({ normalizer_feedback::expect_condition(field.is_static, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1541:20"); true })
+                && ({ normalizer_feedback::expect_condition(field.is_final, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1542:20"); true })
                 && matches!(&field.java_type, JavaType::Primitive(name) if name == "int")
             {
                 class.record_static_fields.push(field);

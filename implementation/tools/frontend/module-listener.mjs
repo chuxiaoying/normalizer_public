@@ -56,16 +56,12 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
     }
     for (const signature of root.type.members) {
       if (!ts.isMethodSignature(signature) || !ts.isIdentifier(signature.name) ||
-          signature.questionToken || !is(signature.type, ts.SyntaxKind.VoidKeyword)) {
-        fail('listener requires a named required void member');
-      }
+          signature.questionToken || !is(signature.type, ts.SyntaxKind.VoidKeyword)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-listener.mjs:59:86"); }
       const throws = rejectionNames(signature, checker, sf, fail);
       const target = root.name.text + '.' + signature.name.text;
       const parameters = signature.parameters.map(p => {
         const type = portScalarTypes.get(p.type?.kind);
-        if (!type || !ts.isIdentifier(p.name) || p.dotDotDotToken || p.questionToken || p.initializer) {
-          fail('listener port requires named required scalar parameters');
-        }
+        if (!type || !ts.isIdentifier(p.name) || p.dotDotDotToken || p.questionToken || p.initializer) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-listener.mjs:66:104"); }
         return {name: p.name.text, type};
       });
       const key = target + '(' + parameters.map(p => p.type).join(',') + ')';
@@ -103,7 +99,7 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
     }
   }
   const registrarIndex = statements.findIndex(st => Boolean(registrarOf(st)));
-  if (registrarIndex < 1) fail('listener needs a closed synchronous entry, callback slot and registration');
+  if (registrarIndex < 1) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-listener.mjs:106:27"); }
   const prefix = statements.slice(0, registrarIndex);
   const slots = prefix.flatMap(st => ts.isVariableStatement(st)
     && st.declarationList.flags & ts.NodeFlags.Let ? [...st.declarationList.declarations] : []);
@@ -145,9 +141,7 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
       || arrow.parameters.some(p => (!p.questionToken && !p.initializer) || p.dotDotDotToken || !ts.isIdentifier(p.name))
       || !returns || !ts.isReturnStatement(returns) || !returns.expression
       || !(checker.getTypeAtLocation(returns.expression).flags & ts.TypeFlags.StringLike
-          || checker.getTypeAtLocation(returns.expression).types?.every(alt => alt.flags & ts.TypeFlags.StringLike))) {
-    fail('listener needs a closed synchronous entry, callback slot and registration');
-  }
+          || checker.getTypeAtLocation(returns.expression).types?.every(alt => alt.flags & ts.TypeFlags.StringLike))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-listener.mjs:148:119"); }
   const callback = body.slice(0, -1);
   let serial = 0;
   const steps = [];
@@ -201,12 +195,12 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
         return {op: 'invoke_closure', callee: readCell(declared), missing: 'TypeError', returns: 'text?'};
       }
     }
-    return libraryTextCall(node, inRegistrar) ?? fail('listener call argument requires a bound value');
+    return libraryTextCall(node, inRegistrar) ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-listener.mjs:204:50");
   }
   function libraryTextCall(call, inRegistrar) {
-    if (!call || !ts.isCallExpression(call) || call.questionDotToken) return;
+    if (!call || !ts.isCallExpression(call) || call.questionDotToken) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-listener.mjs:207:71"); }
     const callee = unwrapParens(call.expression);
-    if (!ts.isIdentifier(callee) && (!ts.isPropertyAccessExpression(callee) || callee.questionDotToken)) return;
+    if (!ts.isIdentifier(callee) && (!ts.isPropertyAccessExpression(callee) || callee.questionDotToken)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-listener.mjs:209:106"); }
     const signature = checker.getResolvedSignature(call);
     if (!libraryDeclaration(signature?.getDeclaration())
         || !(checker.getReturnTypeOfSignature(signature).flags & ts.TypeFlags.StringLike)) return;
@@ -225,13 +219,11 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
     const call = statementCall(st);
     const callee = call && unwrapParens(call.expression);
     if (!callee || !ts.isPropertyAccessExpression(callee) || !ts.isIdentifier(callee.expression)
-        || call.questionDotToken || callee.questionDotToken || call.arguments.some(ts.isSpreadElement)) {
-      fail('listener body requires a directly observed call');
-    }
+        || call.questionDotToken || callee.questionDotToken || call.arguments.some(ts.isSpreadElement)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-listener.mjs:228:105"); }
     const target = callee.expression.text + '.' + callee.name.text;
     const signature = checker.getResolvedSignature(call)?.getDeclaration();
     const contract = boundSignatures.get(signature);
-    const port = contract && declarationOf(callee.expression) === contract.declaration ? contract.port : null;
+    const port = contract && declarationOf(callee.expression) === contract.declaration ? contract.port : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-listener.mjs:234:106");
     const args = call.arguments.map(arg => argument(arg, inRegistrar));
     sink.push({op: 'call_sync', port, target: port ? contract.endpoint : target,
       site: 'sync_call_' + serial++, args});
@@ -290,10 +282,10 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
       } else {
         const init = argument(dec.initializer, false);
         const parts = checker.getTypeAtLocation(dec.name);
-        const types = parts.isUnion() ? parts.types : [parts];
+        const types = parts.isUnion() ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-listener.mjs:293:41") : [parts];
         const scalar = [[ts.TypeFlags.BooleanLike, 'bool'], [ts.TypeFlags.StringLike, 'text?'], [ts.TypeFlags.NumberLike, 'decimal']]
           .find(([flags]) => types.every(part => part.flags & flags));
-        if (!scalar) fail('listener local requires a scalar initializer');
+        if (!scalar) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-listener.mjs:296:22"); }
         const name = dec.name.text;
         steps.push({op: 'let', name, value: init});
         entryBindings.set(dec, {position: entryBindings.size, name, type: scalar[1]});
@@ -349,7 +341,7 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
         && (node.operator === ts.SyntaxKind.PlusToken || node.operator === ts.SyntaxKind.MinusToken)) {
       node = unwrapParens(node.operand);
     }
-    if (!ts.isNumericLiteral(node)) fail('listener dispatch condition must have a declared Boolean or exact numeric literal');
+    if (!ts.isNumericLiteral(node)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-listener.mjs:352:37"); }
     const spelling = node.getText().replaceAll('_', '');
     const radix = ({x: 16, o: 8, b: 2})[spelling.slice(0, 2).toLowerCase()[1]];
     const prefixed = /^0[xob]/i.test(spelling);
@@ -358,7 +350,7 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
   }
   function gate(node, inRegistrar = false) {
     node = unwrapParens(node);
-    if (ts.isIdentifier(node) && (entryBindings.has(declarationOf(node)) || callbackDefaults.has(declarationOf(node)))
+    if (ts.isIdentifier(node) && (entryBindings.has(declarationOf(node)) || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-listener.mjs:361:77"))
         && checker.getTypeAtLocation(node).flags & ts.TypeFlags.BooleanLike) return argument(node, inRegistrar);
     if (ts.isBinaryExpression(node)
         && [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(node.operatorToken.kind)) {

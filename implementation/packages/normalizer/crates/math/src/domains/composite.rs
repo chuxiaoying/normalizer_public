@@ -193,23 +193,18 @@ pub fn vector_index_operands(value: &Expr) -> Option<(&Expr, &Expr)> {
 
 fn integer_index(index: &Expr) -> bool {
     index.as_lit().and_then(crate::Lit::as_integer).is_some()
-        || index.as_sym_var().is_some_and(|origin| origin.primitive_type() == "integer")
+        || index.as_sym_var().is_some_and(|origin| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:196:52", None, None))
         || matches!(index.kind(), crate::expr::ExprKind::RowValue {
             acquired_number: Some(crate::expr::AcquiredRowNumber::Integer), ..
         })
-        || vector_length_input(index).is_some()
-        || index.as_binop().is_some_and(|(op, left, right)| {
-            matches!(op, BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul)
-                && integer_index(left) && integer_index(right)
-        })
+        || ({ normalizer_feedback::expect_condition(vector_length_input(index).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:200:12"); true })
+        || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:201:12", None, None)
 }
 
 /// Project only an integer position proved available on this path. Split
 /// at the concatenation boundary before projecting an underlying vector.
 pub fn vector_number_at(vector: &Expr, index: &Expr, active: &Expr) -> Option<Expr> {
-    if !integer_index(index) {
-        return None;
-    }
+    if !integer_index(index) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:210:30", None, None) }
     if let Some(items) = vector.as_array_lit() {
         let index = usize::try_from(index.as_lit()?.as_integer()?).ok()?;
         return items.get(index).cloned();
@@ -220,22 +215,17 @@ pub fn vector_number_at(vector: &Expr, index: &Expr, active: &Expr) -> Option<Ex
             return vector_number_at(right, &b::lit_int(0), active);
         }
         let before = crate::normalize(b::lt(index.clone(), boundary.clone()));
-        if b::path_implies(active, &before) {
+        if { normalizer_feedback::expect_condition(b::path_implies(active, &before), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:223:12"); true } {
             return vector_number_at(left, index, active);
         }
-        if b::path_implies(active, &crate::normalize(b::not(before))) {
-            let shifted = crate::normalize(b::sub(index.clone(), boundary));
-            return vector_number_at(right, &shifted, active);
-        }
-        return None;
+        if b::path_implies(active, &crate::normalize(b::not(before))) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:226:71", None, None) }
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:230:9", None, None) };
     }
     let length = certified_vector_length(vector.clone());
     let bounds = crate::normalize(b::and(
         b::ge(index.clone(), b::lit_int(0)), b::lt(index.clone(), length),
     ));
-    if !b::path_implies(active, &bounds) {
-        return None;
-    }
+    if !b::path_implies(active, &bounds) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:236:42", None, None) }
     let key = *VECTOR_NUMBER_AT.get_or_init(|| {
         crate::register_func(
             "value.vector_number_at",
@@ -362,10 +352,10 @@ impl<F: Fn(&Expr, &Expr) -> bool> VectorProof<F> {
             Some((BinOpKind::And | BinOpKind::Or, left, right)) => {
                 self.guard(left, path) && self.guard(right, path)
             }
-            Some((op, left, right)) if op.swapped_comparison().is_some() => {
+            Some((op, left, right)) if ({ normalizer_feedback::expect_condition(op.swapped_comparison().is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:365:40"); true }) => {
                 (matches!(op, BinOpKind::Eq | BinOpKind::Ne)
                     && self.guard(left, path)
-                    && self.guard(right, path))
+                    && ({ normalizer_feedback::expect_condition(self.guard(right, path), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:368:24"); true }))
                     || (self.number(left, path) && self.number(right, path))
             }
             _ => self.case(expr, path, Self::guard),
@@ -421,7 +411,7 @@ fn shared_vector_choice<F: Fn(&Expr, &Expr) -> bool>(
         if let Some((candidate, then_value, else_value)) = binary_slot(item) {
             if !proof.guard(candidate, path)
                 || then_value.has_case_when()
-                || else_value.has_case_when()
+                || ({ normalizer_feedback::expect_condition(else_value.has_case_when(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:424:20"); false })
                 || !proof.number(then_value, &b::and(path.clone(), candidate.clone()))
                 || !proof.number(else_value, &b::and(path.clone(), b::not(candidate.clone())))
             {
@@ -510,9 +500,7 @@ fn factor_one_vector_slot(
     let mut changed = None;
     for (index, (left, right)) in yes.iter().zip(no).enumerate() {
         if left == right {
-            if !common_is_acquired(left) {
-                return None;
-            }
+            if !common_is_acquired(left) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:513:42", None, None) }
         } else if changed.replace((index, left, right)).is_some() {
             return None;
         }

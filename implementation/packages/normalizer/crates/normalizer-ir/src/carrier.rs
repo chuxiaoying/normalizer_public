@@ -893,7 +893,7 @@ impl DeclaredPortType {
     pub fn resolve(&self) -> Result<Ty> {
         match self {
             Self::Adapter(typ) => parse_ir_type(typ),
-            Self::NamedRecord { .. } => Err("named port records require entry type declarations".into()),
+            Self::NamedRecord { .. } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:896:41", None, None),
             // Source records have one level of scalar fields. Retain the
             // field-name admission formerly enforced by the wire parser.
             Self::Source(Ty::Record(fields))
@@ -1334,12 +1334,8 @@ where
     let error = |detail: &str| serde::de::Error::custom(format!("{detail} at {location}"));
     let operation = crate::local::parse(&text).map_err(|detail| error(&detail))?;
     if let Some(slots) = range_slots {
-        let LocalIr::IntegerRange(range) = operation else {
-            return Err(error("expected an integer range assignment in the receiver method"));
-        };
-        if !slots.contains_key(&range.binding) {
-            return Err(error("integer range destination is not a local slot"));
-        }
+        let LocalIr::IntegerRange(range) = operation else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1337:59", None, None) };
+        if !slots.contains_key(&range.binding) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1340:48", None, None) }
         return Ok(LocalAction::NumericRange {
             range: Box::new(range),
             slots,
@@ -1347,23 +1343,21 @@ where
     }
     match operation {
         LocalIr::Relation(query) => Ok(LocalAction::Relation(Box::new(query))),
-        LocalIr::Decimal(operation) if numeric_destination => {
+        LocalIr::Decimal(operation) if ({ normalizer_feedback::expect_condition(numeric_destination, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1350:40"); true }) => {
             Ok(LocalAction::Decimal(Box::new(operation)))
         }
-        LocalIr::Decimal(_) => Err(error("exact decimal directive requires a numeric destination")),
+        LocalIr::Decimal(_) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1353:32", None, None),
         LocalIr::ProjectedUnionCount {
             binding,
             first,
             remaining,
-        } if numeric_destination => Ok(LocalAction::ProjectedUnionCount {
+        } if ({ normalizer_feedback::expect_condition(numeric_destination, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1358:14"); true }) => Ok(LocalAction::ProjectedUnionCount {
             binding,
             first,
             remaining,
         }),
-        LocalIr::ProjectedUnionCount { .. } => {
-            Err(error("projected union count requires a numeric destination"))
-        }
-        _ => Err(error("expected a typed relation or exact decimal @normalizer-ir action")),
+        LocalIr::ProjectedUnionCount { .. } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1363:48", None, None) }
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1366:14", None, None),
     }
 }
 
@@ -1373,18 +1367,15 @@ pub fn numeric_vector_predicate(node: &Node) -> bool {
     match node {
         Node::Const(_) | Node::Var { .. } => true,
         Node::WidenInteger { value } | Node::Not { value }
-        | Node::ExactDecimalNegation { value } => numeric_vector_predicate(value),
+        | Node::ExactDecimalNegation { value } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1376:51", None, None),
         Node::VectorNumberAt { vector, index } => {
-            numeric_vector_predicate(vector) && numeric_vector_predicate(index)
+            ({ normalizer_feedback::expect_condition(numeric_vector_predicate(vector), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1378:13"); true }) && numeric_vector_predicate(index)
         }
         Node::SameNumber { left, right } | Node::ExactDecimalBinary { left, right, .. } => {
-            numeric_vector_predicate(left) && numeric_vector_predicate(right)
+            ({ normalizer_feedback::expect_condition(numeric_vector_predicate(left), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1381:13"); true }) && numeric_vector_predicate(right)
         }
-        Node::If { cond, then, otherwise } => {
-            numeric_vector_predicate(cond) && numeric_vector_predicate(then)
-                && numeric_vector_predicate(otherwise)
-        }
-        _ => false,
+        Node::If { cond, then, otherwise } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1383:47", None, None) }
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1387:14", None, None),
     }
 }
 /// Check the expression contract of TypeScript event and tuple observation producers.
@@ -1406,18 +1397,9 @@ pub fn assert_closed_expression(node: &Node) {
             assert_closed_expression(left);
             assert_closed_expression(right);
         }
-        Node::VectorNumberAt { vector, index } => {
-            assert_closed_expression(vector);
-            assert_closed_expression(index);
-        }
-        Node::SameNumber { left, right } => {
-            assert_closed_expression(left);
-            assert_closed_expression(right);
-        }
-        Node::VectorEvery { vector, predicate, .. } => {
-            assert_closed_expression(vector);
-            assert_closed_expression(predicate);
-        }
+        Node::VectorNumberAt { vector, index } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1409:51", None, None) }
+        Node::SameNumber { left, right } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1413:45", None, None) }
+        Node::VectorEvery { vector, predicate, .. } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1417:56", None, None) }
         Node::NumberVector { items } | Node::VectorConcat { parts: items } => {
             items.iter().for_each(assert_closed_expression);
         }
@@ -1505,7 +1487,7 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
             Action::Throw {
                 payload: Some(Node::ConstructRecord { nominal, .. }),
                 class,
-            } if nominal == class => {}
+            } if ({ normalizer_feedback::expect_condition(nominal == class, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1508:18"); true }) => {}
             Action::Guarded { body, .. } => validate_sync_scope(body)?,
             Action::Branch { yes, no, .. } => {
                 validate_sync_scope(yes)?;
