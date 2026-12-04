@@ -42,3 +42,5 @@ source: |
       void accept(int value);
   }
   ```
+preprocessing: |
+  装配通知器并声明其外部调用合同，保留原有注册和通知顺序。

@@ -45,3 +45,5 @@ source: |
 
   class RiskUnavailable extends RuntimeException {}
   ```
+preprocessing: |
+  装配风险客户端并声明外部调用合同，保留正常回执和 RiskUnavailable 异常。

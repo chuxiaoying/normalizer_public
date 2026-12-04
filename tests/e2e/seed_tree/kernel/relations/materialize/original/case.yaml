@@ -52,3 +52,5 @@ source: |
       }
   }
   ```
+preprocessing: |
+  把 Mapper 查询改为关系读取，保留排序与空值合同，再按原偏移取值。

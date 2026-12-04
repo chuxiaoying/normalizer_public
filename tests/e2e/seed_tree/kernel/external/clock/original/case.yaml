@@ -23,3 +23,5 @@ source: |
       }
   }
   ```
+preprocessing: |
+  将系统时钟调用改为对应的内置时钟观察，保留与 start 的差值计算。

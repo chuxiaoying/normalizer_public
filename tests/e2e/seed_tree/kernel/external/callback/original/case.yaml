@@ -37,3 +37,5 @@ source: |
       if (deliver) pending!()
   }
   ```
+preprocessing: |
+  标明 audit 和 notices 是外部端口，保留原有的回调注册、延迟触发和通知。

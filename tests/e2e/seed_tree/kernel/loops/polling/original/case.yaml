@@ -37,3 +37,5 @@ source: |
       int readScore(int accountId);
   }
   ```
+preprocessing: |
+  装配就绪查询客户端并声明其外部调用合同，保留原轮询结构及调用顺序。

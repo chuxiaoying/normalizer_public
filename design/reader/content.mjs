@@ -163,8 +163,10 @@ function seedTokens(content, node, primary, expansionConfig, anchors) {
     ...md.parse(expansionConfig ? '[查看 Java 扩散配置](' + expansionConfig + ')' : '', {}),
     ...heading(2, '输入'),
     ...md.parse(primary.source, {}),
-    ...heading(2, '预处理结果'),
-    ...md.parse(primary.preprocessing ?? '', {}),
+    ...(primary.preprocessing ? [
+      ...heading(2, '预处理结果'),
+      ...md.parse(primary.preprocessing, {}),
+    ] : []),
     ...heading(2, reject ? '预期拒绝' : '预期 PERS'),
     ...md.parse('```yaml\n' + YAML.stringify(reject ? primary.reject : primary.expected, {lineWidth: 0}) + '```', {}),
     ...md.parse(primary.notes ?? '', {}),

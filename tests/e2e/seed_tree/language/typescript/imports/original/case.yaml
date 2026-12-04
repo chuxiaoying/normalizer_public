@@ -12,4 +12,4 @@ source: |
   export function run(value: number): number { return plusOne(value); }
   ```
 
-  [main.ts](project/src/main.ts)
+  [main.ts](project/src/main.ts) · [helper.ts](project/src/helper.ts)

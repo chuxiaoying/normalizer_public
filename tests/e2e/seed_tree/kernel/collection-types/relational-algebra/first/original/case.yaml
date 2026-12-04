@@ -83,3 +83,5 @@ source: |
       int priority;
   }
   ```
+preprocessing: |
+  把 Mapper 查询改写为保留原筛选与排序的关系读取，把逐行寻找首笔有效记录改为按同一顺序取首项。

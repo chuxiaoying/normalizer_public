@@ -44,12 +44,14 @@ export function attachTestPages(pages, seedTests, seedNodes, codeBlock, compareS
     const {primary, variants} = seedTests.get(node.path);
     seed.seedNode = node.id;
     const input = analysisInput(primary, codeBlock);
-    const entry = '<p class="test-path">入口 <code>' + escape(primary.entry) + '</code></p>';
-    const patch = compareSeedSource(primary);
-    const prepared = patch
-      ? codeBlock(patch, 'diff') + '<details class="inline-case"><summary>完整分析输入</summary>' + input + '</details>'
-      : (patch === '' ? '<p class="test-path">相对原程序无文本改动</p>' : '') + input;
-    seed.html = seed.html.replace(/<h2 id="预期/, match => entry + prepared + match);
+    if (primary.preprocessing) {
+      const entry = '<p class="test-path">入口 <code>' + escape(primary.entry) + '</code></p>';
+      const patch = compareSeedSource(primary);
+      const prepared = patch
+        ? codeBlock(patch, 'diff') + '<details class="inline-case"><summary>完整分析输入</summary>' + input + '</details>'
+        : input;
+      seed.html = seed.html.replace(/<h2 id="预期/, match => entry + prepared + match);
+    }
     pages.push(detail(seed, node.id, primary, true, input, codeBlock));
 
     for (const test of variants) {

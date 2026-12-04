@@ -21,3 +21,5 @@ source: |
       }
   }
   ```
+preprocessing: |
+  将 BigDecimal 的 setScale 换成内置舍入操作，保留两位小数与 HALF_UP 舍入方式。

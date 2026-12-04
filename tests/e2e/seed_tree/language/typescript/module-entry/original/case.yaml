@@ -18,3 +18,5 @@ source: |
   /** @param {number} value @param {number} base @returns {number} */
   export function total(value, base) { return value + base; }
   ```
+preprocessing: |
+  用严格 TypeScript 声明原 JSDoc 中的数值类型，保留入口计算。

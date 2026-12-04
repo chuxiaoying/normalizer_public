@@ -78,3 +78,5 @@ source: |
 
   class RetryableScoreError extends RuntimeException {}
   ```
+preprocessing: |
+  声明评分客户端的外部调用合同并装配服务。保留固定次数的重试，把按信用额度递增的循环改为区间计数。

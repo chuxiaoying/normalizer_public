@@ -54,3 +54,5 @@ source: |
       int fetch(int accountId) throws RemoteError;
   }
   ```
+preprocessing: |
+  装配评分客户端，标明外部调用和入口状态来源，保留 finally 的状态写入。

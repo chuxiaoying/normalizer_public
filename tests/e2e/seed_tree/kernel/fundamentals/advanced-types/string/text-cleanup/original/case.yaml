@@ -26,3 +26,5 @@ source: |
       }
   }
   ```
+preprocessing: |
+  将 Commons Lang 的去空白和默认值调用换为对应的内置操作，补上可空入参声明与服务入口装配。

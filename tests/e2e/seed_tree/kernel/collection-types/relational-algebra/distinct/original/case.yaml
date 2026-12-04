@@ -38,3 +38,5 @@ source: |
       long countAccounts();
   }
   ```
+preprocessing: |
+  分别读取待入账与已入账账户，再对两处账户 ID 合并后的不同值计数。

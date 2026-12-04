@@ -62,3 +62,5 @@ source: |
       int amount;
   }
   ```
+preprocessing: |
+  把 Mapper 查询改写为关系读取，把逐行累计正金额记录改为满足同一条件的逐行求和。
