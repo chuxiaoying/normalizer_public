@@ -1,0 +1,29 @@
+tests/regression/run.sh
+  s_85b97adf1e602f::t_91ab9b565eec7f 39-46
+.githooks/pre-push
+  s_85b97adf1e602f::t_91ab9b565eec7f 9,16,39-40,44,47
+implementation/docs/validation.md
+  s_85b97adf1e602f::t_91ab9b565eec7f 21,23,35,37
+tests/README.md
+  s_85b97adf1e602f::t_91ab9b565eec7f 9
+tests/测控方法论.md
+  s_85b97adf1e602f::t_91ab9b565eec7f 29
+tests/regression/active-breakpoints.tsv
+  s_85b97adf1e602f::t_ab812a0bf4484e 2-2725
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "fcb07f8de815650a4eb32a7977b7ac78241fb63e",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
