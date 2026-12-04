@@ -65,7 +65,7 @@ def authorize(root, out):
             path,kind=d['path'],d['category'];line,col=int(d['line']),int(d['column'])
             ledger_counts[kind]+=1
             new=mapping(d['baseline'],path,line) if path in tracked else None
-            found=set(); conditional=set()
+            found=set(); exact=set(); conditional=set()
             status='not-approved' if d['disposition']!='governed' else 'stale-or-no-exact-terminal'
             if d['disposition']=='governed' and new is not None:
                 for site in sites[path]:
@@ -76,6 +76,10 @@ def authorize(root, out):
                         if start<=(new,col)<end:conditional.add((span,k,name))
                     elif start<=(new,col)<end:
                         found.add((span,k,name))
+                        if start==(new,col):
+                            exact.add((span,k,name))
+                if exact:
+                    found=exact
                 if len(found)==1:
                     span,k,name=next(iter(found))
                     authorizations.add((path,span,k,name))
