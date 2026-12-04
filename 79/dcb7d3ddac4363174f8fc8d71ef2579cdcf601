@@ -1,0 +1,169 @@
+design/reader/README.md
+  s_bf25257a817dfa::t_970efe6ddd677b 5
+design/reader/reader.js
+  s_bf25257a817dfa::t_f811fe0fa66a44 51-53
+tests/seeds/README.md
+  s_bf25257a817dfa::t_3ebbb26a3a5033 3,19,77
+tests/seeds/primary/kernel/canonical-form/binary-case-orientation/seed.md
+  s_bf25257a817dfa::t_85cc7f025aab3f 18
+tests/seeds/primary/kernel/canonical-form/case-let-eligibility/seed.md
+  s_bf25257a817dfa::t_01d1be62fbe1d8 22
+tests/seeds/primary/kernel/canonical-form/commutative-arithmetic-order/seed.md
+  s_bf25257a817dfa::t_21c932f3727f43 17
+tests/seeds/primary/kernel/canonical-form/equation-orientation/seed.md
+  s_bf25257a817dfa::t_d1086f67fadebc 17
+tests/seeds/primary/kernel/canonical-form/exception-payload-order/seed.md
+  s_bf25257a817dfa::t_be1412058d4113 20
+tests/seeds/primary/kernel/canonical-form/ordered-min-max/seed.md
+  s_bf25257a817dfa::t_676250af812512 18
+tests/seeds/primary/kernel/canonical-form/total-boolean-order/seed.md
+  s_bf25257a817dfa::t_006401a4a5a0d8 17
+tests/seeds/primary/kernel/collection-types/collection-container/seed.md
+  s_bf25257a817dfa::t_dda12aae0d959d 18
+tests/seeds/primary/kernel/collection-types/eager-projection/seed.md
+  s_bf25257a817dfa::t_8246158d7b0a7e 21
+tests/seeds/primary/kernel/collection-types/map-presence/seed.md
+  s_bf25257a817dfa::t_560522f2b6aedb 20
+tests/seeds/primary/kernel/collection-types/relational-algebra/count/seed.md
+  s_bf25257a817dfa::t_afd791280accd9 45
+tests/seeds/primary/kernel/collection-types/relational-algebra/distinct/seed.md
+  s_bf25257a817dfa::t_3c58f801d83cbf 24
+tests/seeds/primary/kernel/collection-types/relational-algebra/first/seed.md
+  s_bf25257a817dfa::t_e8d37ac42bc2d1 57
+tests/seeds/primary/kernel/collection-types/relational-algebra/independent-fold-sources/seed.md
+  s_bf25257a817dfa::t_90f9ab0d8f3243 25
+tests/seeds/primary/kernel/collection-types/relational-algebra/independent-member-choice/seed.md
+  s_bf25257a817dfa::t_0edd2da5c32dd7 21
+tests/seeds/primary/kernel/collection-types/relational-algebra/nested-sum/seed.md
+  s_bf25257a817dfa::t_7c2dc8e48b9ad1 22
+tests/seeds/primary/kernel/collection-types/reverse-match/seed.md
+  s_bf25257a817dfa::t_d650179c9eacf3 25
+tests/seeds/primary/kernel/exceptions/catch/seed.md
+  s_bf25257a817dfa::t_5a7298040a16c4 24
+tests/seeds/primary/kernel/exceptions/finally/seed.md
+  s_bf25257a817dfa::t_d616430104cc09 34
+tests/seeds/primary/kernel/external/call-order/seed.md
+  s_bf25257a817dfa::t_c365fc18727785 28
+tests/seeds/primary/kernel/external/callback/seed.md
+  s_bf25257a817dfa::t_8de185d84c1f2c 24
+tests/seeds/primary/kernel/external/clock/seed.md
+  s_bf25257a817dfa::t_7783bd04ea9121 17
+tests/seeds/primary/kernel/external/completion/seed.md
+  s_bf25257a817dfa::t_4cfaaafb6206d5 33
+tests/seeds/primary/kernel/external/dependent-observations/seed.md
+  s_bf25257a817dfa::t_dc773c7d264282 79
+tests/seeds/primary/kernel/external/missing-source/seed.md
+  s_bf25257a817dfa::t_ee34e88615096a 19
+tests/seeds/primary/kernel/external/receipt/seed.md
+  s_bf25257a817dfa::t_ec4d751e7147ec 22
+tests/seeds/primary/kernel/external/request-snapshot/seed.md
+  s_bf25257a817dfa::t_d3736272017bd5 50
+tests/seeds/primary/kernel/fundamentals/advanced-types/string/concatenation/seed.md
+  s_bf25257a817dfa::t_66f29c3f910f4d 17
+tests/seeds/primary/kernel/fundamentals/advanced-types/string/text-cleanup/seed.md
+  s_bf25257a817dfa::t_9488e6387420a4 22
+tests/seeds/primary/kernel/fundamentals/conditional-reduction/seed.md
+  s_bf25257a817dfa::t_b59f4f4d67b296 17
+tests/seeds/primary/kernel/fundamentals/expression-evaluation/seed.md
+  s_bf25257a817dfa::t_b90c92940993ab 17
+tests/seeds/primary/kernel/fundamentals/function-inlining/seed.md
+  s_bf25257a817dfa::t_1f1a82c2e5d1ab 31
+tests/seeds/primary/kernel/fundamentals/heap-variable-reduction/seed.md
+  s_bf25257a817dfa::t_94bb5953d07596 17
+tests/seeds/primary/kernel/fundamentals/identity/seed.md
+  s_bf25257a817dfa::t_11d893b91b14cb 25
+tests/seeds/primary/kernel/fundamentals/nullable-values/seed.md
+  s_bf25257a817dfa::t_bba6b55f22f5a0 17
+tests/seeds/primary/kernel/fundamentals/short-circuit/seed.md
+  s_bf25257a817dfa::t_ec56e1bcb1538e 28
+tests/seeds/primary/kernel/fundamentals/struct-type/seed.md
+  s_bf25257a817dfa::t_6629663d67f6b5 38
+tests/seeds/primary/kernel/loops/bounded/seed.md
+  s_bf25257a817dfa::t_b903eaf9caf8c5 40
+tests/seeds/primary/kernel/loops/iteration/seed.md
+  s_bf25257a817dfa::t_28318a1abbd302 19
+tests/seeds/primary/kernel/loops/polling/seed.md
+  s_bf25257a817dfa::t_8f9d045d6086da 39
+tests/seeds/primary/kernel/loops/recursion/seed.md
+  s_bf25257a817dfa::t_7785d95af9c883 18
+tests/seeds/primary/kernel/mathematical-simplification/joint-constraint-domain/seed.md
+  s_bf25257a817dfa::t_de8eb43770f855 17
+tests/seeds/primary/kernel/mathematical-simplification/joint-expression-simplification/seed.md
+  s_bf25257a817dfa::t_fe273ce8923f62 24
+tests/seeds/primary/kernel/numbers/decimal/seed.md
+  s_bf25257a817dfa::t_7580bda23528f3 20
+tests/seeds/primary/kernel/numbers/rollover/seed.md
+  s_bf25257a817dfa::t_2792ea1a8643ec 18
+tests/seeds/primary/kernel/relations/groups/seed.md
+  s_bf25257a817dfa::t_178e5346fde4e5 29
+tests/seeds/primary/kernel/relations/join/seed.md
+  s_bf25257a817dfa::t_840b5c5b6810ee 33
+tests/seeds/primary/kernel/relations/materialize/seed.md
+  s_bf25257a817dfa::t_872fdaf12d9f4b 39
+tests/seeds/primary/kernel/relations/null/seed.md
+  s_bf25257a817dfa::t_77bec8616a59e5 35
+tests/seeds/primary/kernel/relations/snapshots/seed.md
+  s_bf25257a817dfa::t_846ddf04ab18c1 43
+tests/seeds/primary/kernel/relations/write/seed.md
+  s_bf25257a817dfa::t_8a4a5dee9b0a1a 26
+tests/seeds/primary/kernel/state/alias/seed.md
+  s_bf25257a817dfa::t_a4b1ed86c08b78 20
+tests/seeds/primary/kernel/state/marked/seed.md
+  s_bf25257a817dfa::t_fdf8401967859e 26
+tests/seeds/primary/kernel/state/state-origin/seed.md
+  s_bf25257a817dfa::t_b125c2e36a499e 23
+tests/seeds/primary/kernel/state/write-order/seed.md
+  s_bf25257a817dfa::t_8de58631300d43 21
+tests/seeds/primary/language/frontend/vo-consumption/seed.md
+  s_bf25257a817dfa::t_924f6f71b96d11 29
+tests/seeds/primary/language/frontend/vo-production/seed.md
+  s_bf25257a817dfa::t_c7412104ac116a 29
+tests/seeds/primary/language/java/assignment/seed.md
+  s_bf25257a817dfa::t_ef4cd08965e22c 19
+tests/seeds/primary/language/java/declarations/seed.md
+  s_bf25257a817dfa::t_754a27a550079f 16
+tests/seeds/primary/language/java/dispatch/seed.md
+  s_bf25257a817dfa::t_2670b7dcd23cdc 24
+tests/seeds/primary/language/java/grouping/seed.md
+  s_bf25257a817dfa::t_5de0be0b345955 18
+tests/seeds/primary/language/java/instance-entry/seed.md
+  s_bf25257a817dfa::t_f97c52a05e922e 17
+tests/seeds/primary/language/java/lambda/seed.md
+  s_bf25257a817dfa::t_abe7c68f7e96a3 23
+tests/seeds/primary/language/java/lexical-binding/seed.md
+  s_bf25257a817dfa::t_abce4da6e0d533 25
+tests/seeds/primary/language/java/member-binding/seed.md
+  s_bf25257a817dfa::t_a17ba515e57573 21
+tests/seeds/primary/language/java/switch/seed.md
+  s_bf25257a817dfa::t_6b5f851df0c4d3 24
+tests/seeds/primary/language/java/text-block/seed.md
+  s_bf25257a817dfa::t_d1d5db28a4a0c8 21
+tests/seeds/primary/language/java/wide-type/seed.md
+  s_bf25257a817dfa::t_8d1aaf77b3e8e1 18
+tests/seeds/primary/language/typescript/imports/seed.md
+  s_bf25257a817dfa::t_5aea7d0444499f 14
+tests/seeds/primary/language/typescript/module-entry/seed.md
+  s_bf25257a817dfa::t_cfb25ee38efb82 14
+tests/seeds/primary/language/typescript/narrowing/seed.md
+  s_bf25257a817dfa::t_e808d4b45efc37 16
+tests/seeds/primary/language/typescript/stdlib/seed.md
+  s_bf25257a817dfa::t_bb2f42065f5a19 17
+tests/seeds/primary/language/typescript/tuple/seed.md
+  s_bf25257a817dfa::t_36c79321e74feb 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "79dcb7d3ddac4363174f8fc8d71ef2579cdcf601",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
