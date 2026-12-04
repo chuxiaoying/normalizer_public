@@ -1,0 +1,45 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs
+  s_85b97adf1e602f::t_a5528653fd9ea2 246
+  s_85b97adf1e602f::t_605a6611af89ae 247-248
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs
+  s_85b97adf1e602f::t_a5528653fd9ea2 309
+  s_85b97adf1e602f::t_605a6611af89ae 310-318
+implementation/packages/normalizer/crates/math/src/canonical_order.rs
+  s_85b97adf1e602f::t_605a6611af89ae 97-101
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_85b97adf1e602f::t_a5528653fd9ea2 2458,3709,3717
+  s_85b97adf1e602f::t_605a6611af89ae 2459-2466,3696,3699-3701,3718-3722,3725
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_a5528653fd9ea2 4531
+  s_85b97adf1e602f::t_605a6611af89ae 4532-4538
+tests/测控方法论.md
+  s_85b97adf1e602f::t_be2d5555317a88 12
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_85b97adf1e602f::t_605a6611af89ae 1354,1356-1363
+tests/regression/source-scan/src/main.rs
+  s_85b97adf1e602f::t_d5145e642ede8d 373-377
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs
+  s_85b97adf1e602f::t_a5528653fd9ea2 466
+  s_85b97adf1e602f::t_605a6611af89ae 467-473
+implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs
+  s_85b97adf1e602f::t_605a6611af89ae 818-825,1440-1446
+  s_85b97adf1e602f::t_a5528653fd9ea2 817,1439
+tests/regression/ledger.py
+  s_85b97adf1e602f::t_d5145e642ede8d 26,35-37,74,86-88,128-144,269
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "10b62a5308aae2d2964585951384b600c64d7199",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
