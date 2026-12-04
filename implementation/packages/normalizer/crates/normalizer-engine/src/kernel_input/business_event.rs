@@ -243,19 +243,9 @@ pub(super) fn observations(
                         .source_identity_parameters
                         .get(&id)
                         .is_some_and(|name| arrays.contains(name));
-                    let state = result
-                        .source_identity_states
-                        .get(&id)
-                        .and_then(|(binding, path)| {
-                            path.is_empty()
-                                .then(|| result.source_state_bindings.get(binding))
-                                .flatten()
-                        })
-                        .is_some_and(|root| arrays.contains(&super::source_state_symbol(root)));
-                    closed &= ({
-                        normalizer_feedback::expect_condition(parameter, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:239:31");
-                        true
-                    }) || state;
+                    if !parameter {
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:239:31", None, None);
+                    }
                 }
                 heap_operands.entry(id).or_default().1 += 1;
             }

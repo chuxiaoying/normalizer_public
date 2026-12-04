@@ -1351,11 +1351,16 @@ impl<'a> Engine<'a> {
                         let Some((table, column)) =
                             value.as_row_value().and_then(|p| p.split_once('.'))
                         else {
-                            let projected =
+                            let Some(projected) =
                                 r::rebind_join_predicate(&value, &source_table, row_slot, alias)
-                                    .ok_or_else(|| {
-                                        fail("join projection must be closed over its input row")
-                                    })?;
+                            else {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "join projection must be closed over its input row",
+                                    None,
+                                    None,
+                                );
+                            };
                             names.insert(format!("{alias}.{field}"), Value::Term(ty, projected));
                             continue;
                         };

@@ -23,6 +23,7 @@ line_branch_witnesses=[]
 rust_lexical_residues=[]
 rust_pattern_residues=[]
 rust_match_witnesses=[]
+rust_try_witnesses=[]
 def lines(path):
     if path not in sources:sources[path]=(root/path).read_text().splitlines()
     return sources[path]
@@ -31,6 +32,9 @@ def snippet(path,loc):
     txt=lines(path)[a[0]-1].encode()
     return txt[a[1]-1:b[1]-1 if a[0]==b[0] else None].decode('utf8','replace').strip()
 def contains(outer,inner):return outer[0]<=inner[0] and inner[1]<=outer[1]
+def byte_column(path, point):
+    line, column = point
+    return line, len(lines(path)[line - 1][:column - 1].encode()) + 1
 rc={rel(f['filename']):f for f in json.loads((out/'rust.json').read_text())['data'][0]['files'] if ownrust(rel(f['filename']))}
 byline=defaultdict(dict)
 for line in (out/'rust.lcov').read_text().splitlines():
@@ -67,6 +71,7 @@ for path,f in sorted(rc.items()):
     pattern_lines=defaultdict(list)
     match_heads=defaultdict(list)
     macro_heads=defaultdict(list)
+    try_operands=defaultdict(dict)
     for _,how,location,extent,_,_ in sites[path]:
         if how in {'rust-pattern','rust-empty-arm'}:
             (first,first_col),(last,last_col)=extent
@@ -78,6 +83,9 @@ for path,f in sorted(rc.items()):
             match_heads[location[0][0]].append(extent)
         elif how=='rust-matches-head':
             macro_heads[location[0][0]].append(extent)
+        elif how == 'rust-try':
+            token = tuple(byte_column(path, point) for point in location)
+            try_operands[token[0][0]][token] = tuple(byte_column(path, point) for point in extent)
     executed_sites=sorted({(l,c) for l,c,n,has,entry,gap in f['segments'] if n and has and entry and not gap}
                           | {(l,c) for l,c,_,_,yes,no,*_ in f['branches'] if yes or no})
     for l,n in sorted(byline[path].items()):
@@ -117,6 +125,23 @@ for path,f in sorted(rc.items()):
         if not n and not taken_on_line[l] and re.fullmatch(r'[ \t}\]\);,]+',source_line):
             rust_lexical_residues.append([path,l,source_line.strip()])
             continue
+        if not n and not taken_on_line[l] and re.fullmatch(r'[ \t}\]\);,?]+', source_line):
+            # LLVM's zero region at an isolated `?` counts the implicit
+            # residual return. Use execution of its own AST operand for the
+            # physical line, never the count of a neighboring expression.
+            witnesses = []
+            for segment in zero[l]:
+                lo, hi = try_operands[l].get(segment, (None, None))
+                if lo is None:
+                    break
+                index = bisect.bisect_left(executed_sites, lo)
+                if index == len(executed_sites) or executed_sites[index] >= hi:
+                    break
+                witnesses.append([path, l, segment[0][1], *executed_sites[index]])
+            else:
+                if witnesses and len(witnesses) == text.count('?'):
+                    rust_try_witnesses.extend(witnesses)
+                    n = 1
         t['lines_total']+=1
         if n:t['lines_hit']+=1;continue
         if taken_on_line[l]:
@@ -241,6 +266,7 @@ for path,funcs in sorted(v8.items()):
                 blind.append([*prefix,excerpt(x,y)])
 writer('rust-pattern-residues.tsv',['path','line','form','source'],rust_pattern_residues)
 writer('rust-match-witnesses.tsv',['path','line','witness_line','witness_column'],rust_match_witnesses)
+writer('rust-try-witnesses.tsv', ['path', 'line', 'question_column', 'witness_line', 'witness_column'], rust_try_witnesses)
 writer('rust-lexical-residues.tsv',['path','line','source'],rust_lexical_residues)
 writer('rust-line-branch-witnesses.tsv',['path','line','column','end_line','end_column','true_count','false_count'],line_branch_witnesses)
 writer('v8-normalization.tsv',['path','function','raw_intervals','disjoint_measured','hit','residual_before_exclusions','measured_utf16_units'],v8_norm)

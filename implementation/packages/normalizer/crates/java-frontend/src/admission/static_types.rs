@@ -2455,17 +2455,16 @@ impl Admission<'_> {
                     );
                 }
                 let boxed_null = match (yes, no) {
-                    (Kind::Null, boxed) | (boxed, Kind::Null)
-                        if ({
-                            normalizer_feedback::expect_condition(boxed.is_boxed(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2244:66");
-                            false
-                        }) =>
-                    {
-                        Some(boxed)
+                    (Kind::Null, primitive) | (primitive, Kind::Null) => {
+                        if primitive.is_boxed() {
+                            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2244:66", None, None);
+                        }
+                        target
+                            .map(|ty| Kind::declared(self.program, ty))
+                            .filter(|boxed| {
+                                boxed.is_boxed() && boxed.primitive_operand() == primitive
+                            })
                     }
-                    (Kind::Null, primitive) | (primitive, Kind::Null) => target
-                        .map(|ty| Kind::declared(self.program, ty))
-                        .filter(|boxed| boxed.is_boxed() && boxed.primitive_operand() == primitive),
                     _ => None,
                 };
                 if let Some(boxed) = boxed_null {
@@ -3694,9 +3693,12 @@ impl Admission<'_> {
                             // own their names in the shared switch block.
                             let continues = flow.continues[index];
                             for (name, binding) in &mut case_locals {
-                                let after = group[name]
+                                group[name]
                                     .blank_state()
                                     .expect_invariant("a preceding case local remains visible");
+                                if continues {
+                                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3354:69", None, None);
+                                }
                                 binding
                                     .blank
                                     .as_mut()
@@ -3704,10 +3706,7 @@ impl Admission<'_> {
                                         "each later label can skip the local initializer",
                                     )
                                     .get_mut()
-                                    .assigned_on_some_path = ({
-                                    normalizer_feedback::expect_condition(continues, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3354:69");
-                                    false
-                                }) && after.assigned_on_some_path;
+                                    .assigned_on_some_path = false;
                             }
                             for statement in body {
                                 if let S::VarDecl { name, is_final, .. } = statement {
@@ -3715,17 +3714,15 @@ impl Admission<'_> {
                                     let mut binding = Binding::plain(after.ty.clone());
                                     binding.reference_local = after.reference_local;
                                     binding.initialized_local = false;
+                                    if !continues {
+                                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3364:64", None, None);
+                                    }
+                                    if !after.initialized_local {
+                                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3365:45", None, None);
+                                    }
                                     binding.blank = Some(Cell::new(BlankLocal {
                                         assigned_on_every_path: false,
-                                        assigned_on_some_path: ({
-                                            normalizer_feedback::expect_condition(continues, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3364:64");
-                                            true
-                                        }) && (({
-                                            normalizer_feedback::expect_condition(after.initialized_local, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3365:45");
-                                            true
-                                        }) || after
-                                            .blank_state()
-                                            .is_some_and(|blank| blank.assigned_on_some_path)),
+                                        assigned_on_some_path: true,
                                         is_final: *is_final,
                                         first_write_needs_proof: false,
                                     }));

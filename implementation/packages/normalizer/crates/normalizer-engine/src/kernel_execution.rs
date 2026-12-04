@@ -4528,9 +4528,14 @@ impl Engine<'_> {
         if let Some(payload) = boxed_primitive_content(reference) {
             return Ok(payload.clone());
         }
-        let (arms, fallback) = reference.as_total_case_when().ok_or_else(|| {
-            fail("unboxing requires a known primitive payload on every normal path")
-        })?;
+        let Some((arms, fallback)) = reference.as_total_case_when() else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "unboxing requires a known primitive payload on every normal path",
+                None,
+                None,
+            );
+        };
         let mut remaining = path;
         let mut projected = Vec::with_capacity(arms.len());
         for (guard, arm) in arms {

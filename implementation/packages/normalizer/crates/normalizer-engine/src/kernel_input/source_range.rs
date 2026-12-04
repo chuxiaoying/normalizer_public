@@ -306,14 +306,16 @@ fn is_successor_of(value: &Expr, alias: &str) -> bool {
             .and_then(math::Lit::as_integer)
             .is_some_and(|number| number == 1.into())
     };
-    (({
-        normalizer_feedback::expect_condition(left.as_row_value() == Some(alias), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:306:6");
-        true
-    }) && is_one(right))
-        || (({
-            normalizer_feedback::expect_condition(right.as_row_value() == Some(alias), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:307:13");
-            false
-        }) && is_one(left))
+    if left.as_row_value() != Some(alias) {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:306:6", None, None);
+    }
+    if is_one(right) {
+        return true;
+    }
+    if right.as_row_value() == Some(alias) {
+        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:307:13", None, None);
+    }
+    false
 }
 
 fn indexed_domain<'a, 'program>(

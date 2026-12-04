@@ -370,6 +370,11 @@ impl<'ast> Visit<'ast> for Scanner<'_> {
         self.syntax("rust-match-head", node.match_token.span, node.span());
         visit::visit_expr_match(self, node);
     }
+
+    fn visit_expr_try(&mut self, node: &'ast syn::ExprTry) {
+        self.syntax("rust-try", node.question_token.span, node.expr.span());
+        visit::visit_expr_try(self, node);
+    }
     fn visit_arm(&mut self, node: &'ast syn::Arm) {
         self.syntax("rust-pattern", node.pat.span(), node.pat.span());
         if node.guard.is_none()

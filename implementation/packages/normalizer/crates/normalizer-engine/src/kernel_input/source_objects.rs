@@ -463,10 +463,14 @@ impl Engine<'_> {
                 }
             };
             let id = reference.as_heap_ref().unwrap_invariant();
-            let (owner, origin) =
-                self.source_objects.objects.get(&id).ok_or_else(|| {
-                    fail("record state assignment needs an acquired source object")
-                })?;
+            let Some((owner, origin)) = self.source_objects.objects.get(&id) else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "record state assignment needs an acquired source object",
+                    None,
+                    None,
+                );
+            };
             need(
                 owner == nominal,
                 "record state assignment needs its declared nominal type",
