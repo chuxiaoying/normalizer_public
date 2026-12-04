@@ -36,6 +36,14 @@ if [[ -n "$(git ls-files --others --exclude-standard -- implementation tests des
   exit 2
 fi
 git diff --binary HEAD -- > "$out/source.diff"
+if [[ -z "${NORMALIZER_E2E_CASE:-}" ]]; then
+  if ! "$root/implementation/tools/rust-format" --check > "$out/rust-format.log" 2>&1; then
+    cat "$out/rust-format.log" >&2
+    printf '统一准入未通过格式检查。日志 %s\n' "$out/rust-format.log" >&2
+    exit 1
+  fi
+  cat "$out/rust-format.log"
+fi
 cp "$script/active-breakpoints.tsv" "$out/final-breakpoints.tsv"
 printf '%s\n' "$baseline" > "$out/expected-sha.txt"
 { printf '%s\n' "$baseline"; rustc -vV; llvm-cov --version; node -v; } > "$out/baseline.txt"

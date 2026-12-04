@@ -6,7 +6,7 @@
 implementation/tools/normalizer test business-examples
 ```
 
-统一 E2E 同时运行[业务清单](e2e/catalog.yaml)中的种子用例和适用的 [CLI 诊断用例](e2e/cli-diagnostics.mjs)。每轮在仓库外生成红例账本和盲点账本。全量准入要求 0 红例和 0 盲点。覆盖口径见[测控方法论](测控方法论.md)，脚本配置和推送门禁见[验证入口](../implementation/docs/validation.md)。
+统一 E2E 同时运行[业务清单](e2e/catalog.yaml)中的种子用例和适用的 [CLI 诊断用例](e2e/cli-diagnostics.mjs)。每轮在仓库外生成红例账本和盲点账本。全量准入要求 Rust 格式通过、0 红例和 0 盲点。覆盖口径见[测控方法论](测控方法论.md)，脚本配置和推送门禁见[验证入口](../implementation/docs/validation.md)。
 
 ## 定向复现
 

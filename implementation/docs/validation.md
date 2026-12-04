@@ -18,9 +18,9 @@ git diff --check
 implementation/tools/normalizer test business-examples
 ```
 
-安装 Rust 1.90.0 及其 `llvm-tools-preview`、Node.js 24 和 npm。脚本默认从当前 Rust 工具链寻找匹配的 `llvm-cov` 与 `llvm-profdata`，也可指定 `LLVM_TOOLS`。脚本准备前端锁定依赖，默认并行运行 10 片，可用 `NORMALIZER_REPLAY_SHARDS` 调整片数；设置 `NORMALIZER_REPLAY_TIMINGS` 为上一轮的 `e2e.tap` 路径可按历史耗时分配。
+安装 Rust 1.90.0 及其 `llvm-tools-preview`、仓库固定版本的 rustfmt、Node.js 24 和 npm。脚本默认从当前 Rust 工具链寻找匹配的 `llvm-cov` 与 `llvm-profdata`，也可指定 `LLVM_TOOLS`。脚本准备前端锁定依赖，默认并行运行 10 片，可用 `NORMALIZER_REPLAY_SHARDS` 调整片数；设置 `NORMALIZER_REPLAY_TIMINGS` 为上一轮的 `e2e.tap` 路径可按历史耗时分配。
 
-每轮在仓库外的临时目录输出 `标红账本.tsv`、`盲点账本.tsv`、TAP 和覆盖证据。也可通过 `NORMALIZER_E2E_OUTPUT` 指定仓库外的空目录。用 `--case` 定向复现时同样产出这两份账本。详细口径见[测控方法论](../../tests/测控方法论.md)。
+统一全量入口先运行 Rust 格式检查，失败时立即拒绝准入，并在输出目录保留 `rust-format.log`。全量测试开始后，在仓库外的临时目录输出 `标红账本.tsv`、`盲点账本.tsv`、TAP 和覆盖证据。也可通过 `NORMALIZER_E2E_OUTPUT` 指定仓库外的空目录。用 `--case` 定向复现时同样产出这两份账本。详细口径见[测控方法论](../../tests/测控方法论.md)。
 
 ## 本地推送门禁
 
@@ -32,6 +32,6 @@ rustup toolchain install "$(cat implementation/tools/rustfmt-version)" --profile
 git config --local core.hooksPath .githooks
 ```
 
-推送到 `main` 或 `master` 时，hook 在独立检出中用待推提交跑统一全量 E2E，红例、盲点或采集失败都会阻止推送。GitHub Actions 运行格式、架构依赖和前端交接的静态构建检查。本地 hook 是当前 E2E 准入执行点。
+推送到 `main` 或 `master` 时，hook 在独立检出中用待推提交跑统一全量 E2E，格式不合规、红例、盲点或采集失败都会阻止推送。GitHub Actions 运行格式、架构依赖和前端交接的静态构建检查。本地 hook 是当前 E2E 准入执行点。
 
-每个待推引用还要通过现有 Rust 格式门禁。日常用 `implementation/tools/rust-format` 格式化受 Git 跟踪的 Rust 文件，或用 `implementation/tools/rust-format --check` 只检查。
+推送其他分支时，hook 单独检查待推提交的 Rust 格式。日常用 `implementation/tools/rust-format` 格式化受 Git 跟踪的 Rust 文件，或用 `implementation/tools/rust-format --check` 只检查。
