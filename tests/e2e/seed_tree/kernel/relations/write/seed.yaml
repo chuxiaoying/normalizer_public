@@ -1,3 +1,5 @@
+design:
+  - design-relation-write
 intent: 删除只作用于指定账户的已关闭记录；成功取本次实际受影响的行数，失败按写入合同完成。
 expand:
   - 写入类型、目标表、行筛选范围及零命中时的回执。

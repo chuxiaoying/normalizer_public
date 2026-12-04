@@ -1,3 +1,6 @@
+design:
+  - design-state-declarations
+  - design-pers-01
 intent: 被标记的字段从入口已有的快照取值；读它再加一只影响返回值。
 expand:
   - 状态声明的位置、接收实例和装配初值，区分入口前已有的值与本次创建的对象。

@@ -1,3 +1,5 @@
+design:
+  - design-relation-count
 intent: 先在每个组内求和，再汇总各组结果，保留两层成员各自的归属。
 expand:
   - 空外层、空内层和不同组长下各层的贡献。

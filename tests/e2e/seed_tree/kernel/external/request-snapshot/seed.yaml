@@ -1,3 +1,5 @@
+design:
+  - design-request-fields
 intent: 同一对象先后提交两次，中途通过别名改数量。每次请求都应保留提交当时的字段值。
 expand:
   - 字段更新位于提交前、两次提交之间或提交后。

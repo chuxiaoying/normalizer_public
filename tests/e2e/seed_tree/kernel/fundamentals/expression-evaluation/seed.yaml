@@ -1,3 +1,6 @@
+design:
+  - design-se-01
+  - design-ma-01
 intent: 一个未知整数加一，结果仍能写成这个入参加一。
 expand:
   - 运算种类与组合顺序，包括加减乘、整数商和余数。

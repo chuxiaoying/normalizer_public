@@ -1,3 +1,5 @@
+design:
+  - design-frontend-consumption
 intent: 一次渲染取卡片数量时，只读当前页面实例的就绪标志和数量，得到本次要显示的值。
 expand:
   - 属性和 VO 字段的绑定关系，包括一个属性读多个字段、多个属性共享状态。

@@ -1,3 +1,6 @@
+design:
+  - design-java-receiver
+  - design-entry-locator
 intent: 由已装配的实例确定要执行的方法；无状态接收者上的求和只需要两个业务参数。
 expand:
   - 入口接收者的来源，包括静态装配、构造注入及不同实例。

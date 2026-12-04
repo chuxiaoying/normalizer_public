@@ -1,3 +1,6 @@
+design:
+  - design-ra-11
+  - design-eager-projection
 intent: 先按查询顺序取得备注数组，再读第二项；读到空备注与数组太短导致越界有不同结果。
 expand:
   - 排序、重复行与位置选择怎样确定被读到的记录。

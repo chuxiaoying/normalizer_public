@@ -1,3 +1,5 @@
+design:
+  - design-bounded-analysis
 intent: 正数路径用原值再次进入同一方法；有一个基例仍不足以证明这条路径会结束。
 expand:
   - 递归实参是否向基例推进，包括不变、严格递减和只在部分路径推进。

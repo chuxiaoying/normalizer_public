@@ -1,3 +1,6 @@
+design:
+  - design-pers-02
+  - design-effect-order
 intent: 先登记再发送通知。两个调用都返回 void，仍要分别保留发生次序。
 expand:
   - 前后调用之间的依赖，包括无条件执行、受前次结果控制及失败中断。

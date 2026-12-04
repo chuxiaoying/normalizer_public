@@ -4,12 +4,14 @@
 
 ## 目录与用例
 
-[种子树](seed-tree.yaml)的节点 ID 逐级组成 `seed_tree/` 下的目录。枝干组织分类，叶子可留空作为待补位置。创建 `seed.yaml` 即落地一颗种子。文件只写 `intent` 和 `expand`，分别说明主例要证明的行为和变体方向。分类名称和范围由树提供。
+[种子树](seed-tree.yaml)的节点 ID 逐级组成 `seed_tree/` 下的目录。枝干组织分类，叶子可留空作为待补位置。创建 `seed.yaml` 即落地一颗种子。文件写 `intent`（主例要证明的行为）、`design`（至少一个[设计锚点](../../design/README.md#设计锚点) ID）和 `expand`（变体方向）。收集器拒绝空引用、重复引用和不存在的 ID。分类名称和范围由树提供。
 
 - `original/case.yaml` 是唯一主例，包含运行方式、入口、完整预期，以及原程序和可选的预处理说明。执行器提交 `original/project/` 下的分析工程。
 - `cases/<用例名>/case.yaml` 是扩散用例。目录名用小写字母、数字和连字符，在本叶内唯一。每个变体记录自己的测试意图、入口和断言，完整分析工程放 `project/`。
 - 独立的小型合成用例优先使用 `src/Main.java#Main.run` 或 `src/main.ts#run`。工程只有一个约定入口文件时，可省略入口字段。自定义定位符在成功用例的 `expected.entry.function` 或拒绝用例的 `entry` 写一次。普通 Java 和独立 TypeScript 的 `runner` 按文件扩展名推导；前端场景和特殊拒绝用例显式写 `runner`。取名本身参与验收时，按测试意图选择类名、包名与文件名。定向运行使用 `case.yaml` 的仓库相对路径。
 - [Java 分支扩散配置](seed_tree/language/java/expand.yaml)提供 Java 原生写法的变体方向。正式预期由各叶子中的具体用例定义。
+
+例如「VO 消费」用 `design: [design-frontend-consumption]` 指向场景归一的属性消费规则。该条引用说明种子为何验收真实组件实例上的只读属性观察。标错设计点时应核对种子意图与设计本身，不能靠换一个能通过校验的 ID 交差。
 
 ## 从设计主张补齐种子
 

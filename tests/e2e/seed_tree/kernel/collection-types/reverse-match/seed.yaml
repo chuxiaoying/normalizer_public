@@ -1,3 +1,5 @@
+design:
+  - design-reverse-match
 intent: 关闭序列须按打开序列的相反次序逐项匹配；长度一致仍可能在某项失败。
 expand:
   - 两个序列的长度关系、空序列和可比较的公共区间。

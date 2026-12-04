@@ -1,3 +1,5 @@
+design:
+  - design-protected-completion
 intent: 无论受保护的代码正常完成还是抛出，finally 都在入口最终完成前按源码执行。
 expand:
   - 进入清理前的完成方式，包括返回、抛出及被处理的异常。

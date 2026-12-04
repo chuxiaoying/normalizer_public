@@ -1,3 +1,5 @@
+design:
+  - design-local-imports
 intent: 入口调用通过相对导入取得的函数，返回式应来自目标模块里实际导出的实现。
 expand:
   - 导入路径、具名导出、默认导出与本地别名的组合。

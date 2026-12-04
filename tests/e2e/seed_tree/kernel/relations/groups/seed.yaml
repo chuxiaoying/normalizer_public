@@ -1,3 +1,5 @@
+design:
+  - design-relation-groups-join
 intent: 按账单状态分组，再数组数；多条同状态账单只形成一个组。
 expand:
   - 分组键的组成、重复键和空输入怎样决定组的数量。

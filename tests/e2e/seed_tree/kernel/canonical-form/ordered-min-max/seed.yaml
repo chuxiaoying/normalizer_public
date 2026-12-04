@@ -1,3 +1,5 @@
+design:
+  - design-ordered-min-max
 intent: 从两个已取得的数中取较小者，等号分到哪一侧都应得到同一种写法。
 expand:
   - 取小与取大时的换边、严格比较、含等比较及平局处理。

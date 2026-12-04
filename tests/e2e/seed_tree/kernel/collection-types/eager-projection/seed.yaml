@@ -1,3 +1,5 @@
+design:
+  - design-eager-projection
 intent: 先给所有行取号，再读首项。即使首项有效，后面的空成员也可能让投影失败。
 expand:
   - 投影在何时、对哪些成员求值，包括首项之后仍要执行的读取。

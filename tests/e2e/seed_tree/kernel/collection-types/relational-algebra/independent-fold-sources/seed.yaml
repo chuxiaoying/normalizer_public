@@ -1,3 +1,6 @@
+design:
+  - design-relation-count
+  - design-ra-07
 intent: 分别给左右两组的每项加上同一个偏移，再求两组总和之差，每个和只使用本组的成员。
 expand:
   - 参与项来自哪里、经过哪些筛选，包括不同来源、空组和已筛过的查询结果。

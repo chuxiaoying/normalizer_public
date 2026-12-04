@@ -1,3 +1,5 @@
+design:
+  - design-map-get-default
 intent: 键存在时取已存的值，即使它是空值；只有键不存在才用备用标题。
 expand:
   - 键的存在性与已存值的可空性，以及条件写入后能读到哪个值。

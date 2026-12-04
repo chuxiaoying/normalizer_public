@@ -1,3 +1,5 @@
+design:
+  - design-equation-orientation
 intent: 把等式左右交换，仍应得到同一种规范写法，两个独立入参都要保留。
 expand:
   - 等式两边的方向、偏移和可逆移项。

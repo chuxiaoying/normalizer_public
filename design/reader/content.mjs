@@ -3,6 +3,7 @@ import { basename, extname, join, posix, relative, resolve } from 'node:path';
 import YAML from 'yaml';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js/lib/common';
+import { designAnchorLine, designChapters, loadDesignAnchors } from '../../tests/tools/harness/design-anchors.mjs';
 import { seedDirectory, seedTreePath } from '../../tests/tools/harness/catalog.mjs';
 import { loadSeedTests } from './test-data.mjs';
 import { practiceSections } from './practice.mjs';
@@ -35,6 +36,24 @@ function codeBlock(code, lang) {
   return '<figure class="code-block"><figcaption>' + escape(label) + '</figcaption><pre><code class="hljs language-' +
     escape(lang) + '">' + content + '</code></pre></figure>\n';
 }
+md.block.ruler.before('html_block', 'design_anchor', (state, start, end, silent) => {
+  if (!state.env.path?.startsWith(designChapters + '/') || state.sCount[start] > 0) return false;
+  const line = state.src.slice(state.bMarks[start], state.eMarks[start]);
+  const match = designAnchorLine.exec(line);
+  if (!match) return false;
+  if (silent) return true;
+  const token = state.push('design_anchor', '', 0);
+  token.content = match[1];
+  state.line = start + 1;
+  return true;
+}, {alt:['paragraph']});
+
+md.renderer.rules.design_anchor = (tokens, i, _options, env) => {
+  const id = tokens[i].content;
+  return '<div class="design-anchor" id="' + id + '"><a href="#/' + routePath(env.path) + '#' +
+    id + '">设计锚点 · ' + id.slice('design-'.length) + '</a></div>\n';
+};
+
 md.renderer.rules.fence = (tokens, i) => codeBlock(tokens[i].content, tokens[i].info.trim().split(/\s+/)[0]);
 
 // Color only the explicitly annotated before/after columns, in the exported reader.
@@ -121,12 +140,19 @@ function heading(level, text) {
   return tokens;
 }
 
-function seedTokens(content, node, primary, expansionConfig) {
+function seedTokens(content, node, primary, expansionConfig, anchors) {
   const data = YAML.parse(content);
   const reject = Object.hasOwn(primary, 'reject');
   return [
     ...heading(1, node.title),
     ...md.parse(data.intent, {}),
+    ...heading(2, '设计锚点'),
+    ...md.parse(data.design.map(id => {
+      const path = anchors.get(id);
+      const title = basename(path, '.md').replace(/^\d+-/, '');
+      return '- [' + title + ' · ' + id.slice('design-'.length) + '](' +
+        posix.relative(posix.dirname(primary.file), path) + '#' + id + ')';
+    }).join('\n'), {}),
     ...heading(2, '扩散规则'),
     ...md.parse(data.expand.map(rule => '- ' + rule).join('\n'), {}),
     ...md.parse(expansionConfig ? '[查看 Java 扩散配置](' + expansionConfig + ')' : '', {}),
@@ -140,14 +166,14 @@ function seedTokens(content, node, primary, expansionConfig) {
   ];
 }
 
-async function readDocument(root, path, seedNode, primary) {
+async function readDocument(root, path, seedNode, primary, anchors) {
   const content = await readFile(join(root, path), 'utf8');
   const from = primary?.file ?? path;
   const expansionConfig = seedNode && path.startsWith(seedDirectory + '/language/java/')
     ? posix.relative(posix.dirname(from), seedDirectory + '/language/java/expand.yaml') : '';
   const markdown = seedNode || extname(path).toLowerCase() === '.md';
-  const tokens = seedNode ? seedTokens(content, seedNode, primary, expansionConfig) : markdown ? md.parse(content, {}) : [];
-  if (path.startsWith('design/chapters/') && markdown) {
+  const tokens = seedNode ? seedTokens(content, seedNode, primary, expansionConfig, anchors) : markdown ? md.parse(content, {path}) : [];
+  if (path.startsWith(designChapters + '/') && markdown) {
     const chapterTitle = basename(path, extname(path)).replace(/^\d+-/, '');
     tokens.unshift(...heading(1, chapterTitle));
   }
@@ -176,7 +202,8 @@ async function readDocument(root, path, seedNode, primary) {
 export async function loadContent(repoRoot) {
   const root = await realpath(resolve(repoRoot));
   const tree = YAML.parse(await readFile(join(root, seedTreePath), 'utf8'));
-  const seedTests = loadSeedTests(root);
+  const anchors = loadDesignAnchors(root);
+  const seedTests = loadSeedTests(root, anchors);
   const seedNodes = [];
   function registerNodes(nodes, parentId = null) {
     for (const [name, node] of Object.entries(nodes)) {
@@ -204,7 +231,7 @@ export async function loadContent(repoRoot) {
       });
       if (!physical || relative(root, physical) !== path || !(await stat(physical)).isFile()) continue;
     }
-    const doc = await readDocument(root, path, seedPages.get(path), seedTests.get(path)?.primary);
+    const doc = await readDocument(root, path, seedPages.get(path), seedTests.get(path)?.primary, anchors);
     pages.set(path, doc);
     for (const token of doc.tokens) {
       const children = token.children ?? [];
@@ -233,7 +260,7 @@ export async function loadContent(repoRoot) {
         if (inline.type === 'image') updateLink(inline, 'src', doc.from, routes);
       }
     }
-    const html = doc.markdown ? md.renderer.render(doc.tokens, md.options, {}) :
+    const html = doc.markdown ? md.renderer.render(doc.tokens, md.options, {path}) :
       '<h1>' + escape(doc.title) + '</h1>' + codeBlock(doc.content, codeLanguages[extname(path)] ?? 'yaml');
     return { path, group: group(path), title: doc.title, headings: doc.headings, html };
   });

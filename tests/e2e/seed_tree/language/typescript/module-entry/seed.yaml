@@ -1,3 +1,5 @@
+design:
+  - design-entry-locator
 intent: 从指定模块导出的函数进入，按声明位置接收两个参数并返回和。
 expand:
   - 导出方式、入口定位及形参顺序，包括同名函数位于不同模块。

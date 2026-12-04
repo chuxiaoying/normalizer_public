@@ -1,3 +1,6 @@
+design:
+  - design-completion-callback
+  - design-pers-02
 intent: 登记监听器和实际派发分属两个时点，只有派发发生后才有通知。
 expand:
   - 登记、派发和重复派发的次序，以及没有派发时仍可见的登记动作。

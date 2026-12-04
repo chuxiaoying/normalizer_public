@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { createRequire } from 'node:module';
+import { loadDesignAnchors } from './design-anchors.mjs';
 
 const require = createRequire(import.meta.url);
 export function parseFixtureYaml(source) {
@@ -17,7 +18,7 @@ const directoryName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const seedDirectory = 'tests/e2e/seed_tree';
 export const seedTreePath = 'tests/e2e/seed-tree.yaml';
 
-export function loadSeeds(root, parseYaml = parseFixtureYaml) {
+export function loadSeeds(root, parseYaml = parseFixtureYaml, anchors = loadDesignAnchors(root)) {
   const tree = parseYaml(readFileSync(join(root, seedTreePath), 'utf8'));
   assert.equal(tree.version, 1, 'Unsupported seed tree version');
   const seeds = new Map();
@@ -41,8 +42,15 @@ export function loadSeeds(root, parseYaml = parseFixtureYaml) {
         const file = join(root, seedDirectory, document);
         if (!existsSync(file)) continue; // A leaf without a seed document is reserved.
         const data = parseYaml(readFileSync(file, 'utf8'));
-        assert.deepEqual(record(data, document).map(([key]) => key).sort(), ['expand', 'intent'],
-          'Seed documents contain intent and expansion rules: ' + document);
+        assert.deepEqual(record(data, document).map(([key]) => key).sort(), ['design', 'expand', 'intent'],
+          'Seed documents contain design references, intent and expansion rules: ' + document);
+        assert.ok(Array.isArray(data.design) && data.design.length, 'Missing design anchors: ' + document);
+        const references = new Set();
+        for (const id of data.design) {
+          assert.ok(anchors.has(id), 'Unknown design anchor ' + id + ' in ' + document);
+          assert.ok(!references.has(id), 'Duplicate design reference ' + id + ' in ' + document);
+          references.add(id);
+        }
         assert.match(data.intent, /\S/, 'Missing seed intent: ' + document);
         assert.ok(Array.isArray(data.expand) && data.expand.length && data.expand.every(rule => typeof rule === 'string' && rule.trim()),
           'Missing seed expansion rules: ' + document);
