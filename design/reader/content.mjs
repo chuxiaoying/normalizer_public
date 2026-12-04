@@ -177,7 +177,7 @@ export async function loadContent(repoRoot) {
   }
   const order = [...new Set(['design/README.md', ...aliases.keys(), ...pages.keys()])];
   const routes = new Set([...pages.keys(), ...entryPageFiles]);
-  const documents = order.filter(path => pages.has(path)).map(path => {
+  const documents = order.filter(path => pages.has(path) && path !== seedDirectory + '/seed-tree.yaml').map(path => {
     const doc = pages.get(path);
     for (const block of doc.tokens) {
       for (const inline of block.children ?? []) {
@@ -189,8 +189,8 @@ export async function loadContent(repoRoot) {
       '<h1>' + escape(doc.title) + '</h1>' + codeBlock(doc.content, codeLanguages[extname(path)] ?? 'yaml');
     return { path, group: group(path), title: aliases.get(path) || doc.title.replace(/^Hello World[：:]\s*/i, ''), headings: doc.headings, html };
   });
+  const seedFile = name => YAML.parse(pages.get(seedDirectory + '/' + name + '.yaml').content);
   if (seedTests) {
-    const seedFile = name => YAML.parse(pages.get(seedDirectory + '/' + name + '.yaml').content);
     const catalog = {
       origins: seedFile('seed-origins'), manifest: seedFile('seed-manifest'),
       plan: seedFile('seed-plan'), syntax: seedFile('java-syntax-coverage'),
@@ -202,5 +202,7 @@ export async function loadContent(repoRoot) {
   for (const page of documents.filter(page => page.path.startsWith(seedDirectory + '/'))) {
     page.html = page.html.replace('</h1>', () => '</h1>' + notice);
   }
-  return { pages: documents, practiceSections };
+  let tree;
+  try { tree = seedFile('seed-tree'); } catch { /* A draft tree may be incomplete. */ }
+  return { ...attachTestPages(documents, null, tree, codeBlock), practiceSections };
 }

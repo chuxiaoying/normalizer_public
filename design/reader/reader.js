@@ -2,10 +2,9 @@
   const home = 'design/README.md';
   const tree = 'tests/seeds/seed-tree.yaml';
   const expansions = 'tests/seeds/expanded-cases';
-  const { pages, practiceSections, aliases = {} } = JSON.parse(document.getElementById('reader-data').textContent);
+  const { pages, seedNodes, practiceSections, aliases = {} } = JSON.parse(document.getElementById('reader-data').textContent);
   const byPath = new Map(pages.map(page => [page.path, page]));
   const chapters = pages.filter(p => p.path.startsWith('design/chapters/')).sort((a,b) => a.path.localeCompare(b.path));
-  const seedNodes = byPath.get(tree)?.navigation ?? [];
   const practiceHome = practiceSections[0].entries[0].path;
   const practiceEntries = practiceSections.flatMap(section => section.entries);
   const children = new Map();
@@ -13,7 +12,7 @@
     if (!children.has(node.parentId)) children.set(node.parentId, []);
     children.get(node.parentId).push(node);
   }
-  const seeds = seedNodes.filter(node => node.hasSeed);
+  const seeds = seedNodes.filter(node => node.path);
   const treeRows = new Map();
   const seedTree = document.createElement('ul');
   seedTree.className = 'seed-nav';
@@ -38,7 +37,7 @@
     return '#/' + path.split('/').map(encodeURIComponent).join('/') + (section ? '#' + encodeURIComponent(section) : '');
   }
 
-  if (seeds.length) $('seeds-tab').href = route(tree, seeds[0].id);
+  $('seeds-tab').href = route(aliases[tree]);
 
   function readLocation() {
     const hash = location.hash.slice(1);
@@ -48,6 +47,7 @@
     const anchor = decode(section || '');
     const aliasKey = anchor ? key + '#' + anchor : key;
     if (Object.hasOwn(aliases, aliasKey)) return {path:aliases[aliasKey], section:''};
+    if (key === tree) return {path:aliases[tree], section:''};
     return {path:key, section:anchor};
   }
 
@@ -83,8 +83,11 @@
       const caret = document.createElement('span');
       caret.className = 'seed-caret';
       caret.setAttribute('aria-hidden', 'true');
-      const label = link(node.title, route(tree, node.id));
-      label.tabIndex = -1;
+      const label = node.path ? link(node.title, route(node.path)) : document.createElement('span');
+      label.className = 'seed-label';
+      label.textContent = node.title + (!node.path && !children.has(node.id) ? '（预留）' : '');
+      line.title = node.scope;
+      if (node.path) label.tabIndex = -1;
       line.append(caret, label);
       item.append(line);
       container.append(item);
@@ -104,7 +107,7 @@
 
   function selectedNode() {
     return byPath.get(pagePath)?.seedNode ||
-      ((pagePath === tree || pagePath === expansions) && readLocation().section);
+      (pagePath === expansions && readLocation().section);
   }
 
   function showTreeRow(row) {
@@ -117,20 +120,24 @@
 
   function selectRow(row) {
     row.item.focus({preventScroll: true});
-    const hash = route(tree, row.node.id);
-    if (location.hash !== hash) location.hash = hash;
+    if (row.node.path && readLocation().path !== row.node.path) location.hash = row.label.hash;
     else showTreeRow(row);
   }
 
   function toggleRow(row) {
     const open = row.group.hidden;
-    if (!open && row.group.contains(treeRows.get(selectedNode())?.item)) selectRow(row);
+    if (!open && row.group.contains(document.activeElement)) row.item.focus({preventScroll:true});
     setOpen(row, open);
   }
 
   seedTree.addEventListener('focusin', event => {
     const row = treeRows.get(event.target.dataset.node);
-    if (!mobile.matches && row?.node.hasSeed && readLocation().path !== aliases[tree + '#' + row.node.id]) {
+    if (row) {
+      const previous = seedTree.querySelector('[role="treeitem"][tabindex="0"]');
+      if (previous) previous.tabIndex = -1;
+      row.item.tabIndex = 0;
+    }
+    if (!mobile.matches && row?.node.path && readLocation().path !== row.node.path) {
       location.hash = row.label.hash;
     }
   });
@@ -139,7 +146,8 @@
     const line = event.target.closest('.seed-row');
     if (!line) return;
     const row = treeRows.get(line.parentElement.dataset.node);
-    if (event.target.closest('.seed-caret') && row.group) toggleRow(row);
+    if (row.group) { row.item.focus({preventScroll:true}); toggleRow(row); }
+    else if (!row.node.path) row.item.focus({preventScroll:true});
     else if (!event.target.closest('a')) row.label.click();
     else if (!mobile.matches) row.item.focus({preventScroll: true});
   });
@@ -164,7 +172,7 @@
         if (row.group && !row.group.hidden) toggleRow(row);
         else target = treeRows.get(row.node.parentId);
         break;
-      case 'Enter': case ' ': row.label.click(); break;
+      case 'Enter': case ' ': if (row.group) toggleRow(row); else if (row.node.path) row.label.click(); break;
       default: return;
     }
     event.preventDefault();
@@ -190,7 +198,7 @@
   function adjacentSeed(direction) {
     let i = seedNodes.findIndex(node => node.id === selectedNode()) + direction;
     while (i >= 0 && i < seedNodes.length) {
-      if (seedNodes[i].hasSeed) return seedNodes[i];
+      if (seedNodes[i].path) return seedNodes[i];
       i += direction;
     }
   }
@@ -200,7 +208,7 @@
     if (!node) return;
     filter.value = '';
     setMenu(false);
-    location.hash = route(tree, node.id);
+    location.hash = route(node.path);
   }
   $('prev-seed').onclick = () => stepSeed(-1);
   $('next-seed').onclick = () => stepSeed(1);
@@ -242,13 +250,7 @@
 
     nav.className = 'nav-group';
     if (seedView && !query) {
-      if (seedTree.parentElement !== nav) {
-        nav.replaceChildren(seedTree);
-        if (byPath.has(expansions)) item(nav, '扩散用例索引', expansions);
-      }
-      const indexLink = seedTree.nextElementSibling;
-      if (pagePath === expansions && !selected) indexLink?.setAttribute('aria-current', 'page');
-      else indexLink?.removeAttribute('aria-current');
+      if (seedTree.parentElement !== nav) nav.replaceChildren(seedTree);
       syncTree(selected);
       return;
     }
@@ -267,7 +269,10 @@
     const results = [];
     if (seedView) {
       for (const node of seedNodes) {
-        if (node.title.toLocaleLowerCase().includes(query)) results.push({title:node.title, path:tree, section:node.id});
+        if (!node.path) continue;
+        const trail = [node.title];
+        for (let parent = node.parentId; parent; parent = treeRows.get(parent).node.parentId) trail.unshift(treeRows.get(parent).node.title);
+        if (trail.join(' ').toLocaleLowerCase().includes(query)) results.push({title:trail.join(' › '), path:node.path});
       }
       for (const page of pages) {
         if (page.group !== '测试用例' || !(page.title + ' ' + page.path + ' ' + page.intent).toLocaleLowerCase().includes(query)) continue;
@@ -386,7 +391,9 @@
         if (tab.id === view + '-tab') tab.setAttribute('aria-current', 'true');
         else tab.removeAttribute('aria-current');
       }
-      const rootLink = view === 'seeds' ? link('种子树', route(tree)) :
+      document.body.classList.toggle('seed-view', view === 'seeds');
+      const owner = treeRows.get(page?.seedNode)?.node;
+      const rootLink = view === 'seeds' ? link(owner?.title || '种子', route(owner?.path || aliases[tree])) :
         view === 'practice' ? link('松果实战', route(practiceHome)) : link('设计九章', route(home, '设计章节'));
       breadcrumb.replaceChildren(rootLink);
       const group = document.createElement('span');

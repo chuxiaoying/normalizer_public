@@ -25,7 +25,7 @@ function detail(seed, nodeId, test, primary, registration, codeBlock) {
   const headings = [{id:'input',text:'分析输入',level:2},{id:'outcome',text:outcome,level:2}];
   const extra = Object.fromEntries(Object.entries(test).filter(([key]) =>
     !['name','file','directory','input','manifests','manifestContents','intent','entry','expected','reject'].includes(key)));
-  const context = '<nav class="seed-links">' + link(treePath, '种子树') + link(seed.path, seed.title) +
+  const context = '<nav class="seed-links">' + link(seed.path, '返回种子详情 · ' + seed.title) +
     link(expansionPath, '本叶扩散索引', nodeId) + '</nav>';
   const html = context + '<h1>' + escape(title) + '</h1><section class="case-body"><p>' + escape(test.intent) +
     '</p><p class="test-path">' + label + ' · ' + escape(registration.seedId) + ' · ' + escape(registration.runner) + ' · <code>' + escape(test.entry) +
@@ -46,16 +46,15 @@ export function attachTestPages(pages, seedTests, tree, codeBlock, catalog) {
   const byPath = new Map(pages.map(page => [page.path, page]));
   const aliases = {};
   const expansionGroups = [];
-  const branches = [];
-  const navigation = [];
+  const seedNodes = [];
   const indexHeadings = [];
   let total = 0;
 
   const plan = new Map();
-  for (const topic of Object.values({...catalog.plan.topics, ...catalog.plan.compositions})) {
+  for (const topic of Object.values({...catalog?.plan.topics, ...catalog?.plan.compositions})) {
     for (const record of topic.seeds) plan.set(record.id, record);
   }
-  const syntax = Object.entries(catalog.syntax.families).flatMap(([family, data]) =>
+  const syntax = Object.entries(catalog?.syntax.families ?? {}).flatMap(([family, data]) =>
     Object.entries(data.leaves).map(([leaf, record]) => ({family, leaf, ...record})));
 
   function sources(seedId, folder) {
@@ -75,25 +74,28 @@ export function attachTestPages(pages, seedTests, tree, codeBlock, catalog) {
   }
 
   function renderNodes(nodes, directory, parents = [], parentId = null) {
-    return Object.entries(nodes).map(([id, node]) => {
-      navigation.push({id, title:node.title, parentId, hasSeed: Boolean(node.seed)});
+    let firstPath;
+    for (const [id, node] of Object.entries(nodes)) {
       const folder = directory + '/' + id;
-      const title = escape(node.title);
-      const caption = '<p class="tree-scope">' + escape(node.scope) + '</p>';
+      const item = {id, title:node.title, parentId, scope:node.scope};
+      seedNodes.push(item);
+      const bookmark = treePath + '#' + id;
       if (node.children) {
-        if (parents.length < 2) branches.push({id,text:node.title,level:parents.length + 2});
-        const nested = renderNodes(node.children, folder, [...parents, node.title], id);
-        return '<details class="tree-branch"' + (parents.length === 0 ? ' open' : '') + '><summary id="' +
-          escape(id) + '">' + title + '</summary>' + caption + '<div class="tree-children">' + nested + '</div></details>';
+        const childPath = renderNodes(node.children, folder, [...parents, node.title], id);
+        if (childPath) aliases[bookmark] = childPath;
+        firstPath ??= childPath;
+        continue;
       }
-      if (!node.seed) return '<section class="tree-leaf" id="' + escape(id) + '"><h3>' + title +
-        '</h3>' + caption + '<p class="tree-scope">预留 · 尚无主用例</p></section>';
-
-      const seed = byPath.get(folder + '/seed.md');
+      const seed = node.seed && byPath.get(folder + '/seed.md');
+      if (!seed) continue;
+      item.path = seed.path;
+      seed.seedNode = id;
+      aliases[bookmark] = seed.path;
+      firstPath ??= seed.path;
+      if (!seedTests) continue;
       const metadata = seedTests.get(seed.path);
+      const caption = '<p class="tree-scope">' + escape(node.scope) + '</p>';
       const primaryFile = folder + '/original/case.yaml';
-      aliases[treePath + '#' + id] = seed.path;
-      const treeLink = link(treePath, '返回种子树');
       const inlineGroups = [];
       const groups = [];
       let expanded = 0;
@@ -127,37 +129,30 @@ export function attachTestPages(pages, seedTests, tree, codeBlock, catalog) {
         if (list.length) groups.push('<details class="entry-index"><summary>' + escape(entry) +
           ' <small>' + list.length + ' 例</small></summary><ul>' + list.join('') + '</ul></details>');
       }
-      const expansionLink = link(expansionPath, '扩散用例（' + expanded + '）', id);
-      const intent = '<div class="tree-intent"><strong>主用例意图</strong><p>' + escape(node.primary_intent) +
-        '</p><strong>扩散方向</strong><ul>' + node.expand.map(rule => '<li>' + escape(rule) + '</li>').join('') + '</ul></div>';
-      seed.seedNode = id;
       const trail = [...parents,node.title].join(' › ');
       const rules = '<h2 id="seed-rules">扩散规则</h2><ul>' + node.expand.map(rule => '<li>' + escape(rule) + '</li>').join('') + '</ul>';
       seed.html = seed.html.replaceAll('href="#/' + treePath + '"', 'href="#/' + seed.path + '#seed-rules"');
       seed.html = seed.html.replace('</h1>', () => '</h1>' + caption).replace('<h2 ', () => rules + '<h2 ');
       seed.html += '<h2 id="seed-primary">正式主用例</h2>' + inlineCase(primaryFile, '查看入口、输入与预期', true) +
         '<h2 id="seed-tests">扩散用例（' + expanded + '）</h2>' + (inlineGroups.join('') || '<p>暂无扩散用例</p>') +
-        '<h2 id="seed-origins">来源与登记</h2>' + sources(node.seed, folder);
+        '<p>' + link(expansionPath, '全部种子的扩散用例索引', id) + '</p><h2 id="seed-origins">来源与登记</h2>' + sources(node.seed, folder);
       seed.headings.unshift({id:'seed-rules', text:'扩散规则', level:2});
       seed.headings.push({id:'seed-primary',text:'正式主用例',level:2},
         {id:'seed-tests',text:'扩散用例（' + expanded + '）',level:2}, {id:'seed-origins',text:'来源与登记',level:2});
       indexHeadings.push({id,text:node.title,level:2});
       expansionGroups.push('<details class="seed-index-group"><summary id="' + escape(id) + '">' + escape(trail) +
-        ' <small>' + expanded + ' 例</small></summary><nav class="seed-links">' + treeLink +
+        ' <small>' + expanded + ' 例</small></summary><nav class="seed-links">' +
         link(seed.path,'种子正文') + '</nav>' + (groups.join('') || '<p>暂无扩散用例</p>') + '</details>');
       total += expanded;
-      return '<section class="tree-leaf" id="' + escape(id) + '"><h3>' + title + '</h3>' + intent +
-        '<nav class="seed-links">' + link(seed.path,'种子正文') + link(primaryFile,'正式主用例') + expansionLink + '</nav></section>';
-    }).join('');
+    }
+    return firstPath;
   }
 
-  const html = renderNodes(tree.nodes, seedDirectory + '/primary');
-  const treePage = byPath.get(treePath);
-  Object.assign(treePage, {title:'种子树', group:'种子导航', navigation, headings:branches, html:'<h1>种子树</h1><nav class="seed-links">' +
-    link(expansionPath,'全部扩散用例（' + total + '）') + '</nav><div class="seed-tree">' + html + '</div>'});
+  aliases[treePath] = renderNodes(tree?.nodes ?? {}, seedDirectory + '/primary') ?? seedDirectory + '/README.md';
+  if (!seedTests) return {pages, aliases, seedNodes};
   pages.push({path:expansionPath,title:'扩散用例索引',group:'种子导航',headings:indexHeadings,
     html:'<h1>扩散用例索引</h1><p class="tree-scope">' + total + ' 个用例，按所属种子和运行入口排列。</p>' + expansionGroups.join('')});
   const registry = byPath.get(seedDirectory + '/seeds.yaml');
   registry.html = registry.html.replace('</h1>', () => '</h1><nav class="seed-links">' + link(treePath,'种子树') + link(expansionPath,'扩散用例索引') + '</nav>');
-  return {pages, aliases};
+  return {pages, aliases, seedNodes};
 }
