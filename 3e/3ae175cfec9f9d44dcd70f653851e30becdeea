@@ -1,0 +1,33 @@
+tests/README.md
+  s_85b97adf1e602f::t_8293cfa1e0d888 9
+tests/测控方法论.md
+  s_85b97adf1e602f::t_8293cfa1e0d888 29-31
+implementation/docs/validation.md
+  s_85b97adf1e602f::t_8293cfa1e0d888 23,35
+.githooks/pre-push
+  s_85b97adf1e602f::t_ce9beb4b707eca 15
+tests/regression/run.sh
+  s_85b97adf1e602f::t_8293cfa1e0d888 60-67
+tests/regression/source-scan/src/main.rs
+  s_85b97adf1e602f::t_44eb7baf5f0d84 395-480,482-487,489-496,504-506
+tests/regression/no-unit-tests.mjs
+  s_85b97adf1e602f::t_cdadedba8ee863 1-9,13,15-58,60-61,65-114
+  s_85b97adf1e602f::t_e79ff2f0daa6ae 14,59,62-64
+  s_85b97adf1e602f::t_01df40b182cf1b 10-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "3e3ae175cfec9f9d44dcd70f653851e30becdeea",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
