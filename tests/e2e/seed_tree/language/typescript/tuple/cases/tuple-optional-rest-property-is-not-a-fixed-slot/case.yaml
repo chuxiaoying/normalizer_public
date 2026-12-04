@@ -1,4 +1,4 @@
-intent: "剩余元素构成可确定长度的序列，空尾部的真假判断与非空尾部的长度分别按各自来源求值。"
+intent: "剩余元素构成可确定长度的序列，空尾部的真假判断与非空尾部的长度分别按各自来源求值 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

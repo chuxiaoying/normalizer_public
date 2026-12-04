@@ -1,4 +1,4 @@
-intent: "未显式声明构造器时，隐式无参构造器不能接收整数配置；无法匹配构造调用时应拒绝装配。"
+intent: "未显式声明构造器时，隐式无参构造器不能接收整数配置；无法匹配构造调用时应拒绝装配 [ref:exp-01]。"
 entry: 'src/InstanceEntry.java#InstanceEntry.INSTANCE.add'
 reject:
   fragments:

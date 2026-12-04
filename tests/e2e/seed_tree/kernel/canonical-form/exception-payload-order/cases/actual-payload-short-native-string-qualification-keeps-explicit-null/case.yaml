@@ -1,4 +1,4 @@
-intent: "给 null 显式指明平台文本类型后可选中文本消息构造；抛出时需要保留明确传入的空载荷。"
+intent: "给 null 显式指明平台文本类型后可选中文本消息构造；抛出时需要保留明确传入的空载荷 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}

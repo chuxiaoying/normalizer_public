@@ -1,4 +1,4 @@
-intent: "同一个有源码的辅助方法用于空值和非空文本时，应分别选中缺省前缀和裁剪后的文本，再折叠拼接结果。"
+intent: "同一个有源码的辅助方法用于空值和非空文本时，应分别选中缺省前缀和裁剪后的文本，再折叠拼接结果 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/LabelService.java#Beans.ENTRY.normalizeLabel, returns: text}

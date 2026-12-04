@@ -1,4 +1,4 @@
-intent: "布尔复合或赋值在左值为真时仍求右值，右侧赋值可被后续读取观察。"
+intent: "布尔复合或赋值在左值为真时仍求右值，右侧赋值可被后续读取观察 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}

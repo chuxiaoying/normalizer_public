@@ -1,0 +1,6 @@
+intent: "局部变量声明需要块作用域，不能单独充当无花括号的 if 分支，即使条件恒真也应拒绝 [ref:exp-01]。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "[JAVA-LOCAL-SCOPE]"

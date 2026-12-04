@@ -1,4 +1,4 @@
-intent: "没有登记和派发的入口在两条布尔路径上均正常完成，无可观察动作。"
+intent: "没有登记和派发的入口在两条布尔路径上均正常完成，无可观察动作 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

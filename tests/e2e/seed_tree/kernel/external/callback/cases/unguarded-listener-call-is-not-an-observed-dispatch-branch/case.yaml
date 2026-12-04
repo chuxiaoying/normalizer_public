@@ -1,4 +1,4 @@
-intent: "回调在调用前已经登记。无条件派发在登记之后产生一次通知，未使用的布尔形参仍属于入口。"
+intent: "回调在调用前已经登记。无条件派发在登记之后产生一次通知，未使用的布尔形参仍属于入口 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

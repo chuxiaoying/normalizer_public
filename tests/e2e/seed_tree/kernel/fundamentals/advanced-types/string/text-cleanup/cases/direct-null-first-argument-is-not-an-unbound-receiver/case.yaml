@@ -1,4 +1,4 @@
-intent: "作为首个文本实参的 null 是合法空值，空白默认规则应选择后备文本。"
+intent: "作为首个文本实参的 null 是合法空值，空白默认规则应选择后备文本 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

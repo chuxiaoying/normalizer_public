@@ -1,4 +1,4 @@
-intent: "未调用方法也须通过完整的语法检查，if 条件缺少右括号应在源码解析阶段报告。"
+intent: "未调用方法也须通过完整的语法检查，if 条件缺少右括号应在源码解析阶段报告 [ref:exp-01]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

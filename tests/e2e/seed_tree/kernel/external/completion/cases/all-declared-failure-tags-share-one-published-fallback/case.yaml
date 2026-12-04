@@ -1,4 +1,4 @@
-intent: "多个声明的失败类型可汇入同一恢复路径。无论成功还是捕获其中任一失败，后续都只发布一次，失败时发布同一后备值。"
+intent: "多个声明的失败类型可汇入同一恢复路径。无论成功还是捕获其中任一失败，后续都只发布一次，失败时发布同一后备值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/RiskService.java#Beans.ENTRY.riskScore, returns: number}

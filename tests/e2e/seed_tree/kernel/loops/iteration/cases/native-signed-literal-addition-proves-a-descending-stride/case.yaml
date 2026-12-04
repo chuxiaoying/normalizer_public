@@ -1,4 +1,4 @@
-intent: "带负号的整数字面量加入索引等价于固定降序步长；仍按真实方向和闭边界计算可达项。"
+intent: "带负号的整数字面量加入索引等价于固定降序步长；仍按真实方向和闭边界计算可达项 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

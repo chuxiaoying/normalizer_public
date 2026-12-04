@@ -1,4 +1,4 @@
-intent: "精确结合律可找出较深乘法中的已取得同一因子；只有非零正常域能约去，原零除数异常仍有效。"
+intent: "精确结合律可找出较深乘法中的已取得同一因子；只有非零正常域能约去，原零除数异常仍有效 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuotient.java#CanonicalQuotient.remainder, returns: number}

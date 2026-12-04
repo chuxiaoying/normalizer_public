@@ -1,4 +1,4 @@
-intent: "当前分组指令的键必须绑定已声明表列；字面量 1 不是列引用，也不能解释成投影第一列。"
+intent: "当前分组指令的键必须绑定已声明表列；字面量 1 不是列引用，也不能解释成投影第一列 [ref:exp-01]。"
 entry: src/GroupService.java#GroupService.statusGroupCount
 reject:
   fragments:

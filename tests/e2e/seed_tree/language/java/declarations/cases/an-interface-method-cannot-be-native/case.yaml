@@ -1,4 +1,4 @@
-intent: "接口方法不能使用 native 修饰符，旁侧存在合法入口也应在该接口方法的声明行报告错误。"
+intent: "接口方法不能使用 native 修饰符，旁侧存在合法入口也应在该接口方法的声明行报告错误 [ref:exp-03]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

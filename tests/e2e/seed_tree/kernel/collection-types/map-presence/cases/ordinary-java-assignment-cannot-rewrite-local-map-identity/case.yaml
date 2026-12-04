@@ -1,4 +1,4 @@
-intent: "局部映射自赋值保持同一绑定。后续查键仍区分键不存在与键存在但值为 null。"
+intent: "局部映射自赋值保持同一绑定。后续查键仍区分键不存在与键存在但值为 null [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

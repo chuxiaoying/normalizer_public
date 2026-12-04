@@ -1,4 +1,4 @@
-intent: "结束定界符紧随末行内容时，字符串值保留内部换行，末尾不补换行。"
+intent: "结束定界符紧随末行内容时，字符串值保留内部换行，末尾不补换行 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/TextBlock.java#TextBlock.read, returns: text}

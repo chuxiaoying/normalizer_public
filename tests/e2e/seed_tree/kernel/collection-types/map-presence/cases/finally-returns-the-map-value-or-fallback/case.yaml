@@ -1,4 +1,4 @@
-intent: "finally 中的返回覆盖 try 已选定的返回值，最终结果取决于映射是否含键，并保留已写入的 null。"
+intent: "finally 中的返回覆盖 try 已选定的返回值，最终结果取决于映射是否含键，并保留已写入的 null [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

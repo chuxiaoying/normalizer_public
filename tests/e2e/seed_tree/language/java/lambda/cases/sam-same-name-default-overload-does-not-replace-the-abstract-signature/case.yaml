@@ -1,4 +1,4 @@
-intent: "同名但参数域不同的默认重载不是抽象签名；整数调用须仍落到匹配的 SAM，并执行与它绑定的 Lambda。"
+intent: "同名但参数域不同的默认重载不是抽象签名；整数调用须仍落到匹配的 SAM，并执行与它绑定的 Lambda [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

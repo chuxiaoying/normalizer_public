@@ -1,4 +1,4 @@
-intent: "continue 进入后测时使用该路径真实的局部值；没有执行加法的路径不能借用另一条路径的更新。"
+intent: "continue 进入后测时使用该路径真实的局部值；没有执行加法的路径不能借用另一条路径的更新 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}

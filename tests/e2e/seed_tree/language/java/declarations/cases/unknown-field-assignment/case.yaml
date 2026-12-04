@@ -1,0 +1,7 @@
+intent: "构造器的赋值目标须解析到真实声明；未知字段既不建立新成员，也不能算作已经初始化正确的 final 字段 [ref:exp-03]。"
+entry: src/Demo.java#Demo.run
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Item

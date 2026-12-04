@@ -1,4 +1,4 @@
-intent: 已知成员非空时可选调用仍实际求值；无本地实现及正式外部合同时不能伪造回执。
+intent: 已知成员非空时可选调用仍实际求值；无本地实现及正式外部合同时不能伪造回执 [ref:exp-02]。
 entry: src/total.ts#total
 reject:
   fragments:

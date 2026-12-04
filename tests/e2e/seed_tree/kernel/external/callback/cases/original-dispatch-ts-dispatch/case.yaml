@@ -1,4 +1,4 @@
-intent: "区分注册与条件派发的效果：注册审计无条件发生，派发才产生按序交错的状态写入和通知；监听器返回值不成为入口结果。"
+intent: "区分注册与条件派发的效果：注册审计无条件发生，派发才产生按序交错的状态写入和通知；监听器返回值不成为入口结果 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/Dispatch.ts#dispatch, returns: void }

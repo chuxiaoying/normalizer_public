@@ -1,4 +1,4 @@
-intent: "内层后测循环的完成只消费自己的控制流；随后对外层的 break 仍有效，并保留外层分支之前的写入。"
+intent: "内层后测循环的完成只消费自己的控制流；随后对外层的 break 仍有效，并保留外层分支之前的写入 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}

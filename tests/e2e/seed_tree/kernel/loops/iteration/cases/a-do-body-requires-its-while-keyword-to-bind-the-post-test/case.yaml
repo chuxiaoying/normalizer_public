@@ -1,4 +1,4 @@
-intent: "do 循环必须有与循环体配对的 while 后测；缺少关键字应在源码语法检查中按位置拒绝，不能当成独立语句猜测。"
+intent: "do 循环必须有与循环体配对的 while 后测；缺少关键字应在源码语法检查中按位置拒绝，不能当成独立语句猜测 [ref:exp-01]。"
 entry: src/PostTest.java#PostTest.run
 reject:
   fragments:

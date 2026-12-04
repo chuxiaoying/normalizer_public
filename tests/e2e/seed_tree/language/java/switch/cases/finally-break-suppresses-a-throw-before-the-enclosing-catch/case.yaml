@@ -1,4 +1,4 @@
-intent: "finally 中的 break 替代待传播的异常并退出 switch，外层 catch 不应处理已被替代的异常。"
+intent: "finally 中的 break 替代待传播的异常并退出 switch，外层 catch 不应处理已被替代的异常 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

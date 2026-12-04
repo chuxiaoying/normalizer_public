@@ -1,4 +1,4 @@
-intent: "入口中的空括号明确指定零个形参，应唯一选中无参重载，所得参数表为空且结果来自该重载。"
+intent: "入口中的空括号明确指定零个形参，应唯一选中无参重载，所得参数表为空且结果来自该重载 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

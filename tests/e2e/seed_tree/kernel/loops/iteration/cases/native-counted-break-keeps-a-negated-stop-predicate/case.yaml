@@ -1,4 +1,4 @@
-intent: "否定的不等式守卫仍在要求的具体索引退出；长整数降序只累计触发退出之前的实际值。"
+intent: "否定的不等式守卫仍在要求的具体索引退出；长整数降序只累计触发退出之前的实际值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

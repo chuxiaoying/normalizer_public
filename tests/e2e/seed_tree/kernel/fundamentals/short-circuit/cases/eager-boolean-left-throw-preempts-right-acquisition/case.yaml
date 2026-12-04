@@ -1,4 +1,4 @@
-intent: "立即求值仍遵循从左到右的异常顺序，左项必然抛出时右侧时钟不可被读取。"
+intent: "立即求值仍遵循从左到右的异常顺序，左项必然抛出时右侧时钟不可被读取 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}

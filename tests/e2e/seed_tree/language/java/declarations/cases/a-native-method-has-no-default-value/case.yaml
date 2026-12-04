@@ -1,4 +1,4 @@
-intent: "native 方法声明不允许附带注解元素式的默认值，应在解析时报告非法默认值。"
+intent: "native 方法声明不允许附带注解元素式的默认值，应在解析时报告非法默认值 [ref:exp-03]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

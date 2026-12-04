@@ -1,4 +1,4 @@
-intent: "直接取首行标量时，非空列与非空缺省共同排除 null，因此不必在返回式中保留首行空值比较。"
+intent: "直接取首行标量时，非空列与非空缺省共同排除 null，因此不必在返回式中保留首行空值比较 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

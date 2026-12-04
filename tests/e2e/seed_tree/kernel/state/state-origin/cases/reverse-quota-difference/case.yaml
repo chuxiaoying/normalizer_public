@@ -1,4 +1,4 @@
-intent: "对调形参字段与状态字段在减法中的位置应改变返回关系，不能因名称相同而抵消。"
+intent: "把减法改为先取状态里的额度，再减去形参里的额度。两个字段虽然都叫 units，返回式仍应分别保留状态值和传入值，再加上 adjustment [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   types:

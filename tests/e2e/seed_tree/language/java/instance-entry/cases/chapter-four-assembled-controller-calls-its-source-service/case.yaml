@@ -1,4 +1,4 @@
-intent: "选定已装配的控制器为入口时，应沿注入字段展开实际定价服务，使服务的按量计价规则成为该控制器的返回结果。"
+intent: "选定已装配的控制器为入口时，应沿注入字段展开实际定价服务，使服务的按量计价规则成为该控制器的返回结果 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Beans.java#Beans.QUOTE_CONTROLLER.quote, returns: number}

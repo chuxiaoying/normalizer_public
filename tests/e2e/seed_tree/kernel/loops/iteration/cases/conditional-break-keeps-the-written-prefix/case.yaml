@@ -1,4 +1,4 @@
-intent: "条件 break 不抹掉此前已完成的赋值，但跳过本轮后续赋值和后测；未退出的路径得出自己的结果。"
+intent: "条件 break 不抹掉此前已完成的赋值，但跳过本轮后续赋值和后测；未退出的路径得出自己的结果 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}

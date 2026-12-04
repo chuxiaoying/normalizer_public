@@ -1,4 +1,4 @@
-intent: "逃逸异常单列其发生条件；只在正常完成域内，两个布尔输入是否相等决定返回值。"
+intent: "逃逸异常单列其发生条件；只在正常完成域内，两个布尔输入是否相等决定返回值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

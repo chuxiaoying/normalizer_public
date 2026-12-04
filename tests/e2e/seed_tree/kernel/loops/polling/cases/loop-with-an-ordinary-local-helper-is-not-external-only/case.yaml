@@ -1,4 +1,4 @@
-intent: "就绪状态在每轮重新由外部取得。空效果的本地方法不能限制今后还会发起多少次检查。"
+intent: "就绪状态在每轮重新由外部取得。空效果的本地方法不能限制今后还会发起多少次检查 [ref:exp-01]。"
 entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
 reject:
   kind: PREPROCESS_REQUIRED

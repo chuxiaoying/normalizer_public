@@ -1,4 +1,4 @@
-intent: "Java 最大 int 下标在该数组中超界；只在实际读取域抛异常，不因数值表示回卷到合法位置。"
+intent: "Java 最大 int 下标在该数组中超界；只在实际读取域抛异常，不因数值表示回卷到合法位置 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

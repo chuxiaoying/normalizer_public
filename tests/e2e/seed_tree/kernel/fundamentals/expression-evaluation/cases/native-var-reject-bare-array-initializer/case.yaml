@@ -1,6 +1,0 @@
-intent: "裸数组初始化列表缺少独立类型，不能直接作为 var 声明的初值，源码须被拒绝。"
-entry: src/HelloWorld.java#HelloWorld.addOne
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - HelloWorld.java

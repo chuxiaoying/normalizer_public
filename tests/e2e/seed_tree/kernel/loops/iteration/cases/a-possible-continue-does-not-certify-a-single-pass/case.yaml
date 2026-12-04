@@ -1,4 +1,4 @@
-intent: "可能执行的 continue 能绕过本轮退出路径并回到同一布尔测试；不能只凭另一条路径有 break 就证明至多一轮。"
+intent: "可能执行的 continue 能绕过本轮退出路径并回到同一布尔测试；不能只凭另一条路径有 break 就证明至多一轮 [ref:exp-02]。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   kind: PREPROCESS_REQUIRED

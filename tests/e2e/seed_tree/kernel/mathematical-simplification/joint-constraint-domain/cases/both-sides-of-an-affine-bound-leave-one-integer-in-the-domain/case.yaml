@@ -1,4 +1,4 @@
-intent: "把两侧含同一未知量的不等式移项，再与已有下界求交，只剩一个整数解。"
+intent: "把两侧含同一未知量的不等式移项，再与已有下界求交，只剩一个整数解 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

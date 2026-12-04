@@ -1,4 +1,4 @@
-intent: "MA-02 仿射等式归一化须保留解集差异。净偏移改变后，规范等式也必须改变。"
+intent: "比较 target + 3 和 1 + value。抵消常量后，两个入参必须相差 2 才相等；净偏移的变化要体现在规范等式里 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

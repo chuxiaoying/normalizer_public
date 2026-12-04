@@ -1,4 +1,4 @@
-intent: "同一 CASE 在两个乘因子中重复，可在乘积用值处共享。另一个受独立守卫保护的加项仍保留自己的内联选择，不把所有文本相同的 CASE 都替换为同一绑定。"
+intent: "同一 CASE 在两个乘因子中重复，可在乘积用值处共享。另一个受独立守卫保护的加项仍保留自己的内联选择，不把所有文本相同的 CASE 都替换为同一绑定 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/CaseParity.java#CaseParity.evaluate, returns: number }

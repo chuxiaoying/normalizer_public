@@ -1,4 +1,4 @@
-intent: "default 修饰符不能用于构造器，解析时应将该错误定位到构造声明。"
+intent: "default 修饰符不能用于构造器，解析时应将该错误定位到构造声明 [ref:exp-03]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

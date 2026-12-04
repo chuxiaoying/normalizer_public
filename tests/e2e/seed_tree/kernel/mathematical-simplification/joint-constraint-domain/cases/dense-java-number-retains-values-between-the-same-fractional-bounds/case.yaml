@@ -1,4 +1,4 @@
-intent: "稠密数值输入在两个分数阈值之间仍可取值；不得套用整数格点证明把整个开区间消成空集。"
+intent: "稠密数值输入在两个分数阈值之间仍可取值；不得套用整数格点证明把整个开区间消成空集 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Bound.java#Bound.safe, returns: bool}

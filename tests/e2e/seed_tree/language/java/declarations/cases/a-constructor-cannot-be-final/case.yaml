@@ -1,4 +1,4 @@
-intent: "final 不能修饰构造器，未被入口调用的构造声明也应在解析时报告非法修饰符。"
+intent: "final 不能修饰构造器，未被入口调用的构造声明也应在解析时报告非法修饰符 [ref:exp-03]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

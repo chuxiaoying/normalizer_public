@@ -1,4 +1,4 @@
-intent: "捕获外部暂时性异常后，可依附加条件新抛同类型异常或改为正常返回备用值；未被捕获的终止性异常继续传播。观察条件取自同一次外部调用的回执与源码守卫。"
+intent: "捕获外部暂时性异常后，可依附加条件新抛同类型异常或改为正常返回备用值；未被捕获的终止性异常继续传播。观察条件取自同一次外部调用的回执与源码守卫 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/QuoteRetry.java#QuoteRetry.INSTANCE.quote, returns: number}

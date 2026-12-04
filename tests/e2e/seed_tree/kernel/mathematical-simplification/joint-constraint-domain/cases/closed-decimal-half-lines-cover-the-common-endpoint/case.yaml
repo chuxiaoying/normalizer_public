@@ -1,0 +1,8 @@
+intent: "同一稠密值在一对闭阈值两侧的并集覆盖全域；等于公共端点时两边都成立，不能人为制造空隙 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Balance.java#Balance.addFee, returns: bool}
+  P:
+    parameters:
+      balance: {position: 0, type: number}
+  R: 'true'

@@ -1,4 +1,4 @@
-intent: "业务对象的同名字段与标准中点操作具有不同绑定身份；仅拼写相同不能通过舍入合同检查。"
+intent: "业务对象的同名字段与标准中点操作具有不同绑定身份；仅拼写相同不能通过舍入合同检查 [ref:exp-01]。"
 entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 reject:
   fragments:

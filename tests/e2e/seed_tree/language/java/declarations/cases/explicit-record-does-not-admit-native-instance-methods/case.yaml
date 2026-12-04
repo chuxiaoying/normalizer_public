@@ -1,0 +1,4 @@
+intent: "记录不能声明 native 方法；这里先按源码声明限制拒绝，而不是把无源码方法留作外部端口或尝试执行 [ref:exp-03]。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments: ["[SOURCE-PARSE-FAILED]", "[JAVA-RECORD]", "cannot declare a native method"]

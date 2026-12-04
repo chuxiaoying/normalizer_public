@@ -1,4 +1,4 @@
-intent: "相邻整数区间拼接覆盖全部数量时可省去未到达的末尾回退；它不成为有效兜底结果。"
+intent: "相邻整数区间拼接覆盖全部数量时可省去未到达的末尾回退；它不成为有效兜底结果 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

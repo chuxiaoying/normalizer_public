@@ -1,4 +1,4 @@
-intent: "显式可空文本形参的判空应保留为依赖入口值的谓词。"
+intent: "显式可空文本形参的判空应保留为依赖入口值的谓词 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

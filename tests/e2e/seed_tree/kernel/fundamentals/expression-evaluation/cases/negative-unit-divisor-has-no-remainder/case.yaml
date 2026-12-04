@@ -1,4 +1,4 @@
-intent: "固定负单位除数非零，任何已取得整数都有零余数；不因除数为负产生符号或异常差异。"
+intent: "固定负单位除数非零，任何已取得整数都有零余数；不因除数为负产生符号或异常差异 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuotient.java#CanonicalQuotient.remainder, returns: number}

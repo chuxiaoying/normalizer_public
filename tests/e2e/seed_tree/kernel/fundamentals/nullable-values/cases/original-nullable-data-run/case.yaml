@@ -1,4 +1,4 @@
-intent: "可空记录引用可按原身份直接返回，未访问的成员不会触发解引用或方法执行。"
+intent: "可空记录引用可按原身份直接返回，未访问的成员不会触发解引用或方法执行 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   types:

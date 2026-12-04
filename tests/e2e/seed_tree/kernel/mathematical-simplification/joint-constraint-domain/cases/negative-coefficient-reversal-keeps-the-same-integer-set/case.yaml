@@ -1,4 +1,4 @@
-intent: "负系数和非整除端点同时出现时，反转比较方向后仍须精确保留原整数集合。"
+intent: "负系数和非整除端点同时出现时，反转比较方向后仍须精确保留原整数集合 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

@@ -1,4 +1,4 @@
-intent: "裁剪两侧空格后得到可见常量文本时，可直接确定默认值选择的结果。"
+intent: "裁剪两侧空格后得到可见常量文本时，可直接确定默认值选择的结果 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "启动 setter 的赋值应定位到实际实例字段；同类静态元数据不影响已注入依赖的非空性。"
+intent: "启动 setter 的赋值应定位到实际实例字段；同类静态元数据不影响已注入依赖的非空性 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}

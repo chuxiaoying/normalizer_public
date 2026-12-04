@@ -1,4 +1,4 @@
-intent: "入口中的原生 int 签名应唯一选中整型重载，规范参数表和返回表达式都应保留该形参的作用。"
+intent: "入口中的原生 int 签名应唯一选中整型重载，规范参数表和返回表达式都应保留该形参的作用 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

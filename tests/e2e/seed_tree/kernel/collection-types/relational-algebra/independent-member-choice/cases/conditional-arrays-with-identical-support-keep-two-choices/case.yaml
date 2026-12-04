@@ -1,4 +1,4 @@
-intent: "条件数组有相同支持可用一个支持描述；源码两次任选仍可取得不同成员，不因此并成同一绑定。"
+intent: "条件数组有相同支持可用一个支持描述；源码两次任选仍可取得不同成员，不因此并成同一绑定 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}

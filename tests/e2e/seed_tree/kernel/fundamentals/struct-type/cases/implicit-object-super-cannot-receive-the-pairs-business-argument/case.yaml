@@ -1,7 +1,0 @@
-intent: "向 Object 委托构造时只能使用其无参构造器，有业务实参的 super 调用应定位到源码并拒绝。"
-entry: src/PairFactory.java#PairFactory.make
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/PairFactory.java:5:"
-    - "[JAVA-CONSTRUCTOR-DELEGATION] Object has only a zero-argument constructor"

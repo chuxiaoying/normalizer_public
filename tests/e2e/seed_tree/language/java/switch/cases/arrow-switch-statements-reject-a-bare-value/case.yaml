@@ -1,4 +1,4 @@
-intent: "语句式箭头分支不能把裸值当作语句执行，须按 switch 语法拒绝。"
+intent: "语句式箭头分支不能把裸值当作语句执行，须按 switch 语法拒绝 [ref:exp-02]。"
 entry: src/SwitchMode.java#SwitchMode.classify
 reject:
   kind: PREPROCESS_REQUIRED

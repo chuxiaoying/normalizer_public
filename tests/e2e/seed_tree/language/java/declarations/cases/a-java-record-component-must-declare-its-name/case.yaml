@@ -1,0 +1,7 @@
+intent: "Java 记录分量同时需要闭合类型和成员名；只写类型无法形成字段及构造参数映射，应在解析时拒绝 [ref:exp-03]。"
+entry: src/Nested.java#Nested.read
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Nested.java:1:"
+    - "[JAVA-RECORD] expected component name"

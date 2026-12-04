@@ -1,4 +1,4 @@
-intent: "对已取得纯布尔输入，析取的排列和括号变化不改变真集；保持三项析取并统一其结构。"
+intent: "对已取得纯布尔输入，析取的排列和括号变化不改变真集；保持三项析取并统一其结构 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

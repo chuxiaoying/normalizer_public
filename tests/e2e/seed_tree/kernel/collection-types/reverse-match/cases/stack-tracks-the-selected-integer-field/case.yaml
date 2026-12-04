@@ -1,4 +1,4 @@
-intent: "匹配规则用明确投影的整数分量而不是固定 id 命名；重命名成员后仍依各自位置读取 sequence 的真实值。"
+intent: "匹配规则用明确投影的整数分量而不是固定 id 命名；重命名成员后仍依各自位置读取 sequence 的真实值 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   types:

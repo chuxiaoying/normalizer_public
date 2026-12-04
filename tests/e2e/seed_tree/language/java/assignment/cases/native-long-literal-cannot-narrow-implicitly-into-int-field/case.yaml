@@ -1,0 +1,6 @@
+intent: "数值可在 int 范围内不表示 long 可以隐式收窄为 int；字段赋值合法性必须按源码类型判定 [ref:exp-02]。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - Amount

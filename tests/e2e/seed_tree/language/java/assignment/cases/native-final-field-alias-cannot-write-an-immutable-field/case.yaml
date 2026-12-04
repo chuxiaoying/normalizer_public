@@ -1,0 +1,6 @@
+intent: "原对象与别名持有同一 final 字段；通过另一个引用写入也不能绕开构造完成后的不可变约束 [ref:exp-03]。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - final field amount

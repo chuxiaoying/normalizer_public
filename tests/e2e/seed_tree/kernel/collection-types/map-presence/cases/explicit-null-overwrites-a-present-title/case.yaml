@@ -1,4 +1,4 @@
-intent: "同一键的后写入覆盖先前文本，即使新值为 null 也仍然命中该键；未覆盖路径保留原文本。"
+intent: "同一键的后写入覆盖先前文本，即使新值为 null 也仍然命中该键；未覆盖路径保留原文本 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

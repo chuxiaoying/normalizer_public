@@ -1,4 +1,4 @@
-intent: "从同一记录回执选取布尔字段时，结果类型须随所选字段变为布尔值，回执来源保持不变。"
+intent: "从同一记录回执选取布尔字段时，结果类型须随所选字段变为布尔值，回执来源保持不变 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

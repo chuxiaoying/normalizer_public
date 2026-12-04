@@ -1,4 +1,4 @@
-intent: "将首次提交移到别名写入之后，两次调用都应取得修订数量；实参相同仍须保留两次外部提交。"
+intent: "将首次提交移到别名写入之后，两次调用都应取得修订数量；实参相同仍须保留两次外部提交 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}

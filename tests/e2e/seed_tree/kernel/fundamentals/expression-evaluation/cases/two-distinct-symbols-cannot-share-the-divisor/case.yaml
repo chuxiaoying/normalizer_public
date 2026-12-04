@@ -1,4 +1,4 @@
-intent: "来自不同入参的符号即使出现在相邻乘除位置也不能当作同一因子；保留整数商和实际除数的零异常。"
+intent: "来自不同入参的符号即使出现在相邻乘除位置也不能当作同一因子；保留整数商和实际除数的零异常 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}

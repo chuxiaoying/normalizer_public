@@ -1,4 +1,4 @@
-intent: "非负整数守卫用相邻边界重写为严格比较时，零仍属于真域；该重写依赖整数而非任意小数。"
+intent: "非负整数守卫用相邻边界重写为严格比较时，零仍属于真域；该重写依赖整数而非任意小数 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

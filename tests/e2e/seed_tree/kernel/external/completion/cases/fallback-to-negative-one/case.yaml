@@ -1,4 +1,4 @@
-intent: "改变捕获失败后的后备值只影响异常恢复分支，成功路径仍返回本次评分回执。"
+intent: "改变捕获失败后的后备值只影响异常恢复分支，成功路径仍返回本次评分回执 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

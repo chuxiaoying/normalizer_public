@@ -1,0 +1,7 @@
+intent: "泛型产品字段的准入不能忽略未经支持的宿主注解；可解析的文本类型实参和正确的唯一初始化不弥补标记非法 [ref:exp-03]。"
+entry: src/ProductDemo.java#ProductDemo.run
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Box

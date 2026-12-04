@@ -1,4 +1,4 @@
-intent: "循环体在 try 内正常向前更新计数器 i；即使有 catch 保护，也不能忽略这次写入。头部下一次步进使用新值，故只完成一次迭代。"
+intent: "循环体在 try 内正常向前更新计数器 i；即使有 catch 保护，也不能忽略这次写入。头部下一次步进使用新值，故只完成一次迭代 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

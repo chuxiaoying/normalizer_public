@@ -1,4 +1,4 @@
-intent: "把 null 写在比较左边不改变借入的可空约束；定形的空值测试仍以原输入别名为主体。"
+intent: "把 null 写在比较左边不改变借入的可空约束；定形的空值测试仍以原输入别名为主体 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   types:

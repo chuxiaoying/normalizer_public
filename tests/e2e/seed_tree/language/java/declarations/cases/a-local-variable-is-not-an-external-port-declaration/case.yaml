@@ -1,4 +1,4 @@
-intent: "外部端口必须在支持的声明位置引入，局部变量上的 External 注解应触发位置诊断。"
+intent: "外部端口必须在支持的声明位置引入，局部变量上的 External 注解应触发位置诊断 [ref:exp-03]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

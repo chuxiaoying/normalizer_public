@@ -1,4 +1,4 @@
-intent: "导出对象的方法经跨目录导入调用辅助函数时，接收者字段和实参形成的值须传入实际绑定的函数，合并两处数值偏移。"
+intent: "导出对象的方法经跨目录导入调用辅助函数时，接收者字段和实参形成的值须传入实际绑定的函数，合并两处数值偏移 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#controller.read, returns: number}

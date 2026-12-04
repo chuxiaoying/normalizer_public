@@ -1,4 +1,4 @@
-intent: "状态写入由开关控制，随后采样对两条路径均发生；发生写入的路径须保留先写后读的次序。"
+intent: "状态写入由开关控制，随后采样对两条路径均发生；发生写入的路径须保留先写后读的次序 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

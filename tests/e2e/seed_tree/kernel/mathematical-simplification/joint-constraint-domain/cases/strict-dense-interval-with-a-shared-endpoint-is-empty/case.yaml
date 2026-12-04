@@ -1,4 +1,4 @@
-intent: "稠密数同样不可能同时严格大于和小于同一端点；这里不可达来自逻辑矛盾，不依赖整数步长。"
+intent: "稠密数同样不可能同时严格大于和小于同一端点；这里不可达来自逻辑矛盾，不依赖整数步长 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

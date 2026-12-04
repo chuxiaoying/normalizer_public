@@ -1,3 +1,3 @@
-intent: "更新右侧的乘法保持 i=1 不变，不能因为左操作数是计数器就推导恒定加法步幅。"
+intent: "更新右侧的乘法保持 i=1 不变，不能因为左操作数是计数器就推导恒定加法步幅 [ref:exp-03]。"
 entry: "src/SmallLoop.java#SmallLoop.total"
 reject: {"fragments": ["[NORM-LOOP]"]}

@@ -1,0 +1,7 @@
+intent: "public 记录的规范构造器可见性不能低于记录本身；同包调用能够定位构造器也不足以接纳包可见声明 [ref:exp-03]。"
+entry: src/items/Calculator.java#items.Calculator.summarize
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "src/items/Amount.java: [JAVA-RECORD-CONSTRUCTOR] items.Amount needs one matching canonical constructor without throws"

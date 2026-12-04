@@ -1,4 +1,4 @@
-intent: "普通赋值按整个右侧表达式的类型检查，int 与 long 相加得到的 long 不能隐式写回 int。"
+intent: "普通赋值按整个右侧表达式的类型检查，int 与 long 相加得到的 long 不能隐式写回 int [ref:exp-02]。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:
   fragments:

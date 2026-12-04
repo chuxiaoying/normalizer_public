@@ -1,4 +1,4 @@
-intent: "新分配非空事实与 null 在操作数中先后无关；比较 null 与刚构造对象不能产生相等路径。"
+intent: "新分配非空事实与 null 在操作数中先后无关；比较 null 与刚构造对象不能产生相等路径 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   types:

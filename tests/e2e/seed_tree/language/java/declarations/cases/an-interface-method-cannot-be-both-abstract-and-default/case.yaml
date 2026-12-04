@@ -1,0 +1,7 @@
+intent: "抽象声明与 default 实现的语义互斥；同一实例方法不能同时要求实现并自称已有默认实现 [ref:exp-03]。"
+entry: src/Billing.java#Billing.charge
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Billing.java:2:"
+    - "[JAVA-DECLARATION-DEFAULT] expected a nonstatic public interface method"

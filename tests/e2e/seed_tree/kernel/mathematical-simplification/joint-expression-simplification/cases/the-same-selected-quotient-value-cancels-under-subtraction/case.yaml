@@ -1,0 +1,10 @@
+intent: "同一取得后的条件值可作自减，不论它来自报价还是固定非零除数的整数商；不需要将两条取得路径错误合并成同一个来源 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Balance.java#Balance.addFee, returns: number}
+  P:
+    parameters:
+      estimated: {position: 0, type: bool}
+      quoted: {position: 1, type: number}
+      units: {position: 2, type: number}
+  R: '0'

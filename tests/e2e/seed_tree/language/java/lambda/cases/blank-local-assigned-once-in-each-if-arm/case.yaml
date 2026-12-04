@@ -1,4 +1,4 @@
-intent: "互斥两臂可各自为同一空白局部变量赋值一次；闭包合法捕获各自路径已取得的值，调用返回值保留原分支条件。"
+intent: "互斥两臂可各自为同一空白局部变量赋值一次；闭包合法捕获各自路径已取得的值，调用返回值保留原分支条件 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

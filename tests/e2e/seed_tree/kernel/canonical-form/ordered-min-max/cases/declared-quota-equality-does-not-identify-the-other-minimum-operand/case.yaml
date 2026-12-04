@@ -1,4 +1,4 @@
-intent: "配额与报告值相等不识别另一个独立需求量；仅可消去需求加零，不能折叠按大小选择的内部 CASE。"
+intent: "配额与报告值相等不识别另一个独立需求量；仅可消去需求加零，不能折叠按大小选择的内部 CASE [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}

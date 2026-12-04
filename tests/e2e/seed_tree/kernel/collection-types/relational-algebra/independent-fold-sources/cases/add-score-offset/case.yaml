@@ -1,4 +1,4 @@
-intent: "加固定评分偏移发生在每行投影时而不是汇总之后；没有输入行时仍用空集的求和后备零。"
+intent: "加固定评分偏移发生在每行投影时而不是汇总之后；没有输入行时仍用空集的求和后备零 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   types:

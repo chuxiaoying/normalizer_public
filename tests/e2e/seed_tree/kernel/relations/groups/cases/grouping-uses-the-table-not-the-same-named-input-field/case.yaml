@@ -1,4 +1,4 @@
-intent: "源关系组键始终是物理列；同名入口参数不能冒充组键，空输入时仍无分组。"
+intent: "源关系组键始终是物理列；同名入口参数不能冒充组键，空输入时仍无分组 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

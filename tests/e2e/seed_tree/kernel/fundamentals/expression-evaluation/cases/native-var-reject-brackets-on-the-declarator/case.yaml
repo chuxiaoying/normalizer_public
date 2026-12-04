@@ -1,6 +1,0 @@
-intent: "var 声明的数组类型须来自初值，在变量名后附加数组维度应触发源码解析拒绝。"
-entry: src/HelloWorld.java#HelloWorld.addOne
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - HelloWorld.java

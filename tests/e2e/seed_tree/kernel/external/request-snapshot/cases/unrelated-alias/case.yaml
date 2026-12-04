@@ -1,4 +1,4 @@
-intent: "写入另一份独立分配的请求不会改变原请求；两次提交及返回值都应保留原请求的数量。"
+intent: "写入另一份独立分配的请求不会改变原请求；两次提交及返回值都应保留原请求的数量 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}

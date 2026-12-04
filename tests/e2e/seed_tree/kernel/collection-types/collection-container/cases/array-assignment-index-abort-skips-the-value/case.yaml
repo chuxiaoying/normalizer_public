@@ -1,4 +1,4 @@
-intent: "下标求值本身除零时，右值调用还未执行，也没有数组写入；捕获后保持原数组内容。"
+intent: "下标求值本身除零时，右值调用还未执行，也没有数组写入；捕获后保持原数组内容 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

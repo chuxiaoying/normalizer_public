@@ -1,0 +1,9 @@
+intent: "两个不同输入只共享字面量偏移时，可消去偏移而不能抵消输入；最后仍是两个实际绑定的有序差 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Order.java#Order.total, returns: number}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+      y: {position: 1, type: number}
+  R: x - y

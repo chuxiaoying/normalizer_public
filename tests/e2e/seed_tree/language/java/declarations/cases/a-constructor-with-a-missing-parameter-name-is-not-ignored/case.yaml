@@ -1,4 +1,4 @@
-intent: "嵌套类型的构造器形参必须具有名称，解析入口方法时也应报告同一类型内的残缺构造声明。"
+intent: "嵌套类型的构造器形参必须具有名称，解析入口方法时也应报告同一类型内的残缺构造声明 [ref:exp-03]。"
 entry: src/TicketCode.java#TicketCode.Nested.readNested
 reject:
   fragments:

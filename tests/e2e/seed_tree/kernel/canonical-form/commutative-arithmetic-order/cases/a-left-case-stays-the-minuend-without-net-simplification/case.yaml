@@ -1,4 +1,4 @@
-intent: "未发现公共项抵消时，左侧 CASE 保持为被减数；不为了统一表示把条件分支搬到减数侧。"
+intent: "未发现公共项抵消时，左侧 CASE 保持为被减数；不为了统一表示把条件分支搬到减数侧 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

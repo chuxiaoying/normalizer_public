@@ -1,8 +1,0 @@
-intent: "同一基数分别加不同常量后相减时，可消去共同基数并比较真实偏移差；小偏移在左时结果仍为负。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Order.java#Order.total, returns: number}
-  P:
-    parameters:
-      x: {position: 0, type: number}
-  R: '-1'

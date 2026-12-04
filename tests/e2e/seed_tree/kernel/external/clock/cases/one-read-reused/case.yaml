@@ -1,4 +1,4 @@
-intent: "同一次采样经别名复用后相减恒为零；消去数值项不消去已经发生的采样。"
+intent: "同一次采样经别名复用后相减恒为零；消去数值项不消去已经发生的采样 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

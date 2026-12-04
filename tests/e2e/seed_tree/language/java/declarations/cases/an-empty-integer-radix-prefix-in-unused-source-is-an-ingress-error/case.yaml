@@ -1,4 +1,4 @@
-intent: "整数进制前缀后必须有数字，未调用方法中残缺的十六进制字面量也应在源码解析时报告。"
+intent: "整数进制前缀后必须有数字，未调用方法中残缺的十六进制字面量也应在源码解析时报告 [ref:exp-01]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "负分数下界夹在相邻整数之间时，取上方整数作为首个可行值。"
+intent: "负分数下界夹在相邻整数之间时，取上方整数作为首个可行值 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

@@ -1,4 +1,4 @@
-intent: "混合系数向量整体成比例且常量同比缩放时，两个方程归并为一个本原约束。"
+intent: "混合系数向量整体成比例且常量同比缩放时，两个方程归并为一个本原约束 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

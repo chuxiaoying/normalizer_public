@@ -1,4 +1,4 @@
-intent: "字面量方括号访问可定位到确定的状态字段；数量按旧值递增，随后设置就绪，两次写入顺序应保留。"
+intent: "字面量方括号访问可定位到确定的状态字段；数量按旧值递增，随后设置就绪，两次写入顺序应保留 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/OrderPage.ts#addOne, returns: void}

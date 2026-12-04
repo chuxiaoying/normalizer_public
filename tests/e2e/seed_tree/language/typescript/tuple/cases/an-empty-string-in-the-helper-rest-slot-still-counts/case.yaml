@@ -1,4 +1,4 @@
-intent: "rest 槽按实际元素个数计数，空字符串仍占一个追踪码位置。"
+intent: "rest 槽按实际元素个数计数，空字符串仍占一个追踪码位置 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

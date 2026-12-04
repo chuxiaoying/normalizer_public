@@ -1,4 +1,4 @@
-intent: "返回对象的可空文本字段写入空串后仍是存在的文本；空内容不能与字段缺席或 null 合并。"
+intent: "返回对象的可空文本字段写入空串后仍是存在的文本；空内容不能与字段缺席或 null 合并 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   types:

@@ -1,2 +1,2 @@
-intent: "var 计数器从闭合源码函数调用取得 int，循环应按证得的起点运行，不能把没有字面量拼写误认为没有起点。"
+intent: "var 计数器从闭合源码函数调用取得 int，循环应按证得的起点运行，不能把没有字面量拼写误认为没有起点 [ref:exp-03]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "5"}

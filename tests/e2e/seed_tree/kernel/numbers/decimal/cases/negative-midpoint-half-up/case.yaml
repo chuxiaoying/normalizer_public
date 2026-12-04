@@ -1,4 +1,4 @@
-intent: "负中点采用 HALF_UP 时应远离零；不能把规则误解成只对正值向上、负值向零取舍。"
+intent: "负中点采用 HALF_UP 时应远离零；不能把规则误解成只对正值向上、负值向零取舍 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

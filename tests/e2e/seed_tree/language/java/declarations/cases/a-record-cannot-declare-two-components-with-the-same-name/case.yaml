@@ -1,0 +1,7 @@
+intent: "分量名称必须在同一记录中唯一；重名不能靠排列位置分配两个访问器或选取一项 [ref:exp-03]。"
+entry: src/Nested.java#Nested.read
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Nested.java:1:"
+    - "[JAVA-RECORD] invalid or repeated component name"

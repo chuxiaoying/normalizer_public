@@ -1,4 +1,4 @@
-intent: "精确小数相等的路径上，两项求最小值可收为一个规范绑定；相等证据只在当前路径成立，其他路径仍返回原回退。"
+intent: "精确小数相等的路径上，两项求最小值可收为一个规范绑定；相等证据只在当前路径成立，其他路径仍返回原回退 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}

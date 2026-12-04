@@ -1,4 +1,4 @@
-intent: "同一局部声明的标识符规则适用于每个声明项，后续变量使用保留字也应报告非法绑定。"
+intent: "同一局部声明的标识符规则适用于每个声明项，后续变量使用保留字也应报告非法绑定 [ref:exp-03]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

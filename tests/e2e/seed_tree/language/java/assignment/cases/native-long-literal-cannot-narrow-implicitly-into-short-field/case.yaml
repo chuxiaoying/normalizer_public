@@ -1,0 +1,6 @@
+intent: "short 字段不接受无显式转换的 long 初始值；不能把来自 long 的小常量按窄整数常量规则放行 [ref:exp-02]。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - Amount

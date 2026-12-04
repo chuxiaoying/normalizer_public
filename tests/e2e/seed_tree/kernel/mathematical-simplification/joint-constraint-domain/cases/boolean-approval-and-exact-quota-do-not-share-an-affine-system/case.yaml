@@ -1,4 +1,4 @@
-intent: "比较结果间的布尔等价与独立整数配额分别约束结果，两层关系都须保留。"
+intent: "比较结果间的布尔等价与独立整数配额分别约束结果，两层关系都须保留 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

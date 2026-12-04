@@ -1,4 +1,4 @@
-intent: "两个严格界包住两个可行整数差时，规范结果须保留整个区间。"
+intent: "两个严格界包住两个可行整数差时，规范结果须保留整个区间 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

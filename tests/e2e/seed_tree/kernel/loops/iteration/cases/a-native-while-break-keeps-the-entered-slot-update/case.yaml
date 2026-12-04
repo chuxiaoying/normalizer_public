@@ -1,4 +1,4 @@
-intent: "可进入的 while 路径在 break 前写入局部槽；未进入路径仍保留原值，不能只根据最多一轮就统一两个结果。"
+intent: "可进入的 while 路径在 break 前写入局部槽；未进入路径仍保留原值，不能只根据最多一轮就统一两个结果 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

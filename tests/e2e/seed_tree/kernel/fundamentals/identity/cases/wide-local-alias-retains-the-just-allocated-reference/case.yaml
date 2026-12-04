@@ -1,4 +1,4 @@
-intent: "拓宽局部分配并拷贝其别名不改变该新对象身份；可同时证明两个局部同一，且与预先取得的入参都不同。"
+intent: "拓宽局部分配并拷贝其别名不改变该新对象身份；可同时证明两个局部同一，且与预先取得的入参都不同 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}

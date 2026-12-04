@@ -1,4 +1,4 @@
-intent: "精确乘积内部的同一因子即使在嵌套子积里，也可在除数非零时约去；正常结果只保留其余因子，除零异常仍独立存在。"
+intent: "精确乘积内部的同一因子即使在嵌套子积里，也可在除数非零时约去；正常结果只保留其余因子，除零异常仍独立存在 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}

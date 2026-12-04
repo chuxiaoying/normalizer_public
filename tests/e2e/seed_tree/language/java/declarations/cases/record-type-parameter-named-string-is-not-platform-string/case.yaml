@@ -1,0 +1,7 @@
+intent: "类型形参名为 String 时不等于 java.lang.String；即使访问器返回 null，也不能回避与平台文本分量的签名不匹配 [ref:exp-03]。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "src/Calculator.java"
+    - "[JAVA-RECORD-ACCESSOR]"

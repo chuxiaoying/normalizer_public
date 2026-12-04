@@ -1,4 +1,0 @@
-intent: "记录分量访问器不能另带方法级类型参数；虽然函数体只读字段，也不能忽略声明不满足规范签名。"
-entry: src/Calculator.java#Calculator.summarize
-reject:
-  fragments: ["[SOURCE-PARSE-FAILED]", "[JAVA-RECORD-ACCESSOR]"]

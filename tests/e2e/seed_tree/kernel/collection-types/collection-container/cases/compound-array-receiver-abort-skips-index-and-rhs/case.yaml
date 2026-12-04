@@ -1,4 +1,4 @@
-intent: "接收数组分配失败会阻止复合赋值的下标、旧槽和右值求取；捕获后不增加未执行的观察。"
+intent: "接收数组分配失败会阻止复合赋值的下标、旧槽和右值求取；捕获后不增加未执行的观察 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

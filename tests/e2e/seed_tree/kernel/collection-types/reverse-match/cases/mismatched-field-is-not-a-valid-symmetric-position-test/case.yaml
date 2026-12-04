@@ -1,4 +1,4 @@
-intent: "位置比较只允许访问各记录实际成员；一侧拼错字段即使另一侧成员存在，也不能退化成自由列或猜测对称匹配。"
+intent: "位置比较只允许访问各记录实际成员；一侧拼错字段即使另一侧成员存在，也不能退化成自由列或猜测对称匹配 [ref:exp-03]。"
 entry: src/TaskBatch.java#TaskBatch.complete
 reject:
   fragments:

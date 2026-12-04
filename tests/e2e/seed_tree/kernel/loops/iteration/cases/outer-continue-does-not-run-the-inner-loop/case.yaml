@@ -1,4 +1,4 @@
-intent: "外层 continue 必须跳过后续的内层循环；进入内层的路径再按其独立边界和 continue 规则累加。"
+intent: "外层 continue 必须跳过后续的内层循环；进入内层的路径再按其独立边界和 continue 规则累加 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}

@@ -1,4 +1,4 @@
-intent: "switch 的选择表达式可能先写入索引；该写入不是透明读取，必须计入下一轮步进和实际累计的证明。"
+intent: "switch 的选择表达式可能先写入索引；该写入不是透明读取，必须计入下一轮步进和实际累计的证明 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

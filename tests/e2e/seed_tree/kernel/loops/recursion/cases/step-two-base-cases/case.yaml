@@ -1,4 +1,4 @@
-intent: "进入第二个基例时已知整数为正，至多一与等于一在此域相同，两类余数的递归结果完整保留。"
+intent: "进入第二个基例时已知整数为正，至多一与等于一在此域相同，两类余数的递归结果完整保留 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "明确声明为可空文本的参数仍选中文本消息合同；实际载荷可以为空，但不能把它误当无消息构造。"
+intent: "明确声明为可空文本的参数仍选中文本消息合同；实际载荷可以为空，但不能把它误当无消息构造 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}

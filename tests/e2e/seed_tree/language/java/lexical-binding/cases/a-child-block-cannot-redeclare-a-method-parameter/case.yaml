@@ -1,4 +1,4 @@
-intent: "方法形参在子块中仍然可见，子块同名局部声明应触发指向该名称的重复声明诊断。"
+intent: "方法形参在子块中仍然可见，子块同名局部声明应触发指向该名称的重复声明诊断 [ref:exp-01]。"
 entry: src/LexicalScope.java#LexicalScope.INSTANCE.read
 reject:
   fragments:

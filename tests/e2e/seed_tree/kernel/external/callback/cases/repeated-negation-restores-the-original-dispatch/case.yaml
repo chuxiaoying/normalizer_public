@@ -1,4 +1,4 @@
-intent: "双重否定恢复入口布尔值的派发条件，无需为两次逻辑取反增加独立分支。"
+intent: "双重否定恢复入口布尔值的派发条件，无需为两次逻辑取反增加独立分支 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

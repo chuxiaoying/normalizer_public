@@ -1,4 +1,4 @@
-intent: "键确定存在且值为 null 时，正常返回应保留该空值。计算后备实参的端口调用仍须执行一次，其异常可阻止空值返回。"
+intent: "键确定存在且值为 null 时，正常返回应保留该空值。计算后备实参的端口调用仍须执行一次，其异常可阻止空值返回 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/FallbackCaption.java#FallbackCaption.INSTANCE.select, returns: 'text?' }

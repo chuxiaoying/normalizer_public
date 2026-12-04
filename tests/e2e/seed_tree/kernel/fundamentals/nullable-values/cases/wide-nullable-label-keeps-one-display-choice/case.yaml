@@ -1,4 +1,4 @@
-intent: "宽表达式构成的文本参与可空显示选择时，保留一次条件及两种完整后缀结果。"
+intent: "宽表达式构成的文本参与可空显示选择时，保留一次条件及两种完整后缀结果 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

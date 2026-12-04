@@ -1,0 +1,7 @@
+intent: "static 修饰适用于受允许的嵌套类型，而不是顶层类；源码形状须在符号执行入口之前验证 [ref:exp-03]。"
+entry: src/Billing.java#Billing.charge
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Billing.java:1:"
+    - "[JAVA-TYPE-MODIFIER] invalid or repeated top-level type modifier"

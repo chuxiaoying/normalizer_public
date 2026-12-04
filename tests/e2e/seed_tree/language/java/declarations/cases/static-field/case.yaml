@@ -1,0 +1,7 @@
+intent: "静态字段不属于各泛型实例自己的形参作用域；不能用实例构造把依赖 T 的静态共享字段解释为独立实例存储 [ref:exp-03]。"
+entry: src/Demo.java#Demo.run
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Box

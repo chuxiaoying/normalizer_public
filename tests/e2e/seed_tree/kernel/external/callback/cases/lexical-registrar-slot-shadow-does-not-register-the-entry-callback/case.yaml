@@ -1,4 +1,4 @@
-intent: "登记形参遮蔽入口回调槽时，对形参自赋值不会填充外层槽；条件派发因此抛出 TypeError，登记审计仍发生。"
+intent: "登记形参遮蔽入口回调槽时，对形参自赋值不会填充外层槽；条件派发因此抛出 TypeError，登记审计仍发生 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

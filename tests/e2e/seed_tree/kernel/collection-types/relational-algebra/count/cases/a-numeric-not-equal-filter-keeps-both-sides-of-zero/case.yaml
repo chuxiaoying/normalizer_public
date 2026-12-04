@@ -1,4 +1,4 @@
-intent: "非零金额筛选须同时计入负数与正数，排除零和其他账户的行；无匹配行时计数为零。"
+intent: "非零金额筛选须同时计入负数与正数，排除零和其他账户的行；无匹配行时计数为零 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

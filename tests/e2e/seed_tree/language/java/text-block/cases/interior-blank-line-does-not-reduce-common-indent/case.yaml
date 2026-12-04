@@ -1,4 +1,4 @@
-intent: "内部空行保留行界，但不降低非空内容行的共同缩进。"
+intent: "内部空行保留行界，但不降低非空内容行的共同缩进 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/TextBlock.java#TextBlock.read, returns: text}

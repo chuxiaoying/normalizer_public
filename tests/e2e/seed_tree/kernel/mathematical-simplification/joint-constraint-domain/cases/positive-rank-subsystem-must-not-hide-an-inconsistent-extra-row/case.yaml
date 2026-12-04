@@ -1,4 +1,4 @@
-intent: "满秩子系统求出的唯一解仍须满足附加行，冲突时整个合取恒假。"
+intent: "满秩子系统求出的唯一解仍须满足附加行，冲突时整个合取恒假 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

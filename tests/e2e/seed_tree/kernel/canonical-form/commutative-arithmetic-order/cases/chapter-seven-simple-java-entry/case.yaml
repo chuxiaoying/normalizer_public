@@ -1,0 +1,11 @@
+intent: "最小双参数静态入口应保留两个参数各自的身份与位置，并将其和定形为规范的加法表达式 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Add.java#Add.run
+    returns: number
+  P:
+    parameters:
+      value: { position: 0, type: number }
+      delta: { position: 1, type: number }
+  R: delta + value

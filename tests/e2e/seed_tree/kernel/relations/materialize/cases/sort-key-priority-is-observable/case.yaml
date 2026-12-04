@@ -1,4 +1,4 @@
-intent: "多键排序的主次顺序决定第二行的身份；交换排序键时，字段的位置投影必须反映新的优先级。"
+intent: "多键排序的主次顺序决定第二行的身份；交换排序键时，字段的位置投影必须反映新的优先级 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }

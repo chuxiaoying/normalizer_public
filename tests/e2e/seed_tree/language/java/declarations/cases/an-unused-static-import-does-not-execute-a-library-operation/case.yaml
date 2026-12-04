@@ -1,4 +1,4 @@
-intent: "源码链接须检查静态导入的成员是否在准入范围内，入口未调用 Math.abs 也应报告该导入。"
+intent: "源码链接须检查静态导入的成员是否在准入范围内，入口未调用 Math.abs 也应报告该导入 [ref:exp-01]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

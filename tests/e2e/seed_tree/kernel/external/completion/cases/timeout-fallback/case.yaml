@@ -1,4 +1,4 @@
-intent: "端口声明并由调用方捕获的超时应转为正常后备值；调用成功时仍返回原评分。"
+intent: "端口声明并由调用方捕获的超时应转为正常后备值；调用成功时仍返回原评分 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

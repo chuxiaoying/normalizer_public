@@ -1,4 +1,4 @@
-intent: "新分配的引用和早先入参的身份不等是对称的；调换操作数位置仍可依据来源定形为真。"
+intent: "新分配的引用和早先入参的身份不等是对称的；调换操作数位置仍可依据来源定形为真 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   types:

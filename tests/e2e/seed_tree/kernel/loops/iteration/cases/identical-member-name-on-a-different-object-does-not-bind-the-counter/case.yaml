@@ -1,4 +1,4 @@
-intent: "同名字段若属于两个不同对象，就不是同一归纳槽；更新别名对象不能为被测试对象的字段提供进度。"
+intent: "同名字段若属于两个不同对象，就不是同一归纳槽；更新别名对象不能为被测试对象的字段提供进度 [ref:exp-03]。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "方程两侧同乘非零整数保持解集，重复约束合并后保留原有自由度。"
+intent: "方程两侧同乘非零整数保持解集，重复约束合并后保留原有自由度 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

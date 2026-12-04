@@ -1,4 +1,4 @@
-intent: "反转可空文本的判空关系应保留相反的存在性谓词，形参仍允许空值。"
+intent: "反转可空文本的判空关系应保留相反的存在性谓词，形参仍允许空值 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

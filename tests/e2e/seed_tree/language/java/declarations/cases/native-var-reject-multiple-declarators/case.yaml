@@ -1,0 +1,6 @@
+intent: "一次 var 声明只能引入一个局部变量，并列多个声明项须在解析阶段拒绝 [ref:exp-03]。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - HelloWorld.java

@@ -1,4 +1,4 @@
-intent: "映射中先加后减同一字面量可逐行抵消，求和应直接使用原行值，空集合仍取零。"
+intent: "映射中先加后减同一字面量可逐行抵消，求和应直接使用原行值，空集合仍取零 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

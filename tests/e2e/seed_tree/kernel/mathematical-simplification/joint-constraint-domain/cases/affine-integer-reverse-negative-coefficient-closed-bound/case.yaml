@@ -1,4 +1,4 @@
-intent: "负系数闭边界在消去系数时须反转方向并保留可达端点。"
+intent: "负系数闭边界在消去系数时须反转方向并保留可达端点 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

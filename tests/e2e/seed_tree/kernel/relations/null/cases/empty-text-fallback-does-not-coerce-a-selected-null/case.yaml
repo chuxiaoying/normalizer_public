@@ -1,4 +1,4 @@
-intent: "空字符串是非空缺省，只用于没有首行；一旦选中首行，备注仍可覆盖为 null，空值判断须保留该区别。"
+intent: "空字符串是非空缺省，只用于没有首行；一旦选中首行，备注仍可覆盖为 null，空值判断须保留该区别 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

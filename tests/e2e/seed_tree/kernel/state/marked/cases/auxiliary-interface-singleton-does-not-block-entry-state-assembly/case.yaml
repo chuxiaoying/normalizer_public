@@ -1,4 +1,4 @@
-intent: "同一装配类可同时声明另一个闭合接口单例；分析所选入口只读取它所声明的状态，不混入无关单例的逻辑。"
+intent: "同一装配类可同时声明另一个闭合接口单例；分析所选入口只读取它所声明的状态，不混入无关单例的逻辑 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}

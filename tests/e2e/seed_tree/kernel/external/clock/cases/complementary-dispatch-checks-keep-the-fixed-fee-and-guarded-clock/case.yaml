@@ -1,4 +1,4 @@
-intent: "互补的派发条件覆盖全部输入，费用可化为常量；构造条件时仅实时模式需要的时钟采样仍须保留。"
+intent: "互补的派发条件覆盖全部输入，费用可化为常量；构造条件时仅实时模式需要的时钟采样仍须保留 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/ClockRead.java#ClockRead.run, returns: number}

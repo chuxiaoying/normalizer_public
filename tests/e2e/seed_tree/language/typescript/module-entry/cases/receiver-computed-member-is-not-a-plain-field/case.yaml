@@ -1,4 +1,4 @@
-intent: "常量计算属性名与读取位置确定绑定到同一字段，方法使用接收者的已知数值。"
+intent: "常量计算属性名与读取位置确定绑定到同一字段，方法使用接收者的已知数值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "重复标签检查使用折叠后的常量值，算术表达式与同值字面量重复时须拒绝。"
+intent: "重复标签检查使用折叠后的常量值，算术表达式与同值字面量重复时须拒绝 [ref:exp-03]。"
 entry: src/SwitchMode.java#SwitchMode.classify
 reject:
   kind: PREPROCESS_REQUIRED

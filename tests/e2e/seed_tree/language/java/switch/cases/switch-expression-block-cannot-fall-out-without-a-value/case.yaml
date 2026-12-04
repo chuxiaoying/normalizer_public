@@ -1,4 +1,4 @@
-intent: "表达式块正常走到末尾却未 yield 时无法提供分支值，应报告源码诊断。"
+intent: "表达式块正常走到末尾却未 yield 时无法提供分支值，应报告源码诊断 [ref:exp-03]。"
 entry: src/SwitchMode.java#SwitchMode.classify
 reject:
   kind: PREPROCESS_REQUIRED

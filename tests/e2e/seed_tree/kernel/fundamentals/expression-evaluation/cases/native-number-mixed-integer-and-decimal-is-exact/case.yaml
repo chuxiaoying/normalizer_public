@@ -1,4 +1,4 @@
-intent: "整数与精确小数相加时拓宽值域而不截断小数；只有显式转换才能改变结果精度。"
+intent: "整数与精确小数相加时拓宽值域而不截断小数；只有显式转换才能改变结果精度 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

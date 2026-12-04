@@ -1,4 +1,4 @@
-intent: "内层重抛可由外层匹配处理器恢复，finally 的状态写入不因该次恢复而被跳过。"
+intent: "内层重抛可由外层匹配处理器恢复，finally 的状态写入不因该次恢复而被跳过 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}

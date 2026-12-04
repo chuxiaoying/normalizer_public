@@ -1,4 +1,4 @@
-intent: "先取得的样本在随后状态写入后仍可返回；归一化须保留该样本早于写入的时点。"
+intent: "先取得的样本在随后状态写入后仍可返回；归一化须保留该样本早于写入的时点 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

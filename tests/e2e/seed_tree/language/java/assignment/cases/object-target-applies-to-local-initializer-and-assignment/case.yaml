@@ -1,4 +1,4 @@
-intent: "根类型 Object 可在局部变量初始化和后续赋值时接收条件结果，包括各臂分别转换的异型值和整体装箱的原生结果。"
+intent: "根类型 Object 可在局部变量初始化和后续赋值时接收条件结果，包括各臂分别转换的异型值和整体装箱的原生结果 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

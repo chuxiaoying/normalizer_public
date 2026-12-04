@@ -1,4 +1,4 @@
-intent: "活跃条件里的零步长不能推进计数器；常量上界并不能证明这样的循环会退出。"
+intent: "活跃条件里的零步长不能推进计数器；常量上界并不能证明这样的循环会退出 [ref:exp-03]。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:

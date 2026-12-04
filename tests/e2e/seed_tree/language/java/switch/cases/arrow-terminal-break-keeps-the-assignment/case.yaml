@@ -1,4 +1,4 @@
-intent: "箭头分支末尾的 break 结束分派，此前对局部的赋值仍供后续读取。"
+intent: "箭头分支末尾的 break 结束分派，此前对局部的赋值仍供后续读取 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

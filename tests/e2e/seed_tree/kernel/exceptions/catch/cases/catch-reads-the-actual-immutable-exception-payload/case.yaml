@@ -1,4 +1,4 @@
-intent: "匹配的处理器应取得实际抛出的异常对象，其不可变载荷参与处理器返回值的计算。"
+intent: "匹配的处理器应取得实际抛出的异常对象，其不可变载荷参与处理器返回值的计算 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Guarded.java#Guarded.read, returns: number}

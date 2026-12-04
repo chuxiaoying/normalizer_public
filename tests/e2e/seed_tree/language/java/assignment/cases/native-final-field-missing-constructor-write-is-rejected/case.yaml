@@ -1,0 +1,6 @@
+intent: "空白 final 在构造正常完成前必须有实际写入；没有构造初始化时应拒绝，不能读到虚构的默认零 [ref:exp-03]。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - Amount

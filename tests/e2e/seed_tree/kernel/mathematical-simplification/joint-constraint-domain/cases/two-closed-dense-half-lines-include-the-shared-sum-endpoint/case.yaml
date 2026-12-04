@@ -1,4 +1,4 @@
-intent: "同一已取得的精确和式在闭阈值两侧的并集覆盖全部数值，包括恰好相等的点；不再需要区分两守卫。"
+intent: "同一已取得的精确和式在闭阈值两侧的并集覆盖全部数值，包括恰好相等的点；不再需要区分两守卫 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Bound.java#Bound.safe, returns: bool}

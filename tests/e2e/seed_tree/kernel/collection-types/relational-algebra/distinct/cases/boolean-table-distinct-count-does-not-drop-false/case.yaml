@@ -1,4 +1,4 @@
-intent: "假值是可计数的布尔值。只选未启用行再去重时，有匹配行就贡献一种状态，无匹配行才计零。"
+intent: "假值是可计数的布尔值。只选未启用行再去重时，有匹配行就贡献一种状态，无匹配行才计零 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DistinctMemo.java#DistinctMemo.count, returns: number}

@@ -1,4 +1,4 @@
-intent: "标量原生类型转换允许一元正号开始其操作数，完整表达式应交付正值。"
+intent: "标量原生类型转换允许一元正号开始其操作数，完整表达式应交付正值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

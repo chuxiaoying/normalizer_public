@@ -1,4 +1,4 @@
-intent: "前导零的整数字面量按八进制取得，后续精确运算使用该基数对应的值。"
+intent: "前导零的整数字面量按八进制取得，后续精确运算使用该基数对应的值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "区间内两个闭谓词无交集时没有任何合格位置；计数为零，不凭单独一个谓词的可满足性保留结果项。"
+intent: "区间内两个闭谓词无交集时没有任何合格位置；计数为零，不凭单独一个谓词的可满足性保留结果项 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/VariableLoop.java#VariableLoop.count, returns: number}

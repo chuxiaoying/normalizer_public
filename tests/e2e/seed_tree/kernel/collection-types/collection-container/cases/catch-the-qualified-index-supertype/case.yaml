@@ -1,4 +1,4 @@
-intent: "数组下标失败的实际类型可被全限定的 Java 上层异常类型捕获；不要依靠名字拼写相等判定匹配。"
+intent: "数组下标失败的实际类型可被全限定的 Java 上层异常类型捕获；不要依靠名字拼写相等判定匹配 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

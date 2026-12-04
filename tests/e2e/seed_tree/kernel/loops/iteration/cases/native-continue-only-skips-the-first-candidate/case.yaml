@@ -1,4 +1,4 @@
-intent: "continue 只跳过初始索引的累加，不结束循环；其余索引按符号上界及后面的 break 条件提交。"
+intent: "continue 只跳过初始索引的累加，不结束循环；其余索引按符号上界及后面的 break 条件提交 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

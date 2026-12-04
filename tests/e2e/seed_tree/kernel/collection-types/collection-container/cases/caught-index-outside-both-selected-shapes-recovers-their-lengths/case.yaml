@@ -1,4 +1,4 @@
-intent: "同一个下标对两种已选形状都非法；捕获仍可读取该路径实际数组的长度，不能使用统一的猜测长度。"
+intent: "同一个下标对两种已选形状都非法；捕获仍可读取该路径实际数组的长度，不能使用统一的猜测长度 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

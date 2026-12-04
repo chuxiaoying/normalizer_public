@@ -1,4 +1,0 @@
-intent: "紧凑记录构造器仅在正常结束时隐式存储分量；其中不能用显式 return 跳过语言要求的初始化。"
-entry: src/Calculator.java#Calculator.summarize
-reject:
-  fragments: ["[SOURCE-PARSE-FAILED]", "[JAVA-RECORD]"]

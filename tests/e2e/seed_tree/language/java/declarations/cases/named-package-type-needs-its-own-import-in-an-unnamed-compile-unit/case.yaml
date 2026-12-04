@@ -1,4 +1,4 @@
-intent: "未命名包的编译单元用简单名引用具名包类型时须有相应导入，即使该引用只出现在未调用方法的形参中。"
+intent: "未命名包的编译单元用简单名引用具名包类型时须有相应导入，即使该引用只出现在未调用方法的形参中 [ref:exp-01]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments: ['[SOURCE-LINK-FAILED]', '[NORM-IMPORT]', 'Price']

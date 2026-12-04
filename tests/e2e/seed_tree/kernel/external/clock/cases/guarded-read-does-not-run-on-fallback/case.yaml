@@ -1,4 +1,4 @@
-intent: "提前返回后备值的路径不访问时钟；只有请求采样时才返回本次取得的环境值。"
+intent: "提前返回后备值的路径不访问时钟；只有请求采样时才返回本次取得的环境值 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "重复出现的聚合若不含 CASE，则保持内联；重复次数本身不足以引入 LET。"
+intent: "重复出现的聚合若不含 CASE，则保持内联；重复次数本身不足以引入 LET [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "最小 long 与负一相除用精确业务整数计算正常商；不因宿主寄存器边界退回最小值。"
+intent: "最小 long 与负一相除用精确业务整数计算正常商；不因宿主寄存器边界退回最小值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

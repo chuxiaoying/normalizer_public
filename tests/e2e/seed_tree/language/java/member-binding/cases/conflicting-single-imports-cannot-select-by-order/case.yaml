@@ -1,4 +1,4 @@
-intent: "两个单类型导入把同一简单名指向不同类型时，即使入口没有引用该名称，源码链接也应报告导入冲突。"
+intent: "两个单类型导入把同一简单名指向不同类型时，即使入口没有引用该名称，源码链接也应报告导入冲突 [ref:exp-02]。"
 entry: src/Catalog.java#Catalog.price
 reject:
   kind: PREPROCESS_REQUIRED

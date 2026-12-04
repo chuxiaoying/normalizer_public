@@ -1,0 +1,7 @@
+intent: "记录分量名必须是合法标识符；保留字不能成为生成成员或构造形参的名字，即使入口不使用该记录 [ref:exp-03]。"
+entry: src/Nested.java#Nested.read
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Nested.java:1:"
+    - "[JAVA-RECORD] invalid or repeated component name"

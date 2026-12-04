@@ -1,4 +1,4 @@
-intent: "按条件选中的局部数组别名应观察其实际对象的后续修改；读取首项时，只有指向修订数组的路径取得新值。"
+intent: "按条件选中的局部数组别名应观察其实际对象的后续修改；读取首项时，只有指向修订数组的路径取得新值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}

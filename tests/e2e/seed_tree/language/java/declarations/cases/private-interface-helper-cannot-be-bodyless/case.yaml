@@ -1,3 +1,3 @@
-intent: "源码内部的 private 接口方法没有调用者可提供外部合同；无方法体应在声明准入失败，不能把它当正常接口成员。"
+intent: "源码内部的 private 接口方法没有调用者可提供外部合同；无方法体应在声明准入失败，不能把它当正常接口成员 [ref:exp-01]。"
 entry: "src/TicketCode.java#TicketCode.readValid"
 reject: {"fragments": ["[NORM-CLASS-SHAPE]", "SourceDetails"]}

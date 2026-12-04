@@ -1,4 +1,4 @@
-intent: "小数信用额的固定偏移可参与精确加法；不同绑定的费用仍是独立减数，不能当成可交换的正加项。"
+intent: "小数信用额的固定偏移可参与精确加法；不同绑定的费用仍是独立减数，不能当成可交换的正加项 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Order.java#Order.total, returns: number}

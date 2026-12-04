@@ -1,4 +1,4 @@
-intent: "通过全限定名声明的可空 java.lang.String 与简写文本属于同一已知类型；空值测试仍作用于原借入字段。"
+intent: "通过全限定名声明的可空 java.lang.String 与简写文本属于同一已知类型；空值测试仍作用于原借入字段 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   types:

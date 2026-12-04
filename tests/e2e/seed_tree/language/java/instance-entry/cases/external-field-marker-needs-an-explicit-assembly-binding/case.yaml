@@ -1,4 +1,4 @@
-intent: "外部字段标记声明调用边界，实际接收者仍须由装配关系确定；缺少字段绑定时应拒绝实例入口。"
+intent: "外部字段标记声明调用边界，实际接收者仍须由装配关系确定；缺少字段绑定时应拒绝实例入口 [ref:exp-01]。"
 entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 reject:
   fragments:

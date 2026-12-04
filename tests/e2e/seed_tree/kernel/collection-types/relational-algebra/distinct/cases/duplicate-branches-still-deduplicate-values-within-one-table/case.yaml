@@ -1,4 +1,4 @@
-intent: "并集两支若引用同一已取得的账户列，可合为单支，但仍须先对列值 DISTINCT 再计数；未参与并集的另一张账单表既已取得，也应留在 E。"
+intent: "并集两支若引用同一已取得的账户列，可合为单支，但仍须先对列值 DISTINCT 再计数；未参与并集的另一张账单表既已取得，也应留在 E [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

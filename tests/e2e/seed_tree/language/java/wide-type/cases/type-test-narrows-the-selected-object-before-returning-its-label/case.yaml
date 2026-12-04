@@ -1,4 +1,4 @@
-intent: "从两个入口对象中选择标签来源后，文本收窄与前缀拼接都须引用同一被选对象；未匹配才使用缺省标签。"
+intent: "从两个入口对象中选择标签来源后，文本收窄与前缀拼接都须引用同一被选对象；未匹配才使用缺省标签 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.read, returns: text}

@@ -1,6 +1,0 @@
-intent: "单独的 null 不能确定局部变量的类型，须在执行前报告源码类型错误。"
-entry: src/HelloWorld.java#HelloWorld.addOne
-reject:
-  fragments:
-    - "[NORM-SOURCE-TYPE]"
-    - HelloWorld.addOne

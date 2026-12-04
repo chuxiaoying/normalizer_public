@@ -1,4 +1,4 @@
-intent: "有组件的记录依赖须提供匹配规范构造器的实参；省略配置时不能假设存在无参构造器。"
+intent: "有组件的记录依赖须提供匹配规范构造器的实参；省略配置时不能假设存在无参构造器 [ref:exp-01]。"
 entry: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote
 reject:
   fragments: ["[NORM-ENTRY]", "app.Beans.QUOTE_CONTROLLER"]

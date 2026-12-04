@@ -1,4 +1,4 @@
-intent: "普通方法的形参名不能使用保留字，解析检查同样覆盖入口未调用的其他类的方法。"
+intent: "普通方法的形参名不能使用保留字，解析检查同样覆盖入口未调用的其他类的方法 [ref:exp-03]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments: ["[SOURCE-PARSE-FAILED]", "[JAVA-PARAMETER]"]

@@ -1,7 +1,0 @@
-intent: "Java 多类型 catch 仍须声明异常变量。缺少绑定时应定位到 catch 声明并给出源码解析拒绝。"
-entry: src/Guarded.java#Guarded.read
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/Guarded.java:8:"
-    - "expected catch var name"

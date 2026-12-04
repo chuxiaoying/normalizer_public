@@ -1,0 +1,6 @@
+intent: "空白 final 的初始化按写入次数校验；原样重复写入等值也不成立，不能用数学等价合并掉一次非法赋值 [ref:exp-03]。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - Amount

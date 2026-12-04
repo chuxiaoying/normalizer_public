@@ -1,4 +1,4 @@
-intent: "相同结果的两个非相邻标签可用并集表达；不能填补中间有另一结果或默认值的整数。"
+intent: "相同结果的两个非相邻标签可用并集表达；不能填补中间有另一结果或默认值的整数 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

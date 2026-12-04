@@ -1,4 +1,4 @@
-intent: "do 循环中的 continue 仍执行本轮后测；即使条件整体恒假，求值所需的数组下标访问及其越界异常仍可发生。"
+intent: "do 循环中的 continue 仍执行本轮后测；即使条件整体恒假，求值所需的数组下标访问及其越界异常仍可发生 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}

@@ -1,6 +1,0 @@
-intent: "模式变量只在能证明匹配的作用域可用；未匹配的 else 分支引用该名称应被拒绝。"
-entry: src/Entry.java#Entry.read
-reject:
-  fragments:
-    - "[NORM-SOURCE-NAME]"
-    - undeclared value text

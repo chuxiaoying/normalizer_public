@@ -1,4 +1,4 @@
-intent: "条件接收数组的界限由实际选到的实例决定；长度不足路径才捕获异常，另一条读实际位置。"
+intent: "条件接收数组的界限由实际选到的实例决定；长度不足路径才捕获异常，另一条读实际位置 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

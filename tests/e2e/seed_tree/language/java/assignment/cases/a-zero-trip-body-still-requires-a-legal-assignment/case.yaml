@@ -1,0 +1,7 @@
+intent: "循环体的可达性只影响执行；即使首次条件为假，Java 准入仍须拒绝从 long 到 int 的隐式窄化赋值 [ref:exp-02]。"
+entry: src/LoopOnce.java#LoopOnce.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - assignment to value
+    - cannot implicitly narrow

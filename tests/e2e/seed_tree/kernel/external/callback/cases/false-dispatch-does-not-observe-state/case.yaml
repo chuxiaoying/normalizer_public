@@ -1,4 +1,4 @@
-intent: "常量假条件排除派发路径；注册仍有审计记录，监听器中的状态写入和通知均不可观察。"
+intent: "常量假条件排除派发路径；注册仍有审计记录，监听器中的状态写入和通知均不可观察 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/Dispatch.ts#dispatch, returns: void }

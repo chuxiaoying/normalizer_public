@@ -1,0 +1,6 @@
+intent: "对业务 number 的统一不放宽 Java 具体数组元素类型的约束；int 数组不能被当作 long 数组赋值 [ref:exp-02]。"
+entry: src/CanonicalArray.java#CanonicalArray.digits
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - Java array element type differs from the declared array

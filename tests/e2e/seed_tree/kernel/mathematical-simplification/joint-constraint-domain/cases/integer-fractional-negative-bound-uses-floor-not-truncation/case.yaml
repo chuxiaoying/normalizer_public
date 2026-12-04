@@ -1,4 +1,4 @@
-intent: "负分数的闭上界要按整数格点向负无穷取界，不可向零截断；零仍应落在许可集合之外。"
+intent: "负分数的闭上界要按整数格点向负无穷取界，不可向零截断；零仍应落在许可集合之外 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Bound.java#Bound.safe, returns: bool}

@@ -1,4 +1,4 @@
-intent: "显式声明为 int 的局部变量不能标记为可空，因为原生整数不属于引用类型；应在局部注解处报告错误。"
+intent: "显式声明为 int 的局部变量不能标记为可空，因为原生整数不属于引用类型；应在局部注解处报告错误 [ref:exp-03]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

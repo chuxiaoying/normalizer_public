@@ -1,4 +1,4 @@
-intent: "常量放在比较左侧只改变关系写法；归一后应与相同边界的分区等价，并合并相邻的同结果域。"
+intent: "常量放在比较左侧只改变关系写法；归一后应与相同边界的分区等价，并合并相邻的同结果域 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

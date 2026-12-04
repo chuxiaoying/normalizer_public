@@ -1,4 +1,4 @@
-intent: "var 推导为长整数不影响固定降序证明；较早的可达 break 截断结果，不执行其余合法索引。"
+intent: "var 推导为长整数不影响固定降序证明；较早的可达 break 截断结果，不执行其余合法索引 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

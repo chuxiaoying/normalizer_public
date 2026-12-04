@@ -1,4 +1,4 @@
-intent: "可空声明下取得的空串是存在的文本，不是 null；消去拼接空串时不能输出文字 null。"
+intent: "可空声明下取得的空串是存在的文本，不是 null；消去拼接空串时不能输出文字 null [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}

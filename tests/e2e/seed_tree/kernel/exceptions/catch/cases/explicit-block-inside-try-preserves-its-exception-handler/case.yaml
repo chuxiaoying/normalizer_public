@@ -1,4 +1,4 @@
-intent: "嵌套语句块保持外层 try 的处理范围；块内抛出的匹配异常仍经同一处理器恢复为正常返回。"
+intent: "嵌套语句块保持外层 try 的处理范围；块内抛出的匹配异常仍经同一处理器恢复为正常返回 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

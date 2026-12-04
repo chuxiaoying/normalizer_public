@@ -1,4 +1,4 @@
-intent: "闭合二维数组的长度只数最外层元素；另一个局部数组长度或内层列数不构成返回依赖。"
+intent: "闭合二维数组的长度只数最外层元素；另一个局部数组长度或内层列数不构成返回依赖 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

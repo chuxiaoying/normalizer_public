@@ -1,4 +1,4 @@
-intent: "此分组计数只接收未过滤的物理表声明；即使过滤恒假，也不能先折叠再绕过该关系形状的准入。"
+intent: "此分组计数只接收未过滤的物理表声明；即使过滤恒假，也不能先折叠再绕过该关系形状的准入 [ref:exp-02]。"
 entry: src/GroupService.java#GroupService.statusGroupCount
 reject:
   fragments:

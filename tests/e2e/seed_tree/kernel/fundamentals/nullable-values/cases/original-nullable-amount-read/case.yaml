@@ -1,4 +1,4 @@
-intent: "显式可空数值参数的存在性应保留为符号条件，空值与已取得数值走不同返回臂。"
+intent: "显式可空数值参数的存在性应保留为符号条件，空值与已取得数值走不同返回臂 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

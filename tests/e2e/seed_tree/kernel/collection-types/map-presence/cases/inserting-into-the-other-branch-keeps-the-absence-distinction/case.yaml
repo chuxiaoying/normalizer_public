@@ -1,4 +1,4 @@
-intent: "只把插入移到相反分支会翻转键存在的条件，返回 null 与采用后备值的路径应随之互换。"
+intent: "只把插入移到相反分支会翻转键存在的条件，返回 null 与采用后备值的路径应随之互换 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "舍入策略绑定到标准库的真实符号；拼错的中点模式不能按近似名称识别或回退为默认规则。"
+intent: "舍入策略绑定到标准库的真实符号；拼错的中点模式不能按近似名称识别或回退为默认规则 [ref:exp-01]。"
 entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 reject:
   fragments:

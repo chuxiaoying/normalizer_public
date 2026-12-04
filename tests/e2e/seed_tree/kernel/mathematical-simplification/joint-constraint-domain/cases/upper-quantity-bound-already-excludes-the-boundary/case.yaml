@@ -1,4 +1,4 @@
-intent: "严格小于边界已证明不等于边界，所以该排除项的独立覆盖不再影响当前域；仍需保留原上界。"
+intent: "严格小于边界已证明不等于边界，所以该排除项的独立覆盖不再影响当前域；仍需保留原上界 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: bool}

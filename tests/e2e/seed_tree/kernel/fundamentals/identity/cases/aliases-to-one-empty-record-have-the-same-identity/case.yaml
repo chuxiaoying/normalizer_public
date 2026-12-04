@@ -1,4 +1,4 @@
-intent: "空记录也具有分配身份；沿别名比较同一次记录分配可证相等，不需要任何分量参与。"
+intent: "空记录也具有分配身份；沿别名比较同一次记录分配可证相等，不需要任何分量参与 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}

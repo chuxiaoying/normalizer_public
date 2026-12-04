@@ -1,4 +1,4 @@
-intent: "仅含 Unicode 空格符 U+2003 的文本在裁剪后为空，应选择后备文本。"
+intent: "仅含 Unicode 空格符 U+2003 的文本在裁剪后为空，应选择后备文本 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

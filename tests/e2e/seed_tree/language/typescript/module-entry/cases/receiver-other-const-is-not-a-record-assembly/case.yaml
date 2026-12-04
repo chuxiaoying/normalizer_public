@@ -1,4 +1,4 @@
-intent: "同模块未被入口引用的另一处导出不会改变接收者，计算仍使用当前对象的字段。"
+intent: "同模块未被入口引用的另一处导出不会改变接收者，计算仍使用当前对象的字段 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

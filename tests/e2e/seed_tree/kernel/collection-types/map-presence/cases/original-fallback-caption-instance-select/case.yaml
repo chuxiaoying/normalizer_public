@@ -1,4 +1,4 @@
-intent: "键是否存在只决定正常返回已存的 null 还是后备值。两条路径都须先调用同一后备端口一次，并传播该调用的异常。"
+intent: "键是否存在只决定正常返回已存的 null 还是后备值。两条路径都须先调用同一后备端口一次，并传播该调用的异常 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/FallbackCaption.java#FallbackCaption.INSTANCE.select, returns: 'text?' }

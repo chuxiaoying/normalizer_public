@@ -1,4 +1,4 @@
-intent: "嵌套 do 循环推进自己的计数器，不改写外层归纳槽；两层首次执行、后测和累计都按真实顺序发生。"
+intent: "嵌套 do 循环推进自己的计数器，不改写外层归纳槽；两层首次执行、后测和累计都按真实顺序发生 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

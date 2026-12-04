@@ -1,4 +1,4 @@
-intent: "嵌套记录仍有与源码声明对应的生成构造器和访问器；分支实参进入分量，外层方法再用访问器返回值参与计算。"
+intent: "嵌套记录仍有与源码声明对应的生成构造器和访问器；分支实参进入分量，外层方法再用访问器返回值参与计算 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

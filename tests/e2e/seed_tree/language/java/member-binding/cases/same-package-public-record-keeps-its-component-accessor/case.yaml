@@ -1,9 +1,0 @@
-intent: "跨文件使用同包 record 的隐式组件访问器时，应能把其返回值追溯到构造时传入的对应组件值。"
-expected:
-  schema: normalizer.pers/1
-  entry:
-    function: src/items/Catalog.java#items.Catalog.price
-    returns: number
-  P:
-    parameters: {}
-  R: "12"

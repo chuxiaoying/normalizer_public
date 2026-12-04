@@ -1,4 +1,4 @@
-intent: "短路合取的左侧恒假时，右侧端口完全不被调用，结果恒假。"
+intent: "短路合取的左侧恒假时，右侧端口完全不被调用，结果恒假 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

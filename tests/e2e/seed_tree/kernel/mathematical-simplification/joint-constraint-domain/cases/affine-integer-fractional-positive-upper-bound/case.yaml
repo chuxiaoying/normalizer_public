@@ -1,4 +1,4 @@
-intent: "正系数上界落在相邻整数之间时，保留其下方的最后一个可行整数。"
+intent: "正系数上界落在相邻整数之间时，保留其下方的最后一个可行整数 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

@@ -1,4 +1,4 @@
-intent: "前测下降循环按步长检查实际索引；结束后仍可读取首次不满足守卫的计数器值。"
+intent: "前测下降循环按步长检查实际索引；结束后仍可读取首次不满足守卫的计数器值 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

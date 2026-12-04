@@ -1,4 +1,4 @@
-intent: "按条件生成的下标必须在各路径读取各自初始化位置；结果可配对定形而不能把槽选择压成同一个值。"
+intent: "按条件生成的下标必须在各路径读取各自初始化位置；结果可配对定形而不能把槽选择压成同一个值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

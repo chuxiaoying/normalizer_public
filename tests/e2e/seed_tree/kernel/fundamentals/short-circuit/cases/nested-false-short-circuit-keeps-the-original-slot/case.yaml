@@ -1,4 +1,4 @@
-intent: "恒假的短路合取跳过右项递增，随后读取该局部仍取得原值。"
+intent: "恒假的短路合取跳过右项递增，随后读取该局部仍取得原值 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: number}

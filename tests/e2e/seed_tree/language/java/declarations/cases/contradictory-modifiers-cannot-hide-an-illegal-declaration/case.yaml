@@ -1,4 +1,4 @@
-intent: "native 与 abstract 的声明要求不相容，即使方法未被调用也应报告 native 修饰符冲突。"
+intent: "native 与 abstract 的声明要求不相容，即使方法未被调用也应报告 native 修饰符冲突 [ref:exp-03]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

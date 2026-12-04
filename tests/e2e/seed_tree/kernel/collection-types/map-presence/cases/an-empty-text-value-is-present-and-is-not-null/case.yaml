@@ -1,4 +1,4 @@
-intent: "空字符串是已存入的有效文本值，命中键时应原样返回，仅缺键路径使用后备文本。"
+intent: "空字符串是已存入的有效文本值，命中键时应原样返回，仅缺键路径使用后备文本 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "由范围内常量初始化的 final int 局部变量属于常量变量，可以隐式窄化为 byte。"
+intent: "由范围内常量初始化的 final int 局部变量属于常量变量，可以隐式窄化为 byte [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

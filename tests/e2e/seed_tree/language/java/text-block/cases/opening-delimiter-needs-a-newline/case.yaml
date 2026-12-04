@@ -1,4 +1,4 @@
-intent: "文本块起始定界符要求换行；同一行开始正文应在源码解析阶段被拒绝。"
+intent: "文本块起始定界符要求换行；同一行开始正文应在源码解析阶段被拒绝 [ref:exp-03]。"
 entry: src/TextBlock.java#TextBlock.read
 reject:
   kind: PREPROCESS_REQUIRED

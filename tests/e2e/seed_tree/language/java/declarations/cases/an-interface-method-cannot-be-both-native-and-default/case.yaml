@@ -1,0 +1,7 @@
+intent: "native 无源码的方法不能同时声明 default 接口实现；没有默认源码，不能以两个宿主修饰拼成可执行合同 [ref:exp-03]。"
+entry: src/Billing.java#Billing.charge
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Billing.java:2:"
+    - "[JAVA-DECLARATION-DEFAULT] expected a nonstatic public interface method"

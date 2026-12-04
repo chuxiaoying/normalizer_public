@@ -1,4 +1,4 @@
-intent: "多次调用同一闭包共享捕获值，但每次按自己的实参选择函数体分支；不能把首次调用的分支结果复用于下一次。"
+intent: "多次调用同一闭包共享捕获值，但每次按自己的实参选择函数体分支；不能把首次调用的分支结果复用于下一次 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

@@ -1,0 +1,7 @@
+intent: "普通可变静态字段需要明确的业务状态或来源合同；不能以宿主静态存储的默认零替代该输入边界 [ref:exp-01]。"
+entry: src/OptionalField.java#OptionalField.hasLabel
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - kind=PREPROCESS_REQUIRED
+    - OptionalField

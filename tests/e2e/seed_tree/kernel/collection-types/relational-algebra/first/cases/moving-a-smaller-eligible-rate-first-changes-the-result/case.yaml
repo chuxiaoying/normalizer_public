@@ -1,4 +1,4 @@
-intent: "条款顺序决定多个合格费率的优先级。较小费率移到首位后，两项均合格时应选较小项，只有后一项合格时仍选后一项。"
+intent: "条款顺序决定多个合格费率的优先级。较小费率移到首位后，两项均合格时应选较小项，只有后一项合格时仍选后一项 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PrefixSelection.java#PrefixSelection.firstAbove, returns: number}

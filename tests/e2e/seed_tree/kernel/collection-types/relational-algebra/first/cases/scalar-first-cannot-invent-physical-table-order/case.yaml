@@ -1,4 +1,4 @@
-intent: "标量投影不会给原本无序的物理行补顺序；必须有明确有序来源才能确定首项金额。"
+intent: "标量投影不会给原本无序的物理行补顺序；必须有明确有序来源才能确定首项金额 [ref:exp-01]。"
 entry: src/QueueService.java#QueueService.nextAmount
 reject:
   kind: PREPROCESS_REQUIRED

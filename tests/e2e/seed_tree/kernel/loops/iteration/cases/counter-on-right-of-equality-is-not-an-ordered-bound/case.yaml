@@ -1,2 +1,2 @@
-intent: "计数器位于相等条件右侧时不适用有序比较翻转；运行时首轮写入仍决定之后不再进入。"
+intent: "计数器位于相等条件右侧时不适用有序比较翻转；运行时首轮写入仍决定之后不再进入 [ref:exp-03]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "3"}

@@ -1,0 +1,6 @@
+intent: "整数常量不能作为 Java 布尔字段初始化值；不存在用零或非零推定真假来通过纯净工程准入的转换 [ref:exp-02]。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - Amount

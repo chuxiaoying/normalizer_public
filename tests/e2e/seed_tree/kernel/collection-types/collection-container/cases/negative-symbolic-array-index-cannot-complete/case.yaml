@@ -1,4 +1,4 @@
-intent: "已知为负的符号下标不可能正常读取数组；正常长度结果仅在另一分支，负下标路径保留失败完成。"
+intent: "已知为负的符号下标不可能正常读取数组；正常长度结果仅在另一分支，负下标路径保留失败完成 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

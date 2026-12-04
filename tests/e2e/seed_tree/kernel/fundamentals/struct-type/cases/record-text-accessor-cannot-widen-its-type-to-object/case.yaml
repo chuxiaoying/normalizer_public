@@ -1,7 +1,0 @@
-intent: "显式访问器的分量类型要求是同一类型而非可赋值类型；分量为文本时，把返回声明拓宽到 Object 仍非法。"
-entry: src/Calculator.java#Calculator.summarize
-reject:
-  fragments:
-    - "[SOURCE-LINK-FAILED]"
-    - "src/Calculator.java"
-    - "[JAVA-RECORD-ACCESSOR]"

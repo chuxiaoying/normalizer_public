@@ -1,4 +1,4 @@
-intent: "宽 Object 输入与已声明为 Box 的另一入参可能别名；需要保留两者的原引用身份，而不能用声明宽度证明不等。"
+intent: "宽 Object 输入与已声明为 Box 的另一入参可能别名；需要保留两者的原引用身份，而不能用声明宽度证明不等 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}

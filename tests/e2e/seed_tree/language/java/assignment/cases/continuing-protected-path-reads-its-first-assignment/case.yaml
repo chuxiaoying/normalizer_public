@@ -1,0 +1,9 @@
+intent: "提前返回的受保护路径无需初始化局部变量。只有完成首次赋值并继续执行的路径可读取该值 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      value: {position: 1, type: number}
+  R: CASE WHEN enabled THEN value ELSE 7 END

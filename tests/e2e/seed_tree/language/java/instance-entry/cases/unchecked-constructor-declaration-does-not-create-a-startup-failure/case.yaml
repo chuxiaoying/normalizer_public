@@ -1,4 +1,4 @@
-intent: "构造器声明可抛非受检异常不会自行制造失败路径；可见构造过程正常完成时，入口仍可按业务条件计价。"
+intent: "构造器声明可抛非受检异常不会自行制造失败路径；可见构造过程正常完成时，入口仍可按业务条件计价 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}

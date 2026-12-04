@@ -1,4 +1,4 @@
-intent: "接口不能声明构造器，即使该接口未被入口使用也应在原声明行报告错误。"
+intent: "接口不能声明构造器，即使该接口未被入口使用也应在原声明行报告错误 [ref:exp-03]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

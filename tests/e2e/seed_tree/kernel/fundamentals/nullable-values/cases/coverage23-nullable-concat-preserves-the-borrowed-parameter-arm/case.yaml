@@ -1,4 +1,4 @@
-intent: "拼接时按实际选取的文本显示 null；名字已取得的非空参数与可空来源不能使用同一个无条件缺省。"
+intent: "拼接时按实际选取的文本显示 null；名字已取得的非空参数与可空来源不能使用同一个无条件缺省 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Greeting.java#Greeting.label, returns: text}

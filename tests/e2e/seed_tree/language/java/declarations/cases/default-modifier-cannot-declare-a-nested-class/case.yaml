@@ -1,4 +1,4 @@
-intent: "default 不能修饰嵌套类，源码解析应按被修饰成员的种类报告错误。"
+intent: "default 不能修饰嵌套类，源码解析应按被修饰成员的种类报告错误 [ref:exp-03]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

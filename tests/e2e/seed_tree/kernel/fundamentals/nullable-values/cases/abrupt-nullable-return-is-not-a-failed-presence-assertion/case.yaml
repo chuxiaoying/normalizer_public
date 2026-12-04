@@ -1,4 +1,4 @@
-intent: "返回可空文本的辅助函数若走到抛出路径，非空返回合同没有值可检查；仍须保留异常前的时钟读取与随后抛出的异常载荷。"
+intent: "返回可空文本的辅助函数若走到抛出路径，非空返回合同没有值可检查；仍须保留异常前的时钟读取与随后抛出的异常载荷 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Greeting.java#Greeting.label, returns: text}

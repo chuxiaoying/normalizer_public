@@ -1,4 +1,4 @@
-intent: "联合方程迫使一个未知量取半整数时，其余未知量的自由度无法恢复整数解。"
+intent: "联合方程迫使一个未知量取半整数时，其余未知量的自由度无法恢复整数解 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

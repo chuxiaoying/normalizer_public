@@ -1,4 +1,4 @@
-intent: "局部循环上界不抹掉词法块里的实际 break；长整数循环只累计嵌套退出之前的迭代。"
+intent: "局部循环上界不抹掉词法块里的实际 break；长整数循环只累计嵌套退出之前的迭代 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

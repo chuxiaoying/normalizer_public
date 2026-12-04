@@ -1,4 +1,4 @@
-intent: "增加尾部元素只增加成功回执的 rest 长度，前两个有明确职责的位置不参与计数。"
+intent: "增加尾部元素只增加成功回执的 rest 长度，前两个有明确职责的位置不参与计数 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

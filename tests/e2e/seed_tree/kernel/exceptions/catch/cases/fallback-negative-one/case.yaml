@@ -1,4 +1,4 @@
-intent: "处理器返回常量的变化应只改变被捕获的异常路径，正常输入仍返回原值。"
+intent: "处理器返回常量的变化应只改变被捕获的异常路径，正常输入仍返回原值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

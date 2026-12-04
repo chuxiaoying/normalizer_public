@@ -1,4 +1,4 @@
-intent: "只在下标有效且不指向保留槽时执行局部写入；随后观察首槽，应仅在下标为零时读到新值，其他输入保持首槽原值且不出现未捕获越界。"
+intent: "只在下标有效且不指向保留槽时执行局部写入；随后观察首槽，应仅在下标为零时读到新值，其他输入保持首槽原值且不出现未捕获越界 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

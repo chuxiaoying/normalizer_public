@@ -1,4 +1,4 @@
-intent: "整数值达到正分数下界的最小格点是下一个整数；换成严格整数守卫时不能保留零作为有效值。"
+intent: "整数值达到正分数下界的最小格点是下一个整数；换成严格整数守卫时不能保留零作为有效值 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Bound.java#Bound.safe, returns: bool}

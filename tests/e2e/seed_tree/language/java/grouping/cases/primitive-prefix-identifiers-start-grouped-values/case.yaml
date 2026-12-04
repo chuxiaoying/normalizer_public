@@ -1,4 +1,4 @@
-intent: "类型关键字只在完整词法单元上成立；以 long 开头的多个合法标识符仍分别绑定到局部值并参与求和。"
+intent: "类型关键字只在完整词法单元上成立；以 long 开头的多个合法标识符仍分别绑定到局部值并参与求和 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

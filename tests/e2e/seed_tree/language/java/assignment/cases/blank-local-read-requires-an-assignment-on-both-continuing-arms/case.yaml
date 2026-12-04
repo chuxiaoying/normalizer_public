@@ -1,0 +1,4 @@
+intent: "声明没有初值的局部变量，继续执行的每条路径都必须完成赋值，任意一条遗漏都在源码准入时拒绝 [ref:exp-03]。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  fragments: ['[NORM-SOURCE-TYPE]', 'local input must be assigned before it is read']

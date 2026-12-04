@@ -1,4 +1,4 @@
-intent: "循环里的 break 与包围它的 switch break 属于不同控制目标；只结束各自的结构，后续局部值依实际退出路径求得。"
+intent: "循环里的 break 与包围它的 switch break 属于不同控制目标；只结束各自的结构，后续局部值依实际退出路径求得 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

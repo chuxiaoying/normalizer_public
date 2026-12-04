@@ -1,4 +1,4 @@
-intent: "内联数组取得后访问上界位置会抛具体数组越界异常；恰当捕获该类型应完成正常回退。"
+intent: "内联数组取得后访问上界位置会抛具体数组越界异常；恰当捕获该类型应完成正常回退 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,0 +1,6 @@
+intent: "空白 final 字段在确定初始化前不能被读入自己的右侧；对象分配的物理默认值不能代替合法显式初始化 [ref:exp-03]。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - Amount

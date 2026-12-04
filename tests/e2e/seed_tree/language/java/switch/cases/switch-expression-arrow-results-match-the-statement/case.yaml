@@ -1,4 +1,4 @@
-intent: "表达式式箭头分支直接交付值时，应与同标签下通过语句 return 的完整结果一致。"
+intent: "表达式式箭头分支直接交付值时，应与同标签下通过语句 return 的完整结果一致 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

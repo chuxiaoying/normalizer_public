@@ -1,4 +1,4 @@
-intent: "局部 Lambda 需要源码接口中的抽象实例方法来确定调用合同；无方法体的 private 声明既不合法，也不能当作该入口。"
+intent: "局部 Lambda 需要源码接口中的抽象实例方法来确定调用合同；无方法体的 private 声明既不合法，也不能当作该入口 [ref:exp-03]。"
 entry: src/Quote.java#Quote.run
 reject:
   fragments: ["[SOURCE-LINK-FAILED]", "source-declared scalar SAM"]

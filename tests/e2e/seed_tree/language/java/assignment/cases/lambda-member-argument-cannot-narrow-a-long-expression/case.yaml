@@ -1,0 +1,7 @@
+intent: "Lambda 的形参和调用它的实参均为 int。Lambda 内的加法因 long 字面量产生 long，向接收者方法的 int 形参传递该表达式需要显式窄化 [ref:exp-02]。"
+entry: src/Quote.java#Quote.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - cannot implicitly narrow a long expression

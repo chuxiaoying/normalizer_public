@@ -1,0 +1,7 @@
+intent: "合法的循环头赋值不能补救循环之前的非法类型写入；准入仍要检查并拒绝先前的赋值 [ref:exp-02]。"
+entry: src/SmallLoop.java#SmallLoop.total
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - assignment to i
+    - cannot implicitly narrow

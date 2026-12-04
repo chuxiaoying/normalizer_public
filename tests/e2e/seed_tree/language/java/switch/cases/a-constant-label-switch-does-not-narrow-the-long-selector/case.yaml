@@ -1,4 +1,4 @@
-intent: "标签常量落在 int 范围内不能证明 long 选择值可安全窄化，分派前须检查选择值自身的源码类型。"
+intent: "标签常量落在 int 范围内不能证明 long 选择值可安全窄化，分派前须检查选择值自身的源码类型 [ref:exp-01]。"
 entry: src/SwitchMode.java#SwitchMode.classify
 reject:
   fragments:

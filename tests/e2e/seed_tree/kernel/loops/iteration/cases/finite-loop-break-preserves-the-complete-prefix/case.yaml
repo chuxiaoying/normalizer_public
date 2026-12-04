@@ -1,4 +1,4 @@
-intent: "常量范围中的提前 break 截断原循环；须累计触发 break 前的整个可达前缀，不纳入触发退出的索引。"
+intent: "常量范围中的提前 break 截断原循环；须累计触发 break 前的整个可达前缀，不纳入触发退出的索引 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

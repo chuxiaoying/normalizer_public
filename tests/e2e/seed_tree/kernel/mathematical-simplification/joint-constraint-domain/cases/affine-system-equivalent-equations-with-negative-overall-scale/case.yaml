@@ -1,4 +1,4 @@
-intent: "整体负倍数保持等式解集，消除公共比例后应与正向本原约束同形。"
+intent: "整体负倍数保持等式解集，消除公共比例后应与正向本原约束同形 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

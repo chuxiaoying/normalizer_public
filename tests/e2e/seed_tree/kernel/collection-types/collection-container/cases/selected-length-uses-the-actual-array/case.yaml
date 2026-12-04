@@ -1,4 +1,4 @@
-intent: "数组长度来自真实选中实例，不从共享元素值推断；内容看似相同的前缀不能合并两种长度。"
+intent: "数组长度来自真实选中实例，不从共享元素值推断；内容看似相同的前缀不能合并两种长度 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

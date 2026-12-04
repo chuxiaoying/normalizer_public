@@ -1,0 +1,9 @@
+intent: "可空标记的元数据须遵循无参合同；未经支持的 reason 参数不能作为可空声明证据，也不能放行后续清空动作 [ref:exp-03]。"
+entry: src/Account.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - kind=PREPROCESS_REQUIRED
+    - stage=admission
+    - "location=Account"
+    - result=not-produced

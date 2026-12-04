@@ -1,4 +1,4 @@
-intent: "金额的取值条件与是否发送是两个独立判断。发送时先记录再通知，两者使用同一金额；即使未发送，入口仍返回该金额。"
+intent: "金额的取值条件与是否发送是两个独立判断。发送时先记录再通知，两者使用同一金额；即使未发送，入口仍返回该金额 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}

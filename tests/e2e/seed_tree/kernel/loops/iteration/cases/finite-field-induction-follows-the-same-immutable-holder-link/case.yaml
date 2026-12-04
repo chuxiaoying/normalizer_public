@@ -1,4 +1,4 @@
-intent: "不可变持有者的同一路径持续指向同一内部计数器；从不同种子起步时保留各自的初值与完整有界累计。"
+intent: "不可变持有者的同一路径持续指向同一内部计数器；从不同种子起步时保留各自的初值与完整有界累计 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

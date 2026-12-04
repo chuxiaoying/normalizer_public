@@ -1,4 +1,4 @@
-intent: "对条件选出的局部数组按条件下标写入时，写入必须同时受引用选择和位置选择约束：只有两项选择同向时，最后的两个观测位置才有一个读到新值。"
+intent: "对条件选出的局部数组按条件下标写入时，写入必须同时受引用选择和位置选择约束：只有两项选择同向时，最后的两个观测位置才有一个读到新值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.sized, returns: number}

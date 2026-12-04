@@ -1,4 +1,4 @@
-intent: "首项只在特定路由被观察时，可凭同一守卫专化该路由的无行缺省；其他路由仍返回自己原有的结果。"
+intent: "首项只在特定路由被观察时，可凭同一守卫专化该路由的无行缺省；其他路由仍返回自己原有的结果 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DueDateService.java#DueDateService.firstDueDate, returns: number}

@@ -1,4 +1,4 @@
-intent: "循环前测调用已知恒等方法，初始值零使守卫为假，零轮执行直接交付初值。"
+intent: "循环前测调用已知恒等方法，初始值零使守卫为假，零轮执行直接交付初值 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

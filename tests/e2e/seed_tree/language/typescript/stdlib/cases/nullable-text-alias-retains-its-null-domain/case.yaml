@@ -1,4 +1,4 @@
-intent: "可空文本的类型别名须保留 null 取值域，使标准空白回退继续对实际输入生效。"
+intent: "可空文本的类型别名须保留 null 取值域，使标准空白回退继续对实际输入生效 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/labels.ts#normalized, returns: text}

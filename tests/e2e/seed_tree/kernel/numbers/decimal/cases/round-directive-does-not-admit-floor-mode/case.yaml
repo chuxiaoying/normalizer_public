@@ -1,4 +1,4 @@
-intent: "局部舍入的固定语法只接受已定义的中点模式；FLOOR 不应通过该入口被解释为相似的舍入策略。"
+intent: "局部舍入的固定语法只接受已定义的中点模式；FLOOR 不应通过该入口被解释为相似的舍入策略 [ref:exp-01]。"
 entry: src/DecimalRound.java#DecimalRound.run
 reject:
   fragments:

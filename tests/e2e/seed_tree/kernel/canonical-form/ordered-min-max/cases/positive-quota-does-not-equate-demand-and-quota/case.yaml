@@ -1,4 +1,4 @@
-intent: "配额为正只约束其自身，不能与独立需求量视为同一；保留内层大小比较及外层未通过回退。"
+intent: "配额为正只约束其自身，不能与独立需求量视为同一；保留内层大小比较及外层未通过回退 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}

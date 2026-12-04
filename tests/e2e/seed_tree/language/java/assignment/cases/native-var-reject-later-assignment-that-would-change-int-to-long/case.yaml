@@ -1,0 +1,6 @@
+intent: "初值确定局部 int 类型后，后续不能通过赋入 long 扩宽该变量，类型检查应拒绝 [ref:exp-02]。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - HelloWorld.addOne

@@ -1,4 +1,4 @@
-intent: "short 选择值位于正上界时，边界整数标签应精确命中。"
+intent: "short 选择值位于正上界时，边界整数标签应精确命中 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

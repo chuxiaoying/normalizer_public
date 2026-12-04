@@ -1,4 +1,4 @@
-intent: "派发条件恒假且存在备用审计时，保留注册审计与随后执行的备用审计，通知路径不可达。"
+intent: "派发条件恒假且存在备用审计时，保留注册审计与随后执行的备用审计，通知路径不可达 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

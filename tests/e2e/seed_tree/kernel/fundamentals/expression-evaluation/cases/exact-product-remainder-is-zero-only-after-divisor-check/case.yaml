@@ -1,4 +1,4 @@
-intent: "精确整数乘积含有除数因子时，余数可化为零；必须先区分除数为零时的异常，不能用恒等式让失败路径正常完成。"
+intent: "精确整数乘积含有除数因子时，余数可化为零；必须先区分除数为零时的异常，不能用恒等式让失败路径正常完成 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}

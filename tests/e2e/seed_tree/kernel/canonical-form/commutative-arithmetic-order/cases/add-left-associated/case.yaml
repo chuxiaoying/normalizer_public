@@ -1,4 +1,4 @@
-intent: "已取得的三个精确加项可展开左嵌套重排；常量项固定为偏移且两份符号依赖都保留。"
+intent: "已取得的三个精确加项可展开左嵌套重排；常量项固定为偏移且两份符号依赖都保留 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

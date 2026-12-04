@@ -1,4 +1,4 @@
-intent: "表计数参与配额比较时，即使相等分支还能化简，状态和表仍是两个已观察来源，同名冲突须诊断。"
+intent: "表计数参与配额比较时，即使相等分支还能化简，状态和表仍是两个已观察来源，同名冲突须诊断 [ref:exp-01]。"
 entry: src/BillEntry.java#Beans.ENTRY.run
 reject:
   kind: OUTPUT_UNSUPPORTED
