@@ -234,7 +234,7 @@ families:
           - [HelloWorld.addOne, numeric-lexeme-reject-digit-outside-binary-radix, reject]
       floating-lexemes:
         focus: 十进制和十六进制有效数字、指数及后缀先按源码规则识别
-        seed: number-business-unbounded
+        seed: java-static
         evidence:
           - [Balance.addFee, native-number-leading-point-is-exact, pers]
           - [Balance.addFee, native-float-suffix-is-typed-but-not-rounded, pers]
@@ -356,7 +356,7 @@ families:
         gap: review
       statements-before-constructor-invocation:
         focus: 显式 this(...) 或 Object.super() 前，接收者无关的标量局部计算与异常完成
-        seed: basic-return-shape
+        seed: java-static-object
         evidence:
           - [PairFactory.make, locals-before-this-delegation-are-available-to-the-callee, pers]
           - [PairFactory.make, locals-before-object-super-survive-in-the-constructor, pers]
@@ -439,7 +439,7 @@ families:
     leaves:
       early-return:
         focus: 提前返回不执行后续逻辑
-        seed: control-early-return
+        seed: expr-unknown-condition-preservation
         evidence:
           - [Early.choose, original, pers]
       labelled-transfer:
@@ -458,7 +458,7 @@ families:
           - [SmallLoop.total, original, pers]
       break-and-continue:
         focus: 原生 break 和 continue 对本轮和后续轮的不同影响
-        seed: loop-break-continue
+        seed: loop-constant-bound
         evidence:
           - [BreakContinue.sum, original, pers]
       enhanced-for:
@@ -477,7 +477,7 @@ families:
         gap: review
       single-pass-post-test:
         focus: 后置条件为假时先执行循环体，保留作用域和各层跳转的真实目标
-        seed: java-loop-post-test-once
+        seed: loop-constant-bound
         evidence:
           - [PostTest.run, condition-can-stay-true-forever, reject]
           - [PostTest.run, conditional-break-keeps-the-written-prefix, pers]

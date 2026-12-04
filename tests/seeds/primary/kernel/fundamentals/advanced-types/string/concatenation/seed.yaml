@@ -16,3 +16,11 @@ expected:
   P:
     parameters: {}
   R: '"zone-42"'
+entries:
+  CanonicalLabel.label:
+    runner: source
+    entry: CanonicalLabel.label
+    primary: true
+  CanonicalLabel.charCode:
+    runner: source
+    entry: CanonicalLabel.charCode

@@ -11,7 +11,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/collections/java-eager-first.md)。本主例选取的正式入口是 `src/Batch.java#Batch.firstId`。
+  本主例选取的正式入口是 `src/Batch.java#Batch.firstId`。
 
   [Batch.java](original/src/Batch.java)
 expected:
@@ -37,3 +37,8 @@ expected:
       when: 0 == LENGTH(rows)
     - type: java.lang.NullPointerException
       when: 0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)
+entries:
+  Batch.firstId:
+    runner: source
+    entry: Batch.firstId
+    primary: true

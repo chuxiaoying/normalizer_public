@@ -11,7 +11,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/state-and-aliasing/java-multi-write-read-order.md)。本主例选取的正式入口是 `src/Ledger.java#Beans.ENTRY.delta`。
+  本主例选取的正式入口是 `src/Ledger.java#Beans.ENTRY.delta`。
 
   [Ledger.java](original/src/Ledger.java)
 expected:
@@ -34,3 +34,23 @@ expected:
         target: balance
         value: balance + amount
   R: amount
+entries:
+  Beans.ENTRY.increment:
+    runner: source
+    entry: Beans.ENTRY.increment
+  Beans.ENTRY.read:
+    runner: source
+    entry: Beans.ENTRY.read
+  Beans.ENTRY.incrementThenRead:
+    runner: source
+    entry: Beans.ENTRY.incrementThenRead
+  Beans.ENTRY.delta:
+    runner: source
+    entry: Beans.ENTRY.delta
+    primary: true
+  Beans.ENTRY.next:
+    runner: source
+    entry: Beans.ENTRY.next
+  StoreRoute.local:
+    runner: source
+    entry: StoreRoute.local

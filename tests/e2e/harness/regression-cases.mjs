@@ -5,9 +5,9 @@ import { loadJavaSyntaxCoverage } from './java-syntax-coverage.mjs';
 export function regressionCases(root) {
   const entries = [...loadFixtureEntries(root)];
   loadJavaSyntaxCoverage(root, entries);
-  const business = entries.flatMap(({ seedId, entry, scene, language, cases }) =>
+  const business = entries.flatMap(({ seedId, entryKey, scene, language, cases }) =>
     cases.map(fixture => ({
-      title: [seedId, entry, fixture.name].join(' / '),
+      title: [seedId, entryKey, fixture.name].join(' / '),
       file: fixture.file,
       language: scene || language,
       intended: fixture.reject ? '拒绝' : '成功',

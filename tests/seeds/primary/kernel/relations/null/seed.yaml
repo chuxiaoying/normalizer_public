@@ -25,7 +25,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/relational-data/java-null-semantics.md)。本主例选取的正式入口是 `src/NullMemoService.java#NullMemoService.firstRowHasNullMemo`。
+  本主例选取的正式入口是 `src/NullMemoService.java#NullMemoService.firstRowHasNullMemo`。
 
   [NullMemoService.java](original/src/NullMemoService.java)
 expected:
@@ -51,3 +51,14 @@ expected:
       WHEN 0 < COALESCE(SUM(SELECT 1 FROM bill WHERE bill.account_id == accountId), 0) THEN null == FIRST(bill.memo FROM bill WHERE bill.account_id == accountId ORDER BY bill.id)
       ELSE false
     END
+entries:
+  NullMemoService.missingMemoCount:
+    runner: source
+    entry: NullMemoService.missingMemoCount
+  NullMemoService.firstRowHasNullMemo:
+    runner: source
+    entry: NullMemoService.firstRowHasNullMemo
+    primary: true
+  NullMemoService.fallbackStillPreservesNull:
+    runner: source
+    entry: NullMemoService.fallbackStillPreservesNull

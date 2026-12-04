@@ -11,7 +11,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/basic-contracts/java-source-name-closure.md)。本主例选取的正式入口是 `src/Catalog.java#Catalog.price`。
+  本主例选取的正式入口是 `src/Catalog.java#Catalog.price`。
 
   [Catalog.java](original/src/Catalog.java)
 expected:
@@ -22,3 +22,8 @@ expected:
   P:
     parameters: {}
   R: "12"
+entries:
+  Catalog.price:
+    runner: source
+    entry: Catalog.price
+    primary: true

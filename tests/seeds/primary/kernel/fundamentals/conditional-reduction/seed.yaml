@@ -22,3 +22,20 @@ expected:
         position: 1
         type: number
   R: CASE WHEN enabled THEN value ELSE value + 1 END
+entries:
+  Early.choose:
+    runner: source
+    entry: Early.choose
+  Branch.clamp:
+    runner: source
+    entry: Branch.clamp
+  Unknown.choose:
+    runner: source
+    entry: Unknown.choose
+    primary: true
+  Decision.choose:
+    runner: source
+    entry: Decision.choose
+  Partition.choose:
+    runner: source
+    entry: Partition.choose

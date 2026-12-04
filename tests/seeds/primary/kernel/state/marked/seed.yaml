@@ -16,7 +16,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/state-and-aliasing/java-explicit-marker.md)。本主例选取的正式入口是 `src/Counter.java#Beans.ENTRY.read`。
+  本主例选取的正式入口是 `src/Counter.java#Beans.ENTRY.read`。
 
   [Counter.java](original/src/Counter.java)
 expected:
@@ -32,3 +32,32 @@ expected:
       source: src/Counter.java#Beans.ENTRY.value
       type: number
   R: value + 1
+entries:
+  Beans.ENTRY.read--explicit-state:
+    runner: source
+    entry: Beans.ENTRY.read
+    primary: true
+  DollarState.INSTANCE.run:
+    runner: source
+    entry: DollarState.INSTANCE.run
+  DollarAnchor.INSTANCE.run:
+    runner: source
+    entry: DollarAnchor.INSTANCE.run
+  UnderscoreState.INSTANCE.run:
+    runner: source
+    entry: UnderscoreState.INSTANCE.run
+  ByteState.INSTANCE.length:
+    runner: source
+    entry: ByteState.INSTANCE.length
+  Beans.ENTRY.readPair:
+    runner: source
+    entry: Beans.ENTRY.readPair
+  Beans.ENTRY.incrementIfRequested:
+    runner: source
+    entry: Beans.ENTRY.incrementIfRequested
+  app.Beans.ENTRY.read:
+    runner: source
+    entry: app.Beans.ENTRY.read
+  Beans.ENTRY.read--nested-alias:
+    runner: source
+    entry: Beans.ENTRY.read

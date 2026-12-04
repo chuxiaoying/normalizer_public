@@ -8,7 +8,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/language-entries/java-wide-text-pattern.md)。本主例选取的正式入口是 `src/Entry.java#Entry.read`。
+  本主例选取的正式入口是 `src/Entry.java#Entry.read`。
 
   [Entry.java](original/src/Entry.java)
 expected:
@@ -26,3 +26,14 @@ expected:
     - type: java.lang.IllegalArgumentException
       when: '"string" != typeof(value)'
       payload: '"Expected text"'
+entries:
+  Entry.read:
+    runner: source
+    entry: Entry.read
+    primary: true
+  WidePair.run:
+    runner: source
+    entry: WidePair.run
+  WideBox.run:
+    runner: source
+    entry: WideBox.run

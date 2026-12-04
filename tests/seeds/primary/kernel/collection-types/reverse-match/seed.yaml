@@ -15,7 +15,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/state-and-aliasing/java-lifo-release.md)。本主例选取的正式入口是 `src/TaskBatch.java#TaskBatch.complete`。
+  本主例选取的正式入口是 `src/TaskBatch.java#TaskBatch.complete`。
 
   [TaskBatch.java](original/src/TaskBatch.java)
 expected:
@@ -39,3 +39,8 @@ expected:
   throws:
     - type: java.lang.IllegalArgumentException
       when: LENGTH(closed) > LENGTH(opened) OR 0 < COALESCE(SUM(SELECT 1 FROM indices(LEAST(LENGTH(closed), LENGTH(opened))) AS i WHERE closed[i].id != opened[LENGTH(opened) - 1 - i].id), 0)
+entries:
+  TaskBatch.complete:
+    runner: source
+    entry: TaskBatch.complete
+    primary: true

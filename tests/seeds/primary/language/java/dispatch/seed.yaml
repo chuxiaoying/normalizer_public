@@ -14,7 +14,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/objects-and-types/java-polymorphic-dispatch.md)。本主例选取的正式入口是 `src/Billing.java#Billing.charge`。
+  本主例选取的正式入口是 `src/Billing.java#Billing.charge`。
 
   [Billing.java](original/src/Billing.java)
 reject:
@@ -25,3 +25,56 @@ reject:
     - Fee.apply
     - unsupported
   kind: ABORT
+entries:
+  Billing.charge:
+    runner: source
+    entry: Billing.charge
+    primary: true
+  BadIface.MainB.run:
+    runner: source
+    entry: BadIface.MainB.run
+  NativeImpl.Main.run:
+    runner: source
+    entry: NativeImpl.Main.run
+  Diamond.Main.run:
+    runner: source
+    entry: Diamond.Main.run
+  Cyclic.Main.run:
+    runner: source
+    entry: Cyclic.Main.run
+  Conflict.Main.run:
+    runner: source
+    entry: Conflict.Main.run
+  ArityDemo.INSTANCE.run:
+    runner: source
+    entry: ArityDemo.INSTANCE.run
+  AnnotatedDemo.run:
+    runner: source
+    entry: AnnotatedDemo.run
+  GenAnnotated.run:
+    runner: source
+    entry: GenAnnotated.run
+  ProductDemo.run:
+    runner: source
+    entry: ProductDemo.run
+  Demo.INSTANCE.run:
+    runner: source
+    entry: Demo.INSTANCE.run
+  Demo.run:
+    runner: source
+    entry: Demo.run
+  ObjectDemo.run:
+    runner: source
+    entry: ObjectDemo.run
+  EmptyIface.MainE.run:
+    runner: source
+    entry: EmptyIface.MainE.run
+  AnnPort.MainA.run:
+    runner: source
+    entry: AnnPort.MainA.run
+  Service.INSTANCE.run:
+    runner: source
+    entry: Service.INSTANCE.run
+  Billing.chargeClosed:
+    runner: source
+    entry: Billing.chargeClosed

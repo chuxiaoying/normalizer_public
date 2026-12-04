@@ -25,3 +25,17 @@ expected:
         position: 2
         type: bool
   R: address AND balance AND consent
+entries:
+  CanonicalChecks.approved:
+    runner: source
+    entry: CanonicalChecks.approved
+    primary: true
+  CanonicalChecks.tier:
+    runner: source
+    entry: CanonicalChecks.tier
+  CanonicalChecks.priority:
+    runner: source
+    entry: CanonicalChecks.priority
+  CanonicalChecks.remainder:
+    runner: source
+    entry: CanonicalChecks.remainder

@@ -7,7 +7,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/state-and-aliasing/java-cycle-observable.md)。本主例选取的正式入口是 `src/CycleState.java#Beans.ENTRY.read`。
+  本主例选取的正式入口是 `src/CycleState.java#Beans.ENTRY.read`。
 
   [CycleState.java](original/src/CycleState.java)
 expected:
@@ -30,3 +30,14 @@ expected:
         next: Node
         value: number
   R: root.next.value
+entries:
+  Beans.ENTRY.read:
+    runner: source
+    entry: Beans.ENTRY.read
+    primary: true
+  LocalCycle.readSelf:
+    runner: source
+    entry: LocalCycle.readSelf
+  LocalCycle.exportSelf:
+    runner: source
+    entry: LocalCycle.exportSelf

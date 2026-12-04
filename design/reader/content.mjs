@@ -65,8 +65,6 @@ async function browseFiles(root, folder) {
 
 function group(path) {
   if (path.startsWith(seedDirectory + '/primary/')) return '种子主用例';
-  if (path.startsWith(seedDirectory + '/topics/')) return '基础主题';
-  if (path.startsWith(seedDirectory + '/compositions/')) return '联合主题';
   if (path.startsWith(seedDirectory + '/')) return '种子清单';
   if (path.startsWith('design/')) return '设计导览';
   return '参考资料';
@@ -223,14 +221,7 @@ export async function loadContent(repoRoot) {
       '<h1>' + escape(doc.title) + '</h1>' + codeBlock(doc.content, codeLanguages[extname(path)] ?? 'yaml');
     return { path, group: group(path), title: aliases.get(path) || doc.title.replace(/^Hello World[：:]\s*/i, ''), headings: doc.headings, html };
   });
-  const seedFile = name => YAML.parse(pages.get(seedDirectory + '/' + name + '.yaml').content);
-  if (seedTests) {
-    const catalog = {
-      origins: seedFile('seed-origins'), manifest: seedFile('seed-manifest'),
-      plan: seedFile('seed-plan'), syntax: seedFile('java-syntax-coverage'),
-    };
-    return { ...attachTestPages(documents, seedTests, tree, codeBlock, catalog), practiceSections };
-  }
+  if (seedTests) return { ...attachTestPages(documents, seedTests, tree, codeBlock), practiceSections };
 
   const notice = '<p class="seed-test-jump" role="status">关联测试暂不可用。' + escape(catalogError) + '</p>';
   for (const page of documents.filter(page => page.path.startsWith(seedDirectory + '/'))) {

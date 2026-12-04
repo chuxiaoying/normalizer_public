@@ -47,7 +47,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../../topics/loops-and-termination/java-loop-early-exit.md)。本主例选取的正式入口是 `src/ArrearsService.java#ArrearsService.INSTANCE.firstPayableAmount`。
+  本主例选取的正式入口是 `src/ArrearsService.java#ArrearsService.INSTANCE.firstPayableAmount`。
 
   [ArrearsService.java](original/src/ArrearsService.java)
 expected:
@@ -86,3 +86,29 @@ expected:
       ),
       0
     )
+entries:
+  FirstValue.firstOrZero:
+    runner: source
+    entry: FirstValue.firstOrZero
+  FirstValue.firstRequired:
+    runner: source
+    entry: FirstValue.firstRequired
+  First.first:
+    runner: source
+    entry: First.first
+  ArrearsService.INSTANCE.firstPayableAmount:
+    runner: source
+    entry: ArrearsService.INSTANCE.firstPayableAmount
+    primary: true
+  DueDateService.firstDueDate:
+    runner: source
+    entry: DueDateService.firstDueDate
+  PrefixSelection.firstAbove:
+    runner: source
+    entry: PrefixSelection.firstAbove
+  NullProj.run:
+    runner: source
+    entry: NullProj.run
+  IntProj3.run:
+    runner: source
+    entry: IntProj3.run

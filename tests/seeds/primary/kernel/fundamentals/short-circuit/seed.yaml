@@ -18,7 +18,7 @@ input: |
   class Probe { native int read(int value); }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/control-flow/java-short-circuit.md)。本主例选取的正式入口是 `src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed`。
+  本主例选取的正式入口是 `src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed`。
 
   [GuardWithProbe.java](original/src/GuardWithProbe.java)
 expected:
@@ -43,3 +43,14 @@ expected:
         result: $e_0
         when: active
   R: CASE WHEN active THEN $e_0 > 0 ELSE false END
+entries:
+  Guard.allowed:
+    runner: source
+    entry: Guard.allowed
+  GuardWithProbe.INSTANCE.allowed:
+    runner: source
+    entry: GuardWithProbe.INSTANCE.allowed
+    primary: true
+  Nest.INSTANCE.run:
+    runner: source
+    entry: Nest.INSTANCE.run

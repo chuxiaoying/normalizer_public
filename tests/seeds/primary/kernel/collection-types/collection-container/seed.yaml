@@ -17,3 +17,14 @@ expected:
   P:
     parameters: {}
   R: "27"
+entries:
+  CanonicalArray.digits:
+    runner: source
+    entry: CanonicalArray.digits
+    primary: true
+  CanonicalArray.sized:
+    runner: source
+    entry: CanonicalArray.sized
+  CanonicalArray.guarded:
+    runner: source
+    entry: CanonicalArray.guarded

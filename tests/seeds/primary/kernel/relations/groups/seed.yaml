@@ -19,7 +19,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/relational-data/java-group-aggregate.md)。本主例选取的正式入口是 `src/GroupService.java#GroupService.statusGroupCount`。
+  本主例选取的正式入口是 `src/GroupService.java#GroupService.statusGroupCount`。
 
   [GroupService.java](original/src/GroupService.java)
 expected:
@@ -48,3 +48,8 @@ expected:
       ),
       0
     )
+entries:
+  GroupService.statusGroupCount:
+    runner: source
+    entry: GroupService.statusGroupCount
+    primary: true

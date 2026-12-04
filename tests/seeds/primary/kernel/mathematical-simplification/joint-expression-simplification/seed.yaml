@@ -39,3 +39,14 @@ expected:
       WHEN x == 6 AND y == 4 THEN base
       ELSE 0
     END
+entries:
+  Adjustment.adjust:
+    runner: source
+    entry: Adjustment.adjust
+    primary: true
+  Constant.normalize:
+    runner: source
+    entry: Constant.normalize
+  Eligibility.eligible:
+    runner: source
+    entry: Eligibility.eligible

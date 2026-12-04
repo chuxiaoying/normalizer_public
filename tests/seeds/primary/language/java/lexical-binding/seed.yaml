@@ -15,7 +15,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/basic-contracts/java-lexical-declaration-scope.md)。本主例选取的正式入口是 `src/LexicalScope.java#LexicalScope.INSTANCE.read`。
+  本主例选取的正式入口是 `src/LexicalScope.java#LexicalScope.INSTANCE.read`。
 
   [LexicalScope.java](original/src/LexicalScope.java)
 expected:
@@ -32,3 +32,8 @@ expected:
         position: 1
         type: number
   R: CASE WHEN choose THEN input + 1 ELSE input + 2 END
+entries:
+  LexicalScope.INSTANCE.read:
+    runner: source
+    entry: LexicalScope.INSTANCE.read
+    primary: true

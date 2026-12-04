@@ -23,7 +23,7 @@ input: |
   class RiskUnavailable extends RuntimeException {}
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/external-boundaries/java-external-scalar.md)。本主例选取的正式入口是 `src/RiskService.java#Beans.ENTRY.riskScore`。
+  本主例选取的正式入口是 `src/RiskService.java#Beans.ENTRY.riskScore`。
 
   [RiskService.java](original/src/RiskService.java)
 expected:
@@ -48,3 +48,14 @@ expected:
       WHEN completion.is_return($e_0) THEN $e_0
       ELSE 0
     END
+entries:
+  Beans.ENTRY.read:
+    runner: source
+    entry: Beans.ENTRY.read
+  Beans.ENTRY.riskScore:
+    runner: source
+    entry: Beans.ENTRY.riskScore
+    primary: true
+  Beans.ENTRY.quote:
+    runner: source
+    entry: Beans.ENTRY.quote

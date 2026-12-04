@@ -9,7 +9,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/basic-contracts/java-assignment-conversion.md)。本主例选取的正式入口是 `src/AssignmentConversion.java#AssignmentConversion.read`。
+  本主例选取的正式入口是 `src/AssignmentConversion.java#AssignmentConversion.read`。
 
   [AssignmentConversion.java](original/src/AssignmentConversion.java)
 expected:
@@ -20,3 +20,11 @@ expected:
   P:
     parameters: {}
   R: "198"
+entries:
+  AssignmentConversion.read:
+    runner: source
+    entry: AssignmentConversion.read
+    primary: true
+  Shape.read:
+    runner: source
+    entry: Shape.read

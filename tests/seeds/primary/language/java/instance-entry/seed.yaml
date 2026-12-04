@@ -7,7 +7,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/language-entries/java-instance-entry.md)。本主例选取的正式入口是 `src/InstanceEntry.java#InstanceEntry.INSTANCE.add`。
+  本主例选取的正式入口是 `src/InstanceEntry.java#InstanceEntry.INSTANCE.add`。
 
   [InstanceEntry.java](original/src/InstanceEntry.java)
 expected:
@@ -24,3 +24,26 @@ expected:
         position: 1
         type: number
   R: fee + value
+entries:
+  InstanceEntry.INSTANCE.add:
+    runner: source
+    entry: InstanceEntry.INSTANCE.add
+    primary: true
+  Beans.SETTER.quote:
+    runner: source
+    entry: Beans.SETTER.quote
+  Service.INSTANCE.run:
+    runner: source
+    entry: Service.INSTANCE.run
+  Beans.ORDERS.quote:
+    runner: source
+    entry: Beans.ORDERS.quote
+  app.Beans.QUOTE_CONTROLLER.quote:
+    runner: source
+    entry: app.Beans.QUOTE_CONTROLLER.quote
+  steps.Beans.QUOTE_CONTROLLER.quote:
+    runner: source
+    entry: steps.Beans.QUOTE_CONTROLLER.quote
+  steps.Suite.Beans.ENTRY.quote:
+    runner: source
+    entry: steps.Suite.Beans.ENTRY.quote

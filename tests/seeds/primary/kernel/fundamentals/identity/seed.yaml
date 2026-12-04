@@ -15,7 +15,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/objects-and-types/java-structural-vs-identity.md)。本主例选取的正式入口是 `src/Identity.java#Identity.sameIdentity`。
+  本主例选取的正式入口是 `src/Identity.java#Identity.sameIdentity`。
 
   [Identity.java](original/src/Identity.java)
 expected:
@@ -36,3 +36,14 @@ expected:
         position: 1
         type: Box
   R: left == right
+entries:
+  Identity.sameValue:
+    runner: source
+    entry: Identity.sameValue
+  Identity.sameIdentity:
+    runner: source
+    entry: Identity.sameIdentity
+    primary: true
+  Identity.samePairs:
+    runner: source
+    entry: Identity.samePairs

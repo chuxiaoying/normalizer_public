@@ -12,7 +12,7 @@ input: |
   class Packet { boolean approved; String label; }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/external-boundaries/java-external-declaration-types.md)。本主例选取的正式入口是 `src/ExternalTypeDemo.java#Beans.ENTRY.label`。
+  本主例选取的正式入口是 `src/ExternalTypeDemo.java#Beans.ENTRY.label`。
 
   [ExternalTypeDemo.java](original/src/ExternalTypeDemo.java)
 expected:
@@ -38,3 +38,20 @@ expected:
         result: $e_0
         returns: Packet
   R: $e_0.label
+entries:
+  Beans.ENTRY.label:
+    runner: source
+    entry: Beans.ENTRY.label
+    primary: true
+  Service.INSTANCE.run:
+    runner: source
+    entry: Service.INSTANCE.run
+  Beans.ENTRY.doubled:
+    runner: source
+    entry: Beans.ENTRY.doubled
+  Beans.ENTRY.score:
+    runner: source
+    entry: Beans.ENTRY.score
+  Beans.ENTRY.load:
+    runner: source
+    entry: Beans.ENTRY.load

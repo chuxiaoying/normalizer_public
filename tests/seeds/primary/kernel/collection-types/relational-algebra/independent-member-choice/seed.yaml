@@ -47,3 +47,23 @@ expected:
   R: |-
     CHOOSE(values DEFAULT backup AS member0 YIELD
       CHOOSE(values DEFAULT backup AS member1 YIELD member0 + member1))
+entries:
+  Offers.sample:
+    runner: source
+    entry: Offers.sample
+  CanonicalPick.total:
+    runner: source
+    entry: CanonicalPick.total
+    primary: true
+  StatePick.INSTANCE.choose:
+    runner: source
+    entry: StatePick.INSTANCE.choose
+  ReceiptPick.INSTANCE.choose:
+    runner: source
+    entry: ReceiptPick.INSTANCE.choose
+  ChoiceDemo.run:
+    runner: source
+    entry: ChoiceDemo.run
+  MixedTemporal.settle:
+    runner: source
+    entry: MixedTemporal.settle

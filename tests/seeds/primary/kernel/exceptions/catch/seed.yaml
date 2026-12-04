@@ -14,7 +14,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/control-flow/java-exception-path.md)。本主例选取的正式入口是 `src/Guarded.java#Guarded.read`。
+  本主例选取的正式入口是 `src/Guarded.java#Guarded.read`。
 
   [Guarded.java](original/src/Guarded.java)
 expected:
@@ -32,3 +32,8 @@ expected:
       WHEN value > 0 THEN value
       ELSE 0
     END
+entries:
+  Guarded.read:
+    runner: source
+    entry: Guarded.read
+    primary: true

@@ -31,3 +31,14 @@ expected:
     - type: java.lang.RuntimeException
       when: code == 2
       payload: '"zeta"'
+entries:
+  CanonicalFailure.validate:
+    runner: source
+    entry: CanonicalFailure.validate
+    primary: true
+  GuardedCanonicalFailure.INSTANCE.validate:
+    runner: source
+    entry: GuardedCanonicalFailure.INSTANCE.validate
+  RemotePayload.INSTANCE.read:
+    runner: source
+    entry: RemotePayload.INSTANCE.read

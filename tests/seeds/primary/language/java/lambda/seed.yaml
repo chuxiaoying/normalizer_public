@@ -13,7 +13,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/objects-and-types/java-closed-lambda.md)。本主例选取的正式入口是 `src/Quote.java#Quote.run`。
+  本主例选取的正式入口是 `src/Quote.java#Quote.run`。
 
   [Quote.java](original/src/Quote.java)
 expected:
@@ -30,3 +30,8 @@ expected:
         position: 1
         type: number
   R: delta + input + 1
+entries:
+  Quote.run:
+    runner: source
+    entry: Quote.run
+    primary: true

@@ -6,7 +6,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/basic-contracts/java-invalid-declaration.md)。本主例选取的正式入口是 `src/TicketCode.java#TicketCode.read`。
+  本主例选取的正式入口是 `src/TicketCode.java#TicketCode.read`。
 
   [TicketCode.java](original/src/TicketCode.java)
 reject:
@@ -17,3 +17,32 @@ reject:
     - reserved keyword used as a Java method name
   kind: PREPROCESS_REQUIRED
   location: src/TicketCode.java
+entries:
+  TicketCode.read:
+    runner: source
+    entry: TicketCode.read
+    primary: true
+  MissingReturn.run:
+    runner: source
+    entry: MissingReturn.run
+  StaticContext.run:
+    runner: source
+    entry: StaticContext.run
+  BadRelationTarget.run:
+    runner: source
+    entry: BadRelationTarget.run
+  FieldDemo.run:
+    runner: source
+    entry: FieldDemo.run
+  BadRelationArray.run:
+    runner: source
+    entry: BadRelationArray.run
+  TicketCode.readValid:
+    runner: source
+    entry: TicketCode.readValid
+  TicketCode.Nested.readNested:
+    runner: source
+    entry: TicketCode.Nested.readNested
+  CalcDemo.INSTANCE.run:
+    runner: source
+    entry: CalcDemo.INSTANCE.run

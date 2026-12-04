@@ -33,7 +33,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/relational-data/relation-read-after-write-snapshots.md)。本主例选取的正式入口是 `src/Snapshot.java#Snapshot.delta`。
+  本主例选取的正式入口是 `src/Snapshot.java#Snapshot.delta`。
 
   [Snapshot.java](original/src/Snapshot.java)
 expected:
@@ -83,3 +83,11 @@ expected:
   throws:
     - type: DbFailure
       when: completion.is_throw($e_0, DbFailure)
+entries:
+  Snapshot.delta:
+    runner: source
+    entry: Snapshot.delta
+    primary: true
+  WriteDemo.run:
+    runner: source
+    entry: WriteDemo.run

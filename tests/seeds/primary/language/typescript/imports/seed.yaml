@@ -4,7 +4,7 @@ input: |
   export function run(value: number): number { return plusOne(value); }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/language-entries/typescript-project-import.md)。本主例选取的正式入口是 `src/main.ts#run`。
+  本主例选取的正式入口是 `src/main.ts#run`。
 
   [helper.ts](original/src/helper.ts)
 
@@ -20,3 +20,8 @@ expected:
         position: 0
         type: number
   R: value + 1
+entries:
+  main.ts--run:
+    runner: module
+    entry: main.ts#run
+    primary: true

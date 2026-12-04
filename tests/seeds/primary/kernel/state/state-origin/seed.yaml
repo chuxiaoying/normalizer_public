@@ -13,7 +13,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/basic-contracts/java-name-collision.md)。本主例选取的正式入口是 `src/QuotaService.java#QuotaService.INSTANCE.difference`。
+  本主例选取的正式入口是 `src/QuotaService.java#QuotaService.INSTANCE.difference`。
 
   [QuotaService.java](original/src/QuotaService.java)
 expected:
@@ -40,3 +40,11 @@ expected:
       fields:
         units: number
   R: adjustment + (P.quota.units - E.quota.units)
+entries:
+  QuotaService.INSTANCE.difference:
+    runner: source
+    entry: QuotaService.INSTANCE.difference
+    primary: true
+  Beans.ENTRY.run:
+    runner: source
+    entry: Beans.ENTRY.run

@@ -46,36 +46,13 @@ function inlineCase(file, label) {
     escape(label) + '</summary></details>';
 }
 
-export function attachTestPages(pages, seedTests, tree, codeBlock, catalog) {
+export function attachTestPages(pages, seedTests, tree, codeBlock) {
   const byPath = new Map(pages.map(page => [page.path, page]));
   const aliases = {};
   const expansionGroups = [];
   const seedNodes = [];
   const indexHeadings = [];
   let total = 0;
-
-  const plan = new Map();
-  for (const topic of Object.values({...catalog?.plan.topics, ...catalog?.plan.compositions})) {
-    for (const record of topic.seeds) plan.set(record.id, record);
-  }
-  const syntax = Object.entries(catalog?.syntax.families ?? {}).flatMap(([family, data]) =>
-    Object.entries(data.leaves).map(([leaf, record]) => ({family, leaf, ...record})));
-
-  function sources(seedId, folder) {
-    return Object.entries(catalog.origins.origins).filter(([, record]) => record.seed === seedId)
-      .map(([id, record]) => {
-        const path = seedDirectory + '/' + record.source;
-        const label = {primary:'主用例来源', merged:'并入主用例', derived:'归入扩散用例'}[record.status] || record.status;
-        const source = byPath.has(path) ? link(path, record.source) : escape(record.source);
-        const trace = {来源基线:catalog.origins.baseline, 主题:catalog.manifest.seeds[id], 分母登记:plan.get(id)};
-        const evidence = syntax.filter(item => item.seed === id);
-        if (evidence.length) trace.Java语法证据 = evidence;
-        return '<details class="entry-index"><summary>' + escape(label + ' · ' + id) + '</summary><p>' +
-          source + (record.case ? ' · ' + link(folder + '/' + record.case, '对应扩散用例') : '') +
-          '</p>' + (record.reason || record.contribution ? '<p>' + escape(record.reason || record.contribution) + '</p>' : '') +
-          codeBlock(YAML.stringify(trace), 'yaml') + '</details>';
-      }).join('');
-  }
 
   function renderNodes(nodes, directory, parents = [], parentId = null) {
     let firstPath;
@@ -104,7 +81,7 @@ export function attachTestPages(pages, seedTests, tree, codeBlock, catalog) {
       const groups = [];
       let expanded = 0;
       for (const registration of metadata.entries) {
-        const {entry, legacyDirectory, tests} = registration;
+        const {entry, tests} = registration;
         const list = [];
         const cases = [];
         for (const test of tests) {
@@ -113,9 +90,7 @@ export function attachTestPages(pages, seedTests, tree, codeBlock, catalog) {
           const page = detail(seed, id, test, primary, registration, input, codeBlock);
           pages.push(page);
           // Published entry bookmarks identified a variant with #case-<name>.
-          aliases[legacyDirectory + '/original/case.yaml#case-' + test.name] = test.file;
           aliases[tests[0].file + '#case-' + test.name] = test.file;
-          aliases[legacyDirectory + '/' + test.name + '/case.yaml'] = test.file;
           if (primary) {
             for (const source of Object.keys(test.input)) {
               const route = (test.directory + '/' + source).split('/').map(encodeURIComponent).join('/');
@@ -143,9 +118,9 @@ export function attachTestPages(pages, seedTests, tree, codeBlock, catalog) {
       seed.html = seed.html.replaceAll('href="#/' + treePath + '"', 'href="#/' + seed.path + '#seed-rules"');
       seed.html = seed.html.replace('</h1>', () => '</h1>' + caption).replace('<h2 ', () => rules + '<h2 ');
       seed.html += '<h2 id="seed-tests">扩散用例（' + expanded + '）</h2>' + (inlineGroups.join('') || '<p>暂无扩散用例</p>') +
-        '<p>' + link(expansionPath, '全部种子的扩散用例索引', id) + '</p><h2 id="seed-origins">来源与登记</h2>' + sources(node.seed, folder);
+        '<p>' + link(expansionPath, '全部种子的扩散用例索引', id) + '</p>';
       seed.headings.unshift({id:'seed-rules', text:'扩散规则', level:2});
-      seed.headings.push({id:'seed-tests',text:'扩散用例（' + expanded + '）',level:2}, {id:'seed-origins',text:'来源与登记',level:2});
+      seed.headings.push({id:'seed-tests',text:'扩散用例（' + expanded + '）',level:2});
       indexHeadings.push({id,text:node.title,level:2});
       expansionGroups.push('<details class="seed-index-group"><summary id="' + escape(id) + '">' + escape(trail) +
         ' <small>' + expanded + ' 例</small></summary><nav class="seed-links">' +
@@ -159,7 +134,5 @@ export function attachTestPages(pages, seedTests, tree, codeBlock, catalog) {
   if (!seedTests) return {pages, aliases, seedNodes};
   pages.push({path:expansionPath,title:'扩散用例索引',group:'种子导航',headings:indexHeadings,
     html:'<h1>扩散用例索引</h1><p class="tree-scope">' + total + ' 个用例，按所属种子和运行入口排列。</p>' + expansionGroups.join('')});
-  const registry = byPath.get(seedDirectory + '/seeds.yaml');
-  registry.html = registry.html.replace('</h1>', () => '</h1><nav class="seed-links">' + link(treePath,'种子树') + link(expansionPath,'扩散用例索引') + '</nav>');
   return {pages, aliases, seedNodes};
 }

@@ -43,3 +43,14 @@ expected:
       WHEN limit > base + value + 1 THEN base + value + 1
       ELSE limit
     END
+entries:
+  Pricing.calculate:
+    runner: source
+    entry: Pricing.calculate
+    primary: true
+  Forward.INSTANCE.run:
+    runner: source
+    entry: Forward.INSTANCE.run
+  Deep.f130:
+    runner: source
+    entry: Deep.f130

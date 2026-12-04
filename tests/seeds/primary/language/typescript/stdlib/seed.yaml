@@ -7,7 +7,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/language-entries/typescript-standard-binding.md)。本主例选取的正式入口是 `src/labels.ts#normalized`。
+  本主例选取的正式入口是 `src/labels.ts#normalized`。
 
   [labels.ts](original/src/labels.ts)
 expected:
@@ -24,3 +24,8 @@ expected:
         position: 1
         type: text
   R: N.defaultIfBlank(N.trim(raw), fallback)
+entries:
+  labels.ts--normalized:
+    runner: module
+    entry: labels.ts#normalized
+    primary: true

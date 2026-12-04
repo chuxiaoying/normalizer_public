@@ -14,7 +14,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/external-boundaries/frontend-deferred-listener.md)。本主例选取的正式入口是 `src/handler.ts#handle`。
+  本主例选取的正式入口是 `src/handler.ts#handle`。
 
   [handler.ts](original/src/handler.ts)
 expected:
@@ -40,3 +40,11 @@ expected:
         result: $e_1
         when: deliver
   R: void
+entries:
+  Dispatch.ts--dispatch:
+    runner: module
+    entry: Dispatch.ts#dispatch
+  handler.ts--handle:
+    runner: module
+    entry: handler.ts#handle
+    primary: true

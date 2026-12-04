@@ -30,7 +30,7 @@ input: |
   class RetryableScoreError extends RuntimeException {}
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/loops-and-termination/java-loop-bounded-retry.md)。本主例选取的正式入口是 `src/ScoreService.java#ScoreService.INSTANCE.fetchScore`。
+  本主例选取的正式入口是 `src/ScoreService.java#ScoreService.INSTANCE.fetchScore`。
 
   [ScoreService.java](original/src/ScoreService.java)
 expected:
@@ -79,3 +79,11 @@ expected:
       WHEN availableCredits > 0 THEN availableCredits
       ELSE 0
     END
+entries:
+  ScoreService.INSTANCE.fetchScore:
+    runner: source
+    entry: ScoreService.INSTANCE.fetchScore
+    primary: true
+  QuoteRetry.INSTANCE.quote:
+    runner: source
+    entry: QuoteRetry.INSTANCE.quote

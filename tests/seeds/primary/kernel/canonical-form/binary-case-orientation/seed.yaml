@@ -24,3 +24,17 @@ expected:
       WHEN count > 0 THEN count
       ELSE 0
     END
+entries:
+  CanonicalCount.clamp:
+    runner: source
+    entry: CanonicalCount.clamp
+    primary: true
+  CanonicalCount.present:
+    runner: source
+    entry: CanonicalCount.present
+  GuardedResult.pure:
+    runner: source
+    entry: GuardedResult.pure
+  GuardedResult.INSTANCE.state:
+    runner: source
+    entry: GuardedResult.INSTANCE.state

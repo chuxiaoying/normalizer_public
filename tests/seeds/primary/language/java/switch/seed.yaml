@@ -14,7 +14,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/control-flow/java-switch-branch.md)。本主例选取的正式入口是 `src/SwitchMode.java#SwitchMode.classify`。
+  本主例选取的正式入口是 `src/SwitchMode.java#SwitchMode.classify`。
 
   [SwitchMode.java](original/src/SwitchMode.java)
 expected:
@@ -33,3 +33,11 @@ expected:
       WHEN code == 2 THEN 20
       ELSE 0
     END
+entries:
+  SwitchMode.classify:
+    runner: source
+    entry: SwitchMode.classify
+    primary: true
+  Stage.read:
+    runner: source
+    entry: Stage.read

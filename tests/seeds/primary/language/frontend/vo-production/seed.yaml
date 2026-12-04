@@ -19,7 +19,7 @@ input: |
   </script>
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/language-entries/frontend-vo-production-vue.md)。本主例选取的正式入口是 `src/OrderPage.ts#addOne`。
+  本主例选取的正式入口是 `src/OrderPage.ts#addOne`。
 
   [OrderPage.ts](original/src/OrderPage.ts)
 expected:
@@ -44,3 +44,35 @@ expected:
         target: draft.ready
         value: true
   R: void
+entries:
+  QuotePanel.ts--refreshQuote:
+    runner: module
+    entry: QuotePanel.ts#refreshQuote
+  Click.ts--onClick:
+    runner: module
+    entry: Click.ts#onClick
+  OrderView.ts--onUnitsChanged:
+    runner: module
+    entry: OrderView.ts#onUnitsChanged
+  OrderPage.ts--addOne:
+    runner: module
+    entry: OrderPage.ts#addOne
+  frontend-vo-production--onLoad:
+    runner: frontend-vo-production
+    entry: onLoad
+  frontend-vo-production--addOne:
+    runner: frontend-vo-production
+    entry: addOne
+    primary: true
+  frontend-vo-production--replaceNotice:
+    runner: frontend-vo-production
+    entry: replaceNotice
+  frontend-vo-production--toggleDetails:
+    runner: frontend-vo-production
+    entry: toggleDetails
+  frontend-vo-production--openSettings:
+    runner: frontend-vo-production
+    entry: openSettings
+  frontend-vo-production--onEditorKey:
+    runner: frontend-vo-production
+    entry: onEditorKey

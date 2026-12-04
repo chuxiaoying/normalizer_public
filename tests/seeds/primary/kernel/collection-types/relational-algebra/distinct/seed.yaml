@@ -14,7 +14,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../../topics/relational-data/sql-projected-distinct.md)。本主例选取的正式入口是 `src/BillReport.java#BillReport.countAccounts`。
+  本主例选取的正式入口是 `src/BillReport.java#BillReport.countAccounts`。
 
   [BillReport.java](original/src/BillReport.java)
 expected:
@@ -41,3 +41,14 @@ expected:
       UNION
       SELECT account_id FROM posted_bill
     ) AS accounts
+entries:
+  DistinctValues.distinctCount:
+    runner: source
+    entry: DistinctValues.distinctCount
+  BillReport.countAccounts:
+    runner: source
+    entry: BillReport.countAccounts
+    primary: true
+  DistinctMemo.count:
+    runner: source
+    entry: DistinctMemo.count

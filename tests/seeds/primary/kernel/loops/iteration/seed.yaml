@@ -9,7 +9,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/loops-and-termination/java-constant-bound.md)。本主例选取的正式入口是 `src/SmallLoop.java#SmallLoop.total`。
+  本主例选取的正式入口是 `src/SmallLoop.java#SmallLoop.total`。
 
   [SmallLoop.java](original/src/SmallLoop.java)
 expected:
@@ -20,3 +20,23 @@ expected:
   P:
     parameters: {}
   R: "3"
+entries:
+  BreakContinue.sum:
+    runner: source
+    entry: BreakContinue.sum
+  SmallLoop.total:
+    runner: source
+    entry: SmallLoop.total
+    primary: true
+  ZeroTrip.run:
+    runner: source
+    entry: ZeroTrip.run
+  Demo.run:
+    runner: source
+    entry: Demo.run
+  NestedLoop.count:
+    runner: source
+    entry: NestedLoop.count
+  PostTest.run:
+    runner: source
+    entry: PostTest.run

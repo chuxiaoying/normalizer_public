@@ -25,10 +25,10 @@ export function loadJavaSyntaxCoverage(root, entries, seeds = loadSeeds(root)) {
   assert.equal(data.version, 1, index + ': unsupported version');
   assert.equal(data.java_edition, 25, index + ': review the syntax inventory before changing its Java edition');
   const fixtures = new Map();
-  for (const { seedId, language, scene, entry, cases } of entries) {
+  for (const { seedId, language, scene, entryKey, cases } of entries) {
     if (language !== 'java' || scene) continue;
     for (const fixture of cases) {
-      fixtures.set(JSON.stringify([seedId, entry, fixture.name]), fixture.reject ? 'reject' : 'pers');
+      fixtures.set(JSON.stringify([seedId, entryKey, fixture.name]), fixture.reject ? 'reject' : 'pers');
     }
   }
 

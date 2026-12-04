@@ -35,7 +35,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../../topics/collections/java-filter.md)。本主例选取的正式入口是 `src/PositiveCount.java#PositiveCount.count`。
+  本主例选取的正式入口是 `src/PositiveCount.java#PositiveCount.count`。
 
   [PositiveCount.java](original/src/PositiveCount.java)
 expected:
@@ -65,3 +65,14 @@ expected:
       ),
       0
     )
+entries:
+  PositiveCount.count:
+    runner: source
+    entry: PositiveCount.count
+    primary: true
+  VariableLoop.count:
+    runner: source
+    entry: VariableLoop.count
+  Filter.run:
+    runner: source
+    entry: Filter.run

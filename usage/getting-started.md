@@ -75,7 +75,7 @@ implementation/tools/normalizer scenario frontend-vo-consumption "$consumer" \
   --entry 'src/ArrearsPage.ts#caption'
 ```
 
-[生产预期](../tests/seeds/primary/language/frontend/vo-production/cases/frontend-vo-production-vue/frontend-vo-production--onLoad/original/case.yaml)可查看有序效果；[消费预期](../tests/seeds/primary/language/frontend/vo-consumption/cases/frontend-vo-consumption-vue/frontend-vo-consumption--caption/original/case.yaml)可查看状态读取与属性结果。自行准备前端分析模块时，先看[生产与消费的 CLI 选择](cli.md#前端-vo-场景)。
+[生产预期](../tests/seeds/primary/language/frontend/vo-production/cases/frontend-vo-production--onLoad/original/case.yaml)可查看有序效果；[消费预期](../tests/seeds/primary/language/frontend/vo-consumption/cases/frontend-vo-consumption--caption/original/case.yaml)可查看状态读取与属性结果。自行准备前端分析模块时，先看[生产与消费的 CLI 选择](cli.md#前端-vo-场景)。
 
 ## 4. 辨认失败
 

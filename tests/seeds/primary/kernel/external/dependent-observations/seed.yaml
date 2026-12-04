@@ -69,7 +69,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/relational-data/java-static-external-sql.md)。本主例选取的正式入口是 `src/ArrearsService.java#ArrearsBeans.SERVICE.calculatePayable`。
+  本主例选取的正式入口是 `src/ArrearsService.java#ArrearsBeans.SERVICE.calculatePayable`。
 
   [ArrearsService.java](original/src/ArrearsService.java)
 expected:
@@ -145,3 +145,14 @@ expected:
   throws:
     - type: ProfileFetchError
       when: completion.is_throw($e_0, ProfileFetchError)
+entries:
+  ArrearsBeans.SERVICE.calculatePayable:
+    runner: source
+    entry: ArrearsBeans.SERVICE.calculatePayable
+    primary: true
+  PayableService.recordPayable:
+    runner: source
+    entry: PayableService.recordPayable
+  WaiverService.setOpenBillWaiver:
+    runner: source
+    entry: WaiverService.setOpenBillWaiver

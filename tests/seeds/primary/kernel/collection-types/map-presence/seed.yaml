@@ -10,7 +10,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/collections/java-map-present-null.md)。本主例选取的正式入口是 `src/Caption.java#Caption.select`。
+  本主例选取的正式入口是 `src/Caption.java#Caption.select`。
 
   [Caption.java](original/src/Caption.java)
 expected:
@@ -27,3 +27,11 @@ expected:
         position: 1
         type: text
   R: CASE WHEN cleared THEN null ELSE fallback END
+entries:
+  FallbackCaption.INSTANCE.select:
+    runner: source
+    entry: FallbackCaption.INSTANCE.select
+  Caption.select:
+    runner: source
+    entry: Caption.select
+    primary: true

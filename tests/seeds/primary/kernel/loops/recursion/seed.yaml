@@ -8,7 +8,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/loops-and-termination/java-recursive.md)。本主例选取的正式入口是 `src/Recursive.java#Recursive.down`。
+  本主例选取的正式入口是 `src/Recursive.java#Recursive.down`。
 
   [Recursive.java](original/src/Recursive.java)
 reject:
@@ -17,3 +17,14 @@ reject:
     - kind=PREPROCESS_REQUIRED
     - Recursive.down
   kind: PREPROCESS_REQUIRED
+entries:
+  Recursive.down:
+    runner: source
+    entry: Recursive.down
+    primary: true
+  Recursive.finiteDown:
+    runner: source
+    entry: Recursive.finiteDown
+  Rec.count:
+    runner: source
+    entry: Rec.count

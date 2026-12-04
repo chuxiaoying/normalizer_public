@@ -15,7 +15,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/collections/typescript-tuple-slots.md)。本主例选取的正式入口是 `src/receipt.ts#traceCount`。
+  本主例选取的正式入口是 `src/receipt.ts#traceCount`。
 
   [receipt.ts](original/src/receipt.ts)
 expected:
@@ -36,3 +36,8 @@ expected:
       WHEN detailed == (detailed AND failed) THEN 0
       ELSE 2
     END
+entries:
+  receipt.ts--traceCount:
+    runner: module
+    entry: receipt.ts#traceCount
+    primary: true

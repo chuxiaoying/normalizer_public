@@ -10,7 +10,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/number-domain/java-decimal-rounding.md)。本主例选取的正式入口是 `src/DecimalPrice.java#DecimalPrice.roundPrice`。
+  本主例选取的正式入口是 `src/DecimalPrice.java#DecimalPrice.roundPrice`。
 
   [DecimalPrice.java](original/src/DecimalPrice.java)
 expected:
@@ -24,3 +24,14 @@ expected:
         position: 0
         type: number
   R: N.round(value, 2, N.HALF_UP)
+entries:
+  DecimalPrice.roundPrice:
+    runner: source
+    entry: DecimalPrice.roundPrice
+    primary: true
+  DecimalConcat.run:
+    runner: source
+    entry: DecimalConcat.run
+  Demo.run:
+    runner: source
+    entry: Demo.run

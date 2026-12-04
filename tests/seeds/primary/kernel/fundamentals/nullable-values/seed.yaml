@@ -7,7 +7,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/basic-contracts/java-nonnull-input.md)。本主例选取的正式入口是 `src/Greeting.java#Greeting.label`。
+  本主例选取的正式入口是 `src/Greeting.java#Greeting.label`。
 
   [Greeting.java](original/src/Greeting.java)
 expected:
@@ -24,3 +24,23 @@ expected:
         position: 1
         type: text
   R: name
+entries:
+  Greeting.label:
+    runner: source
+    entry: Greeting.label
+    primary: true
+  OptionalText.isMissing:
+    runner: source
+    entry: OptionalText.isMissing
+  NullableAmount.read:
+    runner: source
+    entry: NullableAmount.read
+  NullableWide.run:
+    runner: source
+    entry: NullableWide.run
+  NullableData.run:
+    runner: source
+    entry: NullableData.run
+  OptionalField.hasLabel:
+    runner: source
+    entry: OptionalField.hasLabel

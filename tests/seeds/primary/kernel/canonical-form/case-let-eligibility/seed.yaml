@@ -52,3 +52,20 @@ expected:
   R: |-
     LET $l_0 = COALESCE(SUM(SELECT value + CASE WHEN enabled THEN extra ELSE 0 END FROM values), 0)
     IN $l_0 * $l_0
+entries:
+  CaseReuse.cap:
+    runner: source
+    entry: CaseReuse.cap
+  CaseReuse.square:
+    runner: source
+    entry: CaseReuse.square
+    primary: true
+  CaseReuse.difference:
+    runner: source
+    entry: CaseReuse.difference
+  CaseParity.evaluate:
+    runner: source
+    entry: CaseParity.evaluate
+  Reduce.run:
+    runner: source
+    entry: Reduce.run

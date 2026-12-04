@@ -60,3 +60,32 @@ expected:
         position: 2
         type: number
   R: COALESCE(SUM(SELECT value + initial FROM left), 0) - COALESCE(SUM(SELECT value + initial FROM right), 0)
+entries:
+  MapValues.sumPlusOne:
+    runner: source
+    entry: MapValues.sumPlusOne
+  ReduceValues.sumFrom:
+    runner: source
+    entry: ReduceValues.sumFrom
+  ArrearsService.INSTANCE.positiveTotal:
+    runner: source
+    entry: ArrearsService.INSTANCE.positiveTotal
+  ProfileScores.total:
+    runner: source
+    entry: ProfileScores.total
+  Demo.run:
+    runner: source
+    entry: Demo.run
+  CanonicalFolds.difference:
+    runner: source
+    entry: CanonicalFolds.difference
+    primary: true
+  CanonicalFolds.INSTANCE.fromState:
+    runner: source
+    entry: CanonicalFolds.INSTANCE.fromState
+  RowArithmetic.sum:
+    runner: source
+    entry: RowArithmetic.sum
+  QuotaFold.charge:
+    runner: source
+    entry: QuotaFold.charge

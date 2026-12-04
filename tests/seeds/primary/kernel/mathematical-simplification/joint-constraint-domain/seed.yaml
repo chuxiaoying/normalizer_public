@@ -25,3 +25,17 @@ expected:
         position: 2
         type: number
   R: limit >= target AND target == value + 1
+entries:
+  System.consistent:
+    runner: source
+    entry: System.consistent
+    primary: true
+  CanonicalQuantity.band:
+    runner: source
+    entry: CanonicalQuantity.band
+  CanonicalQuantity.signGuarded:
+    runner: source
+    entry: CanonicalQuantity.signGuarded
+  Bound.safe:
+    runner: source
+    entry: Bound.safe

@@ -16,7 +16,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/relational-data/java-delete.md)。本主例选取的正式入口是 `src/CleanupService.java#CleanupService.removeClosed`。
+  本主例选取的正式入口是 `src/CleanupService.java#CleanupService.removeClosed`。
 
   [CleanupService.java](original/src/CleanupService.java)
 expected:
@@ -47,3 +47,17 @@ expected:
   throws:
     - type: DatabaseWriteError
       when: completion.is_throw($e_0, DatabaseWriteError)
+entries:
+  PayableService.close:
+    runner: source
+    entry: PayableService.close
+  PayableAudit.closeWithAudit:
+    runner: source
+    entry: PayableAudit.closeWithAudit
+  CleanupService.removeClosed:
+    runner: source
+    entry: CleanupService.removeClosed
+    primary: true
+  CleanupLog.INSTANCE.removeClosed:
+    runner: source
+    entry: CleanupLog.INSTANCE.removeClosed

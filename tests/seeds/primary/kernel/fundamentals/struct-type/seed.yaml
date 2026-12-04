@@ -28,7 +28,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/objects-and-types/java-static-object.md)。本主例选取的正式入口是 `src/Calculator.java#Calculator.summarize`。
+  本主例选取的正式入口是 `src/Calculator.java#Calculator.summarize`。
 
   [Calculator.java](original/src/Calculator.java)
 expected:
@@ -64,3 +64,29 @@ expected:
         ELSE request.fallback - (1 + request.value)
       END
     }
+entries:
+  PairFactory.make:
+    runner: source
+    entry: PairFactory.make
+  Calculator.summarize:
+    runner: source
+    entry: Calculator.summarize
+    primary: true
+  Beans.ENTRY.snapshot:
+    runner: source
+    entry: Beans.ENTRY.snapshot
+  AssembledSum.run:
+    runner: source
+    entry: AssembledSum.run
+  SelfField.run:
+    runner: source
+    entry: SelfField.run
+  steps.Entry.read:
+    runner: source
+    entry: steps.Entry.read
+  steps.Suite.Entry.read:
+    runner: source
+    entry: steps.Suite.Entry.read
+  Nested.read:
+    runner: source
+    entry: Nested.read

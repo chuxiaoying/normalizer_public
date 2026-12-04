@@ -8,7 +8,7 @@ input: |
   }
   ```
 preprocessing: |
-  [旧种子的原程序与预处理对照](../../../../topics/basic-contracts/java-grouping-signed-operand.md)。本主例选取的正式入口是 `src/SignedGrouping.java#SignedGrouping.read`。
+  本主例选取的正式入口是 `src/SignedGrouping.java#SignedGrouping.read`。
 
   [SignedGrouping.java](original/src/SignedGrouping.java)
 expected:
@@ -22,3 +22,8 @@ expected:
         position: 0
         type: number
   R: value + 1
+entries:
+  SignedGrouping.read:
+    runner: source
+    entry: SignedGrouping.read
+    primary: true

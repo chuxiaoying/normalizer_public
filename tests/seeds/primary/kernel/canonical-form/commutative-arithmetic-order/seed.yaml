@@ -22,3 +22,8 @@ expected:
         position: 1
         type: number
   R: base + value
+entries:
+  Order.total:
+    runner: source
+    entry: Order.total
+    primary: true

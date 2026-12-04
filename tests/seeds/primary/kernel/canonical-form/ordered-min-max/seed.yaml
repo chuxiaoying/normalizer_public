@@ -27,3 +27,8 @@ expected:
       WHEN quota > total THEN total
       ELSE quota
     END
+entries:
+  CanonicalQuota.smaller:
+    runner: source
+    entry: CanonicalQuota.smaller
+    primary: true
