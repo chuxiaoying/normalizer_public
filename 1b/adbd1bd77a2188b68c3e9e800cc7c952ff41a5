@@ -1,0 +1,21 @@
+design/reader/README.md
+  s_bf25257a817dfa::t_2b4fe814ad4b25 5
+design/reader/reader.js
+  s_bf25257a817dfa::t_893875115b6666 51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1badbd1bd77a2188b68c3e9e800cc7c952ff41a5",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
