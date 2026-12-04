@@ -1,0 +1,66 @@
+implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs
+  s_85b97adf1e602f::t_073ed75e0865af 14-17,54,58,60-62,66-68
+  s_85b97adf1e602f::t_ad3f62212f7ad6 59,63-64
+tests/e2e/business_examples.test.mjs
+  s_85b97adf1e602f::t_e6f7e594499af8 7,16-19,21-63
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_073ed75e0865af 1426-1432
+  s_85b97adf1e602f::t_3a2872c4ccc548 2067,2077
+implementation/tools/normalizer
+  s_85b97adf1e602f::t_888c76bb955ab1 19,132-140,172
+tests/regression/breakpoint_match.py
+  s_85b97adf1e602f::t_888c76bb955ab1 1-103
+tests/e2e/harness/regression-cases.mjs
+  s_85b97adf1e602f::t_e6f7e594499af8 2-10,12-27
+  s_85b97adf1e602f::t_073ed75e0865af 11
+  s_85b97adf1e602f::t_d3ee2a6e7ead70 1
+tests/regression/count-cases.mjs
+  s_85b97adf1e602f::t_e6f7e594499af8 1-6
+tests/regression/reds.mjs
+  s_85b97adf1e602f::t_e6f7e594499af8 1-90
+tests/regression/run.sh
+  s_85b97adf1e602f::t_888c76bb955ab1 1-105,108
+  s_85b97adf1e602f::t_bff0ca198551a4 106-107
+.githooks/pre-push
+  s_85b97adf1e602f::t_06b8678dc8bfe4 5-22,30,33-49,54
+implementation/docs/architecture-three-modules.md
+  s_85b97adf1e602f::t_43926d7973824b 29-31
+implementation/docs/cli-diagnostics.md
+  s_85b97adf1e602f::t_6000445f97cf6d 49
+implementation/docs/repository-hygiene.md
+  s_85b97adf1e602f::t_a1007535dcd5d1 3,17
+implementation/docs/validation.md
+  s_85b97adf1e602f::t_ec0d1b1b464106 13,15,18,21-23,25,27,30,35,37
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_a7e38162e9b5b5 1608-1612
+tests/README.md
+  s_85b97adf1e602f::t_ec7b6e848be427 9,14,17,23
+tests/e2e/cli-diagnostics.mjs
+  s_85b97adf1e602f::t_b208973a089c26 10-23,245-246
+tests/regression/ledger.py
+  s_85b97adf1e602f::t_72029eee40373e 259-266
+tests/regression/report.py
+  s_85b97adf1e602f::t_8d2f24774893fe 1,4,11-13,34-36,43-44,47
+tests/regression/source-scan/src/main.rs
+  s_85b97adf1e602f::t_01e35439d6f891 150-152,160-162,169-177
+tests/regression/summarize.sh
+  s_85b97adf1e602f::t_d845b07294f72a 10-19
+tests/测控方法论.md
+  s_85b97adf1e602f::t_800397e7678929 1-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "66b485b3a047547713aac834617801667cddfb11",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
