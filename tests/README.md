@@ -8,7 +8,7 @@ implementation/tools/normalizer test business-examples
 
 统一 E2E 同时运行[种子树](e2e/seed-tree.yaml)中的种子用例和适用的 [CLI 诊断用例](e2e/cli-diagnostics.mjs)。统一准入要求仓库没有单测、适用 E2E 全部通过、E2E 覆盖无盲点，以及 Rust 格式通过。覆盖口径见[测控方法论](测控方法论.md)，脚本配置和推送门禁见[验证入口](../implementation/docs/validation.md)。
 
-[`tools/` 下的 `run.sh`](tools/run.sh)承接上述命令，执行预检、分片调用 [E2E 测试入口](tools/business_examples.test.mjs)、采集覆盖，并将红例和盲点账本写到仓库外。推送主干时，[pre-push 钩子](../.githooks/pre-push)在待推提交的独立检出中调用同一个命令。
+[`tools/` 下的 `run.sh`](tools/run.sh)承接上述命令，执行预检、分片调用 [E2E 测试入口](tools/business_examples.test.mjs)、采集覆盖，并将红例和盲点账本写到仓库外。[启用本地门禁](../implementation/docs/validation.md#本地推送门禁)后，推送主干时，[pre-push 钩子](../.githooks/pre-push)在待推提交的独立检出中调用同一个命令。
 
 ## 定向复现
 

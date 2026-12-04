@@ -36,7 +36,7 @@ function codeBlock(code, lang) {
 }
 md.renderer.rules.fence = (tokens, i) => codeBlock(tokens[i].content, tokens[i].info.trim().split(/\s+/)[0]);
 
-// Color only the explicitly annotated before/after columns, in live and exported pages.
+// Color only the explicitly annotated before/after columns, in the exported reader.
 md.core.ruler.after('inline', 'rewrite_columns', ({ tokens }) => {
   const styles = new Map([['🟠 原式', 'rewrite-before'], ['🟢 改写后', 'rewrite-after']]);
   let columns, index;
@@ -126,17 +126,16 @@ function seedTokens(content, node, primary, expansionConfig) {
   ];
 }
 
-async function readDocument(root, path, seedNode) {
+async function readDocument(root, path, seedNode, primary) {
   const content = await readFile(join(root, path), 'utf8');
-  const from = seedNode ? posix.join(posix.dirname(path), 'original/case.yaml') : path;
-  const primary = seedNode ? YAML.parse(await readFile(join(root, from), 'utf8')) : null;
+  const from = primary?.file ?? path;
   const expansionConfig = seedNode && path.startsWith(seedDirectory + '/language/java/')
     ? posix.relative(posix.dirname(from), seedDirectory + '/language/java/expand.yaml') : '';
   const markdown = seedNode || extname(path).toLowerCase() === '.md';
   const tokens = seedNode ? seedTokens(content, seedNode, primary, expansionConfig) : markdown ? md.parse(content, {}) : [];
   const headings = [];
   const used = new Set();
-  let title = path.endsWith('/seeds.yaml') ? '种子清单' : basename(path);
+  let title = basename(path);
   let hasTitle = false;
   for (let i = 0; i < tokens.length; i++) {
     if (tokens[i].type !== 'heading_open') continue;
@@ -158,35 +157,28 @@ async function readDocument(root, path, seedNode) {
 
 export async function loadContent(repoRoot) {
   const root = await realpath(resolve(repoRoot));
-  let tree;
-  try {
-    tree = YAML.parse(await readFile(join(root, seedTreePath), 'utf8'));
-  } catch { /* A draft tree may be incomplete. */ }
-  const seedNodes = new Map();
-  function registerSeeds(nodes, folder) {
-    for (const [id, node] of Object.entries(nodes)) {
-      const directory = folder + '/' + id;
-      if (node.children) registerSeeds(node.children, directory);
-      else seedNodes.set(directory + '/seed.yaml', node);
+  const tree = YAML.parse(await readFile(join(root, seedTreePath), 'utf8'));
+  const seedTests = loadSeedTests(root);
+  const seedNodes = [];
+  function registerNodes(nodes, parentId = null) {
+    for (const [name, node] of Object.entries(nodes)) {
+      const id = parentId ? parentId + '/' + name : name;
+      const path = seedDirectory + '/' + id + '/seed.yaml';
+      seedNodes.push({id, parentId, title:node.title, scope:node.scope, path:seedTests.has(path) ? path : undefined});
+      if (node.children) registerNodes(node.children, id);
     }
   }
-  registerSeeds(tree?.nodes ?? {}, seedDirectory);
-  const browse = [...await browseFiles(root, 'design'), ...await browseFiles(root, seedDirectory), seedTreePath];
+  registerNodes(tree.nodes);
+  const seedPages = new Map(seedNodes.filter(node => node.path).map(node => [node.path, node]));
+  const browse = [...await browseFiles(root, 'design'), ...await browseFiles(root, seedDirectory)];
   for (const section of practiceSections) browse.push(...section.entries.map(entry => entry.path));
   const browsePaths = new Set(browse);
-  let seedTests;
-  let catalogError;
-  try {
-    seedTests = loadSeedTests(root);
-  } catch (error) {
-    // Design drafts stay readable while the test catalog is being edited.
-    catalogError = String(error.message).split('\n', 1)[0];
-  }
-  const entryPageFiles = new Set(Array.from(seedTests?.values() ?? []).flatMap(seed => [...seed.values()].flatMap(entry => entry.tests.map(test => test.file))));
+  const entryPageFiles = new Set([...seedTests.values()].flatMap(seed => [seed.primary, ...seed.variants].map(test => test.file)));
   const pages = new Map();
-  const aliases = new Map();
+  const displayTitles = new Map();
   const pending = new Set(browse);
   for (const path of pending) {
+    if (path === seedTreePath) continue;
     if (!browsePaths.has(path)) {
       const file = join(root, path);
       const physical = await realpath(file).catch(error => {
@@ -195,7 +187,7 @@ export async function loadContent(repoRoot) {
       });
       if (!physical || relative(root, physical) !== path || !(await stat(physical)).isFile()) continue;
     }
-    const doc = await readDocument(root, path, seedNodes.get(path));
+    const doc = await readDocument(root, path, seedPages.get(path), seedTests.get(path)?.primary);
     pages.set(path, doc);
     for (const token of doc.tokens) {
       const children = token.children ?? [];
@@ -206,32 +198,31 @@ export async function loadContent(repoRoot) {
         if (!entryPageFiles.has(link.path) && (textDocument.test(link.path) || Object.hasOwn(codeLanguages, extname(link.path)))) {
           pending.add(link.path);
         }
-        if (path.endsWith('/README.md') && browsePaths.has(link.path) && !aliases.has(link.path)) {
+        if (path.endsWith('/README.md') && browsePaths.has(link.path) && !displayTitles.has(link.path)) {
           const end = children.findIndex((item, index) => index > i && item.type === 'link_close');
-          if (end !== -1) aliases.set(link.path, textOf(children.slice(i + 1, end)));
+          if (end !== -1) displayTitles.set(link.path, textOf(children.slice(i + 1, end)));
         }
       }
     }
   }
-  const order = [...new Set(['design/README.md', ...aliases.keys(), ...pages.keys()])];
+  const order = [...new Set(['design/README.md', ...displayTitles.keys(), ...pages.keys()])];
   const routes = new Set([...pages.keys(), ...entryPageFiles]);
-  const documents = order.filter(path => pages.has(path) && path !== seedTreePath).map(path => {
+  const firstSeed = seedNodes.find(node => node.path).path;
+  const documents = order.filter(path => pages.has(path)).map(path => {
     const doc = pages.get(path);
     for (const block of doc.tokens) {
       for (const inline of block.children ?? []) {
-        if (inline.type === 'link_open') updateLink(inline, 'href', doc.from, routes);
+        if (inline.type === 'link_open') {
+          const target = localLink(doc.from, inline.attrGet('href'));
+          if (target?.path === seedTreePath) inline.attrSet('href', '#/' + routePath(firstSeed));
+          else updateLink(inline, 'href', doc.from, routes);
+        }
         if (inline.type === 'image') updateLink(inline, 'src', doc.from, routes);
       }
     }
     const html = doc.markdown ? md.renderer.render(doc.tokens, md.options, {}) :
       '<h1>' + escape(doc.title) + '</h1>' + codeBlock(doc.content, codeLanguages[extname(path)] ?? 'yaml');
-    return { path, group: group(path), title: aliases.get(path) || doc.title.replace(/^Hello World[：:]\s*/i, ''), headings: doc.headings, html };
+    return { path, group: group(path), title: displayTitles.get(path) || doc.title.replace(/^Hello World[：:]\s*/i, ''), headings: doc.headings, html };
   });
-  if (seedTests) return { ...attachTestPages(documents, seedTests, tree, codeBlock), practiceSections };
-
-  const notice = '<p class="seed-test-jump" role="status">关联测试暂不可用。' + escape(catalogError) + '</p>';
-  for (const page of documents.filter(page => page.path.startsWith(seedDirectory + '/'))) {
-    page.html = page.html.replace('</h1>', () => '</h1>' + notice);
-  }
-  return { ...attachTestPages(documents, null, tree, codeBlock), practiceSections };
+  return { ...attachTestPages(documents, seedTests, seedNodes, codeBlock), practiceSections };
 }

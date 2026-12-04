@@ -1,8 +1,6 @@
 (() => {
   const home = 'design/README.md';
-  const tree = 'tests/e2e/seed-tree.yaml';
-  const expansions = 'tests/e2e/seed_tree/expanded-cases';
-  const { pages, seedNodes, practiceSections, aliases = {} } = JSON.parse(document.getElementById('reader-data').textContent);
+  const { pages, seedNodes, practiceSections } = JSON.parse(document.getElementById('reader-data').textContent);
   const byPath = new Map(pages.map(page => [page.path, page]));
   const chapters = pages.filter(p => p.path.startsWith('design/chapters/')).sort((a,b) => a.path.localeCompare(b.path));
   const practiceHome = practiceSections[0].entries[0].path;
@@ -37,30 +35,14 @@
     return '#/' + path.split('/').map(encodeURIComponent).join('/') + (section ? '#' + encodeURIComponent(section) : '');
   }
 
-  $('seeds-tab').href = route(aliases[tree]);
+  const seedHome = seeds[0].path;
+  $('seeds-tab').href = route(seedHome);
 
   function readLocation() {
     const hash = location.hash.slice(1);
-    if (!hash.startsWith('/')) return { path: pagePath || chapters[0]?.path || home, section: decode(hash) };
+    if (!hash.startsWith('/')) return { path:chapters[0].path, section:'' };
     const [path, section] = hash.slice(1).split('#');
-    const requested = decode(path)
-      .replace(/^tests\/seeds\/primary\//, 'tests/e2e/seed_tree/')
-      .replace(/^tests\/seeds\/seed-tree\.yaml$/, tree);
-    const current = requested.replace(/\/seed\.md$/, '/seed.yaml');
-    const key = byPath.has(current) ? current : requested;
-    const anchor = decode(section || '');
-    const aliasKey = anchor ? key + '#' + anchor : key;
-    if (Object.hasOwn(aliases, aliasKey)) return {path:aliases[aliasKey], section:''};
-    if (key === tree) {
-      const matches = anchor ? seedNodes.filter(node => node.id.split('/').at(-1) === anchor) : [];
-      const target = matches.length === 1 ? aliases[tree + '#' + matches[0].id] : undefined;
-      return {path:target || aliases[tree], section:''};
-    }
-    if ((anchor === '分析副本' || anchor === 'seed-primary') && key.startsWith('tests/e2e/seed_tree/') && key.endsWith('/seed.yaml')) {
-      return {path:key, section:'预处理结果'};
-    }
-    if (key !== requested && ['原程序', '输入原始代码'].includes(anchor)) return {path:key, section:'输入'};
-    return {path:key, section:anchor};
+    return {path:decode(path), section:decode(section || '')};
   }
 
   function decode(value) {
@@ -118,8 +100,7 @@
   buildTree(seedTree, null);
 
   function selectedNode() {
-    return byPath.get(pagePath)?.seedNode ||
-      (pagePath === expansions && readLocation().section);
+    return byPath.get(pagePath)?.seedNode;
   }
 
   function showTreeRow(row) {
@@ -405,7 +386,7 @@
       }
       document.body.classList.toggle('seed-view', view === 'seeds');
       const owner = treeRows.get(page?.seedNode)?.node;
-      const rootLink = view === 'seeds' ? link(owner?.title || '种子', route(owner?.path || aliases[tree])) :
+      const rootLink = view === 'seeds' ? link(owner?.title || '种子', route(owner?.path || seedHome)) :
         view === 'practice' ? link('松果实战', route(practiceHome)) : link('设计九章', route(home, '设计章节'));
       breadcrumb.replaceChildren(rootLink);
       const group = document.createElement('span');

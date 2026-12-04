@@ -67,8 +67,6 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 [aria-expanded] > .seed-row > .seed-caret { cursor: pointer; }
 [aria-expanded] > .seed-row > .seed-caret::before { content: ""; width: 5px; height: 5px; border: solid var(--muted); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
 [aria-expanded="true"] > .seed-row > .seed-caret::before { transform: rotate(135deg); }
-.no-results { margin: 0 6px; font-size: 13px; color: var(--muted); }
-.nav-group .case-match { margin-left: 12px; border-left-color: var(--line); font-family: var(--mono); font-size: 12px; color: var(--accent); }
 #main { min-width: 0; width: 100%; max-width: 1060px; margin-inline: auto; padding: 32px clamp(26px,3.7vw,68px) 72px; }
 #breadcrumb { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font-size: 12px; color: var(--muted); }
 #breadcrumb a { text-decoration: none; font-weight: 600; }
@@ -99,22 +97,8 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 #article th, #article td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 #article th { color: var(--ink); background: #ebeee5; font-size: 12px; font-weight: 650; border-top: 1px solid var(--line); }
 #article td a { font-weight: 550; }
-#article .seed-intent { margin: 0 0 18px; padding: 14px 18px; border: 1px solid var(--line); border-inline-start: 4px solid var(--accent); border-radius: 4px; background: #f0f4ea; }
-#article .seed-intent h2 { margin: 0 0 6px; padding: 0; border: 0; font-size: 20px; }
-#article .seed-intent > :last-child { margin-bottom: 0; }
-.seed-test-jump { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 15px; margin-block: 15px 22px; padding: 10px 14px; background: #eaf2ea; border-left: 3px solid var(--accent); font-size: 13px; }
-.seed-test-meta { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
-.seed-test-jump a:first-child { font-weight: 650; }
-.seed-test-jump a:not(:first-child), .case-links a { font-family: var(--mono); overflow-wrap: anywhere; }
-.case-links { font-size: 14px; }
-.test-backlink { font-size: 13px; }
 #article .test-path { margin-bottom: 0; }
 .test-path + .code-block { margin-top: 5px; }
-.test-expectation { margin: 16px 0 24px; border: 1px solid var(--line); border-radius: 5px; }
-.test-expectation summary { cursor: pointer; padding: 8px 13px; color: var(--accent); font-size: 14px; font-weight: 600; }
-.test-expectation[open] summary { border-bottom: 1px solid var(--line); }
-.test-expectation > .code-block { border: 0; border-radius: 0 0 5px 5px; margin: 0; }
-.test-case h2 { overflow-wrap: anywhere; }
 .code-block { border: 1px solid #d6ddd1; border-radius: 6px; overflow: hidden; margin: 16px 0 20px; }
 .code-block figcaption { display: block; padding: 4px 13px; background: #e9ede4; color: #455a55; border-bottom: 1px solid #d6ddd1; font: 600 11px/1.65 var(--mono); }
 #article pre { overflow: auto; margin: 0; background: #f3f5ed; tab-size: 4; padding: 13px 15px; color: #253541; font: 13px/1.68 var(--mono); }
@@ -166,14 +150,12 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 .shelves a[aria-current] { color: var(--accent); border-color: var(--accent); font-weight: 700; }
 .seed-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin: 14px 0 20px; font-size: 14px; }
 .seed-links a { text-underline-offset: .2em; }
-.seed-index-group > summary, .entry-index > summary { cursor: pointer; color: var(--ink); font-weight: 650; padding: 8px 2px; }
-.tree-scope, .entry-index small, .seed-index-group small { color: var(--muted); font-weight: 400; font-size: 13px; }
-.seed-index-group { border-top: 1px solid var(--line); padding: 5px 0; }
+.entry-index > summary { cursor: pointer; color: var(--ink); font-weight: 650; padding: 8px 2px; }
+.tree-scope, .entry-index small { color: var(--muted); font-weight: 400; font-size: 13px; }
 .entry-index { padding-left: 12px; border-left: 2px solid var(--line); margin: 5px 0; }
 .inline-case { margin: 6px 0; border: 1px solid var(--line); border-radius: 4px; }
 .inline-case > summary { cursor: pointer; padding: 8px 12px; font-size: 14px; overflow-wrap: anywhere; }
 .inline-case .case-body { padding: 0 14px 8px; }
-.entry-index li > p { font-size: 14px; color: var(--muted); }
 .nav-group button { cursor: pointer; font: inherit; color: var(--accent); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
 @media (max-width: 720px) {
   .edition, .masthead-divider { display: none; }
