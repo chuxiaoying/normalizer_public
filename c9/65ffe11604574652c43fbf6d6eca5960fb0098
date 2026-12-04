@@ -1,0 +1,27 @@
+design/reader/README.md
+  s_bf25257a817dfa::t_e3d0e078a14003 5
+design/reader/content.mjs
+  s_bf25257a817dfa::t_440ba9f99b6e04 122
+design/reader/test-pages.mjs
+  s_bf25257a817dfa::t_70e6cec2c9464e 53-54
+tests/e2e/README.md
+  s_bf25257a817dfa::t_e4d822f312f2c2 9
+tests/tools/harness/fixtures.mjs
+  s_bf25257a817dfa::t_808b32c1ed5a87 68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c965ffe11604574652c43fbf6d6eca5960fb0098",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
