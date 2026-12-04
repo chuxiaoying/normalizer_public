@@ -1,0 +1,89 @@
+tests/e2e/README.md
+  s_bf25257a817dfa::t_d288477726867d 10
+design/reader/test-pages.mjs
+  s_bf25257a817dfa::t_243c87e73e6191 2,33-38,42
+tests/e2e/seed_tree/kernel/external/dependent-observations/cases/acquired-credit-receipt-is-not-a-physical-invoice-column/case.yaml
+  s_bf25257a817dfa::t_51e6fff1df5615 1
+tests/e2e/seed_tree/kernel/external/dependent-observations/cases/equivalent-cap-with-swapped-arms/case.yaml
+  s_bf25257a817dfa::t_feed6120ceeba4 1
+tests/e2e/seed_tree/kernel/external/dependent-observations/cases/exclude-bills-due-today/case.yaml
+  s_bf25257a817dfa::t_9eb27a5847dfb0 1
+tests/e2e/seed_tree/kernel/external/dependent-observations/cases/ranked-invoice-uses-two-day-capacity-when-absent/case.yaml
+  s_bf25257a817dfa::t_6ae9dba5f08c5c 1
+tests/e2e/seed_tree/kernel/relations/write/cases/atomic-update-preserves-an-exact-integer-literal/case.yaml
+  s_bf25257a817dfa::t_0e3ee57b0166a9 1
+tests/e2e/seed_tree/kernel/relations/write/cases/atomic-update-without-where/case.yaml
+  s_bf25257a817dfa::t_af72ed6cb3b9a4 1
+tests/e2e/seed_tree/kernel/relations/write/cases/change-second-statement-only/case.yaml
+  s_bf25257a817dfa::t_1c57ebc8995860 1
+tests/e2e/seed_tree/kernel/relations/write/cases/delete-open-bills/case.yaml
+  s_bf25257a817dfa::t_c33b4566086fef 1
+tests/e2e/seed_tree/kernel/relations/write/cases/delete-text-literal-quotes-apostrophe-within-the-value/case.yaml
+  s_bf25257a817dfa::t_9b5c193a6980db 1
+tests/e2e/seed_tree/kernel/relations/write/cases/deleting-by-a-text-literal-does-not-remove-known-nullability/case.yaml
+  s_bf25257a817dfa::t_d5cb3df5b0d897 1
+tests/e2e/seed_tree/kernel/relations/write/cases/deletion-matches-the-closed-archived-flag/case.yaml
+  s_bf25257a817dfa::t_6ea1704b021281 1
+tests/e2e/seed_tree/kernel/relations/write/cases/equivalent-local-for-waiver/case.yaml
+  s_bf25257a817dfa::t_c09c993f2e52fd 1
+tests/e2e/seed_tree/kernel/relations/write/cases/equivalent-positive-guard/case.yaml
+  s_bf25257a817dfa::t_132255c04fd7a4 1
+tests/e2e/seed_tree/kernel/relations/write/cases/exception-type-order-does-not-move-the-sql-events/case.yaml
+  s_bf25257a817dfa::t_11f7cd128d5931 1
+tests/e2e/seed_tree/kernel/relations/write/cases/finally-performs-the-account-update-before-completion/case.yaml
+  s_bf25257a817dfa::t_ecd29caa3a3f7b 1
+tests/e2e/seed_tree/kernel/relations/write/cases/include-only-closed-bills/case.yaml
+  s_bf25257a817dfa::t_27ff948aad830b 1
+tests/e2e/seed_tree/kernel/relations/write/cases/include-zero-amount/case.yaml
+  s_bf25257a817dfa::t_1745f026b55af7 1
+tests/e2e/seed_tree/kernel/relations/write/cases/local-heap-value-passed-to-sql/case.yaml
+  s_bf25257a817dfa::t_7ae4013c039f29 1
+tests/e2e/seed_tree/kernel/relations/write/cases/omitted-write-alias-binds-the-physical-table-name/case.yaml
+  s_bf25257a817dfa::t_d45d6333161f1b 1
+tests/e2e/seed_tree/kernel/relations/write/cases/original-cleanup-log-instance-remove-closed/case.yaml
+  s_bf25257a817dfa::t_f8f41d76c9506f 1
+tests/e2e/seed_tree/kernel/relations/write/cases/original-payable-audit-close-with-audit/case.yaml
+  s_bf25257a817dfa::t_51ecd6d27a97f2 1
+tests/e2e/seed_tree/kernel/relations/write/cases/original-payable-service-close/case.yaml
+  s_bf25257a817dfa::t_4a816ff074d761 1
+tests/e2e/seed_tree/kernel/relations/write/cases/original-payable-service-record-payable/case.yaml
+  s_bf25257a817dfa::t_8e6dea9a4efbb9 1
+tests/e2e/seed_tree/kernel/relations/write/cases/original-waiver-service-set-open-bill-waiver/case.yaml
+  s_bf25257a817dfa::t_0fffc649c2976e 1
+tests/e2e/seed_tree/kernel/relations/write/cases/read-and-delete-cannot-disagree-about-the-same-account-column/case.yaml
+  s_bf25257a817dfa::t_b464af186955d0 1
+tests/e2e/seed_tree/kernel/relations/write/cases/read-and-delete-share-the-same-numeric-account-column/case.yaml
+  s_bf25257a817dfa::t_2a4175c7c1cbcf 1
+tests/e2e/seed_tree/kernel/relations/write/cases/resolve-account-before-write/case.yaml
+  s_bf25257a817dfa::t_18c38263211636 1
+tests/e2e/seed_tree/kernel/relations/write/cases/return-saved-pre-write-state/case.yaml
+  s_bf25257a817dfa::t_40dd82966032c5 1
+tests/e2e/seed_tree/kernel/relations/write/cases/shift-account-filter/case.yaml
+  s_bf25257a817dfa::t_04a8fea0571fdf 1
+tests/e2e/seed_tree/kernel/relations/write/cases/update-status/case.yaml
+  s_bf25257a817dfa::t_3ba29488f75374 1
+tests/e2e/seed_tree/kernel/relations/write/cases/write-above-fee-threshold/case.yaml
+  s_bf25257a817dfa::t_4abfd4bdf9bfc9 1
+tests/e2e/seed_tree/kernel/relations/write/seed.yaml
+  s_bf25257a817dfa::t_2d8a9c6f7bb3ab 5,7-9
+tests/tools/harness/catalog.mjs
+  s_bf25257a817dfa::t_5bc5e23fddf4dc 18
+tests/tools/harness/fixtures.mjs
+  s_bf25257a817dfa::t_dc384edef69f0e 4,40,80-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c138f2f061e3319c8ea813229df5356d5bded493",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
