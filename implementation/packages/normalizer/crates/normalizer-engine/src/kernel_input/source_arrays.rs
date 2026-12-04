@@ -236,7 +236,7 @@ impl Engine<'_> {
         if let Some(identity) = reference.as_heap_ref() {
             return arrays.get(&identity).cloned()
                 .ok_or_else(|| fail("array return reference has no acquired layout"));
-        }
+        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:236:9", None, None) }
         let (arms, fallback) = reference.as_total_case_when()
             .ok_or_else(|| fail("array return requires a reference on every normal path"))?;
         let mut selected = self.returned_array(fallback, arrays)?;
@@ -419,7 +419,7 @@ impl Engine<'_> {
                 (source_state_symbol(root), b::lit_bool(false))
             };
             return Ok(Value::Sequence { item: Ty::Integer, name, null });
-        }
+        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:409:9", None, None) }
         let (arms, fallback) = reference.as_total_case_when()
             .expect_invariant("an array field stores an acquired array or a complete selection");
         let mut value = self.borrowed_array_from_reference(fallback)?;
@@ -818,7 +818,7 @@ impl Engine<'_> {
             return Ok(if owner == component { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:899:45", None, None) } else {
                 b::not(self.source_object_null(value))
             });
-        }
+        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:815:9", None, None) }
         { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:824:9", None, None) }
         let (arms, fallback) = value.as_total_case_when()
             .ok_or_else(|| fail("reference array store needs a known value type"))?;

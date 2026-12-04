@@ -1026,7 +1026,7 @@ impl Admission<'_> {
                     .map(|method| method.return_type().clone())
                 {
                     return Some(returns);
-                }
+                } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1024:17", None, None) }
                 normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1097:17", None, None)
             }
             E::ScopedLocalValue { declaration, value } => {
@@ -1256,7 +1256,7 @@ impl Admission<'_> {
             if ({ normalizer_feedback::expect_condition(kind == Kind::Null, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1332:16"); false })
                 || ({ normalizer_feedback::expect_condition(self
                     .declared_type(value, scope)
-                    .is_some_and(|source| ({ normalizer_feedback::expect_condition(&source == target, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1335:43"); false }) || self.root_object_target(&source)), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1267:20"); true })
+                    .is_some_and(|source| ({ normalizer_feedback::expect_condition(({ normalizer_feedback::expect_condition(&source == target, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1335:43"); false }), false, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1259:43"); false }) || self.root_object_target(&source)), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1267:20"); true })
             {
                 return Ok(Kind::Bool);
             }
@@ -1504,7 +1504,7 @@ impl Admission<'_> {
                             }
                         }
                     }
-                }
+                } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1473:17", None, None) }
                 if self.declared_type(target, scope).is_some_and(|ty| {
                     super::generic_product::instantiated(self.program, &ty).is_some()
                 }) && self.declared_type(expr, scope).is_none()
@@ -3273,7 +3273,7 @@ impl Admission<'_> {
                                 });
                             if ({ normalizer_feedback::expect_condition(!valid_state, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3525:32"); false }) || ({ normalizer_feedback::expect_condition(!body.iter().all(|statement| {
                                 matches!(statement, S::Assign { target: E::Ident(name), .. }
-                                    if ({ normalizer_feedback::expect_condition(scope.contains_key(name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3286:40"); true }))
+                                    if ({ normalizer_feedback::expect_condition(({ normalizer_feedback::expect_condition(scope.contains_key(name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3286:40"); true }), true, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3276:40"); true }))
                             }), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3525:48"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3528:32", None, None) }
                         } else {
                             let valid_slot = same_slot(start, test, header.field)
@@ -3428,7 +3428,7 @@ impl Admission<'_> {
                                     blank.assigned_on_some_path = true;
                                     local.initialized_local = true;
                                 }
-                            }
+                            } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3423:29", None, None) }
                         }
                         LocalIr::LocalMapEmpty { binding } => {
                             if let Some(local) = scope.get_mut(binding) {
@@ -3445,7 +3445,7 @@ impl Admission<'_> {
                                         local.initialized_local = true;
                                     }
                                 }
-                            }
+                            } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3434:29", None, None) }
                         }
                         LocalIr::LocalMapPut { binding: source, .. }
                         | LocalIr::LocalMapGet { source, .. } => {

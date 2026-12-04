@@ -102,7 +102,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       if ((equal || different) && wide?.domain === 'unknown' && text?.domain === 'string') {
         return {condition: {kind: 'equal-text', name: wide.name, text: text.name}, negate: different};
       }
-      return;
+      return panic.unexpected("coverage blind spot: eb29e503a:tools/frontend/module-unknown-text.mjs:104:8");
     }
     const tag = ts.isTypeOfExpression(expression);
     const loose = operator === ts.SyntaxKind.EqualsEqualsToken || operator === ts.SyntaxKind.ExclamationEqualsToken;

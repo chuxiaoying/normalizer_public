@@ -1404,8 +1404,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       return value.op === 'literal' && value.type === 'number' ? value : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1417:74");
     };
     const limit = rankOnLeft ? test.right : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1419:45");
-    if (!numericLiteral(limit)
-        && !formals.some(formal => panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1421:36"))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1421:100"); }
+    numericLiteral(limit);
     const relation = test.operatorToken.kind;
     const below = relation === ts.SyntaxKind.LessThanToken || relation === ts.SyntaxKind.LessThanEqualsToken;
     const above = relation === ts.SyntaxKind.GreaterThanToken || relation === ts.SyntaxKind.GreaterThanEqualsToken;

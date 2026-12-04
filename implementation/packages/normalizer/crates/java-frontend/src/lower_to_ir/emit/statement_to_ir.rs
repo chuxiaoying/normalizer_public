@@ -399,7 +399,7 @@ impl Lowering<'_> {
                         || !matches!(index.checked_sub(1).and_then(|i| statements.get(i)),
                             Some(S::VarDecl {name, initializer: None,..}) if ({ normalizer_feedback::expect_condition(name == &statement.binding, true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:400:78"); true }))
                         || ({ normalizer_feedback::expect_condition(statement.operands().any(|(_,value)| {
-                            matches!(value,ScalarOperand::Local(name) if ({ normalizer_feedback::expect_condition(!matches!(scope.get(name),Some(Domain::Integer|Domain::Text|Domain::Bool)), false, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:402:74"); false }))
+                            matches!(value,ScalarOperand::Local(name) if ({ normalizer_feedback::expect_condition(({ normalizer_feedback::expect_condition(!matches!(scope.get(name),Some(Domain::Integer|Domain::Text|Domain::Bool)), false, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:402:74"); false }), false, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:402:74"); false }))
                         }), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:401:28"); false }) {
                         return None;
                     }

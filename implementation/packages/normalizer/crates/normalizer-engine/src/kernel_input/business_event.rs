@@ -411,10 +411,7 @@ pub(super) fn observations(
                 if let Some(guard) = condition {
                     item["when"] = json!(guard);
                 }
-                need(
-                    issued.insert(*binding_id),
-                    "duplicate environment acquisition identity",
-                )?;
+                { if !(issued.insert(*binding_id)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:414:17", "duplicate environment acquisition identity"), None, None); } };
                 ctx.bind_acquisition(
                     *binding_id,
                     label.clone(),

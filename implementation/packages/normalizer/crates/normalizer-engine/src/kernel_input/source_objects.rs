@@ -376,23 +376,14 @@ impl Engine<'_> {
             .nominal_fields(nominal)
             .ok_or_else(|| fail("record write needs a declared record layout"))?;
         for (active, reference) in self.local_object_choices(Value::Term(Ty::Ref, value), guard)? {
-            need(
-                self.source_objects.allocation_owner(&reference) == Some(nominal),
-                "record write needs a fresh object with the declared parameter field type",
-            )?;
+            { if !(self.source_objects.allocation_owner(&reference) == Some(nominal)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:379:13", "record write needs a fresh object with the declared parameter field type"), None, None); } };
             let mut snapshot = Vec::with_capacity(fields.len());
             for (name, domain) in fields {
-                need(
-                    matches!(domain.as_str(), "number" | "bool" | "text" | "text?"),
-                    "record write needs a layout of observable scalar fields",
-                )?;
+                { if !(matches!(domain.as_str(), "number" | "bool" | "text" | "text?")) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:385:17", "record write needs a layout of observable scalar fields"), None, None); } };
                 let value = self
                     .read_guarded_source_scalar(&reference, name, &active)?
                     .scalar()?;
-                need(
-                    ({ normalizer_feedback::expect_condition(domain != "text", true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:404:21"); true }) || !value.is_null(),
-                    "record write needs initialized text fields",
-                )?;
+                { if !(({ normalizer_feedback::expect_condition(domain != "text", true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:404:21"); true }) || !value.is_null()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:392:17", "record write needs initialized text fields"), None, None); } };
                 snapshot.push((name.clone(), value));
             }
             let id = reference
@@ -421,10 +412,7 @@ impl Engine<'_> {
         let mut choices = self.local_object_choices(value.clone(), path.clone())?;
         for (guard, reference) in &choices {
             let null = self.source_object_null(reference);
-            need(
-                ({ normalizer_feedback::expect_condition(!reference.is_null(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:438:17"); true }) && self.condition_under_path(null, guard).as_bool() == Some(false),
-                "record state assignment requires a non-null reference",
-            )?;
+            { if !(({ normalizer_feedback::expect_condition(!reference.is_null(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:438:17"); true }) && self.condition_under_path(null, guard).as_bool() == Some(false)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:424:13", "record state assignment requires a non-null reference"), None, None); } };
             let id = reference.as_heap_ref().unwrap_invariant();
             let (owner, origin) = self.source_objects.objects.get(&id)
                 .ok_or_else(|| fail("record state assignment needs an acquired source object"))?;
@@ -684,10 +672,7 @@ impl Engine<'_> {
             _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:722:18", None, None),
         }
         let value = self.read_source_field_on_path(reference, name, path)?;
-        need(
-            matches!(value.ty(), Ty::Integer | Ty::Bool | Ty::Text),
-            "query field requires a scalar field",
-        )?;
+        { if !(matches!(value.ty(), Ty::Integer | Ty::Bool | Ty::Text)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:687:9", "query field requires a scalar field"), None, None); } };
         Ok(value)
     }
 
@@ -800,20 +785,14 @@ impl Engine<'_> {
             .map(|_| &right)
             .or_else(|| boxed_primitive_content(&right).map(|_| &left));
         if let Some(peer) = boxed_peer {
-            need(
-                ({ normalizer_feedback::expect_condition(peer.is_null(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:842:17"); true }) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:842:35", None, None) || widened_text_content(peer).is_some(),
-                "reference comparison of boxed primitives needs an identity contract",
-            )?;
+            { if !(({ normalizer_feedback::expect_condition(peer.is_null(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:842:17"); true }) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:842:35", None, None) || widened_text_content(peer).is_some()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:803:13", "reference comparison of boxed primitives needs an identity contract"), None, None); } };
             return Ok(b::lit_bool(different));
         }
         let text_pair = widened_text_content(&left)
             .map(|text| (text, &right))
             .or_else(|| widened_text_content(&right).map(|text| (text, &left)));
         if let Some((text, nominal)) = text_pair {
-            need(
-                nominal.is_null() || self.source_objects.owns(nominal),
-                "reference comparison of widened text needs an identity contract",
-            )?;
+            { if !(nominal.is_null() || self.source_objects.owns(nominal)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:813:13", "reference comparison of widened text needs an identity contract"), None, None); } };
             let nominal_null = b::or(b::lit_bool(nominal.is_null()), self.source_object_null(nominal));
             let equal = b::and(self.widened_text_null(text), nominal_null);
             return Ok(if different { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:857:36", None, None) } else { equal });

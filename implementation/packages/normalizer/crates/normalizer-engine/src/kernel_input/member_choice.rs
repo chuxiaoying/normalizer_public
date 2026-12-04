@@ -95,10 +95,7 @@ impl Engine<'_> {
                     b::path_implies(&path, &b::not(null.clone())),
                     "member choice needs an acquired non-null source array",
                 )?;
-                need(
-                    !self.source_array_may_have_writes(name, &path),
-                    "member choice needs an acquired, unchanged entry array",
-                )?;
+                { if !(!self.source_array_may_have_writes(name, &path)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:98:17", "member choice needs an acquired, unchanged entry array"), None, None); } };
                 let source = if let Some(root) = self
                     .source_objects
                     .state_bindings
@@ -107,12 +104,9 @@ impl Engine<'_> {
                 {
                     Candidates::State(root.clone())
                 } else {
-                    need(
-                        self.selected_entry.signature.parameters.iter().any(|parameter| {
+                    { if !(self.selected_entry.signature.parameters.iter().any(|parameter| {
                             &parameter.name == name && parameter.ty == Ty::Seq(Box::new(Ty::Integer))
-                        }),
-                        "member choice needs an acquired, unchanged entry array",
-                    )?;
+                        })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:110:21", "member choice needs an acquired, unchanged entry array"), None, None); } };
                     Candidates::Input(name.clone())
                 };
                 Choice::Independent(source)
@@ -216,12 +210,9 @@ impl Engine<'_> {
         let empty_candidates = b::eq(b::lit_int(0), source_arrays::borrowed_array_length(name));
         if b::path_implies(&path, &empty_candidates) {
             let references = self.local_object_choices(fallback.clone(), path)?;
-            need(
-                references.iter().all(|(_, reference)| {
+            { if !(references.iter().all(|(_, reference)| {
                     self.source_objects.nominal_owner(reference) == Some(nominal)
-                }),
-                "choice fallback does not match the non-null declared element type",
-            )?;
+                })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:219:13", "choice fallback does not match the non-null declared element type"), None, None); } };
             env.insert(
                 binding.into(),
                 Value::Term(Ty::Record(layout.clone().into()), reference),
@@ -232,10 +223,7 @@ impl Engine<'_> {
             .source_objects
             .borrowed_parameter(&reference)
             .ok_or_else(|| fail("choice requires its acquired record fallback"))?;
-        need(
-            { normalizer_feedback::expect_condition((owner == nominal), true, "unobserved condition R386"); context.parameter_type(fallback) == Some(nominal) },
-            "choice fallback does not match the non-null declared element type",
-        )?;
+        { if !({ normalizer_feedback::expect_condition((owner == nominal), true, "unobserved condition R386"); context.parameter_type(fallback) == Some(nominal) }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:235:9", "choice fallback does not match the non-null declared element type"), None, None); } };
         let occurrence = Occurrence {
             members: Candidates::Input(name.clone()),
             empty: Fallback::RecordParameter {

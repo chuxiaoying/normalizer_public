@@ -546,7 +546,7 @@ impl Names<'_> {
                 && ({ normalizer_feedback::expect_condition(self.packages.contains_key(raw), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:553:20"); true })
                 && ({ normalizer_feedback::expect_condition(!tail.contains('.'), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:554:20"); true })
                 && ({ normalizer_feedback::expect_condition(self.class_fields.get(import).is_some_and(|fields| {
-                    ({ normalizer_feedback::expect_condition(!fields.may_inherit, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:556:21"); true }) && !fields.names.contains(tail)
+                    ({ normalizer_feedback::expect_condition(({ normalizer_feedback::expect_condition(!fields.may_inherit, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:556:21"); true }), true, "coverage blind spot: eb29e503a:packages/normalizer/crates/simulator-parser/src/source_link.rs:549:21"); true }) && !fields.names.contains(tail)
                 }), true, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/source_link.rs:548:20"); true })
             {
                 self.issue.borrow_mut().get_or_insert_with(|| {

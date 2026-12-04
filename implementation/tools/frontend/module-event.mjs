@@ -70,10 +70,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       const domain = isNullableTextType(type) ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:70:49")
         : type.flags & ts.TypeFlags.Void ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:71:44") : scalarDomain(type) ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:71:75");
       if (domain) return domain + dimensions;
-      if (!checker.isArrayType(type)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:73:39"); }
-      panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:74:7");
-      panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:75:7");
-      panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:76:7");
+      panic.unexpected("coverage blind spot: eb29e503a:tools/frontend/module-event.mjs:73:39");
     }
     panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:78:5");
   }
@@ -242,9 +239,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   function stateRecordValue(value) {
     if (value.op !== 'source.state_value') return false;
-    const [root, ...path] = panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:251:29");
-    const field = path.reduce((fields, name) => panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:252:49"), states[root].fields);
-    return panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:253:12");
+    return panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:251:29");
   }
   function localObjectValue(node, value, scope) {
     if (localObject(node, scope) || stateRecordValue(value)) return true;
@@ -315,10 +310,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       }
       if (ts.isIdentifier(root)) {
         const slot = scope.get(root.text);
-        if (slot?.recordFields && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:324:35")) {
-          const field = panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:325:25");
-          if (!field) panic.unexpected("coverage blind spot: frontend/module-event.mjs:224:23");
-          return panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:327:18");
+        if (slot?.recordFields) {
+          panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:324:35");
         }
       }
       if (ts.isIdentifier(root) && stateDeclarations.has(root.text)

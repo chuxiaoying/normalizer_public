@@ -843,7 +843,7 @@ fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::J
                 if let S::VarDecl { java_type, name, initializer: Some(value), .. } = stmt {
                     if ({ normalizer_feedback::expect_condition(!entry_binding::startup_scalar_type(java_type), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:893:24"); false })
                         || ({ normalizer_feedback::expect_condition(parameter(name), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:894:28"); false })
-                        || ({ normalizer_feedback::expect_condition(!static_types::early_construction_expr(value, &|name| ({ normalizer_feedback::expect_condition(parameter(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:895:82"); true }) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:895:101", None, None)), false, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission.rs:846:28"); false })
+                        || ({ normalizer_feedback::expect_condition(!static_types::early_construction_expr(value, &|name| ({ normalizer_feedback::expect_condition(({ normalizer_feedback::expect_condition(parameter(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:895:82"); true }), true, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission.rs:846:123"); true }) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:895:101", None, None)), false, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission.rs:846:28"); false })
                         || ({ normalizer_feedback::expect_condition(!locals.insert(name.as_str()), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:896:28"); false })
                     { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:897:21", None, None) }
                     continue;
@@ -2226,7 +2226,7 @@ pub(crate) fn validate_with_receiver(
                                 targets.push(key);
                             }
                             continue;
-                        }
+                        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission.rs:2217:25", None, None) }
                     }
                     (receiver_name, member)
                 }
@@ -2388,7 +2388,7 @@ pub(crate) fn validate_with_receiver(
                 {
                     targets.push(key);
                     continue;
-                }
+                } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission.rs:2386:17", None, None) }
             }
             if let Some(interface) = local_interface_receiver(program, m, local).or_else(|| {
                 (owner.is_interface() && !m.is_static() && local == "this").then_some(owner)
@@ -2890,7 +2890,7 @@ fn statements(
                         .position(|bound| bound == name)
                     {
                         catch_admission.rethrow_depths.insert(CallSiteBindings::site(stmt), depth);
-                    }
+                    } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission.rs:2889:21", None, None) }
                 } else if let Some((_, message)) = native_throw_source(catch_admission.program, e) {
                     if let Some(message) = message {
                         expr(message, at, calls)?;

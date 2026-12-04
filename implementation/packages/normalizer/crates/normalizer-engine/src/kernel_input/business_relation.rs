@@ -891,10 +891,7 @@ impl<'a> Engine<'a> {
             Some(Ty::Bool) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:944:31", None, None),
             _ => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:945:18", None, None) }
         };
-        need(
-            self.entry_context.has_record_array_field(name, field, domain),
-            "projected union requires a nonnull scalar projection",
-        )?;
+        { if !(self.entry_context.has_record_array_field(name, field, domain)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:894:9", "projected union requires a nonnull scalar projection"), None, None); } };
         Ok((
             r::ProjectedColumn {
                 name: name.to_owned(),
@@ -945,10 +942,7 @@ impl<'a> Engine<'a> {
                     || expression.as_sym_var().is_some_and(|input| input.primitive_type() == "text?");
                 let present = !requires_presence
                     || filters.iter().any(|filter| filter_proves_nonnull(filter, expression));
-                need(
-                    ({ normalizer_feedback::expect_condition(present, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1008:21"); true }) && !expression.is_null(),
-                    "projected union requires a nonnull scalar projection",
-                )?;
+                { if !(({ normalizer_feedback::expect_condition(present, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1008:21"); true }) && !expression.is_null()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:948:17", "projected union requires a nonnull scalar projection"), None, None); } };
                 Ok((
                     r::ProjectedColumn {
                         name: name.clone(),

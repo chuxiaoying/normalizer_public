@@ -115,7 +115,7 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
                 return candidate;
             } else { raise(Unexpected, "coverage blind spot: math/src/normalize/boolean_casewhen.rs:86:16", None, None) }
         }
-    }
+    } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:107:5", None, None) }
 
     // 展开为 OR-of-AND：每个 branch 生成一个 AND 项 (path_cond AND value)
     // 其中 path_cond = 前面 branches.cond 全部 NOT 后 AND 当前 cond（若 cond 是 true，省略当前 cond）
@@ -181,7 +181,7 @@ fn remove_repeated_guard_facts(arms: &[(Expr, Expr)], fallback: &Expr) -> Option
                         .or_else(|| crate::domains::completion::failure_domain_of_typed_return(guard))
                         .unwrap_or_else(|| b::not(guard.clone())),
                 );
-            }
+            } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:178:13", None, None) }
             (guard.clone(), reduced)
         })
         .collect();

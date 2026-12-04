@@ -797,7 +797,7 @@ impl EntryContext {
                                     { normalizer_feedback::expect_condition((from == group), true, "unobserved condition R344"); normalizer_feedback::expect_condition((group != element), true, "unobserved condition R346"); {
                                         correlated.insert((group.into(), element.into()));
                                     } }
-                                }
+                                } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:796:33", None, None) }
                             }
                         }
                     }

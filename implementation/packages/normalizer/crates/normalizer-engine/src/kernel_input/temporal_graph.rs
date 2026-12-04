@@ -443,10 +443,7 @@ pub(super) fn publish(
                 } else if let Some(n) = operand.as_lit().and_then(math::Lit::as_integer) {
                     Operand::Integer(n)
                 } else if let Some(SymVarOrigin::Parameter { name, .. }) = operand.as_sym_var() {
-                    need(
-                        domains.get(name).is_some_and(|domain| domain == "number"),
-                        "temporal parameter must be a declared number",
-                    )?;
+                    { if !(domains.get(name).is_some_and(|domain| domain == "number")) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:446:21", "temporal parameter must be a declared number"), None, None); } };
                     Operand::Parameter(
                         names
                             .get(name)
@@ -613,10 +610,7 @@ pub(super) fn validate_reads(expression: &Expr, nodes: &[Definition]) -> Result<
                 .ok_or_else(|| fail("unknown temporal reference"))?;
             return match def {
                 Definition::Choice(choice) => {
-                    need(
-                        b::path_implies(active, &choice.guard),
-                        "member choice read outside its acquisition guard",
-                    )?;
+                    { if !(b::path_implies(active, &choice.guard)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:616:21", "member choice read outside its acquisition guard"), None, None); } };
                     for value in def.operands() {
                         check(value, &choice.guard, nodes)?;
                     }

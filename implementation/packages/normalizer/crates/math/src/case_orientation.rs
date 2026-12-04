@@ -50,7 +50,7 @@ pub fn integer_extremum(left: Expr, right: Expr, minimum: bool) -> Expr {
             // Selecting in the other direction yields the shared bound.
             let nested_is_minimum = matches!(op, Le | Lt);
             return if minimum == nested_is_minimum { value } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:54:67", None, None) }.clone();
-        }
+        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/math/src/case_orientation.rs:48:9", None, None) }
     }
     let compare = if minimum { b::lt } else { b::gt };
     b::case_when(vec![(compare(left.clone(), right.clone()), left)], right)

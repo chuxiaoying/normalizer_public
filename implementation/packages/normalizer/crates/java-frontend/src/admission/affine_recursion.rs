@@ -83,7 +83,7 @@ fn point_price<'a>(body: &'a [S], formal: &str) -> Option<BasePrice<'a>> {
     if bindings.is_empty() {
         if let Some(value) = literal(result) {
             return Some(BasePrice::Literal(value));
-        }
+        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs:84:9", None, None) }
     }
     let mut available = vec![formal];
     for binding in bindings {

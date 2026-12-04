@@ -68,13 +68,13 @@ fn reduce_same_partition(
     if guard != right_guard
         || ({ normalizer_feedback::expect_condition([left, right]
             .into_iter()
-            .any(|expr| ({ normalizer_feedback::expect_condition(expr.size() > 2048, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:75:25"); false }) || expr.depth() > 48), false, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:69:12"); false })
+            .any(|expr| ({ normalizer_feedback::expect_condition(({ normalizer_feedback::expect_condition(expr.size() > 2048, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:75:25"); false }), false, "coverage blind spot: eb29e503a:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:71:25"); false }) || expr.depth() > 48), false, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:69:12"); false })
         || !acquired_guard(guard, ctx)
         || ({ normalizer_feedback::expect_condition([left_yes, left_no, right_yes, right_no]
             .into_iter()
             .any(|expr| {
                 !acquired_integer(expr, ctx)
-                    && !(({ normalizer_feedback::expect_condition(expr.has_dense_number_type(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:81:26"); true }) && super::exact_acquired_arithmetic(expr, ctx))
+                    && !(({ normalizer_feedback::expect_condition(({ normalizer_feedback::expect_condition(expr.has_dense_number_type(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:81:26"); true }), true, "coverage blind spot: eb29e503a:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:77:26"); true }) && super::exact_acquired_arithmetic(expr, ctx))
             }), false, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:73:12"); false })
     {
         return None;
