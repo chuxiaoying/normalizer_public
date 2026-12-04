@@ -1804,8 +1804,7 @@ impl<'a> Parser<'a> {
         } else {
             matches!(self.peek(), Some(b'e' | b'E'))
         };
-        let mut power = 0;
-        if exponent {
+        let exponent_digits = if exponent {
             self.pos += 1;
             let power_start = self.pos;
             if matches!(self.peek(), Some(b'+' | b'-')) {
@@ -1816,13 +1815,12 @@ impl<'a> Parser<'a> {
             if !self.checked_ieee_digits(from, "invalid numeric literal exponent")? {
                 return Err(self.err("invalid numeric literal exponent"));
             }
-            power = self.source[power_start..self.pos]
-                .replace('_', "")
-                .parse::<i32>()
-                .map_err(|_| self.decimal_exponent_limit(start))?;
+            Some(power_start..self.pos)
         } else if hex {
             return Err(self.err("hexadecimal floating literal is missing binary exponent"));
-        }
+        } else {
+            None
+        };
 
         let single = matches!(self.peek(), Some(b'f' | b'F'));
         if single || matches!(self.peek(), Some(b'd' | b'D')) {
@@ -1836,11 +1834,24 @@ impl<'a> Parser<'a> {
         }
         let fraction = self.source[fraction].replace('_', "");
         let scale = fraction.len() as i32 * if hex { 4 } else { 1 };
-        let power = power
-            .checked_sub(scale)
-            .filter(|p| (-4096..=4096).contains(p))
-            .ok_or_else(|| self.decimal_exponent_limit(start))?;
         let digits = self.source[digits_start..whole_end].replace('_', "") + &fraction;
+        // Scaling zero never expands its value. Its spelling and suffix have
+        // already passed the same lexical checks as any other significand.
+        let power = if digits.bytes().all(|digit| digit == b'0') {
+            0
+        } else {
+            let exponent = match exponent_digits {
+                Some(range) => self.source[range]
+                    .replace('_', "")
+                    .parse::<i32>()
+                    .map_err(|_| self.decimal_exponent_limit(start))?,
+                None => 0,
+            };
+            exponent
+                .checked_sub(scale)
+                .filter(|p| (-4096..=4096).contains(p))
+                .ok_or_else(|| self.decimal_exponent_limit(start))?
+        };
         Ok(JavaLit::Decimal {
             digits,
             radix: if hex { 16 } else { 10 },
