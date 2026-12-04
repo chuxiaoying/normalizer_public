@@ -26,6 +26,8 @@ implementation/tools/normalizer test business-examples --case tests/e2e/seed_tre
 
 | 字段 | 内容 |
 |---|---|
+| `runner` | 用 `source` 运行 Java、用 `module` 运行独立 TypeScript，或写已登记的前端场景名。 |
+| `intent` | 说明这条正式用例验证的行为。 |
 | `entry` | 分析工程相对路径和精确调用定位。以 [CLI 的入口格式](../usage/cli.md)为准。 |
 | `expected` 或 `reject` | 二选一：独立推导的完整 PERS，或 `reject.fragments` 精确核对诊断。拒绝首项必须是期望的主诊断码，后续项匹配该诊断的内容；`reject.kind` 核对诊断类别；`reject.location` 独立核对诊断中的源码位置，不依赖是否登记类别。 |
 | `capacityDetail` | 资源边界用例仍须登记并校验完整 `expected`。分析完成时逐字段比较 PERS。只有实际以 `ANALYSIS_INCOMPLETE` 和 `panic_kind=CAPACITY` 退出、输出为空、且原因与此字段指定的资源一致时，才接受未完成。候选节点限额用已有的 `candidateBudget` 明示。 |
@@ -35,20 +37,15 @@ implementation/tools/normalizer test business-examples --case tests/e2e/seed_tre
 
 `math-candidate-fallback` 用 `candidateBudget` 指定对照运行的候选节点限额，省略时使用 70。对照运行必须成功并逐字节交付同一完整 PERS。
 
-测试包清单准入的变体可在用例根目录放置 `package.json` 或 `pom.xml`，执行器将它与源码一起复制到分析工程。若考察本地 Maven 父 POM，Java 用例可随根 `pom.xml` 附上只含父 `pom.xml` 的子目录，保留原相对路径。每个用例目录的 `src/` 保存真实源码与完整路径，不放框架原件；`case.yaml` 只登记上表中的入口和断言，不进入 CLI 输入。用例不保存相对原例的补丁；同一语言和场景下，入口、分析源码及包清单均相同的用例不可重复登记。执行器把 `src/` 原样复制到独立临时工程，用[正式 CLI](../usage/cli.md)运行，不从种子 Markdown 拼接源码、不重放预处理补丁，也不调用 AI。成功时先验证结构，再逐字段比较完整 PERS；拒绝时核对非零退出、空 stdout 和具体诊断。
+每个用例把完整分析输入放在 `project/`。源码在 `project/src/`，按需在 `project/` 放 `package.json` 或 `pom.xml`。用例需要本地 Maven 父 POM 时，按相对路径保存父清单。`case.yaml` 与 `project/` 并列，供回归工具读取。执行器将源码及工程清单复制到独立临时目录，使用[正式 CLI](../usage/cli.md)运行。同一语言、场景、入口、源码与工程清单的组合只登记一次。成功时先验证结构，再逐字段比较完整 PERS；拒绝时核对非零退出、空 stdout 和具体诊断。
 
-`math-candidate-fallback` profile 以 70 个候选节点的有限预算重跑成功用例，要求与默认预算交付相同的完整 PERS，用来检验可选候选被跳过时的回退。
-
-`math-candidate-exhaustion` 可选 `candidateBudget` 非负整数，指定限额运行的候选节点预算；省略时为 0。测试仍先以正常预算检查完整 PERS，再核对限额运行明确中止且不交付部分结果。
-
-## Java 原生语法覆盖
-
+`math-candidate-exhaustion` 可选 `candidateBudget` 非负整数，指定限额运行的候选节点预算；省略时为 0。测试先以正常预算检查完整 PERS，再核对限额运行明确中止且不交付部分结果。
 
 ## 前端种子与测试的边界
 
 TypeScript 源码与场景用例优先验证 [种子树](e2e/seed-tree.yaml)中语言分类特有的类型绑定、求值时点和边界行为。同一统一 IR 已有 Java 用例验证时，不为换一种语言重复测试共享内核。
 
-原始模板及改写对照在测试种子里；运行用例只保存纯净 TypeScript 和独立断言。每个变体仍须能说明相对种子改了哪项观察或准入条件；不能靠原件差异区分相同的 CLI 输入。
+原始模板与改写说明存于种子的 `original/case.yaml`。实际提交的纯 TypeScript 分析工程存于对应的 `project/`。每个变体仍须能说明相对种子改了哪项观察或准入条件；不能靠原件差异区分相同的 CLI 输入。
 
 ## 如何写预期
 
@@ -56,7 +53,7 @@ TypeScript 源码与场景用例优先验证 [种子树](e2e/seed-tree.yaml)中�
 
 ## 从种子补齐测试
 
-1. **验一个规则。** 从最小原例写完整分析工程和独立推导的完整 PERS 或拒绝。正式输入不读取种子的 Markdown 作为预期值。
+1. **验一个规则。** 从最小原例写完整分析工程和独立推导的完整 PERS 或拒绝。正式断言来自用例的 `case.yaml`。
 2. **验它能区分。** 等价写法保持入口合同并使用同一预期；把一个前提改成不成立，单独断言本来应该变化的结果、效果或拒绝。关键交互要有对照，比如「复用旧行」与「写后重新读取」，不能只断言两边都满足的性质。
 3. **验失败与修复。** 先用正式 CLI 重现已知缺口；计划或尚未登记的失败复现不计入覆盖。修复后以同一份独立预期回验，再运行完整正式回归。不把已知错误输出或错误拒绝收进清单换绿灯。
 4. **分开报告。** [种子树](e2e/seed-tree.yaml)回答哪些语义场景已有种子；正式回归回答登记了哪些断言、执行结果怎样。叶子绑定种子表示已有主用例，不代表它涉及的全部前提和组合都已覆盖。
