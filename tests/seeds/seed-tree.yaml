@@ -14,16 +14,8 @@ nodes:
         children:
           expression-evaluation:
             title: 表达式基本演算
-            scope: 符号执行可以穿透表达式基本演算
-            children:
-              symbolic-addition:
-                title: 符号入参加法
-                scope: 未知入参与常量相加时保留参数和加数。
-                seed: java-static
-              integer-quotient-remainder:
-                title: 整数商与余数
-                scope: 整数商向零截断，余数与商一致；按精确整数计算并保留零除数异常。
-                seed: canonical-constant-quotient
+            scope: 按源码顺序对 number 执行加、减、乘、除、余数及其组合。常量直接求值，未知参数保留为符号，整数商向零截断并保留零除数异常。
+            seed: java-static
           local-variable-reduction:
             title: 中间变量归约
             scope: 符号执行可以穿透所有本地临时变量
@@ -65,37 +57,25 @@ nodes:
             scope: 将集合上的计算转为等价的关系代数表达，保留来源、成员依赖和结果。
             children:
               independent-member-choice:
-                title: 成员任选与复用
-                scope: 每次任选只绑定一个成员；区分复用同一次选择与独立选择多次。
+                title: choose · 成员任选
+                scope: choose from … else … 每次执行选择一个成员。同一次选择的引用保持关联，再次执行可以选到另一个成员，候选为空时使用缺省值。
                 seed: canonical-member-choice
               independent-fold-sources:
-                title: 独立聚合的来源
-                scope: 按各自输入聚合，保留逐项表达式的捕获值和各个聚合结果的用途。
+                title: sum · 逐项求和
+                scope: sum from … yield … 从指定来源逐项取值，按投影表达式求和。空集、筛选、引用外层已取得的值以及分别对不同来源求和都属于此范围。
                 seed: canonical-pure-fold-definitions
       mathematical-simplification:
         title: 数学化简
         scope: 高难度的数学演算化简
         children:
           joint-expression-simplification:
-            title: 算术、方程与布尔联合化简
-            scope: 联立整数方程、消去互补开关及同项加减，得到决定返回值的最小条件。
+            title: 表达式化简
+            scope: 以返回式为观察对象，组合常量折叠、算术抵消、布尔化简和路径上已知的约束，检验子式化简后能否继续化简整个返回式。
             seed: java-expression-simplification
-          constant-and-identity-folding:
-            title: 常量与恒等项折叠
-            scope: 计算已知子式、消去恒等项，保留未知输入。
-            seed: expr-constant-folding
-          redundant-boolean-switch:
-            title: 布尔冗余条件消去
-            scope: 消去由互补分支穷尽的布尔开关，保留真正影响结果的条件。
-            seed: expr-boolean-algebra
           joint-constraint-domain:
-            title: 等式与不等式的联合解域
-            scope: 在同一输入域联立等式和不等式，区分唯一解、自由变量和矛盾。
+            title: 约束与分区化简
+            scope: 以输入的有效范围为观察对象，组合等式、不等式和分支先后，检验哪些输入能命中、哪些区间能合并、哪些端点或空隙必须保留。
             seed: expr-equation-inequality-normal-form
-          integer-interval-merging:
-            title: 首命中整数区间合并
-            scope: 按首个命中条件求有效域，合并相邻同值区间，保留空隙与端点。
-            seed: canonical-integer-partition
       canonical-form:
         title: 统一定形
         scope: 等价且等量（化简程度相同）情况下的唯一表达式定形

@@ -51,7 +51,7 @@ throws:
   - { type: java.lang.ArithmeticException, when: divisor == 0 }
 ```
 
-这里的 R 只描述正常完成域。两端是不同整数时，不能套用同值相除规则；整数商仍按趋零规则计算，参见[具体商与余数规则](../unified-canonical-form/java-constant-quotient.md)。
+这里的 R 只描述正常完成域。两端是不同整数时，不能套用同值相除规则；整数商仍按趋零规则计算，参见[具体商与余数规则](../expression-simplification/java-static.md#整数商与余数)。
 
 ## 可准入的同形对照
 

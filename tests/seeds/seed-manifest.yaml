@@ -41,7 +41,7 @@ seeds:
   java-static-deep-calls: { kind: topic, topic: expression-simplification, related: [control-flow] }
   java-static-external-sql: { kind: topic, topic: relational-data, related: [external-boundaries, collections] }
   java-static-object: { kind: topic, topic: objects-and-types, related: [expression-simplification] }
-  java-static: { kind: topic, topic: expression-simplification, related: [] }
+  java-static: { kind: topic, topic: expression-simplification, related: [number-domain, unified-canonical-form] }
   frontend-deferred-listener: { kind: topic, topic: external-boundaries, related: [control-flow] }
   java-eager-first: { kind: topic, topic: collections, related: [control-flow] }
   java-explicit-rollover: { kind: topic, topic: number-domain, related: [expression-simplification] }
@@ -58,12 +58,10 @@ seeds:
   java-state-alias: { kind: topic, topic: state-and-aliasing, related: [objects-and-types] }
   sql-projected-distinct: { kind: topic, topic: relational-data, related: [collections] }
   typescript-tuple-slots: { kind: topic, topic: collections, related: [objects-and-types] }
-  expr-boolean-algebra: { kind: topic, topic: expression-simplification, related: [] }
   collection-filter: { kind: topic, topic: collections, related: [] }
   basic-nonnull-input: { kind: basic, topic: basic-contracts, related: [] }
   number-business-unbounded: { kind: topic, topic: number-domain, related: [expression-simplification] }
   external-scalar-success-failure: { kind: topic, topic: external-boundaries, related: [] }
-  expr-constant-folding: { kind: topic, topic: expression-simplification, related: [] }
   control-if-else: { kind: topic, topic: control-flow, related: [expression-simplification] }
   number-compare-boundaries: { kind: topic, topic: number-domain, related: [expression-simplification] }
   external-exception-propagation: { kind: topic, topic: external-boundaries, related: [] }
@@ -71,12 +69,10 @@ seeds:
   expr-associative-commutative-normal-form: { kind: topic, topic: unified-canonical-form, related: [expression-simplification] }
   canonical-text-order: { kind: topic, topic: unified-canonical-form, related: [expression-simplification] }
   canonical-constant-array: { kind: topic, topic: unified-canonical-form, related: [collections, expression-simplification] }
-  canonical-constant-quotient: { kind: topic, topic: unified-canonical-form, related: [number-domain, expression-simplification] }
   canonical-exception-payload: { kind: topic, topic: unified-canonical-form, related: [control-flow, external-boundaries] }
   canonical-member-choice: { kind: topic, topic: unified-canonical-form, related: [collections, control-flow] }
   canonical-number-selection: { kind: topic, topic: unified-canonical-form, related: [number-domain, control-flow] }
   canonical-total-boolean-order: { kind: topic, topic: unified-canonical-form, related: [expression-simplification, control-flow] }
-  canonical-integer-partition: { kind: topic, topic: unified-canonical-form, related: [control-flow, number-domain] }
   canonical-pure-fold-definitions: { kind: topic, topic: unified-canonical-form, related: [collections, loops-and-termination] }
   canonical-binary-case: { kind: topic, topic: unified-canonical-form, related: [expression-simplification, control-flow] }
   control-short-circuit: { kind: topic, topic: control-flow, related: [] }
@@ -95,7 +91,7 @@ seeds:
   expr-unknown-condition-preservation: { kind: topic, topic: expression-simplification, related: [] }
   number-division-zero: { kind: topic, topic: number-domain, related: [] }
   control-exception-path: { kind: topic, topic: control-flow, related: [] }
-  expr-equation-inequality-normal-form: { kind: topic, topic: expression-simplification, related: [] }
+  expr-equation-inequality-normal-form: { kind: topic, topic: expression-simplification, related: [control-flow, number-domain, unified-canonical-form] }
   state-explicit-marker: { kind: topic, topic: state-and-aliasing, related: [objects-and-types] }
   state-nested-alias: { kind: topic, topic: state-and-aliasing, related: [objects-and-types] }
   object-external-return-type: { kind: topic, topic: objects-and-types, related: [external-boundaries] }

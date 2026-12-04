@@ -30,12 +30,10 @@ java-map-present-null: topics/collections/java-map-present-null.md
 java-state-alias: topics/state-and-aliasing/java-state-alias.md
 sql-projected-distinct: topics/relational-data/sql-projected-distinct.md
 typescript-tuple-slots: topics/collections/typescript-tuple-slots.md
-expr-boolean-algebra: topics/expression-simplification/java-boolean-algebra.md
 collection-filter: topics/collections/java-filter.md
 basic-nonnull-input: topics/basic-contracts/java-nonnull-input.md
 number-business-unbounded: topics/number-domain/java-business-number.md
 external-scalar-success-failure: topics/external-boundaries/java-external-scalar.md
-expr-constant-folding: topics/expression-simplification/java-constant-folding.md
 control-if-else: topics/control-flow/java-clamp.md
 number-compare-boundaries: topics/number-domain/java-compare-boundary.md
 external-exception-propagation: topics/external-boundaries/java-exception-propagation.md
@@ -43,12 +41,10 @@ basic-return-shape: topics/basic-contracts/java-return-shape.md
 expr-associative-commutative-normal-form: topics/unified-canonical-form/java-associative-normal-form.md
 canonical-binary-case: topics/unified-canonical-form/java-binary-case.md
 canonical-pure-fold-definitions: topics/unified-canonical-form/java-pure-fold-definitions.md
-canonical-integer-partition: topics/unified-canonical-form/java-integer-partition.md
 canonical-total-boolean-order: topics/unified-canonical-form/java-total-boolean-order.md
 canonical-number-selection: topics/unified-canonical-form/java-number-selection.md
 canonical-text-order: topics/unified-canonical-form/java-text-order.md
 canonical-constant-array: topics/unified-canonical-form/java-constant-array.md
-canonical-constant-quotient: topics/unified-canonical-form/java-constant-quotient.md
 canonical-exception-payload: topics/unified-canonical-form/java-exception-payload.md
 canonical-member-choice: topics/unified-canonical-form/java-member-choice.md
 control-short-circuit: topics/control-flow/java-short-circuit.md

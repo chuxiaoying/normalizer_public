@@ -107,20 +107,16 @@ seeds:
     source:
       - FinallyService.INSTANCE.read
       - ResourceDemo.run
-  expr-boolean-algebra:
-    source:
-      - Eligibility.eligible
   expr-case-when-let-extraction:
     source:
       - CaseReuse.cap
       - CaseReuse.square
       - CaseReuse.difference
-  expr-constant-folding:
-    source:
-      - Constant.normalize
   expr-equation-inequality-normal-form:
     source:
       - System.consistent
+      - CanonicalQuantity.band
+      - CanonicalQuantity.signGuarded
   expr-equation-normal-form:
     source:
       - Equation.matches
@@ -280,9 +276,16 @@ seeds:
   java-expression-simplification:
     source:
       - Adjustment.adjust
+      - Constant.normalize
+      - Eligibility.eligible
   java-static:
     source:
       - HelloWorld.addOne
+      - CanonicalQuotient.signed
+      - CanonicalQuotient.large
+      - CanonicalQuotient.guarded
+      - CanonicalQuotient.caught
+      - CanonicalQuotient.remainder
   java-static-case-when:
     source:
       - Decision.choose
@@ -373,22 +376,11 @@ seeds:
       - CanonicalArray.digits
       - CanonicalArray.sized
       - CanonicalArray.guarded
-  canonical-constant-quotient:
-    source:
-      - CanonicalQuotient.signed
-      - CanonicalQuotient.large
-      - CanonicalQuotient.guarded
-      - CanonicalQuotient.caught
-      - CanonicalQuotient.remainder
   canonical-exception-payload:
     source:
       - CanonicalFailure.validate
       - GuardedCanonicalFailure.INSTANCE.validate
       - RemotePayload.INSTANCE.read
-  canonical-integer-partition:
-    source:
-      - CanonicalQuantity.band
-      - CanonicalQuantity.signGuarded
   canonical-member-choice:
     source:
       - CanonicalPick.total

@@ -2,8 +2,8 @@ version: 1
 model:
   name: normalizer-semantic-seed-denominator-v1
   rule: 每个条目代表一个需要独立人机对齐的语义场景，planned 只占分母，不生成源码、PERS 或 CLI 测试。
-  total: 132
-  seeded: 132
+  total: 128
+  seeded: 128
   planned: 0
 topics:
   expression-simplification:
@@ -14,7 +14,7 @@ topics:
         status: seeded
         test_status: covered
         surface: java
-        focus: 单变量加一的最小表达式出口
+        focus: 符号与常量的基本运算、整数商和余数及零除数异常
       - id: java-static-deep-calls
         status: seeded
         test_status: covered
@@ -23,18 +23,8 @@ topics:
       - id: java-expression-simplification
         status: seeded
         test_status: covered
-        surface: java
-        focus: 算术抵消、方程组和布尔代数同时化简
-      - id: expr-constant-folding
-        status: seeded
         surface: java/javascript/typescript
-        focus: 常量折叠与恒等值传播
-        test_status: covered
-      - id: expr-boolean-algebra
-        status: seeded
-        surface: java/javascript/typescript
-        focus: 短路条件、德摩根律和冗余谓词消除
-        test_status: covered
+        focus: 常量与恒等项折叠、算术抵消、方程与布尔条件联合化简
       - id: expr-equation-normal-form
         status: seeded
         surface: java/javascript/typescript
@@ -43,7 +33,7 @@ topics:
       - id: expr-equation-inequality-normal-form
         status: seeded
         surface: java/javascript/typescript
-        focus: 等式与不等式联合约束规范化
+        focus: 联立等式与不等式，求解有效域，按首命中合并整数分区
         test_status: covered
       - id: expr-case-when-let-extraction
         status: seeded
@@ -79,11 +69,6 @@ topics:
         surface: java
         focus: 常量数组位置、初始化与长度分配的区别
         test_status: covered
-      - id: canonical-constant-quotient
-        status: seeded
-        surface: java
-        focus: 具体整数商和余数、无回绕与零除数异常
-        test_status: covered
       - id: canonical-member-choice
         status: seeded
         surface: java
@@ -103,11 +88,6 @@ topics:
         status: seeded
         surface: java
         focus: 总布尔 AND 和 OR 的排列、括号及语义差异
-        test_status: covered
-      - id: canonical-integer-partition
-        status: seeded
-        surface: java
-        focus: 精确整数首命中分区、同值区间合并与优先级反例
         test_status: covered
       - id: canonical-pure-fold-definitions
         status: seeded
