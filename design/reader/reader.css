@@ -179,3 +179,23 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 .design-anchor { margin: 26px 0 4px; }
 .design-anchor a { font: 12px/1.6 var(--mono); color: var(--muted); }
 .design-anchor a:hover { color: var(--accent); }
+
+#citation-preview {
+  position: fixed;
+  z-index: 9;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 24px));
+  max-height: min(320px, calc(100vh - 24px));
+  overflow: auto;
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: 0 4px 18px rgb(24 44 67 / .14);
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.citation-source { margin-bottom: 5px; color: var(--muted); font-size: 12px; }
+#citation-preview mark { padding: 1px 2px; color: var(--ink); background: #e1ede1; }
+#citation-preview p { margin: 7px 0 0; }

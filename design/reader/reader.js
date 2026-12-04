@@ -61,6 +61,94 @@
     return a;
   }
 
+  const preview = document.createElement('div');
+  preview.id = 'citation-preview';
+  preview.setAttribute('role', 'tooltip');
+  preview.hidden = true;
+  document.body.append(preview);
+  const excerpts = new Map();
+  let activeCitation;
+  let closePreview;
+
+  function citationExcerpt(anchor) {
+    const [path, id] = anchor.hash.slice(2).split('#').map(decode);
+    if (!id || !/^(?:design-|exp-)/.test(id) || anchor.closest('.design-anchor')) return;
+    const key = route(path, id);
+    if (excerpts.has(key)) return excerpts.get(key);
+    const page = byPath.get(path);
+    if (!page) return;
+    const template = document.createElement('template');
+    template.innerHTML = page.html;
+    const marker = template.content.getElementById(id);
+    const target = marker?.matches('.design-anchor') ? marker.nextElementSibling : marker;
+    if (!target?.textContent.trim()) return;
+    const section = /^H[1-6]$/.test(target.tagName);
+    const excerpt = {
+      title: page.title,
+      scope: section ? '整节引用' : '原文节选',
+      text: target.textContent.trim(),
+      context: section && target.nextElementSibling?.matches('p')
+        ? target.nextElementSibling.textContent.trim() : '',
+    };
+    excerpts.set(key, excerpt);
+    return excerpt;
+  }
+
+  function hideCitation() {
+    clearTimeout(closePreview);
+    activeCitation?.removeAttribute('aria-describedby');
+    activeCitation = undefined;
+    preview.hidden = true;
+  }
+
+  function showCitation(event) {
+    const anchor = event.target.closest('a[href^="#/"]');
+    if (!anchor) return;
+    if (anchor === activeCitation) {
+      clearTimeout(closePreview);
+      return;
+    }
+    const excerpt = citationExcerpt(anchor);
+    if (!excerpt) return;
+    hideCitation();
+    activeCitation = anchor;
+    const source = document.createElement('div');
+    source.className = 'citation-source';
+    source.textContent = excerpt.title + ' · ' + excerpt.scope;
+    const quote = document.createElement('mark');
+    quote.textContent = excerpt.text;
+    preview.replaceChildren(source, quote);
+    if (excerpt.context) {
+      const context = document.createElement('p');
+      context.textContent = excerpt.context;
+      preview.append(context);
+    }
+    anchor.setAttribute('aria-describedby', preview.id);
+    preview.hidden = false;
+    const rect = anchor.getBoundingClientRect();
+    const edge = 12;
+    preview.style.left = Math.max(edge, Math.min(rect.left, innerWidth - preview.offsetWidth - edge)) + 'px';
+    const below = rect.bottom + 6;
+    const above = rect.top - preview.offsetHeight - 6;
+    preview.style.top = Math.max(edge, below + preview.offsetHeight <= innerHeight - edge ? below : above) + 'px';
+  }
+
+  article.addEventListener('pointerover', showCitation);
+  article.addEventListener('focusin', showCitation);
+  article.addEventListener('pointerout', event => {
+    if (!activeCitation?.contains(event.target) || activeCitation.contains(event.relatedTarget)) return;
+    if (document.activeElement !== activeCitation) closePreview = setTimeout(hideCitation, 200);
+  });
+  article.addEventListener('focusout', event => {
+    if (event.target === activeCitation && !activeCitation.matches(':hover')) hideCitation();
+  });
+  preview.addEventListener('pointerenter', () => clearTimeout(closePreview));
+  preview.addEventListener('pointerleave', () => {
+    if (document.activeElement !== activeCitation) closePreview = setTimeout(hideCitation, 200);
+  });
+  window.addEventListener('resize', hideCitation);
+  window.addEventListener('scroll', hideCitation, {passive:true});
+
   function setOpen(row, open) {
     row.item.setAttribute('aria-expanded', String(open));
     row.group.hidden = !open;
@@ -387,6 +475,7 @@
   }
 
   function render() {
+    hideCitation();
     const {path, section} = readLocation();
     const page = byPath.get(path);
     if (!pagePath || shelf(path) !== shelf(pagePath)) {
@@ -470,7 +559,8 @@
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
-      if (document.body.classList.contains('menu-open')) setMenu(false, true);
+      if (activeCitation) hideCitation();
+      else if (document.body.classList.contains('menu-open')) setMenu(false, true);
       else if (document.activeElement === filter) {
         filter.value = '';
         drawDocuments();

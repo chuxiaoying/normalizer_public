@@ -6,6 +6,8 @@ export const designReference = /\[ref:(design-[a-z0-9]+(?:-[a-z0-9]+)*)\]/g;
 export const designChapters = 'design/chapters';
 export const designAnchorLine = /^<a id="(design-[a-z0-9]+(?:-[a-z0-9]+)*)"><\/a>[ \t]*$/;
 
+export const designInlineAnchor = /<a id="(design-[a-z0-9]+(?:-[a-z0-9]+)*)">([^\n]+?)<\/a>/g;
+
 export function loadDesignAnchors(root) {
   const anchors = new Map();
   for (const file of readdirSync(join(root, designChapters)).filter(file => file.endsWith('.md')).sort()) {
@@ -21,12 +23,14 @@ export function loadDesignAnchors(root) {
         fence = delimiter[1];
         continue;
       }
-      if (!line.startsWith('<a id="design-')) continue;
-      const match = designAnchorLine.exec(line);
-      assert.ok(match, 'Invalid design anchor in ' + path + ': ' + line);
-      const [, id] = match;
-      assert.ok(!anchors.has(id), 'Duplicate design anchor ' + id + ' in ' + path + ' and ' + anchors.get(id));
-      anchors.set(id, path);
+      const block = designAnchorLine.exec(line);
+      const inline = [...line.matchAll(designInlineAnchor)];
+      assert.ok(!line.startsWith('<a id="design-') || block || inline.length,
+        'Invalid design anchor in ' + path + ': ' + line);
+      for (const [, id] of block ? [block] : inline) {
+        assert.ok(!anchors.has(id), 'Duplicate design anchor ' + id + ' in ' + path + ' and ' + anchors.get(id));
+        anchors.set(id, path);
+      }
     }
   }
   return anchors;

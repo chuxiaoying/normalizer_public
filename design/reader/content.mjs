@@ -3,7 +3,7 @@ import { basename, extname, join, posix, relative, resolve } from 'node:path';
 import YAML from 'yaml';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js/lib/common';
-import { designAnchorLine, designChapters, designReference, loadDesignAnchors } from '../../tests/tools/harness/design-anchors.mjs';
+import { designAnchorLine, designChapters, designInlineAnchor, designReference, loadDesignAnchors } from '../../tests/tools/harness/design-anchors.mjs';
 import { seedDirectory, seedTreePath } from '../../tests/tools/harness/catalog.mjs';
 import { loadSeedTests } from './test-data.mjs';
 import { practiceSections } from './practice.mjs';
@@ -53,6 +53,24 @@ md.renderer.rules.design_anchor = (tokens, i, _options, env) => {
   return '<div class="design-anchor" id="' + id + '"><a href="#/' + routePath(env.path) + '#' +
     id + '">设计锚点 · ' + id.slice('design-'.length) + '</a></div>\n';
 };
+
+md.inline.ruler.before('html_inline', 'design_excerpt', (state, silent) => {
+  if (!state.env.path?.startsWith(designChapters + '/') || !state.src.startsWith('<a id="design-', state.pos)) return false;
+  designInlineAnchor.lastIndex = state.pos;
+  const match = designInlineAnchor.exec(state.src);
+  const end = designInlineAnchor.lastIndex;
+  designInlineAnchor.lastIndex = 0;
+  if (!match || match.index !== state.pos || end > state.posMax) return false;
+  state.pos += match[0].length;
+  if (!silent) {
+    const start = state.push('design_excerpt_open', 'span', 1);
+    start.attrSet('class', 'design-excerpt');
+    start.attrSet('id', match[1]);
+    md.inline.parse(match[2], md, state.env, state.tokens);
+    state.push('design_excerpt_close', 'span', -1);
+  }
+  return true;
+});
 
 md.renderer.rules.fence = (tokens, i) => codeBlock(tokens[i].content, tokens[i].info.trim().split(/\s+/)[0]);
 
