@@ -1,0 +1,21 @@
+tmp/replay/ledger.py
+  s_85b97adf1e602f::t_09606fb68b1951 89-98
+tmp/replay/selftest-ledger.py
+  s_85b97adf1e602f::t_e827b3e098107f 22,49,62-63,71-72,87-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a4629485cdabc8d20ffb1fff93fd184ba389ae9e",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
