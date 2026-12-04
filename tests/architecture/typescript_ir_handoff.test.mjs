@@ -347,3 +347,19 @@ test('a switch keeps the label call and its strict comparison on the reached bra
   assert.equal(guard.yes[0].op, 'throw');
   assert.deepEqual(result.value, {op: 'const', type: 'bool', value: true});
 });
+
+test('strict inequality keeps the acquired helper operand even across scalar domains', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    function read(stop: boolean): unknown {
+      if (stop) throw new Error("read");
+      return true;
+    }
+    export function run(stop: boolean): boolean { return read(stop) !== "true"; }
+  `);
+  const comparison = bodyOf(lowerModule(root, file + '#run'));
+  assert.equal(comparison.op, 'not');
+  assert.equal(comparison.value.op, 'value.strict_scalar_equal');
+  assert.equal(comparison.value.left.op, 'invoke_arguments');
+  assert.deepEqual(comparison.value.right, {op: 'const', type: 'text?', value: 'true'});
+});

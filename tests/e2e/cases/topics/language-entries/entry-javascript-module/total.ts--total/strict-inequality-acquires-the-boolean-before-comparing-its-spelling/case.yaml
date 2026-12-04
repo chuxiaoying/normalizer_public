@@ -1,0 +1,13 @@
+intent: 比较调用所得布尔值与同拼写文本，正常返回不相等；若调用抛错，保留原异常。
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: bool}
+  P:
+    parameters:
+      stop: {position: 0, type: bool}
+  R: 'true'
+  throws:
+    - type: Error
+      when: stop
+      payload: '"read"'

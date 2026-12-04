@@ -22,6 +22,7 @@ const readonlyVector = 'ReadonlyArray<number>';
 const readonlyMap = 'ReadonlyMap<string,string>';
 const nullableText = 'string|null';
 const isTextDomain = kind => kind === 'text' || kind === 'text?';
+const isScalarDomain = kind => kind === 'number' || kind === 'bool' || isTextDomain(kind);
 const parameter = domain => scalar(domain) ?? (domain === readonlyVector ? 'number[]'
   : domain === nullableText ? 'text?' : domain === 'unknown' ? 'unknown' : null);
 const valueType = domain => domain === readonlyVector ? 'vector<decimal>'
@@ -873,7 +874,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       const booleanEquality = operator === 'eq' && left.type === 'bool' && right.type === 'bool';
       const textEquality = operator === 'eq' && [left.type, right.type].every(isTextDomain);
       if (!numberPair && !booleanEquality && !textEquality) {
-        fail('scalar operations need two numbers or, for equality, two Booleans or two text/null values');
+        if (operator === 'eq' && isScalarDomain(left.type) && isScalarDomain(right.type)) {
+          const equal = internal('value.strict_scalar_equal', {left: left.node, right: right.node});
+          return {type, node: negate ? internal('not', {value: equal}) : equal};
+        }
+        fail('scalar operations need two numbers or, for strict equality, two supported scalars');
       }
       // Native JS primitive text equality does not share Java object-identity
       // semantics. Its operands are still acquired in source order.
@@ -1044,7 +1049,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         steps.push({op: 'branch', condition: cond.node, yes: arm(statement.thenStatement), no: arm(statement.elseStatement)});
       } else if (ts.isSwitchStatement(statement)) {
         const selector = expressionFor(statement.expression);
-        if (!['number', 'bool', 'text', 'text?'].includes(selector.type)) fail('switch selector needs a supported scalar type');
+        if (!isScalarDomain(selector.type)) fail('switch selector needs a supported scalar type');
         const name = acquisitionName(), acquired = variable(name);
         steps.push({op: 'let', name, value: selector.node});
         const cases = [...statement.caseBlock.clauses];
@@ -1056,7 +1061,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         let chain = arm(cases.find(ts.isDefaultClause));
         for (const clause of cases.filter(ts.isCaseClause).reverse()) {
           const label = expressionFor(clause.expression);
-          if (!['number', 'bool', 'text', 'text?'].includes(label.type))
+          if (!isScalarDomain(label.type))
             fail('switch label needs a supported scalar type');
           const condition = internal('value.strict_scalar_equal', {left: acquired, right: label.node});
           chain = [{op: 'branch', condition, yes: arm(clause), no: chain}];
