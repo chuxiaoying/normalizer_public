@@ -1,0 +1,29 @@
+tmp/replay/README.md
+  s_85b97adf1e602f::t_59384a6c5d81ef 12-13
+tmp/replay/breakpoint_match.py
+  s_85b97adf1e602f::t_6cc6133f97f945 17-18,74
+tmp/replay/js_panic.cjs
+  s_85b97adf1e602f::t_864262cfa39f73 11-27,39-53
+tmp/replay/ledger.py
+  s_85b97adf1e602f::t_20233d780f0101 22,38,44,60-63,67-70,137-138,142-148,187
+tmp/replay/selftest-ledger.py
+  s_85b97adf1e602f::t_5113f880f1b5ad 13,22-27,41-42,63-65,67,70,74-75,83-85
+tmp/replay/source-scan/src/main.rs
+  s_85b97adf1e602f::t_4c2c41bf62f94f 50-80,99-119,145-147
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7cffaaea8afb8210cb60457936a38747a9002fc7",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
