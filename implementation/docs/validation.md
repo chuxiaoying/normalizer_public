@@ -6,7 +6,7 @@
 cargo check --locked --workspace --all-targets --manifest-path implementation/packages/normalizer/Cargo.toml
 implementation/tools/normalizer help
 python3 -B implementation/tools/architecture/check_boundaries.py
-python3 -B implementation/tools/docs/check_links.py
+python3 -B implementation/tools/check_links.py
 git diff --check
 ```
 

@@ -21,7 +21,7 @@ def tracked_markdown(root: Path) -> list[Path]:
 
 
 def main() -> int:
-    root = Path(__file__).resolve().parents[3]
+    root = Path(__file__).resolve().parents[2]
     missing: list[tuple[Path, str]] = []
     files = tracked_markdown(root)
     for markdown in files:
