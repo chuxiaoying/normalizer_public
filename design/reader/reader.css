@@ -42,9 +42,10 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 .nav-group h3 { color: var(--muted); font-size: 11px; margin: 0 6px 6px; letter-spacing: .06em; }
 .nav-group a { display: block; border-left: 2px solid transparent; border-radius: 0 4px 4px 0; padding: 5px 8px; font-size: 13px; line-height: 1.6; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 .nav-group a:hover, #sections a:hover { background: #e9ede4; color: var(--accent); }
-.nav-group a[aria-current="page"] { border-left-color: var(--accent); background: #e0ece3; color: #07574d; font-weight: 650; }
+.nav-group a[aria-current] { border-left-color: var(--accent); background: #e0ece3; color: #07574d; font-weight: 650; }
 .nav-topic { margin: 1px 0 2px; }
 .nav-topic > summary { cursor: pointer; padding: 5px 8px; border-radius: 4px; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.6; }
+.nav-topic > summary a { display: inline-block; max-width: calc(100% - 20px); vertical-align: middle; padding: 2px 5px; }
 .nav-topic > summary:hover { background: #e9ede4; color: var(--accent); }
 .nav-topic-children { margin: 0 0 4px 14px; padding-left: 5px; border-left: 1px solid var(--line); }
 .no-results { margin: 0 6px; font-size: 13px; color: var(--muted); }
@@ -140,7 +141,7 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 
 .shelves { display: flex; align-self: stretch; align-items: stretch; gap: 20px; margin-left: auto; }
 .shelves a { display: grid; align-items: center; color: var(--muted); font-size: 14px; text-decoration: none; border-bottom: 3px solid transparent; }
-.shelves a[data-active] { color: var(--accent); border-color: var(--accent); font-weight: 700; }
+.shelves a[aria-current] { color: var(--accent); border-color: var(--accent); font-weight: 700; }
 .seed-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin: 14px 0 20px; font-size: 14px; }
 .seed-links a { text-underline-offset: .2em; }
 .tree-branch > summary, .seed-index-group > summary, .entry-index > summary { cursor: pointer; color: var(--ink); font-weight: 650; padding: 8px 2px; }

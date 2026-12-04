@@ -42,17 +42,19 @@ export function attachTestPages(pages, seedTests, tree, codeBlock) {
   const aliases = {};
   const expansionGroups = [];
   const branches = [];
+  const navigation = [];
   const indexHeadings = [];
   let total = 0;
 
-  function renderNodes(nodes, directory, parents = []) {
+  function renderNodes(nodes, directory, parents = [], parentId = null) {
     return Object.entries(nodes).map(([id, node]) => {
+      navigation.push({id, title:node.title, parentId});
       const folder = directory + '/' + id;
       const title = escape(node.title);
       const caption = '<p class="tree-scope">' + escape(node.scope) + '</p>';
       if (node.children) {
         if (parents.length < 2) branches.push({id,text:node.title,level:parents.length + 2});
-        const nested = renderNodes(node.children, folder, [...parents, node.title]);
+        const nested = renderNodes(node.children, folder, [...parents, node.title], id);
         return '<details class="tree-branch"' + (parents.length === 0 ? ' open' : '') + '><summary id="' +
           escape(id) + '">' + title + '</summary>' + caption + '<div class="tree-children">' + nested + '</div></details>';
       }
@@ -111,7 +113,7 @@ export function attachTestPages(pages, seedTests, tree, codeBlock) {
 
   const html = renderNodes(tree.nodes, seedDirectory + '/primary');
   const treePage = byPath.get(treePath);
-  Object.assign(treePage, {title:'种子树', group:'种子导航', headings:branches, html:'<h1>种子树</h1><nav class="seed-links">' +
+  Object.assign(treePage, {title:'种子树', group:'种子导航', navigation, headings:branches, html:'<h1>种子树</h1><nav class="seed-links">' +
     link(expansionPath,'全部扩散用例（' + total + '）') + '</nav><div class="seed-tree">' + html + '</div>'});
   pages.push({path:expansionPath,title:'扩散用例索引',group:'种子导航',headings:indexHeadings,
     html:'<h1>扩散用例索引</h1><p class="tree-scope">' + total + ' 个用例，按所属种子和运行入口排列。</p>' + expansionGroups.join('')});

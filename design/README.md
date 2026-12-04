@@ -1,12 +1,8 @@
 # Normalizer 设计
 
-在 macOS 的 Finder 双击 `design/open.command`，或从仓库根目录运行：
+直接用浏览器打开交付的 **设计九章与种子树.html**。顶部选择「章节」或「种子」，左栏随栏目切换。收到同一路径的新版文件后，刷新已打开的标签页即可。
 
-```sh
-./design/open.command
-```
-
-脚本生成并打开本地文件 `design/reader/设计九章与种子树.html`。同一份文件可直接双击或复制到其他电脑阅读。源码或种子更新后，再运行脚本即可刷新文件。生成需要 Node.js 24 或更高版本及阅览器依赖，阅读只需浏览器。
+维护者更新设计或种子时，随改动重新导出并交付 HTML。仓库内生成入口是 `design/open.command`，默认输出到 `design/reader/设计九章与种子树.html`。生成依赖见[阅览器说明](reader/README.md)。
 
 ## 设计章节
 
