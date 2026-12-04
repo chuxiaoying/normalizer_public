@@ -27,6 +27,10 @@
   const article = $('article');
   const filter = $('filter');
   const mobile = matchMedia('(max-width: 720px)');
+  const wide = matchMedia('(min-width: 1121px)');
+  const caseMenu = $('case-menu');
+  const caseNavigation = $('case-navigation');
+  let listedSeed;
   let pagePath;
   let outline = [];
   let resultLimit = 60;
@@ -300,6 +304,7 @@
     $('menu-button').setAttribute('aria-expanded', String(active));
     $('scrim').hidden = !active;
     $('main').inert = active;
+    caseMenu.inert = active;
     if (active) {
       const entry = $('documents').querySelector('[role="treeitem"][tabindex="0"]');
       if (entry) {
@@ -350,21 +355,54 @@
     compact.querySelector('nav').replaceChildren(...outline.map(record => record.link.cloneNode(true)));
   }
 
-  function fillCase(details) {
-    if (!details.open || details.childElementCount !== 1) return;
-    const path = details.dataset.case;
-    const template = document.createElement('template');
-    template.innerHTML = byPath.get(path).html;
-    const body = template.content.querySelector('.case-body');
-    // Several cases may be open together; section IDs belong to their standalone pages.
-    for (const section of body.querySelectorAll('[id]')) section.removeAttribute('id');
-    body.prepend(link('打开独立用例页', route(path)));
-    details.append(body);
-  }
+  wide.addEventListener('change', () => { caseMenu.open = wide.matches; });
 
-  article.addEventListener('toggle', event => {
-    if (event.target.matches('details[data-case]')) fillCase(event.target);
-  }, true);
+  caseNavigation.addEventListener('click', event => {
+    if (!wide.matches && event.target.closest('a') &&
+        !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) caseMenu.open = false;
+  });
+
+  function drawCaseNavigation(page) {
+    const seed = byPath.get(treeRows.get(page?.seedNode)?.node.path);
+    const groups = seed?.caseGroups ?? [];
+    const count = groups.reduce((sum, group) => sum + group.paths.length, 0);
+    caseMenu.hidden = !count;
+    if (!count) return;
+    if (listedSeed !== seed.path) {
+      listedSeed = seed.path;
+      $('case-menu-title').textContent = '扩散用例（' + count + '）';
+      caseMenu.open = wide.matches;
+      caseNavigation.replaceChildren();
+      for (const {title, paths} of groups) {
+        const group = document.createElement('details');
+        group.className = 'entry-index';
+        group.open = !caseNavigation.childElementCount;
+        const summary = document.createElement('summary');
+        summary.textContent = title + '（' + paths.length + '）';
+        group.append(summary);
+        for (const path of paths) {
+          const item = link(byPath.get(path).title, route(path));
+          item.title = byPath.get(path).intent;
+          group.append(item);
+        }
+        caseNavigation.append(group);
+      }
+      caseMenu.scrollTop = 0;
+    }
+
+    caseNavigation.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    const current = Array.from(caseNavigation.querySelectorAll('a')).find(item => item.hash === route(page.path));
+    if (current) {
+      current.setAttribute('aria-current', 'page');
+      current.parentElement.open = true;
+      if (caseMenu.open) {
+        const item = current.getBoundingClientRect();
+        const panel = caseMenu.getBoundingClientRect();
+        if (item.top < panel.top) caseMenu.scrollTop += item.top - panel.top;
+        else if (item.bottom > panel.bottom) caseMenu.scrollTop += item.bottom - panel.bottom;
+      }
+    }
+  }
 
   function render() {
     const {path, section} = readLocation();
@@ -408,6 +446,7 @@
         article.replaceChildren(h1, link('回到设计首页', route(home)));
       }
       drawOutline(page);
+      drawCaseNavigation(page);
     }
     const target = section && document.getElementById(section);
     if (target && article.contains(target)) {

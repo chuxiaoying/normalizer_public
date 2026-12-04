@@ -28,17 +28,12 @@ function detail(seed, nodeId, test, primary, input, codeBlock) {
   const title = primary ? seed.title : test.name;
   const outcome = test.reject ? '预期拒绝' : '预期 PERS';
   const headings = [{id:'input',text:'分析输入',level:2},{id:'outcome',text:outcome,level:2}];
-  const context = '<nav class="seed-links">' + link(seed.path, '返回种子详情 · ' + seed.title) + '</nav>';
-  const html = context + '<h1>' + escape(title) + '</h1><section class="case-body"><p>' + escape(test.intent) +
+  const context = '<nav class="seed-links">' + link(seed.path, '返回种子详情') + '</nav>';
+  const html = context + '<h1>' + escape(title) + '</h1><section><p>' + escape(test.intent) +
     '</p><p class="test-path">' + label + ' · ' + escape(test.runner) + ' · <code>' + escape(test.entry) +
     '</code></p><h2 id="input">分析输入</h2>' + input +
     '<h2 id="outcome">' + outcome + '</h2>' + codeBlock(YAML.stringify(test.reject ?? test.expected, {lineWidth:0}), 'yaml') + '</section>';
   return {path:test.file, group:'测试用例', title, html, headings, seedNode:nodeId, intent:test.intent};
-}
-
-function inlineCase(file, label) {
-  return '<details class="inline-case" data-case="' + escape(file) + '"><summary>' +
-    escape(label) + '</summary></details>';
 }
 
 export function attachTestPages(pages, seedTests, seedNodes, codeBlock, compareSeedSource) {
@@ -62,14 +57,10 @@ export function attachTestPages(pages, seedTests, seedNodes, codeBlock, compareS
     for (const test of variants) {
       const key = test.runner + ' · ' + test.entry;
       if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(inlineCase(test.file, test.name));
+      groups.get(key).push(test.file);
       pages.push(detail(seed, node.id, test, false, analysisInput(test, codeBlock), codeBlock));
     }
-    const title = '扩散用例（' + variants.length + '）';
-    seed.html += '<h2 id="seed-tests">' + title + '</h2>' + ([...groups].map(([key, cases]) =>
-      '<details class="entry-index"><summary>' + escape(key) + ' · ' + cases.length + ' 例</summary>' +
-      cases.join('') + '</details>').join('') || '<p>暂无扩散用例</p>');
-    seed.headings.push({id:'seed-tests', text:title, level:2});
+    seed.caseGroups = [...groups].map(([title, paths]) => ({title, paths}));
   }
   return {pages, seedNodes};
 }

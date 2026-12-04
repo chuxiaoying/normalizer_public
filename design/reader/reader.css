@@ -27,7 +27,7 @@ button { cursor: pointer; }
 .masthead-divider { height: 17px; border-left: 1px solid #c6cbbf; }
 .edition { font-size: 13px; color: var(--muted); }
 .layout { display: grid; grid-template-columns: clamp(205px,18vw,274px) minmax(0,1fr) minmax(150px,195px); max-width: 1680px; margin-inline: auto; }
-#sidebar, #outline { position: sticky; top: var(--header); align-self: start; max-height: calc(100vh - var(--header)); max-height: calc(100dvh - var(--header)); overflow: auto; scrollbar-width: thin; scrollbar-color: #c6cec3 transparent; }
+#sidebar, #outline, #case-menu { position: sticky; top: var(--header); align-self: start; max-height: calc(100vh - var(--header)); max-height: calc(100dvh - var(--header)); overflow: auto; scrollbar-width: thin; scrollbar-color: #c6cec3 transparent; }
 #sidebar { height: calc(100vh - var(--header)); height: calc(100dvh - var(--header)); background: var(--panel); border-right: 1px solid var(--line); padding: 0 14px 30px; }
 .side-tools { padding: 26px 6px 14px; position: sticky; top: 0; background: var(--panel); z-index: 1; }
 .nav-head { display: flex; align-items: center; justify-content: space-between; }
@@ -120,11 +120,22 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 #compact-outline summary { cursor: pointer; width: fit-content; }
 #compact-outline nav { margin-top: 6px; border-inline-start: 2px solid var(--line); padding-inline-start: 12px; }
 #compact-outline a { display: block; padding: 3px 0; text-decoration: none; }
+#case-menu { grid-area: 1 / 3; min-width: 0; padding: 28px 14px 24px; border-inline-start: 1px solid var(--line); }
+#case-menu > summary { cursor: pointer; color: var(--ink); font-size: 13px; font-weight: 700; }
+#case-navigation { margin-top: 12px; }
+#case-navigation summary { font-size: 12px; overflow-wrap: anywhere; }
+#case-navigation a { display: block; padding: 6px 8px; border-radius: 4px; color: var(--text); font-size: 13px; line-height: 1.45; text-decoration: none; overflow-wrap: anywhere; }
+#case-navigation a:hover { background: #e9ede4; }
+#case-navigation a[aria-current] { background: #e0ece3; color: var(--accent); font-weight: 650; }
 .seed-view .layout { grid-template-columns: clamp(205px,18vw,274px) minmax(0,1fr); }
+.seed-view .layout:has(#case-menu:not([hidden])) { grid-template-columns: clamp(205px,18vw,274px) minmax(0,1fr) clamp(235px,21vw,320px); }
 .seed-view #outline { display: none; }
 .seed-view #compact-outline { display: block; }
 @media (max-width: 1120px) {
   .layout { grid-template-columns: 220px minmax(0,1fr); }
+  .seed-view .layout:has(#case-menu:not([hidden])) { grid-template-columns: 220px minmax(0,1fr); }
+  .seed-view #sidebar { grid-area: 1 / 1 / span 2; }
+  #case-menu { position: static; grid-area: 1 / 2; max-height: min(45vh, 420px); margin: 16px 24px 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; }
   #outline { display: none; }
   #compact-outline { display: block; }
 }
@@ -135,6 +146,7 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
   .mark { width: 25px; height: 25px; font-size: 18px; }
   .mobile-only { display: inline-block; border: 1px solid #cdd3c8; background: var(--paper); border-radius: 4px; padding: 3px 8px; color: var(--ink); font-size: 13px; }
   .layout { display: block; }
+  #case-menu { margin: 12px 19px 0; }
   #sidebar { display: none; position: fixed; top: var(--header); bottom: 0; left: 0; width: min(82vw,310px); z-index: 7; }
   body.menu-open #sidebar { display: flex; }
   body.menu-open { overflow: hidden; }
@@ -155,7 +167,6 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 .entry-index { padding-left: 12px; border-left: 2px solid var(--line); margin: 5px 0; }
 .inline-case { margin: 6px 0; border: 1px solid var(--line); border-radius: 4px; }
 .inline-case > summary { cursor: pointer; padding: 8px 12px; font-size: 14px; overflow-wrap: anywhere; }
-.inline-case .case-body { padding: 0 14px 8px; }
 .nav-group button { cursor: pointer; font: inherit; color: var(--accent); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
 @media (max-width: 720px) {
   .edition, .masthead-divider { display: none; }
