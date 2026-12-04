@@ -1,0 +1,15 @@
+runner: source
+intent: "同名入口参数与状态字段同时参与计算时，候选集合来自参数，数值加项来自状态，两者须分别限定来源。"
+entry: src/Offers.java#Offers.INSTANCE.sample
+expected:
+  schema: normalizer.pers/1
+  types:
+    Offer: {fields: {fee: number}}
+  entry: {function: src/Offers.java#Offers.INSTANCE.sample, returns: number}
+  P:
+    parameters:
+      offers: {position: 0, type: 'Offer[]'}
+      backup: {position: 1, type: Offer}
+  E:
+    offers: {kind: state, source: src/Offers.java#Offers.INSTANCE.offers, type: number}
+  R: CHOOSE(P.offers DEFAULT backup AS member0 YIELD E.offers + member0.fee)

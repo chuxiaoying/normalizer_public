@@ -1,0 +1,14 @@
+runner: module
+intent: "函数作用域局部变量接收入口参数后未被改写，返回仍引用原始输入。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  R: amount

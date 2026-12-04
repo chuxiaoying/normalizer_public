@@ -1,0 +1,18 @@
+runner: module
+intent: "入口派发前先求值实参。首个实参读取空回调槽并抛错时，后续宿主转换与外部调用都不会发生，之前的登记审计保留。"
+entry: src/handler.ts#handle
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/handler.ts#handle, returns: void}
+  P:
+    parameters:
+      deliver: {position: 0, type: bool}
+  S:
+    - call:
+        external: src/handler.ts#audit.registered
+        args: []
+        returns: void
+        result: $e_0
+  R: void
+  throws:
+    - {type: TypeError, when: deliver}

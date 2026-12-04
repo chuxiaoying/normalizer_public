@@ -1,0 +1,10 @@
+runner: source
+intent: "继承链上同参量的 int 与 long 默认方法按源码宽度分别绑定；统一数值表示不得把两个同值字面量的调用折叠成一个。"
+entry: src/Billing.java#Billing.chargeClosed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
+  P:
+    parameters:
+      expedited: {position: 0, type: bool}
+  R: CASE WHEN expedited THEN 17 ELSE 8 END

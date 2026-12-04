@@ -1,0 +1,8 @@
+runner: source
+intent: "即使数值条件表达式位于未调用的方法且条件恒真，另一臂的外部 void 调用仍须触发缺少结果值的类型诊断。"
+entry: src/Shape.java#Shape.read
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - location=Shape.unused
+    - a conditional arm cannot return void

@@ -1,0 +1,28 @@
+runner: source
+intent: "第二次采样的可达性取决于首个样本。首次已达期限时直接返回假，只有尚未到期才用新样本再次判断。"
+entry: src/ClockRead.java#ClockRead.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ClockRead.java#ClockRead.run
+    returns: bool
+  P:
+    parameters:
+      deadline:
+        position: 0
+        type: number
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+    $a_1:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: deadline > $a_0
+  R: |-
+    CASE
+      WHEN deadline > $a_0 THEN deadline <= $a_1
+      ELSE false
+    END

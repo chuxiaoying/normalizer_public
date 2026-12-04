@@ -1,9 +1,0 @@
-intent: "普通区间赋值用精确投影和值完全替换局部旧值；它不具有累加指令的读旧值语义。"
-entry: src/Batch.java#Batch.total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Batch.java#Batch.total, returns: number}
-  P:
-    parameters:
-      previous: {position: 0, type: number}
-  R: "6"

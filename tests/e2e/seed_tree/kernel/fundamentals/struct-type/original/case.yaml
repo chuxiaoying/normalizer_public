@@ -1,0 +1,69 @@
+runner: source
+intent: "返回对象的不同字段可以依赖同一调整结果；严格大于限额才选择它，否则取后备值，差值须以实际选中值减去调整值。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  types:
+    SummaryRequest:
+      fields:
+        value: number
+        limit: number
+        fallback: number
+    Summary:
+      fields:
+        raised: number
+        selected: number
+        delta: number
+  entry:
+    function: src/Calculator.java#Calculator.summarize
+    returns: Summary
+  P:
+    parameters:
+      request:
+        position: 0
+        type: SummaryRequest
+  R: |-
+    {
+      raised: 1 + request.value,
+      selected: CASE
+        WHEN request.limit < 1 + request.value THEN 1 + request.value
+        ELSE request.fallback
+      END,
+      delta: CASE
+        WHEN request.limit < 1 + request.value THEN 0
+        ELSE request.fallback - (1 + request.value)
+      END
+    }
+source: |
+  ```java
+  class Summary {
+      int raised;
+      int selected;
+      int delta;
+
+      Summary(int raised, int selected, int delta) {
+          this.raised = raised;
+          this.selected = selected;
+          this.delta = delta;
+      }
+  }
+
+  class SummaryRequest {
+      int value;
+      int limit;
+      int fallback;
+  }
+
+  class Calculator {
+      static Summary summarize(SummaryRequest request) {
+          int raised = request.value + 1;
+          int selected = raised > request.limit ? raised : request.fallback;
+          int delta = selected - raised;
+          return new Summary(raised, selected, delta);
+      }
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/Calculator.java#Calculator.summarize`。
+
+  [Calculator.java](project/src/Calculator.java)

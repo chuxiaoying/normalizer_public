@@ -1,0 +1,17 @@
+runner: source
+intent: "MA-02 仿射等式归一化须保留解集差异。净偏移改变后，规范等式也必须改变。"
+entry: src/Equation.java#Equation.matches
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Equation.java#Equation.matches
+    returns: bool
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+      target:
+        position: 1
+        type: number
+  R: target == value - 2

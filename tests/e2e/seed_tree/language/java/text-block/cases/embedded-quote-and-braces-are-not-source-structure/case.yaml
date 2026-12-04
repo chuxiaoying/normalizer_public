@@ -1,0 +1,8 @@
+runner: source
+intent: "文本块内的引号、括号和注释起始符属于字符串内容，不参与外围 Java 结构的识别。"
+entry: src/TextBlock.java#TextBlock.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/TextBlock.java#TextBlock.read, returns: text}
+  P: {parameters: {}}
+  R: '"status \" } { /* ( )\nmore\n"'

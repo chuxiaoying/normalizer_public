@@ -1,7 +1,0 @@
-intent: "普通赋值的最终写入发生在右值求值完成之后，右侧对同一位置的临时修改会被右值返回值覆盖。"
-entry: src/AliasCollection.java#AliasCollection.total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
-  P: {parameters: {}}
-  R: "3"

@@ -1,0 +1,17 @@
+runner: source
+intent: "被调用的纯净本地函数若确定抛异常，调用者当前路径也不能正常完成；与其他不调用路径的正常返回分开。"
+entry: src/CanonicalQuotient.java#CanonicalQuotient.guarded
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalQuotient.java#CanonicalQuotient.guarded
+    returns: number
+  P:
+    parameters:
+      fail:
+        position: 0
+        type: bool
+  R: "7"
+  throws:
+    - type: java.lang.ArithmeticException
+      when: fail

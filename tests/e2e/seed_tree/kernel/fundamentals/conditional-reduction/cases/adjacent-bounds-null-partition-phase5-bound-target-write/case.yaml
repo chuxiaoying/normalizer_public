@@ -1,0 +1,8 @@
+runner: source
+intent: "在普通业务整数域中，上界和索引同速增长，差始终为三。源码没有交付固定字宽的回卷合同，无法凭宿主回卷构造一次退出。"
+entry: src/Partition.java#Partition.choose
+reject:
+  fragments:
+    - "[NORM-LOOP]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Partition.choose

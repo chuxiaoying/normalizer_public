@@ -1,7 +1,0 @@
-intent: "可选状态字段缺席时应取缺省，存在时应保留数值。入口状态合同必须能区分字段缺席与已声明的必有字段。"
-entry: "src/ArrearsPage.ts#amount"
-reject:
-  fragments:
-    - "[NORM-SCENARIO-INPUT]"
-    - src/ArrearsPage.ts
-    - payable

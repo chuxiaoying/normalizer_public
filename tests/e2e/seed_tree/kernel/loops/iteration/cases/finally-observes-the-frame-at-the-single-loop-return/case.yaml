@@ -1,0 +1,11 @@
+runner: source
+intent: "待完成的循环内返回先运行 finally；收尾可以观察到本路径已更新的局部，并以自己的返回覆盖原结果。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      before: {position: 1, type: number}
+  R: "CASE WHEN enabled THEN before + 1 ELSE before END"

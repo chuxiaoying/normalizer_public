@@ -1,0 +1,18 @@
+runner: module
+intent: "向量长度不等于零与正长度选择同一组非空向量，均可规范为按空向量分支判断。"
+entry: src/vector-case.ts#choose
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/vector-case.ts#choose
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  R: |-
+    CASE
+      WHEN 0 == LENGTH(values) THEN 11
+      ELSE 7
+    END

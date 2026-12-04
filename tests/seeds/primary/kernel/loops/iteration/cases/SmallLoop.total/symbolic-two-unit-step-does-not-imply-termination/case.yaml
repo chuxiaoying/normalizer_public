@@ -1,3 +1,0 @@
-intent: "从零以二步进的 int 在上界为最大正数、退出值为奇数时会回卷。循环头与 break 均无法停止该路径，不能发布覆盖所有输入的有限总和。"
-entry: "src/SmallLoop.java#SmallLoop.total"
-reject: {"fragments": ["[NORM-LOOP]"]}

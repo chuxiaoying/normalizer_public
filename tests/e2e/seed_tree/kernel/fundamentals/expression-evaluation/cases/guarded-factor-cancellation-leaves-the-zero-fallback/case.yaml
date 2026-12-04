@@ -1,0 +1,16 @@
+runner: source
+intent: "外层零值检查把乘积约分限定在非零路径；可跨乘法括号识别同一因子，但不能丢掉零路径的业务回退。"
+entry: src/Ratio.java#Ratio.unchecked
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}
+  P:
+    parameters:
+      a: {position: 0, type: number}
+      b: {position: 1, type: number}
+      d: {position: 2, type: number}
+  R: |-
+    CASE
+      WHEN d == 0 THEN 0
+      ELSE a * b
+    END

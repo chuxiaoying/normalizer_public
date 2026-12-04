@@ -1,0 +1,10 @@
+runner: source
+intent: "char 与 long 相加时，左右操作数换位均应先按数值提升取得码元贡献，再把两个局部结果并入符号输入的偏移。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 142'

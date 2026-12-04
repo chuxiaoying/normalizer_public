@@ -1,0 +1,8 @@
+runner: module
+intent: "数组字面量中的空槽引入 undefined，不满足只读数值向量的元素类型，须在静态检查阶段拒绝。"
+entry: src/vector-construction.ts#pair
+reject:
+  fragments:
+    - "[NORM-TS-TYPECHECK]"
+    - "undefined"
+    - "readonly number[]"

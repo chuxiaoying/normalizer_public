@@ -1,7 +1,0 @@
-intent: "前端准备工程受零包依赖准入约束，在清单中声明 Vue 框架依赖即应定位到对应依赖项并拒绝。"
-entry: src/OrderPage.ts#addOne
-reject:
-  fragments:
-    - "[NORM-INPUT-MANIFEST]"
-    - "package.json"
-    - "dependencies.vue"

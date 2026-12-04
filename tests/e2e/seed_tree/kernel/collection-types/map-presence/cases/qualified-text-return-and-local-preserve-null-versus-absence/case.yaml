@@ -1,0 +1,17 @@
+runner: source
+intent: "局部变量和返回类型采用全限定 String 不改变可空文本值域，仍须区分命中空值与缺键采用后备值。"
+entry: src/Caption.java#Caption.select
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Caption.java#Caption.select
+    returns: text?
+  P:
+    parameters:
+      cleared:
+        position: 0
+        type: bool
+      fallback:
+        position: 1
+        type: text
+  R: CASE WHEN cleared THEN null ELSE fallback END

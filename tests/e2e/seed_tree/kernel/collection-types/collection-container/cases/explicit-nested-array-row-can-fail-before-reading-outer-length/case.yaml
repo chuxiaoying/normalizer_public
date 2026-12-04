@@ -1,0 +1,10 @@
+runner: source
+intent: "外层基数虽固定，也只能在全部内联元素成功取得之后成立；内层元素的除零路径没有正常长度。"
+entry: src/CanonicalArray.java#CanonicalArray.sized
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.sized, returns: number}
+  P: {parameters: {divisor: {position: 0, type: number}}}
+  R: '2'
+  throws:
+    - {type: java.lang.ArithmeticException, when: 'divisor == 0'}

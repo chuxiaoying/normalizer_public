@@ -1,0 +1,10 @@
+runner: source
+intent: "各分支都已赋值的装箱整数可拆箱作写入索引，随后读取固定位置应仅在索引命中时观察到新值。"
+entry: src/Batch.java#Batch.firstId
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      expedited: {position: 0, type: bool}
+  R: CASE WHEN expedited THEN 41 ELSE 29 END

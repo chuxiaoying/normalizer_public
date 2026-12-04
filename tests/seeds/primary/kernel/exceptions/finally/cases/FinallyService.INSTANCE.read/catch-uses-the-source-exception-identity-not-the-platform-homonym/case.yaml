@@ -1,9 +1,0 @@
-intent: "源码自定义异常与同名平台异常具有不同类型身份，各自应交给对应的处理器并产生不同恢复值。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
-  P:
-    parameters:
-      validationFromOrder: {position: 0, type: bool}
-  R: CASE WHEN validationFromOrder THEN 12 ELSE 4 END

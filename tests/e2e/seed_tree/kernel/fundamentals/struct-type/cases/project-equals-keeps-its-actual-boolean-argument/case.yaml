@@ -1,0 +1,10 @@
+runner: source
+intent: "本地 equals 的布尔实参须传给其真实源码体；不能仅凭名称将它改成固定真值或与某个对象作身份比较。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: bool}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  R: 'NOT (enabled)'

@@ -1,0 +1,33 @@
+runner: source
+intent: "通过别名顺序写入不同位置时，捕获后一次越界只保留此前成功的写入，后续聚合须反映实际完成的那部分修改。"
+entry: src/AliasCollection.java#AliasCollection.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/AliasCollection.java#AliasCollection.total
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      next:
+        position: 1
+        type: number
+  S:
+    - write:
+        target: values[0]
+        value: next
+        when: 0 < LENGTH(values)
+    - write:
+        target: values[1]
+        value: next + 1
+        when: 1 < LENGTH(values)
+  R: |-
+    COALESCE(SUM(SELECT value FROM values), 0) + CASE
+      WHEN 0 == LENGTH(values) THEN 0
+      ELSE next - FIRST(value FROM values)
+    END + CASE
+      WHEN 2 > LENGTH(values) THEN 0
+      ELSE next + 1 - values[1]
+    END

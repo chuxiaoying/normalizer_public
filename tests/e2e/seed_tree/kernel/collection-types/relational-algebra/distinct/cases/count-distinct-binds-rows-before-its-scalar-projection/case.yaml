@@ -1,0 +1,9 @@
+runner: source
+intent: "去重计数的范围语法要求先绑定行来源，再给出标量投影；在行绑定前直接写投影应在解析阶段被拒绝。"
+entry: src/DistinctMemo.java#DistinctMemo.count
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/DistinctMemo.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "expected from after aggregate"

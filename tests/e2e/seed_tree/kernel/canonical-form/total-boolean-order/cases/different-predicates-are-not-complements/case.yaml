@@ -1,0 +1,23 @@
+runner: source
+intent: "第一和第二布尔来源不同，第一或非第二并非恒真；只能提取共同守卫，并保留剩余约束。"
+entry: src/CanonicalChecks.java#CanonicalChecks.remainder
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalChecks.java#CanonicalChecks.remainder
+    returns: bool
+  P:
+    parameters:
+      common:
+        position: 0
+        type: bool
+      first:
+        position: 1
+        type: bool
+      second:
+        position: 2
+        type: bool
+      other:
+        position: 3
+        type: bool
+  R: 'other OR common AND first == (first OR second)'

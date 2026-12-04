@@ -1,0 +1,10 @@
+runner: source
+intent: "两个带负偏移的同基数值相减时，共同基数抵消；右侧负偏移作为减数必须反号，不能直接相加。"
+entry: src/Order.java#Order.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Order.java#Order.total, returns: number}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: '-2'

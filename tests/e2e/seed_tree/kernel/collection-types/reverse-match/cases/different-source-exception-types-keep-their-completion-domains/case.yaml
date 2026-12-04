@@ -1,0 +1,26 @@
+runner: source
+intent: "超出长度与配对错误由不同源码异常承载；分别保留先验长度检查及正常范围内的错配条件，不能合并成同一种异常。"
+entry: src/TaskBatch.java#TaskBatch.complete
+expected:
+  schema: normalizer.pers/1
+  types:
+    Task:
+      fields:
+        id: number
+  entry:
+    function: src/TaskBatch.java#TaskBatch.complete
+    returns: bool
+  P:
+    parameters:
+      opened:
+        position: 0
+        type: Task[]
+      closed:
+        position: 1
+        type: Task[]
+  R: LENGTH(closed) == LENGTH(opened)
+  throws:
+    - type: ExtraClose
+      when: LENGTH(closed) > LENGTH(opened)
+    - type: WrongTask
+      when: LENGTH(closed) <= LENGTH(opened) AND 0 < COALESCE(SUM(SELECT 1 FROM indices(LEAST(LENGTH(closed), LENGTH(opened))) AS i WHERE closed[i].id != opened[LENGTH(opened) - 1 - i].id), 0)

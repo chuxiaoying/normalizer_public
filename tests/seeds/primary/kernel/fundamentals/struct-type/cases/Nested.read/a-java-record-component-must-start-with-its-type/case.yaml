@@ -1,7 +1,0 @@
-intent: "记录分量声明应从可解析的源码类型开始；数值字面量不能被猜成成员类型，也不可让入口回避非法声明。"
-entry: src/Nested.java#Nested.read
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/Nested.java:1:"
-    - "[JAVA-RECORD] expected component type"

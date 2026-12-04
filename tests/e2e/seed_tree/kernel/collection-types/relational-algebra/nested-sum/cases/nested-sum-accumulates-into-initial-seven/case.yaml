@@ -1,0 +1,14 @@
+runner: source
+intent: "非零字面量初值在两层求和之外只加一次，即使外层为空也须返回该初值。"
+entry: src/NestedValues.java#NestedValues.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NestedValues.java#NestedValues.total
+    returns: number
+  P:
+    parameters:
+      groups:
+        position: 0
+        type: number[][]
+  R: 7 + COALESCE(SUM(SELECT COALESCE(SUM(SELECT value FROM grp AS value), 0) FROM groups AS grp), 0)

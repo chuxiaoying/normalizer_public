@@ -1,0 +1,17 @@
+runner: source
+intent: "整币种乘固定换算系数再加最小币种尾数，是精确整数运算；可给加项定形，不把金额转成宿主浮点数或静默舍入。"
+entry: src/Money.java#Money.toMinorUnits
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Money.java#Money.toMinorUnits
+    returns: number
+  P:
+    parameters:
+      major:
+        position: 0
+        type: number
+      minor:
+        position: 1
+        type: number
+  R: minor + major * 100

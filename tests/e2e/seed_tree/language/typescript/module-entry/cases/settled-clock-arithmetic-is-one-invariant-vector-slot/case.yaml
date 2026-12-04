@@ -1,0 +1,15 @@
+runner: module
+intent: "分支前用时钟读数算出的公共元素可作为同一算式保留一次，仅另一元素需要条件选择。"
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  R: '[$a_0 + 1, (CASE WHEN enabled THEN 2 ELSE 3 END)]'

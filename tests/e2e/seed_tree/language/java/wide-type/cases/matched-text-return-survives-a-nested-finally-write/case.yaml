@@ -1,0 +1,14 @@
+runner: source
+intent: "模式匹配且 accept 为真时，先取得要返回的原文本，再执行 finally 对局部模式变量的改写；拒绝接受已匹配文本与类型未匹配分别抛出 stop 和 invalid。"
+entry: src/Entry.java#Entry.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.read, returns: text}
+  P:
+    parameters:
+      value: {position: 0, type: unknown}
+      accept: {position: 1, type: bool}
+  R: 'value'
+  throws:
+    - {type: java.lang.IllegalArgumentException, when: '"string" != typeof(value)', payload: '"invalid"'}
+    - {type: java.lang.IllegalArgumentException, when: 'NOT (accept) AND "string" == typeof(value)', payload: '"stop"'}

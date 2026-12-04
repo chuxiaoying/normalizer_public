@@ -1,0 +1,36 @@
+runner: source
+intent: "无论资源体正常返回还是发生可恢复异常，已取得资源都应先 close，再执行共享 finally。"
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/FinallyService.java#FinallyService.INSTANCE.read
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    attempts:
+      kind: state
+      source: src/FinallyService.java#FinallyService.INSTANCE.attempts
+      type: number
+  S:
+    - call:
+        external: src/FinallyService.java#FinallyService.INSTANCE.client.fetch
+        args:
+          - accountId
+        returns: number
+        result: $e_0
+    - write:
+        target: attempts
+        value: attempts + 10
+    - write:
+        target: attempts
+        value: attempts + 11
+  R: |-
+    CASE
+      WHEN completion.is_return($e_0) THEN $e_0
+      ELSE 0
+    END

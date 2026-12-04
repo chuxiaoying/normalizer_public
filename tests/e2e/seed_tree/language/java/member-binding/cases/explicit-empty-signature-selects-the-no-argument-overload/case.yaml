@@ -1,0 +1,11 @@
+runner: source
+intent: "入口中的空括号明确指定零个形参，应唯一选中无参重载，所得参数表为空且结果来自该重载。"
+entry: src/Catalog.java#Catalog.price()
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Catalog.java#Catalog.price()
+    returns: number
+  P:
+    parameters: {}
+  R: "12"

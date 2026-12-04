@@ -1,0 +1,21 @@
+runner: source
+intent: "矩形嵌套循环计数后再对总数乘二；不得将最后的乘法当成额外迭代，尺寸不同的输入仍保存各自结果。"
+entry: src/NestedLoop.java#NestedLoop.count
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NestedLoop.java#NestedLoop.count
+    returns: number
+  P:
+    parameters:
+      rows:
+        position: 0
+        type: number
+      columns:
+        position: 1
+        type: number
+  R: |-
+    2 * CASE
+      WHEN columns > 0 AND rows > 0 THEN columns * rows
+      ELSE 0
+    END

@@ -1,0 +1,9 @@
+runner: module
+intent: "调用方对象的可空文本字段不提供方法体。到达 read 调用时，应在调用点报告缺少源码。"
+entry: src/Click.ts#onClick
+reject:
+  kind: ABORT
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - "Panic: not-support"
+    - "location=src/Click.ts#onClick:call:5:19"

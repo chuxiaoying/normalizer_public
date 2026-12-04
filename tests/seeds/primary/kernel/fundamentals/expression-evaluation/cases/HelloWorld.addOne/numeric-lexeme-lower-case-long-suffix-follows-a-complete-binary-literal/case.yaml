@@ -1,9 +1,0 @@
-intent: "完整二进制数字后的小写 long 后缀合法，位间分隔符不改变数值。"
-entry: src/HelloWorld.java#HelloWorld.addOne
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: '16'

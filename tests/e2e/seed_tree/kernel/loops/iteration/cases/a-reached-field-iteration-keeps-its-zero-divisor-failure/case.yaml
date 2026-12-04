@@ -1,0 +1,13 @@
+runner: source
+intent: "字段计数器的终止界只限制迭代次数。进入计费时第二次取余遇到零除数而抛错，未选择计费时保留正常的后备价格。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      chargeItems: {position: 0, type: bool}
+  R: '9'
+  throws:
+    - type: java.lang.ArithmeticException
+      when: chargeItems

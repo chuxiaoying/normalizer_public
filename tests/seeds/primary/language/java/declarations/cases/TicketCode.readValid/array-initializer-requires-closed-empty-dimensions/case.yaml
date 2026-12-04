@@ -1,3 +1,0 @@
-intent: "数组初始化列表须位于闭合的维度声明之后；缺少右括号的多维声明在源码解析拒绝，而不是猜测元素域。"
-entry: "src/TicketCode.java#TicketCode.readValid"
-reject: {"fragments": ["[SOURCE-PARSE-FAILED]", "expected empty dimension before array initializer"]}

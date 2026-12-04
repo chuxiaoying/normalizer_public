@@ -1,0 +1,17 @@
+runner: source
+intent: "同一回执与自身相减可化为零，但领号本身是可观察的外部调用，仍须保留。"
+entry: src/NumberService.java#Beans.ENTRY.doubled
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NumberService.java#Beans.ENTRY.doubled
+    returns: number
+  P:
+    parameters: {}
+  R: "0"
+  S:
+    - call:
+        external: src/NumberService.java#Beans.ENTRY.issuer.issue
+        args: []
+        returns: number
+        result: $e_0

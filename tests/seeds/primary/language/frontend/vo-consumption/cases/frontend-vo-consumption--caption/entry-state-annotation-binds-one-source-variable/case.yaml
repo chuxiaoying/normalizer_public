@@ -1,6 +1,0 @@
-intent: "页面入口状态标注须能唯一确定一个具名绑定；同一条声明包含多个变量时应拒绝将其作为状态源。"
-entry: src/ArrearsPage.ts#caption
-reject:
-  fragments:
-    - "[NORM-SCENARIO-INPUT]"
-    - "@N entryState must mark one named binding"

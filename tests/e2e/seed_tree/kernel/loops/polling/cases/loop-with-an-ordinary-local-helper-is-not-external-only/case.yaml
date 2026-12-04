@@ -1,0 +1,9 @@
+runner: source
+intent: "就绪状态在每轮重新由外部取得。空效果的本地方法不能限制今后还会发起多少次检查。"
+entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-EXTERNAL-POLL]"
+    - external response
+    - no finite bound

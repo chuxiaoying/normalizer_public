@@ -1,6 +1,0 @@
-intent: "能读出显式 null 的映射结果若直接作为返回值，入口必须声明可空文本合同。"
-entry: src/Caption.java#Caption.select
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - local map text result must declare a nullable return

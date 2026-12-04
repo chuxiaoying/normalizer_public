@@ -1,6 +1,0 @@
-intent: "非空文本首项必须证明所选行的投影也非空；仅有非空文本后备只解决未命中，不能代替对已命中但值可空的行的类型证明。"
-entry: src/NullProj.java#NullProj.run
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "non-null text first requires non-null projection and fallback"

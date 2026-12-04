@@ -1,0 +1,12 @@
+runner: module
+intent: "向量按元素顺序求值，首项必然抛错时只产生该异常，后续时钟读取不可达。"
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters: {}
+  throws:
+    - type: TypeError
+      payload: '"stop"'
+      when: 'true'

@@ -1,7 +1,0 @@
-intent: "switch 的分支标签允许本地函数调用，匹配依据是该调用实际返回的值。"
-entry: src/total.ts#total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/total.ts#total, returns: text}
-  P: {parameters: {}}
-  R: '"matched"'

@@ -1,0 +1,10 @@
+runner: source
+intent: "固定非零除数取得的同一个整数商，在加固定奖励再减去该商时可抵消；该恒等式依赖商已经取得且不会除零。"
+entry: src/Ratio.java#Ratio.unchecked
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: '7'

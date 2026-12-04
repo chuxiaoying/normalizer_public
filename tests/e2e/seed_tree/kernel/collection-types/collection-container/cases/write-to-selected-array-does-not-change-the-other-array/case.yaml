@@ -1,0 +1,10 @@
+runner: source
+intent: "数组选择形成指向一个对象的真实别名；通过它写入时未选中数组保持原内容。"
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P:
+    parameters:
+      first: {position: 0, type: bool}
+  R: CASE WHEN first THEN 94 ELSE 29 END

@@ -1,0 +1,7 @@
+runner: source
+intent: "入口定位符中的参数签名必须闭合；缺少右括号时应报告签名格式错误，而不能退回到按方法名选择。"
+entry: 'src/InstanceEntry.java#InstanceEntry.INSTANCE.add(int'
+reject:
+  fragments:
+    - '[NORM-ENTRY]'
+    - 'malformed source parameter signature'

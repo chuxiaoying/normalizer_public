@@ -1,0 +1,11 @@
+runner: module
+intent: "交换两个动态文本操作数会改变拼接结果，两种写法须保留各自的公式。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P:
+    parameters:
+      prefix: {position: 0, type: text}
+      suffix: {position: 1, type: text}
+  R: 'prefix + suffix'

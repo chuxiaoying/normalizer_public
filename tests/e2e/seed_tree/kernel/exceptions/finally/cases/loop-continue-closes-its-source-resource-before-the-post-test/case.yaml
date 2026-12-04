@@ -1,0 +1,10 @@
+runner: source
+intent: "continue 转向循环后置检查之前，已取得资源须完成关闭，检查及后续读取使用清理后的状态。"
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+  R: CASE WHEN priority THEN 7 ELSE 12 END

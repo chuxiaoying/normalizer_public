@@ -1,0 +1,23 @@
+runner: source
+intent: "入口状态的循环引用仍支持按源码显式两次走 next；结果保留完整有限观察路径，不随装配时的自环去重路径。"
+entry: src/CycleState.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  types:
+    Node:
+      fields:
+        next: Node
+        value: number
+  entry:
+    function: src/CycleState.java#Beans.ENTRY.read
+    returns: number
+  P:
+    parameters: {}
+  E:
+    root:
+      kind: state
+      source: src/CycleState.java#Beans.ENTRY.root
+      fields:
+        next: Node
+        value: number
+  R: root.next.next.value

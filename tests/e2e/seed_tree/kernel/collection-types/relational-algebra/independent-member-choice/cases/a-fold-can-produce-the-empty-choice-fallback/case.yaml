@@ -1,0 +1,20 @@
+runner: source
+intent: "先取得的纯求和结果可为空候选提供默认，并在取得成员之后参与算式；聚合仍在其实际来源上计算。"
+entry: src/MixedTemporal.java#MixedTemporal.settle
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/MixedTemporal.java#MixedTemporal.settle
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      backup:
+        position: 1
+        type: number
+      candidates:
+        position: 2
+        type: number[]
+  R: CHOOSE(candidates DEFAULT COALESCE(SUM(SELECT value + backup FROM values), 0) AS member0 YIELD member0 + COALESCE(SUM(SELECT value + backup FROM values), 0))

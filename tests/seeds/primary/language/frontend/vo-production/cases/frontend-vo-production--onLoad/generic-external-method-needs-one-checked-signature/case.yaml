@@ -1,6 +1,0 @@
-intent: 一个正式外部操作必须有固定的入参与完成类型；开放泛型方法不能被当作已有唯一合同。
-entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - '@N external interface requires named, required methods'

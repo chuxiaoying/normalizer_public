@@ -1,7 +1,0 @@
-intent: "嵌套接口同样须遵守类型命名规则，保留字用作接口名时应报告带外层类型的诊断。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "[JAVA-RESERVED-TYPE-NAME]"
-    - "TicketCode.while: reserved keyword used as a Java type name"

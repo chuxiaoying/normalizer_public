@@ -1,0 +1,8 @@
+runner: source
+intent: "闭合接口的可空结果是其绑定合同的一部分；实现声明未匹配该合同而又实际返回 null 时，不得把调用结果按接纳的非空成员放行。"
+entry: src/AnnPort.java#MainA.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-CLASS-SHAPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=AnnPort

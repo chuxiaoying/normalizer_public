@@ -1,0 +1,14 @@
+runner: module
+intent: "结构接口可以接收字段相同的类实例和普通对象。经同一形参进行运行时类检查，只有由 Token 构造的对象匹配。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: bool
+  P:
+    parameters:
+      useToken:
+        position: 0
+        type: bool
+  R: useToken

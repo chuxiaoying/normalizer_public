@@ -1,6 +1,0 @@
-intent: "局部映射写入须更新原映射绑定，不能把更新结果绑定到另一名称来创建别名。"
-entry: src/Caption.java#Caption.select
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - local map update cannot alias to another binding

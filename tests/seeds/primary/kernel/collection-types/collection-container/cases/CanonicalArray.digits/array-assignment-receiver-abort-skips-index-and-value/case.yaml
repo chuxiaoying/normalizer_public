@@ -1,7 +1,0 @@
-intent: "数组接收表达式的负长度分配先失败，后续下标和右值调用均不可达；捕获不能引出这两次观察。"
-entry: src/CanonicalArray.java#CanonicalArray.digits
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
-  P: {parameters: {}}
-  R: '9'

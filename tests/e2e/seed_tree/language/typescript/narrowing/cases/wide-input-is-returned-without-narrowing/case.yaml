@@ -1,0 +1,10 @@
+runner: module
+intent: "入口声明允许返回 unknown 时，可直接返回未知类型参数，并保留输入与输出之间的恒等关系。"
+entry: src/value.ts#read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: unknown}
+  P:
+    parameters:
+      value: {position: 0, type: unknown}
+  R: value

@@ -1,0 +1,18 @@
+runner: source
+intent: "处理器返回常量的变化应只改变被捕获的异常路径，正常输入仍返回原值。"
+entry: src/Guarded.java#Guarded.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Guarded.java#Guarded.read
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN value > -1 THEN value
+      ELSE -1
+    END

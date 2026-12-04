@@ -1,0 +1,19 @@
+runner: frontend-vo-production
+intent: "合法的中文局部变量可以承接符号计算；局部命名不进入业务输入，状态写入归约为原入参加偏移。"
+entry: src/Entry.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  E:
+    state:
+      kind: state
+      source: src/Entry.ts#state
+      fields: {count: number}
+  S:
+    - write:
+        target: state.count
+        value: units + 1
+  R: void

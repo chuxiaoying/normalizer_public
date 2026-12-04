@@ -1,0 +1,10 @@
+runner: module
+intent: "严格位于零与一之间的数值区间可取分数，两条开边界应保留为可满足的合取条件。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: 'bool'}
+  P:
+    parameters:
+      x: {position: 0, type: 'number'}
+  R: 'x > 0 AND x < 1'

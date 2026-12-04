@@ -1,0 +1,15 @@
+runner: source
+intent: "稠密输入不因参与比较的两个小数字面量恰为整数而缩窄；分数值仍应进入原有兜底分支。"
+entry: src/CanonicalQuota.java#CanonicalQuota.smaller
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}
+  P:
+    parameters:
+      ratio: {position: 0, type: number}
+  R: |-
+    CASE
+      WHEN ratio == 1 THEN 7
+      WHEN ratio == 3 THEN 5
+      ELSE 1
+    END

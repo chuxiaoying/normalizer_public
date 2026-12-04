@@ -1,0 +1,19 @@
+runner: source
+intent: "后测恒假只说明没有第二轮，不消除第一轮可观察的数组写入；空向量上的下标异常也必须保留。"
+entry: src/PostTest.java#PostTest.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PostTest.java#PostTest.run, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: "number[]"}
+      next: {position: 1, type: number}
+  S:
+    - write:
+        target: 'values[0]'
+        value: next
+        when: '0 < LENGTH(values)'
+  R: "next"
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: '0 == LENGTH(values)'

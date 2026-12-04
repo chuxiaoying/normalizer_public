@@ -1,0 +1,7 @@
+runner: source
+intent: "原生数组 length 为只读成员；对其赋值应在准入拒绝，不能改变数组状态或伪造新长度。"
+entry: src/CanonicalArray.java#CanonicalArray.sized
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "cannot update final array length"

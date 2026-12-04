@@ -1,9 +1,0 @@
-intent: "非规范记录构造器先按输入选择委托实参，再经同一规范构造器加工分量；不能直接把委托值作为最终字段。"
-entry: src/Calculator.java#Calculator.summarize
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      fragile: {position: 0, type: bool}
-  R: CASE WHEN fragile THEN 14 ELSE 6 END

@@ -1,9 +1,0 @@
-intent: "实例初始化块先于构造体执行；构造体的条件累加基于已写入的初值，不能颠倒两步或从默认零开始。"
-entry: src/Calculator.java#Calculator.summarize
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      express: {position: 0, type: bool}
-  R: CASE WHEN express THEN 5 ELSE 2 END

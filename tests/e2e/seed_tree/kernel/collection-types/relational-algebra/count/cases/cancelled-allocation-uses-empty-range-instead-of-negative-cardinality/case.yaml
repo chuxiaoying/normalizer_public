@@ -1,0 +1,10 @@
+runner: source
+intent: "取消分支给出负的排他上界时，零起点区间为空且计数为零；不能把负上界直接当作基数。"
+entry: src/VariableLoop.java#VariableLoop.count
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/VariableLoop.java#VariableLoop.count, returns: number}
+  P:
+    parameters:
+      cancelled: {position: 0, type: bool}
+  R: CASE WHEN cancelled THEN 0 ELSE 3 END

@@ -1,0 +1,16 @@
+runner: source
+intent: "同一 CASE 在两个乘因子中重复，可在乘积用值处共享。另一个受独立守卫保护的加项仍保留自己的内联选择，不把所有文本相同的 CASE 都替换为同一绑定。"
+entry: src/CaseParity.java#CaseParity.evaluate
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/CaseParity.java#CaseParity.evaluate, returns: number }
+  P:
+    parameters:
+      enabled: { position: 0, type: bool }
+      a: { position: 1, type: number }
+      b: { position: 2, type: number }
+      shift: { position: 3, type: number }
+      include: { position: 4, type: bool }
+  R: |-
+    LET $l_0 = CASE WHEN enabled THEN a ELSE b END
+    IN (shift + $l_0) * ($l_0 - shift) + CASE WHEN include THEN shift + CASE WHEN enabled THEN a ELSE b END ELSE 0 END

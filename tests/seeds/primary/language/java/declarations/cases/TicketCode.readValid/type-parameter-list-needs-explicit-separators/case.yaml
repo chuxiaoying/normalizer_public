@@ -1,3 +1,0 @@
-intent: "两个泛型形参之间必须有逗号；首个形参后的空白不能代替显式分隔符。"
-entry: "src/TicketCode.java#TicketCode.readValid"
-reject: {"fragments": ["[SOURCE-PARSE-FAILED]", "[JAVA-TYPE-PARAMETERS]", "expected ',' or '>' after unbounded type parameter"]}

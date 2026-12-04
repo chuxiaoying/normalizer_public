@@ -1,0 +1,8 @@
+runner: source
+intent: "给 final 形参赋值即违反只读约束，即使该赋值同时用于产生返回值。"
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "cannot update final parameter before"

@@ -1,0 +1,26 @@
+runner: source
+intent: "可空标量首行的等空判断，与先检查行存在再比较字段等价；无行使用非空缺省而得到假。"
+entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
+    returns: bool
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        id: number
+        memo: text?
+  R: |-
+    CASE
+      WHEN 0 < COALESCE(SUM(SELECT 1 FROM bill WHERE bill.account_id == accountId), 0) THEN null == FIRST(bill.memo FROM bill WHERE bill.account_id == accountId ORDER BY bill.id)
+      ELSE false
+    END

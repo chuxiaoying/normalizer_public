@@ -1,0 +1,9 @@
+runner: module
+intent: "超过安全整数范围的相邻源码整数仍有不同的精确值；相减应得到一，不能因解析时舍入而归零。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters: {}
+  R: '1'

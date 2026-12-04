@@ -1,9 +1,0 @@
-intent: "表计数参与配额比较时，即使相等分支还能化简，状态和表仍是两个已观察来源，同名冲突须诊断。"
-entry: src/BillEntry.java#Beans.ENTRY.run
-reject:
-  kind: OUTPUT_UNSUPPORTED
-  location: src/BillEntry.java
-  fragments:
-    - "[NORM-BUSINESS-IDENTITY]"
-    - state and table share the E name bill
-    - entry=src/BillEntry.java#Beans.ENTRY.run

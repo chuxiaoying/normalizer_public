@@ -1,7 +1,0 @@
-intent: "空字符字面量没有提供一个 Java UTF-16 码元；静态解析拒绝，不能以空字符串代替。"
-entry: src/CanonicalLabel.java#CanonicalLabel.charCode
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - kind=PREPROCESS_REQUIRED
-    - expected one Java character

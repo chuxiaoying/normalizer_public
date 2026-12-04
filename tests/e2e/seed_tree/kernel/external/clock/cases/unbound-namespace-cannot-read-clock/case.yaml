@@ -1,0 +1,8 @@
+runner: source
+intent: "内建时钟调用必须有可解析的命名空间绑定；仅凭未绑定名称和同名方法不能引入环境采样，应拒绝该输入。"
+entry: src/ClockRead.java#ClockRead.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+  - '[NORM-UNBOUND-CALL]'
+  - N.currentTimeMillis/0

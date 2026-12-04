@@ -1,0 +1,10 @@
+runner: source
+intent: "比较换边要同步改变方向；整数受分数严格上界约束时，以最近的排除整数作为等价规范边界。"
+entry: src/Bound.java#Bound.safe
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Bound.java#Bound.safe, returns: bool}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value < 1'

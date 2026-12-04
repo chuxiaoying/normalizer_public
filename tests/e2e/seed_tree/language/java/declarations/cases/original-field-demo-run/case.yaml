@@ -1,0 +1,12 @@
+runner: source
+intent: "合法对象接收者上的字段读写应指向同一实例状态，读取刚写入的字段应保留原入口参数的值。"
+entry: src/FieldDemo.java#FieldDemo.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/FieldDemo.java#FieldDemo.run
+    returns: number
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: x

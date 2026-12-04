@@ -1,0 +1,8 @@
+runner: source
+intent: "增强循环先取得数组；分配失败直接交给对应异常处理，循环体不得改动余量。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P: {parameters: {}}
+  R: '11'

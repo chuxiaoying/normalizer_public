@@ -1,0 +1,14 @@
+runner: source
+intent: "映射的倍乘作用于每个输入项，规范投影须保留该比例，空输入的聚合结果仍为零。"
+entry: src/MapValues.java#MapValues.sumPlusOne
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/MapValues.java#MapValues.sumPlusOne
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  R: COALESCE(SUM(SELECT value * 2 FROM values), 0)

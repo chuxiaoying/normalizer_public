@@ -1,0 +1,31 @@
+runner: module
+intent: "同一闭包被登记函数立即调用和之后条件调用时，两次都使用定义处捕获的通知端口，并保留各自的执行时点。"
+entry: src/handler.ts#handle
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/handler.ts#handle
+    returns: void
+  P:
+    parameters:
+      deliver:
+        position: 0
+        type: bool
+  S:
+    - call:
+        external: src/handler.ts#notices.notify
+        args: []
+        returns: void
+        result: $e_0
+    - call:
+        external: src/handler.ts#audit.registered
+        args: []
+        returns: void
+        result: $e_1
+    - call:
+        external: src/handler.ts#notices.notify
+        args: []
+        returns: void
+        result: $e_2
+        when: deliver
+  R: void

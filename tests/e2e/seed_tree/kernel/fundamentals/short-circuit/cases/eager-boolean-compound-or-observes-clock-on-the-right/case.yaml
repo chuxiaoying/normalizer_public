@@ -1,0 +1,15 @@
+runner: source
+intent: "复合或赋值即使产生恒真结果，右值中的时钟读取仍须发生。"
+entry: src/Guard.java#Guard.allowed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
+  P:
+    parameters:
+      cut: {position: 0, type: number}
+  R: 'true'
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number

@@ -1,0 +1,10 @@
+runner: source
+intent: "带 long 后缀且超出 int 范围的初值须保留宽类型，局部绑定后的加法保持完整数值。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: '2147483649'

@@ -1,9 +1,0 @@
-intent: "并列的负小数相等条件按精确数值定形，而非按文本拼写或绝对值；每个原等值点都仍被保留。"
-entry: src/Bound.java#Bound.safe
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Bound.java#Bound.safe, returns: bool}
-  P:
-    parameters:
-      amount: {position: 0, type: number}
-  R: 'amount == -0.125 OR amount == -0.075'

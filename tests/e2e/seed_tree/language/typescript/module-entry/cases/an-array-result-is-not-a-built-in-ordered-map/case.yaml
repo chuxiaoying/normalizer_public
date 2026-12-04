@@ -1,0 +1,8 @@
+runner: module
+intent: "冻结键值对数组仍缺少只读 Map 的查询接口；声明返回 Map 时应在源类型检查阶段拒绝该数组结果。"
+entry: src/ordered-map.ts#labels
+reject:
+  fragments:
+    - "[NORM-TS-TYPECHECK]"
+    - "ReadonlyMap<string, string>"
+    - "get, has, size"

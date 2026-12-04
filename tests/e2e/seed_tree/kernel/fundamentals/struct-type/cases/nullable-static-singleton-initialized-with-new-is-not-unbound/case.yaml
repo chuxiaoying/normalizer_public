@@ -1,0 +1,10 @@
+runner: source
+intent: "静态单例字段声明可空不等于读取时一定未知；明确的 new 初始化为后续源码实例方法提供了真实且非空的对象。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: value + 1

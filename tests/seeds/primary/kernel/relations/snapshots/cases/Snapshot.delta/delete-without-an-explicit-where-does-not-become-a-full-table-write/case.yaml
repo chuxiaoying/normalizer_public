@@ -1,9 +1,0 @@
-intent: "删除必须明确声明受影响行的谓词，缺少条件时应拒绝，不能默认扩大为整表写入。"
-entry: src/Snapshot.java#Snapshot.delta
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/Snapshot.java:6:9"
-    - "delete requires an explicit predicate"
-    - "entry=src/Snapshot.java#Snapshot.delta"
-    - "result=not-produced"

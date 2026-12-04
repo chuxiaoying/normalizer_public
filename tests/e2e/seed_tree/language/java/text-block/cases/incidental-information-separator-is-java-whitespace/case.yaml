@@ -1,0 +1,4 @@
+runner: source
+intent: "文本块逐行裁去的是 Java 定义的附带空白。信息分隔字符 U+001C 位于共同缩进时须与行首普通空格一致裁去，正文及末尾换行保持。"
+entry: "src/TextBlock.java#TextBlock.read"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/TextBlock.java#TextBlock.read", "returns": "text"}, "P": {"parameters": {}}, "R": "\"alpha\\n\""}

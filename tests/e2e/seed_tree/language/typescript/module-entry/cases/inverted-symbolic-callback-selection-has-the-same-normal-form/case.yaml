@@ -1,0 +1,12 @@
+runner: module
+intent: "取反守卫并交换闭包与空值分支后，可选调用仍在启用时用捕获的种子减去实参，禁用时返回后备值。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      seed: {position: 1, type: number}
+      value: {position: 2, type: number}
+  R: CASE WHEN enabled THEN seed - value ELSE 2 END

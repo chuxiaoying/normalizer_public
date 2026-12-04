@@ -1,8 +1,0 @@
-intent: "超出有符号机器字宽的正积仍可先精确取负再除；结果按整数商向零截断而非对中间值回卷。"
-entry: src/CanonicalQuotient.java#CanonicalQuotient.large
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/CanonicalQuotient.java#CanonicalQuotient.large, returns: number}
-  P:
-    parameters: {}
-  R: '-1714285714285714285'

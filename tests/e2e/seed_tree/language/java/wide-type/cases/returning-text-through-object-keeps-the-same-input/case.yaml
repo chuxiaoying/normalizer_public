@@ -1,0 +1,10 @@
+runner: source
+intent: "以 Object 返回已知文本时，拓宽返回类型不改变值来源，返回值仍是原文本参数。"
+entry: src/Entry.java#Entry.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.read, returns: unknown}
+  P:
+    parameters:
+      value: {position: 0, type: text}
+  R: value

@@ -1,0 +1,8 @@
+runner: source
+intent: "记录的分量按声明成员访问，而不是按数组下标读取；索引写法不因仅在一个条件分支出现就可以通过源码准入。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=Calculator.summarize"
+    - "indexed receiver must be a declared array"

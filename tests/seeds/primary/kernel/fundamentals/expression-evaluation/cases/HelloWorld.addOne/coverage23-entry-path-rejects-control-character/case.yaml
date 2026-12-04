@@ -1,8 +1,0 @@
-intent: "同一纯净入口只改变文件名时，普通路径应归一化出原返回值；带控制字符的实际文件名应拒绝，不能把不可见字符发布为函数标识。"
-entry: src/SafeEntry.java#SafeEntry.run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/SafeEntry.java#SafeEntry.run, returns: number}
-  P: {parameters: {}}
-  R: "613"
-profile: kernel-control-path

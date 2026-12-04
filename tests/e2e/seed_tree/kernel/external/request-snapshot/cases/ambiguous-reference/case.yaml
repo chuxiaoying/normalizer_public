@@ -1,0 +1,7 @@
+runner: source
+intent: "可变请求引用跨越外部边界时，无法仅凭当前字段值证明端口会立即按值读取；缺少交接合同时应拒绝生成快照。"
+entry: src/Dispatch.java#Beans.ENTRY.send
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - source port arguments must be immutable scalars

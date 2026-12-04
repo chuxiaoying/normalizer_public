@@ -1,7 +1,0 @@
-intent: "无 long 后缀的十六进制数超过 32 位时应报告源码位宽错误，不得据数值大小自动改判 long。"
-entry: src/HelloWorld.java#HelloWorld.addOne
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - kind=PREPROCESS_REQUIRED
-    - nondecimal int literal exceeds 32 bits

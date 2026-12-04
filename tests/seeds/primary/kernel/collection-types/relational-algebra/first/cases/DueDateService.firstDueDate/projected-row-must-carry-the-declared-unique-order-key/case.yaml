@@ -1,8 +1,0 @@
-intent: "投影必须先交付声明记录的完整字段；这里漏掉排序所需的 id，不能凭底表存在唯一主键替缺失的记录字段补值，因此拒绝。"
-entry: src/DueDateService.java#DueDateService.firstDueDate
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/DueDateService.java
-  fragments:
-    - "[NORM-PROJECT]"
-    - "row projection does not match checked fields and types"

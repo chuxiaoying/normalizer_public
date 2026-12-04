@@ -1,0 +1,8 @@
+runner: source
+intent: "整数字面量仅超出 byte 上限一位也须拒绝初始化，即使后续复合赋值本身合法。"
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - initializer for value
+    - integral literal 128 is outside the Java byte range

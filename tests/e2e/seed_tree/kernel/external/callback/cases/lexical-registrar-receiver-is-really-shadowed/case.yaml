@@ -1,0 +1,26 @@
+runner: module
+intent: "登记函数中的同名形参表示闭包；它与刚保存的槽指向同一回调，因而触发注册审计，派发时仍调用已保存的闭包。"
+entry: src/handler.ts#handle
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/handler.ts#handle
+    returns: void
+  P:
+    parameters:
+      deliver:
+        position: 0
+        type: bool
+  S:
+    - call:
+        external: src/handler.ts#audit.registered
+        args: []
+        returns: void
+        result: $e_0
+    - call:
+        external: src/handler.ts#notices.notify
+        args: []
+        returns: void
+        result: $e_1
+        when: deliver
+  R: void

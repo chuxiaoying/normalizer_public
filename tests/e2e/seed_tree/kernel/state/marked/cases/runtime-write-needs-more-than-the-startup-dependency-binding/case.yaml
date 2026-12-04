@@ -1,0 +1,9 @@
+runner: source
+intent: "启动时绑定的依赖只证明已有接收者配置；在入口运行期间改写它需自己的受支持状态合同，不能当成又一次装配来处理。"
+entry: src/Counter.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[NORM-ENTRY-ASSEMBLY]"
+    - "a live receiver write requires a state contract, not its startup binding"
+    - "entry=src/Counter.java#Beans.ENTRY.read"
+    - "result=not-produced"

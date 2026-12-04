@@ -1,7 +1,0 @@
-intent: "可空数组未证明存在时，不能当作空数组代入首项缺省；取首项前需要当前路径的非空证据。"
-entry: src/FirstValue.java#FirstValue.firstOrZero
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - "local relation needs an acquired non-null source array"

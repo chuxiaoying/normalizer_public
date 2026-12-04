@@ -1,0 +1,28 @@
+runner: source
+intent: "同一关系计数同时约束物理列与非空匹配；常量过滤条件不能被当作外部未知值，也不会消去 nullable 列的 IS NULL。"
+entry: src/NullMemoService.java#NullMemoService.missingMemoCount
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.missingMemoCount
+    returns: number
+  P:
+    parameters:
+      {}
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        memo: text?
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.account_id == 173
+          AND bill.memo IS NULL
+      ),
+      0
+    )

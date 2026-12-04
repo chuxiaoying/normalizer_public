@@ -1,0 +1,20 @@
+runner: source
+intent: "宽类型 Object 入参仍可与具体引用保留身份比较；外部通知只在同一引用时发生，常量正常返回不能消去该条件动作。"
+entry: src/ProfileService.java#Beans.ENTRY.load
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ProfileService.java#Beans.ENTRY.load, returns: number}
+  types:
+    Profile: {fields: {score: number}}
+  P:
+    parameters:
+      selected: {position: 0, type: Profile}
+      candidate: {position: 1, type: unknown}
+  S:
+    - call:
+        external: src/ProfileService.java#Beans.ENTRY.client.note
+        args: ['4']
+        returns: void
+        result: $e_0
+        when: candidate == selected
+  R: '0'

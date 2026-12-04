@@ -1,8 +1,0 @@
-intent: "半开区间的边界必须在引入行槽之前取得；上界不能借用该范围自身尚未建立的索引绑定。"
-entry: src/VariableLoop.java#VariableLoop.count
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/VariableLoop.java
-  fragments:
-    - "[NORM-PROJECT]"
-    - "unknown integer range operand step"

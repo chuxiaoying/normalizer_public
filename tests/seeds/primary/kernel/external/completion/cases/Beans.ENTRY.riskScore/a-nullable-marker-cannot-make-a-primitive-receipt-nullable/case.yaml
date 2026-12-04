@@ -1,6 +1,0 @@
-intent: "整型端口回执没有 null 成功值。在该返回声明上加 Nullable 时，应报告合同错误。"
-entry: src/RiskService.java#Beans.ENTRY.riskScore
-reject:
-  fragments:
-    - "[NORM-EXTERNAL-METHOD]"
-    - "location=fetchScore"

@@ -1,9 +1,0 @@
-intent: "导出列表将本地声明重命名为 default 时，默认导入应绑定该声明，即使其本地导入名恰与另一个具名导出相同。"
-entry: src/main.ts#run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/main.ts#run, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value + 1'

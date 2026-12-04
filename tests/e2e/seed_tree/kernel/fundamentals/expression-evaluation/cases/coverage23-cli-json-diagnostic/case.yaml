@@ -1,0 +1,8 @@
+runner: source
+intent: "可达的无源码调用没有外部合同，正式 CLI 文本和 JSON 诊断必须同类拒绝，不交付部分 PERS。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+profile: cli-json-diagnostic
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - "stage=execution"

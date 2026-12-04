@@ -1,0 +1,10 @@
+runner: source
+intent: "成员字段可保存传入引用的别名；经字段复合拼接写入后，原变量读取同一对象应看到条件选中的文字后缀。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: text}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+  R: CASE WHEN priority THEN "delivery/express" ELSE "delivery/regular" END

@@ -1,0 +1,30 @@
+runner: frontend-vo-production
+intent: "严格等于 null 的条件只在缺值臂选后备文本；相反分支使用已取得的原字段，不再次调用端口。"
+entry: src/Amounts.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  types:
+    Line:
+      fields: {memo: 'text?'}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {caption: 'text?'}
+  S:
+    - call:
+        external: src/Amounts.ts#reader.read
+        args: []
+        returns: Line
+        result: $e_0
+    - write:
+        target: state.caption
+        value: |-
+          CASE
+            WHEN null == $e_0.memo THEN "missing"
+            ELSE $e_0.memo
+          END
+  R: void

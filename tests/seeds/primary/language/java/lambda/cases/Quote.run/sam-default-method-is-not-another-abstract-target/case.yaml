@@ -1,9 +1,0 @@
-intent: "带源码体的 default 方法不增加抽象描述符个数；调用 SAM 时不顺带执行未调用的辅助方法，也不提前计算其除法。"
-entry: src/Quote.java#Quote.run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Quote.java#Quote.run, returns: number}
-  P:
-    parameters:
-      input: {position: 0, type: number}
-  R: 'input + 1'

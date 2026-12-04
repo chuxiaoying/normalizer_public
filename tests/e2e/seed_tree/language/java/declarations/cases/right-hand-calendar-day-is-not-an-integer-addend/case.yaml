@@ -1,0 +1,8 @@
+runner: source
+intent: "业务日期位于加号右侧时仍不具备整数加法语义，应和日期位于左侧时一样触发源码类型诊断。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=TicketCode.readValid"
+    - "the calendar-date carrier is a business value; no Java binary operation is admitted for it"

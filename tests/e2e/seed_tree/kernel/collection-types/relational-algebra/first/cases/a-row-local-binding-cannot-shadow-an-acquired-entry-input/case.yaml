@@ -1,0 +1,30 @@
+runner: source
+intent: "外层筛选先读取入口账户，随后行内的同名绑定只在该行有效。首项按真实排序取得行内计算的到期值。"
+entry: src/DueDateService.java#DueDateService.firstDueDate
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DueDateService.java#DueDateService.firstDueDate
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        due_date: number
+        id: number
+  R: |-
+    COALESCE(
+      FIRST(bill.due_date + 1
+        FROM bill
+        WHERE bill.account_id == accountId
+        ORDER BY bill.due_date, bill.id
+      ),
+      0
+    )

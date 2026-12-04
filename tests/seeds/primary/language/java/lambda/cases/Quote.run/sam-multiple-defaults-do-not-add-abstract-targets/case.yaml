@@ -1,9 +1,0 @@
-intent: "接口有多个默认方法仍可只有一个抽象入口；调用唯一 SAM 时既不执行其他默认体，也不把它们算作竞争的绑定目标。"
-entry: src/Quote.java#Quote.run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Quote.java#Quote.run, returns: number}
-  P:
-    parameters:
-      input: {position: 0, type: number}
-  R: 'input + 1'

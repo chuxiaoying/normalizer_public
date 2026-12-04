@@ -1,0 +1,11 @@
+runner: source
+intent: "通过导入的同包外层类型限定静态嵌套类时，构造和后续实例调用应绑定到该嵌套类的源码声明。"
+entry: src/items/Catalog.java#items.Catalog.price
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/items/Catalog.java#items.Catalog.price
+    returns: number
+  P:
+    parameters: {}
+  R: "12"

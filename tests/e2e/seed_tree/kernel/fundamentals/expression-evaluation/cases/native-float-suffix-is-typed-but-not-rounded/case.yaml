@@ -1,0 +1,17 @@
+runner: source
+intent: "原生 float 后缀决定源码类型，不给业务加法引入二进制尾差；合法小数字面量在显式舍入前按精确数值求和。"
+entry: src/Balance.java#Balance.addFee
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Balance.java#Balance.addFee
+    returns: number
+  P:
+    parameters:
+      balance:
+        position: 0
+        type: number
+      fee:
+        position: 1
+        type: number
+  R: "0.3"

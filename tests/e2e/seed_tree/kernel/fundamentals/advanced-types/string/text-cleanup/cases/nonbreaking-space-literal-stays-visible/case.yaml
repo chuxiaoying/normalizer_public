@@ -1,0 +1,17 @@
+runner: source
+intent: "不换行空格不满足本例的空白判定；裁剪和默认值选择后仍须保留该字符。"
+entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/LabelService.java#Beans.ENTRY.normalizeLabel
+    returns: text
+  P:
+    parameters:
+      raw:
+        position: 0
+        type: text?
+      fallback:
+        position: 1
+        type: text
+  R: '" "'

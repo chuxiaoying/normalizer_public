@@ -1,0 +1,8 @@
+runner: source
+intent: "依赖管理区中登记的包也受零包依赖约束，不因业务入口未直接引用而放行。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  fragments:
+    - "[NORM-INPUT-MANIFEST]"
+    - "pom.xml"
+    - "example:unused"

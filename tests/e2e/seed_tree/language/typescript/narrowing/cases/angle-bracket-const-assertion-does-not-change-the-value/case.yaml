@@ -1,0 +1,4 @@
+runner: module
+intent: "const 断言属于源码静态绑定；两种合法静态写法应该交付同样的已取得字段值，不把关键字当成宿主类型。"
+entry: "src/value.ts#read"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#read", "returns": "number"}, "P": {"parameters": {}}, "R": "8"}

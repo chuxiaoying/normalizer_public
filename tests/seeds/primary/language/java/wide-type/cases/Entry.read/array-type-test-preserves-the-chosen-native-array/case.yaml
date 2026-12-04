@@ -1,9 +1,0 @@
-intent: "宽引用在原生数组与文本之间选择时，数组类型判断应保留所选对象的实际类型与选择条件。"
-entry: src/Entry.java#Entry.read
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Entry.java#Entry.read, returns: number}
-  P:
-    parameters:
-      currentBatch: {position: 0, type: bool}
-  R: CASE WHEN currentBatch THEN 2 ELSE 1 END

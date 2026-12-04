@@ -1,0 +1,17 @@
+runner: source
+intent: "已取得的成员同时进入纯聚合及最终加法；交换两个加项仍保留同一成员依赖图。"
+entry: src/MixedTemporal.java#MixedTemporal.settle
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/MixedTemporal.java#MixedTemporal.settle
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      backup:
+        position: 1
+        type: number
+  R: CHOOSE(values DEFAULT backup AS member0 YIELD member0 + COALESCE(SUM(SELECT value + member0 FROM values), 0))

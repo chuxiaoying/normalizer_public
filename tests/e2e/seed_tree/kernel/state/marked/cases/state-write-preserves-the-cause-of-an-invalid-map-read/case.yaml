@@ -1,0 +1,20 @@
+runner: source
+intent: "已建立的局部映射有确定的非空身份。按该身份选出的数值写入已有状态一次，随后读回同一个值。"
+entry: src/Counter.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Counter.java#Beans.ENTRY.read
+    returns: number
+  P:
+    parameters: {}
+  E:
+    value:
+      kind: state
+      source: src/Counter.java#Beans.ENTRY.value
+      type: number
+  S:
+    - write:
+        target: value
+        value: "1"
+  R: "1"

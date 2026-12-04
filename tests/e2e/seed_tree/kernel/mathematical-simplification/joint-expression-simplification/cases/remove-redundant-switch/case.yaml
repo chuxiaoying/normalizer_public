@@ -1,0 +1,17 @@
+runner: source
+intent: "直接表达资格条件与经互补分支表达它应得到同一布尔定形，独立开关不进入返回谓词。"
+entry: src/Eligibility.java#Eligibility.eligible
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Eligibility.java#Eligibility.eligible
+    returns: bool
+  P:
+    parameters:
+      score:
+        position: 0
+        type: number
+      preferred:
+        position: 1
+        type: bool
+  R: score > 59

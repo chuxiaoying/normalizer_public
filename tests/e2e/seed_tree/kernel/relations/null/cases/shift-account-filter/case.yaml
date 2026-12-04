@@ -1,0 +1,30 @@
+runner: source
+intent: "账户条件的右侧可使用已取得输入的精确偏移；筛选应保留该偏移，并继续只统计指定账户范围内的空备注行。"
+entry: src/NullMemoService.java#NullMemoService.missingMemoCount
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.missingMemoCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        memo: text?
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.memo IS NULL
+          AND bill.account_id == accountId + 1
+      ),
+      0
+    )

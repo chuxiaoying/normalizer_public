@@ -1,0 +1,8 @@
+runner: source
+intent: "var 只能从可独立取得的已定型初始化表达式推断类型；通过未初始化的变量本身调用成员造成循环，必须拒绝。"
+entry: src/Demo.java#Demo.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "var initializer cannot use its own binding"

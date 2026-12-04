@@ -1,6 +1,0 @@
-intent: "空映射指令须完整消费定义表达式，闭括号之后的多余输入应触发解析错误。"
-entry: src/Caption.java#Caption.select
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - local map requires a closed = definition

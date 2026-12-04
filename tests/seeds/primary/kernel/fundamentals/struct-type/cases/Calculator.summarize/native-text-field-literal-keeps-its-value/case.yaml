@@ -1,8 +1,0 @@
-intent: "读取新对象普通文本字段时应保留声明处写入的字面量；不应把无构造器显式赋值的字段降成空值或环境值。"
-entry: src/Calculator.java#Calculator.summarize
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: text}
-  P:
-    parameters: {}
-  R: '"blue"'

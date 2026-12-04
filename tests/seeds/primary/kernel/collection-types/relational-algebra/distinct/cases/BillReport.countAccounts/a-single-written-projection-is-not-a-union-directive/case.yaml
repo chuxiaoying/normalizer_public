@@ -1,6 +1,0 @@
-intent: "投影并集语法要求至少两条显式完整分支，不能把单个写出的投影默认为一条并集或其他计数指令。"
-entry: src/BillReport.java#BillReport.countAccounts
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - projected union needs at least two closed branches

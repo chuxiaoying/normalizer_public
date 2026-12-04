@@ -1,7 +1,0 @@
-intent: "同一 multi-catch 中的异常类型不能互相具有继承关系；父类型已覆盖子类型，重叠声明不能当作两个可选择的分支。"
-entry: src/Demo.java#Demo.run
-reject:
-  fragments:
-    - "[NORM-CATCH-TYPE]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "overlap"

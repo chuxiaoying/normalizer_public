@@ -1,7 +1,0 @@
-intent: "下一层实参须使用当前帧真实局部值；先加一再减一没有递归进展，不能由表面减法证明终止。"
-entry: src/Rec.java#Rec.count
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-RECURSION]"
-    - location=Rec.count

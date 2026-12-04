@@ -1,6 +1,0 @@
-intent: "相对导入的声明文件只提供签名，无法作为被调用函数的可执行源码，诊断应定位到导入声明。"
-entry: src/main.ts#run
-reject:
-  fragments:
-    - "[NORM-TS-MODULE]"
-    - "src/main.ts:1:1: [NORM-IMPORT] relative import must resolve to an executable .ts source"

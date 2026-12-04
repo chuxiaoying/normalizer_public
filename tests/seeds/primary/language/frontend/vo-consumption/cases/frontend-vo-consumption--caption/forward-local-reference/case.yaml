@@ -1,6 +1,0 @@
-intent: "组件属性提供函数中的局部绑定须遵守块作用域的声明顺序，初始化时引用尚未声明的变量应在静态检查阶段拒绝。"
-entry: src/ArrearsPage.ts#caption
-reject:
-  fragments:
-    - "[NORM-TS-TYPECHECK]"
-    - Block-scoped variable 'later' used before its declaration

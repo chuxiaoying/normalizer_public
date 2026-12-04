@@ -1,7 +1,0 @@
-intent: "若首轮结束后后测仍可能为真而没有可证界，不能从执行第一轮推断完整结果，应拒绝发布。"
-entry: src/PostTest.java#PostTest.run
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-LOOP]"
-    - PostTest.run

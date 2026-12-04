@@ -1,0 +1,25 @@
+runner: source
+intent: "条件执行的查询只在启用路径产生外部读取，其结果长度也只在该路径参与返回；禁用路径保留独立的缺省值。"
+entry: src/OrderedMemo.java#OrderedMemo.atOffset
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: number }
+  P:
+    parameters:
+      accountId: { position: 0, type: number }
+      enabled: {position: 1, type: bool}
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns: { account_id: number, id: number, priority: number, memo: 'text?' }
+    $a_0: {kind: acquisition, source: bill, when: enabled}
+  R: |-
+    CASE WHEN enabled THEN COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS bill
+        WHERE bill.account_id == accountId
+      ),
+      0
+    ) ELSE -1 END

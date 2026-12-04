@@ -1,0 +1,13 @@
+runner: source
+intent: "如果复合赋值内部需要临时存放接收者，内部名称不得遮蔽真实右操作数的局部绑定；写入仍由源码局部值与旧字段相加。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P: {parameters: {}}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  R: '8'

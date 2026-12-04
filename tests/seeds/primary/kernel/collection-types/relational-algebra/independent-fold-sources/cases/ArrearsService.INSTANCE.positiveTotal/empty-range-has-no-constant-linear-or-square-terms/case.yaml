@@ -1,8 +1,0 @@
-intent: "空半开区间没有任何投影值；即使表达式有非零常数、一次和平方项，也不能让常数项单独贡献。"
-entry: src/RangeFold.java#RangeFold.total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/RangeFold.java#RangeFold.total, returns: number}
-  P:
-    parameters: {}
-  R: "0"

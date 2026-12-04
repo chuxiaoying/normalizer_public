@@ -1,0 +1,17 @@
+runner: source
+intent: "没有重写相同签名时，本地实现可继承已闭合的默认源码体；另一类型的重写体仍按条件选出的实际对象执行。"
+entry: src/Billing.java#Billing.chargeClosed
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Billing.java#Billing.chargeClosed
+    returns: number
+  P:
+    parameters:
+      fixed:
+        position: 0
+        type: bool
+      value:
+        position: 1
+        type: number
+  R: CASE WHEN fixed THEN value + 10 ELSE value * 2 END

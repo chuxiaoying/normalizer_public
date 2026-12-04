@@ -1,0 +1,14 @@
+runner: source
+intent: "对文本模式取反后，模式变量在否定条件为假的 else 分支可用，未匹配分支返回后备值。"
+entry: src/Entry.java#Entry.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.read, returns: text}
+  P:
+    parameters:
+      value: {position: 0, type: unknown}
+  R: |-
+    CASE
+      WHEN "string" == typeof(value) THEN value
+      ELSE "fallback"
+    END

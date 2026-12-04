@@ -20,4 +20,4 @@
 
 ## 相关验收
 
-在阅览器打开[种子树](../tests/seeds/seed-tree.yaml)，可沿分类查看测试意图、扩散规则与全部正式用例。[测试种子](../tests/seeds/README.md)在测试区，提供具体例证和派生验收，不另行定义规则。代码和工程职责请查[实现区](../implementation/README.md)，运行验收请查[测试区](../tests/README.md)。
+在阅览器打开[种子树](../tests/e2e/seed-tree.yaml)，可沿分类查看测试意图、扩散规则与全部正式用例。[测试种子](../tests/e2e/README.md)在测试区，提供具体例证和派生验收，不另行定义规则。代码和工程职责请查[实现区](../implementation/README.md)，运行验收请查[测试区](../tests/README.md)。

@@ -1,6 +1,0 @@
-intent: "允许错误值为 undefined 并不允许移除其必占位置，把记录移到首槽应因类型不匹配被拒绝。"
-entry: src/receipt.ts#traceCount
-reject:
-  fragments:
-    - "[NORM-TS-TYPECHECK]"
-    - is not assignable to type 'string'

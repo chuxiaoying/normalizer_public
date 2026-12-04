@@ -1,0 +1,24 @@
+runner: source
+intent: "交换空比较的操作数并取不等时，只有不发生清空的路径保留非空；结果对应原替换守卫的补集。"
+entry: src/Identity.java#Identity.sameIdentity
+expected:
+  schema: normalizer.pers/1
+  types:
+    Box:
+      fields:
+        value: number
+  entry:
+    function: src/Identity.java#Identity.sameIdentity
+    returns: bool
+  P:
+    parameters:
+      left:
+        position: 0
+        type: Box
+      right:
+        position: 1
+        type: Box
+      replace:
+        position: 2
+        type: bool
+  R: NOT (replace)

@@ -1,0 +1,4 @@
+runner: module
+intent: "实际被链接的源码必须是有效 UTF-8；即使损坏字节在注释里，也不能经替换字符继续分析。"
+entry: "src/main.ts#run"
+reject: {"fragments": ["[SOURCE-DECODE-FAILED]", "not valid UTF-8"]}

@@ -1,0 +1,11 @@
+runner: module
+intent: "AI-11 要求记录字段绑定在静态阶段成立；未声明字段必须在其源码位置拒绝，不能进入参数来源查找后再猜测类型。"
+entry: src/Quote.ts#total
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Quote.ts
+  fragments:
+    - '[NORM-TS-TYPECHECK]'
+    - 'src/Quote.ts:4:16'
+    - 'tool_code=TS2339'
+    - "Property 'missing' does not exist on type 'Quote'."

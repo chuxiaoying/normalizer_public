@@ -1,0 +1,13 @@
+runner: source
+intent: "简单数组赋值取得右值后才因越界失败；已发生的时钟观察保留，但写入未完成，捕获仍读原槽。"
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P: {parameters: {}}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  R: '9'

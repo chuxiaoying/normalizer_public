@@ -1,0 +1,33 @@
+runner: source
+intent: "可空备注列和可空请求文本使用 SQL 等值：任一操作数为 NULL 时不能靠相等让行通过。保留原账户、备注谓词和可空入参，不改成空值安全相等或无条件计数。"
+entry: src/NullMemoService.java#NullMemoService.missingMemoCount
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.missingMemoCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+      requestedMemo:
+        position: 1
+        type: text?
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        memo: text?
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.account_id == accountId
+          AND bill.memo == requestedMemo
+      ),
+      0
+    )

@@ -1,0 +1,14 @@
+runner: source
+intent: "改变静态入口中的常量增量须改变返回表达式的偏移，同时保留对原输入的依赖。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/HelloWorld.java#HelloWorld.addOne
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 2

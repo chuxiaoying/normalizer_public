@@ -1,0 +1,7 @@
+runner: source
+intent: "byte 返回位置应按带符号的完整常量检查范围，低于下界一位即须拒绝。"
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "return: integral literal -129 is outside the Java byte range"

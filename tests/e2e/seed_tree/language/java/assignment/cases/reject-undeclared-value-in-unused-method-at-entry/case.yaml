@@ -1,0 +1,9 @@
+runner: source
+intent: "源码名称绑定覆盖未被入口调用的方法，该方法引用未声明的返回值时，诊断应定位到引用所在方法。"
+entry: src/Shape.java#Shape.read
+reject:
+  fragments:
+    - "[NORM-SOURCE-NAME]"
+    - kind=PREPROCESS_REQUIRED
+    - location=Shape.unused
+    - undeclared value absent

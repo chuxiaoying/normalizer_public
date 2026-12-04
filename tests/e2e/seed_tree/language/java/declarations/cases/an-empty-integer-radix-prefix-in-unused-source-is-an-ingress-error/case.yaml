@@ -1,0 +1,7 @@
+runner: source
+intent: "整数进制前缀后必须有数字，未调用方法中残缺的十六进制字面量也应在源码解析时报告。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - expected digit after integer radix prefix

@@ -1,7 +1,0 @@
-intent: "关联连接要求两个已声明的有类型表绑定；两个从外部端口取得的记录向量不因字段相等测试而成为数据库表。"
-entry: src/Inventory.ts#onLoad
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - "join requires two typed table bindings"

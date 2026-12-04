@@ -1,0 +1,9 @@
+runner: source
+intent: "共享子节点本身不形成环；返回结构若另有真实回边，必须识别该回边并拒绝，不能因已访问共享节点而漏判。"
+entry: src/LocalCycle.java#LocalCycle.exportSelf
+reject:
+  kind: ABORT
+  fragments:
+    - '[NORM-CYCLIC-CONTENT-EXIT]'
+    - 'location=LocalCycle.exportSelf'
+    - 'problem=cyclic content at the return boundary'

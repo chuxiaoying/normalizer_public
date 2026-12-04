@@ -1,0 +1,5 @@
+runner: source
+intent: "显式规范构造器的形参名称必须匹配记录分量；仅有相同类型及一次正确赋值不能弥补签名不合约。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments: ["[SOURCE-LINK-FAILED]", "[JAVA-RECORD-CONSTRUCTOR]"]

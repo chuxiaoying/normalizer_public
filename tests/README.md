@@ -6,27 +6,23 @@
 implementation/tools/normalizer test business-examples
 ```
 
-统一 E2E 同时运行[种子树](seeds/seed-tree.yaml)中的种子用例和适用的 [CLI 诊断用例](e2e/cli-diagnostics.mjs)。统一准入要求仓库没有单测、适用 E2E 全部通过、E2E 覆盖无盲点，以及 Rust 格式通过。覆盖口径见[测控方法论](测控方法论.md)，脚本配置和推送门禁见[验证入口](../implementation/docs/validation.md)。
+统一 E2E 同时运行[种子树](e2e/seed-tree.yaml)中的种子用例和适用的 [CLI 诊断用例](e2e/cli-diagnostics.mjs)。统一准入要求仓库没有单测、适用 E2E 全部通过、E2E 覆盖无盲点，以及 Rust 格式通过。覆盖口径见[测控方法论](测控方法论.md)，脚本配置和推送门禁见[验证入口](../implementation/docs/validation.md)。
 
-[`regression/` 下的 `run.sh`](regression/run.sh)承接上述命令，执行预检、分片调用 [E2E 测试入口](e2e/business_examples.test.mjs)、采集覆盖，并将红例和盲点账本写到仓库外。推送主干时，[pre-push 钩子](../.githooks/pre-push)在待推提交的独立检出中调用同一个命令。
+[`tools/` 下的 `run.sh`](tools/run.sh)承接上述命令，执行预检、分片调用 [E2E 测试入口](tools/business_examples.test.mjs)、采集覆盖，并将红例和盲点账本写到仓库外。推送主干时，[pre-push 钩子](../.githooks/pre-push)在待推提交的独立检出中调用同一个命令。
 
 ## 定向复现
 
 ```sh
-implementation/tools/normalizer test business-examples --case 'control-early-return / Early.choose / original'
+implementation/tools/normalizer test business-examples --case tests/e2e/seed_tree/kernel/fundamentals/conditional-reduction/original/case.yaml
 ```
 
-按完整用例名或唯一的 `case.yaml` 路径筛选。用例名由「种子 ID / 清单入口 / 用例目录名」组成。修复后用这轮独立覆盖核对为原例改动的实现；完整验收运行全量入口。
+业务用例按 `case.yaml` 的仓库相对路径筛选。CLI 通用诊断按完整诊断名筛选。修复后用这轮独立覆盖核对为原例改动的实现；完整验收运行全量入口。
 
 ## 登记及文件布局
 
-[`seeds/`](seeds/README.md) 保存可读的语义种子和登记索引；每颗种子的主用例和所有派生工程均保存在该叶子内。设计规则只在[设计章节](../design/README.md#设计章节)定义。
+业务用例沿[种子树](e2e/seed-tree.yaml)保存在 `e2e/seed_tree/<树路径>/`，叶子的 `seed.yaml` 声明意图与扩散规则。唯一主例位于 `original/`，其他用例位于 `cases/<用例名>/`。每个用例使用同样的布局，`case.yaml` 保存运行合同，`project/` 保存实际分析输入。[种子目录说明](e2e/README.md)
 
-[测试入口](e2e/business_examples.test.mjs)运行同一个用例集合。生产 CLI 的诊断合同放在 [CLI 诊断用例](e2e/cli-diagnostics.mjs)，业务输入由[种子树](seeds/seed-tree.yaml)定位到各叶子目录，`harness/` 负责登记、加载和断言。用例树只存正式用例所需要的输入与断言；发现额外路径会报错。
-
-已归类主用例按[种子树](seeds/seed-tree.yaml)的节点 ID 存放在 `seeds/primary/<大类 ID>/…/<叶子 ID>/`，其中 `seed.yaml` 包含种子正文和入口登记，`original/case.yaml` 和 `original/src/` 是正式断言与输入。收集器按主用例的实际入口将它作为 `original` 运行。
-
-其他入口原例和具名变体存放在所属叶子的 `cases/<入口键>/<用例名>/`。`seed.yaml` 的 `entries` 在本叶声明入口及运行方式。入口键通常用调用名，TypeScript 的 `#` 写作 `--`，前端用「场景名--入口名」区分。参见[取负变体](seeds/primary/kernel/fundamentals/conditional-reduction/cases/Early.choose/select-negative-fallback/case.yaml)。
+[测试入口](tools/business_examples.test.mjs)统一执行种子用例和[通用 CLI 诊断](e2e/cli-diagnostics.mjs)。收集、运行、分片与覆盖工具放在 `tools/`。
 
 | 字段 | 内容 |
 |---|---|
@@ -47,11 +43,10 @@ implementation/tools/normalizer test business-examples --case 'control-early-ret
 
 ## Java 原生语法覆盖
 
-[种子区的语法索引](seeds/java-syntax-coverage.yaml)通过「种子 ID / Java 清单入口 / 用例目录」引用这里已有的正式用例。运行正式回归时先校验每条引用及其预期类型：漏登记、删错目录、把成功断言改为拒绝，都会报错。索引不增加执行次数，不决定哪些用例执行，也不代表上次运行的通过状态。报告时把索引登记数、正式回归通过数和代码覆盖率分开。
 
 ## 前端种子与测试的边界
 
-TypeScript 源码与场景用例优先验证 [种子树](seeds/seed-tree.yaml)中语言分类特有的类型绑定、求值时点和边界行为。同一统一 IR 已有 Java 用例验证时，不为换一种语言重复测试共享内核。
+TypeScript 源码与场景用例优先验证 [种子树](e2e/seed-tree.yaml)中语言分类特有的类型绑定、求值时点和边界行为。同一统一 IR 已有 Java 用例验证时，不为换一种语言重复测试共享内核。
 
 原始模板及改写对照在测试种子里；运行用例只保存纯净 TypeScript 和独立断言。每个变体仍须能说明相对种子改了哪项观察或准入条件；不能靠原件差异区分相同的 CLI 输入。
 
@@ -64,7 +59,7 @@ TypeScript 源码与场景用例优先验证 [种子树](seeds/seed-tree.yaml)�
 1. **验一个规则。** 从最小原例写完整分析工程和独立推导的完整 PERS 或拒绝。正式输入不读取种子的 Markdown 作为预期值。
 2. **验它能区分。** 等价写法保持入口合同并使用同一预期；把一个前提改成不成立，单独断言本来应该变化的结果、效果或拒绝。关键交互要有对照，比如「复用旧行」与「写后重新读取」，不能只断言两边都满足的性质。
 3. **验失败与修复。** 先用正式 CLI 重现已知缺口；计划或尚未登记的失败复现不计入覆盖。修复后以同一份独立预期回验，再运行完整正式回归。不把已知错误输出或错误拒绝收进清单换绿灯。
-4. **分开报告。** [种子树](seeds/seed-tree.yaml)回答哪些语义场景已有种子；正式回归回答登记了哪些断言、执行结果怎样。叶子绑定种子表示已有主用例，不代表它涉及的全部前提和组合都已覆盖。
+4. **分开报告。** [种子树](e2e/seed-tree.yaml)回答哪些语义场景已有种子；正式回归回答登记了哪些断言、执行结果怎样。叶子绑定种子表示已有主用例，不代表它涉及的全部前提和组合都已覆盖。
 
 ## 测试实战区
 

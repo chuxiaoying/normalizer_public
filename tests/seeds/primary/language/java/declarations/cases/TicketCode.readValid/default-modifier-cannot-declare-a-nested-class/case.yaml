@@ -1,7 +1,0 @@
-intent: "default 不能修饰嵌套类，源码解析应按被修饰成员的种类报告错误。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/TicketCode.java:3:"
-    - "[JAVA-DECLARATION-DEFAULT] only instance interface methods may be default"

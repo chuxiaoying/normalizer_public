@@ -1,0 +1,4 @@
+runner: module
+intent: "源码内对象初始化不能冒充已声明的宿主端口；登记与派发不会为它自动建立外部身份。"
+entry: "src/handler.ts#handle"
+reject: {"fragments": ["[NORM-TS-MODULE]", "listener requires a closed top-level host declaration"]}

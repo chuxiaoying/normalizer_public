@@ -1,0 +1,4 @@
+runner: source
+intent: "两个结构相同的泛型产品也须对应同一个已证明的名义类型；赋给闭合源产品不能用其它生产者的实例化蒙混过去。"
+entry: "src/TicketCode.java#TicketCode.readValid"
+reject: {"fragments": ["[NORM-SOURCE-TYPE]"]}

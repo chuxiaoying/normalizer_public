@@ -1,0 +1,10 @@
+runner: source
+intent: "私有接口方法带有实现时不增加抽象描述符数；只调用 SAM 不会执行该私有辅助体，也不能把其中除法投影到返回路径。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 3'

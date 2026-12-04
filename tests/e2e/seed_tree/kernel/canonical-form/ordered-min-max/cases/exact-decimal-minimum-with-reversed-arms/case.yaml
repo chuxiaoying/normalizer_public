@@ -1,0 +1,21 @@
+runner: source
+intent: "精确小数的最小值可从另一侧的非严格比较重建同一个结果划分；相等点任取等值候选不改变计算。"
+entry: src/CanonicalQuota.java#CanonicalQuota.smaller
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalQuota.java#CanonicalQuota.smaller
+    returns: number
+  P:
+    parameters:
+      quota:
+        position: 0
+        type: number
+      total:
+        position: 1
+        type: number
+  R: |-
+    CASE
+      WHEN quota > total THEN total
+      ELSE quota
+    END

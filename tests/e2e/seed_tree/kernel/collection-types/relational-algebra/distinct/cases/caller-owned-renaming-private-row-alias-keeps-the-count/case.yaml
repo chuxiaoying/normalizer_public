@@ -1,0 +1,12 @@
+runner: source
+intent: "记录序列的局部行变量可以一致改名；改名后的同一字段投影应得到相同的规范化去重计数表达式。"
+entry: src/DistinctMemo.java#DistinctMemo.count
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DistinctMemo.java#DistinctMemo.count, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: "Flag[]"}
+  types:
+    Flag: {fields: {enabled: bool}}
+  R: COUNT(DISTINCT r.enabled FROM rows AS r)

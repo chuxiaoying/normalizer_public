@@ -1,0 +1,17 @@
+runner: source
+intent: "整数常量比较的反例：相等端点不满足严格小于，相邻整数保持次序和不等性，所有候选皆假时析取折叠为假。"
+entry: src/Eligibility.java#Eligibility.eligible
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Eligibility.java#Eligibility.eligible
+    returns: bool
+  P:
+    parameters:
+      score:
+        position: 0
+        type: number
+      preferred:
+        position: 1
+        type: bool
+  R: "false"

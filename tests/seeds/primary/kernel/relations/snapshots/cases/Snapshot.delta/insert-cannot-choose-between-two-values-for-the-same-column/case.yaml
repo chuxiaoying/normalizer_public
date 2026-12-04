@@ -1,9 +1,0 @@
-intent: "单次原子插入对每个列只能交付一个明确的值；重复指定同一列应拒绝，不按赋值先后任选其一。"
-entry: src/Snapshot.java#Snapshot.delta
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/Snapshot.java:6:9"
-    - "duplicate column account_id"
-    - "entry=src/Snapshot.java#Snapshot.delta"
-    - "result=not-produced"

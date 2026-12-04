@@ -1,0 +1,9 @@
+runner: source
+intent: "守卫先抛出时，即使三元的两臂文字相同，数组状态及其长度都没有取得；只发布实际异常而非假设的 E。"
+entry: src/Account.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Account.java#Beans.ENTRY.read, returns: number}
+  P: {parameters: {x: {position: 0, type: number}}}
+  throws:
+    - {type: java.lang.ArithmeticException, when: 'true'}

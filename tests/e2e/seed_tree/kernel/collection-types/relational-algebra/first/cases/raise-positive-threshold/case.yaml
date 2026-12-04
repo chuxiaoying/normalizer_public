@@ -1,0 +1,30 @@
+runner: source
+intent: "提高首项的最低金额只改变候选集合，仍应按金额排序取首项，保留阈值端点及无匹配时的零值。"
+entry: src/First.java#First.first
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/First.java#First.first
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    bill:
+      columns:
+        account_id: number
+        amount: number
+      kind: table
+      source: bill
+  R: |-
+    COALESCE(
+      FIRST(bill.amount
+        FROM bill
+        WHERE bill.account_id == accountId
+          AND bill.amount > 9
+        ORDER BY bill.amount
+      ),
+      0
+    )

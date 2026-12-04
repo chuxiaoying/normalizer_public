@@ -1,0 +1,9 @@
+runner: source
+intent: "SQL 列空值谓词只能绑定行列，不能拿外部请求形参充当物理列；业务入参的空值应在其自身值域判断。"
+entry: src/NullMemoService.java#NullMemoService.missingMemoCount
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/NullMemoService.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "SQL NULL predicate requires a bound row column"

@@ -1,0 +1,19 @@
+runner: source
+intent: "键确定存在且值为 null 时，正常返回应保留该空值。计算后备实参的端口调用仍须执行一次，其异常可阻止空值返回。"
+entry: src/FallbackCaption.java#FallbackCaption.INSTANCE.select
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/FallbackCaption.java#FallbackCaption.INSTANCE.select, returns: 'text?' }
+  P:
+    parameters:
+      cleared: { position: 0, type: bool }
+  S:
+    - call:
+        args: []
+        external: src/FallbackCaption.java#FallbackCaption.INSTANCE.defaults.get
+        result: $e_0
+        returns: text
+  throws:
+    - type: CaptionUnavailable
+      when: completion.is_throw($e_0, CaptionUnavailable)
+  R: 'null'

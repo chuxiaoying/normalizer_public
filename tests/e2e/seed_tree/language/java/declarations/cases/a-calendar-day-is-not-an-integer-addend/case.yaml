@@ -1,0 +1,8 @@
+runner: source
+intent: "日历日期具有独立的业务值类型，不能使用普通数值加法对日期加一，源码检查应报告类型错误。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=TicketCode.readValid"
+    - "the calendar-date carrier is a business value; no Java binary operation is admitted for it"

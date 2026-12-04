@@ -1,0 +1,10 @@
+runner: source
+intent: "正系数下界落在相邻整数之间时，保留其上方的第一个可行整数。"
+entry: src/System.java#System.consistent
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/System.java#System.consistent, returns: bool}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: 'x > 2'

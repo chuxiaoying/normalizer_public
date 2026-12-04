@@ -1,0 +1,9 @@
+runner: source
+intent: "实参中的增量可由源码求出，但随后的格式化调用缺少实现，整个入口仍须报告该目标并终止分析。"
+entry: src/UnsupportedBoundary.java#UnsupportedBoundary.format
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - kind=ABORT
+    - UnsupportedBoundary.runtimeFormat
+    - not-support

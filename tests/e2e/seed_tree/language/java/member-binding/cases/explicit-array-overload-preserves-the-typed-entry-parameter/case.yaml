@@ -1,0 +1,10 @@
+runner: source
+intent: "显式数组签名须选中数组重载，入口参数应保留数组类型，返回表达式应保留对该数组长度的依赖。"
+entry: src/Catalog.java#Catalog.price(int[])
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Catalog.java#Catalog.price(int[])
+    returns: number
+  P: {parameters: {values: {position: 0, type: "number[]"}}}
+  R: LENGTH(values)

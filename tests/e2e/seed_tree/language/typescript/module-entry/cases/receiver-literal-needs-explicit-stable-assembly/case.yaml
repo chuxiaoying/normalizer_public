@@ -1,0 +1,14 @@
+runner: module
+intent: "导出对象在已交付源码中没有被改写，方法在实际接收者上读取已初始化的字段值。"
+entry: "src/main.ts#controller.read"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#controller.read
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 7

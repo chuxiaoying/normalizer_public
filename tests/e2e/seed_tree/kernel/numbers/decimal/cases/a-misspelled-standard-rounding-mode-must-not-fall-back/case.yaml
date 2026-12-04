@@ -1,0 +1,8 @@
+runner: source
+intent: "舍入策略绑定到标准库的真实符号；拼错的中点模式不能按近似名称识别或回退为默认规则。"
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=DecimalPrice.roundPrice"
+    - "an integer scale and an explicit N midpoint mode"

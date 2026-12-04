@@ -1,0 +1,17 @@
+runner: source
+intent: "集合先按加法聚合，随后以入口初值减去总和；减法不能反向，也不能移成每个元素内的偏移，空集合时仍返回原初值。"
+entry: src/ReduceValues.java#ReduceValues.sumFrom
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ReduceValues.java#ReduceValues.sumFrom
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      initial:
+        position: 1
+        type: number
+  R: initial - COALESCE(SUM(SELECT value FROM values), 0)

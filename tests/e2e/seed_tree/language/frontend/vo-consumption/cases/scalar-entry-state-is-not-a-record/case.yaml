@@ -1,0 +1,11 @@
+runner: frontend-vo-consumption
+intent: "声明已有标量状态本身不等于执行了一次读取。常量属性值不依赖该状态。"
+entry: "src/ArrearsPage.ts#amount"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ArrearsPage.ts#amount
+    returns: number
+  P:
+    parameters: {}
+  R: "5"

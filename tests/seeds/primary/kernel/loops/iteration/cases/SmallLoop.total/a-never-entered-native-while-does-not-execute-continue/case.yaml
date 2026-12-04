@@ -1,9 +1,0 @@
-intent: "互相矛盾的前测证明循环从未进入；循环体的 continue 不会被执行，也不使这个已证空循环变为无界。"
-entry: src/SmallLoop.java#SmallLoop.total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
-  P:
-    parameters:
-      enabled: {position: 0, type: bool}
-  R: "2"

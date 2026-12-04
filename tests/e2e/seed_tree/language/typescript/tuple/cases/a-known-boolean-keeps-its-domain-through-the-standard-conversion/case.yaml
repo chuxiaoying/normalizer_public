@@ -1,0 +1,21 @@
+runner: module
+intent: "对已声明为布尔值的入口参数使用 Boolean 转换，应保留其真假条件及其对回执分支的选择。"
+entry: src/receipt.ts#traceCount
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN detailed == (detailed AND failed) THEN 0
+      ELSE 2
+    END

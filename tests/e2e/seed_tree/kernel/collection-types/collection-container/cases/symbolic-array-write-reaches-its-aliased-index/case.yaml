@@ -1,0 +1,12 @@
+runner: source
+intent: "别名共享同一运行期分配的数组。只有通过长度界限的写入才发生，读取同一取得下标可观察到写入，即使在已证明下标为零的路径改用常量下标。"
+entry: src/Capacity.java#Capacity.checkedLength
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Capacity.java#Capacity.checkedLength, returns: number}
+  P:
+    parameters:
+      length: {position: 0, type: number}
+      index: {position: 1, type: number}
+      value: {position: 2, type: number}
+  R: value

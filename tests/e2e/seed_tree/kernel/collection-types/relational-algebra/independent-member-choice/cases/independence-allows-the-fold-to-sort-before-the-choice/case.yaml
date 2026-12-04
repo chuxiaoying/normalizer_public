@@ -1,0 +1,17 @@
+runner: source
+intent: "聚合只依赖候选数组和公共后备，不依赖实际任选成员；可以按统一定形重排最终和式，但仍须使用原任选绑定和原聚合来源。"
+entry: src/MixedTemporal.java#MixedTemporal.settle
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/MixedTemporal.java#MixedTemporal.settle
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      backup:
+        position: 1
+        type: number
+  R: CHOOSE(values DEFAULT backup AS member0 YIELD member0 + COALESCE(SUM(SELECT value + backup FROM values), 0))

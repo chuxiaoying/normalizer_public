@@ -1,8 +1,0 @@
-intent: "两个字段共享纯辅助函数时，第二个字段自己的时钟实参仍在模块初始化时取得，不能交付成已装配的入口接收者。"
-entry: src/main.ts#controller.read
-reject:
-  kind: ADAPTER
-  location: src/main.ts
-  fragments:
-    - "[NORM-TS-MODULE]"
-    - "src/main.ts:9:10: object receiver initializer must complete normally without observable effects"

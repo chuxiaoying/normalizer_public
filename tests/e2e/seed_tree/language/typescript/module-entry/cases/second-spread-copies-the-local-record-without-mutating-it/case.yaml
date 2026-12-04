@@ -1,0 +1,10 @@
+runner: module
+intent: "二次展开本地副本时保留已覆盖的金额；对新副本费用的更新不应改写首个副本的费用。"
+entry: src/Quote.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#total, returns: bool}
+  types:
+    Quote: {fields: {amount: number, fee: number}}
+  P: {parameters: {input: {position: 0, type: Quote}}}
+  R: input.amount != input.fee

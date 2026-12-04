@@ -1,6 +1,0 @@
-intent: "两个不同的抽象方法破坏单抽象方法合同；即便调用处只使用其中一个，也不能让一个 Lambda 实现这类接口。"
-entry: src/Quote.java#Quote.run
-reject:
-  fragments:
-    - '[SOURCE-LINK-FAILED]'
-    - 'local closure target must be a source-declared scalar SAM'

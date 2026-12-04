@@ -1,0 +1,14 @@
+runner: source
+intent: "稠密数同样不可能同时严格大于和小于同一端点；这里不可达来自逻辑矛盾，不依赖整数步长。"
+entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalQuantity.java#CanonicalQuantity.band
+    returns: bool
+  P:
+    parameters:
+      quantity:
+        position: 0
+        type: number
+  R: "false"

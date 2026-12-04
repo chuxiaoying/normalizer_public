@@ -1,0 +1,18 @@
+runner: source
+intent: "显式非零保护使同值整数相除在其作用域内可化为一；零路径保留源码指定的负数回退，不产生算术异常。"
+entry: src/Ratio.java#Ratio.safeDivide
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Ratio.java#Ratio.safeDivide
+    returns: number
+  P:
+    parameters:
+      divisor:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN divisor == 0 THEN -1
+      ELSE 1
+    END

@@ -1,0 +1,14 @@
+runner: module
+intent: "工程内的抽象类未被实例化或引用，其字段初始化不影响数值入口。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

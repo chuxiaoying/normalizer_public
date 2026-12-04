@@ -1,9 +1,0 @@
-intent: "零被除数不负责证明除数非零；正常商可化为零，但符号除数为零仍按原除法抛异常。"
-entry: src/CanonicalQuotient.java#CanonicalQuotient.remainder
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/CanonicalQuotient.java#CanonicalQuotient.remainder, returns: number}
-  P: {parameters: {divisor: {position: 0, type: number}}}
-  R: "0"
-  throws:
-    - {type: java.lang.ArithmeticException, when: divisor == 0}

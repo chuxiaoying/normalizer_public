@@ -1,0 +1,10 @@
+runner: source
+intent: "常量标签中的负整数除法应向零截断，匹配值由源码整数商确定。"
+entry: src/SwitchMode.java#SwitchMode.classify
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
+  P:
+    parameters:
+      refunded: {position: 0, type: bool}
+  R: CASE WHEN refunded THEN 6 ELSE 1 END

@@ -1,7 +1,0 @@
-intent: "native 方法以分号结束，提供 Java 方法体违反其声明形式，即使调用不可达也应在解析时拒绝。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "[JAVA-NATIVE-DECLARATION]"
-    - requires a semicolon

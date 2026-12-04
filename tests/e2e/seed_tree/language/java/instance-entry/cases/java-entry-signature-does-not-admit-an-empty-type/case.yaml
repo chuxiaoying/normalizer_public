@@ -1,0 +1,7 @@
+runner: source
+intent: "显式选择重载签名时，每个形参位置都须有类型；尾部分隔符产生的空类型应在入口解析阶段拒绝。"
+entry: 'src/InstanceEntry.java#InstanceEntry.INSTANCE.add(int,)'
+reject:
+  fragments:
+    - '[NORM-ENTRY]'
+    - 'empty source parameter type'

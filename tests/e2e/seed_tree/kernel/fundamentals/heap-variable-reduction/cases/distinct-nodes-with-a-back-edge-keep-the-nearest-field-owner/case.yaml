@@ -1,0 +1,11 @@
+runner: source
+intent: "沿两个不同对象构成的回路作有限读取时，最近一跳决定实际字段所有者；不能把两个身份或各自初值合并。"
+entry: src/LocalCycle.java#LocalCycle.readSelf
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/LocalCycle.java#LocalCycle.readSelf
+    returns: number
+  P:
+    parameters: {}
+  R: "1"

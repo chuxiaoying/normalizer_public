@@ -1,0 +1,10 @@
+runner: source
+intent: "构造器可经另一源码类的引用实参修改已有对象；即使随后不用新对象，原绑定也必须观察到构造期间的写入。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: value

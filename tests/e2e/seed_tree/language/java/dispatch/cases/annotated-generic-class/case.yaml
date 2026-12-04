@@ -1,0 +1,8 @@
+runner: source
+intent: "泛型声明也受纯净源码有关注解的约束；不支持的宿主 Deprecated 注解不能因为类型实参可解析而保留。"
+entry: src/GenAnnotated.java#GenAnnotated.run
+reject:
+  fragments:
+    - "[NORM-CLASS-SHAPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Box

@@ -1,0 +1,6 @@
+runner: source
+intent: "初始化元素必须有合法分隔；缺失标点拒绝交付，不靠语法容错吞掉一个元素。"
+entry: src/CanonicalArray.java#CanonicalArray.digits
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"

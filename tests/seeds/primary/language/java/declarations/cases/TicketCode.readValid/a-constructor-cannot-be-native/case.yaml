@@ -1,7 +1,0 @@
-intent: "native 只适用于方法，构造器使用该修饰符时应触发专门的 native 声明诊断。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/TicketCode.java:3:"
-    - "[JAVA-NATIVE-DECLARATION] constructor cannot be native"

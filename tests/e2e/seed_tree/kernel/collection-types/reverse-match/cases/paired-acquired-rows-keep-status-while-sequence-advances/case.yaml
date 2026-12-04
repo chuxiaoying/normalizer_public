@@ -1,0 +1,13 @@
+runner: source
+intent: "在两数组共同有效的正向索引范围内，仅统计同索引的 enabled 相等且左侧 sequence 严格较小的记录对；两个谓词都保留，空范围返回零。"
+entry: src/TaskBatch.java#TaskBatch.complete
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/TaskBatch.java#TaskBatch.complete, returns: number}
+  types:
+    Task: {fields: {enabled: bool, sequence: number}}
+  P:
+    parameters:
+      left: {position: 0, type: 'Task[]'}
+      right: {position: 1, type: 'Task[]'}
+  R: COALESCE(SUM(SELECT 1 FROM indices(LEAST(LENGTH(left), LENGTH(right))) AS i WHERE left[i].enabled == right[i].enabled AND left[i].sequence < right[i].sequence), 0)

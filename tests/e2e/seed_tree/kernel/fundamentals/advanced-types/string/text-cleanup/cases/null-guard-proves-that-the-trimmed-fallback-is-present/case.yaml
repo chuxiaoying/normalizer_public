@@ -1,0 +1,10 @@
+runner: source
+intent: "提前处理缺失的备用标签后，余下路径可确定备用文本存在，裁剪与空主文本的默认选择可直接归并到对应标签。"
+entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/LabelService.java#Beans.ENTRY.normalizeLabel, returns: text}
+  P:
+    parameters:
+      useShippingLabel: {position: 0, type: bool}
+  R: CASE WHEN useShippingLabel THEN "Shipping" ELSE "General" END

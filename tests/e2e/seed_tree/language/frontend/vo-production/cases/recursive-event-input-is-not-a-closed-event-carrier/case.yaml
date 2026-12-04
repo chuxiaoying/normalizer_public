@@ -1,0 +1,4 @@
+runner: frontend-vo-production
+intent: "递归的入口值域不能偷偷裁剪成有限深度的普通事件记录；交付要求可闭合的输入形状，未声明有限表示时明确拒绝。"
+entry: "src/ArrearsPage.ts#onLoad"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "unknown or recursive entry type Rec"]}

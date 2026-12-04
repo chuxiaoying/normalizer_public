@@ -1,0 +1,9 @@
+runner: source
+intent: "舍入位数需要整数证明；乘权重的关系求和可能为分数，即使写入 int 局部也不能隐式截断。"
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/DecimalPrice.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - location=src/DecimalPrice.java

@@ -1,0 +1,12 @@
+runner: source
+intent: "两个已取得序列的公共索引前缀按较短长度界定；三次投影不能误用二次求和规则，完整关系结果可作后备。"
+entry: src/MixedTemporal.java#MixedTemporal.settle
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+      left: {position: 1, type: 'number[]'}
+      right: {position: 2, type: 'number[]'}
+  R: CHOOSE(options DEFAULT COALESCE(SUM(SELECT i * i * i FROM indices(LEAST(LENGTH(left), LENGTH(right))) AS i), 0) AS member0 YIELD member0)

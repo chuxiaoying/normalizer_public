@@ -1,0 +1,7 @@
+runner: frontend-vo-production
+intent: "端口拒绝合同中命名的异常必须解析到工程内的异常声明，未绑定的异常名无法建立失败路径。"
+entry: src/ArrearsPage.ts#onLoad
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - unresolved project exception declaration MissingProfileError

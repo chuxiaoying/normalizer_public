@@ -1,0 +1,13 @@
+runner: source
+intent: "构造实参越界会先于对象分配完成和类型判断抛错；不能将构造失败归为缺失引用并返回假。"
+entry: src/Entry.java#Entry.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Entry.java#Entry.read
+    returns: bool
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  throws:
+    - {type: java.lang.ArrayIndexOutOfBoundsException, when: 'true'}

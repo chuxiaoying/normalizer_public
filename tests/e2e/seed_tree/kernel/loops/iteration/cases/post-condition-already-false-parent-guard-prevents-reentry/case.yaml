@@ -1,0 +1,11 @@
+runner: source
+intent: "进入循环前的实际守卫已证明后测为假，足以证明只执行一轮；提前返回路径不参与后续归约。"
+entry: src/PostTest.java#PostTest.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PostTest.java#PostTest.run, returns: number}
+  P:
+    parameters:
+      again: {position: 0, type: bool}
+      value: {position: 1, type: number}
+  R: 'CASE WHEN again THEN 0 ELSE value + 2 END'

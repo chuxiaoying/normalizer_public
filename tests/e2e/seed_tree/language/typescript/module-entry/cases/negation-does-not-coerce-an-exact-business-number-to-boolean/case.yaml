@@ -1,0 +1,17 @@
+runner: module
+intent: "有限数值的逻辑取反在零处为真。完整入口保留未参与判断的第二个形参。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: bool
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+      base:
+        position: 1
+        type: number
+  R: value == 0

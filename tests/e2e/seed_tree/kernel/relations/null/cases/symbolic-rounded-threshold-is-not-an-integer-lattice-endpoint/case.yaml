@@ -1,0 +1,22 @@
+runner: source
+intent: "符号舍入结果是精确阈值而非已知整数端点，不能对计数筛选随意取整；需保留舍入、严格比较和空备注条件。"
+entry: src/NullMemoService.java#NullMemoService.missingMemoCount
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}
+  P:
+    parameters:
+      net: {position: 0, type: number}
+      itemCount: {position: 1, type: number}
+  E:
+    bill: {kind: table, source: bill, columns: {memo: 'text?'}}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.memo IS NULL
+          AND itemCount < N.round(net, 2, N.HALF_EVEN)
+      ),
+      0
+    )

@@ -1,6 +1,0 @@
-intent: "关系指令须位于语句之间，嵌在返回表达式的条件分支内应触发场景输入诊断。"
-entry: src/ArrearsPage.ts#caption
-reject:
-  fragments:
-    - "[NORM-SCENARIO-INPUT]"
-    - "@normalizer-ir must appear between statements"

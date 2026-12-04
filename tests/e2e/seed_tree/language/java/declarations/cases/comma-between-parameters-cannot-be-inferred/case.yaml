@@ -1,0 +1,8 @@
+runner: source
+intent: "方法形参之间必须有显式分隔符，未调用方法的参数列表缺少逗号也应在解析阶段报告。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/TicketCode.java:3:"
+    - "expected a comma or closing parenthesis"

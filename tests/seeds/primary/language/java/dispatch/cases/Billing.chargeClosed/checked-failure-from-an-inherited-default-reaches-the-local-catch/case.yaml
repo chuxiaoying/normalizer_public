@@ -1,9 +1,0 @@
-intent: "继承 default 的具体接收者仍能通过源码体抛已声明异常；调用处 catch 只接住对应失败路径，正常结果保留业务守卫。"
-entry: src/Billing.java#Billing.chargeClosed
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
-  P:
-    parameters:
-      inStock: {position: 0, type: bool}
-  R: CASE WHEN inStock THEN 8 ELSE 2 END

@@ -1,0 +1,14 @@
+runner: source
+intent: "yield 前的空语句不改变求值状态，分支应交付与直接 yield 相同的值。"
+entry: src/SwitchMode.java#SwitchMode.classify
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
+  P:
+    parameters:
+      code: {position: 0, type: number}
+  R: |-
+    CASE
+      WHEN code == 0 THEN 41
+      ELSE 17
+    END

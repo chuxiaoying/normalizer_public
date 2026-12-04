@@ -1,0 +1,31 @@
+runner: source
+intent: "第一次位置写入在已成功的路径有效；随后别名第二位置越界时，只保留先前写入，正常路径则读取新写值。"
+entry: src/StateList.java#Beans.ENTRY.update
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/StateList.java#Beans.ENTRY.update
+    returns: number
+  P:
+    parameters:
+      next:
+        position: 0
+        type: number
+  E:
+    values:
+      kind: state
+      source: src/StateList.java#Beans.ENTRY.values
+      type: number[]
+  S:
+    - write:
+        target: values[0]
+        value: next
+        when: 0 < LENGTH(values)
+    - write:
+        target: values[1]
+        value: next + 1
+        when: 1 < LENGTH(values)
+  R: next + 1
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: 2 > LENGTH(values)

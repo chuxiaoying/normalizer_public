@@ -1,0 +1,14 @@
+runner: source
+intent: "构造委托前的纯静态调用不读取待构造实例。后续计算仍使用实传构造参数和委托写入的字段值。"
+entry: src/CalcDemo.java#CalcDemo.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CalcDemo.java#CalcDemo.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x + x + 1

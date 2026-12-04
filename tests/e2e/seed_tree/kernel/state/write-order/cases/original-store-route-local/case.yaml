@@ -1,0 +1,22 @@
+runner: source
+intent: "局部分配的字段按嵌套守卫写入或保持零；分支保留业务差异，而对该本地对象的更改不出现在外部动作中。"
+entry: src/StoreRoute.java#StoreRoute.local
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/StoreRoute.java#StoreRoute.local
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+      replace:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN NOT (replace) THEN 2
+      WHEN amount > 0 THEN amount
+      ELSE 0
+    END

@@ -1,0 +1,20 @@
+runner: frontend-vo-consumption
+intent: "组件属性通过多个局部值传递就绪标志、金额和选择结果时，应还原它们依赖的页面状态字段及条件返回公式。"
+entry: src/ArrearsPage.ts#amount
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ArrearsPage.ts#amount
+    returns: number
+  P:
+    parameters: {}
+  E:
+    arrears:
+      kind: state
+      source: src/ArrearsPage.ts#arrears
+      fields:
+        status:
+          ready: bool
+        summary:
+          payable: number
+  R: CASE WHEN arrears.status.ready THEN arrears.summary.payable ELSE 0 END

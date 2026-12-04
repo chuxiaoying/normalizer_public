@@ -1,0 +1,8 @@
+runner: source
+intent: "方法引用的接收者与调用实参来源独立；实参先从另一新建对象的方法取得，随后才传给已绑定的接收者求值。"
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P: {parameters: {input: {position: 0, type: number}}}
+  R: 'input + 9'

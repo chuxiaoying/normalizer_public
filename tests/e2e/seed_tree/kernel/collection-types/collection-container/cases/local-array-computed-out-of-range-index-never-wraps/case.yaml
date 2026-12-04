@@ -1,0 +1,10 @@
+runner: source
+intent: "由整数运算得到超出数组范围的下标时，不得将其当成有效位置；捕获越界后仍能读到未改写的首槽。"
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P:
+    parameters:
+      next: {position: 0, type: number}
+  R: '2'

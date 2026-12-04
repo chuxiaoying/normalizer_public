@@ -1,0 +1,14 @@
+runner: source
+intent: "内联数组取得后访问上界位置会抛具体数组越界异常；恰当捕获该类型应完成正常回退。"
+entry: src/CanonicalArray.java#CanonicalArray.guarded
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalArray.java#CanonicalArray.guarded
+    returns: number
+  P:
+    parameters:
+      fail:
+        position: 0
+        type: bool
+  R: "17"

@@ -1,9 +1,0 @@
-intent: "内层词法块对已声明的外层局部变量完成首次赋值，离开该块后外层绑定保留所取得的值。"
-entry: src/HelloWorld.java#HelloWorld.addOne
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: value + 1

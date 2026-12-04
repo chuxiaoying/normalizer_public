@@ -1,0 +1,10 @@
+runner: source
+intent: "捕获 null 引用不触发解引用；实走闭包调用并执行成员读取的路径才抛空指针异常，未调用路径正常返回。"
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P: {parameters: {active: {position: 0, type: bool}}}
+  R: "7"
+  throws:
+    - {type: java.lang.NullPointerException, when: active}

@@ -1,0 +1,16 @@
+runner: source
+intent: "移除实际生效的终止点会扩大可达前缀。较后费率由此可以胜出，但此前已有合格费率时仍由前项胜出。"
+entry: src/PrefixSelection.java#PrefixSelection.firstAbove
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PrefixSelection.java#PrefixSelection.firstAbove, returns: number}
+  P:
+    parameters:
+      cutoff: {position: 0, type: number}
+      fallback: {position: 1, type: number}
+  R: |-
+    CASE
+      WHEN cutoff < 7 THEN 7
+      WHEN cutoff < 9 THEN 9
+      ELSE fallback
+    END

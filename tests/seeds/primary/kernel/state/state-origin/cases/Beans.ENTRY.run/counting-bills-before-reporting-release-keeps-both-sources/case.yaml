@@ -1,9 +1,0 @@
-intent: "表计数后产生布尔放行结果时，布尔化简不能消除已经观察的同名状态与表，须拒绝冲突输出。"
-entry: src/BillEntry.java#Beans.ENTRY.run
-reject:
-  kind: OUTPUT_UNSUPPORTED
-  location: src/BillEntry.java
-  fragments:
-    - "[NORM-BUSINESS-IDENTITY]"
-    - state and table share the E name bill
-    - entry=src/BillEntry.java#Beans.ENTRY.run

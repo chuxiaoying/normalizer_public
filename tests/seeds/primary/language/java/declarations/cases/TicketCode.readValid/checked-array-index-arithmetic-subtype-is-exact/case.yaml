@@ -1,3 +1,0 @@
-intent: "本地源码抛出的内建数组大小异常应按登记类型匹配，既不变成不透明外部调用，也不匹配无关异常；catch 返回固定业务状态。"
-entry: "src/TicketCode.java#TicketCode.readValid"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/TicketCode.java#TicketCode.readValid", "returns": "number"}, "P": {"parameters": {"value": {"position": 0, "type": "number"}}}, "R": "value"}

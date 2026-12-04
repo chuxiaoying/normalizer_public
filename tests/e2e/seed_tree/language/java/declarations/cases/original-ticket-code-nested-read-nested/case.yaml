@@ -1,0 +1,14 @@
+runner: source
+intent: "合法的静态嵌套类型可通过其完整所属路径定位入口，规范结果应保留该方法对形参的运算。"
+entry: src/TicketCode.java#TicketCode.Nested.readNested
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.Nested.readNested
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 1

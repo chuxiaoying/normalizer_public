@@ -1,0 +1,15 @@
+runner: module
+intent: "回调正常返回非空数值时保留该值，后备表达式的异常仅在回调缺席的路径可达。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: 'bool'}
+      value: {position: 1, type: 'number'}
+  R: 'value'
+  throws:
+    - type: TypeError
+      payload: '"fallback"'
+      when: NOT (enabled)

@@ -1,0 +1,20 @@
+runner: module
+intent: "同步事件从具名记录参数取得数组字段后再写已有状态；即使后续只写常量，也须保留原参数及一次实际写入。"
+entry: src/Click.ts#onClick
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P:
+    parameters:
+      event: {position: 0, type: ClickEvent}
+  types:
+    ClickEvent:
+      fields: {values: 'number[]'}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields: {count: number}
+  S:
+    - write: {target: counter.count, value: '1'}
+  R: void

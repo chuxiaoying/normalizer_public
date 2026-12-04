@@ -1,0 +1,4 @@
+runner: module
+intent: "两个独立输入的相等条件不是和字面标签的同一条收窄规则；保留比较以及实际返回的文本来源。"
+entry: "src/value.ts#read"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#read", "returns": "text"}, "P": {"parameters": {"value": {"position": 0, "type": "unknown"}, "label": {"position": 1, "type": "text"}}}, "R": "CASE\n  WHEN label == value THEN label\n  ELSE \"missing\"\nEND"}

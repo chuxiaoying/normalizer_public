@@ -1,0 +1,23 @@
+runner: source
+intent: "通过一个实现绑定读取状态数组，就能让不同局部名字引用同一位置；成功写入后读取新值，越界时不留下写操作。"
+entry: src/StateList.java#Beans.ENTRY.update
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/StateList.java#Beans.ENTRY.update
+    returns: number
+  P:
+    parameters:
+      next:
+        position: 0
+        type: number
+  E:
+    values:
+      kind: state
+      source: src/StateList.java#Beans.ENTRY.values
+      type: number[]
+  S:
+    - write: { target: 'values[0]', value: next, when: '0 < LENGTH(values)' }
+  R: next
+  throws:
+    - { type: java.lang.ArrayIndexOutOfBoundsException, when: '0 == LENGTH(values)' }

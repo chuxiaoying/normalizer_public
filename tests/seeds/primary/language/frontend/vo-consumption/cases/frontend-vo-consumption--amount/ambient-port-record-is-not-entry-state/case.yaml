@@ -1,3 +1,0 @@
-intent: "外部端口声明不等于取得的组件状态；只读投影不得把端口属性当作入口状态或制造回执。"
-entry: "src/ArrearsPage.ts#amount"
-reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "projection read has no declared state root: ambient"]}

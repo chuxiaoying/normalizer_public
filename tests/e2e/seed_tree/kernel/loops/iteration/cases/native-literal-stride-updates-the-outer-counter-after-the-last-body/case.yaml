@@ -1,0 +1,10 @@
+runner: source
+intent: "外层长整数索引在最后一个正常循环体后仍更新；循环返回同时观察累计与首次出界的最终索引。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 26'

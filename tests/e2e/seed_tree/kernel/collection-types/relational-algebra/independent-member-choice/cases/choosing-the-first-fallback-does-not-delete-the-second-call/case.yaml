@@ -1,0 +1,31 @@
+runner: source
+intent: "空候选使用第一次调用的回执。第二次调用虽以这份回执为参数、且它的返回值未参与最终计算，调用本身仍须按执行顺序记录。"
+entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      code:
+        position: 1
+        type: number
+  S:
+    - call:
+        external: src/ReceiptPick.java#ReceiptPick.INSTANCE.checkpoints.read
+        args:
+          - code
+        returns: number
+        result: $e_0
+    - call:
+        external: src/ReceiptPick.java#ReceiptPick.INSTANCE.checkpoints.read
+        args:
+          - $e_0
+        returns: number
+        result: $e_1
+  R: |-
+    CHOOSE(values DEFAULT $e_0 AS member0 YIELD member0)

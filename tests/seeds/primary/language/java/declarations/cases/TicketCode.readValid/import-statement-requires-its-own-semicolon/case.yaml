@@ -1,7 +1,0 @@
-intent: "每条导入声明须以分号结束，后续类声明不能代替终止符，应在导入解析阶段报告缺失。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "[JAVA-IMPORT]"
-    - expected semicolon

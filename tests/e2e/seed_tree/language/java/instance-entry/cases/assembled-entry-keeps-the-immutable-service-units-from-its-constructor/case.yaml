@@ -1,0 +1,10 @@
+runner: source
+intent: "构造期间确定的不可变服务配置应进入入口计算；它对批量与普通分支均提供同一固定加成。"
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
+  P:
+    parameters:
+      bulk: {position: 0, type: bool}
+  R: CASE WHEN bulk THEN 10 ELSE 7 END

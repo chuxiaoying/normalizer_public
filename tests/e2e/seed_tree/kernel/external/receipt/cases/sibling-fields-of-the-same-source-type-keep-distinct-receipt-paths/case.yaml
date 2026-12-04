@@ -1,0 +1,13 @@
+runner: source
+intent: "同一回执的两个字段可以复用同一记录声明。项目类 String 的 value 经实际选取的 right 字段投影，不能被当成平台文本或另一个字段。"
+entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ExternalTypeDemo.java#Beans.ENTRY.label, returns: number}
+  P: {parameters: {id: {position: 0, type: number}}}
+  types:
+    Packet: {fields: {left: String, right: String}}
+    String: {fields: {value: number}}
+  S:
+    - call: {external: src/ExternalTypeDemo.java#Beans.ENTRY.port.lookup, args: [id], result: $e_0, returns: Packet}
+  R: $e_0.right.value

@@ -1,0 +1,14 @@
+runner: source
+intent: "可空标记的空参数列表不改变标记语义，入口仍接受空文本引用并可直接判空。"
+entry: src/OptionalText.java#OptionalText.isMissing
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/OptionalText.java#OptionalText.isMissing
+    returns: bool
+  P:
+    parameters:
+      value:
+        position: 0
+        type: text?
+  R: value == null

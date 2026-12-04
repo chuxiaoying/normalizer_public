@@ -1,0 +1,38 @@
+runner: source
+intent: "多个互斥整数标签各自确定正常返回，规范 CASE 应保留标签映射和未匹配时的默认值。"
+entry: src/SwitchMode.java#SwitchMode.classify
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SwitchMode.java#SwitchMode.classify
+    returns: number
+  P:
+    parameters:
+      code:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN code == 1 THEN 10
+      WHEN code == 2 THEN 20
+      ELSE 0
+    END
+source: |
+  ```java
+  class SwitchMode {
+      static int classify(int code) {
+          switch (code) {
+              case 1:
+                  return 10;
+              case 2:
+                  return 20;
+              default:
+                  return 0;
+          }
+      }
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/SwitchMode.java#SwitchMode.classify`。
+
+  [SwitchMode.java](project/src/SwitchMode.java)

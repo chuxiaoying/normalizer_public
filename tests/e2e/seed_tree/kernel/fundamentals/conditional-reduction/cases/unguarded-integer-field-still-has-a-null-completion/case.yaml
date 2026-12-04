@@ -1,0 +1,17 @@
+runner: source
+intent: "未判空的字段二分只定义非空对象的正常返回；不能把空引用的解引用异常并入默认值。"
+entry: src/Decision.java#Decision.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Decision.java#Decision.choose, returns: number}
+  P: {parameters: {box: {position: 0, type: "Box?"}}}
+  types:
+    Box: {fields: {value: number }}
+  R: |-
+    CASE
+      WHEN box != null AND 1 < box.value THEN 5
+      ELSE 9
+    END
+  throws:
+    - type: java.lang.NullPointerException
+      when: box == null

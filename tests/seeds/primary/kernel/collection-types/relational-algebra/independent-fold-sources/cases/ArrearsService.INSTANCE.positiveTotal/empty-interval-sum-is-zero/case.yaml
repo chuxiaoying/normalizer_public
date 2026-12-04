@@ -1,8 +1,0 @@
-intent: "对上界不大于下界的半开整数区间求和得到零；不会倒向遍历或把起点算入。"
-entry: src/RangeFold.java#RangeFold.total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/RangeFold.java#RangeFold.total, returns: number}
-  P:
-    parameters: {}
-  R: "0"

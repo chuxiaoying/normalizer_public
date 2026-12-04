@@ -1,0 +1,8 @@
+runner: source
+intent: "不同源文件共享包内的顶层类型命名空间。两个声明具有相同限定名时，应报告重复类型，不能按文件读取顺序绑定调用。"
+entry: src/Catalog.java#Catalog.price
+reject:
+  fragments:
+    - "[NORM-DUPLICATE-CLASS]"
+    - kind=PREPROCESS_REQUIRED
+    - location=Price

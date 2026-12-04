@@ -1,0 +1,14 @@
+runner: source
+intent: "对空映射的首次查键取得缺省值。之后重新建立空映射不改变先前已经取得的结果。"
+entry: src/Caption.java#Caption.select
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Caption.java#Caption.select
+    returns: text?
+  P:
+    parameters:
+      marker:
+        position: 0
+        type: number
+  R: '"none"'

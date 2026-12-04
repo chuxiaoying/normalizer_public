@@ -1,0 +1,18 @@
+runner: source
+intent: "立即求值的右项抛出时，保留左项已完成的时钟观察及右项的实际异常。"
+entry: src/Guard.java#Guard.allowed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
+  P:
+    parameters:
+      cut: {position: 0, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  throws:
+    - type: java.lang.IllegalArgumentException
+      when: 'true'
+      payload: '"right"'

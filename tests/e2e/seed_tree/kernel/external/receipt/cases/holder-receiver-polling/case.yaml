@@ -1,0 +1,16 @@
+runner: source
+intent: "新建 Holder 的客户端字段按 Java 初值为空。首次求值接收者就抛出空指针异常，外部就绪检查与轮询均未发生。"
+entry: src/Service.java#Service.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Service.java#Service.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      id:
+        position: 0
+        type: number
+  throws:
+    - type: java.lang.NullPointerException
+      when: "true"

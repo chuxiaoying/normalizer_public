@@ -1,0 +1,11 @@
+runner: source
+intent: "记录构造的实参必须先完成求值；数组越界时不得构造接收者或执行访问器，也不能以缺省分量继续。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  throws:
+    - {type: java.lang.ArrayIndexOutOfBoundsException, when: 'true'}

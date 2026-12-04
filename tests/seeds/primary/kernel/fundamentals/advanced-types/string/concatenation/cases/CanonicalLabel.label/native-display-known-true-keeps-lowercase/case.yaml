@@ -1,7 +1,0 @@
-intent: "已取得的真值按小写 true 显示并保留左侧标签；真值的文本显示不是其他数字或标题格式。"
-entry: src/CanonicalLabel.java#CanonicalLabel.label
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
-  P: {parameters: {}}
-  R: '"enabled=true"'

@@ -1,8 +1,0 @@
-intent: "同名形参占用表达式中的接收者名称时，不能绕过该绑定去调用接口的同名静态成员，准入应报告未绑定调用。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[NORM-UNBOUND-CALL]"
-    - kind=PREPROCESS_REQUIRED
-    - location=TicketCode.readValid -> Format.score/0
-    - result=not-produced

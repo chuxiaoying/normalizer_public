@@ -1,0 +1,11 @@
+runner: frontend-vo-consumption
+intent: "组件金额属性可以直接提供精确小数常量，无状态读取的入口应保留该小数且无需声明环境依赖。"
+entry: src/ArrearsPage.ts#amount
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ArrearsPage.ts#amount
+    returns: number
+  P:
+    parameters: {}
+  R: '0.5'

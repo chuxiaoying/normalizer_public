@@ -1,9 +1,0 @@
-intent: "条件分配产生的数组引用在别名之间共享存储。只有已选容量容纳目标槽时写入并读取新值，否则处理该容量产生的越界异常。"
-entry: src/Batch.java#Batch.firstId
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Batch.java#Batch.firstId, returns: number}
-  P:
-    parameters:
-      wide: {position: 0, type: bool}
-  R: CASE WHEN wide THEN 9 ELSE -1 END

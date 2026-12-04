@@ -1,0 +1,10 @@
+runner: source
+intent: "原生读取非空向量长度与对完整零起点位置范围计数同义；它们应得到同一精确表达式。"
+entry: src/VariableLoop.java#VariableLoop.count
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/VariableLoop.java#VariableLoop.count, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  R: LENGTH(values)

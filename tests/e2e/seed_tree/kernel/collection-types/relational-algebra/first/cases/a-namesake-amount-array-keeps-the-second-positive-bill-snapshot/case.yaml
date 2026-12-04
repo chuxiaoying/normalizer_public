@@ -1,0 +1,28 @@
+runner: source
+intent: "物理账单的两次首项读取应分别绑定各自快照，两次都保留金额为正的筛选，不误用调用者同名数组。"
+entry: src/BillEntry.java#BillEntry.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillEntry.java#BillEntry.run, returns: number}
+  P:
+    parameters:
+      bills: {position: 0, type: "number[]"}
+  E:
+    bills: {kind: table, source: bills, columns: {id: number, price: number}}
+    $a_0: {kind: acquisition, source: bills}
+  R: |-
+    COALESCE(
+      FIRST(bills.price
+        FROM $a_0 AS bills
+        WHERE bills.price > 0
+        ORDER BY bills.id
+      ),
+      0
+    ) - COALESCE(
+      FIRST(bills.price
+        FROM bills
+        WHERE bills.price > 0
+        ORDER BY bills.id
+      ),
+      0
+    )

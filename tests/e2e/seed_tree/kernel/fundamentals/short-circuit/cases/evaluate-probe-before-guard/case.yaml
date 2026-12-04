@@ -1,0 +1,24 @@
+runner: source
+intent: "将端口读取移至守卫之前会使其无条件发生，即使最终布尔结果仍依赖开关，也须保留这次调用。"
+entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
+    returns: bool
+  P:
+    parameters:
+      active:
+        position: 0
+        type: bool
+      value:
+        position: 1
+        type: number
+  S:
+    - call:
+        external: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.probe.read
+        args:
+          - value
+        returns: number
+        result: $e_0
+  R: active AND $e_0 > 0

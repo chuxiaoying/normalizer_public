@@ -1,8 +1,0 @@
-intent: "完整记录投影的字段路径必须从当前行出发，不能用独立入口记录替换投影根。"
-entry: src/Batch.java#Batch.firstId
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/Batch.java
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "eager record projection requires an unfiltered source-order path"

@@ -1,0 +1,86 @@
+runner: source
+intent: "同一入口可以展开固定次数的带异常重试，并用区间基数表示入参控制的积分循环；首次正常回执立即返回，只有三次均抛可重试异常才计算积分，空区间计零。"
+entry: src/ScoreService.java#ScoreService.INSTANCE.fetchScore
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ScoreService.java#ScoreService.INSTANCE.fetchScore
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+      availableCredits:
+        position: 1
+        type: number
+  S:
+    - call:
+        external: src/ScoreService.java#ScoreService.INSTANCE.scoreClient.fetchScore
+        args:
+          - accountId
+        returns: number
+        result: $e_0
+
+    - call:
+        external: src/ScoreService.java#ScoreService.INSTANCE.scoreClient.fetchScore
+        args:
+          - accountId
+        returns: number
+        result: $e_1
+        when: completion.is_throw($e_0, RetryableScoreError)
+
+    - call:
+        external: src/ScoreService.java#ScoreService.INSTANCE.scoreClient.fetchScore
+        args:
+          - accountId
+        returns: number
+        result: $e_2
+        when: |-
+          CASE
+            WHEN completion.is_return($e_0) THEN false
+            ELSE completion.is_throw($e_1, RetryableScoreError)
+          END
+  R: |-
+    CASE
+      WHEN completion.is_return($e_0) THEN $e_0
+      WHEN completion.is_return($e_1) THEN $e_1
+      WHEN completion.is_return($e_2) THEN $e_2
+      WHEN availableCredits > 0 THEN availableCredits
+      ELSE 0
+    END
+source: |
+  ```java
+  class ScoreService {
+      private final ScoreClient scoreClient;
+
+      ScoreService(ScoreClient scoreClient) {
+          this.scoreClient = scoreClient;
+      }
+
+      int fetchScore(int accountId, int availableCredits) {
+          for (int attempt = 0; attempt < 3; attempt++) {
+              try {
+                  return scoreClient.fetchScore(accountId);
+              } catch (RetryableScoreError ignored) {
+                  // retry
+              }
+          }
+          int fallbackScore = 0;
+          for (int credit = 0; credit < availableCredits; credit++) {
+              fallbackScore++;
+          }
+          return fallbackScore;
+      }
+  }
+
+  interface ScoreClient {
+      int fetchScore(int accountId) throws RetryableScoreError;
+  }
+
+  class RetryableScoreError extends RuntimeException {}
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/ScoreService.java#ScoreService.INSTANCE.fetchScore`。
+
+  [ScoreService.java](project/src/ScoreService.java)

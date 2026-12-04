@@ -1,0 +1,8 @@
+runner: source
+intent: "去重计数同样要求布尔筛选谓词，即使整数字面量为零也不能当作假值接纳。"
+entry: src/DistinctValues.java#DistinctValues.distinctCount
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - kind=PREPROCESS_REQUIRED
+    - where requires bool

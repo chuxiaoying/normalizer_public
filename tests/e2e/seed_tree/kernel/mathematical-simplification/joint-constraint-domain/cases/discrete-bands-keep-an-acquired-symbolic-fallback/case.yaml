@@ -1,0 +1,16 @@
+runner: source
+intent: "两个不相邻的显式整数量级保留各自结果，剩余域引用实际收到的符号回退，不编造默认常量。"
+entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
+  P:
+    parameters:
+      quantity: {position: 0, type: number}
+      fallback: {position: 1, type: number}
+  R: |-
+    CASE
+      WHEN quantity == 2 THEN 20
+      WHEN quantity == 4 THEN 10
+      ELSE fallback
+    END

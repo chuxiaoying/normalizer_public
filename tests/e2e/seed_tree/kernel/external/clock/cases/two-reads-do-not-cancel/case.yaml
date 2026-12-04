@@ -1,0 +1,20 @@
+runner: source
+intent: "两次独立采样的差值须保留两个操作数及其顺序，即使来自同一时钟也不能按同一值相减化零。"
+entry: src/ClockRead.java#ClockRead.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ClockRead.java#ClockRead.run
+    returns: number
+  P:
+    parameters: {}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+    $a_1:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  R: $a_1 - $a_0

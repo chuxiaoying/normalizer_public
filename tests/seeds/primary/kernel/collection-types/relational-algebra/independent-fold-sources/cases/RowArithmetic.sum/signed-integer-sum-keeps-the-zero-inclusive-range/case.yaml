@@ -1,9 +1,0 @@
-intent: "有符号整数总和可能为负、为零或为正，小于等于零可规范为小于一，空集合按零参与比较。"
-entry: src/RowArithmetic.java#RowArithmetic.sum
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/RowArithmetic.java#RowArithmetic.sum, returns: bool}
-  P:
-    parameters:
-      values: {position: 0, type: 'number[]'}
-  R: 1 > COALESCE(SUM(SELECT value FROM values), 0)

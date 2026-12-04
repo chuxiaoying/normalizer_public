@@ -1,0 +1,14 @@
+runner: source
+intent: "显式导入的 LocalDate 可作为日期业务值直接穿过入口，参数与返回类型均须保留日期语义。"
+entry: src/TicketCode.java#TicketCode.readValid
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: date
+  P:
+    parameters:
+      value:
+        position: 0
+        type: date
+  R: value

@@ -1,9 +1,0 @@
-intent: "对已证明有限的矩形逐位置遍历，只有行列不等时累计；两个尺寸分支按各自真值域排除对角线。"
-entry: src/NestedLoop.java#NestedLoop.count
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/NestedLoop.java#NestedLoop.count, returns: number}
-  P:
-    parameters:
-      wide: {position: 0, type: bool}
-  R: CASE WHEN wide THEN 9 ELSE 6 END

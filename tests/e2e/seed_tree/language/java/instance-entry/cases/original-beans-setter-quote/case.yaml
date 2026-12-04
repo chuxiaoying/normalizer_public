@@ -1,0 +1,12 @@
+runner: source
+intent: "启动期间通过 setter 将实际服务直接赋给依赖字段后，入口报价可展开为该服务的加价规则。"
+entry: src/SelfSetter.java#Beans.SETTER.quote
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SelfSetter.java#Beans.SETTER.quote
+    returns: number
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: units + 7

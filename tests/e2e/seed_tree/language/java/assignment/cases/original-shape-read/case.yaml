@@ -1,0 +1,20 @@
+runner: source
+intent: "条件依赖入口布尔参数且两臂均为合法数值时，规范结果应保留条件以及各臂对应的数值来源。"
+entry: src/Shape.java#Shape.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Shape.java#Shape.read
+    returns: number
+  P:
+    parameters:
+      choose:
+        position: 0
+        type: bool
+      values:
+        position: 1
+        type: number[]
+      value:
+        position: 2
+        type: number
+  R: CASE WHEN choose THEN value ELSE 1 END

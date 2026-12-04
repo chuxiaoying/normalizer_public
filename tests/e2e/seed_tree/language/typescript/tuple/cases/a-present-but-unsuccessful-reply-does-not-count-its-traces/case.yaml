@@ -1,0 +1,17 @@
+runner: module
+intent: "只有无错误且成功标志为真时，才统计回执尾部的追踪码；唯一携带追踪码的分支标记为失败，因此此例在所有路径上都返回零。"
+entry: src/receipt.ts#traceCount
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: "0"

@@ -1,0 +1,12 @@
+runner: source
+intent: "不带额外标记的普通数据类可显式构造；构造完成后入口仍只返回输入，不额外发布局部对象。"
+entry: src/GenAnnotated.java#GenAnnotated.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/GenAnnotated.java#GenAnnotated.run
+    returns: number
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: x

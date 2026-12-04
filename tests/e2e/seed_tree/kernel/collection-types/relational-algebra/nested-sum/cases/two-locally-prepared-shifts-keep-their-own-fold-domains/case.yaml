@@ -1,0 +1,11 @@
+runner: source
+intent: "局部矩阵的两行分别来自两个入口参数；展开后须各自在自己的范围内求和，空行贡献零，即使两参数可能指向同一数组也不能把两行合为一行。"
+entry: src/NestedValues.java#NestedValues.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NestedValues.java#NestedValues.total, returns: number}
+  P:
+    parameters:
+      firstShift: {position: 0, type: 'number[]'}
+      secondShift: {position: 1, type: 'number[]'}
+  R: COALESCE(SUM(SELECT value FROM firstShift), 0) + COALESCE(SUM(SELECT value FROM secondShift), 0)

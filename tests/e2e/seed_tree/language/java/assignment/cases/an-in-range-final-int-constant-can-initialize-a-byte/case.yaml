@@ -1,0 +1,11 @@
+runner: source
+intent: "由范围内常量初始化的 final int 局部变量属于常量变量，可以隐式窄化为 byte。"
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/AssignmentConversion.java#AssignmentConversion.read
+    returns: number
+  P:
+    parameters: {}
+  R: "65"

@@ -1,0 +1,8 @@
+runner: source
+intent: "赋值语句缺失分号时，应报告赋值的终止符错误，不能把后续返回语句并入右值。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "[JAVA-SEMICOLON]"
+    - assignment

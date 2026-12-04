@@ -1,0 +1,8 @@
+runner: source
+intent: "子接口提供更具体的同签名默认实现时，应覆盖父接口体；仍按已选真实对象执行，不把两个默认结果合并。"
+entry: src/Billing.java#Billing.chargeClosed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
+  P: {parameters: {}}
+  R: "2"

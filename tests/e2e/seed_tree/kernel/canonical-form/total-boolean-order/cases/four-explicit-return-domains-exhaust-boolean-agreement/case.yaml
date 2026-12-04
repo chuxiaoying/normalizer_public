@@ -1,0 +1,11 @@
+runner: source
+intent: "四个分别写出的守卫若覆盖两个已取得布尔量的所有组合，则只剩逻辑同意关系；其后的异常实际不可达。"
+entry: src/CanonicalChecks.java#CanonicalChecks.approved
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}
+  P:
+    parameters:
+      a: {position: 0, type: bool}
+      b: {position: 1, type: bool}
+  R: 'a == b'

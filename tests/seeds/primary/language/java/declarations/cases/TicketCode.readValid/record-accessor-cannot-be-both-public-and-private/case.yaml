@@ -1,4 +1,0 @@
-intent: "显式 record 组件访问器不能同时声明彼此冲突的可见性，解析时应报告访问器声明错误。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments: ["[SOURCE-PARSE-FAILED]", "[JAVA-RECORD-ACCESSOR]"]

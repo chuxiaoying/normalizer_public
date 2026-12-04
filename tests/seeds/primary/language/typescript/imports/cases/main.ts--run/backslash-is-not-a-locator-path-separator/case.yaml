@@ -1,6 +1,0 @@
-intent: "入口源码路径采用正斜线分段，反斜线形式应在定位符校验时拒绝。"
-entry: 'src\main.ts#run'
-reject:
-  fragments:
-    - '[NORM-TS-MODULE]'
-    - 'expected a project-relative source path#exported entry'

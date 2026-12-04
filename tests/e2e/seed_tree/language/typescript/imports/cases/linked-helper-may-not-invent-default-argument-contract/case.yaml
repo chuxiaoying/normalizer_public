@@ -1,0 +1,14 @@
+runner: module
+intent: "对已绑定的本地 helper 省略实参时，默认形参先取值，再参与加倍计算。"
+entry: src/main.ts#run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: "12"

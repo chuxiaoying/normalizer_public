@@ -1,0 +1,30 @@
+runner: source
+intent: "交换账户等值比较的左右不改变表列和入口值各自的身份，筛选、排序及首项缺省应定成同一合同。"
+entry: src/DueDateService.java#DueDateService.firstDueDate
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DueDateService.java#DueDateService.firstDueDate
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        due_date: number
+        id: number
+  R: |-
+    COALESCE(
+      FIRST(bill.due_date
+        FROM bill
+        WHERE bill.account_id == accountId
+        ORDER BY bill.due_date, bill.id
+      ),
+      0
+    )

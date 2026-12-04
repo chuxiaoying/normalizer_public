@@ -1,6 +1,0 @@
-intent: "数组分配维度须具备 Java int 兼容类型；即使 long 字面量恰可落在 int 范围内也不能自动窄化。"
-entry: src/CanonicalArray.java#CanonicalArray.sized
-reject:
-  fragments:
-    - "[NORM-SOURCE-TYPE]"
-    - "array dimension must have an int-compatible type"

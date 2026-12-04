@@ -1,0 +1,8 @@
+runner: module
+intent: "严格类型检查须覆盖入口所依赖的函数实现；辅助函数实际返回文本却声明返回数值时，诊断应定位到辅助文件。"
+entry: src/main.ts#run
+reject:
+  fragments:
+  - "[NORM-TS-TYPECHECK]"
+  - "src/helper.ts:1:50"
+  - "Type 'string' is not assignable to type 'number'."

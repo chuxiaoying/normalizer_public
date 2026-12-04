@@ -1,0 +1,5 @@
+runner: source
+intent: "显式规范构造器不允许 throws 子句；不能因异常类型属于运行时异常就把该声明绑定为合法记录入口。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments: ["[SOURCE-LINK-FAILED]", "[JAVA-RECORD-CONSTRUCTOR]"]

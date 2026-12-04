@@ -1,3 +1,0 @@
-intent: "已取得的十六进制源字面量进入精确业务整数域；书写基数不改变值。"
-entry: "src/value.ts#read"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#read", "returns": "number"}, "P": {"parameters": {}}, "R": "42"}

@@ -1,0 +1,14 @@
+runner: source
+intent: "首个零值的有序位置决定前缀的开区间终点；找不到零时采用全长，因而后续非零值是否参与取决于其位置。"
+entry: src/Batch.java#Batch.firstId
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket: {fields: {id: number}}
+    Row: {fields: {ticket: Ticket}}
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+  R: |-
+    COALESCE(SUM(SELECT (SELECT r.ticket.id FROM rows AS r)[i] FROM indices(COALESCE(FIRST(i FROM indices(LENGTH(rows)) AS i WHERE 0 == (SELECT r.ticket.id FROM rows AS r)[i] ORDER BY i), LENGTH(rows))) AS i), 0)

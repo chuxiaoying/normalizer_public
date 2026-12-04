@@ -1,0 +1,11 @@
+runner: module
+intent: "相对导入可以绑定工程内源码；目标若经链接落到工程外，即使是相同的 TypeScript 内容也不得纳入符号执行。"
+profile: cli-ts-linked-source-outside
+entry: src/main.ts#run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 19'

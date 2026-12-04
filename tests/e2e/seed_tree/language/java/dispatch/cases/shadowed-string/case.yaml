@@ -1,0 +1,14 @@
+runner: source
+intent: "显式类型实参指向工程内同名类。局部泛型对象保存空引用时，不会引入平台文本转换或公开写入。"
+entry: src/ProductDemo.java#ProductDemo.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ProductDemo.java#ProductDemo.run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

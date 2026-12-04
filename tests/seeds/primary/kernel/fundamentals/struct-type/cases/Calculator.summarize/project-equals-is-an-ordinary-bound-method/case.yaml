@@ -1,9 +1,0 @@
-intent: "工程内同名 equals 只要按整数签名绑定到源码方法，就执行真实比较；方法名称不是引用比较或宿主内建语义的依据。"
-entry: src/Calculator.java#Calculator.summarize
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: bool}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value > 0'

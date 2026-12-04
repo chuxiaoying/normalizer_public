@@ -1,0 +1,17 @@
+runner: source
+intent: "右嵌套的精确加项可展开并固定结合顺序；这种重排只动已取得纯值，不改变源表达式的参数身份。"
+entry: src/Order.java#Order.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Order.java#Order.total
+    returns: number
+  P:
+    parameters:
+      base:
+        position: 0
+        type: number
+      value:
+        position: 1
+        type: number
+  R: base + value + 2

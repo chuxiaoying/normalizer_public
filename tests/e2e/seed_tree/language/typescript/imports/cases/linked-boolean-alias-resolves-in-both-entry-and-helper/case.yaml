@@ -1,0 +1,8 @@
+runner: module
+intent: "入口和辅助函数共享导入的布尔类型别名时，两处都应解析到布尔域，并保留对输入的逻辑取反。"
+entry: src/main.ts#run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: bool}
+  P: {parameters: {value: {position: 0, type: bool}}}
+  R: 'NOT (value)'

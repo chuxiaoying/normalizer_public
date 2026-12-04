@@ -1,0 +1,10 @@
+runner: source
+intent: "整数线性项无法取得不可整除的常量值，排除该值不缩小解集。"
+entry: src/System.java#System.consistent
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/System.java#System.consistent, returns: bool}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: 'true'

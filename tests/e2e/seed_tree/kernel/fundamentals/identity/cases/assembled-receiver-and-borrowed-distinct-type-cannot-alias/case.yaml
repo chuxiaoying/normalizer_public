@@ -1,0 +1,12 @@
+runner: source
+intent: "已装配入口接收者与另一不兼容具体类型的借入对象不能是同一身份；拓宽到 Object 不抹去已知的类型不相交事实。"
+entry: src/Identity.java#Beans.ENTRY.sameIdentity
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Identity.java#Beans.ENTRY.sameIdentity, returns: bool}
+  types:
+    Box: {fields: {value: number}}
+  P:
+    parameters:
+      item: {position: 0, type: Box}
+  R: 'false'

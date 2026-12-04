@@ -1,0 +1,10 @@
+runner: source
+intent: "新建记录的生成访问器须按自己的分量声明取值；读取第二分量不能误用首个位置传入的符号参数。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: '5'

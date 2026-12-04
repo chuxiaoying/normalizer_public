@@ -1,0 +1,4 @@
+runner: module
+intent: "补充平面字符的高低代理共同构成一个 Unicode 字符；值交付须保留其所在的文本次序和码点。"
+entry: "src/value.ts#read"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#read", "returns": "text"}, "P": {"parameters": {}}, "R": "\"账🧾款\""}

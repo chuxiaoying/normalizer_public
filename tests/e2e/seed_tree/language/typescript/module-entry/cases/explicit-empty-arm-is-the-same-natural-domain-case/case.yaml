@@ -1,0 +1,18 @@
+runner: module
+intent: "显式判空与按正长度判非空采用同一规范条件，各自的返回值仍对应原来的空与非空路径。"
+entry: src/vector-case.ts#choose
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/vector-case.ts#choose
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  R: |-
+    CASE
+      WHEN 0 == LENGTH(values) THEN 11
+      ELSE 7
+    END

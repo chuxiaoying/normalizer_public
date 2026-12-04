@@ -1,0 +1,27 @@
+runner: source
+intent: "MA-02 等式方向统一：独立目标参数与带正偏移的表达式比较时，规范结果把目标参数置于左侧。"
+entry: src/Equation.java#Equation.matches
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Equation.java#Equation.matches
+    returns: bool
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+      target:
+        position: 1
+        type: number
+  R: target == value + 1
+source: |
+  ```java
+  class Equation {
+      static boolean matches(int value, int target) {
+          return value + 1 == target;
+      }
+  }
+  ```
+preprocessing: |
+  原样交付。

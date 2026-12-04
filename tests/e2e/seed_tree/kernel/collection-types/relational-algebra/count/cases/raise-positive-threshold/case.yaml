@@ -1,0 +1,30 @@
+runner: source
+intent: "整数金额的含端点下界可改写成相邻整数上的严格下界，计数须保留阈值本身并限定在目标账户。"
+entry: src/PositiveCount.java#PositiveCount.count
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/PositiveCount.java#PositiveCount.count
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    bill:
+      columns:
+        account_id: number
+        amount: number
+      kind: table
+      source: bill
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.account_id == accountId
+          AND bill.amount > 9
+      ),
+      0
+    )

@@ -1,0 +1,27 @@
+runner: source
+intent: "相互独立的借入对象相等守卫可按确定次序定形；排序既不合并不同参数对，也不把身份比较当成结构比较。"
+entry: src/Identity.java#Identity.samePairs
+expected:
+  schema: normalizer.pers/1
+  types:
+    Box:
+      fields:
+        value: number
+  entry:
+    function: src/Identity.java#Identity.samePairs
+    returns: bool
+  P:
+    parameters:
+      zebra:
+        position: 0
+        type: Box
+      yellow:
+        position: 1
+        type: Box
+      blue:
+        position: 2
+        type: Box
+      amber:
+        position: 3
+        type: Box
+  R: amber == blue AND yellow == zebra

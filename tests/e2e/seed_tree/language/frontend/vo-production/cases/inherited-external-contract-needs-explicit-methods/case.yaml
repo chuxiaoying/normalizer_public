@@ -1,0 +1,11 @@
+runner: frontend-vo-production
+intent: "端口方法继承自已交付的接口。空入口不因该声明产生外部操作。"
+entry: src/View.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/View.ts#onLoad
+    returns: void
+  P:
+    parameters: {}
+  R: void

@@ -1,0 +1,11 @@
+runner: source
+intent: "调用实参从左至右求值，较早实参完成的局部赋值对较晚实参立即可见。"
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}
+  P:
+    parameters:
+      before: {position: 0, type: number}
+      after: {position: 1, type: number}
+  R: "0"

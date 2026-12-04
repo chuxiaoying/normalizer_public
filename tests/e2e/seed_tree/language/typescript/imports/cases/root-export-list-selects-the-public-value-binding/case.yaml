@@ -1,0 +1,10 @@
+runner: module
+intent: "入口名应沿根模块的公开导出列表解析，即使同一模块另有与公开名相同的私有函数，也只执行被导出的实现。"
+entry: src/main.ts#run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 1'

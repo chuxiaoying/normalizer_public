@@ -1,0 +1,24 @@
+runner: source
+intent: "入口执行到只有 native 声明的方法时，应报告无法分析的源码目标并以 ABORT 结束。"
+entry: src/UnsupportedBoundary.java#UnsupportedBoundary.format
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - kind=ABORT
+    - UnsupportedBoundary.runtimeFormat
+    - not-support
+  kind: ABORT
+source: |
+  ```java
+  class UnsupportedBoundary {
+      static String format(int value) {
+          return runtimeFormat(value);
+      }
+
+      static native String runtimeFormat(int value);
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/UnsupportedBoundary.java#UnsupportedBoundary.format`。
+
+  [UnsupportedBoundary.java](project/src/UnsupportedBoundary.java)

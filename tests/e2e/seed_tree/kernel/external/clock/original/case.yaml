@@ -1,0 +1,31 @@
+runner: source
+intent: "耗时计算使用执行到该处取得的环境时间与入口起点之差；时钟读数须作为独立取得的值建模。"
+entry: src/ClockRead.java#ClockRead.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ClockRead.java#ClockRead.run
+    returns: number
+  P:
+    parameters:
+      start:
+        position: 0
+        type: number
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  R: $a_0 - start
+source: |
+  ```java
+  class ClockRead {
+      static long run(long start) {
+          return System.currentTimeMillis() - start;
+      }
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/ClockRead.java#ClockRead.run`。
+
+  [ClockRead.java](project/src/ClockRead.java)

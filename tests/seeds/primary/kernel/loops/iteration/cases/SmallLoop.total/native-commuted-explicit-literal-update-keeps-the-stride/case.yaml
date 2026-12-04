@@ -1,9 +1,0 @@
-intent: "精确整型步进的常量项写在左侧仍保持固定步长；先后执行的索引与通常的右侧累加写法相同。"
-entry: src/SmallLoop.java#SmallLoop.total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value + 20'

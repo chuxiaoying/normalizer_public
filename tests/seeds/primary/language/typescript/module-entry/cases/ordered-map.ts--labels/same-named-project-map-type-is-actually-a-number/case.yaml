@@ -1,9 +1,0 @@
-intent: "项目内与 Map 同名的类型别名若实际表示数值，应按数值保留入口参数与结果，不能据名称引入映射语义。"
-entry: src/ordered-map.ts#labels
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/ordered-map.ts#labels, returns: "number"}
-  P:
-    parameters:
-      value: {position: 0, type: "number"}
-  R: 'value'

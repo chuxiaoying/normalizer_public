@@ -1,0 +1,10 @@
+runner: source
+intent: "在比较右侧写索引不改变严格上界；显式赋值增加固定步长时只计入真实访问的索引。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 20'

@@ -1,7 +1,7 @@
 (() => {
   const home = 'design/README.md';
-  const tree = 'tests/seeds/seed-tree.yaml';
-  const expansions = 'tests/seeds/expanded-cases';
+  const tree = 'tests/e2e/seed-tree.yaml';
+  const expansions = 'tests/e2e/seed_tree/expanded-cases';
   const { pages, seedNodes, practiceSections, aliases = {} } = JSON.parse(document.getElementById('reader-data').textContent);
   const byPath = new Map(pages.map(page => [page.path, page]));
   const chapters = pages.filter(p => p.path.startsWith('design/chapters/')).sort((a,b) => a.path.localeCompare(b.path));
@@ -19,7 +19,7 @@
   seedTree.setAttribute('role', 'tree');
   seedTree.setAttribute('aria-labelledby', 'nav-title');
   seedTree.setAttribute('aria-describedby', 'tree-keys');
-  const isSeedPage = path => path.startsWith('tests/seeds/');
+  const isSeedPage = path => path.startsWith('tests/e2e/seed_tree/');
   function shelf(path) {
     if (isSeedPage(path)) return 'seeds';
     return path.startsWith('tests/practice/') ? 'practice' : 'chapters';
@@ -43,14 +43,20 @@
     const hash = location.hash.slice(1);
     if (!hash.startsWith('/')) return { path: pagePath || chapters[0]?.path || home, section: decode(hash) };
     const [path, section] = hash.slice(1).split('#');
-    const requested = decode(path);
+    const requested = decode(path)
+      .replace(/^tests\/seeds\/primary\//, 'tests/e2e/seed_tree/')
+      .replace(/^tests\/seeds\/seed-tree\.yaml$/, tree);
     const current = requested.replace(/\/seed\.md$/, '/seed.yaml');
     const key = byPath.has(current) ? current : requested;
     const anchor = decode(section || '');
     const aliasKey = anchor ? key + '#' + anchor : key;
     if (Object.hasOwn(aliases, aliasKey)) return {path:aliases[aliasKey], section:''};
-    if (key === tree) return {path:aliases[tree], section:''};
-    if ((anchor === '分析副本' || anchor === 'seed-primary') && key.startsWith('tests/seeds/primary/') && key.endsWith('/seed.yaml')) {
+    if (key === tree) {
+      const matches = anchor ? seedNodes.filter(node => node.id.split('/').at(-1) === anchor) : [];
+      const target = matches.length === 1 ? aliases[tree + '#' + matches[0].id] : undefined;
+      return {path:target || aliases[tree], section:''};
+    }
+    if ((anchor === '分析副本' || anchor === 'seed-primary') && key.startsWith('tests/e2e/seed_tree/') && key.endsWith('/seed.yaml')) {
       return {path:key, section:'预处理结果'};
     }
     if (key !== requested && ['原程序', '输入原始代码'].includes(anchor)) return {path:key, section:'输入'};

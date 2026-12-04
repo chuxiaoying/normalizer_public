@@ -1,0 +1,21 @@
+runner: module
+intent: "未调用的同模块函数不改变元组的生产者。跟踪长度仍由实际调用的失败和详细标志决定。"
+entry: "src/receipt.ts#traceCount"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN detailed == (detailed AND failed) THEN 0
+      ELSE 2
+    END

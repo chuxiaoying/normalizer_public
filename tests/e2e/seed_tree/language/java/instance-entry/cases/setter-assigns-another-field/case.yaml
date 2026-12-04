@@ -1,0 +1,8 @@
+runner: source
+intent: "setter 即使写入正确字段，若值来自备用字段，也无法证明调用方传入的服务已被注入；应拒绝按该实参绑定报价方法。"
+entry: src/OtherSetter.java#Beans.SETTER.quote
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "static assembly setter must resolve to one visible direct field assignment"

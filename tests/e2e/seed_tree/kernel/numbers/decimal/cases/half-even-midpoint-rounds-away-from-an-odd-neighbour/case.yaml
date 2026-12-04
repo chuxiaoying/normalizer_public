@@ -1,0 +1,14 @@
+runner: source
+intent: "HALF_EVEN 在恰好中点时选偶数邻位；当低邻位是奇数，必须向更远离零的一侧取偶数，不能总向下舍。"
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DecimalPrice.java#DecimalPrice.roundPrice
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: "2.36"

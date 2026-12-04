@@ -1,0 +1,7 @@
+runner: source
+intent: "数组元素的声明类型约束每一次写入。int 形参没有可证明的常量值，不能隐式窄化到 short 槽。"
+entry: src/CanonicalArray.java#CanonicalArray.digits
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "assignment: nonconstant int binding incoming cannot implicitly narrow to Java short"

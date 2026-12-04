@@ -1,0 +1,30 @@
+runner: source
+intent: "空候选回退取两个不同时间取得的回执之差；不能将同一端口的两次执行视为同一个值而抵消。"
+entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      code:
+        position: 1
+        type: number
+  S:
+    - call:
+        external: src/ReceiptPick.java#ReceiptPick.INSTANCE.checkpoints.read
+        args:
+          - code
+        returns: number
+        result: $e_0
+    - call:
+        external: src/ReceiptPick.java#ReceiptPick.INSTANCE.checkpoints.read
+        args:
+          - $e_0
+        returns: number
+        result: $e_1
+  R: CHOOSE(values DEFAULT $e_1 - $e_0 AS member0 YIELD member0)

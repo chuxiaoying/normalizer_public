@@ -1,7 +1,0 @@
-intent: "入口只给出解构后的成员名。跨模块 helper 的实参虽可解析，公开的原记录仍需要一个可定位的形参名。"
-entry: src/main.ts#run
-reject:
-  fragments:
-    - "[NORM-TS-MODULE]"
-    - src/main.ts
-    - parameter

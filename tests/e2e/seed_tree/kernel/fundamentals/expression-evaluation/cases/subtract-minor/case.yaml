@@ -1,0 +1,17 @@
+runner: source
+intent: "整数金额调整中的减法不是可交换加法；从换算后的整币种金额扣除尾数时，必须保留两操作数的业务方向。"
+entry: src/Money.java#Money.toMinorUnits
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Money.java#Money.toMinorUnits
+    returns: number
+  P:
+    parameters:
+      major:
+        position: 0
+        type: number
+      minor:
+        position: 1
+        type: number
+  R: major * 100 - minor

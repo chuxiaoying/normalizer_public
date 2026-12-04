@@ -1,0 +1,129 @@
+java_edition: 25
+families:
+  switch:
+    title: 分支选择 switch
+    variants:
+      independent-colon-groups: 冒号分支的整数标签、默认分支和互斥分支的定形
+      arrow-rules: 箭头规则中的块、赋值后继续和异常完成
+      grouped-labels: 多个标签共用一个分支体，保留单一异常来源
+      exact-constant-labels: 不回卷的闭整数加、减、乘标签按常量值匹配
+      text-matching: String 选择按内容匹配，重排等价分支不改变 PERS
+      nullable-text-selector: 不含空值标签时，可空 String 的 null 走异常而非默认分支
+      unicode-label-order: 补充码点与孤立代理项按统一定形规则排序
+      duplicate-labels: 重复标签按值拒绝，包括逗号列表、整数折叠和 Unicode 转义
+      invalid-rule-shapes: 非语句表达式、同一块混用冒号组和箭头规则须拒绝
+      colon-fall-through: 命中后继续执行下一组，直到离开 switch
+      nested-break: 无标签 break 停止最近的 switch 或循环，不串到外层，保留已写局部值
+      direct-return-switch-expression: 直接返回 switch 表达式，验证箭头值、块内 yield、异常和穷尽性
+      selector-local-update: int 选择器前置与后置自增自减只执行一次，分支读取写入后的值
+      other-switch-value-contexts: 嵌套或赋值位置的 switch 表达式、更一般的 yield 和冒号表达式组
+      pattern-and-null-labels: 模式绑定、显式 null 标签和守卫的匹配范围
+  lambda:
+    title: Lambda 表达式与调用
+    variants:
+      expression-and-block-body: 源码内标量 SAM 的表达式体、等价的单 return 块和多个形参
+      effectively-final-capture: 区分捕获的有效 final 标量局部值和调用实参
+      invalid-mutable-capture: 被再次写入的标量局部变量不得作为合法捕获
+      blank-scalar-capture: 空白标量局部变量在捕获之前完成一次无歧义赋值，完整条件两臂分别赋值也成立
+      creation-versus-invocation: 创建闭合 Lambda 不执行标量函数体，除零只发生在实际调用路径
+      reference-receiver-in-lambda: 闭合 Lambda 保留引用和调用参数顺序，空接收者只在实际调用时抛异常
+      general-lambda-body-and-scope: 嵌套块声明、显式参数类型、多语句体、泛型目标类型和函数值流动
+  interface-default-methods:
+    title: 接口默认方法与分派
+    variants:
+      inherited-default: 确定接收者执行实际继承的默认本体
+      explicit-class-override: 类覆盖消解多个接口的默认方法冲突
+      ambiguous-defaults: 无覆盖时不靠接口排列顺序消解默认方法冲突
+      qualified-super: 接口名.super 调用选定接口的默认本体而非动态覆盖
+      inherited-through-subinterface: 子接口未覆盖时继承父接口的默认本体
+      more-specific-interface-default: 较具体子接口重新定义默认本体时选择子接口实现
+      abstract-redeclaration-of-default: 子接口把继承的默认方法重新声明为抽象方法；实现类须提供实现
+      dispatch-inside-default-body: 默认方法中的普通接收者调用仍应动态分派
+  lexical-literals:
+    title: 词法与字面量
+    variants:
+      unicode-text: Unicode 源码转义、转义资格与补充字符
+      character-code: 字符单码元、转义和数值提升
+      integral-lexemes: 整数字面量的进制、分隔符、后缀和源码符号位
+      floating-lexemes: 十进制和十六进制有效数字、指数及后缀先按源码规则识别
+      text-block: Java 文本块先统一物理换行，再去偶然缩进，最后解释转义，保留确切文本
+  declarations-and-binding:
+    title: 声明、作用域与绑定
+    variants:
+      inferred-local-type: var 依据独立初始化式确定源码类型，保持数组分量、原生宽度和 final
+      nested-static-class: 嵌套类型的入口和封闭名称
+      record-accessor-declarations: record 生成与显式访问器分别绑定，字段可见性、真实方法体及合法签名不互相代替
+      record-canonical-constructors: 显式普通构造与紧凑构造保持参数求值、分量存储和构造失败的先后顺序
+      branch-local-scope: 不同块中的局部名称及其作用域
+      local-inference: 局部 var 推断及初始化要求
+      member-access: 包名、导入、访问控制、字段隐藏与类型名遮蔽
+      compact-compilation-unit: 紧凑编译单元的隐式类、成员绑定和入口定位
+      annotations-and-modifiers: 声明标记、访问性、final 和实际影响业务的修饰符
+  type-relationships:
+    title: 类型、继承和转换
+    variants:
+      text-instanceof-pattern: 文本模式绑定和 null；未匹配分支不能读取模式变量
+      casts-and-other-patterns: 强制转换、记录模式、失配、限定和嵌套绑定
+      closed-generic-local: 源码内泛型类和泛型方法的已绑定参数
+      generic-inference-and-variance: 边界、通配符、原始类型及泛型推断
+      integer-assignment-conversion: 窄化只接受可表示的常量；普通较宽变量仍不能隐式窄化
+      boxing-and-promotion: 装箱、拆箱、null 与不同数值运算类型的提升
+      reference-shapes: 类、记录、枚举、匿名类和封闭继承关系
+      constructors-and-initializers: 委托构造、超类构造、实例字段和静态初始化时点
+      statements-before-constructor-invocation: 显式 this(...) 或 Object.super() 前，接收者无关的标量局部计算与异常完成
+      early-constructor-field-writes-and-parent-arguments: 更广义的早期构造字段写入、带参父构造器和复杂控制流
+  invocation:
+    title: 调用与函数值
+    variants:
+      static-and-instance: 静态入口、实例接收者和求值顺序
+      null-receiver-argument-order: 直接实例调用先求实参，再因空接收者异常完成；空值不豁免参数类型
+      overload-varargs: 重载、可变参数、方法隐藏及调用解析
+      method-reference: 静态、未绑定接收者的方法引用，以及构造器引用
+      bound-method-reference-acquisition: 绑定局部引用时立即检查接收者，调用保留取得的对象身份，即使原变量重绑
+      nested-receivers: 内部类接收者、限定 this 和显式父类调用
+  expressions:
+    title: 普通表达式与赋值
+    variants:
+      precedence-and-parentheses: 括号与一元符号在当前源码位置的含义
+      short-circuit-observable: 右操作数只在条件命中时调用外部端口
+      conditional-expression: 条件表达式的分支求值、类型合并与实际选择
+      assignment-and-updates: 赋值表达式、复合赋值、前后自增与地址求值一次
+      arithmetic-and-comparison: 数值运算、显式位模式、比较和文本连接
+  arrays:
+    title: 数组创建、读写与身份
+    variants:
+      sized-array: 指定长度创建、默认值和索引读取
+      initializer-and-bounds: 数组初始化与索引越界只出现在实际路径
+      multidimensional-and-covariance: 多维、协变、运行时存储类型、别名与越界
+  branch-and-exit:
+    title: 普通分支、块与完成
+    variants:
+      early-return: 提前返回不执行后续逻辑
+      labelled-transfer: 标签语句、跨层 break、continue 及返回目标
+      empty-and-assert: 空语句及具有实际执行条件的断言
+  loops:
+    title: 循环与有界控制转移
+    variants:
+      counted-for: 原生 for 初始化、判断和更新
+      break-and-continue: 原生 break 和 continue 对本轮和后续轮的不同影响
+      enhanced-for: 数组和可迭代对象的增强 for、取值顺序和终止条件
+      while-known-zero-iterations: 前置判断在执行循环体之前按当前局部值求值，证明为假时零次执行
+      other-pre-and-post-test-bounds: 更一般的原生前置和后置判断的有界证明
+      single-pass-post-test: 后置条件为假时先执行循环体，保留作用域和各层跳转的真实目标
+  exceptions-and-resources:
+    title: 异常、清理与资源
+    variants:
+      typed-catch-finally: catch 处理异常，finally 在两种路径都执行
+      local-frame-through-exception-and-cleanup: 抛出时的局部值、处理器后继续执行、已求值的返回与清理重新返回的区别
+      multi-catch: 一个处理器接收多种原有异常，保留实际匹配者
+      catch-and-finally-order: 具体处理器先于宽泛处理器，finally 返回仅覆盖自己的路径
+      rethrow: 精确重抛保留实际捕获的类型、载荷与路径，不创建新异常
+      single-resource-close: 一项原生资源在成功和失败路径都先关闭，再进入 finally
+      multiple-resource-close: 资源从左到右取得、逆序关闭、主异常与 suppressed 异常
+  host-dependent-syntax:
+    title: 依赖宿主或环境的语法
+    variants:
+      monitor-and-concurrency: synchronized 与宿主调度何时改变外部可观察行为
+      native-and-linkage: native、不可见实现及宿主链接；不可伪造源码或默认值
+      module-and-visibility: 源码模块和可见性；区分 Java 语法合法与分析依赖闭合
+      single-module-import: import module 的单模块导入；区分语言绑定与外部依赖闭合

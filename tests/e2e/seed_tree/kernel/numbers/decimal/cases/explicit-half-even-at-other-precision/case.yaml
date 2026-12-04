@@ -1,0 +1,14 @@
+runner: source
+intent: "业务可指定不同位数和中点模式；符号输入上的四位 HALF_EVEN 应保持显式，不套用默认两位或其他策略。"
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DecimalPrice.java#DecimalPrice.roundPrice
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: N.round(value, 4, N.HALF_EVEN)

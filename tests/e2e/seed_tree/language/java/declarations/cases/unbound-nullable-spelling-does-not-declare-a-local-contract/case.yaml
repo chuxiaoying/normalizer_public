@@ -1,0 +1,8 @@
+runner: source
+intent: "局部可空合同要求注解名称绑定到内建声明，未经导入的 N.Nullable 即使拼写相同也应报告不支持的局部注解。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/TicketCode.java:3:"
+    - "[JAVA-LOCAL-ANNOTATION] unsupported local variable annotation"

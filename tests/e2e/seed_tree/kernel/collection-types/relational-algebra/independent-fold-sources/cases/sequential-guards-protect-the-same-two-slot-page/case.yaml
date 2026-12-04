@@ -1,0 +1,15 @@
+runner: source
+intent: "分开的提前返回守卫可以合起来证明两个连续位置都在同一已取得向量内；任一边界失败都不执行这两项求和。"
+entry: src/RangePayload.java#RangePayload.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/RangePayload.java#RangePayload.total, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      page: {position: 1, type: number}
+  R: |-
+    CASE
+      WHEN page > -1 AND 2 + page * 3 <= LENGTH(values) THEN COALESCE(SUM(SELECT values[i + page * 3] FROM indices(2) AS i), 0)
+      ELSE 0
+    END

@@ -1,0 +1,8 @@
+runner: source
+intent: "显式规范构造器不能比记录声明更不可见；包可见记录的私有构造器不能被当作合法的规范构造器。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "src/Calculator.java: [JAVA-RECORD-CONSTRUCTOR] Amount needs one matching canonical constructor without throws"

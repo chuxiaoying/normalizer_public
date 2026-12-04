@@ -1,0 +1,10 @@
+runner: source
+intent: "经局部变量取得的记录调用显式访问器时，必须保留那个实际实例的字段身份，再执行访问器写出的偏移计算。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 2'

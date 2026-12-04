@@ -1,0 +1,9 @@
+runner: source
+intent: "加入精确小数表达式会改变行字段的类型约束；即使小数项可抵消为零，也不能用最终值相等掩盖投影与已声明整数域冲突。"
+entry: src/JoinService.java#JoinService.openBillCount
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/JoinService.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "row projection does not match checked fields and types"

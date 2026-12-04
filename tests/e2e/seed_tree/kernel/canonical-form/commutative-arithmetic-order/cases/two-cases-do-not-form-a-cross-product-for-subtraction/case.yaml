@@ -1,0 +1,24 @@
+runner: source
+intent: "两个 CASE 分别按不同入参的整数区间取值；外层减法保留独立的被减数和减数，不能当成同一守卫逐臂化简。"
+entry: src/Order.java#Order.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Order.java#Order.total
+    returns: number
+  P:
+    parameters:
+      base:
+        position: 0
+        type: number
+      value:
+        position: 1
+        type: number
+  R: |-
+    CASE
+      WHEN base > 0 THEN 3
+      ELSE 7
+    END - CASE
+      WHEN value > 0 THEN 1
+      ELSE 2
+    END

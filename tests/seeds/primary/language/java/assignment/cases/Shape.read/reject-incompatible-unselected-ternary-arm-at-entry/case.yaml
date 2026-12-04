@@ -1,8 +1,0 @@
-intent: "条件恒真时也须先检查两臂与整数返回目标的相容性，未选中的布尔臂应在常量折叠前触发类型诊断。"
-entry: src/Shape.java#Shape.read
-reject:
-  fragments:
-    - "[NORM-SOURCE-TYPE]"
-    - kind=PREPROCESS_REQUIRED
-    - location=Shape.read
-    - "branch result type mismatch: then=number else=bool"

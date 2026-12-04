@@ -1,0 +1,8 @@
+runner: source
+intent: "外部合同若要求每一级都有同一类型的必填子记录，就无法构成有限的按值回执。分析应报告该类型环，不能虚构终止层或丢弃字段。"
+entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "recursive external record cannot be expanded into a finite value layout"

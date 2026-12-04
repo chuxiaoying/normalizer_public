@@ -1,0 +1,14 @@
+runner: source
+intent: "一元负号应用于带下划线的合法标识符时应保留参数依赖，即使名称后半部与 long 边界字面量相似。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/HelloWorld.java#HelloWorld.addOne
+    returns: number
+  P:
+    parameters:
+      _9223372036854775808L:
+        position: 0
+        type: number
+  R: "- (_9223372036854775808L)"

@@ -1,0 +1,14 @@
+runner: module
+intent: "对已经通过原生文本检查的值调用标准 String 是恒等变换，原检查的失败路径仍须保留。"
+entry: src/value.ts#read
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/value.ts#read, returns: text }
+  P:
+    parameters:
+      value: { position: 0, type: unknown }
+  R: value
+  throws:
+    - type: TypeError
+      when: '"string" != typeof(value)'
+      payload: '"Expected text"'

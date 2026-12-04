@@ -1,7 +1,0 @@
-intent: "跨包发布的接收者类即使公开，私有实例方法也不能被另一包的装配类选为入口。"
-entry: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-ENTRY]"
-    - 'cross-package receiver entry must name a public method'

@@ -137,7 +137,7 @@ case "$command" in
     else
       early_error NORM-USAGE 2 'expected test business-examples [--case EXACT_TITLE_OR_CASE_PATH]'
     fi
-    exec bash "$ROOT/../tests/regression/run.sh"
+    exec bash "$ROOT/../tests/tools/run.sh"
     ;;
   errors) require_args 1 "$#" ;;
   *) early_error NORM-USAGE 2 "unknown command: $command" ;;

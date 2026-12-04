@@ -1,9 +1,0 @@
-intent: "泛型记录专门化后，其自动生成的组件访问器仍应读回构造时保存的文本。已知文本非空即可消去空值分支。"
-entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: value + 1

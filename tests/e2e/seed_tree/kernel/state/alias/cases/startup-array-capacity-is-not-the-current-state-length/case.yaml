@@ -1,0 +1,19 @@
+runner: source
+intent: "静态初始化分配的容量只说明入口可装配；运行时状态长度仍按入口快照取得，不可折叠为启动时的 257。"
+entry: src/StateList.java#Beans.ENTRY.update
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/StateList.java#Beans.ENTRY.update
+    returns: number
+  P:
+    parameters:
+      next:
+        position: 0
+        type: number
+  E:
+    values:
+      kind: state
+      source: src/StateList.java#Beans.ENTRY.values
+      type: number[]
+  R: LENGTH(values)

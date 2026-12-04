@@ -1,0 +1,16 @@
+runner: source
+intent: "借入的 final 类身份在上转接口时不会失去唯一实现；方法对字段的读取仍来自原入口参数路径。"
+entry: src/Billing.java#Billing.chargeClosed
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Billing.java#Billing.chargeClosed
+    returns: number
+  types:
+    FinalQuote:
+      fields:
+        units: number
+  P:
+    parameters:
+      quote: {position: 0, type: FinalQuote}
+  R: quote.units

@@ -1,0 +1,8 @@
+runner: source
+intent: "宿主 HashMap 类型即使采用全限定名也须通过源码链接的类型准入检查，局部映射扩展不授予宿主集合访问能力。"
+entry: src/Caption.java#Caption.select
+reject:
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "[NORM-IMPORT]"
+    - java.util.HashMap

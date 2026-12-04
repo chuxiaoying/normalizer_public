@@ -1,7 +1,0 @@
-intent: "显式限定的接口 super 可以沿受允许的直接接口找到其继承的默认体；调用的是选定上游体，不再次进入当前重写。"
-entry: src/Billing.java#Billing.chargeClosed
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
-  P: {parameters: {}}
-  R: "4"

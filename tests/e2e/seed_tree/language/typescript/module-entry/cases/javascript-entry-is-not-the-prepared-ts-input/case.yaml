@@ -1,0 +1,7 @@
+runner: module
+intent: JavaScript 原件不是严格 TypeScript 的交付输入；即使可定位源码所对应导出，也须按 CLI 扩展名合同拒绝。
+entry: src/total.js#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - standalone entry must be an executable .ts source file

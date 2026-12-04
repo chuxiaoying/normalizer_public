@@ -1,0 +1,17 @@
+runner: source
+intent: "同一具体类实现多个接口时，按已绑定调用签名寻找对应实现；另一个接口的无关成员不能改变业务分派。"
+entry: src/Billing.java#Billing.chargeClosed
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Billing.java#Billing.chargeClosed
+    returns: number
+  P:
+    parameters:
+      fixed:
+        position: 0
+        type: bool
+      value:
+        position: 1
+        type: number
+  R: CASE WHEN fixed THEN value - 1 ELSE value * 2 END

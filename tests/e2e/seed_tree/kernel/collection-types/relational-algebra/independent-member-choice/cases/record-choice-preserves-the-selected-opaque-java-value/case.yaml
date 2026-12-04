@@ -1,0 +1,14 @@
+runner: source
+intent: "声明为 Object 的已选字段可以按原值直接返回，投影须保留其来源且不附加更具体的类型假设。"
+entry: src/Offers.java#Offers.sample
+expected:
+  schema: normalizer.pers/1
+  types:
+    Offer:
+      fields: {payload: unknown}
+  entry: {function: src/Offers.java#Offers.sample, returns: unknown}
+  P:
+    parameters:
+      offers: {position: 0, type: 'Offer[]'}
+      backup: {position: 1, type: Offer}
+  R: CHOOSE(offers DEFAULT backup AS member0 YIELD member0.payload)

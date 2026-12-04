@@ -1,0 +1,12 @@
+runner: source
+intent: "嵌套块中的校验和局部加工按实际完成路径执行；构造失败不得存储分量，成功则存入经块内常量调整后的形参。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 3'
+  throws:
+    - {type: java.lang.IllegalArgumentException, when: 'value < 0', payload: '"invalid"'}

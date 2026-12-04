@@ -1,0 +1,23 @@
+runner: module
+intent: "同一选择同时改变两个位置时，应按整支向量保留配对，跨位置出现相同参数不足以提取公共槽。"
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/vector-construction.ts#pair
+    returns: number[]
+  P:
+    parameters:
+      enabled:
+        position: 0
+        type: bool
+      left:
+        position: 1
+        type: number
+      right:
+        position: 2
+        type: number
+      fixed:
+        position: 3
+        type: number
+  R: CASE WHEN enabled THEN [left, fixed] ELSE [right, left] END

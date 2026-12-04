@@ -1,0 +1,18 @@
+runner: module
+intent: "选择可空回调时须区分两个签名相同但减法方向相反的闭包，只有两者都未选中的路径使用后备值。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      accept: {position: 0, type: 'bool'}
+      prefer: {position: 1, type: 'bool'}
+      seed: {position: 2, type: 'number'}
+      value: {position: 3, type: 'number'}
+  R: |-
+    CASE
+      WHEN accept AND prefer THEN seed - value
+      WHEN accept THEN value - seed
+      ELSE 2
+    END

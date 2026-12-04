@@ -1,0 +1,21 @@
+runner: source
+intent: "两个已取得的精确整数相等约束共同决定完整二分；规范选择须比较整体守卫与两臂，不独立重排结果值。"
+entry: src/GuardedResult.java#GuardedResult.pure
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/GuardedResult.java#GuardedResult.pure
+    returns: number
+  P:
+    parameters:
+      a:
+        position: 0
+        type: number
+      b:
+        position: 1
+        type: number
+  R: |-
+    CASE
+      WHEN a == 1 AND b == 2 THEN 7
+      ELSE 9
+    END

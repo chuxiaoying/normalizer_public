@@ -1,0 +1,10 @@
+runner: source
+intent: "内层遍历上界限定各桶参与净额计算的成员。只访问首项时，每个桶仅按首项净额的平方计分。"
+entry: src/BucketImpact.java#BucketImpact.score
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BucketImpact.java#BucketImpact.score, returns: number}
+  P:
+    parameters:
+      weight: {position: 0, type: number}
+  R: weight * 41

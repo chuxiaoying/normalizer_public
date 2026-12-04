@@ -1,0 +1,8 @@
+runner: source
+intent: "静态初值只说明装配可达，不自动把会变化的普通字段声明成入口状态；分析不能把实际持久化值替成初始化常量。"
+entry: src/Counter.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "static assembly may only write declared state on the entry receiver"
+    - "source locator: src/Counter.java#Beans.ENTRY.read"

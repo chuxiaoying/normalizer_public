@@ -1,0 +1,4 @@
+runner: source
+intent: "生成记录构造器仍须校验组件参数的字宽合同；int 入参不能在缺少显式转换时当作 short 存进组件。"
+entry: "src/TicketCode.java#TicketCode.readValid"
+reject: {"fragments": ["[NORM-SOURCE-TYPE]"]}

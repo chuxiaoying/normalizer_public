@@ -1,7 +1,0 @@
-intent: "普通 Lambda 捕获可空接收者时只建立引用绑定；未执行函数体的情况下，不能套用绑定方法引用的立即空检查。"
-entry: src/Quote.java#Quote.run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Quote.java#Quote.run, returns: number}
-  P: {parameters: {}}
-  R: "7"

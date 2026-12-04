@@ -1,0 +1,22 @@
+runner: frontend-vo-production
+intent: "同一已发起的 Promise 可以多次等待而不重复调用端口；按源码顺序写出的两个分数偏移均引用第一次取得的精确值。"
+entry: src/Amounts.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {total: number}
+  S:
+    - call:
+        external: src/Amounts.ts#reader.read
+        args: []
+        returns: number
+        result: $e_0
+    - write: {target: state.total, value: '$e_0 + 0.125'}
+    - write: {target: state.total, value: '$e_0 + 0.25'}
+  R: void

@@ -1,0 +1,9 @@
+runner: source
+intent: "已证明数组非空只保证可合法读取首项，不会自动取得其值；应先按源码取出再交给区间上界，不能在未证明定位域时直接嵌入下标。"
+entry: src/VariableLoop.java#VariableLoop.count
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/VariableLoop.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "index projection requires a proved integer relation domain"

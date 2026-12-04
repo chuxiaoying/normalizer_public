@@ -1,8 +1,0 @@
-intent: "静态实参类型检查不因实例接收者已知为空而跳过；布尔值不能用来绑定声明为整数的形参，不能发布一个伪造的异常结果。"
-entry: src/Quote.java#Quote.run
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-SOURCE-TYPE]"
-    - "location=Quote.run"
-    - "argument 1 of read requires number, got bool"

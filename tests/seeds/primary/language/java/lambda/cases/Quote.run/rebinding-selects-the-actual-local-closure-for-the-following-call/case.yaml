@@ -1,9 +1,0 @@
-intent: "局部闭包变量允许在条件分支中重绑；调用应该随该条件选择当时实际指向的函数体，而非总执行初始化时的闭包。"
-entry: src/Quote.java#Quote.run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Quote.java#Quote.run, returns: number}
-  P:
-    parameters:
-      priority: {position: 0, type: bool}
-  R: CASE WHEN priority THEN 9 ELSE 6 END

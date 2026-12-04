@@ -1,0 +1,23 @@
+runner: module
+intent: "登记函数即使已记审计，若没有保存回调，派发时槽仍为空；只有实际调用该槽的路径抛出 TypeError。"
+entry: src/handler.ts#handle
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/handler.ts#handle
+    returns: void
+  P:
+    parameters:
+      deliver:
+        position: 0
+        type: bool
+  S:
+    - call:
+        external: src/handler.ts#audit.registered
+        args: []
+        returns: void
+        result: $e_0
+  R: void
+  throws:
+    - type: TypeError
+      when: deliver

@@ -1,0 +1,8 @@
+runner: source
+intent: "同签名抽象成员若返回类型不兼容，不能合并成一个可实现的合同；即使入口不调用它们，类声明也应拒绝。"
+entry: src/Conflict.java#Main.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-CLASS-SHAPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Impl

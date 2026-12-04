@@ -1,9 +1,0 @@
-intent: "源码单例方法读取自己的不可变配置时，可以精确计算符号输入加固定偏移；这个已装配常量不是运行时 E。"
-entry: src/Calculator.java#Calculator.summarize
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: value + 2

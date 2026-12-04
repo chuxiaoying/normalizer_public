@@ -1,0 +1,18 @@
+runner: module
+intent: "同一复合布尔条件控制价格及配套数值时，布尔公式化简须保留两项选择的对应关系。"
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      ready: {position: 1, type: bool}
+      urgent: {position: 2, type: bool}
+      price: {position: 3, type: number}
+      fallback: {position: 4, type: number}
+  R: |-
+    CASE
+      WHEN enabled == (enabled AND (ready OR urgent)) THEN [fallback, 7]
+      ELSE [price, 3]
+    END

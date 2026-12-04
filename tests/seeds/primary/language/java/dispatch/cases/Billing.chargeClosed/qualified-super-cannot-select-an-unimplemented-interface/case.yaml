@@ -1,7 +1,0 @@
-intent: "只能用源码声明允许的已实现接口限定 super；不能借另一个接口的可见同名默认方法为当前实例造出父调用。"
-entry: src/Billing.java#Billing.chargeClosed
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-SOURCE-TYPE]"
-    - qualified interface super requires a direct implemented interface

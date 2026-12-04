@@ -1,7 +1,0 @@
-intent: "表达式开头的点号后接成员名时缺少接收者，不能识别为合法数值或成员表达式，应定位到原语句。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/TicketCode.java:3:"
-    - "expected expression"

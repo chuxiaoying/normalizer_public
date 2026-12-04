@@ -1,0 +1,11 @@
+runner: source
+intent: "小数信用额的固定偏移可参与精确加法；不同绑定的费用仍是独立减数，不能当成可交换的正加项。"
+entry: src/Order.java#Order.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Order.java#Order.total, returns: number}
+  P:
+    parameters:
+      credit: {position: 0, type: number}
+      charge: {position: 1, type: number}
+  R: credit + 2 - charge

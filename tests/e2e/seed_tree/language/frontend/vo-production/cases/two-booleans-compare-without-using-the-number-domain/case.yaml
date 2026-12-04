@@ -1,0 +1,27 @@
+runner: module
+intent: 同步事件比较两个已取得布尔值，布尔不等直接控制一次布尔状态写入；两次输入不做数值转换。
+entry: src/Click.ts#onClick
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters:
+      a:
+        position: 0
+        type: bool
+      b:
+        position: 1
+        type: bool
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        ready: bool
+  S:
+  - write:
+      target: counter.ready
+      value: a != b
+  R: void

@@ -1,0 +1,16 @@
+runner: source
+intent: "在非空整数域内分别判断大于和小于同一端点后，默认结果只对应相等端点。"
+entry: src/Decision.java#Decision.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Decision.java#Decision.choose, returns: number}
+  P: {parameters: {box: {position: 0, type: "Box?"}}}
+  types:
+    Box: {fields: {value: number}}
+  R: |-
+    CASE
+      WHEN box == null THEN 3
+      WHEN 1 < box.value THEN 5
+      WHEN 1 > box.value THEN 9
+      ELSE 7
+    END

@@ -1,0 +1,10 @@
+runner: source
+intent: "外层 continue 必须跳过后续的内层循环；进入内层的路径再按其独立边界和 continue 规则累加。"
+entry: src/PostTest.java#PostTest.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PostTest.java#PostTest.run, returns: number}
+  P:
+    parameters:
+      skip: {position: 0, type: bool}
+  R: CASE WHEN skip THEN 0 ELSE 5 END

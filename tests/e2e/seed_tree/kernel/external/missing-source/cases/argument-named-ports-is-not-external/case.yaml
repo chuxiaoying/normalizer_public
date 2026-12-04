@@ -1,0 +1,9 @@
+runner: module
+intent: "接收者的外部端口身份不能从形参名称推导。即使参数名为 ports，其无源码方法调用仍应在实际目标处报告。"
+entry: src/total.ts#total
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - kind=ABORT
+    - total
+    - ports.read

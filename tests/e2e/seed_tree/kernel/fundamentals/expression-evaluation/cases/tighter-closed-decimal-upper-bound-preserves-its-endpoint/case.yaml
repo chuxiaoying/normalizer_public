@@ -1,0 +1,10 @@
+runner: source
+intent: "同一稠密值的两条上界中，较紧闭界已蕴含较宽开界；消去冗余条件的时候必须保留较紧端点本身。"
+entry: src/Balance.java#Balance.addFee
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Balance.java#Balance.addFee, returns: bool}
+  P:
+    parameters:
+      balance: {position: 0, type: number}
+  R: 'balance <= 0.75'

@@ -1,0 +1,21 @@
+runner: source
+intent: "仅排除除数等于一不能证明除数非零；保留一的正常特例和零的异常，相消只能发生在其余已定义的除法路径。"
+entry: src/Ratio.java#Ratio.safeDivide
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Ratio.java#Ratio.safeDivide
+    returns: number
+  P:
+    parameters:
+      divisor:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN divisor == 1 THEN 0
+      ELSE 1
+    END
+  throws:
+    - type: java.lang.ArithmeticException
+      when: divisor == 0

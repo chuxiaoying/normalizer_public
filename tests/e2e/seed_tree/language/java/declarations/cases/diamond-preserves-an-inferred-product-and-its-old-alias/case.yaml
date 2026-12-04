@@ -1,0 +1,12 @@
+runner: source
+intent: "用菱形语法和 var 推断出的泛型实例仍各有独立身份，引用改绑后，旧别名与新引用应分别读出各自的构造值。"
+entry: src/TicketCode.java#TicketCode.readValid
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/TicketCode.java#TicketCode.readValid, returns: text}
+  P:
+    parameters:
+      changed: {position: 0, type: bool}
+      before: {position: 1, type: text}
+      after: {position: 2, type: text}
+  R: CASE WHEN changed THEN after ELSE before END

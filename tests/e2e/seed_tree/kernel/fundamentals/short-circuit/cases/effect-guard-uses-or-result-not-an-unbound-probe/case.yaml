@@ -1,0 +1,31 @@
+runner: source
+intent: "短路析取的结果控制后续信号时，左侧为真可直接发信号，只有左侧为假才允许用端口回执决定是否发送。"
+entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
+    returns: bool
+  P:
+    parameters:
+      active:
+        position: 0
+        type: bool
+      value:
+        position: 1
+        type: number
+  S:
+    - call:
+        external: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.probe.read
+        args:
+          - value
+        returns: number
+        result: $e_0
+        when: NOT (active)
+    - call:
+        external: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.probe.signal
+        args: []
+        returns: void
+        result: $e_1
+        when: CASE WHEN active THEN true ELSE $e_0 > 0 END
+  R: "true"

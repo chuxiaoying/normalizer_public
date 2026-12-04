@@ -1,0 +1,8 @@
+runner: frontend-vo-production
+intent: "事件允许省略日期，而扩展查询未经守卫就将它用作数值上界。把日期直接作为已取得的必需数值会遗漏缺席路径。"
+entry: src/ArrearsPage.ts#onLoad
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - src/ArrearsPage.ts
+    - today

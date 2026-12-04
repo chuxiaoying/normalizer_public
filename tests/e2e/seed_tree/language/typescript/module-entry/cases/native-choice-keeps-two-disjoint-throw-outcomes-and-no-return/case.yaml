@@ -1,0 +1,23 @@
+runner: module
+intent: "条件的两个分支均抛错时，入口没有正常返回；各分支采样和同一异常类型的不同消息须保留各自的互斥条件。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: enabled
+    $a_1:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: NOT (enabled)
+  throws:
+    - {type: TypeError, payload: '"left"', when: enabled}
+    - {type: TypeError, payload: '"right"', when: NOT (enabled)}

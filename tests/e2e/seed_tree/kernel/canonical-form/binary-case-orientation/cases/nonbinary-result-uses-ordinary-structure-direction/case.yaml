@@ -1,0 +1,18 @@
+runner: source
+intent: "用 0 和 2 表示存在性时不是二值指示的特殊情形；按普通完整 CASE 比较结构，不把非零常量改成布尔真或一。"
+entry: src/CanonicalCount.java#CanonicalCount.present
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalCount.java#CanonicalCount.present
+    returns: number
+  P:
+    parameters:
+      label:
+        position: 0
+        type: text?
+  R: |-
+    CASE
+      WHEN label == null THEN 0
+      ELSE 2
+    END

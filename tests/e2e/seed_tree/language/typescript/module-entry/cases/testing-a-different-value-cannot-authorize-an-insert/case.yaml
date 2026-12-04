@@ -1,0 +1,8 @@
+runner: module
+intent: "对另一个值判空不能使待插入值收窄为非空文本；目标 Map 排除 null 时应由源类型检查拒绝。"
+entry: src/ordered-map.ts#labels
+reject:
+  fragments:
+    - "[NORM-TS-TYPECHECK]"
+    - "Map<string, string>"
+    - "string | null"

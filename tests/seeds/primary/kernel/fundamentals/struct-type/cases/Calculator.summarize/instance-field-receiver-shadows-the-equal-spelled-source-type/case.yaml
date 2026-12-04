@@ -1,9 +1,0 @@
-intent: "源码上的表达式名称能绑定到实例字段时，应以该字段作为接收者；不得按同名类型改成另一套静态调用。"
-entry: src/Calculator.java#Calculator.summarize
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: value + 1

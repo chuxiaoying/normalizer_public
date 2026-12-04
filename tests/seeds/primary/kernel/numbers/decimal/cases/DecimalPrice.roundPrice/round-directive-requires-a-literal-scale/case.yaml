@@ -1,9 +1,0 @@
-intent: "局部舍入扩展要求直接给出整数字面位数；一个类型为整数的变量也不能隐式替代其字面量合同。"
-entry: src/DecimalRound.java#DecimalRound.run
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/DecimalRound.java:6:9"
-    - "round scale must be an integer literal"
-    - "entry=src/DecimalRound.java#DecimalRound.run"
-    - "result=not-produced"

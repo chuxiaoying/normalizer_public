@@ -1,3 +1,0 @@
-intent: "组件属性标记只用于准备后的投影函数；给变量同样的标记不能建立入口，也不能跳过该声明。"
-entry: "src/ArrearsPage.ts#amount"
-reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "component projection has a misplaced @N marker"]}

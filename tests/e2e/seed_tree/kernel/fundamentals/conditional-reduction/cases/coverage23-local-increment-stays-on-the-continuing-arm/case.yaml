@@ -1,0 +1,17 @@
+runner: source
+intent: "已提前返回的分支不接收剩余路径上的自增；返回的旧值和自增后的值必须各在各的可达域内。"
+entry: "src/Decision.java#Decision.choose"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Decision.java#Decision.choose
+    returns: number
+  P:
+    parameters:
+      skip:
+        position: 0
+        type: bool
+      base:
+        position: 1
+        type: number
+  R: CASE WHEN skip THEN base ELSE base + 1 END

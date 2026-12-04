@@ -1,0 +1,9 @@
+runner: source
+intent: "首次循环条件为假时，仍需执行 for 的初始化，但不能执行循环体或更新。"
+entry: "src/LoopOnce.java#LoopOnce.run"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/LoopOnce.java#LoopOnce.run, returns: number}
+  P:
+    parameters: {}
+  R: "2"

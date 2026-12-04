@@ -1,0 +1,12 @@
+runner: source
+intent: "在 switch 的特定 case 内先保存 return 值再运行 finally；清理可写回实时状态，但保留早先返回用的旧快照。"
+entry: src/Counter.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}
+  P: {parameters: {mode: {position: 0, type: number}}}
+  E:
+    value: {kind: state, source: src/Counter.java#Beans.ENTRY.value, type: number}
+  S:
+    - write: {target: value, value: 'value + 2', when: 'mode == 1'}
+  R: 'value'

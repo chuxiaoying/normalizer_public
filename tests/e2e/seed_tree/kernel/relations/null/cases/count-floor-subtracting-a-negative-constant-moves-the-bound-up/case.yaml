@@ -1,0 +1,21 @@
+runner: source
+intent: "从已取得的非负行数减去负二等于加二，下界提升到二，所以“大于一”的守卫恒真；即使没有匹配行也成立。"
+entry: src/NullMemoService.java#NullMemoService.missingMemoCount
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.missingMemoCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        memo: text?
+  R: "7"

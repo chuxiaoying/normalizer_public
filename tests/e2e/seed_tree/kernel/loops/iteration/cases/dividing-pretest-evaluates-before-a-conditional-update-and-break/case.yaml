@@ -1,0 +1,14 @@
+runner: source
+intent: "前测整除必须先取得合法结果，零分母进入异常路径；只有正常测试后才可按入参执行局部更新及 break。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      lotSize: {position: 0, type: number}
+      upgrade: {position: 1, type: bool}
+      previous: {position: 2, type: number}
+  R: CASE WHEN upgrade THEN previous + 1 ELSE previous END
+  throws:
+    - {type: java.lang.ArithmeticException, when: lotSize == 0}

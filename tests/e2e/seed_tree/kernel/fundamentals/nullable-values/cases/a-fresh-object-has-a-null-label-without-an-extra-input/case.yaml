@@ -1,0 +1,18 @@
+runner: source
+intent: "新分配对象的可空文本字段若无初始化保持 null；检查这个本地字段不能从无关借入参数读取，也不添加环境来源。"
+entry: src/OptionalField.java#OptionalField.hasLabel
+expected:
+  schema: normalizer.pers/1
+  types:
+    Profile:
+      fields:
+        label: text?
+  entry:
+    function: src/OptionalField.java#OptionalField.hasLabel
+    returns: number
+  P:
+    parameters:
+      profile:
+        position: 0
+        type: Profile
+  R: "0"

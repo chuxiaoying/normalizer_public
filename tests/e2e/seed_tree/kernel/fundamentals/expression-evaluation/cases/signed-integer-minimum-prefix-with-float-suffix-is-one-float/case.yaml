@@ -1,0 +1,17 @@
+runner: source
+intent: "带 float 后缀的负值词元必须按完整浮点拼写判别；即使整数部分恰为 int 下界，也不能把后缀漏到词元外。"
+entry: src/Balance.java#Balance.addFee
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Balance.java#Balance.addFee
+    returns: number
+  P:
+    parameters:
+      balance:
+        position: 0
+        type: number
+      fee:
+        position: 1
+        type: number
+  R: "-2147483648"

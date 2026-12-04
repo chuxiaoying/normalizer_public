@@ -1,9 +1,0 @@
-intent: "局部扩展的赋值必须写出完整业务值；缺少右式在源码位置拒绝，不从变量名、类型或后续引用猜值。"
-entry: src/DecimalPrice.java#DecimalPrice.roundPrice
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - '[SOURCE-PARSE-FAILED]'
-    - 'src/DecimalPrice.java:6:9'
-    - 'entry=src/DecimalPrice.java#DecimalPrice.roundPrice'
-    - 'result=not-produced'

@@ -1,9 +1,0 @@
-intent: "显式加宽的计数器比较仍使用当前值；起始条件已假时不能运行累加或步进，返回保留原槽值。"
-entry: src/SmallLoop.java#SmallLoop.total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value + 9'

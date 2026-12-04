@@ -1,0 +1,11 @@
+runner: source
+intent: "两个 Object 类型入参仍携带各自的借入身份；宽类型不授权猜测实际成员或将相等比较改成具体类型测试。"
+entry: src/Identity.java#Identity.sameIdentity
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}
+  P:
+    parameters:
+      a: {position: 0, type: unknown}
+      b: {position: 1, type: unknown}
+  R: 'a == b'

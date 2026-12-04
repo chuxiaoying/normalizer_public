@@ -1,0 +1,16 @@
+runner: module
+intent: "文本标签与数值阈值共同决定资格时，两个变化的元素须共用完整的资格条件，保留成组的返回值。"
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters:
+      label: {position: 0, type: text}
+      amount: {position: 1, type: number}
+      estimate: {position: 2, type: number}
+  R: |-
+    CASE
+      WHEN label == "urgent" AND amount > 0 THEN [amount, 2]
+      ELSE [estimate, 1]
+    END

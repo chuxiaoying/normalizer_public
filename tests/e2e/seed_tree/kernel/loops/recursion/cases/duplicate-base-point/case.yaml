@@ -1,0 +1,19 @@
+runner: source
+intent: "每次减三，非正输入归零，正输入按实际抵达的基例计数。重复的基例不再贡献一次；余二的路径越过零，结果比输入多一。"
+entry: src/Rec.java#Rec.count
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Rec.java#Rec.count
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN n < 1 THEN 0
+      WHEN n == 2 + 3 * QUOTIENT(n, 3) THEN n + 1
+      ELSE n
+    END

@@ -1,0 +1,25 @@
+runner: source
+intent: "常量前测循环从零递增到排除三，返回完整已执行前缀的总和；不包含终止索引。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SmallLoop.java#SmallLoop.total
+    returns: number
+  P:
+    parameters: {}
+  R: "3"
+source: |
+  ```java
+  class SmallLoop {
+      static int total() {
+          int sum = 0;
+          for (int i = 0; i < 3; i++) sum += i;
+          return sum;
+      }
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/SmallLoop.java#SmallLoop.total`。
+
+  [SmallLoop.java](project/src/SmallLoop.java)

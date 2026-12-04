@@ -1,0 +1,23 @@
+runner: source
+intent: "数组复合赋值须先检查索引并取得旧槽值，再求右侧；空数组越界路径先失败，只有取得旧槽才会遇到右侧除零。"
+entry: src/StateList.java#Beans.ENTRY.update
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/StateList.java#Beans.ENTRY.update
+    returns: number
+  P:
+    parameters:
+      next:
+        position: 0
+        type: number
+  E:
+    values:
+      kind: state
+      source: src/StateList.java#Beans.ENTRY.values
+      type: number[]
+  throws:
+    - type: java.lang.ArithmeticException
+      when: 0 < LENGTH(values)
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: 0 == LENGTH(values)

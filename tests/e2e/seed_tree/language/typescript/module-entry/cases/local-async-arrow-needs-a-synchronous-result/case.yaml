@@ -1,0 +1,14 @@
+runner: module
+intent: "创建而未调用的异步闭包不产生任务或外部动作，入口只返回已取得的参数。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

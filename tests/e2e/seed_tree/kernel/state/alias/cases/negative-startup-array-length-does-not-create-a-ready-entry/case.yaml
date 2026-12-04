@@ -1,0 +1,8 @@
+runner: source
+intent: "装配分配使用的十六进制 int 字面量按有符号长度解释；负长度不能建立可运行的入口实例或状态。"
+entry: src/StateList.java#Beans.ENTRY.update
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "static assembly value is not a checked literal or local declaration"
+    - "source locator: src/StateList.java#Beans.ENTRY.update"

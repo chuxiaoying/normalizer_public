@@ -1,3 +1,0 @@
-intent: "源码交付异常 cause 对象时不能冒充只交付文本载荷的运行时错误；缺少原因合同必须明确拒绝。"
-entry: "src/value.ts#read"
-reject: {"fragments": ["[NORM-TS-MODULE]", "native error needs its checked platform constructor and a text argument"]}

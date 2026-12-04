@@ -1,0 +1,26 @@
+runner: module
+intent: "带类型的模块导出函数保留入口参数的声明位置，同时将数值加法按规范顺序表示。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+      base:
+        position: 1
+        type: number
+  R: base + value
+source: |
+  ```javascript
+  /** @param {number} value @param {number} base @returns {number} */
+  export function total(value, base) { return value + base; }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/total.ts#total`。
+
+  [total.ts](project/src/total.ts)

@@ -1,0 +1,23 @@
+runner: source
+intent: "选择同一次关系取得的两个局部别名时，只观察该同一关系的基数，保留原筛选和单次取得。"
+entry: src/OrderedMemo.java#OrderedMemo.atOffset
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: number}
+  P:
+    parameters:
+      pick: {position: 0, type: bool}
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns: {id: number}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.id > 0
+      ),
+      0
+    )

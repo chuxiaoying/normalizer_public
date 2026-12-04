@@ -1,0 +1,9 @@
+runner: source
+intent: "聚合求和要求投影为业务数值，布尔列不能隐式转换成数值参与求和。"
+entry: src/RowArithmetic.java#RowArithmetic.sum
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/RowArithmetic.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "sum requires business numbers"

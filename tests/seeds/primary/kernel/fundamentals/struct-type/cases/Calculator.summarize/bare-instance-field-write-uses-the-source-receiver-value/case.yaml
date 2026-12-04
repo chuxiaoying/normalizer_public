@@ -1,3 +1,0 @@
-intent: "source-owned 实例方法中无前缀字段写更新真实接收对象；入参是 Object 并不许可伪造一个不同的字段或抹去写入。"
-entry: "src/Calculator.java#Calculator.summarize"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Calculator.java#Calculator.summarize", "returns": "number"}, "P": {"parameters": {}}, "R": "11"}

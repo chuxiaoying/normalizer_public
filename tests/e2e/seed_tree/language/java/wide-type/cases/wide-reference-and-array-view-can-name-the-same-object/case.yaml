@@ -1,0 +1,4 @@
+runner: source
+intent: "同一次数组分配分别由 Object 和原生数组引用观察时，比较的是来源身份而不是载体名字；两种静态视图指向同一个对象。"
+entry: "src/Entry.java#Entry.read"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Entry.java#Entry.read", "returns": "bool"}, "P": {"parameters": {}}, "R": "true"}

@@ -1,7 +1,0 @@
-intent: "当 null 实参本身无法确定泛型类型时，声明的目标类型可约束菱形推断，字段中的空值应保留为可空文本结果。"
-entry: src/TicketCode.java#TicketCode.readValid
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/TicketCode.java#TicketCode.readValid, returns: text?}
-  P: {parameters: {}}
-  R: 'null'

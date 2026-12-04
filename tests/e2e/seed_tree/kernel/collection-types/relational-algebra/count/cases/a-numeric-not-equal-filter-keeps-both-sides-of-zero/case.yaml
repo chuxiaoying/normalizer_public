@@ -1,0 +1,30 @@
+runner: source
+intent: "非零金额筛选须同时计入负数与正数，排除零和其他账户的行；无匹配行时计数为零。"
+entry: src/PositiveCount.java#PositiveCount.count
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/PositiveCount.java#PositiveCount.count
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    bill:
+      columns:
+        account_id: number
+        amount: number
+      kind: table
+      source: bill
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.account_id == accountId
+          AND bill.amount != 0
+      ),
+      0
+    )

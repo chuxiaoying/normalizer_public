@@ -1,7 +1,0 @@
-intent: "资源引用须符合原生资源声明语法，额外括号形成的表达式不能充当资源绑定，应定位到资源处拒绝。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/FinallyService.java:10:"
-    - "[JAVA-RESOURCE] expected resource type"

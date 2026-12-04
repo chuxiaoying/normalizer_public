@@ -1,0 +1,13 @@
+runner: source
+intent: "冒号分支的 break 截断贯穿，后续组的更新只属于实际到达该组的路径。"
+entry: src/SwitchMode.java#SwitchMode.classify
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
+  P: {parameters: {code: {position: 0, type: number}}}
+  R: |-
+    CASE
+      WHEN code == 1 THEN 10
+      WHEN code == 2 THEN 5
+      ELSE 1
+    END

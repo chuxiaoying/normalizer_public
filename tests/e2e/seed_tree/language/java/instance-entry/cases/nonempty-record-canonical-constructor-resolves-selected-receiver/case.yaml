@@ -1,0 +1,10 @@
+runner: source
+intent: "有组件记录可以通过匹配组件签名的规范构造器建立入口接收者；无需额外声明无参构造器。"
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: value + 1

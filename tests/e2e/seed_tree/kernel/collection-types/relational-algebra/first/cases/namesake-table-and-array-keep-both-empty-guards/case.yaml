@@ -1,0 +1,18 @@
+runner: source
+intent: "物理表与数值数组即使同名也有独立的空集条件，任一来源为空均应触发异常。"
+entry: src/Namesake.java#Namesake.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Namesake.java#Namesake.run, returns: number}
+  P:
+    parameters:
+      bills: {position: 0, type: 'number[]'}
+  E:
+    bills:
+      kind: table
+      source: bills
+      columns: {id: number}
+  R: LENGTH(bills)
+  throws:
+    - type: java.lang.IllegalArgumentException
+      when: 0 == COALESCE(SUM(SELECT 1 FROM bills), 0) OR 0 == LENGTH(bills)

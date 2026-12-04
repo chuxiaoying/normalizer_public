@@ -1,7 +1,0 @@
-intent: "块内声明的局部变量在离开块后失去可见性，入口返回时引用该名称应报告未声明值。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[NORM-SOURCE-NAME]"
-    - location=TicketCode.readValid
-    - undeclared value local

@@ -1,9 +1,0 @@
-intent: "显式记录访问器可以执行其体内的另一个可见实例方法；调用保留同一记录接收者，而不是以分量直接读取替代。"
-entry: src/Calculator.java#Calculator.summarize
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value + 3'

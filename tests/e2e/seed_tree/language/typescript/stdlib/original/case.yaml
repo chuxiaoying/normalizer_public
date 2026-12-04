@@ -1,0 +1,25 @@
+runner: module
+intent: "通过官方命名空间绑定的裁剪和空白回退可组合为标准文本表达式，保留可空输入与调用方提供的后备标签。"
+entry: src/labels.ts#normalized
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/labels.ts#normalized
+    returns: text
+  P:
+    parameters:
+      raw: {position: 0, type: 'text?'}
+      fallback: {position: 1, type: text}
+  R: 'N.defaultIfBlank(N.trim(raw), fallback)'
+source: |
+  ```ts
+  import * as N from "@normalizer/stdlib";
+
+  export function normalized(raw: string | null, fallback: string): string {
+    return N.defaultIfBlank(N.trim(raw), fallback);
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/labels.ts#normalized`。
+
+  [labels.ts](project/src/labels.ts)

@@ -1,0 +1,11 @@
+runner: source
+intent: "复合加法在计算右值前读取左值，即使右侧重写同一变量，也应使用先前读取的值参与加法。"
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}
+  P:
+    parameters:
+      before: {position: 0, type: number}
+      next: {position: 1, type: number}
+  R: "before + next"

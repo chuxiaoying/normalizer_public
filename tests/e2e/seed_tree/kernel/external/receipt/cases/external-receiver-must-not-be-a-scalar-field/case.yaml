@@ -1,0 +1,8 @@
+runner: source
+intent: "外部端口标记要求可作为接收者的声明类型；即使入口没有调用该字段，标量字段也不能充当端口。"
+entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
+reject:
+  fragments:
+    - "[NORM-EXTERNAL-TYPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "location=port"

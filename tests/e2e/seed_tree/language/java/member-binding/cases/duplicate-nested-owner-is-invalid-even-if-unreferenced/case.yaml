@@ -1,0 +1,8 @@
+runner: source
+intent: "嵌套类型名在同一外层类型内必须唯一，即使入口没有引用该嵌套类型，仍应按其所属路径报告冲突。"
+entry: src/Catalog.java#Catalog.price
+reject:
+  fragments:
+    - "[NORM-DUPLICATE-CLASS]"
+    - kind=PREPROCESS_REQUIRED
+    - location=Catalog.Offer

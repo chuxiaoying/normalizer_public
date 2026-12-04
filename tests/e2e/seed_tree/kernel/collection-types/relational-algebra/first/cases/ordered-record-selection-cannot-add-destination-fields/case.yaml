@@ -1,0 +1,9 @@
+runner: source
+intent: "整行首项必须匹配目标记录已声明的字段及类型，不能因为最终只读金额就凭空补齐其他字段。"
+entry: src/DueDateService.java#DueDateService.firstDueDate
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/DueDateService.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "first row does not match declared fields and types"

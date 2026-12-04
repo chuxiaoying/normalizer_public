@@ -1,6 +1,0 @@
-intent: "带显式接收者要求的方法被提取后，普通函数调用不能自动恢复原对象作为 this，应在源类型检查阶段拒绝。"
-entry: src/total.ts#total
-reject:
-  fragments:
-    - "[NORM-TS-TYPECHECK]"
-    - "The 'this' context of type 'void' is not assignable"

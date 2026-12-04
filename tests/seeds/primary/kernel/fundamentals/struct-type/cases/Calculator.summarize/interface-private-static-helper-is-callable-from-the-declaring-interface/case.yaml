@@ -1,9 +1,0 @@
-intent: "接口声明内可调用自己可见的私有静态辅助方法；外层公开静态方法间接执行该辅助体时，不需要实例或外部合同。"
-entry: src/Calculator.java#Calculator.summarize
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value + 2'

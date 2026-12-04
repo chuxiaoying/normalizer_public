@@ -1,3 +1,0 @@
-intent: "入口的固定编译器库不能由源码指令关闭；即使编译器不给出位置，也应指向实际入口源码。"
-entry: "src/main.ts#run"
-reject: {"fragments": ["[NORM-TS-CHECK-DIRECTIVE]", "compiler reference directives"]}

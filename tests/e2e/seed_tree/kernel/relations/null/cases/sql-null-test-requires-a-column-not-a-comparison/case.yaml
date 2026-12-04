@@ -1,0 +1,9 @@
+runner: source
+intent: "本地 SQL 空值测试要求声明的行列；一个比较表达式不是可代入列槽的操作数，不可借此外推 UNKNOWN 合同。"
+entry: src/NullMemoService.java#NullMemoService.missingMemoCount
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/NullMemoService.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "SQL NULL predicate requires a declared column"

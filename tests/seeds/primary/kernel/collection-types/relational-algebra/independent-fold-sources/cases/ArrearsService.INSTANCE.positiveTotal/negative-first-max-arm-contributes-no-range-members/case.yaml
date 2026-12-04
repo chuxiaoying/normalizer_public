@@ -1,8 +1,0 @@
-intent: "区间基数取决于实际选中的上界。MAX 的首项为负、次项为零时，半开区间为空，计数归零。"
-entry: src/RangeValue.java#RangeValue.run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/RangeValue.java#RangeValue.run, returns: number}
-  P:
-    parameters: {}
-  R: '0'

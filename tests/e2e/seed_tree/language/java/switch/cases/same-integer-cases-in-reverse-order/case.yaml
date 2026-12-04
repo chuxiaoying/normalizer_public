@@ -1,0 +1,19 @@
+runner: source
+intent: "交换互斥且各自立即返回的整数标签顺序，不应改变规范 CASE 或标签与返回值的对应关系。"
+entry: src/SwitchMode.java#SwitchMode.classify
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SwitchMode.java#SwitchMode.classify
+    returns: number
+  P:
+    parameters:
+      code:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN code == 1 THEN 10
+      WHEN code == 2 THEN 20
+      ELSE 0
+    END

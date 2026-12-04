@@ -1,0 +1,11 @@
+runner: source
+intent: "原生数组相等比较观察对象身份，两个入口形参可能指向同一数组，规范结果应保留引用比较。"
+entry: src/DistinctArrays.java#DistinctArrays.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DistinctArrays.java#DistinctArrays.run, returns: bool}
+  P:
+    parameters:
+      a: {position: 0, type: 'number[]'}
+      b: {position: 1, type: 'number[]'}
+  R: a == b

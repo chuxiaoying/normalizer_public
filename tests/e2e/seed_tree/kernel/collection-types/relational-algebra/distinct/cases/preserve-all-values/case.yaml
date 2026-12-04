@@ -1,0 +1,14 @@
+runner: source
+intent: "普通计数保留输入的重复次数，取消去重后每个出现位置都应贡献一次。"
+entry: src/DistinctValues.java#DistinctValues.distinctCount
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DistinctValues.java#DistinctValues.distinctCount
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  R: COUNT(value FROM values)

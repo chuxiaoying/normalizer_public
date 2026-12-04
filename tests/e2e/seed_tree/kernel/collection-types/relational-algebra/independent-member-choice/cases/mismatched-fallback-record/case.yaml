@@ -1,0 +1,8 @@
+runner: source
+intent: "记录任选要求备选对象具有实际同一记录类型；另一个带同名字段的声明不能作其默认值。"
+entry: src/ChoiceDemo.java#ChoiceDemo.run
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "same-type record parameter fallback"

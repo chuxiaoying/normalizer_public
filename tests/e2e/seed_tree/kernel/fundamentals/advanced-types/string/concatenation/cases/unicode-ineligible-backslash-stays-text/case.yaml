@@ -1,0 +1,11 @@
+runner: source
+intent: "不具翻译资格的反斜线保持在原文本中；不能仅看到类似 Unicode 转义的内容就替换成另一个字符。"
+entry: src/CanonicalLabel.java#CanonicalLabel.label
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalLabel.java#CanonicalLabel.label
+    returns: text
+  P:
+    parameters: {}
+  R: '"\\u0041"'

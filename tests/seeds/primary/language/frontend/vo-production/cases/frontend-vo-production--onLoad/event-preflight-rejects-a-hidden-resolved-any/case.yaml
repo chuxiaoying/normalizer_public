@@ -1,7 +1,0 @@
-intent: "源码准入依据编译器解析出的类型而非是否写出 any 字面；通过宿主函数返回类型别名得到的 any 即使未被入口使用也不接受。"
-entry: src/ArrearsPage.ts#onLoad
-reject:
-  fragments:
-    - "[NORM-TS-ANY]"
-    - "Panic: not-support"
-    - resolved any is not an admitted analysis type

@@ -1,0 +1,27 @@
+runner: source
+intent: "不同类型可以各自声明同名静态方法，限定调用只采用指定类型中方法的结果。"
+entry: src/Catalog.java#Catalog.price
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Catalog.java#Catalog.price
+    returns: number
+  P:
+    parameters: {}
+  R: "12"
+source: |
+  ```java
+  class Catalog {
+      static int price() { return Price.price(); }
+  }
+  class Price {
+      static int price() { return 12; }
+  }
+  class OtherPrice {
+      static int price() { return 99; }
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/Catalog.java#Catalog.price`。
+
+  [Catalog.java](project/src/Catalog.java)

@@ -1,0 +1,20 @@
+runner: source
+intent: "先从实际端口回执取得记录金额，再按源码扣除编码值；空候选后备保留双方依赖及有序减法。"
+entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
+expected:
+  schema: normalizer.pers/1
+  types:
+    Quote:
+      fields: {amount: number}
+  entry: {function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      code: {position: 1, type: number}
+  S:
+    - call:
+        external: src/ReceiptPick.java#ReceiptPick.INSTANCE.checkpoints.read
+        args: [code]
+        returns: Quote
+        result: $e_0
+  R: CHOOSE(values DEFAULT $e_0.amount - code AS member0 YIELD member0)

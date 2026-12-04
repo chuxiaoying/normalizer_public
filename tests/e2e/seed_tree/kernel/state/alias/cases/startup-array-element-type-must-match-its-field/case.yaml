@@ -1,0 +1,8 @@
+runner: source
+intent: "用于初始化入口数组的元素类型须匹配字段声明；错误的 long 数组不能为 int 数组字段建立有效装配。"
+entry: src/StateList.java#Beans.ENTRY.update
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "static assembly value is not a checked literal or local declaration"
+    - "source locator: src/StateList.java#Beans.ENTRY.update"

@@ -1,0 +1,13 @@
+runner: frontend-vo-consumption
+intent: "同样读取保存和加载标志时，源码要求两者同时成立的禁用条件须保留为合取。"
+entry: src/Panel.ts#saveDisabled
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#saveDisabled, returns: bool}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/Panel.ts#state
+      fields: {saving: bool, loading: bool}
+  R: state.loading AND state.saving

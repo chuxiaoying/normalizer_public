@@ -1,0 +1,4 @@
+runner: module
+intent: "错误槽不等于 undefined 时只报告失败，而不是按可选记录或尾部是否存在猜测失败。"
+entry: "src/receipt.ts#traceCount"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/receipt.ts#traceCount", "returns": "number"}, "P": {"parameters": {"failed": {"position": 0, "type": "bool"}, "detailed": {"position": 1, "type": "bool"}}}, "R": "CASE WHEN failed THEN 7 ELSE 0 END"}

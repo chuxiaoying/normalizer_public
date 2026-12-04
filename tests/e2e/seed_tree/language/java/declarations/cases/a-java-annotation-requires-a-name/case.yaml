@@ -1,0 +1,8 @@
+runner: source
+intent: "Java 注解必须具有名称，空的参数列表不能代替名称，解析错误应定位到注解所在行。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/TicketCode.java:1:"
+    - "expected annotation name"

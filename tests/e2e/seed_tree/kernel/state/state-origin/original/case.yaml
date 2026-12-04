@@ -1,0 +1,45 @@
+runner: source
+intent: "入口形参与实例状态同名时，裸名和显式 this 分别绑定到 P 与 E，字段差值保留两个来源。"
+entry: src/QuotaService.java#QuotaService.INSTANCE.difference
+expected:
+  schema: normalizer.pers/1
+  types:
+    Quota:
+      fields:
+        units: number
+  entry:
+    function: src/QuotaService.java#QuotaService.INSTANCE.difference
+    returns: number
+  P:
+    parameters:
+      quota:
+        position: 0
+        type: Quota
+      adjustment:
+        position: 1
+        type: number
+  E:
+    quota:
+      kind: state
+      source: src/QuotaService.java#QuotaService.INSTANCE.quota
+      fields:
+        units: number
+  R: adjustment + (P.quota.units - E.quota.units)
+source: |
+  ```java
+  class Quota {
+      short units;
+  }
+
+  class QuotaService {
+      Quota quota;
+
+      int difference(Quota quota, short adjustment) {
+          return quota.units - this.quota.units + adjustment;
+      }
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/QuotaService.java#QuotaService.INSTANCE.difference`。
+
+  [QuotaService.java](project/src/QuotaService.java)

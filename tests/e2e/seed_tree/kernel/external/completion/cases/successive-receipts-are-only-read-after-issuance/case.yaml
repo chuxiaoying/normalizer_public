@@ -1,0 +1,55 @@
+runner: source
+intent: "连续的报价和预留各自在成功取得后才可参与判断；只有正报价才触发预留，非正回执与超时恢复有各自的返回值。"
+entry: src/RiskService.java#Beans.ENTRY.riskScore
+expected:
+  P:
+    parameters:
+      enabled:
+        position: 0
+        type: bool
+  R: |-
+    CASE
+      WHEN CASE
+        WHEN CASE WHEN enabled THEN CASE
+          WHEN completion.is_return($e_0) THEN NOT ($e_0 <= 0)
+          ELSE true
+        END ELSE false END THEN CASE
+          WHEN completion.is_return($e_0) THEN CASE
+            WHEN completion.is_return($e_1) THEN $e_1 <= 0
+            ELSE false
+          END
+          ELSE false
+        END
+        ELSE true
+      END THEN 0
+      WHEN CASE
+        WHEN completion.is_return($e_0) THEN completion.is_return($e_1)
+        ELSE false
+      END THEN $e_1
+      WHEN CASE
+        WHEN completion.is_return($e_0) THEN completion.is_throw($e_1, Timeout) AND NOT ($e_0 <= 0)
+        ELSE true
+      END THEN -1
+    END
+  S:
+  - call:
+      args: []
+      external: src/RiskService.java#Beans.ENTRY.riskClient.quote
+      result: $e_0
+      returns: number
+      when: enabled
+  - call:
+      args: []
+      external: src/RiskService.java#Beans.ENTRY.riskClient.reserve
+      result: $e_1
+      returns: number
+      when: |-
+        CASE
+          WHEN NOT (enabled) THEN false
+          WHEN completion.is_return($e_0) THEN NOT ($e_0 <= 0)
+          ELSE false
+        END
+  entry:
+    function: src/RiskService.java#Beans.ENTRY.riskScore
+    returns: number
+  schema: normalizer.pers/1

@@ -1,0 +1,17 @@
+runner: source
+intent: "入口文本可作为映射载荷保留其输入依赖，条件写入成功时返回该文本，缺键时才采用独立的默认文本。"
+entry: src/Caption.java#Caption.select
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Caption.java#Caption.select
+    returns: text?
+  P:
+    parameters:
+      cleared:
+        position: 0
+        type: bool
+      fallback:
+        position: 1
+        type: text
+  R: CASE WHEN cleared THEN fallback ELSE "missing" END

@@ -1,0 +1,8 @@
+runner: source
+intent: "构造实参必须能提供具体对象；直接实例化接口时，无法为入口建立有效的客户端绑定。"
+entry: src/NewIface.java#Service.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "unsupported or mismatched receiver constructor argument"

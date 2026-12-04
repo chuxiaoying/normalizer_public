@@ -1,0 +1,13 @@
+runner: source
+intent: "进入矩形遍历前须先完成整数商初始化；零分母不进循环，正常路径保留精确商与完整矩形计数。"
+entry: src/NestedLoop.java#NestedLoop.count
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NestedLoop.java#NestedLoop.count, returns: number}
+  P:
+    parameters:
+      divisor: {position: 0, type: number}
+  R: 6 + QUOTIENT(6, divisor)
+  throws:
+    - type: java.lang.ArithmeticException
+      when: divisor == 0

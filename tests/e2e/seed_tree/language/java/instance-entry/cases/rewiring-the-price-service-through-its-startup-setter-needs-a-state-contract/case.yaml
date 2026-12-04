@@ -1,0 +1,8 @@
+runner: source
+intent: "启动时用于绑定依赖的 setter 若在入口执行中再次调用，就会改写存活接收者；缺少相应状态合同时须拒绝该重绑。"
+entry: src/Beans.java#Beans.QUOTE_CONTROLLER.quote
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-ENTRY-ASSEMBLY]"
+    - a live receiver write requires a state contract

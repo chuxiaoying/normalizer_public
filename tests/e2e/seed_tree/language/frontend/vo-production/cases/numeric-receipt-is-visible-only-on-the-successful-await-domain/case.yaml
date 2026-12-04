@@ -1,0 +1,31 @@
+runner: frontend-vo-production
+intent: "精确数值回执只能在成功等待的域内参与加法和状态写入；显式捕获的失败域写零并传递原异常，不能读取失败回执的数值。"
+entry: src/Amounts.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {total: number}
+  S:
+    - call:
+        external: src/Amounts.ts#reader.read
+        args: []
+        returns: number
+        result: $e_0
+    - write:
+        target: state.total
+        value: '$e_0 + 0.5'
+        when: completion.is_return($e_0)
+    - write:
+        target: state.total
+        value: '0'
+        when: completion.is_throw($e_0, AmountError)
+  R: void
+  throws:
+    - type: AmountError
+      when: completion.is_throw($e_0, AmountError)

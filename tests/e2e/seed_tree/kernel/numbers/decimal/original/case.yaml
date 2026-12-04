@@ -1,0 +1,29 @@
+runner: source
+intent: "符号精确小数的两位 HALF_UP 是独立业务计算；值未知时应显式交付该计算，不在分析中估算。"
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DecimalPrice.java#DecimalPrice.roundPrice
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: N.round(value, 2, N.HALF_UP)
+source: |
+  ```java
+  import java.math.BigDecimal;
+  import java.math.RoundingMode;
+
+  class DecimalPrice {
+      static BigDecimal roundPrice(BigDecimal value) {
+          return value.setScale(2, RoundingMode.HALF_UP);
+      }
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/DecimalPrice.java#DecimalPrice.roundPrice`。
+
+  [DecimalPrice.java](project/src/DecimalPrice.java)

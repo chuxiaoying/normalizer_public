@@ -1,0 +1,9 @@
+runner: source
+intent: "分组键必须属于被分组的账单来源，另一张已取得表即使有同名列也不能替代当前行的列。"
+entry: src/GroupService.java#GroupService.statusGroupCount
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/GroupService.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "field requires immutable record"

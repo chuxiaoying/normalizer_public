@@ -1,0 +1,24 @@
+runner: source
+intent: "整数字段的存在不能给远端异常定义新的载荷；失败类型仍按该调用的显式合同建立。"
+entry: src/RemotePayload.java#RemotePayload.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/RemotePayload.java#RemotePayload.INSTANCE.read
+    returns: number
+  P:
+    parameters:
+      input:
+        position: 0
+        type: number
+  S:
+    - call:
+        external: src/RemotePayload.java#RemotePayload.INSTANCE.rates.read
+        args:
+          - input
+        returns: number
+        result: $e_0
+  R: $e_0
+  throws:
+    - type: RemoteFault
+      when: completion.is_throw($e_0, RemoteFault)

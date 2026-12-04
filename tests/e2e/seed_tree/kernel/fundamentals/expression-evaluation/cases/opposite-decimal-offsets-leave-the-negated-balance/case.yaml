@@ -1,0 +1,10 @@
+runner: source
+intent: "两个精确常量偏移可抵消，但不消掉未知余额的算术取负；应保留带符号的原输入依赖。"
+entry: src/Balance.java#Balance.addFee
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Balance.java#Balance.addFee, returns: number}
+  P:
+    parameters:
+      balance: {position: 0, type: number}
+  R: '- (balance)'

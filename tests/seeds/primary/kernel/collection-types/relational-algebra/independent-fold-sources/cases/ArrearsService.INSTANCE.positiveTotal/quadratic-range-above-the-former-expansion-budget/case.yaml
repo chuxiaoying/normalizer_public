@@ -1,8 +1,0 @@
-intent: "超过旧逐元素展开额度的有限平方区间仍可用精确闭式求和；不能仅因区间长而报分析不完整。"
-entry: src/RangeFold.java#RangeFold.total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/RangeFold.java#RangeFold.total, returns: number}
-  P:
-    parameters: {}
-  R: "9045050"

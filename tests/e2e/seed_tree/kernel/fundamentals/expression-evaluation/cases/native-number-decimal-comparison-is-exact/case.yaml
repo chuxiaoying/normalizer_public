@@ -1,0 +1,17 @@
+runner: source
+intent: "加法的精确十进制结果应直接参与后续相等判断；宿主浮点尾差不应创造额外条件路径。"
+entry: src/Balance.java#Balance.addFee
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Balance.java#Balance.addFee
+    returns: number
+  P:
+    parameters:
+      balance:
+        position: 0
+        type: number
+      fee:
+        position: 1
+        type: number
+  R: "1"

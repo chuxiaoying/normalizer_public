@@ -1,0 +1,22 @@
+runner: source
+intent: "正参数的递归会原值重入同一方法；只声明非正基例并不足以建立正数路径的有限性。"
+entry: src/Recursive.java#Recursive.down
+reject:
+  fragments:
+    - "[NORM-RECURSION]"
+    - kind=PREPROCESS_REQUIRED
+    - Recursive.down
+  kind: PREPROCESS_REQUIRED
+source: |
+  ```java
+  class Recursive {
+      static int down(int value) {
+          if (value <= 0) return 0;
+          return down(value) + 1;
+      }
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/Recursive.java#Recursive.down`。
+
+  [Recursive.java](project/src/Recursive.java)

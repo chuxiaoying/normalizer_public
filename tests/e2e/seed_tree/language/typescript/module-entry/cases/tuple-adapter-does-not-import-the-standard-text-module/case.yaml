@@ -1,0 +1,14 @@
+runner: module
+intent: "元组首槽保留入口布尔值，按该守卫选择另一槽的数值或后备零。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      flag:
+        position: 0
+        type: bool
+  R: CASE WHEN flag THEN 4 ELSE 0 END

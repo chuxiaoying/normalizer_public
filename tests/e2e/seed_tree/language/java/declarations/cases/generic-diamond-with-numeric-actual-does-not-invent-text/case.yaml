@@ -1,0 +1,4 @@
+runner: source
+intent: "钻石推断应保留构造实际参数的类型；数值参数不能按字符串产品解释。"
+entry: "src/TicketCode.java#TicketCode.readValid"
+reject: {"fragments": ["[NORM-SOURCE-TYPE]", "generic constructor Crate needs a supported reference argument"]}

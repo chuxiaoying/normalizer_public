@@ -1,0 +1,9 @@
+runner: source
+intent: "逐行乘以小数率的合计缺少整数保证，用该合计作为整数取余的除数时应拒绝构建。"
+entry: src/RowArithmetic.java#RowArithmetic.sum
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/RowArithmetic.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - location=src/RowArithmetic.java

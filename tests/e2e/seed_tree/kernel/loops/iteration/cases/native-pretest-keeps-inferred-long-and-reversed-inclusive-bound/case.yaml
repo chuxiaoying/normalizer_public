@@ -1,0 +1,10 @@
+runner: source
+intent: "反向书写的闭上界仍包含相等端点；解析为长整数的计数器要保存准确逐轮更新和最终值。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 10'

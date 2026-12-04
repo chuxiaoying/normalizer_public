@@ -1,0 +1,10 @@
+runner: source
+intent: "大于一的正步长可能跨过上界；只能纳入确实访问的索引，既不填补间隔也不补算上界。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 12'

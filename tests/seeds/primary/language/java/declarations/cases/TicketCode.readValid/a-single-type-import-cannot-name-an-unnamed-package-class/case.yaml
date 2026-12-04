@@ -1,7 +1,0 @@
-intent: "单类型导入须使用限定名称，未命名包中的类即使同文件可见，也不能用简单名写在导入声明中。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/TicketCode.java:1:"
-    - "[JAVA-IMPORT] expected a qualified import name"

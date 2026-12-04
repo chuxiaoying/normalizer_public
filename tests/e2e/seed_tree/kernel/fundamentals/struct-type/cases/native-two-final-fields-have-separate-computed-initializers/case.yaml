@@ -1,0 +1,10 @@
+runner: source
+intent: "不同 final 字段可各自从同一实参算式完成唯一初始化；证明两读相等后可选中正常臂，再按精确整数域化简结果。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: '2 * (value + 1)'

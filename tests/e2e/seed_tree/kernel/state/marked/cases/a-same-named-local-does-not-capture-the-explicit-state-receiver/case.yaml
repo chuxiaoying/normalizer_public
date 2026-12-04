@@ -1,0 +1,16 @@
+runner: source
+intent: "显式 this.value 不受同名局部变量遮蔽；加一基于已标记入口状态，而不是方法内局部常量。"
+entry: src/Counter.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Counter.java#Beans.ENTRY.read
+    returns: number
+  P:
+    parameters: {}
+  E:
+    value:
+      kind: state
+      source: src/Counter.java#Beans.ENTRY.value
+      type: number
+  R: value + 1

@@ -1,0 +1,13 @@
+runner: source
+intent: "宽 Object 输入与已声明为 Box 的另一入参可能别名；需要保留两者的原引用身份，而不能用声明宽度证明不等。"
+entry: src/Identity.java#Identity.sameIdentity
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}
+  P:
+    parameters:
+      a: {position: 0, type: unknown}
+      b: {position: 1, type: Box}
+  R: 'a == b'
+  types:
+    Box: {fields: {value: number}}

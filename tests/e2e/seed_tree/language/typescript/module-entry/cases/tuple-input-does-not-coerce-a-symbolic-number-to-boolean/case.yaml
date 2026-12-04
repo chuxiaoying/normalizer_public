@@ -1,0 +1,14 @@
+runner: module
+intent: "元组解构将已取得的数值形参和字面量分别绑到两个位置，求和保留原输入依赖。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: n + 4

@@ -1,8 +1,0 @@
-intent: "首选记录只能携带源行合同中存在的字段；不能借目标声明为未投影的标题生成可观察字段。"
-entry: src/DueDateService.java#DueDateService.firstDueDate
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/DueDateService.java
-  fragments:
-    - "[NORM-PROJECT]"
-    - "first row does not match declared fields and types"

@@ -1,0 +1,7 @@
+runner: source
+intent: "装箱的 Integer 拆箱得到 int，隐式赋值给 short 不能依据实际数值恰好可表示而通过。"
+entry: src/Guard.java#Guard.allowed
+reject:
+  fragments:
+    - '[NORM-SOURCE-TYPE]'
+    - cannot narrow a Java Integer during unboxing

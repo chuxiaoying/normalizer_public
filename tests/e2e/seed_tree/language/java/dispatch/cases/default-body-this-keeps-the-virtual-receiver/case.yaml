@@ -1,0 +1,8 @@
+runner: source
+intent: "默认体显式使用 this 时，仍引用最初取得的具体对象；不能把 this 换成父接口抽象实例而失去重写方法。"
+entry: src/Billing.java#Billing.chargeClosed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  R: "1 + value * 2"

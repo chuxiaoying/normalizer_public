@@ -1,0 +1,38 @@
+runner: source
+intent: "两张同布局的物理表下同名 id 与 status 必须来自各自的行槽；交换列归属或把两条过滤并到一边都会改变匹配行对。"
+entry: src/JoinService.java#JoinService.openBillCount
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/JoinService.java#JoinService.openBillCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    account:
+      kind: table
+      source: account
+      columns:
+        id: number
+        status: text
+    old_account:
+      kind: table
+      source: old_account
+      columns:
+        id: number
+        status: text
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM account AS a
+        JOIN old_account AS b ON a.id < b.id
+        WHERE a.id == accountId
+          AND a.status == "ACTIVE"
+          AND b.status == "OPEN"
+      ),
+      0
+    )

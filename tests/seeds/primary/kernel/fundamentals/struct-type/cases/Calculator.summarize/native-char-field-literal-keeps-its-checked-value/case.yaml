@@ -1,9 +1,0 @@
-intent: "合法 char 字面量在分配时进入该实例字段；后续 Java 数值提升应保留其精确代码单元值，不把它当字符串拼接。"
-entry: src/Calculator.java#Calculator.summarize
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value + 65'

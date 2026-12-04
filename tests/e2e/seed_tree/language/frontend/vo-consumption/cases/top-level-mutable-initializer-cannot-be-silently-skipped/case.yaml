@@ -1,0 +1,11 @@
+runner: frontend-vo-consumption
+intent: "同模块内未使用的局部初值没有外部效果，常量组件属性保留自己的结果。"
+entry: "src/ArrearsPage.ts#amount"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ArrearsPage.ts#amount
+    returns: number
+  P:
+    parameters: {}
+  R: "5"

@@ -1,0 +1,41 @@
+runner: module
+intent: "解构辅助函数返回的回执时应按位置区分错误、可选记录和尾部，只有无错误且记录成功才返回尾部长度。"
+entry: src/receipt.ts#traceCount
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN detailed == (detailed AND failed) THEN 0
+      ELSE 2
+    END
+source: |
+  ```typescript
+  type Reply = { ok: boolean }
+  type Receipt = [error: string | undefined, result?: Reply, ...trace: string[]]
+
+  function receipt(failed: boolean, detailed: boolean): Receipt {
+      if (failed) return ["offline"]
+      if (detailed) return [undefined, { ok: true }, "sent", "ack"]
+      return [undefined, { ok: true }]
+  }
+
+  export function traceCount(failed: boolean, detailed: boolean): number {
+      const [error, result, ...trace] = receipt(failed, detailed)
+      return error === undefined && result?.ok ? trace.length : 0
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/receipt.ts#traceCount`。
+
+  [receipt.ts](project/src/receipt.ts)

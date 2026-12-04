@@ -1,0 +1,18 @@
+runner: source
+intent: "改变阈值会改变实际结果域；即使仍可规范化完整二分，也不能与原阈值共用同一个守卫。"
+entry: src/CanonicalCount.java#CanonicalCount.clamp
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalCount.java#CanonicalCount.clamp
+    returns: number
+  P:
+    parameters:
+      count:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN count > 1 THEN count
+      ELSE 0
+    END

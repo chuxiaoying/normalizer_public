@@ -1,0 +1,8 @@
+runner: source
+intent: "增强循环每轮从同一数组取得下一项；continue 后仍能读到对后续槽的写入，break 后的元素不再产生扣减。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P: {parameters: {}}
+  R: '7'

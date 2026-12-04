@@ -1,0 +1,9 @@
+runner: source
+intent: "本地引用先确定赋值并被捕获后不得重新赋成 null；被捕获的词法变量已经不再有效 final，不能把旧对象复制出来绕过静态拒绝。"
+entry: src/Quote.java#Quote.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Quote.java
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "captured local is not effectively final"

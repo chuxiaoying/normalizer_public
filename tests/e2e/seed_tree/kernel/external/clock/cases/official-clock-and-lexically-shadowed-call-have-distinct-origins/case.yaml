@@ -1,0 +1,16 @@
+runner: source
+intent: "同一入口内同名调用可绑定到不同声明；采样分支读取环境，局部遮蔽分支返回应用方法的值。"
+entry: src/ClockRead.java#ClockRead.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ClockRead.java#ClockRead.run, returns: number}
+  P:
+    parameters:
+      sample: {position: 0, type: bool}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: sample
+  R: 'CASE WHEN sample THEN $a_0 ELSE 7 END'

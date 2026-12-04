@@ -1,6 +1,0 @@
-intent: "静态装配调用必须命中实际可用构造器元数；已有无参和单参声明时，两参调用不能臆造出一个可用的入口对象。"
-entry: src/Counter.java#Beans.ENTRY.read
-reject:
-  fragments:
-    - "[NORM-ENTRY]"
-    - "receiver assembly requires a unique constructor of the invoked arity"

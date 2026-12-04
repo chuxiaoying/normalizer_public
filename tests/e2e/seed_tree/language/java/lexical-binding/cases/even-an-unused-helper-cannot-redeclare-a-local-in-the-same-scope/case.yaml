@@ -1,0 +1,8 @@
+runner: source
+intent: "同一作用域内重复声明局部变量属于源码名称错误，未使用的辅助方法也须接受检查。"
+entry: src/LexicalScope.java#LexicalScope.INSTANCE.read
+reject:
+  fragments:
+    - "[NORM-SOURCE-NAME]"
+    - location=LexicalScope.unused
+    - duplicate local declaration i

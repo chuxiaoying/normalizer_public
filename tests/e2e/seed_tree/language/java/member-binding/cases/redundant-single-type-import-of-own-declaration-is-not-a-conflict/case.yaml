@@ -1,0 +1,11 @@
+runner: source
+intent: "单类型导入若指向本文件声明的同一类型，仍只有一个绑定，类名限定的内部静态调用应能正常解析。"
+entry: src/items/Catalog.java#items.Catalog.price
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/items/Catalog.java#items.Catalog.price
+    returns: number
+  P:
+    parameters: {}
+  R: "12"

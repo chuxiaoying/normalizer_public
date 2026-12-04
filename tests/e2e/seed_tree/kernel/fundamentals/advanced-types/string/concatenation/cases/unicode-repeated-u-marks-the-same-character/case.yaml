@@ -1,0 +1,11 @@
+runner: source
+intent: "Java Unicode 词法允许多个连续 u 后再接四个十六进制数位；变化的是写法，不是最终文本字符。"
+entry: src/CanonicalLabel.java#CanonicalLabel.label
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalLabel.java#CanonicalLabel.label
+    returns: text
+  P:
+    parameters: {}
+  R: '"A"'

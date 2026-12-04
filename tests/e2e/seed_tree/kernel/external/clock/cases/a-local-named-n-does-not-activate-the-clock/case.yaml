@@ -1,0 +1,8 @@
+runner: source
+intent: "局部变量可以遮蔽导入的内建命名空间；同名接收者调用应按实际应用对象求值，不产生时钟采样。"
+entry: src/ClockRead.java#ClockRead.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ClockRead.java#ClockRead.run, returns: number}
+  P: {parameters: {}}
+  R: '7'

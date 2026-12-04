@@ -1,0 +1,23 @@
+runner: source
+intent: "写入值的额外常量也属于实际状态更新；从更新值减去写前快照可化为输入加该偏移，并保留 S 的完整新值。"
+entry: src/Ledger.java#Beans.ENTRY.delta
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Ledger.java#Beans.ENTRY.delta
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  E:
+    balance:
+      kind: state
+      source: src/Ledger.java#Beans.ENTRY.balance
+      type: number
+  S:
+    - write:
+        target: balance
+        value: balance + amount + 1
+  R: amount + 1

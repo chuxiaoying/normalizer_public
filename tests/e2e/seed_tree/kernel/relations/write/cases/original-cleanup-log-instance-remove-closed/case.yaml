@@ -1,0 +1,27 @@
+runner: source
+intent: "删除指定账户的已关闭账单后，实际受影响行数同时决定内存累计值和返回值。数据库写入失败时应传播异常，跳过累计更新。"
+entry: src/CleanupLog.java#CleanupLog.INSTANCE.removeClosed
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/CleanupLog.java#CleanupLog.INSTANCE.removeClosed, returns: number }
+  P:
+    parameters:
+      accountId: { position: 0, type: number }
+  E:
+    bill: { kind: table, source: bill, columns: { account_id: number, status: text } }
+    removed: { kind: state, source: src/CleanupLog.java#CleanupLog.INSTANCE.removed, type: number }
+  S:
+    - result: $e_0
+      returns: number
+      sql: |-
+        DELETE FROM bill
+        WHERE bill.account_id = accountId
+          AND bill.status = 'CLOSED'
+    - write:
+        target: removed
+        value: removed + $e_0
+        when: completion.is_return($e_0)
+  throws:
+    - type: DatabaseWriteError
+      when: completion.is_throw($e_0, DatabaseWriteError)
+  R: removed + $e_0

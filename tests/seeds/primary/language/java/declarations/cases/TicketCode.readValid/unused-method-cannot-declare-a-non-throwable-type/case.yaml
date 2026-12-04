@@ -1,7 +1,0 @@
-intent: "未调用的普通方法仍须声明合法的 throws 类型。源类未继承 Throwable 时，拒绝该声明并定位到该方法。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-EXCEPTION-DECLARATION]"
-    - "location=TicketCode.unrelated throws NotAnException"

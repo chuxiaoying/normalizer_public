@@ -1,0 +1,26 @@
+runner: source
+intent: "把无行缺省改为另一个非空文本，不改变最终空值判断；有行时仍按选中备注是否为 null 决定。"
+entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
+    returns: bool
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        id: number
+        memo: text?
+  R: |-
+    CASE
+      WHEN 0 < COALESCE(SUM(SELECT 1 FROM bill WHERE bill.account_id == accountId), 0) THEN null == FIRST(bill.memo FROM bill WHERE bill.account_id == accountId ORDER BY bill.id)
+      ELSE false
+    END

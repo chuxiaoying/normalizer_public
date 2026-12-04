@@ -1,0 +1,16 @@
+runner: source
+intent: "单次循环中 continue 留下初值，另一条路径赋入过滤计数；合流后的 count 与自身相减在两条路径都为零，不把这个结论用来取消账单表观察。"
+entry: src/NullMemoService.java#NullMemoService.missingMemoCount
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+      skip: {position: 1, type: bool}
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns: {account_id: number, memo: 'text?'}
+  R: '0'

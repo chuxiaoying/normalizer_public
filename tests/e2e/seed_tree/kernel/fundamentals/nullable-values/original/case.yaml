@@ -1,0 +1,29 @@
+runner: source
+intent: "默认非空文本形参可直接满足非空返回合同，返回式保留被选参数的身份。"
+entry: src/Greeting.java#Greeting.label
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Greeting.java#Greeting.label
+    returns: text
+  P:
+    parameters:
+      name:
+        position: 0
+        type: text
+      fallback:
+        position: 1
+        type: text
+  R: name
+source: |
+  ```java
+  class Greeting {
+      static String label(String name, String fallback) {
+          return name;
+      }
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/Greeting.java#Greeting.label`。
+
+  [Greeting.java](project/src/Greeting.java)

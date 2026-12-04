@@ -1,6 +1,0 @@
-intent: "文本 instanceof 要求兼容的引用操作数；原始数值不能直接参与该判断，应在源类型检查阶段拒绝。"
-entry: src/Entry.java#Entry.read
-reject:
-  fragments:
-    - "[NORM-SOURCE-TYPE]"
-    - String instanceof requires a compatible reference value

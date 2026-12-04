@@ -1,0 +1,17 @@
+runner: source
+intent: "MA-02 等式两侧的常量偏移可精确相减；移项后的约束须与直接写出净偏移的等式定形一致。"
+entry: src/Equation.java#Equation.matches
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Equation.java#Equation.matches
+    returns: bool
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+      target:
+        position: 1
+        type: number
+  R: target == value - 1

@@ -1,0 +1,10 @@
+runner: source
+intent: "未初始化的局部变量可在表达式内通过首次赋值完成初始化，该赋值及随后读取应对应同一个条件分支值。"
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+  R: CASE WHEN priority THEN 77 ELSE 22 END

@@ -1,0 +1,8 @@
+runner: source
+intent: "继承的单参默认方法与子接口的双参重载是不同完整签名；同一对象的两次调用应分别计算其正确贡献。"
+entry: src/Billing.java#Billing.chargeClosed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  R: 'value + 6'

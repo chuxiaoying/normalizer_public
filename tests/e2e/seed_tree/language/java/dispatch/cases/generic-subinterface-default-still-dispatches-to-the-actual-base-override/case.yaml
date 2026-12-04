@@ -1,0 +1,10 @@
+runner: source
+intent: "闭合泛型子接口的默认体仍通过原接收者调用基接口成员；具体类重写应优先于旧默认值，之后再应用当前守卫的附加费。"
+entry: src/Billing.java#Billing.chargeClosed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+  R: CASE WHEN priority THEN 11 ELSE 8 END

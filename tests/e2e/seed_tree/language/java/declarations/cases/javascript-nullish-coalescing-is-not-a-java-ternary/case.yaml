@@ -1,0 +1,8 @@
+runner: source
+intent: "Java 返回表达式不支持双问号空值合并运算符，解析须在多余词元处报告错误，不能据此生成默认值。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/TicketCode.java:3:22:"
+    - "[JAVA-SEMICOLON] expected ';' after return value"

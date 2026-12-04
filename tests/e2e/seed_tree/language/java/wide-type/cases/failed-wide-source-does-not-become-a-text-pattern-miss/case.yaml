@@ -1,0 +1,13 @@
+runner: source
+intent: "匹配文本前必须先取得操作数；求值时的数组越界应作为异常完成，不能折叠为文本不匹配。"
+entry: src/Entry.java#Entry.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Entry.java#Entry.read
+    returns: bool
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  throws:
+    - {type: java.lang.ArrayIndexOutOfBoundsException, when: 'true'}

@@ -1,0 +1,23 @@
+runner: source
+intent: "直接返回可空的首项时，存在行就返回备注，哪怕为 null；缺省仅属于无行路径，不能用空值合并替换存在性判定。"
+entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
+    returns: 'text?'
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        id: number
+        memo: text?
+  R: |-
+    (CASE WHEN 0 < COALESCE(SUM(SELECT 1 FROM bill WHERE bill.account_id == accountId), 0) THEN FIRST(bill.memo FROM bill WHERE bill.account_id == accountId ORDER BY bill.id) ELSE "missing" END)

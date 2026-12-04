@@ -1,4 +1,0 @@
-intent: "带自有类型参数的泛型方法不能直接成为这个 Lambda 的目标描述符；不得猜测一个类型实例来越过源码绑定约束。"
-entry: src/Quote.java#Quote.run
-reject:
-  fragments: ["[SOURCE-LINK-FAILED]", "source-declared scalar SAM"]

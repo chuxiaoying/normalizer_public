@@ -1,0 +1,10 @@
+runner: source
+intent: "有限循环中每一次实际执行的 SAM 调用都独立取得当次迭代实参；两次调用的贡献都应累加，不能按函数身份去重。"
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      input: {position: 0, type: number}
+  R: 'input + 3'

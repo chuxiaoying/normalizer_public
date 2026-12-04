@@ -1,0 +1,7 @@
+runner: module
+intent: "await 取得的是声明中的数值，从中解构不存在的对象字段违反源类型合同；应在 TypeScript 类型检查阶段报告字段错误。"
+entry: src/total.ts#total
+reject:
+  fragments:
+    - "[NORM-TS-TYPECHECK]"
+    - "Property 'value' does not exist on type"

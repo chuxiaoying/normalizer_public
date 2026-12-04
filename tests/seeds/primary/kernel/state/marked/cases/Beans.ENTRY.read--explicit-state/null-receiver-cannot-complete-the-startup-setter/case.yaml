@@ -1,7 +1,0 @@
-intent: "启动设值调用解引用 null 会使装配失败，无法在该接收者上开始业务调用。"
-entry: src/Counter.java#Beans.ENTRY.read
-reject:
-  fragments:
-    - "[NORM-ENTRY]"
-    - "stage=admission"
-    - "static assembly setter needs a named receiver and one argument"

@@ -1,7 +1,0 @@
-intent: "递归调用把同一参数减零不造成进展；只知道非正时会返回，不能证明正数路径终止。"
-entry: src/Rec.java#Rec.count
-reject:
-  fragments:
-    - "[NORM-RECURSION]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Rec.count

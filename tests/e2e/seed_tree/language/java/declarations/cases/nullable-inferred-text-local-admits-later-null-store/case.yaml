@@ -1,0 +1,8 @@
+runner: source
+intent: "var 从文本初值推断出引用类型后，局部可空标记允许随后写入 null，空值检查应观察到该次写入。"
+entry: src/TicketCode.java#TicketCode.readValid
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/TicketCode.java#TicketCode.readValid, returns: bool}
+  P: {parameters: {value: {position: 0, type: number}}}
+  R: "true"

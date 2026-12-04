@@ -1,0 +1,14 @@
+runner: source
+intent: "对跳过首元素的切片取首项，只有原数组至少有两项时才可读索引一，空数组与单元素数组都选默认值。"
+entry: src/FirstValue.java#FirstValue.firstOrZero
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/FirstValue.java#FirstValue.firstOrZero
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  R: CASE WHEN 2 > LENGTH(values) THEN 0 ELSE values[1] END

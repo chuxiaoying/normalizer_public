@@ -1,7 +1,0 @@
-intent: "物理行尾先统一为换行符，再解释转义；显式转义产生的回车须与紧随其后的换行同时保留。"
-entry: src/TextBlock.java#TextBlock.read
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/TextBlock.java#TextBlock.read, returns: text}
-  P: {parameters: {}}
-  R: '"first\r\nsecond\n"'

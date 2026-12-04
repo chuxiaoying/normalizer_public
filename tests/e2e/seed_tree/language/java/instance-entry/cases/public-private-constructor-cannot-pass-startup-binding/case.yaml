@@ -1,0 +1,8 @@
+runner: source
+intent: "构造器同时标注 public 与 private 不能提供有效的跨包访问依据，应拒绝基于该声明建立入口。"
+entry: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "cross-package access to steps.QuoteService requires a member access proof"

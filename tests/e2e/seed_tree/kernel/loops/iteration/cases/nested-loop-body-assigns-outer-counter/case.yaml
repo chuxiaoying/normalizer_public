@@ -1,0 +1,8 @@
+runner: source
+intent: "矩形计数要求累加器独立于循环索引。内层对外层索引减一；当 n 为一时，它抵消外层步进，每轮都回到零，入口无法保证返回。"
+entry: src/Demo.java#Demo.run
+reject:
+  fragments:
+    - "[NORM-LOOP]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Demo.run

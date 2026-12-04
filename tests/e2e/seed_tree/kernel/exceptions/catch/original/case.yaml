@@ -1,0 +1,37 @@
+runner: source
+intent: "匹配的 catch 可将抛出路径恢复为正常返回。归一化结果应合并处理器返回与正常返回，保留两者适用的输入域。"
+entry: src/Guarded.java#Guarded.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Guarded.java#Guarded.read
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN value > 0 THEN value
+      ELSE 0
+    END
+source: |
+  ```java
+  class NegativeValue extends RuntimeException {}
+
+  class Guarded {
+      static int read(int value) {
+          try {
+              if (value < 0) throw new NegativeValue();
+              return value;
+          } catch (NegativeValue ignored) {
+              return 0;
+          }
+      }
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/Guarded.java#Guarded.read`。
+
+  [Guarded.java](project/src/Guarded.java)

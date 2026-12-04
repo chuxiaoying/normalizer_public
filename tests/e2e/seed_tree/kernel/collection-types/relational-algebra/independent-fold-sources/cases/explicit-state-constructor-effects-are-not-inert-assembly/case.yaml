@@ -1,0 +1,7 @@
+runner: source
+intent: "构造状态对象必然抛出，使选定的静态接收者无法完成装配。不能把它的字段当作调用入口前已经取得的状态。"
+entry: src/CanonicalFolds.java#CanonicalFolds.INSTANCE.fromState
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - CanonicalFolds.INSTANCE

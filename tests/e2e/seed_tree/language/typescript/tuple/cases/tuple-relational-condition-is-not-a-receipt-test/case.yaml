@@ -1,0 +1,21 @@
+runner: module
+intent: "同一已取得序列的长度非负。正长度分支返回该长度，空序列分支返回零。"
+entry: "src/receipt.ts#traceCount"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN detailed == (detailed AND failed) THEN 0
+      ELSE 2
+    END

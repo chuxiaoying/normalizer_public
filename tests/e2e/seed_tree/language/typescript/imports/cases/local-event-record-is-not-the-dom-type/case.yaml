@@ -1,0 +1,13 @@
+runner: module
+intent: "工程自行声明的记录即使与 DOM 事件同名，也应按其实际字段建模，使字段上的文本比较可分析。"
+entry: src/main.ts#run
+expected:
+  schema: normalizer.pers/1
+  types:
+    KeyboardEvent:
+      fields: {key: text}
+  entry: {function: src/main.ts#run, returns: bool}
+  P:
+    parameters:
+      event: {position: 0, type: KeyboardEvent}
+  R: '"Enter" == event.key'

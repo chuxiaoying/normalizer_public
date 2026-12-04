@@ -1,0 +1,8 @@
+runner: source
+intent: "前缀递减在分派前写回，标签匹配和所选分支中的局部读取均使用递减后的值。"
+entry: src/SwitchMode.java#SwitchMode.classify
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
+  P: {parameters: {code: {position: 0, type: number}}}
+  R: "11"

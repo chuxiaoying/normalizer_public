@@ -1,0 +1,15 @@
+runner: module
+intent: "闭包工厂的选择条件若无条件抛错，闭包创建与捕获均不可达，入口仅保留原异常。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      seed: {position: 0, type: number}
+  throws:
+    - type: Error
+      payload: '"not available"'
+      when: 'true'

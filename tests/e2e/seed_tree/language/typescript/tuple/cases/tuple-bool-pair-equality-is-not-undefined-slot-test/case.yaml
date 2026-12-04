@@ -1,0 +1,17 @@
+runner: module
+intent: "只在失败标志与详细标志相等时取跟踪长度。两个相等组合的尾部都为空，完整返回域归约为零。"
+entry: "src/receipt.ts#traceCount"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: "0"

@@ -1,0 +1,8 @@
+runner: source
+intent: "合并同签名抽象要求不应消去各接口独立继承的默认成员；三次不同调用各自参与最终表达式。"
+entry: src/Billing.java#Billing.chargeClosed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  R: 'value + 37'

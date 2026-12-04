@@ -1,0 +1,21 @@
+runner: source
+intent: "未发现公共项抵消时，左侧 CASE 保持为被减数；不为了统一表示把条件分支搬到减数侧。"
+entry: src/Order.java#Order.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Order.java#Order.total
+    returns: number
+  P:
+    parameters:
+      base:
+        position: 0
+        type: number
+      value:
+        position: 1
+        type: number
+  R: |-
+    CASE
+      WHEN value > 0 THEN 3
+      ELSE 7
+    END - base

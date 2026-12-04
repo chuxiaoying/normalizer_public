@@ -1,0 +1,26 @@
+runner: source
+intent: "写入成功后显式抛出的异常即使被捕获也不回滚写入，随后通过别名求和须观察新值。"
+entry: src/AliasCollection.java#AliasCollection.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/AliasCollection.java#AliasCollection.total
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      next:
+        position: 1
+        type: number
+  S:
+    - write:
+        target: values[0]
+        value: next
+        when: 0 < LENGTH(values)
+  R: |-
+    COALESCE(SUM(SELECT value FROM values), 0) + CASE
+      WHEN 0 == LENGTH(values) THEN 0
+      ELSE next - FIRST(value FROM values)
+    END

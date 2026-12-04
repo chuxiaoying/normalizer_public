@@ -1,7 +1,0 @@
-intent: "空白局部变量先声明再在直线路径赋值一次也可以有效 final；闭包调用保留从捕获值到原参数的符号依赖。"
-entry: src/Quote.java#Quote.run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Quote.java#Quote.run, returns: number}
-  P: {parameters: {input: {position: 0, type: number}, delta: {position: 1, type: number}}}
-  R: "delta + input + 1"

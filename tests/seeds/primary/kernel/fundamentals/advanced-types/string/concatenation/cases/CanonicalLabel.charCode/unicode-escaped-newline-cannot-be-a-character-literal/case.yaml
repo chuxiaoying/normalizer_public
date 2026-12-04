@@ -1,7 +1,0 @@
-intent: "Java 的 Unicode 转义先于字符字面量解析。若它生成物理换行，此字面量应拒绝；它不同于在字面量里写合法的换行转义。"
-entry: src/CanonicalLabel.java#CanonicalLabel.charCode
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - kind=PREPROCESS_REQUIRED
-    - line terminator in Java literal

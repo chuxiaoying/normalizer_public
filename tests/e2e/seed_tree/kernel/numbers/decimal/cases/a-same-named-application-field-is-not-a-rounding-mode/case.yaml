@@ -1,0 +1,8 @@
+runner: source
+intent: "业务对象的同名字段与标准中点操作具有不同绑定身份；仅拼写相同不能通过舍入合同检查。"
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=DecimalPrice.roundPrice"
+    - "an integer scale and an explicit N midpoint mode"

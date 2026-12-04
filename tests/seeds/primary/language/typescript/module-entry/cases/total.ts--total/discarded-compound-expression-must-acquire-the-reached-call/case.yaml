@@ -1,8 +1,0 @@
-intent: "复合表达式的结果即使被丢弃，其可达调用仍需求值；遇到缺少源码或合同的方法应在该调用处终止。"
-entry: src/total.ts#total
-reject:
-  kind: ABORT
-  location: src/total.ts
-  fragments:
-    - "[NORM-OUT-OF-SOURCE]"
-    - text.trim

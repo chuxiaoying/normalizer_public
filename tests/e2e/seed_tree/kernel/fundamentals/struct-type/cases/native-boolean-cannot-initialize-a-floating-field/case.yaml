@@ -1,0 +1,7 @@
+runner: source
+intent: "布尔初始值不能赋给浮点字段；即便入口并不读取该字段，工程的静态字段合同也不能接受数值化布尔。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - Amount

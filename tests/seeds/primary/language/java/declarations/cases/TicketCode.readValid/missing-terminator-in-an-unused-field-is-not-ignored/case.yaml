@@ -1,7 +1,0 @@
-intent: "字段声明须有自己的分号，未使用的字段与后续合法方法相邻时也不能省略终止符。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "[JAVA-SEMICOLON]"
-    - field declaration

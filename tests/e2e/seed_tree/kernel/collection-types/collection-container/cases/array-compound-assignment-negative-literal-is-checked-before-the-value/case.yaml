@@ -1,0 +1,8 @@
+runner: source
+intent: "负数下标在复合更新中先使原槽读取失败；不得借复用简单赋值的次序提前求取右值。"
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P: {parameters: {}}
+  R: '9'

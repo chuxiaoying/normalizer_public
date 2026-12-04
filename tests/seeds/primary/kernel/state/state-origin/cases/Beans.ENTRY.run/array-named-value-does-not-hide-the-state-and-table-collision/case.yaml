@@ -1,8 +1,0 @@
-intent: "数组与其他值使用常见名称 value 时，仍须独立检查状态和表是否争用同一 E 名称，并指出实际冲突名。"
-entry: src/BillEntry.java#Beans.ENTRY.run
-reject:
-  fragments:
-    - "[NORM-BUSINESS-IDENTITY]"
-    - "kind=OUTPUT_UNSUPPORTED"
-    - "state and table share the E name value"
-    - "entry=src/BillEntry.java#Beans.ENTRY.run"

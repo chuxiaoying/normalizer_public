@@ -1,0 +1,11 @@
+runner: source
+intent: "两个互补的 UTF-16 代理码元在文本中共同表示补充字符；按完整有效文本交付，不单独丢弃一半。"
+entry: src/CanonicalLabel.java#CanonicalLabel.label
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalLabel.java#CanonicalLabel.label
+    returns: text
+  P:
+    parameters: {}
+  R: '"😀"'

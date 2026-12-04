@@ -1,0 +1,7 @@
+runner: source
+intent: 调用构造器会写入共享静态存储，分析必须报告该写入缺少业务来源合同。
+entry: src/Demo.java#Demo.run
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - "mutable static field other needs an explicit source boundary"

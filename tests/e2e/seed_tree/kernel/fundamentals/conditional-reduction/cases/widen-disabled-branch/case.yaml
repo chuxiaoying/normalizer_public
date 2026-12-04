@@ -1,0 +1,17 @@
+runner: source
+intent: "CF-04 二分结果保留各臂独立的业务值。仅改变假臂偏移时，真臂仍须返回原值。"
+entry: src/Unknown.java#Unknown.choose
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Unknown.java#Unknown.choose
+    returns: number
+  P:
+    parameters:
+      enabled:
+        position: 0
+        type: bool
+      value:
+        position: 1
+        type: number
+  R: CASE WHEN enabled THEN value ELSE value + 2 END

@@ -1,0 +1,24 @@
+runner: source
+intent: "没有同名公开参数时仍按入口状态实际字段绑定默认值；可以直接使用无歧义的公开状态标签。"
+entry: src/StatePick.java#StatePick.INSTANCE.choose
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/StatePick.java#StatePick.INSTANCE.choose
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      ignored:
+        position: 1
+        type: number
+  E:
+    seed:
+      kind: state
+      source: src/StatePick.java#StatePick.INSTANCE.seed
+      fields:
+        value: number
+  R: |-
+    CHOOSE(values DEFAULT seed.value AS member0 YIELD member0)

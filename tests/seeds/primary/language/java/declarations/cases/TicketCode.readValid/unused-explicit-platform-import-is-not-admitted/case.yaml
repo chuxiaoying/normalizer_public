@@ -1,7 +1,0 @@
-intent: "显式平台类型导入须通过源码链接的准入检查，即使入口未使用 Clock，也应报告其完整类型名。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-LINK-FAILED]"
-    - "[NORM-IMPORT]"
-    - "java.time.Clock"

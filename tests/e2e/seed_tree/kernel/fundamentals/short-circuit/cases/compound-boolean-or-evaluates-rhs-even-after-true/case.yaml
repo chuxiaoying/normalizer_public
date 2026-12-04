@@ -1,0 +1,10 @@
+runner: source
+intent: "布尔复合或赋值在左值为真时仍求右值，右侧赋值可被后续读取观察。"
+entry: src/Guard.java#Guard.allowed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
+  P:
+    parameters:
+      next: {position: 0, type: bool}
+  R: "next"

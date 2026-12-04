@@ -1,0 +1,36 @@
+runner: frontend-vo-production
+intent: "同一端口的后续读取返回相同类型，也不能覆盖已捕获的第一份向量；保留三次调用的实际顺序，投影计数仍只引用归档回执。"
+entry: src/Amounts.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  types:
+    Line:
+      fields: {memo: 'text?'}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {total: number}
+  S:
+    - call:
+        external: src/Amounts.ts#reader.readArchive
+        args: []
+        returns: 'Line[]'
+        result: $e_0
+    - call:
+        external: src/Amounts.ts#reader.progress
+        args: []
+        returns: number
+        result: $e_1
+    - call:
+        external: src/Amounts.ts#reader.readCurrent
+        args: []
+        returns: 'Line[]'
+        result: $e_2
+    - write:
+        target: state.total
+        value: COUNT(row.memo FROM $e_0 AS row)
+  R: void

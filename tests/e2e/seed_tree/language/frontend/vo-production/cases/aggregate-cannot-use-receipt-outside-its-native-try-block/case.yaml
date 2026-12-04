@@ -1,0 +1,9 @@
+runner: frontend-vo-production
+intent: "聚合只能引用当前作用域已绑定的来源，在 try 块外引用该块取得的回执应拒绝生成结果。"
+entry: src/Queue.ts#onLoad
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Queue.ts
+  fragments:
+    - "[NORM-PROJECT]"
+    - "aggregate source is not bound"

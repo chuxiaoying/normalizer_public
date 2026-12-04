@@ -1,0 +1,8 @@
+runner: source
+intent: "资源退出时会实际调用 close。关闭方法只有 native 声明且无外部合同，必须在这次调用处中止。"
+entry: src/ResourceDemo.java#ResourceDemo.run
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - "Panic: not-support"
+    - close

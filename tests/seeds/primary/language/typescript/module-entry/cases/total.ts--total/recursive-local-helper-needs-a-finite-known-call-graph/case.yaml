@@ -1,6 +1,0 @@
-intent: 局部源码可见不证明符号递归有闭合界；不能在无法证明有限时直接展开或猜测正常返回。
-entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - local helper needs a closed finite call graph

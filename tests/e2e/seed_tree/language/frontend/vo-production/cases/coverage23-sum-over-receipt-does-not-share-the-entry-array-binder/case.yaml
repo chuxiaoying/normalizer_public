@@ -1,0 +1,23 @@
+runner: frontend-vo-production
+intent: "来自外部回执的数组和用户直接传入的数组分别取得；条件选择两个求和时不能用一个闭合表达式合并不同来源，也不能把已发出的端口从结果删掉。"
+entry: "src/Amounts.ts#onLoad"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  P:
+    parameters:
+      local: {position: 0, type: 'number[]'}
+      prefer: {position: 1, type: bool}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {total: number}
+  S:
+    - call: {external: 'src/Amounts.ts#reader.read', args: [], returns: 'number[]', result: $e_0}
+    - write:
+        target: state.total
+        value: >-
+          CASE WHEN prefer THEN COALESCE(SUM(SELECT value FROM $e_0), 0)
+          ELSE COALESCE(SUM(SELECT value FROM local), 0) END
+  R: void

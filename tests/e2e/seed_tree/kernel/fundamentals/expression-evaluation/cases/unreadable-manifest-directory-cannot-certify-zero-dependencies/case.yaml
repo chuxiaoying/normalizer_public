@@ -1,0 +1,11 @@
+runner: source
+intent: "零依赖核查要求能够枚举交付目录。正常可读时入口应成功；运行账户确实无法读取清单目录时应报告输入错误。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+profile: manifest-directory-unreadable
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
+  P:
+    parameters:
+      baseCharge: {position: 0, type: number}
+  R: baseCharge + 1

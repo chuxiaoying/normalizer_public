@@ -1,0 +1,18 @@
+runner: source
+intent: "完整整数二分允许守卫取补并同时交换两臂；保持同一结果域和阈值后，用全树比较选出统一方向。"
+entry: src/CanonicalCount.java#CanonicalCount.clamp
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalCount.java#CanonicalCount.clamp
+    returns: number
+  P:
+    parameters:
+      count:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN count > 0 THEN count
+      ELSE 0
+    END

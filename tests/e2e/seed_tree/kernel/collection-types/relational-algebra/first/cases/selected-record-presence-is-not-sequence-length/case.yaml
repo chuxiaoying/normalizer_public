@@ -1,0 +1,9 @@
+runner: source
+intent: "有序首选得到的是可缺席记录而非已取得序列，其存在与否不能用序列长度来代替。"
+entry: src/DueDateService.java#DueDateService.firstDueDate
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/DueDateService.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "length requires an acquired non-null sequence"

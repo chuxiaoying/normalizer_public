@@ -1,0 +1,8 @@
+runner: source
+intent: "闭合 Lambda 的块体 return 与表达式体共享按调用求值的语义；参数来自本次调用，标量自由变量来自创建时的词法绑定。"
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P: {parameters: {input: {position: 0, type: number}, delta: {position: 1, type: number}}}
+  R: delta + input + 1

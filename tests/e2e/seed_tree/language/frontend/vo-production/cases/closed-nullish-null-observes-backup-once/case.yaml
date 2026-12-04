@@ -1,0 +1,21 @@
+runner: frontend-vo-production
+intent: "空值合并左项确为 null 时才求值后备函数；即使时钟值未进入写入公式，实际先发生的一次读取仍保留。"
+entry: src/View.ts#replaceNotice
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#replaceNotice, returns: void}
+  P:
+    parameters: {}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      afterS: 0
+    state:
+      kind: state
+      source: src/View.ts#state
+      fields: {caption: text}
+  S:
+    - write: {target: state.caption, value: '"backup"'}
+  R: void

@@ -1,0 +1,21 @@
+runner: source
+intent: "已取得布尔量的否定可限定任选执行域；停在另一条路径时直接返回后备，不先取得成员。"
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalPick.java#CanonicalPick.total
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      backup:
+        position: 1
+        type: number
+      enabled:
+        position: 2
+        type: bool
+  R: |-
+    CASE WHEN enabled THEN backup ELSE CHOOSE(values DEFAULT backup AS member0 YIELD member0) END

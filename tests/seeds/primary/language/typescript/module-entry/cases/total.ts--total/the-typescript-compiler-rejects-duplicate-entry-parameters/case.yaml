@@ -1,6 +1,0 @@
-intent: "导出入口的重复形参名须在 TypeScript 静态检查阶段报告，避免生成含歧义绑定的参数表。"
-entry: src/total.ts#total
-reject:
-  fragments:
-    - "[NORM-TS-TYPECHECK]"
-    - Duplicate identifier 'value'

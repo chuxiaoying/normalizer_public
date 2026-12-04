@@ -1,0 +1,8 @@
+runner: source
+intent: "整数序列的空集合首项只能使用数值缺省，不能把文本缺省转换为零或空值。"
+entry: src/FirstValue.java#FirstValue.firstOrZero
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "scalar first requires a numeric fallback"

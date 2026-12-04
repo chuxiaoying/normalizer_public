@@ -1,0 +1,21 @@
+runner: source
+intent: "比较两个借入对象所声明的标量字段是结构值比较；必须保留各字段来源，不能替换成父对象的引用相等。"
+entry: src/Identity.java#Identity.sameValue
+expected:
+  schema: normalizer.pers/1
+  types:
+    Box:
+      fields:
+        value: number
+  entry:
+    function: src/Identity.java#Identity.sameValue
+    returns: bool
+  P:
+    parameters:
+      left:
+        position: 0
+        type: Box
+      right:
+        position: 1
+        type: Box
+  R: left.value == right.value

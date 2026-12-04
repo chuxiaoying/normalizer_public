@@ -1,0 +1,9 @@
+runner: source
+intent: "局部推断需要具有独立源码类型的初值。构造器未指定具体类型时，不能根据随后读取的字段反推实例类型。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "var initializer has no supported standalone source type"
+    - "entry=src/HelloWorld.java#HelloWorld.addOne"

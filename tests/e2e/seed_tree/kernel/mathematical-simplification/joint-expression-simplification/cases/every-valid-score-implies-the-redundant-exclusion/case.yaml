@@ -1,0 +1,17 @@
+runner: source
+intent: "已有整数候选全部满足排除条件时可消去冗余约束；相邻候选合成连续区间，独立偏好仍须保留。"
+entry: src/Eligibility.java#Eligibility.eligible
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Eligibility.java#Eligibility.eligible
+    returns: bool
+  P:
+    parameters:
+      score:
+        position: 0
+        type: number
+      preferred:
+        position: 1
+        type: bool
+  R: preferred AND score > 0 AND score < 3

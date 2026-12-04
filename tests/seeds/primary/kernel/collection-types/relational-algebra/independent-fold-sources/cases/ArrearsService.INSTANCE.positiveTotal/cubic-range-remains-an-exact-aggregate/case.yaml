@@ -1,9 +1,0 @@
-intent: "三次投影越出二次多项式闭式规则时，保留同一有限范围上的精确求和；不能套用低阶系数或枚举未知上界。"
-entry: src/RangeFold.java#RangeFold.total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/RangeFold.java#RangeFold.total, returns: number}
-  P:
-    parameters:
-      hi: {position: 0, type: 'number'}
-  R: COALESCE(SUM(SELECT i * i * i FROM range(1, hi) AS i), 0)

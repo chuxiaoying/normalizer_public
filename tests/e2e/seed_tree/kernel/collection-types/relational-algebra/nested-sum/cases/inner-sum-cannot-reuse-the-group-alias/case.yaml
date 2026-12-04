@@ -1,0 +1,14 @@
+runner: source
+intent: "内层遍历先绑定外层当前组，再在内层投影作用域绑定元素。同名别名不改变这两个词法位置。"
+entry: src/NestedValues.java#NestedValues.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NestedValues.java#NestedValues.total
+    returns: number
+  P:
+    parameters:
+      groups:
+        position: 0
+        type: number[][]
+  R: COALESCE(SUM(SELECT COALESCE(SUM(SELECT value FROM grp AS value), 0) FROM groups AS grp), 0)

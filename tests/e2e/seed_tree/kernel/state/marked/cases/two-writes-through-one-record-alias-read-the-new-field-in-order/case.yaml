@@ -1,0 +1,24 @@
+runner: source
+intent: "同一别名连续写入时，第二次计算读取第一次写后的字段；两个动作均应保留，最后经原状态根读到第二个结果。"
+entry: src/Alias.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Alias.java#Beans.ENTRY.read
+    returns: number
+  P:
+    parameters: {}
+  E:
+    box:
+      kind: state
+      source: src/Alias.java#Beans.ENTRY.box
+      fields:
+        value: number
+  R: 1 + box.value
+  S:
+    - write:
+        target: box.value
+        value: 2 + box.value
+    - write:
+        target: box.value
+        value: 1 + box.value

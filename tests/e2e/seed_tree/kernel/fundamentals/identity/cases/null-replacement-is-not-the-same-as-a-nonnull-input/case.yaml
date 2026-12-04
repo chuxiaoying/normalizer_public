@@ -1,0 +1,24 @@
+runner: source
+intent: "以 null 替换原本非空的借入引用会使两者不同；在没发生替换的路径，别名仍与原引用相等。"
+entry: src/Identity.java#Identity.sameIdentity
+expected:
+  schema: normalizer.pers/1
+  types:
+    Box:
+      fields:
+        value: number
+  entry:
+    function: src/Identity.java#Identity.sameIdentity
+    returns: bool
+  P:
+    parameters:
+      left:
+        position: 0
+        type: Box
+      right:
+        position: 1
+        type: Box
+      replace:
+        position: 2
+        type: bool
+  R: NOT (replace)

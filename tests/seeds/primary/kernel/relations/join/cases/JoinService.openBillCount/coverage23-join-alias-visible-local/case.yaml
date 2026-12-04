@@ -1,7 +1,0 @@
-intent: "连接的行别名不能遮蔽已绑定的整数输入；同一名字不能在条件两侧同时代表用户参数和表行。"
-entry: src/JoinService.java#JoinService.openBillCount
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - "join alias would shadow a local value"

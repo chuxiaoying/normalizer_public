@@ -1,0 +1,8 @@
+runner: source
+intent: "字段类型后必须声明成员名，即使入口没有使用该字段，解析也应在声明处报告缺少名称。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/TicketCode.java:3:"
+    - "[MEMBER-NAME-UNPARSED] expected member name"

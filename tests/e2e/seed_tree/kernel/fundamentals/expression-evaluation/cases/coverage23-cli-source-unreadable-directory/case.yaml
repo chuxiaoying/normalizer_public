@@ -1,0 +1,11 @@
+runner: source
+intent: "零依赖检查须能枚举 Java 工程目录。遇到普通账户无法读取的子目录，应报告清单输入错误并指出受阻目录。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+profile: cli-source-unreadable-directory
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/HelloWorld.java#HelloWorld.addOne, returns: number }
+  P:
+    parameters:
+      value: { position: 0, type: number }
+  R: value + 310

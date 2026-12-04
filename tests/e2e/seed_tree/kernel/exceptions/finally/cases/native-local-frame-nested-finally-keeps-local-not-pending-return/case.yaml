@@ -1,0 +1,8 @@
+runner: source
+intent: "嵌套清理按由内而外的顺序传递局部更新，外层 finally 可用更新后的值覆盖原待返回值。"
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
+  P: {parameters: {}}
+  R: '10'

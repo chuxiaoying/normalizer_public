@@ -1,3 +1,0 @@
-intent: "资源关闭调用绑定到实际的本地实现。清理对计量的修改应在 finally 读取该值时可见。"
-entry: "src/ResourceDemo.java#ResourceDemo.run"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/ResourceDemo.java#ResourceDemo.run", "returns": "number"}, "P": {"parameters": {}}, "R": "13"}

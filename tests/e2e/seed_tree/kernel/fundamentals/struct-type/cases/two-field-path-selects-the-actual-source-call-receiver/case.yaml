@@ -1,0 +1,10 @@
+runner: source
+intent: "本地接收者可通过两层已完成初始化的字段定位；方法计算要使用末端对象自己的附加值，并保留通向该值的构造守卫。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+  R: CASE WHEN priority THEN 11 ELSE 8 END

@@ -1,9 +1,0 @@
-intent: "仅含非空类型文本插值的模板是恒等变换，结果保留原文本。"
-entry: src/total.ts#total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/total.ts#total, returns: text}
-  P:
-    parameters:
-      message: {position: 0, type: text}
-  R: 'message'

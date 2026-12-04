@@ -1,0 +1,14 @@
+runner: source
+intent: "未调用的端口即使声明返回空记录，也不会产生空记录回执或外部效果。"
+entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ExternalTypeDemo.java#Beans.ENTRY.label
+    returns: text
+  P:
+    parameters:
+      id:
+        position: 0
+        type: number
+  R: '"offline"'

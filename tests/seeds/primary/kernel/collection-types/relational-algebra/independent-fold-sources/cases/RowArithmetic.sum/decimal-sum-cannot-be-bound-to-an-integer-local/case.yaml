@@ -1,8 +1,0 @@
-intent: "精确小数率参与逐行加权后，总和不能隐式绑定为整数局部变量，即使后续仅将其用于加法。"
-entry: src/RowArithmetic.java#RowArithmetic.sum
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/RowArithmetic.java
-  fragments:
-    - "[NORM-PROJECT]"
-    - location=src/RowArithmetic.java

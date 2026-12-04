@@ -1,0 +1,19 @@
+runner: module
+intent: "用已取得的时钟与阈值比较时，条件只控制变化的元素，两个返回分支的公共常量可提取。"
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters:
+      cutoff: {position: 0, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  R: |-
+    [1, (CASE
+      WHEN cutoff > $a_0 THEN 2
+      ELSE 3
+    END)]

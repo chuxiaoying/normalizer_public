@@ -1,7 +1,0 @@
-intent: "字符串下标中的点属于键名；对象只有嵌套字段时，读取同形的含点单键须报告属性不存在。"
-entry: src/ArrearsPage.ts#amount
-reject:
-  fragments:
-    - "[NORM-TS-ANY]"
-    - "Panic: not-support"
-    - Property 'summary.payable' does not exist on type

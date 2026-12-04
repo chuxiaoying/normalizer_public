@@ -1,7 +1,0 @@
-intent: "可变参数必须占据形参列表的最后一个位置，即使其后的普通形参声明完整也应报告次序错误。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "[JAVA-PARAMETER]"
-    - varargs must be the final parameter

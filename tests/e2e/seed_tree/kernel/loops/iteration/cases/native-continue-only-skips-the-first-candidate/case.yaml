@@ -1,0 +1,21 @@
+runner: source
+intent: "continue 只跳过初始索引的累加，不结束循环；其余索引按符号上界及后面的 break 条件提交。"
+entry: src/BreakContinue.java#BreakContinue.sum
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/BreakContinue.java#BreakContinue.sum
+    returns: number
+  P:
+    parameters:
+      limit:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN limit < 2 THEN 0
+      WHEN limit == 2 THEN 1
+      WHEN limit == 3 THEN 3
+      WHEN limit == 4 THEN 6
+      ELSE 10
+    END

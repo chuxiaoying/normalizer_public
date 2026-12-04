@@ -1,0 +1,12 @@
+runner: source
+intent: "选择得到的非空符号文本保持原值，仍为 null 的路径按 Java 拼接规则显示文字 null；两路后均追加真实后缀。"
+entry: src/CanonicalLabel.java#CanonicalLabel.label
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
+  P:
+    parameters:
+      show: {position: 0, type: bool}
+      given: {position: 1, type: text}
+      suffix: {position: 2, type: text}
+  R: 'CASE WHEN show THEN given ELSE "null" END + suffix'

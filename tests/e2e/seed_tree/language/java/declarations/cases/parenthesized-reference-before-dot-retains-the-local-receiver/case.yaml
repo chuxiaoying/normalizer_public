@@ -1,0 +1,8 @@
+runner: source
+intent: "给接收者加括号不改变其局部绑定，后续实例方法调用应使用同一个对象并保留方法的计算结果。"
+entry: src/TicketCode.java#TicketCode.readValid
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/TicketCode.java#TicketCode.readValid, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  R: value + 5

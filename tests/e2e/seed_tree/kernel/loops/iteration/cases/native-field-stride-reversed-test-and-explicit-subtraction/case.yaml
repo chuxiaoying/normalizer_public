@@ -1,0 +1,10 @@
+runner: source
+intent: "降序对象计数在反向比较和显式减法写法下仍有同一闭边界；只要各访问指向同一字段，就按实际前缀执行。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 24'

@@ -1,0 +1,11 @@
+runner: source
+intent: "同一已取得的精确和式在闭阈值两侧的并集覆盖全部数值，包括恰好相等的点；不再需要区分两守卫。"
+entry: src/Bound.java#Bound.safe
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Bound.java#Bound.safe, returns: bool}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+      y: {position: 1, type: number}
+  R: 'true'

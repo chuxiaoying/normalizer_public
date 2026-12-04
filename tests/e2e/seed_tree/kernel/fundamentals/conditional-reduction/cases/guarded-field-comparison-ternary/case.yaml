@@ -1,0 +1,28 @@
+runner: source
+intent: "由多项条件选取字段阈值的谓词须保留选择次序，并确保仅在对象存在的路径读取字段。"
+entry: src/Partition.java#Beans.ENTRY.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/Partition.java#Beans.ENTRY.choose", returns: number}
+  P:
+    parameters:
+      a: {position: 0, type: bool}
+      b: {position: 1, type: bool}
+      flag: {position: 2, type: bool}
+  E:
+    pair:
+      kind: state
+      source: src/Partition.java#Beans.ENTRY.pair
+      fields: {inner: "Box?"}
+  types:
+    Box: {fields: {value: number}}
+  R: |-
+    CASE
+      WHEN pair.inner == null THEN 2
+      WHEN CASE
+        WHEN a THEN 3 < pair.inner.value
+        WHEN b THEN 7 < pair.inner.value
+        ELSE flag
+      END THEN 1
+      ELSE 3
+    END

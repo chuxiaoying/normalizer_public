@@ -1,0 +1,10 @@
+runner: source
+intent: "多个标签共享抛出点时，异常发生条件取这些标签域的并集，其他输入保留正常返回。"
+entry: src/SwitchMode.java#SwitchMode.classify
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
+  P: {parameters: {code: {position: 0, type: number}}}
+  R: "0"
+  throws:
+    - {type: java.lang.IllegalArgumentException, when: code == 1 OR code == 3}

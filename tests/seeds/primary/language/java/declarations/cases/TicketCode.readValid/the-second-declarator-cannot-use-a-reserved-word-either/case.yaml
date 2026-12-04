@@ -1,7 +1,0 @@
-intent: "同一局部声明的标识符规则适用于每个声明项，后续变量使用保留字也应报告非法绑定。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "[JAVA-RESERVED-LOCAL-NAME]"
-    - switch cannot declare a local binding

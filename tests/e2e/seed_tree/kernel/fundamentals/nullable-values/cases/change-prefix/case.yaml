@@ -1,0 +1,17 @@
+runner: source
+intent: "同为非空文本的两个入口参数仍有不同身份；选择备用参数时，返回式必须指向其原有位置。"
+entry: src/Greeting.java#Greeting.label
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Greeting.java#Greeting.label
+    returns: text
+  P:
+    parameters:
+      name:
+        position: 0
+        type: text
+      fallback:
+        position: 1
+        type: text
+  R: fallback

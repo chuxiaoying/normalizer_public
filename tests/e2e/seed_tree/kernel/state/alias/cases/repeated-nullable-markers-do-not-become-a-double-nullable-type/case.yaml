@@ -1,0 +1,8 @@
+runner: source
+intent: "同一形参重复标注 Nullable 并不会增加可空层级；源码注解定义须唯一，不能将重复项折叠成一个合法合同。"
+entry: src/Account.java#Beans.ENTRY.reset
+reject:
+  fragments:
+    - "[NORM-SOURCE-ANNOTATION]"
+    - Account.reset.observer
+    - multiple source parameter annotations cannot define nullability

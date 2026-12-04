@@ -1,0 +1,8 @@
+runner: source
+intent: "在受空守卫保护的路径调用捕获可空接收者的闭包，应沿该引用的已取得空值事实求值；返回后备值的路径不能解引用。"
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P: {parameters: {input: {position: 0, type: number}}}
+  R: 'input + 3'

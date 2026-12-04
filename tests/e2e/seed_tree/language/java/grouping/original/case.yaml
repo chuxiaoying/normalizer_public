@@ -1,0 +1,27 @@
+runner: source
+intent: "括号内的大写局部名按值绑定，后接加号时应得到符号输入的加法关系。"
+entry: src/SignedGrouping.java#SignedGrouping.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SignedGrouping.java#SignedGrouping.read
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 1
+source: |
+  ```java
+  class SignedGrouping {
+      static long read(long value) {
+          long Upper = value;
+          return (Upper) + 1;
+      }
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/SignedGrouping.java#SignedGrouping.read`。
+
+  [SignedGrouping.java](project/src/SignedGrouping.java)

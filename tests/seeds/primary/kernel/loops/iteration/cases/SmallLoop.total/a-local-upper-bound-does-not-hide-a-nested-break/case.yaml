@@ -1,9 +1,0 @@
-intent: "局部循环上界不抹掉词法块里的实际 break；长整数循环只累计嵌套退出之前的迭代。"
-entry: src/SmallLoop.java#SmallLoop.total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value + 3'

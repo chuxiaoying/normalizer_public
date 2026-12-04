@@ -12,7 +12,7 @@ check_gate() (
     checkout="$scratch/checkout"
     trap 'git -C "$root" worktree remove --force "$checkout" >/dev/null 2>&1 || :; rmdir "$scratch" 2>/dev/null || :' EXIT
     git -C "$root" worktree add --quiet --detach "$checkout" "$1" || exit 1
-    test -f "$checkout/tests/regression/run.sh" && test -f "$checkout/tests/regression/no-unit-tests.mjs" || {
+    test -f "$checkout/tests/tools/run.sh" && test -f "$checkout/tests/tools/no-unit-tests.mjs" || {
         printf '待推提交缺少统一准入门禁。\n' >&2
         exit 1
     }

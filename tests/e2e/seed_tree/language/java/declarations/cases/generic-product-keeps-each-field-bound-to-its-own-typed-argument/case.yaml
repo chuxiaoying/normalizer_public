@@ -1,0 +1,14 @@
+runner: source
+intent: "泛型对象的字段值取决于构造器中对具名字段的赋值，即使字段声明顺序与形参顺序相反也应保持对应关系。"
+entry: src/TicketCode.java#TicketCode.readValid
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: text
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: '"LEFTright"'

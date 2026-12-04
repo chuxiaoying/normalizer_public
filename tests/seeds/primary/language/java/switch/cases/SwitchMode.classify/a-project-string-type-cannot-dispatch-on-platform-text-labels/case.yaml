@@ -1,8 +1,0 @@
-intent: "业务工程内与 String 同名的类不具有平台文本类型的分派语义，应报告选择值类型错误。"
-entry: src/SwitchMode.java#SwitchMode.classify
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-SOURCE-TYPE]"
-    - "switch selector requires a proven byte, short, char or int value or native String"
-    - "entry=src/SwitchMode.java#SwitchMode.classify"

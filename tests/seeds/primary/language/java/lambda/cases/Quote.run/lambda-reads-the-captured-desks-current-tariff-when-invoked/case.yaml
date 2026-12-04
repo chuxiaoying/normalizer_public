@@ -1,9 +1,0 @@
-intent: "闭包捕获对象身份而非整个字段链快照；调用时才读取该对象当前指向的资费，即使条件分支已替换其字段也须反映。"
-entry: src/Quote.java#Quote.run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Quote.java#Quote.run, returns: number}
-  P:
-    parameters:
-      includePackaging: {position: 0, type: bool}
-  R: CASE WHEN includePackaging THEN 10 ELSE 5 END

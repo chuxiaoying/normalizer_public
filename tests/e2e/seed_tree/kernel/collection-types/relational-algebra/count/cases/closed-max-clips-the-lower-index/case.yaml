@@ -1,0 +1,10 @@
+runner: source
+intent: "常量最大值先折为零，可将半开区间计数与已取得向量长度统一；不让负起点虚增一项。"
+entry: src/VariableLoop.java#VariableLoop.count
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/VariableLoop.java#VariableLoop.count, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  R: LENGTH(values)

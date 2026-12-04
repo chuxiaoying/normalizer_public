@@ -1,0 +1,7 @@
+runner: source
+intent: "即使后续只访问数组长度，元素必须先满足 Java 静态类型；不能把布尔元素忽略后返回常量长度。"
+entry: src/CanonicalArray.java#CanonicalArray.sized
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - array initializer requires number, got bool

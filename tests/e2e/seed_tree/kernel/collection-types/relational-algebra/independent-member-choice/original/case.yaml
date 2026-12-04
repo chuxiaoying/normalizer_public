@@ -1,0 +1,52 @@
+runner: source
+intent: "两次从同一输入及后备任选仍是两个独立求值；和式要引用两份实际成员绑定。"
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalPick.java#CanonicalPick.total
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      backup:
+        position: 1
+        type: number
+  R: |-
+    CHOOSE(values DEFAULT backup AS member0 YIELD
+      CHOOSE(values DEFAULT backup AS member1 YIELD member0 + member1))
+source: |
+  ```java
+  import java.util.Arrays;
+
+  class CanonicalPick {
+      static int total(int[] values, int backup) {
+          int first = Arrays.stream(values).unordered().findAny().orElse(backup);
+          int second = Arrays.stream(values).unordered().findAny().orElse(backup);
+          return first + second;
+      }
+  }
+  ```
+preprocessing: |
+  应用以下替换，其余源码原样交付。
+
+  ```diff
+  --- a/src/CanonicalPick.java
+  +++ b/src/CanonicalPick.java
+  @@ -1,9 +1,9 @@
+  -import java.util.Arrays;
+  -
+   class CanonicalPick {
+       static int total(int[] values, int backup) {
+  -        int first = Arrays.stream(values).unordered().findAny().orElse(backup);
+  -        int second = Arrays.stream(values).unordered().findAny().orElse(backup);
+  +        int first;
+  +        /* @normalizer-ir first = choose from values else backup */
+  +        int second;
+  +        /* @normalizer-ir second = choose from values else backup */
+           return first + second;
+       }
+   }
+  ```

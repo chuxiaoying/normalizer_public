@@ -1,0 +1,4 @@
+runner: source
+intent: "用 first 取得的整行属于源投影的行模型；两个类即使成员同名同型，也不能在后继局部声明中偷做名义类型转换。"
+entry: "src/NullMemoService.java#NullMemoService.firstRowHasNullMemo"
+reject: {"fragments": ["[NORM-SOURCE-TYPE]"]}

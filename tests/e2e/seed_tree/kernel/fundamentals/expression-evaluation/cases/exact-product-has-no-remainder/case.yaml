@@ -1,0 +1,13 @@
+runner: source
+intent: "含同一除数因子的精确乘积仅在除数非零时整除；零余数与零除数异常分别表达。"
+entry: src/CanonicalQuotient.java#CanonicalQuotient.remainder
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuotient.java#CanonicalQuotient.remainder, returns: number}
+  P:
+    parameters:
+      input: {position: 0, type: number}
+      divisor: {position: 1, type: number}
+  R: "0"
+  throws:
+    - {type: java.lang.ArithmeticException, when: divisor == 0}

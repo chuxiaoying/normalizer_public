@@ -1,0 +1,25 @@
+runner: source
+intent: "单一已声明失败与正常完成恰好互补；只有成功时才对同一回执加三，失败保留固定后备。"
+entry: src/RiskService.java#Beans.ENTRY.riskScore
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/RiskService.java#Beans.ENTRY.riskScore
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  S:
+    - call:
+        external: src/RiskService.java#Beans.ENTRY.riskClient.fetchScore
+        args:
+          - accountId
+        returns: number
+        result: $e_0
+  R: |-
+    CASE
+      WHEN completion.is_return($e_0) THEN $e_0 + 3
+      ELSE -3
+    END

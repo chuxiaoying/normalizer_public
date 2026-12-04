@@ -1,6 +1,0 @@
-intent: 单次同步事件不是迭代器；生成器的惰性多次产出不应被当成一次 void 事件。
-entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - selected synchronous event requires an explicitly void exported function

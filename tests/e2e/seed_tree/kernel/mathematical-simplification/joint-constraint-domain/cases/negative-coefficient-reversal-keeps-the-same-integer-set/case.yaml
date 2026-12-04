@@ -1,0 +1,10 @@
+runner: source
+intent: "负系数和非整除端点同时出现时，反转比较方向后仍须精确保留原整数集合。"
+entry: src/System.java#System.consistent
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/System.java#System.consistent, returns: bool}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: 'x < -1'

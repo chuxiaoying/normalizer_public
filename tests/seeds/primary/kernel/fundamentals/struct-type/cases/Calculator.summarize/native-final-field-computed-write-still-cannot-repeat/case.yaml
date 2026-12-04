@@ -1,6 +1,0 @@
-intent: "即使两次写入都来自可化简的标量算式，空白 final 也只能在同一路径初始化一次；不能用最后一次结果盖掉先前写入。"
-entry: src/Calculator.java#Calculator.summarize
-reject:
-  fragments:
-    - "[NORM-FIELD-DECLARATION]"
-    - Amount

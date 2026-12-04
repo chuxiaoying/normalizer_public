@@ -1,0 +1,8 @@
+runner: source
+intent: "更新表达式必须推进判断使用的同一个状态字段；改动另一个成员不能给本字段建立有限上界。"
+entry: src/LoopDemo.java#LoopDemo.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-LOOP]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=LoopDemo.run

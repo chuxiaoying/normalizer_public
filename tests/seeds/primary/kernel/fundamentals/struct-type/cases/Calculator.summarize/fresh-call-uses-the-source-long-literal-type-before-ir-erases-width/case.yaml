@@ -1,7 +1,0 @@
-intent: "long 字面量按源码宽度参与重载；进入统一数值 IR 后数值可等于窄字面量，但不能倒推改变先前选定的签名。"
-entry: src/Calculator.java#Calculator.summarize
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P: {parameters: {}}
-  R: '103'

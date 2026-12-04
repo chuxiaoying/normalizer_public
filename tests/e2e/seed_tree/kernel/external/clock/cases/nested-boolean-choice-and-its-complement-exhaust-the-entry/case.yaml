@@ -1,0 +1,26 @@
+runner: source
+intent: "由同一条件选择的两组相反布尔值仍互补；归一化应消除不可达的第三种返回，同时保留选择条件求值所需的受守卫采样。"
+entry: src/ClockRead.java#ClockRead.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ClockRead.java#ClockRead.run, returns: number}
+  P:
+    parameters:
+      mode: {position: 0, type: bool}
+      detailed: {position: 1, type: bool}
+      fast: {position: 2, type: bool}
+      value: {position: 3, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: mode
+  R: |-
+    CASE
+      WHEN CASE
+        WHEN CASE WHEN mode THEN value < $a_0 ELSE detailed AND fast END THEN detailed
+        ELSE fast
+      END THEN 10
+      ELSE 20
+    END

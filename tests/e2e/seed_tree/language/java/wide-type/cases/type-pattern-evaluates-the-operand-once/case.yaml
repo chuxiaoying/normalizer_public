@@ -1,0 +1,16 @@
+runner: source
+intent: "带状态更新的模式操作数只求值一次；判断和成功分支的绑定共享所得值，状态也只递增一次。"
+entry: src/Beans.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Beans.java#Beans.ENTRY.read, returns: text}
+  P: {parameters: {value: {position: 0, type: unknown}}}
+  E:
+    seen: {kind: state, source: src/Beans.java#Beans.ENTRY.seen, type: number}
+  R: |-
+    CASE
+      WHEN "string" == typeof(value) THEN value
+      ELSE "fallback"
+    END
+  S:
+    - write: {target: seen, value: seen + 1}

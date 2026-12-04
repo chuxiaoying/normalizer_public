@@ -1,0 +1,14 @@
+runner: module
+intent: "入口参数保留源码声明的中文名、位置和数值类型；直接返回该参数时，结果引用同一个输入。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      金额:
+        position: 0
+        type: number
+  R: 金额

@@ -1,0 +1,10 @@
+runner: source
+intent: "后测里的源码函数读取第一轮改写后的局部值；依据该值证明不再重复，不能用入参快照代替。"
+entry: src/PostTest.java#PostTest.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PostTest.java#PostTest.run, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: '7'

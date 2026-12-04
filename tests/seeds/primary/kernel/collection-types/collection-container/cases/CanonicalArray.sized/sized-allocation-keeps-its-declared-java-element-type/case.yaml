@@ -1,6 +1,0 @@
-intent: "有大小的数组分配照样保留明确源码组件类型；int 分配不能因都映射业务数值而填进 long 数组。"
-entry: src/CanonicalArray.java#CanonicalArray.sized
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - Java array element type differs from the declared array

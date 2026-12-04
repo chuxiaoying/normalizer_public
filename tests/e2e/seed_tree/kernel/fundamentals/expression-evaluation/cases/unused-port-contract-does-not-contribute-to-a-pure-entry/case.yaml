@@ -1,0 +1,10 @@
+runner: source
+intent: "归一化的观察范围由选定入口决定。工程内未被调用的外部端口及其异常不应进入纯入口的结果。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: value + 1

@@ -1,9 +1,0 @@
-intent: "即使循环体一进入就 break，第一次前测仍须读取下标；越界先于 break，不能被循环退出证明消除。"
-entry: src/SmallLoop.java#SmallLoop.total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
-  P: {parameters: {}}
-  throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
-      when: "true"

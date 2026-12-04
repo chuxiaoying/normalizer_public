@@ -1,0 +1,4 @@
+runner: source
+intent: "类型判断要先求值操作数；不能因为结果将被推断为 boolean，就放行对自身尚未初始化绑定的读取。"
+entry: "src/TicketCode.java#TicketCode.readValid"
+reject: {"fragments": ["[NORM-SOURCE-TYPE]"]}

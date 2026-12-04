@@ -1,9 +1,0 @@
-intent: "同值的 int 与 long 实参在进入统一值域前可以选中不同源码重载；返回必须跟随原作为守卫选择的调用形态。"
-entry: src/Calculator.java#Calculator.summarize
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      useWideUnits: {position: 0, type: bool}
-  R: CASE WHEN useWideUnits THEN 10 ELSE 7 END

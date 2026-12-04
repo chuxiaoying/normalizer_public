@@ -1,7 +1,0 @@
-intent: "构造器不能声明为 abstract，即使入口无需调用该构造器，解析仍应指出非法修饰符。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/TicketCode.java:3:"
-    - "[JAVA-CONSTRUCTOR] invalid constructor modifier"

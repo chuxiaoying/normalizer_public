@@ -1,0 +1,11 @@
+runner: source
+intent: "switch 中提前 break 若跳过覆盖，键仍保留进入分支前的文本；执行覆盖时才返回新写入的 null。"
+entry: src/Caption.java#Caption.select
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Caption.java#Caption.select, returns: 'text?'}
+  P:
+    parameters:
+      cleared: {position: 0, type: bool}
+      fallback: {position: 1, type: text}
+  R: 'CASE WHEN cleared THEN "pending" ELSE null END'

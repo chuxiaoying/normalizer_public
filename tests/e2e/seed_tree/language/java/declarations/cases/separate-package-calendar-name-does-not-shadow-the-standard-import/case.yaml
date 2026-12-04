@@ -1,0 +1,10 @@
+runner: source
+intent: "其他包内的同名工程类不遮蔽显式导入的标准 LocalDate，入口的参数和返回值均应保留日期类型。"
+entry: src/demo/TicketCode.java#demo.TicketCode.readValid
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/demo/TicketCode.java#demo.TicketCode.readValid, returns: date}
+  P:
+    parameters:
+      value: {position: 0, type: date}
+  R: value

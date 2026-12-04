@@ -1,0 +1,11 @@
+runner: source
+intent: "进入循环后更新局部再抛出时，catch 可读取已写入的值；未进入的正常路径仍看到原值。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      before: {position: 1, type: number}
+  R: "CASE WHEN enabled THEN before + 1 ELSE before END"

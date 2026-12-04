@@ -1,0 +1,11 @@
+runner: source
+intent: "当明确的两种标准中点模式由条件选择时，把该条件留在规范结果中；不为符号策略编造第三种模式或默认值。"
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DecimalPrice.java#DecimalPrice.roundPrice, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+      roundHalfUp: {position: 1, type: bool}
+  R: CASE WHEN roundHalfUp THEN N.round(value, 2, N.HALF_UP) ELSE N.round(value, 2, N.HALF_EVEN) END

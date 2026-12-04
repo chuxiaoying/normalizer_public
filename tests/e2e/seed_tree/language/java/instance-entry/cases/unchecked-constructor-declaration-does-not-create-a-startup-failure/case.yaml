@@ -1,0 +1,10 @@
+runner: source
+intent: "构造器声明可抛非受检异常不会自行制造失败路径；可见构造过程正常完成时，入口仍可按业务条件计价。"
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
+  P:
+    parameters:
+      expedited: {position: 0, type: bool}
+  R: CASE WHEN expedited THEN 19 ELSE 12 END

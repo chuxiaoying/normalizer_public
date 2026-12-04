@@ -1,0 +1,18 @@
+runner: module
+intent: "具名记录形参保留声明中的字段名和类型，即使返回常量不读取它，入口合同仍能区分 Box 的 $units 字段。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      data:
+        position: 0
+        type: Box
+  types:
+    Box:
+      fields:
+        $units: number
+  R: "7"

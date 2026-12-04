@@ -1,7 +1,0 @@
-intent: "从类型访问静态装配字段不分配持有者实例；选定真正辅助对象后，两种重载分别执行，持有者无关实例字段不能进入结果。"
-entry: src/Calculator.java#Calculator.summarize
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P: {parameters: {value: {position: 0, type: number}}}
-  R: 'value + 7'

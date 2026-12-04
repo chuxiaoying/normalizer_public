@@ -1,9 +1,0 @@
-intent: "构造器注入具有明确实现类型时，接口调用可绑定到实际零售定价方法，并将其按数量计价的规则归入入口结果。"
-entry: src/Beans.java#Beans.ORDERS.quote
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Beans.java#Beans.ORDERS.quote, returns: number}
-  P:
-    parameters:
-      units: {position: 0, type: number}
-  R: 'units * 2'

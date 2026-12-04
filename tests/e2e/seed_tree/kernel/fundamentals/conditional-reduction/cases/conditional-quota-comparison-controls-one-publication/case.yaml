@@ -1,0 +1,20 @@
+runner: source
+intent: "按条件选取的额度决定是否发布；两条路径虽然都返回 5，只有额度等于限额时才发生一次端口调用，不得随返回值合并而丢失调用或放宽条件。"
+entry: src/Quota.java#Quota.INSTANCE.assess
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quota.java#Quota.INSTANCE.assess, returns: number}
+  P:
+    parameters:
+      urgent: {position: 0, type: bool}
+      first: {position: 1, type: number}
+      second: {position: 2, type: number}
+      limit: {position: 3, type: number}
+  R: '5'
+  S:
+    - call:
+        external: src/Quota.java#Quota.INSTANCE.publisher.publish
+        args: []
+        returns: bool
+        result: $e_0
+        when: limit == CASE WHEN urgent THEN first ELSE second END

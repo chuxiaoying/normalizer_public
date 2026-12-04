@@ -1,0 +1,14 @@
+runner: source
+intent: "略高于中点的精确十进制应取较近的上邻值；即使差异只在末位，也不能当作中点把 HALF_EVEN 用于偶数取舍。"
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DecimalPrice.java#DecimalPrice.roundPrice
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: "2.35"

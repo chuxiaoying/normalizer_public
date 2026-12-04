@@ -1,0 +1,14 @@
+runner: source
+intent: "数学化简应跨括号抵消符号项两侧等量异号的常量偏移，即使正偏移写在表达式最左侧也应还原原符号项。"
+entry: src/TicketCode.java#TicketCode.readValid
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value

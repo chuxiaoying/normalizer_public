@@ -1,0 +1,10 @@
+runner: source
+intent: "构造器的 this 与同类型实参仍可能指向不同对象；修改旧对象的字段和初始化新对象不能写到同一个堆身份。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      expedited: {position: 0, type: bool}
+  R: CASE WHEN expedited THEN 93 ELSE 63 END

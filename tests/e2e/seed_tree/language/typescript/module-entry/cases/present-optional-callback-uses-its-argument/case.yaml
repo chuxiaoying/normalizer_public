@@ -1,0 +1,8 @@
+runner: module
+intent: "可选调用在回调确定存在时，将入口实参绑定到实际取得的函数，保留其对输入的加一变换。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  R: value + 1

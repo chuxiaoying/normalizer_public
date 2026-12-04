@@ -1,0 +1,4 @@
+runner: frontend-vo-consumption
+intent: "声明文件给出类型签名而没有组件属性体，不能作为已经准备的可执行入口。"
+entry: "src/ArrearsPage.d.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "scenario requires a prepared executable .ts entry"]}

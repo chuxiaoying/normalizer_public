@@ -1,7 +1,0 @@
-intent: "每支必须引用来源确实声明的标量槽；字段不存在时应拒绝，不能回退为对整个记录去重计数。"
-entry: src/BillReport.java#BillReport.countAccounts
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "declared scalar field"
-    - "posted.unknown"

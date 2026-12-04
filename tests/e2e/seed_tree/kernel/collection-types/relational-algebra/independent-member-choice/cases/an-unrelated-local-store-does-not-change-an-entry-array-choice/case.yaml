@@ -1,0 +1,11 @@
+runner: source
+intent: "修改无关局部数组不会改变入参序列的候选支持；只把确实读取的局部槽常量加入结果。"
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      backup: {position: 1, type: number}
+  R: CHOOSE(values DEFAULT backup AS member0 YIELD member0 + 3)

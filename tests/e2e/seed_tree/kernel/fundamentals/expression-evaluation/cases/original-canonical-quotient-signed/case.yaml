@@ -1,0 +1,11 @@
+runner: source
+intent: "负被除数对固定正除数的整数商向零截断；同一运算的余数为负，两项组合不能借用向下取整规则。"
+entry: src/CanonicalQuotient.java#CanonicalQuotient.signed
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalQuotient.java#CanonicalQuotient.signed
+    returns: number
+  P:
+    parameters: {}
+  R: "-23"

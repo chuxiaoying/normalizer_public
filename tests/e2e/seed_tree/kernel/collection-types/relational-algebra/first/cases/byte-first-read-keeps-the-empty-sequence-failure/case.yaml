@@ -1,0 +1,16 @@
+runner: source
+intent: "字节数组的零号元素按有序首项读取，空数组发生越界异常，元素位宽不改变失败边界。"
+entry: src/FirstValue.java#FirstValue.firstRequired
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/FirstValue.java#FirstValue.firstRequired
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  R: FIRST(value FROM values)
+  throws:
+    - { type: java.lang.ArrayIndexOutOfBoundsException, when: '0 == LENGTH(values)' }

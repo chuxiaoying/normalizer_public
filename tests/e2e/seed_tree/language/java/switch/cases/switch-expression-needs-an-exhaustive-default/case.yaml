@@ -1,0 +1,9 @@
+runner: source
+intent: "整型 switch 表达式须覆盖未匹配输入，缺少穷尽性保障时不能生成部分返回关系。"
+entry: src/SwitchMode.java#SwitchMode.classify
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "[JAVA-SWITCH-EXPR]"
+    - constant-label switch expression must be exhaustive with default

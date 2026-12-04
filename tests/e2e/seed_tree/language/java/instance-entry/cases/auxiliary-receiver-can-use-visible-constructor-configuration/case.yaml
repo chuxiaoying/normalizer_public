@@ -1,0 +1,10 @@
+runner: source
+intent: "辅助对象在启动构造时取得的增量配置应保留到入口调用；其数值来自构造实参，无需另设入口参数。"
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: value + 2

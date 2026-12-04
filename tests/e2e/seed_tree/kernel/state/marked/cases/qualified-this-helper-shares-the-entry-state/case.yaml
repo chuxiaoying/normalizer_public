@@ -1,0 +1,16 @@
+runner: source
+intent: "用 this 限定的辅助方法在同一个入口接收者上求值；取原状态加实参，不因调用新开环境观察或记录写入。"
+entry: src/Counter.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Counter.java#Beans.ENTRY.read
+    returns: number
+  P:
+    parameters: {}
+  E:
+    value:
+      kind: state
+      source: src/Counter.java#Beans.ENTRY.value
+      type: number
+  R: value + 3

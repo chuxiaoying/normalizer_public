@@ -1,0 +1,11 @@
+runner: source
+intent: "字符字面量的码元值落在 byte 范围内时，可在声明初始化时隐式窄化并保留数值。"
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/AssignmentConversion.java#AssignmentConversion.read
+    returns: number
+  P:
+    parameters: {}
+  R: "65"

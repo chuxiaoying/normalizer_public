@@ -1,6 +1,0 @@
-intent: "候选项为记录时，缺省值须满足相应记录类型，不能用整数字面量填补空集合。"
-entry: src/Offers.java#Offers.sample
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - record choice needs a same-type record parameter fallback

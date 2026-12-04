@@ -1,0 +1,10 @@
+runner: source
+intent: "关系扩展语句只能把结果绑定到允许的宿主局部；Java 的 this 是真实接收者身份，不能用扩展求值重新声明。"
+entry: src/Counter.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Counter.java:3:9"
+    - "[NORM-UNSUPPORTED-LOCAL-IR] cannot bind the Java receiver this"
+    - "entry=src/Counter.java#Beans.ENTRY.read"
+    - "result=not-produced"

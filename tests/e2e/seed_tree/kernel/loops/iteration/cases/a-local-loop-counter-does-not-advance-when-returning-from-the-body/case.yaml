@@ -1,0 +1,11 @@
+runner: source
+intent: "循环体提前返回时不会执行本轮头部更新；返回值应当反映退出时真实的外层计数器和已累计前缀。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SmallLoop.java#SmallLoop.total
+    returns: number
+  P:
+    parameters: {}
+  R: "11"

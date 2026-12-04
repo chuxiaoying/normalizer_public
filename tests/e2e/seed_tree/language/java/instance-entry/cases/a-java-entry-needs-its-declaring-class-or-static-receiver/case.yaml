@@ -1,0 +1,8 @@
+runner: source
+intent: "Java 入口定位必须给出声明类或静态持有的接收者；只给方法名不足以建立入口绑定，应在定位阶段拒绝。"
+entry: src/InstanceEntry.java#add
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "expected Class.method or Class.FIELD.method"
+    - "source locator: src/InstanceEntry.java#add"

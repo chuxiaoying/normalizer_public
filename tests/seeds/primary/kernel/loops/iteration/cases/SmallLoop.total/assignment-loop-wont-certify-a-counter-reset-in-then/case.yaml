@@ -1,3 +1,0 @@
-intent: "初值写入既有计数槽后，循环体仍须保持计数器单向前进；分支中反复将计数重置为零时，不能沿固定轮数路径截断。"
-entry: "src/SmallLoop.java#SmallLoop.total"
-reject: {"fragments": ["[NORM-LOOP]", "unproved write to induction counter"]}

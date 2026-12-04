@@ -1,0 +1,7 @@
+runner: source
+intent: "异常类型上绑定到宿主的 Deprecated 注解没有登记。应定位该声明的宿主依赖，业务异常的类型名保持原义。"
+entry: src/PayloadDemo.java#Service.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-IMPORT]"
+    - Deprecated

@@ -1,0 +1,29 @@
+runner: source
+intent: "非正时为零、正时返回原值的完整整数二分可选择等价规范方向；恰好零时的结果必须保持。"
+entry: src/CanonicalCount.java#CanonicalCount.clamp
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalCount.java#CanonicalCount.clamp
+    returns: number
+  P:
+    parameters:
+      count:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN count > 0 THEN count
+      ELSE 0
+    END
+source: |
+  ```java
+  class CanonicalCount {
+      static int clamp(int count) {
+          if (count <= 0) return 0;
+          return count;
+      }
+  }
+  ```
+preprocessing: |
+  原样交付。

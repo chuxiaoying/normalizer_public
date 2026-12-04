@@ -1,0 +1,10 @@
+runner: source
+intent: "绑定方法引用可按声明把 int 形参拓宽到 long 成员入参；保留实参的分支选择与宽数值结果，不能写回窄整数范围。"
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      bulk: {position: 0, type: bool}
+  R: CASE WHEN bulk THEN 2147483655 ELSE 2147483652 END

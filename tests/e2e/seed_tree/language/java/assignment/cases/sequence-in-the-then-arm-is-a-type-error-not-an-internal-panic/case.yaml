@@ -1,0 +1,9 @@
+runner: source
+intent: "数组落在真臂时与假臂的数值不相容，应给出真臂序列、假臂数值的源码类型诊断。"
+entry: src/Shape.java#Shape.read
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - kind=PREPROCESS_REQUIRED
+    - location=Shape.read
+    - "branch result type mismatch: then=source sequence<number> else=number"

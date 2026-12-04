@@ -1,7 +1,0 @@
-intent: "可空文本的类型别名须保留 null 取值域，使标准空白回退继续对实际输入生效。"
-entry: src/labels.ts#normalized
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/labels.ts#normalized, returns: text}
-  P: {parameters: {value: {position: 0, type: "text?"}}}
-  R: 'N.defaultIfBlank(value, "fallback")'

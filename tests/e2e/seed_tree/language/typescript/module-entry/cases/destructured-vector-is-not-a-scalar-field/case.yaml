@@ -1,0 +1,11 @@
+runner: module
+intent: "未逃逸的局部解构值不参与任何动作或返回。混合元素的局部数组不改变常量结果。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters: {}
+  R: "4"

@@ -1,9 +1,0 @@
-intent: "构造器允许用实参算式完成空白 final 的唯一写入；读取应保留计算偏移与对应输入，而不只回放原实参。"
-entry: src/Calculator.java#Calculator.summarize
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value + 2'

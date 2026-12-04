@@ -1,0 +1,20 @@
+runner: source
+intent: "满秩子系统求出的唯一解仍须满足附加行，冲突时整个合取恒假。"
+entry: src/System.java#System.consistent
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/System.java#System.consistent
+    returns: bool
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+      target:
+        position: 1
+        type: number
+      limit:
+        position: 2
+        type: number
+  R: "false"

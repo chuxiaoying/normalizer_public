@@ -1,0 +1,23 @@
+runner: source
+intent: "从有源码的构造器归一化对象返回时，应逐字段保留构造实参到输出值的对应关系。"
+entry: src/PairFactory.java#PairFactory.make
+expected:
+  schema: normalizer.pers/1
+  types:
+    Pair:
+      fields:
+        left: number
+        right: number
+  entry:
+    function: src/PairFactory.java#PairFactory.make
+    returns: Pair
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: |-
+    {
+      left: value,
+      right: value + 1
+    }

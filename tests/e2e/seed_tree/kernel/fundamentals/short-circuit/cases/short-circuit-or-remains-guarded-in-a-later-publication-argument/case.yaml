@@ -1,0 +1,31 @@
+runner: source
+intent: "短路析取送入无条件发布调用时，左侧已为真的路径传真，另一条路径才使用实际取得的端口回执。"
+entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
+    returns: bool
+  P:
+    parameters:
+      active:
+        position: 0
+        type: bool
+      value:
+        position: 1
+        type: number
+  S:
+    - call:
+        external: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.probe.read
+        args:
+          - value
+        returns: number
+        result: $e_0
+        when: NOT (active)
+    - call:
+        external: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.probe.publish
+        args:
+          - CASE WHEN active THEN true ELSE $e_0 > 0 END
+        returns: void
+        result: $e_1
+  R: CASE WHEN active THEN true ELSE $e_0 > 0 END

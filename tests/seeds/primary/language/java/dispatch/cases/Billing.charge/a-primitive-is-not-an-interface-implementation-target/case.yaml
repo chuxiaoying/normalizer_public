@@ -1,7 +1,0 @@
-intent: "implements 列表只允许名义接口类型；原生 int 不是接口，不能给它预设一份成员合同。"
-entry: src/Billing.java#Billing.charge
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/Billing.java:1:"
-    - "expected declared interface type"

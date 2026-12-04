@@ -1,0 +1,28 @@
+runner: source
+intent: "第一次数组写入成功后，后一条赋值的右侧除零不能回滚之前顺序；错误路径不执行第二次实际写入或正常读取返回。"
+entry: src/StateList.java#Beans.ENTRY.update
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/StateList.java#Beans.ENTRY.update
+    returns: number
+  P:
+    parameters:
+      next:
+        position: 0
+        type: number
+  E:
+    values:
+      kind: state
+      source: src/StateList.java#Beans.ENTRY.values
+      type: number[]
+  S:
+    - write:
+        target: values[0]
+        value: next
+        when: 0 < LENGTH(values)
+  throws:
+    - type: java.lang.ArithmeticException
+      when: 0 < LENGTH(values)
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: 0 == LENGTH(values)

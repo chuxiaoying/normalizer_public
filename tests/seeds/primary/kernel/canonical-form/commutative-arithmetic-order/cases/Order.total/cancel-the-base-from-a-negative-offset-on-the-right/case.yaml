@@ -1,9 +1,0 @@
-intent: "外层被减数减去带负偏移的同一基数时，消除共同项后留下正偏移；不能漏掉减法的双重方向。"
-entry: src/Order.java#Order.total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Order.java#Order.total, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: '5'

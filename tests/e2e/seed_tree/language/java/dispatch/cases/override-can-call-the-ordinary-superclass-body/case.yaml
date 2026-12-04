@@ -1,0 +1,10 @@
+runner: source
+intent: "默认虚分派进入子类重写后，super 调用应使用指定父实现的源码；父类计算和子类追加值都保留真实调用顺序。"
+entry: src/Billing.java#Billing.chargeClosed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
+  P:
+    parameters:
+      bulk: {position: 0, type: bool}
+  R: CASE WHEN bulk THEN 14 ELSE 9 END

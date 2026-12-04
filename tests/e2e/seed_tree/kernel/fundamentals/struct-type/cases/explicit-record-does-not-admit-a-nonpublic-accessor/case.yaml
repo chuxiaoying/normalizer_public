@@ -1,0 +1,5 @@
+runner: source
+intent: "显式记录分量访问器必须公开；因正常调用能定位到方法而忽略可见性，会接受不合法的记录声明。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments: ["[SOURCE-PARSE-FAILED]", "[JAVA-RECORD-ACCESSOR]"]

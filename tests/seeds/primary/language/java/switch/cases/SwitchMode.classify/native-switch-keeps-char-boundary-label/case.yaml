@@ -1,7 +1,0 @@
-intent: "char 选择值位于无符号码元上界时，正整数标签应匹配完整码元值。"
-entry: src/SwitchMode.java#SwitchMode.classify
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
-  P: {parameters: {code: {position: 0, type: number}}}
-  R: "10"

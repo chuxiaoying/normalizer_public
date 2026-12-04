@@ -1,0 +1,9 @@
+runner: module
+intent: "源码十进制常量按精确业务数值相加，十分之一与十分之二应折叠为精确的十分之三。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: 'number'}
+  P:
+    parameters: {}
+  R: '0.3'

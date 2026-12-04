@@ -1,0 +1,8 @@
+runner: source
+intent: "顶层类声明必须具名，同一文件中另有合法入口类也不能掩盖缺失的类名。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/TicketCode.java:1:"
+    - "expected class name"

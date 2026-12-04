@@ -1,6 +1,0 @@
-intent: "原生数组下标要求 int 兼容表达式；不因 long 下标是零常量而放宽源码静态约束。"
-entry: src/CanonicalArray.java#CanonicalArray.sized
-reject:
-  fragments:
-    - "[NORM-SOURCE-TYPE]"
-    - "array subscript must have an int-compatible type"

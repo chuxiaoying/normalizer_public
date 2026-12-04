@@ -1,0 +1,30 @@
+runner: source
+intent: "只有入参声明是接口而无已知接收者来源时，不能按工程内某个实现推断虚调用；到达该调用应拒绝无源码边界。"
+entry: src/Billing.java#Billing.charge
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - kind=ABORT
+    - Billing.charge
+    - Fee.apply
+    - unsupported
+  kind: ABORT
+source: |
+  ```java
+  interface Fee { int apply(int value); }
+  class FixedFee implements Fee { public int apply(int value) { return value - 1; } }
+  class RateFee implements Fee { public int apply(int value) { return value / 2; } }
+  class ScaledFee implements Fee { public int apply(int value) { return value * 2; } }
+  class Billing {
+      static int charge(Fee fee, int value) { return fee.apply(value); }
+
+      static int chargeClosed(boolean fixed, int value) {
+          Fee fee = fixed ? new FixedFee() : new ScaledFee();
+          return fee.apply(value);
+      }
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/Billing.java#Billing.charge`。
+
+  [Billing.java](project/src/Billing.java)

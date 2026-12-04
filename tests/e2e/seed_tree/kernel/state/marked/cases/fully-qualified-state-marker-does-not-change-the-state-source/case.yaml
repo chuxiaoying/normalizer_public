@@ -1,0 +1,16 @@
+runner: source
+intent: "全限定 EntryState 标记与已绑定的短名相同；字段来源及对入口快照的算术观察不随源码拼写改变。"
+entry: src/Counter.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Counter.java#Beans.ENTRY.read
+    returns: number
+  P:
+    parameters: {}
+  E:
+    value:
+      kind: state
+      source: src/Counter.java#Beans.ENTRY.value
+      type: number
+  R: value + 1

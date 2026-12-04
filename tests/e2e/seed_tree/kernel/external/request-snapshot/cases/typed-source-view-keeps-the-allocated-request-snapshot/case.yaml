@@ -1,0 +1,33 @@
+runner: source
+intent: "通过源码接口传入已知的不可变实现时，接口视图应保留实际分配对象的货号和数量，每次调用都按当时的对象取快照。"
+entry: src/Dispatch.java#Beans.ENTRY.send
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}
+  P:
+    parameters:
+      sku: {position: 0, type: number}
+      units: {position: 1, type: number}
+      revisedUnits: {position: 2, type: number}
+  S:
+    - call:
+        external: src/Dispatch.java#Beans.ENTRY.broker.send
+        args:
+          - |-
+            {
+              sku: sku,
+              units: units
+            }
+        returns: void
+        result: $e_0
+    - call:
+        external: src/Dispatch.java#Beans.ENTRY.broker.send
+        args:
+          - |-
+            {
+              sku: sku,
+              units: revisedUnits
+            }
+        returns: void
+        result: $e_1
+  R: revisedUnits

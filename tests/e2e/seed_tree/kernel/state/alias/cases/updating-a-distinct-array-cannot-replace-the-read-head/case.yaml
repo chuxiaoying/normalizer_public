@@ -1,0 +1,19 @@
+runner: source
+intent: "只有引用不同才允许发生的左数组写入，不会替换右数组的首项；最终读取是否越界仅取决于右数组。"
+entry: src/AliasCollection.java#AliasCollection.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
+  P:
+    parameters:
+      left: {position: 0, type: 'number[]'}
+      right: {position: 1, type: 'number[]'}
+  S:
+    - write:
+        target: left[0]
+        value: '7'
+        when: left != right AND 0 < LENGTH(left)
+  R: FIRST(value FROM right)
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: 0 == LENGTH(right)

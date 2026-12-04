@@ -1,0 +1,17 @@
+runner: source
+intent: "即使数组很大，只要它的长度为正且所有槽都保持默认零，候选支持就只有零；两次选择都确定为零，不使用空数组后备。"
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalPick.java#CanonicalPick.total
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      backup:
+        position: 1
+        type: number
+  R: "0"

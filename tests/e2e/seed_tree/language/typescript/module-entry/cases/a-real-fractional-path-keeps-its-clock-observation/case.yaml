@@ -1,0 +1,20 @@
+runner: module
+intent: "数值域包含零到一之间的小数；仅该开区间内执行的时钟读取必须保留，区间外返回零。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: 'x > 0 AND x < 1'
+  R: |-
+    CASE
+      WHEN x > 0 AND x < 1 THEN $a_0
+      ELSE 0
+    END

@@ -1,0 +1,23 @@
+runner: source
+intent: "this 委托前取得的局部值可作为实参传给目标构造器，最终对象应保留其计算出的偏移。"
+entry: src/PairFactory.java#PairFactory.make
+expected:
+  schema: normalizer.pers/1
+  types:
+    Pair:
+      fields:
+        left: number
+        right: number
+  entry:
+    function: src/PairFactory.java#PairFactory.make
+    returns: Pair
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: |-
+    {
+      left: value + 2,
+      right: value + 1
+    }

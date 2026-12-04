@@ -1,0 +1,14 @@
+runner: source
+intent: "新建 long 数组的元素初值为零。读取后窄化零并加到入参，归一化仍得该入参。"
+entry: src/Demo.java#Demo.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

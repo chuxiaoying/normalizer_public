@@ -1,0 +1,27 @@
+runner: source
+intent: "外部调用的先后顺序本身可观察。即使实参和入口结果均相同，先通知再登记也必须形成与先登记再通知不同的效果序列。"
+entry: src/NotifyService.java#Beans.ENTRY.send
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NotifyService.java#Beans.ENTRY.send
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  S:
+    - call:
+        external: src/NotifyService.java#Beans.ENTRY.notifier.accept
+        args:
+          - value
+        returns: void
+        result: $e_0
+    - call:
+        external: src/NotifyService.java#Beans.ENTRY.notifier.register
+        args:
+          - value
+        returns: void
+        result: $e_1
+  R: value + 1

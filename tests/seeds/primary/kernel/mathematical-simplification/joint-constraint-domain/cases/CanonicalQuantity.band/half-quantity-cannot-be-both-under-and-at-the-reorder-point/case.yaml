@@ -1,9 +1,0 @@
-intent: "固定非零除数先取得同一个整数商；它不能既达到补货阈值又低于该阈值，矛盾守卫不进入结果。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
-  P:
-    parameters:
-      quantity: {position: 0, type: number}
-  R: "2"

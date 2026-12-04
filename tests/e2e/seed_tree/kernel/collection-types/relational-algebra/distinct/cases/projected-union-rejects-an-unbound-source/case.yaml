@@ -1,0 +1,7 @@
+runner: source
+intent: "两支均须有已声明并取得的关系来源；未声明的关系名不能被补成物理表或空集合。"
+entry: src/BillReport.java#BillReport.countAccounts
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - projected union needs a declared table row source

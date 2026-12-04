@@ -1,0 +1,11 @@
+runner: source
+intent: "异或复合赋值表达式交付写回后的布尔值，其真值取决于原值与右值是否相异。"
+entry: src/Guard.java#Guard.allowed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
+  P:
+    parameters:
+      before: {position: 0, type: bool}
+      next: {position: 1, type: bool}
+  R: "before != next"

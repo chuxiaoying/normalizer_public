@@ -1,6 +1,0 @@
-intent: "入口路径限定在项目内，含父目录跳转的定位符不满足源文件路径合同，应在解析调用之前拒绝。"
-entry: 'src/../InstanceEntry.java#InstanceEntry.INSTANCE.add'
-reject:
-  fragments:
-    - '[NORM-ENTRY]'
-    - 'expected a project-relative .java file'

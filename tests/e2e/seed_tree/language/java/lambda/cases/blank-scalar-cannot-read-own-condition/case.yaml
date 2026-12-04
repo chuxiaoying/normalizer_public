@@ -1,0 +1,9 @@
+runner: source
+intent: "空白局部变量的确定赋值检查也适用于决定赋值路径的条件；两臂最终都赋值不能补救条件处更早的未初始化读取。"
+entry: src/Quote.java#Quote.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Quote.java
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "captured blank local is read before assignment"

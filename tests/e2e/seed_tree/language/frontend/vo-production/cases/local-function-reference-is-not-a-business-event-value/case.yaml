@@ -1,0 +1,21 @@
+runner: module
+intent: "取得本地函数引用并未调用它。未使用的引用不产生动作，后续计数写入保持一次。"
+entry: src/Click.ts#onClick
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters: {}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        count: number
+  S:
+    - write:
+        target: counter.count
+        value: "5"
+  R: void

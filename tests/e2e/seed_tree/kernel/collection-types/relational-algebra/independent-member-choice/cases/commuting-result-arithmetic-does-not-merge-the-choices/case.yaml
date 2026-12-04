@@ -1,0 +1,19 @@
+runner: source
+intent: "精确加法可重排两个已取得的值；写作第二次加第一次仍要保留实际执行两次的独立任选身份。"
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalPick.java#CanonicalPick.total
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      backup:
+        position: 1
+        type: number
+  R: |-
+    CHOOSE(values DEFAULT backup AS member0 YIELD
+      CHOOSE(values DEFAULT backup AS member1 YIELD member0 + member1))

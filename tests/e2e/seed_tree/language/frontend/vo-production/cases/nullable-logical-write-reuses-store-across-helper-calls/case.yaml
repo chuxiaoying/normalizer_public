@@ -1,0 +1,17 @@
+runner: frontend-vo-production
+intent: "先把可空页面字段写成 null 后，辅助调用对同一状态根的逻辑赋值应读取新值并写入补位文本；后续读取看到该次写入，不返回入口快照。"
+entry: src/Panel.ts#replaceNotice
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#replaceNotice, returns: void}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/Panel.ts#state
+      fields: {message: 'text?', previous: text}
+  S:
+    - write: {target: state.message, value: 'null'}
+    - write: {target: state.message, value: '"queued"'}
+    - write: {target: state.previous, value: '"queued"'}
+  R: void

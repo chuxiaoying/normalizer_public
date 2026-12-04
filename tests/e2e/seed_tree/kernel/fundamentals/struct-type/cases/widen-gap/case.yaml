@@ -1,0 +1,23 @@
+runner: source
+intent: "只调整第二个构造实参的偏移时，返回结构与首字段保持一致，第二字段的表达式须体现差异。"
+entry: src/PairFactory.java#PairFactory.make
+expected:
+  schema: normalizer.pers/1
+  types:
+    Pair:
+      fields:
+        left: number
+        right: number
+  entry:
+    function: src/PairFactory.java#PairFactory.make
+    returns: Pair
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: |-
+    {
+      left: value,
+      right: value + 2
+    }

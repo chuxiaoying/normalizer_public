@@ -1,0 +1,19 @@
+runner: frontend-vo-production
+intent: "条件写入依据当次事件进入时的布尔状态，不取对象声明的初值；真臂接收业务参数，假臂写零。"
+entry: src/ArrearsPage.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ArrearsPage.ts#onLoad, returns: void}
+  P:
+    parameters:
+      delta: {position: 0, type: number}
+  E:
+    arrears:
+      kind: state
+      source: src/ArrearsPage.ts#arrears
+      fields: {ready: bool, total: number}
+  R: void
+  S:
+    - write:
+        target: arrears.total
+        value: CASE WHEN arrears.ready THEN delta ELSE 0 END

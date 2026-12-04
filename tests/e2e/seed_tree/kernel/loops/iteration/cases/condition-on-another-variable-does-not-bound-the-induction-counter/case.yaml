@@ -1,0 +1,8 @@
+runner: source
+intent: "步进变量与条件约束的变量不一致时，稳定的计数器递增不能证明守卫终止；需要其他合法有限性证据。"
+entry: src/SmallLoop.java#SmallLoop.total
+reject:
+  fragments:
+    - "[NORM-LOOP]"
+    - kind=PREPROCESS_REQUIRED
+    - SmallLoop.total

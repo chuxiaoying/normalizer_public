@@ -1,9 +1,0 @@
-intent: "SE-03 允许将已取得的文本按 Object 形参传给闭合 helper；类型拓宽不要求源码转换，也不改变原参数或常量返回。"
-entry: src/Pricing.java#Pricing.calculate
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Pricing.java#Pricing.calculate, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: text}
-  R: '7'

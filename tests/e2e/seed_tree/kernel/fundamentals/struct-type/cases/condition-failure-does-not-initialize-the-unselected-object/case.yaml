@@ -1,0 +1,17 @@
+runner: source
+intent: "条件表达式须先取得守卫；守卫调用抛出时，即使两个分支都写了相同的对象分配，也不能执行任一分配或返回一个对象。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Calculator.java#Calculator.summarize
+    returns: Payload
+  P:
+    parameters: {}
+  types:
+    Payload:
+      fields:
+        level: number
+  throws:
+    - type: java.lang.IllegalArgumentException
+      when: 'true'

@@ -1,0 +1,18 @@
+runner: source
+intent: "独立时钟样本即使按同一除数取整商，也不能视为相同的商；比较须保留两次采样及各自的商。"
+entry: src/ClockRead.java#ClockRead.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ClockRead.java#ClockRead.run, returns: bool}
+  P:
+    parameters: {}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+    $a_1:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  R: QUOTIENT($a_0, 5) >= QUOTIENT($a_1, 5)

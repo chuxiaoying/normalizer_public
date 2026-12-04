@@ -1,3 +1,0 @@
-intent: "short 计数器到达上限后再自增会回绕，无法离开包括上限的有序条件；业务数值模型不能替入口源码发明一个有限退出。"
-entry: "src/SmallLoop.java#SmallLoop.total"
-reject: {"fragments": ["[NORM-LOOP]", "short loop counter may overflow before its final update"]}

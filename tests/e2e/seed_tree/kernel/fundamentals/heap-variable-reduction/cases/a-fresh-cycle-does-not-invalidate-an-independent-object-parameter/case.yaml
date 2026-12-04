@@ -1,0 +1,12 @@
+runner: source
+intent: "本地环内的有限字段读可以精确求值；此环与另一个借入对象无关，仍须保留借入对象字段的原始符号依赖。"
+entry: src/LocalCycle.java#LocalCycle.readSelf
+expected:
+  schema: normalizer.pers/1
+  types:
+    Offset: {fields: {value: number}}
+  entry: {function: src/LocalCycle.java#LocalCycle.readSelf, returns: number}
+  P:
+    parameters:
+      adjustment: {position: 0, type: Offset}
+  R: '7 + adjustment.value'

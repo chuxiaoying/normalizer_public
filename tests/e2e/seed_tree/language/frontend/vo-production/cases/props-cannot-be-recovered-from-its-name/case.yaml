@@ -1,0 +1,7 @@
+runner: module
+intent: "页面属性必须有可解析的源码绑定；出现未声明的 props 时，应在类型检查阶段指出缺失名称，不能凭惯用命名补出入口参数。"
+entry: src/QuotePanel.ts#refreshQuote
+reject:
+  fragments:
+  - "[NORM-TS-TYPECHECK]"
+  - "Cannot find name 'props'."

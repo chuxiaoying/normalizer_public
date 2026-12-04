@@ -1,0 +1,10 @@
+runner: source
+intent: "嵌套记录仍有与源码声明对应的生成构造器和访问器；分支实参进入分量，外层方法再用访问器返回值参与计算。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+  R: CASE WHEN priority THEN 3 ELSE 8 END

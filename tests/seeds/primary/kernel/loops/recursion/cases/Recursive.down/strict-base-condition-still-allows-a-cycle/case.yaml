@@ -1,7 +1,0 @@
-intent: "严格负数作为基例也无法阻止原值递归的零及正数路径重入；不得把更窄的基例当作进度证明。"
-entry: src/Recursive.java#Recursive.down
-reject:
-  fragments:
-    - "[NORM-RECURSION]"
-    - kind=PREPROCESS_REQUIRED
-    - Recursive.down

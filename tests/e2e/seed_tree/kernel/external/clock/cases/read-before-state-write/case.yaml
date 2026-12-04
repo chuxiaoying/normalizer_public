@@ -1,0 +1,28 @@
+runner: source
+intent: "先取得的样本在随后状态写入后仍可返回；归一化须保留该样本早于写入的时点。"
+entry: src/ClockRead.java#Beans.ENTRY.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ClockRead.java#Beans.ENTRY.run
+    returns: number
+  P:
+    parameters:
+      next:
+        position: 0
+        type: number
+  E:
+    count:
+      kind: state
+      source: src/ClockRead.java#Beans.ENTRY.count
+      type: number
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      afterS: 0
+  R: $a_0
+  S:
+  - write:
+      target: count
+      value: next

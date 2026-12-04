@@ -1,0 +1,22 @@
+runner: source
+intent: "已取得整数的正值比较换边不改变正值域；真正未被正负守卫覆盖的零仍按原异常完成。"
+entry: src/CanonicalQuantity.java#CanonicalQuantity.signGuarded
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalQuantity.java#CanonicalQuantity.signGuarded
+    returns: number
+  P:
+    parameters:
+      quantity:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN quantity > 0 THEN 1
+      ELSE -1
+    END
+  throws:
+    - type: java.lang.RuntimeException
+      when: quantity == 0
+      payload: '"zero"'

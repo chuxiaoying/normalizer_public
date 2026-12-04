@@ -1,9 +1,0 @@
-intent: "逐项扣减必须从当前库存扣除每个实际取得的借项；条件提供的两个数组应保留各自的扣减结果。"
-entry: src/SmallLoop.java#SmallLoop.total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
-  P:
-    parameters:
-      consolidated: {position: 0, type: bool}
-  R: CASE WHEN consolidated THEN 13 ELSE 15 END

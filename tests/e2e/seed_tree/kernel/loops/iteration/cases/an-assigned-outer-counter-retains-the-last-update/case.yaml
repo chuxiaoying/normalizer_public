@@ -1,0 +1,11 @@
+runner: source
+intent: "循环头复用外层整数局部槽，末轮后还要执行正常步进；调用返回可同时观察最终计数器和值的完整累计。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SmallLoop.java#SmallLoop.total
+    returns: number
+  P:
+    parameters: {}
+  R: "33"

@@ -1,0 +1,23 @@
+runner: source
+intent: "复合合取和其经德摩根得到的补条件在同一已取得域内穷尽；可以提取共享因子且留着独立覆盖项。"
+entry: src/CanonicalChecks.java#CanonicalChecks.remainder
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalChecks.java#CanonicalChecks.remainder
+    returns: bool
+  P:
+    parameters:
+      common:
+        position: 0
+        type: bool
+      first:
+        position: 1
+        type: bool
+      second:
+        position: 2
+        type: bool
+      other:
+        position: 3
+        type: bool
+  R: common OR other

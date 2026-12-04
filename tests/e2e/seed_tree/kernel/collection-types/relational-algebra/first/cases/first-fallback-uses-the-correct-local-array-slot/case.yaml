@@ -1,0 +1,10 @@
+runner: source
+intent: "首项缺失时的默认值可来自独立局部数组的已知位置，非空路径仍须读取入口数组自己的首项。"
+entry: src/FirstValue.java#FirstValue.firstOrZero
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FirstValue.java#FirstValue.firstOrZero, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  R: CASE WHEN 0 == LENGTH(values) THEN 8 ELSE FIRST(value FROM values) END

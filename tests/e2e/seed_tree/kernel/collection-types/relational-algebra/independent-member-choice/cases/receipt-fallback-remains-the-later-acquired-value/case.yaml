@@ -1,0 +1,30 @@
+runner: source
+intent: "端口第二次请求使用首次回执加二，之后任选的后备绑定第二次回执；回执与候选槽均按实际取得身份保持。"
+entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      code:
+        position: 1
+        type: number
+  S:
+    - call:
+        external: src/ReceiptPick.java#ReceiptPick.INSTANCE.checkpoints.read
+        args:
+          - code
+        returns: number
+        result: $e_0
+    - call:
+        external: src/ReceiptPick.java#ReceiptPick.INSTANCE.checkpoints.read
+        args:
+          - $e_0 + 2
+        returns: number
+        result: $e_1
+  R: CHOOSE(values DEFAULT $e_1 AS member0 YIELD member0)

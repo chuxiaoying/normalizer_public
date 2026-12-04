@@ -1,0 +1,8 @@
+runner: source
+intent: "未知字符转义未定义单个码元；拒绝源码，而不是去掉反斜线后改用字母值。"
+entry: src/CanonicalLabel.java#CanonicalLabel.charCode
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - kind=PREPROCESS_REQUIRED
+    - invalid Java literal escape

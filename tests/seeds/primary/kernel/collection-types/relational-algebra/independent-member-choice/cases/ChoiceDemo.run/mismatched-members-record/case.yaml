@@ -1,7 +1,0 @@
-intent: "成员来源元素类型与接收绑定及后备都须一致；不能凭形状相同把另一记录类型的序列投射成目标记录。"
-entry: src/ChoiceDemo.java#ChoiceDemo.run
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "same-type record parameter fallback"

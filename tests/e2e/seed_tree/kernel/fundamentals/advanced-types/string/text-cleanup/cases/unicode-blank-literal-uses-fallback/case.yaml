@@ -1,0 +1,17 @@
+runner: source
+intent: "仅含 Unicode 空格符 U+2003 的文本在裁剪后为空，应选择后备文本。"
+entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/LabelService.java#Beans.ENTRY.normalizeLabel
+    returns: text
+  P:
+    parameters:
+      raw:
+        position: 0
+        type: text?
+      fallback:
+        position: 1
+        type: text
+  R: fallback

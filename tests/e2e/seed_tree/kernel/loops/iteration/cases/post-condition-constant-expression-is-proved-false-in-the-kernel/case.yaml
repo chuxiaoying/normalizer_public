@@ -1,0 +1,10 @@
+runner: source
+intent: "由精确常量运算得出的假后测同样能证明无第二轮；首次循环体的符号加法仍保留。"
+entry: src/PostTest.java#PostTest.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PostTest.java#PostTest.run, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 2'

@@ -1,0 +1,15 @@
+runner: module
+intent: "条件选择两个同型记录后，通过局部别名读取字段仍须保留各分支对应的入口参数及字段路径。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  types:
+    Quote:
+      fields: {amount: number}
+  P:
+    parameters:
+      preferred: {position: 0, type: bool}
+      primary: {position: 1, type: Quote}
+      backup: {position: 2, type: Quote}
+  R: CASE WHEN preferred THEN primary.amount ELSE backup.amount END

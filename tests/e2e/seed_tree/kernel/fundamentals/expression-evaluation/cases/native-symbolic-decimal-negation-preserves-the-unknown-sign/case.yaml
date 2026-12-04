@@ -1,0 +1,17 @@
+runner: source
+intent: "未知精确小数的算术取负保留其符号变换；没有正负路径证据时，不替输入预设符号或将其折叠为常量。"
+entry: src/Balance.java#Balance.addFee
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Balance.java#Balance.addFee
+    returns: number
+  P:
+    parameters:
+      balance:
+        position: 0
+        type: number
+      fee:
+        position: 1
+        type: number
+  R: "- (balance)"

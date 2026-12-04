@@ -1,0 +1,11 @@
+runner: source
+intent: "命名管道不是普通 Java 源文件；CLI 必须在读取前拒绝，不挂等管道数据。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+profile: cli-source-fifo
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/HelloWorld.java#HelloWorld.addOne, returns: number }
+  P:
+    parameters:
+      value: { position: 0, type: number }
+  R: value + 309

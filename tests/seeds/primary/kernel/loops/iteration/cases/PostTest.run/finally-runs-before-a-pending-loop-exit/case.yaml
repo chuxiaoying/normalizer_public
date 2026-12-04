@@ -1,7 +1,0 @@
-intent: "break 挂起时仍运行包围它的 finally；正常继续和退出都须有真实的收尾写入，不能把任一路径直接跳到循环外。"
-entry: src/PostTest.java#PostTest.run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/PostTest.java#PostTest.run, returns: number}
-  P: {parameters: {active: {position: 0, type: bool}}}
-  R: CASE WHEN active THEN 2 ELSE 3 END

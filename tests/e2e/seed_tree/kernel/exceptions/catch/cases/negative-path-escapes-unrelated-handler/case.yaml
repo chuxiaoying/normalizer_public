@@ -1,0 +1,17 @@
+runner: source
+intent: "异常类型与处理器不匹配时，须保留逃逸异常的真实类型及发生条件；该处理器的返回值不可进入结果。"
+entry: src/Guarded.java#Guarded.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Guarded.java#Guarded.read
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value
+  throws:
+    - type: NegativeValue
+      when: value < 0

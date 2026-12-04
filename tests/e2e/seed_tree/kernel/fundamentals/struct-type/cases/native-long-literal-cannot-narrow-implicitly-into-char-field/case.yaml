@@ -1,0 +1,7 @@
+runner: source
+intent: "long 字面量不能靠与某个字符代码单元同值而隐式初始化 char 字段；需先满足 Java 字段赋值规则。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - Amount

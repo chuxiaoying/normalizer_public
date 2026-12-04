@@ -1,5 +1,0 @@
-intent: "逐项累加器若反复乘二再加当前项，其结果依赖历史与顺序；无合法集合化合同就拒绝，不能冒充普通求和。"
-entry: src/Weighted.java#Weighted.run
-reject:
-  fragments:
-    - "[NORM-LOOP]"

@@ -1,0 +1,7 @@
+runner: module
+intent: "未导入命名空间时，源码中的 N 是未绑定名称，应在静态类型检查阶段报告。"
+entry: src/labels.ts#normalized
+reject:
+  fragments:
+    - "[NORM-TS-TYPECHECK]"
+    - "Cannot find name 'N'"

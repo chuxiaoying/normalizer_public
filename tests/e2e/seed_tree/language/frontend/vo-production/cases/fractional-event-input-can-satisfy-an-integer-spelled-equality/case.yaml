@@ -1,0 +1,23 @@
+runner: module
+intent: "整数形式的等式仍可由小数事件输入满足；两倍输入等于三时，写入分支不能被当作不可达。"
+entry: src/Click.ts#onClick
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields: {count: number}
+  S:
+    - write:
+        target: counter.count
+        value: |-
+          CASE
+            WHEN 3 == value + value THEN 1
+            ELSE 0
+          END
+  R: void

@@ -1,6 +1,0 @@
-intent: "保留关键字不能用作字段名，即使入口未访问该字段也应给出字段名称诊断。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "[JAVA-RESERVED-FIELD-NAME]"

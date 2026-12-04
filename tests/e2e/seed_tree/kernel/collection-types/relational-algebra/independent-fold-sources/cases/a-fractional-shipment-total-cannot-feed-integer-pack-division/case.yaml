@@ -1,0 +1,9 @@
+runner: source
+intent: "逐行折算后的总量可能含小数，不能作为整数整除的被除数生成分组数量。"
+entry: src/RowArithmetic.java#RowArithmetic.sum
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/RowArithmetic.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - location=src/RowArithmetic.java

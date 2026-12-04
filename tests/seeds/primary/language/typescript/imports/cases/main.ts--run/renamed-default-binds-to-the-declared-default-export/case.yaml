@@ -1,9 +1,0 @@
-intent: "通过导入列表重命名 default 时，应执行目标模块实际声明的默认函数。"
-entry: src/main.ts#run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/main.ts#run, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value + 1'

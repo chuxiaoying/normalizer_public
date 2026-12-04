@@ -1,0 +1,5 @@
+runner: source
+intent: "记录的分量访问器必须是实例方法；静态同名零参方法不能访问该分量或代替访问器声明。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments: ["[SOURCE-PARSE-FAILED]", "[JAVA-RECORD-ACCESSOR]"]

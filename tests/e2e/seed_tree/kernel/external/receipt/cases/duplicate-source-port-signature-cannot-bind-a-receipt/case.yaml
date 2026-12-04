@@ -1,0 +1,8 @@
+runner: source
+intent: "同一接收者上参数类型相同的重复签名无法唯一确定外部操作；只修改形参名不能解除歧义。"
+entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
+reject:
+  fragments:
+    - "[NORM-OVERLOAD]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "location=ExternalTypeDemo.port.lookup"

@@ -1,0 +1,10 @@
+runner: source
+intent: "仅在非优先路径调用的计费方法不能抛出优先路径专有的异常。两个正常返回仍按入口优先条件区分。"
+entry: src/Shipping.java#Shipping.quote
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Shipping.java#Shipping.quote, returns: number}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+  R: CASE WHEN priority THEN 8 ELSE 4 END

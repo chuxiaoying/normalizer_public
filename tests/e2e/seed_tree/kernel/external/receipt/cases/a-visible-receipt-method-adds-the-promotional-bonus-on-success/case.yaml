@@ -1,0 +1,28 @@
+runner: source
+intent: "在成功回执上执行可见的业务方法时，应保留方法形参对分数的加成；获取回执失败仍传播原异常。"
+entry: src/ProfileService.java#Beans.ENTRY.score
+expected:
+  schema: normalizer.pers/1
+  types:
+    Profile:
+      fields:
+        score: number
+  entry:
+    function: src/ProfileService.java#Beans.ENTRY.score
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  R: "5 + $e_0.score"
+  S:
+    - call:
+        external: src/ProfileService.java#Beans.ENTRY.client.fetch
+        args:
+          - accountId
+        returns: Profile
+        result: $e_0
+  throws:
+    - type: ProfileUnavailable
+      when: completion.is_throw($e_0, ProfileUnavailable)

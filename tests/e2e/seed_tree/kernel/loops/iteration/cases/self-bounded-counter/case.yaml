@@ -1,0 +1,14 @@
+runner: source
+intent: "整数值严格小于自身的条件恒假。循环体不可达，累计值保留零。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SmallLoop.java#SmallLoop.total
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: "0"

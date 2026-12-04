@@ -1,0 +1,10 @@
+runner: source
+intent: "简单类名的解析须保留包身份，同名类各自的实现不能互换。"
+entry: src/example/billing/Add.java#example.billing.Add.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/example/billing/Add.java#example.billing.Add.run, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: units + 1

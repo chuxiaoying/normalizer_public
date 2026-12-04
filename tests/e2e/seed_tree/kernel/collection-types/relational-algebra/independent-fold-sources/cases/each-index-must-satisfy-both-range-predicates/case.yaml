@@ -1,0 +1,12 @@
+runner: source
+intent: "两个行谓词都约束同一个索引才可参加和值；区间上界仍是原边界，不能把 floor 与 ceiling 的过滤拆成不同选择。"
+entry: src/RangeFold.java#RangeFold.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/RangeFold.java#RangeFold.total, returns: number}
+  P:
+    parameters:
+      hi: {position: 0, type: number}
+      floor: {position: 1, type: number}
+      ceiling: {position: 2, type: number}
+  R: COALESCE(SUM(SELECT i FROM range(1, hi) AS i WHERE ceiling > i AND floor < i), 0)

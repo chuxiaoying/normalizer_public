@@ -1,7 +1,0 @@
-intent: "接口只是类型约束而不是可实例化的实现；即使局部变量后来不使用，也不得接受直接 new 接口的非法声明。"
-entry: src/Billing.java#Billing.chargeClosed
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/Billing.java
-  fragments:
-    - "[NORM-SOURCE-TYPE]"

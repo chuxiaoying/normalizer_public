@@ -1,3 +1,0 @@
-intent: "入口必须精确定位真实的导出对象与方法；类似的名称或别的成员不能替代未绑定目标。"
-entry: "src/main.ts#unknownController.read"
-reject: {"fragments": ["[NORM-TS-MODULE]", "entry receiver is not an exported const object"]}

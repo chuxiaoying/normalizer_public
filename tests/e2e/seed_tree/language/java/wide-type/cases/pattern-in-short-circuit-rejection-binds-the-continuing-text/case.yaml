@@ -1,0 +1,15 @@
+runner: source
+intent: "短路拒绝条件同时排除未匹配文本和未获保留的路径；继续执行时可安全返回通过匹配的文本。"
+entry: src/Entry.java#Entry.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.read, returns: text}
+  P:
+    parameters:
+      ready: {position: 0, type: bool}
+      keep: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN keep AND ready THEN "available"
+      ELSE ""
+    END

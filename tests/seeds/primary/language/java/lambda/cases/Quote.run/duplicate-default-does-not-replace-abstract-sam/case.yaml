@@ -1,4 +1,0 @@
-intent: "同签名的默认方法不能覆盖同一接口中的抽象声明来凑出单抽象方法；冲突声明须在闭包绑定前拒绝。"
-entry: src/Quote.java#Quote.run
-reject:
-  fragments: ["[SOURCE-LINK-FAILED]", "source-declared scalar SAM"]

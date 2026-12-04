@@ -1,0 +1,17 @@
+runner: source
+intent: "局部映射自赋值保持同一绑定。后续查键仍区分键不存在与键存在但值为 null。"
+entry: src/Caption.java#Caption.select
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Caption.java#Caption.select
+    returns: text?
+  P:
+    parameters:
+      cleared:
+        position: 0
+        type: bool
+      fallback:
+        position: 1
+        type: text
+  R: CASE WHEN cleared THEN null ELSE fallback END

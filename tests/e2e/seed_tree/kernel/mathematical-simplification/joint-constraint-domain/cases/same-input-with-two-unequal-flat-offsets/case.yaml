@@ -1,0 +1,11 @@
+runner: source
+intent: "同一输入的两个不同常量偏移永不相等，约束可在不确定输入值时证明恒假。本例选定的四档仿射证明额度均应完成分析并交付同一完整结果。"
+entry: src/System.java#System.consistent
+profile: math-affine-budget
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/System.java#System.consistent, returns: bool}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: 'false'

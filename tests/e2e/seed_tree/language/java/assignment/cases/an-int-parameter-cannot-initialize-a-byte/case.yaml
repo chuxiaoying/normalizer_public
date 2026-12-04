@@ -1,0 +1,8 @@
+runner: source
+intent: "声明 byte 局部变量时，int 形参不能按范围内的整数字面量处理，应拒绝隐式窄化。"
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - initializer for value
+    - nonconstant int binding input cannot implicitly narrow to Java byte

@@ -1,0 +1,8 @@
+runner: source
+intent: "整型后缀已结束字面量，紧随其后的分隔符须触发带源码位置的后缀诊断。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/HelloWorld.java:3:"
+    - "invalid numeric literal suffix"

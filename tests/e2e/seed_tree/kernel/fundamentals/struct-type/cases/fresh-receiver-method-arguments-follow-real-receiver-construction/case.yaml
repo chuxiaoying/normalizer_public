@@ -1,0 +1,10 @@
+runner: source
+intent: "新建接收者必须先完成字段初始化，再取得普通方法的实参并进入方法；方法同时观察构造字段和本次附加值。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 2'

@@ -1,7 +1,0 @@
-intent: "两个单类型导入把同一简单名指向不同类型时，即使入口没有引用该名称，源码链接也应报告导入冲突。"
-entry: src/Catalog.java#Catalog.price
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[SOURCE-LINK-FAILED]"
-    - "src/Catalog.java: conflicting source type import for Price"

@@ -1,0 +1,32 @@
+runner: source
+intent: "从反向非严格比较写出的最小值保持原真实划分；应与其他等价方向统一，不能误识别为最大值。"
+entry: src/CanonicalQuota.java#CanonicalQuota.smaller
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalQuota.java#CanonicalQuota.smaller
+    returns: number
+  P:
+    parameters:
+      quota:
+        position: 0
+        type: number
+      total:
+        position: 1
+        type: number
+  R: |-
+    CASE
+      WHEN quota > total THEN total
+      ELSE quota
+    END
+source: |
+  ```java
+  class CanonicalQuota {
+      static int smaller(int quota, int total) {
+          if (total <= quota) return total;
+          return quota;
+      }
+  }
+  ```
+preprocessing: |
+  原样交付。

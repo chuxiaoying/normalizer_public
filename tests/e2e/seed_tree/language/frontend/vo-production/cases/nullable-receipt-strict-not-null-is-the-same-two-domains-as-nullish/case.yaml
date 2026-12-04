@@ -1,0 +1,30 @@
+runner: frontend-vo-production
+intent: "在只含文本和 null 的声明域内，严格非空判断和空值合并可定为同一选择；非空臂保留回执的实际字段，不把空串当成缺值。"
+entry: src/Amounts.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  types:
+    Line:
+      fields: {memo: 'text?'}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {caption: 'text?'}
+  S:
+    - call:
+        external: src/Amounts.ts#reader.read
+        args: []
+        returns: Line
+        result: $e_0
+    - write:
+        target: state.caption
+        value: |-
+          CASE
+            WHEN null == $e_0.memo THEN "fallback"
+            ELSE $e_0.memo
+          END
+  R: void

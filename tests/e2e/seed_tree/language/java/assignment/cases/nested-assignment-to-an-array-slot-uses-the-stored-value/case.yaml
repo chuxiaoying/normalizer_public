@@ -1,0 +1,4 @@
+runner: source
+intent: "赋值表达式嵌在算式中时，应先写选择的槽再返回写入值；后一项读回同一槽必须见到更新。"
+entry: "src/AssignmentConversion.java#AssignmentConversion.read"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/AssignmentConversion.java#AssignmentConversion.read", "returns": "number"}, "P": {"parameters": {"value": {"position": 0, "type": "number"}}}, "R": "value + value"}

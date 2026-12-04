@@ -1,0 +1,11 @@
+runner: module
+intent: "空值回退仅在左侧正常产生空值时启动；左侧抛出的异常必须传播。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P: {parameters: {}}
+  throws:
+    - type: TypeError
+      payload: '"read failed"'
+      when: "true"

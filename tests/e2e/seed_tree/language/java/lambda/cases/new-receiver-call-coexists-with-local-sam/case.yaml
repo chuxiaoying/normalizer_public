@@ -1,0 +1,10 @@
+runner: source
+intent: "SAM 调用的实参可以来自刚分配的本地对象方法；必须先按源码完成对象取得及方法调用，再将其结果传给闭包。"
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: units + 2

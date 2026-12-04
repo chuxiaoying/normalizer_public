@@ -1,3 +1,0 @@
-intent: "同一导出列表含多个函数时，入口定位只选择指定声明；不能把最先列出的其他值作为响应。"
-entry: "src/value.ts#read"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#read", "returns": "number"}, "P": {"parameters": {}}, "R": "37"}

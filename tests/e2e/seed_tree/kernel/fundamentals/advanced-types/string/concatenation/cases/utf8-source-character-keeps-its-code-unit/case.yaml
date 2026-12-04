@@ -1,0 +1,11 @@
+runner: source
+intent: "UTF-8 读取的汉字在此 Java char 中恰占一个码元；字符运算按码元数值，而非 UTF-8 字节。"
+entry: src/CanonicalLabel.java#CanonicalLabel.charCode
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalLabel.java#CanonicalLabel.charCode
+    returns: number
+  P:
+    parameters: {}
+  R: "20023"

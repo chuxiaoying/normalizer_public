@@ -1,0 +1,16 @@
+runner: source
+intent: "无默认标签的 switch 语句允许无匹配时直接继续，局部状态须保留进入分派前的值。"
+entry: src/SwitchMode.java#SwitchMode.classify
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+      configured: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN priority THEN 14
+      WHEN configured THEN 7
+      ELSE 4
+    END

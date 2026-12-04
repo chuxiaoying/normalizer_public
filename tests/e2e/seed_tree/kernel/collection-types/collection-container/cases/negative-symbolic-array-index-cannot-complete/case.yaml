@@ -1,0 +1,14 @@
+runner: source
+intent: "已知为负的符号下标不可能正常读取数组；正常长度结果仅在另一分支，负下标路径保留失败完成。"
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      index: {position: 1, type: number}
+  R: LENGTH(values)
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: index < 0

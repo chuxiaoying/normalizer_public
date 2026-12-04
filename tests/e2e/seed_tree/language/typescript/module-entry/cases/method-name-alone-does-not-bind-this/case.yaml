@@ -1,0 +1,7 @@
+runner: module
+intent: "只指定方法名无法确定接收对象；入口定位须拒绝将对象成员当作独立的导出函数。"
+entry: src/main.ts#read
+reject:
+  fragments:
+  - "[NORM-TS-MODULE]"
+  - "expected one defined exported function: read"

@@ -1,0 +1,23 @@
+runner: source
+intent: "读取循环状态根自身的直接字段只需取得根及对应分量；不能无故读取 next 或从装配身份猜测业务值。"
+entry: src/CycleState.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  types:
+    Node:
+      fields:
+        next: Node
+        value: number
+  entry:
+    function: src/CycleState.java#Beans.ENTRY.read
+    returns: number
+  P:
+    parameters: {}
+  E:
+    root:
+      kind: state
+      source: src/CycleState.java#Beans.ENTRY.root
+      fields:
+        next: Node
+        value: number
+  R: root.value

@@ -1,0 +1,8 @@
+runner: module
+intent: "入口直接解构匿名记录，源码只声明了成员绑定，缺少可原样发布的完整记录形参名。交付前需给该实参明确的入口身份。"
+entry: src/main.ts#controller.read
+reject:
+  fragments:
+    - "[NORM-TS-MODULE]"
+    - src/main.ts
+    - parameter

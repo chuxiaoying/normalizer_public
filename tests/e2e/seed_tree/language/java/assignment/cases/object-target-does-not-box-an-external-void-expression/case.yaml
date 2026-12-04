@@ -1,0 +1,8 @@
+runner: source
+intent: "根类型 Object 可接收装箱值，但外部 void 调用没有可装箱的值，出现在条件真臂时应触发类型诊断。"
+entry: src/Shape.java#Shape.read
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - location=Shape.unused
+    - a conditional arm cannot return void

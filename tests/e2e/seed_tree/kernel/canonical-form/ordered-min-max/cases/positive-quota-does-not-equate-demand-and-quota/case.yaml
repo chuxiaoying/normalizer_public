@@ -1,0 +1,17 @@
+runner: source
+intent: "配额为正只约束其自身，不能与独立需求量视为同一；保留内层大小比较及外层未通过回退。"
+entry: src/CanonicalQuota.java#CanonicalQuota.smaller
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}
+  P:
+    parameters:
+      quota: {position: 0, type: number}
+      demand: {position: 1, type: number}
+      fallback: {position: 2, type: number}
+  R: |-
+    CASE
+      WHEN demand > quota AND quota > 0 THEN quota
+      WHEN quota > 0 THEN demand
+      ELSE fallback
+    END

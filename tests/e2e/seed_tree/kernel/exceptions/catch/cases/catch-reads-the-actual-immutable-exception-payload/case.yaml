@@ -1,0 +1,10 @@
+runner: source
+intent: "匹配的处理器应取得实际抛出的异常对象，其不可变载荷参与处理器返回值的计算。"
+entry: src/Guarded.java#Guarded.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guarded.java#Guarded.read, returns: number}
+  P:
+    parameters:
+      partial: {position: 0, type: bool}
+  R: CASE WHEN partial THEN 14 ELSE 3 END

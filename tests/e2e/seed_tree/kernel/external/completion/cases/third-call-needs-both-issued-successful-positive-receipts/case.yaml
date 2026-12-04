@@ -1,0 +1,75 @@
+runner: source
+intent: "第三次发布要求报价与预留都已执行、正常完成且为正；任一前置步骤失败或未达门槛，都不能产生发布效果。"
+entry: src/RiskService.java#Beans.ENTRY.riskScore
+expected:
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+      enabled:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN CASE
+        WHEN CASE WHEN enabled THEN CASE
+          WHEN completion.is_return($e_0) THEN NOT ($e_0 <= 0)
+          ELSE true
+        END ELSE false END THEN CASE
+          WHEN completion.is_return($e_0) THEN CASE
+            WHEN completion.is_return($e_1) THEN $e_1 <= 0
+            ELSE false
+          END
+          ELSE false
+        END
+        ELSE true
+      END THEN 0
+      WHEN CASE
+        WHEN completion.is_return($e_0) THEN completion.is_return($e_1)
+        ELSE false
+      END THEN $e_2
+      WHEN CASE
+        WHEN completion.is_return($e_0) THEN completion.is_throw($e_1, Timeout) AND NOT ($e_0 <= 0)
+        ELSE true
+      END THEN -1
+    END
+  S:
+  - call:
+      args:
+      - accountId
+      external: src/RiskService.java#Beans.ENTRY.riskClient.quote
+      result: $e_0
+      returns: number
+      when: enabled
+  - call:
+      args:
+      - accountId
+      - $e_0
+      external: src/RiskService.java#Beans.ENTRY.riskClient.reserve
+      result: $e_1
+      returns: number
+      when: |-
+        CASE
+          WHEN NOT (enabled) THEN false
+          WHEN completion.is_return($e_0) THEN NOT ($e_0 <= 0)
+          ELSE false
+        END
+  - call:
+      args:
+      - $e_1
+      external: src/RiskService.java#Beans.ENTRY.riskClient.publish
+      result: $e_2
+      returns: number
+      when: |-
+        CASE
+          WHEN NOT (enabled) THEN false
+          WHEN completion.is_throw($e_0, Timeout) THEN false
+          WHEN $e_0 <= 0 THEN false
+          WHEN completion.is_return($e_1) THEN NOT ($e_1 <= 0)
+          ELSE false
+        END
+  entry:
+    function: src/RiskService.java#Beans.ENTRY.riskScore
+    returns: number
+  schema: normalizer.pers/1

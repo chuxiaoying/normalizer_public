@@ -1,8 +1,0 @@
-intent: "索引谓词只能引用已明确绑定的当前行槽；没有显式索引绑定的过滤不能猜测 offset 是区间元素。"
-entry: src/WindowSize.java#WindowSize.count
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/WindowSize.java
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "range predicates require an index binding"

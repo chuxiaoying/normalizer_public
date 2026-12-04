@@ -1,0 +1,25 @@
+runner: source
+intent: "布尔、长整数、文本三种构造值用于装配而非重置运行时；返回记录各分量须从声明的对应当前快照读取并保留业务值域。"
+entry: src/Counter.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  types:
+    Readout:
+      fields:
+        active: bool
+        remaining: number
+        label: text
+  entry:
+    function: src/Counter.java#Beans.ENTRY.read
+    returns: Readout
+  P: {parameters: {}}
+  E:
+    active: {kind: state, source: src/Counter.java#Beans.ENTRY.active, type: bool}
+    remaining: {kind: state, source: src/Counter.java#Beans.ENTRY.remaining, type: number}
+    label: {kind: state, source: src/Counter.java#Beans.ENTRY.label, type: text}
+  R: |-
+    {
+      active: active,
+      remaining: remaining,
+      label: label
+    }

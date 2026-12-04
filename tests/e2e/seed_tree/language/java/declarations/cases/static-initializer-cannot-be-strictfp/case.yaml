@@ -1,0 +1,8 @@
+runner: source
+intent: "strictfp 不适用于静态初始化块，解析器不能忽略该修饰符后按普通静态块接纳。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/TicketCode.java:3:"
+    - "[INITIALIZER-BLOCK-UNSUPPORTED] expected a standalone static initialization block"

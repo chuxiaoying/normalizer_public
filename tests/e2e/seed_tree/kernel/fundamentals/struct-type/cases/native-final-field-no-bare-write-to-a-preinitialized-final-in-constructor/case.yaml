@@ -1,0 +1,7 @@
+runner: source
+intent: "未被形参遮蔽的裸字段名仍解析到 this 上已经初始化的 final；构造器不能靠省略 this 改写它。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - final field amount

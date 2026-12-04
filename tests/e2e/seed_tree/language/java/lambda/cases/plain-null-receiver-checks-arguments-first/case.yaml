@@ -1,0 +1,10 @@
+runner: source
+intent: "普通实例调用先求值实参再检查接收者；当接收者为 null 时，实参除零的路径先失败，实参正常的路径才抛空指针异常。"
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P: {parameters: {active: {position: 0, type: bool}}}
+  throws:
+    - {type: java.lang.ArithmeticException, when: active}
+    - {type: java.lang.NullPointerException, when: NOT (active)}

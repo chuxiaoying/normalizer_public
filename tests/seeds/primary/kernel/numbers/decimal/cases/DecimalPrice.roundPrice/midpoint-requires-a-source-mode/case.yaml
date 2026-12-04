@@ -1,7 +1,0 @@
-intent: "精确小数的中点处理属于业务合同；调用未给中点规则时应拒绝，不能从输入类型或位数推测。"
-entry: src/DecimalPrice.java#DecimalPrice.roundPrice
-reject:
-  fragments:
-    - "[NORM-SOURCE-TYPE]"
-    - kind=PREPROCESS_REQUIRED
-    - N.round

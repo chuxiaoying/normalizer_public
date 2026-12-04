@@ -1,0 +1,9 @@
+runner: source
+intent: "负数端点组成的非空半开区间会实际产生负下标，无法证明逐项访问安全，应拒绝该索引投影。"
+entry: src/Batch.java#Batch.firstId
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Batch.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "index projection cannot prove its subscript stays within the sequence"

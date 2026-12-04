@@ -1,8 +1,0 @@
-intent: "即使尾部唯一键能消解并列，前面的每个排序键仍须有其域的顺序合同；当前有序查询不能接受布尔并列键。"
-entry: src/DueDateService.java#DueDateService.firstDueDate
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/DueDateService.java
-  fragments:
-    - "[NORM-PROJECT]"
-    - "ordered query requires numeric sort keys"

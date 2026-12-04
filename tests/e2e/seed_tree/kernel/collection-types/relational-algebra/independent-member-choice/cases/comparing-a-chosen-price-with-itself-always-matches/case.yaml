@@ -1,0 +1,10 @@
+runner: source
+intent: "一次任选的结果已经绑定后，与自身比较恒等；不能把引用同一个结果误解成另一次选择。"
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: bool}
+  P:
+    parameters:
+      price: {position: 0, type: number}
+  R: 'true'

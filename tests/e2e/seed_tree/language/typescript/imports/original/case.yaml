@@ -1,0 +1,21 @@
+runner: module
+intent: "相对导入的具名函数可通过工程内 TypeScript 实现解析，入口结果应体现实际函数体对实参的加一变换。"
+entry: src/main.ts#run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 1'
+source: |
+  ```ts
+  import { plusOne } from "./helper.js";
+  export function run(value: number): number { return plusOne(value); }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/main.ts#run`。
+
+  [helper.ts](project/src/helper.ts)
+
+  [main.ts](project/src/main.ts)

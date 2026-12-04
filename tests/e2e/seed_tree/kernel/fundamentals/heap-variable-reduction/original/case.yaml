@@ -1,0 +1,35 @@
+runner: source
+intent: "入口状态即使装配时包含自环，也应沿实际请求的有限字段路径观察快照；不能展开整个循环对象或把字段值化成启动值。"
+entry: src/CycleState.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  types:
+    Node:
+      fields:
+        next: Node
+        value: number
+  entry:
+    function: src/CycleState.java#Beans.ENTRY.read
+    returns: number
+  P:
+    parameters: {}
+  E:
+    root:
+      kind: state
+      source: src/CycleState.java#Beans.ENTRY.root
+      fields:
+        next: Node
+        value: number
+  R: root.next.value
+source: |
+  ```java
+  class Node { Node next; int value; }
+  class CycleState {
+      Node root;
+      int read() { return root.next.value; }
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/CycleState.java#Beans.ENTRY.read`。
+
+  [CycleState.java](project/src/CycleState.java)

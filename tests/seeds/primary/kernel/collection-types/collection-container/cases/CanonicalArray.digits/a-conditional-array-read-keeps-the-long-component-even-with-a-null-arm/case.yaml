@@ -1,6 +1,0 @@
-intent: "条件分支可以提供 null；正常取到的元素仍是 long，返回 int 时需要显式窄化。"
-entry: src/CanonicalArray.java#CanonicalArray.digits
-reject:
-  fragments:
-    - "[NORM-SOURCE-TYPE]"
-    - "return cannot implicitly narrow a long expression"

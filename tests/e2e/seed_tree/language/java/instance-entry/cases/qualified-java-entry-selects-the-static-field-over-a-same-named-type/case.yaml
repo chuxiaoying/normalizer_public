@@ -1,0 +1,10 @@
+runner: source
+intent: "入口定位中的静态接收者字段即使与嵌套类型同名，也须选中字段持有的实际实例及其方法。"
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: value + 1

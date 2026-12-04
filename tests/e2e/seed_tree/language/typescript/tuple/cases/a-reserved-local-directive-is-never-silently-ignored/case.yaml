@@ -1,0 +1,7 @@
+runner: module
+intent: "辅助函数中的保留 IR 指令必须受场景输入检查约束，不能当作普通注释跳过后生成回执结果。"
+entry: src/receipt.ts#traceCount
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - "@normalizer-ir"

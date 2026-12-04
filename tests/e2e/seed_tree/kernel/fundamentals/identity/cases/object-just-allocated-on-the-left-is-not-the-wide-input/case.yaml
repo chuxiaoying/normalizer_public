@@ -1,0 +1,10 @@
+runner: source
+intent: "本地刚分配对象不可能是前已取得的 Object 入参；左值的新鲜性可决定不等，不需猜测宽输入的真实类型。"
+entry: src/Identity.java#Identity.sameIdentity
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}
+  P:
+    parameters:
+      a: {position: 0, type: unknown}
+  R: 'true'

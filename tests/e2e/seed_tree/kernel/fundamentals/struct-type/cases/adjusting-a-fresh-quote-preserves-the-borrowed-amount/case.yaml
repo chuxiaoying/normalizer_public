@@ -1,0 +1,13 @@
+runner: source
+intent: "新对象写入由借入对象字段和调整量共同计算，但不改变借入对象身份或字段；相减可消去两次对同一原字段的依赖。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      quoted: {position: 0, type: Quote}
+      adjustment: {position: 1, type: number}
+  types:
+    Quote: {fields: {amount: number}}
+  R: adjustment

@@ -1,0 +1,8 @@
+runner: source
+intent: "两个 Unicode 转义共同构成 CRLF 时，后续非法词元的诊断列号应越过两个原始转义序列，指向原文件中的词元。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/TicketCode.java:3:14"
+    - "expected class"

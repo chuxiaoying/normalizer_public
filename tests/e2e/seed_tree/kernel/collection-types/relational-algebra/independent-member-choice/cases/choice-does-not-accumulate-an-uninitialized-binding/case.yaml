@@ -1,0 +1,7 @@
+runner: source
+intent: "任选扩展只用简单等号引入未绑定值；复合累加不能先读取尚未初始化的旧值。"
+entry: src/CanonicalPick.java#CanonicalPick.total
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - member choice must initialize its binding with =

@@ -1,0 +1,10 @@
+runner: source
+intent: "负常量端点不能被系数整除时，不等判断对整个整数域成立。"
+entry: src/System.java#System.consistent
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/System.java#System.consistent, returns: bool}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: 'true'

@@ -1,9 +1,0 @@
-intent: "带标签的联合记录应先检查就绪标志，只有就绪路径才把值字段当作布尔值读取，失败路径直接得零。"
-entry: src/receipt.ts#traceCount
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/receipt.ts#traceCount, returns: number}
-  P:
-    parameters:
-      failed: {position: 0, type: bool}
-  R: CASE WHEN failed THEN 0 ELSE 1 END

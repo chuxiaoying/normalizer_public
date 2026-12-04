@@ -1,8 +1,0 @@
-intent: "SQL 的 NULL 谓词只适用于标量列；把已取得的整批记录投影成一个字段不使其成为可作该谓词的标量，应拒绝。"
-entry: src/Shipments.ts#onLoad
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "location=kernel-input/1"
-    - "SQL NULL predicate requires a scalar table column: m.cargo"

@@ -1,0 +1,7 @@
+runner: module
+intent: "源码中的类型抑制指令不能削弱入口的严格预检；即使函数体是普通加法，仍应按模块准入规则拒绝。"
+entry: src/total.ts#total
+reject:
+  fragments:
+    - "[NORM-TS-CHECK-DIRECTIVE]"
+    - cannot disable or suppress the strict preflight

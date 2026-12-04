@@ -1,9 +1,0 @@
-intent: "局部舍入指令也必须给出明确中点模式；缺少模式属于交付错误，不偷偷沿用宿主默认设置。"
-entry: src/DecimalRound.java#DecimalRound.run
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/DecimalRound.java:6:9"
-    - "decimal rounding requires an explicit midpoint mode"
-    - "entry=src/DecimalRound.java#DecimalRound.run"
-    - "result=not-produced"

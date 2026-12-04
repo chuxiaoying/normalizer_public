@@ -1,0 +1,8 @@
+runner: source
+intent: "实例绑定到本地具体类，实际调用其未提供实现的 native 方法时才报告源码缺口。"
+entry: src/NativeImpl.java#Main.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - "Panic: not-support"
+    - get

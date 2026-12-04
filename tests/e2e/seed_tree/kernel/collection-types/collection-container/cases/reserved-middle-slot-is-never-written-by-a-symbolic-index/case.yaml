@@ -1,0 +1,15 @@
+runner: source
+intent: "只在下标有效且不指向保留槽时执行局部写入；随后观察首槽，应仅在下标为零时读到新值，其他输入保持首槽原值且不出现未捕获越界。"
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P:
+    parameters:
+      index: {position: 0, type: number}
+      next: {position: 1, type: number}
+  R: |-
+    CASE
+      WHEN index == 0 THEN next
+      ELSE 4
+    END

@@ -1,0 +1,10 @@
+runner: source
+intent: "finally 中的 return 可替代异常完成，并在正常和抛出路径上按各自的局部值计算结果。"
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
+  P:
+    parameters:
+      fail: {position: 0, type: bool}
+  R: 'CASE WHEN fail THEN 5 ELSE 7 END'

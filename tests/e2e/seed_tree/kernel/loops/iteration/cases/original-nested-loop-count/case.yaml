@@ -1,0 +1,21 @@
+runner: source
+intent: "对两层有界半开循环按当前两个尺寸计算完整矩形行列数；不同尺寸路径不得共享错误的预计算总数。"
+entry: src/NestedLoop.java#NestedLoop.count
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NestedLoop.java#NestedLoop.count
+    returns: number
+  P:
+    parameters:
+      rows:
+        position: 0
+        type: number
+      columns:
+        position: 1
+        type: number
+  R: |-
+    CASE
+      WHEN columns > 0 AND rows > 0 THEN columns * rows
+      ELSE 0
+    END

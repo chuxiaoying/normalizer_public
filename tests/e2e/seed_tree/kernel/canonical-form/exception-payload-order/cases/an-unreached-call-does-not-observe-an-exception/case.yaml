@@ -1,0 +1,14 @@
+runner: source
+intent: "端口声明带失败类型并不表示调用发生；不可达的调用没有回执，所以也不观察该异常类别。"
+entry: src/RemotePayload.java#RemotePayload.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/RemotePayload.java#RemotePayload.INSTANCE.read
+    returns: number
+  P:
+    parameters:
+      input:
+        position: 0
+        type: number
+  R: input

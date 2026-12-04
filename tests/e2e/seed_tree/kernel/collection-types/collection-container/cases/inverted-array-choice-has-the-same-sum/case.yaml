@@ -1,0 +1,10 @@
+runner: source
+intent: "翻转数组选择守卫并同步换臂不改变实际取得的数组；其有界遍历与初值求和应得同一规范形。"
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P:
+    parameters:
+      first: {position: 0, type: bool}
+  R: CASE WHEN first THEN 5 ELSE 11 END

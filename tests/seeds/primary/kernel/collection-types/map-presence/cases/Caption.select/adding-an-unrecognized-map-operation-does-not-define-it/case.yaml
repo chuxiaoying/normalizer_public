@@ -1,6 +1,0 @@
-intent: "累加绑定只接受已定义的操作，value 命名空间中的未知操作不能因使用 += 而获得语义。"
-entry: src/Caption.java#Caption.select
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - unknown accumulating local operation

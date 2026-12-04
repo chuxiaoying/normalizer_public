@@ -1,7 +1,0 @@
-intent: "去重合并的两路投影须共享一个标量类型；同名字段若一侧是数值、一侧是文本，不能临时强转再合并。"
-entry: src/BillReport.java#BillReport.countAccounts
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - "projected union branches must have the same scalar type"

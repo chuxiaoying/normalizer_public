@@ -1,0 +1,8 @@
+runner: source
+intent: "标准舍入的位数是整数参数；数字形状的字符串不应被自动解析为位数。"
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=DecimalPrice.roundPrice"
+    - "an integer scale and an explicit N midpoint mode"

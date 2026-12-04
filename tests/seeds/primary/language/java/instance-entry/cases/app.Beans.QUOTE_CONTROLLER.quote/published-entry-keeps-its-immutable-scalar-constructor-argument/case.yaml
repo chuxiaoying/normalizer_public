@@ -1,9 +1,0 @@
-intent: "发布入口应保留构造时固定的标量配置；批量与普通报价均叠加同一配置，无需从入口参数重新取得。"
-entry: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote, returns: number}
-  P:
-    parameters:
-      bulk: {position: 0, type: bool}
-  R: CASE WHEN bulk THEN 12 ELSE 9 END

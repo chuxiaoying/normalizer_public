@@ -1,0 +1,39 @@
+runner: source
+intent: "读取旧状态、更新再读的三个时点属于同一状态根；差值可消去共同快照，不能把这次更新也作为代数冗余省掉。"
+entry: src/Ledger.java#Beans.ENTRY.delta
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Ledger.java#Beans.ENTRY.delta
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  E:
+    balance:
+      kind: state
+      source: src/Ledger.java#Beans.ENTRY.balance
+      type: number
+  S:
+    - write:
+        target: balance
+        value: balance + amount
+  R: amount
+source: |
+  ```java
+  class Ledger {
+      int balance;
+
+      int delta(int amount) {
+          int before = balance;
+          balance = balance + amount;
+          return balance - before;
+      }
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/Ledger.java#Beans.ENTRY.delta`。
+
+  [Ledger.java](project/src/Ledger.java)

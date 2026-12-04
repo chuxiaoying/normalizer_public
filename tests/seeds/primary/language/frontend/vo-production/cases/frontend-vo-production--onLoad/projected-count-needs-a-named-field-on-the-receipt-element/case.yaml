@@ -1,8 +1,0 @@
-intent: "带字段投影的计数要求向量元素提供该可解析字段；布尔标量向量不能冒充含 enabled 字段的记录，拒绝时保留源码归因。"
-entry: src/Queue.ts#onLoad
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/Queue.ts
-  fragments:
-    - "[NORM-PROJECT]"
-    - "row vector element requires named fields"

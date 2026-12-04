@@ -1,0 +1,22 @@
+runner: source
+intent: "可空对象先按存在性分域，非空对象的相邻整数界穷尽字段取值，原末尾分支不可达。"
+entry: src/Partition.java#Beans.ENTRY.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/Partition.java#Beans.ENTRY.run", returns: number}
+  P:
+    parameters:
+      flag: {position: 0, type: bool}
+  E:
+    pair:
+      kind: state
+      source: src/Partition.java#Beans.ENTRY.pair
+      fields: {inner: "Box?", other: "Box?"}
+  types:
+    Box: {fields: {value: number}}
+  R: |-
+    CASE
+      WHEN pair.inner == null THEN 3
+      WHEN 4 > pair.inner.value THEN 1
+      ELSE 2
+    END

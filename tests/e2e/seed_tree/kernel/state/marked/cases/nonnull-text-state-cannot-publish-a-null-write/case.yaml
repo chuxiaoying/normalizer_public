@@ -1,0 +1,7 @@
+runner: source
+intent: "未声明可空的文本状态不允许发布 null 写入；即使入口可以从先前值返回正常结果，也不能抹去非法写操作来获得 PERS。"
+entry: src/Account.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - entry state assignment type mismatch

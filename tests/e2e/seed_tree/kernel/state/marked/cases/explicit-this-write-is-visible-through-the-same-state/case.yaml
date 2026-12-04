@@ -1,0 +1,20 @@
+runner: source
+intent: "显式 this 读旧状态并写回增量后，再从同一字段返回要观察最新值；不能回到 E 的写前快照。"
+entry: src/Counter.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Counter.java#Beans.ENTRY.read
+    returns: number
+  P:
+    parameters: {}
+  E:
+    value:
+      kind: state
+      source: src/Counter.java#Beans.ENTRY.value
+      type: number
+  R: value + 1
+  S:
+    - write:
+        target: value
+        value: value + 1

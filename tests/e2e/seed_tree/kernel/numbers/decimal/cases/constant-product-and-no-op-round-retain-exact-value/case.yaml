@@ -1,0 +1,14 @@
+runner: source
+intent: "两个精确小数先按实际数值相乘；显式位数足够表示结果时，舍入不应引入二进制误差或修改业务值。"
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DecimalPrice.java#DecimalPrice.roundPrice
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: "3.125"

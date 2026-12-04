@@ -1,0 +1,25 @@
+runner: source
+intent: "替换第二项后通过别名求和须扣除原第二项再计入新值，长度不足二时写入越界并终止。"
+entry: src/AliasCollection.java#AliasCollection.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/AliasCollection.java#AliasCollection.total
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      next:
+        position: 1
+        type: number
+  S:
+    - write:
+        target: values[1]
+        value: next
+        when: 1 < LENGTH(values)
+  R: next + (COALESCE(SUM(SELECT value FROM values), 0) - values[1])
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: 2 > LENGTH(values)

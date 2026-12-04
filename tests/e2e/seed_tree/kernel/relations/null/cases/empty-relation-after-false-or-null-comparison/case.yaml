@@ -1,0 +1,11 @@
+runner: source
+intent: "局部关系查询在准入时校验完整筛选式。即使前项恒假，括号内对可空列的析取仍超出行谓词语法，应在执行前拒绝。"
+entry: src/NullMemoService.java#NullMemoService.missingMemoCount
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/NullMemoService.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/NullMemoService.java:7:9"
+    - "OR is not supported in local relation predicates; SQL UNKNOWN must be preserved"
+    - "result=not-produced"

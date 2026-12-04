@@ -1,6 +1,0 @@
-intent: "外层局部绑定覆盖其子块时，子块不能再次声明同名局部，即使该块只在某条路径执行。"
-entry: src/LexicalScope.java#LexicalScope.INSTANCE.read
-reject:
-  fragments:
-    - "[NORM-SOURCE-NAME]"
-    - duplicate local declaration tally

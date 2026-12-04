@@ -1,0 +1,13 @@
+runner: source
+intent: "按分配律消去的恒等行不限制输入，独立的精确配额仍决定结果。本例选定的四档仿射证明额度均应完成分析并交付同一完整结果。"
+entry: src/System.java#System.consistent
+profile: math-affine-budget
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/System.java#System.consistent, returns: bool}
+  P:
+    parameters:
+      allocated: {position: 0, type: number}
+      requested: {position: 1, type: number}
+      units: {position: 2, type: number}
+  R: units == 4

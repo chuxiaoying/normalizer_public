@@ -1,0 +1,9 @@
+runner: source
+intent: "按源顺序执行的完整记录投影不接纳预先过滤空成员的改写，否则会抹去逐行解引用本可触发的异常。"
+entry: src/Batch.java#Batch.firstId
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Batch.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "eager record projection requires an unfiltered source-order path"

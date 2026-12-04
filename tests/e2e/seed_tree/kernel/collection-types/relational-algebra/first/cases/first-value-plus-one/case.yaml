@@ -1,0 +1,14 @@
+runner: source
+intent: "改变首项操作的默认常量只影响空数组路径，非空时原首项的数值不变。"
+entry: src/FirstValue.java#FirstValue.firstOrZero
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/FirstValue.java#FirstValue.firstOrZero
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  R: CASE WHEN 0 == LENGTH(values) THEN 1 ELSE FIRST(value FROM values) END

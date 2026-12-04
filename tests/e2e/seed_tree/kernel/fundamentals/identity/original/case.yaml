@@ -1,0 +1,41 @@
+runner: source
+intent: "两个借入引用允许指向同一对象；结果须保留身份条件，不能使用字段相等去判断引用是否同一。"
+entry: src/Identity.java#Identity.sameIdentity
+expected:
+  schema: normalizer.pers/1
+  types:
+    Box:
+      fields:
+        value: number
+  entry:
+    function: src/Identity.java#Identity.sameIdentity
+    returns: bool
+  P:
+    parameters:
+      left:
+        position: 0
+        type: Box
+      right:
+        position: 1
+        type: Box
+  R: left == right
+source: |
+  ```java
+  class Box {
+      int value;
+  }
+
+  class Identity {
+      static boolean sameValue(Box left, Box right) {
+          return left.value == right.value;
+      }
+
+      static boolean sameIdentity(Box left, Box right) {
+          return left == right;
+      }
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/Identity.java#Identity.sameIdentity`。
+
+  [Identity.java](project/src/Identity.java)

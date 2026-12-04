@@ -1,6 +1,0 @@
-intent: 入口记录的业务字段必须具有单一可核实的名义布局；不合约声明不能因未读取其值而伪造成已取得的 P。
-entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - expected declared business scalar or non-null readonly Vector for data

@@ -1,0 +1,26 @@
+runner: source
+intent: "捕获外部暂时性异常后，可依附加条件新抛同类型异常或改为正常返回备用值；未被捕获的终止性异常继续传播。观察条件取自同一次外部调用的回执与源码守卫。"
+entry: src/QuoteRetry.java#QuoteRetry.INSTANCE.quote
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/QuoteRetry.java#QuoteRetry.INSTANCE.quote, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+      fallback: {position: 1, type: number}
+  S:
+    - call:
+        external: src/QuoteRetry.java#QuoteRetry.INSTANCE.port.quote
+        args: [accountId]
+        returns: number
+        result: $e_0
+  R: |-
+    CASE
+      WHEN completion.is_return($e_0) THEN $e_0
+      ELSE fallback
+    END
+  throws:
+    - type: TerminalQuote
+      when: completion.is_throw($e_0, TerminalQuote)
+    - type: TransientQuote
+      when: completion.is_throw($e_0, TransientQuote) AND accountId > - (fallback)

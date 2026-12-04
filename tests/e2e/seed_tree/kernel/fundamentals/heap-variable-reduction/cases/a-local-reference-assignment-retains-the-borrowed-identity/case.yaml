@@ -1,0 +1,12 @@
+runner: source
+intent: "把输入引用存到新建本地包装对象的字段不会复制它；经包装读取的字段仍属于原入口参数身份。"
+entry: src/LocalCycle.java#LocalCycle.readSelf
+expected:
+  schema: normalizer.pers/1
+  types:
+    Offset: {fields: {value: number}}
+  entry: {function: src/LocalCycle.java#LocalCycle.readSelf, returns: number}
+  P:
+    parameters:
+      input: {position: 0, type: Offset}
+  R: 'input.value'

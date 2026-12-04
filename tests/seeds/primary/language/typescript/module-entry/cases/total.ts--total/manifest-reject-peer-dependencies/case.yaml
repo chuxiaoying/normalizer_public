@@ -1,7 +1,0 @@
-intent: "同伴依赖由使用方提供，也属于模块声明的外部依赖；非空声明应在清单阶段指出对应字段。"
-entry: src/total.ts#total
-reject:
-  fragments:
-    - "[NORM-INPUT-MANIFEST]"
-    - "package.json"
-    - "peerDependencies"

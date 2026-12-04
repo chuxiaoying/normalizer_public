@@ -1,0 +1,11 @@
+runner: source
+intent: "当比较和递减通过别名访问同一已取得对象字段时，反写的下降闭界包含零；应按 2、1、0 三轮累计，而不是把更新当成另一个对象。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SmallLoop.java#SmallLoop.total
+    returns: number
+  P:
+    parameters: {}
+  R: "3"

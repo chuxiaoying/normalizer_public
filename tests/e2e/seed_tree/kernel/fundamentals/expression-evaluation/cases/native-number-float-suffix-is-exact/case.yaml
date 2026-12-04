@@ -1,0 +1,17 @@
+runner: source
+intent: "合法大写 F 后缀建立 float 源码类型；在无可观察舍入的返回拓宽中保持精确整数值。"
+entry: src/Balance.java#Balance.addFee
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Balance.java#Balance.addFee
+    returns: number
+  P:
+    parameters:
+      balance:
+        position: 0
+        type: number
+      fee:
+        position: 1
+        type: number
+  R: "1"

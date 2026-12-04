@@ -1,0 +1,17 @@
+runner: source
+intent: "无状态实例方法增加费用参数时，该费用作为独立入口输入参与加法归一化，接收者本身无需引入状态读取。"
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+      fee:
+        position: 1
+        type: number
+  R: fee + value + 1

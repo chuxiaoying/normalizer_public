@@ -1,0 +1,14 @@
+runner: source
+intent: "负下标引发的具体越界异常为运行时异常子类；匹配上层捕获后按其明示回退正常完成。"
+entry: src/CanonicalArray.java#CanonicalArray.guarded
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalArray.java#CanonicalArray.guarded
+    returns: number
+  P:
+    parameters:
+      fail:
+        position: 0
+        type: bool
+  R: "42"

@@ -1,0 +1,7 @@
+runner: frontend-vo-production
+intent: "事件形参缺少可推断的类型，形成隐式 any。即使方法体为空，入口也须通过强类型准入。"
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+    - "[NORM-TS-ANY]"
+    - TS7006

@@ -1,0 +1,8 @@
+runner: source
+intent: "同一巨大指数下，非零有效数超出 Java double 的可表示范围，仍须给出原生数值准入拒绝。"
+entry: src/Balance.java#Balance.addFee
+reject:
+  fragments:
+    - "[NORM-NUMBER-LITERAL]"
+    - kind=PREPROCESS_REQUIRED
+    - would round to infinity or zero

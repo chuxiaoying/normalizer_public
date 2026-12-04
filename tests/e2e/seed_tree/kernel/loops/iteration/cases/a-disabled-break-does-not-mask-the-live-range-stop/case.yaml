@@ -1,0 +1,10 @@
+runner: source
+intent: "恒假的 break 不得遮蔽真实可达的下一个退出守卫；降序长整数循环只提交活跃守卫允许的前缀。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 16'

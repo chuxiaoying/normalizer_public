@@ -1,0 +1,8 @@
+runner: module
+intent: "非空运行依赖表使输入超出无外部依赖的模块合同；入口本身只做纯加法也不能绕过清单检查。"
+entry: src/total.ts#total
+reject:
+  fragments:
+    - "[NORM-INPUT-MANIFEST]"
+    - "package.json"
+    - "dependencies"

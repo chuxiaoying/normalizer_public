@@ -1,0 +1,8 @@
+runner: module
+intent: "项目内导入的数值别名须贯通入口签名和辅助函数，使参数与返回值保留数值类型及其加法关系。"
+entry: src/main.ts#run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  R: 'value + 1'

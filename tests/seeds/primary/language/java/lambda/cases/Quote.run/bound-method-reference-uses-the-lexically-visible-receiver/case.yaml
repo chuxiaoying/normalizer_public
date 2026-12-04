@@ -1,7 +1,0 @@
-intent: "绑定方法引用应使用创建点词法可见的接收者；已退出块中的同名变量不再参与绑定，但它先前写入外层标量的值仍然有效。"
-entry: src/Quote.java#Quote.run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Quote.java#Quote.run, returns: number}
-  P: {parameters: {active: {position: 0, type: bool}}}
-  R: CASE WHEN active THEN 7 ELSE 4 END

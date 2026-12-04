@@ -1,0 +1,10 @@
+runner: module
+intent: "导出对象的方法经跨目录导入调用辅助函数时，接收者字段和实参形成的值须传入实际绑定的函数，合并两处数值偏移。"
+entry: src/main.ts#controller.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#controller.read, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: value + 8

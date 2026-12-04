@@ -1,0 +1,14 @@
+runner: source
+intent: "独立语句块中的无条件返回会结束整个方法，该返回值即为入口结果。"
+entry: src/TicketCode.java#TicketCode.readValid
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: "7"

@@ -1,7 +1,0 @@
-intent: "多形参 Lambda 按声明位置绑定每次调用的参数；非交换的减法不能互换输入位置，词法名字也不代替参数顺序。"
-entry: src/Quote.java#Quote.run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Quote.java#Quote.run, returns: number}
-  P: {parameters: {input: {position: 0, type: number}, delta: {position: 1, type: number}}}
-  R: delta - input

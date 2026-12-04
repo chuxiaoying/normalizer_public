@@ -1,0 +1,16 @@
+runner: source
+intent: "条款顺序决定多个合格费率的优先级。较小费率移到首位后，两项均合格时应选较小项，只有后一项合格时仍选后一项。"
+entry: src/PrefixSelection.java#PrefixSelection.firstAbove
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PrefixSelection.java#PrefixSelection.firstAbove, returns: number}
+  P:
+    parameters:
+      cutoff: {position: 0, type: number}
+      fallback: {position: 1, type: number}
+  R: |-
+    CASE
+      WHEN cutoff < 2 THEN 2
+      WHEN cutoff < 7 THEN 7
+      ELSE fallback
+    END

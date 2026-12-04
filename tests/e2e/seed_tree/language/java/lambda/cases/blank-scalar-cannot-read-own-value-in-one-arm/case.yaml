@@ -1,0 +1,9 @@
+runner: source
+intent: "一条分支执行赋值前会先求值其右侧；右侧读取尚未初始化的捕获变量时，不能把这条分支算作合法的确定赋值。"
+entry: src/Quote.java#Quote.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Quote.java
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "captured blank local is not definitely assigned in both if arms"

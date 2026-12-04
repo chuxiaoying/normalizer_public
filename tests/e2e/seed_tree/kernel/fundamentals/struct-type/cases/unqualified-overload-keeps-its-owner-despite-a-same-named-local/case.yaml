@@ -1,0 +1,10 @@
+runner: source
+intent: "未限定调用在所属类的词法作用域解析重载；同名的局部接收者不是显式限定，不得改用它的实例方法。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 7'

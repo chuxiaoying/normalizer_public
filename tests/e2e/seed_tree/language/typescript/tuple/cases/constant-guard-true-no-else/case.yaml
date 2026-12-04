@@ -1,0 +1,17 @@
+runner: module
+intent: "恒真分支已经返回时，无须额外的 else 返回来补全回执，入口结果由该分支的尾部长度确定。"
+entry: src/receipt.ts#traceCount
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: "2"

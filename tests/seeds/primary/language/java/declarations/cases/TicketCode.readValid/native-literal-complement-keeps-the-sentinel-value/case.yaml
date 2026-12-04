@@ -1,9 +1,0 @@
-intent: "整数常量按位取反可在分支内折叠为精确的有符号值，入口的符号条件仍须保留。"
-entry: src/TicketCode.java#TicketCode.readValid
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/TicketCode.java#TicketCode.readValid, returns: number}
-  P:
-    parameters:
-      selected: {position: 0, type: bool}
-  R: CASE WHEN selected THEN -1 ELSE 1 END

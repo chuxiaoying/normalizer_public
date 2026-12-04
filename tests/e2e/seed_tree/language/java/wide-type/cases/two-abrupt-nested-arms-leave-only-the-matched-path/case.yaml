@@ -1,0 +1,18 @@
+runner: source
+intent: "未匹配分支中的两个嵌套分支若均抛错，汇合后的唯一正常路径必已匹配；两种异常分别保留各自条件与载荷。"
+entry: src/Entry.java#Entry.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.read, returns: text}
+  P:
+    parameters:
+      value: {position: 0, type: unknown}
+      stop: {position: 1, type: bool}
+  R: 'value'
+  throws:
+    - type: java.lang.IllegalArgumentException
+      when: 'stop AND "string" != typeof(value)'
+      payload: '"first"'
+    - type: java.lang.IllegalArgumentException
+      when: 'NOT (stop) AND "string" != typeof(value)'
+      payload: '"second"'

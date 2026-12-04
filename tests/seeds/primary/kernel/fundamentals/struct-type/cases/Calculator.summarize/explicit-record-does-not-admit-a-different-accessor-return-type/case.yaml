@@ -1,4 +1,0 @@
-intent: "记录的显式访问器须返回与分量相同的类型；从 int 拓宽为 long 也不能作为这个声明的合法签名。"
-entry: src/Calculator.java#Calculator.summarize
-reject:
-  fragments: ["[SOURCE-LINK-FAILED]", "[JAVA-RECORD-ACCESSOR]"]

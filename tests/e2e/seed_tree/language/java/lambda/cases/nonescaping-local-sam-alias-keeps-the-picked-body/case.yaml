@@ -1,0 +1,10 @@
+runner: source
+intent: "未逃逸的局部 SAM 可由另一个局部变量持有；通过别名调用仍运行原来绑定的函数体，不引入新的外部实现。"
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: units + 1

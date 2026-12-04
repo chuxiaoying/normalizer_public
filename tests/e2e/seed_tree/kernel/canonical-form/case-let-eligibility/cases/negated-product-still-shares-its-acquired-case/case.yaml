@@ -1,0 +1,16 @@
+runner: source
+intent: "外层算术取负不改变内部对同一个已取得 CASE 的重复使用；若提取能减少整值复杂度，定义保留在共同作用域并保留原负号。"
+entry: src/CaseParity.java#CaseParity.evaluate
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/CaseParity.java#CaseParity.evaluate, returns: number }
+  P:
+    parameters:
+      enabled: { position: 0, type: bool }
+      a: { position: 1, type: number }
+      b: { position: 2, type: number }
+      shift: { position: 3, type: number }
+      include: { position: 4, type: bool }
+  R: |-
+    LET $l_0 = CASE WHEN enabled THEN a ELSE b END
+    IN - ((shift + $l_0) * ($l_0 - shift))

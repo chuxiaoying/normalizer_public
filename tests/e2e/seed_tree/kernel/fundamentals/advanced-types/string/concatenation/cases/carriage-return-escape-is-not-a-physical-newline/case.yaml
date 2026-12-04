@@ -1,0 +1,11 @@
+runner: source
+intent: "字符中的回车转义可合法求值为单码元，和直接出现在字面量内的物理换行不同；与换行字符相加走整数域。"
+entry: src/CanonicalLabel.java#CanonicalLabel.charCode
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalLabel.java#CanonicalLabel.charCode
+    returns: number
+  P:
+    parameters: {}
+  R: "23"

@@ -1,3 +1,0 @@
-intent: "字段接收者由本地源码方法返回时也必须按真实身份执行一次；不能因为非整数复合写的接收者不是简单名字而丢失拼接。"
-entry: "src/Calculator.java#Calculator.summarize"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Calculator.java#Calculator.summarize", "returns": "text"}, "P": {"parameters": {}}, "R": "\"shipping\""}

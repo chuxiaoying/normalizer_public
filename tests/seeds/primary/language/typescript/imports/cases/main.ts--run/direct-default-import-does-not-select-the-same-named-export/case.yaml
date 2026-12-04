@@ -1,9 +1,0 @@
-intent: "直接声明的默认函数应由默认导入取得，导入方给它起的名字不改变所执行的导出实现。"
-entry: src/main.ts#run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/main.ts#run, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value + 1'

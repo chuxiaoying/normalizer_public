@@ -1,0 +1,14 @@
+runner: source
+intent: "工程内未实例化的空泛型类不增加业务输入或动作，入口返回原参数。"
+entry: src/Demo.java#Demo.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

@@ -1,0 +1,10 @@
+runner: source
+intent: "一次构造初始化的两个字段属于同一新对象；成员对它们的读取必须保留各自绑定，不能重复构造或者混用实参位置。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 3'

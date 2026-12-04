@@ -1,3 +1,0 @@
-intent: "do-while 的零次重复不能去掉首轮；相同初值下首次写入实际发生，之后假条件不启动第二轮。"
-entry: "src/SmallLoop.java#SmallLoop.total"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "23"}

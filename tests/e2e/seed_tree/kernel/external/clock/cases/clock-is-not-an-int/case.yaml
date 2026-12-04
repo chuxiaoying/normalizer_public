@@ -1,0 +1,8 @@
+runner: source
+intent: "内建毫秒时钟具有 Java long 返回类型；从 int 入口直接返回该值应触发源类型窄化诊断。"
+entry: src/ClockRead.java#ClockRead.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - '[NORM-SOURCE-TYPE]'
+    - return cannot implicitly narrow a long expression

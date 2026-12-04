@@ -1,0 +1,11 @@
+runner: module
+intent: "接收者已知非空时，可选链仍会调用方法；该语法不能消除读取对源码或外部合同的要求。"
+entry: src/total.ts#total
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - kind=ABORT
+    - total
+    - source.read
+    - unsupported
+  kind: ABORT

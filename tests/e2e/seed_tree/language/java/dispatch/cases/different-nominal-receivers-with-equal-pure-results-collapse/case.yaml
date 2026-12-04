@@ -1,0 +1,17 @@
+runner: source
+intent: "两种具体接收者身份不同，但若本次已知调用没有不同外部观察且纯返回相同，可以合并结果；不能执行未选类的分支。"
+entry: src/Billing.java#Billing.chargeClosed
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Billing.java#Billing.chargeClosed
+    returns: number
+  P:
+    parameters:
+      fixed:
+        position: 0
+        type: bool
+      value:
+        position: 1
+        type: number
+  R: "7"

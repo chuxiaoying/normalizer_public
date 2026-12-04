@@ -1,0 +1,14 @@
+runner: module
+intent: "没有登记和派发的入口在两条布尔路径上均正常完成，无可观察动作。"
+entry: "src/handler.ts#handle"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/handler.ts#handle
+    returns: void
+  P:
+    parameters:
+      deliver:
+        position: 0
+        type: bool
+  R: void

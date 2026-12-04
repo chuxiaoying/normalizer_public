@@ -1,0 +1,8 @@
+runner: source
+intent: "显式规范构造器在字段写入前不能通过三元式选中的分支读取该空白分量；另一臂是常量不能使非法读取合法。"
+entry: src/Demo.java#Demo.run
+reject:
+  fragments:
+    - "[NORM-RECORD-CONSTRUCTOR]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Point.Point

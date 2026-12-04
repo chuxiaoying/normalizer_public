@@ -1,0 +1,10 @@
+runner: source
+intent: "实际资源类继承源码接口的关闭实现时，隐式 close 应执行该实现并保留对实例状态的更新。"
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+  R: CASE WHEN priority THEN 8 ELSE 5 END

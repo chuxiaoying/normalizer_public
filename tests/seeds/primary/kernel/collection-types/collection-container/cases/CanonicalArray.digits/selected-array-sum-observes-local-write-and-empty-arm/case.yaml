@@ -1,9 +1,0 @@
-intent: "有界遍历观察已经发生的本地写入和所有默认槽；若实际选到空数组，则只保留原累加初值。"
-entry: src/CanonicalArray.java#CanonicalArray.digits
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
-  P:
-    parameters:
-      first: {position: 0, type: bool}
-  R: CASE WHEN first THEN 14 ELSE 3 END

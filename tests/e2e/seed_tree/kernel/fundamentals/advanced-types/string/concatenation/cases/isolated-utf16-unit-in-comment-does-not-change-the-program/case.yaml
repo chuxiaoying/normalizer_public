@@ -1,0 +1,11 @@
+runner: source
+intent: "合法 Unicode 翻译得到的单个代理码元处于注释里，不构成业务文本或字符操作；不得改变后续可达程序。"
+entry: src/CanonicalLabel.java#CanonicalLabel.label
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalLabel.java#CanonicalLabel.label
+    returns: text
+  P:
+    parameters: {}
+  R: '"zone-42"'

@@ -1,0 +1,30 @@
+runner: source
+intent: "显式访问器通过 this 读取组件时，应投影调用该访问器的已选成员，保留两次选择各自的代码字段。"
+entry: src/Offers.java#Offers.sample
+expected:
+  schema: normalizer.pers/1
+  types:
+    Offer:
+      fields:
+        code: text
+        price: number
+    Pick:
+      fields:
+        firstCode: text
+        firstPrice: number
+        secondCode: text
+  entry:
+    function: src/Offers.java#Offers.sample
+    returns: Pick
+  P:
+    parameters:
+      offers:
+        position: 0
+        type: Offer[]
+      backup:
+        position: 1
+        type: Offer
+  R: |-
+    CHOOSE(offers DEFAULT backup AS member0 YIELD
+      CHOOSE(offers DEFAULT backup AS member1 YIELD
+        {firstCode: member0.code, firstPrice: member0.price, secondCode: member1.code}))

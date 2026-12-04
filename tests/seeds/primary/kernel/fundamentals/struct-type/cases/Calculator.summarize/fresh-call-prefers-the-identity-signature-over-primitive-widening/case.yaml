@@ -1,7 +1,0 @@
-intent: "可直接匹配 int 时，不能优先选择要把整数拓宽为 long 的重载；两个源码实现的结果差异必须反映真实绑定。"
-entry: src/Calculator.java#Calculator.summarize
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
-  P: {parameters: {}}
-  R: '13'

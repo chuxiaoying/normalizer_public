@@ -1,0 +1,24 @@
+runner: source
+intent: "加入符号布尔筛选可以删行但不能使行数为负；因此包含零的下界比较成立，原关系仍须记录。"
+entry: src/NullMemoService.java#NullMemoService.missingMemoCount
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.missingMemoCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+      enabled:
+        position: 1
+        type: bool
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        memo: text?
+  R: "7"

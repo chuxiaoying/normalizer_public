@@ -1,0 +1,20 @@
+runner: module
+intent: "没有任何键值对的 Map 是确定的空映射，即使入口签名仍包含可空文本参数。"
+entry: src/ordered-map.ts#labels
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ordered-map.ts#labels
+    returns: map<text,text>
+  P:
+    parameters:
+      a:
+        position: 0
+        type: text?
+      b:
+        position: 1
+        type: text?
+      c:
+        position: 2
+        type: text?
+  R: MAP([])

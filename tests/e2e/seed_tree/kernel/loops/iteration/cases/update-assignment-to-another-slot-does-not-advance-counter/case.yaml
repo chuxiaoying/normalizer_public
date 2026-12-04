@@ -1,0 +1,4 @@
+runner: source
+intent: "已证明循环变量的初值不代表每轮会更新该变量，更新分句赋值给另一个局部时，不能根据右侧读了计数器就生成有限结果。"
+entry: "src/SmallLoop.java#SmallLoop.total"
+reject: {"fragments": ["[NORM-LOOP]"]}

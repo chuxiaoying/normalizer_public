@@ -1,7 +1,0 @@
-intent: "do 循环必须有与循环体配对的 while 后测；缺少关键字应在源码语法检查中按位置拒绝，不能当成独立语句猜测。"
-entry: src/PostTest.java#PostTest.run
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/PostTest.java:6:"
-    - "[JAVA-POST-TEST-LOOP] expected while after do body"

@@ -1,0 +1,8 @@
+runner: source
+intent: "二进制数字出现超出基数的数位时须在源码解析阶段拒绝。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "HelloWorld.java"

@@ -1,0 +1,24 @@
+runner: module
+intent: "向文本状态写入标准 N.trim 的纯计算结果，动作引用原文本参数。"
+entry: src/Click.ts#onClick
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters:
+      note:
+        position: 0
+        type: text
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        label: text
+  S:
+    - write:
+        target: counter.label
+        value: N.trim(note)
+  R: void

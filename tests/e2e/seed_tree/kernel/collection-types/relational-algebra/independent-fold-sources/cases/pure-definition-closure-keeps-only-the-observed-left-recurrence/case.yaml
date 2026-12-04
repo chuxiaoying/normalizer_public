@@ -1,0 +1,21 @@
+runner: source
+intent: "只被返回式使用的左侧纯聚合贡献结果；未被观察的右侧无副作用定义不发布为独立结果。"
+entry: src/CanonicalFolds.java#CanonicalFolds.difference
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalFolds.java#CanonicalFolds.difference
+    returns: number
+  P:
+    parameters:
+      left:
+        position: 0
+        type: number[]
+      right:
+        position: 1
+        type: number[]
+      initial:
+        position: 2
+        type: number
+  R: |-
+    COALESCE(SUM(SELECT value + initial FROM left), 0)

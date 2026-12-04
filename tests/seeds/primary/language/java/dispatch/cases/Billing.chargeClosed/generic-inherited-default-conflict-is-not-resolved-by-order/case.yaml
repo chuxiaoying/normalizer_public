@@ -1,3 +1,0 @@
-intent: "不同接口经过相同泛型实参实例化后仍可能提供两个重名默认体；具体类型绑定不能替代显式重写，也不能按照接口顺序决定返回值。"
-entry: "src/Billing.java#Billing.chargeClosed"
-reject: {"fragments": ["[NORM-CLASS-SHAPE]"]}

@@ -1,0 +1,15 @@
+runner: source
+intent: "复合除法仅在计算成功后写回；除零转入捕获分支时，局部变量应仍持有原值。"
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}
+  P:
+    parameters:
+      before: {position: 0, type: number}
+      divisor: {position: 1, type: number}
+  R: |-
+    CASE
+      WHEN divisor == 0 THEN before
+      ELSE QUOTIENT(before, divisor)
+    END

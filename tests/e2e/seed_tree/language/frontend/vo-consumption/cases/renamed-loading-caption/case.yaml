@@ -1,0 +1,18 @@
+runner: frontend-vo-consumption
+intent: "修改加载路径引用的局部标题常量时，变化应只体现在该路径的文本结果，状态依赖和另一分支的标题仍相同。"
+entry: src/ArrearsPage.ts#caption
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ArrearsPage.ts#caption
+    returns: text
+  P:
+    parameters: {}
+  E:
+    arrears:
+      kind: state
+      source: src/ArrearsPage.ts#arrears
+      fields:
+        status:
+          loading: bool
+  R: CASE WHEN arrears.status.loading THEN "查询中" ELSE "应付金额" END

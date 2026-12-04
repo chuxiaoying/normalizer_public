@@ -1,0 +1,23 @@
+runner: source
+intent: "返回早先保存的状态值不能撤销其后真正执行的更新；R 取旧快照，S 仍记由原值和实参算出的新值。"
+entry: src/Ledger.java#Beans.ENTRY.delta
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Ledger.java#Beans.ENTRY.delta
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  E:
+    balance:
+      kind: state
+      source: src/Ledger.java#Beans.ENTRY.balance
+      type: number
+  S:
+    - write:
+        target: balance
+        value: balance + amount
+  R: balance

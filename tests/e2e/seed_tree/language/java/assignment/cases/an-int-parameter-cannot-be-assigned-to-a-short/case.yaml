@@ -1,0 +1,8 @@
+runner: source
+intent: "普通赋值不能将 int 形参隐式窄化到已有的 short 局部变量。"
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - assignment to value
+    - nonconstant int binding input cannot implicitly narrow to Java short

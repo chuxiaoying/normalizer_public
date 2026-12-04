@@ -1,0 +1,10 @@
+runner: source
+intent: "AI-11 分析副本先通过静态校验：Java 表达式中的值名必须有声明；名称无法绑定时，入口应给出源码名称诊断。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/HelloWorld.java
+  fragments:
+    - '[NORM-SOURCE-NAME]'
+    - location=HelloWorld.addOne
+    - undeclared value missing

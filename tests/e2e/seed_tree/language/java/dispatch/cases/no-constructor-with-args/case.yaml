@@ -1,0 +1,8 @@
+runner: source
+intent: "没有显式构造器的类只获合法的缺省无参构造；给构造表达式提供额外实参时，不能猜用某个字段来接收它。"
+entry: src/Demo.java#Demo.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-UNBOUND-CALL]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "Helper constructor/1"

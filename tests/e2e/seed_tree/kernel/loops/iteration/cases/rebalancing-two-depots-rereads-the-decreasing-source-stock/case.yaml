@@ -1,0 +1,11 @@
+runner: source
+intent: "循环比较引用每轮更新后的源库存和目的库存；源库存作上界却不是不变量，不能冻结为初始库存。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SmallLoop.java#SmallLoop.total
+    returns: number
+  P:
+    parameters: {}
+  R: "3"

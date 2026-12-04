@@ -1,0 +1,11 @@
+runner: module
+intent: 相同拼写的本地绑定不会继承宿主 undefined 的含义；返回已取得的本地数值而非缺席标记。
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters: {}
+  R: '6'

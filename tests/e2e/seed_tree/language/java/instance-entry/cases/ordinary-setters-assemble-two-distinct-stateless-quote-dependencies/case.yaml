@@ -1,0 +1,8 @@
+runner: source
+intent: "不同 setter 可为同一控制器装配彼此独立的无状态服务；报价须分别展开两个实际实现，再合并它们对结果的贡献。"
+entry: src/Beans.java#Beans.QUOTE_CONTROLLER.quote
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Beans.java#Beans.QUOTE_CONTROLLER.quote, returns: number}
+  P: {parameters: {units: {position: 0, type: number}}}
+  R: "5"

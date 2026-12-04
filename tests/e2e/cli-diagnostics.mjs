@@ -220,7 +220,7 @@ test('checked-in error documentation matches the live CLI catalog', () => {
 });
 
 // Derive each filesystem input from the HelloWorld.addOne source fixture.
-const helloFixture = join(root, 'tests/seeds/primary/kernel/fundamentals/expression-evaluation/original');
+const helloFixture = join(root, 'tests/e2e/seed_tree/kernel/fundamentals/expression-evaluation/original/project');
 const helloSource = readFileSync(join(helloFixture, 'src/HelloWorld.java'));
 const javaInputs = [
   ['empty source tree', 'SOURCE-EMPTY', 'no Java sources', path => rmSync(join(path, 'src/HelloWorld.java'))],
@@ -332,7 +332,7 @@ test('invalid budgets do not fall back; valid budget exhaustion stays distinct',
 });
 
 test('exhausting the LET plan search reports incomplete analysis without a partial result', () => {
-  const path = join(root, 'tests/seeds/primary/kernel/canonical-form/case-let-eligibility/cases/expr-case-when-let-extraction/CaseReuse.difference/original');
+  const path = join(root, 'tests/e2e/seed_tree/kernel/canonical-form/case-let-eligibility/cases/original-case-reuse-difference/project');
   const args = [json, 'source', path, 'src/CaseReuse.java#CaseReuse.difference'];
   // This budget permits operand normalization and reaches LET planning for the two repeated sums.
   const diagnostic = failure(run(args, { NORMALIZER_MATH_MAX_CANDIDATE_NODES: '150' }),

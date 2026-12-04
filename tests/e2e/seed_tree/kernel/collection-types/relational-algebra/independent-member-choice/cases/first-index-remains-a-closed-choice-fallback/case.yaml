@@ -1,0 +1,11 @@
+runner: source
+intent: "筛选后取得最早索引遵守区间自身位置顺序；没有命中才用显式零，后备不能退成任意成员。"
+entry: src/MixedTemporal.java#MixedTemporal.settle
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+      hi: {position: 1, type: number}
+  R: CHOOSE(options DEFAULT COALESCE(FIRST(i FROM range(1, hi) AS i WHERE i > 2 ORDER BY i), 0) AS member0 YIELD member0)

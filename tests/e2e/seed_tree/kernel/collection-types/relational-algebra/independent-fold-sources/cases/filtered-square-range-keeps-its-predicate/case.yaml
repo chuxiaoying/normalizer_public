@@ -1,0 +1,11 @@
+runner: source
+intent: "有附加行过滤的平方求和不能套用整个区间的无条件闭式；保留过滤阈值、区间和每行精确平方。"
+entry: src/RangeFold.java#RangeFold.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/RangeFold.java#RangeFold.total, returns: number}
+  P:
+    parameters:
+      hi: {position: 0, type: 'number'}
+      threshold: {position: 1, type: 'number'}
+  R: COALESCE(SUM(SELECT i * i FROM range(1, hi) AS i WHERE threshold < i), 0)

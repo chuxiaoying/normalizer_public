@@ -1,0 +1,21 @@
+runner: source
+intent: "把 null 写在比较左边不改变借入的可空约束；定形的空值测试仍以原输入别名为主体。"
+entry: src/Identity.java#Identity.sameIdentity
+expected:
+  schema: normalizer.pers/1
+  types:
+    Box:
+      fields:
+        value: number
+  entry:
+    function: src/Identity.java#Identity.sameIdentity
+    returns: bool
+  P:
+    parameters:
+      left:
+        position: 0
+        type: Box?
+      right:
+        position: 1
+        type: Box
+  R: left == null

@@ -1,6 +1,0 @@
-intent: "无后缀十进制正整数越过 int 上界时须拒绝，业务数域可表示该值不改变源码准入条件。"
-entry: src/HelloWorld.java#HelloWorld.addOne
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - decimal int literal exceeds its source range

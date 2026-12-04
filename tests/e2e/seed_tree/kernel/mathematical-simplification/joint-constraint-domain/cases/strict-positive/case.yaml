@@ -1,0 +1,14 @@
+runner: source
+intent: "原始严格正值边界不包含零；不能把它与非负整数守卫归成同一个真集。"
+entry: src/Bound.java#Bound.safe
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Bound.java#Bound.safe
+    returns: bool
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value > 0

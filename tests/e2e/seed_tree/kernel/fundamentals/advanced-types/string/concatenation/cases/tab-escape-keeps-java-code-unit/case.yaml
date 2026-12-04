@@ -1,0 +1,11 @@
+runner: source
+intent: "制表转义保留一个确定的控制码元；与换行相加是精确整数运算，不执行文本清理。"
+entry: src/CanonicalLabel.java#CanonicalLabel.charCode
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalLabel.java#CanonicalLabel.charCode
+    returns: number
+  P:
+    parameters: {}
+  R: "19"

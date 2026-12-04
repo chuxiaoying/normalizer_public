@@ -1,9 +1,0 @@
-intent: "内层遍历为空时，每个桶的净额都取加法单位元零；因此即使桶内存有条目，最终得分对任意权重都为零。"
-entry: src/BucketImpact.java#BucketImpact.score
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/BucketImpact.java#BucketImpact.score, returns: number}
-  P:
-    parameters:
-      weight: {position: 0, type: number}
-  R: '0'

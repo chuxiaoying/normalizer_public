@@ -1,0 +1,19 @@
+runner: source
+intent: "先行提前返回在 early 成立的整个域内优先，后续判空与整数分段只覆盖其余路径；不能把空引用规则提到早返回之前。"
+entry: src/Decision.java#Decision.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Decision.java#Decision.choose, returns: number}
+  P:
+    parameters:
+      box: {position: 0, type: "Box?"}
+      early: {position: 1, type: bool}
+  types:
+    Box: {fields: {value: number}}
+  R: |-
+    CASE
+      WHEN early THEN 20
+      WHEN box == null THEN 3
+      WHEN 2 > box.value THEN 9
+      ELSE 5
+    END

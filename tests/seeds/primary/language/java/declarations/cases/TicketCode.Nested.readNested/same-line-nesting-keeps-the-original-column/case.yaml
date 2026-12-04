@@ -1,7 +1,0 @@
-intent: "外层类、嵌套类和非法方法声明位于同一行时，诊断列号仍须对应原文件中该方法名的位置。"
-entry: src/TicketCode.java#TicketCode.Nested.readNested
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/TicketCode.java:1:53:"
-    - TicketCode.Nested.return

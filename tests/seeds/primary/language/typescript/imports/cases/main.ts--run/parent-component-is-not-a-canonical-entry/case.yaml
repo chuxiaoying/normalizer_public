@@ -1,6 +1,0 @@
-intent: "入口路径含有父目录段时应在源码边界检查中拒绝，即使该路径经折叠可写成更短的相对路径。"
-entry: 'src/../main.ts#run'
-reject:
-  fragments:
-    - '[NORM-TS-MODULE]'
-    - '[SOURCE-OUTSIDE-ROOT]'

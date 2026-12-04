@@ -1,0 +1,7 @@
+runner: module
+intent: "相对导入的解析范围受工程根约束，路径向上越界时须在导入声明处拒绝。"
+entry: src/main.ts#run
+reject:
+  fragments:
+  - "[NORM-TS-MODULE]"
+  - "src/main.ts:1:1: [NORM-IMPORT] relative import escapes the project root"

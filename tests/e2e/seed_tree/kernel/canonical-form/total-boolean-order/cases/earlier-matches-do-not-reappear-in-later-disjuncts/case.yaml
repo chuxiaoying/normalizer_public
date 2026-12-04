@@ -1,0 +1,25 @@
+runner: source
+intent: "先命中的输入域不应重复出现在后续析取的有效域里；才能正确合并相同结果并保留中间优先级。"
+entry: src/CanonicalChecks.java#CanonicalChecks.priority
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalChecks.java#CanonicalChecks.priority
+    returns: number
+  P:
+    parameters:
+      a:
+        position: 0
+        type: bool
+      b:
+        position: 1
+        type: bool
+      c:
+        position: 2
+        type: bool
+  R: |-
+    CASE
+      WHEN a != (a OR b) THEN 20
+      WHEN a OR c THEN 10
+      ELSE 30
+    END

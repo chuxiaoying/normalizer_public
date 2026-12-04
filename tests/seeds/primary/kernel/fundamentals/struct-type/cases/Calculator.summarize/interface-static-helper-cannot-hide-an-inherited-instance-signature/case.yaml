@@ -1,6 +1,0 @@
-intent: "子接口不能用同签名静态方法隐藏继承的实例方法；必须由静态类型检查拒绝，不得视为普通重载。"
-entry: src/Calculator.java#Calculator.summarize
-reject:
-  fragments:
-    - '[NORM-CLASS-SHAPE]'
-    - 'Child'

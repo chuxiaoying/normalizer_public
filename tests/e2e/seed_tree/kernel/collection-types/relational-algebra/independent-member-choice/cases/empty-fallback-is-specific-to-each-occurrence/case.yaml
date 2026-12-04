@@ -1,0 +1,19 @@
+runner: source
+intent: "两次任选即使共享成员来源，空源后备仍是每次独立定义的业务值；不能统一替换其中一项。"
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalPick.java#CanonicalPick.total
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      backup:
+        position: 1
+        type: number
+  R: |-
+    CHOOSE(values DEFAULT backup AS member0 YIELD
+      CHOOSE(values DEFAULT 3 AS member1 YIELD member0 + member1))

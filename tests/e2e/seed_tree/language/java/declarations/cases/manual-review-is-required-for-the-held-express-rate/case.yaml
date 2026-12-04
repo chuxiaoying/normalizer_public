@@ -1,0 +1,11 @@
+runner: source
+intent: "分支报价中，未命中优先报价的冻结加急件会命中人工复核价；该路径可达时，应在执行阶段报告缺少复核实现。"
+entry: src/Shipment.java#Shipment.price
+reject:
+  kind: ABORT
+  location: src/Shipment.java
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - stage=execution
+    - location=src/Shipment.java#Shipment.price
+    - target=Shipment.manualReview

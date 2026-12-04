@@ -1,0 +1,24 @@
+runner: source
+intent: "匹配规则用明确投影的整数分量而不是固定 id 命名；重命名成员后仍依各自位置读取 sequence 的真实值。"
+entry: src/TaskBatch.java#TaskBatch.complete
+expected:
+  schema: normalizer.pers/1
+  types:
+    Task:
+      fields:
+        sequence: number
+  entry:
+    function: src/TaskBatch.java#TaskBatch.complete
+    returns: bool
+  P:
+    parameters:
+      opened:
+        position: 0
+        type: Task[]
+      closed:
+        position: 1
+        type: Task[]
+  R: LENGTH(closed) == LENGTH(opened)
+  throws:
+    - type: java.lang.IllegalArgumentException
+      when: LENGTH(closed) > LENGTH(opened) OR 0 < COALESCE(SUM(SELECT 1 FROM indices(LEAST(LENGTH(closed), LENGTH(opened))) AS i WHERE closed[i].sequence != opened[LENGTH(opened) - 1 - i].sequence), 0)

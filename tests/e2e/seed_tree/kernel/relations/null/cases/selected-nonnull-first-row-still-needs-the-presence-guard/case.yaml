@@ -1,0 +1,26 @@
+runner: source
+intent: "判断首行备注非空仍需先证明选中了行；无行固定为假，有行才使用所选备注的非空结果。"
+entry: src/NullMemoService.java#NullMemoService.firstRowHasNullMemo
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.firstRowHasNullMemo
+    returns: bool
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        id: number
+        memo: text?
+  R: |-
+    CASE
+      WHEN 0 < COALESCE(SUM(SELECT 1 FROM bill WHERE bill.account_id == accountId), 0) THEN null != FIRST(bill.memo FROM bill WHERE bill.account_id == accountId ORDER BY bill.id)
+      ELSE false
+    END

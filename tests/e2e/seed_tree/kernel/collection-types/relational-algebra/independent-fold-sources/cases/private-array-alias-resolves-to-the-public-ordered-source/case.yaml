@@ -1,0 +1,21 @@
+runner: source
+intent: "局部别名与原有序序列引用同一来源；聚合规范形用公开序列，既不新建独立输入也不改变访问顺序。"
+entry: src/CanonicalFolds.java#CanonicalFolds.difference
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalFolds.java#CanonicalFolds.difference
+    returns: number
+  P:
+    parameters:
+      left:
+        position: 0
+        type: number[]
+      right:
+        position: 1
+        type: number[]
+      initial:
+        position: 2
+        type: number
+  R: |-
+    COALESCE(SUM(SELECT value + initial FROM left), 0) - COALESCE(SUM(SELECT value + initial FROM right), 0)

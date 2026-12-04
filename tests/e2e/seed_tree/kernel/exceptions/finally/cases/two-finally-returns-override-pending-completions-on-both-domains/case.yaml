@@ -1,0 +1,33 @@
+runner: source
+intent: "finally 的条件两侧都显式 return 时，各自接管对应输入域，原有待定返回或异常都不能继续。"
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/FinallyService.java#FinallyService.INSTANCE.read
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    attempts:
+      kind: state
+      source: src/FinallyService.java#FinallyService.INSTANCE.attempts
+      type: number
+  S:
+    - call:
+        external: src/FinallyService.java#FinallyService.INSTANCE.client.fetch
+        args:
+          - accountId
+        returns: number
+        result: $e_0
+    - write:
+        target: attempts
+        value: attempts + 1
+  R: |-
+    CASE
+      WHEN accountId == 0 THEN 42
+      ELSE 43
+    END

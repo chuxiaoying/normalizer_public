@@ -1,0 +1,14 @@
+runner: source
+intent: "MA-01 零作减数时可消去该层减法，与加零原例得到同一符号结果。"
+entry: src/Constant.java#Constant.normalize
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Constant.java#Constant.normalize
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value

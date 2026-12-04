@@ -1,0 +1,8 @@
+runner: source
+intent: "直接出现在字符字面量内部的物理行终结符非法；不能为使程序通过而替换成换行转义。"
+entry: src/CanonicalLabel.java#CanonicalLabel.charCode
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - kind=PREPROCESS_REQUIRED
+    - line terminator in Java literal

@@ -1,0 +1,16 @@
+runner: source
+intent: "把读状态的算式暂存局部再返回不引入新观察；结果仍只依赖原状态及本地偏移，不发布局部变量本身。"
+entry: src/Counter.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Counter.java#Beans.ENTRY.read
+    returns: number
+  P:
+    parameters: {}
+  E:
+    value:
+      kind: state
+      source: src/Counter.java#Beans.ENTRY.value
+      type: number
+  R: value + 1

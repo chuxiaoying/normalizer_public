@@ -1,0 +1,11 @@
+runner: source
+intent: "两项均为已取得的布尔值时，立即求值的或可定形为纯布尔析取。"
+entry: src/Guard.java#Guard.allowed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
+  P:
+    parameters:
+      left: {position: 0, type: bool}
+      right: {position: 1, type: bool}
+  R: 'left OR right'

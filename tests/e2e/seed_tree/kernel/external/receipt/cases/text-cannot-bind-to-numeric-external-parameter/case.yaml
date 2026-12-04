@@ -1,0 +1,8 @@
+runner: source
+intent: "外部端口的已声明数值形参不能接收文本实参；静态类型准入须拒绝该调用且不产出 PERS。"
+entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=ExternalTypeDemo.label"

@@ -1,0 +1,11 @@
+runner: source
+intent: "确定赋值可以沿嵌套的互斥路径递归证明；内层两臂给捕获变量同值时可合并该条件而保留仍有影响的外层分支。"
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      active: {position: 0, type: bool}
+      alternate: {position: 1, type: bool}
+  R: CASE WHEN active THEN 2 ELSE 3 END

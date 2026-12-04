@@ -1,8 +1,0 @@
-intent: "改动即将返回的循环对象中的标量并不切断回边；完整内容仍不可有限发布，需要拒绝而不是输出截断对象。"
-entry: src/LocalCycle.java#LocalCycle.exportSelf
-reject:
-  fragments:
-    - "[NORM-CYCLIC-CONTENT-EXIT]"
-    - kind=ABORT
-    - LocalCycle.exportSelf
-  kind: ABORT

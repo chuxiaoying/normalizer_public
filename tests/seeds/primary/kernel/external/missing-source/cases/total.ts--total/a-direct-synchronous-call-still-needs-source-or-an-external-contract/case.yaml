@@ -1,8 +1,0 @@
-intent: "普通入口参数的方法即使同步返回数值，签名也不能证明其实现。缺少源码和外部合同时，诊断应定位到实际调用点。"
-entry: src/total.ts#total
-reject:
-  fragments:
-    - "[NORM-OUT-OF-SOURCE]"
-    - kind=ABORT
-    - "#total:call"
-    - source.read

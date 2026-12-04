@@ -1,7 +1,0 @@
-intent: "仅有后测条件并不能证明当真时会停止；条件可一直保持真且循环体无可证界时拒绝，不假定只执行一次。"
-entry: src/PostTest.java#PostTest.run
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-LOOP]"
-    - PostTest.run

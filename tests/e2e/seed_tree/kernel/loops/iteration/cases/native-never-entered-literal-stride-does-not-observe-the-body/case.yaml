@@ -1,0 +1,10 @@
+runner: source
+intent: "初始索引已不满足严格上界时，循环既不累计也不取时；不得为不可达循环体生成环境观察。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value'

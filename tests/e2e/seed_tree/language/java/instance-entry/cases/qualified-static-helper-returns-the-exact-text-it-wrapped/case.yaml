@@ -1,0 +1,10 @@
+runner: source
+intent: "经类限定的静态辅助方法将文本装入记录再读出时，投影应追溯到原入口参数，包装过程不引入新文本来源。"
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: text}
+  P:
+    parameters:
+      requested: {position: 0, type: text}
+  R: requested

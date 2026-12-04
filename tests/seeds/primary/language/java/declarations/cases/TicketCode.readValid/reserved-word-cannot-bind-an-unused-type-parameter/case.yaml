@@ -1,7 +1,0 @@
-intent: "泛型类型形参须用合法标识符命名，即使未使用该泛型类，也应拒绝以保留字声明形参。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/TicketCode.java:4:"
-    - "[JAVA-TYPE-PARAMETERS] expected a parameter name"

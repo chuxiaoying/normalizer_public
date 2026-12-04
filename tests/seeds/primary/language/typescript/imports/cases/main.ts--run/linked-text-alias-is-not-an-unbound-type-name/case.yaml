@@ -1,7 +1,0 @@
-intent: "入口和辅助函数引用同一文本别名时，结果合同须恢复为文本类型并保留原值。"
-entry: src/main.ts#run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/main.ts#run, returns: text}
-  P: {parameters: {value: {position: 0, type: text}}}
-  R: 'value'

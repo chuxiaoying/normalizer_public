@@ -1,8 +1,0 @@
-intent: "捕获分支中的有界循环仍按自己的初始值、边界和步进执行；终止处理返回其完整和值。"
-entry: src/SmallLoop.java#SmallLoop.total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
-  P:
-    parameters: {}
-  R: '6'

@@ -1,0 +1,10 @@
+runner: source
+intent: "布尔量作为文本拼接左侧取得，真假分别按原生小写表示；后续文字必须留在右侧。"
+entry: src/CanonicalLabel.java#CanonicalLabel.label
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
+  P:
+    parameters:
+      enabled: {position: 0, type: 'bool'}
+  R: 'CASE WHEN enabled THEN "true!" ELSE "false!" END'

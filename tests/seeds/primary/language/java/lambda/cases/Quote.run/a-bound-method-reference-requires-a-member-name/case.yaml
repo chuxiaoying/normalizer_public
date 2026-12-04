@@ -1,7 +1,0 @@
-intent: "绑定实例的方法引用必须明确写出成员名；接收者已绑定也不能替代成员选择，缺失的方法名须在解析时定位拒绝。"
-entry: src/Quote.java#Quote.run
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/Quote.java:8:"
-    - "[JAVA-METHOD-REFERENCE] expected an instance method name"

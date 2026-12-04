@@ -1,7 +1,0 @@
-intent: "闭合 Lambda 创建时捕获确定的词法偏移，调用时才以本次实参执行函数体；两者须保持各自对入口参数的依赖。"
-entry: src/Quote.java#Quote.run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Quote.java#Quote.run, returns: number}
-  P: {parameters: {input: {position: 0, type: number}, delta: {position: 1, type: number}}}
-  R: delta + input + 1

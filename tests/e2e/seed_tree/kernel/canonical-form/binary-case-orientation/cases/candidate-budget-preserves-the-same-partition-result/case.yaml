@@ -1,0 +1,15 @@
+runner: source
+intent: "在候选预算内比较完全相同的条件划分，守卫取反且交换值时仍保持被乘量；非必要候选不得抹掉第四个 c 或改变结果域。"
+entry: src/GuardedResult.java#GuardedResult.pure
+profile: math-candidate-fallback
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/GuardedResult.java#GuardedResult.pure, returns: number}
+  P:
+    parameters:
+      rush: {position: 0, type: bool}
+      a: {position: 1, type: number}
+      b: {position: 2, type: number}
+      c: {position: 3, type: number}
+      d: {position: 4, type: number}
+  R: 'a * a * b * b * c * c * c * c * d * d * d * CASE WHEN rush THEN a ELSE b END'

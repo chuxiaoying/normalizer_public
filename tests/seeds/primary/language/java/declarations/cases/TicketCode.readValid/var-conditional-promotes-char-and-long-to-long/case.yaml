@@ -1,9 +1,0 @@
-intent: "var 从含 long 与 char 的数值条件表达式推断统一的 long 类型，规范结果应按原条件选择长整数字面量或字符码值。"
-entry: src/TicketCode.java#TicketCode.readValid
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/TicketCode.java#TicketCode.readValid, returns: number}
-  P:
-    parameters:
-      useLimit: {position: 0, type: bool}
-  R: CASE WHEN useLimit THEN 42 ELSE 65 END

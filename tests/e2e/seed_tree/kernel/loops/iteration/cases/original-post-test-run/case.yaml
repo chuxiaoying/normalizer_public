@@ -1,0 +1,8 @@
+runner: source
+intent: "后测循环先执行一次循环体再检查条件；即使条件字面即假，初次累加仍决定返回值。"
+entry: src/PostTest.java#PostTest.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PostTest.java#PostTest.run, returns: number}
+  P: {parameters: {}}
+  R: "2"

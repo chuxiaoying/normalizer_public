@@ -1,0 +1,19 @@
+runner: source
+intent: "两次成员取得的绑定不能交换减法角色；保留第二次减第一次，而非按纯值排序重命名来源。"
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalPick.java#CanonicalPick.total
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      backup:
+        position: 1
+        type: number
+  R: |-
+    CHOOSE(values DEFAULT backup AS member0 YIELD
+      CHOOSE(values DEFAULT backup AS member1 YIELD member1 - member0))

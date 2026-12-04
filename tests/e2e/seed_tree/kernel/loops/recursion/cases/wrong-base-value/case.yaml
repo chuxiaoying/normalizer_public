@@ -1,0 +1,19 @@
+runner: source
+intent: "整数递归的不同基例保留各自的起始费用。正偶数按原数计，正奇数因在一处取五而加四，非正输入取零。"
+entry: src/Rec.java#Rec.count
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Rec.java#Rec.count
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN n < 1 THEN 0
+      WHEN n == 2 * QUOTIENT(n, 2) THEN n
+      ELSE n + 4
+    END

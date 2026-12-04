@@ -1,0 +1,15 @@
+runner: source
+intent: "命中 switch 标签后，文本可按原值传给 Object 形参；不能因宽类型交接缺口拒绝合法分支，也不能只交付默认分支的部分结果。"
+entry: src/SwitchMode.java#SwitchMode.classify
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
+  P:
+    parameters:
+      code: {position: 0, type: number}
+      value: {position: 1, type: text}
+  R: |-
+    CASE
+      WHEN code == 1 THEN 7
+      ELSE 0
+    END

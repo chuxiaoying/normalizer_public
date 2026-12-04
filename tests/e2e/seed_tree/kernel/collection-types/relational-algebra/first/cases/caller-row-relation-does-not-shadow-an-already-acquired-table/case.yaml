@@ -1,0 +1,21 @@
+runner: source
+intent: "先对物理表 r 计数，再从调用者的 rows 数组按序取首项。定形时给数组行另选不冲突的别名，不把数组读成表，也不把物理表观察移到参数中。"
+entry: src/FirstFlag.java#FirstFlag.earliest
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FirstFlag.java#FirstFlag.earliest, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: "FlagRow[]"}
+  types:
+    FlagRow: {fields: {enabled: bool, id: number, priority: number}}
+  E:
+    r: {kind: table, source: r, columns: {id: number}}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM r
+      ),
+      0
+    ) - COALESCE(FIRST(r_.priority FROM rows AS r_ ORDER BY r_.priority, r_.id), 0)

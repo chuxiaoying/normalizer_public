@@ -1,0 +1,22 @@
+runner: module
+intent: "可选插入使用相同键时，最后一次实际执行的插入决定该键的值；缺失的后项不会抹掉已插入的前项。"
+entry: src/ordered-map.ts#labels
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ordered-map.ts#labels
+    returns: map<text,text>
+  P:
+    parameters:
+      a: { position: 0, type: 'text?' }
+      b: { position: 1, type: 'text?' }
+      c: { position: 2, type: 'text?' }
+  R: |-
+    CASE
+      WHEN a == null AND b == null AND c == null THEN MAP([])
+      WHEN b == null AND c == null THEN MAP([["a", a]])
+      WHEN c == null THEN MAP([["a", b]])
+      WHEN a == null AND b == null THEN MAP([["c", c]])
+      WHEN b == null THEN MAP([["a", a], ["c", c]])
+      ELSE MAP([["a", b], ["c", c]])
+    END

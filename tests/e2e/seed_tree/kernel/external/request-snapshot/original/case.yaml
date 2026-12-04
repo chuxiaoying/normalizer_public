@@ -1,0 +1,68 @@
+runner: source
+intent: "每次提交冻结当时读取的字段值。通过别名修改数量只影响修改后的提交及入口返回值，首次提交仍保留原数量。"
+entry: src/Dispatch.java#Beans.ENTRY.send
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}
+  P:
+    parameters:
+      sku: {position: 0, type: number}
+      units: {position: 1, type: number}
+      revisedUnits: {position: 2, type: number}
+  S:
+    - call:
+        external: src/Dispatch.java#Beans.ENTRY.broker.send
+        args: [sku, 'units']
+        returns: void
+        result: $e_0
+    - call:
+        external: src/Dispatch.java#Beans.ENTRY.broker.send
+        args: [sku, revisedUnits]
+        returns: void
+        result: $e_1
+  R: revisedUnits
+source: |
+  ```java
+  import normalizer.intrinsics.N;
+
+  class Draft {
+      int sku;
+      int units;
+  }
+
+  class Dispatch {
+      @N.External
+      private final Broker broker;
+
+      Dispatch(Broker broker) {
+          this.broker = broker;
+      }
+
+      void submit(Draft request) {
+          broker.send(request.sku, request.units);
+      }
+
+      int send(int sku, int units, int revisedUnits) {
+          Draft draft = new Draft();
+          draft.sku = sku;
+          draft.units = units;
+          Draft alias = draft;
+          submit(draft);
+          alias.units = revisedUnits;
+          submit(draft);
+          return draft.units;
+      }
+  }
+
+  class Broker {
+      native void send(int sku, int units);
+  }
+
+  class Beans {
+      static final Dispatch ENTRY = new Dispatch(new Broker());
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/Dispatch.java#Beans.ENTRY.send`。
+
+  [Dispatch.java](project/src/Dispatch.java)

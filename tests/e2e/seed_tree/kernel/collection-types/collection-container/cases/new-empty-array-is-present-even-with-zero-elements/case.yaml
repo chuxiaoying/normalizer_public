@@ -1,0 +1,8 @@
+runner: source
+intent: "新建长度为零的数组也是存在的对象；空集合不能与 null 引用混同。"
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: bool}
+  P: {parameters: {}}
+  R: 'true'

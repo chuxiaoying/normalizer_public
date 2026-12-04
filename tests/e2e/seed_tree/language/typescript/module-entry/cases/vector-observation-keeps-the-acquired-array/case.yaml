@@ -1,0 +1,14 @@
+runner: module
+intent: "只读向量的基数以 LENGTH 表达，操作数仍是入口取得的向量。"
+entry: src/vector-case.ts#choose
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/vector-case.ts#choose
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  R: LENGTH(values)

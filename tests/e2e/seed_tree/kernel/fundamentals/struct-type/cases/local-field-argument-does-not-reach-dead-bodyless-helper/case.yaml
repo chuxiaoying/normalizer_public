@@ -1,0 +1,10 @@
+runner: source
+intent: "成员读取作为调用实参只在实际执行该语句时发生；常假分支里已绑定的无体方法不能导致正常路径无源码中止。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: value

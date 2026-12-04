@@ -1,0 +1,35 @@
+runner: source
+intent: "首个端口返回假才尝试第二个端口；只有第二次调用抛出并捕获指定异常，才使第三次调用可达。第二次正常返回的布尔值不能开启该路径。"
+entry: src/Nest.java#Nest.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Nest.java#Nest.INSTANCE.run
+    returns: bool
+  P:
+    parameters:
+      id: { position: 0, type: number }
+  R: |-
+    CASE
+      WHEN $e_0 THEN false
+      WHEN completion.is_throw($e_1, NErr) THEN $e_2
+      ELSE false
+    END
+  S:
+    - call:
+        args: [id]
+        external: src/Nest.java#Nest.INSTANCE.client.first
+        result: $e_0
+        returns: bool
+    - call:
+        args: [id]
+        external: src/Nest.java#Nest.INSTANCE.client.second
+        result: $e_1
+        returns: bool
+        when: NOT ($e_0)
+    - call:
+        args: [id]
+        external: src/Nest.java#Nest.INSTANCE.client.third
+        result: $e_2
+        returns: bool
+        when: CASE WHEN $e_0 THEN false ELSE completion.is_throw($e_1, NErr) END

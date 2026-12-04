@@ -1,4 +1,0 @@
-intent: "带参数的业务方法依赖调用者给定的倍数；端口没有提供这个参数时，不能把该方法当成可直接读取的请求字段。"
-entry: src/Dispatch.java#Beans.ENTRY.send
-reject:
-  fragments: ["[NORM-PROJECT]", "zero-argument accessors"]

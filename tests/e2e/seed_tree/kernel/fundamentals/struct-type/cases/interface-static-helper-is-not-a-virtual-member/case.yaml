@@ -1,0 +1,7 @@
+runner: source
+intent: "接口静态方法不属于接收者的虚成员；经接口变量调用时不能因方法存在而绑定到静态实现。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - '[NORM-UNBOUND-CALL]'
+    - 'rule.shift/1'

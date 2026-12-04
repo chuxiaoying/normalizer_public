@@ -1,0 +1,10 @@
+runner: module
+intent: "通过导出对象定位方法时，this 绑定到该对象，已知配置字段可代入结果公式，入口参数只保留调用方传入的值。"
+entry: src/main.ts#controller.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#controller.read, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 7'

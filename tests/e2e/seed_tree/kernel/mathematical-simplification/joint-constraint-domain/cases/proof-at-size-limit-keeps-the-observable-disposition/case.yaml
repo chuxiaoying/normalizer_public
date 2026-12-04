@@ -1,0 +1,14 @@
+runner: source
+intent: "处于证明规模边界的等价计算仍按可观察审批结果验收；内部采用哪条证明路径不改变业务真值。"
+entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+profile: math-proof-at-input-limit
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: bool}
+  P:
+    parameters:
+      factor: {position: 0, type: number}
+      reserve: {position: 1, type: number}
+      high: {position: 2, type: number}
+      low: {position: 3, type: number}
+  R: 'true'

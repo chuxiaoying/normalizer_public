@@ -1,0 +1,10 @@
+runner: source
+intent: "条件选择的状态文本不是目标文字的两条路径分别来自另一个已知文字和 null；可合并为总不相等但不可消去任何有观察的分支求值。"
+entry: src/Identity.java#Identity.sameIdentity
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}
+  P:
+    parameters:
+      completed: {position: 0, type: bool}
+  R: "true"

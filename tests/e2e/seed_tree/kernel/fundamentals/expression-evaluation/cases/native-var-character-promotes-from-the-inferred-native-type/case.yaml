@@ -1,0 +1,10 @@
+runner: source
+intent: "由字符字面量推断出的 char 参与加法时按码元数值提升，保留对另一整数操作数的依赖。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: 'x + 65'

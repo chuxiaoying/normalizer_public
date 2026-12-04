@@ -1,6 +1,0 @@
-intent: "数值向量的元素须逐项满足类型要求，字面量中的 null 应在静态检查阶段被拒绝。"
-entry: src/vector-construction.ts#pair
-reject:
-  fragments:
-    - "[NORM-TS-TYPECHECK]"
-    - "Type 'null' is not assignable to type 'number'"

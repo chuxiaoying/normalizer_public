@@ -1,0 +1,23 @@
+runner: module
+intent: "不同槽位由互补条件控制时，可共用一个整向量选择，取反条件对应的槽值须随之交换分支。"
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/vector-construction.ts#pair
+    returns: number[]
+  P:
+    parameters:
+      enabled:
+        position: 0
+        type: bool
+      left:
+        position: 1
+        type: number
+      right:
+        position: 2
+        type: number
+      fixed:
+        position: 3
+        type: number
+  R: CASE WHEN enabled THEN [left, fixed] ELSE [right, right] END

@@ -1,0 +1,27 @@
+runner: source
+intent: "有返回且无失败或表写入合同的额度端口不为独立账单表增加写后依赖；额度回执与表计数仍各自可观察。"
+entry: src/Snapshot.java#Snapshot.INSTANCE.delta
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Snapshot.java#Snapshot.INSTANCE.delta
+    returns: number
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  E:
+    bill: {kind: table, source: bill, columns: {id: number}}
+  S:
+    - call:
+        external: src/Snapshot.java#Snapshot.INSTANCE.quota.readQuota
+        args: [accountId]
+        returns: number
+        result: $e_0
+  R: |-
+    $e_0 - COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+      ),
+      0
+    )

@@ -1,2 +1,2 @@
 # Test sources preserve exact input bytes across checkouts.
-tests/seeds/primary/**/src/** -text whitespace=-blank-at-eol
+tests/e2e/seed_tree/**/project/src/** -text whitespace=-blank-at-eol

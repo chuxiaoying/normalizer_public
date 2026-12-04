@@ -1,0 +1,8 @@
+runner: source
+intent: "实例入口按静态字段的声明名定位；即使类中存在同类型的另一个单例，也不能用它替代缺失的入口字段。"
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "undeclared invocation root class or receiver"
+    - "source locator: src/InstanceEntry.java#InstanceEntry.INSTANCE.add"

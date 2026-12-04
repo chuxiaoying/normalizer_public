@@ -1,0 +1,17 @@
+runner: source
+intent: "短路合取的左项恒假时，右侧输入阈值对返回值没有影响。"
+entry: src/Guard.java#Guard.allowed
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Guard.java#Guard.allowed
+    returns: bool
+  P:
+    parameters:
+      active:
+        position: 0
+        type: bool
+      value:
+        position: 1
+        type: number
+  R: "false"

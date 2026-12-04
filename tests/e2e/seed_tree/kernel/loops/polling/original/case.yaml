@@ -1,0 +1,44 @@
+runner: source
+intent: "每次循环重查外部是否就绪并等待变化，不提供可证明有限的尝试数；不能凭可能就绪就发布完整结果。"
+entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
+reject:
+  fragments:
+    - "[NORM-EXTERNAL-POLL]"
+    - kind=PREPROCESS_REQUIRED
+    - external response
+    - no finite bound
+  kind: PREPROCESS_REQUIRED
+source: |
+  ```java
+  class ReadinessService {
+      private final ReadinessClient readinessClient;
+
+      ReadinessService(ReadinessClient readinessClient) {
+          this.readinessClient = readinessClient;
+      }
+
+      int readWhenReady(int accountId) {
+          while (!readinessClient.isReady(accountId)) {
+              readinessClient.waitForChange(accountId);
+          }
+          return readinessClient.readScore(accountId);
+      }
+
+      int recursiveNormalize(int value) {
+          if (value <= 0) {
+              return 0;
+          }
+          return recursiveNormalize(value - 1) + 1;
+      }
+  }
+
+  interface ReadinessClient {
+      boolean isReady(int accountId);
+      void waitForChange(int accountId);
+      int readScore(int accountId);
+  }
+  ```
+preprocessing: |
+  本主例选取的正式入口是 `src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady`。
+
+  [ReadinessService.java](project/src/ReadinessService.java)

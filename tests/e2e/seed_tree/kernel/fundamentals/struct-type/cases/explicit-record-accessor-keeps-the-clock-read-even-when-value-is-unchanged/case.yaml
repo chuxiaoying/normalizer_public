@@ -1,0 +1,12 @@
+runner: source
+intent: "显式访问器即使最终返回原分量，也须保留执行体内的时钟读取；结果表达式相同不能证明可省略环境观察。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  E:
+    $a_0: {kind: acquisition, operation: normalizer.intrinsics.N.currentTimeMillis, type: number}
+  R: 'value'

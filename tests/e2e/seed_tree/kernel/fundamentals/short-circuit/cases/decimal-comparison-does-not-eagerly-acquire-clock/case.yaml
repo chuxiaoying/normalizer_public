@@ -1,0 +1,20 @@
+runner: source
+intent: "小数比较控制短路合取时，仅在左侧成立的路径读取时钟，结果对时钟值的使用也受该路径约束。"
+entry: src/Guard.java#Guard.allowed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
+  P:
+    parameters:
+      raw: {position: 0, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: 'raw > 0'
+  R: |-
+    CASE
+      WHEN raw > 0 THEN $a_0 > 0
+      ELSE false
+    END

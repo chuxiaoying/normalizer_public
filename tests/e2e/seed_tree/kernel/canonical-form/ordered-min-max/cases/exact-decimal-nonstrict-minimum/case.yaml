@@ -1,0 +1,21 @@
+runner: source
+intent: "稠密精确值的闭比较允许将相等点交给该侧选值；与严格写法的等价来自两臂此点同值，不来自整数相邻格点。"
+entry: src/CanonicalQuota.java#CanonicalQuota.smaller
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalQuota.java#CanonicalQuota.smaller
+    returns: number
+  P:
+    parameters:
+      quota:
+        position: 0
+        type: number
+      total:
+        position: 1
+        type: number
+  R: |-
+    CASE
+      WHEN quota > total THEN total
+      ELSE quota
+    END

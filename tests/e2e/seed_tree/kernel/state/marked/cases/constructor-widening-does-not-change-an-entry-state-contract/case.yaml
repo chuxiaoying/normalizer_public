@@ -1,0 +1,15 @@
+runner: source
+intent: "构造时整数转宽字段满足装配合同，但不会重新决定该字段的当前快照；返回继续保留入口状态与方法参数两个来源。"
+entry: src/Counter.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}
+  P:
+    parameters:
+      offset: {position: 0, type: number}
+  E:
+    value:
+      kind: state
+      source: src/Counter.java#Beans.ENTRY.value
+      type: number
+  R: value + offset

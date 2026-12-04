@@ -1,0 +1,14 @@
+runner: source
+intent: "非空文本与它的同一值别名作为空白回退时，不论判断是否空白结果都是所取得的原值；不制造额外读取。"
+entry: src/CanonicalLabel.java#CanonicalLabel.label
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalLabel.java#CanonicalLabel.label
+    returns: text
+  P:
+    parameters:
+      raw:
+        position: 0
+        type: text
+  R: raw

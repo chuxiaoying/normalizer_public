@@ -1,0 +1,16 @@
+runner: source
+intent: "优先审核条件已满足时，备忘录是否存在不影响结果；仅在其余输入上按可空参数是否存在区分返回。"
+entry: src/Partition.java#Partition.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Partition.java#Partition.choose, returns: number}
+  P:
+    parameters:
+      rush: {position: 0, type: bool}
+      memo: {position: 1, type: text?}
+  R: |-
+    CASE
+      WHEN rush THEN 10
+      WHEN memo != null THEN 20
+      ELSE 30
+    END

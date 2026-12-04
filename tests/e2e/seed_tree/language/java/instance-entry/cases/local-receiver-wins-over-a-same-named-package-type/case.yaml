@@ -1,0 +1,10 @@
+runner: source
+intent: "局部变量遮蔽同包类型名时，实际接收者决定调用的是局部对象的加一方法，同名类型的静态加成不参与结果。"
+entry: src/demo/Entry.java#demo.Entry.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/demo/Entry.java#demo.Entry.run, returns: number}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: x + 1

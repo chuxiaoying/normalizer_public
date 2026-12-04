@@ -1,0 +1,14 @@
+runner: source
+intent: "标量原生类型转换允许一元负号开始其操作数，转换结果应保留该负值。"
+entry: src/SignedGrouping.java#SignedGrouping.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SignedGrouping.java#SignedGrouping.read
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: "-1"

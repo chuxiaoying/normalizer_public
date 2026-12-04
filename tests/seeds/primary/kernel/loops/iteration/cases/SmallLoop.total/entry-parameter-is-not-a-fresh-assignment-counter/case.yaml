@@ -1,3 +1,0 @@
-intent: "循环对入口参数重新赋值后实际起点来自这次赋值，原始参数契约仍保留，不能把它与先前初始化的局部声明混为一谈。"
-entry: "src/SmallLoop.java#SmallLoop.total"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {"i": {"position": 0, "type": "number"}}}, "R": "9"}

@@ -1,0 +1,10 @@
+runner: source
+intent: "先返回短数组路径后，索引读取只属于余下长数组路径；不能在已返回路径引入越界异常。"
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P:
+    parameters:
+      compact: {position: 0, type: bool}
+  R: CASE WHEN compact THEN 1 ELSE 9 END

@@ -1,0 +1,20 @@
+runner: source
+intent: "空引用转换为 long 时在拆箱处抛出空指针异常。已有处理器捕获后，入口结果只保留处理器内的条件选择。"
+entry: src/Shape.java#Shape.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Shape.java#Shape.read
+    returns: number
+  P:
+    parameters:
+      choose:
+        position: 0
+        type: bool
+      values:
+        position: 1
+        type: number[]
+      value:
+        position: 2
+        type: number
+  R: CASE WHEN choose THEN value ELSE 1 END

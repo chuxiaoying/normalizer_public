@@ -1,0 +1,26 @@
+runner: module
+intent: "本地类实例可以作为 TypeScript 的抛出值。正数路径交付带有原因字段的 LocalFailure，其他路径返回原数值。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  types:
+    LocalFailure:
+      fields:
+        reason: text
+  throws:
+    - type: LocalFailure
+      when: amount > 0
+      payload: |-
+        {
+          reason: "stop"
+        }
+      payload_type: LocalFailure
+  R: amount

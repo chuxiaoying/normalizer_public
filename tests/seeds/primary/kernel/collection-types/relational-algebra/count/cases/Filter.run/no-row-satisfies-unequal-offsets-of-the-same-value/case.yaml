@@ -1,9 +1,0 @@
-intent: "同一行值分别加上两个不同的精确偏移不可能相等，因此任意输入集合的匹配计数都为零。"
-entry: src/Filter.java#Filter.run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Filter.java#Filter.run, returns: number}
-  P:
-    parameters:
-      values: {position: 0, type: 'number[]'}
-  R: '0'

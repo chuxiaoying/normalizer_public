@@ -1,0 +1,7 @@
+runner: module
+intent: "模块顶层实际执行的初始化超出封闭宿主声明的范围；分析监听器时应拒绝忽略这段初始化。"
+entry: src/handler.ts#handle
+reject:
+  fragments:
+    - "[NORM-TS-MODULE]"
+    - listener requires a closed top-level host declaration

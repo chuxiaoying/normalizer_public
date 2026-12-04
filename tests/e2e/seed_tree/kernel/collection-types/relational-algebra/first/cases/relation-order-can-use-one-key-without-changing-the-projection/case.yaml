@@ -1,0 +1,30 @@
+runner: source
+intent: "唯一主键单独即可确定顺序；省略到期日排序只改变选行合同，不把首行要返回的到期日改成主键。"
+entry: src/DueDateService.java#DueDateService.firstDueDate
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DueDateService.java#DueDateService.firstDueDate
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        due_date: number
+        id: number
+  R: |-
+    COALESCE(
+      FIRST(bill.due_date
+        FROM bill
+        WHERE bill.account_id == accountId
+        ORDER BY bill.id
+      ),
+      0
+    )

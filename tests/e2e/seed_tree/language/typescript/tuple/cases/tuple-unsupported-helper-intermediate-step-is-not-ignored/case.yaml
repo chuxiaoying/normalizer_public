@@ -1,0 +1,21 @@
+runner: module
+intent: "经局部别名读取失败标志仍保留原布尔值，元组各分支及其跟踪长度保持不变。"
+entry: "src/receipt.ts#traceCount"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN detailed == (detailed AND failed) THEN 0
+      ELSE 2
+    END

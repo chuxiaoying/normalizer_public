@@ -1,6 +1,0 @@
-intent: "逐行计算量不能重用当前行别名，避免排序字段与投影表达式中的行引用失去唯一绑定。"
-entry: src/DueDateService.java#DueDateService.firstDueDate
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - duplicate local query binding

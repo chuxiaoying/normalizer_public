@@ -1,6 +1,0 @@
-intent: "辅助函数的形参遮蔽其模块的官方命名空间时，须按调用点的局部绑定判定，入口模块的有效导入无法使该调用成为标准操作。"
-entry: src/labels.ts#normalized
-reject:
-  fragments:
-  - "[NORM-TS-MODULE]"
-  - N call does not bind to the official @normalizer/stdlib namespace

@@ -1,0 +1,8 @@
+runner: source
+intent: "参数遮蔽字段时，参数自赋值没有建立接收者与定价服务的绑定；应在装配阶段拒绝该 setter。"
+entry: src/SelfSetter.java#Beans.SETTER.quote
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "static assembly setter must resolve to one visible direct field assignment"

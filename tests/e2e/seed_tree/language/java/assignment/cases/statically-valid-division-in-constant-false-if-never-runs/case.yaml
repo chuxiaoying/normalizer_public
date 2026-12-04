@@ -1,0 +1,20 @@
+runner: source
+intent: "恒假分支中的整数除法能通过静态检查，运行时不会求值，因此潜在的除零异常不应进入入口结果。"
+entry: src/Shape.java#Shape.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Shape.java#Shape.read
+    returns: number
+  P:
+    parameters:
+      choose:
+        position: 0
+        type: bool
+      values:
+        position: 1
+        type: number[]
+      value:
+        position: 2
+        type: number
+  R: "7"

@@ -1,0 +1,26 @@
+runner: module
+intent: "回调的纯返回值只属于本次回调；调用方丢弃它时，入口保持 void，条件通知仍须保留。"
+entry: src/handler.ts#handle
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/handler.ts#handle
+    returns: void
+  P:
+    parameters:
+      deliver:
+        position: 0
+        type: bool
+  S:
+    - call:
+        external: src/handler.ts#audit.registered
+        args: []
+        returns: void
+        result: $e_0
+    - call:
+        external: src/handler.ts#notices.notify
+        args: []
+        returns: void
+        result: $e_1
+        when: deliver
+  R: void

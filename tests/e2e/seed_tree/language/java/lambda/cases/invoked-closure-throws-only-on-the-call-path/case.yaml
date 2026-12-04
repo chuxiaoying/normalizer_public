@@ -1,0 +1,10 @@
+runner: source
+intent: "闭合 Lambda 只在实际调用的路径执行函数体；其除零异常受调用条件约束，未调用的路径仍可完成正常返回。"
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P: {parameters: {active: {position: 0, type: bool}, input: {position: 1, type: number}}}
+  R: "7"
+  throws:
+    - {type: java.lang.ArithmeticException, when: active}

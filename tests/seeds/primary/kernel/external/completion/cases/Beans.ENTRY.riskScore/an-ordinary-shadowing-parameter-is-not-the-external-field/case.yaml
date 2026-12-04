@@ -1,6 +1,0 @@
-intent: "同名普通形参遮蔽外部字段后，调用失去声明的端口身份；若实际目标无可分析源码，应报告该目标无法解析为可执行实现。"
-entry: src/RiskService.java#Beans.ENTRY.riskScore
-reject:
-  fragments:
-    - "[NORM-OUT-OF-SOURCE]"
-    - target=RiskClient.fetchScore

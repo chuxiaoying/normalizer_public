@@ -1,0 +1,17 @@
+runner: source
+intent: "空引用与空白文本可以有不同的业务后备值；只有区分两者才能保留入口返回语义。"
+entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/LabelService.java#Beans.ENTRY.normalizeLabel
+    returns: text
+  P:
+    parameters:
+      fallback: {position: 1, type: 'text'}
+      raw: {position: 0, type: 'text?'}
+  R: |-
+    CASE
+      WHEN raw == null THEN fallback
+      ELSE N.defaultIfBlank(raw, "")
+    END

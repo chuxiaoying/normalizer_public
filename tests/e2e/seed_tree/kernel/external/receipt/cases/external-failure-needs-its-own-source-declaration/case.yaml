@@ -1,0 +1,8 @@
+runner: source
+intent: "端口声明的异常类型必须可追溯到有效声明；异常类型缺失时无法建立失败合同，应拒绝。"
+entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
+reject:
+  fragments:
+    - "[NORM-EXTERNAL-EXCEPTION]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "location=MissingFailure"

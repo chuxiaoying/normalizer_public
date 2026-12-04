@@ -1,0 +1,10 @@
+runner: source
+intent: "正文推进用来守界的 completed 字段，与循环头步进的 next 游标并非同一个值；应各自追踪，包括从入口已有进度恢复的路径。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      resumed: {position: 0, type: bool}
+  R: CASE WHEN resumed THEN 3 ELSE 6 END

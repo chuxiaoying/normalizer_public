@@ -1,0 +1,8 @@
+runner: source
+intent: "接口体不允许独立的静态初始化块，即使块内语句本身合法也应拒绝该声明位置。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/TicketCode.java:5:"
+    - "[INITIALIZER-BLOCK-UNSUPPORTED] expected a standalone static initialization block"

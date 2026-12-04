@@ -1,0 +1,10 @@
+runner: source
+intent: "条件选出的数组在不同路径有不同长度；长度字段来自被选对象，而非分配集合中的统一上界。"
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P:
+    parameters:
+      shortSide: {position: 0, type: bool}
+  R: 'CASE WHEN shortSide THEN 1 ELSE 2 END'

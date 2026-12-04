@@ -1,0 +1,17 @@
+runner: source
+intent: "互斥文本标签按解码后的码点顺序定形，孤立代理码元须分别保留，合法代理对则作为单个补充码点排序。"
+entry: src/Stage.java#Stage.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Stage.java#Stage.read, returns: number}
+  P:
+    parameters:
+      mode: {position: 0, type: text}
+  R: |-
+    CASE
+      WHEN mode == "\uD800" THEN 1
+      WHEN mode == "\uD801" THEN 2
+      WHEN mode == "" THEN 3
+      WHEN mode == "𐀀" THEN 4
+      ELSE 0
+    END

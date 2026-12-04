@@ -1,0 +1,8 @@
+runner: source
+intent: "嵌套方法误用保留字作名称时，解析诊断应同时标出完整所属类型和原文件中的行列位置。"
+entry: src/TicketCode.java#TicketCode.Nested.readNested
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/TicketCode.java:3:20:"
+    - TicketCode.Nested.return

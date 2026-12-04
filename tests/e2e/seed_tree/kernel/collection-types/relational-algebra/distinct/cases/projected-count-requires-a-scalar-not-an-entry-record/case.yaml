@@ -1,0 +1,9 @@
+runner: source
+intent: "带投影的计数要求每行贡献一个已声明的标量；直接投影整个入口记录时，应拒绝生成聚合结果。"
+entry: src/DistinctMemo.java#DistinctMemo.count
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/DistinctMemo.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "projected count requires a declared scalar value"

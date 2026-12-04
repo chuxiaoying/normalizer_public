@@ -1,0 +1,7 @@
+runner: module
+intent: 可见局部方法不等于闭合的有限事件调用图；实际递归需要显式有界交付。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - recursive event helper is not in the closed call graph

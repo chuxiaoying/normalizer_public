@@ -1,3 +1,0 @@
-intent: "已知声明 int 的目标不会让右侧布尔算式补出数值；右侧违反静态加法约束时，应原样拒绝，不能运行半个赋值。"
-entry: "src/AssignmentConversion.java#AssignmentConversion.read"
-reject: {"fragments": ["[NORM-SOURCE-TYPE]"]}

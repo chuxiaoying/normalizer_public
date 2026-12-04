@@ -1,0 +1,12 @@
+runner: source
+intent: "明确标记 default 的接口方法可以由不重写它的本地实现继承；通过实例调用后正常结果仍依赖原实参。"
+entry: src/BadIface.java#MainB.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/BadIface.java#MainB.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: x

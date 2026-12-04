@@ -1,7 +1,0 @@
-intent: "向可空文本映射写入入口参数时须核对其声明类型，整数形参不能隐式转换为映射的文本载荷。"
-entry: src/Caption.java#Caption.select
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "could not build a checked executable"

@@ -1,0 +1,8 @@
+runner: source
+intent: "入口接收者构造实参必须符合 Java 形参类型；布尔字面量不能作为整数配置，应在装配阶段拒绝。"
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "unsupported or mismatched receiver constructor arguments"
+    - "source locator: src/InstanceEntry.java#InstanceEntry.INSTANCE.add"

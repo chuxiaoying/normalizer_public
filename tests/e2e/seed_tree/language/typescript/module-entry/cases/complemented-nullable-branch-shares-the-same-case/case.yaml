@@ -1,0 +1,10 @@
+runner: module
+intent: "交换条件分支并取反守卫后，可空文本仍应规范为同一个选择：启用时为已就绪文本，其余为空。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: "text?"}
+  P:
+    parameters:
+      enabled: {position: 0, type: "bool"}
+  R: 'CASE WHEN enabled THEN "ready" ELSE null END'

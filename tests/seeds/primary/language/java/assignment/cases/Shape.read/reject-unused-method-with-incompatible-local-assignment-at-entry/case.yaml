@@ -1,8 +1,0 @@
-intent: "局部变量的赋值须符合声明类型，即使方法未被调用，向整数变量赋布尔值也应在该方法处报告。"
-entry: src/Shape.java#Shape.read
-reject:
-  fragments:
-    - "[NORM-SOURCE-TYPE]"
-    - kind=PREPROCESS_REQUIRED
-    - location=Shape.unused
-    - assignment to n requires number, got bool

@@ -1,0 +1,7 @@
+runner: source
+intent: "显式导入标准日期类型时，同一文件中的同名工程类会破坏该绑定，应报告对 java.time.LocalDate 的遮蔽。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-INTRINSIC-SHADOW]"
+    - java.time.LocalDate

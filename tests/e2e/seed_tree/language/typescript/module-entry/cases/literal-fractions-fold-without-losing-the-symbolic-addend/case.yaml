@@ -1,0 +1,10 @@
+runner: module
+intent: "同一加法链中的小数常量可以精确合并；保留符号输入作为加数，仅把两个固定偏移化为四分之三。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: 'x + 0.75'

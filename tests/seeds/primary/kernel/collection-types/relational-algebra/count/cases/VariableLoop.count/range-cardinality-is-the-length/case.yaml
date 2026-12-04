@@ -1,9 +1,0 @@
-intent: "从零到已取得向量长度之前每个有效位置恰计一次；结果就是长度，包括空向量的零。"
-entry: src/VariableLoop.java#VariableLoop.count
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/VariableLoop.java#VariableLoop.count, returns: number}
-  P:
-    parameters:
-      values: {position: 0, type: 'number[]'}
-  R: LENGTH(values)

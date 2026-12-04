@@ -1,0 +1,18 @@
+runner: source
+intent: "按行判断的条件必须先于计数；通过条件的每条记录各贡献一，评分仅决定是否入选，不是被求和的数值。"
+entry: src/ProfileScores.java#ProfileScores.total
+expected:
+  schema: normalizer.pers/1
+  types:
+    Profile:
+      fields:
+        score: number
+  entry:
+    function: src/ProfileScores.java#ProfileScores.total
+    returns: number
+  P:
+    parameters:
+      profiles:
+        position: 0
+        type: Profile[]
+  R: COALESCE(SUM(SELECT 1 FROM profiles AS r WHERE 0 < r.score), 0)

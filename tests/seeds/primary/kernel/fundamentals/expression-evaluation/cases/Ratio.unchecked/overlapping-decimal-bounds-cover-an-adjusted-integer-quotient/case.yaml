@@ -1,9 +1,0 @@
-intent: "精确小数的两个开半区间在阈值严格重叠时覆盖整个已取得数值域；不能因为被比较值来自整数商就抹掉其后加的小数偏移。"
-entry: src/Ratio.java#Ratio.unchecked
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Ratio.java#Ratio.unchecked, returns: bool}
-  P:
-    parameters:
-      units: {position: 0, type: number}
-  R: 'true'

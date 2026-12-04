@@ -1,6 +1,0 @@
-intent: "本地关系指令必须占据独立的语句位置，不能插入状态赋值的右值并冒充表达式的一部分；此类输入在场景准入时拒绝。"
-entry: src/ArrearsPage.ts#onLoad
-reject:
-  fragments:
-    - "[NORM-SCENARIO-INPUT]"
-    - "@normalizer-ir must appear between statements"

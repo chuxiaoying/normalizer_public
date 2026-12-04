@@ -1,0 +1,11 @@
+runner: module
+intent: "省略实参时，默认表达式先于被调用函数体求值；若默认值求值抛错，调用以该异常结束。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P: {parameters: {}}
+  throws:
+    - type: TypeError
+      payload: '"default failed"'
+      when: "true"

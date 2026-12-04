@@ -1,0 +1,9 @@
+runner: source
+intent: "标签唯一性按源码转义解码后的完整文本判断；直接书写的 ready 与用 Unicode 转义拼出的同值标签重复，工程须在分派前拒绝。"
+entry: src/Stage.java#Stage.read
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "[JAVA-SWITCH]"
+    - 'duplicate case label'

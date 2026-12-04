@@ -1,7 +1,0 @@
-intent: "限定包名的每个组成部分都须是合法标识符，其中一段使用保留字即应在包声明处报错。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/TicketCode.java:1:"
-    - "[JAVA-PACKAGE] expected a qualified package name"

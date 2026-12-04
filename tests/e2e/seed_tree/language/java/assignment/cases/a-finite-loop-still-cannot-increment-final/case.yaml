@@ -1,0 +1,7 @@
+runner: source
+intent: "循环次数可以静态确定时，递增操作仍须遵守 final 局部变量禁止再次写入的约束。"
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - cannot update final local i

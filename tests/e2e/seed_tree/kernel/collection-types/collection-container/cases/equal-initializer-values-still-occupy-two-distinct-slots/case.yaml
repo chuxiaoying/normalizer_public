@@ -1,0 +1,11 @@
+runner: source
+intent: "两个槽内容相同不表示它们是同一个槽；位置访问和组合仍保留两个依次出现的元素。"
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalArray.java#CanonicalArray.digits
+    returns: number
+  P:
+    parameters: {}
+  R: "22"

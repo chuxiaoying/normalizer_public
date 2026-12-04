@@ -1,9 +1,0 @@
-intent: "静态入口字段可以用接口声明并持有具体实例；调用接口方法时，应采用已构造实例的实现。"
-entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: value + 1

@@ -1,0 +1,18 @@
+runner: source
+intent: "标签非空是已取得值的正向证据；从非空臂写出的 0/1 指示与互补写法应统一，但不能移除可空性。"
+entry: src/CanonicalCount.java#CanonicalCount.present
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalCount.java#CanonicalCount.present
+    returns: number
+  P:
+    parameters:
+      label:
+        position: 0
+        type: text?
+  R: |-
+    CASE
+      WHEN label == null THEN 0
+      ELSE 1
+    END

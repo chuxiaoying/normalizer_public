@@ -1,0 +1,36 @@
+runner: source
+intent: "内连接的整数键判定配对，WHERE 对可空状态的比较只选中真值。未知状态保留在表合同中，不能算入 OPEN 的计数。"
+entry: src/JoinService.java#JoinService.openBillCount
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/JoinService.java#JoinService.openBillCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    account:
+      kind: table
+      source: account
+      columns:
+        id: number
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        status: text?
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM account AS a
+        JOIN bill AS b ON a.id == b.account_id
+        WHERE a.id == accountId
+          AND b.status == "OPEN"
+      ),
+      0
+    )

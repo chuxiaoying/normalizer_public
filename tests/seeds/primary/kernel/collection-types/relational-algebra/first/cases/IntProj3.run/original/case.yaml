@@ -1,6 +1,0 @@
-intent: "非空文本首项要求实际投影与后备都属于非空文本域；即使数值列和数值后备各自闭合，也不满足文本首项合同，应拒绝而不是隐式转成文本。"
-entry: src/IntProj3.java#IntProj3.run
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "non-null text first requires non-null projection and fallback"

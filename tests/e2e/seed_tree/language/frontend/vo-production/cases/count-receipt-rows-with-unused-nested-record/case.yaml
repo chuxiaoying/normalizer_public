@@ -1,0 +1,35 @@
+runner: frontend-vo-production
+intent: "统计已取得记录向量的行数不需要打开嵌套记录；空向量计零，回执合同仍保留未被读取的完整嵌套类型。"
+entry: src/RecordCount.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/RecordCount.ts#onLoad, returns: void}
+  types:
+    Child:
+      fields: {id: number}
+    Item:
+      fields: {child: Child}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/RecordCount.ts#state
+      fields: {total: number}
+  S:
+    - call:
+        external: src/RecordCount.ts#reader.read
+        args: []
+        returns: 'Item[]'
+        result: $e_0
+    - write:
+        target: state.total
+        value: |-
+          COALESCE(
+            SUM(
+              SELECT 1
+              FROM $e_0 AS row
+            ),
+            0
+          )
+  R: void

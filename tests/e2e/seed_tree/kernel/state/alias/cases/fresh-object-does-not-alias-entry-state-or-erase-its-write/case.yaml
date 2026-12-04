@@ -1,0 +1,28 @@
+runner: source
+intent: "新建局部对象与已取得入口状态不能是同一引用；可以消去恒假的身份守卫，但不能消去之前已发生的状态写入。"
+entry: src/Account.java#Beans.ENTRY.reset
+expected:
+  schema: normalizer.pers/1
+  types:
+    Quota:
+      fields:
+        units: number
+  entry:
+    function: src/Account.java#Beans.ENTRY.reset
+    returns: number
+  P:
+    parameters:
+      observer:
+        position: 0
+        type: Quota?
+  E:
+    quota:
+      kind: state
+      source: src/Account.java#Beans.ENTRY.quota
+      fields:
+        units: number
+  S:
+    - write:
+        target: quota.units
+        value: "7"
+  R: "2"

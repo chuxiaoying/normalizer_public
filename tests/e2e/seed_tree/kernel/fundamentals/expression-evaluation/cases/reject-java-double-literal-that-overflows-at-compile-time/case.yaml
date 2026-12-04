@@ -1,0 +1,8 @@
+runner: source
+intent: "Java 不接受非零 double 字面量在编译时溢为无穷；精确内核并不放宽原生程序的合法字面量域。"
+entry: src/Balance.java#Balance.addFee
+reject:
+  fragments:
+    - "[NORM-NUMBER-LITERAL]"
+    - kind=PREPROCESS_REQUIRED
+    - would round to infinity or zero

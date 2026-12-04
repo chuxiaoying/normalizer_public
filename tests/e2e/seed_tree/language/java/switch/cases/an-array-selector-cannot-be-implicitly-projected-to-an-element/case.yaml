@@ -1,0 +1,8 @@
+runner: source
+intent: "数组类型不能自动投影为某个元素参与常量匹配，源码校验须拒绝直接使用数组选择值。"
+entry: src/SwitchMode.java#SwitchMode.classify
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=SwitchMode.classify"
+    - "switch selector requires a proven byte, short, char or int value or native String"

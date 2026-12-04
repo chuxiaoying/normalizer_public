@@ -1,0 +1,10 @@
+runner: source
+intent: "步进费用从首次命中的基例累加。相同停止点上的后续报价不可达，另一余数仍从下界费用起算。"
+entry: src/Recursive.java#Recursive.finiteDown
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Recursive.java#Recursive.finiteDown, returns: number}
+  P:
+    parameters:
+      extraUnit: {position: 0, type: bool}
+  R: CASE WHEN extraUnit THEN 13 ELSE 8 END

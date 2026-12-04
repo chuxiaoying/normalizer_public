@@ -1,0 +1,16 @@
+runner: source
+intent: "可空文本端口成功返回时，入口直接交付同一次标量回执；null 仍是合法成功值，不能改成空字符串或异常。"
+entry: src/RiskService.java#Beans.ENTRY.riskScore
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/RiskService.java#Beans.ENTRY.riskScore, returns: 'text?'}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  S:
+    - call:
+        external: src/RiskService.java#Beans.ENTRY.riskClient.fetchScore
+        args: [accountId]
+        returns: 'text?'
+        result: $e_0
+  R: $e_0

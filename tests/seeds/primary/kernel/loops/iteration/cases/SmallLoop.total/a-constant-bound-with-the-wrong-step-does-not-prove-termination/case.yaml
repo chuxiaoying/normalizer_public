@@ -1,6 +1,0 @@
-intent: "在普通业务整数域中，从零递减始终小于三。没有固定字宽回卷合同，因而没有能证明该循环退出的业务条件。"
-entry: src/SmallLoop.java#SmallLoop.total
-reject:
-  fragments:
-    - "[NORM-LOOP]"
-    - SmallLoop.total

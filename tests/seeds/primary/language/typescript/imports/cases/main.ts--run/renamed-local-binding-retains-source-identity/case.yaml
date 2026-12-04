@@ -1,9 +1,0 @@
-intent: "具名导入的本地别名保留原导出绑定，换名调用须得到同一辅助函数的结果。"
-entry: src/main.ts#run
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/main.ts#run, returns: number}
-  P:
-    parameters:
-      value: {position: 0, type: number}
-  R: 'value + 1'

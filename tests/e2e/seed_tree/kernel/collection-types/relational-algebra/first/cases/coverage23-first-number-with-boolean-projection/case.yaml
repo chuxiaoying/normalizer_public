@@ -1,0 +1,8 @@
+runner: source
+intent: "有序首项的选择值和缺省即使同为布尔，也不能写入声明的整数结果。"
+entry: src/FirstFlag.java#FirstFlag.earliest
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "number first requires a number projection"

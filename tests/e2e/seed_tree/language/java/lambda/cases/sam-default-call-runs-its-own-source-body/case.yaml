@@ -1,0 +1,10 @@
+runner: source
+intent: "调用函数接口的默认方法时执行其源码默认体，而不是捕获的 Lambda 体；两者不能因共享接收者而替换。"
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: units + 3

@@ -1,8 +1,0 @@
-intent: "投影把物理备注改名为标签后，下游只能引用暴露的行槽；不能通过原列名越过投影执行 SQL 空值测试。"
-entry: src/DeliveryService.java#DeliveryService.run
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/DeliveryService.java
-  fragments:
-    - "[NORM-PROJECT]"
-    - "SQL NULL predicate requires a bound row column"

@@ -1,0 +1,21 @@
+runner: module
+intent: "剩余元素构成可确定长度的序列，空尾部的真假判断与非空尾部的长度分别按各自来源求值。"
+entry: "src/receipt.ts#traceCount"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN detailed == (detailed AND failed) THEN 0
+      ELSE 2
+    END

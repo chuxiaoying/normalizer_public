@@ -1,9 +1,0 @@
-intent: "抛出分支应在本地作用域内求出异常消息，仅把该载荷归入命中该标签的异常路径。"
-entry: src/SwitchMode.java#SwitchMode.classify
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
-  P: {parameters: {code: {position: 0, type: number}}}
-  R: '5'
-  throws:
-    - {type: java.lang.IllegalArgumentException, when: 'code == 0', payload: '"blocked zero"'}

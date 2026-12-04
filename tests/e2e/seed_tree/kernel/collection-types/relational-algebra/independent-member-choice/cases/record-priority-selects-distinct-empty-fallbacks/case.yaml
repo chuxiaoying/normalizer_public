@@ -1,0 +1,14 @@
+runner: source
+intent: "优先字段在同一候选序列上选择不同空后备；集合相同不足以证明完整选择相同。"
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      request: {position: 1, type: Request}
+  types:
+    Request:
+      fields: {priority: bool}
+  R: 'CASE WHEN request.priority THEN CHOOSE(values DEFAULT 7 AS member0 YIELD member0) ELSE CHOOSE(values DEFAULT 11 AS member0 YIELD member0) END'

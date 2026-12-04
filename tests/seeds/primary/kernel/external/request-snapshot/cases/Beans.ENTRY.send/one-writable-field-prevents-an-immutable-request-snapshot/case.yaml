@@ -1,6 +1,0 @@
-intent: "货号固定、数量仍可修改的请求越过端口时，固定的货号不能证明整份请求都可按值交接；读取时机未约定时应提示补足合同。"
-entry: src/Dispatch.java#Beans.ENTRY.send
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - source port arguments must be immutable scalars

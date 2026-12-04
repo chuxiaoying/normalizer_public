@@ -1,0 +1,11 @@
+runner: source
+intent: "沿本地自环读取同一已更新对象的标量可正常完成；不同写入量应直接出现在读取结果，不因循环被固定成旧值。"
+entry: src/LocalCycle.java#LocalCycle.readSelf
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/LocalCycle.java#LocalCycle.readSelf
+    returns: number
+  P:
+    parameters: {}
+  R: "8"

@@ -1,7 +1,0 @@
-intent: "回调派发时，返回表达式中的宿主 String 调用也会求值。该调用没有交付源码或登记合同，丢弃返回值不会跳过这次求值。"
-entry: src/handler.ts#handle
-reject:
-  fragments:
-    - "[NORM-OUT-OF-SOURCE]"
-    - "Panic: not-support"
-    - String

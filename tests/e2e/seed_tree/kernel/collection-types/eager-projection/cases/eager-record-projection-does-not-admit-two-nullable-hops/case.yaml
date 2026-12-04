@@ -1,0 +1,9 @@
+runner: source
+intent: "该记录投影形式只支持一层可空成员解引用，路径跨越两层可空成员时须在解析阶段拒绝。"
+entry: src/Batch.java#Batch.firstId
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Batch.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "eager record projection requires one nullable member hop"

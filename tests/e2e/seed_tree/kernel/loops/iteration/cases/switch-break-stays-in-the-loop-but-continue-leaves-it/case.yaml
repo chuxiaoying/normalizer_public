@@ -1,0 +1,8 @@
+runner: source
+intent: "switch 内的 break 只退出 switch；continue 仍转至所属循环后测，两个转移不能折成同一种跳出。"
+entry: src/PostTest.java#PostTest.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PostTest.java#PostTest.run, returns: number}
+  P: {parameters: {active: {position: 0, type: bool}}}
+  R: CASE WHEN active THEN 2 ELSE 9 END

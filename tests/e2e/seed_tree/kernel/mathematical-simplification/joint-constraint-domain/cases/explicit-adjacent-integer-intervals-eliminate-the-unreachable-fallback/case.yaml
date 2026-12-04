@@ -1,0 +1,19 @@
+runner: source
+intent: "相邻整数区间拼接覆盖全部数量时可省去未到达的末尾回退；它不成为有效兜底结果。"
+entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalQuantity.java#CanonicalQuantity.band
+    returns: number
+  P:
+    parameters:
+      quantity:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN quantity < 0 THEN 10
+      WHEN quantity < 6 THEN 20
+      ELSE 30
+    END

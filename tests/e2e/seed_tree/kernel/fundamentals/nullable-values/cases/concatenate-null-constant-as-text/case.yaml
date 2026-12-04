@@ -1,0 +1,17 @@
+runner: source
+intent: "空引用参与文本拼接时产生字面文本 null，与已有前缀按源码顺序组合。"
+entry: src/Greeting.java#Greeting.label
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Greeting.java#Greeting.label
+    returns: text
+  P:
+    parameters:
+      name:
+        position: 0
+        type: text
+      fallback:
+        position: 1
+        type: text
+  R: '"备用：null"'

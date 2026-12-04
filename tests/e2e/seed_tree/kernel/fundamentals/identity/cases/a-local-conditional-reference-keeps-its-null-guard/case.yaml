@@ -1,0 +1,24 @@
+runner: source
+intent: "借入根声明为非空时，别名只有在实际被替换成 null 的路径为空；不把赋值臂的空值扩散到另一条路径。"
+entry: src/Identity.java#Identity.sameIdentity
+expected:
+  schema: normalizer.pers/1
+  types:
+    Box:
+      fields:
+        value: number
+  entry:
+    function: src/Identity.java#Identity.sameIdentity
+    returns: bool
+  P:
+    parameters:
+      left:
+        position: 0
+        type: Box
+      right:
+        position: 1
+        type: Box
+      replace:
+        position: 2
+        type: bool
+  R: replace

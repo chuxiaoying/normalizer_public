@@ -1,0 +1,14 @@
+runner: source
+intent: "给可空数组建立别名不会触发解引用，只有实际进入遍历且数组为空引用时才抛出空指针异常。"
+entry: src/AliasCollection.java#AliasCollection.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
+  P:
+    parameters:
+      attempt: {position: 0, type: bool}
+      values: {position: 1, type: "number[]?"}
+  R: CASE WHEN attempt THEN COALESCE(SUM(SELECT value FROM values), 0) ELSE 4 END
+  throws:
+    - type: java.lang.NullPointerException
+      when: "attempt AND values == null"

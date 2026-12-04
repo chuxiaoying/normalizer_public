@@ -1,0 +1,9 @@
+runner: source
+intent: "同一物理优先级列即使通过两个投影名字引用，也不能同时被声明成排序整数和展示文本。"
+entry: src/ReviewService.java#ReviewService.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/ReviewService.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "incompatible column declarations"

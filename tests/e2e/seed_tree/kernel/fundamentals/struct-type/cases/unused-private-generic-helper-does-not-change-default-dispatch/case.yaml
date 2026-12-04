@@ -1,0 +1,10 @@
+runner: source
+intent: "未调用的接口私有泛型辅助方法不会改变已合法继承的默认分派；返回只按真实的默认体及业务分支求值。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      expedited: {position: 0, type: bool}
+  R: CASE WHEN expedited THEN 19 ELSE 12 END

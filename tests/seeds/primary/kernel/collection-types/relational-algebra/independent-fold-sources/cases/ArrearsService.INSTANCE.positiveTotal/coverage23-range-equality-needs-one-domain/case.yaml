@@ -1,7 +1,0 @@
-intent: "范围筛选中的整数位置与文本不是同一比较域；不能以强制转换或永远为假吞掉写错的过滤。"
-entry: src/RangeFold.java#RangeFold.total
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - "range operands have different domains"

@@ -1,0 +1,23 @@
+runner: source
+intent: "复合赋值应读同一数值状态并以原快照加参数写回；新旧值精确相减可化为参数，但实际写入须保留。"
+entry: src/Ledger.java#Beans.ENTRY.delta
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Ledger.java#Beans.ENTRY.delta
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  E:
+    balance:
+      kind: state
+      source: src/Ledger.java#Beans.ENTRY.balance
+      type: number
+  S:
+    - write:
+        target: balance
+        value: balance + amount
+  R: amount

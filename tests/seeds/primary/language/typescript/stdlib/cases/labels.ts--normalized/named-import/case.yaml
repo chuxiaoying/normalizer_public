@@ -1,6 +1,0 @@
-intent: "官方操作要求通过命名空间导入绑定，直接具名导入即使使用相同函数名也须在模块准入阶段拒绝。"
-entry: src/labels.ts#normalized
-reject:
-  fragments:
-  - "[NORM-TS-MODULE]"
-  - official @normalizer/stdlib operations require a namespace import

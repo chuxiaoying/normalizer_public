@@ -1,0 +1,17 @@
+runner: frontend-vo-production
+intent: "请求在调用时已经发出。把任务对象再赋给局部别名不会新增等待、数值读取或第二次请求。"
+entry: src/View.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/View.ts#onLoad
+    returns: void
+  P:
+    parameters: {}
+  S:
+    - call:
+        external: src/View.ts#service.read
+        args: []
+        returns: number
+        result: $e_0
+  R: void

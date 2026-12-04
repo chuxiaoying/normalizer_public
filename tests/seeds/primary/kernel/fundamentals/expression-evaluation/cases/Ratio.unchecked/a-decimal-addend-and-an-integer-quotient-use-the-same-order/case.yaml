@@ -1,9 +1,0 @@
-intent: "精确加法交换已取得的整数商和小数常量时，按同一个结构顺序定形，整数商保留原来的截断。"
-entry: src/Ratio.java#Ratio.unchecked
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}
-  P:
-    parameters:
-      units: {position: 0, type: number}
-  R: 0.5 + QUOTIENT(units, 5)

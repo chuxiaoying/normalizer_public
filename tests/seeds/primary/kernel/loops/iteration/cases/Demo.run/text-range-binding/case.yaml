@@ -1,7 +1,0 @@
-intent: "整数投影和值不能直接写入文本局部槽；变量声明不是转换指令，不能隐式把数值改写成文本。"
-entry: src/Demo.java#Demo.run
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "could not build a checked executable"

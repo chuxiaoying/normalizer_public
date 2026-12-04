@@ -1,0 +1,8 @@
+runner: source
+intent: "允许 String 承载文本值不等于开放 JDK 实例方法集合；无法解析到纯净源码或明示合同的 equals 调用不能推定为内建行为。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - '[NORM-UNBOUND-CALL]'
+    - 'stage=admission'
+    - 'left.equals/1'

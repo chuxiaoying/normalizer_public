@@ -1,0 +1,9 @@
+runner: source
+intent: "逗号列表中的每个标签都参与整个 switch 的唯一性检查，不同分支共享一个标签值也应拒绝。"
+entry: src/SwitchMode.java#SwitchMode.classify
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "[JAVA-SWITCH]"
+    - duplicate case label

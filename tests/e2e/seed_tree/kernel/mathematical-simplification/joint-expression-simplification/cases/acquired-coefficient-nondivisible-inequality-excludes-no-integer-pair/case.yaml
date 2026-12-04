@@ -1,0 +1,23 @@
+runner: source
+intent: "排除整数差的偶数倍无法取得的奇数，不会排除任何输入对，不等判断恒真。"
+entry: src/Adjustment.java#Adjustment.adjust
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Adjustment.java#Adjustment.adjust
+    returns: bool
+  P:
+    parameters:
+      base:
+        position: 0
+        type: number
+      x:
+        position: 1
+        type: number
+      y:
+        position: 2
+        type: number
+      preferred:
+        position: 3
+        type: bool
+  R: 'true'

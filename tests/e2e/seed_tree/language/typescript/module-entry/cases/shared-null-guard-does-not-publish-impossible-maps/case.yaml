@@ -1,0 +1,24 @@
+runner: module
+intent: "同一非空条件同时控制全部插入时，只有全空和全部按序出现两种结果；部分键单独出现的组合不可达。"
+entry: src/ordered-map.ts#labels
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ordered-map.ts#labels
+    returns: map<text,text>
+  P:
+    parameters:
+      a:
+        position: 0
+        type: text?
+      b:
+        position: 1
+        type: text?
+      c:
+        position: 2
+        type: text?
+  R: |-
+    CASE
+      WHEN a == null THEN MAP([])
+      ELSE MAP([["a", a], ["b", a], ["c", a]])
+    END

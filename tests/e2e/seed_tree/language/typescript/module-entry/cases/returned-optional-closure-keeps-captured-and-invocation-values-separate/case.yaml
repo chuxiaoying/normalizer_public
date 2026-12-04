@@ -1,0 +1,11 @@
+runner: module
+intent: "返回的闭包在后续可选调用中保留创建时的捕获值与调用时的实参绑定，因而减法的两个操作数各有确定来源。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      seed: {position: 0, type: number}
+      value: {position: 1, type: number}
+  R: seed - value

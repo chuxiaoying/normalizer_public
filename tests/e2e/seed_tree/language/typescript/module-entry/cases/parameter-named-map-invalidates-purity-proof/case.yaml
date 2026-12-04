@@ -1,0 +1,8 @@
+runner: module
+intent: "形参遮蔽构造器名后，new 的目标由形参类型决定；目标不可构造时应报告源类型错误。"
+entry: src/ordered-map.ts#labels
+reject:
+  fragments:
+    - "[NORM-TS-TYPECHECK]"
+    - "not constructable"
+    - "construct signatures"

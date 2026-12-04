@@ -1,0 +1,29 @@
+runner: source
+intent: "有序首项选择按明确排序读取首个合格发票的用量；只有无合格项时才使用两天容量之和，而容量来自此前已取得的端口回执。"
+entry: src/InvoiceSchedule.java#InvoiceSchedule.INSTANCE.next
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/InvoiceSchedule.java#InvoiceSchedule.INSTANCE.next, returns: number}
+  types:
+    CapacityQuote:
+      fields: {capacity: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  E:
+    invoice: {kind: table, source: invoice, columns: {account_id: number, id: number, priority: number, units: number}}
+  S:
+    - call:
+        external: src/InvoiceSchedule.java#InvoiceSchedule.INSTANCE.port.quote
+        args: [accountId]
+        returns: CapacityQuote
+        result: $e_0
+  R: |-
+    COALESCE(
+      FIRST(invoice.units
+        FROM invoice
+        WHERE invoice.account_id == accountId
+        ORDER BY invoice.priority, invoice.id
+      ),
+      2 * $e_0.capacity
+    )

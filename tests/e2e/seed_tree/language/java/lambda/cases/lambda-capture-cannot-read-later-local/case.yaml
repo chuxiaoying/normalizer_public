@@ -1,0 +1,5 @@
+runner: source
+intent: "Lambda 只能捕获创建点已经可见的局部声明；同一块后续声明的变量不能反向解析为自由变量。"
+entry: src/Quote.java#Quote.run
+reject:
+  fragments: ["[SOURCE-LINK-FAILED]", "initialized scalar lexical binding"]

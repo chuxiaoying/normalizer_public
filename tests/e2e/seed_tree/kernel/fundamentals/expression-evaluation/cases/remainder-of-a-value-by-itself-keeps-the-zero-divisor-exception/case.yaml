@@ -1,0 +1,17 @@
+runner: source
+intent: "同一个整数除以自身取余的正常结果为零；在原余数求值点遇到零除数仍抛异常，不得恒定返回零。"
+entry: src/Ratio.java#Ratio.unchecked
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Ratio.java#Ratio.unchecked
+    returns: number
+  P:
+    parameters:
+      divisor:
+        position: 0
+        type: number
+  R: "0"
+  throws:
+    - type: java.lang.ArithmeticException
+      when: divisor == 0

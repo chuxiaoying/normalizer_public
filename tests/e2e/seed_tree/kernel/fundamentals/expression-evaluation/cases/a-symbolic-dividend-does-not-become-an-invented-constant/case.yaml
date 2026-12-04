@@ -1,0 +1,8 @@
+runner: source
+intent: "符号整数对固定非零除数的商无法折成常量；即使拓宽返回类型，也保留整数截断算式及输入依赖。"
+entry: src/CanonicalQuotient.java#CanonicalQuotient.signed
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/CanonicalQuotient.java#CanonicalQuotient.signed, returns: number }
+  P: { parameters: { input: { position: 0, type: number } } }
+  R: QUOTIENT(input, 5)

@@ -1,9 +1,0 @@
-intent: "按路径向前改写有界计数器必须保留两种合法执行前缀与退出时点；不能因为共享上界就把两边索引序列合并。"
-entry: src/SmallLoop.java#SmallLoop.total
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
-  P:
-    parameters:
-      skip: {position: 0, type: bool}
-  R: CASE WHEN skip THEN 5 ELSE 6 END

@@ -1,0 +1,19 @@
+runner: source
+intent: "经局部别名取得状态数组长度时，应记录相同 E 来源；读取本身并没有修改数组，不产生位置写入。"
+entry: src/StateList.java#Beans.ENTRY.update
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/StateList.java#Beans.ENTRY.update
+    returns: number
+  P:
+    parameters:
+      next:
+        position: 0
+        type: number
+  E:
+    values:
+      kind: state
+      source: src/StateList.java#Beans.ENTRY.values
+      type: number[]
+  R: LENGTH(values)

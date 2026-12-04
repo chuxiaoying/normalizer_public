@@ -1,0 +1,14 @@
+runner: source
+intent: "给未逃逸对象的已知字段写入空引用只影响本地对象，既不需要读取旧载荷，也不增加公开写入。"
+entry: src/ObjectDemo.java#ObjectDemo.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ObjectDemo.java#ObjectDemo.run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

@@ -1,0 +1,4 @@
+runner: source
+intent: "类里同一接口签名实现了两次，即使签名均正确也没有唯一的方法体；准入不能按声明顺序挑选。"
+entry: "src/TicketCode.java#TicketCode.readValid"
+reject: {"fragments": ["[NORM-CLASS-SHAPE]", "Plan"]}

@@ -1,0 +1,18 @@
+runner: frontend-vo-consumption
+intent: "同一页面中的组件属性分别计算状态依赖，标题只由加载标志选择文本，金额属性读取的字段不进入标题合同。"
+entry: src/ArrearsPage.ts#caption
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ArrearsPage.ts#caption
+    returns: text
+  P:
+    parameters: {}
+  E:
+    arrears:
+      kind: state
+      source: src/ArrearsPage.ts#arrears
+      fields:
+        status:
+          loading: bool
+  R: CASE WHEN arrears.status.loading THEN "加载中" ELSE "应付金额" END

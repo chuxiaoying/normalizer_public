@@ -1,0 +1,11 @@
+runner: source
+intent: "左项抛出后，处理器读取尚未被右项更新的局部；左项正常完成时才保留右项递增。"
+entry: src/Guard.java#Guard.allowed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: number}
+  P:
+    parameters:
+      flag: {position: 0, type: bool}
+      start: {position: 1, type: number}
+  R: 'CASE WHEN flag THEN start ELSE start + 1 END'

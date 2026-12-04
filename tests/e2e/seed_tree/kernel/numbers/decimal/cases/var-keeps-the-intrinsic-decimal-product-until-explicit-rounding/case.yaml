@@ -1,0 +1,11 @@
+runner: source
+intent: "局部类型推导应保留标准乘法返回的精确数值身份；先取得未舍入乘积，随后仅在源码明示处按两位取舍。"
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DecimalPrice.java#DecimalPrice.roundPrice, returns: number}
+  P:
+    parameters:
+      unitPrice: {position: 0, type: number}
+      quantity: {position: 1, type: number}
+  R: N.round(quantity * unitPrice, 2, N.HALF_UP)

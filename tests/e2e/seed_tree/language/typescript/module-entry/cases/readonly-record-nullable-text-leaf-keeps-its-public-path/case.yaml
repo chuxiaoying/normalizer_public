@@ -1,0 +1,19 @@
+runner: module
+intent: "入口记录中的必有字段 memo 虽可为 null，仍使用完整路径 quote.line.memo；只有该字段值为 null 才返回后备标签，非空文本原样保留。"
+entry: src/Quote.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#total, returns: text}
+  types:
+    Line:
+      fields: {memo: 'text?'}
+    Quote:
+      fields: {line: Line}
+  P:
+    parameters:
+      quote: {position: 0, type: Quote}
+  R: |-
+    CASE
+      WHEN null == quote.line.memo THEN "fallback"
+      ELSE quote.line.memo
+    END

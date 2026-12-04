@@ -1,7 +1,0 @@
-intent: "Unicode 转义引入逻辑换行后，若类声明在文件尾缺少名称，诊断应定位到物理文件末尾。"
-entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/TicketCode.java:3:13"
-    - "expected class name"

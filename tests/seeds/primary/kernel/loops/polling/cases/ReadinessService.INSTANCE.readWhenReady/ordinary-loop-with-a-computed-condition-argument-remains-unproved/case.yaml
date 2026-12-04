@@ -1,8 +1,0 @@
-intent: "检查和等待使用不同的账号实参。两次真实端口操作的依赖及停止条件不能简化成有界次数的轮询。"
-entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-EXTERNAL-POLL]"
-    - external response
-    - no finite bound
