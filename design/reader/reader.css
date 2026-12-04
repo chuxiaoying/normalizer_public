@@ -139,7 +139,7 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
   #article pre { font-size: 12px; }
 }
 
-.shelves { display: flex; align-self: stretch; align-items: stretch; gap: 20px; margin-left: auto; }
+.shelves { display: flex; align-self: stretch; align-items: stretch; gap: 20px; }
 .shelves a { display: grid; align-items: center; color: var(--muted); font-size: 14px; text-decoration: none; border-bottom: 3px solid transparent; }
 .shelves a[aria-current] { color: var(--accent); border-color: var(--accent); font-weight: 700; }
 .seed-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin: 14px 0 20px; font-size: 14px; }
