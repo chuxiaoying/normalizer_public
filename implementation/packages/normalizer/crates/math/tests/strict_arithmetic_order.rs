@@ -21,8 +21,12 @@ fn let_order_preserves_both_operand_orders_when_round_scale_can_observe_sql_unkn
         snapshot: None,
     };
     let memo = b::sql_column("row", bill, 0, "memo", "text?");
-    let nullable = b::eq(memo, b::lit_str("ready"));
+    let nullable = b::eq(memo.clone(), b::lit_str("ready"));
     assert_eq!(rounded_sum_swaps(nullable), [false, false]);
+
+    // IS NOT NULL has a Boolean result even when the column is nullable.
+    let [left, right] = rounded_sum_swaps(b::ne(memo, b::lit_null()));
+    assert_ne!(left, right);
 
     // With a total scale condition the two spellings share one canonical order.
     let [left, right] = rounded_sum_swaps(b::param("enabled", ScalarSymbolType::Boolean));
