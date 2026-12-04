@@ -1,0 +1,22 @@
+implementation/packages/normalizer/crates/pipeline/Cargo.toml
+  h_c70aa1407e9daa 15-19
+implementation/packages/normalizer/crates/pipeline/src/unit_policy_probe.rs
+  h_c70aa1407e9daa 1-15
+implementation/tools/frontend/unit-policy-probe.mjs
+  h_c70aa1407e9daa 1-2
+implementation/tools/frontend/unit-policy-probe.spec.mjs
+  h_c70aa1407e9daa 1
+tests/regression/unit_policy_probe.py
+  h_c70aa1407e9daa 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "30e3ee7a3060c11420cf45dd8cbe29c0fa6827a0",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
