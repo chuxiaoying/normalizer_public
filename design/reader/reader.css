@@ -123,7 +123,6 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 #case-menu { grid-area: 1 / 3; min-width: 0; padding: 28px 14px 24px; border-inline-start: 1px solid var(--line); }
 #case-menu > summary { cursor: pointer; color: var(--ink); font-size: 13px; font-weight: 700; }
 #case-navigation { margin-top: 12px; }
-#case-navigation summary { font-size: 12px; overflow-wrap: anywhere; }
 #case-navigation a { display: block; padding: 6px 8px; border-radius: 4px; color: var(--text); font-size: 13px; line-height: 1.45; text-decoration: none; overflow-wrap: anywhere; }
 #case-navigation a:hover { background: #e9ede4; }
 #case-navigation a[aria-current] { background: #e0ece3; color: var(--accent); font-weight: 650; }
@@ -162,9 +161,7 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 .shelves a[aria-current] { color: var(--accent); border-color: var(--accent); font-weight: 700; }
 .seed-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin: 14px 0 20px; font-size: 14px; }
 .seed-links a { text-underline-offset: .2em; }
-.entry-index > summary { cursor: pointer; color: var(--ink); font-weight: 650; padding: 8px 2px; }
-.tree-scope, .entry-index small { color: var(--muted); font-weight: 400; font-size: 13px; }
-.entry-index { padding-left: 12px; border-left: 2px solid var(--line); margin: 5px 0; }
+.tree-scope { color: var(--muted); font-weight: 400; font-size: 13px; }
 .inline-case { margin: 6px 0; border: 1px solid var(--line); border-radius: 4px; }
 .inline-case > summary { cursor: pointer; padding: 8px 12px; font-size: 14px; overflow-wrap: anywhere; }
 .nav-group button { cursor: pointer; font: inherit; color: var(--accent); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }

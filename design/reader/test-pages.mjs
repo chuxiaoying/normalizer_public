@@ -53,14 +53,10 @@ export function attachTestPages(pages, seedTests, seedNodes, codeBlock, compareS
     seed.html = seed.html.replace(/<h2 id="预期/, match => entry + prepared + match);
     pages.push(detail(seed, node.id, primary, true, input, codeBlock));
 
-    const groups = new Map();
     for (const test of variants) {
-      const key = test.runner + ' · ' + test.entry;
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(test.file);
       pages.push(detail(seed, node.id, test, false, analysisInput(test, codeBlock), codeBlock));
     }
-    seed.caseGroups = [...groups].map(([title, paths]) => ({title, paths}));
+    seed.casePaths = variants.map(test => test.file);
   }
   return {pages, seedNodes};
 }

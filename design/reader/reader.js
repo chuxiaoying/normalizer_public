@@ -364,27 +364,15 @@
 
   function drawCaseNavigation(page) {
     const seed = byPath.get(treeRows.get(page?.seedNode)?.node.path);
-    const groups = seed?.caseGroups ?? [];
-    const count = groups.reduce((sum, group) => sum + group.paths.length, 0);
+    const paths = seed?.casePaths ?? [];
+    const count = paths.length;
     caseMenu.hidden = !count;
     if (!count) return;
     if (listedSeed !== seed.path) {
       listedSeed = seed.path;
       $('case-menu-title').textContent = '扩散用例（' + count + '）';
       caseMenu.open = wide.matches;
-      caseNavigation.replaceChildren();
-      for (const {title, paths} of groups) {
-        const group = document.createElement('details');
-        group.className = 'entry-index';
-        group.open = !caseNavigation.childElementCount;
-        const summary = document.createElement('summary');
-        summary.textContent = title + '（' + paths.length + '）';
-        group.append(summary);
-        for (const path of paths) {
-          group.append(link(byPath.get(path).intent, route(path)));
-        }
-        caseNavigation.append(group);
-      }
+      caseNavigation.replaceChildren(...paths.map(path => link(byPath.get(path).intent, route(path))));
       caseMenu.scrollTop = 0;
     }
 
@@ -392,7 +380,6 @@
     const current = Array.from(caseNavigation.querySelectorAll('a')).find(item => item.hash === route(page.path));
     if (current) {
       current.setAttribute('aria-current', 'page');
-      current.parentElement.open = true;
       if (caseMenu.open) {
         const item = current.getBoundingClientRect();
         const panel = caseMenu.getBoundingClientRect();
