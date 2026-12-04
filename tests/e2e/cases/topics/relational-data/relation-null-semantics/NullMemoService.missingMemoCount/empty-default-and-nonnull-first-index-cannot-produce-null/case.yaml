@@ -1,0 +1,9 @@
+intent: "同一有序消息快照为空时选用固定文本，否则读取首行声明非空的备注。无论行数如何，结果均非空；消息表仍被读取。"
+entry: src/Review.java#Review.read
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/Review.java#Review.read, returns: bool }
+  P: { parameters: {} }
+  E:
+    message: { kind: table, source: message, columns: { id: number, memo: text } }
+  R: 'false'
