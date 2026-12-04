@@ -1,6 +1,6 @@
-# source 以基线的 tests/seeds 为根。case 以当前 tests/e2e/cases 为根。
+# source 相对于基线的 tests/seeds；case 相对于目标种子所在的叶子目录。
 version: 1
-baseline: a10b59238e508114dcbabd38cee3a2b4213e2535
+baseline: 61d2763dedb9ef41fc15d248e027938be8cb7450
 origins:
   frontend-vo-consumption-vue:
     source: topics/language-entries/frontend-vo-consumption-vue.md
@@ -34,7 +34,7 @@ origins:
     source: topics/loops-and-termination/java-loop-fold.md
     status: derived
     seed: canonical-pure-fold-definitions
-    case: topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/original/case.yaml
+    case: cases/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/original/case.yaml
     reason: 对已经筛过的表行再次筛选，只把命中行的金额加入和。
   java-loop-unknown:
     source: topics/loops-and-termination/java-loop-unknown.md
@@ -48,7 +48,7 @@ origins:
     source: topics/control-flow/java-static-case-when.md
     status: derived
     seed: expr-unknown-condition-preservation
-    case: topics/control-flow/java-static-case-when/Decision.choose/original/case.yaml
+    case: cases/java-static-case-when/Decision.choose/original/case.yaml
     reason: 多个返回点按大于、等于和剩余区间归入同一个 CASE。
   java-static-deep-calls:
     source: topics/expression-simplification/java-static-deep-calls.md
@@ -82,7 +82,7 @@ origins:
     source: topics/collections/java-independent-choice.md
     status: derived
     seed: canonical-member-choice
-    case: topics/collections/java-independent-choice/Offers.sample/original/case.yaml
+    case: cases/java-independent-choice/Offers.sample/original/case.yaml
     reason: 对记录独立抽取两次，但同一次抽取的多个字段来自同一条记录。
   java-invalid-declaration:
     source: topics/basic-contracts/java-invalid-declaration.md
@@ -112,7 +112,7 @@ origins:
     source: topics/basic-contracts/java-conditional-type-admission.md
     status: derived
     seed: java-assignment-conversion
-    case: topics/basic-contracts/java-conditional-type-admission/Shape.read/original/case.yaml
+    case: cases/java-conditional-type-admission/Shape.read/original/case.yaml
     reason: 条件表达式两臂在同一目标位置的类型都必须合法。
   java-lifo-release:
     source: topics/state-and-aliasing/java-lifo-release.md
@@ -138,7 +138,7 @@ origins:
     source: topics/expression-simplification/java-boolean-algebra.md
     status: derived
     seed: java-expression-simplification
-    case: topics/expression-simplification/java-expression-simplification/Eligibility.eligible/original/case.yaml
+    case: cases/java-expression-simplification/Eligibility.eligible/original/case.yaml
   collection-filter:
     source: topics/collections/java-filter.md
     status: primary
@@ -151,7 +151,7 @@ origins:
     source: topics/number-domain/java-business-number.md
     status: derived
     seed: java-static
-    case: topics/number-domain/number-business-unbounded/Balance.addFee/original/case.yaml
+    case: cases/number-business-unbounded/Balance.addFee/original/case.yaml
     reason: 没有显式回卷约定时，整数加法按精确值进行。
   external-scalar-success-failure:
     source: topics/external-boundaries/java-external-scalar.md
@@ -161,30 +161,30 @@ origins:
     source: topics/expression-simplification/java-constant-folding.md
     status: derived
     seed: java-expression-simplification
-    case: topics/expression-simplification/java-expression-simplification/Constant.normalize/original/case.yaml
+    case: cases/java-expression-simplification/Constant.normalize/original/case.yaml
   control-if-else:
     source: topics/control-flow/java-clamp.md
     status: derived
     seed: expr-unknown-condition-preservation
-    case: topics/control-flow/control-if-else/Branch.clamp/original/case.yaml
+    case: cases/control-if-else/Branch.clamp/original/case.yaml
     reason: 前后判断的范围可能交错，按源码先后选择返回分支。
   number-compare-boundaries:
     source: topics/number-domain/java-compare-boundary.md
     status: derived
     seed: expr-equation-inequality-normal-form
-    case: topics/number-domain/number-compare-boundaries/Bound.safe/original/case.yaml
+    case: cases/number-compare-boundaries/Bound.safe/original/case.yaml
     reason: 整数相邻端点的等价改写要把零分到正确的一侧。
   external-exception-propagation:
     source: topics/external-boundaries/java-exception-propagation.md
     status: derived
     seed: external-scalar-success-failure
-    case: topics/external-boundaries/external-exception-propagation/Beans.ENTRY.read/original/case.yaml
+    case: cases/external-exception-propagation/Beans.ENTRY.read/original/case.yaml
     reason: 同一次调用的失败未经捕获时直接传到入口。
   basic-return-shape:
     source: topics/basic-contracts/java-return-shape.md
     status: derived
     seed: java-static-object
-    case: topics/basic-contracts/basic-return-shape/PairFactory.make/original/case.yaml
+    case: cases/basic-return-shape/PairFactory.make/original/case.yaml
     reason: 构造实参逐一对应返回记录中的字段。
   expr-associative-commutative-normal-form:
     source: topics/unified-canonical-form/java-associative-normal-form.md
@@ -202,7 +202,7 @@ origins:
     source: topics/unified-canonical-form/java-integer-partition.md
     status: derived
     seed: expr-equation-inequality-normal-form
-    case: topics/expression-simplification/expr-equation-inequality-normal-form/CanonicalQuantity.band/original/case.yaml
+    case: cases/expr-equation-inequality-normal-form/CanonicalQuantity.band/original/case.yaml
   canonical-total-boolean-order:
     source: topics/unified-canonical-form/java-total-boolean-order.md
     status: primary
@@ -223,7 +223,7 @@ origins:
     source: topics/unified-canonical-form/java-constant-quotient.md
     status: derived
     seed: java-static
-    case: topics/expression-simplification/java-static/CanonicalQuotient.signed/original/case.yaml
+    case: cases/java-static/CanonicalQuotient.signed/original/case.yaml
   canonical-exception-payload:
     source: topics/unified-canonical-form/java-exception-payload.md
     status: primary
@@ -240,19 +240,19 @@ origins:
     source: topics/basic-contracts/java-nullable-input.md
     status: derived
     seed: basic-nonnull-input
-    case: topics/basic-contracts/basic-nullable-input/OptionalText.isMissing/original/case.yaml
+    case: cases/basic-nullable-input/OptionalText.isMissing/original/case.yaml
     reason: 显式允许空值的参数需要分别考虑存在与缺失。
   external-object-success-failure:
     source: topics/external-boundaries/java-external-object.md
     status: derived
     seed: java-external-declaration-types
-    case: topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/original/case.yaml
+    case: cases/external-object-success-failure/Beans.ENTRY.score/original/case.yaml
     reason: 只有调用成功的路径才能读取返回记录的评分字段。
   collection-find-first:
     source: topics/collections/java-find-first.md
     status: derived
     seed: java-loop-early-exit
-    case: topics/collections/collection-find-first/First.first/original/case.yaml
+    case: cases/collection-find-first/First.first/original/case.yaml
     reason: 先按账户和金额筛选，再按金额排序选首项。
   expr-equation-normal-form:
     source: topics/expression-simplification/java-equation-normal-form.md
@@ -262,7 +262,7 @@ origins:
     source: topics/control-flow/java-early-return.md
     status: derived
     seed: expr-unknown-condition-preservation
-    case: topics/control-flow/control-early-return/Early.choose/original/case.yaml
+    case: cases/control-early-return/Early.choose/original/case.yaml
     reason: 提前返回使后续返回只出现在剩余路径。
   loop-constant-bound:
     source: topics/loops-and-termination/java-constant-bound.md
@@ -276,7 +276,7 @@ origins:
     source: topics/external-boundaries/java-external-reused-result.md
     status: derived
     seed: java-external-declaration-types
-    case: topics/external-boundaries/external-nondeterministic-result/Beans.ENTRY.doubled/original/case.yaml
+    case: cases/external-nondeterministic-result/Beans.ENTRY.doubled/original/case.yaml
     reason: 同一回执作为两个加数复用时，端口只调用一次。
   entry-java-instance:
     source: topics/language-entries/java-instance-entry.md
@@ -290,7 +290,7 @@ origins:
     source: topics/number-domain/java-money-precision.md
     status: derived
     seed: java-static
-    case: topics/number-domain/number-money-precision/Money.toMinorUnits/original/case.yaml
+    case: cases/number-money-precision/Money.toMinorUnits/original/case.yaml
     reason: 按最小货币单位做整数乘加时保持精度。
   basic-unsupported-source-boundary:
     source: topics/basic-contracts/java-unsupported-source-boundary.md
@@ -304,7 +304,7 @@ origins:
     source: topics/number-domain/java-division-zero.md
     status: derived
     seed: java-static
-    case: topics/number-domain/number-division-zero/Ratio.safeDivide/original/case.yaml
+    case: cases/number-division-zero/Ratio.safeDivide/original/case.yaml
     reason: 整数除法要区分受保护的零除数和真正执行除法的路径。
   control-exception-path:
     source: topics/control-flow/java-exception-path.md
@@ -322,13 +322,13 @@ origins:
     source: topics/state-and-aliasing/java-nested-alias.md
     status: derived
     seed: state-explicit-marker
-    case: topics/state-and-aliasing/state-nested-alias/Beans.ENTRY.read/original/case.yaml
+    case: cases/state-nested-alias/Beans.ENTRY.read/original/case.yaml
     reason: 从入口状态的局部别名读取字段仍追溯到同一状态。
   object-external-return-type:
     source: topics/objects-and-types/java-external-return-type.md
     status: derived
     seed: java-external-declaration-types
-    case: topics/objects-and-types/object-external-return-type/Beans.ENTRY.load/original/case.yaml
+    case: cases/object-external-return-type/Beans.ENTRY.load/original/case.yaml
     reason: 可以直接返回整份记录回执，保留它属于哪次调用。
   expr-case-when-let-extraction:
     source: topics/expression-simplification/java-case-let-extraction.md
@@ -338,13 +338,13 @@ origins:
     source: topics/objects-and-types/java-nested-record.md
     status: derived
     seed: java-static-object
-    case: topics/objects-and-types/object-nested-record/Nested.read/original/case.yaml
+    case: cases/object-nested-record/Nested.read/original/case.yaml
     reason: 嵌套记录的投影沿声明中的字段路径取值。
   object-optional-field:
     source: topics/objects-and-types/java-optional-field.md
     status: derived
     seed: basic-nonnull-input
-    case: topics/objects-and-types/object-optional-field/OptionalField.hasLabel/original/case.yaml
+    case: cases/object-optional-field/OptionalField.hasLabel/original/case.yaml
     reason: 记录本身存在时，其中一个字段仍可单独为空。
   object-structural-vs-identity:
     source: topics/objects-and-types/java-structural-vs-identity.md
@@ -354,7 +354,7 @@ origins:
     source: topics/objects-and-types/java-collection-records.md
     status: derived
     seed: canonical-pure-fold-definitions
-    case: topics/objects-and-types/object-collection-records/ProfileScores.total/original/case.yaml
+    case: cases/object-collection-records/ProfileScores.total/original/case.yaml
     reason: 按当前行投影记录中的评分，逐项求和。
   control-try-catch-finally:
     source: topics/control-flow/java-try-catch-finally.md
@@ -368,31 +368,31 @@ origins:
     source: topics/state-and-aliasing/java-call-to-call.md
     status: derived
     seed: state-multi-write-read-order
-    case: topics/state-and-aliasing/state-call-to-call/Beans.ENTRY.incrementThenRead/original/case.yaml
+    case: cases/state-call-to-call/Beans.ENTRY.incrementThenRead/original/case.yaml
     reason: 同一接收者的两次本地调用依次写入、读取同一状态。
   state-collection-mutation:
     source: topics/state-and-aliasing/java-collection-mutation.md
     status: derived
     seed: java-state-alias
-    case: topics/state-and-aliasing/state-collection-mutation/Beans.ENTRY.update/original/case.yaml
+    case: cases/state-collection-mutation/Beans.ENTRY.update/original/case.yaml
     reason: 经状态数组的别名写入后读回，越界路径不能留下写入。
   loop-variable-finite-bound:
     source: topics/loops-and-termination/java-variable-finite-bound.md
     status: derived
     seed: collection-filter
-    case: topics/loops-and-termination/loop-variable-finite-bound/VariableLoop.count/original/case.yaml
+    case: cases/loop-variable-finite-bound/VariableLoop.count/original/case.yaml
     reason: 以符号区间作为计数来源，非正上界对应零项。
   java-loop-post-test-once:
     source: topics/loops-and-termination/java-loop-post-test-once.md
     status: derived
     seed: loop-constant-bound
-    case: topics/loops-and-termination/java-loop-post-test-once/PostTest.run/original/case.yaml
+    case: cases/java-loop-post-test-once/PostTest.run/original/case.yaml
     reason: 后测循环即使条件为假，也保留第一次循环体的效果。
   loop-break-continue:
     source: topics/loops-and-termination/java-break-continue.md
     status: derived
     seed: loop-constant-bound
-    case: topics/loops-and-termination/loop-break-continue/BreakContinue.sum/original/case.yaml
+    case: cases/loop-break-continue/BreakContinue.sum/original/case.yaml
     reason: 跳过开头几项与中途退出共同决定真正参加累加的轮次。
   loop-recursive:
     source: topics/loops-and-termination/java-recursive.md
@@ -406,7 +406,7 @@ origins:
     source: topics/relational-data/java-order-limit.md
     status: derived
     seed: java-loop-early-exit
-    case: topics/relational-data/relation-order-limit/DueDateService.firstDueDate/original/case.yaml
+    case: cases/relation-order-limit/DueDateService.firstDueDate/original/case.yaml
     reason: 多列排序决定首行，只有无匹配才采用缺省值。
   relation-null-semantics:
     source: topics/relational-data/java-null-semantics.md
@@ -428,25 +428,25 @@ origins:
     source: topics/collections/java-empty-singleton.md
     status: derived
     seed: java-loop-early-exit
-    case: topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/original/case.yaml
+    case: cases/collection-empty-and-singleton/FirstValue.firstOrZero/original/case.yaml
     reason: 空序列取缺省值，非空序列读取有序首项。
   collection-map:
     source: topics/collections/java-map.md
     status: derived
     seed: canonical-pure-fold-definitions
-    case: topics/collections/collection-map/MapValues.sumPlusOne/original/case.yaml
+    case: cases/collection-map/MapValues.sumPlusOne/original/case.yaml
     reason: 对每项先加一再求和，空集没有任何一次加一。
   collection-reduce:
     source: topics/collections/java-reduce.md
     status: derived
     seed: canonical-pure-fold-definitions
-    case: topics/collections/collection-reduce/ReduceValues.sumFrom/original/case.yaml
+    case: cases/collection-reduce/ReduceValues.sumFrom/original/case.yaml
     reason: 每项之和之外还要单独保留一次累加器初值。
   collection-order-and-duplicates:
     source: topics/collections/java-order-duplicates.md
     status: derived
     seed: sql-projected-distinct
-    case: topics/collections/collection-order-and-duplicates/DistinctValues.distinctCount/original/case.yaml
+    case: cases/collection-order-and-duplicates/DistinctValues.distinctCount/original/case.yaml
     reason: 同一序列中相同元素多次出现，只贡献一个不同值。
   collection-nested:
     source: topics/collections/java-nested.md
@@ -456,13 +456,13 @@ origins:
     source: topics/loops-and-termination/java-nested.md
     status: derived
     seed: loop-constant-bound
-    case: topics/loops-and-termination/loop-nested/NestedLoop.count/original/case.yaml
+    case: cases/loop-nested/NestedLoop.count/original/case.yaml
     reason: 内外循环边界独立，共同决定执行多少轮累加。
   external-timeout:
     source: topics/external-boundaries/java-external-timeout.md
     status: derived
     seed: external-scalar-success-failure
-    case: topics/external-boundaries/external-timeout/Beans.ENTRY.quote/original/case.yaml
+    case: cases/external-timeout/Beans.ENTRY.quote/original/case.yaml
     reason: 将超时作为本次调用的一种失败完成向外传播。
   external-callback-order:
     source: topics/external-boundaries/java-external-callback-order.md
@@ -472,7 +472,7 @@ origins:
     source: topics/relational-data/java-batch-write.md
     status: derived
     seed: relation-delete
-    case: topics/relational-data/relation-batch-write/PayableAudit.closeWithAudit/original/case.yaml
+    case: cases/relation-batch-write/PayableAudit.closeWithAudit/original/case.yaml
     reason: 两次数据库写入各自有回执，前一步成功才执行后一步。
   entry-typescript-function:
     source: topics/language-entries/typescript-function.md
@@ -486,13 +486,13 @@ origins:
     source: topics/language-entries/javascript-async-function.md
     status: derived
     seed: basic-unsupported-source-boundary
-    case: topics/language-entries/entry-async-await/total.ts--total/original/case.yaml
+    case: cases/entry-async-await/total.ts--total/original/case.yaml
     reason: 等待一个没有源码、也未声明为端口的方法，返回类型不能证明其实现。
   collection-alias-and-mutation:
     source: topics/collections/java-alias-mutation.md
     status: derived
     seed: java-state-alias
-    case: topics/collections/collection-alias-and-mutation/AliasCollection.total/original/case.yaml
+    case: cases/collection-alias-and-mutation/AliasCollection.total/original/case.yaml
     reason: 通过一个别名修改首项后，另一引用的聚合须看见新值。
   java-closed-lambda:
     source: topics/objects-and-types/java-closed-lambda.md
@@ -510,37 +510,37 @@ origins:
     source: compositions/collections-and-expression-simplification/java-map-arithmetic.md
     status: derived
     seed: canonical-pure-fold-definitions
-    case: compositions/collections-and-expression-simplification/composition-map-arithmetic/RowArithmetic.sum/original/case.yaml
+    case: cases/composition-map-arithmetic/RowArithmetic.sum/original/case.yaml
     reason: 逐项投影中的相同偏移抵消，总和仍只累加真实成员。
   collection-eager-map-fallback:
     source: topics/collections/java-eager-map-fallback.md
     status: derived
     seed: java-map-present-null
-    case: topics/collections/collection-eager-map-fallback/FallbackCaption.INSTANCE.select/original/case.yaml
+    case: cases/collection-eager-map-fallback/FallbackCaption.INSTANCE.select/original/case.yaml
     reason: 即使已有键值被选中，已经求出的备用值仍有真实调用和失败路径。
   composition-loop-filter-fold:
     source: compositions/loops-and-collections/java-filter-fold-charge.md
     status: derived
     seed: canonical-pure-fold-definitions
-    case: compositions/loops-and-collections/composition-loop-filter-fold/QuotaFold.charge/original/case.yaml
+    case: cases/composition-loop-filter-fold/QuotaFold.charge/original/case.yaml
     reason: 用原读数筛选，每个入选项各自抵扣后再求和。
   entry-typescript-object-receiver:
     source: topics/language-entries/typescript-object-receiver.md
     status: derived
     seed: entry-javascript-module
-    case: topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/original/case.yaml
+    case: cases/entry-typescript-object-receiver/main.ts--controller.read/original/case.yaml
     reason: 从导出对象的方法进入时，保留实际接收者上的配置。
   composition-sql-write-and-inmemory-state:
     source: compositions/relational-data-and-state/java-sql-write-then-state.md
     status: derived
     seed: relation-delete
-    case: compositions/relational-data-and-state/composition-sql-write-and-inmemory-state/CleanupLog.INSTANCE.removeClosed/original/case.yaml
+    case: cases/composition-sql-write-and-inmemory-state/CleanupLog.INSTANCE.removeClosed/original/case.yaml
     reason: 一次删除的真实回执同时用于更新状态和返回，失败则不更新。
   canonical-ordinary-case-reuse:
     source: topics/unified-canonical-form/java-ordinary-case-reuse.md
     status: derived
     seed: expr-case-when-let-extraction
-    case: topics/unified-canonical-form/canonical-ordinary-case-reuse/CaseParity.evaluate/original/case.yaml
+    case: cases/canonical-ordinary-case-reuse/CaseParity.evaluate/original/case.yaml
     reason: 重复的普通标量 CASE 也按同域与共享收益判定能否提取。
   entry-typescript-project-import:
     source: topics/language-entries/typescript-project-import.md
@@ -558,19 +558,19 @@ origins:
     source: compositions/external-boundaries-and-control-flow/java-retry-by-completion-class.md
     status: derived
     seed: java-loop-bounded-retry
-    case: compositions/external-boundaries-and-control-flow/composition-retry-and-exception-path/QuoteRetry.INSTANCE.quote/original/case.yaml
+    case: cases/composition-retry-and-exception-path/QuoteRetry.INSTANCE.quote/original/case.yaml
     reason: 失败种类决定是否重试，暂时性失败与终止性失败走不同路径。
   composition-filter-boolean-equation:
     source: compositions/collections-and-expression-simplification/java-filter-boolean-equation.md
     status: derived
     seed: collection-filter
-    case: compositions/collections-and-expression-simplification/composition-filter-boolean-equation/Filter.run/original/case.yaml
+    case: cases/composition-filter-boolean-equation/Filter.run/original/case.yaml
     reason: 开关与等式共同限定计数行，化简条件后仍须同时满足两者。
   composition-reduce-case-let:
     source: compositions/collections-and-expression-simplification/java-reduce-case-let.md
     status: derived
     seed: expr-case-when-let-extraction
-    case: compositions/collections-and-expression-simplification/composition-reduce-case-let/Reduce.run/original/case.yaml
+    case: cases/composition-reduce-case-let/Reduce.run/original/case.yaml
     reason: 含条件投影的重复聚合在同域内共享，定义仍保留空集与偏移语义。
   entry-typescript-standard-binding:
     source: topics/language-entries/typescript-standard-binding.md
@@ -580,7 +580,7 @@ origins:
     source: compositions/loops-and-collections/java-prefix-selection.md
     status: derived
     seed: java-loop-early-exit
-    case: compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/original/case.yaml
+    case: cases/composition-loop-early-selection/PrefixSelection.firstAbove/original/case.yaml
     reason: 只在终止标记之前的有序前缀内寻找首项。
   external-request-snapshot:
     source: topics/external-boundaries/java-external-request-snapshot.md
@@ -590,19 +590,19 @@ origins:
     source: topics/language-entries/typescript-event-handler.md
     status: derived
     seed: frontend-vo-production-vue
-    case: topics/language-entries/entry-event-handler/Click.ts--onClick/original/case.yaml
+    case: cases/entry-event-handler/Click.ts--onClick/original/case.yaml
     reason: 一次点击只执行该回调，事件参数与原有状态共同决定更新。
   composition-state-object-projection:
     source: compositions/state-and-objects/java-state-object-projection.md
     status: derived
     seed: java-state-alias
-    case: compositions/state-and-objects/composition-state-object-projection/Beans.ENTRY.run/original/case.yaml
+    case: cases/composition-state-object-projection/Beans.ENTRY.run/original/case.yaml
     reason: 两个别名写同一对象时，已取得的字段快照不受后写追溯影响。
   composition-loop-nested-collection:
     source: compositions/loops-and-collections/java-nested-bucket-impact.md
     status: derived
     seed: collection-nested
-    case: compositions/loops-and-collections/composition-loop-nested-collection/BucketImpact.score/original/case.yaml
+    case: cases/composition-loop-nested-collection/BucketImpact.score/original/case.yaml
     reason: 组内和先平方再汇总，摊平会改变结果。
   composition-relation-to-array:
     source: compositions/relational-data-and-collections/composition-relation-to-array.md
@@ -612,35 +612,35 @@ origins:
     source: compositions/relational-data-and-collections/composition-relation-distinct-aggregate.md
     status: derived
     seed: sql-projected-distinct
-    case: compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/original/case.yaml
+    case: cases/composition-relation-distinct-aggregate/DistinctMemo.count/original/case.yaml
     reason: 按投影备注去重，区分空值、空文本与多次出现的相同值。
   entry-frontend-refactor:
     source: topics/language-entries/frontend-quote-refactor.md
     status: derived
     seed: frontend-vo-production-vue
-    case: topics/language-entries/entry-frontend-refactor/QuotePanel.ts--refreshQuote/original/case.yaml
+    case: cases/entry-frontend-refactor/QuotePanel.ts--refreshQuote/original/case.yaml
     reason: 一次刷新按真实条件依次写入金额和启用标志。
   composition-callback-and-state:
     source: compositions/external-boundaries-and-control-flow/typescript-callback-and-state.md
     status: derived
     seed: frontend-deferred-listener
-    case: compositions/external-boundaries-and-control-flow/composition-callback-and-state/Dispatch.ts--dispatch/original/case.yaml
+    case: cases/composition-callback-and-state/Dispatch.ts--dispatch/original/case.yaml
     reason: 登记和条件派发之间不能提前产生回调中的状态写入。
   java-external-failure-conjunction:
     source: topics/external-boundaries/java-external-failure-conjunction.md
     status: derived
     seed: control-short-circuit
-    case: topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/original/case.yaml
+    case: cases/java-external-failure-conjunction/Nest.INSTANCE.run/original/case.yaml
     reason: 多个可能失败的右操作数只在前序成功且结果为真时取得。
   java-nonnull-text-first-projection:
     source: topics/relational-data/java-nonnull-text-first-projection.md
     status: derived
     seed: java-loop-early-exit
-    case: topics/relational-data/java-nonnull-text-first-projection/NullProj.run/original/case.yaml
+    case: cases/java-nonnull-text-first-projection/NullProj.run/original/case.yaml
     reason: 目标要求非空文本时，命中行的可空投影不能由备用文本补证。
   java-nonnull-text-first-integer-projection:
     source: topics/relational-data/java-nonnull-text-first-integer-projection.md
     status: derived
     seed: java-loop-early-exit
-    case: topics/relational-data/java-nonnull-text-first-integer-projection/IntProj3.run/original/case.yaml
+    case: cases/java-nonnull-text-first-integer-projection/IntProj3.run/original/case.yaml
     reason: 数值投影和数值后备即使彼此一致，也不能冒充文本首项。

@@ -53,7 +53,7 @@ async function browseFiles(root, folder) {
   const files = [];
   for (const entry of await readdir(join(root, folder), { withFileTypes: true })) {
     const path = posix.join(folder, entry.name);
-    if (folder.startsWith(seedDirectory + '/primary/') && entry.isDirectory() && entry.name === 'original') continue;
+    if (folder.startsWith(seedDirectory + '/primary/') && entry.isDirectory() && ['original', 'cases'].includes(entry.name)) continue;
     if (entry.isDirectory() && entry.name !== 'node_modules' && !entry.name.startsWith('.')) files.push(...await browseFiles(root, path));
     if (entry.isFile() && textDocument.test(entry.name)) files.push(path);
   }

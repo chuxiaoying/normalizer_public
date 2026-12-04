@@ -18,7 +18,7 @@
 
 从[种子树](seed-tree.yaml)自顶向下取各节点的稳定 ID，从 `primary/` 起逐级组成目录。在叶子目录读 `seed.md`（原始源码、分析副本与预期）和 `original/case.yaml`（正式主用例），可执行输入放在 `original/src/`。例如，`kernel → collection-types → relational-algebra → independent-fold-sources` 对应[逐项求和主用例](primary/kernel/collection-types/relational-algebra/independent-fold-sources/seed.md)及其[正式断言](primary/kernel/collection-types/relational-algebra/independent-fold-sources/original/case.yaml)。
 
-树上的 `primary_intent` 用一个原例说明要证明的行为。`expand` 写围绕这条行为可成组变化的方向。例如“组件属性与页面状态字段的绑定关系”可以生成多个 VO 消费用例；具体字段名、一次替换及对应断言留在派生用例里。其余正式入口和派生用例按[测试区的布局](../README.md#登记及文件布局)保存。
+树上的 `primary_intent` 用一个原例说明要证明的行为。`expand` 写围绕这条行为可成组变化的方向。例如“组件属性与页面状态字段的绑定关系”可以生成多个 VO 消费用例；具体字段名、一次替换及对应断言留在派生用例里。同一叶子的 `cases/<测试登记 ID>/<入口>/<用例名>/` 保存其余正式用例，详见[测试区的布局](../README.md#登记及文件布局)保存。
 
 [旧种子归宿账本](seed-origins.yaml)按原稳定 ID 追溯到基线版本。每条记录的 `source` 相对于基线的种子目录；已归类正文按树路径查找，待评原文按 `seeds.yaml` 查找。
 
@@ -26,7 +26,7 @@
 |---|---|
 | `primary` 首次拷贝 | `seed` 指向新叶子，叶子目录保存从该来源选出的主场景、分析输入和预期。 |
 | `merged` 后来并入 | `seed` 指向已有叶子，`contribution` 摘录实际写入主用例或扩散规则的内容。 |
-| `derived` 正式派生用例 | `seed` 指出所属叶子，`case` 指向承接旧主张的正式用例。保留历史测试登记 ID 时，用例仍按原 ID 单独运行，在阅览器中归到目标叶子。 |
+| `derived` 正式派生用例 | `seed` 指出所属叶子，`case` 从叶子目录出发指向承接旧主张的正式用例。保留历史测试登记 ID 时，用例仍按原 ID 单独运行，在阅览器中归到目标叶子。 |
 | `pending` 待评 | 尚未给出归宿时保留原文和既有用例。 |
 
 ## 种子树

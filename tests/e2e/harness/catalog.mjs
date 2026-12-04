@@ -62,9 +62,9 @@ export function loadSeeds(root, parseYaml = parseFixtureYaml) {
         'Contribution missing from destination seed: ' + oldId);
     } else {
       assert.equal(origin.status, 'derived', 'Unknown origin disposition: ' + oldId);
-      assert.match(origin.case, /^(topics|compositions)\/[a-z0-9-]+\/[a-z0-9-]+\/[\w.$-]+\/[a-z0-9-]+\/case\.yaml$/, 'Invalid derived case: ' + oldId);
+      assert.match(origin.case, /^cases\/[a-z0-9-]+\/[\w.$-]+\/[a-z0-9-]+\/case\.yaml$/, 'Invalid derived case: ' + oldId);
       assert.equal(posix.normalize(origin.case), origin.case, 'Invalid derived case: ' + oldId);
-      const registration = origin.case.split('/')[2];
+      const registration = origin.case.split('/')[1];
       assert.ok(registration === origin.seed || registration === oldId, 'Derived case belongs to another seed: ' + oldId);
       // A derived example can retain its historical CLI registration and fixture directory.
       if (registration === oldId) {
@@ -72,7 +72,7 @@ export function loadSeeds(root, parseYaml = parseFixtureYaml) {
         assert.ok(existsSync(join(root, seedDirectory, origin.source)), 'Missing derived source: ' + oldId);
         seeds.set(oldId, origin.source);
       }
-      readYaml(root, 'tests/e2e/cases/' + origin.case, parseYaml);
+      readYaml(root, posix.join(seedDirectory, posix.dirname(seeds.get(origin.seed)), origin.case), parseYaml);
     }
     if (existsSync(join(root, seedDirectory, origin.source))) documents.add(origin.source);
   }
@@ -122,7 +122,7 @@ function loadSeedTree(root, seeds, parseYaml) {
     }
   }
   visit(tree.nodes, '', 'primary');
-  const primaryCases = inventory(root, seedDirectory, file => file.startsWith('primary/') && file.endsWith('/case.yaml'));
+  const primaryCases = inventory(root, seedDirectory, file => file.startsWith('primary/') && !file.includes('/cases/') && file.endsWith('/case.yaml'));
   const expectedCases = [...leaves.keys()].map(seed => posix.join(posix.dirname(seeds.get(seed)), 'original/case.yaml'));
   assert.deepEqual(primaryCases, expectedCases.sort(), 'Primary fixtures must follow the seed tree');
 
@@ -241,18 +241,23 @@ export function loadCases(root, seeds, parseYaml = parseFixtureYaml) {
   seeds ??= loadSeeds(root, parseYaml);
   const seedMetadata = loadSeedManifest(root, seeds, parseYaml);
   const seedPlan = loadSeedPlan(root, seeds, seedMetadata, parseYaml);
-  const fixtures = 'tests/e2e/cases';
+  const { origins } = readYaml(root, seedDirectory + '/seed-origins.yaml', parseYaml);
   const catalog = readYaml(root, 'tests/e2e/catalog.yaml', parseYaml);
   assert.deepEqual(Object.keys(catalog).sort(), ['pending', 'seeds', 'version'], 'Unknown or missing test catalog section');
   assert.equal(catalog.version, 2, 'Unsupported test catalog version');
   const assigned = new Set();
-  const entryDirectories = new Set();
+  const fixtureTrees = new Map();
   const cases = [];
   for (const [seedId, binding] of record(catalog.seeds, 'test seeds')) {
     assert.ok(seeds.has(seedId), 'Unknown test seed: ' + seedId);
     register(assigned, seedId, 'seed assignment');
     const seedPath = seeds.get(seedId);
-    const document = seedDirectory + '/' + seedPath;
+    const ownerPath = seeds.get(origins[seedId]?.seed ?? seedId);
+    assert.ok(ownerPath?.startsWith('primary/'), 'CLI entry needs a seed tree leaf: ' + seedId);
+    const document = posix.join(seedDirectory, ownerPath);
+    const fixtures = posix.join(posix.dirname(document), 'cases');
+    if (!fixtureTrees.has(fixtures)) fixtureTrees.set(fixtures, new Set());
+    const entryDirectories = fixtureTrees.get(fixtures);
     const primary = seedPath.startsWith('primary/') ? posix.join(posix.dirname(document), 'original') : undefined;
     const primaryLocator = primary && readYaml(root, primary + '/case.yaml', parseYaml).entry;
     let primaryMatched = false;
@@ -273,7 +278,7 @@ export function loadCases(root, seeds, parseYaml = parseFixtureYaml) {
         assert.match(entry, syntax, 'Invalid seed entry: ' + seedId + ' / ' + runner);
         const label = entry.replaceAll('#', '--');
         const entryDirectory = scene ? scene + '--' + label : label;
-        const relative = posix.join(seedMetadata.get(seedId).directory, seedId, entryDirectory);
+        const relative = posix.join(seedId, entryDirectory);
         const primaryEntry = matchesLanguage && entry === entryLocator;
         if (primaryEntry) {
           assert.ok(!primaryMatched, 'Ambiguous primary entry for ' + seedId);
@@ -303,7 +308,9 @@ export function loadCases(root, seeds, parseYaml = parseFixtureYaml) {
     assert.equal(plan.testStatus, expected, 'Seed plan test status disagrees with the CLI catalog: ' + id);
   }
   assert.deepEqual([...assigned].sort(), [...seeds.keys()].sort(), 'Every seed needs a test binding or an explicit pending status');
-  validateFixtureTree(root, fixtures, entryDirectories);
+  const catalogRoots = inventory(root, seedDirectory, file => file.endsWith('/cases') && !file.includes('/cases/') && !file.includes('/src/'));
+  for (const folder of catalogRoots) assert.ok(fixtureTrees.has(posix.join(seedDirectory, folder)), 'Unexpected fixture root: ' + folder);
+  for (const [fixtures, entries] of fixtureTrees) validateFixtureTree(root, fixtures, entries);
   return cases;
 }
 

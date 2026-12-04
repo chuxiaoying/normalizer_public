@@ -8,7 +8,8 @@ if (!scanner) throw new Error('Usage: node no-unit-tests.mjs /path/to/coverage-s
 const e2eRunner = 'tests/e2e/business_examples.test.mjs';
 const e2eDiagnostics = 'tests/e2e/cli-diagnostics.mjs';
 // Registered fixtures and their manifests are CLI input checked by the E2E loader.
-const paths = execFileSync('git', ['ls-files', '-z', '--', ':(exclude,top)tests/e2e/cases'],
+const paths = execFileSync('git', ['ls-files', '-z', '--', ':(exclude,top,glob)tests/seeds/primary/**/original/**',
+  ':(exclude,top,glob)tests/seeds/primary/**/cases/**'],
   { encoding: 'utf8' }).split('\0').filter(Boolean);
 const scriptFile = /\.[cm]?[jt]sx?$/;
 const testDirectory = /(?:^|\/)(?:__tests__|unit[-_]?tests?|tests?)\//i;
