@@ -176,6 +176,9 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 #article .tree-intent p, #article .tree-intent ul { margin-block: 3px 10px; }
 .seed-index-group { border-top: 1px solid var(--line); padding: 5px 0; }
 .entry-index { padding-left: 12px; border-left: 2px solid var(--line); margin: 5px 0; }
+.inline-case { margin: 6px 0; border: 1px solid var(--line); border-radius: 4px; }
+.inline-case > summary { cursor: pointer; padding: 8px 12px; font-size: 14px; overflow-wrap: anywhere; }
+.inline-case .case-body { padding: 0 14px 8px; }
 .entry-index li > p { font-size: 14px; color: var(--muted); }
 .nav-group button { cursor: pointer; font: inherit; color: var(--accent); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
 @media (max-width: 720px) {

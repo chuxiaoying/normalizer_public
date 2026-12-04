@@ -38,6 +38,8 @@
     return '#/' + path.split('/').map(encodeURIComponent).join('/') + (section ? '#' + encodeURIComponent(section) : '');
   }
 
+  if (seeds.length) $('seeds-tab').href = route(tree, seeds[0].id);
+
   function readLocation() {
     const hash = location.hash.slice(1);
     if (!hash.startsWith('/')) return { path: pagePath || chapters[0]?.path || home, section: decode(hash) };
@@ -125,6 +127,13 @@
     if (!open && row.group.contains(treeRows.get(selectedNode())?.item)) selectRow(row);
     setOpen(row, open);
   }
+
+  seedTree.addEventListener('focusin', event => {
+    const row = treeRows.get(event.target.dataset.node);
+    if (!mobile.matches && row?.node.hasSeed && readLocation().path !== aliases[tree + '#' + row.node.id]) {
+      location.hash = row.label.hash;
+    }
+  });
 
   seedTree.addEventListener('click', event => {
     const line = event.target.closest('.seed-row');
@@ -343,6 +352,22 @@
     compact.querySelector('nav').replaceChildren(...outline.map(record => record.link.cloneNode(true)));
   }
 
+  function fillCase(details) {
+    if (!details.open || details.childElementCount !== 1) return;
+    const path = details.dataset.case;
+    const template = document.createElement('template');
+    template.innerHTML = byPath.get(path).html;
+    const body = template.content.querySelector('.case-body');
+    // Several cases may be open together; section IDs belong to their standalone pages.
+    for (const section of body.querySelectorAll('[id]')) section.removeAttribute('id');
+    body.prepend(link('打开独立用例页', route(path)));
+    details.append(body);
+  }
+
+  article.addEventListener('toggle', event => {
+    if (event.target.matches('details[data-case]')) fillCase(event.target);
+  }, true);
+
   function render() {
     const {path, section} = readLocation();
     const page = byPath.get(path);
@@ -354,14 +379,14 @@
     pagePath = path;
     drawDocuments();
     if (changed) {
-      setMenu(false);
+      if (!seedTree.contains(document.activeElement)) setMenu(false);
       const breadcrumb = $('breadcrumb');
       const view = shelf(path);
       for (const tab of document.querySelectorAll('.shelves a')) {
         if (tab.id === view + '-tab') tab.setAttribute('aria-current', 'true');
         else tab.removeAttribute('aria-current');
       }
-      const rootLink = view === 'seeds' ? link('种子树', route(tree, page?.seedNode)) :
+      const rootLink = view === 'seeds' ? link('种子树', route(tree)) :
         view === 'practice' ? link('松果实战', route(practiceHome)) : link('设计九章', route(home, '设计章节'));
       breadcrumb.replaceChildren(rootLink);
       const group = document.createElement('span');
@@ -371,6 +396,7 @@
       document.title = (page ? shortTitle(page) : '未找到文档') + ' · Normalizer';
       if (page) {
         article.innerHTML = page.html;
+        for (const details of article.querySelectorAll('details[data-case][open]')) fillCase(details);
         for (const table of article.querySelectorAll('table')) {
           const wrap = document.createElement('div');
           wrap.className = 'table-wrap';

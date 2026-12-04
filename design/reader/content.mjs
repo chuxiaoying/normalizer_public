@@ -190,8 +190,12 @@ export async function loadContent(repoRoot) {
     return { path, group: group(path), title: aliases.get(path) || doc.title.replace(/^Hello World[：:]\s*/i, ''), headings: doc.headings, html };
   });
   if (seedTests) {
-    const tree = YAML.parse(pages.get(seedDirectory + '/seed-tree.yaml').content);
-    return { ...attachTestPages(documents, seedTests, tree, codeBlock), practiceSections };
+    const seedFile = name => YAML.parse(pages.get(seedDirectory + '/' + name + '.yaml').content);
+    const catalog = {
+      origins: seedFile('seed-origins'), manifest: seedFile('seed-manifest'),
+      plan: seedFile('seed-plan'), syntax: seedFile('java-syntax-coverage'),
+    };
+    return { ...attachTestPages(documents, seedTests, seedFile('seed-tree'), codeBlock, catalog), practiceSections };
   }
 
   const notice = '<p class="seed-test-jump" role="status">关联测试暂不可用。' + escape(catalogError) + '</p>';
