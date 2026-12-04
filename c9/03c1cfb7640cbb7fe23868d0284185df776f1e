@@ -1,0 +1,35 @@
+design/reader/content.mjs
+  s_bf25257a817dfa::t_d89ed6401c7e00 39,129,131,138,160-168,171-173,176,178,181,190,201,203,208,210-211,215-219,225,227
+design/reader/test-pages.mjs
+  s_bf25257a817dfa::t_d89ed6401c7e00 26,28,31,33,44,46-63,65-70,72-76,78
+design/reader/index.html
+  s_bf25257a817dfa::t_d89ed6401c7e00 22
+design/reader/reader.css
+  s_bf25257a817dfa::t_d89ed6401c7e00 153-154
+design/reader/reader.js
+  s_bf25257a817dfa::t_d89ed6401c7e00 3,38-39,43,45,103,389
+design/reader/README.md
+  s_bf25257a817dfa::t_62f0df355777ea 7,9
+design/reader/test-data.mjs
+  s_bf25257a817dfa::t_c2836b6c7d5c34 8-10,13-14
+tests/README.md
+  s_bf25257a817dfa::t_a2a0dc1987bcd4 11
+tests/e2e/README.md
+  s_bf25257a817dfa::t_56ee382d3e4675 47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c903c1cfb7640cbb7fe23868d0284185df776f1e",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
