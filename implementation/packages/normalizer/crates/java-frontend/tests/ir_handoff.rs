@@ -817,3 +817,29 @@ fn local_assignment_in_an_operand_is_delivered_as_a_store_and_a_value() {
         if name == "current" && matches!(value.as_ref(), Node::Var { name } if name == "replacement")));
     assert!(matches!(right.as_ref(), Node::Var { name } if name == "current"));
 }
+
+#[test]
+fn sql_delete_keeps_the_boolean_parameter_and_affected_row_binding() {
+    use normalizer_ir::local::{ScalarOperand, SqlOperation};
+    let lowered = lower(
+        "class Failure extends RuntimeException {}
+         class Entry {
+             static int run(boolean archived) {
+                 int removed;
+                 /* @normalizer-ir removed = delete from bill as b where b.archived == archived
+                    returning affected_rows atomic throws Failure */
+                 return removed;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the SQL action");
+    };
+    let [Action::WriteSql { statement }, Action::Return { value: Node::Var { name } }] =
+        steps.as_slice() else { panic!("expected delete followed by its receipt: {steps:?}") };
+    assert_eq!(name, &statement.binding);
+    assert_eq!(statement.table, "bill");
+    assert_eq!(statement.exception, "Failure");
+    assert!(matches!(&statement.operation, SqlOperation::Delete { predicates }
+        if predicates.as_slice() == [("archived".into(), ScalarOperand::Local("archived".into()))]));
+}

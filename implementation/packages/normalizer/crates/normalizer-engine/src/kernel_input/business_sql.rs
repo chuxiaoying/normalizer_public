@@ -169,6 +169,7 @@ impl SqlEffect {
                     .map(|(index, (column, _))| {
                         let kind = match table[column].as_str() {
                             "number" => "number",
+                            "bool" => "bool",
                             "text" => "text",
                             "text?" => "text?",
                             _ => unreachable!("SQL assignment checked scalar column type"),

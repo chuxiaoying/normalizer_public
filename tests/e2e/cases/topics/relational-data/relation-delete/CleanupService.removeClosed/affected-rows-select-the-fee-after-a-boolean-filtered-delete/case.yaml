@@ -1,0 +1,31 @@
+intent: "按账户和归档标记原子删除账单，只有成功回执中实际删除了行才收取附加费；写入失败保留异常，不产生费用结果。"
+entry: src/CleanupService.java#CleanupService.removeClosed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CleanupService.java#CleanupService.removeClosed, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+      enabled: {position: 1, type: bool}
+      a: {position: 2, type: number}
+      b: {position: 3, type: number}
+      shift: {position: 4, type: number}
+      adjustment: {position: 5, type: number}
+      surcharge: {position: 6, type: number}
+  E:
+    bill: {kind: table, source: bill, columns: {account_id: number, archived: bool}}
+  S:
+    - sql: |-
+        DELETE FROM bill
+        WHERE bill.account_id = accountId
+          AND bill.archived = enabled
+      returns: number
+      result: $e_0
+  R: |-
+    LET $l_0 = CASE WHEN enabled THEN a ELSE b END
+    IN (adjustment + CASE
+      WHEN $e_0 > 0 THEN surcharge
+      ELSE 0.5
+    END) * ((shift + $l_0) * ($l_0 - shift))
+  throws:
+    - {type: DatabaseWriteError, when: "completion.is_throw($e_0, DatabaseWriteError)"}

@@ -266,7 +266,8 @@ impl Lowering<'_> {
                             Some(S::VarDecl {name, initializer: None,..}) if name == &statement.binding)
                         || !((normalizer_ir::exception_catalog::builtin_exception_name(&statement.exception) == Some(statement.exception.as_str())) || self.evidence.exception_parents.contains_key(&statement.exception))
                         || statement.operands().any(|(_,value)| {
-                            matches!(value,ScalarOperand::Local(name) if !matches!(scope.get(name),Some(Domain::Integer|Domain::Text)))
+                            matches!(value, ScalarOperand::Local(name)
+                                if !matches!(scope.get(name), Some(Domain::Integer | Domain::Bool | Domain::Text)))
                         }) {
                         return None;
                     }
