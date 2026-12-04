@@ -698,6 +698,16 @@ impl Expr {
                 selected.nullable_sql_comparison_operand(&mut Vec::new())
                     || fallback.nullable_sql_comparison_operand(known)
             }
+            ExprKind::RelationAggregate {
+                kind: RelationAggregateKind::NthValue,
+                relation,
+                ..
+            } => {
+                // NthValue stores the index in select_expr. The indexed row's
+                // field is evaluated in the inner projection's row scope.
+                matches!(relation.as_ref(), crate::domains::relation::RelationExpr::Project { value, .. }
+                    if value.nullable_sql_comparison_operand(&mut Vec::new()))
+            }
             _ => false,
         }
     }

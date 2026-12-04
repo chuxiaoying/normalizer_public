@@ -98,3 +98,30 @@ fn acquired_text_field_comparisons_respect_the_declared_row_domain() {
     assert!(eq(field.clone(), nullable_param.clone()).may_observe_sql_unknown());
     assert!(eq(nullable_param, field).may_observe_sql_unknown());
 }
+
+#[test]
+fn indexing_a_present_row_preserves_its_nullable_text_projection() {
+    use math::builder::{case_when, lit_int, ne};
+    use math::domains::relation::{order_by, relation_nth_value, RelationExpr};
+
+    let table = TableSource {
+        name: "message".into(),
+        snapshot: None,
+    };
+    let field = |name: &str, ty: &'static str| sql_column("m", table.clone(), 0, name, ty);
+    let ordered = order_by(
+        RelationExpr::base("message", "m"),
+        field("id", "number"),
+        std::iter::empty(),
+    );
+    let projected = RelationExpr::project(field("memo", "text?"), "value", ordered);
+    let nth = relation_nth_value(projected, lit_int(1));
+    let flag = param("flag", ScalarSymbolType::Boolean);
+    let implies_flag = |value| {
+        let compare = eq(field("status", "text"), value);
+        path_implies(&and(compare, flag.clone()), &flag)
+    };
+    assert!(!implies_flag(nth.clone()));
+    let guarded = case_when(vec![(ne(nth.clone(), lit_null()), nth)], lit_str("missing"));
+    assert!(implies_flag(guarded));
+}
