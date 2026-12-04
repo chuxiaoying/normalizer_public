@@ -11,6 +11,7 @@ const root = await realpath(resolve(appDir, '../..'));
 const host = '127.0.0.1';
 const defaultPort = 4176;
 let linkedSources = new Set();
+let caseBodies = new Map();
 
 async function renderPage(offline) {
   const [template, css, js, content] = await Promise.all([
@@ -25,6 +26,16 @@ async function renderPage(offline) {
       sources.add(route);
       return offline ? `href="${pathToFileURL(join(root, decodeURIComponent(path))).href}${suffix}"` : link;
     });
+  }
+  if (!offline) {
+    const bodies = new Map();
+    for (const page of content.pages) {
+      if (page.group === '测试用例') {
+        bodies.set(page.path, page.html);
+        delete page.html;
+      }
+    }
+    caseBodies = bodies;
   }
   linkedSources = sources;
   const json = JSON.stringify(content).replaceAll('<', '\\u003c');
@@ -52,7 +63,11 @@ async function serve(open) {
     if (req.headers.host !== `${host}:${port}`) return send(403, 'text/plain', '仅限本机访问');
     if (!['GET', 'HEAD'].includes(req.method)) return send(405, 'text/plain', '只读');
     try {
-      const { pathname } = new URL(req.url, address);
+      const { pathname, searchParams } = new URL(req.url, address);
+      if (pathname === '/reader-page') {
+        const html = caseBodies.get(searchParams.get('path'));
+        return html === undefined ? send(404, 'text/plain', '未找到用例') : send(200, 'text/html', html);
+      }
       if (pathname === '/' || pathname === '/index.html') return send(200, 'text/html', await renderPage(false));
       if (linkedSources.has(pathname)) {
         const filename = await realpath(join(root, decodeURIComponent(pathname.slice('/source/'.length))));

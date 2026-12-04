@@ -1,5 +1,6 @@
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { basename, extname, join, posix, relative, resolve } from 'node:path';
+import YAML from 'yaml';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js/lib/common';
 import { seedDirectory } from '../../tests/e2e/harness/catalog.mjs';
@@ -140,7 +141,7 @@ export async function loadContent(repoRoot) {
     // Design drafts stay readable while the test catalog is being edited.
     catalogError = String(error.message).split('\n', 1)[0];
   }
-  const entryPageFiles = new Set(Array.from(seedTests?.values() ?? []).flatMap(seed => seed.entries.map(entry => entry.entryPageFile)));
+  const entryPageFiles = new Set(Array.from(seedTests?.values() ?? []).flatMap(seed => seed.entries.flatMap(entry => entry.tests.map(test => test.file))));
   const pages = new Map();
   const aliases = new Map();
   const refs = new Set();
@@ -186,7 +187,10 @@ export async function loadContent(repoRoot) {
       '<h1>' + escape(doc.title) + '</h1>' + codeBlock(doc.content, 'yaml');
     return { path, group: group(path), title: aliases.get(path) || doc.title.replace(/^Hello World[：:]\s*/i, ''), headings: doc.headings, html };
   });
-  if (seedTests) return { pages: attachTestPages(documents, seedTests, codeBlock) };
+  if (seedTests) {
+    const tree = YAML.parse(pages.get(seedDirectory + '/seed-tree.yaml').content);
+    return attachTestPages(documents, seedTests, tree, codeBlock);
+  }
 
   const notice = '<p class="seed-test-jump" role="status">关联测试暂不可用。' + escape(catalogError) + '</p>';
   for (const page of documents.filter(page => page.path.startsWith(seedDirectory + '/'))) {

@@ -137,3 +137,28 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
   #article th, #article td { padding: 8px; }
   #article pre { font-size: 12px; }
 }
+
+.shelves { display: flex; align-self: stretch; align-items: stretch; gap: 20px; margin-left: auto; }
+.shelves a { display: grid; align-items: center; color: var(--muted); font-size: 14px; text-decoration: none; border-bottom: 3px solid transparent; }
+.shelves a[data-active] { color: var(--accent); border-color: var(--accent); font-weight: 700; }
+.seed-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin: 14px 0 20px; font-size: 14px; }
+.seed-links a { text-underline-offset: .2em; }
+.tree-branch > summary, .seed-index-group > summary, .entry-index > summary { cursor: pointer; color: var(--ink); font-weight: 650; padding: 8px 2px; }
+.seed-tree > .tree-branch { border-top: 1px solid var(--line); margin: 18px 0; }
+.seed-tree > .tree-branch > summary { font: 700 24px/1.5 var(--serif); }
+.tree-children { border-left: 2px solid var(--line); padding-left: clamp(8px, 1.6vw, 22px); margin-left: 5px; }
+.tree-scope, .entry-index small, .seed-index-group small { color: var(--muted); font-weight: 400; font-size: 13px; }
+.tree-leaf { padding: 4px 0 7px; }
+#article .tree-leaf > h3 { font-family: var(--serif); font-size: 20px; margin: 14px 0; }
+.tree-intent { padding-left: 14px; border-left: 2px solid var(--accent); }
+.tree-intent strong { font-size: 13px; }
+#article .tree-intent p, #article .tree-intent ul { margin-block: 3px 10px; }
+.seed-index-group { border-top: 1px solid var(--line); padding: 5px 0; }
+.entry-index { padding-left: 12px; border-left: 2px solid var(--line); margin: 5px 0; }
+.entry-index li > p { font-size: 14px; color: var(--muted); }
+.nav-group button { cursor: pointer; font: inherit; color: var(--accent); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
+@media (max-width: 720px) {
+  .edition, .masthead-divider { display: none; }
+  .shelves { gap: 12px; }
+  .shelves a { font-size: 13px; }
+}

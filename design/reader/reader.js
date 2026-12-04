@@ -1,6 +1,8 @@
 (() => {
   const home = 'design/README.md';
-  const { pages } = JSON.parse(document.getElementById('reader-data').textContent);
+  const tree = 'tests/seeds/seed-tree.yaml';
+  const expansions = 'tests/seeds/expanded-cases';
+  const { pages, aliases = {} } = JSON.parse(document.getElementById('reader-data').textContent);
   const byPath = new Map(pages.map(page => [page.path, page]));
   const $ = id => document.getElementById(id);
   const article = $('article');
@@ -8,7 +10,8 @@
   const mobile = matchMedia('(max-width: 720px)');
   let pagePath;
   let outline = [];
-  const expandedTopics = new Set();
+  let resultLimit = 60;
+  let navigation = 0;
 
   function route(path, section) {
     return '#/' + path.split('/').map(encodeURIComponent).join('/') + (section ? '#' + encodeURIComponent(section) : '');
@@ -18,7 +21,11 @@
     const hash = location.hash.slice(1);
     if (!hash.startsWith('/')) return { path: pagePath || home, section: decode(hash) };
     const [path, section] = hash.slice(1).split('#');
-    return { path: decode(path), section: decode(section || '') };
+    const key = decode(path);
+    const anchor = decode(section || '');
+    const aliasKey = anchor ? key + '#' + anchor : key;
+    if (Object.hasOwn(aliases, aliasKey)) return {path:aliases[aliasKey], section:''};
+    return {path:key, section:anchor};
   }
 
   function decode(value) {
@@ -36,87 +43,48 @@
     return page.title.replace(/^Hello World\s*[:：]\s*/i, '');
   }
 
-  function topicOf(page) {
-    // Seed navigation follows the topic directory even without a valid CLI catalog.
-    if (page.group !== '基础主题' && page.group !== '联合主题') return null;
-    const folder = page.path.slice(0, page.path.lastIndexOf('/'));
-    const topic = byPath.get(folder + '/README.md');
-    return topic?.group === page.group ? topic : null;
-  }
-
-  function appendDocument(container, page, matches = [], title = shortTitle(page)) {
-    const a = link(page.path === home ? '设计首页' : title, route(page.path));
-    if (page.path === pagePath) a.setAttribute('aria-current', 'page');
-    container.append(a);
-    for (const heading of matches) {
-      const match = link(heading.text, route(page.path, heading.id));
-      match.className = 'case-match';
-      container.append(match);
-    }
-  }
-
   function drawDocuments() {
     const query = filter.value.toLocaleLowerCase().trim();
-    const contains = page => (page.title + ' ' + page.path).toLocaleLowerCase().includes(query);
-    const groups = new Map();
-    for (const page of pages) {
-      if (page.group === '参考资料') continue;
-      const topic = topicOf(page);
-      const matches = query && page.group === '测试用例'
-        ? page.headings.filter(heading => heading.text.toLocaleLowerCase().includes(query))
-        : [];
-      if (!matches.length && !contains(page) && !(topic && contains(topic))) continue;
-      if (!groups.has(page.group)) groups.set(page.group, []);
-      groups.get(page.group).push({page, matches, topic});
-    }
     const nav = $('documents');
     nav.replaceChildren();
-    const order = ['设计导览', '基础主题', '联合主题', '种子清单', '测试用例'];
-    const ranked = [...groups].sort(([a], [b]) => (order.includes(a) ? order.indexOf(a) : 9) - (order.includes(b) ? order.indexOf(b) : 9));
-    const activePage = byPath.get(pagePath);
-    const activeTopic = activePage && topicOf(activePage);
-    for (const [group, docs] of ranked) {
+    function group(label) {
       const section = document.createElement('section');
       section.className = 'nav-group';
-      const label = document.createElement('h3');
-      label.textContent = group;
-      section.append(label);
-
-      const branches = new Map();
-      for (const {page, matches, topic} of docs) {
-        if (!topic) {
-          appendDocument(section, page, matches);
-          continue;
-        }
-        if (!branches.has(topic)) branches.set(topic, []);
-        if (page !== topic) branches.get(topic).push(page);
-      }
-      for (const topic of pages.filter(page => branches.has(page))) {
-        const branch = document.createElement('details');
-        branch.className = 'nav-topic';
-        branch.open = Boolean(query) || topic === activeTopic || expandedTopics.has(topic.path);
-        const summary = document.createElement('summary');
-        summary.textContent = shortTitle(topic);
-        summary.addEventListener('click', () => {
-          if (query) return;
-          if (branch.open) expandedTopics.delete(topic.path);
-          else expandedTopics.add(topic.path);
-        });
-        const children = document.createElement('div');
-        children.className = 'nav-topic-children';
-        appendDocument(children, topic, [], '主题导读');
-        for (const page of branches.get(topic)) appendDocument(children, page);
-        branch.append(summary, children);
-        section.append(branch);
-      }
+      const title = document.createElement('h3');
+      title.textContent = label;
+      section.append(title);
       nav.append(section);
+      return section;
     }
-    if (!groups.size) {
-      const p = document.createElement('p');
-      p.className = 'no-results';
-      p.setAttribute('role', 'status');
-      p.textContent = '没有匹配的文档';
-      nav.append(p);
+    function add(section, page, title = shortTitle(page), anchor = '') {
+      const a = link(title, route(page.path, anchor));
+      if (page.path === pagePath && (!anchor || anchor === readLocation().section)) a.setAttribute('aria-current', 'page');
+      section.append(a);
+    }
+    if (!query) {
+      const chapters = group('设计九章');
+      for (const page of pages.filter(p => p.path.startsWith('design/chapters/')).sort((a,b) => a.path.localeCompare(b.path))) {
+        add(chapters, page);
+      }
+      const seeds = group('种子与测试');
+      const treePage = byPath.get(tree);
+      if (treePage) {
+        add(seeds, treePage);
+        for (const heading of treePage.headings.filter(h => h.level === 2)) add(seeds, treePage, heading.text, heading.id);
+      }
+      if (byPath.has(expansions)) add(seeds, byPath.get(expansions));
+      return;
+    }
+    const results = pages.filter(p => (p.title + ' ' + p.path + ' ' + (p.intent || '')).toLocaleLowerCase().includes(query));
+    const matches = group('搜索结果 · ' + results.length);
+    for (const page of results.slice(0, resultLimit)) add(matches, page, page.group + ' · ' + shortTitle(page));
+    if (!results.length) matches.append('没有匹配的文档或用例');
+    if (results.length > resultLimit) {
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.textContent = '显示更多结果';
+      more.onclick = () => { resultLimit += 60; drawDocuments(); };
+      matches.append(more);
     }
   }
 
@@ -136,6 +104,7 @@
     const cutoff = document.querySelector('.masthead').offsetHeight + 40;
     let active = top < 0 ? outline[0] : null;
     for (const record of outline) {
+      if (!record.el.getClientRects().length) continue;
       if (record.el.getBoundingClientRect().top > cutoff) break;
       active = record;
     }
@@ -170,20 +139,43 @@
     compact.querySelector('nav').replaceChildren(...outline.map(record => record.link.cloneNode(true)));
   }
 
-  function render() {
+  async function render() {
+    const ticket = ++navigation;
     const {path, section} = readLocation();
     const page = byPath.get(path);
-    if (path !== pagePath) {
+    if (path !== pagePath || (page && page.html === undefined)) {
       pagePath = path;
       setMenu(false);
       drawDocuments();
       const breadcrumb = $('breadcrumb');
-      breadcrumb.replaceChildren(link('设计', route(home)));
+      const seedView = path.startsWith('tests/seeds/');
+      $('seeds-tab').toggleAttribute('data-active', seedView);
+      $('chapters-tab').toggleAttribute('data-active', !seedView);
+      breadcrumb.replaceChildren(seedView ? link('种子树', route(tree, page?.seedNode)) : link('设计九章', route(home, '设计章节')));
       const group = document.createElement('span');
       group.textContent = page?.group || '文档';
       breadcrumb.append(group);
       document.title = (page ? shortTitle(page) : '未找到文档') + ' · Normalizer';
       if (page) {
+        if (page.html === undefined) {
+          article.textContent = '正在读取用例…';
+          drawOutline();
+          try {
+            const result = await fetch('/reader-page?path=' + encodeURIComponent(page.path));
+            if (!result.ok) throw Error(String(result.status));
+            page.html = await result.text();
+          } catch {
+            if (ticket !== navigation) return;
+            article.textContent = '用例读取失败。';
+            const retry = document.createElement('button');
+            retry.textContent = '重新读取';
+            retry.onclick = () => { pagePath = undefined; render(); };
+            article.append(retry);
+            pagePath = undefined;
+            return;
+          }
+          if (ticket !== navigation) return;
+        }
         article.innerHTML = page.html;
         for (const table of article.querySelectorAll('table')) {
           const wrap = document.createElement('div');
@@ -199,7 +191,12 @@
       drawOutline(page);
     }
     const target = section && document.getElementById(section);
-    if (target && article.contains(target)) target.scrollIntoView();
+    if (target && article.contains(target)) {
+      for (let item = target; item && item !== article; item = item.parentElement) {
+        if (item.tagName === 'DETAILS') item.open = true;
+      }
+      target.scrollIntoView();
+    }
     else window.scrollTo(0, 0);
     setCurrentSection();
   }
@@ -208,7 +205,7 @@
   $('menu-close').addEventListener('click', () => setMenu(false, true));
   $('scrim').addEventListener('click', () => setMenu(false, true));
   mobile.addEventListener('change', () => setMenu(false));
-  filter.addEventListener('input', drawDocuments);
+  filter.addEventListener('input', () => { resultLimit = 60; drawDocuments(); });
   $('documents').addEventListener('click', event => {
     if (event.target.closest('a') && mobile.matches) {
       setMenu(false);
