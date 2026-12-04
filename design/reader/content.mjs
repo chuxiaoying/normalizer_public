@@ -3,7 +3,7 @@ import { basename, extname, join, posix, relative, resolve } from 'node:path';
 import YAML from 'yaml';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js/lib/common';
-import { designAnchorLine, designChapters, designInlineAnchor, designReference, loadDesignAnchors } from '../../tests/tools/harness/design-anchors.mjs';
+import { designChapters, designInlineAnchor, designReference, loadDesignAnchors } from '../../tests/tools/harness/design-anchors.mjs';
 import { seedDirectory, seedTreePath } from '../../tests/tools/harness/catalog.mjs';
 import { loadSeedTests } from './test-data.mjs';
 import { practiceSections } from './practice.mjs';
@@ -36,26 +36,8 @@ function codeBlock(code, lang) {
   return '<figure class="code-block"><figcaption>' + escape(label) + '</figcaption><pre><code class="hljs language-' +
     escape(lang) + '">' + content + '</code></pre></figure>\n';
 }
-md.block.ruler.before('html_block', 'design_anchor', (state, start, end, silent) => {
-  if (!state.env.path?.startsWith(designChapters + '/') || state.sCount[start] > 0) return false;
-  const line = state.src.slice(state.bMarks[start], state.eMarks[start]);
-  const match = designAnchorLine.exec(line);
-  if (!match) return false;
-  if (silent) return true;
-  const token = state.push('design_anchor', '', 0);
-  token.content = match[1];
-  state.line = start + 1;
-  return true;
-}, {alt:['paragraph']});
-
-md.renderer.rules.design_anchor = (tokens, i, _options, env) => {
-  const id = tokens[i].content;
-  return '<div class="design-anchor" id="' + id + '"><a href="#/' + routePath(env.path) + '#' +
-    id + '">设计锚点 · ' + id.slice('design-'.length) + '</a></div>\n';
-};
-
 md.inline.ruler.before('html_inline', 'design_excerpt', (state, silent) => {
-  if (!state.env.path?.startsWith(designChapters + '/') || !state.src.startsWith('<a id="design-', state.pos)) return false;
+  if (!state.env.path?.startsWith(designChapters + '/') || !state.src.startsWith('<span id="design-', state.pos)) return false;
   designInlineAnchor.lastIndex = state.pos;
   const match = designInlineAnchor.exec(state.src);
   const end = designInlineAnchor.lastIndex;

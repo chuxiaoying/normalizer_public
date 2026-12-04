@@ -72,23 +72,23 @@
 
   function citationExcerpt(anchor) {
     const [path, id] = anchor.hash.slice(2).split('#').map(decode);
-    if (!id || !/^(?:design-|exp-)/.test(id) || anchor.closest('.design-anchor')) return;
+    if (!id || !/^(?:design-|exp-)/.test(id)) return;
     const key = route(path, id);
     if (excerpts.has(key)) return excerpts.get(key);
     const page = byPath.get(path);
     if (!page) return;
     const template = document.createElement('template');
     template.innerHTML = page.html;
-    const marker = template.content.getElementById(id);
-    const target = marker?.matches('.design-anchor') ? marker.nextElementSibling : marker;
+    const target = template.content.getElementById(id);
     if (!target?.textContent.trim()) return;
-    const section = /^H[1-6]$/.test(target.tagName);
+    const heading = target.parentElement?.closest('h1,h2,h3,h4,h5,h6');
+    const section = heading?.textContent.trim() === target.textContent.trim();
     const excerpt = {
       title: page.title,
       scope: section ? '整节引用' : '原文节选',
       text: target.textContent.trim(),
-      context: section && target.nextElementSibling?.matches('p')
-        ? target.nextElementSibling.textContent.trim() : '',
+      context: section && heading.nextElementSibling?.matches('p')
+        ? heading.nextElementSibling.textContent.trim() : '',
     };
     excerpts.set(key, excerpt);
     return excerpt;

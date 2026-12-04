@@ -4,9 +4,7 @@ import { join } from 'node:path';
 
 export const designReference = /\[ref:(design-[a-z0-9]+(?:-[a-z0-9]+)*)\]/g;
 export const designChapters = 'design/chapters';
-export const designAnchorLine = /^<a id="(design-[a-z0-9]+(?:-[a-z0-9]+)*)"><\/a>[ \t]*$/;
-
-export const designInlineAnchor = /<a id="(design-[a-z0-9]+(?:-[a-z0-9]+)*)">([^\n]+?)<\/a>/g;
+export const designInlineAnchor = /<span id="(design-[a-z0-9]+(?:-[a-z0-9]+)*)">((?:(?!<\/?span\b)[^\n])+?)<\/span>/g;
 
 export function loadDesignAnchors(root) {
   const anchors = new Map();
@@ -23,11 +21,12 @@ export function loadDesignAnchors(root) {
         fence = delimiter[1];
         continue;
       }
-      const block = designAnchorLine.exec(line);
-      const inline = [...line.matchAll(designInlineAnchor)];
-      assert.ok(!line.startsWith('<a id="design-') || block || inline.length,
-        'Invalid design anchor in ' + path + ': ' + line);
-      for (const [, id] of block ? [block] : inline) {
+      const excerpts = [...line.matchAll(designInlineAnchor)];
+      const remainder = line.replace(designInlineAnchor, '');
+      assert.ok(!/<[a-z]+\b[^>]*\bid=["']design-/i.test(remainder),
+        'A design anchor must enclose its source text in ' + path + ': ' + line);
+      for (const [, id, excerpt] of excerpts) {
+        assert.ok(excerpt.trim(), 'Empty design excerpt ' + id + ' in ' + path);
         assert.ok(!anchors.has(id), 'Duplicate design anchor ' + id + ' in ' + path + ' and ' + anchors.get(id));
         anchors.set(id, path);
       }

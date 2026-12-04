@@ -176,9 +176,6 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
   .identity { gap: 6px; font-size: 19px; }
 }
 
-.design-anchor { margin: 26px 0 4px; }
-.design-anchor a { font: 12px/1.6 var(--mono); color: var(--muted); }
-.design-anchor a:hover { color: var(--accent); }
 
 #citation-preview {
   position: fixed;
