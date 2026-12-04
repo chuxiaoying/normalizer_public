@@ -51,8 +51,16 @@ export function loadSeeds(root, parseYaml = parseFixtureYaml, anchors = loadDesi
         for (const [, id] of references) {
           assert.ok(anchors.has(id), 'Unknown design anchor ' + id + ' in ' + document);
         }
-        assert.ok(Array.isArray(data.expand) && data.expand.length && data.expand.every(rule => typeof rule === 'string' && rule.trim()),
+        assert.ok(Array.isArray(data.expand) && data.expand.length,
           'Missing seed expansion rules: ' + document);
+        const ids = new Set();
+        for (const item of data.expand) {
+          assert.deepEqual(record(item, document).map(([key]) => key).sort(), ['id', 'rule']);
+          assert.match(item.id, /^exp-\d+$/, document);
+          assert.match(item.rule, /\S/, document);
+          assert.ok(!ids.has(item.id), 'Duplicate expansion anchor ' + item.id + ' in ' + document);
+          ids.add(item.id);
+        }
         seeds.set(relative, document);
       }
     }

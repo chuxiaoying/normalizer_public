@@ -154,12 +154,15 @@ function seedTokens(content, node, primary, expansionConfig, anchors) {
     const {number, href} = citations.get(id);
     return '[\\[' + number + '\\]](' + href + ')';
   });
+  const rules = md.parse(data.expand.map(({rule}) => '- ' + rule).join('\n'), {});
+  rules.filter(token => token.type === 'list_item_open').forEach((token, index) =>
+    token.attrSet('id', data.expand[index].id));
   return [
     ...heading(1, node.title),
     ...heading(2, '证明意图'),
     ...md.parse(intent, {}),
     ...heading(2, '扩散规则'),
-    ...md.parse(data.expand.map(rule => '- ' + rule).join('\n'), {}),
+    ...rules,
     ...md.parse(expansionConfig ? '[查看 Java 扩散配置](' + expansionConfig + ')' : '', {}),
     ...heading(2, '输入'),
     ...md.parse(primary.source, {}),
