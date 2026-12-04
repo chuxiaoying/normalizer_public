@@ -1,0 +1,37 @@
+design/reader/content.mjs
+  s_bf25257a817dfa::t_a5c8afd1592ef9 6,57,59-60,64-73
+  s_bf25257a817dfa::t_47d6d0c32e3364 58
+  s_bf25257a817dfa::t_556fd13a9f0f3b 61-63
+  s_bf25257a817dfa::t_a1d6b87134a152 74
+design/chapters/04-AI救赎.md
+  s_bf25257a817dfa::t_a5c8afd1592ef9 232
+design/reader/reader.css
+  s_bf25257a817dfa::t_556fd13a9f0f3b 182-201
+design/chapters/05-关系代数.md
+  s_bf25257a817dfa::t_5eae02a80e58fd 508,558
+tests/tools/harness/design-anchors.mjs
+  s_bf25257a817dfa::t_a5c8afd1592ef9 9-10,26-33
+design/README.md
+  s_bf25257a817dfa::t_5eae02a80e58fd 23
+design/reader/reader.js
+  s_bf25257a817dfa::t_47d6d0c32e3364 107-110
+  s_bf25257a817dfa::t_556fd13a9f0f3b 64-106,111-151,478,562-563
+design/reader/README.md
+  s_bf25257a817dfa::t_5eae02a80e58fd 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "960d7f722939a7ba8c841a58287db4e42d4c1f27",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
