@@ -25,6 +25,47 @@ pub(super) fn relation_count_bound(
     Some((op, relation, bound))
 }
 
+/// An existence test and a sum of one per row observe the same cardinality
+/// only when they refer to the same relation, including its snapshot and filters.
+fn opposite_presence_tests(existence: &Expr, comparison: &Expr) -> bool {
+    use crate::BinOpKind::{Eq, Ge, Gt, Le, Lt, Ne};
+    let negated = existence.as_not();
+    let Some((RelationAggregateKind::Exists, rows, Some(test), None)) =
+        negated.unwrap_or(existence).as_relation_aggregate()
+    else {
+        return false;
+    };
+    let Some((op, sum, bound)) = comparison.as_binop().and_then(|parts| {
+        super::constraint::comparison_literal_rhs(parts, super::constraint::integer_literal)
+    }) else {
+        return false;
+    };
+    let Some((RelationAggregateKind::Sum, counted, Some(one), None)) = sum.as_relation_aggregate()
+    else {
+        return false;
+    };
+    if rows != counted
+        || test.as_bool() != Some(true)
+        || one.as_lit() != Some(&crate::Lit::Int(1))
+    {
+        return false;
+    }
+    if negated.is_some() {
+        (bound == 0.into() && matches!(op, Gt | Ne)) || (bound == 1.into() && op == Ge)
+    } else {
+        (bound == 0.into() && matches!(op, Eq | Le)) || (bound == 1.into() && op == Lt)
+    }
+}
+
+fn simplify_presence_pair(expr: &Expr) -> Option<Expr> {
+    use crate::BinOpKind::{And, Or};
+    let (op @ (And | Or), left, right) = expr.as_binop()? else {
+        return None;
+    };
+    (opposite_presence_tests(left, right) || opposite_presence_tests(right, left))
+        .then(|| builder::lit_bool(op == Or))
+}
+
 /// Exact cardinality is nonnegative and is zero exactly for an empty relation.
 fn rewrite_count_zero_comparison(expr: &Expr) -> Option<Expr> {
     use crate::BinOpKind::*;
@@ -175,7 +216,8 @@ pub(crate) fn simplify(expr: &Expr) -> Expr {
     } else {
         None
     };
-    let output = rewrite_count_zero_comparison(expr)
+    let output = simplify_presence_pair(expr)
+        .or_else(|| rewrite_count_zero_comparison(expr))
         .or_else(|| rewrite_empty_aggregate(expr))
         .or_else(|| rewrite_zero_sum(expr))
         .or_else(|| rewrite_full_projected_sum(expr))
@@ -223,6 +265,29 @@ fn relation_profile_size(relation: &RelationExpr) -> usize {
 mod tests {
     use super::*;
     use crate::domains::relation::{positional, relation_count, relation_nth_value, relation_sum};
+
+    #[test]
+    fn presence_complements_require_matching_snapshots_and_unit_weights() {
+        use crate::domains::relation::relation_exists;
+        let snapshot = |id| RelationExpr::Base {
+            name: "orders".into(),
+            alias: "o".into(),
+            snapshot: Some(id),
+        };
+        let any = relation_exists(snapshot(1));
+        let count_is_zero = |rows, weight| {
+            builder::eq(relation_sum(rows, weight), builder::lit_int(0))
+        };
+        let empty = count_is_zero(snapshot(1), builder::lit_int(1));
+        assert_eq!(simplify(&builder::or(empty, any.clone())), builder::lit_bool(true));
+        for other in [
+            count_is_zero(snapshot(2), builder::lit_int(1)),
+            count_is_zero(snapshot(1), builder::row_value("o.amount")),
+        ] {
+            let predicate = builder::and(any.clone(), other);
+            assert_eq!(simplify(&predicate), predicate);
+        }
+    }
 
     fn projected_sum(count_source: &str, count_binding: &str) -> Expr {
         let length = relation_count(RelationExpr::base(count_source, count_binding));
