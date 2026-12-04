@@ -1,0 +1,46 @@
+design/README.md
+  s_bf25257a817dfa::t_020ea23478dfd9 27
+design/reader/README.md
+  s_bf25257a817dfa::t_020ea23478dfd9 5,7
+design/reader/test-data.mjs
+  s_bf25257a817dfa::t_020ea23478dfd9 4,10-11
+  s_bf25257a817dfa::t_d86c4b74d5a5c2 13-19
+design/reader/test-pages.mjs
+  s_bf25257a817dfa::t_020ea23478dfd9 20-37,40-46,48-60,62-97
+  s_bf25257a817dfa::t_7cabcf921c616e 4-6,14,17-19,98-108,111-117,119-120
+design/reader/reader.js
+  s_bf25257a817dfa::t_020ea23478dfd9 107
+  s_bf25257a817dfa::t_19924d7c16bf36 3-5,13-14,24-28,50,53-67,69-73,75-76,78-87,142-143,146,151-154,160-178,194-199,208
+design/reader/content.mjs
+  s_bf25257a817dfa::t_19354e2662db72 3,144,190-193
+design/reader/index.html
+  s_85b97adf1e602f::t_499a649006eedc 20-23
+design/reader/reader.css
+  s_85b97adf1e602f::t_aa6f11f7ac34b7 140-164
+design/reader/reader.mjs
+  s_85b97adf1e602f::t_5b69226ea06267 14,30-39,66-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d013ce6c36d9547ffbc3c498fcdf1ad182abbd46",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
