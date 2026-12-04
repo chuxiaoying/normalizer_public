@@ -86,7 +86,16 @@ for path,f in sorted(rc.items()):
         first_col=len(source_line)-len(source_line.lstrip())+1
         last_col=len(source_line.rstrip())+1
         if not n and not taken_on_line[l] and text:
-            form=next((how for lo,hi,how in pattern_lines[l] if lo<=first_col<last_col<=hi),None)
+            form=None
+            for lo,hi,how in pattern_lines[l]:
+                if lo<=first_col<last_col<=hi:
+                    form=how
+                    break
+                byte_lo=len(source_line[:lo-1].encode())+1
+                byte_hi=len(source_line[:hi-1].encode())+1
+                if zero[l] and all(byte_lo<=start[1]<end[1]<=byte_hi for start,end in zero[l]):
+                    form=how
+                    break
             if form:
                 rust_pattern_residues.append([path,l,form,text])
                 continue
