@@ -1,0 +1,25 @@
+tmp/replay/README.md
+  s_85b97adf1e602f::t_bb92e4a11b9c9e 12
+tmp/replay/ledger.py
+  s_85b97adf1e602f::t_d8cbf38b81f158 23,45,66-69,192
+tmp/replay/selftest-ledger.py
+  s_85b97adf1e602f::t_66546e38b47546 70,84
+tmp/replay/source-scan/src/main.rs
+  s_85b97adf1e602f::t_7a283e435e9ef0 52-77,84,147-167,201-203
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "573e0d63ab5e5ef0c3084267f4d585b46f73698e",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
