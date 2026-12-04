@@ -48,7 +48,7 @@
     const aliasKey = anchor ? key + '#' + anchor : key;
     if (Object.hasOwn(aliases, aliasKey)) return {path:aliases[aliasKey], section:''};
     if (key === tree) return {path:aliases[tree], section:''};
-    if (anchor === '分析副本' && key.startsWith('tests/seeds/primary/') && key.endsWith('/seed.md')) {
+    if ((anchor === '分析副本' || anchor === 'seed-primary') && key.startsWith('tests/seeds/primary/') && key.endsWith('/seed.md')) {
       return {path:key, section:'预处理结果'};
     }
     return {path:key, section:anchor};
@@ -406,7 +406,6 @@
       document.title = (page ? shortTitle(page) : '未找到文档') + ' · Normalizer';
       if (page) {
         article.innerHTML = page.html;
-        for (const details of article.querySelectorAll('details[data-case][open]')) fillCase(details);
         for (const table of article.querySelectorAll('table')) {
           const wrap = document.createElement('div');
           wrap.className = 'table-wrap';
