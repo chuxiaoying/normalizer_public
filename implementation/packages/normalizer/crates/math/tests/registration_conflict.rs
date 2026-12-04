@@ -1,6 +1,10 @@
 use math::domains::primitive::registry::{func_return_type, register_func, FuncSemantics};
-use math::Primitive;
-use std::{panic, sync::Barrier, thread};
+use math::{func_semantics, Lit, Primitive};
+use std::{
+    panic,
+    sync::{Arc, Barrier},
+    thread,
+};
 
 #[test]
 fn racing_contract_conflicts_leave_the_winning_registration_usable() {
@@ -38,4 +42,34 @@ fn racing_contract_conflicts_leave_the_winning_registration_usable() {
             assert_eq!(func_return_type(key), Some(result_type));
         });
     }
+}
+
+#[test]
+fn conflicting_registration_preserves_the_original_evaluator() {
+    let contract = |offset: i64| {
+        FuncSemantics::pure_function().with_evaluator(Arc::new(move |args| match args {
+            [Lit::Int(value)] => value.checked_add(offset).map(Lit::Int),
+            _ => None,
+        }))
+    };
+    let register = |semantics| {
+        register_func(
+            "registration_test_offset",
+            vec![Primitive::Number],
+            Some(Primitive::Number),
+            semantics,
+        )
+    };
+
+    let original = contract(1);
+    let key = register(original.clone());
+    assert_eq!(register(original), key);
+    let conflict = panic::catch_unwind(|| register(contract(2))).unwrap_err();
+    assert_eq!(
+        conflict.downcast_ref::<String>().map(String::as_str),
+        Some("[NORM-INVARIANT] conflicting contracts for canonical operation registration_test_offset")
+    );
+
+    let evaluate = func_semantics(key).evaluator.unwrap();
+    assert_eq!(evaluate(&[Lit::Int(5)]), Some(Lit::Int(6)));
 }
