@@ -3,7 +3,7 @@ import { basename, extname, join, posix, relative, resolve } from 'node:path';
 import YAML from 'yaml';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js/lib/common';
-import { designAnchorLine, designChapters, loadDesignAnchors } from '../../tests/tools/harness/design-anchors.mjs';
+import { designAnchorLine, designChapters, designReference, loadDesignAnchors } from '../../tests/tools/harness/design-anchors.mjs';
 import { seedDirectory, seedTreePath } from '../../tests/tools/harness/catalog.mjs';
 import { loadSeedTests } from './test-data.mjs';
 import { practiceSections } from './practice.mjs';
@@ -143,16 +143,21 @@ function heading(level, text) {
 function seedTokens(content, node, primary, expansionConfig, anchors) {
   const data = YAML.parse(content);
   const reject = Object.hasOwn(primary, 'reject');
-  return [
-    ...heading(1, node.title),
-    ...md.parse(data.intent, {}),
-    ...heading(2, '设计锚点'),
-    ...md.parse(data.design.map(id => {
+  const citations = new Map();
+  const intent = data.intent.replace(designReference, (_, id) => {
+    if (!citations.has(id)) {
       const path = anchors.get(id);
       const title = basename(path, '.md').replace(/^\d+-/, '');
-      return '- [' + title + ' · ' + id.slice('design-'.length) + '](' +
-        posix.relative(posix.dirname(primary.file), path) + '#' + id + ')';
-    }).join('\n'), {}),
+      const href = posix.relative(posix.dirname(primary.file), path) + '#' + id;
+      citations.set(id, {number:citations.size + 1, label:title + ' · ' + id.slice('design-'.length), href});
+    }
+    const {number, href} = citations.get(id);
+    return '[\\[' + number + '\\]](' + href + ')';
+  });
+  return [
+    ...heading(1, node.title),
+    ...heading(2, '证明意图'),
+    ...md.parse(intent, {}),
     ...heading(2, '扩散规则'),
     ...md.parse(data.expand.map(rule => '- ' + rule).join('\n'), {}),
     ...md.parse(expansionConfig ? '[查看 Java 扩散配置](' + expansionConfig + ')' : '', {}),
@@ -163,6 +168,9 @@ function seedTokens(content, node, primary, expansionConfig, anchors) {
     ...heading(2, reject ? '预期拒绝' : '预期 PERS'),
     ...md.parse('```yaml\n' + YAML.stringify(reject ? primary.reject : primary.expected, {lineWidth: 0}) + '```', {}),
     ...md.parse(primary.notes ?? '', {}),
+    ...heading(2, '参考文献'),
+    ...md.parse([...citations.values()].map(({number, label, href}) =>
+      number + '. [' + label + '](' + href + ')').join('\n'), {}),
   ];
 }
 

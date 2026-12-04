@@ -1,7 +1,5 @@
-design:
-  - design-pers-02
-  - design-effect-order
-intent: 先登记再发送通知。两个调用都返回 void，仍要分别保留发生次序。
+intent: >-
+  即使调用不返回值，已发生的动作仍须分别记录并保持原顺序 [ref:design-pers-02][ref:design-effect-order]。本例核对先登记后通知这两次 void 调用都进入 S。
 expand:
   - 前后调用之间的依赖，包括无条件执行、受前次结果控制及失败中断。
   - 多个调用交错时各回执的使用位置，区分返回值未被使用与调用没有发生。

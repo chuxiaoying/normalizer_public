@@ -1,6 +1,5 @@
-design:
-  - design-native-switch
-intent: 整数选择值命中哪个标签就取哪个返回值，全部未命中走默认分支。
+intent: >-
+  能直接交付的 Java switch 按源码分支执行 [ref:design-native-switch]。本例核对整数值选择自己命中的标签，未命中任何标签时进入默认分支。
 expand:
   - 选择值和标签的类型，包括整数、文本及空值的准入与匹配。
   - 多个标签共用一臂、落入后续分支和默认分支的可达条件。

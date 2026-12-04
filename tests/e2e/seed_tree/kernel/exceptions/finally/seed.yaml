@@ -1,6 +1,5 @@
-design:
-  - design-protected-completion
-intent: 无论受保护的代码正常完成还是抛出，finally 都在入口最终完成前按源码执行。
+intent: >-
+  路径只有执行完源码规定的收尾才完成 [ref:design-protected-completion]。本例让受保护代码分别正常、异常完成，核对两路都先执行 finally。
 expand:
   - 进入清理前的完成方式，包括返回、抛出及被处理的异常。
   - 清理动作的次序和清理自身失败时，最终保留哪种完成与哪些已发生的动作。

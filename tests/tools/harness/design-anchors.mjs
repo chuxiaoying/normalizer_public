@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+export const designReference = /\[ref:(design-[a-z0-9]+(?:-[a-z0-9]+)*)\]/g;
 export const designChapters = 'design/chapters';
 export const designAnchorLine = /^<a id="(design-[a-z0-9]+(?:-[a-z0-9]+)*)"><\/a>[ \t]*$/;
 

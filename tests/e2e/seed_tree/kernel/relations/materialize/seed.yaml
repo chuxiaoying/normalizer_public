@@ -1,7 +1,5 @@
-design:
-  - design-ra-11
-  - design-eager-projection
-intent: 先按查询顺序取得备注数组，再读第二项；读到空备注与数组太短导致越界有不同结果。
+intent: >-
+  批量投影先取得整批值 [ref:design-eager-projection]；有序序列保留位置、null 和访问边界 [ref:design-ra-11]。本例先取得备注数组再取第二项，核对空备注与越界是不同结果。
 expand:
   - 排序、重复行与位置选择怎样确定被读到的记录。
   - 没有足够的行和命中行的字段可空时，区分查询结果、宿主越界与缺省值。

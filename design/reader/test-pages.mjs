@@ -43,7 +43,6 @@ export function attachTestPages(pages, seedTests, seedNodes, codeBlock, compareS
     const seed = byPath.get(node.path);
     const {primary, variants} = seedTests.get(node.path);
     seed.seedNode = node.id;
-    seed.html = seed.html.replace('</h1>', () => '</h1><p class="tree-scope">' + escape(node.scope) + '</p>');
     const input = analysisInput(primary, codeBlock);
     const entry = '<p class="test-path">入口 <code>' + escape(primary.entry) + '</code></p>';
     const patch = compareSeedSource(primary);

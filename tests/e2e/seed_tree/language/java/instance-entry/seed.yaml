@@ -1,7 +1,5 @@
-design:
-  - design-java-receiver
-  - design-entry-locator
-intent: 由已装配的实例确定要执行的方法；无状态接收者上的求和只需要两个业务参数。
+intent: >-
+  Java 服务入口应沿源码可定位的路径取得已装配实例 [ref:design-java-receiver][ref:design-entry-locator]。本例核对调用指定接收者的方法，无状态接收者不为加法凭空增加参数。
 expand:
   - 入口接收者的来源，包括静态装配、构造注入及不同实例。
   - 接收者上已有的配置和可变状态怎样参与结果，以及装配不足时能否定位入口。

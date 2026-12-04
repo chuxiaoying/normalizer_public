@@ -1,6 +1,5 @@
-design:
-  - design-relation-groups-join
-intent: 依据账户键把两张表配对，每个匹配行对各贡献一次计数。
+intent: >-
+  内连接计数对每个满足条件的行对计一次 [ref:design-relation-groups-join]。本例用账号键配对两张表，核对每对命中记录都贡献一。
 expand:
   - 连接键的来源、同键多行与未匹配行怎样决定配对数量。
   - 连接两侧及连接后的筛选范围，以及只观察是否存在与实际计数的区别。
