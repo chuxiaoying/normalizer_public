@@ -38,4 +38,4 @@ R: |-
   END
 ```
 
-[正式主用例](../../../e2e/cases/topics/unified-canonical-form/canonical-binary-case/CanonicalCount.clamp/original/case.yaml) · [扩散规则](../../seed-tree.yaml)
+[正式主用例](original/case.yaml) · [扩散规则](../../../../seed-tree.yaml)

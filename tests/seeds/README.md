@@ -7,7 +7,7 @@
 - [基础主题](topics/README.md)按独立语义能力阅读。
 - [联合主题](compositions/README.md)专门阅读多主题交互。
 - [Java 原生语法覆盖](java-syntax-coverage.yaml)从源码写法反查种子和正式用例，不另建种子树。
-- [种子路径清单](seeds.yaml)保持稳定 ID 到案例文件的权威映射。
+- [种子树](seed-tree.yaml)决定已归类主用例的路径；[待归类清单](seeds.yaml)保留旧种子原文的位置。
 - [种子语义元数据](seed-manifest.yaml)记录主主题、关联主题和种子类型。
 - [种子分母计划](seed-plan.yaml)枚举应该覆盖的语义场景，`planned` 只表示待补的种子位置。
 - [统一定形](../../design/chapters/08-统一定形.md)规定 expected 如何从等价表达中选择唯一代表。
@@ -16,9 +16,11 @@
 
 ## 主用例、扩散与来源
 
-从[种子树](seed-tree.yaml)选择叶子。`primary_intent` 写这一个原例要证明什么，`primary_case` 指向可单独执行的正式输入与独立预期；`seed` 通过[路径清单](seeds.yaml)打开主用例正文，依次阅读原始源码、分析副本与唯一预期。`expand` 写从哪个输入、条件或取得位置扩散，以及怎样判断结果应该保持或改变。派生用例在正式 E2E 区各自保存输入与断言。
+从[种子树](seed-tree.yaml)自顶向下取各节点的稳定 ID，从 `primary/` 起逐级组成目录。在叶子目录读 `seed.md`（原始源码、分析副本与预期）和 `original/case.yaml`（正式主用例），可执行输入放在 `original/src/`。例如，`kernel → collection-types → relational-algebra → independent-fold-sources` 对应[逐项求和主用例](primary/kernel/collection-types/relational-algebra/independent-fold-sources/seed.md)及其[正式断言](primary/kernel/collection-types/relational-algebra/independent-fold-sources/original/case.yaml)。
 
-[旧种子归宿账本](seed-origins.yaml)按原稳定 ID 追溯到基线版本。每条记录的 `source` 相对于基线的种子目录；当前种子正文从 `seeds.yaml` 查找。
+树上的 `primary_intent` 写主例要证明什么，`expand` 写从哪个输入、条件或取得位置扩散，以及怎样判断结果应该保持或改变。其余正式入口和派生用例按[测试区的布局](../README.md#登记及文件布局)保存。
+
+[旧种子归宿账本](seed-origins.yaml)按原稳定 ID 追溯到基线版本。每条记录的 `source` 相对于基线的种子目录；已归类正文按树路径查找，待评原文按 `seeds.yaml` 查找。
 
 | 归宿 | 如何复核 |
 |---|---|
@@ -31,7 +33,7 @@
 
 [种子测试意图分类树](seed-tree.yaml)定义节点的稳定 ID、名称和测试意图范围。每个种子的“测试意图分类”按主要断言标出从大类到具体节点的中文路径；工具可用节点 ID 建立关联。
 
-每个叶子最多归入一颗种子，用单值 `seed` 引用 [seeds.yaml](seeds.yaml) 中的稳定种子 ID。一个种子只占一个叶子。遇到第二颗候选种子时，先核对是否能用同一条主张验收。符号入参的加、减、乘、整数商和余数可以在一颗基本演算种子中逐项举例。数学化简可以在一颗种子中组合多种定律，用具名变体覆盖边界和反例。只有需要独立评审的主张才拆成子节点，分别承接各自的种子。分支只描述范围，尚未归入种子的叶子可以留空。收集器核对叶子绑定与种子正文的分类路径。
+每个叶子最多归入一颗种子，用单值 `seed` 登记该种子的稳定 ID。一个种子只占一个叶子。遇到第二颗候选种子时，先核对是否能用同一条主张验收。符号入参的加、减、乘、整数商和余数可以在一颗基本演算种子中逐项举例。数学化简可以在一颗种子中组合多种定律，用具名变体覆盖边界和反例。只有需要独立评审的主张才拆成子节点，分别承接各自的种子。分支只描述范围，尚未归入种子的叶子可以留空。收集器核对叶子绑定与种子正文的分类路径。
 
 ## 从设计主张补齐种子
 

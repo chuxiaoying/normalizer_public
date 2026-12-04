@@ -67,4 +67,4 @@ R: |-
   COALESCE(SUM(SELECT value + initial FROM left), 0) - COALESCE(SUM(SELECT value + initial FROM right), 0)
 ```
 
-[正式主用例](../../../e2e/cases/topics/unified-canonical-form/canonical-pure-fold-definitions/CanonicalFolds.difference/original/case.yaml) · [扩散规则](../../seed-tree.yaml)
+[正式主用例](original/case.yaml) · [扩散规则](../../../../../seed-tree.yaml)

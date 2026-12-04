@@ -1,6 +1,6 @@
 # Hello World：重复的 CASE 表达式何时必须提取 LET
 
-当前主用例见[含 CASE 子式的 LET 提取](java-case-let-extraction.primary.md)。本页保留原例及派生场景的来源。
+当前主用例见[含 CASE 子式的 LET 提取](../../primary/kernel/canonical-form/case-let-eligibility/seed.md)。本页保留原例及派生场景的来源。
 
 ## 设计意图
 

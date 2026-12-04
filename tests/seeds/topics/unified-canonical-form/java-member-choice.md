@@ -1,6 +1,6 @@
 # 内部成员选择：相同候选不合并两次选择
 
-当前主用例见[choose · 成员任选](java-member-choice.primary.md)。本页保留原例及派生场景的来源。
+当前主用例见[choose · 成员任选](../../primary/kernel/collection-types/relational-algebra/independent-member-choice/seed.md)。本页保留原例及派生场景的来源。
 
 ## 设计意图
 

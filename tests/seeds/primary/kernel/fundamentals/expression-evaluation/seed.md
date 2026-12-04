@@ -36,4 +36,4 @@ P:
 R: value + 1
 ```
 
-[正式主用例](../../../e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/original/case.yaml) · [扩散规则](../../seed-tree.yaml)
+[正式主用例](original/case.yaml) · [扩散规则](../../../../seed-tree.yaml)

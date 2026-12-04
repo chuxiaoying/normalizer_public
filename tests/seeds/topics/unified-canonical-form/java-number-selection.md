@@ -1,6 +1,6 @@
 # 取小值：同一总序下，四种比较写法归到同一个 CASE
 
-当前主用例见[全序取小取大](java-number-selection.primary.md)。本页保留原例及派生场景的来源。
+当前主用例见[全序取小取大](../../primary/kernel/canonical-form/ordered-min-max/seed.md)。本页保留原例及派生场景的来源。
 
 ## 设计意图
 

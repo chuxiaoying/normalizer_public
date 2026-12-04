@@ -95,6 +95,6 @@ export function attachTestPages(pages, seedTests, codeBlock) {
   const registry = byPath.get(seedDirectory + '/seeds.yaml');
   const table = '<div class="seed-test-index"><table><thead><tr><th>测试种子</th><th>种子 ID</th><th>类型</th><th>主主题</th><th>关联测试</th></tr></thead>' +
     '<tbody>' + rows.join('') + '</tbody></table></div>';
-  registry.html = registry.html.replace('</h1>', () => '</h1>' + table + '<details class="test-expectation"><summary>查看种子清单 YAML</summary>') + '</details>';
+  registry.html = registry.html.replace('</h1>', () => '</h1>' + table + '<details class="test-expectation"><summary>查看待归类种子清单 YAML</summary>') + '</details>';
   return pages;
 }

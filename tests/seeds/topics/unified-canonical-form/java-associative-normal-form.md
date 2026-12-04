@@ -1,6 +1,6 @@
 # Hello World：交换输入后的唯一加法形式
 
-当前主用例见[加乘排列与结合](java-associative-normal-form.primary.md)。本页保留原例及派生场景的来源。
+当前主用例见[加乘排列与结合](../../primary/kernel/canonical-form/commutative-arithmetic-order/seed.md)。本页保留原例及派生场景的来源。
 
 ## 设计意图
 

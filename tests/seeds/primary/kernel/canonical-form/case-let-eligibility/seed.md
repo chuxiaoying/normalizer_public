@@ -58,4 +58,4 @@ R: |-
   IN $l_0 * $l_0
 ```
 
-[正式主用例](../../../e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.square/original/case.yaml) · [扩散规则](../../seed-tree.yaml)
+[正式主用例](original/case.yaml) · [扩散规则](../../../../seed-tree.yaml)

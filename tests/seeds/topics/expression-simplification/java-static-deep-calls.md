@@ -1,6 +1,6 @@
 # Hello World：深层纯函数调用
 
-当前主用例见[函数inline归约](java-static-deep-calls.primary.md)。本页保留原例及派生场景的来源。
+当前主用例见[函数inline归约](../../primary/kernel/fundamentals/function-inlining/seed.md)。本页保留原例及派生场景的来源。
 
 ## 设计意图
 

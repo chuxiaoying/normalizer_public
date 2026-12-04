@@ -1,6 +1,6 @@
 # 约束与分区化简
 
-当前主用例见[约束与分区化简](java-equation-inequality-system.primary.md)。本页保留原例及派生场景的来源。
+当前主用例见[约束与分区化简](../../primary/kernel/mathematical-simplification/joint-constraint-domain/seed.md)。本页保留原例及派生场景的来源。
 
 ## 设计意图
 

@@ -1,6 +1,6 @@
 # 独立聚合的公开来源与取得域
 
-当前主用例见[sum · 逐项求和](java-pure-fold-definitions.primary.md)。本页保留原例及派生场景的来源。
+当前主用例见[sum · 逐项求和](../../primary/kernel/collection-types/relational-algebra/independent-fold-sources/seed.md)。本页保留原例及派生场景的来源。
 
 ## 设计意图
 

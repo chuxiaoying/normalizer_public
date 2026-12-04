@@ -28,4 +28,4 @@ P: { parameters: {} }
 R: '27'
 ```
 
-[正式主用例](../../../e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/original/case.yaml) · [扩散规则](../../seed-tree.yaml)
+[正式主用例](original/case.yaml) · [扩散规则](../../../../seed-tree.yaml)

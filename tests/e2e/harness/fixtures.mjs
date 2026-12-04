@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { loadCases, parseFixtureYaml } from './catalog.mjs';
 import { diagnosticCode } from './rejection.mjs';
@@ -151,13 +151,15 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId, pa
 export function* loadFixtureEntries(root, seeds, parseYaml = parseFixtureYaml) {
   const inputs = new Map();
   for (const registration of loadCases(root, seeds, parseYaml)) {
-    const { entry, language, scene, caseDirectory } = registration;
-    const files = readdirSync(join(root, caseDirectory), { withFileTypes: true });
-    assert.ok(files.some(file => file.name === 'original'), caseDirectory + ': missing original');
+    const { entry, language, scene, caseDirectory, primaryDirectory } = registration;
+    const directory = join(root, caseDirectory);
+    const files = primaryDirectory && !existsSync(directory) ? [] : readdirSync(directory, { withFileTypes: true });
+    assert.equal(files.some(file => file.name === 'original'), !primaryDirectory,
+      caseDirectory + (primaryDirectory ? ': duplicate primary fixture' : ': missing original'));
     assert.ok(files.every(file => file.isDirectory() && caseName.test(file.name)), caseDirectory + ': unexpected fixture item');
     const names = ['original', ...files.map(file => file.name).filter(name => name !== 'original').sort()];
     const cases = names.map(name => ({
-      name, ...loadFixture(root, caseDirectory + '/' + name, language, entry, scene, inputs, name, parseYaml),
+      name, ...loadFixture(root, name === 'original' && primaryDirectory ? primaryDirectory : caseDirectory + '/' + name, language, entry, scene, inputs, name, parseYaml),
     }));
     yield { ...registration, entry: !scene && language === 'typescript' ? entry.split('#')[1] : entry, cases };
   }

@@ -220,7 +220,7 @@ test('checked-in error documentation matches the live CLI catalog', () => {
 });
 
 // Derive each filesystem input from the HelloWorld.addOne source fixture.
-const helloFixture = join(root, 'tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/original');
+const helloFixture = join(root, 'tests/seeds/primary/kernel/fundamentals/expression-evaluation/original');
 const helloSource = readFileSync(join(helloFixture, 'src/HelloWorld.java'));
 const javaInputs = [
   ['empty source tree', 'SOURCE-EMPTY', 'no Java sources', path => rmSync(join(path, 'src/HelloWorld.java'))],

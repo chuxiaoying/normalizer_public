@@ -53,6 +53,7 @@ async function browseFiles(root, folder) {
   const files = [];
   for (const entry of await readdir(join(root, folder), { withFileTypes: true })) {
     const path = posix.join(folder, entry.name);
+    if (folder.startsWith(seedDirectory + '/primary/') && entry.isDirectory() && entry.name === 'original') continue;
     if (entry.isDirectory() && entry.name !== 'node_modules' && !entry.name.startsWith('.')) files.push(...await browseFiles(root, path));
     if (entry.isFile() && textDocument.test(entry.name)) files.push(path);
   }
@@ -60,6 +61,7 @@ async function browseFiles(root, folder) {
 }
 
 function group(path) {
+  if (path.startsWith(seedDirectory + '/primary/')) return '种子主用例';
   if (path.startsWith(seedDirectory + '/topics/')) return '基础主题';
   if (path.startsWith(seedDirectory + '/compositions/')) return '联合主题';
   if (path.startsWith(seedDirectory + '/')) return '种子清单';

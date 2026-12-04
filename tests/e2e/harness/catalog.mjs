@@ -33,6 +33,7 @@ export const seedDirectory = 'tests/seeds';
 
 export function loadSeeds(root, parseYaml = parseFixtureYaml) {
   const seeds = new Map(record(readYaml(root, seedDirectory + '/seeds.yaml', parseYaml), 'test seeds'));
+  const leaves = loadSeedTree(root, seeds, parseYaml);
   assert.ok(seeds.size > 0, 'The test seed catalog is empty');
 
   const documents = new Set();
@@ -40,7 +41,6 @@ export function loadSeeds(root, parseYaml = parseFixtureYaml) {
     assert.match(id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Invalid seed ID');
     register(documents, relative, 'seed document');
   }
-  const leaves = validateSeedTree(root, seeds, parseYaml);
   const ledger = readYaml(root, seedDirectory + '/seed-origins.yaml', parseYaml);
   assert.equal(ledger.version, 1, 'Unsupported seed origins version');
   assert.match(ledger.baseline, /^[a-f0-9]{40}$/, 'Missing legacy seed baseline');
@@ -62,8 +62,10 @@ export function loadSeeds(root, parseYaml = parseFixtureYaml) {
         'Contribution missing from destination seed: ' + oldId);
     } else {
       assert.equal(origin.status, 'derived', 'Unknown origin disposition: ' + oldId);
-      readSeedCase(root, seeds, origin.seed, origin.case, parseYaml);
-      assert.notEqual(origin.case, leaf.primary_case, 'Derived case is the primary: ' + oldId);
+      assert.match(origin.case, /^(topics|compositions)\/[a-z0-9-]+\/[a-z0-9-]+\/[\w.$-]+\/[a-z0-9-]+\/case\.yaml$/, 'Invalid derived case: ' + oldId);
+      assert.equal(posix.normalize(origin.case), origin.case, 'Invalid derived case: ' + oldId);
+      assert.equal(origin.case.split('/')[2], origin.seed, 'Derived case belongs to another seed: ' + oldId);
+      readYaml(root, 'tests/e2e/cases/' + origin.case, parseYaml);
     }
     if (existsSync(join(root, seedDirectory, origin.source))) documents.add(origin.source);
   }
@@ -76,27 +78,21 @@ export function loadSeeds(root, parseYaml = parseFixtureYaml) {
   return seeds;
 }
 
-function readSeedCase(root, seeds, seed, relative, parseYaml) {
-  const base = posix.join(posix.dirname(seeds.get(seed)), seed) + '/';
-  assert.ok(typeof relative === 'string' && relative.startsWith(base)
-    && /^[^/]+\/[^/]+\/case\.yaml$/.test(relative.slice(base.length))
-    && posix.normalize(relative) === relative, 'Invalid fixture path for ' + seed + ': ' + relative);
-  return readYaml(root, 'tests/e2e/cases/' + relative, parseYaml);
-}
-
-function validateSeedTree(root, seeds, parseYaml) {
+function loadSeedTree(root, seeds, parseYaml) {
   const tree = readYaml(root, seedDirectory + '/seed-tree.yaml', parseYaml);
   assert.equal(tree.version, 1, 'Unsupported seed tree version');
   const nodeIds = new Set();
   const leaves = new Map();
 
-  function visit(nodes, parent) {
+  function visit(nodes, parent, directory) {
     const titles = new Set();
     for (const [id, node] of record(nodes, 'seed tree children')) {
+      assert.match(id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Invalid seed tree directory: ' + id);
+      const nodeDirectory = posix.join(directory, id);
       register(nodeIds, id, 'seed tree node');
       for (const [field] of record(node, id)) {
         assert.ok(['title', 'scope', 'children', 'seed'].includes(field)
-          || (Object.hasOwn(node, 'seed') && ['primary_intent', 'primary_case', 'expand'].includes(field)), 'Unknown seed tree field: ' + id + '.' + field);
+          || (Object.hasOwn(node, 'seed') && ['primary_intent', 'expand'].includes(field)), 'Unknown seed tree field: ' + id + '.' + field);
       }
       assert.match(node.title, /\S/, 'Missing seed tree title: ' + id);
       assert.match(node.scope, /\S/, 'Missing seed tree scope: ' + id);
@@ -104,19 +100,24 @@ function validateSeedTree(root, seeds, parseYaml) {
       const path = parent ? parent + '-' + node.title : node.title;
       if (Object.hasOwn(node, 'children')) {
         assert.ok(!Object.hasOwn(node, 'seed'), 'Only a leaf can bind a seed: ' + path);
-        visit(node.children, path);
+        visit(node.children, path, nodeDirectory);
       } else if (Object.hasOwn(node, 'seed')) {
         assert.equal(typeof node.seed, 'string', 'Expected one seed ID at leaf: ' + path);
-        assert.ok(seeds.has(node.seed), 'Unknown seed at ' + path + ': ' + node.seed);
         assert.ok(!leaves.has(node.seed), 'Seed assigned to multiple leaves: ' + node.seed);
         assert.match(node.primary_intent, /\S/, 'Missing primary intent: ' + path);
         assert.ok(Array.isArray(node.expand) && node.expand.length > 0
           && node.expand.every(rule => typeof rule === 'string' && rule.trim()), 'Missing expansion rules: ' + path);
+        assert.ok(!seeds.has(node.seed), 'Primary seed must only be registered in the tree: ' + node.seed);
+        seeds.set(node.seed, posix.join(nodeDirectory, 'seed.md'));
         leaves.set(node.seed, { ...node, path });
       }
     }
   }
-  visit(tree.nodes, '');
+  visit(tree.nodes, '', 'primary');
+  const primaryCases = inventory(root, seedDirectory, file => file.startsWith('primary/') && file.endsWith('/case.yaml'));
+  const expectedCases = [...leaves.keys()].map(seed => posix.join(posix.dirname(seeds.get(seed)), 'original/case.yaml'));
+  assert.deepEqual(primaryCases, expectedCases.sort(), 'Primary fixtures must follow the seed tree');
+
   for (const [seed, relative] of seeds) {
     const source = readFileSync(join(root, seedDirectory, relative), 'utf8');
     const labels = [...source.matchAll(/^\*\*测试意图分类\*\*([^\r\n]*)$/gm)].map(match => match[1].trim());
@@ -125,7 +126,7 @@ function validateSeedTree(root, seeds, parseYaml) {
     if (leaf) {
       leaf.source = source;
       assert.ok(source.includes(leaf.primary_intent), 'Seed document lacks primary intent: ' + seed);
-      const fixture = readSeedCase(root, seeds, seed, leaf.primary_case, parseYaml);
+      const fixture = readYaml(root, posix.join(seedDirectory, posix.dirname(relative), 'original/case.yaml'), parseYaml);
       const blocks = [...source.matchAll(/^```yaml\r?\n([\s\S]*?)\r?\n```$/gm)];
       assert.equal(blocks.length, 1, 'Expected exactly one primary expectation: ' + seed);
       assert.deepEqual(parseYaml(blocks[0][1]), fixture.expected ?? fixture.reject, 'Primary expectation differs: ' + seed);
@@ -163,7 +164,7 @@ export function loadSeedManifest(root, seeds, parseYaml = parseFixtureYaml) {
     else assert.ok(topicIds.has(value.topic), 'Unknown topic for ' + id);
     const registry = value.kind === 'composition' ? compositions : topics;
     const directory = registry.get(value.topic).path;
-    assert.ok(seeds.get(id).startsWith(directory + '/'), 'Test seed must live in its registered topic: ' + id);
+    assert.ok(seeds.get(id).startsWith('primary/') || seeds.get(id).startsWith(directory + '/'), 'Test seed must live in its registered topic: ' + id);
     const related = value.related ?? [];
     assert.ok(Array.isArray(related), 'Seed related topics must be a list: ' + id);
     assert.equal(new Set(related).size, related.length, 'Duplicate related topic: ' + id);
@@ -177,7 +178,7 @@ export function loadSeedManifest(root, seeds, parseYaml = parseFixtureYaml) {
     if (value.kind === 'composition') {
       assert.ok(related.length >= 2, 'Composition seed needs at least two related topics: ' + id);
     }
-    metadata.set(id, { kind: value.kind, topic: value.topic, related });
+    metadata.set(id, { kind: value.kind, topic: value.topic, related, directory });
   }
   return metadata;
 }
@@ -244,6 +245,9 @@ export function loadCases(root, seeds, parseYaml = parseFixtureYaml) {
     register(assigned, seedId, 'seed assignment');
     const seedPath = seeds.get(seedId);
     const document = seedDirectory + '/' + seedPath;
+    const primary = seedPath.startsWith('primary/') ? posix.join(posix.dirname(document), 'original') : undefined;
+    const primaryLocator = primary && readYaml(root, primary + '/case.yaml', parseYaml).entry;
+    let primaryMatched = false;
     const runners = record(binding, 'CLI runners for ' + seedId);
     assert.ok(runners.length, 'No CLI runner for seed: ' + seedId);
     for (const [runner, entries] of runners) {
@@ -254,18 +258,28 @@ export function loadCases(root, seeds, parseYaml = parseFixtureYaml) {
       const syntax = runner === 'module'
         ? /^[\w-]+\.ts#[\w$]+(?:\.[\w$]+)*$/
         : scene ? /^[\w$]+$/ : /^[\w$]+(?:[.#][\w$]+)*$/;
+      const extension = language === 'java' ? '.java' : '.ts';
+      const matchesLanguage = primaryLocator?.split('#')[0].endsWith(extension);
+      const entryLocator = runner === 'module' ? primaryLocator?.replace(/^src\//, '') : primaryLocator?.split('#')[1];
       for (const entry of entries) {
         assert.match(entry, syntax, 'Invalid seed entry: ' + seedId + ' / ' + runner);
         const label = entry.replaceAll('#', '--');
         const entryDirectory = scene ? scene + '--' + label : label;
-        const relative = posix.join(posix.dirname(seedPath), seedId, entryDirectory);
-        register(entryDirectories, relative, 'entry directory');
+        const relative = posix.join(seedMetadata.get(seedId).directory, seedId, entryDirectory);
+        const primaryEntry = matchesLanguage && entry === entryLocator;
+        if (primaryEntry) {
+          assert.ok(!primaryMatched, 'Ambiguous primary entry for ' + seedId);
+          primaryMatched = true;
+        }
+        if (!primaryEntry || existsSync(join(root, fixtures, relative))) register(entryDirectories, relative, 'entry directory');
         cases.push({
           seedId, document, entry, language, scene, caseDirectory: fixtures + '/' + relative,
+          primaryDirectory: primaryEntry ? primary : undefined,
           ...seedMetadata.get(seedId), planStatus: seedPlan.get(seedId).status,
         });
       }
     }
+    assert.ok(!primary || primaryMatched, 'Primary entry missing from CLI catalog: ' + seedId);
   }
 
   assert.ok(cases.length, 'No registered CLI test entries');

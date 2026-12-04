@@ -34,4 +34,4 @@ throws:
   - { type: java.lang.RuntimeException, when: 'code == 2', payload: '"zeta"' }
 ```
 
-[正式主用例](../../../e2e/cases/topics/unified-canonical-form/canonical-exception-payload/CanonicalFailure.validate/original/case.yaml) · [扩散规则](../../seed-tree.yaml)
+[正式主用例](original/case.yaml) · [扩散规则](../../../../seed-tree.yaml)
