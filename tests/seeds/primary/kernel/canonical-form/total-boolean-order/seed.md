@@ -2,7 +2,7 @@
 
 **测试意图分类**　内核-统一定形-总布尔项的排列与结合
 
-三个布尔入口值都已取得，(balance && address) && consent 定形为 address AND balance AND consent。
+三个已经取得的布尔值做合取，改变括号和排列仍得到同一条布尔式。
 
 ## 输入原始代码
 

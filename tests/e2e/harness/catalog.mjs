@@ -64,13 +64,21 @@ export function loadSeeds(root, parseYaml = parseFixtureYaml) {
       assert.equal(origin.status, 'derived', 'Unknown origin disposition: ' + oldId);
       assert.match(origin.case, /^(topics|compositions)\/[a-z0-9-]+\/[a-z0-9-]+\/[\w.$-]+\/[a-z0-9-]+\/case\.yaml$/, 'Invalid derived case: ' + oldId);
       assert.equal(posix.normalize(origin.case), origin.case, 'Invalid derived case: ' + oldId);
-      assert.equal(origin.case.split('/')[2], origin.seed, 'Derived case belongs to another seed: ' + oldId);
+      const registration = origin.case.split('/')[2];
+      assert.ok(registration === origin.seed || registration === oldId, 'Derived case belongs to another seed: ' + oldId);
+      // A derived example can retain its historical CLI registration and fixture directory.
+      if (registration === oldId) {
+        assert.ok(!seeds.has(oldId), 'Derived registration duplicates a tree leaf: ' + oldId);
+        assert.ok(existsSync(join(root, seedDirectory, origin.source)), 'Missing derived source: ' + oldId);
+        seeds.set(oldId, origin.source);
+      }
       readYaml(root, 'tests/e2e/cases/' + origin.case, parseYaml);
     }
     if (existsSync(join(root, seedDirectory, origin.source))) documents.add(origin.source);
   }
   for (const seed of seeds.keys()) {
-    if (!leaves.has(seed)) assert.equal(origins.get(seed)?.status, 'pending', 'Unreviewed seed missing from ledger: ' + seed);
+    if (leaves.has(seed)) assert.ok(firstSources.has(seed), 'Primary seed missing from ledger: ' + seed);
+    else assert.ok(['pending', 'derived'].includes(origins.get(seed)?.status), 'Unclassified registration: ' + seed);
   }
   const published = inventory(root, seedDirectory, file => file.endsWith('.md') && !/(^|\/)README\.md$/.test(file));
   assert.deepEqual([...documents].sort(), published, 'Test seed catalog must cover all seed documents');

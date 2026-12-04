@@ -18,16 +18,16 @@
 
 从[种子树](seed-tree.yaml)自顶向下取各节点的稳定 ID，从 `primary/` 起逐级组成目录。在叶子目录读 `seed.md`（原始源码、分析副本与预期）和 `original/case.yaml`（正式主用例），可执行输入放在 `original/src/`。例如，`kernel → collection-types → relational-algebra → independent-fold-sources` 对应[逐项求和主用例](primary/kernel/collection-types/relational-algebra/independent-fold-sources/seed.md)及其[正式断言](primary/kernel/collection-types/relational-algebra/independent-fold-sources/original/case.yaml)。
 
-树上的 `primary_intent` 写主例要证明什么，`expand` 写从哪个输入、条件或取得位置扩散，以及怎样判断结果应该保持或改变。其余正式入口和派生用例按[测试区的布局](../README.md#登记及文件布局)保存。
+树上的 `primary_intent` 用一个原例说明要证明的行为。`expand` 写围绕这条行为可成组变化的方向。例如“组件属性与页面状态字段的绑定关系”可以生成多个 VO 消费用例；具体字段名、一次替换及对应断言留在派生用例里。其余正式入口和派生用例按[测试区的布局](../README.md#登记及文件布局)保存。
 
 [旧种子归宿账本](seed-origins.yaml)按原稳定 ID 追溯到基线版本。每条记录的 `source` 相对于基线的种子目录；已归类正文按树路径查找，待评原文按 `seeds.yaml` 查找。
 
 | 归宿 | 如何复核 |
 |---|---|
-| `primary` 首次拷贝 | `seed` 指向新叶子，当前主用例保留原场景。 |
+| `primary` 首次拷贝 | `seed` 指向新叶子，叶子目录保存从该来源选出的主场景、分析输入和预期。 |
 | `merged` 后来并入 | `seed` 指向已有叶子，`contribution` 摘录实际写入主用例或扩散规则的内容。 |
-| `derived` 正式派生用例 | `seed` 指出所属叶子，`case` 指向承接旧主张的正式用例。 |
-| `pending` 待评 | 保留既有登记和用例，逐批评审后再确认归宿。 |
+| `derived` 正式派生用例 | `seed` 指出所属叶子，`case` 指向承接旧主张的正式用例。保留历史测试登记 ID 时，用例仍按原 ID 单独运行，在阅览器中归到目标叶子。 |
+| `pending` 待评 | 尚未给出归宿时保留原文和既有用例。 |
 
 ## 种子树
 
@@ -62,7 +62,7 @@
 
 ## 覆盖模型
 
-[种子分母计划](seed-plan.yaml)的 `seeded` 表示已有种子，`planned` 只表示待补位置。已有种子的 `test_status` 为 `pending` 或 `covered`，只表示 CLI 验收状态。收集器校验清单和分母计划一致；计划条目不计为测试通过，也不生成预期。
+[种子分母计划](seed-plan.yaml)的 `seeded` 表示已有种子，`planned` 只表示待补位置。分母计划按原有测试登记 ID 统计，一个叶子可以承接多个登记；整树审核按绑定主种子的叶子计数。已有登记的 `test_status` 为 `pending` 或 `covered`，只表示 CLI 验收状态。收集器校验清单和分母计划一致；计划条目不计为测试通过，也不生成预期。
 
 先独立列出会改变或保留业务观察的输入，再对照实现和现有测试。一个种子验证一条可独立判断的业务语义，依次看五个维度：
 

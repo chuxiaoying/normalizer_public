@@ -45,11 +45,11 @@ implementation/tools/normalizer source "$java_project" 'src/HelloWorld.java#Hell
 
 ```sh
 ts_project=$(mktemp -d)
-cp -R tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/original/src "$ts_project/"
+cp -R tests/seeds/primary/language/typescript/module-entry/original/src "$ts_project/"
 implementation/tools/normalizer module "$ts_project" --entry 'src/total.ts#total'
 ```
 
-核对[该例的完整预期](../tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/original/case.yaml)。`case.yaml` 只用于验收，不是 CLI 输入。
+核对[该例的完整预期](../tests/seeds/primary/language/typescript/module-entry/original/case.yaml)。`case.yaml` 只用于验收，不是 CLI 输入。
 
 ## 3. 前端 VO：运行生产入口与消费入口
 
