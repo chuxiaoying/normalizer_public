@@ -392,14 +392,116 @@ impl<'ast> Visit<'ast> for Scanner<'_> {
         visit::visit_arm(self, node);
     }
 }
+fn test_configuration(meta: &syn::Meta, enabled: bool) -> bool {
+    match meta {
+        syn::Meta::Path(path) => enabled && (path.is_ident("test") || path.is_ident("doctest")),
+        syn::Meta::List(list) => {
+            let enabled = enabled ^ list.path.is_ident("not");
+            list.parse_args_with(Punctuated::<syn::Meta, Token![,]>::parse_terminated)
+                .is_ok_and(|items| items.iter().any(|item| test_configuration(item, enabled)))
+        }
+        syn::Meta::NameValue(_) => false,
+    }
+}
+
+fn test_attribute(meta: &syn::Meta) -> bool {
+    if matches!(
+        last(meta.path()).as_str(),
+        "test" | "rstest" | "test_case" | "test_matrix"
+    ) {
+        return true;
+    }
+    let syn::Meta::List(list) = meta else {
+        return false;
+    };
+    if list.path.is_ident("cfg") {
+        return test_configuration(meta, true);
+    }
+    if list.path.is_ident("cfg_attr") {
+        return list
+            .parse_args_with(Punctuated::<syn::Meta, Token![,]>::parse_terminated)
+            .is_ok_and(|items| {
+                items
+                    .first()
+                    .is_some_and(|cfg| test_configuration(cfg, true))
+                    || items.iter().skip(1).any(test_attribute)
+            });
+    }
+    false
+}
+
+#[derive(Default)]
+struct TestAttributes {
+    lines: Vec<usize>,
+    doc_fence: Option<char>,
+}
+
+impl<'ast> Visit<'ast> for TestAttributes {
+    fn visit_attribute(&mut self, attribute: &'ast syn::Attribute) {
+        if test_attribute(&attribute.meta) {
+            self.lines.push(attribute.span().start().line);
+        }
+        if !attribute.path().is_ident("doc") {
+            self.doc_fence = None;
+            return;
+        }
+        let syn::Meta::NameValue(doc) = &attribute.meta else {
+            return;
+        };
+        let Expr::Lit(syn::ExprLit {
+            lit: syn::Lit::Str(doc),
+            ..
+        }) = &doc.value
+        else {
+            return;
+        };
+        for line in doc.value().lines().map(str::trim_start) {
+            let Some(marker) = line.chars().next().filter(|c| matches!(c, '`' | '~')) else {
+                continue;
+            };
+            let info = line.trim_start_matches(marker);
+            if line.len() - info.len() < 3 || self.doc_fence.is_some_and(|open| open != marker) {
+                continue;
+            }
+            if self.doc_fence.take().is_some() {
+                continue;
+            }
+            self.doc_fence = Some(marker);
+            let first = info.trim().split([',', ' ', '\t']).next().unwrap_or("");
+            if matches!(
+                first,
+                "" | "rust" | "no_run" | "should_panic" | "compile_fail"
+            ) {
+                self.lines.push(attribute.span().start().line);
+            }
+        }
+    }
+}
+
 fn main() {
-    for path in std::env::args().skip(1) {
+    let mut paths = std::env::args().skip(1).peekable();
+    let check_tests = paths
+        .next_if(|arg| arg == "--check-no-unit-tests")
+        .is_some();
+    let mut has_tests = false;
+    for path in paths {
         match syn::parse_file(&std::fs::read_to_string(&path).unwrap()) {
+            Ok(file) if check_tests => {
+                let mut attributes = TestAttributes::default();
+                attributes.visit_file(&file);
+                for line in attributes.lines {
+                    eprintln!("{path}:{line}：Rust 测试属性、测试构建配置或可运行的文档测试");
+                    has_tests = true;
+                }
+            }
             Ok(file) => Scanner(&path).visit_file(&file),
             Err(err) => {
                 eprintln!("{path}: {err}");
                 std::process::exit(1);
             }
         }
+    }
+    if has_tests {
+        std::process::exit(1);
     }
 }

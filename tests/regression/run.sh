@@ -57,6 +57,14 @@ cd "$root"
 if [[ ! -f implementation/tools/frontend/node_modules/yaml/dist/index.js || ! -f implementation/tools/frontend/node_modules/typescript/lib/typescript.js || ! -f implementation/tools/frontend/node_modules/ajv/dist/2020.js ]]; then
   npm --prefix implementation/tools/frontend ci --prefer-offline --ignore-scripts --no-audit --no-fund --include=dev > "$out/dependencies.log" 2>&1
 fi
+if [[ -z "${NORMALIZER_E2E_CASE:-}" ]]; then
+  if ! node "$script/no-unit-tests.mjs" "$out/scan-target/debug/coverage-source-scan" > "$out/no-unit-tests.log" 2>&1; then
+    cat "$out/no-unit-tests.log" >&2
+    printf '统一准入未通过禁止单测检查。日志 %s\n' "$out/no-unit-tests.log" >&2
+    exit 1
+  fi
+  cat "$out/no-unit-tests.log"
+fi
 shards="${NORMALIZER_REPLAY_SHARDS:-10}"
 if [[ ! "$shards" =~ ^[1-9][0-9]*$ ]]; then
   printf '%s\n' 'NORMALIZER_REPLAY_SHARDS must be a positive integer' >&2
