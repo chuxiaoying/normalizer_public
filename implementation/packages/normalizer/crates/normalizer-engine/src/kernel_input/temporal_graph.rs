@@ -163,7 +163,7 @@ fn closed_computed_value(
             use math::RelationAggregateKind::{Count, Exists, FirstValue, NthValue, Sum};
             if kind == Count
                 && matches!(relation, RelationExpr::Base { name, alias, origin: BaseOrigin::Sequence }
-                    if alias == "value" && (sources.arrays.contains(name) || sources.record_arrays.contains_key(name)))
+                    if ({ normalizer_feedback::expect_condition(alias == "value", true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:166:24"); true }) && (sources.arrays.contains(name) || ({ normalizer_feedback::expect_condition(sources.record_arrays.contains_key(name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:166:78"); true })))
                 && ({ normalizer_feedback::expect_condition(select.is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:171:20"); true })
             {
                 return false;
@@ -477,7 +477,7 @@ pub(super) fn publish(
                 choice.guard.walk(&mut |node| {
                     entry_guard &= node.as_lit().is_some() || node.as_binop().is_some() || node.as_unary_op().is_some()
                         || matches!(node.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
-                            if matches!(primitive_type.as_str(), "integer" | "boolean") && names.contains_key(name))
+                            if matches!(primitive_type.as_str(), "integer" | "boolean") && ({ normalizer_feedback::expect_condition(names.contains_key(name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:480:92"); true }))
                         || integer_definition_id(node).is_some_and(|dep|
                             nodes[dep as usize].is_total());
                 });

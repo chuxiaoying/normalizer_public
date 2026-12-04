@@ -35,7 +35,7 @@ pub(super) fn validate_entry(
                 if let Some(probe) = poll_operand(cond, &boundary).filter(|_| {
                     body.iter().all(|statement| {
                         matches!(statement, JavaStatement::ExprStmt(expr)
-                        if boundary(expr).is_some() || inert_local_call(owner, expr))
+                        if boundary(expr).is_some() || ({ normalizer_feedback::expect_condition(inert_local_call(owner, expr), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/external_polling.rs:38:56"); true }))
                     })
                 }) {
                     return Err(crate::preprocess::required(
@@ -79,7 +79,7 @@ fn poll_operand<'a>(
         },
         _ => {
             let (port, probe) = boundary(expr)?;
-            matches!(&port.returns, JavaType::Primitive(name) if name == "boolean").then_some(probe)
+            matches!(&port.returns, JavaType::Primitive(name) if ({ normalizer_feedback::expect_condition(name == "boolean", true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/external_polling.rs:82:66"); true })).then_some(probe)
         }
     }
 }

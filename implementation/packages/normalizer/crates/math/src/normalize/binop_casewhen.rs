@@ -66,16 +66,16 @@ fn reduce_same_partition(
         return None;
     };
     if guard != right_guard
-        || [left, right]
+        || ({ normalizer_feedback::expect_condition([left, right]
             .into_iter()
-            .any(|expr| ({ normalizer_feedback::expect_condition(expr.size() > 2048, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:75:25"); false }) || expr.depth() > 48)
+            .any(|expr| ({ normalizer_feedback::expect_condition(expr.size() > 2048, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:75:25"); false }) || expr.depth() > 48), false, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:69:12"); false })
         || !acquired_guard(guard, ctx)
-        || [left_yes, left_no, right_yes, right_no]
+        || ({ normalizer_feedback::expect_condition([left_yes, left_no, right_yes, right_no]
             .into_iter()
             .any(|expr| {
                 !acquired_integer(expr, ctx)
                     && !(({ normalizer_feedback::expect_condition(expr.has_dense_number_type(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:81:26"); true }) && super::exact_acquired_arithmetic(expr, ctx))
-            })
+            }), false, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:73:12"); false })
     {
         return None;
     }
@@ -122,21 +122,6 @@ fn reduce_text_concatenation(
     }
     let nodes = choice.size().saturating_add(arms.len()).saturating_add(1);
     normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:130:5", None, None);
-    let run = |value: &Expr| {
-        let (a, b) = if choice_on_left {
-            (value, fixed)
-        } else {
-            (fixed, value)
-        };
-        super::constant::fold(&b::add(a.clone(), b.clone()))
-    };
-    let candidate = b::case_when(
-        arms.iter()
-            .map(|(guard, value)| (guard.clone(), run(value)))
-            .collect(),
-        run(fallback),
-    );
-    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:145:5", None, None)
 }
 
 /// Compare a fully acquired, total selection of text literals with one text
@@ -168,13 +153,6 @@ fn reduce_text_comparison(
         .map(|(guard, value)| Some((guard.clone(), b::lit_bool(compared(value)?))))
         .collect::<Option<Vec<_>>>()?;
     normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:178:5", None, None);
-    let candidate = match branches.as_slice() {
-        [(_, result)] if result.as_bool() == Some(fallback) => b::lit_bool(fallback),
-        [(guard, _)] if fallback => b::not(guard.clone()),
-        [(guard, _)] => guard.clone(),
-        _ => b::case_when(branches, b::lit_bool(fallback)),
-    };
-    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:185:5", None, None)
 }
 
 /// A rejected candidate never escapes this local phase. Its guards and first-match

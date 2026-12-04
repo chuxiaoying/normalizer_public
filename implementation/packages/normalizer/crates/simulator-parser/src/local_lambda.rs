@@ -57,7 +57,7 @@ fn capturable_value(ty: &JavaType) -> bool {
 fn scalar_assignable(source: &JavaType, target: &JavaType) -> bool {
     source == target
         || matches!((source, target), (JavaType::Primitive(from), JavaType::Primitive(to))
-            if from == "int" && to == "long")
+            if ({ normalizer_feedback::expect_condition(from == "int", true, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:60:16"); true }) && ({ normalizer_feedback::expect_condition(to == "long", true, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:60:33"); true }))
 }
 
 pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
@@ -157,9 +157,9 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
         let mut helpers = Vec::new();
         for method in &mut class.methods {
             let class_binding = |name: &str| {
-                class.fields.iter()
+                ({ normalizer_feedback::expect_condition(class.fields.iter()
                     .chain(&class.record_static_fields)
-                    .any(|field| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:162:34", None, None))
+                    .any(|field| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:162:34", None, None)), false, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:160:17"); false })
                     || class.type_parameters.iter().chain(&method.type_parameters).any(|ty| ty == name)
             };
             if let Some(body) = &mut method.body {

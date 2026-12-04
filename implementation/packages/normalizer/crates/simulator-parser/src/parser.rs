@@ -583,7 +583,7 @@ impl<'a> Parser<'a> {
             if { normalizer_feedback::expect_condition(!array, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:589:16"); true } {
                 break;
             }
-            if !self.eat_char(b',') { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:592:37", None, None) }
+            { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/parser.rs:586:13", None, None) }
         }
         self.skip_ws();
         self.peek().is_none()
@@ -802,7 +802,7 @@ impl<'a> Parser<'a> {
         };
 
         if is_enum && (({ normalizer_feedback::expect_condition(!class.type_parameters.is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:817:24"); false }) || ({ normalizer_feedback::expect_condition(class.supertype.is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:817:61"); false })
-            || ({ normalizer_feedback::expect_condition(!class.interfaces.is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:818:16"); false }) || seen.iter().any(|&word| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:818:72", None, None)))
+            || ({ normalizer_feedback::expect_condition(!class.interfaces.is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:818:16"); false }) || ({ normalizer_feedback::expect_condition(seen.iter().any(|&word| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:818:72", None, None)), false, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/parser.rs:805:206"); false }))
         { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:819:9", None, None) }
         self.parse_type_body(&mut class)?;
         Ok(class)
@@ -1464,7 +1464,7 @@ fn parse_class_body(
             if class.is_record
                 && ({ normalizer_feedback::expect_condition(field.is_static, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1541:20"); true })
                 && ({ normalizer_feedback::expect_condition(field.is_final, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:1542:20"); true })
-                && matches!(&field.java_type, JavaType::Primitive(name) if name == "int")
+                && matches!(&field.java_type, JavaType::Primitive(name) if ({ normalizer_feedback::expect_condition(name == "int", true, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/parser.rs:1467:76"); true }))
             {
                 class.record_static_fields.push(field);
             } else {

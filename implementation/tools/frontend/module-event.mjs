@@ -152,7 +152,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           || isLocalExportList(st) || isOfficialNamespaceImport(st)
           || closedErrorDeclaration(st, checker, sf)
           || ts.isClassDeclaration(st) && !st.members.length
-            && !st.heritageClauses?.length && !st.modifiers?.some(ts.isDecorator)) continue;
+            && !((st.heritageClauses) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/frontend/module-event.mjs:155:35")) && !((st.modifiers) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/frontend/module-event.mjs:155:60"))) continue;
       if (synchronous && ts.isVariableStatement(st)) {
         fail('synchronous event module data requires a declared source role, such as @N entryState');
       }
@@ -759,7 +759,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         }
         if (ts.isIdentifier(root)) {
           const slot = scope.get(root.text);
-          if (slot?.recordFields && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:778:37")) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:778:72"); }
+          if (((slot) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/frontend/module-event.mjs:762:19")) && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:778:37")) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:778:72"); }
         }
         function stateWrite(receiver) {
           receiver = unwrapParens(receiver);
@@ -879,7 +879,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           expectCondition(ts.isIdentifier(target), 'unexpected helper call target');
           const helper = symbol(target);
           if (helper && ts.isFunctionDeclaration(helper) && helper.getSourceFile() === sf && helper.body
-              && !helper.typeParameters?.length && !helper.asteriskToken && !active.has(helper)) {
+              && !((helper.typeParameters) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/frontend/module-event.mjs:882:40")) && !helper.asteriskToken && !active.has(helper)) {
             const asynchronous = helper.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword);
             const params = closedFormals(helper.parameters, 'local helper', checker);
             if (params.length !== call.arguments.length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:917:58"); }

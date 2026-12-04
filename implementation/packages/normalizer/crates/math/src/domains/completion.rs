@@ -264,7 +264,7 @@ pub(crate) fn requires_disjoint_outcomes(value: &Expr) -> bool {
         };
         if !matches!(receipt.as_sym_var(), Some(crate::SymVarOrigin::External {
             primitive_type, path, ..
-        }) if primitive_type == "normalized.completion" && path.is_empty()) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/completion.rs:267:77", None, None) }
+        }) if ({ normalizer_feedback::expect_condition(primitive_type == "normalized.completion", true, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/domains/completion.rs:267:15"); true }) && ({ normalizer_feedback::expect_condition(path.is_empty(), true, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/domains/completion.rs:267:60"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/completion.rs:267:77", None, None) }
         if exact_tests
             .insert(atom, positive)
             .is_some_and(|truth| truth != positive)

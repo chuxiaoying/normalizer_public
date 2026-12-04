@@ -367,7 +367,7 @@ pub(crate) fn fixed_while_count(
     if !prefix.iter().all(|statement| {
         matches!(statement,
             S::Assign { target: E::Ident(name), value, .. }
-                if name != counter && stride_body_value(value)
+                if ({ normalizer_feedback::expect_condition(name != counter, true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:370:20"); true }) && stride_body_value(value)
         )
     }) {
         return None;
@@ -420,7 +420,7 @@ pub(super) fn acquired_field_while<'a>(
         let S::Assign { target, value, .. } = statement else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:440:62", None, None) };
         if is_counter_field(target) {
             if step.replace(checked_stride(assignment_stride(value, &is_counter_field)?)?).is_some() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:442:102", None, None) }
-        } else if ({ normalizer_feedback::expect_condition(!matches!(target, E::Ident(name) if name != receiver && is_local(name)), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:445:19"); false })
+        } else if ({ normalizer_feedback::expect_condition(!matches!(target, E::Ident(name) if ({ normalizer_feedback::expect_condition(name != receiver, true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:423:96"); true }) && ({ normalizer_feedback::expect_condition(is_local(name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:423:116"); true })), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:445:19"); false })
             || ({ normalizer_feedback::expect_condition(!read_only_field_loop_operand(value), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:446:16"); false })
         { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:447:9", None, None) }
     }
@@ -992,7 +992,7 @@ impl<'a> FixedFieldFor<'a> {
                     let (writer, field_name) = field(target)?;
                     let writer_root = field_loop_root(writer)?;
                     if ({ normalizer_feedback::expect_condition(field_name != tested, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1030:24"); false }) || ({ normalizer_feedback::expect_condition(body.iter().any(|statement| {
-                        matches!(statement, S::Assign { target: E::Ident(name), .. } if name == writer_root)
+                        matches!(statement, S::Assign { target: E::Ident(name), .. } if ({ normalizer_feedback::expect_condition(name == writer_root, false, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:995:89"); false }))
                     }), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1030:48"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1032:24", None, None) }
                     let delta = assignment_stride(value, &|operand| field(operand).is_some_and(|(receiver, name)| {
                         ({ normalizer_feedback::expect_condition(name == tested, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1036:25"); true }) && same_field_loop_path(receiver, writer)
@@ -1107,7 +1107,7 @@ impl<'a> RepeatedLocalWrite<'a> {
         let test_must_hold = |test: &E| {
             let expected = if step > 0 { B::Lt } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1156:55", None, None) };
             matches!(counter_comparison(counter, test),
-                Some((E::Ident(limit), op)) if limit == bound && op == expected)
+                Some((E::Ident(limit), op)) if ({ normalizer_feedback::expect_condition(limit == bound, true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1110:48"); true }) && ({ normalizer_feedback::expect_condition(op == expected, true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1110:66"); true }))
         };
         let flag = match guard {
             E::Ident(flag) => flag,

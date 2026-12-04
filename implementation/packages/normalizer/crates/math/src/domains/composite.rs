@@ -193,7 +193,7 @@ pub fn vector_index_operands(value: &Expr) -> Option<(&Expr, &Expr)> {
 
 fn integer_index(index: &Expr) -> bool {
     index.as_lit().and_then(crate::Lit::as_integer).is_some()
-        || index.as_sym_var().is_some_and(|origin| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:196:52", None, None))
+        || ({ normalizer_feedback::expect_condition(index.as_sym_var().is_some_and(|origin| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:196:52", None, None)), false, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/domains/composite.rs:196:12"); false })
         || matches!(index.kind(), crate::expr::ExprKind::RowValue {
             acquired_number: Some(crate::expr::AcquiredRowNumber::Integer), ..
         })
@@ -218,8 +218,7 @@ pub fn vector_number_at(vector: &Expr, index: &Expr, active: &Expr) -> Option<Ex
         if { normalizer_feedback::expect_condition(b::path_implies(active, &before), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:223:12"); true } {
             return vector_number_at(left, index, active);
         }
-        if b::path_implies(active, &crate::normalize(b::not(before))) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:226:71", None, None) }
-        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:230:9", None, None) };
+        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/domains/composite.rs:221:9", None, None) }
     }
     let length = certified_vector_length(vector.clone());
     let bounds = crate::normalize(b::and(

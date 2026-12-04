@@ -339,7 +339,7 @@ function inertSourceClass(node, checker) {
 }
 
 function addModuleLiterals(statement, source, literals) {
-  if (!ts.isVariableStatement(statement) || statement.modifiers?.length
+  if (!ts.isVariableStatement(statement) || ((statement.modifiers) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/frontend/standalone.mjs:342:64"))
       || ![ts.NodeFlags.Let, ts.NodeFlags.Const].includes(statement.declarationList.flags & ts.NodeFlags.BlockScoped)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:345:120"); }
   for (const declaration of statement.declarationList.declarations) {
     if (!ts.isIdentifier(declaration.name) || !declaration.initializer) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:347:73"); }
@@ -853,14 +853,14 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     const scalarDomains = ['number', 'bool', 'text', 'text?'];
     if (!callable.body || !method && ts.isBlock(callable.body)
         || (returned !== 'number?' && !scalarDomains.includes(returned))
-        || callable.asteriskToken || callable.modifiers?.some(modifier => panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:860:75")))
+        || callable.asteriskToken || ((callable.modifiers) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/frontend/standalone.mjs:856:56")))
       { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:861:7"); }
     const scoped = new Map(method ? [] : lexical), captures = new Map();
     for (const [name, binding] of lexical) {
       if (binding.record || binding.type === 'number?' || binding.type === 'primitive-choice'
           || scalarDomains.includes(binding.type)
           || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:866:14")) {
-        captures.set(binding.name, binding.record?.wire ?? wire(binding.type));
+        captures.set(binding.name, ((binding.record) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/frontend/standalone.mjs:863:50")) ?? wire(binding.type));
         scoped.set(name, binding);
       }
     }
@@ -1458,7 +1458,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
   function localClassAtConstruction(source, ast) {
     if (!ts.isNewExpression(source) || source.arguments?.length || !ts.isIdentifier(source.expression)) return;
     const declaration = bindings.getSymbolAtLocation(source.expression)?.valueDeclaration;
-    if (declaration?.parent !== ast || !inertSourceClass(declaration) || declaration.modifiers?.length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1474:105"); }
+    if (declaration?.parent !== ast || !inertSourceClass(declaration) || ((declaration.modifiers) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/frontend/standalone.mjs:1461:95"))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1474:105"); }
     return declaration;
   }
 

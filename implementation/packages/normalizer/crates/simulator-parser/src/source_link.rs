@@ -545,9 +545,9 @@ impl Names<'_> {
             if declared.is_none()
                 && ({ normalizer_feedback::expect_condition(self.packages.contains_key(raw), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:553:20"); true })
                 && ({ normalizer_feedback::expect_condition(!tail.contains('.'), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:554:20"); true })
-                && self.class_fields.get(import).is_some_and(|fields| {
+                && ({ normalizer_feedback::expect_condition(self.class_fields.get(import).is_some_and(|fields| {
                     ({ normalizer_feedback::expect_condition(!fields.may_inherit, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:556:21"); true }) && !fields.names.contains(tail)
-                })
+                }), true, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/source_link.rs:548:20"); true })
             {
                 self.issue.borrow_mut().get_or_insert_with(|| {
                     format!("{raw} cannot name the package type: {import} has no member {tail}")
@@ -719,7 +719,7 @@ impl Names<'_> {
             match annotation.name() {
                 "Override" if ({ normalizer_feedback::expect_condition(!types.contains("Override"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:735:31"); true })
                     && ({ normalizer_feedback::expect_condition(self.declared_name("Override").is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:736:24"); true })
-                    && self.imports.get("Override").is_none_or(|name| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:737:71", None, None)) =>
+                    && ({ normalizer_feedback::expect_condition(self.imports.get("Override").is_none_or(|name| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:737:71", None, None)), true, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/source_link.rs:722:24"); true }) =>
                 {
                     annotation.name = "java.lang.Override".into();
                 }
@@ -774,7 +774,6 @@ impl Names<'_> {
             return false;
         }
         { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:797:9", None, None) };
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:800:9", None, None)
     }
 
     fn receiver(

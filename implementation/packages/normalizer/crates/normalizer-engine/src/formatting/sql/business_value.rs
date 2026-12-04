@@ -356,7 +356,6 @@ fn protected_failure_prefix(
         let (test, rest, selected) = lazy_operands(ShortCircuit::And, left, right, domain, ctx)?;
         let mut prefix = protected_failure_prefix(test, domain, ctx)?;
         { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:358:9", None, None) };
-        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:359:9", None, None) };
     }
     if let Some((arms, tail)) = test.as_total_case_when() {
         let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true));

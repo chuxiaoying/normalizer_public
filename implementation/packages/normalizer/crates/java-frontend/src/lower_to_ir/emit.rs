@@ -834,7 +834,7 @@ impl<'a> Lowering<'a> {
             return None;
         };
         if !args.iter().all(|arg| matches!(
-            arg, J::Ident(name) if method.params().iter().any(|(_, formal)| formal == name)
+            arg, J::Ident(name) if ({ normalizer_feedback::expect_condition(method.params().iter().any(|(_, formal)| formal == name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:837:36"); true })
         )) {
             return None;
         }
@@ -980,7 +980,7 @@ impl<'a> Lowering<'a> {
                 [S::Return(Some(expression))] if !returns_integer_array => {
                     let (actual, value) = self.expression(expression, &scope)?;
                     if key == self.entry_target
-                        && matches!((actual,returns),(Domain::ProjectedRecord(a),Domain::Object(b)) if a==b)
+                        && matches!((actual,returns),(Domain::ProjectedRecord(a),Domain::Object(b)) if ({ normalizer_feedback::expect_condition(a==b, true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:983:104"); true }))
                     {
                         returns = actual;
                         value
@@ -1484,9 +1484,9 @@ impl<'a> Lowering<'a> {
     ) -> Option<(Domain, Node)> {
         let actual = self.program.classes().get(method_receiver.layout())?;
         let lexical = if matches!(&receiver, Node::Var { name } if name == "this")
-            && crate::admission::source_class_chain(self.program, actual)
+            && ({ normalizer_feedback::expect_condition(crate::admission::source_class_chain(self.program, actual)
                 .skip(1)
-                .any(|owner| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1554:30", None, None))
+                .any(|owner| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1554:30", None, None)), false, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1487:16"); false })
         { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1555:9", None, None) } else {
             actual
         };
@@ -2563,8 +2563,8 @@ impl<'a> Lowering<'a> {
             }
             (Domain::Object(actual), node)
                 if matches!(expected, Domain::Object(target)
-                    if crate::admission::source_class_chain(program, &program.classes()[actual])
-                        .any(|class| class.full_name() == program.classes()[target].full_name()))
+                    if ({ normalizer_feedback::expect_condition(crate::admission::source_class_chain(program, &program.classes()[actual])
+                        .any(|class| class.full_name() == program.classes()[target].full_name()), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2566:24"); true }))
                     || Self::object_implements_interface(program, actual, expected) =>
             {
                 Some(node)

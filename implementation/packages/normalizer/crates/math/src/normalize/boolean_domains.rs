@@ -333,7 +333,7 @@ fn boolean_result(
 fn monotone_formula(value: &Expr) -> Option<Expr> {
     if value.as_bool().is_some()
         || matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter {name, primitive_type})
-            if primitive_type == "boolean" && is_input(name))
+            if ({ normalizer_feedback::expect_condition(primitive_type == "boolean", true, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/normalize/boolean_domains.rs:336:16"); true }) && is_input(name))
     {
         return Some(value.clone());
     }

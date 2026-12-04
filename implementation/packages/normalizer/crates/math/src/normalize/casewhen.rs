@@ -420,7 +420,7 @@ pub fn factor_acquired_array_total(expression: &Expr) -> Option<Expr> {
         let exact = super::integer_ac::exact_business_integer(value, &DefaultSortContext)
             || matches!(
                 value.as_relation_aggregate(),
-                Some((RelationAggregateKind::NthValue, input, ..)) if input == array
+                Some((RelationAggregateKind::NthValue, input, ..)) if ({ normalizer_feedback::expect_condition(input == array, true, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/normalize/casewhen.rs:423:71"); true })
             );
         if !exact { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/casewhen.rs:434:19", None, None) }
         positive.push(value);
@@ -890,7 +890,7 @@ fn snapshot_field_is_present(
             matches!(
                 reference.as_heap_ref().and_then(|id| ctx.heap_binding_identity(id)),
                 Some(HeapBindingIdentity::EntrySnapshot(fields))
-                    if fields.iter().eq(root.iter().chain(parent))
+                    if ({ normalizer_feedback::expect_condition(fields.iter().eq(root.iter().chain(parent)), true, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/normalize/casewhen.rs:893:24"); true })
             )
         })
 }
@@ -965,9 +965,9 @@ fn orient_snapshot_integer_suffix(
     // domain. A complete two-way cut over the full domain would then miss
     // candidates specific to the narrowed domain, such as equality.
     if !snapshot_field_is_present(field, earlier, ctx)
-        || earlier.iter().any(|(guard, _)| {
+        || ({ normalizer_feedback::expect_condition(earlier.iter().any(|(guard, _)| {
             integer_halfline(guard).is_some_and(|(previous, _, _)| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/casewhen.rs:980:68", None, None))
-        })
+        }), false, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/normalize/casewhen.rs:968:12"); false })
     {
         return None;
     }
@@ -1045,7 +1045,7 @@ fn redundant_cardinality_arm(expr: &Expr, ctx: &dyn crate::SortContext) -> Optio
     if matches!(
         (on_present.as_relation_aggregate(), presence.as_relation_aggregate()),
         (Some((Count, rows, None, None)), Some((Exists, tested, Some(term), None)))
-            if tested == rows && term.as_bool() == Some(true)
+            if ({ normalizer_feedback::expect_condition(tested == rows, true, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/normalize/casewhen.rs:1048:16"); true }) && ({ normalizer_feedback::expect_condition(term.as_bool() == Some(true), true, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/normalize/casewhen.rs:1048:34"); true })
     )
         && on_empty.as_lit() == Some(&Lit::Int(0))
         && ctx.is_total_integer_relation_observation(on_present)
@@ -1714,7 +1714,6 @@ fn adjacent_integer_complement(a: &Expr, b: &Expr) -> bool {
         return false;
         }
     }
-    raise(Unexpected, "coverage blind spot: math/src/normalize/casewhen.rs:1252:1", None, None)
 }
 
 // Selecting a field of the first row under its existence guard, and a

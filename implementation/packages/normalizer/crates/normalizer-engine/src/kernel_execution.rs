@@ -34,7 +34,7 @@ fn intrinsically_present_text(value: &Expr) -> bool {
     // Add is shared with arithmetic. Prove that both already
     // acquired operands are text, not merely non-null.
     matches!(value.as_binop(), Some((BinOpKind::Add, left, right))
-        if intrinsically_present_text(&left) && intrinsically_present_text(&right))
+        if ({ normalizer_feedback::expect_condition(intrinsically_present_text(&left), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:37:12"); true }) && ({ normalizer_feedback::expect_condition(intrinsically_present_text(&right), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:37:49"); true }))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -1351,7 +1351,6 @@ impl<'a> Engine<'a> {
             return Ok(b::lit_bool(true));
         }
         { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1414:9", None, None) };
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1416:9", None, None)
     }
 
     fn invoke_acquired_closure(
@@ -2244,10 +2243,7 @@ impl<'a> Engine<'a> {
                 }
                 use math::domains::decimal::{binary, Operator};
                 let equal = math::normalize(binary(Operator::Eq, left.clone(), right));
-                if b::path_implies(&active, &math::normalize(b::not(equal.clone()))) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2372:86", None, None) }
-                let nonzero = math::normalize(binary(Operator::Ne, left, b::lit_int(0)));
-                { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2376:17", None, None) };
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2378:17", None, None)
+                { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2247:17", None, None) }
             }
             Node::VectorEvery { vector, item, index, predicate } => {
                 let Some((vector, active)) = self.node_operand(vector, env, path)? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2381:89", None, None) };
@@ -2380,7 +2376,7 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
                 let key = data_key(&key)?;
-                if matches!(record.ty(), Ty::Record(fields) if fields.contains_key(&key)) {
+                if matches!(record.ty(), Ty::Record(fields) if ({ normalizer_feedback::expect_condition(fields.contains_key(&key), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2383:64"); true })) {
                     return Ok(Value::Term(Ty::Bool, b::lit_bool(true)));
                 }
                 let present = self
@@ -3138,7 +3134,7 @@ impl<'a> Engine<'a> {
                                 | Ty::Text
                                 | Ty::Ref
                                 | Ty::UnknownInput
-                        ) || matches!(&ty, Ty::Seq(item) if **item == Ty::Text),
+                        ) || matches!(&ty, Ty::Seq(item) if ({ normalizer_feedback::expect_condition(**item == Ty::Text, true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3141:61"); true })),
                         "record argument requires a scalar value or an acquired object reference",
                     )?;
                     acquired.push(AdmittedConstant {
@@ -3954,7 +3950,7 @@ impl<'a> Engine<'a> {
     fn acquired_integer_choice_operand(&self, value: &Expr, path: &Expr) -> bool {
         value.as_lit().and_then(|lit| lit.as_integer()).is_some()
             || matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
-                if primitive_type == "integer" && !name.starts_with('$'))
+                if ({ normalizer_feedback::expect_condition(primitive_type == "integer", true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3957:20"); true }) && ({ normalizer_feedback::expect_condition(!name.starts_with('$'), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3957:51"); true }))
             || self.acquired_number_receipt(value, path)
             || self.acquired_choice(value, path, Self::acquired_integer_choice_operand)
     }
@@ -3962,7 +3958,7 @@ impl<'a> Engine<'a> {
     fn acquired_integer_choice_guard(&self, guard: &Expr, path: &Expr) -> bool {
         if ({ normalizer_feedback::expect_condition(guard.as_bool().is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4180:12"); false })
             || matches!(guard.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
-                if primitive_type == "boolean" && !name.starts_with('$'))
+                if ({ normalizer_feedback::expect_condition(primitive_type == "boolean", true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3965:20"); true }) && ({ normalizer_feedback::expect_condition(!name.starts_with('$'), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3965:51"); true }))
         {
             return true;
         }
@@ -4033,7 +4029,7 @@ fn native_text_equality_peer(value: &Expr, domain: &Expr) -> Option<Expr> {
                 (subject == value
                     && matches!(
                         operand.as_sym_var(),
-                        Some(SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "text"
+                        Some(SymVarOrigin::Parameter { primitive_type, .. }) if ({ normalizer_feedback::expect_condition(primitive_type == "text", true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4036:81"); true })
                     ))
                 .then_some(operand)
             }) {

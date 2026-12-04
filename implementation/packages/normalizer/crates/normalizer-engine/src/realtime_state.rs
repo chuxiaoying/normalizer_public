@@ -1550,7 +1550,7 @@ fn split_selected_text_return(expression: &Expr) -> Option<Expr> {
             return false;
         };
         [(a, z), (z, a)].into_iter().any(|(tag, test)| {
-            matches!(tag.as_lit(), Some(math::Lit::Str(name)) if name == "string")
+            matches!(tag.as_lit(), Some(math::Lit::Str(name)) if ({ normalizer_feedback::expect_condition(name == "string", true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:1553:66"); true }))
                 && test.as_call().is_some_and(|(key, args)| {
                     ({ normalizer_feedback::expect_condition(math::func_name(key) == math::domains::source_type_guard::TYPEOF, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:1574:21"); true })
                         && matches!(args, [value] if matches!(value.as_sym_var(),
@@ -1559,7 +1559,7 @@ fn split_selected_text_return(expression: &Expr) -> Option<Expr> {
         })
     };
     if !matches!(selector.as_sym_var(),
-        Some(math::SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "boolean")
+        Some(math::SymVarOrigin::Parameter { primitive_type, .. }) if ({ normalizer_feedback::expect_condition(primitive_type == "boolean", true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:1562:71"); true }))
         || !text_gate(yes)
         || ({ normalizer_feedback::expect_condition(!text_gate(no), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:1583:12"); false })
     {

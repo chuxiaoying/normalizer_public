@@ -512,7 +512,6 @@ fn normalize_with_impl(
         current = next;
     }
     raise(Unexpected, "coverage blind spot: math/src/normalize/mod.rs:484:1", None, None);
-    raise(Unexpected, "coverage blind spot: math/src/normalize/mod.rs:485:1", None, None)
 }
 
 /// Select the CASE arm proved by the already acquired facts of a read path.

@@ -812,8 +812,7 @@ pub(crate) fn format_array_failure_union(expr: &Expr, ctx: &FormatCtx) -> Option
         return None;
     }
     let name = extract(expr)?;
-    if !ctx.scalar_arrays.contains(name) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs:820:42", None, None) }
-    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs:823:5", None, None)
+    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs:815:5", None, None) }
 }
 
 fn format_scalar_array_observation(expr: &Expr, ctx: &mut FormatCtx) -> Option<String> {

@@ -244,7 +244,7 @@ impl Engine<'_> {
             realtime_state::Completion::Continue,
         );
         let caller_action_path = std::mem::replace(&mut self.action_path, path);
-        let caller_array_returns = matches!(returns, Ty::Seq(item) if **item == Ty::Integer)
+        let caller_array_returns = matches!(returns, Ty::Seq(item) if ({ normalizer_feedback::expect_condition(**item == Ty::Integer, true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:247:71"); true }))
             .then(|| std::mem::take(&mut self.returned_arrays));
         let executed = self.action_steps(steps, &mut env.clone(), returns);
         self.action_path = caller_action_path;
@@ -748,11 +748,11 @@ impl Engine<'_> {
                 );
             }
         }
-        if enum_selector && !groups.iter().any(|group| {
+        if enum_selector && ({ normalizer_feedback::expect_condition(!groups.iter().any(|group| {
             group.reference_labels.iter().any(|label| {
                 matches!(label, Node::Const(value) if value.value.is_null())
             })
-        }) {
+        }), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:751:29"); true }) {
             let null = self.source_reference_equality(selector.clone(), b::lit_null(), false)?;
             self.throw_source_on_path(
                 b::and(live.clone(), null),
@@ -1782,14 +1782,7 @@ impl Engine<'_> {
                         }
                         continue;
                     }
-                    let malformed = |detail: String| {
-                        crate::preprocess::required(
-                            "NORM-STATE-DECLARATION",
-                            &format!("{root}.{}", fields.join(".")),
-                            &detail,
-                            "请在当前入口声明真实的状态字段和类型。",
-                        )
-                    };
+                    let malformed = |detail: String| -> String { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1785:37", None, None) };
                     let receiver = if context.nested_inline_state(root).is_some() {
                         let (field, parents) = fields.split_last()
                             .ok_or_else(|| malformed("expected a declared state field".into()))?;
@@ -2260,7 +2253,7 @@ impl Engine<'_> {
                     )?;
                 }
                 Action::Return { value } => {
-                    let array_return = matches!(returns, Ty::Seq(item) if **item == Ty::Integer);
+                    let array_return = matches!(returns, Ty::Seq(item) if ({ normalizer_feedback::expect_condition(**item == Ty::Integer, true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2263:75"); true }));
                     let v = self.action_value(value, env)?;
                     if array_return && ({ normalizer_feedback::expect_condition(self.node_live_path(self.action_path.clone()).as_bool() == Some(false), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2374:40"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2374:111", None, None) }
                     need(v.ty() == *returns, "action return type mismatch")?;

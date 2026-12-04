@@ -139,7 +139,7 @@ fn filter_proves_nonnull(filter: &Expr, value: &Expr) -> bool {
     let mut present = false;
     filter.for_each_conjunct(|term| {
         present |= matches!(term.as_binop(), Some((BinOpKind::Ne, left, right))
-            if (left == value && right.is_null()) || (right == value && left.is_null()));
+            if (left == value && ({ normalizer_feedback::expect_condition(right.is_null(), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:142:34"); true })) || (({ normalizer_feedback::expect_condition(right == value, false, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:142:55"); false }) && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:142:73", None, None)));
     });
     present
 }
@@ -634,7 +634,7 @@ impl<'a> Engine<'a> {
         let rows = self.local_array_elements.get(&identity)
             .ok_or_else(|| fail("unknown local integer matrix reference"))?.clone();
         let whole_row = ({ normalizer_feedback::expect_condition(clauses.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:664:25"); true })
-            && matches!(value, Scalar::Path(parts) if parts.as_slice() == [alias]);
+            && matches!(value, Scalar::Path(parts) if ({ normalizer_feedback::expect_condition(parts.as_slice() == [alias], true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:637:55"); true }));
         let mut total = b::lit_int(0);
         for row in rows {
             let active = self.normal_path(path.clone());
@@ -1134,7 +1134,7 @@ impl<'a> Engine<'a> {
                         r::relation_sum(outer, inner)
                     }
                     Some(Value::Term(Ty::Seq(row), reference))
-                        if matches!(row.as_ref(), Ty::Seq(element) if **element == Ty::Integer) =>
+                        if matches!(row.as_ref(), Ty::Seq(element) if ({ normalizer_feedback::expect_condition(**element == Ty::Integer, true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1137:71"); true })) =>
                     {
                         let included = filters.into_iter().reduce(b::and).unwrap_or_else(|| b::lit_bool(true));
                         let included = self.condition_under_path(included, guard);
@@ -1962,7 +1962,7 @@ pub(super) fn is_table_expression(
                     || (value == Some(&b::lit_int(1))
                         && matches!(relation, RelationExpr::Grouped(_) | RelationExpr::Join { .. }))
                     || matches!(relation_base(relation), Some((name, _, BaseOrigin::Sequence))
-                        if nested_arrays.contains(name))
+                        if ({ normalizer_feedback::expect_condition(nested_arrays.contains(name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1965:28"); true }))
                     || correlated_array_relation(relation).is_some_and(|pair| {
                         correlated
                             .iter()
@@ -1985,7 +1985,7 @@ pub(super) fn is_table_expression(
                     || is_scalar_array_relation(relation, arrays)
                     // A bare count observes the outer positions regardless of element type.
                     || matches!(relation, RelationExpr::Base { name, origin: BaseOrigin::Sequence, .. }
-                        if record_inputs.contains_key(name) || nested_arrays.contains(name))
+                        if record_inputs.contains_key(name) || ({ normalizer_feedback::expect_condition(nested_arrays.contains(name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1988:64"); true }))
             }
             NthValue => {
                 if let RelationExpr::Project { input, alias, .. } = relation {

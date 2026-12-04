@@ -585,7 +585,7 @@ impl<'a> Lowering<'a> {
                         J::ArrayInitializer {
                             element_type: JavaType::Array(element),
                             ..
-                        } if crate::admission::java_int(element)
+                        } if ({ normalizer_feedback::expect_condition(crate::admission::java_int(element), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:588:30"); true })
                     ) =>
             {
                 let J::ArrayInitializer { elements, .. } = target.as_ref() else {
@@ -1264,7 +1264,7 @@ impl<'a> Lowering<'a> {
                         || z == Domain::NullReference
                         || matches!((a, z), (Domain::Object(layout), interface)
                             | (interface, Domain::Object(layout))
-                            if Self::object_implements_interface(self.program, layout, interface)) =>
+                            if ({ normalizer_feedback::expect_condition(Self::object_implements_interface(self.program, layout, interface), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1267:32"); true })) =>
                     {
                         (
                             Bool,
@@ -1525,7 +1525,7 @@ impl<'a> Lowering<'a> {
                 args,
             } if matches!(receiver.as_ref(), J::Ident(name)
                     if !scope.contains_key(name) && name != "this"
-                        && !self.owner.fields().iter().any(|field| field.name()==name)
+                        && ({ normalizer_feedback::expect_condition(!self.owner.fields().iter().any(|field| field.name()==name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1528:28"); true })
                         && self.program.find_class(name).is_some()) =>
             {
                 let J::Ident(name) = receiver.as_ref() else {
@@ -1691,7 +1691,7 @@ impl<'a> Lowering<'a> {
                 args,
             } if self.owner.is_interface()
                 && ({ normalizer_feedback::expect_condition(self.receiver_layout.is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1785:20"); true })
-                && (target.is_none() || matches!(target.as_deref(), Some(J::Ident(name)) if name == "this")) =>
+                && (target.is_none() || matches!(target.as_deref(), Some(J::Ident(name)) if ({ normalizer_feedback::expect_condition(name == "this", true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1694:93"); true }))) =>
             {
                 let signature = crate::admission::interface_call_signature(
                     self.program, self.owner, method, args.len(), self.evidence.call_site_bindings.selected(expression),
@@ -1739,7 +1739,7 @@ impl<'a> Lowering<'a> {
                     }
                 ) =>
             {
-                let local = matches!(receiver.as_ref(), J::Ident(name) if name != "this");
+                let local = matches!(receiver.as_ref(), J::Ident(name) if ({ normalizer_feedback::expect_condition(name != "this", true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1742:75"); true }));
                 let (Domain::Object(layout), receiver) = self.expression(receiver, scope)? else {
                     normalizer_feedback::unreachable!(
                         "an object slot or a successful class construction has an object domain"
@@ -1759,7 +1759,7 @@ impl<'a> Lowering<'a> {
             J::MethodCall { target, method, args }
                 if self.instance && ({ normalizer_feedback::expect_condition(!self.owner.is_interface(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1854:37"); true })
                     && (target.is_none()
-                        || matches!(target.as_deref(), Some(J::Ident(name)) if name == "this"))
+                        || matches!(target.as_deref(), Some(J::Ident(name)) if ({ normalizer_feedback::expect_condition(name == "this", true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1762:80"); true })))
                     && crate::admission::named_method_for_arity(self.owner, method, args.len())
                         .is_some_and(|(_, declared)| declared.is_static()) =>
             {
@@ -1792,7 +1792,7 @@ impl<'a> Lowering<'a> {
                 args,
             } if target.is_none()
                 || (({ normalizer_feedback::expect_condition(self.instance, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1890:21"); true })
-                    && matches!(target.as_deref(), Some(J::Ident(name)) if name == "this")) =>
+                    && matches!(target.as_deref(), Some(J::Ident(name)) if ({ normalizer_feedback::expect_condition(name == "this", true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1795:76"); true }))) =>
             {
                 let selected = self.evidence.call_site_bindings.selected(expression);
                 let lexical = self.owner;

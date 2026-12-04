@@ -48,7 +48,7 @@ export function closedReceiver(sf, entry, fail, {linked = false} = {}) {
           && !property.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.AsyncKeyword)) {
         methods.set(name, property);
       } else if (ts.isGetAccessorDeclaration(property) && property.body
-          && !property.parameters.length && !property.modifiers?.length) {
+          && !property.parameters.length && !((property.modifiers) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/frontend/module-receiver.mjs:51:64"))) {
         getters.set(name, property);
       } else if (ts.isPropertyAssignment(property)) {
         const initializer = unwrapParens(property.initializer);

@@ -391,7 +391,5 @@ pub(crate) fn text_literal(expr: &Expr) -> Option<String> {
         });
     }
     let mut significand = digits.trim_end_matches('0').to_owned();
-    if significand.len() > 1 { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:407:30", None, None) }
-    let sign = if value.sign() == Sign::Minus { "-" } else { "" };
-    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:411:5", None, None)
+    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/domains/decimal.rs:394:5", None, None) }
 }

@@ -195,7 +195,7 @@ impl SourceObjects {
 
     fn is_open_parameter(value: &Expr) -> bool {
         matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { primitive_type, .. })
-            if primitive_type == "opaque_reference")
+            if ({ normalizer_feedback::expect_condition(primitive_type == "opaque_reference", true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:198:16"); true }))
     }
 
     pub(super) fn has_complete_reference_partition(&self, value: &Expr) -> bool {

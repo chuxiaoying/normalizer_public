@@ -26,7 +26,7 @@ function compileProjection(projection) {
   function read(target) {
     const [binding, ...fields] = target;
     const alias = bindings.get(binding);
-    const statePath = [...(alias?.statePath ?? alias?.body?.path ?? [binding]), ...fields];
+    const statePath = [...(alias?.statePath ?? ((alias) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/scenarios/module-project.mjs:29:53")) ?? [binding]), ...fields];
     const [root, ...path] = statePath;
     const key = JSON.stringify(statePath);
     const state = projection.states.get(root);

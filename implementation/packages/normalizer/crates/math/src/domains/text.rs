@@ -263,7 +263,7 @@ pub(crate) fn redundant_null_guard(expr: &Expr) -> Option<Expr> {
     if on_null.is_null()
         && otherwise == subject
         && matches!(subject.as_sym_var(),
-        Some(crate::SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "text?")
+        Some(crate::SymVarOrigin::Parameter { primitive_type, .. }) if ({ normalizer_feedback::expect_condition(primitive_type == "text?", true, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/domains/text.rs:266:72"); true }))
     {
         return Some(subject.clone());
     }

@@ -446,7 +446,7 @@ impl Engine<'_> {
                             && ({ normalizer_feedback::expect_condition(source != &scope.alias, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:458:32"); true })
                             && matches!(
                                 index.as_ref(),
-                                Scalar::Path(names) if names.as_slice() == [scope.alias.as_str()]
+                                Scalar::Path(names) if ({ normalizer_feedback::expect_condition(names.as_slice() == [scope.alias.as_str()], true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs:449:56"); true })
                             ) => env.get(source),
                     _ => None,
                 };

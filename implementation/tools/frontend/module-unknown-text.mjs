@@ -64,7 +64,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       return {kind: 'call', target: literalCalls.get(key), args};
     }
     if (ts.isCallExpression(node) && !node.questionDotToken
-        && !node.typeArguments?.length && node.arguments.length === 1) {
+        && !((node.typeArguments) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/frontend/module-unknown-text.mjs:67:31")) && node.arguments.length === 1) {
       const callee = unwrapParens(node.expression);
       // Builtin String preserves an already proved native text value.
       // Its operand still has to pass the same checked text read.

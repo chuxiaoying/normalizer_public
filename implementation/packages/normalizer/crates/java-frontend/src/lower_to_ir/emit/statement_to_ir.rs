@@ -321,7 +321,7 @@ impl Lowering<'_> {
                         || !Self::map_text(fallback, scope)
                         || scope.get(binding) != Some(&Domain::NullableText)
                         || !matches!(index.checked_sub(1).and_then(|i|statements.get(i)),
-                            Some(S::VarDecl {name,initializer:None,..}) if name==binding)
+                            Some(S::VarDecl {name,initializer:None,..}) if ({ normalizer_feedback::expect_condition(name==binding, true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:324:76"); true }))
                     {
                         return None;
                     }
@@ -375,7 +375,7 @@ impl Lowering<'_> {
                     if scope.get(binding) != Some(&Domain::Integer)
                         || matches!(empty, MemberChoiceFallback::Local(name) if scope.get(name)!=Some(&Domain::Integer))
                         || !matches!(index.checked_sub(1).and_then(|i| statements.get(i)),
-                            Some(S::VarDecl {name, initializer: None,..}) if name == binding)
+                            Some(S::VarDecl {name, initializer: None,..}) if ({ normalizer_feedback::expect_condition(name == binding, true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:378:78"); true }))
                     {
                         return None;
                     }
@@ -397,9 +397,9 @@ impl Lowering<'_> {
                     )?;
                     if scope.get(&statement.binding) != Some(&Domain::Integer)
                         || !matches!(index.checked_sub(1).and_then(|i| statements.get(i)),
-                            Some(S::VarDecl {name, initializer: None,..}) if name == &statement.binding)
+                            Some(S::VarDecl {name, initializer: None,..}) if ({ normalizer_feedback::expect_condition(name == &statement.binding, true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:400:78"); true }))
                         || ({ normalizer_feedback::expect_condition(statement.operands().any(|(_,value)| {
-                            matches!(value,ScalarOperand::Local(name) if !matches!(scope.get(name),Some(Domain::Integer|Domain::Text|Domain::Bool)))
+                            matches!(value,ScalarOperand::Local(name) if ({ normalizer_feedback::expect_condition(!matches!(scope.get(name),Some(Domain::Integer|Domain::Text|Domain::Bool)), false, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:402:74"); false }))
                         }), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:401:28"); false }) {
                         return None;
                     }
@@ -738,7 +738,7 @@ impl Lowering<'_> {
                         if let Some(expected) = scope.get(name).copied() {
                             let value = if expected == Domain::LocalTextMap
                                 && ({ normalizer_feedback::expect_condition(!is_compound, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:757:36"); true })
-                                && matches!(value, J::Ident(source) if source == name)
+                                && matches!(value, J::Ident(source) if ({ normalizer_feedback::expect_condition(source == name, true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:741:72"); true }))
                             {
                                 Node::Var { name: name.clone() }
                             } else {
@@ -1229,7 +1229,7 @@ impl Lowering<'_> {
                         let uses_one_slot = proof.uses_one_receiver_path()
                             && body.iter().all(|statement| {
                                 matches!(statement, S::Assign { target: J::Ident(name), .. }
-                                    if scope.contains_key(name))
+                                    if ({ normalizer_feedback::expect_condition(scope.contains_key(name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1232:40"); true }))
                             });
                         let mut setup = if uses_one_slot {
                             Vec::new()
