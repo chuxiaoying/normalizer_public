@@ -110,18 +110,20 @@ fn reduce_text_concatenation(
         (right, left, false)
     };
     let (arms, fallback) = choice.as_total_case_when()?;
-    if choice.size() > 2048
-        || choice.depth() > 48
-        || !fixed.as_lit().is_some_and(crate::Lit::is_text)
-        || !fallback.as_lit().is_some_and(crate::Lit::is_text)
-        || ({ normalizer_feedback::expect_condition(!arms.iter().all(|(guard, value)| {
-            acquired_guard(guard, ctx) && value.as_lit().is_some_and(crate::Lit::is_text)
-        }), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:123:12"); true })
+    if choice.size() <= 2048
+        && choice.depth() <= 48
+        && fixed.as_lit().is_some_and(crate::Lit::is_text)
+        && fallback.as_lit().is_some_and(crate::Lit::is_text)
     {
-        return None;
+        normalizer_feedback::expect_condition(
+            !arms.iter().all(|(guard, value)| {
+                acquired_guard(guard, ctx) && value.as_lit().is_some_and(crate::Lit::is_text)
+            }),
+            true,
+            "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:123:12",
+        );
     }
-    let nodes = choice.size().saturating_add(arms.len()).saturating_add(1);
-    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:130:5", None, None);
+    None
 }
 
 /// Compare a fully acquired, total selection of text literals with one text

@@ -274,7 +274,7 @@ pub(super) fn observations(
                                                     .is_some_and(|nominal| entry.nominal_fields(nominal).is_some())
                                         });
                                     normalizer_feedback::assert_invariant!(
-                                        entry.parameter_type(name) == Some("unknown") || nullable_input,
+                                        entry.parameter_type(name) == Some("unknown") || ({ normalizer_feedback::expect_condition(nullable_input, true, "coverage blind spot: edde73a59:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:277:90"); true }),
                                         "opaque comparison needs an open input or a declared nullable input compared with null"
                                     );
                                     true

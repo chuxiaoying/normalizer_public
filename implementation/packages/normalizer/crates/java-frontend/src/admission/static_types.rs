@@ -1099,9 +1099,7 @@ impl Admission<'_> {
                 let target = self.declared_type(target, scope)?;
                 if let Some(product) = super::generic_product::instantiated(self.program, &target) {
                     return product.field_type(field).or_else(|| {
-                        let parent = self.source_class(&target)?.supertype()?;
-                        let parent = self.program.find_class(parent)?;
-                        let (_, member) = super::source_field(self.program, parent, field)?;
+                        self.source_class(&target)?.supertype()?;
                         normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1174:25", None, None)
                     });
                 }
@@ -2494,36 +2492,23 @@ impl Admission<'_> {
         Ok(())
     }
 
-    fn invalid_static_assembly_write(&self, target: &E, scope: &Scope) -> Option<&'static str> {
-        let assembly = self.assembly?;
-        let (receiver, name) = match target {
-            E::Ident(name) if !scope.contains_key(name) => (None, name),
-            E::FieldAccess { target, field } => (Some(target.as_ref()), field),
-            _ => return None,
+    fn check_static_assembly_write(&self, target: &E, scope: &Scope) {
+        let Some(assembly) = self.assembly else { return };
+        let name = match target {
+            E::Ident(name) if !scope.contains_key(name) => name,
+            E::FieldAccess { field, .. } => field,
+            _ => return,
         };
-        if { normalizer_feedback::expect_condition(!assembly.assembly_fields.contains(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2678:12"); true } {
-            return None;
-        }
-        let owner = (match receiver {
-            None => Some(self.class),
-            Some(receiver) => self
-                .declared_type(receiver, scope)
-                .and_then(|ty| self.source_class(&ty))
-                .or_else(|| match receiver {
-                    E::Ident(owner) if !scope.contains_key(owner)
-                        && super::source_field(self.program, self.class, owner).is_none() => {
-                        self.program.find_class(owner)
-                    }
-                    _ => None,
-                }),
-        }).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2508:21", None, None));
-        let (owner, field) = super::source_field(self.program, owner, name)?;
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2695:9", None, None)
+        normalizer_feedback::expect_condition(
+            !assembly.assembly_fields.contains(name),
+            true,
+            "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2678:12",
+        );
     }
 
     fn check_writable(&self, target: &E, scope: &Scope) -> Result<(), String> {
         self.check_unbounded_parameter_use(target)?;
-        if let Some(detail) = self.invalid_static_assembly_write(target, scope) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2705:81", None, None) }
+        self.check_static_assembly_write(target, scope);
 
         if matches!(target, E::Ident(name) if scope.get(name).is_some_and(|binding| binding.readonly_loop_slot)) {
             return Err(self.diagnostic(

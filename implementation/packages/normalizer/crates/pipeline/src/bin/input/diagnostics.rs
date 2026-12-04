@@ -197,11 +197,13 @@ fn diagnose(raw: &str) -> Diagnostic {
 }
 
 fn panic_code(kind: PanicKind) -> &'static str {
-    match kind {
-        PanicKind::Unreachable | PanicKind::Unexpected => "NORM-ENGINE-FAILURE",
-        PanicKind::NotSupport => "NORM-OUT-OF-SOURCE",
-        PanicKind::Capacity => "NORM-ANALYSIS-INCOMPLETE",
-    }
+    const CODES: [&str; 4] = {
+        let mut codes = ["NORM-ENGINE-FAILURE"; 4];
+        codes[PanicKind::NotSupport as usize] = "NORM-OUT-OF-SOURCE";
+        codes[PanicKind::Capacity as usize] = "NORM-ANALYSIS-INCOMPLETE";
+        codes
+    };
+    CODES[kind as usize]
 }
 
 pub(super) fn emit_panic(feedback: &PanicFeedback) {

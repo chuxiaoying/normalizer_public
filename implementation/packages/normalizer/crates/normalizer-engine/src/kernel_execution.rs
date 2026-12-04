@@ -1778,14 +1778,8 @@ impl<'a> Engine<'a> {
                 let a = left.scalar()?;
                 let z = right.scalar()?;
                 normalizer_feedback::assert_invariant!(
-                    if (left.ty() == Ty::Text || a.is_null()) {
-                        if !(right.ty() == Ty::Text) {
-                            normalizer_feedback::expect_condition(
-                                z.is_null(),
-                                true,
-                                "unobserved condition R259",
-                            );
-                        }
+                    if (left.ty() == Ty::Text || ({ normalizer_feedback::expect_condition(a.is_null(), false, "coverage blind spot: edde73a59:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1781:50"); false })) {
+                        if !(right.ty() == Ty::Text) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: edde73a59:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1782:54", None, None) }
                         true
                     } else {
                         false
@@ -1807,7 +1801,7 @@ impl<'a> Engine<'a> {
                 let a = left.scalar()?;
                 let z = right.scalar()?;
                 normalizer_feedback::assert_invariant!(
-                    if if left.ty() == Ty::Text && right.ty() == Ty::Text {
+                    if if left.ty() == Ty::Text && ({ normalizer_feedback::expect_condition(right.ty() == Ty::Text, true, "coverage blind spot: edde73a59:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1810:52"); true }) {
                         normalizer_feedback::expect_condition(
                             !a.is_null(),
                             true,
@@ -2025,7 +2019,7 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::UnknownInput, wide));
                 }
                 normalizer_feedback::assert_invariant!(
-                    scalar.is_null() || ty == Ty::Ref,
+                    scalar.is_null() || ({ normalizer_feedback::expect_condition(ty == Ty::Ref, true, "coverage blind spot: edde73a59:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2028:41"); true }),
                     "source wide conversion preserves references and null",
                 );
                 Ok(Value::Term(Ty::UnknownInput, scalar))
@@ -2198,16 +2192,20 @@ impl<'a> Engine<'a> {
                 need(({ normalizer_feedback::expect_condition(left.ty() == Ty::Decimal, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2360:22"); true }) && right.ty() == Ty::Decimal,
                     "numeric SameValue requires two acquired numbers")?;
                 let (left, right) = (left.scalar()?, right.scalar()?);
-                if ({ normalizer_feedback::expect_condition(left == right, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2363:20"); true }) && ({ normalizer_feedback::expect_condition(math::domains::composite::vector_index_operands(&left)
-                    .is_some_and(|(vector, _)| math::domains::composite::input_name(vector).is_some()), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2363:37"); true })
-                {
-                    // Two reads of the same acquired input position also
-                    // agree when its host representation carries signed zero.
-                    return Ok(Value::Term(Ty::Bool, b::lit_bool(true)));
-                }
-                use math::domains::decimal::{binary, Operator};
-                let equal = math::normalize(binary(Operator::Eq, left.clone(), right));
-                { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2247:17", None, None) }
+                normalizer_feedback::expect_condition(
+                    left == right,
+                    true,
+                    "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2363:20",
+                );
+                normalizer_feedback::expect_condition(
+                    math::domains::composite::vector_index_operands(&left)
+                        .is_some_and(|(vector, _)| math::domains::composite::input_name(vector).is_some()),
+                    true,
+                    "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2363:37",
+                );
+                // Two reads of the same acquired input position also agree
+                // when its host representation carries signed zero.
+                Ok(Value::Term(Ty::Bool, b::lit_bool(true)))
             }
             Node::VectorEvery { vector, item, index, predicate } => {
                 let Some((vector, active)) = self.node_operand(vector, env, path)? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2381:89", None, None) };
@@ -3361,8 +3359,8 @@ impl<'a> Engine<'a> {
                             )
                         });
                 normalizer_feedback::assert_invariant!(
-                    unused_tail <= arity
-                        && captures.len().checked_add(*arity) == Some(target.signature.parameters.len()),
+                    ({ normalizer_feedback::expect_condition(unused_tail <= arity, true, "coverage blind spot: edde73a59:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3364:21"); true })
+                        && ({ normalizer_feedback::expect_condition(captures.len().checked_add(*arity) == Some(target.signature.parameters.len()), true, "coverage blind spot: edde73a59:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3365:28"); true }),
                     "closure captures and invocation arity do not match its function"
                 );
                 let mut acquired = Vec::with_capacity(captures.len());

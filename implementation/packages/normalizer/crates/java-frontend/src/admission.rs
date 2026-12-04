@@ -268,20 +268,21 @@ pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> boo
 /// Check that an interface can remain a source declaration without a
 /// specialized calling contract. Its declarations never enter dispatch.
 fn abstract_interface_declarations(program: &JavaProgram, root: &JavaClass) -> bool {
-    fn erased_type(program: &JavaProgram, owner: &JavaClass, ty: &JavaType) -> Option<String> {
-        Some(match ty {
+    fn erased_type(owner: &JavaClass, ty: &JavaType) -> String {
+        match ty {
             JavaType::Primitive(name) => name.clone(),
-            JavaType::Class(name)
-                if ({ normalizer_feedback::expect_condition(owner.type_parameters().contains(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:275:20"); true }) || root_object_type(program, ty) =>
-            {
+            JavaType::Class(name) => {
+                normalizer_feedback::expect_condition(
+                    owner.type_parameters().contains(name),
+                    true,
+                    "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:275:20",
+                );
                 "java.lang.Object".into()
             }
-            JavaType::Class(_) if platform_string_type(program, ty) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:279:72", None, None),
-            JavaType::Class(name) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:280:38", None, None) }
-            JavaType::Array(item) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:287:38", None, None),
-            JavaType::Platform(carrier) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:288:44", None, None),
+            JavaType::Array(_) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:287:38", None, None),
+            JavaType::Platform(_) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:288:44", None, None),
             _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:289:18", None, None),
-        })
+        }
     }
 
     fn visit(
@@ -315,7 +316,7 @@ fn abstract_interface_declarations(program: &JavaProgram, root: &JavaClass) -> b
                 return None;
             }
             if { normalizer_feedback::expect_condition(method.return_type() != &JavaType::Void, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:325:16"); true } {
-                erased_type(program, owner, method.return_type())?;
+                erased_type(owner, method.return_type());
             }
             let parameters = method
                 .params()
@@ -324,7 +325,7 @@ fn abstract_interface_declarations(program: &JavaProgram, root: &JavaClass) -> b
                     method
                         .param_annotations(name)
                         .is_empty()
-                        .then(|| erased_type(program, owner, ty))?
+                        .then(|| erased_type(owner, ty))
                 })
                 .collect::<Option<Vec<_>>>()?;
             // Resolving collisions with inherited erased signatures would
@@ -415,27 +416,31 @@ pub(crate) fn implicit_record_accessor(class: &JavaClass, member: &str, arity: u
 fn closed_terminal_block(body: &[S]) -> bool {
     fn isolated(statement: &S) -> bool { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:428:40", None, None) }
     let Some((last, prefix)) = body.split_last() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:458:55", None, None) };
-    ({ normalizer_feedback::expect_condition(prefix.iter().all(isolated), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:461:5"); true })
-        && match last {
-            S::Return(_) | S::Throw(_) => true,
-            S::Block(body) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:464:31", None, None),
-            S::If {
-                then_block,
-                else_block: Some(other),
-                ..
-            } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:469:18", None, None),
-            // With no resource setup and no continuing handler, a nested
-            // protected region cannot fall through. A finally can preserve
-            // or replace its completion, not turn it into fallthrough.
-            // Its independent admission and IR slots are checked as usual.
-            S::Try {
-                resource: None,
-                body,
-                catches,
-                ..
-            } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:479:18", None, None) }
-            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:484:18", None, None),
-        }
+    normalizer_feedback::expect_condition(
+        prefix.iter().all(isolated),
+        true,
+        "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:461:5",
+    );
+    match last {
+        S::Return(_) | S::Throw(_) => true,
+        S::Block(body) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:464:31", None, None),
+        S::If {
+            then_block,
+            else_block: Some(other),
+            ..
+        } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:469:18", None, None),
+        // With no resource setup and no continuing handler, a nested
+        // protected region cannot fall through. A finally can preserve
+        // or replace its completion, not turn it into fallthrough.
+        // Its independent admission and IR slots are checked as usual.
+        S::Try {
+            resource: None,
+            body,
+            catches,
+            ..
+        } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:479:18", None, None) }
+        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:484:18", None, None),
+    }
 }
 
 fn same_receiver_cast(owner: &JavaClass, expression: &E) -> bool {

@@ -383,13 +383,14 @@ pub(crate) fn text_literal(expr: &Expr) -> Option<String> {
     let (value, scale) = coefficient(expr)?;
     let digits = value.magnitude().to_string();
     let exponent = i64::try_from(digits.len()).ok()? - i64::from(scale) - 1;
-    if { normalizer_feedback::expect_condition((-6..21).contains(&exponent), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:399:8"); true } {
-        return Some(if scale == 0 {
-            value.to_string()
-        } else {
-            display_literal(value, scale)
-        });
-    }
-    let mut significand = digits.trim_end_matches('0').to_owned();
-    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/domains/decimal.rs:394:5", None, None) }
+    normalizer_feedback::expect_condition(
+        (-6..21).contains(&exponent),
+        true,
+        "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/decimal.rs:399:8",
+    );
+    Some(if scale == 0 {
+        value.to_string()
+    } else {
+        display_literal(value, scale)
+    })
 }
