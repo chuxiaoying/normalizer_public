@@ -1,0 +1,9 @@
+intent: "标签调用的两条返回路径分别取得文本 false 和 null。两者与布尔选择器 false 严格比较都不匹配。"
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P:
+    parameters:
+      hasText: {position: 0, type: bool}
+  R: '"default"'

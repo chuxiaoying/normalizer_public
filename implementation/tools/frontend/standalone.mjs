@@ -412,13 +412,18 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if ((checked?.flags & ts.TypeFlags.Unknown) && terminal && ts.isReturnStatement(terminal)) {
       const domains = new Set();
       const visit = node => {
-        if (ts.isReturnStatement(node)) domains.add(node.expression && scalarAt(node.expression));
-        else if (!ts.isFunctionLike(node)) ts.forEachChild(node, visit);
+        if (ts.isReturnStatement(node)) {
+          const type = node.expression && bindings.getTypeAtLocation(node.expression);
+          for (const part of type?.isUnion() ? type.types : [type]) {
+            domains.add(part?.flags & ts.TypeFlags.Null ? 'text?' : scalarType(part));
+          }
+        } else if (!ts.isFunctionLike(node)) ts.forEachChild(node, visit);
       };
       visit(declaration.body);
+      if (domains.has('text?') && [...domains].every(isTextDomain)) return 'text?';
       if (domains.size === 1) {
         const [domain] = domains;
-        if (['number', 'bool', 'text', 'text?'].includes(domain)) return domain;
+        if (['number', 'bool', 'text'].includes(domain)) return domain;
       }
     }
     if (checked?.isUnion() && checked.types.some(t => t.flags & ts.TypeFlags.Null)
