@@ -77,6 +77,11 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) 
 fn boolean_literal_equality(op: BinOpKind, left: &Expr, right: &Expr) -> Option<Expr> {
     let (op, value, literal) =
         super::constraint::comparison_literal_rhs((op, left, right), Expr::as_bool)?;
+    // The constant folder owns comparisons of two literals. Applying the
+    // Boolean identity to a rejected pair could return a non-Boolean value.
+    if value.as_lit().is_some() {
+        return None;
+    }
     Some(if literal == (op == BinOpKind::Eq) {
         value.clone()
     } else {

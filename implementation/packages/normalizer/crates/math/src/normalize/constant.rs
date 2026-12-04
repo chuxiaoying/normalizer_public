@@ -103,11 +103,18 @@ mod tests {
             builder::eq(builder::lit_int(1), builder::lit_bool(true)),
             builder::ne(builder::lit_bool(true), builder::lit_int(1)),
             builder::ne(builder::lit_str("ready"), builder::lit_bool(false)),
-            builder::lt(builder::lit_str("a"), builder::lit_str("b")),
         ];
         for expression in cases {
             assert_eq!(fold(&expression), expression);
+            let (op, left, right) = expression.as_binop().unwrap();
+            let normalized = crate::normalize(expression.clone());
+            let (actual_op, a, b) = normalized.as_binop().expect("comparison must remain");
+            assert_eq!(actual_op, op);
+            assert!((a == left && b == right) || (a == right && b == left));
         }
+
+        let text_order = builder::lt(builder::lit_str("a"), builder::lit_str("b"));
+        assert_eq!(fold(&text_order), text_order);
 
         assert_eq!(
             fold(&builder::eq(
