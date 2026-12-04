@@ -1,0 +1,62 @@
+intent: 同一回执中的无备注账单决定报价实参，有备注账单决定应付额。最终按该次报价封顶。
+entry: src/Page.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Page.ts#onLoad
+    returns: void
+  types:
+    Bill:
+      fields:
+        amount: number
+        note: text?
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/Page.ts#state
+      fields:
+        payable: number
+  S:
+  - call:
+      external: src/Page.ts#bills.read
+      args: []
+      returns: Bill[]
+      result: $e_0
+  - call:
+      external: src/Page.ts#limits.quote
+      args:
+      - |-
+        COALESCE(
+          SUM(
+            SELECT row.amount
+            FROM $e_0 AS row
+            WHERE row.note IS NULL
+          ),
+          0
+        )
+      returns: number
+      result: $e_1
+  - write:
+      target: state.payable
+      value: |-
+        CASE
+          WHEN $e_1 > COALESCE(
+            SUM(
+              SELECT row.amount
+              FROM $e_0 AS row
+              WHERE row.note == row.note
+            ),
+            0
+          ) THEN COALESCE(
+            SUM(
+              SELECT row.amount
+              FROM $e_0 AS row
+              WHERE row.note == row.note
+            ),
+            0
+          )
+          ELSE $e_1
+        END
+  R: void
