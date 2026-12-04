@@ -21,6 +21,8 @@ writer('panic-anchor-audit.tsv',['panic_kind','path','ledger_baseline','ledger_l
 sources={}
 line_branch_witnesses=[]
 rust_lexical_residues=[]
+rust_pattern_residues=[]
+rust_match_witnesses=[]
 def lines(path):
     if path not in sources:sources[path]=(root/path).read_text().splitlines()
     return sources[path]
@@ -62,8 +64,47 @@ for path,f in sorted(rc.items()):
     for l,c,e,ec,yes,no,*_ in f['branches']:
         if yes or no:
             taken_on_line[l].append((c,e,ec,yes,no))
+    pattern_lines=defaultdict(list)
+    match_heads=defaultdict(list)
+    macro_heads=defaultdict(list)
+    for _,how,location,extent,_,_ in sites[path]:
+        if how in {'rust-pattern','rust-empty-arm'}:
+            (first,first_col),(last,last_col)=extent
+            for line in range(first,last+1):
+                lo=first_col if line==first else 1
+                hi=last_col if line==last else len(lines(path)[line-1])+1
+                pattern_lines[line].append((lo,hi,how))
+        elif how=='rust-match-head':
+            match_heads[location[0][0]].append(extent)
+        elif how=='rust-matches-head':
+            macro_heads[location[0][0]].append(extent)
+    executed_sites=sorted({(l,c) for l,c,n,has,entry,gap in f['segments'] if n and has and entry and not gap}
+                          | {(l,c) for l,c,_,_,yes,no,*_ in f['branches'] if yes or no})
     for l,n in sorted(byline[path].items()):
         source_line=lines(path)[l-1]
+        text=source_line.strip()
+        first_col=len(source_line)-len(source_line.lstrip())+1
+        last_col=len(source_line.rstrip())+1
+        if not n and not taken_on_line[l] and text:
+            form=next((how for lo,hi,how in pattern_lines[l] if lo<=first_col<last_col<=hi),None)
+            if form:
+                rust_pattern_residues.append([path,l,form,text])
+                continue
+        if not n and not taken_on_line[l] and macro_heads[l] and re.fullmatch(r'(?:(?:\|\||&&)\s*)?matches!\(',text):
+            rust_pattern_residues.append([path,l,'rust-matches-head',text])
+            continue
+        runtime_heads=[]
+        if re.fullmatch(r'(?:return\s+)?match\b.+\{',text):
+            runtime_heads.extend(match_heads[l])
+        if re.match(r'(?:(?:\|\||&&)\s*)?matches!\(',text):
+            runtime_heads.extend(macro_heads[l])
+        if not n and not taken_on_line[l]:
+            for lo,hi in runtime_heads:
+                idx=bisect.bisect_right(executed_sites,lo)
+                if idx<len(executed_sites) and executed_sites[idx]<hi:
+                    rust_match_witnesses.append([path,l,*executed_sites[idx]])
+                    n=1
+                    break
         if not n and not taken_on_line[l] and re.fullmatch(r'[ \t}\]\);,]+',source_line):
             rust_lexical_residues.append([path,l,source_line.strip()])
             continue
@@ -189,6 +230,8 @@ for path,funcs in sorted(v8.items()):
             else:
                 jt['js-block_blind']+=1;jt['js-block_blind_utf16']+=y-x
                 blind.append([*prefix,excerpt(x,y)])
+writer('rust-pattern-residues.tsv',['path','line','form','source'],rust_pattern_residues)
+writer('rust-match-witnesses.tsv',['path','line','witness_line','witness_column'],rust_match_witnesses)
 writer('rust-lexical-residues.tsv',['path','line','source'],rust_lexical_residues)
 writer('rust-line-branch-witnesses.tsv',['path','line','column','end_line','end_column','true_count','false_count'],line_branch_witnesses)
 writer('v8-normalization.tsv',['path','function','raw_intervals','disjoint_measured','hit','residual_before_exclusions','measured_utf16_units'],v8_norm)

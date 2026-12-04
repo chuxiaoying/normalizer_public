@@ -113,6 +113,12 @@ impl Scanner<'_> {
     fn emit(&self, map:&str, loc:Span, s:&Site) {
         println!("{}\t{}\t{}\t{}\t{}\t{}",self.0,map,coords(loc),coords(s.span),s.kind,s.name);
     }
+    fn syntax(&self, form: &str, location: Span, extent: Span) {
+        self.emit(form, location, &Site {
+            kind: "SYNTAX", span: extent, name: form.into(), direct: false,
+        });
+    }
+
     fn condition(&self,map:&str,expr:&Expr,s:&Site) {
         match expr {
             Expr::Paren(p)=>self.condition(map,&p.expr,s),
@@ -145,10 +151,11 @@ impl<'ast> Visit<'ast> for Scanner<'_> {
 
     fn visit_macro(&mut self,node:&'ast Macro) {
         if last(&node.path) == "matches" {
+            self.syntax("rust-matches-head", node.path.span(), node.span());
             let parser = |input: syn::parse::ParseStream<'_>| -> syn::Result<_> {
                 let value: Expr = input.parse()?;
                 input.parse::<Token![,]>()?;
-                syn::Pat::parse_multi_with_leading_vert(input)?;
+                let pattern = syn::Pat::parse_multi_with_leading_vert(input)?;
                 let guard = if input.peek(Token![if]) {
                     input.parse::<Token![if]>()?;
                     Some(input.parse::<Expr>()?)
@@ -156,9 +163,10 @@ impl<'ast> Visit<'ast> for Scanner<'_> {
                     None
                 };
                 input.parse::<Option<Token![,]>>()?;
-                Ok((value, guard))
+                Ok((value, pattern, guard))
             };
-            if let Ok((value, guard)) = parser.parse2(node.tokens.clone()) {
+            if let Ok((value, pattern, guard)) = parser.parse2(node.tokens.clone()) {
+                self.syntax("rust-pattern", pattern.span(), pattern.span());
                 self.visit_expr(&value);
                 if let Some(guard) = guard {
                     self.visit_expr(&guard);
@@ -177,6 +185,9 @@ impl<'ast> Visit<'ast> for Scanner<'_> {
                 if index!=0 {
                     let parser=Punctuated::<Expr,Token![,]>::parse_terminated;
                     if let Ok(args)=parser.parse2(node.tokens.clone()) {
+                        for expression in args.iter().take(index) {
+                            self.visit_expr(expression);
+                        }
                         if let Some(Expr::Lit(lit))=args.iter().nth(index) {
                             if matches!(lit.lit,syn::Lit::Str(_)) {
                                 self.emit("panic-message",lit.span(),&s);
@@ -213,7 +224,15 @@ impl<'ast> Visit<'ast> for Scanner<'_> {
         }
         visit::visit_expr_if(self,node);
     }
+    fn visit_expr_match(&mut self, node: &'ast syn::ExprMatch) {
+        self.syntax("rust-match-head", node.match_token.span, node.span());
+        visit::visit_expr_match(self, node);
+    }
     fn visit_arm(&mut self,node:&'ast syn::Arm) {
+        self.syntax("rust-pattern", node.pat.span(), node.pat.span());
+        if node.guard.is_none() && matches!(node.body.as_ref(), Expr::Block(body) if body.block.stmts.is_empty()) {
+            self.syntax("rust-empty-arm", node.span(), node.span());
+        }
         if let Some(s)=terminal(&node.body) {
             if let Some((_,guard))=&node.guard {self.condition("match-guard",guard,&s);}
             else {self.emit("match-arm",node.pat.span(),&s);}
