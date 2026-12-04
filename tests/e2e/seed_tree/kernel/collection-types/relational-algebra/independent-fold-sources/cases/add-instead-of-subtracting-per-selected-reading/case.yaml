@@ -1,4 +1,4 @@
-intent: "逐项调整的方向决定每个合格读数的贡献。改为加额后，每个命中项都应各加一次，入选资格仍取决于原读数。"
+intent: "逐项调整的方向决定每个合格读数的贡献。改为加额后，每个命中项都应各加一次，入选资格仍取决于原读数 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/QuotaFold.java#QuotaFold.charge, returns: number}

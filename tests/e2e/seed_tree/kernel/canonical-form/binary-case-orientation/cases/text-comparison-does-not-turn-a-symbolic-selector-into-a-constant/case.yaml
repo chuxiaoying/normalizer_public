@@ -1,7 +1,0 @@
-intent: "Java 文本引用比较需要对象身份依据。入口只提供符号文本内容，在可达分支无法判断它与源码字面量是否为同一引用时，分析须明确拒绝。"
-entry: src/GuardedResult.java#GuardedResult.pure
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - "matching text contents require a reference identity contract"

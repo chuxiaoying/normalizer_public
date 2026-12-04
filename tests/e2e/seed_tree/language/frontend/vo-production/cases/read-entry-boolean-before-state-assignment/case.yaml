@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "条件写入依据当次事件进入时的布尔状态，不取对象声明的初值；真臂接收业务参数，假臂写零。"
+intent: "条件写入依据当次事件进入时的布尔状态，不取对象声明的初值；真臂接收业务参数，假臂写零 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/ArrearsPage.ts#onLoad, returns: void}

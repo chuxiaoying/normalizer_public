@@ -1,4 +1,4 @@
-intent: "局部名称的前缀不改变来源。状态写入取得源码内的数值常量。"
+intent: "局部名称的前缀不改变来源。状态写入取得源码内的数值常量 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

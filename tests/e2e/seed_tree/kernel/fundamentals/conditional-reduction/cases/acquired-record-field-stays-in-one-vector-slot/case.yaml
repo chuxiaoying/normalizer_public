@@ -1,0 +1,17 @@
+intent: "公共槽取自外部记录回执时，合并向量分支须保留回执的声明类型与字段路径，两个分支共享同一次调用 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  types:
+    Reply:
+      fields: {count: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  S:
+    - call:
+        external: src/vector-construction.ts#reports.read
+        args: []
+        returns: Reply
+        result: $e_0
+  R: '[$e_0.count, (CASE WHEN enabled THEN 1 ELSE 2 END)]'

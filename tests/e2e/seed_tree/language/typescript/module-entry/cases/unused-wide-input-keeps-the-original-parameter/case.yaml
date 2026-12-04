@@ -1,0 +1,8 @@
+intent: "入口签名保留未使用的 TypeScript unknown 形参，其位置和 unknown 值域仍属于 P；独立的常量返回不引入对该参数的取值约束 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: unknown}
+  R: '7'

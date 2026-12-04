@@ -1,2 +1,2 @@
-intent: "链接声明与本地对象方法是两种不同的源码绑定；经属性调用可见方法时，应执行该方法再进入已解析的导入助手，不能假定调用了同名导出。"
+intent: "链接声明与本地对象方法是两种不同的源码绑定；经属性调用可见方法时，应执行该方法再进入已解析的导入助手，不能假定调用了同名导出 [ref:exp-01]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/main.ts#run", "returns": "number"}, "P": {"parameters": {"value": {"position": 0, "type": "number"}}}, "R": "value + 1"}

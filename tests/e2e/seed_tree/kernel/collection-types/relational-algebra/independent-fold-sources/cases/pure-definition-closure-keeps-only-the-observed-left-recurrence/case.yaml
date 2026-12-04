@@ -1,4 +1,4 @@
-intent: "只被返回式使用的左侧纯聚合贡献结果；未被观察的右侧无副作用定义不发布为独立结果。"
+intent: "只被返回式使用的左侧纯聚合贡献结果；未被观察的右侧无副作用定义不发布为独立结果 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

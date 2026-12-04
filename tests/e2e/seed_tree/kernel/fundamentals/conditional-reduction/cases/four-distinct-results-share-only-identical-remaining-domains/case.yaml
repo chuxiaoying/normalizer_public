@@ -1,0 +1,15 @@
+intent: "两输入的四种组合各有不同结果；定形可选择候选排列，但无相同结果可合并，每种组合仍映射原值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalChecks.java#CanonicalChecks.priority, returns: number}
+  P:
+    parameters:
+      a: {position: 0, type: bool}
+      b: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN a AND b THEN 10
+      WHEN a THEN 30
+      WHEN b THEN 20
+      ELSE 40
+    END

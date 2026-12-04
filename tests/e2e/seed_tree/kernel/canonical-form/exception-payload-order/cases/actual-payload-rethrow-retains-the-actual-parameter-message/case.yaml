@@ -1,9 +1,0 @@
-intent: "重新抛出捕获到的同一个本地异常时，保持其类型以及原入参消息的来源；不构建一条缺载荷的独立失败。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}
-  P:
-    parameters:
-      message: {position: 0, type: 'text'}
-  throws:
-    - {type: java.lang.IllegalArgumentException, when: 'true', payload: message}

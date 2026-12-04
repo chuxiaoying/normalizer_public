@@ -1,3 +1,3 @@
 runner: frontend-vo-consumption
-intent: "消费入口可连续给同一已取得记录取别名；没有写入或重新取得状态时，叶字段仍只引用原状态根。"
+intent: "消费入口可连续给同一已取得记录取别名；没有写入或重新取得状态时，叶字段仍只引用原状态根 [ref:exp-01]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/ArrearsPage.ts#amount", "returns": "number"}, "P": {"parameters": {}}, "E": {"arrears": {"kind": "state", "source": "src/ArrearsPage.ts#arrears", "fields": {"summary": {"payable": "number"}}}}, "R": "arrears.summary.payable"}

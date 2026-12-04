@@ -1,4 +1,4 @@
-intent: "finally 的 return 若在当前路径不可达，不应掩盖 try 或 catch 已确定的返回结果。"
+intent: "finally 的 return 若在当前路径不可达，不应掩盖 try 或 catch 已确定的返回结果 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

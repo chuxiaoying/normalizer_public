@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "同一次成功回执参与的精确加法可合并相邻常量偏移，不能重取或消去符号值；拒绝路径不使用该值也不写入。"
+intent: "同一次成功回执参与的精确加法可合并相邻常量偏移，不能重取或消去符号值；拒绝路径不使用该值也不写入 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

@@ -1,0 +1,21 @@
+intent: "一个槽位中的分支算术不影响另一槽的精确乘积，两个表达式应保留各自的依赖 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/vector-construction.ts#pair
+    returns: number[]
+  P:
+    parameters:
+      enabled:
+        position: 0
+        type: bool
+      left:
+        position: 1
+        type: number
+      right:
+        position: 2
+        type: number
+      fixed:
+        position: 3
+        type: number
+  R: "[(CASE WHEN enabled THEN left + 1 ELSE right + 2 END), fixed * 2]"

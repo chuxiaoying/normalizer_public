@@ -1,4 +1,4 @@
-intent: 显式空返回结束本次事件而不撤销已经发生的页面状态写入；不添加新的输出。
+intent: 显式空返回结束本次事件而不撤销已经发生的页面状态写入；不添加新的输出 [ref:exp-02]。
 expected:
   schema: normalizer.pers/1
   entry:

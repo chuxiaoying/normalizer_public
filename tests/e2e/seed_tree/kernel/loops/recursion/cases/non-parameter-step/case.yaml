@@ -1,4 +1,4 @@
-intent: "正数分支的递归实参恒为负一，一次调用即达基例。按实际调用深度分别交付一与零。"
+intent: "正数分支的递归实参恒为负一，一次调用即达基例。按实际调用深度分别交付一与零 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

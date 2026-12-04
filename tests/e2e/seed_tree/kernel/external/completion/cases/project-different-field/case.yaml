@@ -1,0 +1,26 @@
+intent: "对查询所得分数增加常量只改变正常返回值，字段仍来自同一次对象回执，失败仍传播原异常 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Profile:
+      fields:
+        score: number
+  entry:
+    function: src/ProfileService.java#Beans.ENTRY.score
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  R: 1 + $e_0.score
+  S:
+    - call:
+        external: src/ProfileService.java#Beans.ENTRY.client.fetch
+        args:
+          - accountId
+        returns: Profile
+        result: $e_0
+  throws:
+    - type: ProfileUnavailable
+      when: completion.is_throw($e_0, ProfileUnavailable)

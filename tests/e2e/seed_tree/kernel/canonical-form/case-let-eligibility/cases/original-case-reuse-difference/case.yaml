@@ -1,4 +1,4 @@
-intent: "不同来源的含 CASE 聚合分别重复时，各自绑定一个 LET，引用须保持来源与平方差的对应关系。"
+intent: "不同来源的含 CASE 聚合分别重复时，各自绑定一个 LET，引用须保持来源与平方差的对应关系 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/CaseReuse.java#CaseReuse.difference, returns: number }

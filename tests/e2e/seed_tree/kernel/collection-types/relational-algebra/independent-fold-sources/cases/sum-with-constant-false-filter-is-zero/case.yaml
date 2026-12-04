@@ -1,4 +1,4 @@
-intent: "筛选恒假时没有元素进入映射，带非零偏移的投影也不能改变空集求和的零值。"
+intent: "筛选恒假时没有元素进入映射，带非零偏移的投影也不能改变空集求和的零值 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

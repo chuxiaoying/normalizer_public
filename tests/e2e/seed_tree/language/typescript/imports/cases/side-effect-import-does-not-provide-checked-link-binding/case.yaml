@@ -1,2 +1,2 @@
-intent: "无绑定的模块导入不能被静默忽略，也不能猜作已证明的闭合源码依赖。"
+intent: "无绑定的模块导入不能被静默忽略，也不能猜作已证明的闭合源码依赖 [ref:exp-02]。"
 reject: {"fragments": ["[NORM-IMPORT]", "explicit named or default bindings"]}

@@ -1,2 +1,2 @@
-intent: "链接只接收明确的项目内可执行源码导入；带查询部分的路径不得被默默改到另一文件。"
+intent: "链接只接收明确的项目内可执行源码导入；带查询部分的路径不得被默默改到另一文件 [ref:exp-02]。"
 reject: {"fragments": ["[NORM-IMPORT]", "must name an executable relative project source"]}

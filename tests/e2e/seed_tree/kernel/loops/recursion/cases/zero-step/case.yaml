@@ -1,4 +1,4 @@
-intent: "递归调用把同一参数减零不造成进展；只知道非正时会返回，不能证明正数路径终止。"
+intent: "递归调用把同一参数减零不造成进展；只知道非正时会返回，不能证明正数路径终止 [ref:exp-01]。"
 entry: src/Rec.java#Rec.count
 reject:
   fragments:

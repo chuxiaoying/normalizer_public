@@ -1,0 +1,15 @@
+intent: "gate 内的两个精确小数比较互补但仅覆盖启用域；保留独立符号上限以及停用时的真正回退 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
+  P:
+    parameters:
+      gate: {position: 0, type: bool}
+      amount: {position: 1, type: number}
+      cap: {position: 2, type: number}
+  R: |-
+    CASE
+      WHEN gate AND amount > cap THEN 1
+      WHEN gate THEN 2
+      ELSE 3
+    END

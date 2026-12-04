@@ -1,4 +1,4 @@
-intent: "已绑定文本值的 String 变量不能重新充当空映射的接收载体，后续查键不能使该绑定合法。"
+intent: "已绑定文本值的 String 变量不能重新充当空映射的接收载体，后续查键不能使该绑定合法 [ref:exp-03]。"
 entry: src/Caption.java#Caption.select
 reject:
   fragments:

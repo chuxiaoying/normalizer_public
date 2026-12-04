@@ -1,4 +1,4 @@
-intent: "正数每步递减一并增加一次结果，直到非正基例；可化为分段的精确值而非机械展开未知次数。"
+intent: "正数每步递减一并增加一次结果，直到非正基例；可化为分段的精确值而非机械展开未知次数 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

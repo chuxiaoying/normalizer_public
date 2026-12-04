@@ -1,5 +1,5 @@
 runner: frontend-vo-consumption
-intent: "组件角色由文本状态的真值决定，可归一为空串对应普通状态提示、非空消息对应警报。"
+intent: "组件角色由文本状态的真值决定，可归一为空串对应普通状态提示、非空消息对应警报 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Panel.ts#noticeRole, returns: text}

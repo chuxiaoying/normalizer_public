@@ -1,0 +1,12 @@
+intent: "同一个精确整数上界与零取最大两次等价于一次；对零起区间计数不应再引入重复截断 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/RangeValue.java#RangeValue.run, returns: number}
+  P:
+    parameters:
+      hi: {position: 0, type: number}
+  R: |-
+    CASE
+      WHEN hi > 0 THEN hi
+      ELSE 0
+    END

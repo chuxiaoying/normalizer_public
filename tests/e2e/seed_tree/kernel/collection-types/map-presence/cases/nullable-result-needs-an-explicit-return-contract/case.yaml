@@ -1,4 +1,4 @@
-intent: "能读出显式 null 的映射结果若直接作为返回值，入口必须声明可空文本合同。"
+intent: "能读出显式 null 的映射结果若直接作为返回值，入口必须声明可空文本合同 [ref:exp-03]。"
 entry: src/Caption.java#Caption.select
 reject:
   fragments:

@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "合法的中文局部变量可以承接符号计算；局部命名不进入业务输入，状态写入归约为原入参加偏移。"
+intent: "合法的中文局部变量可以承接符号计算；局部命名不进入业务输入，状态写入归约为原入参加偏移 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.ts#onLoad, returns: void}

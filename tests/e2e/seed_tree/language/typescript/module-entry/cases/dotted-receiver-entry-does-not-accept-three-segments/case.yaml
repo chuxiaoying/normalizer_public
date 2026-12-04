@@ -1,3 +1,3 @@
-intent: "入口必须精确定位真实的导出对象与方法；类似的名称或别的成员不能替代未绑定目标。"
+intent: "入口必须精确定位真实的导出对象与方法；类似的名称或别的成员不能替代未绑定目标 [ref:exp-01]。"
 entry: "src/main.ts#controller.extra.read"
 reject: {"fragments": ["[NORM-TS-MODULE]", "object entry needs one exported receiver and one method"]}

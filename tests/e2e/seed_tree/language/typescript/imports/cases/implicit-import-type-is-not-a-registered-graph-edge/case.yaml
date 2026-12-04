@@ -1,4 +1,4 @@
-intent: "类型导入只约束本地变量，运行时的加一仍来自唯一绑定的模块函数。"
+intent: "类型导入只约束本地变量，运行时的加一仍来自唯一绑定的模块函数 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,0 +1,8 @@
+intent: "跨模块嵌套调用同一纯函数时须保留每次形参的使用次数，两次倍增可精确化简为输入的四倍 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: number}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: x * 4

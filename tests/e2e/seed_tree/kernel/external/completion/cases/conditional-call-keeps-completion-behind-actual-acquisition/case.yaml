@@ -1,4 +1,4 @@
-intent: "条件查询有三种发布输入：未调用时取初值，成功时取评分，超时时取后备值。只有执行了查询才可检查它的完成状态。"
+intent: "条件查询有三种发布输入：未调用时取初值，成功时取评分，超时时取后备值。只有执行了查询才可检查它的完成状态 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/RiskService.java#Beans.ENTRY.riskScore, returns: number}

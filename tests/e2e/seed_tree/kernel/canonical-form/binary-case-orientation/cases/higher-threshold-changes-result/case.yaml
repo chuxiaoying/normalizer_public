@@ -1,4 +1,4 @@
-intent: "改变阈值会改变实际结果域；即使仍可规范化完整二分，也不能与原阈值共用同一个守卫。"
+intent: "改变阈值会改变实际结果域；即使仍可规范化完整二分，也不能与原阈值共用同一个守卫 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

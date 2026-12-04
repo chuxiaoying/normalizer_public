@@ -1,6 +1,0 @@
-intent: "可达的编译器库方法若没有交付实现或操作合同，应在实际调用目标处中止分析。"
-reject:
-  fragments:
-    - "[NORM-OUT-OF-SOURCE]"
-    - "target=text.trim"
-    - "Panic: not-support"

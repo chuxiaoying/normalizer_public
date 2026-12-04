@@ -1,4 +1,4 @@
-intent: "改变处理器的回退值只改变远端异常被捕获的返回臂，正常回执与公共清理保持原有语义。"
+intent: "改变处理器的回退值只改变远端异常被捕获的返回臂，正常回执与公共清理保持原有语义 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

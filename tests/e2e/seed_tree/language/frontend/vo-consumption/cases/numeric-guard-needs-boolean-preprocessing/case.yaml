@@ -1,5 +1,5 @@
 runner: frontend-vo-consumption
-intent: "已取得的数值字段作条件时，零与非零分别选择对应的组件属性值。"
+intent: "已取得的数值字段作条件时，零与非零分别选择对应的组件属性值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

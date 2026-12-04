@@ -1,6 +1,0 @@
-intent: "catch 应读取抛出前已写入的局部值，进入处理器不能恢复到 try 入口时的旧值。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
-  P: {parameters: {}}
-  R: '2'

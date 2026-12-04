@@ -1,4 +1,4 @@
-intent: "集合长度已取得后是非负整数；把真假两臂变成布尔谓词时，以相邻整数表示小于三的严格补集，不增删基数的取得。"
+intent: "集合长度已取得后是非负整数；把真假两臂变成布尔谓词时，以相邻整数表示小于三的严格补集，不增删基数的取得 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Bound.java#Bound.safe, returns: bool}

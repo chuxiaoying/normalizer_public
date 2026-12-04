@@ -1,4 +1,4 @@
-intent: "项目内导入的泛型函数按已解析的声明调用，类型实参不改变其数值增量。"
+intent: "项目内导入的泛型函数按已解析的声明调用，类型实参不改变其数值增量 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,0 +1,14 @@
+intent: "前一实参可能成功也可能抛错时，后一实参的异常只属于前者成功的路径，两种失败分别保留类型和载荷 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: number}
+  P:
+    parameters:
+      failed: {position: 0, type: bool}
+  throws:
+    - type: Error
+      payload: '"first"'
+      when: 'failed'
+    - type: TypeError
+      payload: '"later"'
+      when: 'NOT (failed)'

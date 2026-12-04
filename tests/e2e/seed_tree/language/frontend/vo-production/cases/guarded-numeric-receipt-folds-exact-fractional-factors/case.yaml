@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "仅在成功取得精确数值的路径上合并乘法常量因子，保留对同一回执的依赖；端口拒绝时仍报告原异常，不执行状态写入。"
+intent: "仅在成功取得精确数值的路径上合并乘法常量因子，保留对同一回执的依赖；端口拒绝时仍报告原异常，不执行状态写入 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

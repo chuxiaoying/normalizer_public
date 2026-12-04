@@ -1,4 +1,4 @@
-intent: "仅使用一次的条件值直接保留为 CASE，局部变量本身不构成 LET 提取依据。"
+intent: "仅使用一次的条件值直接保留为 CASE，局部变量本身不构成 LET 提取依据 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

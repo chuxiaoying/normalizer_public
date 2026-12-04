@@ -1,4 +1,4 @@
-intent: "零因子放在调用左侧时，正常乘积仍可化零；启用路径必须执行调用并保留其失败，禁用路径直接返回一。"
+intent: "零因子放在调用左侧时，正常乘积仍可化零；启用路径必须执行调用并保留其失败，禁用路径直接返回一 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FetchService.java#FetchService.INSTANCE.fetch, returns: number}

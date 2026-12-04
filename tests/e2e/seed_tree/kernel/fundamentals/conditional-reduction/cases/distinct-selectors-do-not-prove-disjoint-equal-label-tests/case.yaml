@@ -1,0 +1,14 @@
+intent: "两个不同选择器都可能等于同一常量，标签值相同不表示条件互斥；重排时不得改变优先匹配 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
+  P:
+    parameters:
+      quantity: {position: 0, type: number}
+      overrideCode: {position: 1, type: number}
+  R: |-
+    CASE
+      WHEN quantity == 6 THEN 10
+      WHEN overrideCode == 6 THEN 20
+      ELSE 30
+    END

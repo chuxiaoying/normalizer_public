@@ -1,4 +1,4 @@
-intent: "事件处理中的不同抛出值须分别保留各自的触发条件；每次状态写入只发生在尚未被前序异常中断的路径。"
+intent: "事件处理中的不同抛出值须分别保留各自的触发条件；每次状态写入只发生在尚未被前序异常中断的路径 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Click.ts#onClick, returns: void}

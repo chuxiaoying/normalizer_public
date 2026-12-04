@@ -1,5 +1,5 @@
 runner: frontend-vo-consumption
-intent: "保存按钮的禁用条件取决于两个独立的当前状态，加载或保存任一成立都应禁用。"
+intent: "保存按钮的禁用条件取决于两个独立的当前状态，加载或保存任一成立都应禁用 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Panel.ts#saveDisabled, returns: bool}

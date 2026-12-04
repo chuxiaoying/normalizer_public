@@ -1,4 +1,4 @@
-intent: "共同因子在同一纯合取中重复时先去重，再结合互补剩余项化简；独立析取支仍有效。"
+intent: "共同因子在同一纯合取中重复时先去重，再结合互补剩余项化简；独立析取支仍有效 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

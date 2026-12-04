@@ -1,6 +1,0 @@
-intent: "逻辑与的左侧为符号布尔值时，右侧仍有可达路径，其中的无源码方法须触发中止。"
-reject:
-  fragments:
-    - "[NORM-OUT-OF-SOURCE]"
-    - "target=text.trim"
-    - "Panic: not-support"

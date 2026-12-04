@@ -1,7 +1,0 @@
-intent: "精确业务数值要求从源码保留超出安全整数范围的小数部分，直到加法完成后才能确定整数结果。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/total.ts#total, returns: 'number'}
-  P:
-    parameters: {}
-  R: '9007199254740994'

@@ -1,0 +1,8 @@
+intent: "未声明的处理器类型使分析工程无效，即使正常返回路径可求值也应指出缺失的类 [ref:exp-03]。"
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+reject:
+  fragments:
+    - "[NORM-CATCH-TYPE]"
+    - kind=PREPROCESS_REQUIRED
+    - location=FinallyService.read
+    - undeclared catch class MissingError

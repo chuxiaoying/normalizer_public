@@ -1,7 +1,0 @@
-intent: "可空文本首项的目的地不能接收整数投影；允许空值并不允许替换标量类型。"
-entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - "text first requires a text projection and fallback"

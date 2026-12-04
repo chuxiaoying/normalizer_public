@@ -1,4 +1,4 @@
-intent: "三个已取得布尔量分别取负并析取可用德摩根变成整个合取取负；取反范围需包含全部三项。"
+intent: "三个已取得布尔量分别取负并析取可用德摩根变成整个合取取负；取反范围需包含全部三项 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}

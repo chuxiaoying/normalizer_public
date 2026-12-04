@@ -1,0 +1,23 @@
+intent: "在顺序检查的剩余域中，布尔条件及其显式补集封闭所有正常路径；再后的默认不构造输出 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalChecks.java#CanonicalChecks.priority
+    returns: number
+  P:
+    parameters:
+      a:
+        position: 0
+        type: bool
+      b:
+        position: 1
+        type: bool
+      c:
+        position: 2
+        type: bool
+  R: |-
+    CASE
+      WHEN a != (a OR b) THEN 20
+      WHEN a OR c THEN 10
+      ELSE 30
+    END

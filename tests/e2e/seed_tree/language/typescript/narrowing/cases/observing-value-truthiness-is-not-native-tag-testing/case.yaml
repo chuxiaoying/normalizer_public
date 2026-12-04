@@ -1,4 +1,4 @@
-intent: "真值判断不能证明未知输入为文本，后续静态断言也无法补足这一运行时依据，入口应被拒绝。"
+intent: "真值判断不能证明未知输入为文本，后续静态断言也无法补足这一运行时依据，入口应被拒绝 [ref:exp-02]。"
 entry: src/value.ts#read
 reject:
   fragments:

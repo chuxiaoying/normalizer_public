@@ -1,4 +1,4 @@
-intent: "去掉逐行偏移中的条件后，即使纯聚合重复出现，本例也应直接展开两处求和值，无需引入 LET。"
+intent: "去掉逐行偏移中的条件后，即使纯聚合重复出现，本例也应直接展开两处求和值，无需引入 LET [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/Reduce.java#Reduce.run, returns: number }

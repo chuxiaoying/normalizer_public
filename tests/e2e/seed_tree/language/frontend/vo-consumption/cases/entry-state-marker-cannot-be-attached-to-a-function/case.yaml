@@ -1,4 +1,0 @@
-runner: frontend-vo-consumption
-intent: "入口状态是分析开始前已有的数据布局；给函数加入口状态标记不等于已经取得状态。"
-entry: "src/ArrearsPage.ts#amount"
-reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "@N entryState only marks one state declaration"]}

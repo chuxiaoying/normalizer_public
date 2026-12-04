@@ -1,0 +1,7 @@
+intent: "catch 参数必须声明异常类；以异常数组为参数时，不能用其元素类型代替整个数组通过校验 [ref:exp-03]。"
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - kind=PREPROCESS_REQUIRED
+    - catch requires an exception class name

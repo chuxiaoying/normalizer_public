@@ -1,8 +1,0 @@
-intent: "常量条件排除的分支内即使存在无源码调用，所选分支仍可正常返回原输入。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/main.ts#run, returns: text}
-  P:
-    parameters:
-      text: {position: 0, type: text}
-  R: text

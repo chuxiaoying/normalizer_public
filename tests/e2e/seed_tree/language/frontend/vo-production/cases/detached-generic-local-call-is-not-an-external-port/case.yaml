@@ -1,4 +1,4 @@
-intent: "后台本地任务仅等待无效果的已知函数。入口继续执行自己的计数写入，不引入端口动作。"
+intent: "后台本地任务仅等待无效果的已知函数。入口继续执行自己的计数写入，不引入端口动作 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

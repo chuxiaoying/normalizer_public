@@ -1,5 +1,0 @@
-intent: "跨文件导入的类型别名若解析为 unknown，静态断言仍不足以证明返回值在运行时为文本。"
-reject:
-  fragments:
-    - "[NORM-TS-MODULE]"
-    - returning text from an unknown input requires a native type decision

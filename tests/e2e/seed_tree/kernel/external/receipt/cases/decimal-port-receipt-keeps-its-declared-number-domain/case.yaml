@@ -1,4 +1,4 @@
-intent: "端口声明返回 double 时，外部回执与直接返回该回执的入口均须保留数值域。"
+intent: "端口声明返回 double 时，外部回执与直接返回该回执的入口均须保留数值域 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/ExternalTypeDemo.java#Beans.ENTRY.label, returns: number}

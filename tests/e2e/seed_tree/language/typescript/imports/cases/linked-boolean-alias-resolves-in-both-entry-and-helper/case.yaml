@@ -1,4 +1,4 @@
-intent: "入口和辅助函数共享导入的布尔类型别名时，两处都应解析到布尔域，并保留对输入的逻辑取反。"
+intent: "入口和辅助函数共享导入的布尔类型别名时，两处都应解析到布尔域，并保留对输入的逻辑取反 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: bool}

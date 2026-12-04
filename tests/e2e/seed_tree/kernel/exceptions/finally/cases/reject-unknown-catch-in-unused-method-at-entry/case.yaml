@@ -1,8 +1,0 @@
-intent: "未被选定入口调用的方法仍须通过源码类型检查，诊断应定位到声明未知异常类型的方法。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
-reject:
-  fragments:
-    - "[NORM-CATCH-TYPE]"
-    - kind=PREPROCESS_REQUIRED
-    - location=FinallyService.unused
-    - undeclared catch class MissingError

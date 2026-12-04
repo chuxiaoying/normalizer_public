@@ -1,0 +1,6 @@
+intent: "已取得的回调返回非空文本时，空值回退短路，后备表达式中的无源码调用不影响正常结果 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P: {parameters: {text: {position: 0, type: text}}}
+  R: '"present"'

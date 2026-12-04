@@ -1,0 +1,15 @@
+intent: "嵌套条件中的布尔取反可以逐层折叠，内层选中的返回直接决定回执，后续备用返回不可达 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: "2"

@@ -1,4 +1,4 @@
-intent: "判断首行备注非空仍需先证明选中了行；无行固定为假，有行才使用所选备注的非空结果。"
+intent: "判断首行备注非空仍需先证明选中了行；无行固定为假，有行才使用所选备注的非空结果 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

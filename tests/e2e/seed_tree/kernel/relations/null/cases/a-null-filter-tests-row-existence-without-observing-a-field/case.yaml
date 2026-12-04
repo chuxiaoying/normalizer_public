@@ -1,4 +1,4 @@
-intent: "在取得关系中按备注为 null 过滤后，只问是否有行即可省去首行排序和字段读取，但须保留原空值筛选。"
+intent: "在取得关系中按备注为 null 过滤后，只问是否有行即可省去首行排序和字段读取，但须保留原空值筛选 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "只有一种声明失败也必须保留；后续调用的成立条件是首次回执实际正常取得，而不是第一笔调用已经发出。"
+intent: "只有一种声明失败也必须保留；后续调用的成立条件是首次回执实际正常取得，而不是第一笔调用已经发出 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/RiskService.java#Beans.ENTRY.riskScore, returns: number}

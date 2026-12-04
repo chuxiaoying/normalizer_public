@@ -1,4 +1,4 @@
-intent: "本地拒绝时直接读取已取得请求对象的原因字段作为异常消息；只在拒绝域观察该载荷，不用成功返回替代。"
+intent: "本地拒绝时直接读取已取得请求对象的原因字段作为异常消息；只在拒绝域观察该载荷，不用成功返回替代 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Notice.java#Notice.require, returns: text}

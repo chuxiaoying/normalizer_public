@@ -1,4 +1,4 @@
-intent: "文本追加须按接收状态原值在前、后缀在后的顺序计算，并写回原字段一次。"
+intent: "文本追加须按接收状态原值在前、后缀在后的顺序计算，并写回原字段一次 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

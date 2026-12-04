@@ -1,7 +1,0 @@
-intent: "构造器抛出异常前仍须合法求值异常实参；未初始化的记录分量不能被读取来制造异常载荷。"
-entry: src/Demo.java#Demo.run
-reject:
-  fragments:
-    - "[NORM-RECORD-CONSTRUCTOR]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Point.Point

@@ -1,0 +1,10 @@
+intent: "无插值的模板字面量与普通文本字面量表达相同的类型标签和错误消息，跨模块未知类型的收窄条件与异常载荷均应保留 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: text}
+  P: {parameters: {value: {position: 0, type: unknown}}}
+  R: value
+  throws:
+    - type: TypeError
+      when: '"string" != typeof(value)'
+      payload: '"Expected text"'

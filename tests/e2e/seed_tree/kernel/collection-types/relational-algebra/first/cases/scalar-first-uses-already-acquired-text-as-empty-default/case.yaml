@@ -1,0 +1,29 @@
+intent: "有序首行的非空备注可以与已取得的非空输入组成缺省表达式；只在无行路径返回该输入，不能把它当成表字段 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
+    returns: text
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+      emptyMemo: { position: 1, type: text }
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        id: number
+        memo: text
+  R: |-
+    COALESCE(
+      FIRST(bill.memo
+        FROM bill
+        WHERE bill.account_id == accountId
+        ORDER BY bill.id
+      ),
+      emptyMemo
+    )

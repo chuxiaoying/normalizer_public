@@ -1,0 +1,8 @@
+intent: "简单名与全限定名解析到同一异常类时，后置处理器已被前项覆盖，应报告重复捕获 [ref:exp-03]。"
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+reject:
+  fragments:
+    - "[NORM-CATCH-ORDER]"
+    - kind=PREPROCESS_REQUIRED
+    - location=FinallyService.read
+    - catch class java.lang.RuntimeException is already caught by java.lang.RuntimeException

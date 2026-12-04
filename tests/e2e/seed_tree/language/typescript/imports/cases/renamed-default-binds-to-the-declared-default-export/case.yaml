@@ -1,4 +1,4 @@
-intent: "通过导入列表重命名 default 时，应执行目标模块实际声明的默认函数。"
+intent: "通过导入列表重命名 default 时，应执行目标模块实际声明的默认函数 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: number}

@@ -1,0 +1,15 @@
+intent: "交换加数的规范排序须保留额外常量偏移，使两个入口参数和固定加成都计入结果 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+      base:
+        position: 1
+        type: number
+  R: base + value + 1

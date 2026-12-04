@@ -1,5 +1,5 @@
 runner: frontend-vo-consumption
-intent: "将加载标志和两个标题文本分别绑定到局部常量后，应还原与直接读取页面状态相同的标题选择及字段依赖。"
+intent: "将加载标志和两个标题文本分别绑定到局部常量后，应还原与直接读取页面状态相同的标题选择及字段依赖 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

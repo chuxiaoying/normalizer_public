@@ -1,0 +1,9 @@
+intent: "工厂调用的实参若抛错，求值在取得回调前终止，可选调用与空值后备均不可达 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P: {parameters: {}}
+  throws:
+    - type: TypeError
+      payload: '"factory failed"'
+      when: "true"

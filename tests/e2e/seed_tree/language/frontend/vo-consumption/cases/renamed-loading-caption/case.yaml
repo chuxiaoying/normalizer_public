@@ -1,5 +1,5 @@
 runner: frontend-vo-consumption
-intent: "修改加载路径引用的局部标题常量时，变化应只体现在该路径的文本结果，状态依赖和另一分支的标题仍相同。"
+intent: "修改加载路径引用的局部标题常量时，变化应只体现在该路径的文本结果，状态依赖和另一分支的标题仍相同 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

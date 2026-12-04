@@ -1,4 +1,4 @@
-intent: "不同模块导出的同名函数须按各自绑定执行，串联调用应保留两份实现各自贡献的偏移。"
+intent: "不同模块导出的同名函数须按各自绑定执行，串联调用应保留两份实现各自贡献的偏移 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: number}

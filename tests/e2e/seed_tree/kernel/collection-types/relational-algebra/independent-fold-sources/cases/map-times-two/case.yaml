@@ -1,4 +1,4 @@
-intent: "映射的倍乘作用于每个输入项，规范投影须保留该比例，空输入的聚合结果仍为零。"
+intent: "映射的倍乘作用于每个输入项，规范投影须保留该比例，空输入的聚合结果仍为零 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "等待前保存的状态快照保留旧值，等待后用外部回执覆盖该字段再读取时应得到新值，两次写回须区分来源。"
+intent: "等待前保存的状态快照保留旧值，等待后用外部回执覆盖该字段再读取时应得到新值，两次写回须区分来源 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/ArrearsPage.ts#onLoad, returns: void}

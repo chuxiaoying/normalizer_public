@@ -1,4 +1,4 @@
-intent: "入口可以直接交付外部查询返回的完整记录，保留记录类型和回执身份；失败时传播查询异常。"
+intent: "入口可以直接交付外部查询返回的完整记录，保留记录类型和回执身份；失败时传播查询异常 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   types:

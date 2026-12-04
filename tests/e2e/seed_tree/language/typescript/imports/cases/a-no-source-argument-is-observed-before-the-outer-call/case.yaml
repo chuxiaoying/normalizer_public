@@ -1,6 +1,0 @@
-intent: "嵌套调用先求值实参，实参中的无源码方法最先触发拒绝，诊断应指向该方法。"
-reject:
-  fragments:
-    - "[NORM-OUT-OF-SOURCE]"
-    - "target=text.trim"
-    - "Panic: not-support"

@@ -1,4 +1,4 @@
-intent: "没有 catch 的资源语句同样须先 close 再执行 finally，正常回执与未捕获异常各自继续。"
+intent: "没有 catch 的资源语句同样须先 close 再执行 finally，正常回执与未捕获异常各自继续 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,0 +1,2 @@
+intent: "默认导出有公开入口身份，即使源码函数另有私有名字，返回仍来自这份选中的源码 [ref:exp-01]。"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#default", "returns": "number"}, "P": {"parameters": {}}, "R": "22"}

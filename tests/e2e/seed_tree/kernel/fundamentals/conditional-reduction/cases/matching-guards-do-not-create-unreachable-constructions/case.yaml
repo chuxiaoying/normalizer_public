@@ -1,0 +1,21 @@
+intent: "多个槽位共用同一条件时，整向量选择只保留条件两端实际可达的元素组合 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/vector-construction.ts#pair
+    returns: number[]
+  P:
+    parameters:
+      enabled:
+        position: 0
+        type: bool
+      left:
+        position: 1
+        type: number
+      right:
+        position: 2
+        type: number
+      fixed:
+        position: 3
+        type: number
+  R: CASE WHEN enabled THEN [left, fixed] ELSE [right, right] END

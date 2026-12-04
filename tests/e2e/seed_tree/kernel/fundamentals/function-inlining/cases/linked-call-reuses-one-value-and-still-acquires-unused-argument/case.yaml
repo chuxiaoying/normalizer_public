@@ -1,0 +1,9 @@
+intent: "辅助函数重复使用同一形参时复用已取得的值，自减可折叠为零，未使用的另一实参仍须完成自己的时钟读取 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: number}
+  P: {parameters: {}}
+  E:
+    $a_0: {kind: acquisition, operation: normalizer.intrinsics.N.currentTimeMillis, type: number}
+    $a_1: {kind: acquisition, operation: normalizer.intrinsics.N.currentTimeMillis, type: number}
+  R: "0"

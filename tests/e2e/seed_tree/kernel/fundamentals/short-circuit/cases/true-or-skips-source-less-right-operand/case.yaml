@@ -1,0 +1,6 @@
+intent: "逻辑或的左侧恒真时不会执行右侧无源码方法，结果可归一为真并保留声明的入口参数 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: bool}
+  P: {parameters: {text: {position: 0, type: text}}}
+  R: "true"

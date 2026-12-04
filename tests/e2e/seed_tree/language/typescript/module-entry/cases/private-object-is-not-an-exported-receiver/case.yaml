@@ -1,4 +1,4 @@
-intent: "对象方法入口要求接收者由模块导出，模块私有对象即使具有同名方法也无法作为该入口。"
+intent: "对象方法入口要求接收者由模块导出，模块私有对象即使具有同名方法也无法作为该入口 [ref:exp-01]。"
 entry: src/main.ts#controller.read
 reject:
   fragments:

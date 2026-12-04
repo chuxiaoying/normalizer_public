@@ -1,4 +1,4 @@
-intent: "内层 catch 已消费的异常不会再触发外层处理器，finally 仍须在恢复路径与正常路径执行。"
+intent: "内层 catch 已消费的异常不会再触发外层处理器，finally 仍须在恢复路径与正常路径执行 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}

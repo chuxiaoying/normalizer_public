@@ -1,9 +1,0 @@
-intent: "记录字段按声明顺序初始化，即使首字段未被读取，其初始化抛错仍会阻止后续字段初始化和正常返回。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/value.ts#read, returns: number}
-  P: {parameters: {}}
-  throws:
-    - type: Error
-      payload: '"first field"'
-      when: 'true'

@@ -1,5 +1,5 @@
 runner: frontend-vo-consumption
-intent: "组件属性场景要求所选提供函数具有有效的组件属性标注，同文件其他函数的标注不能替代它。"
+intent: "组件属性场景要求所选提供函数具有有效的组件属性标注，同文件其他函数的标注不能替代它 [ref:exp-03]。"
 entry: src/ArrearsPage.ts#amount
 reject:
   fragments:

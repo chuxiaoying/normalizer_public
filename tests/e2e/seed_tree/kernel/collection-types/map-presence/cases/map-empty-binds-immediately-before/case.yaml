@@ -1,4 +1,4 @@
-intent: "对空映射的首次查键取得缺省值。之后重新建立空映射不改变先前已经取得的结果。"
+intent: "对空映射的首次查键取得缺省值。之后重新建立空映射不改变先前已经取得的结果 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

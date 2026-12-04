@@ -1,4 +1,4 @@
-intent: "处理器调用恢复方法产生的对象更新须进入 finally，最终结果反映当前路径的真实对象状态。"
+intent: "处理器调用恢复方法产生的对象更新须进入 finally，最终结果反映当前路径的真实对象状态 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}

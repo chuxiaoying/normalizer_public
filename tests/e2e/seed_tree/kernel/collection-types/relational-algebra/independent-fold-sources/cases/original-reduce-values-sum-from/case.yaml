@@ -1,4 +1,4 @@
-intent: "带初值的加法归约须在元素和之外保留入口初值，空集合的元素贡献为零。"
+intent: "带初值的加法归约须在元素和之外保留入口初值，空集合的元素贡献为零 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

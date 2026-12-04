@@ -1,4 +1,4 @@
-intent: "具名导入的本地别名保留原导出绑定，换名调用须得到同一辅助函数的结果。"
+intent: "具名导入的本地别名保留原导出绑定，换名调用须得到同一辅助函数的结果 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: number}

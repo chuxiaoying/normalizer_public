@@ -1,4 +1,4 @@
-intent: "外部评分乘零可消去正常结果中的数值依赖；开关仍决定是否调用，已执行调用的终止异常仍须传播。"
+intent: "外部评分乘零可消去正常结果中的数值依赖；开关仍决定是否调用，已执行调用的终止异常仍须传播 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FetchService.java#FetchService.INSTANCE.fetch, returns: number}

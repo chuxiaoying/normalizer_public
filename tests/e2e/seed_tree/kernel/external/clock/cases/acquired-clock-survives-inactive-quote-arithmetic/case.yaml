@@ -1,0 +1,16 @@
+intent: "不可达的报价算术可以消去，但此前已经取得的时钟样本仍是返回值的来源 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#total, returns: number}
+  P:
+    parameters:
+      preferred: {position: 0, type: bool}
+      amount: {position: 1, type: number}
+      primaryAllowed: {position: 2, type: bool}
+      backupAllowed: {position: 3, type: bool}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  R: $a_0

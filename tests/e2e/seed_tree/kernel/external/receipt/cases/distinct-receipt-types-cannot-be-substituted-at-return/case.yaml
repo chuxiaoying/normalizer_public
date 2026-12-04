@@ -1,4 +1,4 @@
-intent: "外部记录须符合入口声明的返回类型；两种不同的名义记录类型不能在返回处互相替代。"
+intent: "外部记录须符合入口声明的返回类型；两种不同的名义记录类型不能在返回处互相替代 [ref:exp-01]。"
 entry: src/ProfileService.java#Beans.ENTRY.load
 reject:
   fragments:

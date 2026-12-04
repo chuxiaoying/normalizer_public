@@ -1,0 +1,9 @@
+intent: "已声明的普通类若不属于 Throwable 继承链，仍须在源码类型检查阶段拒绝作为处理器类型 [ref:exp-03]。"
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-CATCH-TYPE]"
+    - "location=FinallyService.read"
+    - "Ordinary"
+    - "not a Throwable"

@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "同步页面事件可以按源码顺序清空错误再发布通知；两次写入以各自真实文本为值，未读取的旧状态不影响它们。"
+intent: "同步页面事件可以按源码顺序清空错误再发布通知；两次写入以各自真实文本为值，未读取的旧状态不影响它们 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Panel.ts#replaceNotice, returns: void}

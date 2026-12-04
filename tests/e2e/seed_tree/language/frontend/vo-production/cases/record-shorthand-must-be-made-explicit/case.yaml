@@ -1,4 +1,4 @@
-intent: "记录字段简写绑定到已取得的局部值，事件把该字段的数值写入真实状态。"
+intent: "记录字段简写绑定到已取得的局部值，事件把该字段的数值写入真实状态 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

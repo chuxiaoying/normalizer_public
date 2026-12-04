@@ -1,0 +1,35 @@
+runner: frontend-vo-production
+intent: "两份入口记录序列各投影到账户字段，按两支合并后的实际账户值去重。计数写入原页面状态，来源仍是两个入口参数 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Invoices.ts#onLoad
+    returns: void
+  P:
+    parameters:
+      pending:
+        position: 0
+        type: Invoice[]
+      posted:
+        position: 1
+        type: Invoice[]
+  types:
+    Invoice:
+      fields:
+        account: number
+  E:
+    totals:
+      kind: state
+      source: src/Invoices.ts#totals
+      fields:
+        accounts: number
+  S:
+    - write:
+        target: totals.accounts
+        value: |-
+          SELECT COUNT(*) FROM (
+            SELECT account FROM pending
+            UNION
+            SELECT account FROM posted
+          ) AS accounts
+  R: void

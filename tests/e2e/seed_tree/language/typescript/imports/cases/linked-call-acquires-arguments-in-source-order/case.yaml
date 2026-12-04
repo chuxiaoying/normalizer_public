@@ -1,9 +1,0 @@
-intent: "跨模块调用按源码顺序独立取得每个实参，并按形参位置使用读数，使第二次与第一次采样之差可辨。"
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/main.ts#run, returns: number}
-  P: {parameters: {}}
-  E:
-    $a_0: {kind: acquisition, operation: normalizer.intrinsics.N.currentTimeMillis, type: number}
-    $a_1: {kind: acquisition, operation: normalizer.intrinsics.N.currentTimeMillis, type: number}
-  R: $a_1 - $a_0

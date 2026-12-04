@@ -1,4 +1,4 @@
-intent: "把有限集合折叠表达为对账户未结记录的正金额汇总；保留原来零初始化和空集合归零的边界。"
+intent: "把有限集合折叠表达为对账户未结记录的正金额汇总；保留原来零初始化和空集合归零的边界 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

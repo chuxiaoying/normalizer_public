@@ -1,0 +1,16 @@
+runner: frontend-vo-production
+intent: "交错等待两个 Promise 时，重复等候较早的 Promise 仍取得原回执，两次读数相减可抵消，最终写入较晚调用的回执 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {total: number}
+  S:
+    - call: {external: src/Amounts.ts#reader.read, args: ['3'], returns: number, result: $e_0}
+    - call: {external: src/Amounts.ts#reader.read, args: ['4'], returns: number, result: $e_1}
+    - write: {target: state.total, value: $e_1}
+  R: void

@@ -1,4 +1,4 @@
-intent: "递归实参由完整批次数乘三构造，后续每轮减三只到零余数；只需要交付实际可达的基例和每批费用。"
+intent: "递归实参由完整批次数乘三构造，后续每轮减三只到零余数；只需要交付实际可达的基例和每批费用 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Recursive.java#Recursive.finiteDown, returns: number}

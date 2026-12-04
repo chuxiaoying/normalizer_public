@@ -1,4 +1,4 @@
-intent: "同一安全求值范围内，含条件投影的纯聚合被重复使用时应以 LET 共享，逐行偏移和空集零值均保留在定义中。"
+intent: "同一安全求值范围内，含条件投影的纯聚合被重复使用时应以 LET 共享，逐行偏移和空集零值均保留在定义中 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/Reduce.java#Reduce.run, returns: number }
