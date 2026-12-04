@@ -1,0 +1,104 @@
+design/reader/test-pages.mjs
+  s_bf25257a817dfa::t_8b3682fc236cf2 98
+tests/seeds/seed-manifest.yaml
+  s_bf25257a817dfa::t_8b3682fc236cf2 1,3
+tests/e2e/harness/catalog.mjs
+  s_bf25257a817dfa::t_ead7acf8490a4c 261-263,268-269
+  s_bf25257a817dfa::t_98d6837d025f07 36,65-68,81,87,90-91,95,103,110-111,116-120,129,167,181,248-250,270-274,277,282
+design/reader/content.mjs
+  s_bf25257a817dfa::t_9a7814018cd89d 56,64
+tests/README.md
+  s_bf25257a817dfa::t_70789a773d4b36 26,30,32
+tests/e2e/cli_diagnostics.test.mjs
+  s_bf25257a817dfa::t_a09c855ab9b8d6 210
+tests/e2e/harness/fixtures.mjs
+  s_bf25257a817dfa::t_207a0af27824f7 2,154-158,162
+tests/seeds/README.md
+  s_bf25257a817dfa::t_a5c4856aaf6855 10,19,21-23,36
+tests/seeds/primary/kernel/canonical-form/binary-case-orientation/seed.md
+  s_bf25257a817dfa::t_17193d7859f5f8 41
+tests/seeds/primary/kernel/canonical-form/case-let-eligibility/seed.md
+  s_bf25257a817dfa::t_26452182cbe9ed 61
+tests/seeds/primary/kernel/canonical-form/commutative-arithmetic-order/seed.md
+  s_bf25257a817dfa::t_8ca6ca90a65e76 42
+tests/seeds/primary/kernel/canonical-form/equation-orientation/seed.md
+  s_bf25257a817dfa::t_cf9e2ddeb5fa96 42
+tests/seeds/primary/kernel/canonical-form/exception-payload-order/seed.md
+  s_bf25257a817dfa::t_3e50849d809e50 37
+tests/seeds/primary/kernel/canonical-form/ordered-min-max/seed.md
+  s_bf25257a817dfa::t_ce834bf672a70d 38
+tests/seeds/primary/kernel/canonical-form/total-boolean-order/seed.md
+  s_bf25257a817dfa::t_3efbeb11803f9d 34
+tests/seeds/primary/kernel/collection-types/collection-container/seed.md
+  s_bf25257a817dfa::t_f3e499655bfc34 31
+tests/seeds/primary/kernel/collection-types/relational-algebra/independent-fold-sources/seed.md
+  s_bf25257a817dfa::t_79fcc557583d2d 70
+tests/seeds/primary/kernel/collection-types/relational-algebra/independent-member-choice/seed.md
+  s_bf25257a817dfa::t_2fdb591715fccc 58
+tests/seeds/primary/kernel/fundamentals/advanced-types/string/seed.md
+  s_bf25257a817dfa::t_c7ba3d5be1b1eb 30
+tests/seeds/primary/kernel/fundamentals/conditional-reduction/seed.md
+  s_bf25257a817dfa::t_654bb6fdec553f 42
+tests/seeds/primary/kernel/fundamentals/expression-evaluation/seed.md
+  s_bf25257a817dfa::t_3d8809a06e1768 39
+tests/seeds/primary/kernel/fundamentals/function-inlining/seed.md
+  s_bf25257a817dfa::t_5f4e38bcc9e445 63
+tests/seeds/primary/kernel/mathematical-simplification/joint-constraint-domain/seed.md
+  s_bf25257a817dfa::t_886c843de4ac06 45
+tests/seeds/primary/kernel/mathematical-simplification/joint-expression-simplification/seed.md
+  s_bf25257a817dfa::t_d5848fc233bd98 59
+tests/seeds/seeds.yaml
+  s_bf25257a817dfa::t_d2f92251e66762 1
+tests/seeds/topics/expression-simplification/README.md
+  s_bf25257a817dfa::t_50947275e45a6e 5
+tests/seeds/topics/expression-simplification/java-case-let-extraction.md
+  s_bf25257a817dfa::t_0eba2a3b538307 3
+tests/seeds/topics/expression-simplification/java-equation-inequality-system.md
+  s_bf25257a817dfa::t_734263b87072da 3
+tests/seeds/topics/expression-simplification/java-equation-normal-form.md
+  s_bf25257a817dfa::t_e2815522232a8e 3
+tests/seeds/topics/expression-simplification/java-expression-simplification.md
+  s_bf25257a817dfa::t_dd77eaba55fd26 3
+tests/seeds/topics/expression-simplification/java-static-deep-calls.md
+  s_bf25257a817dfa::t_0b7f4dc538cff9 3
+tests/seeds/topics/expression-simplification/java-static.md
+  s_bf25257a817dfa::t_efd3ec97626557 3
+tests/seeds/topics/expression-simplification/java-unknown-condition.md
+  s_bf25257a817dfa::t_17011f42c86282 3
+tests/seeds/topics/unified-canonical-form/README.md
+  s_bf25257a817dfa::t_dd4c9899e5d5fc 5-6,8
+tests/seeds/topics/unified-canonical-form/java-associative-normal-form.md
+  s_bf25257a817dfa::t_7226db623d2cd4 3
+tests/seeds/topics/unified-canonical-form/java-binary-case.md
+  s_bf25257a817dfa::t_38b744a52b3aa1 3
+tests/seeds/topics/unified-canonical-form/java-constant-array.md
+  s_bf25257a817dfa::t_58c43218642023 3
+tests/seeds/topics/unified-canonical-form/java-exception-payload.md
+  s_bf25257a817dfa::t_d58a46e085844f 3
+tests/seeds/topics/unified-canonical-form/java-member-choice.md
+  s_bf25257a817dfa::t_ce6679d7de431f 3
+tests/seeds/topics/unified-canonical-form/java-number-selection.md
+  s_bf25257a817dfa::t_9b0a1e9c062197 3
+tests/seeds/topics/unified-canonical-form/java-pure-fold-definitions.md
+  s_bf25257a817dfa::t_5d38800f50c2e9 3
+tests/seeds/topics/unified-canonical-form/java-text-order.md
+  s_bf25257a817dfa::t_8fb33fe475bf27 3
+tests/seeds/topics/unified-canonical-form/java-total-boolean-order.md
+  s_bf25257a817dfa::t_129007c3f193b1 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "584e4d2b7367f52dce885a3d06907aa7aa66d8c7",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
