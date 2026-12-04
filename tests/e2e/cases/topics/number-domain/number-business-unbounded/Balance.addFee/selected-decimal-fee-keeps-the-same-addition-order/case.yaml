@@ -1,0 +1,11 @@
+intent: "两臂都交付精确数值。选定费用与余额相加时保留原守卫，按同一结构顺序输出余额和条件值。"
+entry: src/Balance.java#Balance.addFee
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Balance.java#Balance.addFee, returns: number}
+  P:
+    parameters:
+      balance: {position: 0, type: number}
+      quoted: {position: 1, type: number}
+      preferred: {position: 2, type: bool}
+  R: balance + CASE WHEN preferred THEN quoted ELSE 0.5 END

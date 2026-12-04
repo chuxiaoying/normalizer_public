@@ -535,6 +535,9 @@ impl Expr {
             return true;
         }
         match self.kind() {
+            ExprKind::CaseWhen { branches } => branches
+                .iter()
+                .any(|(_, value)| value.has_dense_number_type()),
             ExprKind::SymVar { origin } => origin.primitive_type() == VALUE_TAG,
             ExprKind::RowValue {
                 acquired_number, ..
@@ -562,6 +565,14 @@ impl Expr {
     pub(crate) fn has_exact_numeric_order(&self) -> bool {
         use crate::domains::decimal::{self, View};
         match self.kind() {
+            // A dense choice inherits numeric order from its returning values.
+            // A partial return cannot establish that contract for the whole domain.
+            ExprKind::CaseWhen { .. } if self.has_dense_number_type() => {
+                self.as_total_case_when().is_some_and(|(arms, otherwise)| {
+                    otherwise.has_exact_numeric_order()
+                        && arms.iter().all(|(_, value)| value.has_exact_numeric_order())
+                })
+            }
             ExprKind::Lit(Lit::Int(_) | Lit::BigInt(_)) => true,
             ExprKind::SymVar { origin } => {
                 matches!(origin.primitive_type(), "integer" | decimal::VALUE_TAG)
