@@ -6,9 +6,9 @@ function escape(value) {
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-function link(path, text, anchor = '') {
+function link(path, text, anchor = '', id = '') {
   const route = path.split('/').map(encodeURIComponent).join('/');
-  return '<a href="#/' + escape(route) + (anchor ? '#' + encodeURIComponent(anchor) : '') + '">' + escape(text) + '</a>';
+  return '<a' + (id ? ' id="' + escape(id) + '"' : '') + ' href="#/' + escape(route) + (anchor ? '#' + encodeURIComponent(anchor) : '') + '">' + escape(text) + '</a>';
 }
 
 function analysisInput(test, codeBlock) {
@@ -32,14 +32,16 @@ function detail(seed, nodeId, test, primary, input, codeBlock) {
   const context = '<nav class="seed-links">' + link(seed.path, '返回种子详情') + '</nav>';
   const citations = new Map();
   const citedIntent = primary ? escape(test.intent) : escape(test.intent).replace(expansionReference, (_, id) => {
-    if (!citations.has(id)) citations.set(id, citations.size + 1);
-    return link(seed.path, '[' + citations.get(id) + ']', id);
+    const first = !citations.has(id);
+    if (first) citations.set(id, citations.size + 1);
+    return link(seed.path, '[' + citations.get(id) + ']', id, first ? 'cite-' + id : '');
   });
   const html = context + '<h1>' + escape(title) + '</h1><section><p>' + citedIntent +
     '</p><p class="test-path">' + label + ' · ' + escape(test.runner) + ' · <code>' + escape(test.entry) +
     '</code></p><h2 id="input">输入</h2>' + input +
     '<h2 id="outcome">' + outcome + '</h2>' + codeBlock(YAML.stringify(test.reject ?? test.expected, {lineWidth:0}), 'yaml') + '</section>';
-  return {path:test.file, group:'测试用例', title, html, headings, seedNode:nodeId, intent:primary ? test.intent : test.intent.replace(/ (\[ref:exp-\d+\])/g, '$1').replace(expansionReference, '')};
+  const references = [...citations.keys()].map(id => [seed.path, id]);
+  return {path:test.file, references, group:'测试用例', title, html, headings, seedNode:nodeId, intent:primary ? test.intent : test.intent.replace(/ (\[ref:exp-\d+\])/g, '$1').replace(expansionReference, '')};
 }
 
 export function attachTestPages(pages, seedTests, seedNodes, codeBlock, compareSeedSource) {

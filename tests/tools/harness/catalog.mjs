@@ -15,6 +15,7 @@ function record(value, name) {
 }
 
 const directoryName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const referencePrefix = /\[\s*ref\s*:/i;
 export const expansionReference = /\[ref:(exp-\d+)\]/g;
 export const seedDirectory = 'tests/e2e/seed_tree';
 export const seedTreePath = 'tests/e2e/seed-tree.yaml';
@@ -48,7 +49,9 @@ export function loadSeeds(root, parseYaml = parseFixtureYaml, anchors = loadDesi
         assert.match(data.intent, /\S/, 'Missing seed intent: ' + document);
         const references = [...data.intent.matchAll(designReference)];
         assert.ok(references.length, 'Missing inline design reference: ' + document);
-        assert.ok(!data.intent.replace(designReference, '').includes('[ref:'), 'Malformed design reference: ' + document);
+        const statement = data.intent.replace(designReference, '');
+        assert.ok(!referencePrefix.test(statement), 'Malformed design reference: ' + document);
+        assert.match(statement, /[\p{L}\p{N}]/u, 'Design citation needs a proof statement: ' + document);
         for (const [, id] of references) {
           assert.ok(anchors.has(id), 'Unknown design anchor ' + id + ' in ' + document);
         }

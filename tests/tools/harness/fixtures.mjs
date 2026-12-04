@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join, posix } from 'node:path';
-import { expansionReference, loadCases, parseFixtureYaml } from './catalog.mjs';
+import { expansionReference, loadCases, parseFixtureYaml, referencePrefix } from './catalog.mjs';
 import { diagnosticCode } from './rejection.mjs';
 import { cliCoverageModes } from './cli-coverage-profile.mjs';
 
@@ -77,10 +77,10 @@ function loadFixture(root, {directory: caseDirectory, document, primary}, inputs
     readParentPoms(root, directory, item.name))).sort();
   assert.ok(Object.hasOwn(fixture, 'intent'), file + ': missing required intent');
   assert.ok(typeof intent === 'string' && intent.trim(), file + ': intent must be a nonempty string');
-  if (!primary && intent.includes('[ref:')) {
+  if (!primary && referencePrefix.test(intent)) {
     const references = [...intent.matchAll(expansionReference)];
     const scenario = intent.replace(expansionReference, '');
-    assert.ok(references.length && !scenario.includes('[ref:') && /[\p{L}\p{N}]/u.test(scenario),
+    assert.ok(references.length && !referencePrefix.test(scenario) && /[\p{L}\p{N}]/u.test(scenario),
       file + ': intent needs a scenario and well-formed expansion references');
     const {expand} = parseYaml(readFileSync(join(root, document), 'utf8'));
     for (const [, id] of references) {

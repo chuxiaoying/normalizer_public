@@ -48,7 +48,10 @@ md.inline.ruler.before('html_inline', 'design_excerpt', (state, silent) => {
     const start = state.push('design_excerpt_open', 'span', 1);
     start.attrSet('class', 'design-excerpt');
     start.attrSet('id', match[1]);
-    md.inline.parse(match[2], md, state.env, state.tokens);
+    const body = [];
+    md.inline.parse(match[2], md, state.env, body);
+    if (!textOf(body).trim()) throw new Error('Empty rendered design excerpt: ' + match[1]);
+    state.tokens.push(...body);
     state.push('design_excerpt_close', 'span', -1);
   }
   return true;
@@ -154,13 +157,23 @@ function seedTokens(content, node, primary, expansionConfig, anchors) {
     const {number, href} = citations.get(id);
     return '[\\[' + number + '\\]](' + href + ')';
   });
+  const statement = md.parse(intent, {});
+  const missing = new Map([...citations].map(([id, {href}]) => [md.normalizeLink(href), id]));
+  for (const token of statement.flatMap(block => block.children ?? [])) {
+    const href = token.attrGet('href');
+    if (token.type === 'link_open' && missing.has(href)) {
+      token.attrSet('id', 'cite-' + missing.get(href));
+      missing.delete(href);
+    }
+  }
+  if (missing.size) throw new Error(primary.file + ': design citations must render as inline links');
   const rules = md.parse(data.expand.map(({rule}) => '- ' + rule).join('\n'), {});
   rules.filter(token => token.type === 'list_item_open').forEach((token, index) =>
     token.attrSet('id', data.expand[index].id));
   return [
     ...heading(1, node.title),
     ...heading(2, '证明意图'),
-    ...md.parse(intent, {}),
+    ...statement,
     ...heading(2, '扩散规则'),
     ...rules,
     ...md.parse(expansionConfig ? '[查看 Java 扩散配置](' + expansionConfig + ')' : '', {}),
@@ -261,12 +274,16 @@ export async function loadContent(repoRoot) {
   }
   const routes = new Set([...pages.keys(), ...entryPageFiles]);
   const firstSeed = seedNodes.find(node => node.path).path;
+  const renderedAnchors = new Set();
   const documents = [...pages.values()].map(doc => {
+    const references = [];
     const {path} = doc;
     for (const block of doc.tokens) {
       for (const inline of block.children ?? []) {
+        if (inline.type === 'design_excerpt_open') renderedAnchors.add(inline.attrGet('id'));
         if (inline.type === 'link_open') {
           const target = localLink(doc.from, inline.attrGet('href'));
+          if (inline.attrGet('id')?.startsWith('cite-')) references.push([target.path, target.anchor.slice(1)]);
           if (target?.path === seedTreePath) inline.attrSet('href', '#/' + routePath(firstSeed));
           else updateLink(inline, 'href', doc.from, routes);
         }
@@ -275,7 +292,20 @@ export async function loadContent(repoRoot) {
     }
     const html = doc.markdown ? md.renderer.render(doc.tokens, md.options, {path}) :
       '<h1>' + escape(doc.title) + '</h1>' + codeBlock(doc.content, codeLanguages[extname(path)] ?? 'yaml');
-    return { path, group: group(path), title: doc.title, headings: doc.headings, html };
+    return { path, group: group(path), title: doc.title, headings: doc.headings, html, references };
   });
-  return { ...attachTestPages(documents, seedTests, seedNodes, codeBlock, compareSeedSource), practiceSections };
+  for (const [id, path] of anchors) {
+    if (!renderedAnchors.has(id)) throw new Error(path + ': anchor has no rendered excerpt: ' + id);
+  }
+  attachTestPages(documents, seedTests, seedNodes, codeBlock, compareSeedSource);
+  const byPath = new Map(documents.map(page => [page.path, page]));
+  for (const page of documents) {
+    for (const [path, id] of page.references ?? []) {
+      const target = byPath.get(path);
+      target.citedBy ??= {};
+      (target.citedBy[id] ??= []).push(page.path);
+    }
+    delete page.references;
+  }
+  return {pages:documents, seedNodes, practiceSections};
 }

@@ -97,33 +97,55 @@
   function hideCitation() {
     clearTimeout(closePreview);
     activeCitation?.removeAttribute('aria-describedby');
+    if (activeCitation?.classList.contains('cited-excerpt')) activeCitation.setAttribute('aria-expanded', 'false');
     activeCitation = undefined;
     preview.hidden = true;
   }
 
   function showCitation(event) {
-    const anchor = event.target.closest('a[href^="#/"]');
+    const anchor = event.target.closest('.cited-excerpt') ?? event.target.closest('a[href^="#/"]');
     if (!anchor) return;
     if (anchor === activeCitation) {
       clearTimeout(closePreview);
       return;
     }
-    const excerpt = citationExcerpt(anchor);
-    if (!excerpt) return;
+    const readers = byPath.get(pagePath)?.citedBy?.[anchor.id];
+    const excerpt = !readers && anchor.hash && citationExcerpt(anchor);
+    if (!readers && !excerpt) return;
     hideCitation();
     activeCitation = anchor;
     const source = document.createElement('div');
     source.className = 'citation-source';
-    source.textContent = excerpt.title + ' · ' + excerpt.scope;
-    const quote = document.createElement('mark');
-    quote.textContent = excerpt.text;
-    preview.replaceChildren(source, quote);
-    if (excerpt.context) {
-      const context = document.createElement('p');
-      context.textContent = excerpt.context;
-      preview.append(context);
+    preview.replaceChildren(source);
+    if (readers) {
+      const label = anchor.id.startsWith('design-') ? '引用此处的种子' : '引用此处的扩散用例';
+      source.textContent = label + '（' + readers.length + '）';
+      preview.setAttribute('role', 'navigation');
+      preview.setAttribute('aria-label', label);
+      anchor.setAttribute('aria-expanded', 'true');
+      const list = document.createElement('ul');
+      for (const path of readers) {
+        const item = document.createElement('li');
+        const page = byPath.get(path);
+        item.append(link(page.intent || page.title, route(path, 'cite-' + anchor.id)));
+        list.append(item);
+      }
+      preview.append(list);
+    } else {
+      preview.setAttribute('role', 'tooltip');
+      preview.removeAttribute('aria-label');
+      source.textContent = excerpt.title + ' · ' + excerpt.scope;
+      const quote = document.createElement('mark');
+      quote.textContent = excerpt.text;
+      preview.append(quote);
+      if (excerpt.context) {
+        const context = document.createElement('p');
+        context.textContent = excerpt.context;
+        preview.append(context);
+      }
+      anchor.setAttribute('aria-describedby', preview.id);
     }
-    anchor.setAttribute('aria-describedby', preview.id);
+    preview.scrollTop = 0;
     preview.hidden = false;
     const rect = anchor.getBoundingClientRect();
     const edge = 12;
@@ -133,18 +155,35 @@
     preview.style.top = Math.max(edge, below + preview.offsetHeight <= innerHeight - edge ? below : above) + 'px';
   }
 
+  function openReaders(event) {
+    if (event.target.closest('a')) return;
+    const target = event.target.closest('.cited-excerpt');
+    if (!target) return;
+    showCitation(event);
+    preview.querySelector('a')?.focus({preventScroll:true});
+  }
+  article.addEventListener('click', openReaders);
+  article.addEventListener('keydown', event => {
+    if (event.target.matches('.cited-excerpt') && ['Enter', ' '].includes(event.key)) {
+      event.preventDefault();
+      openReaders(event);
+    }
+  });
+  preview.addEventListener('focusout', event => {
+    if (!preview.contains(event.relatedTarget) && event.relatedTarget !== activeCitation) hideCitation();
+  });
   article.addEventListener('pointerover', showCitation);
   article.addEventListener('focusin', showCitation);
   article.addEventListener('pointerout', event => {
     if (!activeCitation?.contains(event.target) || activeCitation.contains(event.relatedTarget)) return;
-    if (document.activeElement !== activeCitation) closePreview = setTimeout(hideCitation, 200);
+    if (document.activeElement !== activeCitation && !preview.contains(document.activeElement)) closePreview = setTimeout(hideCitation, 200);
   });
   article.addEventListener('focusout', event => {
-    if (event.target === activeCitation && !activeCitation.matches(':hover')) hideCitation();
+    if (event.target === activeCitation && !preview.contains(event.relatedTarget) && !activeCitation.matches(':hover')) hideCitation();
   });
   preview.addEventListener('pointerenter', () => clearTimeout(closePreview));
   preview.addEventListener('pointerleave', () => {
-    if (document.activeElement !== activeCitation) closePreview = setTimeout(hideCitation, 200);
+    if (document.activeElement !== activeCitation && !preview.contains(document.activeElement)) closePreview = setTimeout(hideCitation, 200);
   });
   window.addEventListener('resize', hideCitation);
   window.addEventListener('scroll', hideCitation, {passive:true});
@@ -505,6 +544,13 @@
       document.title = (page ? page.title : '未找到文档') + ' · Normalizer';
       if (page) {
         article.innerHTML = page.html;
+        for (const id of Object.keys(page.citedBy ?? {})) {
+          const excerpt = document.getElementById(id);
+          excerpt.classList.add('cited-excerpt');
+          excerpt.tabIndex = 0;
+          excerpt.setAttribute('aria-controls', preview.id);
+          excerpt.setAttribute('aria-expanded', 'false');
+        }
         for (const table of article.querySelectorAll('table')) {
           const wrap = document.createElement('div');
           wrap.className = 'table-wrap';
@@ -559,7 +605,10 @@
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
-      if (activeCitation) hideCitation();
+      if (activeCitation) {
+        if (preview.contains(document.activeElement)) activeCitation.focus({preventScroll:true});
+        hideCitation();
+      }
       else if (document.body.classList.contains('menu-open')) setMenu(false, true);
       else if (document.activeElement === filter) {
         filter.value = '';

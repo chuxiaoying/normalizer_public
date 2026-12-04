@@ -196,3 +196,8 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 .citation-source { margin-bottom: 5px; color: var(--muted); font-size: 12px; }
 #citation-preview mark { padding: 1px 2px; color: var(--ink); background: #e1ede1; }
 #citation-preview p { margin: 7px 0 0; }
+
+#article .cited-excerpt { background: #e1ede1; border-radius: 3px; cursor: pointer; }
+#article .cited-excerpt:focus-visible { outline: 2px solid var(--accent); }
+#citation-preview ul { margin: 0; padding-inline-start: 18px; }
+#citation-preview li + li { margin-top: 5px; }
