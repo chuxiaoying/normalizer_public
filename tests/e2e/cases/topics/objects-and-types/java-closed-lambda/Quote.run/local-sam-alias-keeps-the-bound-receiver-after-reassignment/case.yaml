@@ -1,0 +1,9 @@
+intent: "方法引用在创建时绑定偏移为一的对象。重新赋值接收者变量后，通过同一接口的局部别名调用仍使用原对象。"
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: units + 1

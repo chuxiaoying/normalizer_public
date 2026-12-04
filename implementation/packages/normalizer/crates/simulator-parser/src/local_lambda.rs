@@ -16,6 +16,7 @@ struct SourceSignature {
 
 #[derive(Clone)]
 struct Callable {
+    interface: JavaType,
     member: String,
     helper: String,
     arity: usize,
@@ -304,6 +305,7 @@ fn lower(
             callables.insert(
                 name.clone(),
                 Callable {
+                    interface: JavaType::Class(target.clone()),
                     member: sam.name.clone(),
                     helper,
                     arity: sam.params.len(),
@@ -376,6 +378,7 @@ fn lower(
             callables.insert(
                 name.clone(),
                 Callable {
+                    interface: ty.clone(),
                     member: sam.name.clone(),
                     helper,
                     arity: lambda_params.len(),
@@ -383,6 +386,27 @@ fn lower(
                 },
             );
             continue;
+        }
+        if let JavaStatement::VarDecl {
+            java_type,
+            name,
+            initializer: Some(JavaExpr::Ident(source)),
+            ..
+        } = &stmt
+        {
+            if let Some(binding) = callables.get(source) {
+                if java_type != &binding.interface {
+                    return Err(error("local closure alias needs its declared SAM type"));
+                }
+                if declarations.get(name) != Some(&1) || writes.contains(name) {
+                    return Err(error("local closure may not be shadowed or rebound"));
+                }
+                // Copy the bound helper and its original captures, including
+                // the receiver snapshot of an already-created method reference.
+                callables.insert(name.clone(), binding.clone());
+                local_names.insert(name.clone());
+                continue;
+            }
         }
         walk(
             std::slice::from_mut(&mut stmt),
