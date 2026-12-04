@@ -1,0 +1,215 @@
+tests/seeds/primary/kernel/canonical-form/case-let-eligibility/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-54
+tests/seeds/primary/kernel/canonical-form/equation-orientation/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-24
+design/reader/README.md
+  s_bf25257a817dfa::t_76934188b04373 5
+tests/seeds/primary/language/typescript/stdlib/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-26
+tests/seeds/topics/unified-canonical-form/java-pure-fold-definitions.md
+  s_bf25257a817dfa::t_76934188b04373 3
+tests/seeds/topics/expression-simplification/java-equation-inequality-system.md
+  s_bf25257a817dfa::t_76934188b04373 3
+tests/seeds/primary/language/frontend/vo-production/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-46
+tests/seeds/topics/unified-canonical-form/README.md
+  s_bf25257a817dfa::t_76934188b04373 5-6,8
+tests/seeds/topics/expression-simplification/java-equation-normal-form.md
+  s_bf25257a817dfa::t_76934188b04373 3
+tests/seeds/primary/kernel/state/state-origin/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-42
+tests/seeds/primary/kernel/fundamentals/conditional-reduction/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-24
+tests/seeds/primary/kernel/external/clock/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-28
+tests/seeds/primary/language/typescript/tuple/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-38
+tests/seeds/primary/kernel/external/completion/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-50
+tests/seeds/primary/kernel/fundamentals/heap-variable-reduction/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-32
+tests/seeds/topics/unified-canonical-form/java-text-order.md
+  s_bf25257a817dfa::t_76934188b04373 3
+tests/seeds/primary/kernel/state/write-order/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-36
+tests/seeds/primary/kernel/canonical-form/commutative-arithmetic-order/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-24
+tests/seeds/primary/kernel/exceptions/catch/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-34
+tests/seeds/primary/kernel/collection-types/reverse-match/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-41
+tests/seeds/primary/kernel/relations/materialize/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-65
+tests/seeds/primary/kernel/relations/null/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-53
+tests/seeds/primary/kernel/collection-types/eager-projection/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-39
+tests/seeds/primary/kernel/fundamentals/identity/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-38
+tests/seeds/primary/kernel/numbers/decimal/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-26
+tests/seeds/primary/kernel/exceptions/finally/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-59
+tests/seeds/primary/kernel/collection-types/map-presence/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-29
+tests/seeds/primary/kernel/loops/recursion/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-19
+tests/seeds/primary/kernel/mathematical-simplification/joint-expression-simplification/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-41
+tests/seeds/primary/kernel/loops/iteration/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-22
+tests/seeds/primary/language/typescript/module-entry/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-23
+tests/seeds/primary/kernel/collection-types/relational-algebra/count/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-67
+tests/seeds/README.md
+  s_bf25257a817dfa::t_76934188b04373 19
+  s_bf25257a817dfa::t_679243267d7276 20-21
+tests/seeds/primary/language/java/lambda/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-32
+tests/seeds/primary/kernel/canonical-form/total-boolean-order/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-27
+tests/seeds/primary/kernel/external/call-order/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-47
+tests/seeds/primary/language/java/instance-entry/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-26
+tests/seeds/primary/language/java/lexical-binding/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-34
+tests/seeds/primary/language/java/assignment/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-22
+tests/seeds/topics/unified-canonical-form/java-binary-case.md
+  s_bf25257a817dfa::t_76934188b04373 3
+tests/seeds/primary/kernel/fundamentals/short-circuit/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-45
+tests/seeds/primary/kernel/collection-types/relational-algebra/distinct/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-43
+tests/seeds/primary/language/java/wide-type/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-28
+tests/seeds/primary/kernel/relations/groups/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-50
+tests/seeds/topics/unified-canonical-form/java-associative-normal-form.md
+  s_bf25257a817dfa::t_76934188b04373 3
+tests/seeds/primary/kernel/external/missing-source/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-21
+tests/seeds/primary/language/typescript/narrowing/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-26
+tests/seeds/primary/kernel/canonical-form/binary-case-orientation/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-26
+tests/seeds/primary/language/java/text-block/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-24
+tests/seeds/primary/kernel/state/marked/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-34
+tests/seeds/primary/language/frontend/vo-consumption/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-39
+tests/seeds/primary/kernel/external/dependent-observations/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-147
+tests/seeds/topics/expression-simplification/README.md
+  s_bf25257a817dfa::t_76934188b04373 5
+tests/seeds/primary/language/java/dispatch/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-27
+tests/seeds/topics/unified-canonical-form/java-constant-array.md
+  s_bf25257a817dfa::t_76934188b04373 3
+tests/seeds/topics/expression-simplification/java-case-let-extraction.md
+  s_bf25257a817dfa::t_76934188b04373 3
+tests/seeds/primary/kernel/mathematical-simplification/joint-constraint-domain/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-27
+tests/seeds/topics/unified-canonical-form/java-number-selection.md
+  s_bf25257a817dfa::t_76934188b04373 3
+design/reader/content.mjs
+  s_bf25257a817dfa::t_76934188b04373 108-129,131-132,157-169,194,232
+tests/seeds/primary/kernel/numbers/rollover/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-28
+tests/seeds/topics/unified-canonical-form/java-exception-payload.md
+  s_bf25257a817dfa::t_76934188b04373 3
+tests/seeds/topics/expression-simplification/java-static-deep-calls.md
+  s_bf25257a817dfa::t_76934188b04373 3
+tests/seeds/primary/kernel/collection-types/collection-container/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-19
+tests/seeds/primary/kernel/external/request-snapshot/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-77
+tests/seeds/topics/expression-simplification/java-expression-simplification.md
+  s_bf25257a817dfa::t_76934188b04373 3
+tests/seeds/primary/kernel/fundamentals/advanced-types/string/text-cleanup/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-31
+tests/seeds/primary/kernel/external/callback/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-42
+tests/seeds/primary/kernel/loops/polling/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-41
+tests/seeds/primary/kernel/canonical-form/ordered-min-max/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-29
+tests/seeds/primary/kernel/collection-types/relational-algebra/first/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-88
+tests/seeds/primary/language/java/member-binding/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-24
+tests/e2e/harness/catalog.mjs
+  s_bf25257a817dfa::t_76934188b04373 83,119,131-140
+  s_bf25257a817dfa::t_1b9c4f2177c792 142-143
+tests/seeds/primary/language/java/switch/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-35
+design/reader/reader.js
+  s_bf25257a817dfa::t_76934188b04373 46-48,53,56
+tests/seeds/topics/expression-simplification/java-unknown-condition.md
+  s_bf25257a817dfa::t_76934188b04373 3
+tests/seeds/primary/kernel/collection-types/relational-algebra/nested-sum/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-28
+tests/seeds/primary/language/typescript/imports/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-22
+tests/seeds/primary/kernel/fundamentals/nullable-values/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-26
+tests/seeds/primary/kernel/fundamentals/struct-type/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-66
+design/reader/test-pages.mjs
+  s_bf25257a817dfa::t_76934188b04373 93,125
+tests/README.md
+  s_bf25257a817dfa::t_76934188b04373 27
+tests/seeds/primary/kernel/fundamentals/advanced-types/string/concatenation/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-18
+tests/seeds/primary/kernel/collection-types/relational-algebra/independent-member-choice/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-49
+tests/seeds/topics/unified-canonical-form/java-member-choice.md
+  s_bf25257a817dfa::t_76934188b04373 3
+tests/seeds/primary/kernel/external/receipt/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-40
+tests/seeds/primary/language/java/grouping/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-24
+tests/seeds/primary/kernel/fundamentals/function-inlining/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-45
+tests/seeds/topics/expression-simplification/java-static.md
+  s_bf25257a817dfa::t_76934188b04373 3
+tests/seeds/topics/unified-canonical-form/java-total-boolean-order.md
+  s_bf25257a817dfa::t_76934188b04373 3
+tests/seeds/primary/kernel/canonical-form/exception-payload-order/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-33
+tests/seeds/primary/language/java/declarations/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-19
+tests/seeds/primary/kernel/relations/join/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-61
+tests/seeds/primary/kernel/fundamentals/expression-evaluation/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-21
+tests/seeds/primary/kernel/state/alias/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-47
+tests/seeds/primary/kernel/collection-types/relational-algebra/independent-fold-sources/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-62
+tests/seeds/primary/kernel/relations/snapshots/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-85
+tests/seeds/primary/kernel/loops/bounded/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-81
+tests/seeds/primary/kernel/relations/write/seed.yaml
+  s_bf25257a817dfa::t_b65f24ca71e9be 1-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "602e7e22abf958127d68471d04c78cdc48b24831",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
