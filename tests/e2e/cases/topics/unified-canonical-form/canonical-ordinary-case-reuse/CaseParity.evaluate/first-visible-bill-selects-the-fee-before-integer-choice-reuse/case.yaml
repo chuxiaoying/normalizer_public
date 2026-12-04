@@ -1,0 +1,28 @@
+intent: "先排除隐藏和空备注的账单，按 id 选择第一行。仅该行备注为 go 才取 surcharge；费用与整数选择在各自的域内定形。"
+entry: src/CaseParity.java#CaseParity.evaluate
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/CaseParity.java#CaseParity.evaluate, returns: number }
+  P:
+    parameters:
+      enabled: { position: 0, type: bool }
+      a: { position: 1, type: number }
+      b: { position: 2, type: number }
+      shift: { position: 3, type: number }
+      adjustment: { position: 4, type: number }
+      surcharge: { position: 5, type: number }
+  E:
+    bill: { kind: table, source: bill, columns: { id: number, memo: 'text?' } }
+  R: |-
+    LET $l_0 = CASE WHEN enabled THEN a ELSE b END
+    IN (adjustment + CASE
+      WHEN COALESCE(
+        FIRST(bill.memo == "go"
+          FROM bill
+          WHERE bill.memo != "hidden"
+          ORDER BY bill.id
+        ),
+        false
+      ) THEN surcharge
+      ELSE 0.5
+    END) * ((shift + $l_0) * ($l_0 - shift))
