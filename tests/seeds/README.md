@@ -1,6 +1,6 @@
 # 测试种子目录
 
-种子用原始代码、分析副本和独立预期例证[设计章节](../../design/README.md)。从种子派生正式 CLI 验收；若种子的断言与设计冲突，按设计裁决，不从用例反推规则。
+种子用原始代码、预处理结果和独立预期例证[设计章节](../../design/README.md)。从种子派生正式 CLI 验收；若种子的断言与设计冲突，按设计裁决，不从用例反推规则。
 
 ## 入口
 
@@ -16,7 +16,7 @@
 
 ## 主用例、扩散与来源
 
-从[种子树](seed-tree.yaml)自顶向下取各节点的稳定 ID，从 `primary/` 起逐级组成目录。在叶子目录读 `seed.md`（原始源码、分析副本与预期）和 `original/case.yaml`（正式主用例），可执行输入放在 `original/src/`。例如，`kernel → collection-types → relational-algebra → independent-fold-sources` 对应[逐项求和主用例](primary/kernel/collection-types/relational-algebra/independent-fold-sources/seed.md)及其[正式断言](primary/kernel/collection-types/relational-algebra/independent-fold-sources/original/case.yaml)。
+从[种子树](seed-tree.yaml)自顶向下取各节点的稳定 ID，从 `primary/` 起逐级组成目录。在叶子目录读 `seed.md`（原始源码、预处理结果与预期）和 `original/case.yaml`（正式主用例），可执行输入放在 `original/src/`。例如，`kernel → collection-types → relational-algebra → independent-fold-sources` 对应[逐项求和主用例](primary/kernel/collection-types/relational-algebra/independent-fold-sources/seed.md)及其[正式断言](primary/kernel/collection-types/relational-algebra/independent-fold-sources/original/case.yaml)。
 
 树上的 `primary_intent` 用一个原例说明要证明的行为。`expand` 写围绕这条行为可成组变化的方向。例如“组件属性与页面状态字段的绑定关系”可以生成多个 VO 消费用例；具体字段名、一次替换及对应断言留在派生用例里。同一叶子的 `cases/<测试登记 ID>/<入口>/<用例名>/` 保存其余正式用例，详见[测试区的布局](../README.md#登记及文件布局)保存。
 
@@ -74,7 +74,7 @@
 | 计算规则 | 等价与不等价、约束求解、业务数值域 |
 | 边界与预处理 | 库调用、关系指令、回调、异常与效果顺序 |
 
-预处理的主张可涉及声明标记、局部调用替换、循环或关系指令、入口重组与明确拒绝。重点是 AI 交付物时，种子同时展示原始源码、分析副本和理想 PERS（或明确拒绝）；重点是内核语义时，只做进入解析器的最小预处理。先由常量和边界检验两种写法是否可区分，再演算含变量的业务结果；绑定的不可变入参不是一次新的观察。
+预处理的主张可涉及声明标记、局部调用替换、循环或关系指令、入口重组与明确拒绝。重点是 AI 交付物时，种子同时展示原始源码、预处理结果和理想 PERS（或明确拒绝）；重点是内核语义时，只做进入解析器的最小预处理。先由常量和边界检验两种写法是否可区分，再演算含变量的业务结果；绑定的不可变入参不是一次新的观察。
 
 种子的术语、命名和例子也服从设计。扩展指令、公开绑定和失败合同必须能回到对应的设计章节；章内未定义的新机制不写成种子预期。新增例子沿用已有术语和公开命名规则：入口按[AI救赎](../../design/chapters/04-AI救赎.md#入口函数重组)定位，P/E 名来自真实声明，回执和内部绑定的显示编号按[统一定形](../../design/chapters/08-统一定形.md)确定。派生用例名写它区分的业务观察或拒绝原因，不以当前实现分支、旧预期或修复批次命名。换了公开名字不再是单纯更换局部变量；仅换局部名的等价变体仍核对同一份完整 PERS。
 

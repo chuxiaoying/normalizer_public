@@ -17,7 +17,7 @@ class CanonicalFailure {
 }
 ```
 
-## 分析副本
+## 预处理结果
 
 原样交付。
 

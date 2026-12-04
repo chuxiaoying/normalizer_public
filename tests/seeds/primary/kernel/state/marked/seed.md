@@ -23,7 +23,7 @@ class Beans {
 }
 ```
 
-## 分析副本
+## 预处理结果
 
 [旧种子的原程序与预处理对照](../../../../topics/state-and-aliasing/java-explicit-marker.md)。本主例选取的正式入口是 `src/Counter.java#Beans.ENTRY.read`。
 

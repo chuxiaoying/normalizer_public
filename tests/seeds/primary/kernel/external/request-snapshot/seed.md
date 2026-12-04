@@ -47,7 +47,7 @@ class Beans {
 }
 ```
 
-## 分析副本
+## 预处理结果
 
 [旧种子的原程序与预处理对照](../../../../topics/external-boundaries/java-external-request-snapshot.md)。本主例选取的正式入口是 `src/Dispatch.java#Beans.ENTRY.send`。
 

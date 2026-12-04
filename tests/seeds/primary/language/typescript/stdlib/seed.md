@@ -14,7 +14,7 @@ export function normalized(raw: string | null, fallback: string): string {
 }
 ```
 
-## 分析副本
+## 预处理结果
 
 [旧种子的原程序与预处理对照](../../../../topics/language-entries/typescript-standard-binding.md)。本主例选取的正式入口是 `src/labels.ts#normalized`。
 

@@ -21,7 +21,7 @@ class Billing {
 }
 ```
 
-## 分析副本
+## 预处理结果
 
 [旧种子的原程序与预处理对照](../../../../topics/objects-and-types/java-polymorphic-dispatch.md)。本主例选取的正式入口是 `src/Billing.java#Billing.charge`。
 

@@ -19,7 +19,7 @@ interface Records { Packet lookup(int id); }
 class Packet { boolean approved; String label; }
 ```
 
-## 分析副本
+## 预处理结果
 
 [旧种子的原程序与预处理对照](../../../../topics/external-boundaries/java-external-declaration-types.md)。本主例选取的正式入口是 `src/ExternalTypeDemo.java#Beans.ENTRY.label`。
 

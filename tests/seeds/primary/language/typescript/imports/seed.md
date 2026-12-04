@@ -11,7 +11,7 @@ import { plusOne } from "./helper.js";
 export function run(value: number): number { return plusOne(value); }
 ```
 
-## 分析副本
+## 预处理结果
 
 [旧种子的原程序与预处理对照](../../../../topics/language-entries/typescript-project-import.md)。本主例选取的正式入口是 `src/main.ts#run`。
 

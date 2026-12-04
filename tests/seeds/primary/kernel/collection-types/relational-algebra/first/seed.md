@@ -54,7 +54,7 @@ class BillRow {
 }
 ```
 
-## 分析副本
+## 预处理结果
 
 [旧种子的原程序与预处理对照](../../../../../topics/loops-and-termination/java-loop-early-exit.md)。本主例选取的正式入口是 `src/ArrearsService.java#ArrearsService.INSTANCE.firstPayableAmount`。
 

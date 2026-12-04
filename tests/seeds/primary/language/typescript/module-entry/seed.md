@@ -11,7 +11,7 @@
 export function total(value, base) { return value + base; }
 ```
 
-## 分析副本
+## 预处理结果
 
 [旧种子的原程序与预处理对照](../../../../topics/language-entries/javascript-module.md)。本主例选取的正式入口是 `src/total.ts#total`。
 
