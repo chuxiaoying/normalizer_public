@@ -67,7 +67,7 @@ with tempfile.TemporaryDirectory() as tmp:
         'branches':[[2,4,2,7,0,1],[5,5,5,13,0,1],[5,6,5,14,1,0],[5,8,5,12,0,1],[7,5,7,9,0,1],[7,11,7,15,0,1],[14,19,14,28,1,1]],
         'segments':[[l,c1,count,flag,True,False] for l,c1,count,flag in
                     [(3,5,0,True),(3,unreach_end+1,0,False),(4,5,0,True),(4,cap_end+1,0,False),(5,5,1,True),(5,15,0,False),(6,5,0,True),(6,unexp_end+1,0,False),(9,9,0,True),(9,16,0,False),(10,9,0,True),(10,23,0,False),(12,pat_start,0,True),(12,pat_end,0,False),(12,call_start,0,True),(12,call_end,0,False)]]}]}]}))
-    (out/'rust.lcov').write_text(f'SF:{root/rust}\nDA:3,0\nDA:4,0\nDA:5,1\nDA:6,0\nDA:9,0\nDA:10,0\nDA:12,0\nDA:14,0\n')
+    (out/'rust.lcov').write_text(f'SF:{root/rust}\nDA:3,0\nDA:4,0\nDA:5,1\nDA:6,0\nDA:9,0\nDA:10,0\nDA:12,0\nDA:13,0\nDA:14,0\n')
     with gzip.open(out/'v8-own.ndjson.gz','wt') as f:
         rr=lambda x,y,n:{'startOffset':x,'endOffset':y,'count':n}
         f.write(json.dumps({'files':[{'file':js,'functions':[{'functionName':'','isBlockCoverage':True,
@@ -81,6 +81,7 @@ with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([python,scripts/file,*args],check=True,stdout=subprocess.DEVNULL)
     q=json.loads((out/'summary.json').read_text())
     assert q['panic_exclusions']=={'UNREACHABLE':{'rust-line':3,'rust-branch':1},'CAPACITY':{'rust-line':1,'rust-branch':1,'js-block':1},'UNEXPECTED':{'rust-line':1,'rust-branch':1,'js-function':1},'NOT_SUPPORT':{'rust-branch':1}},q
+    assert (out/'rust-lexical-residues.tsv').read_text().endswith(f'{rust}\t13\t}}\n')
     assert q['rust']['lines_blind']==1 and q['rust']['lines_hit']==2,q  # assertion condition remains a blind line
     assert q['strict_extra']=={'rust-line':2,'rust-branch':3,'js-block':1,'js-function':1},q
     assert q['rust']['branches_blind']==2 and q['v8']['js-block_blind']==1,q

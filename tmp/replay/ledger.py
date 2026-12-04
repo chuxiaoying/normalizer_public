@@ -20,6 +20,7 @@ for path,rows in sites.items():
 writer('panic-anchor-audit.tsv',['panic_kind','path','ledger_baseline','ledger_line','ledger_column','mapped_line','status'],mapping_audit)
 sources={}
 line_branch_witnesses=[]
+rust_lexical_residues=[]
 def lines(path):
     if path not in sources:sources[path]=(root/path).read_text().splitlines()
     return sources[path]
@@ -41,7 +42,7 @@ for path,f in sorted(rc.items()):
     # An unguarded pattern in a proven direct-Panic arm does not execute
     # independent work. Guard and ordinary-arm coordinates are not included.
     terminals=[(span if how=='terminal' else loc,kind,name) for how,loc,span,kind,name in fmarks
-               if how in {'terminal','panic-message','match-arm','panic-function','panic-block'}]
+               if how in {'terminal','panic-message','match-arm','panic-function','panic-block','panic-local'}]
     zero=defaultdict(list)
     for current,nxt in zip(f['segments'],f['segments'][1:]):
         l,c,n,has,_,gap=current; el,ec=nxt[:2]
@@ -62,6 +63,10 @@ for path,f in sorted(rc.items()):
         if yes or no:
             taken_on_line[l].append((c,e,ec,yes,no))
     for l,n in sorted(byline[path].items()):
+        source_line=lines(path)[l-1]
+        if not n and not taken_on_line[l] and re.fullmatch(r'[ \t}\]\);,]+',source_line):
+            rust_lexical_residues.append([path,l,source_line.strip()])
+            continue
         t['lines_total']+=1
         if n:t['lines_hit']+=1;continue
         if taken_on_line[l]:
@@ -184,6 +189,7 @@ for path,funcs in sorted(v8.items()):
             else:
                 jt['js-block_blind']+=1;jt['js-block_blind_utf16']+=y-x
                 blind.append([*prefix,excerpt(x,y)])
+writer('rust-lexical-residues.tsv',['path','line','source'],rust_lexical_residues)
 writer('rust-line-branch-witnesses.tsv',['path','line','column','end_line','end_column','true_count','false_count'],line_branch_witnesses)
 writer('v8-normalization.tsv',['path','function','raw_intervals','disjoint_measured','hit','residual_before_exclusions','measured_utf16_units'],v8_norm)
 head=['metric','path','start_line','start_col','end_line','end_col','direction_or_function','count']

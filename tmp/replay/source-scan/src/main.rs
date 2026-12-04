@@ -49,13 +49,39 @@ fn block_terminal(block:&Block)->Option<Site> {
 }
 // A guarded constant block retains evaluation of the actual condition and
 // returns the checked value. The contradictory compiler edge cannot continue.
+fn local_reference(expr: &Expr, name: &syn::Ident) -> bool {
+    match expr {
+        Expr::Path(path) => path.path.is_ident(name),
+        Expr::Paren(paren) => local_reference(&paren.expr, name),
+        _ => false,
+    }
+}
+
+fn checked_local(stmts: &[Stmt]) -> Option<(bool, Site)> {
+    let [Stmt::Local(local), Stmt::Expr(Expr::If(test), _), Stmt::Expr(result, None)] = stmts else { return None };
+    let syn::Pat::Ident(binding) = &local.pat else { return None };
+    let initializer = local.init.as_ref()?;
+    if initializer.diverge.is_some() || binding.mutability.is_some() || binding.subpat.is_some()
+        || !local_reference(result, &binding.ident) || test.else_branch.is_some() {
+        return None;
+    }
+    let reaches_true = match test.cond.as_ref() {
+        Expr::Unary(condition) if matches!(condition.op, syn::UnOp::Not(_))
+            && local_reference(&condition.expr, &binding.ident) => true,
+        condition if local_reference(condition, &binding.ident) => false,
+        _ => return None,
+    };
+    let site = block_terminal(&test.then_branch)?;
+    (site.kind == "UNEXPECTED").then_some((reaches_true, site))
+}
+
 fn checked_bool(expr: &Expr) -> Option<(bool, Site)> {
     match expr {
         Expr::Paren(paren) => checked_bool(&paren.expr),
         Expr::Block(block) => {
             let [Stmt::Expr(Expr::Call(call), Some(_)), Stmt::Expr(Expr::Lit(result), None)] =
                 block.block.stmts.as_slice()
-            else { return None };
+            else { return checked_local(&block.block.stmts) };
             let Expr::Path(callee) = call.func.as_ref() else { return None };
             let names = callee.path.segments.iter().map(|part| part.ident.to_string()).collect::<Vec<_>>();
             if names != ["normalizer_feedback", "expect_condition"] || call.args.len() != 3 {
@@ -118,6 +144,27 @@ impl<'ast> Visit<'ast> for Scanner<'_> {
     }
 
     fn visit_macro(&mut self,node:&'ast Macro) {
+        if last(&node.path) == "matches" {
+            let parser = |input: syn::parse::ParseStream<'_>| -> syn::Result<_> {
+                let value: Expr = input.parse()?;
+                input.parse::<Token![,]>()?;
+                syn::Pat::parse_multi_with_leading_vert(input)?;
+                let guard = if input.peek(Token![if]) {
+                    input.parse::<Token![if]>()?;
+                    Some(input.parse::<Expr>()?)
+                } else {
+                    None
+                };
+                input.parse::<Option<Token![,]>>()?;
+                Ok((value, guard))
+            };
+            if let Ok((value, guard)) = parser.parse2(node.tokens.clone()) {
+                self.visit_expr(&value);
+                if let Some(guard) = guard {
+                    self.visit_expr(&guard);
+                }
+            }
+        }
         if let Some(s)=macro_site(node) {
             self.emit(if s.direct {"terminal"} else {"conditional"},s.span,&s);
             let names: Vec<_> = node.path.segments.iter().map(|x| x.ident.to_string()).collect();
@@ -151,6 +198,9 @@ impl<'ast> Visit<'ast> for Scanner<'_> {
         visit::visit_expr(self,node);
     }
     fn visit_local(&mut self,node:&'ast Local) {
+        if let Some(site) = node.init.as_ref().and_then(|init| terminal(&init.expr)) {
+            self.emit("panic-local", node.span(), &site);
+        }
         if let Some((_,expr))=node.init.as_ref().and_then(|i|i.diverge.as_ref()) {
             if let Some(s)=terminal(expr) {self.emit("let-false",node.pat.span(),&s);}
         }
