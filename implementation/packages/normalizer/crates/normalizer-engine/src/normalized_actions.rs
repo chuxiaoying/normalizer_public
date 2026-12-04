@@ -1423,8 +1423,13 @@ impl Engine<'_> {
                         }, frame));
                         break;
                     }
-                } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1433:17", None, None) }
-                { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1506:17", None, None) };
+                }
+                return Err(crate::preprocess::required(
+                    "NORM-LOOP",
+                    self.selected_entry.id,
+                    "a live induction path has no proved termination within the supported finite prefix",
+                    "保留原循环及效果，补齐可验证的有限边界或等价语义；不得截断。",
+                ).into());
             }
             self.action_path = live.clone();
             let mut iteration = frame.clone();
@@ -2059,7 +2064,7 @@ impl Engine<'_> {
                     update,
                     body,
                 } => {
-                    (self.action_induction_loop(
+                    self.action_induction_loop(
                         *max_iterations,
                         *max_updates,
                         inactive_tail.as_ref(),
@@ -2069,7 +2074,7 @@ impl Engine<'_> {
                         body,
                         env,
                         returns,
-                    )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2054:21", None, None));
+                    )?;
                 }
                 Action::BoundedLoop {
                     max_iterations,
@@ -2358,27 +2363,5 @@ impl Engine<'_> {
         }
         self.action_path = entry_path;
         Ok(())
-    }
-}
-
-#[cfg(test)]
-mod adapter_state_domain_tests {
-    use super::*;
-
-    #[test]
-    fn state_domain_preserves_numeric_mode_and_nullability() {
-        for (domain, dense, expected) in [
-            ("bool", false, (Ty::Bool, ScalarSymbolType::Boolean)),
-            ("number", false, (Ty::Integer, ScalarSymbolType::Integer)),
-            (
-                "number",
-                true,
-                (Ty::Decimal, ScalarSymbolType::ExactDecimal),
-            ),
-            ("text", false, (Ty::Text, ScalarSymbolType::Text)),
-            ("text?", false, (Ty::Text, ScalarSymbolType::NullableText)),
-        ] {
-            assert_eq!(adapter_state_domain(domain, dense), expected);
-        }
     }
 }

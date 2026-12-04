@@ -16,7 +16,7 @@ Usage:
   implementation/tools/normalizer scenario SCENE PROJECT_ROOT --entry 'src/page.ts#exportedFunction'
   implementation/tools/normalizer [--diagnostic-format=json] <analysis command>
   implementation/tools/normalizer errors
-  implementation/tools/normalizer test business-examples
+  implementation/tools/normalizer test business-examples [--case EXACT_TITLE_OR_CASE_PATH]
 
 SCENE: frontend-vo-production or frontend-vo-consumption.
 Analysis input must declare zero package dependencies (package.json / pom.xml).
@@ -129,8 +129,15 @@ case "$command" in
     known_scene "$2" || early_error NORM-USAGE 2 "unknown frontend scenario: $2"
     ;;
   test)
-    require_args 2 "$#"
-    [[ "$2" == business-examples ]] || early_error NORM-USAGE 2 "unknown test suite: $2"
+    [[ "${2:-}" == business-examples ]] || early_error NORM-USAGE 2 "unknown test suite: ${2:-}"
+    if [[ $# == 2 ]]; then
+      unset NORMALIZER_E2E_CASE
+    elif [[ $# == 4 && "$3" == --case && -n "$4" ]]; then
+      export NORMALIZER_E2E_CASE="$4"
+    else
+      early_error NORM-USAGE 2 'expected test business-examples [--case EXACT_TITLE_OR_CASE_PATH]'
+    fi
+    exec bash "$ROOT/../tests/regression/run.sh"
     ;;
   errors) require_args 1 "$#" ;;
   *) early_error NORM-USAGE 2 "unknown command: $command" ;;
@@ -162,15 +169,8 @@ run_analysis() {
   esac
 }
 
-if [[ "$command" == module || "$command" == scenario || "$command" == test ]]; then
+if [[ "$command" == module || "$command" == scenario ]]; then
   command -v node >/dev/null 2>&1 || early_error NORM-TOOLCHAIN 1 'Node.js is required for this command'
-fi
-
-if [[ "$command" == test ]]; then
-  ensure_frontend_dependencies tests >"$scratch/prepare" 2>&1 ||
-    early_error NORM-TOOLCHAIN 1 "$(cat "$scratch/prepare")"
-  node --test "$ROOT/../tests/e2e/business_examples.test.mjs"
-  exit $?
 fi
 
 if run_analysis "$@" >"$scratch/result" 2>"$scratch/diagnostic"; then

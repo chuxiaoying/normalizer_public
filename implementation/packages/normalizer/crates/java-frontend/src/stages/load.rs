@@ -11,7 +11,10 @@ use std::{
 
 fn collect_java_paths(dir: &Path, paths: &mut Vec<PathBuf>) -> Result<(), PipelineError> {
     let Ok(entries) = fs::read_dir(dir) else {
-        raise(Unexpected, "cannot read the selected Java directory", None, None);
+        return Err(PipelineError::Resolve(format!(
+            "[SOURCE-WALK-FAILED] {} cannot be opened as a source directory",
+            dir.display()
+        )));
     };
     for entry in entries {
         let Ok(entry) = entry else {
@@ -48,11 +51,21 @@ pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError>
     let mut program = JavaProgram::new();
     let mut sources = BTreeMap::new();
     for path in paths {
+        #[cfg(target_os = "macos")]
         let Some(file) = path.to_str() else {
             raise(Unexpected, "unobserved path R136", None, None);
         };
+        #[cfg(not(target_os = "macos"))]
+        let file = path.to_str().ok_or_else(|| {
+            PipelineError::Resolve(format!(
+                "[SOURCE-PATH-FAILED] {} is not a UTF-8 source path",
+                path.display()
+            ))
+        })?;
         let Ok(resolved) = fs::canonicalize(&path) else {
-            raise(Unexpected, "could not resolve a Java source path", None, None);
+            return Err(PipelineError::Resolve(format!(
+                "[SOURCE-READ-FAILED] {file} cannot be resolved to a source file"
+            )));
         };
         if !resolved.starts_with(&scope) {
             return Err(PipelineError::Resolve(format!(

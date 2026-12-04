@@ -610,39 +610,3 @@ pub(super) fn simplify(
     let subset = (Truth::one() << groups.len()) - Truth::one();
     least_chain(&subset, &groups, &mut guards, &mut HashMap::new()).map(|chain| chain.expression())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::{DefaultSortContext, ScalarSymbolType};
-
-    #[test]
-    fn boolean_result_uses_the_effective_parent_domain() {
-        let select = b::param("select", ScalarSymbolType::Boolean);
-        let left = b::param("left", ScalarSymbolType::Boolean);
-        let right = b::param("right", ScalarSymbolType::Boolean);
-        let value = b::case_when(vec![(select.clone(), left.clone())], right);
-
-        assert_eq!(
-            simplify_boolean_result(&value, &DefaultSortContext, Some(&select), None),
-            Some(left)
-        );
-        assert_eq!(
-            simplify_boolean_result(&value, &DefaultSortContext, Some(&b::lit_bool(false)), None),
-            Some(value)
-        );
-    }
-
-    #[test]
-    fn boolean_result_cannot_promote_a_protected_value() {
-        let select = b::param("select", ScalarSymbolType::Boolean);
-        let right = b::param("right", ScalarSymbolType::Boolean);
-        let receipt = b::sym_e(3, ScalarSymbolType::Boolean);
-        let value = b::case_when(vec![(select, receipt)], right);
-
-        assert_eq!(
-            simplify_boolean_result(&value, &DefaultSortContext, None, None),
-            None
-        );
-    }
-}

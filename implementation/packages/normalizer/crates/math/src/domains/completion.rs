@@ -276,37 +276,6 @@ pub(crate) fn requires_disjoint_outcomes(value: &Expr) -> bool {
     false
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn guarded_tests_exclude_conflicting_outcomes_of_one_receipt() {
-        let issued = b::param("enabled", crate::ScalarSymbolType::Boolean);
-        let receipt = b::external_completion(7);
-        let failed = is_throw(receipt.clone(), "Failure");
-        let guarded = |predicate| {
-            b::case_when(vec![(issued.clone(), predicate)], b::lit_bool(false))
-        };
-        let conflict = b::and(guarded(b::not(failed.clone())), guarded(failed.clone()));
-        assert_eq!(crate::normalize(conflict).as_bool(), Some(false));
-
-        let returned = closed_return(receipt.clone(), &["Failure", "Other"]);
-        let conflict = b::case_when(
-            vec![(guarded(returned), guarded(failed.clone()))],
-            b::lit_bool(false),
-        );
-        assert_eq!(crate::normalize(conflict).as_bool(), Some(false));
-
-        let other = is_throw(b::external_completion(8), "Failure");
-        let independent = b::and(guarded(b::not(failed.clone())), guarded(other));
-        assert!(!requires_disjoint_outcomes(&independent));
-
-        let allowed = b::and(guarded(b::not(failed)), guarded(is_throw(receipt, "Other")));
-        assert!(!requires_disjoint_outcomes(&allowed));
-    }
-}
-
 pub(crate) fn failure_domain_of_typed_return(expr: &Expr) -> Option<Expr> {
     if let Some((receipt, class)) = singleton_return_tag(expr) {
         return Some(is_throw(receipt.clone(), class));

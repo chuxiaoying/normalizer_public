@@ -52,7 +52,6 @@
 | `NORM-EXCEPTION-BASE` | PREPROCESS_REQUIRED | admission | 异常基类未获得可解析的声明 | 核对异常继承和真实捕获范围 | PERS-03 |
 | `NORM-EXCEPTION-CYCLE` | PREPROCESS_REQUIRED | admission | 异常继承包含循环 | 修正声明，不改变原来的捕获顺序 | AI-11 |
 | `NORM-EXCEPTION-DECLARATION` | PREPROCESS_REQUIRED | admission | 异常声明不完整或形状非法 | 提供可解析、符合原合同的类型声明 | PERS-03 |
-| `NORM-EXCEPTION-SHADOW` | PREPROCESS_REQUIRED | admission | 异常名称被另一个声明遮蔽 | 核对声明身份，不凭异常名推断相同 | PERS-04 |
 | `NORM-CATCH-TYPE` | PREPROCESS_REQUIRED | admission | catch 条件类型不满足来源合同 | 核对原异常类型和可捕获域 | PERS-03 |
 | `NORM-CATCH-ORDER` | PREPROCESS_REQUIRED | admission | catch 顺序或可达关系不合法 | 按源语言规则保持实际命中优先级 | PERS-07 |
 | `NORM-EXPLICIT-THROW` | PREPROCESS_REQUIRED | admission | 抛出语句的声明或表达式无法处理 | 核对原异常实际值与类型；不要把业务抛出一律改为 CLI 错误 | PERS-03 |

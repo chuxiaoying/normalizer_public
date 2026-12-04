@@ -2,22 +2,54 @@
 set -eu
 
 root=$(git rev-parse --show-toplevel)
-checked=" "
+git_vars=$(git rev-parse --local-env-vars)
+formatted=" "
+verified=" "
+
+check_e2e() (
+    unset $git_vars
+    scratch=$(mktemp -d "${TMPDIR:-/tmp}/normalizer-push.XXXXXX") || exit 1
+    checkout="$scratch/checkout"
+    trap 'git -C "$root" worktree remove --force "$checkout" >/dev/null 2>&1 || :; rmdir "$scratch" 2>/dev/null || :' EXIT
+    git -C "$root" worktree add --quiet --detach "$checkout" "$1" || exit 1
+    test -f "$checkout/tests/regression/run.sh" || {
+        printf '待推提交缺少统一 E2E 门禁。\n' >&2
+        exit 1
+    }
+    unset NORMALIZER_E2E_CASE NORMALIZER_E2E_OUTPUT
+    "$checkout/implementation/tools/normalizer" test business-examples </dev/null
+)
+
 while read -r local_ref local_oid remote_ref remote_oid; do
-    # Deletions have a zero local OID and publish no tree.
     case "$local_oid" in
         *[!0]*) ;;
         *) continue ;;
     esac
 
     if ! commit=$(git rev-parse --verify --quiet "$local_oid^{commit}"); then
-        printf 'Rust 格式门禁：无法检查 %s 的提交。\n' "$local_ref" >&2
+        printf '无法检查 %s 的提交。\n' "$local_ref" >&2
         exit 1
     fi
-    case "$checked" in *" $commit "*) continue ;; esac
+
+    case "$remote_ref" in
+        refs/heads/main|refs/heads/master)
+            case "$verified" in
+                *" $commit "*) ;;
+                *)
+                    if ! check_e2e "$commit"; then
+                        printf '拒绝推送 %s → %s：全量 E2E 门禁未通过。\n' "$local_ref" "$remote_ref" >&2
+                        exit 1
+                    fi
+                    verified="$verified$commit "
+                    ;;
+            esac
+            ;;
+    esac
+
+    case "$formatted" in *" $commit "*) continue ;; esac
     if ! "$root/implementation/tools/rust-format" --check --ref "$commit" </dev/null; then
         printf '拒绝推送 %s → %s：请运行 implementation/tools/rust-format 并提交格式修正后再推。\n' "$local_ref" "$remote_ref" >&2
         exit 1
     fi
-    checked="$checked$commit "
+    formatted="$formatted$commit "
 done

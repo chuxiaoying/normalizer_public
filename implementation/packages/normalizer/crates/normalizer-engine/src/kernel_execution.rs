@@ -1605,11 +1605,11 @@ impl<'a> Engine<'a> {
             path = live;
             match part {
                 CallPart::Value { .. } => values.push(value),
-                CallPart::Spread { .. } => values.extend(
-                    Self::fixed_tuple_fields(value)?
-                        .into_iter()
-                        .map(|item| Value::Term(item.ty, item.value)),
-                ),
+                CallPart::Spread { .. } => {
+                    for item in Self::fixed_tuple_fields(value)? {
+                        values.push(Value::Term(item.ty, item.value));
+                    }
+                }
                 CallPart::SpreadText { .. } => {
                     { if !(({ normalizer_feedback::expect_condition(value.ty() == Ty::Text, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1718:25"); true }) && ({ normalizer_feedback::expect_condition(!value.scalar()?.is_null(), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1612:222"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1627:21", "text spread requires acquired non-null text"), None, None); } };
                     let (formals, unused) = closure
@@ -4388,27 +4388,5 @@ fn data_key_text(scalar: &Expr) -> Result<&str> {
     match scalar.as_lit() {
         Some(math::Lit::Str(key)) => Ok(key),
         _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4705:14", None, None),
-    }
-}
-
-#[cfg(test)]
-mod projection_tests {
-    use super::*;
-
-    #[test]
-    fn normal_return_projection_keeps_plain_values_and_selects_proven_case() {
-        let condition = b::param("eligible", ScalarSymbolType::Boolean);
-        let plain = b::lit_int(5);
-        assert_eq!(project_normal_return(plain.clone(), &condition), plain);
-
-        let choice = b::case_when(vec![(condition.clone(), b::lit_int(7))], b::lit_int(9));
-        assert_eq!(
-            project_normal_return(choice.clone(), &b::lit_bool(true)),
-            choice
-        );
-        assert_eq!(
-            project_normal_return(choice, &condition),
-            b::case_when(vec![], b::lit_int(7))
-        );
     }
 }

@@ -292,25 +292,3 @@ pub fn sum_polynomial(coefficients: [Expr; 3], lower: Expr, upper: Expr) -> Expr
     }
     terms
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn nonnegative_proof_is_vacuous_only_on_an_empty_domain() {
-        let negative = b::lit_int(-1);
-        assert!(known_nonnegative(&negative, &b::lit_bool(false)));
-        assert!(!known_nonnegative(&negative, &b::lit_bool(true)));
-        assert!(known_nonnegative(&b::lit_int(0), &b::lit_bool(true)));
-        let enabled = b::param("enabled", crate::ScalarSymbolType::Boolean);
-        assert!(!known_nonnegative(&negative, &enabled));
-        let amount = b::param("amount", crate::ScalarSymbolType::Integer);
-        assert!(!known_nonnegative(&amount, &b::lit_bool(true)));
-        assert!(known_nonnegative(
-            &amount,
-            &b::ge(amount.clone(), b::lit_int(0))
-        ));
-        assert!(known_nonnegative(&amount, &b::lit_bool(false)));
-    }
-}

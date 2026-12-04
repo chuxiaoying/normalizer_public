@@ -6,26 +6,21 @@
 implementation/tools/normalizer test business-examples
 ```
 
-这是正式业务回归，也是唯一的业务覆盖率入口。它按[正式清单](e2e/catalog.yaml)执行种子的原例和变体。`pending` 表示尚未派生，不是执行时跳过。构建与采集覆盖的命令见[验证入口](../implementation/docs/validation.md)。
-
-编译器前端的 [IR 交接门禁](../implementation/docs/validation.md#三模块架构门禁)是单独的工程检查，不计入种子、业务用例或覆盖率。
+统一 E2E 同时运行[业务清单](e2e/catalog.yaml)中的种子用例和适用的 [CLI 诊断用例](e2e/cli-diagnostics.mjs)。每轮在仓库外生成红例账本和盲点账本。全量准入要求 0 红例和 0 盲点。覆盖口径见[测控方法论](测控方法论.md)，脚本配置和推送门禁见[验证入口](../implementation/docs/validation.md)。
 
 ## 定向复现
 
-正式入口会准备前端依赖和内核后运行完整清单，不接收筛选参数。若只需重复某个用例，可在已有一次正式引导运行的检出里使用 Node 的名称筛选；测试体仍调用同一生产 CLI：
-
 ```sh
-node --test --test-name-pattern='^control-early-return / Early\.choose / original$' \
-  tests/e2e/business_examples.test.mjs
+implementation/tools/normalizer test business-examples --case 'control-early-return / Early.choose / original'
 ```
 
-用例名由「种子 ID / 清单入口 / 用例目录名」组成。确认结果实际执行了目标用例；未命中或定向通过都不能充当完整回归或覆盖证据。
+按完整用例名或唯一的 `case.yaml` 路径筛选。用例名由「种子 ID / 清单入口 / 用例目录名」组成。修复后用这轮独立覆盖核对为原例改动的实现；完整验收运行全量入口。
 
 ## 登记及文件布局
 
 [`seeds/`](seeds/README.md) 保存可读的语义种子和登记索引；`e2e/` 保存生产 CLI 实际运行的工程和断言。设计规则只在[设计章节](../design/README.md#设计章节)定义。
 
-`e2e/` 顶层只有正式[测试入口](e2e/business_examples.test.mjs)、[登记清单](e2e/catalog.yaml)、用例树 `cases/`和测试支撑代码 `harness/`。支撑代码负责把种子登记对应到工程目录、加载用例，以及校验成功和拒绝输出，不另开测试入口。用例树不放说明页、日志或未登记的材料；发现额外路径会报错。
+[测试入口](e2e/business_examples.test.mjs)运行同一个用例集合。生产 CLI 的诊断合同放在 [CLI 诊断用例](e2e/cli-diagnostics.mjs)，业务输入由[登记清单](e2e/catalog.yaml)和 `cases/` 管理，`harness/` 负责登记、加载和断言。用例树只存正式用例所需要的输入与断言；发现额外路径会报错。
 
 先按[种子目录](seeds/README.md)登记稳定 ID。测试沿用种子文件的主题路径：将 `tests/seeds/` 换为 `tests/e2e/cases/`，将种子文件名换为种子 ID。种子所在主题只由[种子清单](seeds/seeds.yaml)决定；[CLI 清单](e2e/catalog.yaml)只按 ID 登记运行方式和入口。同一种子可以登记不同语言或场景，无需复制主题目录。
 

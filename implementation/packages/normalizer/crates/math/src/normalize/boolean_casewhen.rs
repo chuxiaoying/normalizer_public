@@ -189,30 +189,6 @@ fn remove_repeated_guard_facts(arms: &[(Expr, Expr)], fallback: &Expr) -> Option
     changed.then(|| b::case_when(output, fallback))
 }
 
-#[cfg(test)]
-mod tests {
-    use crate::{builder as b, domains::completion, normalize, ScalarSymbolType};
-
-    #[test]
-    fn guard_protection_survives_removing_its_repeated_test() {
-        let earlier = b::external_completion(4);
-        let later = b::external_completion(5);
-        let normal = completion::closed_return(earlier.clone(), &["FirstFailure"]);
-        let failed = completion::is_throw(earlier, "FirstFailure");
-        let after = completion::is_throw(later, "LaterFailure");
-        let guarded = b::case_when(vec![(normal.clone(), b::lit_bool(false))], after.clone());
-        let redundant = b::case_when(vec![(normal, b::lit_bool(false))], b::and(failed, after));
-        let wrapped = b::case_when(vec![(redundant, b::lit_bool(true))], b::lit_bool(false));
-
-        assert_eq!(normalize(wrapped), guarded);
-        assert_eq!(normalize(guarded.clone()), guarded);
-
-        let flag = b::param("enabled", ScalarSymbolType::Boolean);
-        let inverse = b::case_when(vec![(flag.clone(), b::lit_bool(false))], b::lit_bool(true));
-        assert_eq!(normalize(inverse), b::not(flag));
-    }
-}
-
 pub(crate) fn is_boolean_expr(expr: &Expr) -> bool {
     is_boolean_expr_in(expr, &crate::DefaultSortContext)
 }

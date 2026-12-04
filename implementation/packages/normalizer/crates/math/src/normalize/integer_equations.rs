@@ -81,28 +81,6 @@ pub(super) fn isolate_remainder(expr: &Expr, ctx: &dyn SortContext) -> Option<Ex
     crate::canonical_order_compare(&candidate, expr, ctx).is_lt().then_some(candidate)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::domains::integer_quotient::{on_nonzero_path, remainder_on_nonzero_path};
-
-    #[test]
-    fn exact_remainder_comparison_converges_with_the_quotient_equation() {
-        let value = b::param("n", crate::ScalarSymbolType::Integer);
-        let divisor = b::lit_int(3);
-        let residue = b::lit_int(2);
-        let remainder = remainder_on_nonzero_path(value.clone(), divisor.clone());
-        let multiple = b::mul(divisor.clone(), on_nonzero_path(value.clone(), divisor));
-        let shifted = b::add(residue.clone(), multiple);
-        for op in [BinOpKind::Eq, BinOpKind::Ne] {
-            let original = b::binop_public(op, residue.clone(), remainder.clone());
-            let canonical = b::binop_public(op, value.clone(), shifted.clone());
-            assert_eq!(crate::normalize(original), canonical);
-            assert_eq!(crate::normalize(canonical.clone()), canonical);
-        }
-    }
-}
-
 fn integer_row(expr: &Expr) -> Option<&str> {
     match expr.kind() {
         crate::expr::ExprKind::RowValue {

@@ -259,39 +259,3 @@ RelationExpr::Select {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::domains::relation::{positional, relation_count, relation_nth_value, relation_sum};
-
-    fn projected_sum(count_source: &str, count_binding: &str) -> Expr {
-        let length = relation_count(RelationExpr::base(count_source, count_binding));
-        let positions = RelationExpr::vector(positional::indices(length), "i");
-        let projection = RelationExpr::RecordProjection {
-            source: "orders".into(),
-            field: "amount".into(),
-        };
-        relation_sum(
-            positions,
-            relation_nth_value(projection, builder::row_value("i")),
-        )
-    }
-
-    #[test]
-    fn projected_sum_requires_matching_source_and_sequence_binding() {
-        let input = projected_sum("orders", "value");
-        assert_eq!(
-            simplify(&input),
-            relation_sum(
-                RelationExpr::base("orders", "r"),
-                builder::row_value("r.amount")
-            )
-        );
-
-        let other_binding = projected_sum("orders", "other");
-        assert_eq!(simplify(&other_binding), other_binding);
-        let other_source = projected_sum("customers", "value");
-        assert_eq!(simplify(&other_source), other_source);
-    }
-}

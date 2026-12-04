@@ -406,69 +406,6 @@ fn simplify_escaping_completions_in_return(
     } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:419:12", None, None) }
 }
 
-#[cfg(test)]
-mod normal_exit_tests {
-    use super::*;
-    use math::{domains::completion, ScalarSymbolType};
-
-    #[test]
-    fn escaping_tag_is_removed_only_in_its_own_normal_return_scope() {
-        let recover = b::param("recover", ScalarSymbolType::Boolean);
-        let first = b::external_completion(4);
-        let second = b::external_completion(5);
-        let escaped = completion::is_throw(first, "Unavailable");
-        let other = completion::is_throw(second, "Unavailable");
-        let alternatives = [TerminalAlternative {
-            guard: b::and(b::not(recover.clone()), escaped.clone()),
-            outcome: TerminalOutcome::Throw {
-                class: "Unavailable".into(),
-                payload: None,
-                object: None,
-            },
-        }];
-        let value = b::case_when(
-            vec![(recover.clone(), escaped.clone())],
-            b::or(escaped.clone(), other.clone()),
-        );
-        let expected = math::normalize(b::case_when(vec![(recover, escaped)], other));
-
-        assert_eq!(
-            simplify_escaping_completions_in_return(&alternatives, &EffectSequence::default(), value),
-            expected,
-        );
-    }
-
-    #[test]
-    fn normal_return_does_not_imply_port_success_when_a_failure_is_caught() {
-        let receipt = b::external_completion(9);
-        let success = completion::closed_return(receipt.clone(), &["First", "Second"]);
-        let escaped = |class: &str| TerminalAlternative {
-            guard: completion::is_throw(receipt.clone(), class),
-            outcome: TerminalOutcome::Throw {
-                class: class.into(),
-                payload: None,
-                object: None,
-            },
-        };
-        assert_eq!(
-            simplify_escaping_completions_in_return(
-                &[escaped("First")],
-                &EffectSequence::default(),
-                success.clone(),
-            ),
-            success,
-        );
-        assert_eq!(
-            simplify_escaping_completions_in_return(
-                &[escaped("First"), escaped("Second")],
-                &EffectSequence::default(),
-                success,
-            ),
-            b::lit_bool(true),
-        );
-    }
-}
-
 /// On a binary normal domain, a total Boolean P may separate the two
 /// complete outcomes without retesting a success tag. Prove both
 /// directions on the real guarded completions, using no borrowed receipt

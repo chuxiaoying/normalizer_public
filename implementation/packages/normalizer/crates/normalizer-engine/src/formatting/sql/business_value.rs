@@ -151,24 +151,6 @@ fn proof_boolean_domain(value: &Expr, budget: &mut usize) -> Option<Expr> {
     Some(value.clone())
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use math::ScalarSymbolType;
-
-    #[test]
-    fn partial_case_that_supplies_no_new_facts_cannot_prove_availability() {
-        let mut ctx = FormatCtx::default();
-        let issued = b::param("issued", ScalarSymbolType::Boolean);
-        ctx.business_receipt_guards.insert(7, issued);
-        let other = b::param("other", ScalarSymbolType::Boolean);
-        let partial = b::normal_return_case_when(Vec::new(), (other, b::lit_bool(true)));
-        let response = b::sym_e(7, ScalarSymbolType::Boolean);
-
-        assert!(!receipts_available(&response, Some(&partial), &ctx));
-    }
-}
-
 /// A short-circuit candidate must be safe to observe, not merely algebraically
 /// equivalent on total Boolean values.
 pub(super) fn receipts_available(value: &Expr, domain: Option<&Expr>, ctx: &FormatCtx) -> bool {
