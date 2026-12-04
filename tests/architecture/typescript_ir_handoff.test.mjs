@@ -100,12 +100,13 @@ test('VO production keeps an external call, its wait and the dependent write in 
   declare const client: Client;
   /** @N entryState */
   const view = { total: 0 };
-  export async function load(): Promise<void> {
+  export async function /* selected handler */ load(): Promise<void> {
     const total = await client.read();
     view.total = total;
   }`);
   const handoff = lowerScenario({ scene: 'frontend-vo-production', root, file, name: 'load' });
   const body = bodyOf(handoff);
+  assert.match(handoff.project.functions[handoff.entry].origin.excerpt, /function \/\* selected handler \*\/ load\(/);
   assert.equal(body.op, 'settled');
   assert.deepEqual(body.steps.slice(0, 3).map(step => step.op), ['task_invoke', 'task_wait', 'write_state']);
   const [call, wait, write] = body.steps;

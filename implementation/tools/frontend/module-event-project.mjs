@@ -48,7 +48,7 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
         .sort(([, a], [, b]) => a.position - b.position)
         .map(([name, p]) => ({name, type: kernelType(p.type)})),
       returns: 'unit',
-      origin: {path: 'Prepared.ts', excerpt: `function ${name}`},
+      origin: {path: 'Prepared.ts', excerpt: event.excerpt},
       body: {op: event.synchronous ? 'action' : 'settled', returns: 'unit', steps: event.steps}}},
   };
 }

@@ -598,6 +598,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   return {
     function: modulePath + '#' + entryName,
+    excerpt: fn.getText(sf),
     types,
     environment,
     parameters,

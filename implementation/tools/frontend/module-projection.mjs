@@ -121,5 +121,5 @@ export function readModuleProjection(modulePath, source, entryName) {
       locals.push({name: declaration.name.text, value: lowerExpression(declaration.initializer, sf)});
     }
   }
-  return { function: `${modulePath}#${entryName}`, prop, states, locals, expression: lowerExpression(returned.expression, sf) };
+  return { function: `${modulePath}#${entryName}`, excerpt: fn.getText(sf), prop, states, locals, expression: lowerExpression(returned.expression, sf) };
 }
