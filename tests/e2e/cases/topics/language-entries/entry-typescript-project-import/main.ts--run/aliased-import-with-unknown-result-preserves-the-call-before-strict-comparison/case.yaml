@@ -1,0 +1,13 @@
+intent: 工程内导入的函数声明返回 unknown，正常路径均返回布尔值；别名调用先取得结果或抛错，再与文本严格比较。
+entry: src/main.ts#run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: bool}
+  P:
+    parameters:
+      stop: {position: 0, type: bool}
+  R: 'true'
+  throws:
+    - type: Error
+      when: stop
+      payload: '"read"'

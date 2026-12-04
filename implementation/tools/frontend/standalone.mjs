@@ -763,7 +763,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         scope.set(param.name.text, {name, type});
         return {name, type: wire(type)};
       });
-      const returned = parameter(declaredParameter(declaration.type, bindings));
+      const resultType = declaration.type && bindings.getTypeAtLocation(declaration.type);
+      const returned = resultType?.flags & ts.TypeFlags.Unknown
+        ? helperResult(declaration)
+        : parameter(resolvedParameter(resultType, bindings));
       if (!returned) fail('linked helper result is outside the declared value domain: ' + label);
       let key = helpers.get(declaration);
       if (key === undefined) {
