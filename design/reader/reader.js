@@ -381,9 +381,7 @@
         summary.textContent = title + '（' + paths.length + '）';
         group.append(summary);
         for (const path of paths) {
-          const item = link(byPath.get(path).title, route(path));
-          item.title = byPath.get(path).intent;
-          group.append(item);
+          group.append(link(byPath.get(path).intent, route(path)));
         }
         caseNavigation.append(group);
       }
