@@ -15,6 +15,7 @@ function record(value, name) {
 }
 
 const directoryName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const expansionReference = /\[ref:(exp-\d+)\]/g;
 export const seedDirectory = 'tests/e2e/seed_tree';
 export const seedTreePath = 'tests/e2e/seed-tree.yaml';
 

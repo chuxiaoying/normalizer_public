@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join, posix } from 'node:path';
-import { loadCases, parseFixtureYaml } from './catalog.mjs';
+import { expansionReference, loadCases, parseFixtureYaml } from './catalog.mjs';
 import { diagnosticCode } from './rejection.mjs';
 import { cliCoverageModes } from './cli-coverage-profile.mjs';
 
@@ -37,7 +37,7 @@ function readParentPoms(root, directory, relative) {
   });
 }
 
-function loadFixture(root, {directory: caseDirectory, primary}, inputs, parseYaml) {
+function loadFixture(root, {directory: caseDirectory, document, primary}, inputs, parseYaml) {
   const file = caseDirectory + '/case.yaml';
   const directory = caseDirectory + '/project';
   const children = readdirSync(join(root, directory), { withFileTypes: true });
@@ -77,6 +77,16 @@ function loadFixture(root, {directory: caseDirectory, primary}, inputs, parseYam
     readParentPoms(root, directory, item.name))).sort();
   assert.ok(Object.hasOwn(fixture, 'intent'), file + ': missing required intent');
   assert.ok(typeof intent === 'string' && intent.trim(), file + ': intent must be a nonempty string');
+  if (!primary && intent.includes('[ref:')) {
+    const references = [...intent.matchAll(expansionReference)];
+    const scenario = intent.replace(expansionReference, '');
+    assert.ok(references.length && !scenario.includes('[ref:') && /[\p{L}\p{N}]/u.test(scenario),
+      file + ': intent needs a scenario and well-formed expansion references');
+    const {expand} = parseYaml(readFileSync(join(root, document), 'utf8'));
+    for (const [, id] of references) {
+      assert.ok(expand.some(rule => rule.id === id), file + ': unknown expansion anchor ' + id + ' in this seed');
+    }
+  }
   assert.notEqual(Object.hasOwn(fixture, 'expected'), Object.hasOwn(fixture, 'reject'),
     file + ': declare exactly one outcome');
   const keys = ['intent', reject ? 'reject' : 'expected'];

@@ -1,4 +1,5 @@
 import YAML from 'yaml';
+import { expansionReference } from '../../tests/tools/harness/catalog.mjs';
 
 function escape(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -29,11 +30,16 @@ function detail(seed, nodeId, test, primary, input, codeBlock) {
   const outcome = test.reject ? '预期拒绝' : '预期 PERS';
   const headings = [{id:'input',text:'输入',level:2},{id:'outcome',text:outcome,level:2}];
   const context = '<nav class="seed-links">' + link(seed.path, '返回种子详情') + '</nav>';
-  const html = context + '<h1>' + escape(title) + '</h1><section><p>' + escape(test.intent) +
+  const citations = new Map();
+  const citedIntent = primary ? escape(test.intent) : escape(test.intent).replace(expansionReference, (_, id) => {
+    if (!citations.has(id)) citations.set(id, citations.size + 1);
+    return link(seed.path, '[' + citations.get(id) + ']', id);
+  });
+  const html = context + '<h1>' + escape(title) + '</h1><section><p>' + citedIntent +
     '</p><p class="test-path">' + label + ' · ' + escape(test.runner) + ' · <code>' + escape(test.entry) +
     '</code></p><h2 id="input">输入</h2>' + input +
     '<h2 id="outcome">' + outcome + '</h2>' + codeBlock(YAML.stringify(test.reject ?? test.expected, {lineWidth:0}), 'yaml') + '</section>';
-  return {path:test.file, group:'测试用例', title, html, headings, seedNode:nodeId, intent:test.intent};
+  return {path:test.file, group:'测试用例', title, html, headings, seedNode:nodeId, intent:primary ? test.intent : test.intent.replace(/ (\[ref:exp-\d+\])/g, '$1').replace(expansionReference, '')};
 }
 
 export function attachTestPages(pages, seedTests, seedNodes, codeBlock, compareSeedSource) {

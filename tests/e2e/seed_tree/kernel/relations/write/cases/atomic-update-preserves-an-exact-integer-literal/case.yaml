@@ -1,4 +1,4 @@
-intent: "区分更新写入值与方法返回值：常量七必须原样进入 SQL 赋值，入口仍返回 amount；原来正数守卫和更新失败路径不变。"
+intent: "区分更新写入值与方法返回值：常量七必须原样进入 SQL 赋值，入口仍返回 amount；原来正数守卫和更新失败路径不变 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:
