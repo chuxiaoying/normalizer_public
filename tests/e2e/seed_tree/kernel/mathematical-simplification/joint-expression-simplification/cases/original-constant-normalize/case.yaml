@@ -1,6 +1,4 @@
-runner: source
 intent: "MA-01 加法单位元消去：符号输入加零应定形为输入本身。"
-entry: src/Constant.java#Constant.normalize
 expected:
   schema: normalizer.pers/1
   entry:

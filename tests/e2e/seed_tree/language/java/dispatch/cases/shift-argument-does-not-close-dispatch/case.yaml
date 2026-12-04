@@ -1,4 +1,3 @@
-runner: source
 intent: "实参上的加法是已知的本地计算，但它不提供接收者的实现身份；改写实参不能使原来的开放接口调用可执行。"
 entry: src/Billing.java#Billing.charge
 reject:

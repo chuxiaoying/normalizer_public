@@ -1,4 +1,3 @@
-runner: source
 intent: "精确乘法右操作数同样不能为 Object 字段补出十进制类型，诊断应落在非法返回的访问器。"
 entry: src/Quote.java#Quote.select
 reject:

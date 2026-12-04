@@ -1,4 +1,3 @@
-runner: module
 intent: "惰性表达式的值即使未使用，只要某些输入仍会触发无源码方法，就不能跳过对该调用的检查。"
 entry: src/total.ts#total
 reject:

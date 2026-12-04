@@ -1,4 +1,3 @@
-runner: source
 intent: "独立赋值语句同样受 final 形参的只读约束，类型匹配也不能再次写入。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:

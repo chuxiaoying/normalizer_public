@@ -1,6 +1,4 @@
-runner: source
 intent: "无环接口继承可确定父签名及具体实现；从本地对象直接调用的结果保留该次真实实参，不受无关子接口声明改变。"
-entry: src/Cyclic.java#Main.INSTANCE.run
 expected:
   schema: normalizer.pers/1
   entry:

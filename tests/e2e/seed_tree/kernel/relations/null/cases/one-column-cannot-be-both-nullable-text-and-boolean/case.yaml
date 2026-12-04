@@ -1,4 +1,3 @@
-runner: source
 intent: "在一次物理表投影中，单列的文本与布尔声明冲突；不能凭两个目标字段分别推断不同列合同。"
 entry: src/Review.java#Review.count
 reject:

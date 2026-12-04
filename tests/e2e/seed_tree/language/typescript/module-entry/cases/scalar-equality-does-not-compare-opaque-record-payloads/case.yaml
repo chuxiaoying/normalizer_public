@@ -1,6 +1,4 @@
-runner: module
 intent: "结构相同的两个记录参数仍保留各自的引用身份。严格相等比较的是是否同一实例。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

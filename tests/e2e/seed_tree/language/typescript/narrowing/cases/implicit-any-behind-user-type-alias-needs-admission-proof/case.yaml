@@ -1,4 +1,3 @@
-runner: module
 intent: "用户定义泛型别名的实参也必须具备无动态类型证据；不同的源码拼写不能绕过同一个强类型约束。"
 entry: "src/value.ts#read"
 reject: {"fragments": ["[NORM-TS-ANY]", "resolved any is not an admitted analysis type"]}

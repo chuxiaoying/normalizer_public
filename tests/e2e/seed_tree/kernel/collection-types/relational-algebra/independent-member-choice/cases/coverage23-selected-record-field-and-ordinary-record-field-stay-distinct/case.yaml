@@ -1,6 +1,4 @@
-runner: source
 intent: "选择所得记录的投影必须绑定时序选择；同型独立入参的成员不能误认为选择所得值，也不能让其依赖选择的空集后备。"
-entry: "src/ChoiceDemo.java#ChoiceDemo.run"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/ChoiceDemo.java#ChoiceDemo.run, returns: number}

@@ -1,6 +1,4 @@
-runner: source
 intent: "ON 可以用左行与已取得参数确定配对资格。满足 WHERE 的每个右行都对计数有贡献，不额外要求比较两表的键。"
-entry: src/JoinService.java#JoinService.openBillCount
 expected:
   schema: normalizer.pers/1
   entry:

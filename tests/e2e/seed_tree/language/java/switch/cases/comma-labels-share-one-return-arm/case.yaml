@@ -1,6 +1,4 @@
-runner: source
 intent: "多个标签共用返回臂时，各标签对应同一结果，默认值仅承接未匹配的输入。"
-entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

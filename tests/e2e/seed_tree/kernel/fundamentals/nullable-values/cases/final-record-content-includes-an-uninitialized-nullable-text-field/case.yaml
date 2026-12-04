@@ -1,6 +1,4 @@
-runner: source
 intent: "返回新对象要观察其所有声明内的业务字段；未赋值的可空文本仍作为 null 字段，而不是从结果对象删掉。"
-entry: src/OptionalField.java#OptionalField.hasLabel
 expected:
   schema: normalizer.pers/1
   types:

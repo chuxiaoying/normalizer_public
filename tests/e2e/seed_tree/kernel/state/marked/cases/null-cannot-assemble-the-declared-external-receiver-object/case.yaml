@@ -1,4 +1,3 @@
-runner: source
 intent: "外部成员声明本身不能证明装配实例存在；带外部标记的字段接到 null 时，不得伪造能接收边界调用的端口。"
 entry: "src/Beans.java#Beans.ENTRY.read"
 reject: {"fragments": ["[NORM-ENTRY]", "external receiver field must be bound to a declared port object"]}

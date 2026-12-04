@@ -1,4 +1,3 @@
-runner: source
 intent: "所选类型缺少指定入口时，应按该入口报告缺失，即使其他类型声明了同名方法。"
 entry: src/Catalog.java#Catalog.price
 reject:

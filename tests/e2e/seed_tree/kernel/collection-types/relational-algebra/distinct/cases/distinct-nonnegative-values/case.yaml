@@ -1,6 +1,4 @@
-runner: source
 intent: "按非负整数筛选后统计不同值，零属于候选范围，同一数值重复出现仍只计一次。"
-entry: src/DistinctValues.java#DistinctValues.distinctCount
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "统计端口回执行中非空 memo 时，PERS 的局部行别名不能遮蔽同名的页面状态根 row；计数使用新别名 row_，写入仍指向 row.total。"
-entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

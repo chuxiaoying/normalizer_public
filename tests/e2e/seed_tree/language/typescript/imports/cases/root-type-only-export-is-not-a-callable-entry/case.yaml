@@ -1,6 +1,4 @@
-runner: module
 intent: "仅类型导出无法建立可调用的入口绑定，即使存在同名私有函数也应拒绝该入口。"
-entry: src/main.ts#run
 reject:
   fragments:
     - "[NORM-TS-MODULE]"

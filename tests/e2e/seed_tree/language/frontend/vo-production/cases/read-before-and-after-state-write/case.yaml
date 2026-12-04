@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "入口状态读取保存写入前的值；随后读同一字段应看到本次更新，但以先前局部捕获值做的第二次写入不能被回填。"
-entry: src/ArrearsPage.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/ArrearsPage.ts#onLoad, returns: void}

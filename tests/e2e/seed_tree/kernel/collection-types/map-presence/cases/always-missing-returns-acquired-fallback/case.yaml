@@ -1,6 +1,4 @@
-runner: source
 intent: "键确定缺失时，查找应直接返回已求得的后备端口结果；端口只调用一次，其异常仍可终止入口。"
-entry: src/FallbackCaption.java#FallbackCaption.INSTANCE.select
 expected:
   schema: normalizer.pers/1
   entry: { function: src/FallbackCaption.java#FallbackCaption.INSTANCE.select, returns: 'text?' }

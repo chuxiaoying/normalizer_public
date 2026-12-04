@@ -1,6 +1,4 @@
-runner: source
 intent: "关键字识别须遵守完整标识符边界，以 instanceof 开头的更长变量名仍可正常绑定和读取。"
-entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1
   entry:

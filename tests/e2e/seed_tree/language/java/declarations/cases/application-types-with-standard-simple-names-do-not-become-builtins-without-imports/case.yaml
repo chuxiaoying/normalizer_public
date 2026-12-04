@@ -1,6 +1,4 @@
-runner: source
 intent: "没有导入相应标准类型时，工程类可以取名 BigDecimal 或 LocalDate，简单名相同本身不会触发内建类型冲突。"
-entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1
   entry:

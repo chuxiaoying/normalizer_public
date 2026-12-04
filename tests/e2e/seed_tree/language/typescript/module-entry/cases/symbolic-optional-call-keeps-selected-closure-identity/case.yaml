@@ -1,6 +1,4 @@
-runner: module
 intent: "条件两臂均返回闭包时，可选调用须保留各自的减法方向，两臂都有返回值使后备不可达。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}

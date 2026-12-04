@@ -1,4 +1,3 @@
-runner: source
 intent: "捕获空白局部变量前，所有能继续到闭包创建的路径都须已赋值；只有一臂初始化不允许以缺省值填补另一臂。"
 entry: src/Quote.java#Quote.run
 reject:

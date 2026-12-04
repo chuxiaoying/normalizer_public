@@ -1,6 +1,4 @@
-runner: source
 intent: "降序固定步长形成稀疏索引前缀；在指定位置先 break 时不能把该位置或跳过的值加入累计。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

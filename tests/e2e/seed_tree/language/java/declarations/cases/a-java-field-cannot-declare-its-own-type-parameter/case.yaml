@@ -1,4 +1,3 @@
-runner: source
 intent: "字段声明不能自行引入类型形参，成员前的类型形参列表只能在适用的声明上下文中使用。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

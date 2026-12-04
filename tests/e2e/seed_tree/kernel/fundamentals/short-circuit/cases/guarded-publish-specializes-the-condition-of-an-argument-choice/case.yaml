@@ -1,6 +1,4 @@
-runner: source
 intent: "发布条件已保证回执取得时，发布实参内部的条件选择可直接按回执选值，并保留两种实参快照。"
-entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
 expected:
   schema: normalizer.pers/1
   entry:

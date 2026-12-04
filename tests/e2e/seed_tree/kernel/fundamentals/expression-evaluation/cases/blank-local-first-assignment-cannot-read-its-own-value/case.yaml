@@ -1,4 +1,3 @@
-runner: source
 intent: "赋值先求右侧值，首次赋值的右侧读取目标局部变量时，该局部变量仍未初始化。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:

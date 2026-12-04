@@ -1,4 +1,3 @@
-runner: source
 intent: "default 方法修饰符只适用于接口实例方法，普通类中的实例方法即使有实现体也不能使用它。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

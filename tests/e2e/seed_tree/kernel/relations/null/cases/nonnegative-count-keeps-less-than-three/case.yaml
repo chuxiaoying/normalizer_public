@@ -1,6 +1,4 @@
-runner: source
 intent: "过滤计数可能落在三的两侧，严格小于三仍是可观察条件，不能利用零下界消去。"
-entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1
   entry:

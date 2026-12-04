@@ -1,6 +1,4 @@
-runner: source
 intent: "短路合取的左侧恒假时，右侧端口完全不被调用，结果恒假。"
-entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
 expected:
   schema: normalizer.pers/1
   entry:

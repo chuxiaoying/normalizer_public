@@ -1,6 +1,4 @@
-runner: source
 intent: "对同一候选集合的两次任选须独立绑定；从第一次结果读取的多个字段则须来自同一条记录。"
-entry: src/Offers.java#Offers.sample
 expected:
   schema: normalizer.pers/1
   types:

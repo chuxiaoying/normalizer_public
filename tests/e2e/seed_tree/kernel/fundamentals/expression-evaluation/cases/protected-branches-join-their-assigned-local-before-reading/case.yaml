@@ -1,6 +1,4 @@
-runner: source
 intent: "两个受保护分支的继续路径都先赋值再读取，汇合保留各自取得的值及未继续路径的提前返回。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}

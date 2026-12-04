@@ -1,6 +1,4 @@
-runner: source
 intent: "逐行绑定的到期日加一只进入投影表达式，不改变实际排序，不新增物理列，也不新增入口参数。"
-entry: src/DueDateService.java#DueDateService.firstDueDate
 expected:
   schema: normalizer.pers/1
   entry:

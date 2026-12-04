@@ -1,6 +1,4 @@
-runner: source
 intent: "任选候选支持以实际值集合为准，可去重并排序常量成员；两个源码获取点仍保持独立。"
-entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1
   entry:

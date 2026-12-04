@@ -1,6 +1,4 @@
-runner: module
 intent: "标准库只读数组类型实参两侧的空白不影响类型解析及基于长度的判空化简。"
-entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1
   entry:

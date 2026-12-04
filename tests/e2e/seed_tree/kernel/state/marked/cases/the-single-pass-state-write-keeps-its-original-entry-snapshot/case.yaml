@@ -1,6 +1,4 @@
-runner: source
 intent: "有明确 break 的单轮循环仅在进入时执行状态写入；返回按同一守卫选择刚写入的参数或原快照，而非额外取得状态。"
-entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}

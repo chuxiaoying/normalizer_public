@@ -1,6 +1,4 @@
-runner: source
 intent: "显式小数转整数在正负两个方向都向零截断，负数分支尤其能区分向零截断与向下取整。"
-entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Adjustment.java#Adjustment.adjust, returns: number}

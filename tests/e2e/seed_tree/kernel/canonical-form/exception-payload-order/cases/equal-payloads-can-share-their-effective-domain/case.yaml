@@ -1,6 +1,4 @@
-runner: source
 intent: "异常类型和消息表达式都相同的分支可合并各自有效域；无载荷的第三种完成仍与文本失败区分。"
-entry: src/CanonicalFailure.java#CanonicalFailure.validate
 expected:
   schema: normalizer.pers/1
   entry:

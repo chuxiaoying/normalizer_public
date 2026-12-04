@@ -1,6 +1,4 @@
-runner: source
 intent: "只有已取得的可空子对象通过自身空检查时才更新其字段；空时返回后备值且不写，非空时返回本次复合赋值后的值。"
-entry: src/Alias.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Alias.java#Beans.ENTRY.read, returns: number}

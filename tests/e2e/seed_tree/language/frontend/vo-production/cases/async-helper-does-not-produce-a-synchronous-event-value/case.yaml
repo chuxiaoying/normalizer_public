@@ -1,6 +1,4 @@
-runner: module
 intent: "未等待的本地异步计算没有后续业务动作，事件按源码写入计数并正常完成。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

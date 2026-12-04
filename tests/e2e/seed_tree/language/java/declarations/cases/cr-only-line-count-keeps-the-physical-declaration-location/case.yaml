@@ -1,4 +1,3 @@
-runner: source
 intent: "源文件使用单独回车分行时，非法方法名的诊断仍应指向其实际物理行列。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

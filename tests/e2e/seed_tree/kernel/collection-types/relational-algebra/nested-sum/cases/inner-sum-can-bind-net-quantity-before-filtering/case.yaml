@@ -1,6 +1,4 @@
-runner: source
 intent: "内层局部绑定应对当前元素扣除入口给定的预留量，筛选与求和投影须使用同一净值。"
-entry: src/NestedValues.java#NestedValues.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/NestedValues.java#NestedValues.total, returns: number}

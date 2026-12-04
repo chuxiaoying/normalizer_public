@@ -1,6 +1,4 @@
-runner: source
 intent: "连接键允许确定的符号算术；定形可统一等式两侧的顺序，但必须保留账户键加一的偏移，不能按未偏移原键匹配。"
-entry: src/JoinService.java#JoinService.openBillCount
 expected:
   schema: normalizer.pers/1
   entry:

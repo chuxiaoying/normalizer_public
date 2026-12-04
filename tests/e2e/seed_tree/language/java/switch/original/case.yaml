@@ -1,6 +1,4 @@
-runner: source
 intent: "多个互斥整数标签各自确定正常返回，规范 CASE 应保留标签映射和未匹配时的默认值。"
-entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
   entry:

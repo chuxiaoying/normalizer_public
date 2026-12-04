@@ -1,6 +1,4 @@
-runner: source
 intent: "整数递归的不同基例保留各自的起始费用。正偶数按原数计，正奇数因在一处取五而加四，非正输入取零。"
-entry: src/Rec.java#Rec.count
 expected:
   schema: normalizer.pers/1
   entry:

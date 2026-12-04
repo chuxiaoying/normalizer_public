@@ -1,4 +1,3 @@
-runner: module
 intent: 没有初始化的事件局部必须交付已知类型与后续赋值合同；即使没读取也不能接受隐含未知槽。
 entry: src/Click.ts#onClick
 reject:

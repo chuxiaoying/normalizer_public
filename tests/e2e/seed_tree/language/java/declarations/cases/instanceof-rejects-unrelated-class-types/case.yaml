@@ -1,4 +1,3 @@
-runner: source
 intent: "instanceof 两侧的静态类类型若互不相关，应拒绝该表达式，不能将其归一化为恒假结果。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

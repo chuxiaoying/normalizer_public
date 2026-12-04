@@ -1,4 +1,3 @@
-runner: source
 intent: "启动时绑定的依赖只证明已有接收者配置；在入口运行期间改写它需自己的受支持状态合同，不能当成又一次装配来处理。"
 entry: src/Counter.java#Beans.ENTRY.read
 reject:

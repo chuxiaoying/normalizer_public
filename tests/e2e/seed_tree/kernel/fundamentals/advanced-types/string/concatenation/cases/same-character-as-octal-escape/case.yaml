@@ -1,6 +1,4 @@
-runner: source
 intent: "直接书写的字符和合法八进制转义可提供同一个码元；进入加法后与字符拼写无关。"
-entry: src/CanonicalLabel.java#CanonicalLabel.charCode
 expected:
   schema: normalizer.pers/1
   entry:

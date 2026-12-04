@@ -1,6 +1,4 @@
-runner: source
 intent: "从普通对象的字段沿到另一闭合对象时，应按两次构造取得实际字段值；中间局部方法不是新的输入或外部端口。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

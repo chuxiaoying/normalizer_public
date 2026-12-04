@@ -1,6 +1,4 @@
-runner: source
 intent: "后测带固定步长的循环从真实首轮开始，检查的是每次身体更新后的索引；返回保留实际累计和终止值。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

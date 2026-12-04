@@ -1,6 +1,4 @@
-runner: source
 intent: "记录构造器调用本地恒等方法取得守卫。正数保存原分量，其他整数保存一，之后的读取使用构造时选定的值。"
-entry: src/Demo.java#Demo.run
 expected:
   schema: normalizer.pers/1
   entry:

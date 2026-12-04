@@ -1,6 +1,4 @@
-runner: source
 intent: "耗时计算使用执行到该处取得的环境时间与入口起点之差；时钟读数须作为独立取得的值建模。"
-entry: src/ClockRead.java#ClockRead.run
 expected:
   schema: normalizer.pers/1
   entry:

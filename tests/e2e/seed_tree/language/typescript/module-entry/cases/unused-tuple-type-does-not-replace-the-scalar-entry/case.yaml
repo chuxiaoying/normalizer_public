@@ -1,6 +1,4 @@
-runner: module
 intent: "模块入口的分析方式由实际导出函数决定，未使用的元组类型声明不改变标量参数及其加法结果。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

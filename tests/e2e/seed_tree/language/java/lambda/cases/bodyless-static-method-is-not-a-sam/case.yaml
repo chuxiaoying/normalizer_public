@@ -1,4 +1,3 @@
-runner: source
 intent: "局部 Lambda 的调用合同只能由抽象实例方法建立；没有方法体的 static 声明不能充当抽象实例入口。"
 entry: src/Quote.java#Quote.run
 reject:

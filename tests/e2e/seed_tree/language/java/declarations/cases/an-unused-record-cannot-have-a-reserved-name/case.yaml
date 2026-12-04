@@ -1,4 +1,3 @@
-runner: source
 intent: "record 名称不能使用 null 字面量，即使入口未引用该 record 也应在解析阶段报告非法类型名。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

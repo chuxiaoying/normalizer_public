@@ -1,6 +1,4 @@
-runner: source
 intent: "条件改绑关系后，备注计数须随选择条件引用实际取得的账单快照，不能按共同记录形状合并两个来源。"
-entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1
   entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}

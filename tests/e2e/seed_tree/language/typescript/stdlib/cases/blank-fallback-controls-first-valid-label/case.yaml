@@ -1,6 +1,4 @@
-runner: module
 intent: "空白回退后的标签参与首次匹配，只有首项未命中才由次项决定返回，两项均未命中时保留异常。"
-entry: src/labels.ts#normalized
 expected:
   schema: normalizer.pers/1
   entry: {function: src/labels.ts#normalized, returns: text}

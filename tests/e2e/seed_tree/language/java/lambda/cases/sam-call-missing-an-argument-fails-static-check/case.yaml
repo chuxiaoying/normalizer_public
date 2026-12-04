@@ -1,4 +1,3 @@
-runner: source
 intent: "即使闭包可在源码中完全执行，SAM 调用仍须传齐声明的实参；不能用入口参数或缺省值补任意缺项。"
 entry: src/Quote.java#Quote.run
 reject:

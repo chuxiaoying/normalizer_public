@@ -1,6 +1,4 @@
-runner: source
 intent: "嵌套条件内的 break 应保留此前完成的局部写入，并仅在退出路径跳过余下更新。"
-entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

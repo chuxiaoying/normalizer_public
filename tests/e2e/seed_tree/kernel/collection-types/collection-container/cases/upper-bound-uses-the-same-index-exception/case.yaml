@@ -1,6 +1,4 @@
-runner: source
 intent: "下标等于数组长度与负下标同属越界，但只在当前读取域触发，不能影响另一个正常路径。"
-entry: src/CanonicalArray.java#CanonicalArray.guarded
 expected:
   schema: normalizer.pers/1
   entry:

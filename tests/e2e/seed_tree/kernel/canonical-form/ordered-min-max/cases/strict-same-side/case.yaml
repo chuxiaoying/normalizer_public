@@ -1,6 +1,4 @@
-runner: source
 intent: "同一侧的严格最小值条件只在两值不等时决定绑定；结合等值时同值的证明，对齐非严格写法的规范结果。"
-entry: src/CanonicalQuota.java#CanonicalQuota.smaller
 expected:
   schema: normalizer.pers/1
   entry:

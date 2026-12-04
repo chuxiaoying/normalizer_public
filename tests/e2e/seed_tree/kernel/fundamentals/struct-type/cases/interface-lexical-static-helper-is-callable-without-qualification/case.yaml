@@ -1,6 +1,4 @@
-runner: source
 intent: "接口默认体可在词法作用域内不加限定地调用静态辅助方法；同一表达式中的抽象成员仍需从 this 的具体实现求值。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

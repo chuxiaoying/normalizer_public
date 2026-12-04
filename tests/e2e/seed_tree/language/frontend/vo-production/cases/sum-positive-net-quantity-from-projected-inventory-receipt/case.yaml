@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "从成功库存回执先形成净量投影，再汇总正净量，可融合成同一关系上的条件求和；空集合归零，端口拒绝不写入。"
-entry: src/Inventory.ts#onLoad
 expected:
   schema: normalizer.pers/1
   types:

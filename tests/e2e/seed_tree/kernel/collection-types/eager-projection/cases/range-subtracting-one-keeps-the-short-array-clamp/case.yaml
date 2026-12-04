@@ -1,6 +1,4 @@
-runner: source
 intent: "将范围上界缩短一位时，区间计数下限仍为零，不能在空输入上直接返回长度减一。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   types:

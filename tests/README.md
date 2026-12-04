@@ -26,9 +26,9 @@ implementation/tools/normalizer test business-examples --case tests/e2e/seed_tre
 
 | 字段 | 内容 |
 |---|---|
-| `runner` | 用 `source` 运行 Java、用 `module` 运行独立 TypeScript，或写已登记的前端场景名。 |
+| `runner` | 普通 Java 和独立 TypeScript 按入口文件扩展名推导。前端场景和故意传入不匹配定位符的拒绝用例显式声明。 |
 | `intent` | 说明这条正式用例验证的行为。 |
-| `entry` | 分析工程相对路径和精确调用定位。以 [CLI 的入口格式](../usage/cli.md)为准。 |
+| 入口 | 成功用例写在 `expected.entry.function`，拒绝用例写在 `entry`。工程只有一个约定入口文件时，可省略对应字段，默认定位到 `src/Main.java#Main.run` 或 `src/main.ts#run`。前端场景仍需给出定位。 |
 | `expected` 或 `reject` | 二选一：独立推导的完整 PERS，或 `reject.fragments` 精确核对诊断。拒绝首项必须是期望的主诊断码，后续项匹配该诊断的内容；`reject.kind` 核对诊断类别；`reject.location` 独立核对诊断中的源码位置，不依赖是否登记类别。 |
 | `capacityDetail` | 资源边界用例仍须登记并校验完整 `expected`。分析完成时逐字段比较 PERS。只有实际以 `ANALYSIS_INCOMPLETE` 和 `panic_kind=CAPACITY` 退出、输出为空、且原因与此字段指定的资源一致时，才接受未完成。候选节点限额用已有的 `candidateBudget` 明示。 |
 | `projectRoot: entry-file` | 用于 Java 或独立 TypeScript 准入拒绝变体，把现有入口源码文件而非工程目录交给正式 CLI。仍须声明 `reject` 和合法入口定位。 |

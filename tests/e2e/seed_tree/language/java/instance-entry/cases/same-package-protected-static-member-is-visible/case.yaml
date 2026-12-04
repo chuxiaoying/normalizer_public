@@ -1,6 +1,4 @@
-runner: source
 intent: "同包调用可访问 protected 静态方法；链接成功后应展开其源码计算。"
-entry: src/demo/Entry.java#demo.Entry.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/demo/Entry.java#demo.Entry.run, returns: number}

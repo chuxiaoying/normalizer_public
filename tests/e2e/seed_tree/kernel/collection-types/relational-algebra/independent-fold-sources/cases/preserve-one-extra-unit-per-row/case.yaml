@@ -1,6 +1,4 @@
-runner: source
 intent: "逐行映射中的不等偏移应合并为每行的净增量，该增量须留在求和内部，使空集合的结果仍为零。"
-entry: src/RowArithmetic.java#RowArithmetic.sum
 expected:
   schema: normalizer.pers/1
   entry:

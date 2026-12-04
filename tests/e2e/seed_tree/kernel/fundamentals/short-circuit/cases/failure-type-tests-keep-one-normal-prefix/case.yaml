@@ -1,6 +1,4 @@
-runner: source
 intent: "以对象类型标记捕获失败时，后续调用只沿此前连续失败的路径发生；任一前置调用正常完成即可确定结果为假，无需读取尚未产生的回执。"
-entry: src/Nest.java#Nest.INSTANCE.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Nest.java#Nest.INSTANCE.run, returns: bool}

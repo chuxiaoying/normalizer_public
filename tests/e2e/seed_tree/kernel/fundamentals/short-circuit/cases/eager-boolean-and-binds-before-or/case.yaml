@@ -1,6 +1,4 @@
-runner: source
 intent: "布尔立即求值操作的优先级应先结合与项，再与独立左项作或。"
-entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}

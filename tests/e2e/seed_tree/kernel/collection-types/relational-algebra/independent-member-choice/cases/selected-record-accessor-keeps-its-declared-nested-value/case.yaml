@@ -1,6 +1,4 @@
-runner: source
 intent: "从报价候选任选一条后，通过原生 record 访问器读取同一成员的已声明嵌套数值；只观察内容，不把对象字段猜成标量或追加一次选择。"
-entry: src/Offers.java#Offers.sample
 expected:
   schema: normalizer.pers/1
   types:

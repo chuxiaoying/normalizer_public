@@ -1,6 +1,4 @@
-runner: source
 intent: "接口私有方法在声明接口内部静态绑定，不被实现类同名方法覆盖；其内部对抽象成员的调用仍按实际对象分派。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

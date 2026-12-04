@@ -1,6 +1,4 @@
-runner: source
 intent: "复合合取和其经德摩根得到的补条件在同一已取得域内穷尽；可以提取共享因子且留着独立覆盖项。"
-entry: src/CanonicalChecks.java#CanonicalChecks.remainder
 expected:
   schema: normalizer.pers/1
   entry:

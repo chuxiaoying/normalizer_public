@@ -1,4 +1,3 @@
-runner: source
 intent: "前测循环只有可选步进时，必须考虑步进未发生而守卫持续为真的路径；不能用另一条路径的固定步长证明全域有界。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:

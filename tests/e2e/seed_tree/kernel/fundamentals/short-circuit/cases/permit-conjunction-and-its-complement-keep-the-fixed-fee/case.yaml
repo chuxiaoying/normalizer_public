@@ -1,6 +1,4 @@
-runner: source
 intent: "就绪与获准的合取及其否定穷尽输入，费用可化为固定值；许可查询仍先执行，计时模式下随后取得时钟样本。"
-entry: src/Nest.java#Nest.INSTANCE.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Nest.java#Nest.INSTANCE.run, returns: number}

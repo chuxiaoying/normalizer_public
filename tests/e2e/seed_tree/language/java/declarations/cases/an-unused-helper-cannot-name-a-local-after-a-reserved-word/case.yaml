@@ -1,4 +1,3 @@
-runner: source
 intent: "局部变量的名称不能是保留字，未被调用的方法也须通过局部声明的词法检查。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

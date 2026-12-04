@@ -1,6 +1,4 @@
-runner: source
 intent: "前导美元字符的源码状态名须保留原声明绑定；它作为真实快照与独立实参相加，不能只因其名称前缀推成合成回执。"
-entry: src/DollarAnchor.java#DollarAnchor.INSTANCE.run
 expected:
   schema: normalizer.pers/1
   entry:

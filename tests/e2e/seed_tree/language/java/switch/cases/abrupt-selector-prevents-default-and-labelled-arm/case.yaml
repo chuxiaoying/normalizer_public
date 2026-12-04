@@ -1,6 +1,4 @@
-runner: source
 intent: "选择值求值即抛出时，标签与默认分支均不可进入，结果只保留原异常及其载荷。"
-entry: src/Stage.java#Stage.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Stage.java#Stage.read, returns: number}

@@ -1,6 +1,4 @@
-runner: source
 intent: "负分数上界夹在相邻整数之间时，向下取整保留最后一个可行值。"
-entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

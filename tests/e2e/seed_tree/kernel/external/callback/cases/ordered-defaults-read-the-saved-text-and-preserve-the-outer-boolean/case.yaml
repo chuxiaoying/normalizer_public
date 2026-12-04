@@ -1,6 +1,4 @@
-runner: module
 intent: "入口文本与数值在登记时按值传入。无参派发依次求出两个默认形参，通知取得先前绑定的文本及独立的入口布尔量。"
-entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
   entry: {function: src/handler.ts#handle, returns: void}

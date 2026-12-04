@@ -1,6 +1,4 @@
-runner: source
 intent: "记录数组逐行聚合时，投影须读取当前行字段并叠加条件费用；空输入的求和结果为零。"
-entry: src/Parcels.java#Parcels.adjusted
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Parcels.java#Parcels.adjusted, returns: number}

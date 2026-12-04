@@ -1,4 +1,3 @@
-runner: source
 intent: "空序列后备必须在任选求值前就已绑定；用当前尚未取得的选择结果作为自身后备会形成未定义引用。"
 entry: src/ChoiceDemo.java#ChoiceDemo.run
 reject:

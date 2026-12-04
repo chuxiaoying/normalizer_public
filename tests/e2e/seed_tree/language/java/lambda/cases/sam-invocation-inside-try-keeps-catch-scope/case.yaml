@@ -1,6 +1,4 @@
-runner: source
 intent: "闭合 Lambda 的异常在实际调用上下文传播；调用被 try 包围时，函数体除零必须由调用处的匹配 catch 接住。"
-entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

@@ -1,6 +1,4 @@
-runner: source
 intent: "规模较大的条件若触及软证明界限，可以不走该证明手段；仍要保留独立可证的审批总结果，不把放弃证明解释成否定。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 profile: math-proof-input-size
 expected:
   schema: normalizer.pers/1

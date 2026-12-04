@@ -1,6 +1,4 @@
-runner: module
 intent: "增加数量的事件先根据既有状态递增数量，再标记就绪；该处理器只贡献这两笔有序写入。"
-entry: src/OrderPage.ts#addOne
 expected:
   schema: normalizer.pers/1
   entry: {function: src/OrderPage.ts#addOne, returns: void}

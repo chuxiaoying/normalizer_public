@@ -1,6 +1,4 @@
-runner: module
 intent: "跨模块调用按源码顺序独立取得每个实参，并按形参位置使用读数，使第二次与第一次采样之差可辨。"
-entry: src/main.ts#run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: number}

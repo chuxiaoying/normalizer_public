@@ -1,6 +1,4 @@
-runner: source
 intent: "物理表投影的求和在任选前形成闭合整数值；空候选用该真实总额，不能译成虚构的入参。"
-entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}

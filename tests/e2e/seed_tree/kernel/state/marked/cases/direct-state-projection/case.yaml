@@ -1,6 +1,4 @@
-runner: source
 intent: "即使同时存在字段的局部别名，显式 this 的读取仍沿同一个入口状态根投影；不要重复发布一个等同来源。"
-entry: src/Alias.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1
   entry:

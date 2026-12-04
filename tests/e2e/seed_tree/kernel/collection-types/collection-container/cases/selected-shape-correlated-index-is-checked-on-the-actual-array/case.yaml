@@ -1,6 +1,4 @@
-runner: source
 intent: "两个相关选择使用同一守卫，因此每个下标只能配对该路径的数组；不能交叉计算为虚假越界。"
-entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

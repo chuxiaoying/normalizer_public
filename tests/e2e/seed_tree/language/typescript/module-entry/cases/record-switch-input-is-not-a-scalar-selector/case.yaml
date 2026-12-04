@@ -1,6 +1,4 @@
-runner: module
 intent: "同一非空记录引用与自身严格相等，匹配分支覆盖整个入口域。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

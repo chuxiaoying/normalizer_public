@@ -1,6 +1,4 @@
-runner: source
 intent: "只有实际构造的扩展费率实现参与源码分派；未被取到的除法或固定偏移实现不会引入路径和计算。"
-entry: src/Billing.java#Billing.chargeClosed
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,3 @@
-runner: source
 intent: "void 方法中的返回语句不能携带值，即使所在分支恒不可达也须报告类型错误。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

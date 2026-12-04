@@ -1,6 +1,4 @@
-runner: source
 intent: "直接对已取得整数向量逐元素相加可归为精确求和；无偏移时保留原元素值，空向量结果为零。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry:

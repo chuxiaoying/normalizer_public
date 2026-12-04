@@ -1,6 +1,4 @@
-runner: source
 intent: "循环头给已有局部计数器赋值发生在前测之前；即使零轮，循环后的读取也应看到此次赋值，而非旧值。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry:

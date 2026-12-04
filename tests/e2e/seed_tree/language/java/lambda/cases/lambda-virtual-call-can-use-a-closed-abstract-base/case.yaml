@@ -1,6 +1,4 @@
-runner: source
 intent: "捕获为闭合抽象基类类型时，实际调用仍按已分配对象的具体重写方法分派；抽象声明不是调用实现本身。"
-entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

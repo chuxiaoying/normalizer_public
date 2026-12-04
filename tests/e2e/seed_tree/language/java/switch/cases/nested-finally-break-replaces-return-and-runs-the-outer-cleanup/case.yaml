@@ -1,6 +1,4 @@
-runner: source
 intent: "内层 finally 的 break 替代待定 return，但在离开 switch 前仍须执行外层 finally 的清理写入。"
-entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
   entry:

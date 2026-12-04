@@ -1,6 +1,4 @@
-runner: source
 intent: "构造器中对另一对象的写入只有在调用构造器时才发生。恒等入口保留原输入且无写入。"
-entry: "src/TicketCode.java#TicketCode.readValid"
 expected:
   schema: normalizer.pers/1
   entry:

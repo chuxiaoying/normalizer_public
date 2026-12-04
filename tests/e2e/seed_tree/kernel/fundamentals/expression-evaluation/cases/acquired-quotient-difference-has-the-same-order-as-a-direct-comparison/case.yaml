@@ -1,6 +1,4 @@
-runner: source
 intent: "已求得的整数商可作为精确整数比较；将差值小于零改写为直接比较时，不展开商也不反转两边大小。"
-entry: src/Ratio.java#Ratio.unchecked
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: bool}

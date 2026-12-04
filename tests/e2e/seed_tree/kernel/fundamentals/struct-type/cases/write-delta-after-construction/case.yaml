@@ -1,6 +1,4 @@
-runner: source
 intent: "返回对象应观察构造完成后的最新局部字段；后续给差值字段的实际写入覆盖构造占位零，同时保留同一选择公式。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   types:

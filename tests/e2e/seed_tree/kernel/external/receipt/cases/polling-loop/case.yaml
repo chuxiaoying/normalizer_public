@@ -1,4 +1,3 @@
-runner: source
 intent: "只要外部端口仍报告未就绪，下一次检查与轮询就可能继续；源码没有给外部观测次数或完成提供界限。"
 entry: src/Service.java#Service.INSTANCE.run
 reject:

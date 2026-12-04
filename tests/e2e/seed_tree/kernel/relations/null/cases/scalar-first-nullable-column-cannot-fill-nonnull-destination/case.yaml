@@ -1,4 +1,3 @@
-runner: source
 intent: "缺省只覆盖无行，不会给已选中的空备注补值；因此可空首项不可直接绑定到非空文本目标。"
 entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
 reject:

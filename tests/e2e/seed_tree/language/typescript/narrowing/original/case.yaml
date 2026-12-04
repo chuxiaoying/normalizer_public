@@ -1,6 +1,4 @@
-runner: module
 intent: "原生类型检查只在成功路径将未知输入收窄为文本并返回原值，非文本路径保留 TypeError 及其消息。"
-entry: src/value.ts#read
 expected:
   schema: normalizer.pers/1
   entry: { function: src/value.ts#read, returns: text }

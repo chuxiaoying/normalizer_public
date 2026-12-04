@@ -1,4 +1,3 @@
-runner: source
 intent: "即使方法未被入口调用，具名包中找不到目标声明的静态调用也应报告调用方及未绑定的目标方法。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

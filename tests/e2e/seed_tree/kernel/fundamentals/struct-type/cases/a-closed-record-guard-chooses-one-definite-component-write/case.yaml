@@ -1,6 +1,4 @@
-runner: source
 intent: "显式记录构造器可用闭合的本地守卫使互斥两路各初始化分量一次；返回访问器必须读取实际路径写入的值。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

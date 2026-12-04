@@ -1,6 +1,4 @@
-runner: source
 intent: "对象子成员经两个本地帮助方法传递时仍保留原所有者路径；脱离方法作用域后不泄露形式参数或局部名。"
-entry: src/Nested.java#Nested.read
 expected:
   schema: normalizer.pers/1
   types:

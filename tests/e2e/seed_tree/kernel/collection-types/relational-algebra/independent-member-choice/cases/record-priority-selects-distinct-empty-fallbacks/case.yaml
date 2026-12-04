@@ -1,6 +1,4 @@
-runner: source
 intent: "优先字段在同一候选序列上选择不同空后备；集合相同不足以证明完整选择相同。"
-entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}

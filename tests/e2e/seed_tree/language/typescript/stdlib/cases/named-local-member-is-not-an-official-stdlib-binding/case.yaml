@@ -1,4 +1,3 @@
-runner: module
 intent: "官方 N 已真实绑定，不会把另一个有名接收者的无源码方法也纳入该合同；已执行的未知调用要报不支持，并拒绝交付部分结果。"
 entry: "src/labels.ts#normalized"
 reject: {"fragments": ["[NORM-OUT-OF-SOURCE]", "toString"]}

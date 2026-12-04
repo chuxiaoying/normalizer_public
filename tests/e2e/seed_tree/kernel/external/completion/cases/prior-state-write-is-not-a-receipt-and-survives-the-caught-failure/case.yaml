@@ -1,6 +1,4 @@
-runner: source
 intent: "调用前已完成的状态递增在捕获外部异常后仍然有效。成功时返回调用结果，捕获失败时返回更新后的状态值。"
-entry: src/Pass.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Pass.java#Beans.ENTRY.read, returns: number}

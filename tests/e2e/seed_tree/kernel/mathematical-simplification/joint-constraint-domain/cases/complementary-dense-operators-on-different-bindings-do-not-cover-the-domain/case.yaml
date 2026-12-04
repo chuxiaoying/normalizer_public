@@ -1,6 +1,4 @@
-runner: source
 intent: "运算符虽形式互补，比较对象却来自不同参数，不能合并成恒真；两个数值绑定保留各自的半区间。"
-entry: src/Bound.java#Bound.safe
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Bound.java#Bound.safe, returns: bool}

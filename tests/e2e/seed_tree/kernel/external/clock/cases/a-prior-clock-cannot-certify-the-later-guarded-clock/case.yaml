@@ -1,6 +1,4 @@
-runner: source
 intent: "两次时钟读取具有独立的发生条件。即使第二个样本在结果中自减抵消，仍须保留首次无条件采样与拒绝检查之后的条件采样。"
-entry: src/ClockRead.java#ClockRead.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/ClockRead.java#ClockRead.run, returns: number}

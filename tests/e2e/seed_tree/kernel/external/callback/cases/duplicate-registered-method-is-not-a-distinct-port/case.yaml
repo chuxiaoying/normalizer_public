@@ -1,6 +1,4 @@
-runner: module
 intent: "同一端口的两条等价签名对应同一个调用合同。一次登记产生一次动作，通知仍取决于派发条件。"
-entry: "src/handler.ts#handle"
 expected:
   schema: normalizer.pers/1
   entry:

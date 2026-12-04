@@ -1,6 +1,4 @@
-runner: source
 intent: "Java 的 Unicode 转义先于行注释识别，转义产生的换行应结束注释，使随后的赋值参与结果计算。"
-entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1
   entry:

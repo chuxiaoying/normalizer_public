@@ -1,6 +1,4 @@
-runner: source
 intent: "两次独立分配的对象即使字段值相同仍具不同身份；不能以结构相等替代 Java 引用等号。"
-entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1
   types:

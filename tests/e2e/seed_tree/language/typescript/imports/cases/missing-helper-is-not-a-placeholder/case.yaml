@@ -1,6 +1,4 @@
-runner: module
 intent: "相对导入的辅助源码缺失时应在导入位置报错，无法凭导入名推定函数行为。"
-entry: src/main.ts#run
 reject:
   fragments:
   - "[NORM-TS-MODULE]"

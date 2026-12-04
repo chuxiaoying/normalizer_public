@@ -1,6 +1,4 @@
-runner: source
 intent: "明确取得的有限精确小数按文本显示合同组成标题；各路径的实际小数、前缀、单位顺序都保留。"
-entry: src/CanonicalLabel.java#CanonicalLabel.label
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}

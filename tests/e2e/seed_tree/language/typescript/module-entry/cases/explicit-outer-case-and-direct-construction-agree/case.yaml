@@ -1,6 +1,4 @@
-runner: module
 intent: "等长向量两支仅有一项不同时，外层选择可归一为该槽的条件值，公共槽保持固定。"
-entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1
   entry:

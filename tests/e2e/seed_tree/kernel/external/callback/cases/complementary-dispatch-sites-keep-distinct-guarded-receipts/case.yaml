@@ -1,6 +1,4 @@
-runner: module
 intent: "两个互补派发点虽覆盖全部输入，仍须为每个调用点分别记录通知回执及其条件。"
-entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
   entry:

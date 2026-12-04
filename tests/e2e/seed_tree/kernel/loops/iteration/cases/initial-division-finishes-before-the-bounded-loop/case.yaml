@@ -1,6 +1,4 @@
-runner: source
 intent: "先完成循环前初始化；非零分母路径累加一次并保留精确整数商，零分母路径在任何循环检查前抛出。"
-entry: src/BreakContinue.java#BreakContinue.sum
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BreakContinue.java#BreakContinue.sum, returns: number}

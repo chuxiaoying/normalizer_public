@@ -1,6 +1,4 @@
-runner: source
 intent: "按条件选定不可变请求后，端口快照中的货号与数量必须来自同一候选记录，入口返回的数量也须服从同一选择。"
-entry: src/Dispatch.java#Beans.ENTRY.send
 expected:
   schema: normalizer.pers/1
   entry:

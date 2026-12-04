@@ -1,4 +1,3 @@
-runner: source
 intent: "接口自己有一个额外抽象方法，不会给两个同名默认实现选择顺序；完整签名表仍须在选择调用之前验证。"
 entry: "src/Billing.java#Billing.chargeClosed"
 reject: {"fragments": ["[NORM-CLASS-SHAPE]"]}

@@ -1,6 +1,4 @@
-runner: source
 intent: "finally 的条件两侧都显式 return 时，各自接管对应输入域，原有待定返回或异常都不能继续。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry:

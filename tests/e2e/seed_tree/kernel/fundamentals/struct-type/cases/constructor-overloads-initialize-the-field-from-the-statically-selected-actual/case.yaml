@@ -1,6 +1,4 @@
-runner: source
 intent: "同名构造器按实参的布尔或整数签名静态选择；各分支应保留实际选中构造体对字段的独立初始化。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

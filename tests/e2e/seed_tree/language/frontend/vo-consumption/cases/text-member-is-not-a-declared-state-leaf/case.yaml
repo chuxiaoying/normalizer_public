@@ -1,6 +1,5 @@
 runner: frontend-vo-consumption
 intent: "直接从嵌套状态路径取得的文本按 JavaScript 的 UTF-16 码元观察长度。空文本记零，指定补充平面字符占两个码元，其他非空文本记一。"
-entry: "src/ArrearsPage.ts#amount"
 expected:
   schema: normalizer.pers/1
   entry:

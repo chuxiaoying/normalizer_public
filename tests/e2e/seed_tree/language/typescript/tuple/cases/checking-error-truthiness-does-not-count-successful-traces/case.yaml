@@ -1,6 +1,4 @@
-runner: module
 intent: "按错误文本的真值选择时，有错误的回执没有追踪码，有追踪码的回执错误槽为空，因此所有路径的计数均为零。"
-entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1
   entry:

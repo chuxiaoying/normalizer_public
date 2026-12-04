@@ -1,4 +1,3 @@
-runner: source
 intent: "按权重汇总的载荷可能含小数，不能用作整数 switch 的分组选择值，应报告项目构建错误。"
 entry: src/RowArithmetic.java#RowArithmetic.sum
 reject:

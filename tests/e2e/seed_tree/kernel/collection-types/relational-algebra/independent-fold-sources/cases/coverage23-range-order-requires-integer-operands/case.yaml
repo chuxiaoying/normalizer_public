@@ -1,4 +1,3 @@
-runner: source
 intent: "整数范围的顺序谓词不能以两个文本的隐式字典序替代；有序比较必须属于该整数关系的定义。"
 entry: src/RangeFold.java#RangeFold.total
 reject:

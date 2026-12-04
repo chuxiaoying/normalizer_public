@@ -1,6 +1,4 @@
-runner: source
 intent: "按顺序选择首个达标元素时，表头条件始终读取输入数组首项，阈值条件读取当前元素；空数组或无匹配均选后备值。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Batch.java#Batch.firstId, returns: number}

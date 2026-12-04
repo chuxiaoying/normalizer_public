@@ -1,6 +1,4 @@
-runner: source
 intent: "十分之一连续平方二十次仍是正数。完整发布需在小数点后第 1048576 位保留一；展开位数预算耗尽时须明确报告，不能舍入成零。"
-entry: src/DecimalRound.java#DecimalRound.run
 capacityDetail: exact decimal expansion exceeded the digit budget
 expected:
   schema: normalizer.pers/1

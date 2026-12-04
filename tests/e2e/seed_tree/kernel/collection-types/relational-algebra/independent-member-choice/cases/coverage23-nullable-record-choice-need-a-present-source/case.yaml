@@ -1,4 +1,3 @@
-runner: source
 intent: "非空记录数组是业务选择的前提；未判空时不能把接收者缺失视为空数组再返回空集后备记录。"
 entry: src/ChoiceDemo.java#ChoiceDemo.run
 reject:

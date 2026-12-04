@@ -1,6 +1,4 @@
-runner: source
 intent: "对守卫取补并互换两臂保持完整二分结果，等价写法应得到同一 CASE 定形。"
-entry: src/CaseReuse.java#CaseReuse.cap
 expected:
   schema: normalizer.pers/1
   entry:

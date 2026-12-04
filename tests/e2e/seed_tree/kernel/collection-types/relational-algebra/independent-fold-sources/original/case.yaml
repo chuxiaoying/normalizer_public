@@ -1,6 +1,4 @@
-runner: source
 intent: "两个独立序列使用同一种精确逐项加法时，投影定形相同但来源不同；最终差值保留各来源和减法角色。"
-entry: src/CanonicalFolds.java#CanonicalFolds.difference
 expected:
   schema: normalizer.pers/1
   entry:

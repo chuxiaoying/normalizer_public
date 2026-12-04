@@ -1,6 +1,4 @@
-runner: source
 intent: "先前取得的标量与后续查询的记录分别建模；成功时读取后者的字段，查询失败也须关联到后者的完成状态。"
-entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1
   types:

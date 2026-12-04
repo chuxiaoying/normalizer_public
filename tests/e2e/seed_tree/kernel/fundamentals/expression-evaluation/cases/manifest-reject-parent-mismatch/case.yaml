@@ -1,4 +1,3 @@
-runner: source
 intent: "父清单路径可读仍须核验坐标，artifactId 与声明不一致时拒绝继承。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:

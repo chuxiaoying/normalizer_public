@@ -1,6 +1,4 @@
-runner: source
 intent: "运行期数组的求和只观察各位置的最终值。两个通过别名写入同一下标的值是覆盖关系，其余位置保持零。"
-entry: src/Capacity.java#Capacity.checkedLength
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Capacity.java#Capacity.checkedLength, returns: number}

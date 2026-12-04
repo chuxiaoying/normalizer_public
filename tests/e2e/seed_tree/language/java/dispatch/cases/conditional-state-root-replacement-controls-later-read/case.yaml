@@ -1,6 +1,4 @@
-runner: source
 intent: 条件写入状态根后，读取沿当前路径使用输入引用或入口时已有的引用。
-entry: src/Demo.java#Demo.INSTANCE.run
 expected:
   schema: normalizer.pers/1
   entry:

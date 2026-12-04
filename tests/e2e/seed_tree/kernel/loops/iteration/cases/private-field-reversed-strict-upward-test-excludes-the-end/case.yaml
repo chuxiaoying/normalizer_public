@@ -1,6 +1,4 @@
-runner: source
 intent: "同一对象通过别名递增时，反写的严格条件 3 > position 仍是半开上界；执行索引 0、1、2 而不是第四轮。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry:

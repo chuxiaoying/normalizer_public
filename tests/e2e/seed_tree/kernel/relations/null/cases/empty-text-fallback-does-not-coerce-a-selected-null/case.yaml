@@ -1,6 +1,4 @@
-runner: source
 intent: "空字符串是非空缺省，只用于没有首行；一旦选中首行，备注仍可覆盖为 null，空值判断须保留该区别。"
-entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
 expected:
   schema: normalizer.pers/1
   entry:

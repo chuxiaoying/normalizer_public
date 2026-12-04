@@ -1,6 +1,4 @@
-runner: source
 intent: "入口下标决定有序查询结果中的实际位置；负下标或达到行数时抛出宿主越界异常，合法位置才读取字段。"
-entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }

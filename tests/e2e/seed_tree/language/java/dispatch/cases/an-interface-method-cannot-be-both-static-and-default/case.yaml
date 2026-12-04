@@ -1,4 +1,3 @@
-runner: source
 intent: "静态接口方法和 default 实例方法是不同绑定形式；不能混用修饰来生成可调用的接口声明。"
 entry: src/Billing.java#Billing.charge
 reject:

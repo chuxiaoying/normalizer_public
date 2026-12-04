@@ -1,4 +1,3 @@
-runner: source
 intent: "具名包不能借用未命名包中同名类的静态方法，未绑定诊断应保留具名包入口及其待解析调用。"
 entry: src/app/TicketCode.java#app.TicketCode.readValid
 reject:

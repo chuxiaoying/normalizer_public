@@ -1,6 +1,4 @@
-runner: module
 intent: "不同元素各自读取时钟须记录为两次独立取得，返回值按求值顺序引用各自读数。"
-entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}

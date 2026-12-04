@@ -1,6 +1,4 @@
-runner: module
 intent: "回执记录即使存在，缺失的可选布尔字段也不能满足成功条件，尾部追踪码不计入结果。"
-entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1
   entry:

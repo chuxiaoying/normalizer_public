@@ -1,4 +1,3 @@
-runner: source
 intent: "不合法的 Nullable 原生整型形参标注须据源码拒绝；辅助方法未调用不使分析副本静态合同自动合法。"
 entry: src/Account.java#Beans.ENTRY.reset
 reject:

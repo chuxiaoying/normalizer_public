@@ -1,6 +1,4 @@
-runner: source
 intent: "超过 int 正上界但仍在 long 范围内的十进制数带 long 后缀时可作为精确正值交付。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
   entry:

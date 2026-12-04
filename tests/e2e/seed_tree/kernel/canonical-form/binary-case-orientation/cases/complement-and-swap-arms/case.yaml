@@ -1,6 +1,4 @@
-runner: source
 intent: "完整整数二分允许守卫取补并同时交换两臂；保持同一结果域和阈值后，用全树比较选出统一方向。"
-entry: src/CanonicalCount.java#CanonicalCount.clamp
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,3 @@
-runner: source
 intent: "只用于异常分派的类型继承链同样必须无环，循环父类关系应在建立异常层次时拒绝。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 reject:

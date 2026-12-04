@@ -1,6 +1,4 @@
-runner: source
 intent: "条件 continue 保留本轮跳转前的赋值，跳过剩余循环体并仍进入后测；这里恒假的后测使下一轮不执行。"
-entry: src/PostTest.java#PostTest.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}

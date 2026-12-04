@@ -1,4 +1,3 @@
-runner: source
 intent: "成员选择点号后必须有成员名，未调用方法中的残缺选择也应触发源码解析诊断。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

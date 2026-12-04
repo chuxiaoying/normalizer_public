@@ -1,6 +1,4 @@
-runner: module
 intent: "本地函数声明的 void 接收者不占实体实参位置。调用结果进入一次状态写入。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

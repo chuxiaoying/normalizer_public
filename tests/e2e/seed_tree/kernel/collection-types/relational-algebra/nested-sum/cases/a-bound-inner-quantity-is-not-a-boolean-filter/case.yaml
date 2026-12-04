@@ -1,4 +1,3 @@
-runner: source
 intent: "内层绑定的净值保留整数类型。将它直接用作筛选条件时必须拒绝，只有布尔谓词能决定哪些元素参与求和。"
 entry: src/NestedValues.java#NestedValues.total
 reject:

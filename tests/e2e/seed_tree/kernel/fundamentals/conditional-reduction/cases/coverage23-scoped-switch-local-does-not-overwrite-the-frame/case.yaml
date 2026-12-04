@@ -1,6 +1,4 @@
-runner: source
 intent: "switch 内部临时变量离开语句块时不逃逸，但赋给外层变量的值仍只作用在选中分支，break 不结束入口。"
-entry: "src/Decision.java#Decision.choose"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}

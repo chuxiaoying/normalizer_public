@@ -1,6 +1,4 @@
-runner: source
 intent: "捕获子句只能接住匹配的源码异常；观察者空引用所抛的空指针不会被无关越界类型吞掉，先前的状态写入仍有效。"
-entry: src/Account.java#Beans.ENTRY.reset
 expected:
   schema: normalizer.pers/1
   types:

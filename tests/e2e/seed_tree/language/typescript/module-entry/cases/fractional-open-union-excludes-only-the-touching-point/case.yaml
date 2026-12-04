@@ -1,6 +1,4 @@
-runner: module
 intent: "从两侧严格排除同一个小数端点时，两个半轴的并集恰好缺少该点，可化为单个不等判断。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: bool}

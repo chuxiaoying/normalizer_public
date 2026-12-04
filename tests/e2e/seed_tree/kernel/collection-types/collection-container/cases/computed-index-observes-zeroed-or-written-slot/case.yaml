@@ -1,6 +1,4 @@
-runner: source
 intent: "新数组未显式写入的槽仍为默认零；动态选择下标时要与另一已写槽区分。"
-entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

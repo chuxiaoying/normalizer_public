@@ -1,4 +1,3 @@
-runner: source
 intent: "正的十进制 long 超出最大值时须拒绝，最小负值写法的特例不能扩展到独立正字面量。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:

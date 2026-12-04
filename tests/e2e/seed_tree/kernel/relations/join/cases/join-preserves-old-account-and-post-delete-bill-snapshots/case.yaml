@@ -1,6 +1,4 @@
-runner: source
 intent: "连接可组合先取得的账户快照和删除正常完成后取得的账单快照；须保留各来源的取得时点、删除的回执门槛与原连接键，不能一并改读初始表。"
-entry: src/JoinService.java#JoinService.openBillCount
 expected:
   schema: normalizer.pers/1
   entry:

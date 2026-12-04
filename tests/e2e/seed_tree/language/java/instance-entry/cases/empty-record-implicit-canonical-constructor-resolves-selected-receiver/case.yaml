@@ -1,6 +1,4 @@
-runner: source
 intent: "无组件记录的隐式规范构造器足以建立无参实例入口；缺少显式构造器不妨碍展开其方法。"
-entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 expected:
   schema: normalizer.pers/1
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}

@@ -1,4 +1,3 @@
-runner: source
 intent: "extends 必须明确给出名义父类；缺失父类名称不能被解释为已确认的普通类默认继承。"
 entry: src/Billing.java#Billing.charge
 reject:

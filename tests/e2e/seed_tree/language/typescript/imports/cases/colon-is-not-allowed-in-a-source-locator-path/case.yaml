@@ -1,4 +1,3 @@
-runner: module
 intent: "入口源码路径的组成部分不允许冒号，即使该字符位于普通文件名中也应拒绝。"
 entry: 'src/ma:in.ts#run'
 reject:

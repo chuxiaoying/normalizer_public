@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "取得嵌套记录后，状态写入沿声明的完整字段链取原回执中的值；不能把内层字段压成顶层字段或另造读取。"
-entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

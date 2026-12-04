@@ -1,4 +1,3 @@
-runner: source
 intent: "零包依赖约束沿本地父清单继承，子工程自身未声明依赖也须报告父清单引入的包。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:

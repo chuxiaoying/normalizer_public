@@ -1,4 +1,3 @@
-runner: source
 intent: "把未知布尔值包装成三元式仍允许持续为真；循环体没有能改变该条件的进度或有界出口时必须拒绝。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:

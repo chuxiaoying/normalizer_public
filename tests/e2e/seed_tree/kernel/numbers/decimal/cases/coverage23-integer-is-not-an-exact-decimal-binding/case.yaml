@@ -1,4 +1,3 @@
-runner: source
 intent: "显式小数舍入要求已经绑定的精确小数；不能从一个整数局部变量自动改写小数值域。"
 entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 reject:

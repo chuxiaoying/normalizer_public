@@ -1,6 +1,4 @@
-runner: source
 intent: "CF-04 入口布尔量决定两个不同返回值时，完整二分 CASE 须保留守卫及两条可达路径。"
-entry: src/Unknown.java#Unknown.choose
 expected:
   schema: normalizer.pers/1
   entry:

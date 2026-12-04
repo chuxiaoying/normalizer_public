@@ -1,4 +1,3 @@
-runner: source
 intent: "static 修饰适用于受允许的嵌套类型，而不是顶层类；源码形状须在符号执行入口之前验证。"
 entry: src/Billing.java#Billing.charge
 reject:

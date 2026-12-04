@@ -1,6 +1,4 @@
-runner: module
 intent: "将候选文本与固定标签比较时，只要一臂来自调用方，就须保留依赖该输入的相等判断。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: bool}

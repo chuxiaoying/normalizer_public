@@ -1,6 +1,4 @@
-runner: source
 intent: "先处理空引用后，非空对象的高段、低段和中间段仍须分别映射到各自结果。"
-entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}

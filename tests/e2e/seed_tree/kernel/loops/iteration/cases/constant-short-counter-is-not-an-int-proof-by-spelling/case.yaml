@@ -1,4 +1,2 @@
-runner: source
 intent: "明确声明的 short 局部不等同 int；本例的 1 到 3 均处于 short 范围，能执行的合法循环应得到实际三轮累加。"
-entry: "src/SmallLoop.java#SmallLoop.total"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "6"}

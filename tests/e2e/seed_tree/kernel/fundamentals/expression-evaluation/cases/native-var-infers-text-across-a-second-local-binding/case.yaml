@@ -1,6 +1,4 @@
-runner: source
 intent: "文本类型可沿连续局部绑定传播，后续加号按文本拼接定形。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: text}

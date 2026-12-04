@@ -1,6 +1,4 @@
-runner: module
 intent: "已实例化的泛型函数作为语句调用且没有效果，状态写入仍只在后续赋值处发生。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

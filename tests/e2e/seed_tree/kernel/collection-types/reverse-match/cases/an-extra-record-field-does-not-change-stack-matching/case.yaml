@@ -1,6 +1,4 @@
-runner: source
 intent: "栈式匹配只读取声明选定的 id 分量；就算记录还有 rank 字段，也不能把整记录或无关字段拉入配对。"
-entry: src/TaskBatch.java#TaskBatch.complete
 expected:
   schema: normalizer.pers/1
   types:

@@ -1,6 +1,4 @@
-runner: source
 intent: "以正式 errors 子命令验证诊断目录各主要类别具备唯一的完整说明，不改变静态业务入口的完整 PERS。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 profile: cli-errors-catalog
 expected:
   schema: normalizer.pers/1

@@ -1,6 +1,4 @@
-runner: source
 intent: "先保存 observer.units 再写 quota.units。observer 为空时读取就抛出，不能留下后面的状态写；非空时写入发生，非别名仍返回先前读取的值。"
-entry: src/Account.java#Beans.ENTRY.reset
 expected:
   schema: normalizer.pers/1
   types:

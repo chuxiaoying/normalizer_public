@@ -1,4 +1,3 @@
-runner: source
 intent: "同一 switch 块不能混用箭头规则与冒号组，源码须在执行前拒绝。"
 entry: src/SwitchMode.java#SwitchMode.classify
 reject:

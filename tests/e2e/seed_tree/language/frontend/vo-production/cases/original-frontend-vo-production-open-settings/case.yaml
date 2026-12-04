@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "真实事件入口调用项目内带字面量联合参数的同步辅助函数，按源码先写所选标签再清空筛选；类型约束不引入额外输入或外部动作。"
-entry: src/Panel.ts#openSettings
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Panel.ts#openSettings, returns: void}

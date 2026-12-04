@@ -1,6 +1,4 @@
-runner: source
 intent: "不同局部数组的候选支持应按已经发生的写入比较；更新后支持相等可消去数组选择差异，不合并两次任选。"
-entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}

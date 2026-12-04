@@ -1,6 +1,4 @@
-runner: source
 intent: "已声明为原子的删除以账户和状态两者共同限定实际写入；成功返回该次写入的受影响行数，发生声明的写失败时保留对应异常完成。"
-entry: src/CleanupService.java#CleanupService.removeClosed
 expected:
   schema: normalizer.pers/1
   entry:

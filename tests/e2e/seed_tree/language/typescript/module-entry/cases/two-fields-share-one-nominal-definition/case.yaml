@@ -1,6 +1,4 @@
-runner: module
 intent: 两个具名字段可以依赖同一类型声明；读取左字段仍保留从入口参数出发的完整路径。
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

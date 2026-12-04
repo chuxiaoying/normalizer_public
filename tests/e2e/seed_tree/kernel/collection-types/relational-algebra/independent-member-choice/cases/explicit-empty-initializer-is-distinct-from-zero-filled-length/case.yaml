@@ -1,6 +1,4 @@
-runner: source
 intent: "空数组初始化没有候选成员，接连两次任选都取各自后备；不能把它混同于按非零长度分配的零填充数组。"
-entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,3 @@
-runner: source
 intent: "记录返回合同要求类型及非空边界与显式声明一致；不能把可空子引用的缺省 null 当作一个正常记录值。"
 entry: src/OptionalField.java#OptionalField.hasLabel
 reject:

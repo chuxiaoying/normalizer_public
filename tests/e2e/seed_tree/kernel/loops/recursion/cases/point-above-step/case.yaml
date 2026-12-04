@@ -1,6 +1,4 @@
-runner: source
 intent: "每次减二的整数递归按实际停止域计数。等于二的额外出口与偶数链一致，正奇数到达负一，贡献下一个偶数。"
-entry: src/Rec.java#Rec.count
 expected:
   schema: normalizer.pers/1
   entry:

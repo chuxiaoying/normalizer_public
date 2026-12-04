@@ -1,6 +1,4 @@
-runner: source
 intent: "改变合法的数值默认值只应改变假臂的结果，规范表达式仍须保留入口参数控制的选择。"
-entry: src/Shape.java#Shape.read
 expected:
   schema: normalizer.pers/1
   entry:

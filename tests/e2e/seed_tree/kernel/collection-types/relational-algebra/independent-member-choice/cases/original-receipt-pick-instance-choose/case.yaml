@@ -1,6 +1,4 @@
-runner: source
 intent: "先后两次调用各自有回执，即使只有后一个给空候选提供默认，前一个已发生的操作也仍保留。"
-entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1
   entry:

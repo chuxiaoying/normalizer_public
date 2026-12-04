@@ -1,6 +1,4 @@
-runner: module
 intent: "数值域包含零到一之间的小数；仅该开区间内执行的时钟读取必须保留，区间外返回零。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}

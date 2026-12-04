@@ -1,6 +1,4 @@
-runner: source
 intent: "精确值在明确的更细位数上无需修改时可原样保留；能证明没有舍入变化就无需构造巨大十进制尺度。"
-entry: src/DecimalRound.java#DecimalRound.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DecimalRound.java#DecimalRound.run, returns: number}

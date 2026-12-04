@@ -1,6 +1,4 @@
-runner: source
 intent: "借入数组的首项自增后对调用方可见。非空时按原值加一写回并返回长度，空数组抛出越界异常。"
-entry: src/Demo.java#Demo.run
 expected:
   schema: normalizer.pers/1
   entry:

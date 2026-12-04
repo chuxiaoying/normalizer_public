@@ -1,4 +1,3 @@
-runner: source
 intent: "先投影成记录再选首行不消除列比较可能产生的 SQL UNKNOWN；不能让该槽冒充确定的布尔字段。"
 entry: src/FirstFlag.java#FirstFlag.earliest
 reject:

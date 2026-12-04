@@ -1,6 +1,4 @@
-runner: source
 intent: "带小数点的负值词元应遵守完整 double 拼写；不能先按带符号的整型最小值截断，再误读剩余部分。"
-entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1
   entry:

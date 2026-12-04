@@ -1,6 +1,4 @@
-runner: module
 intent: "本地泛型调用绑定了明确的类型实参和值实参，状态写入采用已求出的返回值。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

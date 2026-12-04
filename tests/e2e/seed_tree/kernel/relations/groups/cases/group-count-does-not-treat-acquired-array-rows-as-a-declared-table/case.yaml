@@ -1,4 +1,3 @@
-runner: source
 intent: "已取得的调用者数组虽有同形字段，也不满足基于物理表声明的分组指令；不得凭字段名造出表来源。"
 entry: src/MatchService.java#MatchService.run
 reject:

@@ -1,4 +1,3 @@
-runner: source
 intent: "父类处理器已覆盖整个子类异常域时，后置子类处理器不可达，应报告顺序错误。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 reject:

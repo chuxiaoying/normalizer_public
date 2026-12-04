@@ -1,4 +1,3 @@
-runner: source
 intent: "空白变量的两臂必须分别建立确定赋值；另一臂只把变量当作右侧读取，即使给其他局部变量赋了值也无济于事。"
 entry: src/Quote.java#Quote.run
 reject:

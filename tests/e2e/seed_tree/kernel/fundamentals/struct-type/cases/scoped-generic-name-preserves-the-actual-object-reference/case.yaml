@@ -1,6 +1,4 @@
-runner: source
 intent: "与平台类型同名的泛型形参不会改变传入的本地对象身份；闭合恒等调用后仍可据同一引用证明等式并读取原字段。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

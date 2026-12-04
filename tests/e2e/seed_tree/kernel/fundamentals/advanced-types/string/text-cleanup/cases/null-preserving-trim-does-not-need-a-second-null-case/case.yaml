@@ -1,6 +1,4 @@
-runner: source
 intent: "显式判空只为原输入保留 null 时，与标准裁剪的空值合同一致，可以消去重复分支。"
-entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 expected:
   schema: normalizer.pers/1
   entry:

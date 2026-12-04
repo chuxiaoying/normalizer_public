@@ -1,6 +1,4 @@
-runner: source
 intent: "两个选择若共用同一次新分配，则同时替换和同时保留都是同一身份；交叉情况不同，可化为两个守卫的等价判断。"
-entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1
   types:

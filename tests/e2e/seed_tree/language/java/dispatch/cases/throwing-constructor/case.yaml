@@ -1,6 +1,4 @@
-runner: source
 intent: "未调用构造器上的 throws 声明不产生异常路径，正常入口仍返回原输入。"
-entry: src/Demo.java#Demo.run
 expected:
   schema: normalizer.pers/1
   entry:

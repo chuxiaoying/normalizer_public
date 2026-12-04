@@ -1,6 +1,4 @@
-runner: source
 intent: "经接口取得有源码的具体访问实现时，可以由实际返回值证明文本存在；实现上的可空标注不赋予当前路径虚构 null。"
-entry: src/Billing.java#Billing.readLabel
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Billing.java#Billing.readLabel, returns: text}

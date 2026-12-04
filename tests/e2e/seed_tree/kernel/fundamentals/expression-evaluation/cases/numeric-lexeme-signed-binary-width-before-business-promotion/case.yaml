@@ -1,6 +1,4 @@
-runner: source
 intent: "无后缀的 32 位二进制字面量按 int 最高位解释符号，再提升到业务数域。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}

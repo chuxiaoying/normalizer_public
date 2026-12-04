@@ -1,6 +1,4 @@
-runner: module
 intent: "文本逻辑或按空串与非空串选择操作数，结果保留所选文本的原值。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}

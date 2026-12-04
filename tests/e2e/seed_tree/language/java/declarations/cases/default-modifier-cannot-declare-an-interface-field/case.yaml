@@ -1,4 +1,3 @@
-runner: source
 intent: "接口中只有相应的方法声明可使用 default，带初值的接口字段也不能使用该修饰符。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

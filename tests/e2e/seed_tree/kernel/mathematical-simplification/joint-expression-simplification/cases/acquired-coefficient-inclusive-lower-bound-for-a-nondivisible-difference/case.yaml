@@ -1,6 +1,4 @@
-runner: source
 intent: "整数差乘正系数后的闭下界不可整除时，须向可行整数一侧收紧边界。"
-entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "具体实现的同签名显式重写可以解除两个无优先默认体的冲突；执行实际选择的实现，不任选任一旧默认。"
-entry: src/Billing.java#Billing.chargeClosed
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "六十四个分片告警中任一触发即进入告警分类，全部静默才返回正常分类。限额运行完成时核对完整结果，候选节点实际耗尽时核对未完成诊断。"
-entry: src/BooleanBudget.java#BooleanBudget.classify
 capacityDetail: normalization candidate_nodes budget exhausted
 candidateBudget: 128
 expected:

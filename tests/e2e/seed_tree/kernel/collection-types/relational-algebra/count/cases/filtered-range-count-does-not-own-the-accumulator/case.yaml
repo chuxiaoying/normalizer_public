@@ -1,4 +1,3 @@
-runner: source
 intent: "带过滤的区间计数必须由受支持的绑定方式交付；不能把未承接的复合累加写法悄悄改成覆盖或普通计数。"
 entry: src/QuotaAudit.java#QuotaAudit.run
 reject:

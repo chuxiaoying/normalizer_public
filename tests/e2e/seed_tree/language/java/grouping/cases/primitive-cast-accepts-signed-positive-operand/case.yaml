@@ -1,6 +1,4 @@
-runner: source
 intent: "标量原生类型转换允许一元正号开始其操作数，完整表达式应交付正值。"
-entry: src/SignedGrouping.java#SignedGrouping.read
 expected:
   schema: normalizer.pers/1
   entry:

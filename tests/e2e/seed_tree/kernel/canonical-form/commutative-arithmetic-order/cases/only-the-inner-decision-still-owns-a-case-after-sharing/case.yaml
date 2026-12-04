@@ -1,6 +1,4 @@
-runner: source
 intent: "只对定义体仍包含 CASE 的重复子树提取低成本绑定；更外层的净值若已不直接含 CASE，不能额外引入 LET。"
-entry: src/Order.java#Order.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Order.java#Order.total, returns: number}

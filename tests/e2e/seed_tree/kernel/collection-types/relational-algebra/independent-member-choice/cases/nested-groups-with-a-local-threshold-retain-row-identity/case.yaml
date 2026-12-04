@@ -1,6 +1,4 @@
-runner: source
 intent: "嵌套数组的组变量不是入口参数；内层聚合只能读取当前组，每行沿用同一个由入口计算出的严格门槛。"
-entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}

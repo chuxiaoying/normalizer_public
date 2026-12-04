@@ -1,6 +1,4 @@
-runner: source
 intent: "空值守卫与裁剪作用于不同参数时，不能按保留空值的恒等式消去守卫，也不能替换被裁剪的输入。"
-entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 expected:
   schema: normalizer.pers/1
   entry:

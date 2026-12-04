@@ -1,6 +1,4 @@
-runner: module
 intent: "同一纯辅助函数可用于两个已装配字段。保留两次调用各自的实参和结果，入口读取这两个取得值。"
-entry: src/main.ts#controller.read
 expected:
   schema: normalizer.pers/1
   entry: { function: src/main.ts#controller.read, returns: number }

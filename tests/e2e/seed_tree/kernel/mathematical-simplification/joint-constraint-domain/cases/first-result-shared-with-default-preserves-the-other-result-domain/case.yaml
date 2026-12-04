@@ -1,6 +1,4 @@
-runner: source
 intent: "第一个分支和兜底结果相同不能吞掉中间较晚结果；后者只能覆盖第一守卫不成立且自身成立的域。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}

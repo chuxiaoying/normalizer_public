@@ -1,6 +1,4 @@
-runner: source
 intent: "合法注入的端口按声明返回记录；读取标签时，文本类型来自记录字段声明，字段值来自该次调用。"
-entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 expected:
   schema: normalizer.pers/1
   entry:

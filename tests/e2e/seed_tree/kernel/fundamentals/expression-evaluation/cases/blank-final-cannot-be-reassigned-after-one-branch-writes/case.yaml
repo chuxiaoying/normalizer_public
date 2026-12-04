@@ -1,4 +1,3 @@
-runner: source
 intent: "只要有一条继续执行的路径已完成 final 局部变量的首次赋值，后续无条件赋值就会重复写入。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:

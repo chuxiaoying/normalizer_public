@@ -1,6 +1,4 @@
-runner: source
 intent: "同一次调用的失败标志与成功取得的真值互斥，因此二者合取恒假；启用时实际发生的端口调用仍须保留。"
-entry: src/Nest.java#Nest.INSTANCE.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Nest.java#Nest.INSTANCE.run, returns: bool}

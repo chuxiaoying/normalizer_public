@@ -1,6 +1,4 @@
-runner: source
 intent: "相同的已取得基数在被减数的负偏移中和外层减数中抵消；保留下来的常量仍为负。"
-entry: src/Order.java#Order.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Order.java#Order.total, returns: number}

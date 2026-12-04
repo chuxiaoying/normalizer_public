@@ -1,6 +1,4 @@
-runner: source
 intent: "同一域内重复使用的两个含 CASE 聚合分别共享；不同投影不能混作一个绑定。限制完整定形搜索时，若搜索未完成须明确拒绝部分 PERS。"
-entry: src/CaseReuse.java#CaseReuse.square
 profile: math-let-budget
 expected:
   schema: normalizer.pers/1

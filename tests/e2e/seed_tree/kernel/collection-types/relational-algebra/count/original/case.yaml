@@ -1,6 +1,4 @@
-runner: source
 intent: "按账户取得账单后再统计正金额，可将两层筛选合并，但每个匹配行都须贡献一次计数，无匹配时取零。"
-entry: src/PositiveCount.java#PositiveCount.count
 expected:
   schema: normalizer.pers/1
   entry:

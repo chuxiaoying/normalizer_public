@@ -1,6 +1,4 @@
-runner: source
 intent: "整型低三位掩码给出除以八的非负余数。负输入也满足这一关系，高位和符号位不改变核对结果。"
-entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1
   entry:

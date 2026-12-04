@@ -1,6 +1,4 @@
-runner: source
 intent: "将外部回执的分数复制到本地对象不会改变值的来源；读回本地副本仍应得到成功回执的字段值。"
-entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1
   types:

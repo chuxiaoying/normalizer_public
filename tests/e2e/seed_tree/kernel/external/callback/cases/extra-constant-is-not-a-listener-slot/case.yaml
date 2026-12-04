@@ -1,6 +1,4 @@
-runner: module
 intent: "未被观察的局部常量不改变已保存的回调绑定、登记次数或派发条件。"
-entry: "src/handler.ts#handle"
 expected:
   schema: normalizer.pers/1
   entry:

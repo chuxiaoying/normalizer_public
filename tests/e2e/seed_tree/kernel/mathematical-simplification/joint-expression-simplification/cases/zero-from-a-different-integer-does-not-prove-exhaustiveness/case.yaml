@@ -1,6 +1,4 @@
-runner: source
 intent: "整数区间的穷尽证明限于同一输入。另一参数取零不能填补原输入真集的零点，两个参数之间的析取须保留。"
-entry: src/Eligibility.java#Eligibility.eligible
 expected:
   schema: normalizer.pers/1
   entry:

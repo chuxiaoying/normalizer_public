@@ -1,6 +1,4 @@
-runner: source
 intent: "处于证明规模边界的等价计算仍按可观察审批结果验收；内部采用哪条证明路径不改变业务真值。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 profile: math-proof-at-input-limit
 expected:
   schema: normalizer.pers/1

@@ -1,6 +1,4 @@
-runner: source
 intent: "把退出条件提前一项会缩短可提交的前缀；不能沿用退出较晚变体的索引和结果。"
-entry: src/BreakContinue.java#BreakContinue.sum
 expected:
   schema: normalizer.pers/1
   entry:

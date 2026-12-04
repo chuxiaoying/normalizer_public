@@ -1,6 +1,4 @@
-runner: source
 intent: "端口第二次请求使用首次回执加二，之后任选的后备绑定第二次回执；回执与候选槽均按实际取得身份保持。"
-entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1
   entry:

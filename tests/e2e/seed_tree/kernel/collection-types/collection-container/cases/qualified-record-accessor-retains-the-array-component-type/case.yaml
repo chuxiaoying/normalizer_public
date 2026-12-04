@@ -1,6 +1,4 @@
-runner: source
 intent: "记录访问器的全限定返回类型仍是原数组组件类型；对条件构造的记录读取组件长度时保留真实基数。"
-entry: src/CanonicalArray.java#CanonicalArray.sized
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.sized, returns: number}

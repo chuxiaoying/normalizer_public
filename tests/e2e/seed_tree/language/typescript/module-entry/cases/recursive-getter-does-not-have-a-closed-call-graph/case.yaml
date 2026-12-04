@@ -1,4 +1,3 @@
-runner: module
 intent: "读取直接递归的 getter 时无法建立有限调用图。适配应报告该缺口，不产生 PERS。"
 entry: src/main.ts#controller.read
 reject:

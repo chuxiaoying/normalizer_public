@@ -1,6 +1,4 @@
-runner: source
 intent: "辅助对象在注入前取得的增量配置应随对象保留；经 setter 转交后仍以该配置计算入口结果。"
-entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 expected:
   schema: normalizer.pers/1
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}

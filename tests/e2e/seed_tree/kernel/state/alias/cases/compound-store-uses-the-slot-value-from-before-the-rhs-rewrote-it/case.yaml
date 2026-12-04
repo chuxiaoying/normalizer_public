@@ -1,6 +1,4 @@
-runner: source
 intent: "复合赋值须保存求右值前读到的旧元素，即使右值计算重写同一位置，最终加法仍以原值为基数。"
-entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}

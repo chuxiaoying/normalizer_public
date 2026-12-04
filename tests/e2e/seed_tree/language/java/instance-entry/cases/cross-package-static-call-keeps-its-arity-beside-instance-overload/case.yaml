@@ -1,6 +1,4 @@
-runner: source
 intent: "单参数静态调用可与同名但参数个数不同的实例重载并存；实际调用须绑定到匹配的静态签名。"
-entry: src/example/use/Entry.java#example.use.Entry.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/example/use/Entry.java#example.use.Entry.run, returns: number}

@@ -1,6 +1,4 @@
-runner: source
 intent: "循环体先 break 的路径不求后测条件，因而不访问数组；未 break 时即使测试恒假也要保留真实索引异常。"
-entry: src/PostTest.java#PostTest.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}

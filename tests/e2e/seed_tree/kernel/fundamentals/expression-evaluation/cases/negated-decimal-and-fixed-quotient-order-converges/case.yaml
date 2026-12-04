@@ -1,6 +1,4 @@
-runner: source
 intent: "固定非零除数的整数商先完成截断，再参加与取负小数的精确加法；定形可以排序已取得的项，不改变商的合同。"
-entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Balance.java#Balance.addFee, returns: number}

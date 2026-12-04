@@ -1,6 +1,4 @@
-runner: source
 intent: "借入有序数组的局部别名保留各自位置根；公共范围内逆序配对按原两数组取成员，长度错误与配对错误都保持真实路径。"
-entry: src/TaskBatch.java#TaskBatch.complete
 expected:
   schema: normalizer.pers/1
   types:

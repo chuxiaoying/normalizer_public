@@ -1,6 +1,4 @@
-runner: module
 intent: "单个有序条目的键来自文本形参，值取固定文本。键的来源保留到公开映射。"
-entry: src/ordered-map.ts#labels
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,3 @@
-runner: source
 intent: "两种不同的原生数组可以作为引用择一取得，但没有可供下标读取的共同数组元素类型。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 reject:

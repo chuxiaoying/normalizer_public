@@ -1,6 +1,4 @@
-runner: source
 intent: "同一已取得整数的相反比较覆盖全部正常域；不能把数组读取之前的越界也缩并到恒真返回。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: bool}

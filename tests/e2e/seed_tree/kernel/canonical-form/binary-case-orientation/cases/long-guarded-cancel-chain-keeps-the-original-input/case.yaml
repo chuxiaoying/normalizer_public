@@ -1,6 +1,4 @@
-runner: source
 intent: "超过百组基于同一已取得守卫的相反精确偏移彼此抵消；化简需要保留两侧一致的符号值，不能因长链误失输入或把部分中间式当结果。"
-entry: src/GuardedResult.java#GuardedResult.pure
 expected:
   schema: normalizer.pers/1
   entry: {function: src/GuardedResult.java#GuardedResult.pure, returns: number}

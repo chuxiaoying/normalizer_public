@@ -1,6 +1,4 @@
-runner: source
 intent: "数组写入移入辅助方法后，调用方仍能捕获越界；正常路径汇总写后内容，捕获路径汇总未修改的数组。"
-entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1
   entry:

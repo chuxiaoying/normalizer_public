@@ -1,6 +1,4 @@
-runner: source
 intent: "经数值参数方法进入另一包后，其内部未限定的文本实参调用应按被调方法所在类解析，保留正确的常量来源。"
-entry: src/example/use/Entry.java#example.use.Entry.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/example/use/Entry.java#example.use.Entry.run, returns: number}

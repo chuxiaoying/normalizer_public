@@ -1,6 +1,4 @@
-runner: source
 intent: "两个已取得的精确整数相等约束共同决定完整二分；规范选择须比较整体守卫与两臂，不独立重排结果值。"
-entry: src/GuardedResult.java#GuardedResult.pure
 expected:
   schema: normalizer.pers/1
   entry:

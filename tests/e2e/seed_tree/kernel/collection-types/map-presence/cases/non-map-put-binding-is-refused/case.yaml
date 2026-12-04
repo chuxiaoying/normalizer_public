@@ -1,4 +1,3 @@
-runner: source
 intent: "映射写入要求目标已有映射绑定，即使最终不观察写入结果，也不能将整数变量用作映射。"
 entry: src/Caption.java#Caption.select
 reject:

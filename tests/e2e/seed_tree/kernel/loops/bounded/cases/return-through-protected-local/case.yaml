@@ -1,6 +1,4 @@
-runner: source
 intent: "在 try 块用局部量接住端口回执再返回，与直接返回回执保持相同调用轨迹；局部赋值不产生独立动作，端口在赋值完成前抛出的可重试异常仍由本块捕获。"
-entry: src/ScoreService.java#ScoreService.INSTANCE.fetchScore
 expected:
   schema: normalizer.pers/1
   entry:

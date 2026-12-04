@@ -1,6 +1,4 @@
-runner: source
 intent: "通过 this 的别名给明确声明的数组字段赋入参时，应写入原对象的字段并保留赋入数组身份；不是替换整个宿主接收者。"
-entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1
   entry: {function: src/StateList.java#Beans.ENTRY.update, returns: bool}

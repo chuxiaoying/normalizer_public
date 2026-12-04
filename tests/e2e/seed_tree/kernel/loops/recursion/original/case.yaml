@@ -1,4 +1,3 @@
-runner: source
 intent: "正参数的递归会原值重入同一方法；只声明非正基例并不足以建立正数路径的有限性。"
 entry: src/Recursive.java#Recursive.down
 reject:

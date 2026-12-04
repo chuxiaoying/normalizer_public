@@ -1,6 +1,4 @@
-runner: source
 intent: "非空装箱整数可拆箱作为数组分配长度，数组基数须保留决定该整数值的入口条件。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Batch.java#Batch.firstId, returns: number}

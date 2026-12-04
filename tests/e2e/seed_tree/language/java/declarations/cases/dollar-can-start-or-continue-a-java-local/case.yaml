@@ -1,6 +1,4 @@
-runner: source
 intent: "美元符号可用于 Java 局部变量名的首字符或后续字符，两种写法都应绑定到各自的值。"
-entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1
   entry:

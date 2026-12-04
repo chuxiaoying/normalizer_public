@@ -1,6 +1,4 @@
-runner: source
 intent: "两处分组到同一结果时，后出现的一处不能遮盖中间的先命中条件；只并入有效而非原始守卫域。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 profile: math-proof-budget
 expected:
   schema: normalizer.pers/1

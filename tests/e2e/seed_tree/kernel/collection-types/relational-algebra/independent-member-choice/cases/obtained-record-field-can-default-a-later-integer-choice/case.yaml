@@ -1,6 +1,4 @@
-runner: source
 intent: "后一次数值选择可用前一次记录选择的字段作缺省值，规范表达式须保留两次选择间的依赖。"
-entry: src/Offers.java#Offers.sample
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Offers.java#Offers.sample, returns: number}

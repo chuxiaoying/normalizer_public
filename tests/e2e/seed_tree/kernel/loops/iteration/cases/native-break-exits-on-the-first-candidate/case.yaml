@@ -1,6 +1,4 @@
-runner: source
 intent: "一旦首项实际进入循环便命中第一个 break；不执行后续位置或另一个退出守卫，零轮时也保留初始累计值。"
-entry: src/BreakContinue.java#BreakContinue.sum
 expected:
   schema: normalizer.pers/1
   entry:

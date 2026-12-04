@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { extname, join, posix } from 'node:path';
 import { loadCases, parseFixtureYaml } from './catalog.mjs';
 import { diagnosticCode } from './rejection.mjs';
 import { cliCoverageModes } from './cli-coverage-profile.mjs';
 
-const sourcePath = /^src\/(?:[\w$.-]+\/)*[\w$.-]+\.(?:java|ts)$/;
 import { frontendScenario } from '../../../implementation/tools/scenarios/registry.mjs';
+
+const sourcePath = /^src\/(?:[\w$.-]+\/)*[\w$.-]+\.(?:java|ts)$/;
 
 const caseName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const sourceDirectory = /^[\w$.-]+$/;
@@ -41,9 +42,28 @@ function loadFixture(root, {directory: caseDirectory, primary}, inputs, parseYam
   const directory = caseDirectory + '/project';
   const children = readdirSync(join(root, directory), { withFileTypes: true });
   const fixture = parseYaml(readFileSync(join(root, file), 'utf8'));
-  const { runner, entry: locator, expected, intent, reject, profile, projectRoot } = fixture;
+  const { intent, reject, profile, projectRoot } = fixture;
+  const sources = readSources(root, directory).sort(([left], [right]) => left.localeCompare(right));
+  const input = Object.fromEntries(sources);
+  const declared = Object.hasOwn(fixture, 'entry') ? fixture.entry : fixture.expected?.entry?.function;
+  let locator = declared;
+  if (locator === undefined) {
+    const defaults = ['src/Main.java#Main.run', 'src/main.ts#run']
+      .filter(entry => Object.hasOwn(input, entry.split('#')[0]));
+    assert.equal(defaults.length, 1, file + ': provide an entry or exactly one conventional entry file');
+    locator = defaults[0];
+  }
+  assert.equal(typeof locator, 'string', file + ': expected a CLI entry string');
+  const runner = Object.hasOwn(fixture, 'runner') ? fixture.runner :
+    ({'.java':'source', '.ts':'module'})[extname(locator.split('#')[0])];
   const scene = frontendScenario(runner) ? runner : undefined;
   assert.ok(scene || runner === 'source' || runner === 'module', file + ': unknown runner');
+  assert.ok(declared !== undefined || !scene, file + ': a frontend scenario requires an explicit locator');
+  const expected = fixture.expected;
+  if (expected && declared === undefined) {
+    assert.ok(expected.entry && typeof expected.entry === 'object' && !Array.isArray(expected.entry), file + ': missing expected entry');
+    expected.entry = {function:locator, ...expected.entry};
+  }
   const language = runner === 'source' ? 'java' : 'typescript';
   const rootManifests = children.filter(item => item.isFile() && ['package.json', 'pom.xml'].includes(item.name))
     .map(item => item.name);
@@ -59,7 +79,12 @@ function loadFixture(root, {directory: caseDirectory, primary}, inputs, parseYam
   assert.ok(typeof intent === 'string' && intent.trim(), file + ': intent must be a nonempty string');
   assert.notEqual(Object.hasOwn(fixture, 'expected'), Object.hasOwn(fixture, 'reject'),
     file + ': declare exactly one outcome');
-  const keys = ['runner', 'entry', 'intent', reject ? 'reject' : 'expected'];
+  const keys = ['intent', reject ? 'reject' : 'expected'];
+  if (Object.hasOwn(fixture, 'entry')) {
+    assert.ok(reject, file + ': put the successful locator in expected.entry.function');
+    keys.push('entry');
+  }
+  if (Object.hasOwn(fixture, 'runner')) keys.push('runner');
   for (const field of ['source', 'preprocessing', 'notes']) {
     if (!Object.hasOwn(fixture, field)) continue;
     assert.ok(primary && typeof fixture[field] === 'string' && fixture[field].trim(), file + ': invalid main case material ' + field);
@@ -112,7 +137,6 @@ function loadFixture(root, {directory: caseDirectory, primary}, inputs, parseYam
     keys.push('projectRoot');
   }
   assert.deepEqual(Object.keys(fixture).sort(), keys.sort(), file);
-  assert.equal(typeof locator, 'string', file + ': expected a CLI entry string');
   const [main, symbol, extra] = locator.split('#');
   const tsInvocation = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/;
   const extension = language === 'typescript' ? '.ts' : '.java';
@@ -123,8 +147,6 @@ function loadFixture(root, {directory: caseDirectory, primary}, inputs, parseYam
   const malformedSource = !canonical && !scene && Boolean(reject);
   assert.ok(canonical || malformedSource, file + ': invalid CLI entry locator');
   if (projectRoot) assert.ok(canonical, file + ': project root variant requires a valid source locator');
-  const sources = readSources(root, directory).sort(([left], [right]) => left.localeCompare(right));
-  const input = Object.fromEntries(sources);
   if (malformedSource) {
     const hasSource = sources.some(([path]) => path.endsWith(extension));
     assert.ok(!locator.includes('\0') && reject.fragments?.length > 1 && hasSource,
@@ -146,7 +168,7 @@ function loadFixture(root, {directory: caseDirectory, primary}, inputs, parseYam
   const key = JSON.stringify([language, scene ?? null, projectRoot ?? null, locator, sources, manifestFiles]);
   assert.ok(!inputs.has(key), 'Duplicate CLI input: ' + inputs.get(key) + ' and ' + file);
   inputs.set(key, file);
-  return {language, scene, fixture:{file, directory, input, manifests, ...fixture}};
+  return {language, scene, fixture:{file, directory, input, manifests, ...fixture, runner, entry:locator}};
 }
 
 export function* loadFixtureEntries(root, seeds, parseYaml = parseFixtureYaml) {

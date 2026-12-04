@@ -1,4 +1,3 @@
-runner: module
 intent: "位于必需参数之前的默认形参可显式接收 undefined。入口只提供必需数值参数的合同无法保留使用默认值的调用。"
 entry: src/total.ts#total
 reject:

@@ -1,6 +1,4 @@
-runner: module
 intent: "按入口条件选择一次助手返回的记录，读取所选对象的字段并写入状态。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

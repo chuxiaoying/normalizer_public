@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "有序首项的回执来源和行槽由绑定决定，而不受源码局部别名拼写影响；重命名行变量不改变存在性、排序或后备边界。"
-entry: src/View.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/View.ts#onLoad, returns: void}

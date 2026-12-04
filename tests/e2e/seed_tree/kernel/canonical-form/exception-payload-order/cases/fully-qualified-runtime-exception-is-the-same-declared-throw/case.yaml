@@ -1,6 +1,4 @@
-runner: source
 intent: "标准运行时异常的短名和全限定名绑定同一类型；显示定形不改变绑定或把不同源消息归并。"
-entry: src/CanonicalFailure.java#CanonicalFailure.validate
 expected:
   schema: normalizer.pers/1
   entry:

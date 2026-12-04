@@ -1,6 +1,4 @@
-runner: source
 intent: "对缺席行早退与以有行守卫读取可空备注有同一观察边界；两种写法应归为同样的存在性门控与空值比较。"
-entry: src/NullMemoService.java#NullMemoService.firstRowHasNullMemo
 expected:
   schema: normalizer.pers/1
   entry:

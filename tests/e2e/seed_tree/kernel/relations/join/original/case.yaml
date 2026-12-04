@@ -1,6 +1,4 @@
-runner: source
 intent: "将两张已声明关系按真实账户键连接，在两侧限定账户与账单状态后保留每个匹配行对的贡献；不将计数当成是否存在或按账号去重。"
-entry: src/JoinService.java#JoinService.openBillCount
 profile: math-relation
 expected:
   schema: normalizer.pers/1

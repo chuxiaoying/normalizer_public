@@ -1,6 +1,4 @@
-runner: module
 intent: "文本追加须按接收状态原值在前、后缀在后的顺序计算，并写回原字段一次。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

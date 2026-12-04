@@ -1,6 +1,4 @@
-runner: source
 intent: "明确的左侧空引用和右侧可空文本各自按显示规则处理；右侧决定自身内容，不能借左侧空值覆盖整个拼接。"
-entry: src/CanonicalLabel.java#CanonicalLabel.label
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}

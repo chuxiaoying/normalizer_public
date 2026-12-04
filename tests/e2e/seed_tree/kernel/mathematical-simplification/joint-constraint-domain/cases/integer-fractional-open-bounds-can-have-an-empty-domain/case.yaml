@@ -1,6 +1,4 @@
-runner: source
 intent: "两个分数开端点之间没有整数格点时，合取可化为恒假；同样证明不适用于连续小数输入。"
-entry: src/Bound.java#Bound.safe
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Bound.java#Bound.safe, returns: bool}

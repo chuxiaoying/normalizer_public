@@ -1,4 +1,2 @@
-runner: source
 intent: "可证明的矩形迭代不要求业务累加值是整数；本例六次各增 0.5，原生 double 仍承载精确业务值 3。"
-entry: "src/NestedLoop.java#NestedLoop.count"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/NestedLoop.java#NestedLoop.count", "returns": "number"}, "P": {"parameters": {}}, "R": "3"}

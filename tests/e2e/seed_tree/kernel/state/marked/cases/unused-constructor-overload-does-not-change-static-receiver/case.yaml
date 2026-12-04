@@ -1,6 +1,4 @@
-runner: source
 intent: "装配的单参调用应绑定与其匹配的构造器；未选无参重载不改写入口状态来源或被当作确切初始化。"
-entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1
   entry:

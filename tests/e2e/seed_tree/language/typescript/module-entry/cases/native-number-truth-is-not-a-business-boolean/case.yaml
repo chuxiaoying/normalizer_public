@@ -1,6 +1,4 @@
-runner: module
 intent: "有限数值用于原生条件时按是否为零划分返回域，非零小数同样命中真分支。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

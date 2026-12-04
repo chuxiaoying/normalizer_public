@@ -1,6 +1,4 @@
-runner: source
 intent: "文本字面量的实际类型已知，对原生 String 的判断可直接确定为真。"
-entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.read, returns: bool}

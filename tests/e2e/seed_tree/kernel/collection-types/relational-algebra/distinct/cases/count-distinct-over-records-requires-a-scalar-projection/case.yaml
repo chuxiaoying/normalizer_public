@@ -1,4 +1,3 @@
-runner: source
 intent: "记录行可以按条件过滤，但去重计数必须说明要比较的标量投影；不允许把整行暗作去重键。"
 entry: src/ReviewMetrics.java#ReviewMetrics.activeAccounts
 reject:

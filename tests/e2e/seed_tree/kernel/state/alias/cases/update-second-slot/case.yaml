@@ -1,6 +1,4 @@
-runner: source
 intent: "状态数组第二个槽位存在时记录一次写入，别名随后读到新值。长度不足二时抛出越界异常，状态保持原值。"
-entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1
   entry:

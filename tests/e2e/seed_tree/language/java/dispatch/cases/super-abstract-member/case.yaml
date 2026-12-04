@@ -1,4 +1,3 @@
-runner: source
 intent: "接口 super 不能调用只有抽象声明的成员；不存在可选源码体时要拒绝，而非猜用当前具体重写。"
 entry: src/Demo.java#Demo.INSTANCE.run
 reject:

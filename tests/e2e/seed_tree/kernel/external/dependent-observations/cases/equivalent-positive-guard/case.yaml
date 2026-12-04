@@ -1,6 +1,4 @@
-runner: source
 intent: "取反的早返回可与直接非正数早返回使用同一正整数写入守卫；只有实际到达的正数路径才有 SQL 回执和声明的写失败。"
-entry: src/PayableService.java#PayableService.recordPayable
 expected:
   schema: normalizer.pers/1
   entry:

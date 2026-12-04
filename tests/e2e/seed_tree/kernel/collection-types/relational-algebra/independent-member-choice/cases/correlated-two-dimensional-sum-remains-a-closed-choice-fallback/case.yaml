@@ -1,6 +1,4 @@
-runner: source
 intent: "二维聚合在每个真实组内用门槛筛选再求和；作为任选后备时不能丢失外层行绑定和内层作用域。"
-entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}

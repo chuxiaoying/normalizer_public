@@ -1,6 +1,4 @@
-runner: source
 intent: "单独的物理回车也是行结束符，在文本块值中统一为换行。"
-entry: src/TextBlock.java#TextBlock.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/TextBlock.java#TextBlock.read, returns: text}

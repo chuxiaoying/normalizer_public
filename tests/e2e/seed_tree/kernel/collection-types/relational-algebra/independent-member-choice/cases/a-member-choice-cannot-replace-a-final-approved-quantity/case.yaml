@@ -1,4 +1,3 @@
-runner: source
 intent: "已终结初始化的 final 数量不能被任选扩展再次赋值；内部选择合同不越过源码可写性。"
 entry: src/CanonicalPick.java#CanonicalPick.total
 reject:

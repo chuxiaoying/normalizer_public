@@ -1,6 +1,4 @@
-runner: source
 intent: "非零索引应保留其实际位置，读取第二项时，空数组和单元素数组均越界。"
-entry: src/FirstValue.java#FirstValue.firstRequired
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "已绑定的本地调用允许整数实参精确拓宽到声明的原生小数域；实参取得后按被调用者业务小数运算求值。"
-entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,3 @@
-runner: source
 intent: "把未知接口入参赋给局部别名不改变其运行目标集合；没有工厂绑定或已知具体来源时，实际调用仍不得猜测实现。"
 entry: src/Billing.java#Billing.charge
 reject:

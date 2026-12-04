@@ -1,6 +1,4 @@
-runner: module
 intent: "两个独立输入可能同时具有文本类型，连续的原生类型判断须保留首次匹配的结果，均非文本时进入异常路径。"
-entry: src/value.ts#read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/value.ts#read, returns: text}

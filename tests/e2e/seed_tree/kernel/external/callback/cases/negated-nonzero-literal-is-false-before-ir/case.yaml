@@ -1,6 +1,4 @@
-runner: module
 intent: "非零正整数取反为假，归一化应消除通知路径并保留此前的登记审计。"
-entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
   entry:

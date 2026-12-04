@@ -1,6 +1,4 @@
-runner: source
 intent: "物理账单经账户筛选与全序排序后，空时返回零、非空读第零行，与该同一关系的有序首项合同一致。"
-entry: src/DueDateService.java#DueDateService.firstDueDate
 expected:
   schema: normalizer.pers/1
   entry:

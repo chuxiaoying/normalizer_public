@@ -1,6 +1,4 @@
-runner: source
 intent: "超出长度与配对错误由不同源码异常承载；分别保留先验长度检查及正常范围内的错配条件，不能合并成同一种异常。"
-entry: src/TaskBatch.java#TaskBatch.complete
 expected:
   schema: normalizer.pers/1
   types:

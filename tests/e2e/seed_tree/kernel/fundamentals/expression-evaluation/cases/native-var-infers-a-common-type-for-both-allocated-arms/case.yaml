@@ -1,6 +1,4 @@
-runner: source
 intent: "两条条件路径构造同类对象时可确定共同接收者类型，字段值仍随所选实例变化。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}

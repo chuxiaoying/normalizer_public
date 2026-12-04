@@ -1,6 +1,4 @@
-runner: source
 intent: "用局部变量保存入口状态引用后经它写入，写目标仍是同一个已声明状态字段；不能按变量改名制造新回执或另一个状态根。"
-entry: src/Account.java#Beans.ENTRY.reset
 expected:
   schema: normalizer.pers/1
   types:

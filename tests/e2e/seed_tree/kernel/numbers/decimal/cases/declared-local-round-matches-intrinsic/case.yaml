@@ -1,6 +1,4 @@
-runner: source
 intent: "声明式局部舍入与绑定到同一标准操作的调用共享数值合同；未知值保留符号舍入和明确的位数及规则。"
-entry: src/DecimalRound.java#DecimalRound.round
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DecimalRound.java#DecimalRound.round, returns: number}

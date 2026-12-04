@@ -1,6 +1,4 @@
-runner: source
 intent: "无状态实例接收者只确定调用目标；入口的两个数值参数足以表达求和结果，无需增加状态读取。"
-entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 expected:
   schema: normalizer.pers/1
   entry:

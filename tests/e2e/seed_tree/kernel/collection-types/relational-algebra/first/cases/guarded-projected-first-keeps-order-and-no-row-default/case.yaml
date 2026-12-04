@@ -1,6 +1,4 @@
-runner: source
 intent: "首项存在时才读取其金额并加一，选择须依照过滤后的金额顺序，无匹配行的默认零不参与加一。"
-entry: src/First.java#First.first
 expected:
   schema: normalizer.pers/1
   entry:

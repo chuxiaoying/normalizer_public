@@ -1,6 +1,4 @@
-runner: module
 intent: "可选闭包由已求值的条件取得，后续校验若已排除所有闭包存在的路径，就只保留实际可达的返回和校验异常，不执行闭包体。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}

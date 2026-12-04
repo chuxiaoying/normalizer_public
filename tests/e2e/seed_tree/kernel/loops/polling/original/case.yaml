@@ -1,4 +1,3 @@
-runner: source
 intent: "每次循环重查外部是否就绪并等待变化，不提供可证明有限的尝试数；不能凭可能就绪就发布完整结果。"
 entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
 reject:

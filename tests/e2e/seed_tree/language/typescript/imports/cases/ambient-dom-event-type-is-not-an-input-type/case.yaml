@@ -1,6 +1,4 @@
-runner: module
 intent: "独立 TypeScript 工程的类型环境不隐式提供浏览器 DOM 声明，未声明的事件参数类型应触发静态检查错误。"
-entry: src/main.ts#run
 reject:
   fragments:
     - "[NORM-TS-TYPECHECK]"

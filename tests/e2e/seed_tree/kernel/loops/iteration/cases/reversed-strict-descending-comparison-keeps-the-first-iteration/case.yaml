@@ -1,6 +1,4 @@
-runner: source
 intent: "严格降序条件 0 < i 从实际起点 2 执行 i=2 和 i=1；零只用于停止，不作为累计项。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "否定模式守卫在不匹配时必然抛错，因此守卫后的正常路径可直接使用已收窄的原文本。"
-entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.read, returns: text}

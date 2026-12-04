@@ -1,6 +1,4 @@
-runner: module
 intent: "条件选择的两个分支给出同一文本时，与该文本判等恒真；通知对任意入口值都发生。"
-entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
   entry:

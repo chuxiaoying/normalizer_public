@@ -1,6 +1,4 @@
-runner: source
 intent: "插入前没有发票不能约束成功插入后新快照的首项金额；两份读取及写后正金额和首项条件必须独立保留。"
-entry: src/Snapshot.java#Snapshot.delta
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Snapshot.java#Snapshot.delta, returns: bool}

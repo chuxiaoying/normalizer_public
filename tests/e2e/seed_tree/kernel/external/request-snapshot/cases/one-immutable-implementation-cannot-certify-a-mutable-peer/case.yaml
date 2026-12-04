@@ -1,4 +1,3 @@
-runner: source
 intent: "接口方法读取可变字段时，实际对象缺少稳定的按值交接依据；另一实现的不可变字段不能替它证明请求内容。"
 entry: src/Dispatch.java#Beans.ENTRY.send
 reject:

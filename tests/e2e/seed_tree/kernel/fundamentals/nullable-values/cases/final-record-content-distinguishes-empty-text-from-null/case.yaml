@@ -1,6 +1,4 @@
-runner: source
 intent: "返回对象的可空文本字段写入空串后仍是存在的文本；空内容不能与字段缺席或 null 合并。"
-entry: src/OptionalField.java#OptionalField.hasLabel
 expected:
   schema: normalizer.pers/1
   types:

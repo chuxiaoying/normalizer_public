@@ -1,4 +1,3 @@
-runner: source
 intent: "同一构造器不能显式委托两次，应在解析阶段报告重复构造调用。"
 entry: src/PairFactory.java#PairFactory.make
 reject:

@@ -1,6 +1,4 @@
-runner: source
 intent: "嵌套条件中的索引前移会改变后来可到达的体值；else 只在自己的路径贡献，不按原索引范围替代。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry:

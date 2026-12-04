@@ -1,6 +1,4 @@
-runner: source
 intent: "一对一投影的索引计数可化为源行数，但整个计算仍受入口开关控制，未启用时应保留提前返回值。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   types:

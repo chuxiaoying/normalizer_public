@@ -1,4 +1,3 @@
-runner: source
 intent: "末个数位与 long 后缀之间不能插入分隔符，源码校验须拒绝该词形。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:

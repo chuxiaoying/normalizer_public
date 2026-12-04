@@ -1,6 +1,4 @@
-runner: source
 intent: "实例方法求得的局部费用可以传给显式限定的静态方法；两次源码计算按实参取得顺序发生，各自的偏移都需保留。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

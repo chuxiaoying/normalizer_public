@@ -1,4 +1,3 @@
-runner: source
 intent: "有效 final 判断必须针对唯一的词法声明；在同一作用域重复声明同名局部变量时，不能任选一项建立捕获。"
 entry: src/Quote.java#Quote.run
 reject:

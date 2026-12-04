@@ -1,6 +1,4 @@
-runner: source
 intent: "原来右结合的同族精确乘积经展开后与左结合版本同形；未知因子的重复使用不被误当成幂等。"
-entry: src/Order.java#Order.total
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,3 @@
-runner: source
 intent: "把就绪判断写成与 false 显式比较，并未增加迭代界；所需每轮外部响应仍使该轮询不成立。"
 entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
 reject:

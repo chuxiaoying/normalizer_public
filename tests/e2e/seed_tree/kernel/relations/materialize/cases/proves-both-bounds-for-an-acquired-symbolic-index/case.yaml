@@ -1,6 +1,4 @@
-runner: source
 intent: "对动态下标同时排除负数和达到数组长度的位置后，可证明读取安全；越界返回缺省文本，有效位置保留可空字段值。"
-entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }

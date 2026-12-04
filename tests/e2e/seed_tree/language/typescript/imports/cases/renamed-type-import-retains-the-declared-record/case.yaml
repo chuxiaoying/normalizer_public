@@ -1,6 +1,4 @@
-runner: module
 intent: "类型导入的本地重命名保留原记录身份，参数合同及字段读取应沿用导出声明中的类型和字段。"
-entry: src/main.ts#run
 expected:
   schema: normalizer.pers/1
   types:

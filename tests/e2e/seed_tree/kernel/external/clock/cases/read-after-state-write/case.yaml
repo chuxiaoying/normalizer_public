@@ -1,6 +1,4 @@
-runner: source
 intent: "无条件状态更新完成后才读取时钟；返回的样本须定位在该写入之后。"
-entry: src/ClockRead.java#Beans.ENTRY.run
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "按账户列做去重并集时，写前和写后的同名物理列仍来自两次取得；只能按投影值去重，不能按列名合并分支。"
-entry: src/Snapshot.java#Snapshot.delta
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "显式把 null 写在左边不改变身份比较。空接收者分支访问字段确实抛异常，不能因定形翻转比较方向而删去该终态。"
-entry: "src/Calculator.java#Calculator.summarize"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

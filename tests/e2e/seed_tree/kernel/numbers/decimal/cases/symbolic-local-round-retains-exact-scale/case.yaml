@@ -1,6 +1,4 @@
-runner: source
 intent: "未知精确值的舍入位数应按局部合同原样保留；大于机器常用位宽不导致位数截断或舍入被静默取消。"
-entry: src/DecimalRound.java#DecimalRound.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DecimalRound.java#DecimalRound.run, returns: number}

@@ -1,6 +1,4 @@
-runner: source
 intent: "同一账户的账单先用 SQL IS NOT NULL 排除 NULL 备注，再统计匹配行；空字符串仍是非空备注，没有匹配行时归零。"
-entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1
   entry:

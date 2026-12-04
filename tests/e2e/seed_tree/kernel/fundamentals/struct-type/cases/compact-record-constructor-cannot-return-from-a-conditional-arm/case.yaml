@@ -1,4 +1,3 @@
-runner: source
 intent: "紧凑记录构造器禁止在条件臂显式返回；即使另一条路径可正常执行参数更新，也不能为提前返回补上隐式字段存储。"
 entry: src/Calculator.java#Calculator.summarize
 reject:

@@ -1,6 +1,4 @@
-runner: module
 intent: "长度大于等于零是向量的固有保证，可直接选择成立分支。"
-entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1
   entry:

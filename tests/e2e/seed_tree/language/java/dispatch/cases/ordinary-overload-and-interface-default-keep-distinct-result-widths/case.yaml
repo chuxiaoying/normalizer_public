@@ -1,6 +1,4 @@
-runner: source
 intent: "一个对象既可经接口调用单参默认体，也可用具体类型调用独立零参重载；各返回宽度按源码转换后数值相加。"
-entry: src/Billing.java#Billing.chargeClosed
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}

@@ -1,6 +1,4 @@
-runner: module
 intent: "可选调用的目标已确定非空时，字符串实参展开不能使调用变成缺席；即使字符串为空，也应执行不读取实参内容的回调并得到常量 1。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}

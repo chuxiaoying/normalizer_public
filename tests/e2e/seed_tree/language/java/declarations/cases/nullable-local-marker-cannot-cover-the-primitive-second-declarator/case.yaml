@@ -1,4 +1,3 @@
-runner: source
 intent: "多变量声明上的可空标记须按每个变量的实际类型检查，前项带数组维度不能使后项的原生整数成为可空引用。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

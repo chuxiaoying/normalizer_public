@@ -1,6 +1,4 @@
-runner: module
 intent: "空的打包依赖列表没有引入外部包，封闭模块仍可按其源码归一化。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

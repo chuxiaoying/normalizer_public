@@ -1,6 +1,4 @@
-runner: source
 intent: "前缀结束点中的 1+i 与 i+1 都是同一位置的后继；从同一取得数组的长度证明可读取到该位置，包含新标记位置，不读其后的元素。"
-entry: src/Settlement.java#Settlement.totalThroughClosingCredit
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Settlement.java#Settlement.totalThroughClosingCredit, returns: number}

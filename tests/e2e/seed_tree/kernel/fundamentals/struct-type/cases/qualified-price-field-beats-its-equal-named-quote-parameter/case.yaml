@@ -1,6 +1,4 @@
-runner: source
 intent: "显式 this.price 优先指向收据实际保存的实例字段；名称相同的调用形参纵有不同价格也不影响字段接收者。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

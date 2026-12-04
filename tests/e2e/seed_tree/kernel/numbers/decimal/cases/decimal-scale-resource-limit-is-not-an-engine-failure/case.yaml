@@ -1,6 +1,4 @@
-runner: source
 intent: "连续平方的正小数最终按 HALF_EVEN 取整为零。若中间尺度超过可表示范围，应报告尺度耗尽；已能求得的完整舍入结果仍有效。"
-entry: src/DecimalRound.java#DecimalRound.run
 capacityDetail: exact decimal scale exceeds its representation
 expected:
   schema: normalizer.pers/1

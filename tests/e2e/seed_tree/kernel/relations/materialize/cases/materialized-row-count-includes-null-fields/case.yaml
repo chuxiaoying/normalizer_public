@@ -1,6 +1,4 @@
-runner: source
 intent: "数组长度统计查询交付的记录数，即使某条记录的备注为 NULL，该行仍占一个位置。"
-entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: number }

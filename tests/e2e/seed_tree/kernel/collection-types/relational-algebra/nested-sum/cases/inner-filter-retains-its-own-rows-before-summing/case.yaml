@@ -1,6 +1,4 @@
-runner: source
 intent: "内层区间筛选的上下界必须绑定同一组中的同一个元素，只有同时满足两项约束的成员参与求和。"
-entry: src/NestedValues.java#NestedValues.total
 expected:
   schema: normalizer.pers/1
   entry:

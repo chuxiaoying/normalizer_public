@@ -1,6 +1,4 @@
-runner: source
 intent: "SQL 空值谓词的小写拼写不改变绑定的列、账户域及只计空备注的观察。"
-entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1
   entry:

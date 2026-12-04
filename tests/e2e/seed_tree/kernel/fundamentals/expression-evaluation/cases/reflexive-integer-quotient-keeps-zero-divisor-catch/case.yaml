@@ -1,6 +1,4 @@
-runner: source
 intent: "同一个已取得的整数商与自身比较可化为真；如果求商先失败，必须走算术异常捕获，而不能提前执行成功分支。"
-entry: src/Ratio.java#Ratio.unchecked
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}

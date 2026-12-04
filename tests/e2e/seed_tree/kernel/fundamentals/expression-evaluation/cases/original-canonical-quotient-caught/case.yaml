@@ -1,6 +1,4 @@
-runner: source
 intent: "即使常量余数的除数已知为零，也应把失败交给匹配的本地捕获，得到正常回退，而不是在表达式层当作不可解析。"
-entry: src/CanonicalQuotient.java#CanonicalQuotient.caught
 expected:
   schema: normalizer.pers/1
   entry:

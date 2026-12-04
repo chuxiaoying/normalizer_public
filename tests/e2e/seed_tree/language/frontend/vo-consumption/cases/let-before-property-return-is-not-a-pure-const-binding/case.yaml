@@ -1,6 +1,5 @@
 runner: frontend-vo-consumption
 intent: "可写局部变量只接收一次状态字段值时，返回它仍然是读取原有状态。"
-entry: "src/ArrearsPage.ts#amount"
 expected:
   schema: normalizer.pers/1
   entry:

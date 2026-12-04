@@ -1,6 +1,4 @@
-runner: source
 intent: "只捕获超时时，正常评分和超时后备值都能进入发布；另一类未捕获失败须向外传播，并阻止发布。"
-entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1
   entry: {function: src/RiskService.java#Beans.ENTRY.riskScore, returns: number}

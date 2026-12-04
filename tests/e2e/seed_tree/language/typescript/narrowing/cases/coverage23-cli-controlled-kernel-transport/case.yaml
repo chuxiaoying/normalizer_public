@@ -1,6 +1,4 @@
-runner: module
 intent: "同一合法 TS 工程先完整交付；真实子进程启动失败、中止、暂存失败或无诊断失败都须走各自公开错误边界，不能产出部分 PERS。"
-entry: src/value.ts#read
 profile: cli-controlled-kernel-transport
 expected:
   schema: normalizer.pers/1

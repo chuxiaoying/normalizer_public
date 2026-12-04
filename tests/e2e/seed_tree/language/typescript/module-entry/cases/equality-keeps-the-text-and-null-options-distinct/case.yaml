@@ -1,6 +1,4 @@
-runner: module
 intent: "比较条件选择的可空文本时，须分别保留所选文本和 null 与期望值相等的可能性，同时满足启用条件。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: bool}

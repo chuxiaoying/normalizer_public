@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "状态写入不会使先前取得的局部向量换成别的来源；随后统计其非空文本字段，输出同时保留两次写入的源码顺序。"
-entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

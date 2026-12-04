@@ -1,4 +1,3 @@
-runner: source
 intent: "增强循环变量的类型受数组元素声明约束；即使已知各项都很小，也不能把 int 元素隐式绑定到 byte 变量。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:

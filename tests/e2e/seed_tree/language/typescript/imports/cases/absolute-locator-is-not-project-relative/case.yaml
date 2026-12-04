@@ -1,4 +1,3 @@
-runner: module
 intent: "入口源码须由工程相对路径定位，绝对路径应按工程根边界拒绝。"
 entry: '/src/main.ts#run'
 reject:

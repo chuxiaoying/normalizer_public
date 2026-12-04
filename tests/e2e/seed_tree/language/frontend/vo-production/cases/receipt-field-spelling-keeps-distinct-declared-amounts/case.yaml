@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "同一回执的两个已声明数值字段即使拼写接近也保持各自的身份；差值引用两条字段路径，不因误绑定而抵消。"
-entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

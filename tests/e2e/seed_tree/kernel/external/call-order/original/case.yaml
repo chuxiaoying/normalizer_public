@@ -1,6 +1,4 @@
-runner: source
 intent: "同步登记和通知是两个有先后关系的外部效果。即使两者均无返回值，归一化仍须按登记在先、通知在后的顺序保留各自的完成回执。"
-entry: src/NotifyService.java#Beans.ENTRY.send
 expected:
   schema: normalizer.pers/1
   entry:

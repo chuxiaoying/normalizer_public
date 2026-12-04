@@ -1,6 +1,4 @@
-runner: source
 intent: "前测 i > 0 必须采用源码提供的初值 2；下降累计包含起点但排除相等的零，不能凭边界重造起点。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry:

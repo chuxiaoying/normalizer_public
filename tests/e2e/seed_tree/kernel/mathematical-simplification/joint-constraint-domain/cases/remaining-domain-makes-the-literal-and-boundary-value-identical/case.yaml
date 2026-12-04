@@ -1,6 +1,4 @@
-runner: source
 intent: "外层限制留下的整数域中，小于六时分支给六，剩下唯一边界值本身也是六；此域内可合并，但不能带到外层高量路径。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 profile: math-path-proof
 expected:
   schema: normalizer.pers/1

@@ -1,6 +1,4 @@
-runner: module
 intent: "前一实参可能成功也可能抛错时，后一实参的异常只属于前者成功的路径，两种失败分别保留类型和载荷。"
-entry: src/value.ts#read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/value.ts#read, returns: number}

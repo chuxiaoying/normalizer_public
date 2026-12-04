@@ -1,4 +1,3 @@
-runner: source
 intent: "switch 表达式的分支须由 case 或 default 标签引入，箭头前只有普通名称时应报告标签语法错误。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

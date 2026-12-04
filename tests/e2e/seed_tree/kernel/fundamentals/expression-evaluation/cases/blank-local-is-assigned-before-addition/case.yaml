@@ -1,6 +1,4 @@
-runner: source
 intent: "先声明后确定赋值的局部变量可传递入口值，后续算术与直接使用形参应得到相同返回关系。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
   entry:

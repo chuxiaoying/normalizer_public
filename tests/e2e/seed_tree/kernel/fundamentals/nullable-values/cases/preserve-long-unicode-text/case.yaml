@@ -1,6 +1,4 @@
-runner: source
 intent: "长 Unicode 常量返回须保留全部字符及其顺序，规范表示不能按展示长度截断。"
-entry: src/Greeting.java#Greeting.label
 expected:
   schema: normalizer.pers/1
   entry:

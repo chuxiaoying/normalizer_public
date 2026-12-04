@@ -1,6 +1,4 @@
-runner: source
 intent: "宽引用可按实际的源码记录类型收窄；命中时读取该记录的标题，其他类型返回缺省标题。"
-entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.read, returns: text}

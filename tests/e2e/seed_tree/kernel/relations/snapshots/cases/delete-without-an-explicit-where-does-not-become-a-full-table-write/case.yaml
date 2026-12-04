@@ -1,4 +1,3 @@
-runner: source
 intent: "删除必须明确声明受影响行的谓词，缺少条件时应拒绝，不能默认扩大为整表写入。"
 entry: src/Snapshot.java#Snapshot.delta
 reject:

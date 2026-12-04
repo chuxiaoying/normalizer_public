@@ -1,10 +1,7 @@
-runner: module
 intent: "模块内只用于形参校验的记录声明有确定来源。helper 读取调用方构造的字段，结果仍来自原入参。"
-entry: src/main.ts#run
 expected:
   schema: normalizer.pers/1
   entry:
-    function: src/main.ts#run
     returns: number
   P:
     parameters:

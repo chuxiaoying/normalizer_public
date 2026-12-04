@@ -1,4 +1,3 @@
-runner: source
 intent: "首位超出三的八进制转义不能吞第三位；剩余数字造成多码元字符，应拒绝，不截掉多出的字符。"
 entry: src/CanonicalLabel.java#CanonicalLabel.charCode
 reject:

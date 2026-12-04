@@ -1,6 +1,4 @@
-runner: source
 intent: "三十三个十分之一须全部相乘，再一次性按两位 HALF_UP 舍入为零。若因子预算耗尽，不能把前缀乘积当作最终价格。"
-entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 capacityDetail: decimal product exceeds its factor budget
 expected:
   schema: normalizer.pers/1

@@ -1,6 +1,4 @@
-runner: module
 intent: "恒假条件带有显式 else 返回时，只有 else 的回执参与槽位观察，追踪码数可确定为常量。"
-entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1
   entry:

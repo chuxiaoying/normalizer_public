@@ -1,6 +1,4 @@
-runner: source
 intent: "顺序索引求和可化为按源行字段直接聚合，同时必须保留完整投影在聚合前的空成员失败条件。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   types:

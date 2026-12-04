@@ -1,6 +1,4 @@
-runner: source
 intent: "请求文本空值事实与加急条件共同决定已取得后备；规范排序仍保留这两个条件的真实合取。"
-entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}

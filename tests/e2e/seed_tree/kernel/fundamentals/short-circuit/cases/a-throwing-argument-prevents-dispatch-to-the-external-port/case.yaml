@@ -1,6 +1,4 @@
-runner: source
 intent: "调用实参求值必然越界时，异常先于外部端口分派，既无端口调用也无正常返回。"
-entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
 expected:
   schema: normalizer.pers/1
   entry:

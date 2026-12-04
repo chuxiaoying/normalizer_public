@@ -1,6 +1,4 @@
-runner: module
 intent: "非空记录和必有数值字段使两层空值后备都不可达，结果直接投影原字段。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

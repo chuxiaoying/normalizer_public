@@ -1,4 +1,3 @@
-runner: module
 intent: "无参派发执行到默认形参的宿主转换时，缺少源码语义的诊断应指向该转换。"
 entry: src/handler.ts#handle
 reject:

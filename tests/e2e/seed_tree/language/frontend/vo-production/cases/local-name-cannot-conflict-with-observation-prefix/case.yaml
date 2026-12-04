@@ -1,6 +1,4 @@
-runner: module
 intent: "局部名称的前缀不改变来源。状态写入取得源码内的数值常量。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

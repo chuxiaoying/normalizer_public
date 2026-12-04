@@ -1,6 +1,4 @@
-runner: source
 intent: "冒号组中条件两臂分别返回时，两个真实出口都须保留；直接分派到默认组仍有独立结果。"
-entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

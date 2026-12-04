@@ -1,4 +1,3 @@
-runner: source
 intent: "实例方法中的未限定字段名仍受 final 约束；已经在构造器写入的字段不能通过省略 this 再次赋值。"
 entry: src/Calculator.java#Calculator.summarize
 reject:

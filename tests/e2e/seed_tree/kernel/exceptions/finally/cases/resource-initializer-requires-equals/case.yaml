@@ -1,4 +1,3 @@
-runner: source
 intent: "资源声明必须显式把初始化表达式绑定给局部名；省略等号时应在源码解析拒绝，不得把创建对象凭位置配给资源。"
 entry: "src/ResourceDemo.java#ResourceDemo.run"
 reject: {"fragments": ["[SOURCE-PARSE-FAILED]", "[JAVA-RESOURCE]", "expected one initialized local resource"]}

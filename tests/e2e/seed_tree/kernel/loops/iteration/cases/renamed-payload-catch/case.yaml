@@ -1,6 +1,4 @@
-runner: source
 intent: "正常返回覆盖整个入口域时，未命中的处理器不产生异常完成。异常类的字段名不影响结果。"
-entry: src/Demo.java#Demo.run
 expected:
   schema: normalizer.pers/1
   entry:

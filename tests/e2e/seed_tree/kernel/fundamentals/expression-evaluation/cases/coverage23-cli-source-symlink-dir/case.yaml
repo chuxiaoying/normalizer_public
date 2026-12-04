@@ -1,6 +1,4 @@
-runner: source
 intent: "封闭源码根不跟随目录软链接；相同工程去掉该目录链接时仍可交付原 PERS。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 profile: cli-source-symlink-dir
 expected:
   schema: normalizer.pers/1

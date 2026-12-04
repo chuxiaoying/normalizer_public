@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "页面生产入口将数量更新表示为对当前状态的读改写，随后标记就绪；同页消费函数的返回公式不进入这条动作序列。"
-entry: src/OrderPage.ts#addOne
 expected:
   schema: normalizer.pers/1
   entry: {function: src/OrderPage.ts#addOne, returns: void}

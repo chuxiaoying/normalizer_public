@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "严格文本相等即使在正常路径可折叠为真，也必须先执行右侧真实观察；它与状态写入只在左侧返回时发生，抛出路径原样保留。"
-entry: src/View.ts#toggleDetails
 expected:
   schema: normalizer.pers/1
   entry: {function: src/View.ts#toggleDetails, returns: void}

@@ -1,6 +1,4 @@
-runner: source
 intent: "有序首项选择应先限定账户和正金额，再取按金额排序的第一项，无匹配时返回默认零。"
-entry: src/First.java#First.first
 expected:
   schema: normalizer.pers/1
   entry:

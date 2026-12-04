@@ -1,6 +1,4 @@
-runner: source
 intent: "创建绑定方法引用本身就要求接收者非空；即使该引用之后从未调用，也不能把创建时的失败消去。"
-entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

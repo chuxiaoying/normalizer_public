@@ -1,4 +1,3 @@
-runner: source
 intent: "顶层类名不能使用保留字，其他顶层类中的合法入口不能掩盖该声明错误。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

@@ -1,6 +1,4 @@
-runner: source
 intent: "外层 CASE 使用同一算术结果时，纯算术子式保持内联；整数守卫与两臂结果按统一方向定形。"
-entry: src/CaseReuse.java#CaseReuse.cap
 expected:
   schema: normalizer.pers/1
   entry:

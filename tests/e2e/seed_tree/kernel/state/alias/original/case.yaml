@@ -1,6 +1,4 @@
-runner: source
 intent: "写入入口状态字段后再从可空入参读取，应区分同一引用、不同引用和空引用三种路径；已经发生的写入独立保留。"
-entry: src/Account.java#Beans.ENTRY.reset
 expected:
   schema: normalizer.pers/1
   types:

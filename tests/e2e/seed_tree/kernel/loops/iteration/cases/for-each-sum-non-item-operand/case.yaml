@@ -1,6 +1,4 @@
-runner: source
 intent: "固定长度数组的三次迭代各累加同一入参，整体贡献为该值的三倍。"
-entry: src/Demo.java#Demo.run
 expected:
   schema: normalizer.pers/1
   entry:

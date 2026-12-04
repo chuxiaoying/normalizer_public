@@ -1,4 +1,3 @@
-runner: source
 intent: "抽象声明与 default 实现的语义互斥；同一实例方法不能同时要求实现并自称已有默认实现。"
 entry: src/Billing.java#Billing.charge
 reject:

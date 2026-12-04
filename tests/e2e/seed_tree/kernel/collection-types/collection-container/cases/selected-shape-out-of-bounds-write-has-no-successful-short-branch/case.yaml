@@ -1,6 +1,4 @@
-runner: source
 intent: "选中短形状时写入越界并中止，不能正常返回其旧内容；成功路径只使用长形状完成后的真实槽值。"
-entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

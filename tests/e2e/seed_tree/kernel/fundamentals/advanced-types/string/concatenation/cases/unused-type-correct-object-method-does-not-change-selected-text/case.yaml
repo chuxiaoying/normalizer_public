@@ -1,6 +1,4 @@
-runner: source
 intent: "另一个类型正确但未调用的方法不属于所选入口的执行路径；不能让其宽类型返回值污染独立的文本结果。"
-entry: src/CanonicalLabel.java#CanonicalLabel.label
 expected:
   schema: normalizer.pers/1
   entry:

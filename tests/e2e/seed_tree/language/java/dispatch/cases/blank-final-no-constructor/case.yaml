@@ -1,4 +1,3 @@
-runner: source
 intent: "类无显式构造初始化且 final 字段未在声明处赋值时，缺省无参构造不能建立确定赋值；类型检查应拒绝。"
 entry: src/Demo.java#Demo.run
 reject:

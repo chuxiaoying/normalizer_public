@@ -1,6 +1,4 @@
-runner: source
 intent: "按分配律消去的恒等行不限制输入，独立的精确配额仍决定结果。本例选定的四档仿射证明额度均应完成分析并交付同一完整结果。"
-entry: src/System.java#System.consistent
 profile: math-affine-budget
 expected:
   schema: normalizer.pers/1

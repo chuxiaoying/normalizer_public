@@ -1,4 +1,3 @@
-runner: source
 intent: "未加类型的 null 不能凭外形在异常构造重载中猜成文本消息；无法唯一绑定时应拒绝交付。"
 entry: src/CanonicalFailure.java#CanonicalFailure.validate
 reject:

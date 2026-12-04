@@ -1,6 +1,4 @@
-runner: source
 intent: "结果接收端写入失败须由正式 CLI 明确报传输错误，不可把临时结果认成成功。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 profile: cli-result-transport
 expected:
   schema: normalizer.pers/1

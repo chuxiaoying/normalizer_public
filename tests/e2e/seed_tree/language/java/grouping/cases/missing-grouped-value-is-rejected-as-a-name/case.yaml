@@ -1,4 +1,3 @@
-runner: source
 intent: "分组中的标识符仍须解析为已声明的值，缺失时应报告具体名称，不能猜作转换类型。"
 entry: src/SignedGrouping.java#SignedGrouping.read
 reject:

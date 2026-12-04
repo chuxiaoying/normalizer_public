@@ -1,6 +1,4 @@
-runner: source
 intent: "未被任何结果使用的纯求和可省略，但独立返回的较早已取得任选仍保留其实际来源与绑定。"
-entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1
   entry:

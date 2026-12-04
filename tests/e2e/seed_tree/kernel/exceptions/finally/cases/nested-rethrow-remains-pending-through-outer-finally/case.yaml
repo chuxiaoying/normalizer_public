@@ -1,6 +1,4 @@
-runner: source
 intent: "内层重抛的异常经过外层正常结束的 finally 后仍须传播，原载荷与 finally 的写入都应保留。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}

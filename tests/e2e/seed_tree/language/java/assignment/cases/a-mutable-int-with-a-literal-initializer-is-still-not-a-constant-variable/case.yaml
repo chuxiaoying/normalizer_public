@@ -1,4 +1,3 @@
-runner: source
 intent: "可变 int 局部变量即使由范围内的字面量初始化，也没有常量变量的隐式窄化资格。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:

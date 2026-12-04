@@ -1,4 +1,3 @@
-runner: source
 intent: "省略参数签名的入口必须能唯一定位方法。有多个合法重载时应报告歧义，即使其中有无参重载。"
 entry: src/Catalog.java#Catalog.price
 reject:

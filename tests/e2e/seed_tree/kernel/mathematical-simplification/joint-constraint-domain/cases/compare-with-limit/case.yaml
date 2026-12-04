@@ -1,6 +1,4 @@
-runner: source
 intent: "整数入参的大于等于边界可用前一个整数和严格大于表达；必须保留恰好达到业务阈值的情况。"
-entry: src/Bound.java#Bound.safe
 expected:
   schema: normalizer.pers/1
   entry:

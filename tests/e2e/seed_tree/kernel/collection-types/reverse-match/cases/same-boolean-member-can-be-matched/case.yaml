@@ -1,6 +1,4 @@
-runner: source
 intent: "位置匹配可以检查实际声明的布尔成员相等；不能因栈式配对通常比较数字而将布尔状态转换成其他字段。"
-entry: src/TaskBatch.java#TaskBatch.complete
 expected:
   schema: normalizer.pers/1
   types:

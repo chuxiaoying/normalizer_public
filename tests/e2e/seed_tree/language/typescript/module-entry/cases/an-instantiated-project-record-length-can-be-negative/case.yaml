@@ -1,6 +1,4 @@
-runner: module
 intent: "项目泛型记录实例化出的数值字段即便名为 length 也允许为负，负数比较须保留。"
-entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1
   types:

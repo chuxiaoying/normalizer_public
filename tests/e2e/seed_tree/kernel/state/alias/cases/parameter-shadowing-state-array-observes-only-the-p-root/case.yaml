@@ -1,6 +1,4 @@
-runner: source
 intent: "同名数组形参遮蔽未限定的状态字段；读取只取得 P 的长度，不能顺手发布 E 中的同名状态。"
-entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1
   entry:

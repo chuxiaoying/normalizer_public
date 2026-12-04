@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "异步记录回执的数值字段允许分数解，两倍字段值等于三的条件须保留在状态写入公式中。"
-entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

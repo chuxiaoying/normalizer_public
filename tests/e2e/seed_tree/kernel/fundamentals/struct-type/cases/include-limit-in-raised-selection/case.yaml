@@ -1,6 +1,4 @@
-runner: source
 intent: "返回对象的字段可以共享已计算的中间量；选择守卫要用调整后的值比较请求限额，并区分后备值及相对调整量的依赖。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   types:

@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "三级回退按实际等待顺序推进，只在上一级声明失败时发起下一级；成功写该级回执，三次均失败才写终极后备值。"
-entry: src/Fail.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Fail.ts#onLoad, returns: void}

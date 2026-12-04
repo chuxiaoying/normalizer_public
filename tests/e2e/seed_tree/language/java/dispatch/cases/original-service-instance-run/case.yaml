@@ -1,6 +1,4 @@
-runner: source
 intent: "闭合调用可将整数装入 Object 并按宽引用观察存在性；实际获得的是非空包装的标量，不必猜成员或增加外部回执。"
-entry: src/Service.java#Service.INSTANCE.run
 expected:
   schema: normalizer.pers/1
   entry:

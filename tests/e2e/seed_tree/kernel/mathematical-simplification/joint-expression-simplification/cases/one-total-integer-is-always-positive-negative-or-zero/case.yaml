@@ -1,6 +1,4 @@
-runner: source
 intent: "同一已取得整数的正、负和零覆盖整个取值域，三种条件的析取可证明恒真。"
-entry: src/Eligibility.java#Eligibility.eligible
 expected:
   schema: normalizer.pers/1
   entry:

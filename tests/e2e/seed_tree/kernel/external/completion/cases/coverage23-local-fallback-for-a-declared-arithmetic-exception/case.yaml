@@ -1,6 +1,4 @@
-runner: source
 intent: "标准库异常名并非需要捏造的外部类；端口显式声明算术异常时，按限定类型捕获，保留同一次外部调用与成功评分。"
-entry: "src/RiskService.java#Beans.ENTRY.riskScore"
 expected:
   schema: normalizer.pers/1
   entry:

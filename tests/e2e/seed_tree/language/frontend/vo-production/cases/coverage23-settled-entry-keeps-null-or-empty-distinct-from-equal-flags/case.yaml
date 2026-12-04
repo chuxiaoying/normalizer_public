@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "异步场景的可空文本逻辑赋值与布尔比较必须各自执行：仅空串或 null 触发补值，应用选择标志以布尔相等性而非数值大小决定。"
-entry: "src/Entry.ts#onLoad"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.ts#onLoad, returns: void}

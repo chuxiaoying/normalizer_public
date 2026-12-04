@@ -1,4 +1,3 @@
-runner: source
 intent: "只有入参声明是接口而无已知接收者来源时，不能按工程内某个实现推断虚调用；到达该调用应拒绝无源码边界。"
 entry: src/Billing.java#Billing.charge
 reject:

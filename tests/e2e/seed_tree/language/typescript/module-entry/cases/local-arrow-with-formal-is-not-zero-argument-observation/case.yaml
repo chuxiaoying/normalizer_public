@@ -1,6 +1,4 @@
-runner: module
 intent: "局部箭头函数按调用位置绑定实参。展开纯函数后，结果保留原输入和固定增量。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

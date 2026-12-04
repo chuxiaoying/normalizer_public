@@ -1,4 +1,3 @@
-runner: source
 intent: "限定 super 不能借任意普通类的名字提供方法体；没有合法继承和限定上下文时必须拒绝。"
 entry: src/Demo.java#Demo.INSTANCE.run
 reject:

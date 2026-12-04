@@ -1,6 +1,4 @@
-runner: module
 intent: "同一路由同时要求许可成立和不成立，使计费调用不可达；正常结果只取后备输入，计费函数内的负数异常也不可达。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}

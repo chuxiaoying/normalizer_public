@@ -1,6 +1,4 @@
-runner: source
 intent: "可空联系代码先经非空谓词筛选后可以作为并集投影；非空证明只用于该支，筛选与另一张表仍各自保留。"
-entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}

@@ -1,4 +1,3 @@
-runner: source
 intent: "查询投影产生的是记录序列，标量整数变量不能作为接收目标，适配器应拒绝构建可执行表示。"
 entry: src/BadTarget.java#BadTarget.run
 reject:

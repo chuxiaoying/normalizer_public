@@ -1,6 +1,4 @@
-runner: source
 intent: "入口可在递增写入后通过减一返回原业务数值；可化简 R 为旧快照，但不能因返回等于旧值而省略实际写入。"
-entry: src/Counter.java#Beans.ENTRY.increment
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,3 @@
-runner: source
 intent: "finally 中显式抛出的值仍须满足可抛出类型合同，非法类型应在源码检查阶段拒绝。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 reject:

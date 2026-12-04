@@ -1,4 +1,3 @@
-runner: source
 intent: "文本键的引号必须闭合，未终止的字符串应在映射指令的源码位置报告解析错误。"
 entry: src/Caption.java#Caption.select
 reject:

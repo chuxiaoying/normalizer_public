@@ -1,6 +1,4 @@
-runner: source
 intent: "已取得的上游任选只能在其原执行域给下一次选择供值；域之外直接走自己的后备，不读取未绑定成员。"
-entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}

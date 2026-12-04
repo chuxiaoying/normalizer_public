@@ -1,4 +1,3 @@
-runner: source
 intent: "较早的处理器能够捕获实际异常，也不能免除对后续处理器声明类型的静态校验。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 reject:

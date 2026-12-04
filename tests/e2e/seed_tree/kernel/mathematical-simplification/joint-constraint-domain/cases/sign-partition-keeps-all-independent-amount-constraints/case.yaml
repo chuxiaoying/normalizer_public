@@ -1,6 +1,4 @@
-runner: source
 intent: "数量的三个符号域穷尽整数且共享同一组金额约束；可消去符号分割，但每个独立金额下界都必须保留。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: bool}

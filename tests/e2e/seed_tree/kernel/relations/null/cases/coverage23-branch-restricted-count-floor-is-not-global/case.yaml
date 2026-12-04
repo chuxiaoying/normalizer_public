@@ -1,6 +1,4 @@
-runner: source
 intent: "只有执行计数的分支才取得账单快照并得到非负计数。跳过读取时保留原负初值，两个分支分别决定返回值。"
-entry: "src/NullMemoService.java#NullMemoService.missingMemoCount"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,5 @@
 runner: frontend-vo-consumption
 intent: "卡片数量属性应从页面状态取得当前数量；写入该数量的变更事件拥有自己的形参，属性入口本身无参。"
-entry: src/OrderView.ts#cardUnits
 expected:
   schema: normalizer.pers/1
   entry:

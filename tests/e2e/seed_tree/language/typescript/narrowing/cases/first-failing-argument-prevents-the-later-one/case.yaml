@@ -1,6 +1,4 @@
-runner: module
 intent: "调用实参按从左到右求值，首个实参必然抛错时，后续实参的异常不可达。"
-entry: src/value.ts#read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/value.ts#read, returns: number}

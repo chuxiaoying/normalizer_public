@@ -1,4 +1,3 @@
-runner: source
 intent: "纯聚合的行变量与捕获值都必须在声明作用域内可解析；未声明的名称不能凭同名参数或关系列猜测。"
 entry: src/CanonicalFolds.java#CanonicalFolds.difference
 reject:

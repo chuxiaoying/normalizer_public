@@ -1,4 +1,3 @@
-runner: source
 intent: "显式规范构造器必须在每条正常完成路径恰好初始化分量；只在一个条件分支写入不能以字段默认值补齐。"
 entry: src/Calculator.java#Calculator.summarize
 reject:

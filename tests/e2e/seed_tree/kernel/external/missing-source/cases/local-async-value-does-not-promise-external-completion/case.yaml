@@ -1,6 +1,4 @@
-runner: module
 intent: "等待已交付源码的本地异步函数只取得它的正常完成值，结果是原数值的两倍。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

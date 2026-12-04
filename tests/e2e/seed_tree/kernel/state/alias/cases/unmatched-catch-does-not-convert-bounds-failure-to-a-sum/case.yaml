@@ -1,6 +1,4 @@
-runner: source
 intent: "只捕获算术异常不能截获数组越界，写入失败路径须传播越界，成功路径才按写后数组求和。"
-entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1
   entry:

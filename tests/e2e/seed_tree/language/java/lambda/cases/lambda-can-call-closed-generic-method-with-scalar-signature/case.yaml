@@ -1,6 +1,4 @@
-runner: source
 intent: "本地闭合泛型方法若整条可达调用的参数及结果均有独立标量签名，Lambda 可以执行其源码；未参与该签名的类型参数不造成动态调用。"
-entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

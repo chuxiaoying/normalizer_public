@@ -1,6 +1,4 @@
-runner: source
 intent: "接口的静态最终字段可固定装配一个有源码的辅助实例；成员调用从该字段取得真实对象，不应当成外部服务调用。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

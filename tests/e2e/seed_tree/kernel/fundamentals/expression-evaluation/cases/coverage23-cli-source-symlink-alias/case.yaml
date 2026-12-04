@@ -1,6 +1,4 @@
-runner: source
 intent: "同一真实 Java 文件以两个工程路径出现时不得入图两次，须拒绝重复来源。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 profile: cli-source-symlink-alias
 expected:
   schema: normalizer.pers/1

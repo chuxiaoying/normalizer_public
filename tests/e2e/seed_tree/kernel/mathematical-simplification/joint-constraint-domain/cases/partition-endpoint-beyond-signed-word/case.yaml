@@ -1,6 +1,4 @@
-runner: source
 intent: "整数分区的端点允许越过 long 最大值；比较应保留该精确单点和两侧结果，不引入隐式回卷。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1
   entry:

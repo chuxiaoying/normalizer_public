@@ -1,6 +1,4 @@
-runner: source
 intent: "嵌套分组与分隔注释均不改变已绑定值后加号的二元运算含义。"
-entry: src/SignedGrouping.java#SignedGrouping.read
 expected:
   schema: normalizer.pers/1
   entry:

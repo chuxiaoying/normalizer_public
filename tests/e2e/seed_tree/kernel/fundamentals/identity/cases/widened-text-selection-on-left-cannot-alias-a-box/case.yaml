@@ -1,6 +1,4 @@
-runner: source
 intent: "条件选择两种文本并用 Object 存放不改变其值来源；任何选中的文本都不可能与 Box 对象具有同一引用。"
-entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}

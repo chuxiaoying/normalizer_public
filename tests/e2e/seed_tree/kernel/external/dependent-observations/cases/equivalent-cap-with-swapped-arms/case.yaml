@@ -1,6 +1,4 @@
-runner: source
 intent: "比较方向和两个结果对换后仍可表示同一个金额上限；仅在分支互补、端口回执和后续表取得的时点不变时，才与原方案定形一致。"
-entry: src/ArrearsService.java#ArrearsBeans.SERVICE.calculatePayable
 expected:
   schema: normalizer.pers/1
   types:

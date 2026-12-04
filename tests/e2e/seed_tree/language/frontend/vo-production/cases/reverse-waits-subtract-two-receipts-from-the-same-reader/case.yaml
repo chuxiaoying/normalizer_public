@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "同一端口发起的两次请求即使逆序等待也有不同回执；保留发起顺序，差值按实际取得的两个值区分被减数与减数。"
-entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

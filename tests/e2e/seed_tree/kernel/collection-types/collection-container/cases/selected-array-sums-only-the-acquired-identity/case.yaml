@@ -1,6 +1,4 @@
-runner: source
 intent: "循环只遍历实际选中的数组身份；两个有界序列可分别折叠，不拿一个数组的元素构造另一条路径。"
-entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

@@ -1,4 +1,3 @@
-runner: source
 intent: "switch 表达式只有抛出分支而无任何结果表达式时，应按源码准入规则拒绝。"
 entry: src/SwitchMode.java#SwitchMode.classify
 reject:

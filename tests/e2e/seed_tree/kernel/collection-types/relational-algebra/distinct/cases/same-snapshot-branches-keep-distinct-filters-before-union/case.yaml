@@ -1,6 +1,4 @@
-runner: source
 intent: "从同一快照派生的两个投影如果筛选域不同，必须先各自筛选再按账户值做并集，不能因同表同列合并成一支。"
-entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}

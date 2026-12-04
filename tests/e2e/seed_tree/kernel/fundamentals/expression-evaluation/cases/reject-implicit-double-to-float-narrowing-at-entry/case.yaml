@@ -1,4 +1,3 @@
-runner: source
 intent: "业务 number 的统一表示不使 Java double 自动适配 float 返回；完全没有显式窄化时应在准入拒绝。"
 entry: src/Balance.java#Balance.addFee
 reject:

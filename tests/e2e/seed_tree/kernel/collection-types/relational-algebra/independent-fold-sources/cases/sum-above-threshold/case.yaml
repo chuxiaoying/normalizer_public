@@ -1,6 +1,4 @@
-runner: source
 intent: "账户与未结状态谓词从源查询保留，折叠只纳入严格大于阈值十的金额；不能沿用较宽的正值条件。"
-entry: src/ArrearsService.java#ArrearsService.INSTANCE.positiveTotal
 expected:
   schema: normalizer.pers/1
   entry:

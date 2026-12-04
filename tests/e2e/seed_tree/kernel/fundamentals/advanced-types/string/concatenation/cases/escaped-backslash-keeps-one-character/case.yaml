@@ -1,6 +1,4 @@
-runner: source
 intent: "反斜线转义只产生一个反斜线码元；后续整数提升不得把它当成重复字符或另一个转义起始。"
-entry: src/CanonicalLabel.java#CanonicalLabel.charCode
 expected:
   schema: normalizer.pers/1
   entry:

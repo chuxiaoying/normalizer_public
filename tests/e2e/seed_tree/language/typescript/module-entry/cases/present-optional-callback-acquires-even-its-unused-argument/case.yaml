@@ -1,4 +1,3 @@
-runner: module
 intent: "已取得的回调即使忽略形参也须先求值实参，其中可达的无源码调用应触发拒绝。"
 entry: src/total.ts#total
 reject:

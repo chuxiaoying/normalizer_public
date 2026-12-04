@@ -1,6 +1,4 @@
-runner: source
 intent: "finally 内的条件 return 只在自身守卫成立时替代待返回值，其他输入继续原完成路径。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry:

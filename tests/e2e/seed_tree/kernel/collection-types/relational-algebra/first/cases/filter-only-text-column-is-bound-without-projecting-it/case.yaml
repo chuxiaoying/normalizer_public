@@ -1,6 +1,4 @@
-runner: source
 intent: "只在筛选中读取的状态列也属于物理表依赖；保留文本状态条件，但不得把它加入首项的返回投影。"
-entry: src/DueDateService.java#DueDateService.firstDueDate
 expected:
   schema: normalizer.pers/1
   entry:

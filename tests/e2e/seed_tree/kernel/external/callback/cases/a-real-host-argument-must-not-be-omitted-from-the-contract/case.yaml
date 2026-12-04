@@ -1,6 +1,4 @@
-runner: module
 intent: "登记端口的数值实参要在调用处进入 S。随后按原守卫派发回调，两次调用保留各自的完成身份。"
-entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
   entry:

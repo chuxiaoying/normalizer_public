@@ -1,6 +1,4 @@
-runner: module
 intent: "无参派发使用回调源码中的默认形参。该形参未参与动作，条件通知仍发生一次。"
-entry: "src/handler.ts#handle"
 expected:
   schema: normalizer.pers/1
   entry:

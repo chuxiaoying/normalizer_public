@@ -1,6 +1,4 @@
-runner: module
 intent: "显式返回 void 保留此前已完成的状态写入。求值无效果的返回操作数不增加动作。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,3 @@
-runner: source
 intent: "模式绑定名必须是合法 Java 变量名；保留关键字不能充当绑定，应在解析阶段拒绝。"
 entry: src/Entry.java#Entry.read
 reject:

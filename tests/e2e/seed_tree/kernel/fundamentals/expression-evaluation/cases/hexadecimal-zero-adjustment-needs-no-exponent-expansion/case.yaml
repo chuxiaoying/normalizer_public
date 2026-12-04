@@ -1,6 +1,4 @@
-runner: source
 intent: "零有效数乘任意合法二进制指数仍为零；可消掉精确加法的零项，不展开巨大指数且不丢失其他加项。"
-entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1
   entry:

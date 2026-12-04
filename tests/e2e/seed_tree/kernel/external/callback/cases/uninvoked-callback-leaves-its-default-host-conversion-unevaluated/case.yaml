@@ -1,6 +1,4 @@
-runner: module
 intent: "默认形参仅在调用时求值。已登记但未派发的回调不执行宿主转换，只保留登记动作。"
-entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
   entry: {function: src/handler.ts#handle, returns: void}

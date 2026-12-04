@@ -1,6 +1,4 @@
-runner: source
 intent: "三个整数测试前后重复同一结果，只有各自仍可达的两段能合并，不能吞掉居中的独立结果。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 profile: math-proof-budget
 expected:
   schema: normalizer.pers/1

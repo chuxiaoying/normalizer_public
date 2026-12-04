@@ -1,4 +1,3 @@
-runner: source
 intent: "二进制前缀与首个数位之间不能插入分隔符，非法词形应在源码阶段拒绝。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:

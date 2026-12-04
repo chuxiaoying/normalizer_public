@@ -1,6 +1,4 @@
-runner: source
 intent: "子接口没有重写时，实际对象的调用取得父接口唯一的默认实现；继承链无需额外输入或环境选择。"
-entry: src/Billing.java#Billing.chargeClosed
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}

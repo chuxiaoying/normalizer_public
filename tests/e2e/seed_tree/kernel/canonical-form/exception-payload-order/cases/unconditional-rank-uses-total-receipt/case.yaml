@@ -1,6 +1,4 @@
-runner: source
 intent: "分类端口无条件执行后，回执已在后续比较处可用；按回执数值作正常选择，不引入不存在的保护或异常。"
-entry: src/GuardedCanonicalFailure.java#GuardedCanonicalFailure.INSTANCE.validate
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "交换两份完整的条件引用分区不改变身份判定；守卫相同即可选同一侧，否则仍需保留两个原始借入对象的别名可能。"
-entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1
   types:

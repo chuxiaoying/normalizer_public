@@ -1,6 +1,4 @@
-runner: source
 intent: "每行加上再减去同一入口参数可精确抵消，消去该参数对总和的影响，并保留空集合的零值。"
-entry: src/RowArithmetic.java#RowArithmetic.sum
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "按先限定账户、再保留空备注行的 SQL 谓词统计数量；无匹配行得到零，不把空字段与空关系混为一谈。"
-entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1
   entry:

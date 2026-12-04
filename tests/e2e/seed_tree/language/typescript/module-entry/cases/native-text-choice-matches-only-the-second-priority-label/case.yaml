@@ -1,6 +1,4 @@
-runner: module
 intent: "按优先级生成的标签与第二候选判等时，既要满足该候选条件，也要排除优先级更高的标签。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: bool}

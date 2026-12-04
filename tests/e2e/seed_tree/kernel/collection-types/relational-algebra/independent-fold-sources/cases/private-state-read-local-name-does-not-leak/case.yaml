@@ -1,6 +1,4 @@
-runner: source
 intent: "临时局部接受状态字段后再供聚合使用，不成为新的外部来源；规范表达应追溯实际字段，不泄漏私有局部名。"
-entry: src/CanonicalFolds.java#CanonicalFolds.INSTANCE.fromState
 expected:
   schema: normalizer.pers/1
   entry:

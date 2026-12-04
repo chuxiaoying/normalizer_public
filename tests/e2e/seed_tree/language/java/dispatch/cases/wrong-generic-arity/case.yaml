@@ -1,4 +1,3 @@
-runner: source
 intent: "声明只有一个类型形参的泛型接口不能用两个类型实参实例化；错误参数元数应在调用之前拒绝。"
 entry: src/ArityDemo.java#ArityDemo.INSTANCE.run
 reject:

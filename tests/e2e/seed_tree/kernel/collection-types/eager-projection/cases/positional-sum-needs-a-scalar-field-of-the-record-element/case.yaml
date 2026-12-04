@@ -1,4 +1,3 @@
-runner: source
 intent: "按位置求和需要从记录元素选出声明的标量字段，不能把整个记录隐式转换为可求和的数值。"
 entry: src/Batch.java#Batch.firstId
 reject:

@@ -1,6 +1,4 @@
-runner: module
 intent: "两个金额由独立条件分别选取；只有实际选中的左值大于右值时才取得时钟样本，不能把两次选择合成同一条件。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}

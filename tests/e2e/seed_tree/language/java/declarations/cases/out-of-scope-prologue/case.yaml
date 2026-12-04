@@ -1,4 +1,3 @@
-runner: source
 intent: "构造委托前的赋值必须有已绑定的接收目标，向未声明名称写入应在构造器前序检查中被拒绝。"
 entry: src/CalcDemo.java#CalcDemo.INSTANCE.run
 reject:

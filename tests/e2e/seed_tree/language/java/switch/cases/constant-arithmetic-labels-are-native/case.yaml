@@ -1,6 +1,4 @@
-runner: source
 intent: "原生常量算术标签按折叠后的值匹配，括号及不同算术写法不改变标签与返回值的对应关系。"
-entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
   entry:

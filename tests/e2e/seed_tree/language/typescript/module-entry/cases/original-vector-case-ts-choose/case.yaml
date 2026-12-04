@@ -1,6 +1,4 @@
-runner: module
 intent: "非空只读向量类型的元素个数是自然数，正长度选择可统一表示为长度等于零时取空向量分支。"
-entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1
   entry:

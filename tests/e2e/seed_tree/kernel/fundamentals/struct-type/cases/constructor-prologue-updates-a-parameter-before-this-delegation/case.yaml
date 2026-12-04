@@ -1,6 +1,4 @@
-runner: source
 intent: "构造器前置语句对形参的重新赋值须先于 this 委托实参求值，最终字段应使用更新后的参数。"
-entry: src/PairFactory.java#PairFactory.make
 expected:
   schema: normalizer.pers/1
   types:

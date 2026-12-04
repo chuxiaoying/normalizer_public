@@ -1,6 +1,4 @@
-runner: module
 intent: "跨模块调用应同时保留正常返回值和异常触发条件，异常文本仍依赖调用方实参及辅助函数追加的后缀。"
-entry: src/main.ts#run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: number}

@@ -1,4 +1,3 @@
-runner: source
 intent: "固定位置区间不能证明可空数组存在。没有可靠非空路径时，必须指出索引投影的接收者检查，而不能凑出元素值。"
 entry: src/RangePayload.java#RangePayload.total
 reject:

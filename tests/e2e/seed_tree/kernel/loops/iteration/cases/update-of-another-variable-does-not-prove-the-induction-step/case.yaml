@@ -1,4 +1,3 @@
-runner: source
 intent: "只有推进守卫所读取绑定的更新才是有限性证据；更新另一个实参不能替代未变的局部归纳变量。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:

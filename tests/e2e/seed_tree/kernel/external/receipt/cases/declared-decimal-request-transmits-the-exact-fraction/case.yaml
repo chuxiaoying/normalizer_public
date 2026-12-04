@@ -1,6 +1,4 @@
-runner: source
 intent: "八分之一按精确数值传给端口。回执可能恰好为二分之一，入口据该次实际回执判断。"
-entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 expected:
   schema: normalizer.pers/1
   entry: {function: src/ExternalTypeDemo.java#Beans.ENTRY.label, returns: bool}

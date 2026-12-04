@@ -1,6 +1,4 @@
-runner: source
 intent: "筛选读取原记录的布尔字段而求和读取对应投影值时，必须保留位置对应关系，并保留筛选条件的否定方向。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   types:

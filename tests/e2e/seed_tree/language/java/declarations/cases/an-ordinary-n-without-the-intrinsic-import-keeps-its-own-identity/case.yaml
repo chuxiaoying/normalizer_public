@@ -1,6 +1,4 @@
-runner: source
 intent: "没有导入内建 N 时，普通工程类可以使用简单名 N，该声明本身不影响入口的参数与结果。"
-entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1
   entry:

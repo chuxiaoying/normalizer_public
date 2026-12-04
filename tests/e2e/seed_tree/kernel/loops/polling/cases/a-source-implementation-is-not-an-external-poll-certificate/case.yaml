@@ -1,4 +1,3 @@
-runner: source
 intent: "就绪检查已有工程内实现时，不能仅凭调用名称把它识别成外部轮询；普通循环仍需独立的有限性证明。"
 entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
 reject:

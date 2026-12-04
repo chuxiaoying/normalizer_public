@@ -1,6 +1,4 @@
-runner: source
 intent: "return 的值在进入 finally 前已取得，正常结束的清理即使改写同一局部也不改变该待返回值。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}

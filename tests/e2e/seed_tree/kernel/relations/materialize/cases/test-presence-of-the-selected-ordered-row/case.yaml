@@ -1,6 +1,4 @@
-runner: source
 intent: "条件选择两个查询首行再判空时，存在性只取决于所选分支是否有匹配行，两次查询各自的来源与条件都应保留。"
-entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1
   entry:

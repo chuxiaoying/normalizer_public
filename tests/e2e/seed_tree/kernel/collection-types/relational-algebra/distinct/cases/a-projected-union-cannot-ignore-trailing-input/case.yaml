@@ -1,4 +1,3 @@
-runner: source
 intent: "去重并集指令必须完整解析每一支；合法列路径之后还有多余内容时应拒绝，不可静默截掉尾部。"
 entry: src/BillReport.java#BillReport.countAccounts
 reject:

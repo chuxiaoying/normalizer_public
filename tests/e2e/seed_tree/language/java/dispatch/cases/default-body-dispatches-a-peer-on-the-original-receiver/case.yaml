@@ -1,6 +1,4 @@
-runner: source
 intent: "继承默认体中的未限定调用仍以原始具体接收者分派给对应同行成员；默认源码与动态重写的贡献须都保留。"
-entry: src/Billing.java#Billing.chargeClosed
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}

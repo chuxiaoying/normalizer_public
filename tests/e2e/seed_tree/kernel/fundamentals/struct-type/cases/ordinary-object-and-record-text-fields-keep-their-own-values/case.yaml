@@ -1,6 +1,4 @@
-runner: source
 intent: "普通类和记录可各自有同名文本字段；拼接时读对应对象与方法实际取得的值，不按字段名共用同一个属性。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: text}

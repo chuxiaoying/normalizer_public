@@ -1,6 +1,4 @@
-runner: source
 intent: "以单例实例为入口时，未限定的定价调用可以解析到继承的可见实现；加急加价只影响对应分支。"
-entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 expected:
   schema: normalizer.pers/1
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}

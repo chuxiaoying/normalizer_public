@@ -1,6 +1,4 @@
-runner: source
 intent: "长度仅由真实取得的非空数组提供；null 路径直接返回默认值，不用零伪造数组对象的长度。"
-entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

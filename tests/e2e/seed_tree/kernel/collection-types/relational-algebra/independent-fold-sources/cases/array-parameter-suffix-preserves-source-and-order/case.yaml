@@ -1,6 +1,4 @@
-runner: source
 intent: "Java 参数数组维度写在参数名后也表达同一序列载体；聚合应保留真实参数的来源与位置，不把它识别为新列或标量。"
-entry: src/CanonicalFolds.java#CanonicalFolds.difference
 expected:
   schema: normalizer.pers/1
   entry:

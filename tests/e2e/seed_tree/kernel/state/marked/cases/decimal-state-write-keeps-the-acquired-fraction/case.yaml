@@ -1,6 +1,4 @@
-runner: source
 intent: "以整数初始化的小数状态仍可保存非整数；写入本次取得的参数后，返回值和原字段的写入效果应指向同一个值。"
-entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}

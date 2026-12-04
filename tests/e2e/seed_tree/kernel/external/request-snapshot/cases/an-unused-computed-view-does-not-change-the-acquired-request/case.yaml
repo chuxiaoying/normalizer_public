@@ -1,6 +1,4 @@
-runner: source
 intent: "实际提交的对象以固定字段提供数量时，另一个未被选用的实现即使采用计算方法，也不会改变本次请求的字段和值。"
-entry: src/Dispatch.java#Beans.ENTRY.send
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}

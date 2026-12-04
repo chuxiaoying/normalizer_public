@@ -1,4 +1,3 @@
-runner: source
 intent: "本删除语法只接受已绑定列的等值条件，不能把非等值范围比较作为写入合同，也不应因此生成后续读取。"
 entry: src/Snapshot.java#Snapshot.delta
 reject:

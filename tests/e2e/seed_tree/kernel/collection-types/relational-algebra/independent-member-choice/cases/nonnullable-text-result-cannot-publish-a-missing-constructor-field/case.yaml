@@ -1,4 +1,3 @@
-runner: source
 intent: "发布非空文本字段要求构造器实际完成初始化，仅传入同名实参不能弥补缺失的字段写入。"
 entry: src/Offers.java#Offers.sample
 reject:

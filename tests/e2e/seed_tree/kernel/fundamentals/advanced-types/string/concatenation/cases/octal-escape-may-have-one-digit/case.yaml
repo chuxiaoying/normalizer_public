@@ -1,6 +1,4 @@
-runner: source
 intent: "八进制字符转义允许一位合法数字；解码后按单字符的数值求加法。"
-entry: src/CanonicalLabel.java#CanonicalLabel.charCode
 expected:
   schema: normalizer.pers/1
   entry:

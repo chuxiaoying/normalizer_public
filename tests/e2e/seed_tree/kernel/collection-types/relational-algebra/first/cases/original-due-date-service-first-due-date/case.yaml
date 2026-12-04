@@ -1,6 +1,4 @@
-runner: source
 intent: "有账户筛选时先限制候选行，再按到期日和唯一主键确定首项；取投影值，且只在无匹配行时返回零。"
-entry: src/DueDateService.java#DueDateService.firstDueDate
 expected:
   schema: normalizer.pers/1
   entry:

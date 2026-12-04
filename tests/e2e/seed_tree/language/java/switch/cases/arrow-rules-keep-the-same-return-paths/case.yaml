@@ -1,6 +1,4 @@
-runner: source
 intent: "用箭头规则表达互斥返回时，标签与默认结果应与原语句的返回映射一致。"
-entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
   entry:

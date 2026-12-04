@@ -1,6 +1,4 @@
-runner: source
 intent: "显式记录访问器可以读取不同的记录分量；方法名称只用于绑定，不能据此替换其源码实际读取的字段。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

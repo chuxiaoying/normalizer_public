@@ -1,6 +1,4 @@
-runner: source
 intent: "未写 WHERE 的 UPDATE 有明确全表语义，不能从入口账户参数补造筛选；源码的正数守卫仍决定动作是否发生，原子写失败照常传播。"
-entry: src/PayableService.java#PayableService.close
 expected:
   schema: normalizer.pers/1
   entry:

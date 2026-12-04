@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "外部拒绝合同绑定工程内声明的异常身份；合法但与宿主特殊属性同名的异常不得被改名或吞掉，状态只在同一回执成功时写入。"
-entry: src/Account.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Account.ts#onLoad, returns: void}

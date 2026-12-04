@@ -1,6 +1,4 @@
-runner: source
 intent: "相同下标在不同选中对象上读取不同初始化值；根据对象分区归并，不把位置相同当作同一槽。"
-entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

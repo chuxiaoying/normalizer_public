@@ -1,4 +1,3 @@
-runner: source
 intent: "静态入口没有可用的 this；即使目标辅助方法本身是静态的，也不能把非法的 this 限定当作普通类型限定调用。"
 entry: src/Calculator.java#Calculator.summarize
 reject:

@@ -1,6 +1,4 @@
-runner: source
 intent: "两份抽象合同只因形参名不同仍是同一签名；一个具体实现同时满足后，调用执行一次并使用该对象的构造配置。"
-entry: src/Billing.java#Billing.chargeClosed
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}

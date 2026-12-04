@@ -1,6 +1,4 @@
-runner: source
 intent: "初始化两个元素都可能失败时，首个实际求值的失败类型决定终态；交换顺序是可观察的语义变化。"
-entry: src/CanonicalArray.java#CanonicalArray.guarded
 expected:
   schema: normalizer.pers/1
   entry:

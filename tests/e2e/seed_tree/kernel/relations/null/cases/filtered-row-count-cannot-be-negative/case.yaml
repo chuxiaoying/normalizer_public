@@ -1,6 +1,4 @@
-runner: source
 intent: "过滤行数不会为负，可删除负数早退分支，但正常返回仍是带账户和空备注谓词的计数。"
-entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1
   entry:

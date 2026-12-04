@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "可空文本状态的空值赋值只在入口值为 null 时写默认值；已有空字符串是合法文本，不走写入分支。"
-entry: src/Panel.ts#replaceNotice
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Panel.ts#replaceNotice, returns: void}

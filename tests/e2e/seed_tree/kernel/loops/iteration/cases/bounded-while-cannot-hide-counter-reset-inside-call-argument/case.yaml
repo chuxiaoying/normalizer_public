@@ -1,4 +1,3 @@
-runner: source
 intent: "调用实参求值中的计数器重置和普通步进同样影响有界证明；不能把看似普通调用内的写入从进度分析中略去。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:

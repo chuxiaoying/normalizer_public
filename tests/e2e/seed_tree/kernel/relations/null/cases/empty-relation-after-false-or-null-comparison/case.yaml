@@ -1,4 +1,3 @@
-runner: source
 intent: "局部关系查询在准入时校验完整筛选式。即使前项恒假，括号内对可空列的析取仍超出行谓词语法，应在执行前拒绝。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 reject:

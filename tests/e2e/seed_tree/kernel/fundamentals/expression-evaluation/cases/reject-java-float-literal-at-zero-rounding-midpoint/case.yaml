@@ -1,4 +1,3 @@
-runner: source
 intent: "Java 非零 float 字面量位于舍为零的下溢中点时不合法；不能借精确十进制求值跳过原生词法数值准入。"
 entry: src/Balance.java#Balance.addFee
 reject:

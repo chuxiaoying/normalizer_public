@@ -1,6 +1,4 @@
-runner: source
 intent: "多语句基例按正常函数体执行赋值与返回；正数路径是直接算式，不应因为基例形态而被误归成递归。"
-entry: src/Rec.java#Rec.count
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "守卫转成互补析取且同步交换两臂，仍产生同一个规范值；对状态入口还要保留写入本身及其与返回的关系。"
-entry: src/GuardedResult.java#GuardedResult.INSTANCE.state
 expected:
   schema: normalizer.pers/1
   entry:

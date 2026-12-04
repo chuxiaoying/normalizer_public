@@ -1,6 +1,4 @@
-runner: source
 intent: "虽以 Object 声明，左侧来源仍是文本；右侧各条件臂类型都是 Box，交换比较次序仍可证明不等。"
-entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}

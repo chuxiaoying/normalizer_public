@@ -1,6 +1,4 @@
-runner: module
 intent: "多层条件形成的本地记录仍保留嵌套对象的来源；投影金额时应保留每个候选值的选择条件。"
-entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.ts#total, returns: number}

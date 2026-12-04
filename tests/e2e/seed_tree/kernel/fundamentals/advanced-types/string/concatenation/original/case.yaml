@@ -1,6 +1,4 @@
-runner: source
 intent: "有序文本常量可在已取得后折叠；按源码前缀、尾部顺序保留内容，不采用数值加法交换律。"
-entry: src/CanonicalLabel.java#CanonicalLabel.label
 expected:
   schema: normalizer.pers/1
   entry:

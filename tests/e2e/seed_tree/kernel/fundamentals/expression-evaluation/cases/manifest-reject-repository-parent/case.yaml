@@ -1,4 +1,3 @@
-runner: source
 intent: "父工程须能在交付输入中核实，依赖仓库解析的父引用不满足自包含要求。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:

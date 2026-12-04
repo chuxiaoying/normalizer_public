@@ -1,10 +1,7 @@
-runner: module
 intent: "导出的箭头函数通过模块绑定取得并执行，数值结果保留原实参和增量。"
-entry: src/main.ts#run
 expected:
   schema: normalizer.pers/1
   entry:
-    function: src/main.ts#run
     returns: number
   P:
     parameters:

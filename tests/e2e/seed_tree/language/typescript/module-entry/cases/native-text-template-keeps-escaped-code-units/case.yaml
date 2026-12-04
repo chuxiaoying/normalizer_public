@@ -1,6 +1,4 @@
-runner: module
 intent: "模板拼接保留 UTF-16 码元，分处字面文本和插值的代理项可以组成同一码点。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}

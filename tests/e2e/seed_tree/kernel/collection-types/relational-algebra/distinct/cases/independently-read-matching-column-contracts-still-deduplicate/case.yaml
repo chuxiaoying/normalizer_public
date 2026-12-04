@@ -1,6 +1,4 @@
-runner: source
 intent: "两次独立取得的同表同类型列仍须分别保留快照身份；结果合并时按账户值而非取得次数去重。"
-entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1
   entry:

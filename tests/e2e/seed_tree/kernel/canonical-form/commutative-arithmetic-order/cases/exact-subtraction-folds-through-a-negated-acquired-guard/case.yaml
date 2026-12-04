@@ -1,6 +1,4 @@
-runner: source
 intent: "按已取得守卫先确定常量臂，再对两臂应用同一个精确减法；其中的布尔否定及其成立域并未被算术覆盖。"
-entry: src/Order.java#Order.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Order.java#Order.total, returns: number}

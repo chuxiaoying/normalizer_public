@@ -1,4 +1,2 @@
-runner: source
 intent: "本地构造的对象可通过父类型视图使用；父类与具体类型的关系应按源码类型判断，不能只凭两处写法不相同判为无关类型。"
-entry: "src/TicketCode.java#TicketCode.readValid"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/TicketCode.java#TicketCode.readValid", "returns": "bool"}, "P": {"parameters": {"value": {"position": 0, "type": "number"}}}, "R": "true"}

@@ -1,4 +1,3 @@
-runner: module
 intent: "状态仅发布真实数据声明；即使 TS 允许访问继承方法，也不能据此在状态记录中多造一个字段。"
 entry: "src/handler.ts#handle"
 reject: {"fragments": ["[NORM-TS-MODULE]", "listener state write requires a declared state field"]}

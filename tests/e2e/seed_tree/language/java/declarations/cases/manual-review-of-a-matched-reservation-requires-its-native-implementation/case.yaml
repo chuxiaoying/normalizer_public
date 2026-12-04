@@ -1,4 +1,3 @@
-runner: source
 intent: "数量偏移匹配、下限及审批标记可以同时成立，因此预约复核路径可达，缺少本地实现应触发执行中止。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

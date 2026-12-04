@@ -1,4 +1,3 @@
-runner: source
 intent: "整型 switch 表达式须覆盖未匹配输入，缺少穷尽性保障时不能生成部分返回关系。"
 entry: src/SwitchMode.java#SwitchMode.classify
 reject:

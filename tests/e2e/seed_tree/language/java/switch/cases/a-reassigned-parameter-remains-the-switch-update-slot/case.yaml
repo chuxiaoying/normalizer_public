@@ -1,6 +1,4 @@
-runner: source
 intent: "入口参数保留原始输入身份。给参数重新赋值后，switch 后缀更新用槽内旧值分派，命中分支再读取更新后的值。"
-entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

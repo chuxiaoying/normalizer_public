@@ -1,6 +1,4 @@
-runner: source
 intent: "右侧 CASE 的两臂是要将其从基数扣除的候选；规范化不可借加法交换律反转减法方向。"
-entry: src/Order.java#Order.total
 expected:
   schema: normalizer.pers/1
   entry:

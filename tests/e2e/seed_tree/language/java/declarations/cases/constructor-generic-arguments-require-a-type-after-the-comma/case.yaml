@@ -1,4 +1,3 @@
-runner: source
 intent: "构造表达式的泛型实参列表不允许尾随逗号，缺失下一项类型应在解析阶段报告。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

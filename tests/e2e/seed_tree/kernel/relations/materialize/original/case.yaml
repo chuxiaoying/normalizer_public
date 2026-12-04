@@ -1,6 +1,4 @@
-runner: source
 intent: "有序查询物化为数组后，位置读取按查询次序选择第二行；有效行允许返回空备注，行数不足则保留宿主越界异常。"
-entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }

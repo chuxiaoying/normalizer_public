@@ -1,6 +1,4 @@
-runner: source
 intent: "匹配处理器应沿实际异常的父类链查找；较早出现的无关异常类不能截取该路径。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry:

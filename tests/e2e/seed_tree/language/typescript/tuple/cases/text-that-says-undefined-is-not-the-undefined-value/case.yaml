@@ -1,6 +1,4 @@
-runner: module
 intent: "内容为 undefined 的文本仍是已提供的错误值，不能通过与真正 undefined 的严格相等检查。"
-entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1
   entry:

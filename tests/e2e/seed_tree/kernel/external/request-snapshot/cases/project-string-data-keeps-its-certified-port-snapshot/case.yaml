@@ -1,6 +1,4 @@
-runner: source
 intent: "项目自定义的不可变 String 请求具有货号与数量两个字段。端口应按其声明取得记录快照，两次提交各自保留当时的数量。"
-entry: src/Dispatch.java#Beans.ENTRY.send
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}

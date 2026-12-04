@@ -1,4 +1,3 @@
-runner: module
 intent: "AI-11 分析副本先通过静态校验：独立 TypeScript 模块中的未声明值名应触发带源码位置的类型检查拒绝，不能据此引入环境输入。"
 entry: src/total.ts#total
 reject:

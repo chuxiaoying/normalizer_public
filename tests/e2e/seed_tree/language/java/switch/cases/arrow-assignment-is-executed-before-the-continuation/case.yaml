@@ -1,6 +1,4 @@
-runner: source
 intent: "箭头分支对局部的赋值须带入 switch 后的继续路径，不贯穿其他规则。"
-entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
   entry:

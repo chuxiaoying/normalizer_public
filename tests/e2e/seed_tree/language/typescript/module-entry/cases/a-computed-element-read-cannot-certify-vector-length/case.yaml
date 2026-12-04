@@ -1,4 +1,3 @@
-runner: module
 intent: "按下标取得的数值元素没有长度属性，即使用向量自身的长度作下标，对元素取长度仍须由静态类型检查拒绝。"
 entry: src/vector-case.ts#choose
 reject:

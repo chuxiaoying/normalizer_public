@@ -1,4 +1,3 @@
-runner: source
 intent: "切片起点必须非负，负字面量应在解析阶段拒绝，不能当成空切片而返回默认值。"
 entry: src/FirstValue.java#FirstValue.firstOrZero
 reject:

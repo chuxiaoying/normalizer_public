@@ -1,6 +1,4 @@
-runner: source
 intent: "每次只读取所选有序关系的第零位。两个真实快照均保留，越界条件只取决于所选分支是否为空。"
-entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1
   entry:

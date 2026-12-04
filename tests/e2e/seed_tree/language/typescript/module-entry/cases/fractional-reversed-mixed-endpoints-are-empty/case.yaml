@@ -1,6 +1,4 @@
-runner: module
 intent: "下界高于上界时，即使下界本身可取，交集仍为空，数值比较可化为恒假。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: bool}

@@ -1,6 +1,4 @@
-runner: module
 intent: "整数零取反为真，因此注册后的通知无需保留运行时守卫。"
-entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
   entry:

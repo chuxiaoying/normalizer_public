@@ -1,6 +1,4 @@
-runner: source
 intent: "外部调用先求值账户参数上的本地加法，再把结果作为实际出站实参；入口返回绑定同次调用取得的记录。"
-entry: src/ProfileService.java#Beans.ENTRY.load
 expected:
   schema: normalizer.pers/1
   types:

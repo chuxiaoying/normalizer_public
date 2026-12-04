@@ -1,6 +1,4 @@
-runner: module
 intent: "元组的数值槽和记录字段都依已取得的精确数值判断真假。负小数为真，零为假；交换两者的位置应选择不同的业务结果。"
-entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1
   entry: {function: src/receipt.ts#traceCount, returns: number}

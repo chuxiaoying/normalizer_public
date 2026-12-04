@@ -1,6 +1,4 @@
-runner: module
 intent: "消去恒假提前返回之后，后续依赖入口参数的失败与详细回执分支仍须保留。"
-entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1
   entry:

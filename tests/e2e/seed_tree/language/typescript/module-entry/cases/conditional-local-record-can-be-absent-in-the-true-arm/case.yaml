@@ -1,6 +1,4 @@
-runner: module
 intent: 局部记录条件取得后，对象缺席的真支选后备；对象存在的假支读取原字段，不触发环境取得。
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

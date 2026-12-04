@@ -1,10 +1,7 @@
-runner: module
 intent: "本地递减递归在有限数值域内最终命中小于一的基例，所有正常完成均返回零。"
-entry: src/main.ts#run
 expected:
   schema: normalizer.pers/1
   entry:
-    function: src/main.ts#run
     returns: number
   P:
     parameters:

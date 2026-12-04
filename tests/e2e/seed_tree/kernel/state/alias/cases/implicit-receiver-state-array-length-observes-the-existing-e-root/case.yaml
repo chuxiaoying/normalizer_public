@@ -1,6 +1,4 @@
-runner: source
 intent: "省略 this 不改变已绑定的状态字段身份；读取长度仍观察该相同数组根，不把源码上的局部名称当成 P。"
-entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1
   entry:

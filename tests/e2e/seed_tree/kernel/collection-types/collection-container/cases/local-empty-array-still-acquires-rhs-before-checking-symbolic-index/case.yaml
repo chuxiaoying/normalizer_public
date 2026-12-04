@@ -1,6 +1,4 @@
-runner: source
 intent: "即使空数组没有任何合法下标，简单赋值仍先执行右值观察，再按越界进入捕获；不能消去先前观察。"
-entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

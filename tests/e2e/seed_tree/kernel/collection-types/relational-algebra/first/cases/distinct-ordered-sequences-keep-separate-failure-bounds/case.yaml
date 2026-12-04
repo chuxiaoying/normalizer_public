@@ -1,6 +1,4 @@
-runner: source
 intent: "连续读取两个入口数组参数的不同位置时，首项是否越界按 a 的长度判断，第二项按 b 的长度判断；只因形参名不同，不能额外假定两引用一定不同。"
-entry: src/FirstValue.java#FirstValue.firstRequired
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FirstValue.java#FirstValue.firstRequired, returns: number}

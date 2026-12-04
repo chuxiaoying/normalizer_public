@@ -1,6 +1,4 @@
-runner: source
 intent: "给状态列换一个局部投影名不会改变该键所属的表列；分组仍按真实状态列，不把别名发布为新列。"
-entry: src/GroupService.java#GroupService.statusGroupCount
 expected:
   schema: normalizer.pers/1
   entry:

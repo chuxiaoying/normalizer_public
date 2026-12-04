@@ -1,6 +1,4 @@
-runner: source
 intent: "只观察首行是否存在时，可规约为按非空备注过滤的存在性计数；空字符串仍是可计入的非空备注。"
-entry: src/NullMemoService.java#NullMemoService.firstRowHasNullMemo
 expected:
   schema: normalizer.pers/1
   entry:

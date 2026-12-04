@@ -1,4 +1,3 @@
-runner: source
 intent: "从整数序列任选时，文本变量不能提供同类型后备；不能根据值的拼写猜测数值。"
 entry: src/ChoiceDemo.java#ChoiceDemo.run
 reject:

@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "统计已取得记录向量的行数不需要打开嵌套记录；空向量计零，回执合同仍保留未被读取的完整嵌套类型。"
-entry: src/RecordCount.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/RecordCount.ts#onLoad, returns: void}

@@ -1,4 +1,3 @@
-runner: source
 intent: "未先排除可空文本时，首行的文本相等可能为 SQL UNKNOWN；非空布尔目标不能以空集缺省顶替该值。"
 entry: src/FirstFlag.java#FirstFlag.earliest
 reject:

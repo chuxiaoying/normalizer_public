@@ -1,4 +1,3 @@
-runner: source
 intent: "已经声明且绑定为 Lambda 的局部变量不能在同一作用域再次声明为整数；是否调用该闭包不改变静态声明合法性。"
 entry: src/Quote.java#Quote.run
 reject:

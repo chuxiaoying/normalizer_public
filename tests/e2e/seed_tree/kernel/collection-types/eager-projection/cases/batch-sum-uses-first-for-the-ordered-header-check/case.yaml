@@ -1,6 +1,4 @@
-runner: source
 intent: "以首项是否匹配表头决定整批求和时，筛选条件始终观察同一有序首项，空批次直接返回零。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Batch.java#Batch.firstId, returns: number}

@@ -1,4 +1,3 @@
-runner: module
 intent: "不可达分支的回执仍须满足声明的槽类型，常量条件折叠不能消除 TypeScript 类型错误。"
 entry: src/receipt.ts#traceCount
 reject:

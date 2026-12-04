@@ -1,4 +1,3 @@
-runner: source
 intent: "同一 switch 表达式最多有一个默认标签，重复默认项应报告其源码位置。"
 entry: src/SwitchMode.java#SwitchMode.classify
 reject:

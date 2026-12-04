@@ -1,6 +1,4 @@
-runner: source
 intent: "按两个已取得整数的大小选择较小值时，比较规范形可选择统一方向；相等点的返回值不因换边而变。"
-entry: src/CanonicalQuota.java#CanonicalQuota.smaller
 expected:
   schema: normalizer.pers/1
   entry:

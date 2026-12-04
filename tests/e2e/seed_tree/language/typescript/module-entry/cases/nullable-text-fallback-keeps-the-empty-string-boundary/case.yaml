@@ -1,6 +1,4 @@
-runner: module
 intent: 文本后备同时观察 null 和空字符串，只有这两个状态选择后备；其他值不变。
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

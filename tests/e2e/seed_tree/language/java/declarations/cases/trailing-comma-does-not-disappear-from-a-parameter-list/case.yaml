@@ -1,4 +1,3 @@
-runner: source
 intent: "形参之间的逗号要求后续存在完整形参，末尾多出的逗号应报告缺少参数类型。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

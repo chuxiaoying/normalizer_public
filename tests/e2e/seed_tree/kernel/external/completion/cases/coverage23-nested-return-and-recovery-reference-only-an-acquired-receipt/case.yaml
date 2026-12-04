@@ -1,6 +1,4 @@
-runner: source
 intent: "正常回执上的奖励选择只在真实取得回执时读取它；超时给出恢复值，未查询给出初值，奖励标志不能放宽任何一条路径的取值域。"
-entry: "src/RiskService.java#Beans.ENTRY.riskScore"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/RiskService.java#Beans.ENTRY.riskScore, returns: number}

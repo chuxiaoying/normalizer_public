@@ -1,6 +1,4 @@
-runner: source
 intent: "接口常量不计入单抽象方法集合；闭包调用可读该常量作为实参，同时保留捕获值原有的业务分支。"
-entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

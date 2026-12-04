@@ -1,6 +1,4 @@
-runner: module
 intent: "数值短路与保留被选的操作数。零直接作为结果，非零路径取得右项常量。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

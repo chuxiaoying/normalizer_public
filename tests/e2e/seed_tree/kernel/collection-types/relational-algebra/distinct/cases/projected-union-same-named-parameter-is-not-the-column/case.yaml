@@ -1,6 +1,4 @@
-runner: source
 intent: "筛选中物理账户列与同名形参是两个来源，去重投影仍读列，并保留列与真实入参的等值条件。"
-entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1
   entry:

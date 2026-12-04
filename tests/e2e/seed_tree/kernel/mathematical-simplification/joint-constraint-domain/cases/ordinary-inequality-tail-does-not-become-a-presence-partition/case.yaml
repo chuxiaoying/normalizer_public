@@ -1,6 +1,4 @@
-runner: source
 intent: "已取得整数的不等比较是普通值条件，不是存在性保护；先匹配零后仍保留独立的数值比较和兜底。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}

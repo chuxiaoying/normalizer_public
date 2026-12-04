@@ -1,6 +1,4 @@
-runner: module
 intent: "金额标签采用原生数值插值。负整数的符号和正小数的小数点进入可见文本，货币前缀及空格保留。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

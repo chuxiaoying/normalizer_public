@@ -1,6 +1,4 @@
-runner: source
 intent: "嵌套类名允许以保留字为前缀，只要完整名称是合法标识符，该声明就不影响入口结果。"
-entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1
   entry:

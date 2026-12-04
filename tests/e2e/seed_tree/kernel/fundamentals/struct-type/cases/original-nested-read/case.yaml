@@ -1,6 +1,4 @@
-runner: source
 intent: "借入对象按嵌套声明读取字段，结果保留从入口参数到内层字段的路径；不能静态捏造新对象或外部回执。"
-entry: src/Nested.java#Nested.read
 expected:
   schema: normalizer.pers/1
   types:

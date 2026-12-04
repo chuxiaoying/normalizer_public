@@ -1,6 +1,4 @@
-runner: source
 intent: "嵌套条件选择不同对象构造路径时，只有选中臂的实参检查会运行；成功臂可共享相同返回形状，但所有独立失败条件都需保留。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: Box}

@@ -1,4 +1,3 @@
-runner: source
 intent: "从程序数组取得的行仍是集合值，不是物理关系表；只支持声明表源的连接计数不能给数组虚构表名或列定义。"
 entry: src/MatchService.java#MatchService.run
 reject:

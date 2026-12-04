@@ -1,4 +1,3 @@
-runner: source
 intent: "成员任选的声明位置由扩展语句初始化；已有宿主初值的局部声明不能当作待交付的空绑定。"
 entry: src/ChoiceDemo.java#ChoiceDemo.run
 reject:

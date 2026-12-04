@@ -1,6 +1,4 @@
-runner: source
 intent: "逐行投影成功，只能证明本次实际遍历的行满足成员非空要求；没有证据表明参数 extra 就是其中一行时，访问 extra.ticket 仍须保留独立的空指针条件。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   types:

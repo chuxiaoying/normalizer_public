@@ -1,6 +1,4 @@
-runner: source
 intent: "当局部行投影只是重命名，连接和过滤须沿投影回到原物理列；局部字段名不能改变列来源或生成新的表合同。"
-entry: src/JoinService.java#JoinService.openBillCount
 expected:
   schema: normalizer.pers/1
   entry:

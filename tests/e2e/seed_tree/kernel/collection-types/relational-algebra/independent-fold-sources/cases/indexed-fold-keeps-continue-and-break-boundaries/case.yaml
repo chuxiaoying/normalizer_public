@@ -1,6 +1,4 @@
-runner: source
 intent: "有界索引循环的提前停止和起始边界映射为同一个半开区间；不得算入截断端点及以后各项。"
-entry: src/RangeFold.java#RangeFold.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/RangeFold.java#RangeFold.total, returns: number}

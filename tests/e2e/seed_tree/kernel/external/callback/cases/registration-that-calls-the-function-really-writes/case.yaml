@@ -1,6 +1,4 @@
-runner: module
 intent: "注册函数在注册期间同步调用监听器时，回调内的写入和通知属于注册路径上的实际效果，无须另行派发。"
-entry: src/Dispatch.ts#dispatch
 expected:
   schema: normalizer.pers/1
   entry: { function: src/Dispatch.ts#dispatch, returns: void }

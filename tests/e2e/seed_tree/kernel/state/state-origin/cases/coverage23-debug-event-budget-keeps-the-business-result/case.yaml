@@ -1,6 +1,4 @@
-runner: source
 intent: "开启通配调试且限制事件数时，诊断仪表只能在 stderr 输出规定数量；单独选择执行指标时应报告真实状态边界，两个配置都不能改变完整 PERS。"
-entry: src/QuotaService.java#QuotaService.INSTANCE.difference
 expected:
   schema: normalizer.pers/1
   types:

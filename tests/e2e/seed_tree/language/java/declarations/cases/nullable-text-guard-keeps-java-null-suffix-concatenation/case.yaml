@@ -1,6 +1,4 @@
-runner: source
 intent: "可空声明不改变已知非空局部值；消去空值分支后，字符串拼接须把右侧的 null 转换成文本后缀。"
-entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1
   entry:

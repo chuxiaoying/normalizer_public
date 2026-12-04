@@ -1,6 +1,4 @@
-runner: source
 intent: "整数偏移不改变费用所在的稠密数值域；维护两个分组以及减法方向，不对费用套用整数格点规则。"
-entry: src/Order.java#Order.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Order.java#Order.total, returns: number}

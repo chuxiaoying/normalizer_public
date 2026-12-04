@@ -1,6 +1,4 @@
-runner: source
 intent: "由两项加权输入组成的初值须完整保留在两层求和之外，两个权重各只作用于对应的输入参数。"
-entry: src/NestedValues.java#NestedValues.total
 expected:
   schema: normalizer.pers/1
   entry:

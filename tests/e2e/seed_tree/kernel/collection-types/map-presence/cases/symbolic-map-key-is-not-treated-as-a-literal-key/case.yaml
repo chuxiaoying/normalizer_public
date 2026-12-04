@@ -1,4 +1,3 @@
-runner: source
 intent: "局部映射要求键是文本字面量，即使入口参数已声明为文本也不能充当字面键。"
 entry: src/Caption.java#Caption.select
 reject:

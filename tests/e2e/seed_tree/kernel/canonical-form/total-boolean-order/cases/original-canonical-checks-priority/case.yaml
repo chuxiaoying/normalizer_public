@@ -1,6 +1,4 @@
-runner: source
 intent: "两处同结果的满足条件可在扣除较早不同结果的覆盖域后合并；不能仅按结果值排序而覆盖中间结果。"
-entry: src/CanonicalChecks.java#CanonicalChecks.priority
 profile: math-candidate-exhaustion
 candidateBudget: 64
 expected:

@@ -1,6 +1,4 @@
-runner: source
 intent: "do 循环即使以不满足后测的索引起步也必须先执行一轮；返回还要反映第一次循环体中的索引更新。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

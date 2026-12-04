@@ -1,6 +1,5 @@
 runner: frontend-vo-consumption
 intent: "数值逻辑或在零时选择后备值，非零时保留原先取得的状态数值。"
-entry: "src/ArrearsPage.ts#amount"
 expected:
   schema: normalizer.pers/1
   entry:

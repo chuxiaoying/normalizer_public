@@ -1,6 +1,4 @@
-runner: source
 intent: "新分配非空事实与 null 在操作数中先后无关；比较 null 与刚构造对象不能产生相等路径。"
-entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1
   types:

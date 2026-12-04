@@ -1,6 +1,4 @@
-runner: source
 intent: "读取旧状态、更新再读的三个时点属于同一状态根；差值可消去共同快照，不能把这次更新也作为代数冗余省掉。"
-entry: src/Ledger.java#Beans.ENTRY.delta
 expected:
   schema: normalizer.pers/1
   entry:

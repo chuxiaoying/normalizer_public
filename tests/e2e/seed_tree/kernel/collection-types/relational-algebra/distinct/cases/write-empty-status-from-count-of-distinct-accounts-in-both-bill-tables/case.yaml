@@ -1,6 +1,4 @@
-runner: source
 intent: "两表取得后对账户列做并集去重；同一整数基数既是返回值，也用于判断是否写入 status.empty=true。可以化简布尔条件，不能改写成逐表计数或取消写入。"
-entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}

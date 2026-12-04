@@ -1,6 +1,4 @@
-runner: source
 intent: "catch 参数的 final 修饰约束局部绑定，不改变处理器匹配的异常域与恢复值。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry:

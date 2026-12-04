@@ -1,4 +1,3 @@
-runner: source
 intent: "方法名即使与常见文本转换同名，可达的 native 声明仍缺少实现，必须按实际目标报告 ABORT。"
 entry: src/UnsupportedBoundary.java#UnsupportedBoundary.format
 reject:

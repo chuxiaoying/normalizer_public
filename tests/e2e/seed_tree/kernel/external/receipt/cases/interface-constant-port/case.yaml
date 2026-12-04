@@ -1,4 +1,3 @@
-runner: source
 intent: "显式外部标记需要真实端口。装配给出的实例只执行工程内的恒等方法，不能把这个本地调用声明为外部交互。"
 entry: src/Service.java#Service.INSTANCE.run
 reject:

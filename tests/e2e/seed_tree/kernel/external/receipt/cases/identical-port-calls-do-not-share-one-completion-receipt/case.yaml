@@ -1,6 +1,4 @@
-runner: source
 intent: "同一端口以相同参数验证两次，每次都有独立完成状态。首次成功才执行第二次，捕获失败时的后备值仍受 finally 的加急返回覆盖。"
-entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1
   entry:

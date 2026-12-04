@@ -1,6 +1,4 @@
-runner: source
 intent: "日期请求保留所选日历日。查询成功时返回同一端口回执中的日期，声明的失败发生时返回原请求日。"
-entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 expected:
   schema: normalizer.pers/1
   entry: {function: src/ExternalTypeDemo.java#Beans.ENTRY.label, returns: date}

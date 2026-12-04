@@ -1,6 +1,4 @@
-runner: source
 intent: "能够证明实例字段绑定到注入端口时，缺少 final 修饰也可保留该端口的调用身份。"
-entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 expected:
   schema: normalizer.pers/1
   entry:

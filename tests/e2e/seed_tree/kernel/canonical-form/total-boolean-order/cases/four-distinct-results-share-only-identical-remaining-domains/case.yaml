@@ -1,6 +1,4 @@
-runner: source
 intent: "两输入的四种组合各有不同结果；定形可选择候选排列，但无相同结果可合并，每种组合仍映射原值。"
-entry: src/CanonicalChecks.java#CanonicalChecks.priority
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.priority, returns: number}

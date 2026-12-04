@@ -1,6 +1,4 @@
-runner: module
 intent: "方法内创建的箭头函数按词法作用域捕获 this，单独调用该函数仍应从原接收对象读取配置值。"
-entry: src/main.ts#controller.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#controller.read, returns: number}

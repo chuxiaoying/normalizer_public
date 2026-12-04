@@ -1,4 +1,3 @@
-runner: source
 intent: "长整数字面量 4000000000L 无法隐式赋给 int 计数器。静态赋值检查应定位这次窄化，循环不会进入执行。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:

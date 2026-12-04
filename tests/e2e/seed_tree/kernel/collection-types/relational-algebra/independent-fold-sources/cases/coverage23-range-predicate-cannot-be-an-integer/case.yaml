@@ -1,4 +1,3 @@
-runner: source
 intent: "范围筛选必须提供布尔谓词；不要把位置值是否为零解释成是否纳入。"
 entry: src/RangeFold.java#RangeFold.total
 reject:

@@ -1,6 +1,4 @@
-runner: source
 intent: "两个整数入参相加保持精确业务算术；未约定回卷的入口不因 Java 载体制造额外范围或分支。"
-entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1
   entry:

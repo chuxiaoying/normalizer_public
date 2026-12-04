@@ -1,4 +1,3 @@
 runner: frontend-vo-consumption
 intent: "Unicode 合法标识符是原声明字段，而不是字符串重命名；投影不能将真实状态叶换成 ASCII 别名。"
-entry: "src/ArrearsPage.ts#amount"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/ArrearsPage.ts#amount", "returns": "number"}, "P": {"parameters": {}}, "E": {"arrears": {"kind": "state", "source": "src/ArrearsPage.ts#arrears", "fields": {"金额": "number"}}}, "R": "arrears.金额"}

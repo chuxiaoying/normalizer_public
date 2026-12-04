@@ -1,6 +1,4 @@
-runner: source
 intent: "数学化简应合并符号项上的精确常量偏移，正偏移超过负偏移时，规范结果保留净加量。"
-entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1
   entry:

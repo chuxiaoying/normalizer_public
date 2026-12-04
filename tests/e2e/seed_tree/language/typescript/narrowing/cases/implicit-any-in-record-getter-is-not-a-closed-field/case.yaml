@@ -1,4 +1,3 @@
-runner: module
 intent: "公开字段合同不会因属性写法是 getter 或本次不用它而获得强类型保证；值域不能解析为无动态类型时应拒绝。"
 entry: "src/value.ts#read"
 reject: {"fragments": ["[NORM-TS-ANY]", "resolved any is not an admitted analysis type"]}

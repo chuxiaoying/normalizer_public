@@ -1,4 +1,3 @@
-runner: source
 intent: "入口装配也须遵守整数赋值转换；int 构造参数不能隐式写进 short 状态字段，即使这次实参在 short 范围内。"
 entry: src/Counter.java#Beans.ENTRY.read
 reject:

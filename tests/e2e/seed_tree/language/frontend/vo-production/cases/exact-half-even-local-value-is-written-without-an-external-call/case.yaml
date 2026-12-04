@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "采用明确的半偶舍入合同，精确中点产生偶数末位后写入状态；纯本地标准运算不生成外部调用。"
-entry: src/Event.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Event.ts#onLoad, returns: void}

@@ -1,6 +1,4 @@
-runner: source
 intent: "内连接要求两键相等，WHERE 又要求同一对键不等，没有配对能通过。物理表读取保留，计数恒为零。"
-entry: src/JoinService.java#JoinService.openBillCount
 expected:
   schema: normalizer.pers/1
   entry:

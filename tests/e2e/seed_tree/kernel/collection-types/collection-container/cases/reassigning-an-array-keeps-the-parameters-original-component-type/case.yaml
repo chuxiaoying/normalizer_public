@@ -1,4 +1,3 @@
-runner: source
 intent: "参数的组件类型在重新赋值时仍受源码声明约束；不能拿整数域统一作为 int 数组到 long 数组的隐式转换。"
 entry: src/CanonicalArray.java#CanonicalArray.sized
 reject:

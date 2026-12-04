@@ -1,4 +1,3 @@
-runner: source
 intent: "紧凑记录构造器可修改分量形参，但不能显式写入同名字段；字段的唯一隐式写入由正常完成时点决定。"
 entry: src/Calculator.java#Calculator.summarize
 reject:

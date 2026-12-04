@@ -1,6 +1,4 @@
-runner: module
 intent: "空值合并先对左侧辅助调用求值一次，其结果同时用于判空和非空返回；右侧调用只在判空命中后发生。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}

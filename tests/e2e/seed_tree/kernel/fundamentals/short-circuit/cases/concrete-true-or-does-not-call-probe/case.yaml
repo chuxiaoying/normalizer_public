@@ -1,6 +1,4 @@
-runner: source
 intent: "短路析取的左侧恒真时，右侧端口完全不被调用，结果恒真。"
-entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
 expected:
   schema: normalizer.pers/1
   entry:

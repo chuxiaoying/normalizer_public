@@ -1,6 +1,4 @@
-runner: source
 intent: "通过不同引用访问同一入口对象时，快照能看见此前对左字段的写入；快照完成后的右字段写入仍是可观察效果，但不能追溯改变快照。"
-entry: src/SnapshotEntry.java#Beans.ENTRY.run
 expected:
   schema: normalizer.pers/1
   types:

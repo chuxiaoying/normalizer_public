@@ -1,6 +1,4 @@
-runner: source
 intent: "经局部绑定取得的空数组长度确为零；不能按照预设容量或是否使用局部变量来改变基数。"
-entry: src/CanonicalArray.java#CanonicalArray.sized
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,3 @@
-runner: source
 intent: "指数标志后须有合法符号和数字序列；紧贴标志的分隔符不能靠删除后接受，不生成规范结果。"
 entry: src/Balance.java#Balance.addFee
 reject:

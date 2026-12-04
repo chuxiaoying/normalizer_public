@@ -1,6 +1,4 @@
-runner: source
 intent: "构造前置计算可能抛出时，异常先于构造器主体；完整对象返回只适用于前置计算成功的路径。"
-entry: src/PairFactory.java#PairFactory.make
 expected:
   schema: normalizer.pers/1
   types:

@@ -1,6 +1,4 @@
-runner: module
 intent: "对零与一之间的小数设长度下限时，满足条件的最小计数是一，可归一为非空判断。"
-entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1
   entry: {function: src/vector-case.ts#choose, returns: 'number'}

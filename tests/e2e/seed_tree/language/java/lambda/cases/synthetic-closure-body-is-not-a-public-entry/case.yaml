@@ -1,4 +1,3 @@
-runner: source
 intent: "用于执行局部闭包的内部合成体不是可选的源码入口；入口绑定只能定位工程中正式声明的函数。"
 entry: "src/Quote.java#Quote.<lambda:0>"
 reject:

@@ -1,4 +1,3 @@
-runner: source
 intent: "构造器调用必须有匹配实参数量的声明，缺少必需参数时应报告未绑定的构造器及实际参数个数。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

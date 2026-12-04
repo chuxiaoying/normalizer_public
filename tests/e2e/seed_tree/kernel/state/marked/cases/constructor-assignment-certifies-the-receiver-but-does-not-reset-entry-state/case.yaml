@@ -1,6 +1,4 @@
-runner: source
 intent: "构造器赋值证明接收者已装配，不代表每次分析入口都会重新执行；加一基于当前入口快照而不是构造常量。"
-entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1
   entry:

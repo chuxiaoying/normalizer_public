@@ -1,6 +1,4 @@
-runner: source
 intent: "状态数组与入参数组可能指向同一对象。成功写入后，同一数组两次读到新值，互异数组保留入参原首项；越界前已经发生的写入仍保留。"
-entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1
   entry:

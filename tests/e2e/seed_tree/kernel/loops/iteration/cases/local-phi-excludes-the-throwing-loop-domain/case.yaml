@@ -1,6 +1,4 @@
-runner: source
 intent: "正常与抛出路径不能合并进同一个循环后局部值；只从确实走到 return 的路径读取局部槽，异常保留独立条件。"
-entry: src/BreakContinue.java#BreakContinue.sum
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BreakContinue.java#BreakContinue.sum, returns: number}

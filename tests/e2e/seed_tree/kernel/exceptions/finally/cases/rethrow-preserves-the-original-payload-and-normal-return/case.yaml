@@ -1,6 +1,4 @@
-runner: source
 intent: "重抛被捕获的异常应保留原始载荷，未触发该异常的输入仍正常返回。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}

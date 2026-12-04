@@ -1,6 +1,4 @@
-runner: source
 intent: "有限前缀同时由循环上界、跳过前两项和在四之后停止决定；总和只纳入三个约束共同允许的索引。"
-entry: src/BreakContinue.java#BreakContinue.sum
 expected:
   schema: normalizer.pers/1
   entry:

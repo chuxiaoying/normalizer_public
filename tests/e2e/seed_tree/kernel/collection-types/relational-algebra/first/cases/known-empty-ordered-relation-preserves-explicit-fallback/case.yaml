@@ -1,6 +1,4 @@
-runner: source
 intent: "筛选已证明没有匹配行，有序首项直接返回明确给定的账户缺省；不能换成通用的零值。"
-entry: src/DueDateService.java#DueDateService.firstDueDate
 expected:
   schema: normalizer.pers/1
   entry:

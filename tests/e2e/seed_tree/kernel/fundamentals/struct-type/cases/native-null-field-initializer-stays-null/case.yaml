@@ -1,6 +1,4 @@
-runner: source
 intent: "明确可空的文本字段按其 null 初始化；等号守卫观察的是这一空值，不是未声明字段或空字符串。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

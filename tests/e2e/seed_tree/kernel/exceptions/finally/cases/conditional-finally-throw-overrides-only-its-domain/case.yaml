@@ -1,6 +1,4 @@
-runner: source
 intent: "finally 内的条件 throw 只在其实际发生域替代原完成，其他输入保留正常或已恢复的返回。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry:

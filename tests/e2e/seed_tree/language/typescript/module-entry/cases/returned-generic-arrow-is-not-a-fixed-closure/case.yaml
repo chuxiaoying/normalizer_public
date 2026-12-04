@@ -1,6 +1,4 @@
-runner: module
 intent: "可选调用取得已知本地泛型闭包时，按实际参数执行其数值运算并保留增量。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

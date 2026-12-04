@@ -1,6 +1,4 @@
-runner: module
 intent: "没有接收者且无效果的本地调用正常完成，后续计数写入保留源码顺序。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

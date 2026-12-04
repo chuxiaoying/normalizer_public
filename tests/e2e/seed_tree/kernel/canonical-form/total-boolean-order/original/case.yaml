@@ -1,6 +1,4 @@
-runner: source
 intent: "改写三输入的纯布尔合取时，可把与源码次序不同的已取得项排为同一个规范顺序；不更换入口参数槽。"
-entry: src/CanonicalChecks.java#CanonicalChecks.approved
 expected:
   schema: normalizer.pers/1
   entry:

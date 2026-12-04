@@ -1,4 +1,3 @@
-runner: module
 intent: "按入口条件构造只读费用向量仍不足以推导审批结果，接收该向量的业务方法须有可分析实现。"
 entry: src/vector-case.ts#choose
 reject:

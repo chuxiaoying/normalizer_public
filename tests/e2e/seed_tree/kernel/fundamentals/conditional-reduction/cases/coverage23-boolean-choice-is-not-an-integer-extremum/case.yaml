@@ -1,6 +1,4 @@
-runner: source
 intent: "三个布尔参数都已取得时，择一结果可用完整真值表化成无条件臂的纯布尔式。结果须保留两个候选各自被选中的真值域。"
-entry: "src/Decision.java#Decision.choose"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "条件表达式的守卫必然抛出时，任何候选分支中的无参端口调用都不可发生，完整结果仅保留异常。"
-entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
 expected:
   schema: normalizer.pers/1
   entry:

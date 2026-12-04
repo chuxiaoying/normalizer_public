@@ -1,6 +1,4 @@
-runner: source
 intent: "调用方提供的记录仍可被写回。把新建子记录写入其成员是可见动作，新子记录的数值字段取 Java 初值；常量返回与写入分别保留。"
-entry: "src/Calculator.java#Calculator.summarize"
 expected:
   schema: normalizer.pers/1
   entry:

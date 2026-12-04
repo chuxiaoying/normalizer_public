@@ -1,6 +1,4 @@
-runner: module
 intent: "模块分析的工程根必须是目录，将入口文件作为根应报告输入错误并定位到该文件。"
-entry: src/main.ts#run
 projectRoot: entry-file
 reject:
   fragments:

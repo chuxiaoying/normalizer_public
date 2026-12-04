@@ -1,6 +1,4 @@
-runner: module
 intent: "十六进制零的真值由数值决定；取反后派发可直接视为无条件执行。"
-entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
   entry:

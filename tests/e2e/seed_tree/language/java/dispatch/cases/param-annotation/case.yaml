@@ -1,4 +1,3 @@
-runner: source
 intent: "构造参数在建立闭合泛型字段合同前须通过允许标记检查；不支持的宿主 Deprecated 注解不能被默默抹去。"
 entry: src/Demo.java#Demo.run
 reject:

@@ -1,6 +1,4 @@
-runner: source
 intent: "单参数静态纯入口应直接建立从形参到返回值的加法关系，无须实例接收者或环境读取。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
   entry:

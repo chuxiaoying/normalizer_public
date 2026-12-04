@@ -1,6 +1,4 @@
-runner: source
 intent: "每一行都投影同一次取得的文本参数。重复引用同一投影只算一支，空输入计零，有行时同一文本只计一次。"
-entry: src/Invoice.java#Invoice.count
 expected:
   schema: normalizer.pers/1
   entry:

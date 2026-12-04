@@ -1,6 +1,4 @@
-runner: source
 intent: "相容的比例方程只保留独立约束，欠定系统的自由输入保持未定。"
-entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

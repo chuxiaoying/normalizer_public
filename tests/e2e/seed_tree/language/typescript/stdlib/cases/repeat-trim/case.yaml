@@ -1,6 +1,4 @@
-runner: module
 intent: "标准裁剪具有幂等性，连续裁剪可合并为一次，后续空白回退仍作用于裁剪结果。"
-entry: src/labels.ts#normalized
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "循环体内的普通方法返回既结束循环也结束整个方法；只给未返回的路径执行循环后的返回。"
-entry: src/PostTest.java#PostTest.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}

@@ -1,6 +1,4 @@
-runner: source
 intent: "嵌套捕获按具体异常类型决定是否继续。第二次调用的另一类异常直接传播；只有前三次依次抛出各自捕获的异常才执行第四次调用，即使正常结果恒假。"
-entry: src/Nest.java#Nest.INSTANCE.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Nest.java#Nest.INSTANCE.run, returns: bool}

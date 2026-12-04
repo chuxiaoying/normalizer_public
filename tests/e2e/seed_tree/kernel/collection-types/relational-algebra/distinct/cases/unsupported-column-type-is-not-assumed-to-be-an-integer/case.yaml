@@ -1,6 +1,4 @@
-runner: source
 intent: "账户号可以按真实列合同为非空文本参加去重；投影类型保留为文本，而最终基数才是整数。"
-entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1
   entry:

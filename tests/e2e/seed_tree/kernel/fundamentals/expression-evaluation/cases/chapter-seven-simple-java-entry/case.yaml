@@ -1,6 +1,4 @@
-runner: source
 intent: "最小双参数静态入口应保留两个参数各自的身份与位置，并将其和定形为规范的加法表达式。"
-entry: src/Add.java#Add.run
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "第一次外调有两种声明失败；后续发布只从真实正常完成取得实参，两个异常都独立传播且不发布。"
-entry: "src/RiskService.java#Beans.ENTRY.riskScore"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/RiskService.java#Beans.ENTRY.riskScore, returns: number}

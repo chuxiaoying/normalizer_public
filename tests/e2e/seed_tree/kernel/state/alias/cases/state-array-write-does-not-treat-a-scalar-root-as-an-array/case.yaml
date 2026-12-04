@@ -1,6 +1,4 @@
-runner: source
 intent: "已取得的标量快照与数组状态各自使用声明身份；后续只写数组第一槽，正常返回将该槽最新值与原标量相减。"
-entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1
   entry:

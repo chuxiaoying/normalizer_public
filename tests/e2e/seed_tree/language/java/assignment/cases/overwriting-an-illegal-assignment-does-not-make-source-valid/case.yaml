@@ -1,4 +1,3 @@
-runner: source
 intent: "合法写入即使随即覆盖前一次写入，也不能免除对前一次赋值的静态窄化检查。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:

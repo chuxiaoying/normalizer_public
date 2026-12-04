@@ -1,6 +1,4 @@
-runner: source
 intent: "相等路径已经证明稠密数两项等值；求较大值不再需要第二个守卫，且引用代表按同一个稳定键选择。"
-entry: src/CanonicalQuota.java#CanonicalQuota.smaller
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}

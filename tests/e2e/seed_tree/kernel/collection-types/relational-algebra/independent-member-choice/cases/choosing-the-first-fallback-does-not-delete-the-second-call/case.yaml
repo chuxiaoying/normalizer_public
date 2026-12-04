@@ -1,6 +1,4 @@
-runner: source
 intent: "空候选使用第一次调用的回执。第二次调用虽以这份回执为参数、且它的返回值未参与最终计算，调用本身仍须按执行顺序记录。"
-entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1
   entry:

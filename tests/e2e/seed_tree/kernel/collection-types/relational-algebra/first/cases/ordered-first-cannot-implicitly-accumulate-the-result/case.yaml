@@ -1,4 +1,3 @@
-runner: source
 intent: "有序首项的扩展操作把所选值赋给目标，只支持直接赋值。把 first 写作累加操作须在指令处拒绝。"
 entry: src/DueDateService.java#DueDateService.firstDueDate
 reject:

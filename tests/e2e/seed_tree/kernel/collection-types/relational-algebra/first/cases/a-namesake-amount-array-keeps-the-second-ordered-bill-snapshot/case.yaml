@@ -1,6 +1,4 @@
-runner: source
 intent: "入口同名数值数组不替代助手内的物理账单表；两次有序读取的首项相减必须引用各次取得的快照。"
-entry: src/BillEntry.java#BillEntry.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BillEntry.java#BillEntry.run, returns: number}

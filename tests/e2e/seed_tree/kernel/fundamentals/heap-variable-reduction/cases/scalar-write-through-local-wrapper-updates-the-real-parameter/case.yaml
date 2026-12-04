@@ -1,6 +1,4 @@
-runner: source
 intent: "通过本地包装别名更新标量时，下游读取须观察到传入对象上的真实写入；字段中保存输入引用不等于拷贝输入。"
-entry: src/LocalCycle.java#LocalCycle.readSelf
 expected:
   schema: normalizer.pers/1
   types:

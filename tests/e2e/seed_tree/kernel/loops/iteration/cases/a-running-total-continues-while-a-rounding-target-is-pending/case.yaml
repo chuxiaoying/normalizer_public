@@ -1,6 +1,4 @@
-runner: source
 intent: "区间求和先更新其已初始化的累计值，舍入指令随后只绑定自己的目标；后续条件读真实累计值并选中已精确舍入的结果。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

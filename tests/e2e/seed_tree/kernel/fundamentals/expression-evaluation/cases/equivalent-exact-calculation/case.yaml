@@ -1,6 +1,4 @@
-runner: source
 intent: "源码显式用被除数减去除数乘整数商表达余数关系时，保持相同正常算式及原除零路径；不能让定形掩盖商的求值。"
-entry: src/CanonicalQuotient.java#CanonicalQuotient.remainder
 expected:
   schema: normalizer.pers/1
   entry: { function: src/CanonicalQuotient.java#CanonicalQuotient.remainder, returns: number }

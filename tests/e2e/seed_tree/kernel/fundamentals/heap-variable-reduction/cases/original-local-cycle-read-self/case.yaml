@@ -1,6 +1,4 @@
-runner: source
 intent: "本地对象可建立自环并在有限路径读取已有标量；返回的是已求得标量，不需要发布整张循环对象图。"
-entry: src/LocalCycle.java#LocalCycle.readSelf
 expected:
   schema: normalizer.pers/1
   entry:

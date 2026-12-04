@@ -1,6 +1,4 @@
-runner: module
 intent: "可选调用取得一个已知本地闭包，传入的记录字段绑定到入口参数，正常结果就是该参数。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

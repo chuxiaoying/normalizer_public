@@ -1,6 +1,4 @@
-runner: module
 intent: "保存闭包前，空槽与待登记闭包不相等，依赖相等判断的审计不可达；随后的保存仍使条件派发有效。"
-entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "第二条关系求和的复合赋值使用同一局部变量的现有值，而不是覆盖它；两次对同一回执的等价投影形成相同和值，且只在两次等待成功后发生。"
-entry: src/ArrearsPage.ts#onLoad
 expected:
   schema: normalizer.pers/1
   types:

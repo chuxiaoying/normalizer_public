@@ -1,6 +1,4 @@
-runner: source
 intent: "按非空条件选择裁剪、空值分支返回 null，与保留空值的标准裁剪等价。"
-entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 expected:
   schema: normalizer.pers/1
   entry:

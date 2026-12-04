@@ -1,4 +1,3 @@
-runner: source
 intent: "复合赋值包含对左值的再次写入，已初始化的 final 局部变量应触发写入诊断。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:

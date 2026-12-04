@@ -1,6 +1,4 @@
-runner: source
 intent: "异常类的静态字段并非本次抛出实例的载荷。外部调用仍可按声明正常返回或传播 PortError。"
-entry: src/PayloadDemo.java#Service.INSTANCE.run
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,3 @@
-runner: source
 intent: "通配导入同样受源码链接的准入范围约束，即使入口未使用包内成员也应报告 java.util.*。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

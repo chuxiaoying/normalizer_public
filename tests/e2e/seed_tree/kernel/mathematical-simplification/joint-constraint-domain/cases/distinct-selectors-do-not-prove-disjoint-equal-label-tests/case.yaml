@@ -1,6 +1,4 @@
-runner: source
 intent: "两个不同选择器都可能等于同一常量，标签值相同不表示条件互斥；重排时不得改变优先匹配。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}

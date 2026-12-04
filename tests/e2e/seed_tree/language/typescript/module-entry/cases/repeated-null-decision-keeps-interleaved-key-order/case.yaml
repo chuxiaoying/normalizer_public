@@ -1,6 +1,4 @@
-runner: module
 intent: "受同一输入控制的两个键之间夹有独立插入时，可以共享条件，但须保留尾键在其他键之后的迭代位置。"
-entry: src/ordered-map.ts#labels
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "状态列赋值由实际 SQL 扩展语句决定，不由 close 入口名猜测；更换状态只改变写入值，保留账户过滤、正数门限及异常完成。"
-entry: src/PayableService.java#PayableService.close
 expected:
   schema: normalizer.pers/1
   entry:

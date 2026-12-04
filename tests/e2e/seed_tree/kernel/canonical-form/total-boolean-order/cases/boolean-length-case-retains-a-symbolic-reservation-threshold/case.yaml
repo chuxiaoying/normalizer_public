@@ -1,6 +1,4 @@
-runner: source
 intent: "取得库存长度后，返回真假常量的完整二分可还原为基数比较；未知预留量仍是符号阈值。"
-entry: src/CanonicalChecks.java#CanonicalChecks.approved
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}

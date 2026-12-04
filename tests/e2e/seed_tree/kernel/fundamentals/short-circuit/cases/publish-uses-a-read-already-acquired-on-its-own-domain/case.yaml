@@ -1,6 +1,4 @@
-runner: source
 intent: "发布和端口读取受同一开关控制时，发布实参可直接比较已有回执，入口返回仍须覆盖未读取的路径。"
-entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
 expected:
   schema: normalizer.pers/1
   entry:

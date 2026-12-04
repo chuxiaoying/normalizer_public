@@ -1,6 +1,4 @@
-runner: source
 intent: "显式访问器通过 this 读取组件时，应投影调用该访问器的已选成员，保留两次选择各自的代码字段。"
-entry: src/Offers.java#Offers.sample
 expected:
   schema: normalizer.pers/1
   types:

@@ -1,6 +1,4 @@
-runner: module
 intent: "严格大于负一覆盖所有合法向量长度，包括空向量，条件可折叠为真。"
-entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1
   entry:

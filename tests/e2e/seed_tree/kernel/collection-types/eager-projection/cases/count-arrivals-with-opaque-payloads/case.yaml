@@ -1,6 +1,4 @@
-runner: source
 intent: "记录含 Object 字段时，数组基数仍可独立取得；应保留字段的未知类型，无需观察其载荷。"
-entry: src/Batch.java#Batch.countArrivals
 expected:
   schema: normalizer.pers/1
   types:

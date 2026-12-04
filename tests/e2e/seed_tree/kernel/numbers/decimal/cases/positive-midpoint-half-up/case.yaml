@@ -1,6 +1,4 @@
-runner: source
 intent: "正数恰好位于中点时，HALF_UP 选择远离零的邻值；判断以精确十进制为准，不让二进制近似改变取舍。"
-entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 expected:
   schema: normalizer.pers/1
   entry:

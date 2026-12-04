@@ -1,4 +1,3 @@
-runner: source
 intent: "只有导入声明的源文件同样参与链接准入检查，未获准的类型应连同实际导入文件一起出现在诊断中。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

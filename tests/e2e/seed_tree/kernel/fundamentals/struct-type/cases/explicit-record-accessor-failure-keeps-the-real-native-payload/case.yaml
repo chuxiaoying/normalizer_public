@@ -1,6 +1,4 @@
-runner: source
 intent: "显式访问器可以按源码抛本地异常；构造正常不意味着访问正常，实际抛出的载荷也不能被默认分量值覆盖。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

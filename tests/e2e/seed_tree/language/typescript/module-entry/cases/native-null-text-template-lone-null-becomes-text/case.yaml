@@ -1,6 +1,4 @@
-runner: module
 intent: "即使模板只有一个插值，null 字面量也会转换成非空的文本值，而不会以空引用返回。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}

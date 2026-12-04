@@ -1,6 +1,4 @@
-runner: source
 intent: "串联三个可能失败的布尔端口时，每个后续调用都要求前面的调用已成功且结果为真；遇假即短路，异常也只可能来自实际执行的调用。"
-entry: src/Nest.java#Nest.INSTANCE.run
 profile: kernel-node-receipt-paths
 expected:
   schema: normalizer.pers/1

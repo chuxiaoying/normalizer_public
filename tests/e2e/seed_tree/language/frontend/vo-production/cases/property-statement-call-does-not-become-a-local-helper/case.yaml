@@ -1,4 +1,3 @@
-runner: module
 intent: "作为语句调用输入对象的 use 同样需要方法体或外部合同。缺少两者时，不能越过这次调用发布后续写入。"
 entry: src/Click.ts#onClick
 reject:

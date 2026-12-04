@@ -1,6 +1,4 @@
-runner: source
 intent: "含三个未知量的比例行若要求不同总量，即使有自由输入也无法满足。"
-entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

@@ -1,6 +1,4 @@
-runner: source
 intent: "恒假谓词证明该物理关系没有行，所以有序首项直接返回源码给的 0；只消去首项计算，不删去先前取得的账单表。"
-entry: src/DueDateService.java#DueDateService.firstDueDate
 expected:
   schema: normalizer.pers/1
   entry:

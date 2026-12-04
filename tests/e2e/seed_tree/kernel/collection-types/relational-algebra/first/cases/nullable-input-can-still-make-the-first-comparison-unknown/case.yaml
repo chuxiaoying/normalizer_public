@@ -1,4 +1,3 @@
-runner: source
 intent: "物理列非空仍不足以证明与可空文本参数的等值比较为总布尔；空关系缺省不处理有行但比较结果为 UNKNOWN 的情况。"
 entry: src/FirstFlag.java#FirstFlag.earliest
 reject:

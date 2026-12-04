@@ -1,6 +1,4 @@
-runner: source
 intent: "互斥分支分别将引用赋为对象或 null 后可捕获该局部变量；只有选为空且实际进入 Lambda 解引用的路径抛异常。"
-entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

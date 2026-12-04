@@ -1,4 +1,3 @@
-runner: source
 intent: "静态初始化块不具备接口默认方法的声明语义，附加 default 时应在块声明处拒绝。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

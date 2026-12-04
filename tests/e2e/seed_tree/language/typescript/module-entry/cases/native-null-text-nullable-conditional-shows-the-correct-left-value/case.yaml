@@ -1,6 +1,4 @@
-runner: module
 intent: "左侧条件表达式先选出文本或 null 再与后缀拼接；每个分支都应保留同一后缀和所选值的原生文本表示。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}

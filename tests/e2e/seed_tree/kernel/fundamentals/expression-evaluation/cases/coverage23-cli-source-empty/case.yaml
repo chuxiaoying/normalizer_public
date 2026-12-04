@@ -1,6 +1,4 @@
-runner: source
 intent: "拿走提交工程唯一的 Java 源文件后应拒绝无源码状态，不得生成假返回值。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 profile: cli-source-empty
 expected:
   schema: normalizer.pers/1

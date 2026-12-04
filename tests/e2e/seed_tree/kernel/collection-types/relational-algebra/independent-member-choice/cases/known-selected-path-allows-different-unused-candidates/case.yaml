@@ -1,6 +1,4 @@
-runner: source
 intent: "在左侧生效的路径上只会选择左支持；右侧数组内容不同不妨碍把单一候选证明为确定值。"
-entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}

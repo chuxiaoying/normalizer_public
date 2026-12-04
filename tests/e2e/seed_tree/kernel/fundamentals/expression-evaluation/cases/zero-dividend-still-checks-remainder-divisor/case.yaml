@@ -1,6 +1,4 @@
-runner: source
 intent: "被除数为零且除数非零时，余数可以化为零；除数为零时仍保留原算术异常，不借正常结果相同消去失败路径。"
-entry: src/CanonicalQuotient.java#CanonicalQuotient.remainder
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuotient.java#CanonicalQuotient.remainder, returns: number}

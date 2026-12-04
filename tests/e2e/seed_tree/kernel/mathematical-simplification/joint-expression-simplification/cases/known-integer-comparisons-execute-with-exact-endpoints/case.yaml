@@ -1,6 +1,4 @@
-runner: source
 intent: "整数常量比较按精确端点求值，覆盖相等端点、相邻整数与负数次序；全真的合取折叠为真。"
-entry: src/Eligibility.java#Eligibility.eligible
 expected:
   schema: normalizer.pers/1
   entry:

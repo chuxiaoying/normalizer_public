@@ -1,6 +1,4 @@
-runner: source
 intent: "新对象上的同参量重载依赖源码实参类型而非方法名；布尔参数应执行布尔重载定义的取反，不选同名整数分支。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: bool}

@@ -1,4 +1,3 @@
-runner: source
 intent: "数组落在假臂时与真臂的数值不相容，源码诊断应按实际顺序标明真臂数值、假臂序列。"
 entry: src/Shape.java#Shape.read
 reject:

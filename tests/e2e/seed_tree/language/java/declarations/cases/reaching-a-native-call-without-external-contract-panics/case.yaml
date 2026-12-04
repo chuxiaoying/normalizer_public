@@ -1,4 +1,3 @@
-runner: source
 intent: "实际执行到无外部合同的 native 调用时，缺失实现应导致中止并指出目标，即使返回值只是先赋给局部变量。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

@@ -1,6 +1,4 @@
-runner: source
 intent: "内层 switch 只消费指向自身的 break；外层的 break 仍应在对应路径结束外层分派。"
-entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

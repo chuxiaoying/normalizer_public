@@ -1,6 +1,4 @@
-runner: source
 intent: "有界循环的局部布尔槽在首轮后保存原入口选择值；零轮才保留初始假，不能用数值累加器的规则替代。"
-entry: src/BreakContinue.java#BreakContinue.sum
 expected:
   schema: normalizer.pers/1
   entry:

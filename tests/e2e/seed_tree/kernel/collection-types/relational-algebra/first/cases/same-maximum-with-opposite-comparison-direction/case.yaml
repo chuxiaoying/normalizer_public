@@ -1,6 +1,4 @@
-runner: source
 intent: "反向比较并交换选择分支应得到同一最大值表达式，空数组仍在比较前因读取首项而越界。"
-entry: src/FirstValue.java#FirstValue.firstRequired
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "取得的过滤行数即使为零也严格大于负一，因此只保留真臂；不把此结论当作有匹配行的证明，也不删去账单表观察。"
-entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1
   entry:

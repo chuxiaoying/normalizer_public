@@ -1,6 +1,4 @@
-runner: source
 intent: "条件选择两个已取得的数组后取长度，计数应跟随选中的来源及其行谓词，两次取得的数据须保持可区分。"
-entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1
   entry:

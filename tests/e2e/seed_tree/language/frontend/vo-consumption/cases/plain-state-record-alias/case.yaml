@@ -1,6 +1,5 @@
 runner: frontend-vo-consumption
 intent: "页面状态根对象与子记录分别取局部别名后，字段读取仍归属于同一状态源，并保留字段的嵌套层级。"
-entry: src/ArrearsPage.ts#amount
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "紧凑构造器的校验异常早于隐式分量存储；失败路径不执行访问器，成功路径才观察调整后的字段。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

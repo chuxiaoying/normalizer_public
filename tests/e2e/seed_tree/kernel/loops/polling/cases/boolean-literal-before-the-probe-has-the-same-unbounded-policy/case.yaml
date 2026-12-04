@@ -1,4 +1,3 @@
-runner: source
 intent: "将布尔常量放在就绪比较左侧不改变实际依赖；等待同一外部就绪值而无有限上界仍按无界轮询拒绝。"
 entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
 reject:

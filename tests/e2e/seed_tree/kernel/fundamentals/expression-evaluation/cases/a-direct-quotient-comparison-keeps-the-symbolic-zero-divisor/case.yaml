@@ -1,6 +1,4 @@
-runner: source
 intent: "整数商与阈值的差可在正常完成域直接比较；符号除数为零时，原先的算术异常仍可观察。"
-entry: src/Ratio.java#Ratio.unchecked
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: bool}

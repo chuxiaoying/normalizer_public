@@ -1,6 +1,4 @@
-runner: source
 intent: "长整数循环从负初值 −1 开始，以 2 为排他上界；统一的单位步长依次保留 −1、0、1 三项，不能跳过负项或纳入上界。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry:

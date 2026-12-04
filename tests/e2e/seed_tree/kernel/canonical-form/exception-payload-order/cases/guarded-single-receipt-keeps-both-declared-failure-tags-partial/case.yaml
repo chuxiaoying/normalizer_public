@@ -1,6 +1,4 @@
-runner: source
 intent: "一条条件端口调用可能产生两种已声明失败；两类判定都只允许读取取得域内的同一回执，不得补成无条件。"
-entry: src/RemotePayload.java#RemotePayload.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/RemotePayload.java#RemotePayload.INSTANCE.read, returns: number}

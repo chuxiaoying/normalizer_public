@@ -1,4 +1,3 @@
-runner: source
 intent: "导入声明必须指明限定名称，缺少导入目标时应在解析阶段报告，不能因为入口未使用导入就忽略它。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

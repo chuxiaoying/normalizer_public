@@ -1,4 +1,3 @@
-runner: source
 intent: "构建整数投影数组时，逐行路径的末端字段须声明为整数；后续按索引读取不能使文本字段通过类型检查。"
 entry: src/Batch.java#Batch.firstId
 reject:

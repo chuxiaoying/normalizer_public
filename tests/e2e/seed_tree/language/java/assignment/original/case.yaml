@@ -1,6 +1,4 @@
-runner: source
 intent: "int 左值与 long 右值做复合加法时，复合赋值允许将计算结果转回左侧类型，归一化保留累加结果。"
-entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "本地标记接口没有改变外部方法声明的失败类型，正常完成和 PortError 两条路径都应保留。"
-entry: src/PayloadDemo.java#Service.INSTANCE.run
 expected:
   schema: normalizer.pers/1
   entry:

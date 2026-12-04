@@ -1,6 +1,4 @@
-runner: source
 intent: "经别名只写另一个成员时，原有 value 字段仍保留入口读值；两条路径的成员身份不能因共享对象而合并。"
-entry: src/Alias.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1
   entry:

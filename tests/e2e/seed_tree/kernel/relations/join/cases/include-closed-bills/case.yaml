@@ -1,6 +1,4 @@
-runner: source
 intent: "更换状态筛选必须改变参与计数的账单行；入口名字及等值连接本身都不能把明确声明的已关闭状态替换成开放状态。"
-entry: src/JoinService.java#JoinService.openBillCount
 expected:
   schema: normalizer.pers/1
   entry:

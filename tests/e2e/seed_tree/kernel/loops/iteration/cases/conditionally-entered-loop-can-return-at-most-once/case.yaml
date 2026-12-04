@@ -1,6 +1,4 @@
-runner: source
 intent: "while 进入即返回时，条件只决定进入的返回还是循环后的返回；已结束路径不再测试或执行普通后续。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

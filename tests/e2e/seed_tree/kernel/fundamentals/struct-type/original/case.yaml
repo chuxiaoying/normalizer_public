@@ -1,6 +1,4 @@
-runner: source
 intent: "返回对象的不同字段可以依赖同一调整结果；严格大于限额才选择它，否则取后备值，差值须以实际选中值减去调整值。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   types:

@@ -1,6 +1,4 @@
-runner: module
 intent: "本地文本字段的空串触发逻辑写入。只有随后对已装配状态字段的赋值进入公开动作。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

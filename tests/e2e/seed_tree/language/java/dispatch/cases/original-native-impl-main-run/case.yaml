@@ -1,6 +1,4 @@
-runner: source
 intent: "闭合实现以实际源码体满足接口要求时，调用可直接执行并保留入口参数；无须外部端口合同。"
-entry: src/NativeImpl.java#Main.INSTANCE.run
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "逐项精确相加可引用聚合前取得的入口状态成员；每行共享该当前值，空集合仍按求和身份完成。"
-entry: src/CanonicalFolds.java#CanonicalFolds.INSTANCE.fromState
 expected:
   schema: normalizer.pers/1
   entry:

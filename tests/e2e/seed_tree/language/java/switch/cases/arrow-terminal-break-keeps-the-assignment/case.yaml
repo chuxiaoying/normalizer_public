@@ -1,6 +1,4 @@
-runner: source
 intent: "箭头分支末尾的 break 结束分派，此前对局部的赋值仍供后续读取。"
-entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
   entry:

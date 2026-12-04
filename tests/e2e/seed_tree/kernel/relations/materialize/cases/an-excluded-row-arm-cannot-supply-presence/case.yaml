@@ -1,6 +1,4 @@
-runner: source
 intent: "前面已绑定同一个条件选择。在两个随后分开的源码路径中判空时，各自只检查该路径选中的首行，输出应与直接对所选首行判空一致。"
-entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1
   entry:

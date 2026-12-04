@@ -1,6 +1,4 @@
-runner: source
 intent: "通过别名对写后数组逐项加一并求和时，替换首项只改变该项的原值，逐项偏移仍作用于所有元素。"
-entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1
   entry:

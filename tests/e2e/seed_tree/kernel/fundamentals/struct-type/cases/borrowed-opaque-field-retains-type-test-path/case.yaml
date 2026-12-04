@@ -1,6 +1,4 @@
-runner: source
 intent: "借用对象的宽类型字段可以进行文本类型测试。输出保留已取得的成员路径，null 和非文本值均不匹配。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: bool}

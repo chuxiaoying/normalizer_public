@@ -1,6 +1,4 @@
-runner: module
 intent: "返回路径已知的条件可化简先前构造的向量元素，这项路径事实仅对实际返回该向量的分支有效。"
-entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}

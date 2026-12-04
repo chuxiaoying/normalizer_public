@@ -1,4 +1,3 @@
-runner: source
 intent: "原生数值类型的数组仍是引用类型，数组转换不能沿用标量转换接受一元正号操作数的语法。"
 entry: src/SignedGrouping.java#SignedGrouping.read
 reject:

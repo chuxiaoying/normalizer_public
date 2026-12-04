@@ -1,6 +1,4 @@
-runner: module
 intent: "向量构造有序，将固定元素与条件元素互换会改变返回值，规范化须保留各自的位置。"
-entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1
   entry:

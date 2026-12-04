@@ -1,6 +1,4 @@
-runner: source
 intent: "空状态数组上的存储以越界异常完成。右值可从非空输入取得长度，目标槽位无效时不产生状态写入。"
-entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1
   entry: {function: src/StateList.java#Beans.ENTRY.update, returns: number}

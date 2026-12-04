@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: 对同一个外部方法分别传入数值和文本，按各次调用选中的签名保留实参和完成类型。
-entry: src/View.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry:

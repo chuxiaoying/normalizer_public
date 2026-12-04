@@ -1,6 +1,4 @@
-runner: source
 intent: "空候选回退取两个不同时间取得的回执之差；不能将同一端口的两次执行视为同一个值而抵消。"
-entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1
   entry:

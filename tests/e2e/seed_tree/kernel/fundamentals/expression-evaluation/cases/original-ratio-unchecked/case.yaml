@@ -1,6 +1,4 @@
-runner: source
 intent: "未受保护的同值整数相除可在正常域化为一，但零仍能进入原除法，因此正常值与除零异常必须同时表达。"
-entry: src/Ratio.java#Ratio.unchecked
 expected:
   schema: normalizer.pers/1
   entry:

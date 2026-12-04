@@ -1,6 +1,4 @@
-runner: source
 intent: "从整数字面量推导外层 var 槽，仍按其真实步进遍历两层范围；不同尺寸对应不同位置数。"
-entry: src/NestedLoop.java#NestedLoop.count
 expected:
   schema: normalizer.pers/1
   entry: {function: src/NestedLoop.java#NestedLoop.count, returns: number}

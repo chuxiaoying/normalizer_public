@@ -1,6 +1,4 @@
-runner: source
 intent: "更改状态字面量会改变真实更新的目标行，不能因方法名提到开放账单而沿用旧条件；金额、账户和失败合同照常保留。"
-entry: src/WaiverService.java#WaiverService.setOpenBillWaiver
 expected:
   schema: normalizer.pers/1
   entry:

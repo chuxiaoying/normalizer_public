@@ -1,6 +1,4 @@
-runner: source
 intent: "外部操作身份按正式声明取得；改用不同的方法名称应记录新的操作绑定，返回仍引用那次真实取得的记录回执。"
-entry: src/ProfileService.java#Beans.ENTRY.load
 expected:
   schema: normalizer.pers/1
   types:

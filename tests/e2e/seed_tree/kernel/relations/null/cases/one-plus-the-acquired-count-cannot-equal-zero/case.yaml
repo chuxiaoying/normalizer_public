@@ -1,6 +1,4 @@
-runner: source
 intent: "计数最小为零，加一后最小为一；零比较恒假但不是对原始关系没有观察的证明。"
-entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1
   entry:

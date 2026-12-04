@@ -1,6 +1,4 @@
-runner: source
 intent: "已有的数组长度选择只在仍继续执行的路径用于分配，已返回的路径不会触发负长度异常。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Batch.java#Batch.firstId, returns: number}

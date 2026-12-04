@@ -1,6 +1,4 @@
-runner: source
 intent: "路径末端的同名字段仍属于各自子引用；两个同级成员路径不能按字段名去重，作差须保留独立来源。"
-entry: src/Nested.java#Nested.read
 expected:
   schema: normalizer.pers/1
   types:

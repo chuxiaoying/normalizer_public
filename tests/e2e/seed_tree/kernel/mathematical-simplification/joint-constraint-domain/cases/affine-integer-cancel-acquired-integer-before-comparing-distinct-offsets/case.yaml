@@ -1,6 +1,4 @@
-runner: source
 intent: "等式两侧消去同一已取得的整数项后，不同常量偏移足以证明无解。"
-entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

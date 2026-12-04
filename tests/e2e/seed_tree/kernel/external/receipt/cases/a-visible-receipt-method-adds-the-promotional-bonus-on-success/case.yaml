@@ -1,6 +1,4 @@
-runner: source
 intent: "在成功回执上执行可见的业务方法时，应保留方法形参对分数的加成；获取回执失败仍传播原异常。"
-entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1
   types:

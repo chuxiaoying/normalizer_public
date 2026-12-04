@@ -1,6 +1,4 @@
-runner: source
 intent: "一次外部调用可声明多个互斥的异常完成类型；四种类型都应从同一回执判定，按规范顺序输出，不根据异常类的内部字段添造载荷。"
-entry: src/RemotePayload.java#RemotePayload.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry:

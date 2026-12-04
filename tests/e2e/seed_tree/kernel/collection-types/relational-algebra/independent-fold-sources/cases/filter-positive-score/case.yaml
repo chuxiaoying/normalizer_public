@@ -1,6 +1,4 @@
-runner: source
 intent: "同一个行绑定既约束正评分筛选，也提供入选后的求和投影；不能先求和再筛选，也不能把评分改成计数单位。"
-entry: src/ProfileScores.java#ProfileScores.total
 expected:
   schema: normalizer.pers/1
   types:

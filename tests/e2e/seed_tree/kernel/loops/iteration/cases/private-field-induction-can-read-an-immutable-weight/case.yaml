@@ -1,6 +1,4 @@
-runner: source
 intent: "私有对象的归纳字段可与同一对象的不可变权重一起进入固定轮次累加；二选一只改变初始总额，不改变权重和索引。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

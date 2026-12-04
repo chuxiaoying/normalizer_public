@@ -1,6 +1,5 @@
 runner: frontend-vo-consumption
 intent: "组件属性入口返回常量。状态装配时的纯算术初值未被入口读取，不形成环境依赖。"
-entry: "src/ArrearsPage.ts#amount"
 expected:
   schema: normalizer.pers/1
   entry:

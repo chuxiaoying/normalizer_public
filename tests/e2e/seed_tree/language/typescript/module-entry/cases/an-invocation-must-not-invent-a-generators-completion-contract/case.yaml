@@ -1,4 +1,3 @@
-runner: module
 intent: "生成器的首次调用只取得迭代器；缺少迭代与完成合同，不能把函数末尾的返回值直接发布为本次调用结果。"
 entry: src/total.ts#total
 reject:

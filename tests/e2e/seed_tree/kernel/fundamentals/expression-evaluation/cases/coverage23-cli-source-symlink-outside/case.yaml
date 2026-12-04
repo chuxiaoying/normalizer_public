@@ -1,6 +1,4 @@
-runner: source
 intent: "文件软链接解析到工程外，即使原始相对路径看似合法，也必须在读取前拒绝。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 profile: cli-source-symlink-outside
 expected:
   schema: normalizer.pers/1

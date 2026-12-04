@@ -1,4 +1,3 @@
-runner: source
 intent: "推进的是对象位置而守卫依赖不变的布尔参数；该字段步进不能证明条件终将改变，缺少其他出口时应拒绝。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:

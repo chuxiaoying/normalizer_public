@@ -1,6 +1,4 @@
-runner: source
 intent: "开端点只留下一个偶数候选时，须保留该可满足等式；格点分析不能一概去除严格区间。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1
   entry:

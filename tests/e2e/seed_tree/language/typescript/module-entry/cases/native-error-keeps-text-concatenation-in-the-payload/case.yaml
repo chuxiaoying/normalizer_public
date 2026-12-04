@@ -1,6 +1,4 @@
-runner: module
 intent: "异常消息由固定前缀和入口文本拼接时，异常载荷须保留完整拼接表达式及触发条件。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: { function: src/total.ts#total, returns: number }

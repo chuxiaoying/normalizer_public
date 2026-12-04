@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "排序选出的一行可以返回 null；仅在没有行时使用后备文本，不可把缺行与命中空字段合并。"
-entry: src/View.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/View.ts#onLoad, returns: void}

@@ -1,6 +1,4 @@
-runner: source
 intent: "已取得的比较结果与政策布尔值能形成四路完备真值划分；四路都为真时可化为恒真，不重复计算选择值。"
-entry: src/CanonicalChecks.java#CanonicalChecks.approved
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}

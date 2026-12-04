@@ -1,6 +1,4 @@
-runner: module
 intent: "具名记录合同保证字段存在，属性存在性检查覆盖全部合法输入。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

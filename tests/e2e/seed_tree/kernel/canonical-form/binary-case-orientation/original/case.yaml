@@ -1,6 +1,4 @@
-runner: source
 intent: "非正时为零、正时返回原值的完整整数二分可选择等价规范方向；恰好零时的结果必须保持。"
-entry: src/CanonicalCount.java#CanonicalCount.clamp
 expected:
   schema: normalizer.pers/1
   entry:

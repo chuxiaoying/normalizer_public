@@ -1,6 +1,4 @@
-runner: source
 intent: "移位后的计数乘右侧正整数与交换因子同用下界证明，负六的最小值排除小于或等于负七的路径。"
-entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1
   entry:

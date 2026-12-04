@@ -1,6 +1,5 @@
 runner: frontend-vo-consumption
 intent: "计算出的键已绑定为常量，组件投影应读取对应状态字段的进场值。"
-entry: "src/ArrearsPage.ts#amount"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "入口可接收闭合参数化接口类型而不执行未知方法；即使结果不使用它，也必须在参数合同中保留此已声明输入。"
-entry: src/Billing.java#Billing.chargeClosed
 expected:
   schema: normalizer.pers/1
   entry:

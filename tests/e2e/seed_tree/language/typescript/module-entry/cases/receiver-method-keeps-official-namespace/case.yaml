@@ -1,6 +1,4 @@
-runner: module
 intent: "接收者的常量配置可消去方法中的条件选择，所选路径仍保留官方命名空间中的文本修剪与空白回退运算。"
-entry: src/main.ts#controller.read
 expected:
   schema: normalizer.pers/1
   entry:

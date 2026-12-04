@@ -1,6 +1,4 @@
-runner: source
 intent: "早臂与末尾默认值相同可以合并，但位于中间的另一个优先结果仍要受首命中保护。"
-entry: src/CanonicalChecks.java#CanonicalChecks.priority
 expected:
   schema: normalizer.pers/1
   entry:

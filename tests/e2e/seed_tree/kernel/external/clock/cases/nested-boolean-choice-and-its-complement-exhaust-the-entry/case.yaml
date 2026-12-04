@@ -1,6 +1,4 @@
-runner: source
 intent: "由同一条件选择的两组相反布尔值仍互补；归一化应消除不可达的第三种返回，同时保留选择条件求值所需的受守卫采样。"
-entry: src/ClockRead.java#ClockRead.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/ClockRead.java#ClockRead.run, returns: number}

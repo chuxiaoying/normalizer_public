@@ -1,6 +1,4 @@
-runner: source
 intent: "同类构造器间委托应保持同一对象上的初始化结果，发布字段与直接赋值的原例一致。"
-entry: src/PairFactory.java#PairFactory.make
 expected:
   schema: normalizer.pers/1
   types:

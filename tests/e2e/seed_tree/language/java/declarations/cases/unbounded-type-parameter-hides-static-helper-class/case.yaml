@@ -1,4 +1,3 @@
-runner: source
 intent: "方法类型形参遮蔽同名工程类后，无上界约束的形参不能借用该类的静态方法，应报告未绑定调用。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

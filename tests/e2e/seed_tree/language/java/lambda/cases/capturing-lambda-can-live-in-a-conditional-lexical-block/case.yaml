@@ -1,6 +1,4 @@
-runner: source
 intent: "局部闭包可在条件块内捕获该块的正式绑定并调用；不进入该块的路径不取得捕获值，也不执行函数体。"
-entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

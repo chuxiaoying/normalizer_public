@@ -1,6 +1,4 @@
-runner: source
 intent: "同时缩放差值等式两侧保持联立解集；资格守卫和对应返回值均应与未缩放原例定形一致。"
-entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1
   entry:

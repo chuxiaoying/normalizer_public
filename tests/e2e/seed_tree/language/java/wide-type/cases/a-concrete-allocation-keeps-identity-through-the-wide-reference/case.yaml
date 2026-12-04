@@ -1,6 +1,4 @@
-runner: source
 intent: "新建对象通过宽返回类型交付后仍是已知非空引用，因而对 Object 的类型判断恒真。"
-entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "装配宿主上不被读取的普通实例字段与静态入口绑定无关；不能因此拒绝已明确的接收者或额外发布状态。"
-entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}

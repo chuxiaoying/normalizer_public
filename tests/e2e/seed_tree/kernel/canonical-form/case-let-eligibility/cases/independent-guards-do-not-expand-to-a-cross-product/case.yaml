@@ -1,6 +1,4 @@
-runner: source
 intent: "来自两个独立布尔入参的分支不能当作同一划分去逐臂相加；保留两个选择，避免人为展开更复杂的笛卡尔积。"
-entry: src/CaseParity.java#CaseParity.evaluate
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CaseParity.java#CaseParity.evaluate, returns: number}

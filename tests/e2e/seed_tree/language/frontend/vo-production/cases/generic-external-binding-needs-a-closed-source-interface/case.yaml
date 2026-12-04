@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "显式实参把端口返回类型绑定为数值。没有调用该端口时，不产生动作或回执。"
-entry: src/View.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry:

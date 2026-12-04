@@ -1,6 +1,4 @@
-runner: source
 intent: "带实现的静态方法既不增加 SAM 抽象目标，也不成为闭包体；返回值按显式静态辅助调用和闭包调用分别计算。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

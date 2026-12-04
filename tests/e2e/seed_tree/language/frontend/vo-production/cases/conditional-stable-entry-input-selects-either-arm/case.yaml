@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "同为稳定入口参数并不意味着取值相同；两臂分别引用日期与账户标识时，状态赋值须保留选择条件。"
-entry: src/ArrearsPage.ts#onLoad
 expected:
   schema: normalizer.pers/1
   types:

@@ -1,6 +1,4 @@
-runner: source
 intent: "重复出现的同一精确差值可以合并成整数系数，而独立取得的抵扣额仍是一项；不能借重结合混淆其来源。"
-entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Balance.java#Balance.addFee, returns: number}

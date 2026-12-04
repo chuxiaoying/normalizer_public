@@ -1,4 +1,3 @@
-runner: source
 intent: "局部文本已有空串初值时，随后的映射读取不能按未初始化目标绑定，即使缺键后备值也是文本常量。"
 entry: src/Caption.java#Caption.select
 reject:

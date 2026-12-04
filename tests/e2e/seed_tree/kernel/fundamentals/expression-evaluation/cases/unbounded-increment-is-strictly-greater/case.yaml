@@ -1,6 +1,4 @@
-runner: source
 intent: "业务整数精确加一后严格大于原值，依赖回绕才可能到达的返回分支应被消去。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
   entry:

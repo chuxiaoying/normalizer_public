@@ -1,6 +1,4 @@
-runner: source
 intent: "先证明所选首行存在后再投影同一首行。正向的存在性守卫与反向判空保留相同的快照选择和无行缺省。"
-entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "短路析取的结果控制后续信号时，左侧为真可直接发信号，只有左侧为假才允许用端口回执决定是否发送。"
-entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "多类型 catch 重抛绑定对象时须保留本次实际异常的类型与载荷，并按各自发生域分别报告。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}

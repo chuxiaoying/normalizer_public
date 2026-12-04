@@ -1,6 +1,4 @@
-runner: source
 intent: "增强循环取得空数组时，在绑定首个元素之前即发生空指针异常；跳过遍历的路径保留原库存。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

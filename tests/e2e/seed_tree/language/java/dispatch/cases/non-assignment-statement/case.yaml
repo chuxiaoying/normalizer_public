@@ -1,6 +1,4 @@
-runner: source
 intent: "未调用的构造器不产生初始化动作。构造器内经局部变量传递字段值不改变独立入口。"
-entry: src/Demo.java#Demo.run
 expected:
   schema: normalizer.pers/1
   entry:

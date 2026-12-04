@@ -1,6 +1,4 @@
-runner: source
 intent: "未引用的工程嵌套日历类型保留其声明身份，数值入口的结果只来自原入参。"
-entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1
   entry:

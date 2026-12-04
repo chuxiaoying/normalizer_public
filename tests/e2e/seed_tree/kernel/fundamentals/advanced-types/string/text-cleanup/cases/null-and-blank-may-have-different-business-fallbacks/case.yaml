@@ -1,6 +1,4 @@
-runner: source
 intent: "空引用与空白文本可以有不同的业务后备值；只有区分两者才能保留入口返回语义。"
-entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 expected:
   schema: normalizer.pers/1
   entry:

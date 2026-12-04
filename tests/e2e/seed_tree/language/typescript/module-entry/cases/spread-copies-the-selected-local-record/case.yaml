@@ -1,6 +1,4 @@
-runner: module
 intent: "展开条件选中的本地记录必须复制实际选中分支的费用，读取副本仍受同一折扣条件控制。"
-entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.ts#total, returns: number}

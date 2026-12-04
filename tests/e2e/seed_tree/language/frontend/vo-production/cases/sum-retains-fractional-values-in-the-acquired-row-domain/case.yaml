@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "在已取得向量的精确小数域中，零与一之间仍有合法字段值；求和须保留该开区间及投影，不能套用整数真集将其折成空。"
-entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

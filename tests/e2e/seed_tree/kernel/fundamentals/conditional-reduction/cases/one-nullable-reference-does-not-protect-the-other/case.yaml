@@ -1,6 +1,4 @@
-runner: source
 intent: "对一个可空入参的判空只保护它自身的字段读取，另一个入参是否为空仍须独立决定回退结果。"
-entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}

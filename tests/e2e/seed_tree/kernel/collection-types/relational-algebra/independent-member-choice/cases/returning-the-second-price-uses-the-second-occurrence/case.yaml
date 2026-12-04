@@ -1,6 +1,4 @@
-runner: source
 intent: "把价格读取的接收者改成第二次任选的结果时，价格和第二个代码都须来自第二次所选的同一记录；第一个代码仍来自第一次选择。"
-entry: src/Offers.java#Offers.sample
 expected:
   schema: normalizer.pers/1
   types:

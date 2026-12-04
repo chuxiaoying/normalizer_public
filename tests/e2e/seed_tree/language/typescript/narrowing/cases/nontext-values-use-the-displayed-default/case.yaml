@@ -1,6 +1,4 @@
-runner: module
 intent: "未知输入匹配文本类型时返回原值，其余输入正常返回显示用的默认文本，两条路径均属于正常返回域。"
-entry: src/value.ts#read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/value.ts#read, returns: text}

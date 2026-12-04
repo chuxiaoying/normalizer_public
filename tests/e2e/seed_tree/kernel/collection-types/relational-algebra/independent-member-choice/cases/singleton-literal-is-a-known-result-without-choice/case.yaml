@@ -1,6 +1,4 @@
-runner: source
 intent: "仅有一个实际候选值的局部序列可确定返回成员；非空证据成立时不再使用备用值或构造独立未知绑定。"
-entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1
   entry:

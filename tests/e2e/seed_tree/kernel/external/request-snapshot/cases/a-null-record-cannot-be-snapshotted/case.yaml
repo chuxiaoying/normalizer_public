@@ -1,4 +1,3 @@
-runner: source
 intent: "非空记录端口收到已确定为空的实参时，应指出具体端口形参缺少请求值。"
 entry: src/Dispatch.java#Beans.ENTRY.send
 reject:

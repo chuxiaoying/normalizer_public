@@ -1,4 +1,3 @@
-runner: source
 intent: "native 修饰合法性在声明解析时检查；实例字段不能具有方法专用的 native 修饰，不能为字段读取模拟无源码调用。"
 entry: src/Calculator.java#Calculator.summarize
 reject:

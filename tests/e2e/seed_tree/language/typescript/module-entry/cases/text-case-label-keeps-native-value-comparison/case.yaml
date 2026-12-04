@@ -1,6 +1,4 @@
-runner: module
 intent: 文本分支选择依据实际文本值而不是引用身份；其他输入走显式后备。
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

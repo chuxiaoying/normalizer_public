@@ -1,4 +1,3 @@
-runner: source
 intent: "表达式块正常走到末尾却未 yield 时无法提供分支值，应报告源码诊断。"
 entry: src/SwitchMode.java#SwitchMode.classify
 reject:

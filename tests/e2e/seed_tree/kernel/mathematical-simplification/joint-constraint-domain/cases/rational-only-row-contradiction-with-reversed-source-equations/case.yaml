@@ -1,6 +1,4 @@
-runner: source
 intent: "交换方程次序并对调等号两侧，不改变派生行的整数不可解性。"
-entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

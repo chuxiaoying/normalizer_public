@@ -1,6 +1,4 @@
-runner: source
 intent: "一个端口回执的两种声明异常均恢复为负六；成功仍交付该次评分，不能为两种异常另造第二次调用。"
-entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1
   entry:

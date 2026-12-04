@@ -1,6 +1,4 @@
-runner: source
 intent: "十六进制整数字面量里的 d 和 f 是有效数位；没有浮点标志的词元不能被尾部 d 误分成类型后缀。"
-entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1
   entry:

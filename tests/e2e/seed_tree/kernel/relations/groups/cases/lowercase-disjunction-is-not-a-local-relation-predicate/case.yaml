@@ -1,4 +1,3 @@
-runner: source
 intent: "此本地关系筛选不接收 SQL 析取，小写 or 也不例外；不能改用普通二值 OR 而丢掉 SQL 真值合同。"
 entry: src/GroupService.java#GroupService.statusGroupCount
 reject:

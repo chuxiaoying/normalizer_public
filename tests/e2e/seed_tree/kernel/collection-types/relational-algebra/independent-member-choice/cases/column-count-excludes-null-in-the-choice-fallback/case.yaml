@@ -1,6 +1,4 @@
-runner: source
 intent: "以可空列为计数操作数只统计非空值；把结果作为空候选后备不能改成全行计数。"
-entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}

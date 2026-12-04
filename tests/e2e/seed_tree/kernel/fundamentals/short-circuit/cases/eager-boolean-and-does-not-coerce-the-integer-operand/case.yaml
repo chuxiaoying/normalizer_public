@@ -1,4 +1,3 @@
-runner: source
 intent: "Java 布尔与的两侧都须为布尔值；右侧为整数时，入口须以源类型错误拒绝，不能当作真假，也不产生 PERS。"
 entry: src/Guard.java#Guard.allowed
 reject:

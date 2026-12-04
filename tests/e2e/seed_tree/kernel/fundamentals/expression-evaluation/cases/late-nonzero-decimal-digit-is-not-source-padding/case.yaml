@@ -1,6 +1,4 @@
-runner: source
 intent: "很长有效数中后置的非零位仍属于实际数值；与一做精确顺序比较时，该末位使常量严格大于一，不得按源码宽度裁成相等。"
-entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1
   entry:

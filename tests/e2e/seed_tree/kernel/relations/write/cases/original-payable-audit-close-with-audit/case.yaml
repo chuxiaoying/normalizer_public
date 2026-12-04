@@ -1,6 +1,4 @@
-runner: source
 intent: "前后两条原子写入各有独立回执；插入正常完成才更新，正常返回来源于更新，任一写入失败均按其实际完成分支建模而不是合并动作。"
-entry: src/PayableAudit.java#PayableAudit.closeWithAudit
 expected:
   schema: normalizer.pers/1
   entry:

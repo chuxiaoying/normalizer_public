@@ -1,6 +1,4 @@
-runner: source
 intent: "把空值与低段合并到短路析取再在臂内区分，仍应还原同一组空值、低段和高段结果。"
-entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}

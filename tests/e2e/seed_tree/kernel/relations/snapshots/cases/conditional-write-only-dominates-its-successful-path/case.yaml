@@ -1,6 +1,4 @@
-runner: source
 intent: "条件删除只在执行且成功的路径形成后续读的写后依赖；跳过删除也会读取，删除失败则不读取。"
-entry: src/Snapshot.java#Snapshot.delta
 expected:
   schema: normalizer.pers/1
   entry:

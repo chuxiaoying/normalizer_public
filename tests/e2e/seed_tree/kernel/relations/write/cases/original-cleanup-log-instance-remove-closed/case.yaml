@@ -1,6 +1,4 @@
-runner: source
 intent: "删除指定账户的已关闭账单后，实际受影响行数同时决定内存累计值和返回值。数据库写入失败时应传播异常，跳过累计更新。"
-entry: src/CleanupLog.java#CleanupLog.INSTANCE.removeClosed
 expected:
   schema: normalizer.pers/1
   entry: { function: src/CleanupLog.java#CleanupLog.INSTANCE.removeClosed, returns: number }

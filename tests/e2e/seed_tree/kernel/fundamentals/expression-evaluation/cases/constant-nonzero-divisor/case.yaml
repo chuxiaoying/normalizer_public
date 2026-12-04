@@ -1,6 +1,4 @@
-runner: source
 intent: "对固定非零整数常量取余，规范结构保留原被除数与向零截断的整数商关系；不生成额外算术异常。"
-entry: src/CanonicalQuotient.java#CanonicalQuotient.remainder
 expected:
   schema: normalizer.pers/1
   entry: { function: src/CanonicalQuotient.java#CanonicalQuotient.remainder, returns: number }

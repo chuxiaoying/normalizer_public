@@ -1,6 +1,4 @@
-runner: source
 intent: "子类型对象上的继承字段属于当前这个实例；写入后对其读取须看到同一身份更新，不能假定有独立父类对象。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

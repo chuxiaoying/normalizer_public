@@ -1,6 +1,4 @@
-runner: source
 intent: "单一已声明失败与正常完成恰好互补；只有成功时才对同一回执加三，失败保留固定后备。"
-entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1
   entry:

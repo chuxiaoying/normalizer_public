@@ -1,6 +1,4 @@
-runner: source
 intent: "已知虚调用实现抛出的异常应结束所在路径；具体分派成功不等于存在可正常发布的结果值。"
-entry: src/Billing.java#Billing.chargeClosed
 expected:
   schema: normalizer.pers/1
   entry:

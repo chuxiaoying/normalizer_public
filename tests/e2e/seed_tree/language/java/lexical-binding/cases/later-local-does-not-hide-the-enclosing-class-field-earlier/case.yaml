@@ -1,6 +1,4 @@
-runner: source
 intent: "局部变量从声明处起生效；声明之前的同名引用仍按外层类字段解析，并调用该字段实际对象的方法。"
-entry: src/Pricing.java#Pricing.Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Pricing.java#Pricing.Calculator.summarize, returns: number}

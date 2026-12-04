@@ -1,4 +1,3 @@
-runner: source
 intent: "整数实例字段的初始值须符合源码的整数赋值转换；布尔真不等于整数一，不能等到读取时再默默转换。"
 entry: src/Calculator.java#Calculator.summarize
 reject:

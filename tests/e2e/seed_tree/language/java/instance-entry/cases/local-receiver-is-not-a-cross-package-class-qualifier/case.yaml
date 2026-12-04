@@ -1,6 +1,4 @@
-runner: source
 intent: "方法调用的限定名若绑定到局部对象，就应按该接收者解析；与跨包类型同名不能把实例调用改判为类限定调用。"
-entry: src/example/use/Entry.java#example.use.Entry.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/example/use/Entry.java#example.use.Entry.run, returns: number}

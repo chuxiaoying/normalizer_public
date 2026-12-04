@@ -1,6 +1,4 @@
-runner: module
 intent: "仅含布尔插值的模板将两个真值分别表示为小写文本 true 和 false。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}

@@ -1,6 +1,4 @@
-runner: source
 intent: "对选择别名写入只改变相应对象的共享槽；随后并读两块数组时应保留何者被修改的路径差别。"
-entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

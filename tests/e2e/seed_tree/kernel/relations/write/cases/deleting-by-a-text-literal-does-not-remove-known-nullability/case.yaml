@@ -1,6 +1,4 @@
-runner: source
 intent: "同列先前已观察到可空时，后续删除用非空字面量比较不能把列合同改成非空；谓词只约束本次匹配，不能重写物理表的类型。"
-entry: src/CleanupService.java#CleanupService.removeClosed
 expected:
   schema: normalizer.pers/1
   entry:

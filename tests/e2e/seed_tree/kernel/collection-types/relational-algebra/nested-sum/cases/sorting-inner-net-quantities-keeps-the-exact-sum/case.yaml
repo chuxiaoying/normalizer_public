@@ -1,6 +1,4 @@
-runner: source
 intent: "内层排序键、筛选和投影可读取同一行已绑定的净值。对这些精确整数求和时，行的排序不改变各组贡献。"
-entry: src/NestedValues.java#NestedValues.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/NestedValues.java#NestedValues.total, returns: number}

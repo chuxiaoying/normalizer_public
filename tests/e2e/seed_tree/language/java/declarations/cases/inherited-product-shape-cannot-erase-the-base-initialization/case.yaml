@@ -1,6 +1,4 @@
-runner: source
 intent: "父构造器的抛出属于创建实例的执行路径。入口直接返回参数时，未创建类型的异常不可达。"
-entry: "src/TicketCode.java#TicketCode.readValid"
 expected:
   schema: normalizer.pers/1
   entry:

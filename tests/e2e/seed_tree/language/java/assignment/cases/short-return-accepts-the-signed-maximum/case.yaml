@@ -1,6 +1,4 @@
-runner: source
 intent: "short 返回位置允许整数常量恰好取有符号上界，隐式窄化保持数值。"
-entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1
   entry:

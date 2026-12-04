@@ -1,6 +1,4 @@
-runner: module
 intent: "可空事件输入决定写入已有计数状态的值。缺少记录时采用零，取得记录时读取其中的数量，两种情况都执行一次写回。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "成员合同为非空时，完整投影不引入成员空指针异常，但在空输入上读取首项仍须报告越界。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   types:

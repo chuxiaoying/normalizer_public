@@ -1,6 +1,4 @@
-runner: source
 intent: "short 的复合赋值先写回有符号槽，char 的复合赋值表达式交付无符号槽的写回值。条件选择保留两种结果。"
-entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1
   entry: { function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number }

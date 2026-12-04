@@ -1,4 +1,3 @@
-runner: source
 intent: "限定写入须解析到记录实际声明的分量；对未知成员写入不能通过后面正常初始化真正分量来掩盖。"
 entry: src/Demo.java#Demo.run
 reject:

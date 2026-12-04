@@ -1,6 +1,4 @@
-runner: module
 intent: "同步入口提前返回的路径没有外部动作；继续执行的路径在返回前记录一次审计。"
-entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
   entry: {function: src/handler.ts#handle, returns: void}

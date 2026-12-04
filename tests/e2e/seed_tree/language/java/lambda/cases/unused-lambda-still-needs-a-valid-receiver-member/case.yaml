@@ -1,4 +1,3 @@
-runner: source
 intent: "闭包体即使不会运行，成员引用仍须通过静态检查；不可把缺失的方法当作未发生的运行时空指针而接纳。"
 entry: src/Quote.java#Quote.run
 reject:

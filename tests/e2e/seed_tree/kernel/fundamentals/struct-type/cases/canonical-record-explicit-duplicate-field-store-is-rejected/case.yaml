@@ -1,4 +1,3 @@
-runner: source
 intent: "显式规范构造器不能重复写入记录的最终分量；无条件第二次写入应拒绝，不允许按普通可变字段最后写入胜出。"
 entry: src/Calculator.java#Calculator.summarize
 reject:

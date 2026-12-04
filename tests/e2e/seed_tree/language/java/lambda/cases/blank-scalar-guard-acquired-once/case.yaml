@@ -1,6 +1,4 @@
-runner: source
 intent: "闭包守卫依赖捕获前取得的那一次时钟样本。创建和调用闭包都复用同一份环境取得。"
-entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

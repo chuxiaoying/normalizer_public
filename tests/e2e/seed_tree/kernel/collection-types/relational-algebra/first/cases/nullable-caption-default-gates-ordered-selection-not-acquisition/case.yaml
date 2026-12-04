@@ -1,6 +1,4 @@
-runner: source
 intent: "可空缺省经早退证明非空后可用于首项返回，但已在守卫之前取得的通知表不应被改成条件取得。"
-entry: src/FirstCaption.java#FirstCaption.earliest
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FirstCaption.java#FirstCaption.earliest, returns: text}

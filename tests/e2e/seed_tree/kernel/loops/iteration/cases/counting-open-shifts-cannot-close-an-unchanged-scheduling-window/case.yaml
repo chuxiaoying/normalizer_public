@@ -1,4 +1,3 @@
-runner: source
 intent: "累加开放班次不推进控制测试的开放状态，计数器自身也不改变该状态；不允许从字段增长推断窗口会关闭。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:

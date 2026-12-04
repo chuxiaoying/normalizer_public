@@ -1,6 +1,4 @@
-runner: source
 intent: "去重计数统计的是满足筛选的实际投影值；它作为空候选后备时不能改成对原行或所有值计数。"
-entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}

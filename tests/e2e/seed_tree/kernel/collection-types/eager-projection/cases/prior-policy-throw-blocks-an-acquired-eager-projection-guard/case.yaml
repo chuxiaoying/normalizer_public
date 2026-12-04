@@ -1,6 +1,4 @@
-runner: source
 intent: "先取得拒绝条件，再按两套互斥校验策略提前抛出时，已经取得的真值不能使异常路径恢复执行。完整投影及取首项必须跳过，保留早先的业务异常；只有通过校验的路径返回缺省值。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   types:

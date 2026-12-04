@@ -1,6 +1,4 @@
-runner: source
 intent: "每次只减一的递归在非正基例停止；正数结果来自实参的有限递减次数，保留原分段定义。"
-entry: src/Rec.java#Rec.count
 expected:
   schema: normalizer.pers/1
   entry:

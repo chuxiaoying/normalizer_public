@@ -1,6 +1,4 @@
-runner: source
 intent: "条件选择仅在指定路径求其包含数组访问的前测；正常布尔值虽恒假，仍须保留实际访问可能产生的异常。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

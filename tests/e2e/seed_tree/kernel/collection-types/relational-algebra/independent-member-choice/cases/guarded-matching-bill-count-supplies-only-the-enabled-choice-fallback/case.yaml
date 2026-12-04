@@ -1,6 +1,4 @@
-runner: source
 intent: "启用域的匹配计数需要保留账户、账单两来源和实际连接条件；停用域不可用未取得的计数。"
-entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}

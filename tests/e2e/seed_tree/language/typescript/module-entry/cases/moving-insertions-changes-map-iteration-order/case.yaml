@@ -1,6 +1,4 @@
-runner: module
 intent: "文本键即使看似整数，遍历也遵循实际插入顺序；两个候选都存在时须反映源码中对插入次序的交换。"
-entry: src/ordered-map.ts#labels
 expected:
   schema: normalizer.pers/1
   entry:

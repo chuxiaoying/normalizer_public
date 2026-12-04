@@ -1,6 +1,4 @@
-runner: source
 intent: "读取新数组长度只能发生在分配成功的路径，正常长度来自实际取得的维度，负维度保留分配异常。"
-entry: src/Capacity.java#Capacity.checkedLength
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Capacity.java#Capacity.checkedLength, returns: number}

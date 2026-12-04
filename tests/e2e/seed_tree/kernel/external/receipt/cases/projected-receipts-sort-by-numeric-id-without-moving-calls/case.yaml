@@ -1,6 +1,4 @@
-runner: source
 intent: "不同回执的同名字段参与求和时按事件序号规范排序，序号 2 在 10 前；十一笔外部调用仍按原执行顺序保留。"
-entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1
   types:

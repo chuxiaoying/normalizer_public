@@ -1,6 +1,4 @@
-runner: source
 intent: "显式的整数闭区间与其相邻严格边界应定形到同一有效分区；保持负值、中段、其余量的结果区分。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 profile: math-candidate-exhaustion
 expected:
   schema: normalizer.pers/1

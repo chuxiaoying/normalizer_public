@@ -1,4 +1,3 @@
-runner: source
 intent: "跨包装配必须能调用实际构造器；即使服务类为 public，其 private 构造器也不能被另一包的装配类使用。"
 entry: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote
 reject:

@@ -1,4 +1,3 @@
-runner: module
 intent: "改变成功取得数值后的算术偏移，不会补全读取操作的实现或外部合同；分析仍应在该读取处终止。"
 entry: src/total.ts#total
 reject:

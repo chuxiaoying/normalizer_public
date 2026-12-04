@@ -1,6 +1,4 @@
-runner: source
 intent: "减免分支的精确零在负位数舍入后仍为零；另一分支的金额未知，不能因共享模式而消去其实际舍入。"
-entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DecimalPrice.java#DecimalPrice.roundPrice, returns: number}

@@ -1,4 +1,3 @@
-runner: source
 intent: "赋值用作返回表达式时，写入 int 局部变量仍须检查右值类型，应拒绝 long 形参的隐式窄化。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:

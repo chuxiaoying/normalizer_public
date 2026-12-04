@@ -1,6 +1,4 @@
-runner: source
 intent: "已装配接收者的局部别名指向原状态；经别名写入小数后，从原字段读回同一次写入的值。"
-entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}

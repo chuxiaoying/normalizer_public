@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "对可空的有序首项做严格 null 判断，只在存在选中行时检测其投影；空序列取非空后备值，不能也判为 null。"
-entry: src/View.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/View.ts#onLoad, returns: void}

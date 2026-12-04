@@ -1,4 +1,3 @@
-runner: source
 intent: "short 普通赋值须拒绝低于有符号下界一位的常量，诊断应指出写入目标及越界值。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:

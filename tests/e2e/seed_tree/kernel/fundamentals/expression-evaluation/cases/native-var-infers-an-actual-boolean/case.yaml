@@ -1,6 +1,4 @@
-runner: source
 intent: "比较表达式可为局部变量确定布尔类型，随后作为守卫时应保留原整数阈值。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}

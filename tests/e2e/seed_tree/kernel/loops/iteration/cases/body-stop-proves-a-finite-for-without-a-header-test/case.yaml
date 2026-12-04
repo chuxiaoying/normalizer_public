@@ -1,6 +1,4 @@
-runner: source
 intent: "缺少头部条件并不自动等同无限循环；正文按已绑定的有限次数触发 break 时，累计完整实际前缀且不多走一轮。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

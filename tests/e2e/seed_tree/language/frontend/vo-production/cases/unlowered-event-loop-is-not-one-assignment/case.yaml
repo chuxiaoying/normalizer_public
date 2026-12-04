@@ -1,6 +1,4 @@
-runner: module
 intent: "两轮循环各写一次状态，循环后的赋值再写一次。相同写入值也保留各自的发生次数和顺序。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

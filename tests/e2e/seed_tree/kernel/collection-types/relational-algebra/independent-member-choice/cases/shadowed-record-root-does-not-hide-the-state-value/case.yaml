@@ -1,6 +1,4 @@
-runner: source
 intent: "入口参数与状态根同名时，任选的后备值仍分别引用参数和已取得的状态字段。"
-entry: src/StatePick.java#StatePick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1
   entry:

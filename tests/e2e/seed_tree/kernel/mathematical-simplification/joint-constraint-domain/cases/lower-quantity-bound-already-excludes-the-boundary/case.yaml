@@ -1,6 +1,4 @@
-runner: source
 intent: "已证明数量大于阈值时已经排除等于该阈值；附加析取因此在当前域冗余，不能据此改变数量下界。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: bool}

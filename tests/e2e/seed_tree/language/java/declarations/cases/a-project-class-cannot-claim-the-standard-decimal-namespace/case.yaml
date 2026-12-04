@@ -1,6 +1,4 @@
-runner: source
 intent: "未引用的工程嵌套小数类型不会引入平台数值运算，入口仍原样交付数值参数。"
-entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1
   entry:

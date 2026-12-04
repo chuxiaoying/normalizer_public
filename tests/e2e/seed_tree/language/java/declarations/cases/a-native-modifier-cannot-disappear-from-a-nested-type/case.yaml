@@ -1,4 +1,3 @@
-runner: source
 intent: "native 修饰符用于嵌套类型时应报告声明错误，其他合法修饰符不能使该组合通过解析。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

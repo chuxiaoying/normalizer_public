@@ -1,6 +1,4 @@
-runner: source
 intent: "每对候补都要至少到一人，三名组长还要至少到两人；两个等价的组长条件可以合并，但不能省掉这个门槛或任何一对候补的覆盖条件。"
-entry: src/CanonicalChecks.java#CanonicalChecks.approved
 profile: math-candidate-fallback
 candidateBudget: 32768
 expected:

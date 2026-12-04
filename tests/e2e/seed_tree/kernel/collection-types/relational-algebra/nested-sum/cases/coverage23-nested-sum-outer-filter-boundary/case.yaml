@@ -1,6 +1,4 @@
-runner: source
 intent: "外层恒真筛选保留两个已取得数组及其全部成员。嵌套求和分别取两组的和，再合并贡献。"
-entry: src/NestedValues.java#NestedValues.total
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,3 @@
-runner: source
 intent: "组合键的每一项都须来自当前表的实际列；首键合法不使从请求值捕获的第二项自动成为物理列。"
 entry: src/ParcelGroups.java#ParcelGroups.count
 reject:

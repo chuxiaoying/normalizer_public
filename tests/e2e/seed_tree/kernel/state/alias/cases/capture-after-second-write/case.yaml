@@ -1,6 +1,4 @@
-runner: source
 intent: "快照中每个成员的值取决于该成员的读取时点。将右字段的末次采样移到第二次写入之后，应捕获新右值，先前采样仍保留旧值。"
-entry: src/SnapshotEntry.java#Beans.ENTRY.run
 expected:
   schema: normalizer.pers/1
   types:

@@ -1,4 +1,3 @@
-runner: source
 intent: "单独的负号没有提供完整十进制操作数；缺少数字时定位并拒绝扩展指令，不当成零或可延后绑定的值。"
 entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 reject:

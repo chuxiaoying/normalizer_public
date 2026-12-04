@@ -1,4 +1,3 @@
-runner: source
 intent: "映射写入定义的是更新后的映射，须使用等号绑定，误用累加运算符应在写入指令处报告。"
 entry: src/Caption.java#Caption.select
 reject:

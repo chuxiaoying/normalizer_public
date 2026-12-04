@@ -1,6 +1,4 @@
-runner: source
 intent: "直接验证偏移落在半开有效区间，与先排除越界的写法应归一为相同的安全读取和后备结果。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   types:

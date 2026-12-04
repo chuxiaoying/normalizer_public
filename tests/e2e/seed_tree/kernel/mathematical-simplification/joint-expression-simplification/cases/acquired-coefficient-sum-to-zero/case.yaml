@@ -1,6 +1,4 @@
-runner: source
 intent: "同一已取得值的相反系数完全抵消时，结果为零并消去返回式对该值的依赖。"
-entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1
   entry:

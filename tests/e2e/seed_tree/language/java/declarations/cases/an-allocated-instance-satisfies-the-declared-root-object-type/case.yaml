@@ -1,6 +1,4 @@
-runner: source
 intent: "新建的工程类实例属于 java.lang.Object，对根类型的实例检查可确定为真并消去备用结果。"
-entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1
   entry:

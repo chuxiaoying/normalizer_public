@@ -1,6 +1,4 @@
-runner: source
 intent: "静态装配的源码单例可持有另一个源码辅助实例；入口沿构造绑定和真正方法体执行，不把内部组合调用发布为外部观察。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

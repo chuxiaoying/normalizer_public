@@ -1,6 +1,4 @@
-runner: source
 intent: "固定重试上限由源码确定，不依赖端口名或既有次数；同一端口每次调用有独立回执，只有前几次均抛可重试异常才到达下一次。"
-entry: src/ScoreService.java#ScoreService.INSTANCE.fetchScore
 expected:
   schema: normalizer.pers/1
   entry:

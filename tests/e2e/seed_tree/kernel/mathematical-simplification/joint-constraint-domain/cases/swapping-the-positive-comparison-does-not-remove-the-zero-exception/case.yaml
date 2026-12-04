@@ -1,6 +1,4 @@
-runner: source
 intent: "已取得整数的正值比较换边不改变正值域；真正未被正负守卫覆盖的零仍按原异常完成。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.signGuarded
 expected:
   schema: normalizer.pers/1
   entry:

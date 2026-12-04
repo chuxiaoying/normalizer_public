@@ -1,4 +1,3 @@
-runner: source
 intent: "原生整数没有数组长度属性，对标量读取 length 时应拒绝构建，不能生成基数表达式。"
 entry: src/FirstValue.java#FirstValue.firstRequired
 reject:

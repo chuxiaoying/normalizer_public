@@ -1,6 +1,4 @@
-runner: source
 intent: "恢复过程中又发生失败时，若处理逻辑重抛保存的主异常，应报告主异常的原始类型和载荷。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}

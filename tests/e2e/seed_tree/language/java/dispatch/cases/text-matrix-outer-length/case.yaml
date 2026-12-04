@@ -1,6 +1,4 @@
-runner: source
 intent: 二维文本数组的外层长度按行位置计数，参数仍保留嵌套文本序列类型。
-entry: src/Demo.java#Demo.run
 expected:
   schema: normalizer.pers/1
   entry:

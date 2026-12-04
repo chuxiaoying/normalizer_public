@@ -1,6 +1,4 @@
-runner: source
 intent: "投影的读取位置和越界条件必须来自同一折叠后的下标，索引三要求至少四行。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   types:

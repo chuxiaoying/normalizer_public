@@ -1,6 +1,4 @@
-runner: source
 intent: "布尔包装值仅在引用存在时产生原始布尔值。未经保护的拆箱在引用缺失的路径报告空引用异常。"
-entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}

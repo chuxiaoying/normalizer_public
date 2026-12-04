@@ -1,6 +1,4 @@
-runner: source
 intent: "char 局部变量可保存无符号码元上界，提升后加一应保留超出 char 范围的整数结果。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
   entry:

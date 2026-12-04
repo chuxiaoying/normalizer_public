@@ -1,4 +1,2 @@
-runner: source
 intent: "本地方法作为 while 条件必须执行，不能仅按语法当作可直接求值的局部表达式；首次返回真且更新计数后应退出。"
-entry: "src/SmallLoop.java#SmallLoop.total"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "11"}

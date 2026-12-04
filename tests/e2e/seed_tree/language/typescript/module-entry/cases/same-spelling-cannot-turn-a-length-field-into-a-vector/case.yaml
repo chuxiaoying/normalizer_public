@@ -1,6 +1,4 @@
-runner: module
 intent: "项目记录与标准只读数组同名时，读取 length 应保留记录字段路径。"
-entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1
   types:

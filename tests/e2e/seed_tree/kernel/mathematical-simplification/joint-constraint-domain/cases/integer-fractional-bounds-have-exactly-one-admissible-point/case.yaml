@@ -1,6 +1,4 @@
-runner: source
 intent: "精确整数域与一开一闭的分数区间相交时若只剩一个格点，可定形为相等测试；必须根据实际端点确定唯一值。"
-entry: src/Bound.java#Bound.safe
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Bound.java#Bound.safe, returns: bool}

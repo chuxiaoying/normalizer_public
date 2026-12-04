@@ -1,6 +1,4 @@
-runner: module
 intent: "即使文本检查和正常返回完全相同，修改失败消息也须反映在 TypeError 的字面载荷中。"
-entry: src/value.ts#read
 expected:
   schema: normalizer.pers/1
   entry: { function: src/value.ts#read, returns: text }

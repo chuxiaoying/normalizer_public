@@ -1,4 +1,3 @@
-runner: source
 intent: "查键要求来源是已建立的映射，整数绑定不能作为读取来源，即使后备文本类型正确。"
 entry: src/Caption.java#Caption.select
 reject:

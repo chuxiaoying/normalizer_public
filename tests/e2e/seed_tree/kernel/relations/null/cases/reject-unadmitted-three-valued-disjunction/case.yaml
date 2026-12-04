@@ -1,4 +1,3 @@
-runner: source
 intent: "可空列上的 SQL 三值析取不在此本地关系指令的准入合同内，不能借比较互补把可能的 UNKNOWN 改成恒真。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 reject:

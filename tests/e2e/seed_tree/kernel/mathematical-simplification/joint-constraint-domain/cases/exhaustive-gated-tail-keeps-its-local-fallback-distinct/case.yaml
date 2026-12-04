@@ -1,6 +1,4 @@
-runner: source
 intent: "外层 gate 为真时，其内部两个先后检查之外仍有局部回退；不能把该回退同 gate 为假的值合并。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 profile: math-coverage-proof
 expected:
   schema: normalizer.pers/1

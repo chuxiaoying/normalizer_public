@@ -1,6 +1,4 @@
-runner: source
 intent: "从已取得的整数向量迭代时，每项加长整数偏移后可形成精确关系和值；不丢掉偏移，空向量保持零。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry:

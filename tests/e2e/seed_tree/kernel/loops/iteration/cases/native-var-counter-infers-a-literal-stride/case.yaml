@@ -1,6 +1,4 @@
-runner: source
 intent: "var 的初始化绑定为精确整数后，可用其正常字面量固定步长证明有界；保留实际访问的稀疏索引。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

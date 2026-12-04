@@ -1,6 +1,4 @@
-runner: source
 intent: "通过 EntryState 声明的数值字段在入口作为环境快照取得；后续加一属于纯返回计算，不发布新的状态写入。"
-entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1
   entry:

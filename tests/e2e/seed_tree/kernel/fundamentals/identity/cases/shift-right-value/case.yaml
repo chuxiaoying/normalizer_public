@@ -1,6 +1,4 @@
-runner: source
 intent: "一侧字段先加偏移再作比较时，两边不是原字段之间的直接等式；结果表达式须保留右侧原路径和常量偏移。"
-entry: src/Identity.java#Identity.sameValue
 expected:
   schema: normalizer.pers/1
   types:

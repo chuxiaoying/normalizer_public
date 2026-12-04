@@ -1,4 +1,3 @@
-runner: source
 intent: "Java 字符字面量只能容纳一个 UTF-16 码元，需代理对的补充字符不能作为单个 char 进入算术。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:

@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "同一已发起的 Promise 可以多次等待而不重复调用端口；按源码顺序写出的两个分数偏移均引用第一次取得的精确值。"
-entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

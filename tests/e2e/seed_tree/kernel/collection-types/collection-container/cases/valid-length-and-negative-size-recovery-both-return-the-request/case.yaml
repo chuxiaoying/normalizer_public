@@ -1,6 +1,4 @@
-runner: source
 intent: "正常分配后的长度等于请求值，负长度捕获也返回同一请求值；无外部动作时可合并相同结果域。"
-entry: src/Capacity.java#Capacity.checkedLength
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Capacity.java#Capacity.checkedLength, returns: number}

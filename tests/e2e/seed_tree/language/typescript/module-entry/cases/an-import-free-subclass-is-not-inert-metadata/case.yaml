@@ -1,6 +1,4 @@
-runner: module
 intent: "未实例化的本地继承层次不产生业务状态或动作，入口原样返回数值输入。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

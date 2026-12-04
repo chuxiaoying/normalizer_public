@@ -1,6 +1,4 @@
-runner: module
 intent: "从条件选中的记录读取金额时，时钟分支只采样一次，另一分支仍返回其原值。"
-entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.ts#total, returns: number}

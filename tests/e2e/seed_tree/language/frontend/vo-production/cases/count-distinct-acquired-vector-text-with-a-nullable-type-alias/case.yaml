@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "异步回执的字段通过别名声明为可空文本时，去重计数仍按实际投影的非空文本值计算。"
-entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

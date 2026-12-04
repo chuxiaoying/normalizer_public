@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "对已取得的可空回执字段使用空值合并，只在 null 时取后备文本；其他取值保留同一次调用的字段，空串也不走后备。"
-entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

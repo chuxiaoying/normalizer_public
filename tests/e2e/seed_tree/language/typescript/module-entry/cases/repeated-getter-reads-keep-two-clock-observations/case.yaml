@@ -1,6 +1,4 @@
-runner: module
 intent: 两次读取已交付的 getter 分别执行方法体，结果引用各自在源码顺序中取得的时钟值。
-entry: src/main.ts#controller.read
 expected:
   schema: normalizer.pers/1
   entry:

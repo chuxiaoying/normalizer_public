@@ -1,6 +1,4 @@
-runner: source
 intent: "声明的 PortError 按外部失败合同传播。未被读取的 String 字段名不能赋予它异常消息的语义。"
-entry: src/PayloadDemo.java#Service.INSTANCE.run
 expected:
   schema: normalizer.pers/1
   entry:

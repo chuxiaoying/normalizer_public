@@ -1,4 +1,3 @@
-runner: source
 intent: "关系筛选中的数值大小比较要求精确数值操作数。布尔列与布尔参数不能通过隐式数值转换参与排序比较。"
 entry: src/DistinctMemo.java#DistinctMemo.count
 reject:

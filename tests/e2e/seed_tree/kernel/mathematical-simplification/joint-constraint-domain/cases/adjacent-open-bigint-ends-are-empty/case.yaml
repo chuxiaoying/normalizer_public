@@ -1,6 +1,4 @@
-runner: source
 intent: "相邻两个精确整数作为开端点时，中间没有可取的整数；证明在端点超出有符号机器字宽时仍应成立。"
-entry: src/Bounds.java#Bounds.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Bounds.java#Bounds.run, returns: bool}

@@ -1,4 +1,3 @@
-runner: source
 intent: "异常构造中作为原因对象的参数不是文本消息；没有声明的原因载荷合同不能推断为某段错误文本。"
 entry: src/CanonicalFailure.java#CanonicalFailure.validate
 reject:

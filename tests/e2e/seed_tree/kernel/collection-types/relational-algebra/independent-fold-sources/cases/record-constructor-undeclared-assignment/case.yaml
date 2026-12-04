@@ -1,4 +1,3 @@
-runner: source
 intent: "显式记录构造的赋值目标必须解析到声明过的局部或可写分量；未声明的名称不能被系统隐式创建为绑定。"
 entry: src/Demo.java#Demo.run
 reject:

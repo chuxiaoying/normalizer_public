@@ -1,6 +1,4 @@
-runner: module
 intent: "模块内数值只在初始化时赋值。加法仍由两个入口实参和这个确定的增量组成。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

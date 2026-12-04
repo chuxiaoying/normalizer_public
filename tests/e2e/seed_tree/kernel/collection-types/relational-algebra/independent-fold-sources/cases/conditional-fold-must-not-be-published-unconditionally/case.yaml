@@ -1,6 +1,4 @@
-runner: source
 intent: "只有正的初值路径进入调用并取得聚合结果；条件外不能交付聚合值，另一分支直接返回已有初值。"
-entry: src/CanonicalFolds.java#CanonicalFolds.difference
 expected:
   schema: normalizer.pers/1
   entry:

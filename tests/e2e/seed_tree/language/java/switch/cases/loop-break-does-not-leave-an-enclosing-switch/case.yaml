@@ -1,6 +1,4 @@
-runner: source
 intent: "分支内部循环的 break 只结束该循环，后续 switch 分支语句仍可执行。"
-entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

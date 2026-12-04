@@ -1,6 +1,4 @@
-runner: module
 intent: "取得本地函数引用并未调用它。未使用的引用不产生动作，后续计数写入保持一次。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

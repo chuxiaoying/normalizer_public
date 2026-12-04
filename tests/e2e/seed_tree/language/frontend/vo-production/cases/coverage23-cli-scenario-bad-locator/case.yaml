@@ -1,7 +1,6 @@
 runner: frontend-vo-production
 intent: "合格页面先正常交付；定位参数多一个 # 时，CLI 应拒绝而非猜测入口。"
 profile: cli-scenario-bad-locator
-entry: src/OrderPage.ts#addOne
 expected:
   schema: normalizer.pers/1
   entry: {function: src/OrderPage.ts#addOne, returns: void}

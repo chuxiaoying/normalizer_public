@@ -1,4 +1,3 @@
-runner: source
 intent: "局部关系指令只准入按 and 串接的筛选谓词。即使析取左项恒假，含 or 的可空列比较仍须在准入阶段拒绝。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 reject:

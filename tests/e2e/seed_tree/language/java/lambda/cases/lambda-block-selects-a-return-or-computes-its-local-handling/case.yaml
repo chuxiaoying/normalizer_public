@@ -1,6 +1,4 @@
-runner: source
 intent: "Lambda 块体按本次实参先检查提前返回；命中的路径不再执行后面的局部处理费计算，另一条路径才取得该局部值。"
-entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

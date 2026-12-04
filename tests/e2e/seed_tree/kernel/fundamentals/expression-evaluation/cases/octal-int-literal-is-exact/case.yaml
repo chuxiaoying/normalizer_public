@@ -1,6 +1,4 @@
-runner: source
 intent: "前导零的整数字面量按八进制取得，后续精确运算使用该基数对应的值。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
   entry:

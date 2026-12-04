@@ -1,6 +1,4 @@
-runner: source
 intent: "单独的代理码元可在 Java char 中以数值取得；不要求它能独立构成 Unicode 文本标量，仍按码元算术。"
-entry: src/CanonicalLabel.java#CanonicalLabel.charCode
 expected:
   schema: normalizer.pers/1
   entry:

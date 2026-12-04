@@ -1,6 +1,4 @@
-runner: source
 intent: "递归停止阈值由源码表达式计算而来，两个确定输入分别形成各自有限前缀；不能误用未计算的基例边界。"
-entry: src/Recursive.java#Recursive.finiteDown
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Recursive.java#Recursive.finiteDown, returns: number}

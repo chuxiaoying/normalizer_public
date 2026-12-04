@@ -1,6 +1,4 @@
-runner: source
 intent: "短路合取仅在左侧为真时调用外部端口，返回式对回执的引用也须限于该路径。"
-entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "short 普通赋值允许带负号的整数常量恰好取有符号下界，并保留精确数值。"
-entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1
   entry:

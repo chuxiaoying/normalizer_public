@@ -1,4 +1,3 @@
-runner: source
 intent: "十六进制浮点必须含非空有效数；仅有小数点和指数不能被解释成零。"
 entry: src/Balance.java#Balance.addFee
 reject:

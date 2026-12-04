@@ -1,6 +1,4 @@
-runner: source
 intent: "终态异常可按类型作统一展示，但展示顺序不改变动作因果；首次插入仍在更新之前，第二个异常只能从已执行的更新传播。"
-entry: src/PayableAudit.java#PayableAudit.closeWithAudit
 expected:
   schema: normalizer.pers/1
   entry:

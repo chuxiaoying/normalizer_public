@@ -1,6 +1,4 @@
-runner: source
 intent: "具体重写可按合法的限定 super 选定一个直接接口默认体；另一无关默认体不得混入附加费计算。"
-entry: src/Billing.java#Billing.chargeClosed
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}

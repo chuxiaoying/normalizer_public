@@ -1,4 +1,3 @@
-runner: source
 intent: "try 范围内的循环也必须具备有限性证明；普通的异常捕获不能把无进度布尔守卫变成有界。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:

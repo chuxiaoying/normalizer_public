@@ -1,6 +1,4 @@
-runner: source
 intent: "第一次前测读取数组时就发生越界，应先走匹配的 catch；该路径从未进入循环体。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

@@ -1,6 +1,4 @@
-runner: source
 intent: "文本键按大小写精确匹配，只改变查询键的大小写就应视为缺键，即使另一拼写已存入 null。"
-entry: src/Caption.java#Caption.select
 expected:
   schema: normalizer.pers/1
   entry:

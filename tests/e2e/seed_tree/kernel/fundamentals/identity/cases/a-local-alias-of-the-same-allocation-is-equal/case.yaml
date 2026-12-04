@@ -1,6 +1,4 @@
-runner: source
 intent: "两个局部变量都来自同一次分配时可证明引用等同；证明来自对象身份而不是比较默认字段。"
-entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1
   types:

@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "端口的外部异常路径必须来自机器可读的声明；普通说明不能让档案读取凭空失败，另一端口已声明的账单异常仍保留。"
-entry: src/ArrearsPage.ts#onLoad
 expected:
   schema: normalizer.pers/1
   types:

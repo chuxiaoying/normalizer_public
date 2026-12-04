@@ -1,4 +1,3 @@
-runner: source
 intent: "形参类型后缺失名称属于声明错误，应报告缺少参数名，不能把该入口当成无参方法。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

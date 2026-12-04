@@ -1,6 +1,4 @@
-runner: source
 intent: "匹配的 catch 可将抛出路径恢复为正常返回。归一化结果应合并处理器返回与正常返回，保留两者适用的输入域。"
-entry: src/Guarded.java#Guarded.read
 expected:
   schema: normalizer.pers/1
   entry:

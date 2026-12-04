@@ -1,4 +1,3 @@
-runner: source
 intent: "已分配的基类实例不能强转为其子类；启动设值调用无法完成，入口不能取得已装配状态。"
 entry: src/Counter.java#Beans.ENTRY.read
 reject:

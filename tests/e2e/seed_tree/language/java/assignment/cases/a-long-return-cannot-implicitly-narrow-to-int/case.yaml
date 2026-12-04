@@ -1,4 +1,3 @@
-runner: source
 intent: "返回位置遵循声明类型的赋值转换，含 long 操作数的加法结果不能隐式窄化为 int。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:

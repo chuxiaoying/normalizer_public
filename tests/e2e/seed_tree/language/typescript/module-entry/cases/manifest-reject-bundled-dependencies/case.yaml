@@ -1,4 +1,3 @@
-runner: module
 intent: "bundledDependencies 明确列出包名时，即使入口没有使用该包，也不满足封闭模块的输入要求。"
 entry: src/total.ts#total
 reject:

@@ -1,6 +1,4 @@
-runner: source
 intent: "选择只在结果中使用一次时，即使它是完整 CASE 也不值得提取局部定义；保留内联选择及外侧减法。"
-entry: src/CaseParity.java#CaseParity.evaluate
 expected:
   schema: normalizer.pers/1
   entry: { function: src/CaseParity.java#CaseParity.evaluate, returns: number }

@@ -1,4 +1,3 @@
-runner: source
 intent: "具名包中的对象构造不能绑定到未命名包的同名类型，即使该类型具有匹配的无参构造器也应拒绝。"
 entry: src/app/TicketCode.java#app.TicketCode.readValid
 reject:

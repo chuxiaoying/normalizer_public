@@ -1,6 +1,4 @@
-runner: source
 intent: "接收者的闭合泛型实参不会阻断本地方法引用；调用保留构造时写入的可空值及方法按该值作出的分支选择。"
-entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

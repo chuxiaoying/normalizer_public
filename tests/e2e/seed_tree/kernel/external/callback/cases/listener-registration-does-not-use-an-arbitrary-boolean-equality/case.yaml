@@ -1,6 +1,4 @@
-runner: module
 intent: "已取得的布尔值与自身相等，登记无条件发生。后续通知仍以原派发条件为守卫。"
-entry: "src/handler.ts#handle"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "两份入口记录序列各投影到账户字段，按两支合并后的实际账户值去重。计数写入原页面状态，来源仍是两个入口参数。"
-entry: src/Invoices.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry:

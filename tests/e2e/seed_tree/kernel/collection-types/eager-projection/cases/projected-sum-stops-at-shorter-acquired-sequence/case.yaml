@@ -1,6 +1,4 @@
-runner: source
 intent: "用两个已取得序列长度的较小值限制索引范围时，只累计共同前缀内的投影值，任一序列为空则和为零。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   types:

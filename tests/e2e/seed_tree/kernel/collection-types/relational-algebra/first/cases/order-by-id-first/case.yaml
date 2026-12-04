@@ -1,6 +1,4 @@
-runner: source
 intent: "全序键按源码优先级保留；主键排在到期日之前会影响被选行，不能为统一表达式顺序交换排序键。"
-entry: src/DueDateService.java#DueDateService.firstDueDate
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,5 @@
 runner: frontend-vo-consumption
 intent: "逐层使用静态字符串下标读取页面状态，与逐层点选字段具有相同的状态依赖和金额选择公式。"
-entry: src/ArrearsPage.ts#amount
 expected:
   schema: normalizer.pers/1
   entry:

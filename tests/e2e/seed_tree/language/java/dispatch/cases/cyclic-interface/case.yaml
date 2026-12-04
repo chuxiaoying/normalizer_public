@@ -1,4 +1,3 @@
-runner: source
 intent: "循环的接口继承无法形成闭合的成员来源；即使入口本身不虚调用，也应在静态验证时拒绝。"
 entry: src/Cyclic.java#Main.INSTANCE.run
 reject:

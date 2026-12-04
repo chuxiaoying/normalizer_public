@@ -1,6 +1,4 @@
-runner: source
 intent: "由记录字段投影出的整数数组拥有独立存储，修改局部投影元素应影响后续局部读取，不产生对源记录的写入。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Batch.java#Batch.firstId, returns: number}

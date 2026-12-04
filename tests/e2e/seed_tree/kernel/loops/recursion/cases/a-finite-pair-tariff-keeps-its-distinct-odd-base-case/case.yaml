@@ -1,6 +1,4 @@
-runner: source
 intent: "两个已取得的有限实参可按二单位递归推进；奇值路径到自己的单件基例，不沿用偶值的零基例价格。"
-entry: src/Recursive.java#Recursive.finiteDown
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Recursive.java#Recursive.finiteDown, returns: number}

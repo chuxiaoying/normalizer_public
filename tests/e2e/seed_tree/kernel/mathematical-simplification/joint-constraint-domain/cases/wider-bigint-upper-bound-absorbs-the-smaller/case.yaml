@@ -1,6 +1,4 @@
-runner: source
 intent: "同一整数的较宽上界包含较窄上界，可保留较宽守卫；端点超出机器字宽时仍按数学顺序比较。"
-entry: src/Bounds.java#Bounds.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Bounds.java#Bounds.run, returns: bool}

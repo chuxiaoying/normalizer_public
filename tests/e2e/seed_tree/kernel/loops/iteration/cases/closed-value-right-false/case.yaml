@@ -1,6 +1,4 @@
-runner: source
 intent: "循环仅更新本地计数和临时值，退出后恒返回零。符号上界不妨碍证明这个完整结果。"
-entry: src/Demo.java#Demo.run
 expected:
   schema: normalizer.pers/1
   entry:

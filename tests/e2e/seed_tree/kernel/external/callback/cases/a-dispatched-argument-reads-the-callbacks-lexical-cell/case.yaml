@@ -1,6 +1,4 @@
-runner: module
 intent: "登记期间立即执行的回调按词法绑定读槽。槽尚为空时，选择调用槽的路径失败，另一条路径把缺省文本写入端口实参。"
-entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
   entry: {function: src/handler.ts#handle, returns: void}

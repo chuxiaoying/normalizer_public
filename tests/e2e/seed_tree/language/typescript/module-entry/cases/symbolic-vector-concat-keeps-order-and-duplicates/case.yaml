@@ -1,6 +1,4 @@
-runner: module
 intent: "任意长度的两段向量按源码顺序拼接，中间两个相同的元素均保留，嵌套拼接共享同一规范形。"
-entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1
   entry:

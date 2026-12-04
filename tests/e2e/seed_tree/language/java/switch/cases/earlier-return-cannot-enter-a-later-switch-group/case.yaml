@@ -1,6 +1,4 @@
-runner: source
 intent: "已经 return 的标签路径不能贯穿至会抛出的后续组，异常条件仅覆盖真实到达者。"
-entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

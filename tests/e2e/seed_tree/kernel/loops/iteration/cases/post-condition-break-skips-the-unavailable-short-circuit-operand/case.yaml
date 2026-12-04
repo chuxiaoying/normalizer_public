@@ -1,6 +1,4 @@
-runner: source
 intent: "break 路径跳过后测；其余路径的短路左项已为假，不触碰缺少实现的右操作数，也不虚构分析中止。"
-entry: src/PostTest.java#PostTest.run
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}

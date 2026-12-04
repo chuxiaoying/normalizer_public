@@ -1,6 +1,4 @@
-runner: module
 intent: "本地 helper 产生的记录未逃逸。事件只对计数状态发布一次明确的写入。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

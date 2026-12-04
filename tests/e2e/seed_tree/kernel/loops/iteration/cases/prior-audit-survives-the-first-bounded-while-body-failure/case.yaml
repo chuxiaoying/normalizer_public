@@ -1,6 +1,4 @@
-runner: source
 intent: "循环前已执行的外部审计不因首轮中的异常而消失；保留先前动作及真实失败结束，不继续普通后续。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

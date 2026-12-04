@@ -1,6 +1,4 @@
-runner: source
 intent: "同一总开关的正反两支穷尽取值时，公共资格条件可提取，结果只由分数阈值决定。"
-entry: src/Eligibility.java#Eligibility.eligible
 expected:
   schema: normalizer.pers/1
   entry:

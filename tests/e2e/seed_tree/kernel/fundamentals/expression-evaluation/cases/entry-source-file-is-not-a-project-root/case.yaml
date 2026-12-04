@@ -1,4 +1,3 @@
-runner: source
 intent: "指定入口源码文件不能代替提交工程目录，加载阶段应报告输入根类型错误。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 projectRoot: entry-file

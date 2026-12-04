@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "等待端口返回后直接引用的日期仍绑定到本次入口的日期参数，可用作账单筛选上限，无需重新取得日期。"
-entry: src/ArrearsPage.ts#onLoad
 expected:
   schema: normalizer.pers/1
   types:

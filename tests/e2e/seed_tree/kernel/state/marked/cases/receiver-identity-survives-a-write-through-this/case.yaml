@@ -1,6 +1,4 @@
-runner: source
 intent: "入口状态字段写入不会替换 this；写前和写后取得的接收者引用仍相同，同时必须保留一次实际状态更新。"
-entry: src/Counter.java#Beans.ENTRY.incrementIfRequested
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Counter.java#Beans.ENTRY.incrementIfRequested, returns: bool}

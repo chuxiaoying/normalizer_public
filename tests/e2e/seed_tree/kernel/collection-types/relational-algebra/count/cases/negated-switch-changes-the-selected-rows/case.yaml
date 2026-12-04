@@ -1,6 +1,4 @@
-runner: source
 intent: "筛选开关与假值比较可化为取反，逐行等式移项时须保留该开关的否定方向。"
-entry: src/Filter.java#Filter.run
 expected:
   schema: normalizer.pers/1
   entry: { function: src/Filter.java#Filter.run, returns: number }

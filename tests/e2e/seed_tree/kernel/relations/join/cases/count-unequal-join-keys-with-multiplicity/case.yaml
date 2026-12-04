@@ -1,6 +1,4 @@
-runner: source
 intent: "内连接的明确不等谓词应对所有满足条件的行对计数；不把非等值连接替换为等值查找，也不能按键去重。"
-entry: src/JoinService.java#JoinService.openBillCount
 expected:
   schema: normalizer.pers/1
   entry:

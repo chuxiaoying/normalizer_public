@@ -1,6 +1,4 @@
-runner: module
 intent: "后项必然抛错使向量没有正常返回值，先前元素已完成的时钟读取仍应保留。"
-entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}

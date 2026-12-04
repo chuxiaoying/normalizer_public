@@ -1,6 +1,4 @@
-runner: source
 intent: "文本状态按明确相等守卫筛选表行；其符号参数和实际表基数共同决定任选后备，不能把状态当成列别名。"
-entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}

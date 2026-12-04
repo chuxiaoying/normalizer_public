@@ -1,6 +1,4 @@
-runner: source
 intent: "显式 int 转换使用 long 赋值与更新表达式的结果类型，保留赋值后的值、后置更新的旧值及前置更新的新值。"
-entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1
   entry: { function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number }

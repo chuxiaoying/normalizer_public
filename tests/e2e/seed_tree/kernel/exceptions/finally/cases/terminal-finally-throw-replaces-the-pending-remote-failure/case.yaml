@@ -1,6 +1,4 @@
-runner: source
 intent: "finally 的终止性抛出取代待传播的远端错误，最终仅报告实际逃逸的清理异常。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry:

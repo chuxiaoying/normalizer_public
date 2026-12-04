@@ -1,6 +1,4 @@
-runner: source
 intent: "先前子块的绑定离开作用域后可复用其名称，后续读取应绑定到新声明及其初值。"
-entry: src/LexicalScope.java#LexicalScope.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry:

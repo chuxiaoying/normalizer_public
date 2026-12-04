@@ -1,6 +1,4 @@
-runner: module
 intent: 同步事件比较两个已取得布尔值，布尔不等直接控制一次布尔状态写入；两次输入不做数值转换。
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

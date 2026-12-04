@@ -1,4 +1,3 @@
-runner: module
 intent: "容器语法本身不是强类型证明；从宿主函数类型推得的动态元素不能藏在真正未使用的值域里。"
 entry: "src/value.ts#read"
 reject: {"fragments": ["[NORM-TS-ANY]", "resolved any is not an admitted analysis type"]}

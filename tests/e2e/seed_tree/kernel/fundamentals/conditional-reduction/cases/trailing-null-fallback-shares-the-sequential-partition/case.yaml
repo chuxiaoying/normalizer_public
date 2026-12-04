@@ -1,6 +1,4 @@
-runner: source
 intent: "用末尾默认分支承接空引用，与前置判空等价；高低两段仍限于非空对象。"
-entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}

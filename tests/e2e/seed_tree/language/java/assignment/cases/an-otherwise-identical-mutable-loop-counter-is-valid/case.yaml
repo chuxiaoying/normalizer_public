@@ -1,6 +1,4 @@
-runner: source
 intent: "可变循环计数器允许递增，累加结果应反映每次实际迭代的计数值。"
-entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1
   entry:

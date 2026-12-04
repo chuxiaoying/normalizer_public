@@ -1,6 +1,4 @@
-runner: module
 intent: "八个可空标签独立决定有序映射的成员。完整结果保留每种组合的键、值及插入顺序；展开资源确实耗尽时只交付该项诊断。"
-entry: src/ordered-map.ts#labels
 capacityDetail: readonly Map CASE lift exceeds its expansion budget
 expected:
   schema: normalizer.pers/1

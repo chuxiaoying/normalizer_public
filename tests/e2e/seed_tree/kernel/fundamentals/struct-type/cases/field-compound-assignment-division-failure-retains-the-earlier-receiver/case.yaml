@@ -1,6 +1,4 @@
-runner: source
 intent: "复合赋值先取得接收者并读取旧字段；随后整数除零失败时，不提交字段写入，也不回滚已取得接收者时的外部观察。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

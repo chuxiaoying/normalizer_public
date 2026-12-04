@@ -1,6 +1,4 @@
-runner: source
 intent: "负系数严格边界在消去系数时须反转方向，分数端点按整数真集定形。"
-entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}

@@ -1,6 +1,4 @@
-runner: source
 intent: "入口状态即使装配时包含自环，也应沿实际请求的有限字段路径观察快照；不能展开整个循环对象或把字段值化成启动值。"
-entry: src/CycleState.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1
   types:

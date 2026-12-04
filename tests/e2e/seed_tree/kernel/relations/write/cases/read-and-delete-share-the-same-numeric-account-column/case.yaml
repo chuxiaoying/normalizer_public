@@ -1,6 +1,4 @@
-runner: source
 intent: "不同关系语句可复用同一物理账户列的数值合同；只在类型一致时接受，后续删除仍用本次入参和状态谓词，并保留其独立回执。"
-entry: src/CleanupService.java#CleanupService.removeClosed
 expected:
   schema: normalizer.pers/1
   entry:

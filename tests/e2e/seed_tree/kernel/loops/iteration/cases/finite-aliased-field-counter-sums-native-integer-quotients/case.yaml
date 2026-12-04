@@ -1,6 +1,4 @@
-runner: source
 intent: "按已证明同一对象的别名推进计数器，循环体原生整除仍按每次实际值及整数商合同求值；不能当作小数除法。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

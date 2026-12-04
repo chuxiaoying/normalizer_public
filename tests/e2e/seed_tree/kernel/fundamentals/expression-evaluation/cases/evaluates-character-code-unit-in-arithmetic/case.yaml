@@ -1,6 +1,4 @@
-runner: source
 intent: "字符参与算术时按 UTF-16 码元取值，非 ASCII 字符同样可参与整数常量折叠。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
   entry:

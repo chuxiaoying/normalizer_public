@@ -1,6 +1,4 @@
-runner: module
 intent: "两条路径拿到字段集合不同的本地记录。事件只读取共同的 units 字段并按所选对象发布一次状态写入。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "已取得布尔量的取反仍能参与等值比较；将否定吸收到不等式时应保留两个来源和外层活动约束。"
-entry: src/CanonicalChecks.java#CanonicalChecks.approved
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}

@@ -1,6 +1,4 @@
-runner: source
 intent: "后测循环在第一次条件检查前执行时间读取；循环不再重复时，仍保留这一次真实观察及其对结果的贡献。"
-entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

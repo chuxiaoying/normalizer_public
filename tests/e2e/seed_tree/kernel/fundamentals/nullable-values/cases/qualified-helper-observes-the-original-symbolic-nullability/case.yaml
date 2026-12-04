@@ -1,6 +1,4 @@
-runner: source
 intent: "跨限定名调用传递可空文本时，方法体的判空应继续引用原入口参数。"
-entry: src/OptionalText.java#OptionalText.isMissing
 expected:
   schema: normalizer.pers/1
   entry:

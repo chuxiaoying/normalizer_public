@@ -1,6 +1,4 @@
-runner: source
 intent: "大于三的阈值无法由非负性推出；规范比较应保留排除恰好三条的严格边界。"
-entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1
   entry:

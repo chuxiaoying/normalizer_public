@@ -1,6 +1,4 @@
-runner: module
 intent: "登记有显式的外部失败合同。失败沿入口传播，只有登记正常完成且允许派发时才发出通知。"
-entry: "src/handler.ts#handle"
 expected:
   schema: normalizer.pers/1
   entry:

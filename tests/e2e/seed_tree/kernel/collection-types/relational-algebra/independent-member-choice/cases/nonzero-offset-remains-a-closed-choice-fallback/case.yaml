@@ -1,6 +1,4 @@
-runner: source
 intent: "非零切片偏移从原序列指定位置开始；长度不足才用零，合法首项则将实际下标值交给后备。"
-entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}

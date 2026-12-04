@@ -1,6 +1,4 @@
-runner: source
 intent: "过滤谓词恒假时不会选中任何记录，使用既有非空缺省，最终空值判断恒假；空集不等于选中空备注。"
-entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
 expected:
   schema: normalizer.pers/1
   entry:

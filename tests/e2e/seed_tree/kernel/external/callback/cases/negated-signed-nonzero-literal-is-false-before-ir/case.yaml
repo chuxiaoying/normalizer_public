@@ -1,6 +1,4 @@
-runner: module
 intent: "负整数字面量同样具有非零真值；取反后不派发，登记仍生效。"
-entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
   entry:

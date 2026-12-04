@@ -1,6 +1,4 @@
-runner: source
 intent: "截顶方法改从相反方向比较并交换返回分支时，等值端点仍给出相同金额，组合结果应与原例定形一致。"
-entry: src/Pricing.java#Pricing.calculate
 expected:
   schema: normalizer.pers/1
   entry:

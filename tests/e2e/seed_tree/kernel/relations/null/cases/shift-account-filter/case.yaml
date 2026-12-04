@@ -1,6 +1,4 @@
-runner: source
 intent: "账户条件的右侧可使用已取得输入的精确偏移；筛选应保留该偏移，并继续只统计指定账户范围内的空备注行。"
-entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1
   entry:

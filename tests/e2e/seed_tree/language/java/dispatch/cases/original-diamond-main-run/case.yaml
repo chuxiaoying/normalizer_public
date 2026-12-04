@@ -1,6 +1,4 @@
-runner: source
 intent: "菱形接口可以重合到同一闭合抽象签名；具体类实现一次后，调用从该体取得本次真实参数值。"
-entry: src/Diamond.java#Main.INSTANCE.run
 expected:
   schema: normalizer.pers/1
   entry:

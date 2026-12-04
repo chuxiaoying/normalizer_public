@@ -1,6 +1,4 @@
-runner: source
 intent: "统计全部投影位置可化为源行数，但不能因此消除建立投影时可能发生的空指针异常。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   types:

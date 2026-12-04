@@ -1,4 +1,2 @@
-runner: source
 intent: "数组构造的引用虽不是普通记录，仍是当前已经成功取得的非空 Object；类型测试不能抹去这一事实。"
-entry: "src/Entry.java#Entry.read"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Entry.java#Entry.read", "returns": "bool"}, "P": {"parameters": {}}, "R": "true"}

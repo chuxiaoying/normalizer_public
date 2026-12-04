@@ -1,6 +1,4 @@
-runner: source
 intent: "精确整数的附加常量与两个入参分别提供贡献；规范排序不让常量吸收任何未知输入。"
-entry: src/Order.java#Order.total
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "对已取得的非负行数先减二再加三，净增一，故严格大于零；只归约返回的分支，不移走计算行数之前的账单表观察。"
-entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1
   entry:

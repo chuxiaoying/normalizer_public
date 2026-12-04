@@ -1,6 +1,4 @@
-runner: source
 intent: "从计数减去符号输入时不能凭计数非负证明差值下界，严格比较保留账户输入和真实过滤计数。"
-entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1
   entry:

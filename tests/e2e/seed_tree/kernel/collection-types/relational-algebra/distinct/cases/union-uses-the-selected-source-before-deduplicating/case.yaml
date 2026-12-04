@@ -1,6 +1,4 @@
-runner: source
 intent: "并集应先确定所选来源，再对该分支的实际投影去重。若两个输入引用同一已取得的表，只需对这张表的投影去重。"
-entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1
   entry:

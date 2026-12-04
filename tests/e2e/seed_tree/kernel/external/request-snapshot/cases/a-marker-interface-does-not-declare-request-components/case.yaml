@@ -1,4 +1,3 @@
-runner: source
 intent: "单独的标记接口没有声明哪些请求字段可被观察，不能凭实现类恰好存在的字段推导端口快照。"
 entry: src/Dispatch.java#Beans.ENTRY.send
 reject:

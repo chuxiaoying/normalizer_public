@@ -1,6 +1,4 @@
-runner: module
 intent: "已取得的可选回调支持将数值元组展开为位置实参，两个入口值均参与回调的求和结果。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}

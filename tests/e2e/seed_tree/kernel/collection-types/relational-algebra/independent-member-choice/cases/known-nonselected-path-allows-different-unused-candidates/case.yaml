@@ -1,6 +1,4 @@
-runner: source
 intent: "早返回已排除左侧候选，剩余选择只读右侧实际支持；不可要求不可达数组与其相同。"
-entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}

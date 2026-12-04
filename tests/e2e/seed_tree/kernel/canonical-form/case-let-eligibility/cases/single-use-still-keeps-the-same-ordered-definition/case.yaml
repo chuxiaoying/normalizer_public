@@ -1,6 +1,4 @@
-runner: source
 intent: "含条件投影的聚合仅使用一次时，应直接出现在结果中，保留逐行选择与空集零值，无需引入 LET。"
-entry: src/Reduce.java#Reduce.run
 expected:
   schema: normalizer.pers/1
   entry: { function: src/Reduce.java#Reduce.run, returns: number }

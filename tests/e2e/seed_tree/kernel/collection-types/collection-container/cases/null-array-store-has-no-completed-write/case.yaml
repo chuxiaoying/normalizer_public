@@ -1,6 +1,4 @@
-runner: source
 intent: "空数组引用上的槽位存储以空指针异常完成，状态中不记录写入。非空路径返回该数组的长度。"
-entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

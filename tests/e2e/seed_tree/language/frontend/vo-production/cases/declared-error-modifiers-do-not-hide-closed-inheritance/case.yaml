@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: 导出的源码错误类如果明确继承官方 Error，仍是闭合的异常声明；未执行的外部调用不产生事件动作。
-entry: src/View.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "记录形参的合法中文字段也是类型合同的一部分；可以从已取得入参投影并参与数值运算，字段名不应被宿主筛掉。"
-entry: src/Entry.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.ts#onLoad, returns: void}

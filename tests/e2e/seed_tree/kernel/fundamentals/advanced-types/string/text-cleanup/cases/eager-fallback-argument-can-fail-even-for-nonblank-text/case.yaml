@@ -1,6 +1,4 @@
-runner: source
 intent: "Java 实参在选择返回值之前求值。即使主文本确定非空白，计算后备实参时发生的数组越界仍须传播。"
-entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 expected:
   schema: normalizer.pers/1
   entry:

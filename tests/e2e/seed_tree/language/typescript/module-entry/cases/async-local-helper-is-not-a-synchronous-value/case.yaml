@@ -1,6 +1,4 @@
-runner: module
 intent: "本地异步函数只计算已知值，入口未等待或读取其完成。同步返回值仍来自入参。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

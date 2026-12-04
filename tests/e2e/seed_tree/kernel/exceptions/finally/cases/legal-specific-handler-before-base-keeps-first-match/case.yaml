@@ -1,6 +1,4 @@
-runner: source
 intent: "先声明子类、后声明父类时，子类异常由首个匹配处理器消费，较宽处理器不能改写其恢复结果。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry:

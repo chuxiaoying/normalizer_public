@@ -1,6 +1,4 @@
-runner: source
 intent: "矩形嵌套循环尚未进入时，初始化中恒定失败的求值已结束该路径；不能从已知循环尺寸复活体内写入。"
-entry: src/NestedLoop.java#NestedLoop.count
 expected:
   schema: normalizer.pers/1
   entry: {function: src/NestedLoop.java#NestedLoop.count, returns: number}

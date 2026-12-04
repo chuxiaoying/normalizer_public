@@ -1,6 +1,4 @@
-runner: source
 intent: "显式规范构造器的嵌套块可在所有正常完成前抛出异常；未发生分量存储，随后写出的访问器调用也不应执行。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

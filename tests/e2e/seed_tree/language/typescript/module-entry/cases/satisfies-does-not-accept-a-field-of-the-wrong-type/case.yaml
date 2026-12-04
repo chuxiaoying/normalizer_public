@@ -1,4 +1,3 @@
-runner: module
 intent: "satisfies 要求实际字段满足声明的类型，将文本赋给数值字段应在静态检查阶段拒绝。"
 entry: src/total.ts#total
 reject:

@@ -1,4 +1,3 @@
-runner: source
 intent: "两个无优先关系的接口提供同签名默认体时，需要明确重写；声明顺序不应决定执行哪一个业务结果。"
 entry: src/Billing.java#Billing.chargeClosed
 reject:

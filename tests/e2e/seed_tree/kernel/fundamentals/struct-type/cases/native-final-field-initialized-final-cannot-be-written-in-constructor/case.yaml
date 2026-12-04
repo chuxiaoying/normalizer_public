@@ -1,4 +1,3 @@
-runner: source
 intent: "声明处已初始化的 final 字段不再是空白 final；构造器不能以显式 this 获得额外一次写入许可。"
 entry: src/Calculator.java#Calculator.summarize
 reject:

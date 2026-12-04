@@ -1,6 +1,4 @@
-runner: module
 intent: "取得记录参数里的同一数组后读取实际长度，再写入页面计数；保留完整字段类型与状态写入，不凭空增加长度参数。"
-entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Click.ts#onClick, returns: void}

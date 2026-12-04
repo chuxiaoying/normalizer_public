@@ -1,4 +1,3 @@
-runner: source
 intent: "同一 Lambda 的每个形参都须有不同名称；参数个数虽正确，重名也使源码调用绑定不成立。"
 entry: src/Quote.java#Quote.run
 reject:

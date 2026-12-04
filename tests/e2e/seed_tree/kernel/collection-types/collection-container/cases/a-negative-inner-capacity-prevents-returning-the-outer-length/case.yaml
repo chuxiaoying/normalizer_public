@@ -1,6 +1,4 @@
-runner: source
 intent: "先完成各内层数组分配，再读取外层长度；某行负容量会提前失败，不可因为外层元素个数已知而跳过。"
-entry: src/CanonicalArray.java#CanonicalArray.sized
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.sized, returns: number}

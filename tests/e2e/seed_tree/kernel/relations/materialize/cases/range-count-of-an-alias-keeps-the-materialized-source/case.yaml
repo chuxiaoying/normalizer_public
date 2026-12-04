@@ -1,6 +1,4 @@
-runner: source
 intent: "由数组别名长度界定的位置范围，仍按原先物化结果的行数计数，保留该次读取的来源和筛选条件。"
-entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: number }

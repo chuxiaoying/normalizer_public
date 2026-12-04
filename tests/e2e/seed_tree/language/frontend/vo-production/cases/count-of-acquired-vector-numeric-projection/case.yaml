@@ -1,6 +1,5 @@
 runner: frontend-vo-production
 intent: "计数的对象是已取得向量中投影出的数值而非数值之和；字段本身可以是小数，计数仍是整数并引用原回执。"
-entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

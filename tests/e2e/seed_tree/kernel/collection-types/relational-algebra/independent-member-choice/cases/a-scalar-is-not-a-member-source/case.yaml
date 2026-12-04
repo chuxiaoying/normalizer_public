@@ -1,4 +1,3 @@
-runner: source
 intent: "任选来源必须提供合格的整数成员序列；单个后备整数不是候选集合，不可当作单元素数组补齐。"
 entry: src/CanonicalPick.java#CanonicalPick.total
 reject:

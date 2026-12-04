@@ -1,6 +1,4 @@
-runner: source
 intent: "负舍入位数是在明确标准调用里选择十位粒度；相同中点因 HALF_EVEN 与 HALF_UP 合同不同而保留两条结果路径。"
-entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DecimalPrice.java#DecimalPrice.roundPrice, returns: number}

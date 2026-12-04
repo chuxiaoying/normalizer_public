@@ -1,6 +1,4 @@
-runner: module
 intent: "编译期擦除的类型声明不增加运行时输入或效果，入口加法只依赖实际声明的两个数值参数。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

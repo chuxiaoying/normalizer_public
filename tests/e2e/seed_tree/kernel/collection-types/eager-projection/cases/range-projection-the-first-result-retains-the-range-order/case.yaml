@@ -1,6 +1,4 @@
-runner: source
 intent: "首个正值由索引遍历次序决定，应保留按位置选择的语义，无匹配时返回后备值。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   types:

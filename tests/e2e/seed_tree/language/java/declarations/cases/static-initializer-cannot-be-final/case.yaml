@@ -1,4 +1,3 @@
-runner: source
 intent: "final 可修饰静态字段，但静态初始化块不能带 final，解析应按初始化块的声明规则报告错误。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

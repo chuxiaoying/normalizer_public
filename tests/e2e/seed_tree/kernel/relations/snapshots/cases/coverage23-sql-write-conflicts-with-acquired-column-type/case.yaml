@@ -1,4 +1,3 @@
-runner: source
 intent: "同一物理列已声明为数值时，SQL 写入的文本比较不会改变该合同；冲突必须指出具体表列。"
 entry: src/Snapshot.java#Snapshot.delta
 reject:

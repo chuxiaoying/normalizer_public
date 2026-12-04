@@ -1,4 +1,3 @@
-runner: source
 intent: "可空文本读取结果不能绑定到整数声明，即使入口不使用该局部结果也应拒绝构建。"
 entry: src/Caption.java#Caption.select
 reject:

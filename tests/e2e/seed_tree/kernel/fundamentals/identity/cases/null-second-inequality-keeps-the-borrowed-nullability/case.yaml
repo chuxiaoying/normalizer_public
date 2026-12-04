@@ -1,6 +1,4 @@
-runner: source
 intent: "右侧 null 的不等比较必须保留借入输入声明的可空性；不能仅凭静态对象类型折叠成总为真。"
-entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1
   types:

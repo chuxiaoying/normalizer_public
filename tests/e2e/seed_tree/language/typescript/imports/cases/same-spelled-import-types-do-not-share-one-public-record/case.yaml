@@ -1,10 +1,7 @@
-runner: module
 intent: "两个模块的同名记录在入口已有不同的导入别名。两份成员合同分别保留，数值只从左侧实参的计数字段取得。"
-entry: src/main.ts#run
 expected:
   schema: normalizer.pers/1
   entry:
-    function: src/main.ts#run
     returns: number
   P:
     parameters:

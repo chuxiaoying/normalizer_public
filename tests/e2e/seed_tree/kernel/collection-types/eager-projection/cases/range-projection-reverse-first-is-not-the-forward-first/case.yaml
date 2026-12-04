@@ -1,6 +1,4 @@
-runner: source
 intent: "逆序访问投影并取首个正值时，应选源序列最后一个正值，无匹配时才取后备值。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   types:

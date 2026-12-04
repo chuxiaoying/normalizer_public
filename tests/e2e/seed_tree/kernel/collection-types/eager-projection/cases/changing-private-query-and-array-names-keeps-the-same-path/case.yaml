@@ -1,6 +1,4 @@
-runner: source
 intent: "重命名局部投影数组与查询行别名不改变首项来源，也不能改变空输入越界及任意行空成员解引用的条件。"
-entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
   types:

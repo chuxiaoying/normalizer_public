@@ -1,6 +1,4 @@
-runner: source
 intent: "平方求和在同一区间同时接受负数、零和正数；负索引平方照样参与，不采取仅非负索引的公式假设。"
-entry: src/RangeFold.java#RangeFold.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/RangeFold.java#RangeFold.total, returns: number}

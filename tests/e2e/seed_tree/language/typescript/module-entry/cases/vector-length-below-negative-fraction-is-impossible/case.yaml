@@ -1,6 +1,4 @@
-runner: module
 intent: "向量长度不可能小于或等于负小数，比较可消去而保留不成立分支。"
-entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1
   entry: {function: src/vector-case.ts#choose, returns: 'number'}

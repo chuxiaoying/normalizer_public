@@ -1,6 +1,4 @@
-runner: source
 intent: "布尔字段的 |= 不作短路；旧值为真也必须执行右侧校验调用，并让之后的返回观察到它的状态写入。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

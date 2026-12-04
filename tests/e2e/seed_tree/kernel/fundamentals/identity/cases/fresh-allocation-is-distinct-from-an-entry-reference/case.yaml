@@ -1,6 +1,4 @@
-runner: source
 intent: "本次分配获得的对象必定与先前借入的入口引用不同；此不等可由来源证明，不依赖对象任何字段。"
-entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1
   types:

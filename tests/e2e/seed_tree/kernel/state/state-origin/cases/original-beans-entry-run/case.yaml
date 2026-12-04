@@ -1,4 +1,3 @@
-runner: source
 intent: "入口同时依赖同名状态和表时，二者争用 E 中同一业务名称，应明确诊断两种来源。"
 entry: src/BillEntry.java#Beans.ENTRY.run
 reject:

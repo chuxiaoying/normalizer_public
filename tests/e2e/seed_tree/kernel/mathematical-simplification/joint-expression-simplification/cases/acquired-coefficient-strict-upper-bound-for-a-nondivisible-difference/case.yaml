@@ -1,6 +1,4 @@
-runner: source
 intent: "正系数下的严格上界不可整除时，应按整数差的可行端点定形。"
-entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1
   entry:

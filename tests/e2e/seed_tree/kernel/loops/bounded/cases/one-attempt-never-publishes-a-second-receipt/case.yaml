@@ -1,6 +1,4 @@
-runner: source
 intent: "单次尝试限定可观察的调用次数和回执来源：成功返回本次回执，暂时性异常转为备用值，终止性异常继续传播。"
-entry: src/QuoteRetry.java#QuoteRetry.INSTANCE.quote
 expected:
   schema: normalizer.pers/1
   entry: {function: src/QuoteRetry.java#QuoteRetry.INSTANCE.quote, returns: number}

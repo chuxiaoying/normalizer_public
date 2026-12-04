@@ -1,6 +1,4 @@
-runner: source
 intent: "条件两臂均写入同一值时，后续读取应取得共同的新值，守卫对该局部的最终值无影响。"
-entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: number}

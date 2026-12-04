@@ -1,6 +1,4 @@
-runner: source
 intent: "表达式块在 yield 前执行的局部更新须参与产出的值，不能跳过前置语句。"
-entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,6 +1,4 @@
-runner: source
 intent: "连接后的纯恒假筛选使匹配行集为空，计数可归零；这不是重新解释行键，也不能把短路简化当成删除外部已发生动作的许可。"
-entry: src/JoinService.java#JoinService.openBillCount
 expected:
   schema: normalizer.pers/1
   entry:

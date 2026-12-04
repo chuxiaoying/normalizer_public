@@ -1,6 +1,4 @@
-runner: source
 intent: "引用比较先求值左边；左侧辅助抛出时，右边的时钟实参与分配都不能执行，未进入比较的另一条路径仍正常返回。"
-entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}

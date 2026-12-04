@@ -1,6 +1,4 @@
-runner: source
 intent: "普通字段赋值先求值接收者；接收者构造实参若除零，右侧含时钟的调用不可达，不能留下虚假观察。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

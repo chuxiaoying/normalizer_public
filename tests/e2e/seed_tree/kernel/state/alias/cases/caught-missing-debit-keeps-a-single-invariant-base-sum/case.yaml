@@ -1,6 +1,4 @@
-runner: source
 intent: "从基础总和扣除另一数组的首项时，捕获空数组越界等价于本次扣减为零，基础总和只计入一次。"
-entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}

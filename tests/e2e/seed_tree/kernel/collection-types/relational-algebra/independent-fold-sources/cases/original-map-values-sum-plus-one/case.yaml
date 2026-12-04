@@ -1,6 +1,4 @@
-runner: source
 intent: "单位增量属于逐项映射，每个输入项贡献自身加一的数值，空集不会产生增量。"
-entry: src/MapValues.java#MapValues.sumPlusOne
 expected:
   schema: normalizer.pers/1
   entry:

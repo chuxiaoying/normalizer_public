@@ -1,6 +1,4 @@
-runner: module
 intent: "源码内异步入口正常完成时交付本地计算的数值，只有真实的端口调用才产生外部动作。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry:

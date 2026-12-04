@@ -1,6 +1,4 @@
-runner: source
 intent: "整数与精确小数相加时拓宽值域而不截断小数；只有显式转换才能改变结果精度。"
-entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1
   entry:

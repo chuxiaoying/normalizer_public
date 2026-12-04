@@ -1,6 +1,4 @@
-runner: source
 intent: "var 应从 Java 条件提升规则得到 short；调用既要精确绑定对应签名，也要保留 byte 与 short 两个来源的实际值。"
-entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

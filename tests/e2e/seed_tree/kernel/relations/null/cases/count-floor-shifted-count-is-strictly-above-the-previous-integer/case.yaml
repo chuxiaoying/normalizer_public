@@ -1,6 +1,4 @@
-runner: source
 intent: "计数减二的最小值为负二，严格大于前一整数负三，不把严格比较误成排除可达的负二。"
-entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1
   entry:

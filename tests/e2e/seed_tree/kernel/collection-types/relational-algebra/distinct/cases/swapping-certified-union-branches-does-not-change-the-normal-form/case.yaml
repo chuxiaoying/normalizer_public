@@ -1,6 +1,4 @@
-runner: source
 intent: "两支已满足同一非空标量投影合同后，书写次序不影响无序去重的规范结果，两张表及投影仍保留。"
-entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1
   entry:

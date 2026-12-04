@@ -1,6 +1,4 @@
-runner: source
 intent: "源关系组键始终是物理列；同名入口参数不能冒充组键，空输入时仍无分组。"
-entry: src/GroupService.java#GroupService.statusGroupCount
 expected:
   schema: normalizer.pers/1
   entry:

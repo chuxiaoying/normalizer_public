@@ -1,4 +1,3 @@
-runner: source
 intent: "private 方法访问检查发生于源码绑定；同包相邻类可分配对象，但不能直接调用另一顶层类的私有成员。"
 entry: src/steps/Entry.java#steps.Entry.read
 reject:

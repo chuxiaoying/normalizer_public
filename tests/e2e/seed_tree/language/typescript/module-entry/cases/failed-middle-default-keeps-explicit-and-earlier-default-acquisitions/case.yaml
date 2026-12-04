@@ -1,6 +1,4 @@
-runner: module
 intent: "参数默认值按顺序求值。中途抛错时，显式实参和先前默认值已经取得的样本须保留，后续默认值及函数体均不执行。"
-entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}

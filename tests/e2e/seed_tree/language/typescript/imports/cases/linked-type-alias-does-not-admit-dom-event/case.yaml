@@ -1,6 +1,4 @@
-runner: module
 intent: "跨模块别名不能为工程引入未声明的宿主类型，对 DOM 事件类型的无效引用须定位到定义别名的依赖文件。"
-entry: src/main.ts#run
 reject:
   fragments:
     - "[NORM-TS-TYPECHECK]"

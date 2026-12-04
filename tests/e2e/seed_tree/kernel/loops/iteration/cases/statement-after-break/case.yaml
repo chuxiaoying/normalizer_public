@@ -1,4 +1,3 @@
-runner: source
 intent: "无条件 break 后同一循环体中不可达的源码语句，不能靠翻译时删掉来使非法工程通过检查；结果应拒绝发布。"
 entry: src/Demo.java#Demo.run
 reject:

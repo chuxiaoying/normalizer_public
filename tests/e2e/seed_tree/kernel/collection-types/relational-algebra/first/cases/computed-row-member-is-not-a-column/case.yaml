@@ -1,6 +1,4 @@
-runner: source
 intent: "投影为记录槽填入常量，不会在物理表声明中新增列；未观察该槽时仍按真实到期日和主键筛选排序。"
-entry: src/DueDateService.java#DueDateService.firstDueDate
 expected:
   schema: normalizer.pers/1
   entry:

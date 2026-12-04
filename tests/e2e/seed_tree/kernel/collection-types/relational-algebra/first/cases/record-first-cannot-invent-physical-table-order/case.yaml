@@ -1,4 +1,3 @@
-runner: source
 intent: "物理表没有可观察的固有顺序；只投影记录不建立全序，不能把任意记录当成确定首行。"
 entry: src/QueueService.java#QueueService.nextAmount
 reject:

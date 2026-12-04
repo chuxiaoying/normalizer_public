@@ -1,6 +1,4 @@
-runner: source
 intent: "用一个条件决定检查哪批行的存在性，再用独立条件选择另一个首行值。两次选择必须各守自己的绑定和缺省。"
-entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1
   entry:

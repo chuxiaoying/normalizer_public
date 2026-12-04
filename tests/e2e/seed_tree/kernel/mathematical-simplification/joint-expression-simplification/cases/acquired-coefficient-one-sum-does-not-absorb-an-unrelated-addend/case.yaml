@@ -1,6 +1,4 @@
-runner: source
 intent: "等价和式合并后的净系数为一时，保留该和式及另一独立加数。"
-entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1
   entry:

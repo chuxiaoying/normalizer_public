@@ -1,10 +1,7 @@
-runner: module
 intent: "类型导入只约束本地变量，运行时的加一仍来自唯一绑定的模块函数。"
-entry: "src/main.ts#run"
 expected:
   schema: normalizer.pers/1
   entry:
-    function: src/main.ts#run
     returns: number
   P:
     parameters:

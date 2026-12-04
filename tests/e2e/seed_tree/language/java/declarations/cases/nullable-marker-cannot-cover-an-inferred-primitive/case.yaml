@@ -1,4 +1,3 @@
-runner: source
 intent: "局部可空标记的适用性取决于 var 推断出的类型，推断为原生整数时应给出引用类型要求的诊断。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:

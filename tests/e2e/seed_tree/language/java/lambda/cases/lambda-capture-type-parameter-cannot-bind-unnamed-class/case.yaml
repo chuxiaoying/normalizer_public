@@ -1,4 +1,3 @@
-runner: source
 intent: "命名包内方法的类型形参不能按同名解析为未命名包的具体类；缺少可见的闭合成员声明时，不能执行 Lambda 中的接收者调用。"
 entry: src/Quote.java#Quote.run
 reject:

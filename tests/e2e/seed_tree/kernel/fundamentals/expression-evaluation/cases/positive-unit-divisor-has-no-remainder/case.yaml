@@ -1,6 +1,4 @@
-runner: source
 intent: "固定正单位除数的合法整数取余可恒为零；此处零不来自假定输入为零，也没有除零路径。"
-entry: src/CanonicalQuotient.java#CanonicalQuotient.remainder
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuotient.java#CanonicalQuotient.remainder, returns: number}

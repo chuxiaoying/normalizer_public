@@ -1,6 +1,4 @@
-runner: source
 intent: "已声明的原生 double 十进制字面量参与业务精确加法；没有显式舍入时不继承宿主二进制浮点尾差。"
-entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1
   entry:

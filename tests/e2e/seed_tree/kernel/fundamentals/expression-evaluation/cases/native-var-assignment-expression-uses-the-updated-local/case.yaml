@@ -1,6 +1,4 @@
-runner: source
 intent: "赋值表达式作为推断初值时，其结果与被更新局部的后续读取须反映同一次赋值。"
-entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
   entry:

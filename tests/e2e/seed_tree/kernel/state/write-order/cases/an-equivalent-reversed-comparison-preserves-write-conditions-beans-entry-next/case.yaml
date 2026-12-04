@@ -1,6 +1,4 @@
-runner: source
 intent: "将正数判定写成零小于输入等价于原条件；守卫可统一写法，但两个状态写入及缺少写入的路径必须保留。"
-entry: src/StoreRoute.java#Beans.ENTRY.next
 expected:
   schema: normalizer.pers/1
   entry:

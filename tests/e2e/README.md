@@ -8,7 +8,7 @@
 
 - `original/case.yaml` 是唯一主例，包含运行方式、入口、完整预期，以及原程序和可选的预处理说明。执行器提交 `original/project/` 下的分析工程。
 - `cases/<用例名>/case.yaml` 是扩散用例。目录名用小写字母、数字和连字符，在本叶内唯一。每个变体记录自己的测试意图、入口和断言，完整分析工程放 `project/`。
-- `case.yaml` 的 `runner` 指定 Java 源码、独立 TypeScript 模块或前端场景，`entry` 保留完整定位符。定向运行时使用 `case.yaml` 的仓库相对路径。
+- 独立的小型合成用例优先使用 `src/Main.java#Main.run` 或 `src/main.ts#run`。工程只有一个约定入口文件时，可省略入口字段。自定义定位符在成功用例的 `expected.entry.function` 或拒绝用例的 `entry` 写一次。普通 Java 和独立 TypeScript 的 `runner` 按文件扩展名推导；前端场景和特殊拒绝用例显式写 `runner`。取名本身参与验收时，按测试意图选择类名、包名与文件名。定向运行使用 `case.yaml` 的仓库相对路径。
 - [Java 分支扩散配置](seed_tree/language/java/expand.yaml)提供 Java 原生写法的变体方向。正式预期由各叶子中的具体用例定义。
 
 ## 从设计主张补齐种子

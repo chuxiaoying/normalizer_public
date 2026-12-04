@@ -1,6 +1,4 @@
-runner: source
 intent: "记录分量保存新建对象引用时，后续存在性判断可证明引用非空，不能以默认空值替代实参。"
-entry: src/PairFactory.java#PairFactory.make
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PairFactory.java#PairFactory.make, returns: number}

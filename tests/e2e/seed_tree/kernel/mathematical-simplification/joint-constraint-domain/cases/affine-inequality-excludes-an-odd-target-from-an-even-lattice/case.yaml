@@ -1,6 +1,4 @@
-runner: source
 intent: "偶数格点不含指定奇数，所以整数线性式不等于它在全域成立；该证明不能套到可取分数的输入。"
-entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1
   entry:

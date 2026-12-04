@@ -1,6 +1,4 @@
-runner: source
 intent: "close 通过资源中保存的所属对象与增量写入正确状态位置，随后的 finally 须读取关闭后的值。"
-entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
   entry:

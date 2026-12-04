@@ -1,6 +1,5 @@
 runner: frontend-vo-consumption
 intent: "无参同步组件属性可以返回从已有页面状态选出的完整记录。保留应付金额的记录布局及来源，其他未读取的状态不参与结果。"
-entry: "src/ArrearsPage.ts#amount"
 expected:
   schema: normalizer.pers/1
   entry:

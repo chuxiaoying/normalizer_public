@@ -1,6 +1,4 @@
-runner: source
 intent: "内层词法块可以通过可见的外层变量更新结果，退出块后该写入仍应对外层返回值可见。"
-entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1
   entry:
