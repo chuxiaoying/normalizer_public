@@ -1,0 +1,21 @@
+tests/测控方法论.md
+  s_85b97adf1e602f::t_aeecf2c0d76cfa 13
+tests/regression/active-breakpoints.tsv
+  s_85b97adf1e602f::t_ae302f4ce51eab 1-2728
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "61d2763dedb9ef41fc15d248e027938be8cb7450",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
