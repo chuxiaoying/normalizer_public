@@ -213,7 +213,7 @@ function outlineTokens(content, chapterFiles) {
     tokens.push(...heading(2, '第' + chapterNumber.format(index + 1) + '章　' + chapterTitle));
     for (const {question, intent, body} of items) {
       tokens.push(...heading(3, question));
-      appendMarkdown('> **写作要求**\n>\n' + intent.split('\n').map(line => '> ' + line).join('\n'), question);
+      appendMarkdown(intent.split('\n').map(line => '> ' + line).join('\n'), question);
       if (body !== null) appendMarkdown(body, question);
     }
   }
