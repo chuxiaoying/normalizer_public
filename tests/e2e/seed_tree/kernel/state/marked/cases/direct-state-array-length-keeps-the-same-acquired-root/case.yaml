@@ -1,4 +1,4 @@
-intent: "显式 this.values 访问的是已声明的原状态数组根；即使已有一个局部别名，也只从同一入口观察取得动态长度 [ref:exp-02]。"
+intent: "为状态数组建立局部别名，却通过 this 读取原字段的长度 [ref:exp-02]。两条路径指向同一份已有状态，不会多一次独立的读取来源。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,5 +1,5 @@
 runner: source
-intent: "Java 入口定位符必须同时给出项目相对源路径和调用目标；缺少两部分之间的完整定位结构时应报告入口格式错误 [ref:exp-02]。"
+intent: "在入口定位符中省去源码路径或调用目标所需的分隔结构 [ref:exp-02]。仅凭剩余文字无法同时确定文件与方法，应报告入口格式错误。"
 entry: 'src/InstanceEntry.java'
 reject:
   fragments:

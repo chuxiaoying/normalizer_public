@@ -1,4 +1,4 @@
-intent: "八个可空标签独立决定有序映射的成员。完整结果保留每种组合的键、值及插入顺序；展开资源确实耗尽时只交付该项诊断 [ref:exp-02]。"
+intent: "用多个相互独立的可空输入决定是否向映射插入各项 [ref:exp-02]。完成时每种组合都应保留相应的键、值和插入次序；资源耗尽时应报告未完成。"
 capacityDetail: readonly Map CASE lift exceeds its expansion budget
 expected:
   schema: normalizer.pers/1

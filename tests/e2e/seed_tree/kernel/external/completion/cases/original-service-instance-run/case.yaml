@@ -1,4 +1,4 @@
-intent: "外部端口声明了 PortError 时，正常完成返回该次调用的数值回执，失败按同一回执判定并传播该类型；不能仅凭异常类上名为 payload 的整数字段生成载荷 [ref:exp-03]。"
+intent: "让外部方法声明一个带整数字段的异常类型 [ref:exp-03]。调用成功时返回该次结果，失败时传播声明的类型；仅凭字段名称不能把这个整数当作异常载荷。"
 expected:
   schema: normalizer.pers/1
   entry:

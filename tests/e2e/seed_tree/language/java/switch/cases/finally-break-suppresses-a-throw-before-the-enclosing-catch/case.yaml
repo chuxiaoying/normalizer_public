@@ -1,4 +1,4 @@
-intent: "finally 中的 break 替代待传播的异常并退出 switch，外层 catch 不应处理已被替代的异常 [ref:exp-02]。"
+intent: "在收尾代码里用 break 跳出多路分支，同时已有一个异常等待传出 [ref:exp-02]。这次跳出会替代原异常，外层处理器不应再捕获它。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "把库存长度与未知预留量的比较写成分别返回真、假的两个分支 [ref:exp-02]。合并后应直接返回这项比较，阈值仍取入口传入的预留量。"
+intent: "用分别返回真、假的两个分支判断序列长度是否严格大于阈值 [ref:exp-02]。合并后应直接保留这个严格比较，阈值仍由输入决定。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}

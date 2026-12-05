@@ -1,4 +1,4 @@
-intent: "将恒真的比较 2 < 3 与两个严格整数边界作合取 [ref:exp-01]。去掉恒真项后，同时满足两个边界的整数仍只有 5，结果应为 value == 5。"
+intent: "在两个严格整数边界之前，再用“且”接上恒真的比较 [ref:exp-01]。去掉恒真项后，两道边界仍同时生效。中间只有一个整数时，应直接判断是否等于它。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Constant.java#Constant.normalize, returns: bool}

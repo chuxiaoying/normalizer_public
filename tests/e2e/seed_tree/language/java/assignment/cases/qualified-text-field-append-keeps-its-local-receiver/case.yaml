@@ -1,4 +1,4 @@
-intent: "本地对象的文本复合赋值写入实际接收者字段；只在通过守卫的分支追加后缀，提前返回的分支仍保留 null [ref:exp-01]。"
+intent: "用文本复合赋值给本地对象的字段追加后缀，把操作放在条件分支里 [ref:exp-01]。只有进入分支才会写回；提前返回的路径仍保留原来的空值。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: text?}

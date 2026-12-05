@@ -1,4 +1,4 @@
-intent: "裁剪操作保留 null；显式将 null 替换为空串会改变结果，因此须保留这个条件分支 [ref:exp-01]。"
+intent: "在裁剪前显式把空值替换成空串 [ref:exp-01]。裁剪本身会保留空值，因此这次替换改变了结果，应保留该分支。"
 expected:
   schema: normalizer.pers/1
   entry:

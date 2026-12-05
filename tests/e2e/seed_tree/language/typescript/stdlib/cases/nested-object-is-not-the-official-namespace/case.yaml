@@ -1,3 +1,3 @@
-intent: "成员外形与普通值操作相同，仍须先根据真实所有者判断该方法是否获准；不能把项目记录上的宿主方法当标准库 [ref:exp-01]。"
+intent: "让工程自定义对象的方法与标准操作表面同名 [ref:exp-01]。应先查清方法属于哪种对象；同名不能自动赋予它标准库行为。"
 entry: "src/labels.ts#normalized"
 reject: {"fragments": ["[NORM-OUT-OF-SOURCE]", "toUpperCase"]}

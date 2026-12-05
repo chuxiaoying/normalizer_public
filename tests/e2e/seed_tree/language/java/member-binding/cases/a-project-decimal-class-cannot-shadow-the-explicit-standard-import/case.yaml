@@ -1,4 +1,4 @@
-intent: "显式导入标准十进制类型时，同一文件再声明 BigDecimal 应报告对 java.math.BigDecimal 的遮蔽 [ref:exp-02]。"
+intent: "先显式导入标准十进制类型，再在同一文件中声明与它同名的类型 [ref:exp-02]。链接应指出冲突的声明和被遮蔽的导入类型。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

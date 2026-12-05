@@ -1,4 +1,4 @@
-intent: "常量数组按位置取得各实际元素并折叠纯算术；初值的位置语义不能按字符或数值排序。"
+intent: "让数组中的两项分别决定十位和个位。返回数的两个数位应对应它们各自的原位置。"
 expected:
   schema: normalizer.pers/1
   entry:

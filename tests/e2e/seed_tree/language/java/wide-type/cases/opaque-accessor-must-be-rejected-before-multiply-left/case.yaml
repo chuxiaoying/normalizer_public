@@ -1,4 +1,4 @@
-intent: "精确乘法左操作数需要十进制数，不能因此接纳访问器直接把 Object 字段当作 BigDecimal 返回 [ref:exp-02]。"
+intent: "让访问方法未经检查直接把 Object 字段当作 BigDecimal 返回，随后用结果相乘 [ref:exp-02]。乘法需要小数也不能补足类型依据，应在返回字段时指出问题。"
 entry: src/Quote.java#Quote.select
 reject:
   kind: PREPROCESS_REQUIRED

@@ -1,4 +1,4 @@
-intent: "只把假分支的偏移改为 2 [ref:exp-01]。enabled 为真时仍应返回 value，为假时才返回 value + 2。"
+intent: "只把假分支的偏移改为二 [ref:exp-01]。真分支应保留原输入，只有假分支加二。"
 expected:
   schema: normalizer.pers/1
   entry:

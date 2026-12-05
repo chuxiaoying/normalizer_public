@@ -1,4 +1,4 @@
-intent: "括号内的大写局部名按值绑定，后接加号时应得到符号输入的加法关系。"
+intent: "在括号中使用大写的局部变量名，后接加号。结果应是数值加法，括号里的名字仍指向原变量。"
 expected:
   schema: normalizer.pers/1
   entry:

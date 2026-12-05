@@ -1,4 +1,4 @@
-intent: "半开整数区间的索引是明确数值，不是含字段的可空 SQL 行；不能为其不存在的列建立 NULL 谓词 [ref:exp-04]。"
+intent: "尝试对整数区间的位置执行记录字段的判空操作 [ref:exp-04]。每个位置只是一个数，没有可以这样读取并判空的列，应拒绝该写法。"
 entry: src/VariableLoop.java#VariableLoop.count
 reject:
   kind: PREPROCESS_REQUIRED

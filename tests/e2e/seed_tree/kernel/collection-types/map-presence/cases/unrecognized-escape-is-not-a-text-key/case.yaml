@@ -1,4 +1,4 @@
-intent: "字面键只能使用支持的文本转义，未知转义应在解析时报告，不能通过丢弃反斜线构造另一个键 [ref:exp-04]。"
+intent: "在映射的文本键中使用不受支持的转义 [ref:exp-04]。解析应指出该转义非法，不能删掉反斜线后按另一个键查找。"
 entry: src/Caption.java#Caption.select
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "经别名只写另一个成员时，原有 value 字段仍保留入口读值；两条路径的成员身份不能因共享对象而合并 [ref:exp-02]。"
+intent: "通过别名写入同一对象的另一个字段 [ref:exp-02]。未写入的字段应保留原值，不能把针对不同字段的读写合并。"
 expected:
   schema: normalizer.pers/1
   entry:

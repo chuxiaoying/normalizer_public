@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "页面生产入口将数量更新表示为对当前状态的读改写，随后标记就绪；同页消费函数的返回公式不进入这条动作序列。"
+intent: "在一次页面事件中先更新数量，再设置就绪标志。应依次记录两次写入，页面上另一个只读属性不参与这次更新。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/OrderPage.ts#addOne, returns: void}

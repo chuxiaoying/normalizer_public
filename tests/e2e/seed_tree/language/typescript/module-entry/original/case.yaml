@@ -1,4 +1,4 @@
-intent: "带类型的模块导出函数保留入口参数的声明位置，同时将数值加法按规范顺序表示。"
+intent: "从模块的导出函数进入。两个形参的位置应符合声明，返回式用它们求和。"
 expected:
   schema: normalizer.pers/1
   entry:

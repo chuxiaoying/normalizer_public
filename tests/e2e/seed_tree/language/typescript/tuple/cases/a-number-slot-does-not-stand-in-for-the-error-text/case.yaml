@@ -1,4 +1,4 @@
-intent: "错误槽只接受文本或 undefined，辅助函数返回数值错误码须在 TypeScript 类型检查阶段被拒绝 [ref:exp-01]。"
+intent: "让辅助函数在只允许文本或 undefined 的错误槽里放入数值错误码 [ref:exp-01]。应在 TypeScript 类型检查时报错，不应进入后续解构。"
 entry: src/receipt.ts#traceCount
 reject:
   fragments:

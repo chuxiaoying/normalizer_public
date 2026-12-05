@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "事件形参缺少可推断的类型，形成隐式 any。即使方法体为空，入口也须通过强类型准入。"
+intent: "让空函数体接收一个缺少类型信息的形参。即使没有读取它，静态检查也应报告隐式 any。"
 entry: src/View.ts#onLoad
 reject:
   fragments:

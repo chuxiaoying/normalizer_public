@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "嵌套求和要求内层来源本身是序列；货运行记录即使含有数量字段，也不能作为第二维数值数组 [ref:exp-03]。"
+intent: "把嵌套求和的外层成员换成一条含数值字段的记录 [ref:exp-03]。单条记录不能直接作为一组数遍历，应指出内层来源类型不符。"
 entry: src/Shipments.ts#onLoad
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "Java 布尔与的两侧都须为布尔值；右侧为整数时，入口须以源类型错误拒绝，不能当作真假，也不产生 PERS [ref:exp-01]。"
+intent: "把布尔“与”的右操作数换成整数 [ref:exp-01]。Java 要求左右两边都是布尔值，应在类型检查时报错。"
 entry: src/Guard.java#Guard.allowed
 reject:
   fragments:

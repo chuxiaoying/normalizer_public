@@ -1,4 +1,4 @@
-intent: "记录金额和费用的已取得差值可作为空集合后备；减法方向及原字段依赖不被任选引入的名字遮蔽 [ref:exp-03]。"
+intent: "提前取出记录中两个字段的差，作为候选为空时的备用值 [ref:exp-03]。任选操作不能改变减法方向或把字段改绑到候选成员上。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}

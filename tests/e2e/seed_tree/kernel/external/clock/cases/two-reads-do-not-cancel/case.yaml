@@ -1,4 +1,4 @@
-intent: "两次独立采样的差值须保留两个操作数及其顺序，即使来自同一时钟也不能按同一值相减化零 [ref:exp-02]。"
+intent: "对同一个时钟连续采样两次，再计算差值 [ref:exp-02]。两次读取可能不同，返回式须保留两个读数及减法方向。"
 expected:
   schema: normalizer.pers/1
   entry:

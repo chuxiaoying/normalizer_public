@@ -1,4 +1,4 @@
-intent: "单独的代理码元可在 Java char 中以数值取得；不要求它能独立构成 Unicode 文本标量，仍按码元算术 [ref:exp-01]。"
+intent: "让单个 Java char 持有孤立的代理码元，再让它参与算术 [ref:exp-01]。它仍有确定的码元数值，可以计算，无需先构成完整的 Unicode 字符。"
 expected:
   schema: normalizer.pers/1
   entry:

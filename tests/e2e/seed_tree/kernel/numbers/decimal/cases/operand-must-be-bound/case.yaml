@@ -1,4 +1,4 @@
-intent: "扩展舍入只接收能解析到作用域中已绑定的数值；缺失操作数必须拒绝，不能生成临时符号代替 [ref:exp-03]。"
+intent: "把舍入指令的操作数写成当前作用域没有声明的名字 [ref:exp-03]。应指出数值来源无法确定，不能创建一个额外的输入来完成舍入。"
 entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 reject:
   fragments:

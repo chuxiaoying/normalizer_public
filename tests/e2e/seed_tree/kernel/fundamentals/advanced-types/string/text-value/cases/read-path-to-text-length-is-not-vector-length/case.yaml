@@ -1,4 +1,4 @@
-intent: "文本形参按 JavaScript 的 UTF-16 码元观察长度。空文本记零，指定补充平面字符占两个码元，其他非空文本记一 [ref:exp-01]。"
+intent: "先判断文本是否等于指定字符，再用长度区分其余输入 [ref:exp-01]。指定字符占两个 UTF-16 码元，应返回 2；其余输入中，空串返回 0，非空文本返回 1。"
 expected:
   schema: normalizer.pers/1
   entry:

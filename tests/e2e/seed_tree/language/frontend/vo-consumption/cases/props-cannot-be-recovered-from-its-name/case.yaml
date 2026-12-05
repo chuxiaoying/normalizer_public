@@ -1,4 +1,4 @@
-intent: "页面属性必须有可解析的源码绑定；出现未声明的 props 时，应在类型检查阶段指出缺失名称，不能凭惯用命名补出入口参数 [ref:exp-03]。"
+intent: "在属性函数里直接读取惯用名称 props，却没有为它提供声明 [ref:exp-03]。类型检查应指出名字未声明，不能自动增加入口参数。"
 entry: src/QuotePanel.ts#refreshQuote
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "项目自定义的不可变 String 请求具有货号与数量两个字段。端口应按其声明取得记录快照，两次提交各自保留当时的数量 [ref:exp-01]。"
+intent: "让请求记录与平台文本类型同名，提交两次并在中间改变其中一个字段 [ref:exp-01]。端口应按记录声明读取字段，两份请求各自保留提交时的值。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}

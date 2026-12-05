@@ -1,5 +1,5 @@
 intent: >-
-  让入口参数和实例字段同名为 quota，分别读取两者的 units。参数来自本次调用，实例原有状态来自环境 [ref:design-pers-01]；返回式应在 adjustment 上加上 P.quota.units 与 E.quota.units 的差，两个来源都能辨认。
+  输入参数和已有状态即使同名，来源也不同 [ref:design-pers-01]。本例分别从两处读取同名字段，再求它们的差。如果把两次读取混为一处，差就会被误算为零；返回式应能区分两个来源。
 expand:
   - id: exp-01
     rule: 同名、异名和局部别名下的来源辨认，包括何时需要写出 P 或 E 来消除歧义。

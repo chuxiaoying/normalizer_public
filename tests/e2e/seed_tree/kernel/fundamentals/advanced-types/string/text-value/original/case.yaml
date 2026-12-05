@@ -1,4 +1,4 @@
-intent: "原生文本严格判等按内容判断，规范表达式应保留实际文本参数及目标标签。"
+intent: "将输入文本与固定标签作严格相等比较。输入未知时，应保留这项按内容判断的条件。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: bool}

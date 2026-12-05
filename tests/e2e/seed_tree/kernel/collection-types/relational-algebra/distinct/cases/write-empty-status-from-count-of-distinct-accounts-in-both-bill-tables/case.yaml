@@ -1,4 +1,4 @@
-intent: "两表取得后对账户列做并集去重；同一整数基数既是返回值，也用于判断是否写入 status.empty=true。可以化简布尔条件，不能改写成逐表计数或取消写入 [ref:exp-01]。"
+intent: "把两张表里的同一类字段合并后去重计数，再用这个计数决定是否写状态 [ref:exp-01]。返回值和写入条件应共享合并后的计数，即使条件可以化简也要保留实际写入。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}

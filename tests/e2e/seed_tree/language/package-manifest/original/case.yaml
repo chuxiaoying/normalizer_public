@@ -1,4 +1,4 @@
-intent: "非空运行依赖表使输入超出无外部依赖的模块合同；入口本身只做纯加法也不能绕过清单检查。"
+intent: "入口只做加法，工程清单却声明了运行依赖。准入应在清单中指出这项依赖。"
 entry: src/total.ts#total
 reject:
   fragments:

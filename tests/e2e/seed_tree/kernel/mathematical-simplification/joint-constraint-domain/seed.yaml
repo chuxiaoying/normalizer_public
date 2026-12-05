@@ -1,5 +1,5 @@
 intent: >-
-  让目标同时满足 target 等于 value + 1 和 target 不超过 limit。改写等式不能改变解集 [ref:design-ma-02]，区间化简也须保留闭端点 [ref:design-ma-06]。因此只有两项约束都成立才返回真，target 恰等于 limit 时仍有可能命中。
+  合并多个约束，必须同时保留等式的解 [ref:design-ma-02] 和边界上的取值 [ref:design-ma-06]。本例要求两个输入相差一个固定量，又要求其中一个不超过上限。两项都满足才应返回真，恰好等于上限也能命中。
 expand:
   - id: exp-01
     rule: 联立等式与上下界，包括无解、唯一解、整数整除条件和小数取值域。

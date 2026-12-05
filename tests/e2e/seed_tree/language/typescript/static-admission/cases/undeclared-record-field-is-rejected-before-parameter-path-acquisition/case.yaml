@@ -1,4 +1,4 @@
-intent: "让 Quote 只声明 amount，却在函数中读取 input.missing [ref:exp-02]。静态检查应在字段读取处指出 Quote 没有这个属性。"
+intent: "让入口读取一个在记录类型中没有声明的字段 [ref:exp-02]。静态检查应指向字段读取处，指出缺少该属性。"
 entry: src/Quote.ts#total
 reject:
   kind: PREPROCESS_REQUIRED

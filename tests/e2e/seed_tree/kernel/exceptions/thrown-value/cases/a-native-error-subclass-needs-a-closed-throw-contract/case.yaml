@@ -1,4 +1,4 @@
-intent: "本地类实例可以作为 TypeScript 的抛出值。正数路径交付带有原因字段的 LocalFailure，其他路径返回原数值 [ref:exp-01]。"
+intent: "让一条路径抛出本地类的实例，另一条正常返回数值 [ref:exp-01]。异常路径应保留实例类型和它的原因字段。"
 expected:
   schema: normalizer.pers/1
   entry:

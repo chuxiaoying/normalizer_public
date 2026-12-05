@@ -1,4 +1,4 @@
-intent: "CF-04 入口布尔量决定两个不同返回值时，完整二分 CASE 须保留守卫及两条可达路径。"
+intent: "让同一个开关决定是否提前返回。打开时返回原值，关闭时才给原值加一。"
 expected:
   schema: normalizer.pers/1
   entry:

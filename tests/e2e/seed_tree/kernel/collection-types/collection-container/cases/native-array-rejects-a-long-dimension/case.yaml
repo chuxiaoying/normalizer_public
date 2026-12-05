@@ -1,4 +1,4 @@
-intent: "数组分配维度须具备 Java int 兼容类型；即使 long 字面量恰可落在 int 范围内也不能自动窄化 [ref:exp-05]。"
+intent: "用 long 字面量指定数组长度，让它的数值落在 int 范围内 [ref:exp-05]。数值虽小，数组维度仍要求与 int 兼容的类型，不能隐式窄化。"
 entry: src/CanonicalArray.java#CanonicalArray.sized
 reject:
   fragments:

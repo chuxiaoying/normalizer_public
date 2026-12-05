@@ -1,4 +1,4 @@
-intent: "自引用字段类型是闭合的源码类型，不意味着要无限递归构造；新对象未写入的 next 按 null 参与守卫，独立保留本地整数值 [ref:exp-02]。"
+intent: "让字段类型指向对象自身，却不给新对象的这个字段赋值 [ref:exp-02]。判断该字段时应读到空引用，另一个局部整数仍用原值，无需递归创建对象。"
 expected:
   schema: normalizer.pers/1
   entry:

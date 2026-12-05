@@ -1,4 +1,4 @@
-intent: "将端口读取移至守卫之前会使其无条件发生，即使最终布尔结果仍依赖开关，也须保留这次调用 [ref:exp-02]。"
+intent: "将外部读取从条件内移到判断之前 [ref:exp-02]。返回值仍可能取决于开关，但读取现在每次都会发生。"
 expected:
   schema: normalizer.pers/1
   entry:

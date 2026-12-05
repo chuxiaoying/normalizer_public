@@ -1,4 +1,4 @@
-intent: "相对导入的具名函数可通过工程内 TypeScript 实现解析，入口结果应体现实际函数体对实参的加一变换。"
+intent: "通过相对路径导入另一个模块中真正实现的函数。入口应返回传入值加一，体现被导入函数实际做的计算。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: number}

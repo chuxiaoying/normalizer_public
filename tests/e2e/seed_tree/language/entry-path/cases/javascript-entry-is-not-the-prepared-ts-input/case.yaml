@@ -1,5 +1,5 @@
 runner: module
-intent: JavaScript 原件不是严格 TypeScript 的交付输入；即使可定位源码所对应导出，也须按 CLI 扩展名合同拒绝 [ref:exp-01]。
+intent: "将 JavaScript 原件直接交给只接收严格 TypeScript 的入口 [ref:exp-01]。即使能找到同名导出，文件扩展名仍不符合交付要求。"
 entry: src/total.js#total
 reject:
   fragments:

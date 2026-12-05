@@ -1,4 +1,4 @@
-intent: "以已有初值的 final 变量 label 接收映射查询结果 [ref:exp-03]。这会第二次写入 label，应在该变量的赋值处报错。"
+intent: "用已有初值的 final 变量接收映射查询结果 [ref:exp-03]。即使查询本身合法，这也是第二次写入，应在赋值处报错。"
 entry: src/Caption.java#Caption.select
 reject:
   kind: PREPROCESS_REQUIRED

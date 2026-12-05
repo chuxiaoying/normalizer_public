@@ -1,4 +1,4 @@
-intent: "文本块先裁剪附带空白，再解释显式空格和续行转义，使行末空格可表达、相邻物理行可连接。"
+intent: "在同一个文本块中组合缩进、显式空格和续行。应先裁去共同缩进，再保留指定的空格并连接续行。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/TextBlock.java#TextBlock.read, returns: text}

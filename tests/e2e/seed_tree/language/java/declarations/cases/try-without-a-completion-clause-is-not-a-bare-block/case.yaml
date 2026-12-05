@@ -1,4 +1,4 @@
-intent: "Java 的 try 须具备资源、catch 或 finally。三者皆缺时应给出定位到源码的 try 语法诊断 [ref:exp-02]。"
+intent: "在 Java 中写一个既无资源、又无捕获和收尾的 try [ref:exp-02]。解析应直接指出该语句缺少必要部分。"
 entry: src/Guarded.java#Guarded.read
 reject:
   fragments:

@@ -1,5 +1,5 @@
 intent: >-
-  将按优先级和编号排序的账单完整投影为备注数组 [ref:design-eager-projection]，再读第二项。序列必须保留位置和边界 [ref:design-ra-11]：第二行备注为空时返回 null，不足两行时是下标越界。
+  先把全部查询结果投影出来 [ref:design-eager-projection]，再按位置取值，原顺序和边界都要保留 [ref:design-ra-11]。本例取排序后的第二行。第二行存在但字段为空时，应返回空值；不足两行时，应报告下标越界。
 expand:
   - id: exp-01
     rule: 排序、重复行与位置选择怎样确定被读到的记录。

@@ -1,4 +1,4 @@
-intent: "辅助函数重复使用同一形参时复用已取得的值，自减可折叠为零，未使用的另一实参仍须完成自己的时钟读取 [ref:exp-03]。"
+intent: "让函数重复使用同一个形参，却忽略另一个会读时钟的实参 [ref:exp-03]。同一个读数与自身相减可得零；被忽略的实参仍须在进入函数前读取时钟。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: number}

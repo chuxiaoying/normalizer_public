@@ -1,4 +1,4 @@
-intent: "类初始化首次失败时向调用方报告初始化错误。若该路径已捕获首次失败，再次使用同一类型应报告类不可用；未执行过首次使用的路径仍得到初始化错误 [ref:exp-02]。"
+intent: "第一次类初始化失败后捕获异常，再次访问同一个类 [ref:exp-02]。走过失败路径时应报告类已不可用；此前从未访问过的路径仍应收到首次初始化错误。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

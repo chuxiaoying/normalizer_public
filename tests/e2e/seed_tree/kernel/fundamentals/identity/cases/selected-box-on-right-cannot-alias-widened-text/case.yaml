@@ -1,4 +1,4 @@
-intent: "虽以 Object 声明，左侧来源仍是文本；右侧各条件臂类型都是 Box，交换比较次序仍可证明不等 [ref:exp-03]。"
+intent: "把声明为 Object、实际来自文本的值放在比较左侧，右侧在两个记录对象间选择 [ref:exp-03]。交换比较顺序后，两个分支的身份比较仍应为假。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}

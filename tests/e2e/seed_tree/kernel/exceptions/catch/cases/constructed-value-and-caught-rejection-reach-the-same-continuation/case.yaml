@@ -1,4 +1,4 @@
-intent: "正常读到构造字段的路径与被 catch 处理的业务拒绝路径可在共同 return 收束；状态按路径选择，不能抹去 catch 写入的后备值 [ref:exp-02]。"
+intent: "让成功路径与异常处理路径共用最后的返回语句 [ref:exp-02]。应按实际经过的路径读取状态，失败路径上由处理器写入的备用值仍然有效。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

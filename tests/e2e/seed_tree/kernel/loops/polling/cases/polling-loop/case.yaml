@@ -1,4 +1,4 @@
-intent: "只要外部端口仍报告未就绪，下一次检查与轮询就可能继续；源码没有给外部观测次数或完成提供界限 [ref:exp-01]。"
+intent: "每次外部返回“未就绪”就再次检查 [ref:exp-01]。没有其他退出保证时，就不能给检查次数定出上限。"
 entry: src/Service.java#Service.INSTANCE.run
 reject:
   kind: PREPROCESS_REQUIRED

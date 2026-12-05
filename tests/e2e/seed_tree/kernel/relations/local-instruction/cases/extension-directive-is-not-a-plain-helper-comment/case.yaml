@@ -1,4 +1,4 @@
-intent: "将未获支持的扩展指令放进工程依赖的 helper.ts，而入口留在另一个文件 [ref:exp-01]。准入应指出 helper.ts 第 2 行的指令。"
+intent: "在入口所依赖的文件里放入未受支持的扩展指令 [ref:exp-01]。检查应指向依赖文件中该指令所在的行。"
 reject:
   fragments:
     - "[NORM-TS-MODULE]"

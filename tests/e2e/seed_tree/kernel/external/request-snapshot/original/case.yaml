@@ -1,4 +1,4 @@
-intent: "每次提交冻结当时读取的字段值。通过别名修改数量只影响修改后的提交及入口返回值，首次提交仍保留原数量。"
+intent: "同一个对象提交两次，两次之间通过别名修改一个字段。第一次请求应带旧值，第二次请求及入口返回值才取新值。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}

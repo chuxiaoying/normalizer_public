@@ -1,4 +1,4 @@
-intent: "新建的工程类实例属于 java.lang.Object，对根类型的实例检查可确定为真并消去备用结果 [ref:exp-01]。"
+intent: "对刚创建的工程内对象检查它是否属于 Java 的根对象类型 [ref:exp-01]。该判断必定成立，备用分支可以消去。"
 expected:
   schema: normalizer.pers/1
   entry:

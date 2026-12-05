@@ -1,4 +1,4 @@
-intent: "调用者的同名矩阵不是被调助手的物理账单来源；首项选择必须使用真实表的金额列和主键顺序 [ref:exp-03]。"
+intent: "让调用方持有一个与表同名的矩阵，再由本地函数从表中选取首项 [ref:exp-03]。首项应按表中的字段取值和排序，不能改从矩阵读取。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BillEntry.java#BillEntry.run, returns: number}

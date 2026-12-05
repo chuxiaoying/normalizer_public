@@ -1,4 +1,4 @@
-intent: "成功装配客户端只能确定接收者。实际调用的方法为 native 且没有外部端口合同时，应在缺少方法体的定价操作处终止 [ref:exp-02]。"
+intent: "让接收者有明确的装配来源，实际调用的却是没有方法体也没有外部合同的方法 [ref:exp-02]。能够找到对象并不能补足实现，应在调用处停止。"
 entry: src/Beans.java#Beans.QUOTE_CONTROLLER.quote
 reject:
   kind: ABORT

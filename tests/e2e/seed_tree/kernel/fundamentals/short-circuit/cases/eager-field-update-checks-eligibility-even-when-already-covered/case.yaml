@@ -1,4 +1,4 @@
-intent: "布尔字段的 |= 不作短路；旧值为真也必须执行右侧校验调用，并让之后的返回观察到它的状态写入 [ref:exp-04]。"
+intent: "用 |= 更新布尔字段，让右边的调用也会修改状态 [ref:exp-04]。即使字段原本为真，右边仍须执行，后面的读取应看到这次修改。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

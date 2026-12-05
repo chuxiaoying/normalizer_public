@@ -1,4 +1,4 @@
-intent: "外部调用正常时返回回执，匹配异常时交付 catch 回退值；两条路径都须执行同一次公共 finally 更新。"
+intent: "一条路径返回调用结果，另一条捕获异常并返回备用值。两条路径都应先完成同一次计数更新。"
 expected:
   schema: normalizer.pers/1
   entry:

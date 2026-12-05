@@ -1,4 +1,4 @@
-intent: "switch 中提前 break 若跳过首次写入，键仍缺失并采用后备值；执行写入的路径才返回显式 null [ref:exp-01]。"
+intent: "在多路分支中提前跳出，让首次写入可能被跳过 [ref:exp-01]。跳出时键仍不存在，应返回备用值；执行写入时才应读回空值。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Caption.java#Caption.select, returns: 'text?'}

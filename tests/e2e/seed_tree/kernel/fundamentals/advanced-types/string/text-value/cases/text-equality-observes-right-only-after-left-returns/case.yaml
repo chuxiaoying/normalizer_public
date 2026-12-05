@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "严格文本相等即使在正常路径可折叠为真，也必须先执行右侧真实观察；它与状态写入只在左侧返回时发生，抛出路径原样保留 [ref:exp-02]。"
+intent: "让文本比较的左操作数可能抛错，右操作数需要读取外部值 [ref:exp-02]。即使正常比较总为真，也只有在左侧成功后才应出现右侧的读取和相应写入。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/View.ts#toggleDetails, returns: void}

@@ -1,4 +1,4 @@
-intent: "把括号中的局部变量改为小写名称，保留后面的加号 [ref:exp-01]。该名字仍绑定到数值，返回式应为 value + 1。"
+intent: "只把括号中的局部变量改成小写，保留后面的加号 [ref:exp-01]。该名字仍指向原来的数值，结果仍是输入加一。"
 expected:
   schema: normalizer.pers/1
   entry:

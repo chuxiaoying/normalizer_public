@@ -1,4 +1,4 @@
-intent: "登记形参遮蔽入口回调槽时，对形参自赋值不会填充外层槽；条件派发因此抛出 TypeError，登记审计仍发生 [ref:exp-01]。"
+intent: "让登记函数的形参与外层回调变量同名，再把形参赋给自己 [ref:exp-01]。外层并没有登记到回调，触发派发时应失败，而登记期间已发生的动作仍须保留。"
 expected:
   schema: normalizer.pers/1
   entry:

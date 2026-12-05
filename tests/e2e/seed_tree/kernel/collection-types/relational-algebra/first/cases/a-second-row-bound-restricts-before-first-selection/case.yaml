@@ -1,4 +1,4 @@
-intent: "第二层行编号下界要与已有账户过滤共同作用，在排序和首项投影前排除不满足条件的账单 [ref:exp-01]。"
+intent: "在现有筛选上再加一项对行编号的下限要求 [ref:exp-01]。两项条件都须在排序取首项前生效。"
 expected:
   schema: normalizer.pers/1
   entry:

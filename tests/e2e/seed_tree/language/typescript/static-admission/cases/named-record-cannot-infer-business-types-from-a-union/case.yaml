@@ -1,4 +1,4 @@
-intent: "让 Box.units 可取 number 或 string，同时让入口忽略 Box 并直接返回 7 [ref:exp-02]。字段没有单一的业务类型，准入仍应拒绝形参 data 的声明。"
+intent: "让输入记录的一个字段既可为数值也可为文本，同时让入口忽略记录、直接返回常量 [ref:exp-02]。即使字段没有被读取，准入仍应指出它缺少唯一的业务类型。"
 entry: src/total.ts#total
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "行内算术可引用从已完成端口取得的外层信用额度；它不属于发票物理行，定形后仍指向原回执，不能写成表列或凭空读取 [ref:exp-01]。"
+intent: "在逐行算式中使用先前从端口取得的值 [ref:exp-01]。这个值对各行都来自同一次回执，不应被解释成当前行的物理列。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/InvoiceCredit.java#InvoiceCredit.INSTANCE.total, returns: number}

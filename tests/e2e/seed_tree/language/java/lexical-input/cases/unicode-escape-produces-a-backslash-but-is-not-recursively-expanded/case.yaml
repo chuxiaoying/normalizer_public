@@ -1,4 +1,4 @@
-intent: "Unicode 转义产生的反斜线与后续翻译字符可组成常规 Java 字面量转义；Unicode 翻译本身不能递归解释自己的结果 [ref:exp-02]。"
+intent: "用 Unicode 转义生成一个反斜线，再接上能构成普通字面量转义的字符 [ref:exp-02]。应按两个阶段解释，Unicode 翻译不能递归重译自己的结果。"
 expected:
   schema: normalizer.pers/1
   entry:

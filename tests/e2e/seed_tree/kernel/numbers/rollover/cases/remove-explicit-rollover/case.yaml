@@ -1,4 +1,4 @@
-intent: "没有显式回卷条件时，业务整数递增保持精确算术；即使跨过 Java int 的上界，也不因宿主载体位宽新增协议分支 [ref:exp-02]。"
+intent: "去掉显式回卷条件，让普通整数加一跨过 Java int 上界 [ref:exp-02]。结果仍应是精确的下一个整数，不应自行增加回到起点的分支。"
 expected:
   schema: normalizer.pers/1
   entry:

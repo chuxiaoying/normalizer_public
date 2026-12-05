@@ -1,4 +1,4 @@
-intent: "导出入口的重复形参名须在 TypeScript 静态检查阶段报告，避免生成含歧义绑定的参数表 [ref:exp-03]。"
+intent: "在导出入口中重复声明同名形参 [ref:exp-03]。静态检查应指出重名，不能据此建立一份有歧义的入口参数表。"
 entry: src/total.ts#total
 reject:
   fragments:

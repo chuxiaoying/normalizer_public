@@ -1,4 +1,4 @@
-intent: "switch 内的 break 只退出 switch；continue 仍转至所属循环后测，两个转移不能折成同一种跳出 [ref:exp-02]。"
+intent: "把多路分支放在先执行后判断的循环里，并分别使用 break 和 continue [ref:exp-02]。前者只退出分支结构，后者应转去判断循环条件。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}

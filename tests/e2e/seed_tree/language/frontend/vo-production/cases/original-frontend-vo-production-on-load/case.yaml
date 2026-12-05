@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "页面加载把本次账户与日期输入、依赖档案的账单请求和净额汇总串成一次调用；保留等待次序、配额裁剪、状态写入及两个端口各自的失败路径 [ref:exp-03]。"
+intent: "让第二次请求依赖第一次取得的回执，再用结果汇总、封顶并写入状态 [ref:exp-03]。请求的等待次序和两处各自的失败路径都应保留。"
 expected:
   schema: normalizer.pers/1
   types:

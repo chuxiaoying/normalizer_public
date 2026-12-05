@@ -1,4 +1,4 @@
-intent: "把无实现的 quote 调用放在批次长度严格介于 2 和 7 的分支中 [ref:exp-01]。例如长度为 3 就会进入该分支，应在执行时报出缺少 review.quote 的实现。"
+intent: "让缺少实现的调用只在长度严格介于两个边界之间时发生 [ref:exp-01]。边界之间确有合法长度，因此分析应在执行中指出缺少实现。"
 entry: src/vector-case.ts#choose
 reject:
   kind: ABORT

@@ -1,4 +1,4 @@
-intent: "负舍入位数是在明确标准调用里选择十位粒度；相同中点因 HALF_EVEN 与 HALF_UP 合同不同而保留两条结果路径 [ref:exp-01]。"
+intent: "让两种舍入模式都在十位上处理同一个中点值 [ref:exp-01]。负的舍入位数决定舍入位置；两种模式在这个中点的结果不同时，应保留各自的分支。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DecimalPrice.java#DecimalPrice.roundPrice, returns: number}

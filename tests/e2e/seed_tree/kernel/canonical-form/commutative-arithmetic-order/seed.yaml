@@ -1,5 +1,5 @@
 intent: >-
-  让入口按声明顺序接收 value、base，源码计算 value + base。两数都已取得，加法换序保持数值 [ref:design-cf-01]；再按统一结构键选代表 [ref:design-cf-02]，R 应为 base + value，而 P 仍保留原参数位置。
+  两个已经取得的整数相加，交换次序不改变结果 [ref:design-cf-01]。本例让源码的加数顺序与规范顺序不同。返回式应按统一规则排列加数 [ref:design-cf-02]，而入口仍按原声明顺序接收两个参数。
 expand:
   - id: exp-01
     rule: 加乘项的排列、括号、常量位置以及重复因子的次数。

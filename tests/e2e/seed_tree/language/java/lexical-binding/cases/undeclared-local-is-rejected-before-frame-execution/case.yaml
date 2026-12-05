@@ -1,4 +1,4 @@
-intent: "在加法中读取一个从未声明的局部名字 missing [ref:exp-03]。静态检查应在 HelloWorld.addOne 指出该名字没有绑定。"
+intent: "在加法中使用一个从未声明的名字 [ref:exp-03]。静态检查应指向使用位置，指出该名字找不到声明。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:
   kind: PREPROCESS_REQUIRED

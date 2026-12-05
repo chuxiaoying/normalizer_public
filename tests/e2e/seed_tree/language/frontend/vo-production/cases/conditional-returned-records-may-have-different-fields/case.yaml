@@ -1,4 +1,4 @@
-intent: "两条路径拿到字段集合不同的本地记录。事件只读取共同的 units 字段并按所选对象发布一次状态写入 [ref:exp-01]。"
+intent: "让两个分支生成字段不完全相同的记录，再读取两者共有的字段 [ref:exp-01]。应从实际选中的记录取值，只向状态写入一次。"
 expected:
   schema: normalizer.pers/1
   entry:

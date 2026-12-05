@@ -1,4 +1,4 @@
-intent: "二进制整数中的合法分隔符不改变位值，按源码基数取得的常量可继续参与精确折叠。"
+intent: "在二进制整数中加入合法的数位分隔符再参加加法。结果应保留原来的位值。"
 expected:
   schema: normalizer.pers/1
   entry:

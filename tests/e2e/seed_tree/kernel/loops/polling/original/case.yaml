@@ -1,4 +1,4 @@
-intent: "每次循环重查外部是否就绪并等待变化，不提供可证明有限的尝试数；不能凭可能就绪就发布完整结果。"
+intent: "每轮都重新向外部查询是否就绪。外部没有承诺何时就绪，循环也没有次数上限，应指出终止依据不足。"
 entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
 reject:
   fragments:

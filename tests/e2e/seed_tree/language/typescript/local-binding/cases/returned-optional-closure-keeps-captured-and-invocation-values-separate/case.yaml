@@ -1,4 +1,4 @@
-intent: "返回的闭包在后续可选调用中保留创建时的捕获值与调用时的实参绑定，因而减法的两个操作数各有确定来源 [ref:exp-02]。"
+intent: "返回一个闭包，再在后续的可选调用中传入实参做减法 [ref:exp-02]。实际调用时，被减数和减数应分别取自源码指定的捕获值和本次实参。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}

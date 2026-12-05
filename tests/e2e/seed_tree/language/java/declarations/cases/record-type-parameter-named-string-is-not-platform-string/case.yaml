@@ -1,4 +1,4 @@
-intent: "类型形参名为 String 时不等于 java.lang.String；即使访问器返回 null，也不能回避与平台文本分量的签名不匹配 [ref:exp-03]。"
+intent: "让泛型参数与标准文本类型同名，再用它作为记录访问方法的返回类型 [ref:exp-03]。两者不是同一个类型，即使方法直接返回空值，签名也应报错。"
 entry: src/Calculator.java#Calculator.summarize
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "空值守卫与裁剪作用于不同参数时，不能按保留空值的恒等式消去守卫，也不能替换被裁剪的输入 [ref:exp-02]。"
+intent: "用一个参数判空，却裁剪另一个参数 [ref:exp-02]。前者的检查不能消除，裁剪也必须落在后者上。"
 expected:
   schema: normalizer.pers/1
   entry:

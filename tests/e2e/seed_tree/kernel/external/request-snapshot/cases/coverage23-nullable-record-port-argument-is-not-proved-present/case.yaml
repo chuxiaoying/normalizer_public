@@ -1,4 +1,4 @@
-intent: "可空记录实参直接传给要求非空记录的外部端口，空值路径违反请求类型合同。诊断定位端口实参，保留正常对象与空值的区别 [ref:exp-03]。"
+intent: "给要求非空记录的端口直接传入可空参数 [ref:exp-03]。非空时可满足要求，但空值也有可能传到调用点，应在实参处报告类型不符。"
 entry: src/Dispatch.java#Beans.ENTRY.send
 reject:
   kind: PREPROCESS_REQUIRED

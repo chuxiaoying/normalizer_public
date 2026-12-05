@@ -1,5 +1,5 @@
 intent: >-
-  先调用 register，再调用 accept，两者都返回 void。实际发生的外部动作必须分别记录 [ref:design-pers-02]，定形也须保留执行次序 [ref:design-effect-order]。因此 S 中应先登记、后通知，即使 R 只用入参计算也一样。
+  外部动作一旦发生就要记录 [ref:design-pers-02]，计算结果时也要保留动作原有的先后次序 [ref:design-effect-order]。本例连续调用两个都不返回值的外部方法。即使入口的返回值只用到输入，动作记录里应保留两次调用，顺序与源码一致。
 expand:
   - id: exp-01
     rule: 前后调用之间的依赖，包括无条件执行、受前次结果控制及失败中断。

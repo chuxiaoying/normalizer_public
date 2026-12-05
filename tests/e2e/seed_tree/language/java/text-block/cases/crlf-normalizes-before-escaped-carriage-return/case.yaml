@@ -1,4 +1,4 @@
-intent: "物理行尾先统一为换行符，再解释转义；显式转义产生的回车须与紧随其后的换行同时保留 [ref:exp-02]。"
+intent: "在文本块的物理行尾前显式转义出回车 [ref:exp-02]。源码的行尾先统一成换行，再解释转义；结果中应同时保留回车和换行。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/TextBlock.java#TextBlock.read, returns: text}

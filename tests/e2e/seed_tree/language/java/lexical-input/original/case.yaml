@@ -1,4 +1,4 @@
-intent: "将字符 a 与换行转义相加。两个字符的码元分别是 97 和 10，按 Java 的字符数值运算应返回 107。"
+intent: "让普通字符与换行转义相加。返回值应等于两个码元之和。"
 expected:
   schema: normalizer.pers/1
   entry:

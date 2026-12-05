@@ -1,4 +1,4 @@
-intent: "数组与其他值使用常见名称 value 时，仍须独立检查状态和表是否争用同一 E 名称，并指出实际冲突名 [ref:exp-01]。"
+intent: "让数组、状态和表使用相同的普通名称 [ref:exp-01]。数组的存在不能掩盖状态与表争用同一个环境名称的冲突，诊断应指明冲突名。"
 entry: src/BillEntry.java#Beans.ENTRY.run
 reject:
   fragments:

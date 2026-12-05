@@ -1,4 +1,4 @@
-intent: "在同一条路径上给局部变量写两次，再由 Lambda 捕获它 [ref:exp-02]。该变量不再满足 effectively final 条件，应在链接时拒绝捕获。"
+intent: "在同一条路径上给局部变量赋值两次，再由匿名函数捕获它 [ref:exp-02]。该变量不满足 Java 对捕获值的要求，链接时应拒绝。"
 entry: src/Quote.java#Quote.run
 reject:
   kind: PREPROCESS_REQUIRED

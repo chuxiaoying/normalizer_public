@@ -1,4 +1,4 @@
-intent: "常量前测循环从零递增到排除三，返回完整已执行前缀的总和；不包含终止索引。"
+intent: "从零起逐次累加小于三的整数。结果应包含零、一、二，恰好达到三时停止。"
 expected:
   schema: normalizer.pers/1
   entry:

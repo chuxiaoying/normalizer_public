@@ -1,4 +1,4 @@
-intent: "模式匹配且 accept 为真时，先取得要返回的原文本，再执行 finally 对局部模式变量的改写；拒绝接受已匹配文本与类型未匹配分别抛出 stop 和 invalid [ref:exp-01]。"
+intent: "在匹配成功时准备返回原文本，再在收尾代码中改写局部变量 [ref:exp-01]。应返回改写前的文本；类型未匹配和匹配后被拒绝这两条路径仍各自抛出对应的异常。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.read, returns: text}

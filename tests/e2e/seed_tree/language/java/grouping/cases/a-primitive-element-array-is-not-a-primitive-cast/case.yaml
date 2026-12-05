@@ -1,4 +1,4 @@
-intent: "原生数值类型的数组仍是引用类型，数组转换不能沿用标量转换接受一元正号操作数的语法 [ref:exp-02]。"
+intent: "让括号里的类型从数值标量变成数值数组，后面仍跟一元正号 [ref:exp-02]。数组属于引用类型，这种写法不能沿用标量数值转换的解析规则。"
 entry: src/SignedGrouping.java#SignedGrouping.read
 reject:
   fragments:

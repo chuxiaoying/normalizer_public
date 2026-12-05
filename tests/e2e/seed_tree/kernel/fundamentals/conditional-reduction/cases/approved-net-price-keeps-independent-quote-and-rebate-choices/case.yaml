@@ -1,4 +1,4 @@
-intent: "单个向量元素的净价受审批条件约束，获批路径中的报价与折扣各依赖独立条件，须分别选择后再相减 [ref:exp-03]。"
+intent: "让两个数各自受不同条件控制，再在另一项条件成立时取它们的差 [ref:exp-03]。应分别选择两个操作数，不能将两次选择合成一次。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}

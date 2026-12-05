@@ -1,5 +1,5 @@
 intent: >-
-  把独立入参 target 和带偏移的 value + 1 放在等号两侧。规范表示应固定等式方向 [ref:design-equation-orientation]，所以源码从哪一侧开始比较，R 都应写成 target == value + 1。
+  等式两边交换书写顺序，解集相同，归一化后也应有统一的方向 [ref:design-equation-orientation]。本例让一边只有一个独立输入，另一边带有偏移。结果应把独立输入放在等号左边，并在右边保留原偏移。
 expand:
   - id: exp-01
     rule: 等式两边的方向、偏移和可逆移项。

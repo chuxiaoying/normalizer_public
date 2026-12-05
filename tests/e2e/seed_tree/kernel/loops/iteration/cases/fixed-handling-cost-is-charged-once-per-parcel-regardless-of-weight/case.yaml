@@ -1,4 +1,4 @@
-intent: "已知每件包裹都执行同一固定处理收费时，只按实际遍历件数累加；不依赖或读取重量数值来改金额 [ref:exp-04]。"
+intent: "将循环体改成每遍历一项就累加同一个固定值 [ref:exp-04]。结果只取决于遍历了几项，不需要读取每项的其他数值字段。"
 expected:
   schema: normalizer.pers/1
   entry:

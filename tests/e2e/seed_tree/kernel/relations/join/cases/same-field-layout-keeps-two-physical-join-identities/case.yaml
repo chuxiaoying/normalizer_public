@@ -1,4 +1,4 @@
-intent: "两张同布局的物理表下同名 id 与 status 必须来自各自的行槽；交换列归属或把两条过滤并到一边都会改变匹配行对 [ref:exp-03]。"
+intent: "两张表有相同的字段布局，各自还有一道筛选条件 [ref:exp-03]。同名字段应从各自的行读取；将两道条件放到同一边会改变匹配的行对。"
 expected:
   schema: normalizer.pers/1
   entry:

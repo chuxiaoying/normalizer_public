@@ -1,4 +1,4 @@
-intent: "新建 Holder 的客户端字段按 Java 初值为空。首次求值接收者就抛出空指针异常，外部就绪检查与轮询均未发生 [ref:exp-02]。"
+intent: "让新建对象的客户端字段保持未初始化，再调用它检查是否就绪 [ref:exp-02]。读取到的是空接收者，应先抛出空指针异常，外部检查和轮询都没有发生。"
 expected:
   schema: normalizer.pers/1
   entry:

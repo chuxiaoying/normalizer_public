@@ -1,4 +1,4 @@
-intent: "逐项扣减必须从当前库存扣除每个实际取得的借项；条件提供的两个数组应保留各自的扣减结果 [ref:exp-04]。"
+intent: "用条件选择两份数组中的一份，再从初值逐项减去所选数组的元素 [ref:exp-04]。返回的差应取决于实际选中的那份数组。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

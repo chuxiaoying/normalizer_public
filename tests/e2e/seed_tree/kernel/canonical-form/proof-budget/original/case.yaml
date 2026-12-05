@@ -1,4 +1,4 @@
-intent: "二十个独立标志中任一为真即得一，全部为假得零。限额运行完成时核对完整结果，候选节点实际耗尽时核对未完成诊断。"
+intent: "让多个独立开关共同决定结果。搜索完成时核对全部开关及其返回值；真正耗尽预算时核对应有的未完成诊断。"
 capacityDetail: normalization candidate_nodes budget exhausted
 candidateBudget: 128
 expected:

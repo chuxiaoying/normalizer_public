@@ -1,4 +1,4 @@
-intent: "非空只读向量类型的元素个数是自然数，正长度选择可统一表示为长度等于零时取空向量分支 [ref:exp-06]。"
+intent: "只按只读向量的长度是否为正选择分支 [ref:exp-06]。长度只能是非负整数，因此把另一臂写成“长度等于零”应得到同一结果。"
 expected:
   schema: normalizer.pers/1
   entry:

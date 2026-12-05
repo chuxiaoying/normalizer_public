@@ -1,4 +1,4 @@
-intent: "后备值的选择只依赖键是否存在，条件写入 null 后应返回已存空值，未执行写入才返回后备文本。"
+intent: "同一个键未写入时应返回备用值，明确写入空值后应读回空值。"
 expected:
   schema: normalizer.pers/1
   entry:

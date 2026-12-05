@@ -1,4 +1,4 @@
-intent: "读取和删除对同一物理列必须共用闭合类型合同；当读取投影和删除谓词要求不一致的类型时，拒绝生成 PERS，而不是为两个动作推断不同的列类型 [ref:exp-03]。"
+intent: "先读取一列，再在删除条件中把同一列当作另一种类型 [ref:exp-03]。两处引用的是同一物理列，类型检查应指出冲突。"
 entry: src/CleanupService.java#CleanupService.removeClosed
 reject:
   fragments:

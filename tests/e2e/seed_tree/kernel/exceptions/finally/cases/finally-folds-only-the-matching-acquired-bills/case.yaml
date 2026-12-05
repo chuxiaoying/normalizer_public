@@ -1,4 +1,4 @@
-intent: "finally 覆盖先前返回时，仍须执行它自己的关系筛选和求和；只纳入同账户未结且金额为正的行 [ref:exp-02]。"
+intent: "让收尾代码执行筛选、求和并改为返回这个和 [ref:exp-02]。只有满足所有筛选条件的行才计入，结果应取代先前准备好的返回值。"
 expected:
   schema: normalizer.pers/1
   entry:

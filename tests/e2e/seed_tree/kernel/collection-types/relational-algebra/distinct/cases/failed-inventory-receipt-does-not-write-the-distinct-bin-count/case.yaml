@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "已取得库存才能按可用量筛选并去重库位文本；端口拒绝时保留声明的异常完成，但不得执行成功路径上的计数写入 [ref:exp-02]。"
+intent: "先从端口取得成员，再筛选并按文本字段去重 [ref:exp-02]。成功路径可写入计数；端口失败时应传出声明的异常，不能写入计数。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Inventory.ts#onLoad, returns: void}

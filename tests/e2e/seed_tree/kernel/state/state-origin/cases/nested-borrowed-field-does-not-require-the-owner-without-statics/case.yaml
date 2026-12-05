@@ -1,4 +1,4 @@
-intent: "通过传入的 outer 读取 inner.value，同时在所属类中保留无关的静态字段 DEFAULT [ref:exp-01]。返回式应沿 outer.inner.value 取值，无需读取静态字段。"
+intent: "通过传入对象的嵌套字段取值，在所属类中另外声明一个无关的静态字段 [ref:exp-01]。返回值应沿参数的字段路径取得，无需读取那项静态配置。"
 expected:
   schema: normalizer.pers/1
   types:

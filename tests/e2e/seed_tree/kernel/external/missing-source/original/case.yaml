@@ -1,4 +1,4 @@
-intent: "入口执行到只有 native 声明的方法时，应报告无法分析的源码目标并以 ABORT 结束。"
+intent: "让入口调用一个只有声明、缺少实现的方法。分析应在调用点中止，并指出实际缺少哪个方法。"
 entry: src/UnsupportedBoundary.java#UnsupportedBoundary.format
 reject:
   fragments:

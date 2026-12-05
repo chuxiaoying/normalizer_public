@@ -1,4 +1,4 @@
-intent: "多个互斥整数标签各自确定正常返回，规范 CASE 应保留标签映射和未匹配时的默认值。"
+intent: "为两个整数标签和默认分支分别给出不同的返回值。每个输入都应得到它实际命中的那个值。"
 expected:
   schema: normalizer.pers/1
   entry:

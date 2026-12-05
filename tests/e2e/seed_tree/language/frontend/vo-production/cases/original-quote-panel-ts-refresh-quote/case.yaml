@@ -1,4 +1,4 @@
-intent: "一次报价刷新以数量和加急标志为输入：加急只影响显示金额，启用状态只取决于数量是否为正；先写金额，再写启用状态 [ref:exp-02]。"
+intent: "让一次事件写入两个字段，只有第一项受额外开关影响，第二项只看输入是否为正 [ref:exp-02]。两项应按源码顺序写入，各自保留真正决定其值的条件。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/QuotePanel.ts#refreshQuote, returns: void }

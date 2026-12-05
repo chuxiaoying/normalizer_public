@@ -1,5 +1,5 @@
 intent: >-
-  把字段 value 标为入口已有状态 [ref:design-state-declarations]，在入口中只读取它并返回 value + 1。预期 E 记录这次计算所依赖的原值 [ref:design-pers-01]，加一体现在 R，动作序列中没有字段写入。
+  函数开始前就存在的状态可以在入口处声明 [ref:design-state-declarations]。本例读取这样的一个字段，把它加一后返回。结果应能追溯到原字段 [ref:design-pers-01]；加一只参与返回值的计算，程序没有写回字段。
 expand:
   - id: exp-01
     rule: 状态声明的位置、接收实例和装配初值，区分入口前已有的值与本次创建的对象。

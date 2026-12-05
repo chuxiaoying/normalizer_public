@@ -1,4 +1,4 @@
-intent: "去重键由实际投影决定；把目标槽接到物理账单号后，必须按账单号去重，不能凭槽名定成账户号 [ref:exp-01]。"
+intent: "改变用于去重的投影列，保留接收结果的字段名 [ref:exp-01]。相等与否应看新选中的列值，不能由结果字段的名字决定。"
 expected:
   schema: normalizer.pers/1
   entry:

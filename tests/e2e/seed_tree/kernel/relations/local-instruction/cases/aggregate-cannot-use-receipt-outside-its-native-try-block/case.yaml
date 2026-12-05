@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "聚合只能引用当前作用域已绑定的来源，在 try 块外引用该块取得的回执应拒绝生成结果 [ref:exp-03]。"
+intent: "在代码块内取得回执，离开块后才让聚合引用它 [ref:exp-03]。该名字在使用位置已不可见，应报告缺少绑定。"
 entry: src/Queue.ts#onLoad
 reject:
   kind: PREPROCESS_REQUIRED

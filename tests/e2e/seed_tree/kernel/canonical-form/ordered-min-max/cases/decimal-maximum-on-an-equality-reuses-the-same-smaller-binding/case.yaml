@@ -1,4 +1,4 @@
-intent: "相等路径已经证明稠密数两项等值；求较大值不再需要第二个守卫，且引用代表按同一个稳定键选择 [ref:exp-01]。"
+intent: "在已经知道两个数相等的路径上再求较大值 [ref:exp-01]。无需重新判断大小；从两个等值候选中应按统一规则选一个来表示结果。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}

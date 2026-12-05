@@ -1,4 +1,4 @@
-intent: "入口可在递增写入后通过减一返回原业务数值；可化简 R 为旧快照，但不能因返回等于旧值而省略实际写入 [ref:exp-01]。"
+intent: "先给字段加一写回，再从新值减一并返回 [ref:exp-01]。返回式可以直接取旧值，实际发生的那次写入仍应记录。"
 expected:
   schema: normalizer.pers/1
   entry:

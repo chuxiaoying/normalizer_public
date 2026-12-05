@@ -1,4 +1,4 @@
-intent: "纯净工程只接收有明确用途的声明标记；普通类的宿主 Deprecated 注解不能作为获准标记保留，即使该类不是实际调用目标 [ref:exp-01]。"
+intent: "给未被入口调用的普通类加上未获准的宿主注解 [ref:exp-01]。该注解仍属于交付源码，检查应指出它没有获准的用途。"
 entry: src/AnnotatedDemo.java#AnnotatedDemo.run
 reject:
   fragments:

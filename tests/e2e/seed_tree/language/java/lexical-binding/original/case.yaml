@@ -1,4 +1,4 @@
-intent: "互不重叠的两个分支可以复用局部名称，各自的返回应取自本分支绑定。"
+intent: "给互不重叠的两个分支各声明一个同名局部变量。两条返回路径应取各自声明的值。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "int 左值与 long 右值做复合加法时，复合赋值允许将计算结果转回左侧类型，归一化保留累加结果。"
+intent: "给 int 变量用 += 累加 long 值。复合赋值允许将和写回左侧类型，应取得写回后的结果。"
 expected:
   schema: normalizer.pers/1
   entry:

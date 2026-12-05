@@ -1,4 +1,4 @@
-intent: "登记期间立即执行的回调按词法绑定读槽。槽尚为空时，选择调用槽的路径失败，另一条路径把缺省文本写入端口实参 [ref:exp-02]。"
+intent: "在登记过程中立即执行回调，此时保存另一回调的位置仍为空 [ref:exp-02]。选择调用它的路径应失败，另一条路径则按源码将备用文本传给端口。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/handler.ts#handle, returns: void}

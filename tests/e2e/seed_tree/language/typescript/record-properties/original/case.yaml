@@ -1,4 +1,4 @@
-intent: "删除可选属性会移除键本身，后续成员存在性判断应为假；仅将值设为 undefined 不能得到同一结果。"
+intent: "删除记录的可选属性后检查该键。结果应为假，体现键本身已被移除。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: bool}

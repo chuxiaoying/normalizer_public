@@ -1,4 +1,4 @@
-intent: "外层 gate 为真时，其内部两个先后检查之外仍有局部回退；不能把该回退同 gate 为假的值合并 [ref:exp-01]。"
+intent: "在外层开关打开后依次做两次检查，各不命中时也有一个返回值 [ref:exp-01]。它属于开关打开的路径，不能和开关关闭时的返回值混在一起。"
 profile: math-coverage-proof
 expected:
   schema: normalizer.pers/1

@@ -1,2 +1,2 @@
-intent: "while 条件的数组来源要先执行闭合构造 helper；读取首槽为零时循环体不执行，不能把创建源码当已经取得的数组局部 [ref:exp-01]。"
+intent: "让循环条件从本地函数刚构造的数组中读取首项 [ref:exp-01]。必须先执行构造；若首项为零，循环体应一次也不执行。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "7"}

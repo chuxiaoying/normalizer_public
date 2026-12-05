@@ -1,4 +1,4 @@
-intent: "断言条件中的写入是否发生取决于断言开关，直接入口须要求显式预处理，避免擅自确定返回值 [ref:exp-02]。"
+intent: "让断言条件本身会修改状态 [ref:exp-02]。这次写入是否发生取决于断言开关；源码未明确这一点时，应要求预处理，不宜直接给出确定的返回值。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

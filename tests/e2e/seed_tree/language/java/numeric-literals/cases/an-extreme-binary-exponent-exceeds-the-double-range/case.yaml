@@ -1,4 +1,4 @@
-intent: "非零十六进制有效数被极大的正二进制指数放大时，超过 Java 原生 double 的有限范围，源码数值准入须拒绝 [ref:exp-02]。"
+intent: "给非零十六进制浮点数写入很大的正二进制指数 [ref:exp-02]。数值若超过 Java double 的有限范围，应在源码检查时拒绝该字面量。"
 entry: src/Balance.java#Balance.addFee
 reject:
   fragments:

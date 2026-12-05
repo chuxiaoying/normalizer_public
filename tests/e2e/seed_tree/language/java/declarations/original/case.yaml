@@ -1,4 +1,4 @@
-intent: "保留字不能用作 native 方法名，即使合法入口从未调用该方法，解析仍应按声明位置拒绝。"
+intent: "用保留字给未调用的方法命名。即使入口合法，解析也应指向这条非法声明。"
 entry: src/TicketCode.java#TicketCode.read
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "二次展开本地副本时保留已覆盖的金额；对新副本费用的更新不应改写首个副本的费用 [ref:exp-02]。"
+intent: "先覆盖一个本地副本的字段，再将它展开成第二个副本 [ref:exp-02]。新副本应带上已覆盖的值；随后只改新副本时，第一个副本的字段不应跟着改变。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.ts#total, returns: bool}

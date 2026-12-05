@@ -1,4 +1,4 @@
-intent: "同一路由同时要求许可成立和不成立，使计费调用不可达；正常结果只取后备输入，计费函数内的负数异常也不可达 [ref:exp-02]。"
+intent: "让调用同时要求同一许可成立和不成立 [ref:exp-02]。调用因此不可达，返回值只取备用输入，函数体内部的异常也不会发生。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}

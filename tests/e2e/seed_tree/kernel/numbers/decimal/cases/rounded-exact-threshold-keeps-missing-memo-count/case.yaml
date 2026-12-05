@@ -1,4 +1,4 @@
-intent: "筛选已取得的符号金额时，舍入结果减最小金额后大于零可改写为两者直接比较；保留半偶舍入和严格阈值，不把两个业务输入折成常量或删掉空备注谓词 [ref:exp-02]。"
+intent: "将舍入后的数值减去阈值再与零比较 [ref:exp-02]。可以直接比较舍入结果与阈值，但仍须保留原舍入模式、严格边界和其他筛选条件。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}

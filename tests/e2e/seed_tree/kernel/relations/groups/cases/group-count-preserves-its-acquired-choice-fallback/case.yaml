@@ -1,4 +1,4 @@
-intent: "按状态分组后的组数可用作空候选后备；不能拿原账单数或独立账户数替代组基数 [ref:exp-02]。"
+intent: "把分组后得到的组数用作任选操作的备用值 [ref:exp-02]。没有候选时应使用真正的组数，不能改用原始行数或其他列的去重计数。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/GroupService.java#GroupService.statusGroupCount, returns: number}

@@ -1,4 +1,4 @@
-intent: "正参数的递归会原值重入同一方法；只声明非正基例并不足以建立正数路径的有限性。"
+intent: "让正数分支用原参数再次递归。即使非正数可以立即返回，正数也不会走到这个出口，应报告递归无法证明终止。"
 entry: src/Recursive.java#Recursive.down
 reject:
   fragments:

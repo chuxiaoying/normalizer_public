@@ -1,4 +1,4 @@
-intent: "条件选中的两个 Box 借入对象都与拓宽后的文本引用不相交；左侧条件合并不应削弱这一类型来源事实 [ref:exp-01]。"
+intent: "在两个传入的记录对象中选择一个，与类型已拓宽的文本引用比较 [ref:exp-01]。不论选哪个，记录对象都不可能与那个文本是同一对象。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}

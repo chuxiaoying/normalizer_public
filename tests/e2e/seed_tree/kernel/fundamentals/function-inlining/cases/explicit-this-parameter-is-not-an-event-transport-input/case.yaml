@@ -1,4 +1,4 @@
-intent: "本地函数声明的 void 接收者不占实体实参位置。调用结果进入一次状态写入 [ref:exp-01]。"
+intent: "给本地函数声明一个 void 类型的接收者 [ref:exp-01]。它不占调用时的实参位置，函数结果仍应写入状态一次。"
 expected:
   schema: normalizer.pers/1
   entry:

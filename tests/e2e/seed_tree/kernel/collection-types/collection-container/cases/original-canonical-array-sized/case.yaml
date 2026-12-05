@@ -1,4 +1,4 @@
-intent: "带容量的 int 数组实际具备请求长度，各未写位置默认为零；长度与首槽依各自原生语义参与算术 [ref:exp-01]。"
+intent: "指定长度创建整数数组，直接读取长度和仍未写过的首项 [ref:exp-01]。长度应取分配时的值，首项应使用整数初值零。"
 expected:
   schema: normalizer.pers/1
   entry:

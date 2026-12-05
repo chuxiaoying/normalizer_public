@@ -1,5 +1,5 @@
 runner: frontend-vo-consumption
-intent: "卡片数量属性应从页面状态取得当前数量；写入该数量的变更事件拥有自己的形参，属性入口本身无参。"
+intent: "让无参属性函数在页面就绪时取实例中的数量，未就绪时返回零。两条路径都无需另传数量参数。"
 expected:
   schema: normalizer.pers/1
   entry:

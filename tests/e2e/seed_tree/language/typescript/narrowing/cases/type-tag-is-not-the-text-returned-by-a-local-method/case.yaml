@@ -1,4 +1,4 @@
-intent: "文本标签由本地函数返回，严格类型检查并未因此将 unknown 缩窄为 string。返回值不满足入口签名时应报告静态类型错误 [ref:exp-02]。"
+intent: "让本地函数返回类型标签，却直接把原来的 unknown 值当作文本返回 [ref:exp-02]。这个标签没有为原值建立有效的收窄，类型检查应拒绝返回。"
 entry: src/value.ts#read
 reject:
   fragments:

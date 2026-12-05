@@ -1,4 +1,4 @@
-intent: "gate 内稠密切点两侧有不同结果，恰好等于切点与 gate 关闭共用回退；不能把中点归到任一开放半区 [ref:exp-02]。"
+intent: "用一个开关决定是否按数值所在的区间选择结果 [ref:exp-02]。开关打开时，严格小于和严格大于分界值各有一个结果；恰好等于分界值时，应与开关关闭时得到同一结果。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}

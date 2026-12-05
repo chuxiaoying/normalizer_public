@@ -1,4 +1,4 @@
-intent: "启动时用于绑定依赖的 setter 若在入口执行中再次调用，就会改写存活接收者；缺少相应状态合同时须拒绝该重绑 [ref:exp-02]。"
+intent: "在入口执行过程中再次调用启动时用来装配依赖的方法 [ref:exp-02]。这次会修改已有对象，若没有允许修改该状态的合同，就应拒绝重新绑定。"
 entry: src/Beans.java#Beans.QUOTE_CONTROLLER.quote
 reject:
   kind: PREPROCESS_REQUIRED

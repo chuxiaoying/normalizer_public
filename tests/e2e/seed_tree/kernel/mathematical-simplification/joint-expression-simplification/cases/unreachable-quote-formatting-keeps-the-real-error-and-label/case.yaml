@@ -1,4 +1,4 @@
-intent: "不可达路径中的报价格式化不应引入标签依赖；有效路径仍需保留路由关闭异常和基准标签拼接 [ref:exp-02]。"
+intent: "把格式化调用放进不可达分支 [ref:exp-02]。结果应去掉只来自该调用的文本依赖，保留正常路径的拼接和另一条可达路径的异常。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.ts#total, returns: text}

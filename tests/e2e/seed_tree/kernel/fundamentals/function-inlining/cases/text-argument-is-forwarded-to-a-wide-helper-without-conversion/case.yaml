@@ -1,4 +1,4 @@
-intent: "将已取得的文本实参转交给形参类型为 Object 的本地方法 [ref:exp-01]。转发时无需转换文本，方法仍返回常量 7。"
+intent: "把已取得的文本传给接收 Object 的本地方法 [ref:exp-01]。实参可以直接转交；若方法体返回固定值，入口应得到这个固定值。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Pricing.java#Pricing.calculate, returns: number}

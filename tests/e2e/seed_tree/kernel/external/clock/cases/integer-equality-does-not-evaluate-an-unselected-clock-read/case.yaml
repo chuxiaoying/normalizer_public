@@ -1,4 +1,4 @@
-intent: "外层整数相等已排除严格较小路径；内层未选到的时钟调用不得执行，也不能作为观察出现在 PERS [ref:exp-01]。"
+intent: "已知两个整数相等后，只在前者严格较小时读取时钟 [ref:exp-01]。这个条件不会成立，结果中也不应出现时钟读取。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}

@@ -1,4 +1,4 @@
-intent: "即使刷新后的最终报价状态相同，交换金额与启用标志的赋值顺序仍会改变可观察的写入序列 [ref:exp-02]。"
+intent: "调换同一事件对两个字段的写入次序，保持最后的字段值相同 [ref:exp-02]。最终状态虽相同，记录的写入顺序仍应随源码改变。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/QuotePanel.ts#refreshQuote, returns: void }

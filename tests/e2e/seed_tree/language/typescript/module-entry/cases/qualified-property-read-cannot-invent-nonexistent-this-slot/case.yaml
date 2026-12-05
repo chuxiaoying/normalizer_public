@@ -1,4 +1,4 @@
-intent: TS 的显式 this 参数不等于合法静态装配接收者；没有已取得启动字段时，不得为普通方法发明 this 的读 [ref:exp-02]。
+intent: "只在 TypeScript 函数签名中声明 this，却不提供已装配的接收者 [ref:exp-02]。声明本身不能提供运行时对象，入口不能据此读取并不存在的状态。"
 entry: src/total.ts#total
 reject:
   fragments:

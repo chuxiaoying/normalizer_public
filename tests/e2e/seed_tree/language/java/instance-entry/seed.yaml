@@ -1,5 +1,5 @@
 intent: >-
-  通过静态字段定位已装配的 Java 接收者 [ref:design-entry-locator]，再调用它的无状态加法方法 [ref:design-java-receiver]。如果接收者只用于确定调用目标，P 中应只有源码声明的两个数值入参，R 为二者之和。
+  实例入口要先定位到已经装配的接收者 [ref:design-entry-locator]，才能确定执行哪个方法 [ref:design-java-receiver]。本例的方法只把两个传入的数相加。返回式应只依赖这两个数，无需为接收者额外引入一个业务参数。
 expand:
   - id: exp-01
     rule: 入口接收者的来源，包括静态装配、构造注入及不同实例。

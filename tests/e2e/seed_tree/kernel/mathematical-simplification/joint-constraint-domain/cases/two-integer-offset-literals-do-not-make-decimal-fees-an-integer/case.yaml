@@ -1,4 +1,4 @@
-intent: "整数偏移不改变费用所在的稠密数值域；维护两个分组以及减法方向，不对费用套用整数格点规则 [ref:exp-01]。"
+intent: "让两个允许取小数的输入分别加上整数，再用前一组减去后一组 [ref:exp-01]。加上整数后，两组仍然可以取小数；返回式应保留各自的偏移和相减的方向。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Order.java#Order.total, returns: number}

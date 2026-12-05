@@ -1,4 +1,4 @@
-intent: "记录序列的评分投影在当前行作用域取得；归约对投影值求和并定义空集为零，不把整行对象当作数字 [ref:exp-02]。"
+intent: "从记录序列逐行选取数值字段求和 [ref:exp-02]。求和应使用每行的字段，输入为空时得到零。"
 expected:
   schema: normalizer.pers/1
   types:

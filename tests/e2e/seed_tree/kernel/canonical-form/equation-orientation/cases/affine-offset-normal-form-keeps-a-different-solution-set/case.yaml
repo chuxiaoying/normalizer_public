@@ -1,4 +1,4 @@
-intent: "比较 target + 3 和 1 + value。抵消常量后，两个入参必须相差 2 才相等；净偏移的变化要体现在规范等式里 [ref:exp-02]。"
+intent: "改变等式两侧的常量，使抵消之后仍相差二 [ref:exp-02]。只有两个输入恰好相差这段偏移才能相等，返回式应保留新的差值。"
 expected:
   schema: normalizer.pers/1
   entry:

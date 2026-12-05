@@ -1,4 +1,4 @@
-intent: "宽入参传给同一 Object helper 时保留取得值；与文本实参对照，正常完成均返回常量，但入口 P 保留各自类型 [ref:exp-01]。"
+intent: "把一个宽类型的值转交给接收 Object 的辅助方法 [ref:exp-01]。方法虽然只返回常量，入口仍应保留实参原本的类型。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Pricing.java#Pricing.calculate, returns: number}

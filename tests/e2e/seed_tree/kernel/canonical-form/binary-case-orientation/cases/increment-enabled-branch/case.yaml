@@ -1,4 +1,4 @@
-intent: "交换条件两臂的返回值，让加一只出现在 enabled 为真的一臂 [ref:exp-01]。R 应在开关打开时取 value + 1，关闭时取 value。"
+intent: "交换两臂的返回值，让加一只出现在开关打开时 [ref:exp-01]。关闭时应返回原输入。"
 expected:
   schema: normalizer.pers/1
   entry:

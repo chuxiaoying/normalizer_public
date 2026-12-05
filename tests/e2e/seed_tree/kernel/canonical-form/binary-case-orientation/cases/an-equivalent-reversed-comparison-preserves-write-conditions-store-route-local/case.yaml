@@ -1,4 +1,4 @@
-intent: "将反向书写的正数条件用于刚创建的局部对象 [ref:exp-01]。replace 为假时返回 2，为真且 amount 为正时返回 amount，未写入时返回初值 0。局部对象的修改不应出现在外部动作序列中。"
+intent: "在刚创建的对象上，用反向书写的正数比较决定是否写字段 [ref:exp-01]。进入写入分支就读回该分支的值，没有写入时应读回初值；本地修改不会产生外部动作。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "声明为 Object 的已选字段可以按原值直接返回，投影须保留其来源且不附加更具体的类型假设 [ref:exp-04]。"
+intent: "让选中记录的字段声明为 Object，并直接返回该字段 [ref:exp-04]。应保留值来自哪个成员，无需为它假定更具体的类型。"
 expected:
   schema: normalizer.pers/1
   types:

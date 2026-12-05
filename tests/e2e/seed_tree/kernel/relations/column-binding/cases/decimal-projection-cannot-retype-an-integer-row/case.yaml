@@ -1,4 +1,4 @@
-intent: "加入精确小数表达式会改变行字段的类型约束；即使小数项可抵消为零，也不能用最终值相等掩盖投影与已声明整数域冲突 [ref:exp-01]。"
+intent: "给整数投影加入能相互抵消的小数项 [ref:exp-01]。即使算出的值相同，仍须检查投影类型，不能把小数表达式直接交给整数列。"
 entry: src/JoinService.java#JoinService.openBillCount
 reject:
   kind: PREPROCESS_REQUIRED

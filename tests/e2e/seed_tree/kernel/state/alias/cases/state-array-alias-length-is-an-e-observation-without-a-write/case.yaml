@@ -1,4 +1,4 @@
-intent: "经局部别名取得状态数组长度时，应记录相同 E 来源；读取本身并没有修改数组，不产生位置写入 [ref:exp-01]。"
+intent: "通过局部别名读取状态数组的长度 [ref:exp-01]。长度仍取自原来的状态数组，动作记录里不应出现数组写入。"
 expected:
   schema: normalizer.pers/1
   entry:

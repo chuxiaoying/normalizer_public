@@ -1,4 +1,4 @@
-intent: "插入前没有发票不能约束成功插入后新快照的首项金额；两份读取及写后正金额和首项条件必须独立保留 [ref:exp-01]。"
+intent: "先确认表中没有匹配行，再插入一行并重新查询首项 [ref:exp-01]。先前的空结果不能决定新快照的首项，插入成功后应按当时的数据重新筛选。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Snapshot.java#Snapshot.delta, returns: bool}

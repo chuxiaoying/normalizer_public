@@ -1,4 +1,4 @@
-intent: "原生类型检查只在成功路径将未知输入收窄为文本并返回原值，非文本路径保留 TypeError 及其消息。"
+intent: "对类型未知的输入先做类型检查。文本应原样返回，其余值应触发程序指定的类型异常和消息。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/value.ts#read, returns: text }

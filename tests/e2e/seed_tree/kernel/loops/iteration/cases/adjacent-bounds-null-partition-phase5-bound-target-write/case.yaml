@@ -1,4 +1,4 @@
-intent: "在普通业务整数域中，上界和索引同速增长，差始终为三。源码没有交付固定字宽的回卷合同，无法凭宿主回卷构造一次退出 [ref:exp-03]。"
+intent: "让循环上界和计数器每轮都增加相同的量 [ref:exp-03]。两者的差始终不变，不能假设固定字宽的溢出会使循环退出。"
 entry: src/Partition.java#Partition.choose
 reject:
   fragments:

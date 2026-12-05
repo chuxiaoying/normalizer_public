@@ -1,4 +1,4 @@
-intent: "内连接的整数键判定配对，WHERE 对可空状态的比较只选中真值。未知状态保留在表合同中，不能算入 OPEN 的计数 [ref:exp-02]。"
+intent: "按整数键连接两份数据，再按可空字段筛选 [ref:exp-02]。比较为真时才计入匹配，字段为空而无法确定真假时不应计数。"
 expected:
   schema: normalizer.pers/1
   entry:

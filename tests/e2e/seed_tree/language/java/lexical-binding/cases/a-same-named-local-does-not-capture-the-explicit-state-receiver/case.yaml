@@ -1,4 +1,4 @@
-intent: "显式 this.value 不受同名局部变量遮蔽；加一基于已标记入口状态，而不是方法内局部常量 [ref:exp-02]。"
+intent: "给局部变量和已有状态字段取同名，再用 this 显式读取字段 [ref:exp-02]。加一应以字段原值为基础，局部常量不参与。"
 expected:
   schema: normalizer.pers/1
   entry:

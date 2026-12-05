@@ -1,4 +1,4 @@
-intent: "同一域内重复使用的两个含 CASE 聚合分别共享；不同投影不能混作一个绑定。限制完整定形搜索时，若搜索未完成须明确拒绝部分 PERS [ref:exp-02]。"
+intent: "让两个不同的聚合各自重复使用，并限制搜索预算 [ref:exp-02]。同一聚合可复用，不同投影仍应分别计算；搜索没有完成时应报告未完成。"
 profile: math-let-budget
 expected:
   schema: normalizer.pers/1

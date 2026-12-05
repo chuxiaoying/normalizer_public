@@ -1,4 +1,4 @@
-intent: "超过 int 正上界但仍在 long 范围内的十进制数带 long 后缀时可作为精确正值交付 [ref:exp-01]。"
+intent: "给超过 int 正上界、但仍在 long 范围内的正整数加上 long 后缀 [ref:exp-01]。源码应被接受，数值应保持精确。"
 expected:
   schema: normalizer.pers/1
   entry:

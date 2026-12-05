@@ -1,4 +1,4 @@
-intent: "单个有序条目的键来自文本形参，值取固定文本。键的来源保留到公开映射。"
+intent: "把入口文本作为键，给它写入一个固定值。返回的映射应保留这个键来自输入。"
 expected:
   schema: normalizer.pers/1
   entry:

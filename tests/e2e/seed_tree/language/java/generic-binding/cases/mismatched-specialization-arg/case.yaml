@@ -1,4 +1,4 @@
-intent: "泛型接口的形参绑定须一致；实现 Box<Integer> 的对象不能作为 Box<String> 传给辅助调用，即使两个方法都返回整数 [ref:exp-02]。"
+intent: "把同一个泛型接口分别实例化为整数和文本，再尝试当作同一类型传参 [ref:exp-02]。即使两种方法都返回整数，类型实参不同，调用仍应被拒绝。"
 entry: src/ArityDemo.java#ArityDemo.INSTANCE.run
 reject:
   fragments:

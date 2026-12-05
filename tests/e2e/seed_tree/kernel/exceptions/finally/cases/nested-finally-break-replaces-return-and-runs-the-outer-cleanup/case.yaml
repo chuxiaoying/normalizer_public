@@ -1,4 +1,4 @@
-intent: "内层 finally 的 break 替代待定 return，但在离开 switch 前仍须执行外层 finally 的清理写入 [ref:exp-02]。"
+intent: "让内层收尾用 break 替代原定的返回 [ref:exp-02]。跳出多路分支前，外层收尾中的写入仍须执行。"
 expected:
   schema: normalizer.pers/1
   entry:

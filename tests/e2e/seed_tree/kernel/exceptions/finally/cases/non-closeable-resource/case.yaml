@@ -1,4 +1,4 @@
-intent: "资源体的隐式关闭必须绑定到真正的 AutoCloseable 合同；只有普通类实例并不提供 close 语义 [ref:exp-03]。"
+intent: "把普通对象放进需要自动关闭的资源位置 [ref:exp-03]。只有满足 AutoCloseable 合同才有相应的关闭操作，普通对象应在检查时被拒绝。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

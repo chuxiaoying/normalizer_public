@@ -1,4 +1,4 @@
-intent: "关系扩展语句只能把结果绑定到允许的宿主局部；Java 的 this 是真实接收者身份，不能用扩展求值重新声明 [ref:exp-02]。"
+intent: "在扩展语句中尝试把计算结果赋给 Java 的 this [ref:exp-02]。它表示当前接收者，不能当成可重新绑定的局部变量。"
 entry: src/Counter.java#Beans.ENTRY.read
 reject:
   fragments:

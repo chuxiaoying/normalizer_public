@@ -1,4 +1,4 @@
-intent: "导出列表将本地声明重命名为 default 时，默认导入应绑定该声明，即使其本地导入名恰与另一个具名导出相同 [ref:exp-01]。"
+intent: "把本地声明以默认名导出，再给默认导入取一个恰与其他具名导出相同的名字 [ref:exp-01]。调用仍应绑定到默认导出，不能被导入端的局部名改变。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: number}

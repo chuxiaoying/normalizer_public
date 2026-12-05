@@ -1,4 +1,4 @@
-intent: "多层嵌套调用同一倍增函数时，每层对实参的两次引用都计入系数，十六层组合可精确归一为输入的 65536 倍 [ref:exp-01]。"
+intent: "多层嵌套调用同一个倍增函数 [ref:exp-01]。每一层都应把上一次所得的值加倍，十六层后应是原输入的 65536 倍。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: number}

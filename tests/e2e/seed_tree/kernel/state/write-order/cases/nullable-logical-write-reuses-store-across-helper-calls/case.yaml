@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "先把可空页面字段写成 null 后，辅助调用对同一状态根的逻辑赋值应读取新值并写入补位文本；后续读取看到该次写入，不返回入口快照 [ref:exp-02]。"
+intent: "先把字段清空，再调用辅助函数给同一字段补值 [ref:exp-02]。辅助函数应看到刚写入的空值；补值后的读取应得到新文本。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Panel.ts#replaceNotice, returns: void}

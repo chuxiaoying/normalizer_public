@@ -1,5 +1,5 @@
 intent: >-
-  源码在 total 小于等于 quota 时返回 total，否则返回 quota。两数相等时返回哪一个都得到同一数值 [ref:design-ordered-min-max]，因此定形可以改用严格比较：quota 大于 total 时取 total，其余情况取 quota。
+  取两个数中较小的一个时，两数相等就可以从任意一边取值 [ref:design-ordered-min-max]。本例在源码中把相等归到一边，在规范结果中把它归到另一边。两数不等时仍须取较小值，相等时两种写法应给出同一结果。
 expand:
   - id: exp-01
     rule: 取小与取大时的换边、严格比较、含等比较及平局处理。

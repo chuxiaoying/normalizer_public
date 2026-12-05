@@ -1,4 +1,4 @@
-intent: "让一个构造器委托同类的另一个构造器初始化字段 [ref:exp-03]。应在同一对象上读回 left 为 value、right 为 value + 1。"
+intent: "让一个构造器委托同类的另一个构造器初始化字段 [ref:exp-03]。从构造好的同一个对象读回时，一个字段应为原输入，另一个应比它多一。"
 expected:
   schema: normalizer.pers/1
   types:

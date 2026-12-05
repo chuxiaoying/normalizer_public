@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "外部方法的 TypeScript this 形参约束接收者，但不是业务实参；调用只传源码真正给出的数量，并使用同一次正常回执 [ref:exp-02]。"
+intent: "给外部方法声明一个显式的 TypeScript this 形参 [ref:exp-02]。它限定接收者，不占实际参数的位置；请求应只携带调用处真正传入的值。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

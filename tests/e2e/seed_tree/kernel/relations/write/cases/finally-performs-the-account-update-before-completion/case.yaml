@@ -1,4 +1,4 @@
-intent: "进入 finally 后，先按正数守卫执行账户更新，再完成 try 预定的返回；若更新抛出声明异常，则异常替换等待中的正常完成 [ref:exp-02]。"
+intent: "在收尾时根据条件写入数据库，然后才交付先前准备好的返回值 [ref:exp-02]。若这次写入失败，最终应传出写入异常。"
 expected:
   schema: normalizer.pers/1
   entry:

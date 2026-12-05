@@ -1,4 +1,4 @@
-intent: "导入的未知类型别名保留运行时收窄语义，文本路径返回原值，非文本路径保留原 TypeError 与消息 [ref:exp-01]。"
+intent: "通过另一个模块导入表示未知类型的别名，再做运行时文本检查 [ref:exp-01]。别名不改变收窄条件，文本原样返回，其余输入抛出原来的类型异常。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: text}

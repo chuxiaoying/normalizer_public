@@ -1,4 +1,4 @@
-intent: "Java 文本引用比较需要对象身份依据。入口只提供符号文本内容，在可达分支无法判断它与源码字面量是否为同一引用时，分析须明确拒绝 [ref:exp-02]。"
+intent: "比较输入文本和字面文本是否为同一对象，入口却只提供文本内容 [ref:exp-02]。能执行到比较时，只知内容还不足以判断引用身份，分析应说明缺少这个依据。"
 entry: src/GuardedResult.java#GuardedResult.pure
 reject:
   kind: PREPROCESS_REQUIRED

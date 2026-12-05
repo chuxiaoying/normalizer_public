@@ -1,4 +1,4 @@
-intent: "四条线路各自只有主备同时失效才构成故障；任一路故障取一，其余取二。限额运行完成时核对完整结果，候选节点实际耗尽时核对未完成诊断 [ref:exp-01]。"
+intent: "让每组条件都要求主备双方同时失败，再判断是否至少有一组失败 [ref:exp-01]。预算够时所有组都要算在内；搜索确实耗尽预算时应给出未完成诊断。"
 capacityDetail: normalization candidate_nodes budget exhausted
 candidateBudget: 128
 expected:

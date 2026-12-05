@@ -1,4 +1,4 @@
-intent: "条件奖金只改变聚合后的加项，两条返回路径共享同一账单表总和，奖金不会按账单行数重复计算 [ref:exp-02]。"
+intent: "把一笔有条件的加项放到整批求和之后 [ref:exp-02]。无论有多少行，它都只在条件成立时加一次。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/NestedValues.java#NestedValues.total, returns: number}

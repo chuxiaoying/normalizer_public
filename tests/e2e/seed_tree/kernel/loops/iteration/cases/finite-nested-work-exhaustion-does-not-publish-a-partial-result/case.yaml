@@ -1,4 +1,4 @@
-intent: "有限的货架盘点把全部货位贡献和首架的巷道号计入基数 [ref:exp-04]。完成时保留总增量 88980；执行步数耗尽时不能以已扫描的前缀结算。"
+intent: "在嵌套遍历中，把每个位置的贡献加到初值上，并额外计入只在第一组出现的值 [ref:exp-04]。结果应包含所有走过的位置；步数用尽时应报告未完成。"
 capacityDetail: execution step budget exhausted at NestedLoop.count
 expected:
   schema: normalizer.pers/1

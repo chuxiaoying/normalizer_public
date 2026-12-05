@@ -1,5 +1,5 @@
 intent: >-
-  用同一个调整值构造返回记录。每个字段应保留自己的业务含义 [ref:design-bf-03]；沿实际选中的分支求值 [ref:design-se-01]，raised 应为原值加一，selected 在 raised 超过限额时取 raised，否则取备用值，delta 则是 selected 减去 raised。
+  返回一条记录时，各字段应保留各自的含义 [ref:design-bf-03]。本例让几个字段共用一个计算结果，其中一个字段还要在这个结果和备用值之间选择。最后一个字段计算两者之差时，须用实际选中的值 [ref:design-se-01]。
 expand:
   - id: exp-01
     rule: 结构体在参数、返回值和堆对象中的字段对应关系，包括嵌套投影和构造实参。

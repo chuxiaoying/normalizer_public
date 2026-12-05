@@ -1,4 +1,4 @@
-intent: "一次点击只观察该回调对既有计数状态的写入；重置标志决定写零还是事件提供的值，回调正常返回 void [ref:exp-02]。"
+intent: "让点击事件根据重置标志选择写零或写入本次事件传来的值 [ref:exp-02]。两条路径都只向同一个字段写一次，事件本身不返回数值。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/Click.ts#onClick, returns: void }

@@ -1,4 +1,4 @@
-intent: "闭合接口的可空结果是其绑定合同的一部分；实现声明未匹配该合同而又实际返回 null 时，不得把调用结果按接纳的非空成员放行 [ref:exp-02]。"
+intent: "让接口实现的返回值声明与接口的可空约定不一致，并实际返回空值 [ref:exp-02]。分析不能把该次调用当作保证非空的结果交付。"
 entry: src/AnnPort.java#MainA.INSTANCE.run
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "不可达分支中两个审批字段的比较不能改变生效的审批规则，结果仍由资格与冻结状态共同决定 [ref:exp-02]。"
+intent: "把一次额外字段比较放到永远走不到的路径里 [ref:exp-02]。它不能为实际生效的判断增加输入条件。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.ts#total, returns: bool}

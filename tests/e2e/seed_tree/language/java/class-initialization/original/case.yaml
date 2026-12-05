@@ -1,4 +1,4 @@
-intent: "合规静态初始化块能给类辅助方法提供确定配置；方法调用计算要读取这一值，不丢掉条件化实参，也不额外创建实例。"
+intent: "初始化块先给静态字段赋值，辅助方法随后读取它。按入口条件选择结果时，应使用已建立的配置。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

@@ -1,4 +1,4 @@
-intent: "继承 default 的具体接收者仍能通过源码体抛已声明异常；调用处 catch 只接住对应失败路径，正常结果保留业务守卫 [ref:exp-03]。"
+intent: "让具体接收者继承接口的默认方法，而该方法可能抛出声明的异常 [ref:exp-03]。应执行默认方法的源码，只有发生匹配异常的路径进入调用处的处理器。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}

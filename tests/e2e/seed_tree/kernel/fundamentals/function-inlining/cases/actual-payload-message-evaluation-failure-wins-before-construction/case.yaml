@@ -1,4 +1,4 @@
-intent: "先完成外层异常构造的参数求值；消息构造自身失败时，该异常直接完成当前路径，不能继续构造并抛出外层异常 [ref:exp-03]。"
+intent: "把可能失败的计算放进异常构造器的消息参数 [ref:exp-03]。消息都还没算出就失败时，应传出这次失败，外层异常没有被构造。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}

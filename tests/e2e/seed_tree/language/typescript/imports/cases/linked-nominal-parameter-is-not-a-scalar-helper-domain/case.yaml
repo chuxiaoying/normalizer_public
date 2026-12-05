@@ -1,4 +1,4 @@
-intent: "模块内只用于形参校验的记录声明有确定来源。helper 读取调用方构造的字段，结果仍来自原入参 [ref:exp-03]。"
+intent: "让模块之间共享记录类型，再把调用方构造的记录传给辅助函数 [ref:exp-03]。字段类型取自共同声明，字段值仍须追溯到构造它的入口参数。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "把减法改为先取状态里的额度，再减去形参里的额度 [ref:exp-02]。两个字段虽然都叫 units，返回式仍应分别保留状态值和传入值，再加上 adjustment。"
+intent: "让状态和参数各有一个同名字段，把减法改成状态字段减参数字段 [ref:exp-02]。还要保留原有的调整量，但两个字段不能因为同名就抵消。"
 expected:
   schema: normalizer.pers/1
   types:

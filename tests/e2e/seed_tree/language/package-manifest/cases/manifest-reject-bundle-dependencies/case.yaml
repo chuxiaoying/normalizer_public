@@ -1,4 +1,4 @@
-intent: "打包依赖的别名字段 bundleDependencies 同样受封闭输入约束；其中列出外部包时应指出该清单字段 [ref:exp-01]。"
+intent: "把打包依赖写在别名字段 bundleDependencies 中 [ref:exp-01]。只要其中列出了外部包，仍应指出是该字段引入依赖。"
 entry: src/total.ts#total
 reject:
   fragments:

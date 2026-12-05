@@ -1,4 +1,4 @@
-intent: "先保存 observer.units 再写 quota.units。observer 为空时读取就抛出，不能留下后面的状态写；非空时写入发生，非别名仍返回先前读取的值 [ref:exp-02]。"
+intent: "先从可空引用读出字段并保存，再通过另一引用写入 [ref:exp-02]。若第一步遇到空值，写入不会发生；若两个对象不同，写入后返回的仍是先前保存的值。"
 expected:
   schema: normalizer.pers/1
   types:

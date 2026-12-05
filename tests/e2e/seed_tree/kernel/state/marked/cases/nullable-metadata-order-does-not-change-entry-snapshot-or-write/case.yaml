@@ -1,4 +1,4 @@
-intent: "同一字段上 Nullable 与 EntryState 标注的先后不改变类型及来源；清空是独立写操作，返回根据写前快照选后备值 [ref:exp-01]。"
+intent: "交换同一字段上可空标注和入口状态标注的顺序 [ref:exp-01]。字段仍是原来的可空状态；清空它应记录为一次写入，选择备用值时仍要用写入前保存的值。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Account.java#Beans.ENTRY.read, returns: text}

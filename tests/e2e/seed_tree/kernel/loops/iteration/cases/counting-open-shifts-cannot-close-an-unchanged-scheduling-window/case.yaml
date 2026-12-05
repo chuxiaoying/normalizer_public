@@ -1,4 +1,4 @@
-intent: "让循环体只增加已开放班次的计数，保持控制循环的开关不变 [ref:exp-01]。即使计数每轮增长，也无法证明开关会关闭，应报告循环缺少终止依据。"
+intent: "让循环体不断增加计数，却始终不改变控制循环的开关 [ref:exp-01]。计数在变化也不能证明开关会关闭，应报告缺少终止依据。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   kind: PREPROCESS_REQUIRED

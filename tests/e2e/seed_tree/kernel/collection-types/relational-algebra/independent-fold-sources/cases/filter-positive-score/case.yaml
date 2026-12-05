@@ -1,4 +1,4 @@
-intent: "同一个行绑定既约束正评分筛选，也提供入选后的求和投影；不能先求和再筛选，也不能把评分改成计数单位 [ref:exp-01]。"
+intent: "筛选和求和都引用同一行的分数 [ref:exp-01]。应先选出正分，再把所选分数相加；直接数入选行会改变结果。"
 expected:
   schema: normalizer.pers/1
   types:

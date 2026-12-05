@@ -1,4 +1,4 @@
-intent: "源码内可求值的编译期常量可以依赖另一个已声明常量；业务条件仍应选择计算后的优先限额或原标准限额 [ref:exp-01]。"
+intent: "让一个可在编译期求值的常量引用另一个常量，再在分支中使用它 [ref:exp-01]。应先算出真实配置值，是否采用该值仍由分支条件决定。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/scheduling/Calculator.java#scheduling.Calculator.summarize, returns: number}

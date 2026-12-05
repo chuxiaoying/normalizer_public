@@ -1,4 +1,4 @@
-intent: "字段计数器的终止界只限制迭代次数。进入计费时第二次取余遇到零除数而抛错，未选择计费时保留正常的后备价格 [ref:exp-05]。"
+intent: "限制循环次数，却让某条分支在第二次取余时遇到零除数 [ref:exp-05]。有界循环仍会在该处抛错，未进入该分支的输入则正常取备用值。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}

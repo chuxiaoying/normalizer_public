@@ -1,4 +1,4 @@
-intent: "整数金额的含端点下界可改写成相邻整数上的严格下界，计数须保留阈值本身并限定在目标账户 [ref:exp-01]。"
+intent: "把整数列的含端点下界改写成相邻整数上的严格下界 [ref:exp-01]。端点那一行仍应计数，其他筛选条件不变。"
 expected:
   schema: normalizer.pers/1
   entry:

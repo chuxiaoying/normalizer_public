@@ -1,4 +1,4 @@
-intent: "核验本地父清单须能确定其 artifactId，缺失标识时不能认定它就是声明的父工程 [ref:exp-02]。"
+intent: "沿本地父清单查找依赖，却让父清单缺少 artifactId [ref:exp-02]。缺少这个标识就不能确认找到了所声明的父工程，应报告清单问题。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:
   fragments:

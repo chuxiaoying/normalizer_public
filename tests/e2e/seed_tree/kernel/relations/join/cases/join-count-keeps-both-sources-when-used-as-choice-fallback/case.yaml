@@ -1,4 +1,4 @@
-intent: "连接计数保留账户筛选和账单关联，不能因最终只作为空候选后备就丢掉查询任一侧 [ref:exp-02]。"
+intent: "把连接计数用作候选为空时的备用值 [ref:exp-02]。用法变了，计数仍须按原筛选和连接键读取两份数据。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/JoinService.java#JoinService.openBillCount, returns: number}

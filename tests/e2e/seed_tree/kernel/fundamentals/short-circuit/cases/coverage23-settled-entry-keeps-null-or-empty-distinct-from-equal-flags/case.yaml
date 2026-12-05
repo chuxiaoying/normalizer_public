@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "异步场景的可空文本逻辑赋值与布尔比较必须各自执行：仅空串或 null 触发补值，应用选择标志以布尔相等性而非数值大小决定 [ref:exp-03]。"
+intent: "让异步处理先给缺值的文本补值，再比较两个布尔标志 [ref:exp-03]。仅空串或空值触发补值；标志应比较真假是否相同。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.ts#onLoad, returns: void}

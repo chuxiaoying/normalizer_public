@@ -1,4 +1,4 @@
-intent: "连接后筛选引用派生净额时，应还原为原账单行的净额计算，不能丢掉该筛选或把它误认为物理列；账户连接键和行重数仍保留 [ref:exp-02]。"
+intent: "在连接后用行内算出的差值作筛选 [ref:exp-02]。应保留原连接键、每个匹配行对和这项差值计算，不能把差值误作物理列。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/JoinService.java#JoinService.openBillCount, returns: number}

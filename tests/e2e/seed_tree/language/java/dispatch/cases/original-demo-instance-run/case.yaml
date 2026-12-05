@@ -1,4 +1,4 @@
-intent: "合法的限定 super 直接进入源码接口的默认体；调用保留真实参数和方法返回，不退回到当前重写造成递归 [ref:exp-04]。"
+intent: "用限定的 super 调用父接口的默认实现 [ref:exp-04]。应把当前实参交给指定的方法体并接回返回值，不能重新进入当前重写的方法。"
 expected:
   schema: normalizer.pers/1
   entry:

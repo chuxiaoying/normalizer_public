@@ -1,4 +1,4 @@
-intent: "未调用的普通方法仍须声明合法的 throws 类型。源类未继承 Throwable 时，拒绝该声明并定位到该方法 [ref:exp-01]。"
+intent: "让一个从未被调用的方法声明会抛出普通类的实例 [ref:exp-01]。即使入口不会执行该方法，检查仍应指出其声明的类型不能作为异常。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   kind: PREPROCESS_REQUIRED

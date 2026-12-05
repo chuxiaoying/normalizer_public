@@ -1,4 +1,4 @@
-intent: "两个 CASE 分别按不同入参的整数区间取值；外层减法保留独立的被减数和减数，不能当成同一守卫逐臂化简 [ref:exp-03]。"
+intent: "让减法两边各自按不同输入选择数值 [ref:exp-03]。两项没有共同的选择条件，不能把同一位置的分支强行配对相减。"
 expected:
   schema: normalizer.pers/1
   entry:

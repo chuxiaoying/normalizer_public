@@ -1,4 +1,4 @@
-intent: "让等式两边各带一个偏移，写成 value + 1 == target + 2 [ref:exp-01]。两侧相差 1，定形后应是 target == value - 1。"
+intent: "在等式两边分别加上不同的常量 [ref:exp-01]。移项后只应保留两常量之差；本例中独立目标值应比另一输入小一。"
 expected:
   schema: normalizer.pers/1
   entry:

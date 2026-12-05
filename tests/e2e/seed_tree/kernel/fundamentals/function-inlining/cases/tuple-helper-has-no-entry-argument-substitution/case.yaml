@@ -1,2 +1,2 @@
-intent: "零参助手依然取得真实回执；未被助手使用的入口形参不因局部运行过程归约而从 P 消失 [ref:exp-01]。"
+intent: "通过无参辅助函数取得外部回执，并让入口还声明一个它没用到的形参 [ref:exp-01]。回执仍来自真实调用，未使用的形参仍属于入口。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/receipt.ts#traceCount", "returns": "number"}, "P": {"parameters": {"failed": {"position": 0, "type": "bool"}, "detailed": {"position": 1, "type": "bool"}}}, "R": "2"}

@@ -1,4 +1,4 @@
-intent: "查询结果至少有两行是读取第二行的充分条件。长度守卫将行数不足转为正常缺省结果，选中行的字段仍可为空 [ref:exp-02]。"
+intent: "读取第二行前先确认至少有两行 [ref:exp-02]。行数不足时应正常取备用值；行数足够时，所读字段本身仍可能为空。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }

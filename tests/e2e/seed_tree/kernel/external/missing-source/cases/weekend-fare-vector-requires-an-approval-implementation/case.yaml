@@ -1,4 +1,4 @@
-intent: "按入口条件构造只读费用向量仍不足以推导审批结果，接收该向量的业务方法须有可分析实现 [ref:exp-01]。"
+intent: "让传给业务方法的数组可以根据输入条件完整构造出来，却不给出被调方法的实现 [ref:exp-01]。能够确定实参并不能推出调用结果，应报告缺少实现。"
 entry: src/vector-case.ts#choose
 reject:
   kind: ABORT

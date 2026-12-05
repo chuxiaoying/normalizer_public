@@ -1,4 +1,4 @@
-intent: "将偏移等式、数量下限和审批条件放在同一个守卫中 [ref:exp-01]。例如数量为 3、预留量为 6，且审批和标记均为真时，约束有解，会进入 manualReview；分析应报告缺少该方法的实现。"
+intent: "让带偏移的等式、数值下限和两个开关共同控制一次调用 [ref:exp-01]。这些条件可以同时满足，因此调用确实可达，应报告缺少目标方法的实现。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   kind: ABORT

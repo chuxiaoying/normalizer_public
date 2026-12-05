@@ -1,4 +1,4 @@
-intent: "有序查询物化为数组后，位置读取按查询次序选择第二行；有效行允许返回空备注，行数不足则保留宿主越界异常。"
+intent: "将排序后的查询结果逐行投影为数组，再读取第二项。第二行的字段为空时应返回空值，不足两行应触发越界。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }

@@ -1,4 +1,4 @@
-intent: "只有入参声明是接口而无已知接收者来源时，不能按工程内某个实现推断虚调用；到达该调用应拒绝无源码边界。"
+intent: "通过接口形参调用方法，入口没有确定实际接收者。即使工程内存在实现类，也应报告本次调用的目标无法确定。"
 entry: src/Billing.java#Billing.charge
 reject:
   fragments:

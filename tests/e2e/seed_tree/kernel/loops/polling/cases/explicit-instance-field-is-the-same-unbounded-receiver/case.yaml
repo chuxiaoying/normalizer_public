@@ -1,4 +1,4 @@
-intent: "显式写出 this 只改变接收者拼写，不改变端口身份或不确定的响应次数；不能以此绕过无界轮询检查 [ref:exp-02]。"
+intent: "显式写出 this 来访问轮询端口 [ref:exp-02]。接收者仍是同一个端口，这种拼写没有给响应次数增加上限，仍须指出可能无限等待。"
 entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
 reject:
   fragments:

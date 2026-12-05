@@ -1,4 +1,4 @@
-intent: "字符参与算术时按 UTF-16 码元取值，非 ASCII 字符同样可参与整数常量折叠 [ref:exp-01]。"
+intent: "将参与加法的字符换成非 ASCII 字符 [ref:exp-01]。算术仍按字符的 UTF-16 码元取值，已知字符可以直接算出整数结果。"
 expected:
   schema: normalizer.pers/1
   entry:

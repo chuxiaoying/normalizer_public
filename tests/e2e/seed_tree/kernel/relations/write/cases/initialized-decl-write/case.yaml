@@ -1,4 +1,4 @@
-intent: "当前原子写入扩展只能绑定符合约定的未初始化整数接收量，不能把已有初值的普通局部变量静默改作写入回执槽 [ref:exp-04]。"
+intent: "让一个已经有初值的整数变量接收数据库写入的行数 [ref:exp-04]。该操作要求尚未初始化的整数变量，已有初值时应拒绝绑定。"
 entry: src/WriteDemo.java#WriteDemo.run
 reject:
   fragments:

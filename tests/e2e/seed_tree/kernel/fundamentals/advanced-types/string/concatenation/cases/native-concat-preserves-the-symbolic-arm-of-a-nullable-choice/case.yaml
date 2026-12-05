@@ -1,4 +1,4 @@
-intent: "选择得到的非空符号文本保持原值，仍为 null 的路径按 Java 拼接规则显示文字 null；两路后均追加真实后缀 [ref:exp-02]。"
+intent: "让拼接前的选择有时产生文本、有时产生空引用 [ref:exp-02]。前者保留选中的文本，后者按 Java 的拼接规则写出“null”；两种结果都应接上同一个后缀。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}

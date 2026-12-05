@@ -1,4 +1,4 @@
-intent: "以文本类型显式传入 null 的异常具有 null 载荷；无参构造没有载荷项，终态不能合并这两种形态 [ref:exp-01]。"
+intent: "一条路径用无参构造器抛错，另一条显式传入空文本引用 [ref:exp-01]。前者没有消息项，后者有消息项且值为空，两种异常不能合并。"
 expected:
   schema: normalizer.pers/1
   entry:

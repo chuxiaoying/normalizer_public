@@ -1,4 +1,4 @@
-intent: "跨包装配必须能调用实际构造器；即使服务类为 public，其 private 构造器也不能被另一包的装配类使用 [ref:exp-01]。"
+intent: "让另一个包里的代码装配公开类，却将该类的构造器设为私有 [ref:exp-01]。类可以访问，构造器仍不能调用，应在装配处拒绝。"
 entry: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote
 reject:
   kind: PREPROCESS_REQUIRED

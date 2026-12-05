@@ -1,4 +1,4 @@
-intent: "让入口有一个已声明的形参 value，却在加法中使用从未声明的 missing [ref:exp-01]。应在 total.ts 的读取位置报告找不到 missing，不能把它当作额外的环境输入。"
+intent: "保留一个合法形参，却在加法中使用另一个从未声明的名字 [ref:exp-01]。应在使用处报告找不到声明，不能把它当作环境输入。"
 entry: src/total.ts#total
 reject:
   kind: PREPROCESS_REQUIRED

@@ -1,4 +1,4 @@
-intent: "有终止标记的费率表按条款顺序取首个严格超过阈值的费率 [ref:exp-01]。若先遇到标记，则返回后备值，即使标记之后还有合格费率。"
+intent: "让候选序列中先出现终止标记，后面才出现满足阈值的项 [ref:exp-01]。搜索应在标记处停止并返回备用值，不能继续使用后面的项。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PrefixSelection.java#PrefixSelection.firstAbove, returns: number}

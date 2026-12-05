@@ -1,4 +1,4 @@
-intent: "逐张账单累加的费率总和只来自独立输入数组，同名但未使用的矩阵参数不能替代作为外层行来源的账单表 [ref:exp-01]。"
+intent: "让外层逐行累加，而每行的贡献来自另一个输入数组的总和 [ref:exp-01]。即使还有同名的矩阵参数，外层仍须遍历实际的表。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/NestedValues.java#NestedValues.total, returns: number}

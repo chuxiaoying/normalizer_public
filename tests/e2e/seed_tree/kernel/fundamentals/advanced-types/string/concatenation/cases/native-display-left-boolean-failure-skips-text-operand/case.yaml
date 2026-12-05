@@ -1,4 +1,4 @@
-intent: "原生拼接先求左侧布尔操作数；若该调用已经抛出，右侧不可达的无源码文本调用不构成额外失败 [ref:exp-03]。"
+intent: "让拼接的左右两项都来自调用，并让左项抛错 [ref:exp-03]。右项因此没有执行，即使它缺少实现也不能成为这条路径的另一个失败。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}

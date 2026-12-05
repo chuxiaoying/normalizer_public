@@ -1,4 +1,4 @@
-intent: "已取得报价在更窄路径内可以选定分支；未适用的两个候选必须消去，不把它们重新并入对应返回 [ref:exp-01]。"
+intent: "先选定一个值，再进入条件更严格的分支 [ref:exp-01]。如果这条路径已经确定先前选中了哪一项，返回式就只应保留那一项。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}

@@ -1,4 +1,4 @@
-intent: "不同类型可以各自声明同名静态方法，限定调用只采用指定类型中方法的结果。"
+intent: "两个类型各声明一个同名方法。用类型名限定调用时，应返回指定类型中方法的结果。"
 expected:
   schema: normalizer.pers/1
   entry:

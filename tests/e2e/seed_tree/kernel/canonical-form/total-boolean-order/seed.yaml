@@ -1,5 +1,5 @@
 intent: >-
-  源码按 balance、address、consent 的顺序做合取，并给前两项加括号。三个布尔值都已取得，结合与换序保持真假 [ref:design-ma-03]；按统一的结构键排列后 [ref:design-cf-02]，R 应为 address AND balance AND consent。
+  对三个已经取得的布尔值求“且”，换序或改变括号不影响真假 [ref:design-ma-03]。本例特意用不同于规范顺序的写法。归一化后应按统一顺序列出相同的三项 [ref:design-cf-02]，只有三项都为真时结果才为真。
 expand:
   - id: exp-01
     rule: 同类 AND 或 OR 的结合、排列、重复项与互补项。

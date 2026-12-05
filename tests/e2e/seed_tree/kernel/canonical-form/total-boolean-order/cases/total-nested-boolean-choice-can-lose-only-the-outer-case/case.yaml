@@ -1,4 +1,4 @@
-intent: "让外层许可控制一个含数值比较的内层选择 [ref:exp-02]。外层可以写成 permit 与内层结果的合取；内层仍要比较 cap 和实际选中的数值，再决定取 other 还是 accept。"
+intent: "在一个含数值判断的分支选择外再加许可开关 [ref:exp-02]。外层可以化成开关与内层结果的合取，但内层仍要比较实际选中的数，才能决定取哪一臂。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}

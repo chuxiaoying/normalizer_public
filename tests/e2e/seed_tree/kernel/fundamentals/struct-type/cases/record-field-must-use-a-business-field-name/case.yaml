@@ -1,4 +1,4 @@
-intent: "具名记录形参保留声明中的字段名和类型，即使返回常量不读取它，入口合同仍能区分 Box 的 $units 字段 [ref:exp-01]。"
+intent: "给记录参数声明一个带美元符号的字段，让函数直接返回常量 [ref:exp-01]。即使没有读取该字段，入口类型仍应保留它的原名和类型。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "有序文本常量可在已取得后折叠；按源码前缀、尾部顺序保留内容，不采用数值加法交换律。"
+intent: "把两段已知文本拼起来。应直接得到完整文本，并保留两段原有的顺序。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "零依赖检查须能枚举 Java 工程目录。遇到普通账户无法读取的子目录，应报告清单输入错误并指出受阻目录 [ref:exp-03]。"
+intent: "让 Java 交付工程包含一个当前账户无法读取的子目录 [ref:exp-03]。无法查全依赖清单时，应指出受阻的目录，不能确认工程零依赖。"
 profile: cli-source-unreadable-directory
 expected:
   schema: normalizer.pers/1

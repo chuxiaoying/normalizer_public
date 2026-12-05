@@ -1,4 +1,4 @@
-intent: "定义 Lambda 的局部变量名也不能被 Lambda 形参重新声明；形参作用域由源码绑定决定，不能为通过检查改名 [ref:exp-01]。"
+intent: "让匿名函数的形参和正在接收这个函数的局部变量同名 [ref:exp-01]。两个声明的作用域发生冲突，应在源码处报错。"
 entry: src/Quote.java#Quote.run
 reject:
   fragments: ["[SOURCE-LINK-FAILED]", "lambda parameters"]

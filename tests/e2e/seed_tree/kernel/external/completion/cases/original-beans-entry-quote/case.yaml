@@ -1,4 +1,4 @@
-intent: "报价端口成功时，入口直接返回本次调用取得的报价；若同一次调用以 Timeout 完成，则保留调用记录并向外传播超时 [ref:exp-01]。"
+intent: "让同一外部调用既可能返回数值，也可能超时 [ref:exp-01]。成功时入口取该次结果，超时时向外传出异常，两种情况都应保留本次调用。"
 expected:
   schema: normalizer.pers/1
   entry:

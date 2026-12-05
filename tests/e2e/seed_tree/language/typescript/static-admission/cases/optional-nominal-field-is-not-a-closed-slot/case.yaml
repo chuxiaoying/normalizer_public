@@ -1,4 +1,4 @@
-intent: "将 Box.units 声明为可选数值字段，同时让入口直接返回 7 [ref:exp-02]。即使没有读取 units，也无法将它作为必有的数值槽交付，准入应指出 data 的类型不满足要求。"
+intent: "将输入记录的数值字段改为可选，入口直接返回常量 [ref:exp-02]。字段可能缺失，不能把它当作必有的数值槽，准入应指出这个记录声明不符合要求。"
 entry: src/total.ts#total
 reject:
   fragments:

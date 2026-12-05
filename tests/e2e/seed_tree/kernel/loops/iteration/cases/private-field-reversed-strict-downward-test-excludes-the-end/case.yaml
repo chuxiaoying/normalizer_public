@@ -1,4 +1,4 @@
-intent: "同一对象的别名递减可作为归纳进度，但反写严格条件 0 < position 排除零；结果只累计从 2 开始的实际两轮 [ref:exp-03]。"
+intent: "让两个名字指向同一个计数器，用一个名字检查它是否大于零，用另一个名字把它减一 [ref:exp-03]。从 2 开始应只累加 2 和 1，到零就退出。"
 expected:
   schema: normalizer.pers/1
   entry:

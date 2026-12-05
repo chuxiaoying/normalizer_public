@@ -1,4 +1,4 @@
-intent: "只在账单侧声明状态筛选时，保留实际连接键和右侧筛选，但不从入口账户参数补造左侧条件 [ref:exp-02]。"
+intent: "只给连接右侧的数据加筛选条件 [ref:exp-02]。连接键和右侧条件应保留，不能仅因入口还有一个参数就给左侧补上筛选。"
 expected:
   schema: normalizer.pers/1
   entry:

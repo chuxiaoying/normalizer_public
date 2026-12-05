@@ -1,4 +1,4 @@
-intent: "把已取得的查询数组赋给局部别名，不改变数组来源；经别名读第二行时仍以原查询的排序、备注列和长度决定返回值及越界异常 [ref:exp-01]。"
+intent: "把有序查询结果交给局部别名，再通过别名读取第二行 [ref:exp-01]。应沿用原查询的排序与投影，行数不足时仍应越界。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }

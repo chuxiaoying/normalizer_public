@@ -1,4 +1,4 @@
-intent: "账户与未结状态谓词从源查询保留，折叠只纳入严格大于阈值十的金额；不能沿用较宽的正值条件 [ref:exp-01]。"
+intent: "在原有筛选之后，提高参与求和的数值门槛 [ref:exp-01]。应只累加严格超过新门槛的值，同时保留原来的筛选。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "二维聚合在每个真实组内用门槛筛选再求和；作为任选后备时不能丢失外层行绑定和内层作用域 [ref:exp-04]。"
+intent: "先在每组内部按阈值筛选并求和，再把各组总和用作任选操作的备用值 [ref:exp-04]。即使只在没有候选时才用这个值，内层的筛选也要针对各自组内的成员。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}

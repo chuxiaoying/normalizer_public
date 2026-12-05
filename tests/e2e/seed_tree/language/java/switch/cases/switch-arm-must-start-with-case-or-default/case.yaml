@@ -1,4 +1,4 @@
-intent: "switch 表达式的分支须由 case 或 default 标签引入，箭头前只有普通名称时应报告标签语法错误 [ref:exp-03]。"
+intent: "在多路选择表达式中保留箭头，却把 case 或 default 换成普通名字 [ref:exp-03]。解析应指出分支缺少合法标签。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:
