@@ -39,7 +39,9 @@ function codeBlock(code, lang) {
     escape(lang) + '">' + content + '</code></pre></figure>\n';
 }
 md.inline.ruler.before('html_inline', 'design_excerpt', (state, silent) => {
-  if (!state.env.path?.startsWith(designChapters + '/') || !state.src.startsWith('<span id="design-', state.pos)) return false;
+  const {path} = state.env;
+  if ((path !== outlinePath && !path?.startsWith(designChapters + '/')) ||
+      !state.src.startsWith('<span id="design-', state.pos)) return false;
   designInlineAnchor.lastIndex = state.pos;
   const match = designInlineAnchor.exec(state.src);
   const end = designInlineAnchor.lastIndex;
@@ -356,7 +358,9 @@ export async function loadContent(repoRoot, {checkLinks = false} = {}) {
     const {path} = doc;
     for (const block of doc.tokens) {
       for (const inline of block.children ?? []) {
-        if (inline.type === 'design_excerpt_open') renderedAnchors.add(inline.attrGet('id'));
+        if (inline.type === 'design_excerpt_open' && path.startsWith(designChapters + '/')) {
+          renderedAnchors.add(inline.attrGet('id'));
+        }
         const attribute = inline.type === 'link_open' ? 'href' : inline.type === 'image' ? 'src' : null;
         if (!attribute) continue;
         const href = inline.attrGet(attribute);
