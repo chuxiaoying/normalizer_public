@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { createRequire } from 'node:module';
-import { designReference, loadDesignAnchors } from './design-anchors.mjs';
+import { collectDesignAnchors, designReference, outlinePath, parseOutline } from '../../../design/outline.mjs';
 
 const require = createRequire(import.meta.url);
 export function parseFixtureYaml(source) {
@@ -20,7 +20,8 @@ export const expansionReference = /\[ref:(exp-\d+)\]/g;
 export const seedDirectory = 'tests/e2e/seed_tree';
 export const seedTreePath = 'tests/e2e/seed-tree.yaml';
 
-export function loadSeeds(root, parseYaml = parseFixtureYaml, anchors = loadDesignAnchors(root)) {
+export function loadSeeds(root, parseYaml = parseFixtureYaml, anchors) {
+  anchors ??= collectDesignAnchors(parseOutline(readFileSync(join(root, outlinePath), 'utf8'), parseYaml));
   const tree = parseYaml(readFileSync(join(root, seedTreePath), 'utf8'));
   assert.equal(tree.version, 1, 'Unsupported seed tree version');
   const seeds = new Map();

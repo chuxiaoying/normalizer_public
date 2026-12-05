@@ -43,6 +43,16 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 .nav-group a { display: block; border-left: 2px solid transparent; border-radius: 0 4px 4px 0; padding: 5px 8px; font-size: 13px; line-height: 1.6; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 .nav-group a:hover, #sections a:hover { background: #e9ede4; color: var(--accent); }
 .nav-group a[aria-current] { border-left-color: var(--accent); background: #e0ece3; color: #07574d; font-weight: 650; }
+.chapter-tree, .chapter-tree ul { list-style: none; margin: 0; padding: 0; }
+.chapter-tree ul { border-inline-start: 1px solid var(--line); margin-inline-start: 11px; padding-inline-start: 8px; }
+.chapter-row { display: flex; align-items: stretch; }
+.chapter-row a { flex: 1; min-width: 0; font-weight: 650; }
+.chapter-toggle { flex: 0 0 22px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--muted); }
+.chapter-toggle::before { content: ""; width: 5px; height: 5px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+.chapter-toggle[aria-expanded="true"]::before { transform: rotate(135deg); }
+.chapter-toggle:hover { color: var(--accent); background: #e9ede4; }
+#article a.outline-section { color: inherit; text-decoration-color: var(--line); }
+#article a.outline-section:hover { color: var(--accent); text-decoration-color: var(--accent); }
 #sidebar { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
 .side-tools { flex: none; }
 #documents { min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 3px 2px 24px; scrollbar-width: thin; }

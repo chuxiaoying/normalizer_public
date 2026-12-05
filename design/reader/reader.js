@@ -1,9 +1,9 @@
 (() => {
   const home = 'design/README.md';
-  const { pages, seedNodes, practiceSections, outlinePath, chapterRedirects, designAnchorPaths } =
-    JSON.parse(document.getElementById('reader-data').textContent);
+  const { pages, seedNodes, practiceSections, outlinePath } = JSON.parse(document.getElementById('reader-data').textContent);
   const byPath = new Map(pages.map(page => [page.path, page]));
-  const chapters = pages.filter(p => p.path.startsWith('design/chapters/')).sort((a,b) => a.path.localeCompare(b.path));
+  const chapters = pages.filter(page => page.sections);
+  const openChapters = new Map();
   const practiceHome = practiceSections[0].entries[0].path;
   const practiceEntries = practiceSections.flatMap(section => section.entries);
   const children = new Map();
@@ -50,13 +50,7 @@
     const hash = location.hash.slice(1);
     if (!hash.startsWith('/')) return { path:outlinePath, section:'' };
     const [rawPath, rawSection] = hash.slice(1).split('#');
-    const path = decode(rawPath);
-    const section = decode(rawSection || '');
-    if (path.startsWith('design/chapters/')) {
-      const destination = Object.hasOwn(designAnchorPaths, section) ? designAnchorPaths[section] : path;
-      return chapterRedirects[path + '#' + section] ?? {path:destination, section};
-    }
-    return {path, section};
+    return {path:decode(rawPath), section:decode(rawSection || '')};
   }
 
   function decode(value) {
@@ -370,6 +364,51 @@
   $('prev-seed').onclick = () => stepSeed(-1);
   $('next-seed').onclick = () => stepSeed(1);
 
+  function drawChapterTree(nav, anchor) {
+    const tree = document.createElement('ul');
+    tree.className = 'chapter-tree';
+    for (const page of chapters) {
+      const chapter = document.createElement('li');
+      const row = document.createElement('div');
+      row.className = 'chapter-row';
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'chapter-toggle';
+      const title = link(page.title, route(page.path));
+      if (page.path === pagePath && !anchor) title.setAttribute('aria-current', 'location');
+      row.append(toggle, title);
+      const children = document.createElement('ul');
+      const parents = [{level: 1, list: children}];
+      for (const [index, {id, text, level}] of page.sections.entries()) {
+        while (parents.at(-1).level >= level) parents.pop();
+        const entry = document.createElement('li');
+        const a = link(text, route(page.path, id));
+        if (page.path === pagePath && id === anchor) a.setAttribute('aria-current', 'location');
+        entry.append(a);
+        parents.at(-1).list.append(entry);
+        if (page.sections[index + 1]?.level > level) {
+          const list = document.createElement('ul');
+          entry.append(list);
+          parents.push({level, list});
+        }
+      }
+      function setOpen(open) {
+        children.hidden = !open;
+        toggle.setAttribute('aria-expanded', open);
+        toggle.setAttribute('aria-label', (open ? '收起' : '展开') + page.title);
+      }
+      setOpen(openChapters.get(page.path) ?? (page.path === pagePath || (pagePath === outlinePath && page === chapters[0])));
+      toggle.onclick = () => {
+        const open = children.hidden;
+        openChapters.set(page.path, open);
+        setOpen(open);
+      };
+      chapter.append(row, children);
+      tree.append(chapter);
+    }
+    nav.append(tree);
+  }
+
   function drawDocuments() {
     const query = filter.value.toLocaleLowerCase().trim();
     const nav = $('documents');
@@ -422,13 +461,7 @@
       return;
     }
     if (!query) {
-      if (outlineView) {
-        for (const {id, text, level} of byPath.get(outlinePath).headings) {
-          if (level === 2) item(nav, text, outlinePath, id, anchor === id);
-        }
-      } else {
-        for (const page of chapters) item(nav, page.title, page.path, '', page.path === pagePath);
-      }
+      drawChapterTree(nav, anchor);
       return;
     }
     const results = [];
@@ -444,11 +477,10 @@
         results.push({title:page.title, path:page.path});
       }
     } else {
-      const entries = practiceView ? practiceEntries.map(({label, path}) => ({...byPath.get(path), title:label})) :
-        outlineView ? [byPath.get(outlinePath)] : chapters;
+      const entries = practiceView ? practiceEntries.map(({label, path}) => ({...byPath.get(path), title:label})) : chapters;
       for (const page of entries) {
         if ((page.title + page.path).toLocaleLowerCase().includes(query)) results.push(page);
-        for (const h of page.headings) {
+        for (const h of outlineView ? page.sections : page.headings) {
           if (h.text.toLocaleLowerCase().includes(query)) results.push({title:page.title + ' · ' + h.text, path:page.path, section:h.id});
         }
       }
@@ -568,6 +600,7 @@
       resultLimit = 60;
     }
     const changed = path !== pagePath;
+    if (changed && page?.sections) openChapters.set(path, true);
     pagePath = path;
     drawDocuments();
     if (changed) {

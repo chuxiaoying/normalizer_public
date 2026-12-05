@@ -15,7 +15,7 @@ expected:
     - write: {target: draft.ready, value: true}
   R: void
 source: |
-  [第九章的页面原例](../../../../../../../design/chapters/09-场景归一.md)。
+  [第九章的页面原例](../../../../../../../design/提纲.yaml#场景归一)。
 
   ```vue
   <template>

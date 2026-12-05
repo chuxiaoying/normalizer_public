@@ -16,7 +16,7 @@
 - `source` 读取分析工程目录下的 Java 源文件。只提交选定入口所需的工程文件，使用 UTF-8。目录软链接会被拒绝，文件软链接只能指向工程内部。
 - `module` 和前端 `scenario` 接收用有效 UTF-8 写成的可执行严格 `.ts` 文件，导入的源码也同样检查，不替换无效字节。适配器拒绝 `.js`、`.mjs`、`.d.ts`、`any` 和压制检查的注释。
 
-- Java 和 TypeScript 适用同一套[合法引用白名单](../design/chapters/04-AI救赎.md#合法引用白名单)。主错误码或诊断详情出现 `NORM-IMPORT` 时，按提示位置核对实际导入或类型绑定。没有导入的调用仍须有已定义语义或真实外部合同；是否走到调用点由执行路径决定。
+- Java 和 TypeScript 适用同一套[合法引用白名单](../design/提纲.yaml#AI救赎/合法引用白名单)。主错误码或诊断详情出现 `NORM-IMPORT` 时，按提示位置核对实际导入或类型绑定。没有导入的调用仍须有已定义语义或真实外部合同；是否走到调用点由执行路径决定。
 
 ### 编译与 lint 检查
 
@@ -34,8 +34,8 @@ TypeScript 用仓库固定的严格编译配置做静态校验，并检查 Norma
 
 | 第九章选定的场景 | CLI 场景名 |
 |---|---|
-| [前端生产](../design/chapters/09-场景归一.md#前端生产允许改什么) | `frontend-vo-production` |
-| [前端消费](../design/chapters/09-场景归一.md#前端消费允许改什么) | `frontend-vo-consumption` |
+| [前端生产](../design/提纲.yaml#场景归一/前端生产允许改什么) | `frontend-vo-production` |
+| [前端消费](../design/提纲.yaml#场景归一/前端消费允许改什么) | `frontend-vo-consumption` |
 
 每次命令只输出所选入口的结果。[分析工程目录与入口写法](kernel-input.md)
 
@@ -46,7 +46,7 @@ TypeScript 用仓库固定的严格编译配置做静态校验，并检查 Norma
 
 ## 失败时怎么处理
 
-**先看退出状态，再读 stdout。** `source`、`module`、`scenario` 成功才解析完整 PERS。失败时看 stderr；不能把现有的空输出文件或日志当成结果。正常 PERS 可以包含 `throws` 或 `R: void`，这是业务完成轨迹，[不是 CLI 错误](../design/chapters/07-PERS登场.md#pers-03-完成与完整等价)。
+**先看退出状态，再读 stdout。** `source`、`module`、`scenario` 成功才解析完整 PERS。失败时看 stderr；不能把现有的空输出文件或日志当成结果。正常 PERS 可以包含 `throws` 或 `R: void`，这是业务完成轨迹，[不是 CLI 错误](../design/提纲.yaml#PERS登场/pers-03-完成与完整等价)。
 
 完整[错误码、解释和处理建议](../implementation/docs/cli-error-codes.md)也可用 `implementation/tools/normalizer errors` 查看。文本错误首行给出 `[错误码] kind=类别 stage=阶段`。例如：
 
