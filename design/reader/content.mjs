@@ -211,7 +211,7 @@ async function readDocument(root, path, seedNode, primary, anchors) {
     if (tokens[i].type !== 'heading_open') continue;
     const level = Number(tokens[i].tag.slice(1));
     const text = textOf(tokens[i + 1].children);
-    const base = seedNode && text === '扩散规则' ? 'seed-rules' : text.toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '').trim().replace(/\s+/g, '-') || 'section';
+    const base = seedNode && text === '扩散规则' ? 'seed-rules' : text.toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '').trim().replace(/ /g, '-') || 'section';
     let id = base;
     let n = 0;
     while (used.has(id)) id = base + '-' + ++n;

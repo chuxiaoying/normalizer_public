@@ -10,4 +10,4 @@
 
 ## 验收分层
 
-纯净 Java、TypeScript（含 VO 场景）的端到端用例都由[正式回归](../../tests/README.md)执行；编译器前端的 [IR 交接检查](validation.md#三模块架构门禁)不启动引擎，不能替代行为验收。PERS 结构校验在回归内执行；构建、文档和性能检查见[验证入口](validation.md)，不能替代业务回归。更一般的提交和清理约定见[全仓约定](../../AGENTS.md)及[仓库整理原则](repository-hygiene.md)。
+纯净 Java、TypeScript（含 VO 场景）的端到端用例都由[正式回归](../../tests/README.md)执行；编译器前端的 [IR 交接检查](architecture-three-modules.md#改降解规则时怎么验收)不启动引擎，不能替代行为验收。PERS 结构校验在回归内执行；构建、文档和性能检查见[验证入口](validation.md)，不能替代业务回归。更一般的提交和清理约定见[全仓约定](../../AGENTS.md)及[仓库整理原则](repository-hygiene.md)。
