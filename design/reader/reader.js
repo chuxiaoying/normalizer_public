@@ -102,16 +102,7 @@
     preview.hidden = true;
   }
 
-  function showCitation(event) {
-    const anchor = event.target.closest('.cited-excerpt') ?? event.target.closest('a[href^="#/"]');
-    if (!anchor) return;
-    if (anchor === activeCitation) {
-      clearTimeout(closePreview);
-      return;
-    }
-    const readers = byPath.get(pagePath)?.citedBy?.[anchor.id];
-    const excerpt = !readers && anchor.hash && citationExcerpt(anchor);
-    if (!readers && !excerpt) return;
+  function showCitation(anchor, readers, excerpt) {
     hideCitation();
     activeCitation = anchor;
     const source = document.createElement('div');
@@ -147,19 +138,28 @@
     }
     preview.scrollTop = 0;
     preview.hidden = false;
-    const rect = anchor.getBoundingClientRect();
+    positionCitation();
+  }
+
+  function positionCitation() {
+    const rect = activeCitation.getBoundingClientRect();
     const edge = 12;
     preview.style.left = Math.max(edge, Math.min(rect.left, innerWidth - preview.offsetWidth - edge)) + 'px';
     const below = rect.bottom + 6;
     const above = rect.top - preview.offsetHeight - 6;
-    preview.style.top = Math.max(edge, below + preview.offsetHeight <= innerHeight - edge ? below : above) + 'px';
+    const maxTop = innerHeight - preview.offsetHeight - edge;
+    preview.style.top = Math.max(edge, below <= maxTop ? below : Math.min(above, maxTop)) + 'px';
   }
 
   function openReaders(event) {
     if (event.target.closest('a')) return;
     const target = event.target.closest('.cited-excerpt');
     if (!target) return;
-    showCitation(event);
+    if (activeCitation === target) {
+      hideCitation();
+      return;
+    }
+    showCitation(target, byPath.get(pagePath).citedBy[target.id]);
     preview.querySelector('a')?.focus({preventScroll:true});
   }
   article.addEventListener('click', openReaders);
@@ -169,24 +169,51 @@
       openReaders(event);
     }
   });
-  preview.addEventListener('focusout', event => {
-    if (!preview.contains(event.relatedTarget) && event.relatedTarget !== activeCitation) hideCitation();
-  });
-  article.addEventListener('pointerover', showCitation);
-  article.addEventListener('focusin', showCitation);
+  function readersOpen() {
+    return activeCitation?.classList.contains('cited-excerpt');
+  }
+
+  function previewSource(event) {
+    if (readersOpen()) return;
+    const anchor = event.target.closest('a[href^="#/"]');
+    if (!anchor) return;
+    if (anchor === activeCitation) {
+      clearTimeout(closePreview);
+      return;
+    }
+    const excerpt = citationExcerpt(anchor);
+    if (excerpt) showCitation(anchor, null, excerpt);
+  }
+
+  function leavePreview() {
+    if (readersOpen() || document.activeElement === activeCitation) return;
+    clearTimeout(closePreview);
+    closePreview = setTimeout(hideCitation, 200);
+  }
+
+  article.addEventListener('pointerover', previewSource);
+  article.addEventListener('focusin', previewSource);
   article.addEventListener('pointerout', event => {
-    if (!activeCitation?.contains(event.target) || activeCitation.contains(event.relatedTarget)) return;
-    if (document.activeElement !== activeCitation && !preview.contains(document.activeElement)) closePreview = setTimeout(hideCitation, 200);
+    if (activeCitation?.contains(event.target) && !activeCitation.contains(event.relatedTarget)) leavePreview();
   });
   article.addEventListener('focusout', event => {
-    if (event.target === activeCitation && !preview.contains(event.relatedTarget) && !activeCitation.matches(':hover')) hideCitation();
+    if (!readersOpen() && event.target === activeCitation && !activeCitation.matches(':hover')) hideCitation();
   });
   preview.addEventListener('pointerenter', () => clearTimeout(closePreview));
-  preview.addEventListener('pointerleave', () => {
-    if (document.activeElement !== activeCitation && !preview.contains(document.activeElement)) closePreview = setTimeout(hideCitation, 200);
+  preview.addEventListener('pointerleave', leavePreview);
+  preview.addEventListener('focusout', event => {
+    const next = event.relatedTarget;
+    if (next && next !== activeCitation && !preview.contains(next)) hideCitation();
   });
-  window.addEventListener('resize', hideCitation);
-  window.addEventListener('scroll', hideCitation, {passive:true});
+  document.addEventListener('click', event => {
+    if (readersOpen() && !activeCitation.contains(event.target) && !preview.contains(event.target)) hideCitation();
+  });
+  function movePreview() {
+    if (readersOpen()) positionCitation();
+    else hideCitation();
+  }
+  window.addEventListener('resize', movePreview);
+  window.addEventListener('scroll', movePreview, {passive:true});
 
   function setOpen(row, open) {
     row.item.setAttribute('aria-expanded', String(open));
@@ -548,6 +575,7 @@
           const excerpt = document.getElementById(id);
           excerpt.classList.add('cited-excerpt');
           excerpt.tabIndex = 0;
+          excerpt.setAttribute('role', 'button');
           excerpt.setAttribute('aria-controls', preview.id);
           excerpt.setAttribute('aria-expanded', 'false');
         }

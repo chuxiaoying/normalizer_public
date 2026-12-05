@@ -184,6 +184,7 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
   max-width: min(420px, calc(100vw - 24px));
   max-height: min(320px, calc(100vh - 24px));
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 12px 15px;
   border: 1px solid var(--line);
   border-radius: 6px;
