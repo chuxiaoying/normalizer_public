@@ -1,0 +1,77 @@
+design/README.md
+  s_bf25257a817dfa::t_47b39837bd21f2 9,15
+implementation/docs/architecture-three-modules.md
+  s_bf25257a817dfa::t_e50c4522c34cfd 3
+tests/e2e/README.md
+  s_bf25257a817dfa::t_e50c4522c34cfd 24-31,49
+design/outline.mjs
+  s_bf25257a817dfa::t_99f0e3ffa06d96 2-4,38-39,44-52,56-88
+implementation/contracts/kernel-release.md
+  s_bf25257a817dfa::t_e50c4522c34cfd 15
+tests/README.md
+  s_bf25257a817dfa::t_e50c4522c34cfd 52
+tests/e2e/seed_tree/language/frontend/vo-consumption/original/case.yaml
+  s_bf25257a817dfa::t_e50c4522c34cfd 18
+implementation/contracts/business-pers.md
+  s_bf25257a817dfa::t_e50c4522c34cfd 3,21,25
+design/open.command
+  s_bf25257a817dfa::t_ae236eaac0c002 3,5-23
+design/reader/content.mjs
+  s_bf25257a817dfa::t_8d4f8c86855ad4 193-196
+  s_bf25257a817dfa::t_90e4c683477f85 6,42,189-192,214,218-222,227-228,231-236,238-245,255-256,299,316-320,322,336-338,342-347,350-351,354-355,358,363-364,366,368-369,382,408,414-416,420,438-440,442,453-454
+  s_bf25257a817dfa::t_dd4a5dd1084b07 93-94
+usage/cli.md
+  s_bf25257a817dfa::t_e50c4522c34cfd 19,37-38,49
+design/reader/README.md
+  s_bf25257a817dfa::t_ae236eaac0c002 5,7,9
+AGENTS.md
+  s_bf25257a817dfa::t_47b39837bd21f2 5
+implementation/docs/principles.md
+  s_bf25257a817dfa::t_e50c4522c34cfd 9
+design/提纲.yaml
+  s_bf25257a817dfa::t_e50c4522c34cfd 13,278,295,346-349,351,439,451,459,541,552,554,568,630,651,703,823,865,869,952,973,1014,1074,1103,1107,1167,1263,1318,1350,1386,1579,1581,1589,1603,1610,1651,1655,1663,1808,1822,1837,1851-1855,1857,1880-1881,1929,1966,1968,2033,2099,2192,2230,2312,2383,2429,2466,2476,2529,2531,2595,2611,2785,2809,2815,2825,2843,2854,2951,2957,3001,3035,3055-3059,3072-3075,3079,3092,3115,3189,3214,3216,3226,3234,3250,3254,3260,3266,3281,3293,3295,3311,3319,3328,3332,3334,3360,3362,3372,3426,3435,3448,3472,3481
+  s_bf25257a817dfa::t_9387dba261a762 4,216,328,548,1604,2188,2556,2873,3322
+  s_bf25257a817dfa::t_ac9d75e611b647 203
+implementation/README.md
+  s_bf25257a817dfa::t_e50c4522c34cfd 7
+implementation/contracts/normalized-source-contract.md
+  s_bf25257a817dfa::t_e50c4522c34cfd 3
+tests/tools/harness/catalog.mjs
+  s_bf25257a817dfa::t_99f0e3ffa06d96 5,23-24
+usage/kernel-input.md
+  s_bf25257a817dfa::t_ac9d75e611b647 3
+  s_bf25257a817dfa::t_e50c4522c34cfd 5
+implementation/docs/kernel-execution.md
+  s_bf25257a817dfa::t_e50c4522c34cfd 3,19-20,26-27
+tests/e2e/seed_tree/language/frontend/vo-production/original/case.yaml
+  s_bf25257a817dfa::t_e50c4522c34cfd 18
+tests/practice/pine-chat/preprocessing/DIFF.md
+  s_bf25257a817dfa::t_ac9d75e611b647 3
+usage/skills/normalizer-preprocess/SKILL.md
+  s_bf25257a817dfa::t_47b39837bd21f2 12
+  s_bf25257a817dfa::t_e50c4522c34cfd 19-23
+  s_bf25257a817dfa::t_ac9d75e611b647 29
+design/reader/reader.js
+  s_bf25257a817dfa::t_fc6378fd02f4d4 3,5-6,53,367-381,383-388,390-399,401-411,464,480,483,603
+  s_bf25257a817dfa::t_8d4f8c86855ad4 382,389,400
+implementation/docs/cli-diagnostics.md
+  s_bf25257a817dfa::t_e50c4522c34cfd 5,7,15-16,40
+design/reader/reader.css
+  s_bf25257a817dfa::t_fc6378fd02f4d4 46-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6d6b851908b417f179f383ba81c79f99f60bf782",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
