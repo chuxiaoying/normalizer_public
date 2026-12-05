@@ -1,5 +1,5 @@
 title: 设计提纲
-intro: 提纲规定每章要回答的问题，正文写进对应的小节。各章的「其他」收录需要裁决归属的原文。
+intro: 提纲规定每章要回答的问题，正文写进对应的小节。
 chapters:
   01-符号执行.md:
     - question: "什么是符号执行"
@@ -213,36 +213,6 @@ chapters:
         **示例：**
 
         `x + 1` 在 `x = 2` 时得到 `3`，在入参为符号 `X` 时得到 `X + 1`。两种结果都能写入 `box.value`。
-    - question: "其他"
-      intent: "待裁决。宽类型值的执行规则是否留在本章作为第二个例子。"
-      body: |-
-        #### <span id="design-se-03">SE-03 宽类型值按源码语义执行</span>
-
-        **规则：**
-
-        IR 用同一套宽类型值模型承接 TypeScript 的 `unknown` 和 Java 的 `Object`，保留来源语言的值域、实际类型和适用的对象身份。存储、传递、返回或抛出一个值，不要求先确定它的具体类型。遇到类型判断、转换或调用时，按源码语义和当前路径已有的证据执行；只在证据成立的路径收窄类型，保留其余可达路径及其结果或异常。
-
-        **示例：**
-
-        ```ts
-        export function read(value: unknown): string {
-            if (typeof value !== "string") throw new TypeError("Expected text");
-            return value;
-        }
-        ```
-
-        ```java
-        class Entry {
-            static String read(Object value) {
-                if (value instanceof String text) return text;
-                throw new IllegalArgumentException("Expected text");
-            }
-        }
-        ```
-
-        文本路径返回的都是原入参，不是新造的符号。TypeScript 的数值、`null` 和 `undefined` 走非文本路径；Java 的其他对象引用和 `null` 也走非文本路径。两者共用类型判断和收窄机制，但 Java 原始值只有装箱后才能作为 `Object` 传入。若 TypeScript 的 `catch (error)` 只是 `throw error`，就继续传递原异常值，不替换成通用 `Error`。
-
-        别名、字段声明及类型推导得出的 `unknown` 都按同一规则处理。例如 `type Payload = unknown` 不会使 `value as string` 真正执行检查；`typeof value === "string"` 才建立可按文本处理的路径。
   02-多重宇宙.md:
     - question: "分裂和坍缩"
       intent: "接着上一章的例子。让分出去的路径一直各自前进，状态会越分越多。演示怎样把两份状态的不同值写进 CASE WHEN，让共同的后续只执行一次。"
@@ -587,7 +557,7 @@ chapters:
       body: |-
         <span id="design-bounded-analysis">**Normalizer 能分析的是纯净、有界的原生程序。** 原生，是计算仍用 Java 或严格的 TypeScript 表达。纯净，是从选定入口走进去，凡要在内核执行的逻辑，都能在源码里找到，或由标准操作、扩展语义给出明确的定义。真正的外部操作按声明的边界建模，不在内核执行其实现。有界，是循环、递归等计算有可证明的边界，或有可以整体求值的等价表达，不需要无限地逐步展开。输入值可以未知，程序也可以读写状态；不能不清楚的是这些动作怎么发生。</span>
 
-        **以下七节分别说明七类杂质。** 从选定入口沿原码走，哪一处缺了原生程序独立分析所需的事实，或哪段计算无法有界执行，杂质就在哪里。源码很长、分支很多、算式可以化简，都不能据此认定有杂质。
+        **以下小节按原程序中需要预处理的行为说明各类杂质。** 从选定入口沿原码走，哪一处缺了原生程序独立分析所需的事实，或哪段计算无法有界执行，杂质就在哪里。源码很长、分支很多、算式可以化简，都不能据此认定有杂质。
 
         作为对照，<span id="design-native-switch">Java 的 `switch` 已经说明每个分支怎样执行，直接交给内核即可。</span>
 
@@ -1416,6 +1386,161 @@ chapters:
         这次改写让「程序去问当前时间」留在原位置，取得的仍是环境信息。关系读取的时点见[取得后的化简不搬动读写](chapters/05-关系代数.md#ra-08-取得后的化简不搬动读写)。
 
         对照两次 `N.currentTimeMillis()`：到各自语句时分别取得两个以 Unix 纪元毫秒表示的符号值，记为两次 E，不补 S，也不能断言这两个值必然相等或不等。
+    - question: "杂质8：宽类型的检查藏在库里"
+      intent: "把库里的运行时类型检查适配成原生判断，让内核按实际检查结果执行各条路径。"
+      body: |-
+        原程序收到一个类型未知的值，靠库函数 `isText` 判断它能否当作文本使用。本例假定已核实这个函数的合同：它只检查运行时类型，与 `typeof value === "string"` 等价。AI 把检查还原到原语句位置，保留传入任意值的入口合同。
+
+        ```diff
+        --- a/src/value.ts
+        +++ b/src/value.ts
+        @@ -1,6 +1,4 @@
+        -import { isText } from "input-contract";
+        -
+         export function read(value: unknown): string {
+        -    if (!isText(value)) throw new TypeError("Expected text");
+        +    if (typeof value !== "string") throw new TypeError("Expected text");
+             return value;
+         }
+        ```
+
+        传入文本就返回原值。传入数字、`null` 或其他值，就照原程序抛出同样的 `TypeError`，并保留错误消息。内核仍会分别执行文本和非文本的路径。
+
+        #### <span id="design-se-03">SE-03 宽类型值按源码语义执行</span>
+
+        **规则：**
+
+        IR 用同一套宽类型值模型承接 TypeScript 的 `unknown` 和 Java 的 `Object`，保留来源语言的值域、实际类型和适用的对象身份。存储、传递、返回或抛出一个值，不要求先确定它的具体类型。遇到类型判断、转换或调用时，按源码语义和当前路径已有的证据执行；只在证据成立的路径收窄类型，保留其余可达路径及其结果或异常。
+
+        **示例：**
+
+        ```ts
+        export function read(value: unknown): string {
+            if (typeof value !== "string") throw new TypeError("Expected text");
+            return value;
+        }
+        ```
+
+        ```java
+        class Entry {
+            static String read(Object value) {
+                if (value instanceof String text) return text;
+                throw new IllegalArgumentException("Expected text");
+            }
+        }
+        ```
+
+        文本路径返回的都是原入参，不是新造的符号。TypeScript 的数值、`null` 和 `undefined` 走非文本路径；Java 的其他对象引用和 `null` 也走非文本路径。两者共用类型判断和收窄机制，但 Java 原始值只有装箱后才能作为 `Object` 传入。若 TypeScript 的 `catch (error)` 只是 `throw error`，就继续传递原异常值，不替换成通用 `Error`。
+
+        别名、字段声明及类型推导得出的 `unknown` 都按同一规则处理。例如 `type Payload = unknown` 不会使 `value as string` 真正执行检查；`typeof value === "string"` 才建立可按文本处理的路径。
+    - question: "杂质9：局部映射藏在集合库里"
+      intent: "把 HashMap 的创建、写键和查键适配为统一映射操作，保留缺键与键存在但值为空的区别。"
+      body: |-
+        这张表只在本次调用内使用，键是固定文本，值允许为空。AI 把 `HashMap` 的创建、写入和查键改成对应的映射指令。`if` 以及写入发生的位置沿用原代码。
+
+        #### 查键：有键但值为空，不等于没有键
+
+        ```diff
+        --- a/src/Caption.java
+        +++ b/src/Caption.java
+        @@ -1,9 +1,16 @@
+        -import java.util.HashMap;
+        +import normalizer.intrinsics.N;
+
+        +class CaptionMap {}
+         class Caption {
+        +    @N.Nullable
+             static String select(boolean cleared, String fallback) {
+        -        HashMap<String,String> captions = new HashMap<>();
+        -        if (cleared) captions.put("main", null);
+        -        return captions.getOrDefault("main", fallback);
+        +        CaptionMap captions;
+        +        /* @normalizer-ir captions = value.map_empty(text, text?) */
+        +        if (cleared) {
+        +            /* @normalizer-ir captions = value.map_put(captions, "main", null) */
+        +        }
+        +        @N.Nullable String selected;
+        +        /* @normalizer-ir selected = value.map_get_or(captions, "main", fallback) */
+        +        return selected;
+             }
+         }
+        ```
+
+        清空标题时 `"main"` 明确存在，值为 `null`；只有不存在才返回默认标题。局部载体 `CaptionMap` 随源码声明。空映射、写键、查键各在原位置执行，键和值的类型由 `value.map_empty(text, text?)` 给出。
+
+        #### 映射指令的适用范围
+
+        **规则：**
+
+        <span id="design-map-get-default">查键在键缺失时返回缺省值。</span>
+
+        | 指令主体 | 读法与边界 |
+        | --- | --- |
+        | `m = value.map_empty(text, text?)`；`m = value.map_put(m, "key", value)`；`x = value.map_get_or(m, "key", fallback)` | 当前是局部映射、文本字面量键、可空文本值。写入保持同一绑定；缺省取决于键是否存在。 |
+
+        **示例：**
+
+        同一个 `value.map_get_or(m, "main", fallback)`，当 m 含有 `"main": null` 时返回 null；m 是空映射时才返回 fallback。
+
+        若调用前已经求出了 fallback，则有 `main` 的路径虽然不返回它，也不能取消那次求值。
+    - question: "杂质10：有序集合的操作藏在库里"
+      intent: "把库里的有序拼接适配成原生序列构造，保留输入顺序、重复成员和访问合同。"
+      body: |-
+        两段输入都是已取得的密集数值序列。原库的 `concat` 按传入顺序生成一份新的拼接结果，保留所有元素。本例把这个合同用原生数组展开写出来。
+
+        ```diff
+        --- a/src/vector-construction.ts
+        +++ b/src/vector-construction.ts
+        @@ -1,5 +1,3 @@
+        -import { concat } from "vector-lib";
+        -
+         export function pair(left: readonly number[], right: readonly number[]): readonly number[] {
+        -    return concat(left, [2, 2], right);
+        +    return [...left, 2, 2, ...right];
+         }
+        ```
+
+        例如左段是 `[1]`，右段是 `[3]`，结果是 `[1, 2, 2, 3]`。输入未知时，内核把拼接归约为同一套 `VECTOR_CONCAT` 结构。这个改写的依据是输入密集、按序读元素和新建结果的合同。
+
+        #### <span id="design-ra-11">RA-11 有序内容与自然数基数</span>
+
+        **规则：** 序列的确定长度是自然数，但长度不是取项许可。保留元素次序、重复项、空值和访问边界。
+
+        **示例：** Java 的 `new int[2]` 得 `[0, 0]`，不能定成 `[2]`；负长度与越界仍按源码失败。已取得的不可变 Vector 可用 `LENGTH(values) == 0` 表达其非正长度，但不能因此假定第零项存在。两份已取得、有序的快照只能在 `indices(LEAST(LENGTH(x), LENGTH(y)))` 内逐位配对，仍分别从 x、y 取值；有序位置不动，也不去重。宿主稀疏数组的 length 不能证明实有等量元素，业务可观察的窄化亦不从一般基数推得。
+
+        已取得的密集数值 Vector 按源码顺序拼接。规范形展开嵌套拼接，消去空段，把相邻字面段合成一段，再用 `VECTOR_CONCAT(left, right)` 左结合。单段直接使用该段。拼接两段的长度是各段长度之和。只有当前域证明位置是整数且处于有效范围时，才允许取得该项。若位置落在已知拼接边界上，则取得下一段的首项，仍须证明下一段在该位置有值。需要保留的符号取项写作 `VECTOR_AT(vector, index)`。
+
+        对已经取得的密集数值 Vector，纯 `every` 谓词在该段的有效位置域内验证，回调下标仍对应整个向量。空向量返回真。所有位置都满足谓词时返回真，所有位置都违背谓词时由向量是否为空决定结果。未知长度且证明不足时报告分析缺口。同一份已取得输入中同一位置的两个读取满足 `Object.is`。比较不同的可能零值时，只有保留了足够的符号证据才裁决。
+    - question: "杂质11：精确小数的舍入藏在库里"
+      intent: "把小数库的舍入适配为明确写出值、位数和模式的标准运算，保留原来的舍入时点。"
+      body: |-
+        原程序的 `BigDecimal` 承载精确小数，`setScale` 在这里按两位小数和 `HALF_UP` 舍入。AI 保留原值和舍入位置，把调用适配为标准库操作。
+
+        ```diff
+        --- a/src/DecimalPrice.java
+        +++ b/src/DecimalPrice.java
+        @@ -1,8 +1,8 @@
+         import java.math.BigDecimal;
+        -import java.math.RoundingMode;
+        +import normalizer.intrinsics.N;
+
+         class DecimalPrice {
+             static BigDecimal roundPrice(BigDecimal value) {
+        -        return value.setScale(2, RoundingMode.HALF_UP);
+        +        return N.round(value, 2, N.HALF_UP);
+             }
+         }
+        ```
+
+        输入 `1.005` 时，原程序和改写后的计算都得到 `1.01`。如果源码先做精确乘法，内核仍会先算乘法，再在原位置执行舍入。
+
+        #### 精确小数扩展指令
+
+        舍入按指定的小数位数和模式计算。
+
+        | 指令主体 | 读法与边界 |
+        | --- | --- |
+        | `out = input`；`out = round(value, scale, HALF_UP)` 或 `HALF_EVEN` | 精确小数载体内的复制与舍入。值可为已绑定精确值、小数字面量或精确乘积；位数用非负整数字面量，舍入模式不得靠猜。 |
     - question: "杂质拒绝策略"
       intent: "按拒绝发生的时点讲清原因。执行前检查整份分析工程，执行中沿原程序的可达路径发现具体缺口。"
       body: |-
@@ -2060,65 +2185,6 @@ chapters:
         写入值来自闭合变量、整数或文本，写入条件当前是已绑定列的相等合取。表中 `{ col: value, … }` 逐项列出写入的列和值。三种指令都要声明实际影响行数、原子性和有依据的失败类型。这里的 `throws ErrorType` 是表中这些数据库写入指令的语法，不是要求每个 Java 或 TypeScript 外部端口都声明失败。`where` 用 `==` 和双引号是**源码扩展语法**；最终写入 SQL 才使用 SQL 自己的 `=` 与文本引号。注入指令、工程执行和输出表达是三层，不能互相冒充。
 
         **示例。** 同一次删除命中两行时返回 2，正常完成但没有命中时返回 0。若数据库抛出声明的异常，这次写入仍在 S 里，调用方取不到影响行数。
-    - question: "其他"
-      intent: "待裁决。局部映射、精确小数以及有序向量的原生语义在关系代数中怎样安放。"
-      body: |-
-        #### 查键：有键但值为空，不等于没有键
-
-        ```diff
-        --- a/src/Caption.java
-        +++ b/src/Caption.java
-        @@ -1,8 +1,16 @@
-        -import java.util.HashMap;
-        +import normalizer.intrinsics.N;
-        +
-        +class CaptionMap {}
-         class Caption {
-        +    @N.Nullable
-             static String select(boolean cleared, String fallback) {
-        -        HashMap<String,String> captions = new HashMap<>();
-        -        if (cleared) captions.put("main", null);
-        -        return captions.getOrDefault("main", fallback);
-        +        CaptionMap captions;
-        +        /* @normalizer-ir captions = value.map_empty(text, text?) */
-        +        if (cleared) {
-        +            /* @normalizer-ir captions = value.map_put(captions, "main", null) */
-        +        }
-        +        @N.Nullable String selected;
-        +        /* @normalizer-ir selected = value.map_get_or(captions, "main", fallback) */
-        +        return selected;
-             }
-         }
-        ```
-
-        清空标题时 `"main"` 明确存在，值为 `null`；只有不存在才返回默认标题。局部载体 `CaptionMap` 随源码声明。空映射、写键、查键各在原位置执行，键和值的类型由 `value.map_empty(text, text?)` 给出。
-
-        #### 其他局部扩展
-
-        **规则：**
-
-        <span id="design-map-get-default">查键在键缺失时返回缺省值。</span>舍入按指定的小数位数和模式计算。
-
-        | 指令主体 | 读法与边界 |
-        | --- | --- |
-        | `m = value.map_empty(text, text?)`；`m = value.map_put(m, "key", value)`；`x = value.map_get_or(m, "key", fallback)` | 当前是局部映射、文本字面量键、可空文本值。写入保持同一绑定；缺省取决于键是否存在。 |
-        | `out = input`；`out = round(value, scale, HALF_UP)` 或 `HALF_EVEN` | 精确小数载体内的复制与舍入。值可为已绑定精确值、小数字面量或精确乘积；位数用非负整数字面量，舍入模式不得靠猜。 |
-
-        **示例：**
-
-        同一个 `value.map_get_or(m, "main", fallback)`，当 m 含有 `"main": null` 时返回 null；m 是空映射时才返回 fallback。
-
-        若调用前已经求出了 fallback，则有 `main` 的路径虽然不返回它，也不能取消那次求值。
-
-        #### <span id="design-ra-11">RA-11 有序内容与自然数基数</span>
-
-        **规则：** 序列的确定长度是自然数，但长度不是取项许可。保留元素次序、重复项、空值和访问边界。
-
-        **示例：** Java 的 `new int[2]` 得 `[0, 0]`，不能定成 `[2]`；负长度与越界仍按源码失败。已取得的不可变 Vector 可用 `LENGTH(values) == 0` 表达其非正长度，但不能因此假定第零项存在。两份已取得、有序的快照只能在 `indices(LEAST(LENGTH(x), LENGTH(y)))` 内逐位配对，仍分别从 x、y 取值；有序位置不动，也不去重。宿主稀疏数组的 length 不能证明实有等量元素，业务可观察的窄化亦不从一般基数推得。
-
-        已取得的密集数值 Vector 按源码顺序拼接。规范形展开嵌套拼接，消去空段，把相邻字面段合成一段，再用 `VECTOR_CONCAT(left, right)` 左结合。单段直接使用该段。拼接两段的长度是各段长度之和。只有当前域证明位置是整数且处于有效范围时，才允许取得该项。若位置落在已知拼接边界上，则取得下一段的首项，仍须证明下一段在该位置有值。需要保留的符号取项写作 `VECTOR_AT(vector, index)`。
-
-        对已经取得的密集数值 Vector，纯 `every` 谓词在该段的有效位置域内验证，回调下标仍对应整个向量。空向量返回真。所有位置都满足谓词时返回真，所有位置都违背谓词时由向量是否为空决定结果。未知长度且证明不足时报告分析缺口。同一份已取得输入中同一位置的两个读取满足 `Object.is`。比较不同的可能零值时，只有保留了足够的符号证据才裁决。
   06-业务至上.md:
     - question: "逻辑无关的杂质"
       intent: "通过调试日志、线程安排和运行维护的例子，判断哪一层只是宿主机制，以及去掉它以后哪些原有动作和失败必须保留。"
