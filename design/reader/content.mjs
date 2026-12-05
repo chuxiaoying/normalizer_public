@@ -194,32 +194,45 @@ function heading(level, text) {
 
 function outlineTokens(content, chapterFiles) {
   const {title, intro, chapters} = parseOutline(content, chapterFiles);
-  const sections = Object.values(chapters).flat();
-  const written = sections.filter(section => section.body !== null).length;
-  const tokens = [...heading(1, title)];
+  const tokens = [];
   const chapterNumber = new Intl.NumberFormat('zh-CN-u-nu-hanidec');
+  let total = 0;
+  let written = 0;
 
-  function appendMarkdown(text, location) {
+  function markdownTokens(text, location, level = 3) {
     const fragment = md.parse(text, {path: outlinePath});
-    if (fragment.some(token => token.type === 'heading_open' && /^h[1-3]$/.test(token.tag))) {
-      throw new Error(outlinePath + ' → ' + location + '：章与节的标题由提纲定义，正文内子标题从四级开始');
+    if (fragment.some(token => token.type === 'heading_open' && Number(token.tag.slice(1)) <= level)) {
+      throw new Error(outlinePath + ' → ' + location + '：正文中的标题须低于提纲所属小节');
     }
     for (const token of fragment) token.meta = { ...token.meta, outlineLocation: location };
-    tokens.push(...fragment);
+    return fragment;
   }
 
-  appendMarkdown(intro, 'intro');
-  appendMarkdown('正文已填写 **' + written + ' / ' + sections.length + '** 节。', '正文进度');
+  function appendSections(items, level, location) {
+    for (const {question, intent, body, sections = []} of items) {
+      const item = location + ' → ' + question;
+      total++;
+      tokens.push(...heading(level, question));
+      tokens.push(...markdownTokens(intent.split('\n').map(line => '> ' + line).join('\n'), item, level));
+      if (body !== null) {
+        written++;
+        tokens.push(...markdownTokens(body, item, level));
+      }
+      appendSections(sections, level + 1, item);
+    }
+  }
+
   for (const [index, [file, items]] of Object.entries(chapters).entries()) {
     const chapterTitle = basename(file, '.md').replace(/^\d+-/, '');
     tokens.push(...heading(2, '第' + chapterNumber.format(index + 1) + '章　' + chapterTitle));
-    for (const {question, intent, body} of items) {
-      tokens.push(...heading(3, question));
-      appendMarkdown(intent.split('\n').map(line => '> ' + line).join('\n'), question);
-      if (body !== null) appendMarkdown(body, question);
-    }
+    appendSections(items, 3, chapterTitle);
   }
-  return tokens;
+  return [
+    ...heading(1, title),
+    ...markdownTokens(intro, 'intro'),
+    ...markdownTokens('正文已填写 **' + written + ' / ' + total + '** 节。', '正文进度'),
+    ...tokens,
+  ];
 }
 
 function seedTokens(content, node, primary, expansionConfig, anchors) {
