@@ -1,7 +1,6 @@
 (() => {
   const home = 'design/README.md';
-  const outlinePath = 'design/提纲.md';
-  const { pages, seedNodes, practiceSections } = JSON.parse(document.getElementById('reader-data').textContent);
+  const { pages, seedNodes, practiceSections, outlinePath } = JSON.parse(document.getElementById('reader-data').textContent);
   const byPath = new Map(pages.map(page => [page.path, page]));
   const chapters = pages.filter(p => p.path.startsWith('design/chapters/')).sort((a,b) => a.path.localeCompare(b.path));
   const practiceHome = practiceSections[0].entries[0].path;
