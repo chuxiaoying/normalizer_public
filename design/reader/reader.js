@@ -1,6 +1,7 @@
 (() => {
   const home = 'design/README.md';
-  const { pages, seedNodes, practiceSections, outlinePath } = JSON.parse(document.getElementById('reader-data').textContent);
+  const { pages, seedNodes, practiceSections, outlinePath, chapterRedirects, designAnchorPaths } =
+    JSON.parse(document.getElementById('reader-data').textContent);
   const byPath = new Map(pages.map(page => [page.path, page]));
   const chapters = pages.filter(p => p.path.startsWith('design/chapters/')).sort((a,b) => a.path.localeCompare(b.path));
   const practiceHome = practiceSections[0].entries[0].path;
@@ -47,9 +48,15 @@
 
   function readLocation() {
     const hash = location.hash.slice(1);
-    if (!hash.startsWith('/')) return { path:chapters[0].path, section:'' };
-    const [path, section] = hash.slice(1).split('#');
-    return {path:decode(path), section:decode(section || '')};
+    if (!hash.startsWith('/')) return { path:outlinePath, section:'' };
+    const [rawPath, rawSection] = hash.slice(1).split('#');
+    const path = decode(rawPath);
+    const section = decode(rawSection || '');
+    if (path.startsWith('design/chapters/')) {
+      const destination = Object.hasOwn(designAnchorPaths, section) ? designAnchorPaths[section] : path;
+      return chapterRedirects[path + '#' + section] ?? {path:destination, section};
+    }
+    return {path, section};
   }
 
   function decode(value) {

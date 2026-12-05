@@ -3,13 +3,14 @@ import { basename, extname, join, posix, relative, resolve } from 'node:path';
 import YAML from 'yaml';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js/lib/common';
-import { designChapters, designInlineAnchor, designReference, loadDesignAnchors } from '../../tests/tools/harness/design-anchors.mjs';
+import { designChapters, designInlineAnchor, designReference } from '../../tests/tools/harness/design-anchors.mjs';
 import { seedDirectory, seedTreePath } from '../../tests/tools/harness/catalog.mjs';
 import { loadSeedTests } from './test-data.mjs';
 import { practiceSections } from './practice.mjs';
 import { attachTestPages } from './test-pages.mjs';
 import { sourceDiff } from './source-diff.mjs';
 import { outlinePath, parseOutline } from './outline.mjs';
+import { chapterRedirects } from './chapter-links.mjs';
 
 const md = new MarkdownIt({ html: false });
 const escape = md.utils.escapeHtml;
@@ -192,45 +193,57 @@ function heading(level, text) {
   return tokens;
 }
 
-function outlineTokens(content, chapterFiles) {
-  const {title, intro, chapters} = parseOutline(content, chapterFiles);
+function outlineMarkdown(text, location, level = 3, offset = 0) {
+  const tokens = md.parse(text, {path: outlinePath});
+  if (tokens.some(token => token.type === 'heading_open' && Number(token.tag.slice(1)) <= level)) {
+    throw new Error(outlinePath + ' → ' + location + '：正文中的标题须低于提纲所属小节');
+  }
+  for (const token of tokens) {
+    token.meta = { ...token.meta, outlineLocation: location };
+    if (token.type === 'heading_open' || token.type === 'heading_close') {
+      token.tag = 'h' + (Number(token.tag.slice(1)) + offset);
+    }
+  }
+  return tokens;
+}
+
+function sectionTokens(items, location, {overview, level = 3, progress}) {
+  const tokens = [];
+  const offset = overview ? 0 : -1;
+  for (const {question, intent, body, sections = []} of items) {
+    const item = location + ' → ' + question;
+    tokens.push(...heading(level + offset, question));
+    if (progress) {
+      progress.total++;
+      if (body !== null) progress.written++;
+    }
+    if (overview || (body === null && sections.length === 0)) {
+      const note = overview ? intent.split('\n').map(line => '> ' + line).join('\n') : intent;
+      tokens.push(...outlineMarkdown(note, item, level, offset));
+    }
+    if (body !== null) tokens.push(...outlineMarkdown(body, item, level, offset));
+    tokens.push(...sectionTokens(sections, item, {overview, level: level + 1, progress}));
+  }
+  return tokens;
+}
+
+function chapterTitle(file) {
+  return basename(file, '.md').replace(/^\d+-/, '');
+}
+
+function outlineTokens({title, intro, chapters}) {
   const tokens = [];
   const chapterNumber = new Intl.NumberFormat('zh-CN-u-nu-hanidec');
-  let total = 0;
-  let written = 0;
-
-  function markdownTokens(text, location, level = 3) {
-    const fragment = md.parse(text, {path: outlinePath});
-    if (fragment.some(token => token.type === 'heading_open' && Number(token.tag.slice(1)) <= level)) {
-      throw new Error(outlinePath + ' → ' + location + '：正文中的标题须低于提纲所属小节');
-    }
-    for (const token of fragment) token.meta = { ...token.meta, outlineLocation: location };
-    return fragment;
-  }
-
-  function appendSections(items, level, location) {
-    for (const {question, intent, body, sections = []} of items) {
-      const item = location + ' → ' + question;
-      total++;
-      tokens.push(...heading(level, question));
-      tokens.push(...markdownTokens(intent.split('\n').map(line => '> ' + line).join('\n'), item, level));
-      if (body !== null) {
-        written++;
-        tokens.push(...markdownTokens(body, item, level));
-      }
-      appendSections(sections, level + 1, item);
-    }
-  }
-
+  const progress = {total: 0, written: 0};
   for (const [index, [file, items]] of Object.entries(chapters).entries()) {
-    const chapterTitle = basename(file, '.md').replace(/^\d+-/, '');
-    tokens.push(...heading(2, '第' + chapterNumber.format(index + 1) + '章　' + chapterTitle));
-    appendSections(items, 3, chapterTitle);
+    const title = chapterTitle(file);
+    tokens.push(...heading(2, '第' + chapterNumber.format(index + 1) + '章　' + title));
+    tokens.push(...sectionTokens(items, title, {overview: true, progress}));
   }
   return [
     ...heading(1, title),
-    ...markdownTokens(intro, 'intro'),
-    ...markdownTokens('正文已填写 **' + written + ' / ' + total + '** 节。', '正文进度'),
+    ...outlineMarkdown(intro, 'intro'),
+    ...outlineMarkdown('正文已填写 **' + progress.written + ' / ' + progress.total + '** 节。', '正文进度'),
     ...tokens,
   ];
 }
@@ -284,20 +297,7 @@ function seedTokens(content, node, primary, expansionConfig, anchors) {
   ];
 }
 
-async function readDocument(root, path, seedNode, primary, anchors, chapterFiles) {
-  const content = await readFile(join(root, path), 'utf8');
-  const from = primary?.file ?? path;
-  const expansionConfig = seedNode && path.startsWith(seedDirectory + '/language/java/')
-    ? posix.relative(posix.dirname(from), seedDirectory + '/language/java/expand.yaml') : '';
-  const markdown = seedNode || path === outlinePath || extname(path).toLowerCase() === '.md';
-  let tokens = [];
-  if (seedNode) tokens = seedTokens(content, seedNode, primary, expansionConfig, anchors);
-  else if (path === outlinePath) tokens = outlineTokens(content, chapterFiles);
-  else if (markdown) tokens = md.parse(content, {path});
-  if (path.startsWith(designChapters + '/') && markdown) {
-    const chapterTitle = basename(path, extname(path)).replace(/^\d+-/, '');
-    tokens.unshift(...heading(1, chapterTitle));
-  }
+function describeDocument(path, from, tokens, markdown, content = '', seedNode) {
   const headings = [];
   const used = new Set();
   let title = basename(path);
@@ -320,10 +320,59 @@ async function readDocument(root, path, seedNode, primary, anchors, chapterFiles
   return { path, from, title, headings, tokens, content, markdown };
 }
 
+async function readDocument(root, path, seedNode, primary, anchors) {
+  const content = await readFile(join(root, path), 'utf8');
+  const from = primary?.file ?? path;
+  const expansionConfig = seedNode && path.startsWith(seedDirectory + '/language/java/')
+    ? posix.relative(posix.dirname(from), seedDirectory + '/language/java/expand.yaml') : '';
+  const markdown = seedNode || extname(path).toLowerCase() === '.md';
+  const tokens = seedNode ? seedTokens(content, seedNode, primary, expansionConfig, anchors) :
+    markdown ? md.parse(content, {path}) : [];
+  return describeDocument(path, from, tokens, markdown, content, seedNode);
+}
+
+function chapterDocument(file, items) {
+  const path = designChapters + '/' + file;
+  const title = chapterTitle(file);
+  return describeDocument(path, outlinePath, [
+    ...heading(1, title), ...sectionTokens(items, title, {overview: false}),
+  ], true);
+}
+
+function chapterAnchors(chapters) {
+  const anchors = new Map();
+  for (const {path, tokens} of chapters) {
+    for (const token of tokens.flatMap(token => token.children ?? [])) {
+      if (token.type === 'text' && /<[a-z]+\b[^>]*\bid=["']design-/i.test(token.content)) {
+        throw new Error(path + ': design anchor must enclose its source text: ' + token.content);
+      }
+      if (token.type !== 'design_excerpt_open') continue;
+      const id = token.attrGet('id');
+      if (anchors.has(id)) throw new Error(path + ': duplicate rendered design anchor: ' + id);
+      anchors.set(id, path);
+    }
+  }
+  return anchors;
+}
+
+function chapterLink(target, anchors) {
+  if (!target?.path.startsWith(designChapters + '/') || !target.anchor) return target;
+  let section;
+  try { section = decodeURIComponent(target.anchor.slice(1)); } catch { return target; }
+  const destination = chapterRedirects[target.path + '#' + section];
+  if (destination) return {path: destination.path, anchor: '#' + encodeURIComponent(destination.section)};
+  return {path: anchors.get(section) ?? target.path, anchor: target.anchor};
+}
+
 export async function loadContent(repoRoot, {checkLinks = false} = {}) {
   const root = await realpath(resolve(repoRoot));
+  const chapterFiles = (await readdir(join(root, designChapters))).filter(file => file.endsWith('.md')).sort();
+  const outline = parseOutline(await readFile(join(root, outlinePath), 'utf8'), chapterFiles);
+  const chapters = Object.entries(outline.chapters).map(([file, items]) => chapterDocument(file, items));
+  const prepared = new Map(chapters.map(doc => [doc.path, doc]));
+  prepared.set(outlinePath, describeDocument(outlinePath, outlinePath, outlineTokens(outline), true));
   const tree = YAML.parse(await readFile(join(root, seedTreePath), 'utf8'));
-  const anchors = loadDesignAnchors(root);
+  const anchors = chapterAnchors(chapters);
   const seedTests = loadSeedTests(root, anchors);
   const seedNodes = [];
   function registerNodes(nodes, parentId = null) {
@@ -338,8 +387,6 @@ export async function loadContent(repoRoot, {checkLinks = false} = {}) {
   const seedPages = new Map(seedNodes.filter(node => node.path).map(node => [node.path, node]));
   const browse = [...await browseFiles(root, 'design'), ...await browseFiles(root, seedDirectory)];
   for (const section of practiceSections) browse.push(...section.entries.map(entry => entry.path));
-  const chapterFiles = browse.filter(path => posix.dirname(path) === designChapters && path.endsWith('.md'))
-    .map(path => basename(path));
   const browsePaths = new Set(browse);
   const entryPageFiles = new Set([...seedTests.values()].flatMap(seed => [seed.primary, ...seed.variants].map(test => test.file)));
   const pages = new Map();
@@ -347,7 +394,7 @@ export async function loadContent(repoRoot, {checkLinks = false} = {}) {
   for (const path of pending) {
     if (path === seedTreePath) continue;
     if (!browsePaths.has(path) && !(await projectTarget(root, path))?.isFile()) continue;
-    const doc = await readDocument(root, path, seedPages.get(path), seedTests.get(path)?.primary, anchors, chapterFiles);
+    const doc = prepared.get(path) ?? await readDocument(root, path, seedPages.get(path), seedTests.get(path)?.primary, anchors);
     pages.set(path, doc);
     for (const token of doc.tokens) {
       const children = token.children ?? [];
@@ -364,20 +411,16 @@ export async function loadContent(repoRoot, {checkLinks = false} = {}) {
   }
   const routes = new Set([...pages.keys(), ...entryPageFiles]);
   const firstSeed = seedNodes.find(node => node.path).path;
-  const renderedAnchors = new Set();
   const links = [];
   const documents = [...pages.values()].map(doc => {
     const references = [];
     const {path} = doc;
     for (const block of doc.tokens) {
       for (const inline of block.children ?? []) {
-        if (inline.type === 'design_excerpt_open' && path.startsWith(designChapters + '/')) {
-          renderedAnchors.add(inline.attrGet('id'));
-        }
         const attribute = inline.type === 'link_open' ? 'href' : inline.type === 'image' ? 'src' : null;
         if (!attribute) continue;
         const href = inline.attrGet(attribute);
-        const target = localLink(doc.from, href);
+        const target = chapterLink(localLink(doc.from, href), anchors);
         if (checkLinks && !externalLink(href, attribute)) {
           let source = path;
           if (block.meta?.outlineLocation) source += ' → ' + block.meta.outlineLocation;
@@ -397,9 +440,6 @@ export async function loadContent(repoRoot, {checkLinks = false} = {}) {
       '<h1>' + escape(doc.title) + '</h1>' + codeBlock(doc.content, codeLanguages[extname(path)] ?? 'yaml');
     return { path, group: group(path), title: doc.title, headings: doc.headings, html, references };
   });
-  for (const [id, path] of anchors) {
-    if (!renderedAnchors.has(id)) throw new Error(path + ': anchor has no rendered excerpt: ' + id);
-  }
   attachTestPages(documents, seedTests, seedNodes, codeBlock, compareSeedSource);
   const byPath = new Map(documents.map(page => [page.path, page]));
   for (const page of documents) {
@@ -410,7 +450,13 @@ export async function loadContent(repoRoot, {checkLinks = false} = {}) {
     }
     delete page.references;
   }
-  const content = {pages:documents, seedNodes, practiceSections, outlinePath};
-  if (checkLinks) content.linkErrors = await lintLinks(root, links, byPath);
+  const content = {pages:documents, seedNodes, practiceSections, outlinePath,
+    chapterRedirects, designAnchorPaths: Object.fromEntries(anchors)};
+  if (checkLinks) {
+    for (const [href, {path, section}] of Object.entries(chapterRedirects)) {
+      links.push({source: 'design/reader/chapter-links.mjs', href, target: {path, anchor: '#' + section}, attribute: 'href'});
+    }
+    content.linkErrors = await lintLinks(root, links, byPath);
+  }
   return content;
 }
