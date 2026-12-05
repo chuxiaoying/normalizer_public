@@ -15,6 +15,7 @@ const escape = md.utils.escapeHtml;
 const textDocument = /\.(md|ya?ml)$/i;
 const codeLanguages = { '.mjs': 'javascript', '.java': 'java', '.ts': 'typescript', '.vue': 'vue', '.tsv': 'text' };
 const referenceRoots = new Set(['design', 'usage', 'implementation', 'tests']);
+const referenceFiles = new Set(['AGENTS.md', '.githooks/pre-push']);
 const sectionLabels = { java: 'Java', yaml: 'YAML', vue: 'Vue', typescript: 'TypeScript', diff: 'Diff', sql: 'SQL', text: '文本' };
 
 function codeBlock(code, lang) {
@@ -109,20 +110,65 @@ function localLink(from, href) {
   const hash = href.indexOf('#');
   let path = decoded ? posix.join(posix.dirname(from), decoded) : from;
   if (path.endsWith('/')) path += 'README.md';
-  if (!referenceRoots.has(path.split('/')[0]) || path.split('/').some(part => part.startsWith('.') || part === 'node_modules')) return null;
+  const parts = path.split('/');
+  if (!referenceFiles.has(path) && (!referenceRoots.has(parts[0]) ||
+      parts.some(part => part.startsWith('.') || part === 'node_modules'))) return null;
   return { path, anchor: hash < 0 ? '' : href.slice(hash) };
 }
 
-function updateLink(token, attribute, from, pages) {
-  const href = token.attrGet(attribute);
-  const link = localLink(from, href);
-  if (link && attribute === 'href' && pages.has(link.path)) {
-    token.attrSet(attribute, '#/' + routePath(link.path) + link.anchor);
-  } else if (link) {
-    token.attrSet(attribute, '/source/' + routePath(link.path) + link.anchor);
-  } else if (!/^https?:\/\//i.test(href) && !(attribute === 'href' && /^mailto:/i.test(href))) {
+function externalLink(href, attribute) {
+  return /^https?:\/\//i.test(href) || (attribute === 'href' && /^mailto:/i.test(href));
+}
+
+function updateLink(token, attribute, target, routes) {
+  if (target && attribute === 'href' && routes.has(target.path)) {
+    token.attrSet(attribute, '#/' + routePath(target.path) + target.anchor);
+  } else if (target) {
+    token.attrSet(attribute, '/source/' + routePath(target.path) + target.anchor);
+  } else if (!externalLink(token.attrGet(attribute), attribute)) {
     token.attrs = token.attrs.filter(([key]) => key !== attribute);
   }
+}
+
+async function projectTarget(root, path) {
+  const physical = await realpath(join(root, path)).catch(error => {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return null;
+    throw error;
+  });
+  return physical && relative(root, physical) === path ? stat(physical) : null;
+}
+
+async function lintLinks(root, links, pages) {
+  const targets = new Map();
+  const pageIds = new Map();
+  const errors = [];
+  for (const {source, href, target, attribute} of links) {
+    const page = attribute === 'href' && target && pages.get(target.path);
+    let problem;
+    if (!target) {
+      problem = '本地路径无效或不在阅览器支持的范围内';
+    } else if (page && target.anchor.length > 1) {
+      if (!pageIds.has(page.path)) {
+        // The reader scrolls to an ID in the rendered article, including inline design excerpts.
+        const ids = Array.from(page.html.matchAll(/<[a-z][^>]*?\sid="([^"]+)"/gi), match =>
+          md.utils.unescapeAll(match[1]));
+        pageIds.set(page.path, new Set(ids));
+      }
+      let id;
+      try { id = decodeURIComponent(target.anchor.slice(1)); } catch { /* report the malformed fragment below */ }
+      if (!pageIds.get(page.path).has(id)) problem = '找不到锚点 ' + (id ?? target.anchor);
+    } else if (!page) {
+      if (!targets.has(target.path)) targets.set(target.path, await projectTarget(root, target.path));
+      const entry = targets.get(target.path);
+      if (attribute === 'src' && !entry?.isFile()) problem = '找不到图片文件 ' + target.path;
+      else if (!entry?.isFile() && !entry?.isDirectory()) problem = '找不到目标路径 ' + target.path;
+      else if (target.anchor.length > 1 && (target.path === seedTreePath || entry.isDirectory())) {
+        problem = '目标没有可跳转的锚点 ' + target.anchor;
+      }
+    }
+    if (problem) errors.push(source + ' → ' + href + '：' + problem);
+  }
+  return [...new Set(errors)];
 }
 
 function compareSeedSource(primary) {
@@ -225,7 +271,7 @@ async function readDocument(root, path, seedNode, primary, anchors) {
   return { path, from, title, headings, tokens, content, markdown };
 }
 
-export async function loadContent(repoRoot) {
+export async function loadContent(repoRoot, {checkLinks = false} = {}) {
   const root = await realpath(resolve(repoRoot));
   const tree = YAML.parse(await readFile(join(root, seedTreePath), 'utf8'));
   const anchors = loadDesignAnchors(root);
@@ -249,14 +295,7 @@ export async function loadContent(repoRoot) {
   const pending = new Set(browse);
   for (const path of pending) {
     if (path === seedTreePath) continue;
-    if (!browsePaths.has(path)) {
-      const file = join(root, path);
-      const physical = await realpath(file).catch(error => {
-        if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return null;
-        throw error;
-      });
-      if (!physical || relative(root, physical) !== path || !(await stat(physical)).isFile()) continue;
-    }
+    if (!browsePaths.has(path) && !(await projectTarget(root, path))?.isFile()) continue;
     const doc = await readDocument(root, path, seedPages.get(path), seedTests.get(path)?.primary, anchors);
     pages.set(path, doc);
     for (const token of doc.tokens) {
@@ -275,19 +314,29 @@ export async function loadContent(repoRoot) {
   const routes = new Set([...pages.keys(), ...entryPageFiles]);
   const firstSeed = seedNodes.find(node => node.path).path;
   const renderedAnchors = new Set();
+  const links = [];
   const documents = [...pages.values()].map(doc => {
     const references = [];
     const {path} = doc;
     for (const block of doc.tokens) {
       for (const inline of block.children ?? []) {
         if (inline.type === 'design_excerpt_open') renderedAnchors.add(inline.attrGet('id'));
-        if (inline.type === 'link_open') {
-          const target = localLink(doc.from, inline.attrGet('href'));
-          if (inline.attrGet('id')?.startsWith('cite-')) references.push([target.path, target.anchor.slice(1)]);
-          if (target?.path === seedTreePath) inline.attrSet('href', '#/' + routePath(firstSeed));
-          else updateLink(inline, 'href', doc.from, routes);
+        const attribute = inline.type === 'link_open' ? 'href' : inline.type === 'image' ? 'src' : null;
+        if (!attribute) continue;
+        const href = inline.attrGet(attribute);
+        const target = localLink(doc.from, href);
+        if (checkLinks && !externalLink(href, attribute)) {
+          let source = path;
+          if (block.map && doc.from === path) {
+            const [start, end] = block.map;
+            source += ':' + (start + 1);
+            if (end > start + 1) source += '-' + end;
+          }
+          links.push({source, href, target, attribute});
         }
-        if (inline.type === 'image') updateLink(inline, 'src', doc.from, routes);
+        if (inline.attrGet('id')?.startsWith('cite-')) references.push([target.path, target.anchor.slice(1)]);
+        if (attribute === 'href' && target?.path === seedTreePath) inline.attrSet('href', '#/' + routePath(firstSeed));
+        else updateLink(inline, attribute, target, routes);
       }
     }
     const html = doc.markdown ? md.renderer.render(doc.tokens, md.options, {path}) :
@@ -307,5 +356,7 @@ export async function loadContent(repoRoot) {
     }
     delete page.references;
   }
-  return {pages:documents, seedNodes, practiceSections};
+  const content = {pages:documents, seedNodes, practiceSections};
+  if (checkLinks) content.linkErrors = await lintLinks(root, links, byPath);
+  return content;
 }
