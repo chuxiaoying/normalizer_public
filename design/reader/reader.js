@@ -1,9 +1,9 @@
 (() => {
   const home = 'design/README.md';
+  const outlinePath = 'design/提纲.md';
   const { pages, seedNodes, practiceSections } = JSON.parse(document.getElementById('reader-data').textContent);
   const byPath = new Map(pages.map(page => [page.path, page]));
   const chapters = pages.filter(p => p.path.startsWith('design/chapters/')).sort((a,b) => a.path.localeCompare(b.path));
-  const chapterNavigation = [byPath.get('design/提纲.md'), ...chapters];
   const practiceHome = practiceSections[0].entries[0].path;
   const practiceEntries = practiceSections.flatMap(section => section.entries);
   const children = new Map();
@@ -20,6 +20,7 @@
   seedTree.setAttribute('aria-describedby', 'tree-keys');
   const isSeedPage = path => path.startsWith('tests/e2e/seed_tree/');
   function shelf(path) {
+    if (path === outlinePath) return 'outline';
     if (isSeedPage(path)) return 'seeds';
     return path.startsWith('tests/practice/') ? 'practice' : 'chapters';
   }
@@ -40,6 +41,7 @@
     return '#/' + path.split('/').map(encodeURIComponent).join('/') + (section ? '#' + encodeURIComponent(section) : '');
   }
 
+  $('outline-tab').href = route(outlinePath);
   $('chapters-tab').href = route(chapters[0].path);
   const seedHome = seeds[0].path;
   $('seeds-tab').href = route(seedHome);
@@ -377,9 +379,11 @@
     }
     const {section: anchor} = readLocation();
     const seedView = isSeedPage(pagePath);
-    const practiceView = shelf(pagePath) === 'practice';
+    const view = shelf(pagePath);
+    const practiceView = view === 'practice';
+    const outlineView = view === 'outline';
     const selected = selectedNode();
-    $('nav-title').textContent = seedView ? '种子树' : practiceView ? '松果实战' : '章节目录';
+    $('nav-title').textContent = seedView ? '种子树' : practiceView ? '松果实战' : outlineView ? '提纲目录' : '章节目录';
     $('tree-keys').hidden = !seedView || !!query;
     $('seed-steps').hidden = !seedView;
     if (seedView) {
@@ -388,7 +392,7 @@
       $('prev-seed').disabled = !adjacentSeed(-1);
       $('next-seed').disabled = !adjacentSeed(1);
     }
-    filter.placeholder = seedView ? '查找种子或用例' : practiceView ? '查找实战材料' : '查找章节';
+    filter.placeholder = seedView ? '查找种子或用例' : practiceView ? '查找实战材料' : outlineView ? '查找提纲' : '查找章节';
     filter.setAttribute('aria-label', filter.placeholder);
 
     function item(container, title, path, section, current) {
@@ -412,7 +416,13 @@
       return;
     }
     if (!query) {
-      for (const page of chapterNavigation) item(nav, page.title, page.path, '', page.path === pagePath);
+      if (outlineView) {
+        for (const {id, text, level} of byPath.get(outlinePath).headings) {
+          if (level === 2) item(nav, text, outlinePath, id, anchor === id);
+        }
+      } else {
+        for (const page of chapters) item(nav, page.title, page.path, '', page.path === pagePath);
+      }
       return;
     }
     const results = [];
@@ -428,7 +438,8 @@
         results.push({title:page.title, path:page.path});
       }
     } else {
-      const entries = practiceView ? practiceEntries.map(({label, path}) => ({...byPath.get(path), title:label})) : chapterNavigation;
+      const entries = practiceView ? practiceEntries.map(({label, path}) => ({...byPath.get(path), title:label})) :
+        outlineView ? [byPath.get(outlinePath)] : chapters;
       for (const page of entries) {
         if ((page.title + page.path).toLocaleLowerCase().includes(query)) results.push(page);
         for (const h of page.headings) {
@@ -492,7 +503,8 @@
     const nav = $('sections');
     nav.replaceChildren();
     outline = [];
-    for (const {id, text, level} of page?.headings ?? []) {
+    const headings = page?.path === outlinePath ? [] : page?.headings ?? [];
+    for (const {id, text, level} of headings) {
       const el = document.getElementById(id);
       if (level < 2 || !el || !article.contains(el)) continue;
       const a = link(text, route(page.path, id));
