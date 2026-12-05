@@ -3,6 +3,7 @@
   const { pages, seedNodes, practiceSections } = JSON.parse(document.getElementById('reader-data').textContent);
   const byPath = new Map(pages.map(page => [page.path, page]));
   const chapters = pages.filter(p => p.path.startsWith('design/chapters/')).sort((a,b) => a.path.localeCompare(b.path));
+  const chapterNavigation = [byPath.get('design/提纲.md'), ...chapters];
   const practiceHome = practiceSections[0].entries[0].path;
   const practiceEntries = practiceSections.flatMap(section => section.entries);
   const children = new Map();
@@ -411,7 +412,7 @@
       return;
     }
     if (!query) {
-      for (const page of chapters) item(nav, page.title, page.path, '', page.path === pagePath);
+      for (const page of chapterNavigation) item(nav, page.title, page.path, '', page.path === pagePath);
       return;
     }
     const results = [];
@@ -427,7 +428,7 @@
         results.push({title:page.title, path:page.path});
       }
     } else {
-      const entries = practiceView ? practiceEntries.map(({label, path}) => ({...byPath.get(path), title:label})) : chapters;
+      const entries = practiceView ? practiceEntries.map(({label, path}) => ({...byPath.get(path), title:label})) : chapterNavigation;
       for (const page of entries) {
         if ((page.title + page.path).toLocaleLowerCase().includes(query)) results.push(page);
         for (const h of page.headings) {
