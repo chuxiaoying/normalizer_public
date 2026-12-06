@@ -150,11 +150,11 @@ chapters:
         │ Parameters         │
         │ x   = X            │
         ├────────────────────┤
-        │ Local variables    │       ┌─────────────────────┐
-        │ box = B1           │──────▶│ B1 : Box            │
-        │ y   = X + 1        │       ├─────────────────────┤
+        │ Local variables    │       ┌──────────────────────┐
+        │ box = B1           │──────▶│ B1 : Box             │
+        │ y   = X + 1        │       ├──────────────────────┤
         ├────────────────────┤       │ value = (X + 1) + 10 │
-        │ operands: empty    │       └─────────────────────┘
+        │ operands: empty    │       └──────────────────────┘
         └────────────────────┘
 
         B  X <= 0   skip ⑤ → ⑥
@@ -180,11 +180,11 @@ chapters:
         ```text
         A  X > 0   return (X + 1) + 10
         STACK                        HEAP
-        ┌────────────────────┐       ┌─────────────────────┐
-        │ (empty)            │       │ B1 : Box            │
-        └────────────────────┘       ├─────────────────────┤
+        ┌────────────────────┐       ┌──────────────────────┐
+        │ (empty)            │       │ B1 : Box             │
+        └────────────────────┘       ├──────────────────────┤
                                      │ value = (X + 1) + 10 │
-                                     └─────────────────────┘
+                                     └──────────────────────┘
 
         B  X <= 0   return X + 1
         STACK                        HEAP
@@ -303,7 +303,7 @@ chapters:
 
             真分支已经返回了 1，不会执行最后一行。此时可以把 1 记为真分支的完成结果，但不能把那份 JVM 拉回来执行 `return x`。只有假分支还在继续；两条路的结果在函数结束处各按自己的条件保留。
 
-            若把真支的 `return 1` 改成给同一对象字段写 1，而假支写 x，两边都能继续执行。此时可把字段合成一个 CASE，再执行共同的后续；两臂已经发生的动作仍各自受原条件约束。异常与清理如何汇合，见[分支不止 if/else](#多重宇宙/分支不止ifelse)。
+            再看一个对照。把分支写成 `if/else`，真支向同一个对象字段写 1，假支写 x，分支结束后再共同读取该字段。两边都能走到这次读取。此时可把字段合成一个 CASE，再执行共同的后续；两臂已经发生的动作仍各自受原条件约束。异常与清理如何汇合，见[分支不止 if/else](#多重宇宙/分支不止ifelse)。
     - question: "分支不止if/else"
       intent: "用 try、catch 和 finally 演示正常完成、异常和收尾怎样分裂，以及路径何时可以重新坍缩。"
       body: |-
@@ -311,7 +311,24 @@ chapters:
 
         <span id="design-protected-completion">没有待执行的收尾时，`return box.value` 完成该次调用。若 `return` 位于 `try` 中，则先暂存返回结果，再执行 `finally`；若 `finally` 抛出异常，最终完成是异常而不是原返回值。</span>
 
-        只有执行完应走的收尾，才能确定这条路径最终怎样结束。走到共同后续时，再按[坍缩条件](#design-mv-02)判断能否合并。若一个分支返回，另一个继续抛出，它们的完成方式分别保留。
+        以一次[评分查询](../tests/e2e/seed_tree/kernel/exceptions/finally/seed.yaml)为例。正常取到分数就返回分数，遇到 `RemoteError` 就返回 0。两条路都要先把尝试次数加一：
+
+        ```java
+        try {
+            return client.fetch(accountId);
+        } catch (RemoteError ignored) {
+            return 0;
+        } finally {
+            attempts = attempts + 1;
+        }
+        ```
+
+        | 调用结果 | 进入收尾时暂存的返回值 | 收尾后的结果 |
+        | --- | --- | --- |
+        | 正常取得分数 | 分数 | 尝试次数加一，返回分数 |
+        | 抛出 `RemoteError` | 0 | 尝试次数加一，返回 0 |
+
+        两条路进入同一段 `finally`。满足[坍缩条件](#design-mv-02)时，可以合并执行这段收尾，同时按条件保留各自待完成的返回值。如果收尾又抛出异常，就按前面的规则覆盖暂存值。
   数学化简:
     intent: "合并路径后，复杂度会留在表达式里。用数学定律逐步减少计算，说明每一步凭什么改、算法何时停。"
     sections:
@@ -497,7 +514,7 @@ chapters:
         END
         ```
 
-        当 `base = 9`、`x = 6`、`y = 4` 时，结果是 9；只满足和、不满足差，例如 `x = 7`、`y = 3`，结果是 0。如果之后还有一条语句给出新事实 `base = 0`，这条式子还能接着算：先替换第一臂的值，发现两臂都是 0，再消去最后一个 CASE。没有这个新事实时，就保留它。
+        当 `base = 9`、`x = 6`、`y = 4` 时，结果是 9；只满足和、不满足差，例如 `x = 7`、`y = 3`，结果是 0。如果后续分支证明这个表达式引用的原 `base` 等于 0，就能在该分支内继续化简：先替换第一臂的值，发现两臂都是 0，再消去最后一个 CASE。局部变量后来被重新赋值，不能据此改写旧表达式引用的值。
       sections:
         - question: "递归与停止"
           intent: "讲清化简如何先处理子式、何时回到父节点，以及缺少证明或没有进一步改写依据时怎样停下。"
@@ -546,6 +563,17 @@ chapters:
       intent: "从真实的注册和装配找回入口、接收实例和参数，把这次调用写成内核能够发起的调用。"
       body: |-
         已导出的 TypeScript 函数可以直接调用，Java 也可以从已有静态字段取得实例后调用它的方法。轮到 Spring 替应用选择实例、浏览器替应用派发事件、模板替组件求值时，单凭函数签名就找不准这一次调用。怎样从真实系统选择入口，见[场景归一](#场景归一)。
+
+        **模板属性。** 在[订单卡片](#场景归一/前端消费)里，原绑定是 `:units="draft.ready ? draft.units : 0"`。把该属性提成同步、无参的函数，以 `@N componentProp OrderCard#summary.units` 指向同一实例、同一属性。原表达式照写；若卡片没挂载，原程序不会求这项属性。
+
+        ```typescript
+        /** @N componentProp OrderCard#summary.units */
+        export function cardUnits(): number {
+            return draft.ready ? draft.units : 0;
+        }
+        ```
+
+        这个属性标记交代的是模板实例和属性身份。原来什么时候读这项属性，仍由挂载条件和原绑定决定。
       sections:
         - question: "<span id=\"design-ai-03\">入口和接收者可定位</span>"
           intent: "说明分析入口必须给出可定位的方法、实参和接收对象，尤其是实例方法依赖的装配。"
@@ -616,17 +644,6 @@ chapters:
             ```
 
             这个 diff 里的 `await` 原样保留。模板隐藏了谁来调用 `onLoad`，却没有隐藏 `onLoad` 在哪儿等待结果。导出 handler 就已解决入口问题。
-
-            **模板属性。** 在[订单卡片](#场景归一/前端消费)里，原绑定是 `:units="draft.ready ? draft.units : 0"`。把该属性提成同步、无参的函数，以 `@N componentProp OrderCard#summary.units` 指向同一实例、同一属性。原表达式照写；若卡片没挂载，原程序不会求这项属性。
-
-            ```typescript
-            /** @N componentProp OrderCard#summary.units */
-            export function cardUnits(): number {
-                return draft.ready ? draft.units : 0;
-            }
-            ```
-
-            这个属性标记交代的是模板实例和属性身份。原来什么时候读这项属性，仍由挂载条件和原绑定决定。
         - question: "容器配置决定接收实例"
           intent: "沿实际生效的容器配置找到接收实例和依赖，展示怎样把这份装配显式写进分析工程。"
           body: |-
@@ -803,7 +820,7 @@ chapters:
         | 遍历整批记录，取每项的工单编号，再由后面的语句取第零项 | `ids = from rows as row yield row.ticket.id`。保留整批取字段，后面的记录访问失败仍会发生。 |
         | 合计已经取得的行，数值加到已初始化的累计量 | `total += sum from rows as r where r.amount > 0 yield r.amount`。两层集合求和可写成 `total = sum from groups as group yield sum from group as value yield value`。 |
         | 沿原顺序找首个匹配行，没找到用原缺省 | `selected = first from rows as r where r.amount > 0 yield r.amount else fallback`。 |
-        | 读取整数数组的第零项或从下标 1 开始的首项 | `selected = first from values else fallback`；从下标 1 开始写 `selected = first from values[1:] else fallback`。 |
+        | 取整数数组的第零项或下标 1 的项，原程序在该项不存在时已返回缺省值 | `selected = first from values else fallback`；从下标 1 开始写 `selected = first from values[1:] else fallback`。 |
         | 内层每项先扣减，正数才参与求和 | `total = sum from groups as group yield sum from group as value let net = value - withheld where net > 0 yield net`。`net` 只属于当前内层元素。 |
         | 库合同明确允许从候选中任选一个整数，空集用缺省 | `selected = choose from values else fallback`。要求按原顺序取首项时，使用上一类写法。 |
       sections:
@@ -884,8 +901,8 @@ chapters:
 
                 | 代表签名 | 调用者可以据此知道什么 |
                 | --- | --- |
-                | `trim(value: text?) → text?` | 按固定的裁剪规则检查两端，null 仍是 null。 |
-                | `defaultIfBlank(value: text?, fallback: text) → text` | null、空串或符合标准空白判定时才选兜底；其他值原样返回。 |
+                | `trim(value: text?) → text?` | 只裁去两端不大于 U+0020 的 UTF-16 码元，保留 null。 |
+                | `defaultIfBlank(value: text?, fallback: text) → text` | null、空串或完全由 [Java SE 17 的 `Character.isWhitespace(char)` 所定义的空白码元](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Character.html#isWhitespace(char)) 组成时取缺省值。其他值原样返回。 |
                 | `multiply(left: decimal, right: decimal) → decimal` | 两个精确十进制数相乘，不设默认位数，不中途舍入。 |
                 | `round(value: decimal, scale: integer, mode: RoundingMode) → decimal` | 位数和模式都是显式参数；两种模式可能给出不同结果。 |
                 | `plusDays(value: date, days: integer) → date` | 在已取得的 ISO 日历日上加有符号天数；越界按合同失败，不读取今天。 |
@@ -1003,7 +1020,7 @@ chapters:
 
         若分析只是在既定资源预算内未能完成，应报告未完成。不能用预算当作源码的循环上界。
 
-        **整体计算的其他例子。** 下面都以原循环的迭代次数取决于入参、无法预先给出常量展开界为前提。只有能核实实际参与的区间、每步计算和退出行为时，才可交付对应指令。
+        **整体计算的其他例子。** 下面都以原循环的迭代次数取决于入参，而且没有可证明的逐轮展开上界为前提。只有能核实实际参与的区间、每步计算和退出行为时，才可交付对应指令。
 
         | 原循环 | 交付到原位置的指令 |
         | --- | --- |
@@ -1186,7 +1203,7 @@ chapters:
 
             走到 `charge` 时，`S` 记一条支付调用及本次完成绑定。成功路径的 `R` 是同一次回执的 `receiptId`。
 
-            Java 用 `@N.External` 标记实际接收者，参数、返回值和异常取自方法签名。标记只交代接收者的角色，原调用及其位置由源码保留。
+            Java 用不带参数的 `@N.External` 标记实际接收者，参数、返回值和异常取自方法签名。标记只交代接收者的角色，原调用及其位置由源码保留。
         - question: "<span id=\"design-ai-09\">外部异常须显式声明</span>"
           intent: "说明怎样把有依据的外部失败显式交付，让内核在实际调用处形成相应异常路径。"
           body: |-
@@ -1320,8 +1337,8 @@ chapters:
         | --- | --- |
         | 数取得的行、数非空备注、数不同的非空备注 | `n = count from rows as r`、`n = count from rows as r yield r.memo`、`n = count distinct from rows as r yield r.memo`。同一批备注为 null、A、A 时，结果分别是 3、2、1。 |
         | 只取未填备注的记录编号 | `rows = from bill as b where b.memo IS NULL yield { id: b.id }`。原查询若查的是已有备注，则用 `IS NOT NULL`。 |
-        | 数不同状态，或数状态和账户组成的不同组合 | `n = count groups from bills as b by b.status` 或 `n = count groups from bills as b by b.status, b.account_id`。 |
-        | 按实际列连接两份表关系，数符合条件的配对 | `n = count from accounts as a join bills as b on a.id == b.account_id where b.status == "OPEN" and a.id == accountId`。 |
+        | 按未筛选的已声明表分组，数不同状态或状态与账户的组合 | `n = count groups from bills as b by b.status` 或 `n = count groups from bills as b by b.status, b.account_id`。 |
+        | 按实际列连接两份已绑定的物理表关系，数符合条件的配对 | `n = count from accounts as a join bills as b on a.id == b.account_id where b.status == "OPEN" and a.id == accountId`。 |
         | 两个来源先各自投影，再合并统计不同的账户 | `n = count distinct union pending.accountId, posted.accountId`。 |
 
         [关系指令的语法与准入](#关系代数/关系指令的语法与准入)列出可用的行内子句和输入组合。对同一批已取得的行计算时，不能凭公式中的表名新增一次读取。
@@ -1457,7 +1474,7 @@ chapters:
     - question: "杂质12：数据库写入藏在持久化接口里"
       intent: "对照插入、更新和删除，说明怎样把藏在持久化接口里的写入交给内核，并保留目标行、实际影响行数、原子性和失败。"
       body: |-
-        应用只看到一次 Mapper 或持久化接口调用时，先从实际执行的 SQL 和接口合同找到写入目标、列值及命中条件。与已声明的关系写入合同相符时，在原调用处交付同样的写入。原接口返回多少行受影响，分析入口就返回这次写入的实际影响行数。原子性和失败类型都从原合同核实。
+        应用只看到一次 Mapper 或持久化接口调用时，先从实际执行的 SQL 和接口合同找到写入目标、列值及命中条件。与已声明的关系写入合同相符时，在原调用处交付同样的写入。写入的实际影响行数交给原来的后续处理。若入口原本直接返回该值，就照常返回。以下三个例子均已核实单条写入的原子性和所列失败类型。
 
         **插入。** 原接口为某个账户登记一笔应付款。金额无效时原样提前返回，只有真的走到插入这一行才记录写入。
 
@@ -1469,15 +1486,36 @@ chapters:
         */
         ```
 
-        **更新。** 原接口只结清指定账户尚未结清的账单。即使条件随后经过化简，写入的目标表、列和业务失败仍由原合同决定。
+        **更新。** 原接口只结清指定账户尚未结清的账单。这里的 Mapper 只用于装配这条已知数据库操作，不构成独立业务输入。保留指定账户、尚未结清两项条件及原来的失败合同。
 
-        ```java
-        /* @normalizer-ir
-           affected = update bill as b
-               set { status: "CLOSED" }
-               where b.account_id == accountId and b.status == "OPEN"
-               returning affected_rows atomic throws DatabaseWriteError
-        */
+        ```diff
+        --- a/Settle.java
+        +++ b/Settle.java
+        @@ -1,13 +1,14 @@
+        -interface BillMapper {
+        -    @Update("""
+        -        UPDATE bill SET status = 'CLOSED'
+        -        WHERE account_id = #{accountId} AND status = 'OPEN'
+        -        """)
+        -    int closeOpenBills(int accountId) throws DatabaseWriteError;
+        -}
+        -
+         class Settle {
+        -    static int close(BillMapper mapper, int accountId) throws DatabaseWriteError {
+        -        return mapper.closeOpenBills(accountId);
+        +    static int close(int accountId) throws DatabaseWriteError {
+        +        int affected;
+        +        /* @normalizer-ir
+        +           affected = update bill as b
+        +               set { status: "CLOSED" }
+        +               where b.account_id == accountId and b.status == "OPEN"
+        +               returning affected_rows
+        +               atomic
+        +               throws DatabaseWriteError
+        +        */
+        +        return affected;
+             }
+         }
         ```
 
         **删除。** 原接口按归档标志清理记录，匹配条件显式写在删除操作里。删除失败时，沿原程序的异常路径执行。
@@ -1490,7 +1528,7 @@ chapters:
         */
         ```
 
-        [数据库写入合同](#design-relation-write)列出正式语法。拿不到能证明等价的 SQL 或约定时，要指出缺少的证据。若该操作确实由独立系统接手，则按[外部端口的合同](#design-ai-08)交付调用，而不是从接口名字推测一条数据库写入。
+        [数据库写入合同](#design-relation-write)列出正式语法。拿不到能证明等价的 SQL 或约定时，要指出缺少的证据。若能核实的只有外部端口的请求、回执及失败约定，则按[外部端口的合同](#design-ai-08)交付调用。单凭接口名称无法证明会发生哪次数据库写入。
     - question: "杂质拒绝策略"
       intent: "按拒绝发生的时点讲清原因。执行前检查整份分析工程，执行中沿原程序的可达路径发现具体缺口。"
       body: |-
@@ -1744,7 +1782,7 @@ chapters:
 
             如果另一份实现把正金额筛选写进 SQL，或者先把列表 `filter` 再 `sum`，在相同的数据来源、空集和重复行约定下，可以得到同一个 R 算式。比较完整 PERS 时，仍要核对实际读取范围、取得时点、其他可见动作与失败。
 
-            若同一行绑定的过滤已证明必命中投影 CASE 的一臂，可在 FIRST 内改用该臂，但保留过滤、投影身份和空集处理。
+            同样的逐层证明也适用于有序首项。例如，对已取得的有序行，先按 `r.amount > 0` 筛选，再投影 `CASE WHEN r.amount > 0 THEN r.amount ELSE 0 END` 并取首项。每个通过筛选的行都满足投影的真支，所以该投影可化为 `r.amount`。筛选、行来源、顺序和空集时的缺省值都保留。
         - question: "<span id=\"design-ra-08\">同一个 SELECT，发生在 INSERT 前后</span>"
           intent: "用同一个 SELECT 解释两次实际读取怎样看到不同的数据，再说明什么时候只是重算已有结果，什么时候第二次读取根本没有发生。"
           body: |-
@@ -1760,37 +1798,7 @@ chapters:
         - question: "可以化简计算，不能搬动真实操作"
           intent: "用数据库写入说明，条件可以化简，更新本身、受影响行数和失败依然属于业务结果。"
           body: |-
-            SQL 写入也能交付目标表、命中条件和新字段值。以下例子约定单条更新原子提交，失败抛出 `DatabaseWriteError`；mapper 只用于装配这个已知数据库操作，不是独立的业务输入。
-
-            ```diff
-            --- a/Settle.java
-            +++ b/Settle.java
-            @@ -1,13 +1,14 @@
-            -interface BillMapper {
-            -    @Update("""
-            -        UPDATE bill SET status = 'CLOSED'
-            -        WHERE account_id = #{accountId} AND status = 'OPEN'
-            -        """)
-            -    int closeOpenBills(int accountId) throws DatabaseWriteError;
-            -}
-            -
-             class Settle {
-            -    static int close(BillMapper mapper, int accountId) throws DatabaseWriteError {
-            -        return mapper.closeOpenBills(accountId);
-            +    static int close(int accountId) throws DatabaseWriteError {
-            +        int affected;
-            +        /* @normalizer-ir
-            +           affected = update bill as b
-            +               set { status: "CLOSED" }
-            +               where b.account_id == accountId and b.status == "OPEN"
-            +               returning affected_rows
-            +               atomic
-            +               throws DatabaseWriteError
-            +        */
-            +        return affected;
-                 }
-             }
-            ```
+            以[结清账单的改写](#AI救赎/杂质12数据库写入藏在持久化接口里)为例。原 SQL 只更新指定账户尚未结清的账单，单条更新原子提交，失败抛出 `DatabaseWriteError`。
 
             把筛选条件化简，不等于能删掉这次写入。比如有两笔未结账单，结果是**修改两笔**并返回 2，而不只是算出 2；发生写入失败时也不能照常返回 2。
 
@@ -2146,6 +2154,8 @@ chapters:
 
         [容量和取数提示的对照](#业务至上/容量和性能别把实现上限认成业务上限)演示如何区分宿主调优与会改变结果的行数限制。
 
+        缓存命中若省掉一次请求，或系统配置会改变分支，省略时就会改变业务观察。锁、重试、取消和事务也按这两条前提检查，保留真实发生的次序、完成和效果。
+
         **反例：为了通过预处理，删掉创单。** [第七章的 `place`](#PERS登场/java-完整入口从已有状态到外部回执)先扣减 `remaining`，再用扣减后的值向订单服务创单。假设 AI 无法交代创单端口，作出下面的改写：
 
         ```diff
@@ -2172,10 +2182,6 @@ chapters:
             **示例：**
 
             关于预分配和真实限额，见[容量和性能的对照](#业务至上/容量和性能别把实现上限认成业务上限)。
-
-            同样，缓存命中若省掉一次请求，就不能把命中和未命中合成一条路径；配置若决定分支，或清理需要释放下一步依赖的租约，也必须保留相应行为。
-
-            锁、重试、取消和事务也要还原它们对业务可见的行为。重要的是保住真实发生的次序、完成和效果；如果普通源码或正式扩展表达不了，就报告缺失，不能另起一个没定义的标记占位。
 
             **原子更新。** 下面的 `AtomicInteger` 每次在入口内新建，别的线程看不到，也不会逃逸。比较再写入可以还原为普通 Java。对共享槽就不能照搬：如果两个请求都读到旧值、都走成功分支，结果已经变了。
 
@@ -2384,7 +2390,7 @@ chapters:
          }
         ```
 
-        连接关闭若会提交数据，要保留原资源收尾。
+        连接关闭若会提交数据，或资源清理会释放下一步依赖的租约，要保留原资源收尾。
     - question: "不要自创杂质"
       intent: "用数值越界说明为什么不该从机器字宽推导出新的业务分支，并说明回卷和舍入怎样按业务合同处理。"
       body: |-
@@ -2440,7 +2446,7 @@ chapters:
         return N.defaultIfBlank(N.trim(raw), "无标签");
         ```
 
-        标准 `N.trim` 只删两端不大于 U+0020 的 UTF-16 码元，保留 null；`N.defaultIfBlank` 在值为 null、空串或完全由 [Java SE 17 定义的空白码元](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Character.html#isWhitespace(char))组成时取缺省。这是固定的跨语言合同，不随宿主版本变化。AI 只替换调用，由内核计算结果：
+        这份业务合同允许两个实现采用同一套[裁剪和空白判定](#design-ai-02)。AI 交付这两个操作，由内核计算以下结果：
 
         | 输入 | 两种分析副本的 R |
         | --- | --- |
@@ -2684,7 +2690,7 @@ chapters:
               CASE WHEN draft.ready THEN draft.units ELSE 0 END
             ```
 
-            这次属性求值没有形参，`P.parameters: {}` 显式表示空参数表；不写状态，也不发请求，所以没有 `S`。`R: |-` 里的 `|-` 只是 YAML 的多行字符串写法，真正的返回表达式是里面的 `CASE WHEN`。没就绪时返回 0；如果同一个页面实例刚处理完上一例的事件，读取时已是 `ready = true`、`units = 3`，才返回 3。**这是两个独立入口。** 单独归一化消费入口时，不假定生产入口已经执行；状态取该次消费开始时实际已有的值。
+            这次属性求值没有形参，`P.parameters: {}` 显式表示空参数表；不写状态，也不发请求，所以没有 `S`。`R: |-` 里的 `|-` 只是 YAML 的多行字符串写法，真正的返回表达式是里面的 `CASE WHEN`。没就绪时返回 0。只要这次读取时 `ready = true`、`units = 3`，就返回 3。上一例的事件只是可能形成该状态的一种方式。**这是两个独立入口。** 消费入口读取这次调用开始时实际已有的状态。
         - question: "<span id=\"design-pers-01\">参数、环境和回执的来源</span>"
           intent: "规定怎样按原来源记录 P、E 和外部回执，避免因局部改名、重新赋值或结果化简混淆身份。"
           body: |-
