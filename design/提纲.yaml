@@ -594,7 +594,7 @@ chapters:
              }
             ```
 
-            **宿主已经交来的入口值。** 原模板在点击时读取限额和账单请求，并把它们作为实参交给处理器。以处理器为分析入口时，规范源码直接导出这个函数，保留原来的实参、等待位置和超限判断。如果原处理器在函数体里读取组件属性，读取仍留在原位置，尤其是等待以后才读的属性。
+            **宿主已经交来的入口值。** 页面已有账单总额和限额。点击时，模板把这两个数值作为实参交给处理器。预处理直接导出原来的比较函数，保留参数顺序和判断。若原处理器是在函数体里取属性，仍在原位置读取。
 
             ```diff
             diff --git a/src/BillPage.vue b/src/BillPage.ts
@@ -602,24 +602,22 @@ chapters:
             rename to src/BillPage.ts
             --- a/src/BillPage.vue
             +++ b/src/BillPage.ts
-            @@ -1,13 +1,5 @@
+            @@ -1,11 +1,3 @@
             -<template>
-            -  <button @click="onLoad(props.limit, props.billsReady)">刷新</button>
+            -  <button @click="onLoad(props.limit, props.total)">刷新</button>
             -</template>
             -
             -<script setup lang="ts">
-            -const props = defineProps<{ billsReady: Promise<number>; limit: number }>();
+            -const props = defineProps<{ limit: number; total: number }>();
             -
-            -async function onLoad(limit: number, billsReady: Promise<number>): Promise<boolean> {
-            +export async function onLoad(limit: number, billsReady: Promise<number>): Promise<boolean> {
-                 const limitAtEntry = limit;
-                 const total = await billsReady;
-                 return total > limitAtEntry;
+            -function onLoad(limit: number, total: number): boolean {
+            +export function onLoad(limit: number, total: number): boolean {
+                 return total > limit;
              }
             -</script>
             ```
 
-            这个 diff 里的 `await` 原样保留。模板隐藏了谁来调用 `onLoad`，却没有隐藏 `onLoad` 在哪儿等待结果。导出 handler 就已解决入口问题。
+            用[普通模块入口](../usage/cli.md)分析 `src/BillPage.ts#onLoad`。P 保留限额和总额两个数值参数，R 是 `limit < total`，表示账单总额是否超过限额。
         - question: "容器配置决定接收实例"
           intent: "沿实际生效的容器配置找到接收实例和依赖，展示怎样把这份装配显式写进分析工程。"
           body: |-
