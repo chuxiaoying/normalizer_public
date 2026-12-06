@@ -227,10 +227,34 @@ function sectionTokens(items, location, level = 2) {
   return tokens;
 }
 
-function outlineGroup(className) {
-  const token = new Token('div_open', 'div', 1);
+function outlineGroup(className, tag = 'div') {
+  const token = new Token(tag + '_open', tag, 1);
   token.attrSet('class', className);
   return token;
+}
+
+function outlineBranches(chapter) {
+  const {title, sections} = chapter;
+  let index = 0;
+
+  function branch(level) {
+    const list = outlineGroup('outline-branches', 'ul');
+    list.attrSet('role', 'list');
+    const tokens = [list];
+    while (sections[index]?.level === level) {
+      const {id, text, intent} = sections[index++];
+      const label = heading(level + 1, text, {href: '#' + encodeURIComponent(title + '/' + id)});
+      label[0].attrSet('class', 'outline-topic-title');
+      tokens.push(outlineGroup('outline-node', 'li'), outlineGroup('outline-note'), ...label);
+      tokens.push(...outlineMarkdown(intent, title + ' → ' + text), new Token('div_close', 'div', -1));
+      if (sections[index]?.level > level) tokens.push(...branch(level + 1));
+      tokens.push(new Token('li_close', 'li', -1));
+    }
+    tokens.push(new Token('ul_close', 'ul', -1));
+    return tokens;
+  }
+
+  return branch(2);
 }
 
 function outlineTokens({title, intro}, chapters) {
@@ -239,27 +263,10 @@ function outlineTokens({title, intro}, chapters) {
     new Token('div_close', 'div', -1),
   ];
   for (const chapter of chapters) {
-    tokens.push(outlineGroup('outline-chapter'), ...heading(2, chapter.title, {href: '#' + encodeURIComponent(chapter.title)}));
-    let depth = 2;
-    for (const {id, text, level, intent} of chapter.sections) {
-      while (depth > level) {
-        tokens.push(new Token('div_close', 'div', -1));
-        depth--;
-      }
-      while (depth < level) {
-        tokens.push(outlineGroup('outline-children'));
-        depth++;
-      }
-      const label = heading(level + 1, text, {href: '#' + encodeURIComponent(chapter.title + '/' + id)});
-      label[0].attrSet('class', 'outline-topic-title');
-      if (intent) tokens.push(outlineGroup('outline-note'));
-      tokens.push(...label);
-      if (intent) {
-        tokens.push(...outlineMarkdown(intent, chapter.title + ' → ' + text));
-        tokens.push(new Token('div_close', 'div', -1));
-      }
-    }
-    for (; depth >= 2; depth--) tokens.push(new Token('div_close', 'div', -1));
+    const label = heading(2, chapter.title, {href: '#' + encodeURIComponent(chapter.title)});
+    tokens.push(outlineGroup('outline-chapter'), outlineGroup('outline-chapter-intro'), ...label);
+    tokens.push(...outlineMarkdown(chapter.intent, chapter.title), new Token('div_close', 'div', -1));
+    tokens.push(...outlineBranches(chapter), new Token('div_close', 'div', -1));
   }
   return tokens;
 }
@@ -380,7 +387,7 @@ function chapterLink(target, targets) {
 export async function loadContent(repoRoot, {checkLinks = false} = {}) {
   const root = await realpath(resolve(repoRoot));
   const outline = parseOutline(await readFile(join(root, outlinePath), 'utf8'), YAML.parse);
-  const chapters = Object.entries(outline.chapters).map(([title, items]) => chapterDocument(title, items));
+  const chapters = Object.entries(outline.chapters).map(([title, {intent, sections}]) => ({...chapterDocument(title, sections), intent}));
   const prepared = new Map(chapters.map(doc => [doc.path, doc]));
   prepared.set(outlinePath, describeDocument(outlinePath, outlinePath, outlineTokens(outline, chapters), true));
   const tree = YAML.parse(await readFile(join(root, seedTreePath), 'utf8'));

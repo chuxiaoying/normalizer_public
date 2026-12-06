@@ -20,13 +20,12 @@ function validateSections(sections, location, level) {
   const questions = new Set();
   for (const [index, section] of sections.entries()) {
     const item = location + ' 第 ' + (index + 1) + ' 节';
-    const keys = ['question', 'body'];
-    if (section && Object.hasOwn(section, 'intent')) keys.push('intent');
+    const keys = ['question', 'intent', 'body'];
     const nested = section && Object.hasOwn(section, 'sections');
     if (nested) keys.push('sections');
     requireKeys(section, keys, item);
-    if (!hasText(section.question) || /[\r\n]/.test(section.question) || (Object.hasOwn(section, 'intent') && !hasText(section.intent))) {
-      throw new Error(item + ' 需要单行标题，提要若填写须为非空文本');
+    if (!hasText(section.question) || /[\r\n]/.test(section.question) || !hasText(section.intent)) {
+      throw new Error(item + ' 需要单行标题和非空写作意图');
     }
     const question = section.question.trim();
     const title = question.replace(designInlineAnchor, '$2');
@@ -50,11 +49,14 @@ export function parseOutline(source, parseYaml) {
   if (!chapters || typeof chapters !== 'object' || Array.isArray(chapters) || !Object.keys(chapters).length) {
     throw new Error(outlinePath + ' 的 chapters 应按顺序列出章节');
   }
-  for (const [title, sections] of Object.entries(chapters)) {
+  for (const [title, chapter] of Object.entries(chapters)) {
     if (!hasText(title) || title.trim() !== title || /[\r\n/\\#?]/.test(title) || title === '.' || title === '..') {
       throw new Error(outlinePath + ' 含非法章名：' + title);
     }
-    validateSections(sections, outlinePath + ' → ' + title, 3);
+    const location = outlinePath + ' → ' + title;
+    requireKeys(chapter, ['intent', 'sections'], location);
+    if (!hasText(chapter.intent)) throw new Error(location + ' 需要非空写作意图');
+    validateSections(chapter.sections, location, 3);
   }
   return outline;
 }
@@ -88,6 +90,6 @@ export function collectDesignAnchors(outline) {
     }
   }
 
-  for (const [chapter, sections] of Object.entries(outline.chapters)) scan(sections, chapter);
+  for (const [chapter, {sections}] of Object.entries(outline.chapters)) scan(sections, chapter);
   return anchors;
 }
