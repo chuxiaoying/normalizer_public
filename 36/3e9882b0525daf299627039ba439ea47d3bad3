@@ -1,0 +1,19 @@
+design/提纲.yaml
+  s_bf25257a817dfa::t_c283db7f92439b 8-13,1617-1621,1879-1883,1953-1957
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "363e9882b0525daf299627039ba439ea47d3bad3",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
