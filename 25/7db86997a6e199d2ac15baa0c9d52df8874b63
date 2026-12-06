@@ -1,0 +1,26 @@
+design/提纲.yaml
+  s_bf25257a817dfa::t_0336f14efdbc76 555,560-561,782,851-865,872,900-902,904-906,908-909,911,913,954-955,973,1005-1038,1352,1513,1525,1821,1831,1874,1876-1877,1879-1896,1948-1949,1955,1957-1995,1997-2012,2014,2016-2017,2065-2068,2076-2080,2082-2088,2180-2197,2324,2373,2440,2779,2786-2795,2959,3149-3152
+  s_bf25257a817dfa::t_ddb805715d64e3 866,873,875,903,907,1820,2081,2933
+implementation/contracts/normalized-source-contract.md
+  s_bf25257a817dfa::t_0336f14efdbc76 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "257db86997a6e199d2ac15baa0c9d52df8874b63",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0336f14efdbc76": 717,
+    "t_ddb805715d64e3": 717
+  }
+}
