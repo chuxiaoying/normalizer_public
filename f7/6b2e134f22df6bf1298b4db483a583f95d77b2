@@ -1,0 +1,28 @@
+implementation/docs/cli-diagnostics.md
+  s_bf25257a817dfa::t_2441d2797c267d 40
+design/提纲.yaml
+  s_bf25257a817dfa::t_2441d2797c267d 271,628-629,1072-1073,1188-1189,1365-1366,1457-1493,1532,1542-1546,1801,1803,1805-1806,1823,2138-2207,2389,2416-2419,2421,2423,2425,2427-2429,2431,2433-2435,2437,2439-2441,2443,2445-2450,2452-2453,2476,2745-2750
+  s_bf25257a817dfa::t_c6aedac44f1fc1 1829
+implementation/contracts/normalized-source-contract.md
+  s_bf25257a817dfa::t_c6aedac44f1fc1 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f76b2e134f22df6bf1298b4db483a583f95d77b2",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_2441d2797c267d": 640,
+    "t_c6aedac44f1fc1": 640
+  }
+}
