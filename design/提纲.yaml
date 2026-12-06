@@ -552,10 +552,12 @@ chapters:
         - **等价表达。** 原行为会影响业务，就用内核支持的写法保留实际的值、状态、对外动作、失败及先后关系。找回可执行的方法体也是一种交付办法。
         - <span id="design-omit-host-mechanism">**省去宿主机制。** 这一机制确实让工程不符合纯净要求，且有证据表明拿掉它以后，业务值、可见状态、对外动作、失败和先后关系都不变，才可以省略。</span> [判断业务可观察性的几个信号](#design-bf-04)说明怎样取证。
         - **报告缺口。** 证据不足时指出缺什么。缓存、重试或事务若会改变实际动作、完成或次序，也需要依据才能改写。比如原程序先扣减库存再调用订单服务创单。删掉创单，即便一次返回值恰好相同，也丢了调用动作和服务失败时的完成方式。这种副本无法描述原程序，须拒绝交付并指出端口合同的缺口。[库存与创单](#PERS登场/java-完整入口从已有状态到外部回执)
-    - question: "杂质1：入口或接收实例藏在框架里"
+    - question: "杂质1：入口、接收实例或调用目标未显式交付"
       intent: "从实际注册、装配或动态查找中还原入口、调用目标、接收实例和参数，并保留原来的触发条件与可观察的绑定失败。"
       body: |-
         已导出的 TypeScript 函数可以直接调用，Java 也可以从已有静态字段取得实例后调用它的方法。轮到 Spring 替应用选择实例、浏览器替应用派发事件、模板替组件求值时，单凭函数签名就找不准这一次调用。怎样从真实系统选择入口，见[场景归一](#场景归一)。
+
+        入口已经确定后，仍可能遇到由服务发现或反射决定的调用。先核对实际目标、装配及查找失败，再判断能否改成直接调用。
 
         **模板属性。** 框架替具体组件实例发起求值。交付时用属性标记指明同一实例的同一属性，并把原绑定提成同步、无参的函数。宿主仍按原挂载与绑定条件发起这次调用。完整源码见[订单卡片的属性取值](#场景归一/前端消费)。
       sections:
@@ -777,7 +779,7 @@ chapters:
         | 库合同明确允许从候选中任选一个整数，空集用缺省 | `selected = choose from values else fallback`。要求按原顺序取首项时，使用上一类写法。 |
       sections:
         - question: "换成原语言原生写法"
-          intent: "展示怎样用原语言的表达式、条件和抛错替换库里的计算与校验，保留求值顺序、可空、短路和业务约定的回卷。"
+          intent: "展示怎样用原语言的表达式、条件和抛错替换库里的计算与校验，保留求值顺序、可空、短路和业务约定的回卷。再用原生数组展开演示如何保留拼接顺序和重复元素。"
           body: |-
             例如，把 JDK 的 `Integer.sum` 还原为加法：
 
@@ -846,15 +848,31 @@ chapters:
                  }
              }
             ```
+
+            **序列拼接。** 核实序列密集、按输入顺序读取、保留重复项并新建结果后，可用原生数组展开替换库调用。
+
+            ```diff
+            --- a/src/vector-construction.ts
+            +++ b/src/vector-construction.ts
+            @@ -1,5 +1,3 @@
+            -import { concat } from "vector-lib";
+            -
+             export function pair(left: readonly number[], right: readonly number[]): readonly number[] {
+            -    return concat(left, [2, 2], right);
+            +    return [...left, 2, 2, ...right];
+             }
+            ```
+
+            例如左段是 `[1]`，右段是 `[3]`，结果是 `[1, 2, 2, 3]`。输入未知时，内核把拼接归约为同一套 `N.vectorConcat` 结构。具体写法见[有序序列的规范形](#统一定形/有序序列的规范形)。
         - question: "换成 Normalizer 标准库"
           intent: "说明怎样把宿主库操作交给统一标准库，让 Java、TypeScript 和扩展指令使用同一个调用合同。"
           body: |-
             JDK 和第三方 API 提供原行为的依据。需要把这些行为交成 Normalizer 自带的函数时，按下节清单选择 `N.函数名(实参)`。Java 和 TypeScript 可以使用各自获准的值载体。
           sections:
-            - question: "<span id=\"design-ai-02\">标准操作的合同</span>"
-              intent: "集中列出 Normalizer 原生函数的名称、签名和调用条件。说明 Java、TypeScript 和扩展指令如何共用同一套调用，以及 PERS 保留该运算时怎样写。"
+            - question: "<span id=\"design-ai-02\">原生标准操作的合同</span>"
+              intent: "定义原生标准操作并集中列出名称、签名和调用条件。说明源码和扩展指令怎样统一调用、PERS 怎样表达保留的调用，以及局部映射和有序序列各自的取值边界。"
               body: |-
-                **Normalizer 原生函数清单。** 普通语句和扩展指令统一写成 `N.函数名(实参)`。Java 用 `import normalizer.intrinsics.N;`，TypeScript 用 `import * as N from "@normalizer/stdlib";`。扩展指令沿用所在文件的绑定。内核按实际绑定识别官方 `N` 和具体成员签名。清单统一规定这些函数的名称、签名和行为。设计中的 `decimal` 指精确小数，`Vector` 指密集数值向量，实际的语言载体按各自类型合同交付。
+                **原生标准操作**是 Normalizer 定义、由内核按已登记合同识别和执行的操作。普通语句和扩展指令统一写成 `N.函数名(实参)`。Java 用 `import normalizer.intrinsics.N;`，TypeScript 用 `import * as N from "@normalizer/stdlib";`。扩展指令沿用所在文件的绑定。内核按实际绑定识别官方 `N` 和具体成员签名。设计中的 `decimal` 指精确小数，`Vector` 指密集数值向量，实际的语言载体按各自类型合同交付。
 
                 | 类别 | 标准签名 | 结果与边界 |
                 | --- | --- | --- |
@@ -879,10 +897,20 @@ chapters:
                 值函数在原执行位置使用显式实参，按原时点求值。会影响结果的模式、单位等条件由签名明确给出。普通语句和扩展指令采用同一个参数顺序、类型和值域，也保留同样的空值、失败和观察行为。比如 `rounded = N.round(price, scale, N.HALF_EVEN)` 可写作普通赋值，也可写在扩展指令里。关系指令内部需要舍入时，也写作 `yield N.round(row.amount, 2, N.HALF_EVEN)`。只接受纯值计算的关系位置不能读时钟。
 
                 关系语法的 `from`、`where`、`yield` 等负责表达读哪批数据、怎样筛选和投影。普通的加减、索引等语言写法继续按语言合同解释。PERS 中的条件、绑定和调用完成守卫各按结果结构表达。符号结果仍保留某个原生函数调用时，PERS 使用清单中的同一名称；能化成值或其他规范表达式时，按统一定形规则交付。
+
+                **局部映射的适用范围。** <span id="design-map-get-default">查键在键缺失时返回缺省值。</span>
+
+                把局部映射交成清单里的创建、写键和查键操作时，须保留原绑定，并区分键缺失和值为 null。缺省值如果在调用前已求出，即使键存在、最终没有取缺省值，那次求值也须保留。
+
+                **有序序列。** <span id="design-ra-11">序列的确定长度是自然数，但长度不是取项许可。保留元素次序、重复项、空值和访问边界。</span>
+
+                **示例：** Java 的 `new int[2]` 得 `[0, 0]`，不能定成 `[2]`；负长度与越界仍按源码失败。已取得的不可变 Vector 可用 `N.length(values) == 0` 表达空序列，但不能因此假定第零项存在。宿主稀疏数组的 length 不能证明实有等量元素，业务可观察的窄化亦不从一般基数推得。
+
+                用 `N.vectorEvery(vector, predicate)` 验证纯谓词，逐段处理时下标仍对应整个向量。所有位置都违背谓词时，结果取决于向量是否为空。未知长度且证明不足时报告分析缺口。使用 `N.sameNumber(left, right)` 比较同一份已取得输入的同一位置时，两次读取可证明相同。比较可能为正零或负零的不同位置时，仍须有足够的符号证据。
             - question: "标准库怎么设计，调用就怎么写"
-              intent: "用文本和日期演示调用方式，说明确认两次调用语义相同后能支持哪些化简。"
+              intent: "用文本、日期、小数舍入和局部映射演示如何核实原行为，再交成原生标准操作。说明何时可把不同调用识别为同一运算。"
               body: |-
-                标准调用要让人一眼看出对哪个值做什么。签名、参数顺序和识别规则见[标准操作的合同](#AI救赎/标准操作的合同)。下面用文本和日期演示。
+                标准调用要让人一眼看出对哪个值做什么。签名、参数顺序和识别规则见[原生标准操作的合同](#design-ai-02)。下面用文本、日期、小数舍入和局部映射演示。
 
                 **文本。** 已核实 `raw` 可以为空，`fallback` 始终是非空文本。原程序先裁剪，再给空白值选兜底。标准库调用按这个顺序执行，可空标记写在 `raw` 的声明上。
 
@@ -923,10 +951,8 @@ chapters:
                      }
                  }
                 ```
-            - question: "精确小数的舍入"
-              intent: "把小数库的舍入适配为明确写出值、位数和模式的标准运算，保留原来的舍入时点。"
-              body: |-
-                原程序的 `BigDecimal` 承载精确小数，`setScale` 在这里按两位小数和 `HALF_UP` 舍入。AI 保留原值和舍入位置，把调用适配为标准库操作。
+
+                **小数舍入。** 原程序的 `BigDecimal` 承载精确小数，`setScale` 在这里按两位小数和 `HALF_UP` 舍入。AI 保留原值和舍入位置，把调用适配为标准库操作。
 
                 ```diff
                 --- a/src/DecimalPrice.java
@@ -944,7 +970,7 @@ chapters:
                  }
                 ```
 
-                如果源码还要先算精确乘积，可一起交付计算和舍入。对 1.005，HALF_UP 和 HALF_EVEN 分别给出 1.01 和 1.00。小数位数如果还被比较或格式化观察，也不能丢。TypeScript 要交同样的精确值语义，不能改用普通浮点近似。
+                如果源码还要先算精确乘积，可一起交付计算和舍入。对 1.005，HALF_UP 和 HALF_EVEN 分别给出 1.01 和 1.00。TypeScript 要交同样的精确值语义，不能改用普通浮点近似。
 
                 ```diff
                 diff --git a/Scale.java b/Scale.java
@@ -976,6 +1002,40 @@ chapters:
                     }
                 }
                 ```
+
+                **局部映射。** 这一类映射表达的是按键存取一组值，例如按客户编号查余额。用键藏起固定业务字段的情况归[杂质 6](#AI救赎/杂质6消除弱类型)。下例用一个字面量键核对映射语义中的缺键和空值。
+
+                这张表只在本次调用内使用，键是固定文本，值允许为空。AI 把 `HashMap` 的创建、写入和查键换成[清单中的标准函数](#design-ai-02)。`if` 以及写入发生的位置沿用原代码。
+
+                ```diff
+                --- a/src/Caption.java
+                +++ b/src/Caption.java
+                @@ -1,9 +1,16 @@
+                -import java.util.HashMap;
+                +import normalizer.intrinsics.N;
+
+                +class CaptionMap {}
+                 class Caption {
+                +    @N.Nullable
+                     static String select(boolean cleared, String fallback) {
+                -        HashMap<String,String> captions = new HashMap<>();
+                -        if (cleared) captions.put("main", null);
+                -        return captions.getOrDefault("main", fallback);
+                +        CaptionMap captions;
+                +        /* @normalizer-ir captions = N.mapEmpty() */
+                +        if (cleared) {
+                +            /* @normalizer-ir captions = N.mapPut(captions, "main", null) */
+                +        }
+                +        @N.Nullable String selected;
+                +        /* @normalizer-ir selected = N.mapGetOr(captions, "main", fallback) */
+                +        return selected;
+                     }
+                 }
+                ```
+
+                清空标题时 `"main"` 明确存在，值为 `null`；只有不存在才返回默认标题。`CaptionMap` 是随源码声明的局部映射载体。创建、写键和查键各在原位置执行。
+
+                这里的 `@N.Nullable` 声明值允许为空，无需给注解加参数。它不会把空值换成缺省值。
         - question: "随源码交付已核实的本地实现"
           intent: "用一个藏在 JAR 中的本地调用说明，怎样随分析副本交付已核实的方法体。"
           body: |-
@@ -1289,7 +1349,7 @@ chapters:
 
         | 依赖 | 交付方式 | 内核怎样记录 |
         | --- | --- | --- |
-        | 当前时间 | 标准库 `N.currentTimeMillis()`，Java 和 TypeScript 均提供这个入口。 | 取 Unix 纪元毫秒。每次取得都是独立的 E 观察，见[原生函数清单](#design-ai-02)。 |
+        | 当前时间 | 标准库 `N.currentTimeMillis()`，Java 和 TypeScript 均提供这个入口。 | 取 Unix 纪元毫秒。每次取得都是独立的 E 观察，见[原生标准操作清单](#design-ai-02)。 |
         | 物理表的数据 | 关系扩展中的 `from <已声明的物理表>`，交代原查询的来源和条件。 | 记录表来源及取得时点。再次实际读取使用新的快照。对已取得的行继续算值时，沿用原来源。 |
 
         两类观察的输出字段见[PERS 动态环境值](../implementation/contracts/business-pers.md#动态环境值的当前字段)。
@@ -1354,77 +1414,6 @@ chapters:
         | 两个来源先各自投影，再合并统计不同的账户 | `n = count distinct union pending.accountId, posted.accountId`。 |
 
         各项允许的来源、行内子句和输入组合见[关系指令的语法与准入](#关系代数/关系指令的语法与准入)。
-    - question: "杂质9：局部映射藏在集合库里"
-      intent: "把创建、写键和查键交成统一映射操作。区分缺键与值为空，并保留原程序已经执行的缺省值求值。"
-      body: |-
-        这一类映射表达的是按键存取一组值，例如按客户编号查余额。用键藏起固定业务字段的情况归[杂质 6](#AI救赎/杂质6消除弱类型)。下例用一个字面量键核对映射语义中的缺键和空值。
-
-        这张表只在本次调用内使用，键是固定文本，值允许为空。AI 把 `HashMap` 的创建、写入和查键换成[清单中的标准函数](#design-ai-02)。`if` 以及写入发生的位置沿用原代码。
-      sections:
-        - question: "查键：有键但值为空，不等于没有键"
-          intent: "用缺省值说明查键先判断键是否存在，已经存在的空值仍是有效结果。"
-          body: |-
-            ```diff
-            --- a/src/Caption.java
-            +++ b/src/Caption.java
-            @@ -1,9 +1,16 @@
-            -import java.util.HashMap;
-            +import normalizer.intrinsics.N;
-
-            +class CaptionMap {}
-             class Caption {
-            +    @N.Nullable
-                 static String select(boolean cleared, String fallback) {
-            -        HashMap<String,String> captions = new HashMap<>();
-            -        if (cleared) captions.put("main", null);
-            -        return captions.getOrDefault("main", fallback);
-            +        CaptionMap captions;
-            +        /* @normalizer-ir captions = N.mapEmpty() */
-            +        if (cleared) {
-            +            /* @normalizer-ir captions = N.mapPut(captions, "main", null) */
-            +        }
-            +        @N.Nullable String selected;
-            +        /* @normalizer-ir selected = N.mapGetOr(captions, "main", fallback) */
-            +        return selected;
-                 }
-             }
-            ```
-
-            清空标题时 `"main"` 明确存在，值为 `null`；只有不存在才返回默认标题。`CaptionMap` 是随源码声明的局部映射载体。创建、写键和查键各在原位置执行。
-
-            这里的 `@N.Nullable` 声明值允许为空，无需给注解加参数。它不会把空值换成缺省值。
-        - question: "局部映射的适用范围"
-          intent: "列清局部映射的键、值和更新合同，让读者能判断哪些创建、写键和查键操作可直接交付。"
-          body: |-
-            **规则：**
-
-            <span id="design-map-get-default">查键在键缺失时返回缺省值。</span>
-
-            创建、写键和查键的签名见[原生函数清单](#design-ai-02)。这里核对的是局部载体能否保持原绑定、具体键的缺失和空值，以及原来何时求缺省值。
-
-            缺键和空值的行为可核对[查键示例](#AI救赎/查键有键但值为空不等于没有键)。
-
-            若调用前已经求出了 fallback，则有 `main` 的路径虽然不返回它，也不能取消那次求值。
-    - question: "杂质10：有序集合的操作藏在库里"
-      intent: "把库里的有序拼接适配成原生序列构造，保留输入顺序、重复成员和访问合同。"
-      body: |-
-        两段输入都是已取得的密集数值序列。原库的 `concat` 按传入顺序生成一份新的拼接结果，保留所有元素。本例把这个合同用原生数组展开写出来。
-
-        ```diff
-        --- a/src/vector-construction.ts
-        +++ b/src/vector-construction.ts
-        @@ -1,5 +1,3 @@
-        -import { concat } from "vector-lib";
-        -
-         export function pair(left: readonly number[], right: readonly number[]): readonly number[] {
-        -    return concat(left, [2, 2], right);
-        +    return [...left, 2, 2, ...right];
-         }
-        ```
-
-        例如左段是 `[1]`，右段是 `[3]`，结果是 `[1, 2, 2, 3]`。输入未知时，内核把拼接归约为同一套 `N.vectorConcat` 结构。这个改写的依据是输入密集、按序读元素和新建结果的合同。
-
-        拼接与取项的规范结构见[有序内容与自然数基数](#design-ra-11)。
     - question: "杂质12：数据库写入藏在持久化接口里"
       intent: "对照插入、更新和删除，说明怎样把藏在持久化接口里的写入交给内核，并保留目标行、实际影响行数、原子性和失败。"
       body: |-
@@ -1521,7 +1510,7 @@ chapters:
 
                 工程内代码不是豁免通道：沿导入继续解析引用，检查声明、类型和绑定。声明成类型也不能掩盖副作用导入。合法声明是否缺少实际会调用的方法体，见[事中拒绝](#design-se-02)。Java 不开放 `java.time.*`、`java.math.*`、`java.util.*` 等整包；TypeScript 不开放动态加载、宿主模块或靠副作用完成装配的导入。原始项目若确实依赖这些行为，取出可核实的语义再交付，不能删掉行为。
 
-                语言原生运算和已定义的隐式类型不需要额外导入，例如 Java 的 `String`，不因此开放整个 `java.lang`。允许一个值载体也不等于批准其库方法，`N` 同样只承诺[已登记的操作](#AI救赎/标准操作的合同)。[业务原生类型](#业务至上/统一原生类型与宿主适配)里尚无明确宿主载体或用法的类型，不能靠业务名字推定某个库已获准。
+                语言原生运算和已定义的隐式类型不需要额外导入，例如 Java 的 `String`，不因此开放整个 `java.lang`。允许一个值载体也不等于批准其库方法，`N` 同样只承诺[已登记的操作](#design-ai-02)。[业务原生类型](#业务至上/统一原生类型与宿主适配)里尚无明确宿主载体或用法的类型，不能靠业务名字推定某个库已获准。
 
                 例如，`LocalDate` 可承载已知日历日，`N.plusDays(date, 1)` 对它做已定义的运算；`LocalDate.now()` 即使用全限定名写，也不能借该类型的批准读取系统时钟和默认时区。TypeScript 的 `new Date()`、`Intl`、`fetch()` 不写 import 也不是纯净代码的原生操作。实际 HTTP 调用应交付成有[可核实合同的外部端口](#AI救赎/外部端口要有真实合同)，不能把本地库调用伪装成端口。
 
@@ -1533,7 +1522,7 @@ chapters:
 
                 <span id="design-ra-02">扩展指令用 Java 或 TypeScript 允许的注释写在原语句位置，一块注释只写一条，并显式写出赋值方式。`target = operation` 给同一作用域内已声明的目标赋值，`target += operation` 则先读取已初始化的目标，再累加结果。它们沿原有的分支、绑定和求值时点执行。</span>
 
-                扩展指令需要内置函数时，沿用文件中已经绑定的 `N.函数名(实参)`，并按[原生函数清单](#design-ai-02)校验。
+                扩展指令需要内置函数时，沿用文件中已经绑定的 `N.函数名(实参)`，并按[原生标准操作清单](#design-ai-02)校验。
 
                 分析器必须识别这些指令并检查支持的输入组合，绑定、类型、列、行别名或完成合同不符时拒绝分析。移除被指令替代的原语句，避免执行两遍。宿主运行时不会执行扩展注释，分析副本无需作为生产代码部署。声明标记用来说明状态、端口、可空性或属性入口等合同，不代替原来的读写或调用。
 
@@ -1828,7 +1817,8 @@ chapters:
             | 要表达的事 | 语法入口 | 详细合同 |
             | --- | --- | --- |
             | 对表或已取得的序列计算 | 投影、筛选、求和、计数、首项 | [关系指令的语法与准入](#关系代数/关系指令的语法与准入) |
-            | 观察分组、连接和跨来源成员 | 分组计数、连接计数、并集去重、任选 | [跨来源操作](#design-relation-groups-join) |
+            | 数分组、匹配行对或不同投影值 | 分组计数、连接计数、并集去重 | [分组、连接与跨来源去重](#design-relation-groups-join) |
+            | 从集合取一个成员 | 取首项、任选 | [首项与任选](#关系代数/首项与任选) |
             | 在有限整数域上求值 | 区间计数、区间求和、按位置选择首个匹配 | [区间与位置](#关系代数/区间与位置) |
             | 写数据库并取得实际影响行数 | 插入、更新、删除 | [数据库写入](#关系代数/数据库写入) |
 
@@ -1838,7 +1828,7 @@ chapters:
           body: |-
             **规则：**
 
-            本表规定投影、筛选、聚合和首项的语法与输入。分组、连接、去重及任选见[跨来源操作](#design-relation-groups-join)，有限区间见[区间与位置](#关系代数/区间与位置)，写入见[数据库写入](#关系代数/数据库写入)。每项操作只接受对应合同列出的输入组合。取得首项的指令只写 `=`。指令没有跨项可变绑定、任意回调或退出命令。
+            本表规定投影、筛选、聚合和首项的语法与输入。分组、连接与跨来源去重见[跨来源操作](#design-relation-groups-join)，任选见[首项与任选](#关系代数/首项与任选)，有限区间见[区间与位置](#关系代数/区间与位置)，写入见[数据库写入](#关系代数/数据库写入)。每项操作只接受对应合同列出的输入组合。取得首项的指令只写 `=`。指令没有跨项可变绑定、任意回调或退出命令。
 
             表中 `source`、`row` 等代表实际绑定的名字。`子句` 代指该操作允许的行内筛选、绑定或排序，没有时直接接后面的投影。`[可选项]` 表示该段可省略；整数区间 `[lo, hi)` 和切片 `values[k:]` 的方括号是输入字符。
 
@@ -1881,11 +1871,29 @@ chapters:
           body: |-
             同一个区间可以用来计算整数，也可以用来定位序列中的元素。对区间 `[0, 3)` 直接求和，参与的是 0、1、2。用它作索引，参与的则是序列前三个位置上的值。两个位置上的值即使相等，仍是两个位置。
 
-            从循环起止、跳过与退出条件确定实际参与的位置，再核对每个位置上的读取是否合法。下文先看一个如何确定参与整数的例子，再查[区间语法](#关系代数/区间与位置)和[跨序列位置配对](#design-reverse-match)。
+            从循环起止、跳过与退出条件确定实际参与的位置，再核对每个位置上的读取是否合法。具体例子和准入条件见[区间与位置](#关系代数/区间与位置)和[跨序列位置配对](#design-reverse-match)。
           sections:
-            - question: "区间求和：直接说清哪些数参与"
-              intent: "从跳过和退出条件推导参与求和的上下界，让内核在确切的范围内化简。"
+            - question: "区间与位置"
+              intent: "规定区间计数、求和和首项的输入。用循环的跳过和退出条件推导区间边界，再说明索引怎样验证、空区间怎样处理，以及何时可用恒等式消去聚合。保留的索引范围从零开始时写成 indices(hi)，其他范围写成 range(lo, hi)。"
               body: |-
+                | 指令主体 | 读法与边界 |
+                | --- | --- |
+                | `n = count from [lo, hi)`；也可 `+=` | 数区间内的整数；兼容省略投影的 `as i`，未引用的别名不进入 IR。 |
+                | `n = sum from [lo, hi)`；也可 `+=` | 直接加区间内的整数；空区间得 0。 |
+                | `n = sum from [lo, hi) as i [where predicate [and …]] yield expr` | 对命中整数求投影之和；若没有过滤且投影是绑定的 `i` 本身，与直接求和共用同一 IR。 |
+                | `n = count from [lo, hi) as i where predicate [and …]` | 数命中的位置；不因同值去重。 |
+                | `out = first from [lo, hi) as i [where predicate [and …]] yield expr else fallback` | 按整数升序取第一个命中项的投影；没有命中才使用缺省值。 |
+
+                **界限与索引。** `[lo, hi)` 的两端是进入关系作用域之前已经闭合的整数式，可用已绑定整数、整数常量、`+`、`-`、`*`、`N.min(a, b)`、`N.max(a, b)`、`N.length(sequence)` 与括号。上下界各取一次；`hi <= lo` 时为空；不截成机器位宽，也不按运行预算缩小区间。索引投影写 `sequence[index]`；对密集整数序列取整数，对密集记录序列可用 `sequence[index].field` 取已声明的非空整数或布尔字段。区间 `first` 的投影和缺省都是整数。序列必须已取得且位置稳定；在当前路径和整个索引域内，必须能证明 `0 <= index < N.length(sequence)`，解引用字段还要证明对象可访问。密集序列的索引域与 SQL 无序行集不是同一种来源。只有绑定后才能读别名，外层界限和缺省不捕获它；同名局部变量不得冒充序列位置。比较和投影不得引入未建模的求值或失败。
+
+                无过滤的整系数二次及以下多项式投影，可以按项数、一次和、二次和的恒等式化简；其他已准入的投影保留精确聚合。符号结果的区间槽位和表示按[统一定形](#design-cf-02)比较：下界、上界有固定顺序，索引的两个槽是序列来源和索引，别名按词法槽识别。空计数和空求和为 0，直接求和与恒等投影共用规范节点。保留区间时以下界为 0 的索引范围写作 `indices(hi)`，其他范围写作 `range(lo, hi)`。
+
+                使用位置上界限制搜索的例子见[有序选择](#关系代数/有序选择停止信号限定搜索范围)。
+
+                两份已取得、有序的快照只能在 `indices(N.min(N.length(x), N.length(y)))` 内逐位配对，仍分别从 x、y 取值；有序位置不动，也不去重。
+
+                **例子：从跳过和退出条件求出求和范围。**
+
                 ```diff
                 +import normalizer.intrinsics.N;
                 +
@@ -1906,22 +1914,6 @@ chapters:
                 ```
 
                 下界 1 来自跳过条件。计入的整数既小于 `hi`，也小于 `stop`。两个数都由入参决定，本例的业务合同没有给出独立于入参的展开上界。按精确整数计算，`(hi, stop) = (4, 10)` 得 6，`(10, 3)` 得 3，任一上界不超过 1 得 0。AI 确定参与项，内核决定如何化简求和。普通数值序列上的 `acc += contribution` 同样交成初值加求和，不交 `acc` 的逐轮更新。只有要改每项贡献时才写别名和投影，如 `sum from [1, hi) as i yield i * i`。
-            - question: "区间与位置"
-              intent: "规定区间计数、求和和首项的输入，说明怎样证明序列索引有效、空区间怎样处理，以及何时可用恒等式消去聚合。保留的索引范围从零开始时写成 indices(hi)，其他范围写成 range(lo, hi)。"
-              body: |-
-                | 指令主体 | 读法与边界 |
-                | --- | --- |
-                | `n = count from [lo, hi)`；也可 `+=` | 数区间内的整数；兼容省略投影的 `as i`，未引用的别名不进入 IR。 |
-                | `n = sum from [lo, hi)`；也可 `+=` | 直接加区间内的整数；空区间得 0。 |
-                | `n = sum from [lo, hi) as i [where predicate [and …]] yield expr` | 对命中整数求投影之和；若没有过滤且投影是绑定的 `i` 本身，与直接求和共用同一 IR。 |
-                | `n = count from [lo, hi) as i where predicate [and …]` | 数命中的位置；不因同值去重。 |
-                | `out = first from [lo, hi) as i [where predicate [and …]] yield expr else fallback` | 按整数升序取第一个命中项的投影；没有命中才使用缺省值。 |
-
-                **界限与索引。** `[lo, hi)` 的两端是进入关系作用域之前已经闭合的整数式，可用已绑定整数、整数常量、`+`、`-`、`*`、`N.min(a, b)`、`N.max(a, b)`、`N.length(sequence)` 与括号。上下界各取一次；`hi <= lo` 时为空；不截成机器位宽，也不按运行预算缩小区间。索引投影写 `sequence[index]`；对密集整数序列取整数，对密集记录序列可用 `sequence[index].field` 取已声明的非空整数或布尔字段。区间 `first` 的投影和缺省都是整数。序列必须已取得且位置稳定；在当前路径和整个索引域内，必须能证明 `0 <= index < N.length(sequence)`，解引用字段还要证明对象可访问。密集序列的索引域与 SQL 无序行集不是同一种来源。只有绑定后才能读别名，外层界限和缺省不捕获它；同名局部变量不得冒充序列位置。比较和投影不得引入未建模的求值或失败。
-
-                无过滤的整系数二次及以下多项式投影，可以按项数、一次和、二次和的恒等式化简；其他已准入的投影保留精确聚合。符号结果的区间槽位和表示按[统一定形](#design-cf-02)比较：下界、上界有固定顺序，索引的两个槽是序列来源和索引，别名按词法槽识别。空计数和空求和为 0，直接求和与恒等投影共用规范节点。保留区间时以下界为 0 的索引范围写作 `indices(hi)`，其他范围写作 `range(lo, hi)`。
-
-                使用位置上界限制搜索的例子见[有序选择](#关系代数/有序选择停止信号限定搜索范围)。
             - question: "<span id=\"design-reverse-match\">位置配对：用索引关系替代栈操作</span>"
               intent: "展示封闭的局部栈怎样改成位置配对，并交代可见副作用或首个错配位置何时会阻止改写。"
               body: |-
@@ -1953,86 +1945,76 @@ chapters:
                 ```
 
                 输入合同保证数组与元素非 null，检查期间位置和值稳定，读取没有可观察效果。栈是不会逃逸的局部值；原来的两种失败都抛出同一类无载荷异常，业务也不观察第一个错配位置或异常栈。这样才可以用「关闭过多或存在错配」表达失败。比较只做在共同前缀内，所以两个读取都在各自数组的合法位置。关闭动作若有副作用，或异常携带第一个错配位置，不能只比较错配数。
-            - question: "<span id=\"design-ra-11\">有序内容与自然数基数</span>"
-              intent: "规定有序序列的长度和有效位置，说明逐项谓词何时能判定，以及拼接和符号取项怎样写成规范形。"
-              body: |-
-                **规则：** 序列的确定长度是自然数，但长度不是取项许可。保留元素次序、重复项、空值和访问边界。
-
-                **示例：** Java 的 `new int[2]` 得 `[0, 0]`，不能定成 `[2]`；负长度与越界仍按源码失败。已取得的不可变 Vector 可用 `N.length(values) == 0` 表达空序列，但不能因此假定第零项存在。两份已取得、有序的快照只能在 `indices(N.min(N.length(x), N.length(y)))` 内逐位配对，仍分别从 x、y 取值；有序位置不动，也不去重。宿主稀疏数组的 length 不能证明实有等量元素，业务可观察的窄化亦不从一般基数推得。
-
-                已取得的密集数值 Vector 按源码顺序拼接。规范形展开嵌套拼接，消去空段，把相邻字面段合成一段，再用 `N.vectorConcat(left, right)` 左结合。单段直接使用该段。拼接两段的长度是各段长度之和。只有当前域证明位置是整数且处于有效范围时，才允许取得该项。若位置落在已知拼接边界上，则取得下一段的首项，仍须证明下一段在该位置有值。需要保留的符号取项写作 `N.vectorAt(vector, index)`。这些函数的名称和参数见[原生函数清单](#design-ai-02)。源码中经核实的序列展开和索引读取也沿用相同语义。
-
-                用 `N.vectorEvery(vector, predicate)` 验证纯谓词，逐段处理时下标仍对应整个向量。所有位置都违背谓词时，结果取决于向量是否为空。未知长度且证明不足时报告分析缺口。使用 `N.sameNumber(left, right)` 比较同一份已取得输入的同一位置时，两次读取可证明相同。比较可能为正零或负零的不同位置时，仍须有足够的符号证据。
-        - question: "有序选择"
-          intent: "说明取首项时怎样核对候选范围、原有顺序和空结果，判断两种取法是否等价。"
+        - question: "首项与任选"
+          intent: "区分按原顺序取首项和按合同任选一个成员。说明怎样确定搜索范围、处理缺省和空值，以及如何在结果里保留当次选中的成员。"
           body: |-
             「第一项」要看原程序在哪一段数据里找，以及按什么顺序找。提前停止限定了可以查到哪里，筛选决定哪些值能入选，已有顺序决定多个合格值中取谁。比如对序列 `[7, 2]` 找第一个正数，结果是 7。先排序会变成 2。
 
             比较两种取法时，还要看没有候选时会返回缺省、返回空值，还是抛出异常。候选存在且值为 null 时，应按原程序对该值的处理继续执行。
 
-            下面按候选范围、原顺序、空值与缺省、实际取得时点核对两个例子。
+            原合同允许从候选中任取一项时，才可使用 `choose`。需要沿原顺序找第一个命中项时，用 `first`。两种指令都有缺省值，具体用法见下文。
+
+            **例子：保留查询排序和找不到时的缺省值。**
+
+            ```diff
+            --- a/src/First.java
+            +++ b/src/First.java
+            @@ -1,36 +1,24 @@
+            -import java.util.List;
+            -import org.apache.ibatis.annotations.Select;
+
+             class First {
+            -    private final BillMapper billMapper;
+            -
+            -    First(BillMapper billMapper) {
+            -        this.billMapper = billMapper;
+            -    }
+            -
+                 int first(int accountId) {
+            -        BillRow match = null;
+            -        for (BillRow row : billMapper.selectRows(accountId)) {
+            -            if (row.amount > 0) {
+            -                match = row;
+            -                break;
+            -            }
+            -        }
+            +        BillRow[] rows;
+            +        /* @normalizer-ir
+            +           rows = from bill as b
+            +               where b.account_id == accountId
+            +               order by b.amount
+            +               yield { amount: b.amount }
+            +        */
+            +        BillRow match;
+            +        /* @normalizer-ir
+            +           match = first from rows as row
+            +               where row.amount > 0
+            +               yield row else null
+            +        */
+                     if (match != null) return match.amount;
+                     return 0;
+                 }
+             }
+
+            -interface BillMapper {
+            -    @Select("""
+            -        SELECT amount
+            -        FROM bill
+            -        WHERE account_id = #{accountId}
+            -        ORDER BY amount
+            -    """)
+            -    List<BillRow> selectRows(int accountId);
+            -}
+            -
+             class BillRow {
+                 int amount;
+             }
+            ```
+
+            本例只观察首个正金额，不观察金额相同记录之间的身份、游标或读取次序；前提是读取成功取得同批账单，筛选与排序纯且不失败。查询仍在取数处交付 SQL 规定的金额顺序，`first` 沿已取得的行序取值，并用 `else null` 表示找不到记录。Java 仍然走原来的判断及兜底。不能把「先筛再取第一」改成「先取一行再筛」，也不能在一般的有序数组上自行添加最小值排序。
+
+            第零项与首项共用正常取值时，仍须检查[是否读自同一批有序值，以及空集与空值各怎样完成](#design-ra-01)。
           sections:
-            - question: "首项：把排序、命中条件和未命中一起交付"
-              intent: "讲清先筛选再取首项如何保留已取得的行序，以及查不到时怎样回到原来的兜底。"
-              body: |-
-                ```diff
-                --- a/src/First.java
-                +++ b/src/First.java
-                @@ -1,36 +1,24 @@
-                -import java.util.List;
-                -import org.apache.ibatis.annotations.Select;
-
-                 class First {
-                -    private final BillMapper billMapper;
-                -
-                -    First(BillMapper billMapper) {
-                -        this.billMapper = billMapper;
-                -    }
-                -
-                     int first(int accountId) {
-                -        BillRow match = null;
-                -        for (BillRow row : billMapper.selectRows(accountId)) {
-                -            if (row.amount > 0) {
-                -                match = row;
-                -                break;
-                -            }
-                -        }
-                +        BillRow[] rows;
-                +        /* @normalizer-ir
-                +           rows = from bill as b
-                +               where b.account_id == accountId
-                +               order by b.amount
-                +               yield { amount: b.amount }
-                +        */
-                +        BillRow match;
-                +        /* @normalizer-ir
-                +           match = first from rows as row
-                +               where row.amount > 0
-                +               yield row else null
-                +        */
-                         if (match != null) return match.amount;
-                         return 0;
-                     }
-                 }
-
-                -interface BillMapper {
-                -    @Select("""
-                -        SELECT amount
-                -        FROM bill
-                -        WHERE account_id = #{accountId}
-                -        ORDER BY amount
-                -    """)
-                -    List<BillRow> selectRows(int accountId);
-                -}
-                -
-                 class BillRow {
-                     int amount;
-                 }
-                ```
-
-                本例只观察首个正金额，不观察金额相同记录之间的身份、游标或读取次序；前提是读取成功取得同批账单，筛选与排序纯且不失败。查询仍在取数处交付 SQL 规定的金额顺序，`first` 沿已取得的行序取值，并用 `else null` 表示找不到记录。Java 仍然走原来的判断及兜底。不能把「先筛再取第一」改成「先取一行再筛」，也不能在一般的有序数组上自行添加最小值排序。
-
-                第零项与首项共用正常取值时，仍须检查[是否读自同一批有序值，以及空集与空值各怎样完成](#design-ra-01)。
             - question: "有序选择：停止信号限定搜索范围"
               intent: "用提前停止的查找说明，后面仍有符合项时也只能在原程序真正会搜索的范围内选。"
               body: |-
@@ -2077,23 +2059,13 @@ chapters:
                 空集合没有首项；`[null]` 有一项且值为 null，不能拿缺省值覆盖它。
 
                 例如一条完整扫描先取得全部工单，后面的空工单可能使投影失败；结果公式中的 FIRST 不把失败挪到取第零项以后。
-        - question: "分组、连接、跨来源去重与任选"
-          intent: "比较分组计数、连接计数、跨来源去重和任选，说明每种操作实际观察什么结果。"
-          body: |-
-            双重循环若按账户匹配，且每个匹配对只贡献一次计数，可以交成 `count from … join … on …`。
-
-            <span id="design-relation-groups-join">**跨组、跨来源与任选。** 两张表配出四对，连接计数交付数字 4。要返回配对数组的程序还会观察成员与顺序，不能交成一次计数。</span>
-
-            | 指令主体 | 读法与边界 |
-            | --- | --- |
-            | `n = count groups from source as row by key [, key …]` | 数分组键元组形成的组。当前要求未筛选的已声明表及明确列。 |
-            | `n = count from left as a join right as b on predicate [where predicate [and …]]` | 已绑定表关系的内连接计数，不是任意 JOIN 或配对列表投影。 |
-            | `n = count distinct union left.field, right.field [, …]` | 至少两支；先投影各支的列，再按并集去重计数，不是通用并集语法。 |
-            | `out = choose from members else fallback` | 允许从候选任选，空集用缺省；每个源码位置的选择独立。不能用它代替 `first`。 |
-          sections:
             - question: "<span id=\"design-ra-09\">值表达式中的任选</span>"
               intent: "说明一次任选怎样绑定成员、约束缺省值和后续投影的作用域。同一成员的字段共用一次绑定，两次独立选择各自保留。"
               body: |-
+                | 指令主体 | 读法与边界 |
+                | --- | --- |
+                | `out = choose from members else fallback` | 允许从候选任选，空集用缺省；每个源码位置的选择独立。不能用它代替 `first`。 |
+
                 **规则：** 每次合同允许的任选只绑定一个成员。同一成员的多个字段不能拆成多次选择。从整数集合任选时，缺省可以引用已经取得的闭合整数值，包括在当前路径已取得的聚合结果。记录集合的缺省须为已取得的同一声明类型的记录参数。先绑定当次选中的成员或缺省，再对这同一绑定求 `YIELD`；保留实际取得的前序值及选择依赖。
 
                 **示例：** `CHOOSE(offers DEFAULT backup AS member YIELD {code: member.code, price: member.price})` 从非空候选任选一条记录，空时取 `backup`，再用同一条记录计算整个 `YIELD`。两个独立选择写成两个 `CHOOSE`；若它们共同决定一个返回结果，内层写进外层的 `YIELD`，依次绑定。绑定名只在 `YIELD` 内可见。任选从外到内显示为 `member0`、`member1`，按绑定槽位生成，不沿用源码变量名，不借 LET 合并独立选择。
@@ -2101,6 +2073,19 @@ chapters:
                 `choose` 是关系运算节点，计一次运算，再计其子式；依次为来源、缺省、`YIELD` 体。前两槽在外层求值，只有 `YIELD` 引入词法槽位。两个节点结构相同，不意味着它们执行时是同一次选择。
 
                 交付一个结果值时，在该成员已取得的域内，用同一个 `CHOOSE` 的 `YIELD` 表达依赖该成员的完整值。比如选中成员的金额与已取得的独立入参金额相加，写作 `CHOOSE(items DEFAULT empty AS member0 YIELD member0.amount + independent.amount)`，其中 `independent.amount` 仍引用原入参。若成员只在某个分支取得，选择留在该分支的结果域。字段读取、动作顺序和异常沿源码执行，定形只表示已经取得的值。
+        - question: "分组、连接与跨来源去重"
+          intent: "比较分组计数、连接计数与跨来源去重，说明各自数的是什么、允许哪些输入。"
+          body: |-
+            双重循环若按账户匹配，且每个匹配对只贡献一次计数，可以交成 `count from … join … on …`。
+
+            <span id="design-relation-groups-join">分组计数数的是实际形成的组，连接计数数的是符合条件的行对。两张表配出四对，连接计数交付数字 4。要返回配对数组的程序还会观察成员与顺序，不能交成一次计数。</span>
+
+            | 指令主体 | 读法与边界 |
+            | --- | --- |
+            | `n = count groups from source as row by key [, key …]` | 数分组键元组形成的组。当前要求未筛选的已声明表及明确列。 |
+            | `n = count from left as a join right as b on predicate [where predicate [and …]]` | 已绑定表关系的内连接计数，不是任意 JOIN 或配对列表投影。 |
+            | `n = count distinct union left.field, right.field [, …]` | 至少两支；先投影各支的列，再按并集去重计数，不是通用并集语法。 |
+          sections:
             - question: "<span id=\"design-ra-12\">去重以实际投影值为准</span>"
               intent: "用不同来源投影出的同值说明无序去重的依据，交代怎样保留真实取数的边界，以及依赖位置时怎样保序。"
               body: |-
@@ -2192,6 +2177,24 @@ chapters:
         日志、调度和运行维护的例子都按[宿主机制的省略条件](#design-omit-host-mechanism)判断。下面逐个看原程序中哪些效果须继续发生。
 
         能直接执行的普通 Java 缓存判断、局部拷贝或清理，仍按[原样交付的规则](#design-ai-05)处理。
+
+        **例子：省去主动请求 GC。** `System.gc()` 是对宿主运行时的请求，不属于纯净工程里的规范操作。这里原程序不会观察弱引用何时清除、清理回调是否运行，或内存耗尽；也没有业务依赖这次请求。去掉它，及格与否仍由原来的比较决定，不需要 AI 归约任何条件。
+
+        ```diff
+        diff --git a/Grade.java b/Grade.java
+        --- a/Grade.java
+        +++ b/Grade.java
+        @@ -1,7 +1,6 @@
+         class Grade {
+             static boolean run(int score, int passMark) {
+                 boolean passed = score >= passMark;
+        -        System.gc();
+                 return passed;
+             }
+         }
+        ```
+
+        清理动作一旦改变后续计算，便不是本例要移除的维护安排。
       sections:
         - question: "埋点和日志：省掉内核不需要接管的宿主观测"
           intent: "说明何时可以省去诊断计时和日志，并核对业务判断、审计及日志参数的求值是否还有动作或失败需要保留。"
@@ -2318,27 +2321,7 @@ chapters:
             ```
 
             如果该账户有 300 行且每行都是 1，总数仍是 300，不是 256。真的限制最多查 256 行时，必须保留限制；若分批读取会改变快照或错误处理，那个变化也不能省。
-        - question: "运行维护：主动请求 GC 不参与业务判断"
-          intent: "用主动请求 GC 说明运行维护何时可省，以及清理机制会改变后续行为时为什么要保留。"
-          body: |-
-            `System.gc()` 是对宿主运行时的请求，不属于纯净工程里的规范操作。这里原程序不会观察弱引用何时清除、清理回调是否运行，或内存耗尽；也没有业务依赖这次请求。去掉它，及格与否仍由原来的比较决定，不需要 AI 归约任何条件。
-
-            ```diff
-            diff --git a/Grade.java b/Grade.java
-            --- a/Grade.java
-            +++ b/Grade.java
-            @@ -1,7 +1,6 @@
-             class Grade {
-                 static boolean run(int score, int passMark) {
-                     boolean passed = score >= passMark;
-            -        System.gc();
-                     return passed;
-                 }
-             }
-            ```
-
-            清理动作一旦改变后续计算，便不是本例要移除的维护安排。
-    - question: "过度底层的杂质"
+    - question: "保留资源收尾"
       intent: "用单个本地资源演示去掉宿主接口依赖后，怎样让正常和失败路径都在原时点执行关闭。"
       body: |-
         去掉不获准的资源接口依赖时，仍须在原时点执行有业务意义的关闭动作。是否连某个动作也可以省去，按[宿主机制的省略条件](#design-omit-host-mechanism)判断。
@@ -2387,7 +2370,7 @@ chapters:
 
             **IR 的 `number` 没有固定字宽、数值范围上限或精度上限。** 任意给定的有限整数和有限十进制都要能精确表示；按精确比例合同计算的 `1/3` 可以原样保留为比例，不必展开成无限小数；这不把 Java 整数除法改成比例运算。没有固定上限不等于把「无穷」当一个普通数，也不保证每次分析都能用有限资源算完。资源不足应明示，而不是悄悄截断或舍入。
 
-            **默认不继承二进制浮点的尾差。** 同一条精确十进制业务规则，`0.1 + 0.2 = 0.3` 不该因 Java 或 TypeScript 的宿主数值容器变成另一个分支。外部已经交来的近似数，不凭空猜成某个精确原值。舍入只发生在业务合同规定的位置；例如两笔 0.005 元按两位 HALF_UP 各自舍入再加是 0.02 元，先加再舍入是 0.01 元。截断、除零、回卷和业务观察到的 IEEE 浮点行为（如 NaN、正负零或指定舍入）同样要保留；例如 Java 整数除法用于分组时，`5 / 2` 仍取 2。
+            **默认不继承二进制浮点的尾差。** 同一条精确十进制业务规则，`0.1 + 0.2 = 0.3` 不该因 Java 或 TypeScript 的宿主数值容器变成另一个分支。外部已经交来的近似数，不凭空猜成某个精确原值。舍入只发生在业务合同规定的位置；例如两笔 0.005 元按两位 HALF_UP 各自舍入再加是 0.02 元，先加再舍入是 0.01 元。小数位数若会被后续比较或格式化观察，也须保留。截断、除零、回卷和业务观察到的 IEEE 浮点行为（如 NaN、正负零或指定舍入）同样要保留；例如 Java 整数除法用于分组时，`5 / 2` 仍取 2。
 
             在正常完成域，把不能折叠的整数商写成 `N.quotient(dividend, divisor)`，结果为精确商向零截断后的整数。两个槽位按被除数、除数保留，不交换。其规范标识为 `integer_quotient`，按[统一定形](#统一定形/共享结构与顺序)登记为一次标量运算；不能拿它表示精确比例。除数为零的路径按实际语言语义处理，不在该路径构造有效的商。
 
@@ -2454,7 +2437,7 @@ chapters:
 
         空值由对应类型是否允许来描述，不等于 0、空串或没有这个键。同一种组合结构不因换了宿主容器而多出一个原生类型。
 
-        舍入在普通语句和扩展指令中统一使用 `N.round`；调用示例见[精确小数的舍入](#AI救赎/精确小数的舍入)。
+        舍入在普通语句和扩展指令中统一使用 `N.round`；调用示例见[标准库怎么设计，调用就怎么写](#AI救赎/标准库怎么设计调用就怎么写)。
   PERS登场:
     intent: "用几种入口读懂 P、E、R、S，弄清一次调用取了什么、返回什么，以及哪些动作和失败也要算进结果。"
     sections:
@@ -2793,13 +2776,23 @@ chapters:
     intent: "为已证明等价的表达式选一种稳定写法，让执行中的化简和执行后的完整断言都能判断它们是不是同一个结果。"
     sections:
     - question: "统一定形的定义"
-      intent: "在可证明等价而且复杂度相同的表达式中选定一种写法，说明怎样区分化简和定形。"
+      intent: "在可证明等价而且复杂度相同的表达式中选定一种写法，用同一组算式说明定形怎样统一形状、化简怎样减少运算。"
       body: |-
         精确数值域内，`a + b` 和 `b + a` 对同一组值做的是同一个计算。比较当前候选时，优先采用能证明更简单的写法；同等复杂度的等价形式按规则选唯一代表。若规范把 `a` 排在 `b` 前，两种输入就都写作 `a + b`。子值定形后还可能暴露父节点的抵消或合并，见[执行中定形不搬动动作](#design-effect-order)。
 
         定形不要求内核判定任意两个程序是否等价。它要求对**有明确归一规则的范围**作出唯一选择。能否交换、合并或重排，要先由类型、运算合同和当前路径事实证明。证据不够时保留区别，不把猜测当成规范。
 
         这里的「定形前」是**按源码顺序执行后取得的表达式**，不是让 AI 把原程序改成右列。数值例采用精确整数；同类型、同来源种类的符号在前几级排序打平时，按公开名字排序。比较例中若两端其他优先级相同，也用同一个结构键确定方向。本节加法示例按符号项在前、常量项在后构造；有多个常量时按精确值排序，但不在定形阶段合并。
+
+        同一个式子可以同时用来对照两步。**中间列只展示同复杂度的结构变化，不是内核要先做一遍定形才允许化简。** 实际执行时，已能证明更简单的就优先化简。
+
+        | 原式 | 只做定形 | 再做数学化简 |
+        | --- | --- | --- |
+        | `(b + 2) + (a + 3)` | `((a + b) + 2) + 3` | 合并两个常量，得到 `(a + b) + 5`。 |
+        | `(b + a) - (a + b)` | `(a + b) - (a + b)` | 两端是同一子式，相减得 `0`。 |
+        | `(q AND p) OR (p AND q)` | `(p AND q) OR (p AND q)` | 两个总布尔子式相同，去掉重复项，得到 `p AND q`。 |
+        | `CASE WHEN p THEN b + a ELSE a + b END` | `CASE WHEN p THEN a + b ELSE a + b END` | 守卫已取得、两臂都是同一已定义的值，化为 `a + b`。 |
+        | 在 `a > 10` 的路径上，`CASE WHEN a > 0 THEN b ELSE c END` | 保留两臂；本例的比较已是规范方向 | 当前路径只会命中真臂，化为 `b`；不能把这个结论带到其他路径。 |
       sections:
         - question: "<span id=\"design-equation-orientation\">先统一表示：排序、括号、方向</span>"
           intent: "用加乘重排、括号重组、常量偏移和比较式换边，演示同复杂度表达式怎样得到固定结构。"
@@ -2818,18 +2811,6 @@ chapters:
             完整的 `CASE … END` 自成一个表达式，可直接作为二元运算的操作数，例如 `rate * CASE WHEN estimated THEN quoted ELSE measured END`。二元运算沿用同一套括号规则，按优先级和结合方向标明必要的分组。
 
             连加已归并出一个常量偏移时，净偏移为正时沿用连加的结构顺序，为负时用剩下的和值减去偏移的绝对值，为零时交付剩下的和值。比如 `x + -2` 定形为 `x - 2`，`(x + -2) + y` 与 `(x + y) - 2` 归到同一形。若原式是 `(x - 3) + 1`，先按[等式与边界](#design-ma-02)合并两个常量偏移，再用同一写法表示净偏移。使用这条规则前需证明类型、取得域和完成方式相同。
-        - question: "分清定形与化简"
-          intent: "对照结构调整和消去计算，让读者能看出哪一步只是统一表示、哪一步真正降低了复杂度。"
-          body: |-
-            下表把定形和化简分开。**中间列只展示同复杂度的结构变化，不是内核要先做一遍定形才允许化简。** 实际执行时，已能证明更简单的就优先化简。
-
-            | 原式 | 只做定形 | 再做数学化简 |
-            | --- | --- | --- |
-            | `(b + 2) + (a + 3)` | `((a + b) + 2) + 3` | 合并两个常量，得到 `(a + b) + 5`。 |
-            | `(b + a) - (a + b)` | `(a + b) - (a + b)` | 两端是同一子式，相减得 `0`。 |
-            | `(q AND p) OR (p AND q)` | `(p AND q) OR (p AND q)` | 两个总布尔子式相同，去掉重复项，得到 `p AND q`。 |
-            | `CASE WHEN p THEN b + a ELSE a + b END` | `CASE WHEN p THEN a + b ELSE a + b END` | 守卫已取得、两臂都是同一已定义的值，化为 `a + b`。 |
-            | 在 `a > 10` 的路径上，`CASE WHEN a > 0 THEN b ELSE c END` | 保留两臂；本例的比较已是规范方向 | 当前路径只会命中真臂，化为 `b`；不能把这个结论带到其他路径。 |
         - question: "反例：表面上能排，实际上不能动"
           intent: "用减法、文本拼接、受保护的回执读取和动作顺序，说明哪些位置不能在定形时交换。"
           body: |-
@@ -2949,7 +2930,7 @@ chapters:
 
             新增 PERS 字段、绑定或结构时，设计也须明确适用边界、唯一代表和稳定命名。等价输入应收敛到同一份完整预期，有业务区别的输入仍应断言出差别。
     - question: "统一定形的算法"
-      intent: "用完整二分说明候选怎样准入、化简、比较和停止，再说明整数守卫、纯布尔条件、LET、有序映射和关系谓词各自怎样选形。"
+      intent: "用完整二分说明候选怎样准入、化简、比较和停止，再说明整数守卫、纯布尔条件、LET、有序序列、有序映射和关系谓词各自怎样选形。"
       body: |-
         **输入**是本次执行已经取得的值、它的类型与合同、绑定来源和当前可达域。**输出**是这个域上的唯一值结构。执行下一句时就使用它；序列化 PERS 时沿用同一结构。
 
@@ -2975,6 +2956,7 @@ chapters:
         | 值的形状 | 怎样得到候选并决定唯一输出 |
         | --- | --- |
         | 完整 CASE 的守卫全来自已取得的布尔入参 | 先按首命中划出各结果域，合并相同结果。轮流选可达结果作 ELSE，对剩余各臂比较所有合法排列；每一臂只需覆盖此前未命中的域。两个结果时比较两棵完整二分。[CF-11](#统一定形/纯布尔-case-从有效域选形) |
+        | 拼接或索引已取得的密集数值序列 | 保留元素次序和重复项，统一拼接和符号取项的结构。见[有序序列的规范形](#统一定形/有序序列的规范形)。 |
         | 按条件向有序映射插入成员 | 按真实插入顺序建立结果值；先前已写的成员保持原位。满足纯布尔条件的完整结果仍按结果域选形。[CF-12](#统一定形/有序映射按有序成员构造) |
         | 单个输出值有重复的含 CASE 子树 | 先化简，再从同一内联基准比较安全绑定组合。最终每个定义体直接含 CASE，实际引用至少两次；整值成本严格下降才提取。依赖顺序连同绑定槽位一起比较，最后生成显示名。[LET 的提取边界](#统一定形/let-的提取边界) |
         | 关系谓词 | 保持 SQL 的真值与绑定来源，按[关系谓词规则](#统一定形/等价关系谓词共用定形比较器)比较候选。 |
@@ -3164,6 +3146,10 @@ chapters:
             同在 `a == b` 的父域，`CASE WHEN b AND c THEN 10 WHEN b THEN 10 ELSE 20 END` 先合并或直接生成候选都只得 `CASE WHEN a THEN 10 ELSE 20 END`。原本只写 `WHEN b THEN 10 ELSE 20` 时也按同一结果域选 a；两者没有因一个原写多臂、另一个原写二分而分家。
 
             另取 a、b 四种组合都可达的父域，`CASE WHEN (a AND b) OR NOT(a OR b) THEN 10 ELSE 20 END` 与 `CASE WHEN a == b THEN 10 ELSE 20 END` 的结果域相同。等式及其补式各只需一次运算，按共享键选 `CASE WHEN a == b THEN 10 ELSE 20 END`，不为了候选文法展开等式。
+        - question: "有序序列的规范形"
+          intent: "规定密集数值序列如何按原顺序拼接和取项，包括空段、相邻字面段、拼接边界和未知索引的规范写法。"
+          body: |-
+            已取得的密集数值 Vector 按源码顺序拼接。规范形展开嵌套拼接，消去空段，把相邻字面段合成一段，再用 `N.vectorConcat(left, right)` 左结合。单段直接使用该段。拼接两段的长度是各段长度之和。只有当前域证明位置是整数且处于有效范围时，才允许取得该项。若位置落在已知拼接边界上，则取得下一段的首项，仍须证明下一段在该位置有值。需要保留的符号取项写作 `N.vectorAt(vector, index)`。这些函数的名称和参数见[原生标准操作清单](#design-ai-02)。源码中经核实的序列展开和索引读取也沿用相同语义。
         - question: "<span id=\"design-cf-12\">有序映射按有序成员构造</span>"
           intent: "说明可选成员怎样按真实插入顺序构造映射，以及何时只能调整外层条件表示。"
           body: |-
