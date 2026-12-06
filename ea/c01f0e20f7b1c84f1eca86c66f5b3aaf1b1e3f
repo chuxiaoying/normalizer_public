@@ -1,0 +1,98 @@
+tests/e2e/seed_tree/kernel/external/request-snapshot/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/kernel/external/clock/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/kernel/state/alias/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/language/entry-path/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+design/reader/reader.mjs
+  s_bf25257a817dfa::t_c67972fe484f03 30,43-45
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/language/java/grouping/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/language/java/member-binding/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/language/java/wide-type/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/language/typescript/narrowing/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/language/java/numeric-literals/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/kernel/numbers/decimal/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/kernel/relations/column-binding/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/kernel/relations/materialize/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/language/typescript/record-properties/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/nested-sum/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/kernel/external/callback/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/kernel/fundamentals/short-circuit/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/tools/harness/catalog.mjs
+  s_bf25257a817dfa::t_c67972fe484f03 23-26,58-61
+tests/e2e/seed_tree/kernel/mathematical-simplification/joint-constraint-domain/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/kernel/fundamentals/expression-evaluation/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+design/reader/test-data.mjs
+  s_bf25257a817dfa::t_c67972fe484f03 7,9
+tests/e2e/seed_tree/kernel/fundamentals/conditional-reduction/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/language/java/assignment/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/language/java/instance-entry/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/language/java/lexical-input/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/kernel/canonical-form/exception-payload-order/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/language/java/generic-binding/seed.yaml
+  s_bf25257a817dfa::t_16ac3c290cd47f 2
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/count/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/README.md
+  s_bf25257a817dfa::t_fbe8b30fd7c65d 16-17
+tests/e2e/seed_tree/language/typescript/tuple/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/concatenation/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/kernel/canonical-form/equation-orientation/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+tests/e2e/seed_tree/language/java/lexical-binding/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+design/reader/content.mjs
+  s_bf25257a817dfa::t_c67972fe484f03 306,320-324,401,403-406,493
+  s_bf25257a817dfa::t_16ac3c290cd47f 290
+tests/e2e/seed_tree/kernel/external/dependent-observations/seed.yaml
+  s_bf25257a817dfa::t_9544ddfba42258 2
+design/README.md
+  s_bf25257a817dfa::t_fbe8b30fd7c65d 29-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "eac01f0e20f7b1c84f1eca86c66f5b3aaf1b1e3f",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_16ac3c290cd47f": 750,
+    "t_9544ddfba42258": 750,
+    "t_c67972fe484f03": 750,
+    "t_fbe8b30fd7c65d": 750
+  }
+}
