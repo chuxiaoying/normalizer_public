@@ -1,0 +1,36 @@
+design/提纲.yaml
+  s_bf25257a817dfa::t_7794c8bea51bb4 5,530,1198,1200-1209,1212,1416
+  s_bf25257a817dfa::t_ffe154f2b67cd7 1137,1196
+  s_bf25257a817dfa::t_b04c37db59d7ed 1182-1183,1185-1187,1428,2631,2930
+tests/tools/harness/catalog.mjs
+  s_bf25257a817dfa::t_ffe154f2b67cd7 23,57-60
+design/README.md
+  s_bf25257a817dfa::t_ffe154f2b67cd7 29
+design/reader/test-data.mjs
+  s_bf25257a817dfa::t_ffe154f2b67cd7 7,9
+design/reader/reader.mjs
+  s_bf25257a817dfa::t_ffe154f2b67cd7 30,41-43
+design/reader/content.mjs
+  s_bf25257a817dfa::t_ffe154f2b67cd7 279,397-398,482-485
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f0f6fc7079238e97bb72a331eb5e49d65b0add6a",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_7794c8bea51bb4": 621,
+    "t_b04c37db59d7ed": 620,
+    "t_ffe154f2b67cd7": 621
+  }
+}
