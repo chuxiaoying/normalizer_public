@@ -2,27 +2,30 @@ version: 1
 nodes:
   kernel:
     title: 内核
-    scope: 忽略原生语言，认为天下程序大同；专注于符号化执行，模拟执行大同程序；得到 PERS 作为归一化结果。
+    scope: 从已经交付的程序和业务合同出发，验证实际执行的路径、值、动作和完成方式，以及 PERS 的规范写法。
     children:
       fundamentals:
         title: 基础
-        scope: 符号执行的基础能力
+        scope: 验证一回执行怎样计算、调用、分支及读取值。状态分支另核对值的跨调用来源和有序写入。
         children:
           expression-evaluation:
             title: 表达式基本演算
             scope: 按源码顺序对 number 执行加、减、乘、除、余数及其组合。常量直接求值，未知参数保留为符号，整数商向零截断并保留零除数异常。
           function-inlining:
-            title: 函数inline归约
-            scope: 符号执行可以穿透所有函数调用
+            title: 本地函数调用与归约
+            scope: 本地函数有可执行定义时，核对实参进入被调函数的顺序和返回值怎样接回调用处。
+          missing-source:
+            title: 可达调用缺少实现
+            scope: 通过静态准入后，检查实际到达的调用有没有可执行源码、内置语义或外部合同。测试何时停止分析，及不可达调用为何无需合同。
           conditional-reduction:
             title: 条件分支归约
-            scope: 符号执行可以将 if 控制流变成 CASE 表达式
+            scope: 给定已经确定含义的条件和路径，核对哪些结果可达以及合并后怎样保留每条路径的值和完成。
           heap-variable-reduction:
             title: 堆变量归约
-            scope: 符号执行可以穿透长生命周期的堆内常驻变量
+            scope: 沿实际引用只读取程序需要的字段，保留共享对象和环上的有限读路径。
           struct-type:
             title: 结构体类型
-            scope: 被穿透的堆变量、入口参数 P 和返回值 R 都支持 struct 对象作为 value 容器。
+            scope: 记录作为输入、结果或堆中的值时，核对构造实参与字段的对应关系，以及哪些字段在构造失败前已经取得。
           advanced-types:
             title: 高级原生类型
             scope: 符号执行按各原生类型的值语义执行运算。
@@ -45,20 +48,20 @@ nodes:
                 scope: 按日期的值语义执行涉及日期的运算。
           nullable-values:
             title: 输入与字段的可空性
-            scope: 声明是否允许缺失，程序何时检查或使用这个可能为空的值。
+            scope: 已声明的参数、字段或结果可空时，核对实际值和解引用路径上的正常完成与异常。
           short-circuit:
             title: 短路求值
-            scope: 先判左项，再决定是否需要取得右项及其可能产生的动作。
+            scope: 以右操作数是否真正求值为判断对象。核对跳过或执行它时已经发生的取值、动作和异常。
           identity:
             title: 对象身份
-            scope: 比较的是同一对象的身份，还是各对象内部的字段值。
+            scope: 以两份引用的身份比较结果为判断对象。区分同一对象的别名、各自创建的对象及空引用。
       loops:
         title: 循环
         scope: 符号执行沿可证明的边界推进循环，保留每轮发生的动作和退出条件。无法逐轮执行时，须有等价的整体表达才能继续归一化。
         children:
           bounded:
             title: 有界重试
-            scope: 循环中的操作可以失败或提前完成时，后续各轮是否发生。
+            scope: 以重试轮次是否发生为判断对象。核对哪次成功结束重试、哪种失败触发下一轮以及用尽后的结果。
           polling:
             title: 外部轮询的终止条件
             scope: 外部状态反复变化时，源码是否给出了足以结束等待的依据。
@@ -74,54 +77,26 @@ nodes:
         children:
           state-origin:
             title: 状态与参数的来源
-            scope: 同一表达式中的输入和状态分别从哪里取得。
+            scope: 同名状态和入参出现在同一个结果中时，核对引用能否分别绑定到 E 和 P。
           alias:
             title: 别名写入与读回
-            scope: 多个引用指向同一处存储时，读者看到哪一次写入的值。
+            scope: 经一个引用写入后再经另一个引用读取。核对同一对象上的实际写入与读回，以及引用不同时的结果。
           marked:
             title: 入口已有状态
-            scope: 入口开始时已有的业务状态由哪个实例、哪个声明提供。
+            scope: 从入口已有的实例状态读取值，核对 E 中的真实声明和进场值，区分初始化值与这次调用开始时的值。
           write-order:
             title: 同一状态的读写次序
             scope: 沿语句与调用的先后次序读写同一份状态。
       collection-types:
-        title: 集合类型
-        scope: 符号执行支持的集合语义
+        title: 集合值
+        scope: 验证集合本身如何保存值。序列关心位置和成员，局部映射关心键和对应值。
         children:
           collection-container:
-            title: 集合容器
-            scope: 集合作为 value 容器，保留实际成员以及容器约定的位置和重复性。
-          relational-algebra:
-            title: 关系代数
-            scope: 将集合上的计算转为等价的关系代数表达，保留来源、成员依赖和结果。
-            children:
-              independent-member-choice:
-                title: choose · 成员任选
-                scope: choose from … else … 每次执行选择一个成员。同一次选择的引用保持关联，再次执行可以选到另一个成员，候选为空时使用缺省值。
-              independent-fold-sources:
-                title: sum · 逐项求和
-                scope: sum from … yield … 从指定来源逐项取值，按投影表达式求和。空集、筛选、引用外层已取得的值以及分别对不同来源求和都属于此范围。
-              first:
-                title: first · 有序首项
-                scope: 在给定顺序中取第一条符合条件的记录，没有命中时使用缺省值。
-              distinct:
-                title: count distinct · 去重计数
-                scope: 先确定参与去重的值，再计算剩下多少个不同值。
-              count:
-                title: count · 数出命中项
-                scope: 在指定来源中数出符合条件的项，保留重复行的贡献。
-              nested-sum:
-                title: 嵌套求和
-                scope: 保留组与成员的层次，分别计算每组和跨组的结果。
-          eager-projection:
-            title: 完整投影后取值
-            scope: 当后续只使用部分成员时，先前的完整投影已经执行了哪些读取。
-          reverse-match:
-            title: 序列的逆序匹配
-            scope: 两个有序序列是否按相反顺序一一匹配，异常从何处发生。
+            title: 序列创建与访问
+            scope: 直接创建或读取序列时，核对各位置保存什么、长度是否正确、读写越界在哪条路径发生。
           map-presence:
-            title: 映射的键与缺省值
-            scope: 检查键是否存在，再决定读取已存的值还是使用缺省结果。
+            title: 局部映射的写键与查值
+            scope: 局部映射完成写键后，核对已存在键的实际值、键缺席时的备用值，以及备用值取得的时点。
       mathematical-simplification:
         title: 数学化简
         scope: 高难度的数学演算化简
@@ -134,7 +109,7 @@ nodes:
             scope: 以输入的有效范围为观察对象，组合等式、不等式和分支先后，检验哪些输入能命中、哪些区间能合并、哪些端点或空隙必须保留。
       canonical-form:
         title: 统一定形
-        scope: 等价且等量（化简程度相同）情况下的唯一表达式定形
+        scope: 在业务值、实际动作和完成方式都相同的前提下，验证等价结构是否收敛到同一份规范表示。
         children:
           equation-orientation:
             title: 等式方向
@@ -147,7 +122,7 @@ nodes:
             scope: 已取得的精确数值加法和乘法在换序或换括号后收敛为同一写法。
           binary-case-orientation:
             title: 完整二分 CASE 的方向
-            scope: 取反条件并交换两臂后，完整二分选择相同的规范写法。
+            scope: 在真实结果域相同的前提下，改变守卫方向和两臂写法，核对整棵 CASE 是否得到同一规范表示。
           exception-payload-order:
             title: 终态异常载荷排序
             scope: 按载荷定形同类型的终态异常，保留每项的实际触发条件。
@@ -156,10 +131,14 @@ nodes:
             scope: 比较两侧都是已取得的原值时，取小或取大的等价写法各自得到同一 CASE。
           total-boolean-order:
             title: 总布尔项的排列与结合
-            scope: 已取得的总布尔项按 AND 或 OR 分别规范排序和结合，保留短路取得边界。
+            scope: 各布尔项都已经取得时，核对 AND 或 OR 结合、换序后是否得到同一规范式。短路未取得的项仍须保留保护。
           ordered-map:
             title: 按插入顺序构造映射
-            scope: 成员依什么顺序进入映射，条件插入和重复写键留下哪些条目。
+            scope: 已具备映射来源和构造合同以后，核对有序映射的输出怎样保留插入、覆盖和条件决定的成员次序。
+      analysis-delivery:
+        title: 分析结果交付
+        scope: 检验分析完成的条件和调试观测的影响。预算决定能否交付完整结果，观测设置可以改变记录的信息。
+        children:
           proof-budget:
             title: 定形与证明的预算边界
             scope: 证明与定形在限额内能否得到完整结果，耗尽时怎样结束。
@@ -185,19 +164,16 @@ nodes:
             scope: 一次外部调用返回了什么，后续表达式使用的是哪一次回执。
           dependent-observations:
             title: 后续取数依赖回执
-            scope: 一次外部调用的值或完成方式怎样约束接下来的取数。
+            scope: 以第一次外部调用的完成为前提，核对其回执能否触发下一次取数，以及后续表达式引用哪次回执。
           callback:
             title: 回调登记与执行
             scope: 何时只是把回调交出去，何时才实际执行回调里的动作。
           completion:
             title: 外部调用的成功与失败
-            scope: 外部端口的正常返回和已声明的失败怎样继续影响入口。
+            scope: 以一次外部调用的成功或已声明失败为判断对象。核对回执在哪条路径可用，以及入口怎样处理这次完成。
           port-binding:
             title: 外部端口的绑定与实参
             scope: 从接收者的装配和方法声明确定调用哪个端口、实际传入哪些值。
-          missing-source:
-            title: 可达调用缺少实现
-            scope: 可达目标缺少实现时，是否有足够的显式合同继续归一化。
           call-order:
             title: 外部动作的先后
             scope: 多次外部调用依什么次序发生，某次失败会中断哪些后续操作。
@@ -206,10 +182,10 @@ nodes:
             scope: 区分已经取得的时间值与执行到另一处才发生的时间观察。
           request-snapshot:
             title: 调用当时的请求值
-            scope: 外部请求采用调用当时的字段值，保留它与后续修改的界限。
+            scope: 以 S 中当次实参为判断对象。核对调用前、调用间和调用后的对象修改会进入哪一次请求。
       exceptions:
         title: 异常与清理
-        scope: 跟随实际抛出、捕获和清理的路径，确定最后返回什么或向外抛什么。
+        scope: 以源码的抛出、捕获、清理与最终完成为判断对象。终态异常选定后的列表排序由「统一定形」验证。
         children:
           catch:
             title: 抛出与捕获
@@ -221,36 +197,69 @@ nodes:
             title: 抛出值与异常载荷
             scope: 异常完成能观察到的类型、值和载荷来自哪里。
       relations:
-        title: 关系数据读写
-        scope: 按表、行和列追踪查询与写入，保留数据库对顺序、空值、快照和回执的约定。
+        title: 关系代数
+        scope: 验证关系指令怎样处理一批值，以及关系数据的来源、实际读取和写入怎样进入 PERS。行可以来自物理表，也可以来自已经取得的集合。
         children:
-          write:
-            title: 关系写入与回执
-            scope: 指定哪些行被修改，以及何时可以使用这次写入的回执。
-          "null":
-            title: SQL 空值
-            scope: 区分没有记录、记录存在但字段为空，以及字段含有普通值。
-          join:
-            title: 按键连接
-            scope: 两个来源按哪些键配对，每一对匹配行对结果贡献什么。
-          groups:
-            title: 分组与聚合
-            scope: 先按键组成分组，再对每个组或组的数量做计算。
-          snapshots:
-            title: 写入前后的查询快照
-            scope: 查询发生在写入之前还是之后，决定读取的是哪一份表快照。
-          materialize:
-            title: 有序查询结果按位置读取
-            scope: 有序查询物化成序列后，每个位置对应哪一行，缺少该行时会怎样。
-          local-instruction:
-            title: 局部扩展指令的绑定
-            scope: 嵌入源码的局部指令在什么位置、按什么语法给哪个变量赋值。
-          column-binding:
-            title: 物理列的绑定与类型
-            scope: 不同查询对物理列的引用是否指向同一声明，以及用法能否给出一致类型。
+          operations:
+            title: 关系运算
+            scope: 以参与成员和运算结果为判断对象。核对选了谁、配成哪些对、怎样分组或累计。取数次数和快照依赖由「物理表绑定与读写」验证。
+            children:
+              count:
+                title: count · 数出命中项
+                scope: 按给定条件计算成员的个数。明确数的是行、非空投影值还是区间位置，并核对空集与重复项。
+              independent-fold-sources:
+                title: sum · 逐项求和
+                scope: 对指定的一层来源逐项计算贡献并求和。核对每项贡献、空集结果，以及分别求和时各自使用的来源。
+              nested-sum:
+                title: 嵌套求和
+                scope: 两层求和各有自己的来源和别名。核对内层怎样读取外层当前组、空组怎样贡献、何时可以合并层次。
+              distinct:
+                title: count distinct · 去重计数
+                scope: 先确定参与去重的值，再计算剩下多少个不同值。
+              groups:
+                title: 分组与聚合
+                scope: 先按键组成分组，再对每个组或组的数量做计算。
+              join:
+                title: 按键连接
+                scope: 两个来源按哪些键配对，每一对匹配行对结果贡献什么。
+              reverse-match:
+                title: 序列的逆序匹配
+                scope: 用共同索引范围比较正序和逆序位置。核对两个序列如何配对，以及错配和一侧过长的失败条件。
+              first:
+                title: first · 有序首项
+                scope: 按已有顺序和筛选条件选择首个命中成员。核对实际选中谁，以及什么时候才采用缺省值。
+              independent-member-choice:
+                title: choose · 成员任选
+                scope: 原合同允许任选时，验证一次选择怎样绑定成员、多次选择怎样分别保留，以及候选为空时怎样采用缺省值。
+          rows:
+            title: 行值与取值边界
+            scope: 以一批行上的具体取值为判断对象。核对整批投影何时求值、物化后位置仍指向哪行，以及行缺席与字段为空的区别。
+            children:
+              eager-projection:
+                title: 完整投影后取值
+                scope: 核对投影在后续取值前已经求了哪些字段。只取首项时，后面一行的投影失败是否仍会发生。
+              materialize:
+                title: 有序查询结果按位置读取
+                scope: 关系查询产生有序的行序列后，核对行与位置的对应关系，以及位置缺失时的访问结果。
+              "null":
+                title: 关系行中的 SQL 空值
+                scope: 核对 SQL 空值在行筛选、投影和首行取值中的含义，尤其是没有行和行存在但字段为空的区别。
+          tables:
+            title: 物理表绑定与读写
+            scope: 以物理表为判断对象。核对列的身份与类型，实际读取或写入是否发生，取得、完成和依赖如何记录。
+            children:
+              column-binding:
+                title: 物理列的绑定与类型
+                scope: 核对同一物理列在多处使用时是否有一致的类型和身份，以及表绑定与宿主变量同名时究竟指向谁。
+              write:
+                title: 关系写入与回执
+                scope: 以一笔数据库写入为观察对象，核对实际修改的行、原子性、成功回执和声明的失败。
+              snapshots:
+                title: 写入前后的查询快照
+                scope: 以各次物理读取为观察对象，核对写入前后分别使用哪一次取得，以及何时沿用已经取得的行。
   language:
     title: 语言
-    scope: 内核之外，语言相关
+    scope: 验证宿主语言写法、场景绑定和交付工程的准入。重点是怎样选中真实入口、确定声明或决定能否进入内核。
     children:
       frontend:
         title: 前端场景
@@ -258,10 +267,10 @@ nodes:
         children:
           vo-consumption:
             title: VO 消费
-            scope: 属性在本次渲染中从页面实例读什么，最终给组件什么值。
+            scope: 核对一项实际组件属性怎样定位到无参取值入口，以及它从当前实例读什么、交出什么值。
           vo-production:
             title: VO 生产
-            scope: 一次真实事件如何根据输入更新已有
+            scope: 核对一次实际页面事件怎样进入处理器、取得作为实参的值并写入当前页面实例的已有状态。
       java:
         title: Java
         scope: 核对 Java 程序能否按它自己的声明、作用域和求值规则交给内核。
@@ -283,10 +292,10 @@ nodes:
             scope: 多行源码经过缩进和转义处理后实际包含哪些字符。
           member-binding:
             title: 成员名称与所属类型
-            scope: 从调用位置出发，依据所属类型和签名定位所指的成员。
+            scope: 依据 Java 的限定名、所属类型和方法签名定位成员。
           switch:
             title: switch 的标签与分支
-            scope: Java
+            scope: 核对 Java 标签语法和类型如何选择起始分支，以及落入下一组、yield 或跳出时按哪条路径继续。
           instance-entry:
             title: 实例方法入口
             scope: 从实际装配的对象选中入口，确定接收者与业务参数。
@@ -298,7 +307,7 @@ nodes:
             scope: 函数创建时捕获哪些值，实际调用时再执行哪些计算。
           dispatch:
             title: 接口调用的实际接收者
-            scope: 根据真正的接收对象选择实现，区分已知实现与开放的接口参数。
+            scope: 依据实例的实际类型选中接口实现，核对开放接收者无法再确定目标时的结果。
           numeric-literals:
             title: 数值字面量
             scope: 从 Java 整数与小数字面量的拼写取得合法类型和数值。
@@ -332,19 +341,26 @@ nodes:
             scope: 静态导入实际指向哪个工程文件、哪一份导出。
           stdlib:
             title: 标准库名称的绑定
-            scope: 调用是否真正指向官方标准操作，由工程里的绑定和签名决定。
+            scope: 核对 TypeScript 的导入、别名和同名遮蔽是否仍指向官方声明，以及标量实参是否符合声明。
           record-properties:
             title: 记录的属性与解构
-            scope: 键是否存在，解构或展开时究竟读到哪一项。
+            scope: 核对 TypeScript 的属性存在性、解构、展开和覆写怎样决定实际结构与读取次序。
           static-admission:
             title: 交付模块的静态校验
-            scope: 交付的 TypeScript 模块是否有明确类型、闭合布局和合法声明。
+            scope: 核对严格 TypeScript 的类型和模块声明能否通过静态检查，包括隐式宽类型、不能闭合的记录或模块。
           local-binding:
             title: 局部绑定与闭包
             scope: TypeScript 局部名字绑定到哪里，闭包在何时取得和使用该值。
-      package-manifest:
-        title: 交付工程零包依赖
-        scope: 包清单和本地继承链中是否引入工程外的包。
-      entry-path:
-        title: 工程根与入口定位
-        scope: 如何从交付工程找到唯一的源码文件和实际入口。
+      project-admission:
+        title: 交付工程通用准入
+        scope: 验证交付工程的包清单、入口定位和扩展语句如何通过静态检查。这些规则作用于分析工程，供不同宿主语言共用。
+        children:
+          package-manifest:
+            title: 交付工程零包依赖
+            scope: 包清单和本地继承链中是否引入工程外的包。
+          entry-path:
+            title: 工程根与入口定位
+            scope: 核对工程根、源码文件路径及入口定位符能否用于查找入口。接收者和调用行为由各语言或场景种子验证。
+          local-instruction:
+            title: 扩展指令的放置与赋值
+            scope: 核对扩展注释是否完整、目标变量是否在作用域内、赋值方式是否适用。变更关系或映射规则时由对应语义种子验证结果。
