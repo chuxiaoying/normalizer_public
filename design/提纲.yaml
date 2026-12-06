@@ -1638,13 +1638,48 @@ chapters:
         能按关系语义等价交付的查询，在 E 保留实际读表的来源、时点和依赖。筛选、投影和聚合留在关系表达式里，引用原来取得的那批数据。用同一批数据再算一次，无需新增读取。原程序真的再次查表时，按[写入前后的两次读取](#design-ra-08)区分。
       sections:
         - question: "关系代数的异常完成"
-          intent: "说明可失败的读表怎样同时保留关系运算与原程序的异常路径，界定尚需决定的完成表示。"
+          intent: "用一次可失败的 SQL 查询说明怎样共用读取编号记录完成和取得的数据，并按原代码处理异常。"
           body: |-
-            查询能按关系语义交付时，保留 E 里的实际取数，以及能参与化简的关系表达式。读取成功后，表达式才可以引用这次取得的数据。实际读表失败时，沿原程序进入适用的捕获或收尾，或继续传播异常。只有从入口向外传播的异常才进入顶层 `throws`，见[完成与完整等价](#design-pers-03)。
+            可失败的读表在 E 中用同一个取得编号 `$a_i` 表示。读取条目的 `throws` 列出已核实的可能异常类型。判断完成时，用 `completion.is_return($a_i)` 或 `completion.is_throw($a_i, ErrorType)` 引用这次读取。读取成功后，关系式也用同一个 `$a_i` 引用取得的数据，例如 `FROM $a_i AS T`。筛选和聚合仍留在关系表达式中。
 
-            例如，`db.queryInt("SELECT COUNT(*) FROM T")` 成功时返回行数，表为空时返回 `0`。这次查询若抛出 `ReadError`，原程序的 `catch` 返回 `-1`。这条失败路径没有查到一批可计数的行。若原程序在调用前就返回，则这次读取根本没有发生。
+            读取条目的 `when` 表示原程序何时发起读取。条件满足时，即使读取失败，这次读取及其异常完成也要保留。失败路径沿原代码捕获、收尾或传播异常，只有从入口向外传播的异常才进入顶层 `throws`。表达式只在成功路径读数据，在实际发起读取的路径判断完成。若原程序提前返回，这次读取的完成和数据在该路径都不可用。[完成与完整等价](#design-pers-03)
 
-            现行[读表取得字段](../implementation/contracts/pers/schema.yaml)能表达来源、发生条件和写入依赖。接下来要决定怎样为同一次读取绑定成功或失败，以及怎样让关系式只在成功时引用它取得的值。
+            例如，表 `T` 有整数列 `id`。下面的 `queryInt` 执行传入的 SQL，成功时返回计数，失败时抛出 `ReadError`。
+
+            ```java
+            class Foo {
+                static final Db db = new Db();
+
+                static int run() {
+                    try {
+                        return db.queryInt("SELECT COUNT(*) FROM T");
+                    } catch (ReadError e) {
+                        return -1;
+                    }
+                }
+            }
+
+            class Db {
+                native int queryInt(String sql) throws ReadError;
+            }
+
+            class ReadError extends RuntimeException {}
+            ```
+
+            设入口文件为 `src/Foo.java`，PERS 为下面的结构。读取成功且表为空时计数为 `0`，读取失败时由原来的 `catch` 返回 `-1`。
+
+            ```yaml
+            schema: normalizer.pers/1
+            entry: {function: src/Foo.java#Foo.run, returns: number}
+            P: {parameters: {}}
+            E:
+              T: {kind: table, source: T, columns: {id: number}}
+              $a_0: {kind: acquisition, source: T, throws: [ReadError]}
+            R: |-
+              CASE WHEN completion.is_return($a_0)
+                   THEN COALESCE(SUM(SELECT 1 FROM $a_0 AS T), 0)
+                   ELSE -1 END
+            ```
         - question: "SQL 查询和后续计算怎样交付"
           intent: "用一次账单查询加后续循环演示两条关系指令分别写在哪里。第一条保留实际取数，第二条计算已经取得的行。"
           body: |-
