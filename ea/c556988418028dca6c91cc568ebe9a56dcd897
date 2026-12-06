@@ -1,0 +1,22 @@
+design/提纲.yaml
+  s_bf25257a817dfa::t_e3b8e867b72a10 1641,1643,1645,1647-1682
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "eac556988418028dca6c91cc568ebe9a56dcd897",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_e3b8e867b72a10": 704
+  }
+}
