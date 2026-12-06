@@ -436,7 +436,10 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const target = unwrapParens(call.expression);
     const helper = ts.isIdentifier(target) ? symbol(target) : undefined;
     if (!helper || !ts.isFunctionDeclaration(helper) || helper.getSourceFile() !== sf || !helper.body
-        || helper.asteriskToken || !helper.type) return;
+        || helper.asteriskToken) return;
+    // TypeScript infers void for statement-only handlers such as a tab switch.
+    if (!helper.type && !(discard && checker.getReturnTypeOfSignature(
+      checker.getSignatureFromDeclaration(helper)).flags & ts.TypeFlags.Void)) return;
     const asynchronous = Boolean(helper.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword));
     if (asynchronous !== asyncBody) return;
     if (active.has(helper)) fail('recursive event helper is not in the closed call graph');
@@ -446,7 +449,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const inferred = generic && checker.getReturnTypeOfSignature(signature);
     const resultType = generic && (asyncBody ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:462:48") : inferred);
     const returns = generic ? (resultType.flags & ts.TypeFlags.Void ? 'void' : scalarDomain(resultType))
-      : (asyncBody ? hostType(promiseValue(helper.type), checker) : formalDomain(helper));
+      : (!helper.type ? 'void' : asyncBody ? hostType(promiseValue(helper.type), checker) : formalDomain(helper));
     const privateRecord = !asyncBody && Object.hasOwn(types, returns);
     if ((!asyncBody && (returns === 'void') !== discard)
         || (!privateRecord && !['number', 'bool', 'text', 'void'].includes(returns))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:467:87"); }

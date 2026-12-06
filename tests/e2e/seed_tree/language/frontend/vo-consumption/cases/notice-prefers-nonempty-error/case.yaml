@@ -1,0 +1,16 @@
+runner: frontend-vo-consumption
+intent: "错误非空时返回完整错误文本，错误为空时才采用通知文本；两个字段都来自当前页面实例 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#read, returns: text}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/Panel.ts#state
+      fields: {error: text, notice: text}
+  R: |-
+    CASE
+      WHEN "" == state.error THEN state.notice
+      ELSE state.error
+    END

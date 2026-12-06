@@ -51,6 +51,10 @@ function compileProjection(projection) {
 
   function unsupported(text) { panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:52:30"); }
 
+  function emptyText(body) {
+    return {op: 'value.text_equal', left: body, right: {op: 'const', type: 'text?', value: ''}};
+  }
+
   function compile(expr) {
     if (expr.op === 'read') {
       const [name, member] = expr.target;
@@ -78,12 +82,20 @@ function compileProjection(projection) {
         return { type, body: { op: 'const', type: carriers[type], value: expr.value } };
       }
     }
+    if (expr.op === 'boolean-not') {
+      return compile({op: 'select', condition: expr.operand,
+        whenTrue: {op: 'literal', type: 'boolean', value: false},
+        whenFalse: {op: 'literal', type: 'boolean', value: true}});
+    }
     if (expr.op === 'binary' && ['&&', '||'].includes(expr.operator)) {
       const lhs = compile(expr.left), rhs = compile(expr.right);
       if (expr.operator === '||' && lhs.type === 'number' && rhs.type === 'number') {
         const zero = compile({op: 'literal', type: 'number', value: '0'});
         const empty = {op: 'exact_decimal_binary', operator: 'Eq', left: lhs.body, right: zero.body};
         return {type: 'number', body: {op: 'if', cond: empty, then: rhs.body, else: lhs.body}};
+      }
+      if (expr.operator === '||' && lhs.type === 'text' && rhs.type === 'text') {
+        return {type: 'text', body: {op: 'if', cond: emptyText(lhs.body), then: rhs.body, else: lhs.body}};
       }
       if (lhs.type !== 'bool' || rhs.type !== 'bool') { panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:90:55"); }
       return {type: 'bool', body: {op: expr.operator === '&&' ? 'and' : 'or', left: lhs.body, right: rhs.body}};
@@ -98,7 +110,7 @@ function compileProjection(projection) {
     if (expr.op === 'select') {
       const test = compile(expr.condition), yes = compile(expr.whenTrue), no = compile(expr.whenFalse);
       let cond = test.type === 'bool' ? test.body : test.type === 'text'
-        ? {op: 'not', value: {op: 'value.text_equal', left: test.body, right: {op: 'const', type: 'text?', value: ''}}}
+        ? {op: 'not', value: emptyText(test.body)}
         : undefined;
       if (test.type === 'number') {
         const zero = compile({op: 'literal', type: 'number', value: '0'});

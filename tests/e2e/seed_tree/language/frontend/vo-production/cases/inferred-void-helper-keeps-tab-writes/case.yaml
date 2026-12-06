@@ -1,0 +1,15 @@
+runner: frontend-vo-production
+intent: "省略页签切换函数的 void 返回标注后，调用仍须写入选定页签再清空筛选，两个动作的顺序和字面量保持一致 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#openSettings, returns: void}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/Panel.ts#state
+      fields: {tab: text, filter: text}
+  S:
+    - write: {target: state.tab, value: '"settings"'}
+    - write: {target: state.filter, value: '""'}
+  R: void

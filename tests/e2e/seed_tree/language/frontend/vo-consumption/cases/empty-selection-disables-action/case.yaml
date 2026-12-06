@@ -1,0 +1,12 @@
+runner: frontend-vo-consumption
+intent: "按钮禁用取决于忙碌标志和选择值；空文本阻止操作，非空文本仍须服从忙碌标志 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#read, returns: bool}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/Panel.ts#state
+      fields: {busy: bool, selection: text}
+  R: 'state.busy OR "" == state.selection'
