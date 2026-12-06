@@ -1,0 +1,14 @@
+runner: frontend-vo-production
+intent: "页签处理函数把本地调用的推断文本结果写入页面；返回的页签来自函数正文，事件没有额外输入 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#select, returns: void}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/Panel.ts#state
+      fields: {page: text}
+  S:
+    - write: {target: state.page, value: '"contacts"'}
+  R: void
