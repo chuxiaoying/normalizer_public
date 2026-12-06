@@ -287,6 +287,7 @@ function seedTokens(content, node, primary, expansionConfig, anchors) {
     return '[\\[' + number + '\\]](' + href + ')';
   });
   const statement = md.parse(intent, {});
+  const waitingForDesign = !data.intent.match(designReference);
   const missing = new Map([...citations].map(([id, {href}]) => [md.normalizeLink(href), id]));
   for (const token of statement.flatMap(block => block.children ?? [])) {
     const href = token.attrGet('href');
@@ -302,6 +303,7 @@ function seedTokens(content, node, primary, expansionConfig, anchors) {
   return [
     ...heading(1, node.title),
     ...heading(2, '证明意图'),
+    ...(waitingForDesign ? md.parse('> ⚠️ **设计锚点待裁决**。这颗种子尚未关联设计原文。', {}) : []),
     ...statement,
     ...heading(2, '扩散规则'),
     ...rules,
@@ -315,9 +317,11 @@ function seedTokens(content, node, primary, expansionConfig, anchors) {
     ...heading(2, reject ? '预期拒绝' : '预期 PERS'),
     ...md.parse('```yaml\n' + YAML.stringify(reject ? primary.reject : primary.expected, {lineWidth: 0}) + '```', {}),
     ...md.parse(primary.notes ?? '', {}),
-    ...heading(2, '参考文献'),
-    ...md.parse([...citations.values()].map(({number, label, href}) =>
-      number + '. [' + label + '](' + href + ')').join('\n'), {}),
+    ...(citations.size ? [
+      ...heading(2, '参考文献'),
+      ...md.parse([...citations.values()].map(({number, label, href}) =>
+        number + '. [' + label + '](' + href + ')').join('\n'), {}),
+    ] : []),
   ];
 }
 
@@ -394,8 +398,12 @@ export async function loadContent(repoRoot, {checkLinks = false} = {}) {
   const tree = YAML.parse(await readFile(join(root, seedTreePath), 'utf8'));
   const anchors = collectDesignAnchors(outline);
   const targets = chapterTargets(chapters, anchors);
+  const missingDesignReferences = [];
   const designReferenceErrors = [];
-  const seedTests = loadSeedTests(root, anchors, issue => designReferenceErrors.push(issue));
+  const seedTests = loadSeedTests(root, anchors, {
+    onMissingDesignReference: document => missingDesignReferences.push(posix.join(seedDirectory, document)),
+    onInvalidDesignReference: issue => designReferenceErrors.push(issue),
+  });
   const seedNodes = [];
   function registerNodes(nodes, parentId = null) {
     for (const [name, node] of Object.entries(nodes)) {
@@ -482,6 +490,7 @@ export async function loadContent(repoRoot, {checkLinks = false} = {}) {
   if (checkLinks) {
     content.linkErrors = await lintLinks(root, links, byPath);
     content.designReferenceErrors = designReferenceErrors;
+    content.missingDesignReferences = missingDesignReferences;
   }
   return content;
 }

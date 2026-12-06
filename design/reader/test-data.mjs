@@ -4,9 +4,9 @@ import { join } from 'node:path';
 import { loadSeeds } from '../../tests/tools/harness/catalog.mjs';
 import { loadFixtureEntries } from '../../tests/tools/harness/fixtures.mjs';
 
-export function loadSeedTests(root, anchors, onInvalidDesignReference) {
+export function loadSeedTests(root, anchors, referenceHandlers) {
   const documents = new Map();
-  const seeds = loadSeeds(root, YAML.parse, anchors, {onInvalidDesignReference});
+  const seeds = loadSeeds(root, YAML.parse, anchors, referenceHandlers);
   for (const { document, primary, cases:[test] } of loadFixtureEntries(root, {seeds, parseYaml:YAML.parse, allowMissingReferences:true})) {
     if (!documents.has(document)) documents.set(document, { variants:[] });
     const seed = documents.get(document);
