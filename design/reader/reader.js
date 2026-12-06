@@ -536,27 +536,79 @@
     }
   }
 
+  function drawOutlineIndex(nav, list) {
+    const tools = document.createElement('div');
+    tools.className = 'outline-index-tools';
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.className = 'outline-search';
+    search.placeholder = '查找标题';
+    search.setAttribute('aria-label', '查找提纲标题');
+    const empty = document.createElement('p');
+    empty.className = 'outline-empty';
+    empty.setAttribute('role', 'status');
+    empty.hidden = true;
+    empty.textContent = '没有匹配的标题';
+    tools.append(search);
+    nav.append(tools, empty);
+
+    const groups = [];
+    for (const item of list) {
+      if (item.dataset.level === '2') {
+        const group = document.createElement('div');
+        group.className = 'outline-index-group';
+        groups.push(group);
+        nav.append(group);
+      }
+      groups.at(-1).append(item);
+    }
+    search.addEventListener('input', () => {
+      const query = search.value.trim().toLocaleLowerCase();
+      let found = false;
+      for (const group of groups) {
+        const [chapter, ...sections] = group.children;
+        const matchesChapter = chapter.textContent.toLocaleLowerCase().includes(query);
+        for (const section of sections) {
+          section.hidden = !matchesChapter && !section.textContent.toLocaleLowerCase().includes(query);
+        }
+        group.hidden = !matchesChapter && sections.every(section => section.hidden);
+        if (!group.hidden) found = true;
+      }
+      empty.hidden = found;
+    });
+  }
+
   function drawOutline(page) {
     const nav = $('sections');
+    const compact = $('compact-outline');
+    const compactNav = compact.querySelector('nav');
     nav.replaceChildren();
+    compactNav.replaceChildren();
     outline = [];
-    const headings = page?.headings ?? [];
-    $('outline-title').textContent = page?.path === outlinePath ? '提纲目录' : '本页章节';
-    $('compact-outline').querySelector('summary').textContent = $('outline-title').textContent;
-    for (const {id, text, level} of headings) {
+    const overview = page?.path === outlinePath;
+    const title = overview ? '提纲目录' : '本页章节';
+    $('outline-title').textContent = title;
+    compact.querySelector('summary').textContent = title;
+    for (const {id, text, level} of page?.headings ?? []) {
       const el = document.getElementById(id);
       if (level < 2 || !el || !article.contains(el)) continue;
       const a = link(text, route(page.path, id));
       a.dataset.level = level;
       a.style.setProperty('--depth', level - 2);
-      nav.append(a);
       outline.push({el, link: a});
     }
     $('outline').hidden = !outline.length;
-    const compact = $('compact-outline');
     compact.hidden = !outline.length;
     compact.open = false;
-    compact.querySelector('nav').replaceChildren(...outline.map(record => record.link.cloneNode(true)));
+    const links = outline.map(record => record.link);
+    const compactLinks = links.map(item => item.cloneNode(true));
+    if (overview) {
+      drawOutlineIndex(nav, links);
+      drawOutlineIndex(compactNav, compactLinks);
+    } else {
+      nav.append(...links);
+      compactNav.append(...compactLinks);
+    }
   }
 
   wide.addEventListener('change', () => { caseMenu.open = wide.matches; });
@@ -689,6 +741,11 @@
   $('compact-outline').addEventListener('click', event => {
     if (event.target.closest('a')) $('compact-outline').open = false;
   });
+  article.addEventListener('click', event => {
+    const heading = event.target.closest('a.outline-section')?.parentElement;
+    if (!heading?.id || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    history.replaceState(history.state, '', route(outlinePath, heading.id));
+  });
   document.addEventListener('click', event => {
     const a = event.target.closest('a[href^="#/"]');
     if (a && a.hash === location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
@@ -714,11 +771,18 @@
         filter.blur();
       }
     }
-    if (event.key === '/' && pagePath !== outlinePath && !event.altKey && !event.ctrlKey && !event.metaKey &&
+    if (event.key === '/' && !event.altKey && !event.ctrlKey && !event.metaKey &&
         !event.target.closest('input, textarea, [contenteditable="true"]')) {
       event.preventDefault();
-      if (mobile.matches) setMenu(true);
-      filter.focus();
+      if (pagePath === outlinePath) {
+        const compact = $('compact-outline');
+        if (mobile.matches) compact.open = true;
+        const nav = mobile.matches ? compact : $('outline');
+        nav.querySelector('.outline-search')?.focus();
+      } else {
+        if (mobile.matches) setMenu(true);
+        filter.focus();
+      }
     }
     if (event.key === 'Tab' && document.body.classList.contains('menu-open')) {
       const focusables = Array.from($('sidebar').querySelectorAll('button:not(:disabled), input, [tabindex="0"], a[href]:not([tabindex="-1"])'))

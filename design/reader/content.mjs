@@ -195,11 +195,11 @@ function heading(level, text, {markup = false, href} = {}) {
     md.inline.parse(text, md, {path: outlinePath}, inline.children);
   } else inline.children[0].content = text;
   if (href) {
-    const link = md.parseInline('[阅读正文](#target)')[0].children;
-    link[0].attrSet('href', href);
-    link[0].attrSet('class', 'outline-section');
-    link[0].attrSet('aria-label', '阅读正文 · ' + text);
-    inline.children.push(...link);
+    const [open, , close] = md.parseInline('[title](#target)')[0].children;
+    open.attrSet('href', href);
+    open.attrSet('class', 'outline-section');
+    open.attrSet('title', '阅读正文');
+    inline.children = [open, ...inline.children, close];
   }
   return tokens;
 }
@@ -227,21 +227,39 @@ function sectionTokens(items, location, level = 2) {
   return tokens;
 }
 
+function outlineGroup(className) {
+  const token = new Token('div_open', 'div', 1);
+  token.attrSet('class', className);
+  return token;
+}
+
 function outlineTokens({title, intro}, chapters) {
-  const tokens = [...heading(1, title), ...outlineMarkdown(intro, 'intro')];
+  const tokens = [
+    outlineGroup('outline-intro'), ...heading(1, title), ...outlineMarkdown(intro, 'intro'),
+    new Token('div_close', 'div', -1),
+  ];
   for (const chapter of chapters) {
-    tokens.push(...heading(2, chapter.title));
+    tokens.push(outlineGroup('outline-chapter'), ...heading(2, chapter.title, {href: '#' + encodeURIComponent(chapter.title)}));
+    let depth = 2;
     for (const {id, text, level, intent} of chapter.sections) {
-      const card = new Token('section_open', 'section', 1);
-      card.attrSet('class', 'outline-card');
-      card.attrSet('style', '--depth: ' + (level - 2));
-      const title = heading(level + 1, text, {href: '#' + encodeURIComponent(chapter.title + '/' + id)});
-      title[0].attrSet('class', 'outline-card-title');
-      title[0].meta = {outlineTitle: text};
-      tokens.push(card, ...title);
-      if (intent) tokens.push(...outlineMarkdown(intent, chapter.title + ' → ' + text));
-      tokens.push(new Token('section_close', 'section', -1));
+      while (depth > level) {
+        tokens.push(new Token('div_close', 'div', -1));
+        depth--;
+      }
+      while (depth < level) {
+        tokens.push(outlineGroup('outline-children'));
+        depth++;
+      }
+      const label = heading(level + 1, text, {href: '#' + encodeURIComponent(chapter.title + '/' + id)});
+      label[0].attrSet('class', 'outline-topic-title');
+      if (intent) tokens.push(outlineGroup('outline-note'));
+      tokens.push(...label);
+      if (intent) {
+        tokens.push(...outlineMarkdown(intent, chapter.title + ' → ' + text));
+        tokens.push(new Token('div_close', 'div', -1));
+      }
     }
+    for (; depth >= 2; depth--) tokens.push(new Token('div_close', 'div', -1));
   }
   return tokens;
 }
@@ -304,7 +322,7 @@ function describeDocument(path, from, tokens, markdown, content = '', seedNode) 
   for (let i = 0; i < tokens.length; i++) {
     if (tokens[i].type !== 'heading_open') continue;
     const level = Number(tokens[i].tag.slice(1));
-    const text = tokens[i].meta?.outlineTitle ?? textOf(tokens[i + 1].children);
+    const text = textOf(tokens[i + 1].children);
     const base = seedNode && text === '扩散规则' ? 'seed-rules' : text.toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '').trim().replace(/ /g, '-') || 'section';
     let id = base;
     let n = 0;
