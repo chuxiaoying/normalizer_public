@@ -3,8 +3,8 @@ import * as N from "@normalizer/stdlib";
 /** @N entryState */
 const draft = { units: 0, ready: false };
 
-export function onUnitsChanged(units: number): void {
-    draft.units = units;
+export function addOne(): void {
+    draft.units += 1;
     draft.ready = true;
 }
 

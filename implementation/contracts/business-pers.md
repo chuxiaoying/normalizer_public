@@ -19,6 +19,7 @@
 - 运行中取得的环境值用 `$a_i` 表示，动作的完成绑定用 `$e_i` 表示。动态 E 用 `kind: acquisition`，有条件取得时以 `when` 表示该条件。
 - 时钟取得用 `operation: normalizer.intrinsics.N.currentTimeMillis` 与 `type: number`。文档同时有 S 时，`afterS` 给出读取之前的已发布 S 前缀长度；前缀里的条件动作不因此变成无条件。没有 S 则不发布该字段。
 - 同一张表再次物理读取时，以 `source` 引用原表声明。若读取依赖本次执行中对同表的成功写入，`after` 记录那些完成绑定和适用条件；没有这样的写入时省略 `after`，并不把两次读取合为一次。对已经取得的行再做计算，不新增读取。关系公式用 `FROM $a_i AS 表名` 引用新快照。语义依据见[关系读取的快照边界](../../design/提纲.yaml#design-ra-08)。
+- [表读取的异常完成](../../design/提纲.yaml#关系代数/关系代数的异常完成)规定在取得条目中声明 `throws`。现行[机器 schema](pers/schema.yaml)尚未接收表取得条目中的这个字段。
 
 ## 首项观察的机器表示
 

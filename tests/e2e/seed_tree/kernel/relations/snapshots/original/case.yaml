@@ -15,6 +15,9 @@ expected:
     $a_0:
       kind: acquisition
       source: bill
+    $a_1:
+      kind: acquisition
+      source: bill
       when: completion.is_return($e_0)
       after:
         - result: $e_0
@@ -22,14 +25,14 @@ expected:
     COALESCE(
       SUM(
         SELECT 1
-        FROM bill
+        FROM $a_0 AS bill
         WHERE bill.account_id == accountId
       ),
       0
     ) - COALESCE(
       SUM(
         SELECT 1
-        FROM $a_0 AS bill
+        FROM $a_1 AS bill
         WHERE bill.account_id == accountId
       ),
       0

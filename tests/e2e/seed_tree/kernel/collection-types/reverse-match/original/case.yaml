@@ -16,10 +16,10 @@ expected:
       closed:
         position: 1
         type: Task[]
-  R: LENGTH(closed) == LENGTH(opened)
+  R: N.length(closed) == N.length(opened)
   throws:
     - type: java.lang.IllegalArgumentException
-      when: LENGTH(closed) > LENGTH(opened) OR 0 < COALESCE(SUM(SELECT 1 FROM indices(LEAST(LENGTH(closed), LENGTH(opened))) AS i WHERE closed[i].id != opened[LENGTH(opened) - 1 - i].id), 0)
+      when: N.length(closed) > N.length(opened) OR 0 < COALESCE(SUM(SELECT 1 FROM indices(N.min(N.length(opened), N.length(closed))) AS i WHERE closed[i].id != opened[N.length(opened) - 1 - i].id), 0)
 source: |
   ```java
   import java.util.ArrayDeque;
