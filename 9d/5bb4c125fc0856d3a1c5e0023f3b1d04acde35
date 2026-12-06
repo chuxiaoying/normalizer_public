@@ -1,0 +1,21 @@
+design/reader/reader.css
+  s_bf25257a817dfa::t_c1271a2f8cc678 219-229,237,240
+design/reader/content.mjs
+  s_bf25257a817dfa::t_44be1af2d368e9 5,235-241,243
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9d5bb4c125fc0856d3a1c5e0023f3b1d04acde35",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
