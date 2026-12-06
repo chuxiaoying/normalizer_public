@@ -847,29 +847,38 @@ chapters:
              }
             ```
         - question: "换成 Normalizer 标准库"
-          intent: "说明原生表达式无法直接表述的值运算怎样交给统一标准库，让不同语言使用同一业务合同。"
+          intent: "说明怎样把宿主库操作交给统一标准库，让 Java、TypeScript 和扩展指令使用同一个调用合同。"
           body: |-
-            值运算不能用原语言运算符直接表达时，就交成 Normalizer 标准库里的普通函数。JDK 和第三方 API 可以帮助确认原代码在做什么，但不作为规范源码的第二套入口。Java 和 TypeScript 可以用不同的值载体，调用的运算合同必须相同。
+            JDK 和第三方 API 提供原行为的依据。需要把这些行为交成 Normalizer 自带的函数时，按下节清单选择 `N.函数名(实参)`。Java 和 TypeScript 可以使用各自获准的值载体。
           sections:
             - question: "<span id=\"design-ai-02\">标准操作的合同</span>"
-              intent: "约定标准操作怎样表达值、单位、模式和结果类型，让会改变结果的条件在调用处看得见。"
+              intent: "集中列出 Normalizer 原生函数，规定 Java、TypeScript 和扩展指令共用的名称、签名和调用条件。"
               body: |-
-                调用应让人一眼看懂：对哪个值做什么、用什么规则、结果是什么类型。
+                **Normalizer 原生函数清单。** 普通语句和扩展指令统一写成 `N.函数名(实参)`。Java 用 `import normalizer.intrinsics.N;`，TypeScript 用 `import * as N from "@normalizer/stdlib";`。扩展指令沿用所在文件的绑定。内核按实际绑定识别官方 `N` 和具体成员签名。清单统一规定这些函数的名称、签名和行为。设计中的 `decimal` 指精确小数，`Vector` 指密集数值向量，实际的语言载体按各自类型合同交付。
 
-                - **名字写动作，必要时写单位。** `plusDays` 比 `add(date, n)` 清楚，因为它说了加的是日历日，不是毫秒。不同含义不靠运行时类型或隐式转换区分。
-                - **先写值，再写规则。** 先传被处理的值或左右操作数，再传天数、位数或范围，最后传模式或兜底。会改变结果的选项要显式传入，不偷用宿主的时区、语言环境或舍入习惯。模式用有类型的常量，例如 `N.HALF_UP`。
-                - **签名和合同一起看。** 输入与结果类型、null、有效范围和失败方式都要写清。裁剪认哪些字符、日期用哪种历法、十进制在哪一步舍入，都属于运算本身，不随语言或版本暗中改变。
-                - **值运算可以组合，不偷偷做别的事。** `N.multiply` 不舍入，`N.round` 只在写出来的地方舍入。内核有定义可以求值，也有明确的条件可以化简。值函数不暗读时钟、环境或随机源，不写状态，也不把合同里的失败变成默认值。标准库另有明确声明的环境读取操作，例如 `N.currentTimeMillis()`；它不是值函数，不按纯函数规则化简。
+                | 类别 | 标准签名 | 结果与边界 |
+                | --- | --- | --- |
+                | 文本 | `N.trim(value: text?) → text?` | 只裁去两端不大于 U+0020 的 UTF-16 码元，保留 null。 |
+                | 文本 | `N.defaultIfBlank(value: text?, fallback: text) → text` | null、空串或完全由 [Java SE 17 的 Character.isWhitespace(char) 定义的空白码元](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Character.html#isWhitespace(char)) 组成时取缺省值，其他值原样返回。 |
+                | 数值 | `N.multiply(left: decimal, right: decimal) → decimal` | 两个精确十进制数相乘，结果保留精确乘积。 |
+                | 数值 | `N.round(value: decimal, scale: integer, mode: RoundingMode) → decimal` | 在调用处按指定的位数和模式舍入。位数接收整数值，可直接写出或来自已取得的变量。`2` 表示保留两位小数，`-1` 表示舍入到十位。模式使用 `N.HALF_UP` 或 `N.HALF_EVEN`。 |
+                | 数值 | `N.quotient(dividend: integer, divisor: integer) → integer` | 精确整数商向零截断。零除数按[整数除法的完成合同](#design-bf-02)处理。 |
+                | 数值 | `N.min(left: integer, right: integer) → integer` | 取两个精确整数中较小的值。 |
+                | 数值 | `N.max(left: integer, right: integer) → integer` | 取两个精确整数中较大的值。 |
+                | 数值 | `N.sameNumber(left: number, right: number) → bool` | 按业务数值合同判断同一值。若合同保留正负零或 NaN，按相应的 SameValue 规则比较。 |
+                | 日期 | `N.plusDays(value: date, days: integer) → date` | 在已取得的 ISO 日历日上加有符号天数，越界按日期合同失败。 |
+                | 序列 | `N.length(sequence: Sequence<T>) → integer` | 取得密集序列的长度，结果为自然数。 |
+                | 序列 | `N.vectorConcat(left: Vector, right: Vector) → Vector` | 按先左后右的顺序拼接密集数值向量，保留元素和重复项。 |
+                | 序列 | `N.vectorAt(vector: Vector, index: integer) → number` | 读取密集数值向量的一个有效位置。 |
+                | 序列 | `N.vectorEvery(vector: Vector, predicate: (value: number, index: integer) → bool) → bool` | 对各有效位置检查同一个纯谓词，下标按整个向量计算，空向量得真。 |
+                | 局部映射 | `N.mapEmpty() → Map<text, text?>` | 产生一份文本键、可空文本值的局部空映射。 |
+                | 局部映射 | `N.mapPut(map: Map<text, text?>, key: text, value: text?) → Map<text, text?>` | 返回写入该文本字面量键后的映射。交付源码沿原写入位置将结果赋回同一绑定。 |
+                | 局部映射 | `N.mapGetOr(map: Map<text, text?>, key: text, fallback: text) → text?` | 用文本字面量键查找。存在则返回实际值，包括 null；缺失时返回缺省值。 |
+                | 环境读取 | `N.currentTimeMillis() → integer` | 每次执行都独立取得一次 Unix 纪元毫秒，保留原读取位置并记录为 E。 |
 
-                | 代表签名 | 调用者可以据此知道什么 |
-                | --- | --- |
-                | `trim(value: text?) → text?` | 只裁去两端不大于 U+0020 的 UTF-16 码元，保留 null。 |
-                | `defaultIfBlank(value: text?, fallback: text) → text` | null、空串或完全由 [Java SE 17 的 `Character.isWhitespace(char)` 所定义的空白码元](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Character.html#isWhitespace(char)) 组成时取缺省值。其他值原样返回。 |
-                | `multiply(left: decimal, right: decimal) → decimal` | 两个精确十进制数相乘，不设默认位数，不中途舍入。 |
-                | `round(value: decimal, scale: integer, mode: RoundingMode) → decimal` | 位数和模式都是显式参数；两种模式可能给出不同结果。 |
-                | `plusDays(value: date, days: integer) → date` | 在已取得的 ISO 日历日上加有符号天数；越界按合同失败，不读取今天。 |
+                值函数在原执行位置使用显式实参，按原时点求值。会影响结果的模式、单位等条件由签名明确给出。普通语句和扩展指令采用同一个参数顺序、类型和值域，也保留同样的空值、失败和观察行为。比如 `rounded = N.round(price, scale, N.HALF_EVEN)` 可写作普通赋值，也可写在扩展指令里。关系指令内部需要舍入时，也写作 `yield N.round(row.amount, 2, N.HALF_EVEN)`。只接受纯值计算的关系位置不能读时钟。
 
-                Java 用 `import normalizer.intrinsics.N;`，TypeScript 用 `import * as N from "@normalizer/stdlib";`。调用写成 `N.trim(x)`，不把 `trim` 裸导入应用作用域。应用可以有自己的 `trim`；就算也写成了 `N.trim`，只要 `N` 绑定的是应用对象，它就不是标准库。内核核对官方库和具体成员签名。如果应用的类型、变量或成员挡住了官方 `N`，只能在有依据保留原行为时改名，否则报冲突。
+                关系语法的 `from`、`where`、`yield` 等负责表达读哪批数据、怎样筛选和投影。普通的加减、索引等语言写法继续按语言合同解释。PERS 中的条件、绑定和调用完成守卫各按结果结构表达。符号结果仍保留某个原生函数调用时，PERS 使用清单中的同一名称；能化成值或其他规范表达式时，按统一定形规则交付。
             - question: "标准库怎么设计，调用就怎么写"
               intent: "用文本和日期演示调用方式，说明确认两次调用语义相同后能支持哪些化简。"
               body: |-
@@ -894,7 +903,7 @@ chapters:
                  }
                 ```
 
-                一旦两个纯调用都被证明是同一项标准运算，用的又是同一个值，内核就能认出结果相同。如果合同里 null 不可能是非空白文本，那么 `isNotBlank(x) AND x == null` 的真分支也可以消掉。前提是两边在所交付的业务合同里等价，包括需要保留的字符、空值和失败行为，不能只凭方法名合并。宿主文本规则不属于业务合同时，按[业务至上的文本清理规则](#业务至上/文本清理按业务合同统一)交付同一标准操作。
+                一旦两个纯调用都被证明是同一项标准运算，用的又是同一个值，内核就能认出结果相同。例如 `N.trim` 保留 null，`N.trim(x) != null AND x == null` 的真分支因此不可达。前提是两边在所交付的业务合同里等价，包括需要保留的字符、空值和失败行为，不能只凭方法名合并。宿主文本规则不属于业务合同时，按[业务至上的文本清理规则](#业务至上/文本清理按业务合同统一)交付同一标准操作。
 
                 **日期。** 这里 `Period` 只携带天数，直接换成 `N.plusDays`。2024-02-28 加一天是 2024-02-29。这不是给时间戳加固定毫秒数。日历日已经给出时可以算；向系统问「今天几号」才需要外部观察。[日历加日的参考合同](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html#plusDays(long))。
 
@@ -952,22 +961,21 @@ chapters:
                      }
                  }
                 ```
-              sections:
-                - question: "精确小数扩展指令"
-                  intent: "规定精确小数指令接受怎样的值和位数，以及舍入模式如何决定结果。"
-                  body: |-
-                    舍入按指定的小数位数和模式计算。
 
-                    | 指令主体 | 读法与边界 |
-                    | --- | --- |
-                    | `out = input`；`out = round(value, scale, HALF_UP)` 或 `HALF_EVEN` | 精确小数载体内的复制与舍入。值可为已绑定精确值、小数字面量或精确乘积；位数用非负整数字面量，舍入模式不得靠猜。 |
+                同一舍入写在扩展指令中，仍使用[清单中的调用](#design-ai-02)。下面的 `scale` 是执行到这里时已经取得的整数，源于本次调用，也可以为负数。
 
-                    例如原库先把已取得的精确小数赋给局部变量，后来在固定位置按两位小数舍入，可以交付两条指令。每条都在原来产生结果的位置给已声明的变量赋值：
+                ```java
+                import normalizer.intrinsics.N;
+                import java.math.BigDecimal;
 
-                    ```java
-                    /* @normalizer-ir price = value */
-                    /* @normalizer-ir rounded = round(price, 2, HALF_EVEN) */
-                    ```
+                class DecimalPrice {
+                    static BigDecimal run(BigDecimal value, int scale) {
+                        BigDecimal rounded;
+                        /* @normalizer-ir rounded = N.round(value, scale, N.HALF_EVEN) */
+                        return rounded;
+                    }
+                }
+                ```
         - question: "随源码交付已核实的本地实现"
           intent: "用一个藏在 JAR 中的本地调用说明，怎样随分析副本交付已核实的方法体。"
           body: |-
@@ -1281,7 +1289,7 @@ chapters:
 
         | 依赖 | 交付方式 | 内核怎样记录 |
         | --- | --- | --- |
-        | 当前时间 | 标准库 `N.currentTimeMillis()`，Java 和 TypeScript 均提供这个入口。 | 取 Unix 纪元毫秒。每次取得都是独立的 E 观察。 |
+        | 当前时间 | 标准库 `N.currentTimeMillis()`，Java 和 TypeScript 均提供这个入口。 | 取 Unix 纪元毫秒。每次取得都是独立的 E 观察，见[原生函数清单](#design-ai-02)。 |
         | 物理表的数据 | 关系扩展中的 `from <已声明的物理表>`，交代原查询的来源和条件。 | 记录表来源及取得时点。再次实际读取使用新的快照。对已取得的行继续算值时，沿用原来源。 |
 
         两类观察的输出字段见[PERS 动态环境值](../implementation/contracts/business-pers.md#动态环境值的当前字段)。
@@ -1351,7 +1359,7 @@ chapters:
       body: |-
         这一类映射表达的是按键存取一组值，例如按客户编号查余额。用键藏起固定业务字段的情况归[杂质 6](#AI救赎/杂质6消除弱类型)。下例用一个字面量键核对映射语义中的缺键和空值。
 
-        这张表只在本次调用内使用，键是固定文本，值允许为空。AI 把 `HashMap` 的创建、写入和查键改成对应的映射指令。`if` 以及写入发生的位置沿用原代码。
+        这张表只在本次调用内使用，键是固定文本，值允许为空。AI 把 `HashMap` 的创建、写入和查键换成[清单中的标准函数](#design-ai-02)。`if` 以及写入发生的位置沿用原代码。
       sections:
         - question: "查键：有键但值为空，不等于没有键"
           intent: "用缺省值说明查键先判断键是否存在，已经存在的空值仍是有效结果。"
@@ -1371,30 +1379,28 @@ chapters:
             -        if (cleared) captions.put("main", null);
             -        return captions.getOrDefault("main", fallback);
             +        CaptionMap captions;
-            +        /* @normalizer-ir captions = value.map_empty(text, text?) */
+            +        /* @normalizer-ir captions = N.mapEmpty() */
             +        if (cleared) {
-            +            /* @normalizer-ir captions = value.map_put(captions, "main", null) */
+            +            /* @normalizer-ir captions = N.mapPut(captions, "main", null) */
             +        }
             +        @N.Nullable String selected;
-            +        /* @normalizer-ir selected = value.map_get_or(captions, "main", fallback) */
+            +        /* @normalizer-ir selected = N.mapGetOr(captions, "main", fallback) */
             +        return selected;
                  }
              }
             ```
 
-            清空标题时 `"main"` 明确存在，值为 `null`；只有不存在才返回默认标题。局部载体 `CaptionMap` 随源码声明。空映射、写键、查键各在原位置执行，键和值的类型由 `value.map_empty(text, text?)` 给出。
+            清空标题时 `"main"` 明确存在，值为 `null`；只有不存在才返回默认标题。`CaptionMap` 是随源码声明的局部映射载体。创建、写键和查键各在原位置执行。
 
             这里的 `@N.Nullable` 声明值允许为空，无需给注解加参数。它不会把空值换成缺省值。
-        - question: "映射指令的适用范围"
+        - question: "局部映射的适用范围"
           intent: "列清局部映射的键、值和更新合同，让读者能判断哪些创建、写键和查键操作可直接交付。"
           body: |-
             **规则：**
 
             <span id="design-map-get-default">查键在键缺失时返回缺省值。</span>
 
-            | 指令主体 | 读法与边界 |
-            | --- | --- |
-            | `m = value.map_empty(text, text?)`；`m = value.map_put(m, "key", value)`；`x = value.map_get_or(m, "key", fallback)` | 当前是局部映射、文本字面量键、可空文本值。写入保持同一绑定；缺省取决于键是否存在。 |
+            创建、写键和查键的签名见[原生函数清单](#design-ai-02)。这里核对的是局部载体能否保持原绑定、具体键的缺失和空值，以及原来何时求缺省值。
 
             缺键和空值的行为可核对[查键示例](#AI救赎/查键有键但值为空不等于没有键)。
 
@@ -1416,7 +1422,7 @@ chapters:
          }
         ```
 
-        例如左段是 `[1]`，右段是 `[3]`，结果是 `[1, 2, 2, 3]`。输入未知时，内核把拼接归约为同一套 `VECTOR_CONCAT` 结构。这个改写的依据是输入密集、按序读元素和新建结果的合同。
+        例如左段是 `[1]`，右段是 `[3]`，结果是 `[1, 2, 2, 3]`。输入未知时，内核把拼接归约为同一套 `N.vectorConcat` 结构。这个改写的依据是输入密集、按序读元素和新建结果的合同。
 
         拼接与取项的规范结构见[有序内容与自然数基数](#design-ra-11)。
     - question: "杂质12：数据库写入藏在持久化接口里"
@@ -1526,6 +1532,8 @@ chapters:
                 分析器先识别扩展指令，再校验交付的入口、宿主语法、类型、绑定和确定赋值。原生语句和扩展赋值按同一份控制流检查。外部端口按[外部端口要有真实合同](#design-ai-08)交付。保留指令位置以便诊断，未知保留标记须报错。原模板和改写对照无需随副本参与分析。
 
                 <span id="design-ra-02">扩展指令用 Java 或 TypeScript 允许的注释写在原语句位置，一块注释只写一条，并显式写出赋值方式。`target = operation` 给同一作用域内已声明的目标赋值，`target += operation` 则先读取已初始化的目标，再累加结果。它们沿原有的分支、绑定和求值时点执行。</span>
+
+                扩展指令需要内置函数时，沿用文件中已经绑定的 `N.函数名(实参)`，并按[原生函数清单](#design-ai-02)校验。
 
                 分析器必须识别这些指令并检查支持的输入组合，绑定、类型、列、行别名或完成合同不符时拒绝分析。移除被指令替代的原语句，避免执行两遍。宿主运行时不会执行扩展注释，分析副本无需作为生产代码部署。声明标记用来说明状态、端口、可空性或属性入口等合同，不代替原来的读写或调用。
 
@@ -1818,10 +1826,13 @@ chapters:
             标量     ::= 加减式 | 加减式 比较符 加减式 | 列路径 "is" "not"? "null"
             加减式   ::= 乘积 (("+" | "-") 乘积)*
             乘积     ::= 原子 ("*" 原子)*
+            原子     ::= 名字或字段路径 | 字面量 | 标准常量 | "(" 标量 ")" | 标准调用
+            标准调用 ::= "N." 已登记函数 "(" [标量 ("," 标量)*] ")"
+            标准常量 ::= "N." 已登记常量
             比较符   ::= "==" | "!=" | "<" | "<=" | ">" | ">="
             ```
 
-            普通行内原子包括已绑定的名字或字段路径、整数字面量、双引号文本、`true`、`false` 或括号内的标量。`is [not] null` 也可写大写关键字；文本转义只认双引号和反斜杠。区间界限及索引另有[专用形式](#关系代数/区间与位置)。`where A and B` 要逐项保留 SQL 真值，NULL 可带来 UNKNOWN，不能直接套用[二值布尔恒等式](#design-ma-03)。通用 `OR`、任意函数调用和排序方向子句均未开放。例：`where r.memo IS NULL` 检查已绑定列，`order by r.priority, r.id` 以第二个键打破第一个键的平局。
+            普通行内原子包括已绑定的名字或字段路径、整数字面量、双引号文本、`true`、`false` 或括号内的标量。标准操作的具名常量同样沿官方 `N` 绑定解析。`is [not] null` 也可写大写关键字；文本转义只认双引号和反斜杠。区间界限及索引另有[专用形式](#关系代数/区间与位置)。`where A and B` 要逐项保留 SQL 真值，NULL 可带来 UNKNOWN，不能直接套用[二值布尔恒等式](#design-ma-03)。[清单中的纯值函数](#design-ai-02)可按统一签名用于标量位置，保留每行的求值范围、空值和失败。若原操作发生在数据库中，还须核实对应 SQL 能保持同一语义。通用 `OR`、应用函数调用和排序方向子句均未开放。例：`where r.memo IS NULL` 检查已绑定列，`order by r.priority, r.id` 以第二个键打破第一个键的平局。
         - question: "区间聚合与位置运算"
           intent: "区分按整数本身计算和按位置读取序列，说明为什么区间边界也决定哪些读取合法。"
           body: |-
@@ -1833,6 +1844,8 @@ chapters:
               intent: "从跳过和退出条件推导参与求和的上下界，让内核在确切的范围内化简。"
               body: |-
                 ```diff
+                +import normalizer.intrinsics.N;
+                +
                  class RangeSum {
                      static long total(int hi, int stop) {
                          long total = 0;
@@ -1842,7 +1855,7 @@ chapters:
                 -            total += i;
                 -        }
                 +        /* @normalizer-ir
-                +           total = sum from [1, min(hi, stop))
+                +           total = sum from [1, N.min(hi, stop))
                 +        */
                          return total;
                      }
@@ -1861,7 +1874,7 @@ chapters:
                 | `n = count from [lo, hi) as i where predicate [and …]` | 数命中的位置；不因同值去重。 |
                 | `out = first from [lo, hi) as i [where predicate [and …]] yield expr else fallback` | 按整数升序取第一个命中项的投影；没有命中才使用缺省值。 |
 
-                **界限与索引。** `[lo, hi)` 的两端是进入关系作用域之前已经闭合的整数式，可用已绑定整数、整数常量、`+`、`-`、`*`、`min(a, b)`、`max(a, b)`、`length(sequence)` 与括号。上下界各取一次；`hi <= lo` 时为空；不截成机器位宽，也不按运行预算缩小区间。索引投影写 `sequence[index]`；对密集整数序列取整数，对密集记录序列可用 `sequence[index].field` 取已声明的非空整数或布尔字段。区间 `first` 的投影和缺省都是整数。序列必须已取得且位置稳定；在当前路径和整个索引域内，必须能证明 `0 <= index < length(sequence)`，解引用字段还要证明对象可访问。密集序列的索引域与 SQL 无序行集不是同一种来源。只有绑定后才能读别名，外层界限和缺省不捕获它；同名局部变量不得冒充序列位置。比较和投影不得引入未建模的求值或失败。
+                **界限与索引。** `[lo, hi)` 的两端是进入关系作用域之前已经闭合的整数式，可用已绑定整数、整数常量、`+`、`-`、`*`、`N.min(a, b)`、`N.max(a, b)`、`N.length(sequence)` 与括号。上下界各取一次；`hi <= lo` 时为空；不截成机器位宽，也不按运行预算缩小区间。索引投影写 `sequence[index]`；对密集整数序列取整数，对密集记录序列可用 `sequence[index].field` 取已声明的非空整数或布尔字段。区间 `first` 的投影和缺省都是整数。序列必须已取得且位置稳定；在当前路径和整个索引域内，必须能证明 `0 <= index < N.length(sequence)`，解引用字段还要证明对象可访问。密集序列的索引域与 SQL 无序行集不是同一种来源。只有绑定后才能读别名，外层界限和缺省不捕获它；同名局部变量不得冒充序列位置。比较和投影不得引入未建模的求值或失败。
 
                 无过滤的整系数二次及以下多项式投影，可以按项数、一次和、二次和的恒等式化简；其他已准入的投影保留精确聚合。符号结果的区间槽位和表示按[统一定形](#design-cf-02)比较：下界、上界有固定顺序，索引的两个槽是序列来源和索引，别名按词法槽识别。空计数和空求和为 0，直接求和与恒等投影共用规范节点。保留区间时以下界为 0 的索引范围写作 `indices(hi)`，其他范围写作 `range(lo, hi)`。
 
@@ -1871,6 +1884,7 @@ chapters:
               body: |-
                 ```diff
                 -import java.util.ArrayDeque;
+                +import normalizer.intrinsics.N;
                 -
                  record Task(int id) {}
                  class TaskBatch {
@@ -1882,11 +1896,11 @@ chapters:
                 -                throw new IllegalArgumentException();
                 -        }
                 -        return stack.isEmpty();
-                +        int n = opened.length;
-                +        int m = closed.length;
+                +        int n = N.length(opened);
+                +        int m = N.length(closed);
                 +        int mismatches;
                 +        /* @normalizer-ir
-                +           mismatches = count from [0, min(n, m)) as i where closed[i].id != opened[n - 1 - i].id
+                +           mismatches = count from [0, N.min(n, m)) as i where closed[i].id != opened[n - 1 - i].id
                 +        */
                 +        if (m > n) throw new IllegalArgumentException();
                 +        if (mismatches > 0) throw new IllegalArgumentException();
@@ -1901,11 +1915,11 @@ chapters:
               body: |-
                 **规则：** 序列的确定长度是自然数，但长度不是取项许可。保留元素次序、重复项、空值和访问边界。
 
-                **示例：** Java 的 `new int[2]` 得 `[0, 0]`，不能定成 `[2]`；负长度与越界仍按源码失败。已取得的不可变 Vector 可用 `LENGTH(values) == 0` 表达其非正长度，但不能因此假定第零项存在。两份已取得、有序的快照只能在 `indices(LEAST(LENGTH(x), LENGTH(y)))` 内逐位配对，仍分别从 x、y 取值；有序位置不动，也不去重。宿主稀疏数组的 length 不能证明实有等量元素，业务可观察的窄化亦不从一般基数推得。
+                **示例：** Java 的 `new int[2]` 得 `[0, 0]`，不能定成 `[2]`；负长度与越界仍按源码失败。已取得的不可变 Vector 可用 `N.length(values) == 0` 表达空序列，但不能因此假定第零项存在。两份已取得、有序的快照只能在 `indices(N.min(N.length(x), N.length(y)))` 内逐位配对，仍分别从 x、y 取值；有序位置不动，也不去重。宿主稀疏数组的 length 不能证明实有等量元素，业务可观察的窄化亦不从一般基数推得。
 
-                已取得的密集数值 Vector 按源码顺序拼接。规范形展开嵌套拼接，消去空段，把相邻字面段合成一段，再用 `VECTOR_CONCAT(left, right)` 左结合。单段直接使用该段。拼接两段的长度是各段长度之和。只有当前域证明位置是整数且处于有效范围时，才允许取得该项。若位置落在已知拼接边界上，则取得下一段的首项，仍须证明下一段在该位置有值。需要保留的符号取项写作 `VECTOR_AT(vector, index)`。
+                已取得的密集数值 Vector 按源码顺序拼接。规范形展开嵌套拼接，消去空段，把相邻字面段合成一段，再用 `N.vectorConcat(left, right)` 左结合。单段直接使用该段。拼接两段的长度是各段长度之和。只有当前域证明位置是整数且处于有效范围时，才允许取得该项。若位置落在已知拼接边界上，则取得下一段的首项，仍须证明下一段在该位置有值。需要保留的符号取项写作 `N.vectorAt(vector, index)`。这些函数的名称和参数见[原生函数清单](#design-ai-02)。源码中经核实的序列展开和索引读取也沿用相同语义。
 
-                对已经取得的密集数值 Vector，纯 `every` 谓词在该段的有效位置域内验证，回调下标仍对应整个向量。空向量返回真。所有位置都满足谓词时返回真，所有位置都违背谓词时由向量是否为空决定结果。未知长度且证明不足时报告分析缺口。同一份已取得输入中同一位置的两个读取满足 `Object.is`。比较不同的可能零值时，只有保留了足够的符号证据才裁决。
+                用 `N.vectorEvery(vector, predicate)` 验证纯谓词，逐段处理时下标仍对应整个向量。所有位置都违背谓词时，结果取决于向量是否为空。未知长度且证明不足时报告分析缺口。使用 `N.sameNumber(left, right)` 比较同一份已取得输入的同一位置时，两次读取可证明相同。比较可能为正零或负零的不同位置时，仍须有足够的符号证据。
         - question: "有序选择"
           intent: "说明取首项时怎样核对候选范围、原有顺序和空结果，判断两种取法是否等价。"
           body: |-
@@ -2332,11 +2346,11 @@ chapters:
 
             **默认不继承二进制浮点的尾差。** 同一条精确十进制业务规则，`0.1 + 0.2 = 0.3` 不该因 Java 或 TypeScript 的宿主数值容器变成另一个分支。外部已经交来的近似数，不凭空猜成某个精确原值。舍入只发生在业务合同规定的位置；例如两笔 0.005 元按两位 HALF_UP 各自舍入再加是 0.02 元，先加再舍入是 0.01 元。截断、除零、回卷和业务观察到的 IEEE 浮点行为（如 NaN、正负零或指定舍入）同样要保留；例如 Java 整数除法用于分组时，`5 / 2` 仍取 2。
 
-            在正常完成域，把不能折叠的整数商写成 `QUOTIENT(dividend, divisor)`，结果为精确商向零截断后的整数。两个槽位按被除数、除数保留，不交换。其规范标识为 `integer_quotient`，按[统一定形](#统一定形/共享结构与顺序)登记为一次标量运算；不能拿它表示精确比例。除数为零的路径按实际语言语义处理，不在该路径构造有效的商。
+            在正常完成域，把不能折叠的整数商写成 `N.quotient(dividend, divisor)`，结果为精确商向零截断后的整数。两个槽位按被除数、除数保留，不交换。其规范标识为 `integer_quotient`，按[统一定形](#统一定形/共享结构与顺序)登记为一次标量运算；不能拿它表示精确比例。除数为零的路径按实际语言语义处理，不在该路径构造有效的商。
 
             **示例：**
 
-            Java 的 `return input / 5;` 中两个操作数都是整数，因此即使入口返回 `long`，也先截断再拓宽。正常结果写成 `QUOTIENT(input, 5)`：`input = -6` 得 `-1`，`input = -4` 得 `0`；不会分别得到向下取整的 `-2`、`-1`。
+            Java 的 `return input / 5;` 中两个操作数都是整数，因此即使入口返回 `long`，也先截断再拓宽。正常结果写成 `N.quotient(input, 5)`：`input = -6` 得 `-1`，`input = -4` 得 `0`；不会分别得到向下取整的 `-2`、`-1`。
     - question: "<span id=\"design-bf-05\">文本清理按业务合同统一</span>"
       intent: "用文本裁剪和空白判定说明何时可统一宿主差异，何时要遵守业务明确指定的字符范围。"
       body: |-
@@ -2397,7 +2411,7 @@ chapters:
 
         空值由对应类型是否允许来描述，不等于 0、空串或没有这个键。同一种组合结构不因换了宿主容器而多出一个原生类型。
 
-        精确小数运算的扩展写法见[精确小数扩展指令](#AI救赎/精确小数扩展指令)。
+        舍入在普通语句和扩展指令中统一使用 `N.round`；调用示例见[精确小数的舍入](#AI救赎/精确小数的舍入)。
   PERS登场:
     intent: "用几种入口读懂 P、E、R、S，弄清一次调用取了什么、返回什么，以及哪些动作和失败也要算进结果。"
     sections:
@@ -2913,7 +2927,7 @@ chapters:
 
             在同一版规范下，对任意两个合法的带类型、有绑定的有限 IR 表达式，比较结果只能是「前、同一规范结构、后」。相等仅指结构相同，包括类型、合同和有语义的绑定身份；不代替业务等价证明。比较不执行表达式，也不重做路径推导。
 
-            每个表达式独立生成比较键，只使用自身及已绑定的规范身份，不看对手来选择键或优先级。从上到下比较，**第一项有差异就返回**。比较子表达式时，从第 1 项重新开始。本节点的身份在其子表达式比完以后参与比较。
+            同一 `N` 操作从普通语句或扩展指令进入时，使用同一个规范标识和参数槽位。每个表达式独立生成比较键，只使用自身及已绑定的规范身份，不看对手来选择键或优先级。从上到下比较，**第一项有差异就返回**。比较子表达式时，从第 1 项重新开始。本节点的身份在其子表达式比完以后参与比较。
 
             | 优先级 | 比什么 |
             | --- | --- |
@@ -3010,7 +3024,7 @@ chapters:
             - 若 `x` 排在 `y` 前，`CASE WHEN y <= x THEN B ELSE A END` 先换边为 `CASE WHEN x >= y THEN B ELSE A END`。在互补已证时，对照候选是 `CASE WHEN x < y THEN A ELSE B END`，因 `<` 排在 `>=` 前选后者。只取反不换臂，`x=1, y=2` 会错误返回 B。
             - 对一个可能为负的精确整数 `n`，若正值返回自身、其余返回零，定为 `CASE WHEN n > 0 THEN n ELSE 0 END`。如果已知 `n` 非负，可以直接写 `n`。若原式的零点返回 `-1`，则保留这个差异；不能把零并进返回零的一侧。
             - `a == 0 AND b == 0` 与 `a != 0 OR b != 0` 是已取得的总值上的互补守卫，两向成本相同；按运算符顺序由 AND 一侧做 WHEN，同时保留其原结果臂。
-            - 对已取得的向量长度，`0` 比 `LENGTH(values)` 的结构更简单，空域定为 `0 == LENGTH(values)`，正域定为 `0 < LENGTH(values)`；完整二分放空域于 WHEN，因为 `==` 排在 `<` 前。
+            - 对已取得的向量长度，`0` 比 `N.length(values)` 的结构更简单，空域定为 `0 == N.length(values)`，正域定为 `0 < N.length(values)`；完整二分放空域于 WHEN，因为 `==` 排在 `<` 前。
             - `x=0.5` 时 `x > 0` 和 `x < 1` 都为真；含 NaN 时 `x < y` 和 `x >= y` 可能都为假。不能拿这些比较冒充互补守卫。
 
             对[只可能正常返回或抛出 RiskUnavailable 的已取得回执](#PERS登场/完成的互补只在已取得域内成立)，正常和失败的守卫各计一个标量谓词。回执是子表达式，失败类型是声明标签。以现有标识 `completion.is_return`、`completion.is_throw` 登记后，[统一定形](#统一定形/共享结构与顺序)在同成本时选标识较小的前者，得到 `CASE WHEN completion.is_return($e_0) THEN $e_0 ELSE 0 END`。
