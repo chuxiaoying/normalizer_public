@@ -1348,7 +1348,7 @@ baseline	class	category	path	line	column	disposition
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	432	76	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	435	77	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	445	62	governed
-0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	447	48	governed
+d07ad2ec932fe6b771e7caa40e607e20dca75190	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	448	49	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	452	89	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	458	46	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	459	52	governed
