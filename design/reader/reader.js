@@ -35,6 +35,7 @@
   let listedSeed;
   let pagePath;
   let outline = [];
+  let currentOutline;
   let resultLimit = 60;
 
   function route(path, section) {
@@ -514,6 +515,19 @@
     } else if (focusButton) $('menu-button').focus();
   }
 
+  function revealOutlineLocation() {
+    if (pagePath !== outlinePath || !currentOutline) return;
+    for (const link of currentOutline.links) {
+      if (!link.getClientRects().length) continue;
+      const list = link.closest('.outline-index-list');
+      const viewport = list.getBoundingClientRect();
+      const row = link.getBoundingClientRect();
+      const inset = 8;
+      if (row.top < viewport.top + inset) list.scrollTop += row.top - viewport.top - inset;
+      else if (row.bottom > viewport.bottom - inset) list.scrollTop += row.bottom - viewport.bottom + inset;
+    }
+  }
+
   function setCurrentSection() {
     if (!outline.length) return;
     const top = $('main').getBoundingClientRect().top;
@@ -530,10 +544,11 @@
       const targetTop = target?.el.getBoundingClientRect().top;
       active = targetTop >= 0 && targetTop < window.innerHeight ? target : outline.at(-1);
     }
-    for (const item of outline) {
-      if (active === item) item.link.setAttribute('aria-current', 'location');
-      else item.link.removeAttribute('aria-current');
-    }
+    if (active === currentOutline) return;
+    for (const link of currentOutline?.links ?? []) link.removeAttribute('aria-current');
+    currentOutline = active;
+    for (const link of currentOutline?.links ?? []) link.setAttribute('aria-current', 'location');
+    revealOutlineLocation();
   }
 
   function drawOutlineIndex(nav, list) {
@@ -550,7 +565,10 @@
     empty.hidden = true;
     empty.textContent = '没有匹配的标题';
     tools.append(search);
-    nav.append(tools, empty);
+    const index = document.createElement('div');
+    index.className = 'outline-index-list';
+    nav.append(tools, index);
+    index.append(empty);
 
     const groups = [];
     for (const item of list) {
@@ -558,7 +576,7 @@
         const group = document.createElement('div');
         group.className = 'outline-index-group';
         groups.push(group);
-        nav.append(group);
+        index.append(group);
       }
       groups.at(-1).append(item);
     }
@@ -575,6 +593,7 @@
         if (!group.hidden) found = true;
       }
       empty.hidden = found;
+      revealOutlineLocation();
     });
   }
 
@@ -585,6 +604,7 @@
     nav.replaceChildren();
     compactNav.replaceChildren();
     outline = [];
+    currentOutline = undefined;
     const overview = page?.path === outlinePath;
     const title = overview ? '提纲目录' : '本页章节';
     $('outline-title').textContent = title;
@@ -595,13 +615,13 @@
       const a = link(text, route(page.path, id));
       a.dataset.level = level;
       a.style.setProperty('--depth', level - 2);
-      outline.push({el, link: a});
+      outline.push({el, links: [a, a.cloneNode(true)]});
     }
     $('outline').hidden = !outline.length;
     compact.hidden = !outline.length;
     compact.open = false;
-    const links = outline.map(record => record.link);
-    const compactLinks = links.map(item => item.cloneNode(true));
+    const links = outline.map(record => record.links[0]);
+    const compactLinks = outline.map(record => record.links[1]);
     if (overview) {
       drawOutlineIndex(nav, links);
       drawOutlineIndex(compactNav, compactLinks);
@@ -741,6 +761,8 @@
   $('compact-outline').addEventListener('click', event => {
     if (event.target.closest('a')) $('compact-outline').open = false;
   });
+  $('compact-outline').addEventListener('toggle', revealOutlineLocation);
+  window.addEventListener('resize', revealOutlineLocation);
   article.addEventListener('click', event => {
     const heading = event.target.closest('a.outline-section')?.parentElement;
     if (!heading?.id || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

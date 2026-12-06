@@ -271,10 +271,11 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
   text-decoration-thickness: 1px;
 }
 .outline-view #article .outline-section:hover { color: var(--outline-link); text-decoration: underline; }
-.outline-view #outline { padding: 55px 0 28px 5px; }
+.outline-view #outline { display: flex; flex-direction: column; overflow: hidden; padding: 34px 0 16px 5px; }
 .outline-view #outline-title { padding-inline: 10px; font-size: 14px; }
-.outline-view #sections { margin-top: 5px; border: 0; }
-.outline-index-tools { position: sticky; top: 0; z-index: 1; background: #f5f7f6; padding: 5px 4px 9px; }
+.outline-view #sections { display: flex; flex-direction: column; min-height: 0; margin-top: 5px; border: 0; }
+.outline-index-tools { flex: none; padding: 5px 4px 9px; }
+.outline-index-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .outline-search {
   width: 100%;
   padding: 7px 9px;
@@ -296,11 +297,11 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 .outline-view .outline-index-group a[data-level="2"] { color: var(--ink); font-size: 14px; font-weight: 700; }
 .outline-view .outline-index-group a:is(:hover, [aria-current]) { background: #dfeee6; color: var(--outline-link); }
 @media (min-width: 721px) and (max-width: 1120px) {
-  .outline-view #outline { display: block; }
   .outline-view #compact-outline { display: none; }
 }
 @media (max-width: 720px) {
   .outline-view .layout { padding-inline: 15px; }
+  .outline-view #outline { display: none; }
   .outline-view #main { padding-block: 20px 40px; }
   .outline-view #article .outline-intro { padding-bottom: 4px; }
   .outline-view #compact-outline {
@@ -310,7 +311,6 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
     border: 1px solid var(--outline-line);
     border-radius: 7px;
   }
-  .outline-view #compact-outline nav { margin: 5px 0 0; border: 0; padding: 0; max-height: 45dvh; overflow: auto; }
-  .outline-view .outline-index-tools { background: var(--outline-surface); }
+  .outline-view #compact-outline nav { display: flex; flex-direction: column; margin: 5px 0 0; border: 0; padding: 0; max-height: 45dvh; }
   .outline-children { padding-inline-start: 9px; }
 }
