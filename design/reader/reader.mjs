@@ -27,7 +27,7 @@ async function renderPage() {
 
 const args = process.argv.slice(2);
 if (args.length === 1 && args[0] === '--lint') {
-  const {pages, seedNodes, linkErrors} = await loadContent(root, {checkLinks: true});
+  const {pages, seedNodes, linkErrors, designReferenceErrors} = await loadContent(root, {checkLinks: true});
   const byPath = new Map(pages.map(page => [page.path, page]));
   const missing = seedNodes.filter(node => node.path).flatMap(node => {
     const seed = byPath.get(node.path);
@@ -38,7 +38,9 @@ if (args.length === 1 && args[0] === '--lint') {
   console.log('缺少扩散引用的用例：' + missing.length);
   for (const error of linkErrors) console.error(error);
   console.log('失效的本地链接：' + linkErrors.length);
-  process.exitCode = missing.length || linkErrors.length ? 1 : 0;
+  for (const error of designReferenceErrors) console.error(error);
+  console.log('失效的设计引用：' + designReferenceErrors.length);
+  process.exitCode = missing.length || linkErrors.length || designReferenceErrors.length ? 1 : 0;
 } else {
   if (args.length && (args.length !== 2 || args[0] !== '--export')) {
     throw new Error('用法：node reader.mjs [--lint | --export 输出文件.html]');

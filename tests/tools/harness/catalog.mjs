@@ -20,7 +20,7 @@ export const expansionReference = /\[ref:(exp-\d+)\]/g;
 export const seedDirectory = 'tests/e2e/seed_tree';
 export const seedTreePath = 'tests/e2e/seed-tree.yaml';
 
-export function loadSeeds(root, parseYaml = parseFixtureYaml, anchors) {
+export function loadSeeds(root, parseYaml = parseFixtureYaml, anchors, {onInvalidDesignReference} = {}) {
   anchors ??= collectDesignAnchors(parseOutline(readFileSync(join(root, outlinePath), 'utf8'), parseYaml));
   const tree = parseYaml(readFileSync(join(root, seedTreePath), 'utf8'));
   assert.equal(tree.version, 1, 'Unsupported seed tree version');
@@ -54,7 +54,10 @@ export function loadSeeds(root, parseYaml = parseFixtureYaml, anchors) {
         assert.ok(!referencePrefix.test(statement), 'Malformed design reference: ' + document);
         assert.match(statement, /[\p{L}\p{N}]/u, 'Design citation needs a proof statement: ' + document);
         for (const [, id] of references) {
-          assert.ok(anchors.has(id), 'Unknown design anchor ' + id + ' in ' + document);
+          if (anchors.has(id)) continue;
+          const issue = 'Unknown design anchor ' + id + ' in ' + document;
+          if (onInvalidDesignReference) onInvalidDesignReference(issue);
+          else assert.fail(issue);
         }
         assert.ok(Array.isArray(data.expand) && data.expand.length,
           'Missing seed expansion rules: ' + document);

@@ -276,6 +276,7 @@ function seedTokens(content, node, primary, expansionConfig, anchors) {
   const reject = Object.hasOwn(primary, 'reject');
   const citations = new Map();
   const intent = data.intent.replace(designReference, (_, id) => {
+    if (!anchors.has(id)) return '**〔失效设计引用 ' + id + '〕**';
     if (!citations.has(id)) {
       const path = anchors.get(id);
       const title = basename(path);
@@ -393,7 +394,8 @@ export async function loadContent(repoRoot, {checkLinks = false} = {}) {
   const tree = YAML.parse(await readFile(join(root, seedTreePath), 'utf8'));
   const anchors = collectDesignAnchors(outline);
   const targets = chapterTargets(chapters, anchors);
-  const seedTests = loadSeedTests(root, anchors);
+  const designReferenceErrors = [];
+  const seedTests = loadSeedTests(root, anchors, issue => designReferenceErrors.push(issue));
   const seedNodes = [];
   function registerNodes(nodes, parentId = null) {
     for (const [name, node] of Object.entries(nodes)) {
@@ -477,6 +479,9 @@ export async function loadContent(repoRoot, {checkLinks = false} = {}) {
     delete page.references;
   }
   const content = {pages:documents, seedNodes, practiceSections, outlinePath};
-  if (checkLinks) content.linkErrors = await lintLinks(root, links, byPath);
+  if (checkLinks) {
+    content.linkErrors = await lintLinks(root, links, byPath);
+    content.designReferenceErrors = designReferenceErrors;
+  }
   return content;
 }
