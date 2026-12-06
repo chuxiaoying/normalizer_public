@@ -496,7 +496,7 @@ chapters:
 
         [KLEE 的研究](https://static.usenix.org/event/osdi08/tech/full_papers/cadar/cadar_html/paper.html)把处理操作系统、网络等交互带来的困难称为「环境问题」。工程里还有另一种困难：即使每一步都看得见，也可能证明不了循环会在多少步内走完。前者缺的是执行所需的事实，后者缺的是能让计算结束的边界。
 
-        AI 预处理要解决的就是这一步：从源码、实际配置和可核实的约定里找回执行依据，把能证明等价的部分交成内核能处理的写法。下一节先定义什么工程可以直接交付、什么情况才算杂质，再逐类讲怎么处理。
+        AI 预处理要解决的就是这一步：从源码、实际配置和可核实的约定里找回执行依据，把能证明等价的部分交成内核能处理的写法。下一节先定义什么工程可以直接交付、什么情况才算杂质，再按可采取的处置讲怎么交付。
     - question: "纯净工程与杂质"
       intent: "什么是纯净工程，什么是杂质？凭什么决定一段源码可以原样交付，或者其中的杂质应当改写、省去或报告缺口？"
       body: |-
@@ -510,792 +510,929 @@ chapters:
 
         <span id="design-ai-05">**非杂质就不该被预处理。** 原生循环的展开边界可证明，而且循环体符合纯净工程要求时，可以整段原样交给内核分析。</span> 确认有杂质后，再从源码、实际配置或依赖合同中找证据，决定怎样处理。
 
-        - **等价表达。** 原行为会影响业务，就用内核支持的写法保留实际的值、状态、对外动作、失败及先后关系。找回可执行的方法体也是一种交付办法。
-        - <span id="design-omit-host-mechanism">**省去宿主机制。** 这一机制确实让工程不符合纯净要求，且有证据表明拿掉它以后，业务值、可见状态、对外动作、失败和先后关系都不变，才可以省略。</span> [判断业务可观察性的几个信号](#design-bf-04)说明怎样取证。
-        - **报告缺口。** 证据不足时指出缺什么。缓存、重试或事务若会改变实际动作、完成或次序，也需要依据才能改写。比如原程序先扣减库存再调用订单服务创单。删掉创单，即便一次返回值恰好相同，也丢了调用动作和服务失败时的完成方式。这种副本无法描述原程序，须拒绝交付并指出端口合同的缺口。[库存与创单](#PERS登场/完整例先写库存再发起调用)
-    - question: "杂质1：入口、接收实例或调用目标未显式交付"
-      intent: "原入口、接收实例或调用目标藏在框架和运行配置里时，怎样找回真正发生的调用？哪些实参已经交付，哪些绑定、读取和失败还在入口之内？"
+        遇到杂质时，按[预处理的处置方式](#AI救赎/预处理的处置方式)选择能保留原业务行为的交付办法。
+    - question: "预处理的处置方式"
+      intent: "确认源码含有杂质后，怎样凭手头的证据选到合适的处置？同一段代码需要几项处置时怎样组合？"
       body: |-
-        已导出的 TypeScript 函数可以直接调用，Java 也可以从已有静态字段取得实例后调用它的方法。轮到 Spring 替应用选择实例、浏览器替应用派发事件、模板替组件求值时，单凭函数签名就找不准这一次调用。怎样从真实系统选择入口，见[场景归一](#场景归一)。
+        先用纯净工程的条件定位要处理的行为。按这一步实际需要做的改动选择下面的小节。一段源码可以依次补齐入口、声明外部端口，再改写后续计算。每一步都在原来的位置保留应当发生的业务行为。
 
-        入口已经确定后，仍可能遇到由服务发现或反射决定的调用。先核对实际目标、装配及查找失败，再判断能否改成直接调用。
+        | 当前核实到的情况 | 处置方式 |
+        | --- | --- |
+        | 实际入口、类型、进场状态或本地实现能够找回 | [补齐原程序的执行依据](#AI救赎/补齐原程序的执行依据) |
+        | 本地计算可以用已定义的运算等价表达 | [换成等价的本地运算](#AI救赎/换成等价的本地运算) |
+        | 行为实际从程序外部取值或发起操作，已有可核实的合同 | [按真实合同交付外部操作](#AI救赎/按真实合同交付外部操作) |
+        | 已证实去掉宿主机制后，业务观察保持一致 | [省去业务观察不到的宿主机制](#AI救赎/省去业务观察不到的宿主机制) |
+        | 缺少合法、可核实且足以交付的依据 | [报告缺口与拒绝分析](#AI救赎/报告缺口与拒绝分析) |
 
-        如果缺的是调用某项组件属性的方式，按[前端消费的入口约定](#design-frontend-consumption)交付真实的属性求值入口。
+        **等价表达。** 原行为会影响业务，就用内核支持的写法保留实际的值、状态、对外动作、失败及先后关系。找回可执行的方法体也是一种交付办法。
       sections:
-        - question: "<span id=\"design-ai-03\">入口和接收者可定位</span>"
-          intent: "交付一个入口，需要给出哪些信息才能直接调用它？入口是实例方法时，怎样找到原来的接收对象？"
+        - question: "补齐原程序的执行依据"
+          intent: "原业务逻辑可以照常执行，但入口、类型、已有状态或本地代码藏在交付工程之外，怎样把原程序用到的依据补齐？"
           body: |-
-            **交给 Normalizer 的入口，必须能从 Java 类名或 TypeScript 模块导出直接找到并调用。** 要说清从哪里找到入口、调用哪个方法、传哪些参数。实例方法还要说清接收对象从哪里来；不能只给方法名，让模拟器去猜怎么创建 `this`。
-
-            - **Java 从类名出发。** 可以调用 `Entry.run(x)` 这样的静态方法，也可以从静态字段取得已装配实例，再调用 `Beans.QUOTE_CONTROLLER.quote(units)`。后者的 `quote` 仍是实例方法。原程序若复用实例，就保留复用；若每次调用都创建实例，就在源码里写明，不由模拟器代选。
-            - **严格 TypeScript 从模块导出出发。** 指定模块后，可以直接调用它导出的 `run(x)`，也可以从模块取出已装配的 `controller`，再调用 `controller.run(x)`。需要 `this` 时保留对象上的调用，不把方法单独取出来执行。
-
-            原入口已经满足这条规则就不改。如果入口由框架注册，AI 把调用方式和缺失的装配写清楚。形参接收的是这次调用的输入，接收对象上原有的状态不挪进形参。
-        - question: "入口函数重组"
-          intent: "哪些值在分析开始前已经取得，可以直接写进签名？在原入口内部发生的绑定、读取和失败又该怎样交付？"
-          body: |-
-            分析起点以前已经真实交付的实参，可以直接写到签名中。原入口内部才完成的绑定、读取及其失败，仍须留在分析范围。交付时明确实际的入口和接收对象；选哪个实例、绑定前还是绑定后起算，分别见[Java 服务端](#场景归一/java-服务端)和[前端生产](#场景归一/前端生产)。
-        - question: "容器配置决定接收实例"
-          intent: "容器替应用选择了对象和依赖。怎样用实际生效的配置还原这份装配，并判断哪些生存期、初始化和代理行为必须保留？"
-          body: |-
-            **Spring 的装配。** 普通静态方法可以直接调用。控制器实例不同：拿一个刚 `new` 出来的 `QuoteController` 就跑，`price` 还没有注入，程序会碰到生产请求里没有的空指针。AI 先找实际生效的配置，把框架原来隐藏的装配写进 `Beans.java`，再让入口调用装配好的对象。
-
-            以下示例以已核实的实际装配为前提：所分析的容器使用同一个控制器实例和同一个价格服务，调用没有额外可观察的代理或初始化行为。
-
-            ```diff
-            diff --git a/src/QuoteController.java b/src/QuoteController.java
-            --- a/src/QuoteController.java
-            +++ b/src/QuoteController.java
-            @@ -1,19 +1,15 @@
-            -import org.springframework.beans.factory.annotation.Autowired;
-            -import org.springframework.stereotype.Service;
-            -import org.springframework.web.bind.annotation.*;
-            -
-            -@Service
-             class PriceService {
-                 int quote(int units) { return units * 2; }
-             }
-
-            -@RestController
-             class QuoteController {
-            -    @Autowired
-                 private PriceService price;
-
-            -    @GetMapping("/quote")
-            -    public int quote(@RequestParam("units") int units) {
-            +    void setPrice(PriceService price) {
-            +        this.price = price;
-            +    }
-            +
-            +    public int quote(int units) {
-                     return price.quote(units);
-                 }
-             }
-            diff --git a/src/Beans.java b/src/Beans.java
-            new file mode 100644
-            --- /dev/null
-            +++ b/src/Beans.java
-            @@ -0,0 +1,10 @@
-            +final class Beans {
-            +    static final PriceService PRICE = new PriceService();
-            +    static final QuoteController QUOTE_CONTROLLER = new QuoteController();
-            +
-            +    static {
-            +        QUOTE_CONTROLLER.setPrice(PRICE);
-            +    }
-            +
-            +    private Beans() {}
-            +}
-            ```
-
-            实例装好以后，入口就是 `Beans.QUOTE_CONTROLLER.quote(units)`；如果分析的是服务本身，也可以走 `Beans.PRICE.quote(units)`。这里的单例属于所分析的一个容器，不跨容器共享。请求级对象仍按请求创建；如果校验、鉴权、事务代理或初始化动作会改变结果，也要写进分析范围。Bean 再多，也先从入口追依赖，不需要手抄全应用。
-        - question: "<span id=\"design-dynamic-call\">动态调用</span>"
-          intent: "目标由运行时查找时，需要什么证据才能换成直接调用？查不到、不能访问，或调用失败的方式会被观察时，怎样保留原行为？"
-          body: |-
-            动态调用也可能发生在入口之内。例如，先查明 `this.$store.dispatch("init", query)` 实际派发到哪个本地初始化逻辑，再让同一逻辑从交付入口可达。注册文件里只有一行，仍要核对整个部署实际能发现的实现。目标、装配或查找失败会改变行为时，改写需要保留这些区别。
-
-            **把 JDK 服务发现改成直接构造。** `Op.class` 告诉 `ServiceLoader` 要查哪种服务。谁来实现 `Op`，由类路径上的注册文件决定：原工程的 `resources/` 会放进类路径，下面的 `META-INF/services/demo.Op` 把 `demo.AddOne` 注册为实现。
-
-            在这次分析对应的部署中，已核实运行线程的上下文类加载器能成功发现唯一的 `Op` 实现，且它的初始化和公共无参构造器都正常完成。AI 可以把查找和构造写成 `new AddOne()`，保留 `op.apply(x)` 让模拟器继续执行。示例工程没有别的地方读取这份注册，预处理后的分析工程可以把它删掉。
-
-            ```diff
-            diff --git a/src/demo/Entry.java b/src/demo/Entry.java
-            --- a/src/demo/Entry.java
-            +++ b/src/demo/Entry.java
-            @@ -1,10 +1,8 @@
-             package demo;
-            -
-            -import java.util.ServiceLoader;
-
-             public class Entry {
-                 public static int run(int x) {
-            -        Op op = ServiceLoader.load(Op.class).findFirst().orElseThrow();
-            +        Op op = new AddOne();
-                     return op.apply(x);
-                 }
-             }
-            diff --git a/resources/META-INF/services/demo.Op b/resources/META-INF/services/demo.Op
-            deleted file mode 100644
-            --- a/resources/META-INF/services/demo.Op
-            +++ /dev/null
-            @@ -1 +0,0 @@
-            -demo.AddOne
-            ```
-
-            `src/demo/Op.java` 和 `src/demo/AddOne.java` 在改写前后都不变，完整源码如下。
-
-            `src/demo/Op.java`：
-
-            ```java
-            package demo;
-
-            public interface Op {
-                int apply(int x);
-            }
-            ```
-
-            `src/demo/AddOne.java`：
-
-            ```java
-            package demo;
-
-            public final class AddOne implements Op {
-                public AddOne() {}
-
-                public int apply(int x) {
-                    return x + 1;
-                }
-            }
-            ```
-
-            这次替换依赖实际部署的发现结果，不能照抄到其他部署。单个注册文件不足以证明实际部署只能发现一个目标。
-
-            **把反射调用还原成直接调用。** 这里接收者是 `new Fixed()`，查找的方法名和参数类型都是确定的，且已核实方法能找到、能访问并会正常返回，所以可以改为 `receiver.apply(x)`。如果查找可能失败，或调用方依赖反射如何包装异常，就必须保留这些行为，不能直接替换。
-
-            ```diff
-            diff --git a/Dispatch.java b/Dispatch.java
-            --- a/Dispatch.java
-            +++ b/Dispatch.java
-            @@ -1,15 +1,12 @@
-            -import java.lang.reflect.Method;
-            -
-             class Dispatch {
-            -    static int apply(int x) throws ReflectiveOperationException {
-            +    static int apply(int x) {
-                     Fixed receiver = new Fixed();
-            -        Method method = Fixed.class.getMethod("apply", int.class);
-            -        return (Integer) method.invoke(receiver, x);
-            +        return receiver.apply(x);
-                 }
-             }
-
-             class Fixed {
-                 public int apply(int x) {
-                     return x + 1;
-                 }
-             }
-            ```
-    - question: "杂质2：本地计算藏在库里"
-      intent: "程序在本地做了计算，交付源码里却只剩库调用。怎样核实真实行为，并选择内核能执行的交付写法？"
-      body: |-
-        同样写成 `f(x)`，工程里有方法体就可以走进去；碰到只存在于 JDK、第三方 JAR 或框架里的运算，内核没有依据执行。先核对实际绑定和合同，再看原语言的一个操作、Normalizer 的标准函数或局部扩展能否说清它。
-
-        如果只有 `OpaqueEngine.compute(int)` 的签名，就无法从中推知它怎样计算。名单外的 JAR 引用在[事前准入](#design-allowed-imports)就会被拒绝。若引用的声明本身合法，却在可达位置缺方法体，按[事中拒绝](#design-se-02)报告调用点。
-
-        原库包着集合计算时，先核实来源、整批处理还是短路、原顺序和空输入的行为，再按[关系指令的语法与准入](#关系代数/关系指令的语法与准入)交付。库只为本次调用提供按键存取时，见[局部映射扩展](#design-local-map)。
-      sections:
-        - question: "换成原语言原生写法"
-          intent: "什么时候可以把库里的计算和校验写回原语言？怎样判断改写还保留原来的求值顺序、空值、失败，以及数值和序列的约定？"
-          body: |-
-            例如，把 JDK 的 `Integer.sum` 还原为加法：
-
-            ```diff
-             static int adjust(boolean reverse, int x, int y) {
-            -    if (reverse) return Integer.sum(y, x);
-            +    if (reverse) return y + x;
-                 return x + y;
-             }
-            ```
-
-            即使两条路径的结果显然相等，`if` 也要留给内核执行和化简。若业务协议明定整数回卷，还要保留协议的回卷规则。[业务数值的精确合同](#design-bf-02)
-
-            布尔值也是一样。`@N.Nullable` 说明入参可能为空，短路判断让 null 时不拆箱。只有 true 返回 true，不把数字或文本转成布尔值。[BooleanUtils 的空值约定](https://commons.apache.org/proper/commons-lang/apidocs/org/apache/commons/lang3/BooleanUtils.html#isTrue(java.lang.Boolean))。
-
-            ```diff
-            diff --git a/Flag.java b/Flag.java
-            --- a/Flag.java
-            +++ b/Flag.java
-            @@ -1,7 +1,7 @@
-            -import org.apache.commons.lang3.BooleanUtils;
-            +import normalizer.intrinsics.N;
-
-             class Flag {
-            -    static boolean run(Boolean flag) {
-            -        return BooleanUtils.isTrue(flag);
-            +    static boolean run(@N.Nullable Boolean flag) {
-            +        return flag != null && flag;
-                 }
-             }
-            ```
-
-            **取默认值。** 本例中 `config` 可以为空，调用合同保证 `fallback` 是非空文本。参数 `fallback` 在进方法前已经求值。改成原生条件时，在签名里写出这两项输入的空值范围。如果原来写的是 `orElse(f())`，要保留 `f()` 先执行的事实，不能挪进空值分支。
-
-            ```diff
-            diff --git a/Selection.java b/Selection.java
-            --- a/Selection.java
-            +++ b/Selection.java
-            @@ -1,7 +1,7 @@
-            -import java.util.Optional;
-            +import normalizer.intrinsics.N;
-
-             class Selection {
-            -    static String pick(String config, String fallback) {
-            -        return Optional.ofNullable(config).orElse(fallback);
-            +    static String pick(@N.Nullable String config, String fallback) {
-            +        return config == null ? fallback : config;
-                 }
-             }
-            ```
-
-            **校验。** 已确认原重载在条件不成立时抛 `IllegalArgumentException`。把检查写回去，仍在 `x * 2` 之前执行。本例不观察异常栈；若原代码依赖错误信息或检查顺序，也要保留。
-
-            ```diff
-            diff --git a/Checked.java b/Checked.java
-            --- a/Checked.java
-            +++ b/Checked.java
-            @@ -1,8 +1,6 @@
-            -import com.google.common.base.Preconditions;
-            -
-             class Checked {
-                 static int run(int x) {
-            -        Preconditions.checkArgument(x >= 0);
-            +        if (x < 0) throw new IllegalArgumentException();
-                     return x * 2;
-                 }
-             }
-            ```
-
-            **序列拼接。** 核实序列密集、按输入顺序读取、保留重复项并新建结果后，可用原生数组展开替换库调用。
-
-            ```diff
-            --- a/src/vector-construction.ts
-            +++ b/src/vector-construction.ts
-            @@ -1,5 +1,3 @@
-            -import { concat } from "vector-lib";
-            -
-             export function pair(left: readonly number[], right: readonly number[]): readonly number[] {
-            -    return concat(left, [2, 2], right);
-            +    return [...left, 2, 2, ...right];
-             }
-            ```
-
-            例如左段是 `[1]`，右段是 `[3]`，结果是 `[1, 2, 2, 3]`。输入未知时，内核把拼接归约为同一套 `N.vectorConcat` 结构。具体写法见[有序序列的规范形](#统一定形/有序序列的规范形)。
-        - question: "换成 Normalizer 标准库"
-          intent: "宿主库的运算什么时候可以适配到 Normalizer 的原生类型边界？普通源码和扩展指令怎样沿用同一套原生标准操作？"
-          body: |-
-            JDK 和第三方 API 提供原行为的依据。需要把宿主运算适配到 Normalizer 的原生类型边界时，按[原生标准操作的清单](#design-ai-02)选择 `N.函数名(实参)`。Java 和 TypeScript 可以使用各自获准的值载体。
+            从实际运行的配置、接口合同和可交付源码中找回原有依据。框架决定调用谁时，把实际入口、接收者和调用目标写清。业务结构藏在宽类型或固定键里时，交付有依据的类型。上次调用留下的业务值进入本次调用时，声明实际的进场状态。库方法只有签名时，有核实过的本地实现就可以随工程交付。
           sections:
-            - question: "标准库怎么设计，调用就怎么写"
-              intent: "把宿主调用替换成原生标准操作之前，要核对哪些业务行为？两个原来的调用什么时候能归为同一个运算？"
+            - question: "写明实际入口与调用目标"
+              intent: "原入口、接收实例或调用目标藏在框架和运行配置里时，怎样找回真正发生的调用？哪些实参已经交付，哪些绑定、读取和失败还在入口之内？"
               body: |-
-                标准调用要让人一眼看出对哪个值做什么。签名、参数顺序和识别规则见[原生标准操作的合同](#design-ai-02)。下面用文本、日期和小数舍入演示。
+                已导出的 TypeScript 函数可以直接调用，Java 也可以从已有静态字段取得实例后调用它的方法。轮到 Spring 替应用选择实例、浏览器替应用派发事件、模板替组件求值时，单凭函数签名就找不准这一次调用。怎样从真实系统选择入口，见[场景归一](#场景归一)。
 
-                **文本。** [业务文本的跨宿主对照](#design-bf-05)已完整展示先裁剪再取缺省的源码改写。这里看这两步成为标准操作以后，内核怎样利用已确认的空值规则。
+                入口已经确定后，仍可能遇到由服务发现或反射决定的调用。先核对实际目标、装配及查找失败，再判断能否改成直接调用。
 
-                一旦两个纯调用都被证明是同一项标准运算，用的又是同一个值，内核就能认出结果相同。例如 `N.trim` 保留 null，`N.trim(x) != null AND x == null` 的真分支因此不可达。前提是两边在所交付的业务合同里等价，包括需要保留的字符、空值和失败行为，不能只凭方法名合并。宿主文本规则不属于业务合同时，按[业务至上的文本清理规则](#业务至上/文本清理按业务合同统一)交付同一标准操作。
+                如果缺的是调用某项组件属性的方式，按[前端消费的入口约定](#design-frontend-consumption)交付真实的属性求值入口。
+              sections:
+                - question: "<span id=\"design-ai-03\">入口和接收者可定位</span>"
+                  intent: "交付一个入口，需要给出哪些信息才能直接调用它？入口是实例方法时，怎样找到原来的接收对象？"
+                  body: |-
+                    **交给 Normalizer 的入口，必须能从 Java 类名或 TypeScript 模块导出直接找到并调用。** 要说清从哪里找到入口、调用哪个方法、传哪些参数。实例方法还要说清接收对象从哪里来；不能只给方法名，让模拟器去猜怎么创建 `this`。
 
-                **日期。** 这里 `Period` 只携带天数，直接换成 `N.plusDays`。2024-02-28 加一天是 2024-02-29。这不是给时间戳加固定毫秒数。日历日已经给出时可以算；向系统问「今天几号」才需要外部观察。[日历加日的参考合同](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html#plusDays(long))。
+                    - **Java 从类名出发。** 可以调用 `Entry.run(x)` 这样的静态方法，也可以从静态字段取得已装配实例，再调用 `Beans.QUOTE_CONTROLLER.quote(units)`。后者的 `quote` 仍是实例方法。原程序若复用实例，就保留复用；若每次调用都创建实例，就在源码里写明，不由模拟器代选。
+                    - **严格 TypeScript 从模块导出出发。** 指定模块后，可以直接调用它导出的 `run(x)`，也可以从模块取出已装配的 `controller`，再调用 `controller.run(x)`。需要 `this` 时保留对象上的调用，不把方法单独取出来执行。
+
+                    原入口已经满足这条规则就不改。如果入口由框架注册，AI 把调用方式和缺失的装配写清楚。形参接收的是这次调用的输入，接收对象上原有的状态不挪进形参。
+                - question: "入口函数重组"
+                  intent: "哪些值在分析开始前已经取得，可以直接写进签名？在原入口内部发生的绑定、读取和失败又该怎样交付？"
+                  body: |-
+                    分析起点以前已经真实交付的实参，可以直接写到签名中。原入口内部才完成的绑定、读取及其失败，仍须留在分析范围。交付时明确实际的入口和接收对象；选哪个实例、绑定前还是绑定后起算，分别见[Java 服务端](#场景归一/java-服务端)和[前端生产](#场景归一/前端生产)。
+                - question: "容器配置决定接收实例"
+                  intent: "容器替应用选择了对象和依赖。怎样用实际生效的配置还原这份装配，并判断哪些生存期、初始化和代理行为必须保留？"
+                  body: |-
+                    **Spring 的装配。** 普通静态方法可以直接调用。控制器实例不同：拿一个刚 `new` 出来的 `QuoteController` 就跑，`price` 还没有注入，程序会碰到生产请求里没有的空指针。AI 先找实际生效的配置，把框架原来隐藏的装配写进 `Beans.java`，再让入口调用装配好的对象。
+
+                    以下示例以已核实的实际装配为前提：所分析的容器使用同一个控制器实例和同一个价格服务，调用没有额外可观察的代理或初始化行为。
+
+                    ```diff
+                    diff --git a/src/QuoteController.java b/src/QuoteController.java
+                    --- a/src/QuoteController.java
+                    +++ b/src/QuoteController.java
+                    @@ -1,19 +1,15 @@
+                    -import org.springframework.beans.factory.annotation.Autowired;
+                    -import org.springframework.stereotype.Service;
+                    -import org.springframework.web.bind.annotation.*;
+                    -
+                    -@Service
+                     class PriceService {
+                         int quote(int units) { return units * 2; }
+                     }
+
+                    -@RestController
+                     class QuoteController {
+                    -    @Autowired
+                         private PriceService price;
+
+                    -    @GetMapping("/quote")
+                    -    public int quote(@RequestParam("units") int units) {
+                    +    void setPrice(PriceService price) {
+                    +        this.price = price;
+                    +    }
+                    +
+                    +    public int quote(int units) {
+                             return price.quote(units);
+                         }
+                     }
+                    diff --git a/src/Beans.java b/src/Beans.java
+                    new file mode 100644
+                    --- /dev/null
+                    +++ b/src/Beans.java
+                    @@ -0,0 +1,10 @@
+                    +final class Beans {
+                    +    static final PriceService PRICE = new PriceService();
+                    +    static final QuoteController QUOTE_CONTROLLER = new QuoteController();
+                    +
+                    +    static {
+                    +        QUOTE_CONTROLLER.setPrice(PRICE);
+                    +    }
+                    +
+                    +    private Beans() {}
+                    +}
+                    ```
+
+                    实例装好以后，入口就是 `Beans.QUOTE_CONTROLLER.quote(units)`；如果分析的是服务本身，也可以走 `Beans.PRICE.quote(units)`。这里的单例属于所分析的一个容器，不跨容器共享。请求级对象仍按请求创建；如果校验、鉴权、事务代理或初始化动作会改变结果，也要写进分析范围。Bean 再多，也先从入口追依赖，不需要手抄全应用。
+                - question: "<span id=\"design-dynamic-call\">动态调用</span>"
+                  intent: "目标由运行时查找时，需要什么证据才能换成直接调用？查不到、不能访问，或调用失败的方式会被观察时，怎样保留原行为？"
+                  body: |-
+                    动态调用也可能发生在入口之内。例如，先查明 `this.$store.dispatch("init", query)` 实际派发到哪个本地初始化逻辑，再让同一逻辑从交付入口可达。注册文件里只有一行，仍要核对整个部署实际能发现的实现。目标、装配或查找失败会改变行为时，改写需要保留这些区别。
+
+                    **把 JDK 服务发现改成直接构造。** `Op.class` 告诉 `ServiceLoader` 要查哪种服务。谁来实现 `Op`，由类路径上的注册文件决定：原工程的 `resources/` 会放进类路径，下面的 `META-INF/services/demo.Op` 把 `demo.AddOne` 注册为实现。
+
+                    在这次分析对应的部署中，已核实运行线程的上下文类加载器能成功发现唯一的 `Op` 实现，且它的初始化和公共无参构造器都正常完成。AI 可以把查找和构造写成 `new AddOne()`，保留 `op.apply(x)` 让模拟器继续执行。示例工程没有别的地方读取这份注册，预处理后的分析工程可以把它删掉。
+
+                    ```diff
+                    diff --git a/src/demo/Entry.java b/src/demo/Entry.java
+                    --- a/src/demo/Entry.java
+                    +++ b/src/demo/Entry.java
+                    @@ -1,10 +1,8 @@
+                     package demo;
+                    -
+                    -import java.util.ServiceLoader;
+
+                     public class Entry {
+                         public static int run(int x) {
+                    -        Op op = ServiceLoader.load(Op.class).findFirst().orElseThrow();
+                    +        Op op = new AddOne();
+                             return op.apply(x);
+                         }
+                     }
+                    diff --git a/resources/META-INF/services/demo.Op b/resources/META-INF/services/demo.Op
+                    deleted file mode 100644
+                    --- a/resources/META-INF/services/demo.Op
+                    +++ /dev/null
+                    @@ -1 +0,0 @@
+                    -demo.AddOne
+                    ```
+
+                    `src/demo/Op.java` 和 `src/demo/AddOne.java` 在改写前后都不变，完整源码如下。
+
+                    `src/demo/Op.java`：
+
+                    ```java
+                    package demo;
+
+                    public interface Op {
+                        int apply(int x);
+                    }
+                    ```
+
+                    `src/demo/AddOne.java`：
+
+                    ```java
+                    package demo;
+
+                    public final class AddOne implements Op {
+                        public AddOne() {}
+
+                        public int apply(int x) {
+                            return x + 1;
+                        }
+                    }
+                    ```
+
+                    这次替换依赖实际部署的发现结果，不能照抄到其他部署。单个注册文件不足以证明实际部署只能发现一个目标。
+
+                    **把反射调用还原成直接调用。** 这里接收者是 `new Fixed()`，查找的方法名和参数类型都是确定的，且已核实方法能找到、能访问并会正常返回，所以可以改为 `receiver.apply(x)`。如果查找可能失败，或调用方依赖反射如何包装异常，就必须保留这些行为，不能直接替换。
+
+                    ```diff
+                    diff --git a/Dispatch.java b/Dispatch.java
+                    --- a/Dispatch.java
+                    +++ b/Dispatch.java
+                    @@ -1,15 +1,12 @@
+                    -import java.lang.reflect.Method;
+                    -
+                     class Dispatch {
+                    -    static int apply(int x) throws ReflectiveOperationException {
+                    +    static int apply(int x) {
+                             Fixed receiver = new Fixed();
+                    -        Method method = Fixed.class.getMethod("apply", int.class);
+                    -        return (Integer) method.invoke(receiver, x);
+                    +        return receiver.apply(x);
+                         }
+                     }
+
+                     class Fixed {
+                         public int apply(int x) {
+                             return x + 1;
+                         }
+                     }
+                    ```
+            - question: "把弱类型改成明确的业务类型"
+              intent: "哪些代码和合同能证明业务值的真实类型？把弱类型改成明确类型后，怎样判断原有的检查、缺省和失败仍然有效？"
+              body: |-
+                分析副本里的业务值必须有明确的类型。TypeScript 的 `any`、`unknown`，以及 Java 中拿 `Object` 承载未声明类型的业务值，都要在 AI 预处理时消除。类型由真实接口、声明和原程序的校验决定。若这些依据不足以说明允许的值及其后果，就指出缺的是哪项类型或行为合同。
+
+                **用映射充当结构体，也按弱类型处理。** 例如，业务固定用 `"name"` 存文本、用 `"age"` 存整数。AI 从声明和所有相关读写核实字段及类型，再把它们写成结构体的 `String name` 和 `int age` 字段。若原程序区分字段缺失、字段值为 `null` 或取缺省值，改写须保留这些区别。只看见几个字面量键，还不足以证明它们组成固定字段。
+
+                接口已声明 `id` 为文本，原 JS 函数只把它返回。把分析副本写成严格 TypeScript 时，只需补入参类型：
 
                 ```diff
-                diff --git a/NextDate.java b/NextDate.java
-                --- a/NextDate.java
-                +++ b/NextDate.java
-                @@ -1,8 +1,8 @@
-                 import java.time.LocalDate;
-                -import java.time.Period;
-                +import normalizer.intrinsics.N;
+                -export function orderId(id) {
+                +export function orderId(id: string) {
+                     return id;
+                 }
+                ```
 
-                 class NextDate {
-                     static LocalDate run(LocalDate date, int days) {
-                -        return date.plus(Period.ofDays(days));
-                +        return N.plusDays(date, days);
+                原程序有类型检查时，预处理要保留每类输入会进入的分支、正常结果及失败。几种输入各有明确的业务语义时，可以用类型明确的联合表示。仅改成 `as string` 之类的断言，既不能证明真实类型，也不能替代原检查。
+
+                例如，原入口只在收到文本时返回原值，其他情况一律抛出同一个异常，且从未把其他值往下传。文本值对应 `{ kind: "text", value }`，其中 `value` 就是原入参。其他输入对应 `{ kind: "invalid" }`，分析入口仍抛出原来的 `TypeError("Expected text")`。如果原程序会读取或回传被拒绝的值，就要把这些行为也纳入合同。
+
+                ```diff
+                -export function read(value: unknown): string {
+                -    if (typeof value !== "string") throw new TypeError("Expected text");
+                -    return value;
+                +type TextInput = { kind: "text"; value: string } | { kind: "invalid" };
+                +
+                +export function read(input: TextInput): string {
+                +    if (input.kind === "invalid") throw new TypeError("Expected text");
+                +    return input.value;
+                 }
+                ```
+
+                如果原系统已有一个校验后的入口，只有观察范围本来就从校验完成后开始，才可以直接选那个入口。分析整个请求时，校验失败仍然属于原入口的结果。
+            - question: "声明跨调用的进场状态"
+              intent: "一次调用留下的值，什么时候要当作后续调用的进场状态？怎样标明来源，并和本次入参、临时对象及外部端口区分开？"
+              body: |-
+                <span id="design-state-declarations">一次调用临时创建的对象、上一次请求留下的库存、能向订单服务创单的端口，都可能声明成普通字段。把三者都当作本地堆对象，程序即使能走完，也会漏掉已有库存的来源或真实发生的创单。标记实际声明，让内核在原代码读、写、调用时认出它；业务后果见[PERS 中的库存与创单](#PERS登场/完整例先写库存再发起调用)。</span>
+
+                **点击。** Vue 的按钮点击调用 `onReset`。规范源码导出处理器，并用 `/** @N entryState */` 标明计数是本次点击之前就存在的组件状态。处理器不读事件参数，入口就不需要参数。初始化写的 0 是创建组件时的值，不代表每次点击都从 0 开始；点击前是 8，也要由处理器真正写回 0。这个对象属于选中的组件实例，保留原来的 `count.value` 写入即可。
+
+                ```diff
+                diff --git a/src/Counter.js b/src/Counter.ts
+                rename from src/Counter.js
+                rename to src/Counter.ts
+                --- a/src/Counter.js
+                +++ b/src/Counter.ts
+                @@ -1,11 +1,8 @@
+                -import { defineComponent, h, ref } from "vue";
+                +import * as N from "@normalizer/stdlib";
+
+                -export default defineComponent({
+                -    setup() {
+                -        const count = ref(0);
+                -        async function onReset() {
+                -            count.value = 0;
+                -        }
+                -        return () => h("button", { onClick: onReset }, String(count.value));
+                -    }
+                -});
+                +/** @N entryState */
+                +const count = { value: 0 };
+                +
+                +export async function onReset(): Promise<void> {
+                +    count.value = 0;
+                +}
+                ```
+
+                Java 的状态和入参也按来源区分。下面用 `@N.EntryState` 标已有字段：`quota` 是这次传入的值，`this.quota` 才是对象原来的状态。同名不代表同一个值；若程序让两个引用真的指向同一对象，也不能把它们拆成两份。
+
+                ```diff
+                diff --git a/src/QuotaService.java b/src/QuotaService.java
+                --- a/src/QuotaService.java
+                +++ b/src/QuotaService.java
+                @@ -1,11 +1,14 @@
+                +import normalizer.intrinsics.N;
+                +
+                 class Quota {
+                     short units;
+                 }
+
+                 class QuotaService {
+                +    @N.EntryState
+                     Quota quota;
+
+                     int difference(Quota quota, short adjustment) {
+                         return quota.units - this.quota.units + adjustment;
                      }
                  }
                 ```
 
-                **小数舍入。** 原程序的 `BigDecimal` 承载精确小数，`setScale` 在这里按两位小数和 `HALF_UP` 舍入。AI 保留原值和舍入位置，把调用适配为标准库操作。
+                状态标记说明读写的是哪份已有状态，原来的读取和写入仍在各自的语句位置执行。Java 的 `@N.EntryState` 直接标注声明，无需给注解加参数。
+            - question: "随源码交付已核实的本地实现"
+              intent: "库方法的行为只能由本地实现解释时，需要核实和交付哪些源码？如果只有签名，又缺了什么？"
+              body: |-
+                有些 JAR 调用没有离开进程，只是还没把它的逻辑带进分析工程。已经从允许交付的依赖源码核实 `Limits.clamp`，就把方法体带进来；调用仍是原来的调用。
 
                 ```diff
-                --- a/src/DecimalPrice.java
-                +++ b/src/DecimalPrice.java
-                @@ -1,8 +1,8 @@
-                 import java.math.BigDecimal;
-                -import java.math.RoundingMode;
-                +import normalizer.intrinsics.N;
-
-                 class DecimalPrice {
-                     static BigDecimal roundPrice(BigDecimal value) {
-                -        return value.setScale(2, RoundingMode.HALF_UP);
-                +        return N.round(value, 2, N.HALF_UP);
+                diff --git a/Entry.java b/Entry.java
+                --- a/Entry.java
+                +++ b/Entry.java
+                @@ -1,7 +1,5 @@
+                -import vendor.policy.Limits;
+                -
+                 class Entry {
+                     static int run(int x, int max) {
+                         return Limits.clamp(x, max);
                      }
+                 }
+                diff --git a/Limits.java b/Limits.java
+                new file mode 100644
+                --- /dev/null
+                +++ b/Limits.java
+                @@ -0,0 +1,7 @@
+                +class Limits {
+                +    static int clamp(int x, int max) {
+                +        if (x < 0) return 0;
+                +        if (x > max) return max;
+                +        return x;
+                +    }
+                +}
+                ```
+
+                带入本地实现之前，要核实字段映射、缺省值和失败等实际行为。仅有方法签名时，应指出还缺哪项合同。
+        - question: "换成等价的本地运算"
+          intent: "程序的本地计算藏在库里或难以逐步展开时，怎样根据已核实的行为选用原生写法、标准操作、关系式或局部映射？"
+          body: |-
+            先核实调用实际绑定到哪里、怎样计算。已支持的原语言运算可以写回源码。已有同一运算合同的原生标准操作使用清单里的调用。对一批值的运算按关系式交付。对当前调用内一组值的逐键存取按局部映射交付。源码中一个局部映射可能在后续又被当作一批成员计算，此时分别核对存取和批量计算的依据。
+
+            只有签名时无法推知实际行为。名单外的 JAR 引用在[事前准入](#design-allowed-imports)拒绝。若引用合法、可达调用仍缺方法体，按[事中拒绝](#design-se-02)报告调用位置和缺少的依据。能够核实并交付原方法体时，也可以[随源码带入本地实现](#AI救赎/随源码交付已核实的本地实现)。
+          sections:
+            - question: "换成原语言原生写法"
+              intent: "什么时候可以把库里的计算和校验写回原语言？怎样判断改写还保留原来的求值顺序、空值、失败，以及数值和序列的约定？"
+              body: |-
+                例如，把 JDK 的 `Integer.sum` 还原为加法：
+
+                ```diff
+                 static int adjust(boolean reverse, int x, int y) {
+                -    if (reverse) return Integer.sum(y, x);
+                +    if (reverse) return y + x;
+                     return x + y;
                  }
                 ```
 
-                如果源码还要先算精确乘积，可一起交付计算和舍入。对 1.005，HALF_UP 和 HALF_EVEN 分别给出 1.01 和 1.00。TypeScript 要交同样的精确值语义，不能改用普通浮点近似。
+                即使两条路径的结果显然相等，`if` 也要留给内核执行和化简。若业务协议明定整数回卷，还要保留协议的回卷规则。[业务数值的精确合同](#design-bf-02)
+
+                布尔值也是一样。`@N.Nullable` 说明入参可能为空，短路判断让 null 时不拆箱。只有 true 返回 true，不把数字或文本转成布尔值。[BooleanUtils 的空值约定](https://commons.apache.org/proper/commons-lang/apidocs/org/apache/commons/lang3/BooleanUtils.html#isTrue(java.lang.Boolean))。
 
                 ```diff
-                diff --git a/Scale.java b/Scale.java
-                --- a/Scale.java
-                +++ b/Scale.java
+                diff --git a/Flag.java b/Flag.java
+                --- a/Flag.java
+                +++ b/Flag.java
                 @@ -1,7 +1,7 @@
-                -import java.math.RoundingMode;
+                -import org.apache.commons.lang3.BooleanUtils;
                 +import normalizer.intrinsics.N;
 
-                 class Scale {
-                     static java.math.BigDecimal run(java.math.BigDecimal x, java.math.BigDecimal y) {
-                -        return x.multiply(y).setScale(2, RoundingMode.HALF_UP);
-                +        return N.round(N.multiply(x, y), 2, N.HALF_UP);
+                 class Flag {
+                -    static boolean run(Boolean flag) {
+                -        return BooleanUtils.isTrue(flag);
+                +    static boolean run(@N.Nullable Boolean flag) {
+                +        return flag != null && flag;
                      }
                  }
                 ```
 
-                同一舍入写在扩展指令中，仍使用[清单中的调用](#design-ai-02)。下面的 `scale` 是执行到这里时已经取得的整数，源于本次调用，也可以为负数。
+                **取默认值。** 本例中 `config` 可以为空，调用合同保证 `fallback` 是非空文本。参数 `fallback` 在进方法前已经求值。改成原生条件时，在签名里写出这两项输入的空值范围。如果原来写的是 `orElse(f())`，要保留 `f()` 先执行的事实，不能挪进空值分支。
+
+                ```diff
+                diff --git a/Selection.java b/Selection.java
+                --- a/Selection.java
+                +++ b/Selection.java
+                @@ -1,7 +1,7 @@
+                -import java.util.Optional;
+                +import normalizer.intrinsics.N;
+
+                 class Selection {
+                -    static String pick(String config, String fallback) {
+                -        return Optional.ofNullable(config).orElse(fallback);
+                +    static String pick(@N.Nullable String config, String fallback) {
+                +        return config == null ? fallback : config;
+                     }
+                 }
+                ```
+
+                **校验。** 已确认原重载在条件不成立时抛 `IllegalArgumentException`。把检查写回去，仍在 `x * 2` 之前执行。本例不观察异常栈；若原代码依赖错误信息或检查顺序，也要保留。
+
+                ```diff
+                diff --git a/Checked.java b/Checked.java
+                --- a/Checked.java
+                +++ b/Checked.java
+                @@ -1,8 +1,6 @@
+                -import com.google.common.base.Preconditions;
+                -
+                 class Checked {
+                     static int run(int x) {
+                -        Preconditions.checkArgument(x >= 0);
+                +        if (x < 0) throw new IllegalArgumentException();
+                         return x * 2;
+                     }
+                 }
+                ```
+
+                **序列拼接。** 核实序列密集、按输入顺序读取、保留重复项并新建结果后，可用原生数组展开替换库调用。
+
+                ```diff
+                --- a/src/vector-construction.ts
+                +++ b/src/vector-construction.ts
+                @@ -1,5 +1,3 @@
+                -import { concat } from "vector-lib";
+                -
+                 export function pair(left: readonly number[], right: readonly number[]): readonly number[] {
+                -    return concat(left, [2, 2], right);
+                +    return [...left, 2, 2, ...right];
+                 }
+                ```
+
+                例如左段是 `[1]`，右段是 `[3]`，结果是 `[1, 2, 2, 3]`。输入未知时，内核把拼接归约为同一套 `N.vectorConcat` 结构。具体写法见[有序序列的规范形](#统一定形/有序序列的规范形)。
+            - question: "换成原生标准操作"
+              intent: "宿主库的运算什么时候可以适配到 Normalizer 的原生类型边界？普通源码和扩展指令怎样沿用同一套原生标准操作？"
+              body: |-
+                JDK 和第三方 API 提供原行为的依据。需要把宿主运算适配到 Normalizer 的原生类型边界时，按[原生标准操作的清单](#design-ai-02)选择 `N.函数名(实参)`。Java 和 TypeScript 可以使用各自获准的值载体。
+              sections:
+                - question: "标准库怎么设计，调用就怎么写"
+                  intent: "把宿主调用替换成原生标准操作之前，要核对哪些业务行为？两个原来的调用什么时候能归为同一个运算？"
+                  body: |-
+                    标准调用要让人一眼看出对哪个值做什么。签名、参数顺序和识别规则见[原生标准操作的合同](#design-ai-02)。下面用文本、日期和小数舍入演示。
+
+                    **文本。** [业务文本的跨宿主对照](#design-bf-05)已完整展示先裁剪再取缺省的源码改写。这里看这两步成为标准操作以后，内核怎样利用已确认的空值规则。
+
+                    一旦两个纯调用都被证明是同一项标准运算，用的又是同一个值，内核就能认出结果相同。例如 `N.trim` 保留 null，`N.trim(x) != null AND x == null` 的真分支因此不可达。前提是两边在所交付的业务合同里等价，包括需要保留的字符、空值和失败行为，不能只凭方法名合并。宿主文本规则不属于业务合同时，按[业务至上的文本清理规则](#业务至上/文本清理按业务合同统一)交付同一标准操作。
+
+                    **日期。** 这里 `Period` 只携带天数，直接换成 `N.plusDays`。2024-02-28 加一天是 2024-02-29。这不是给时间戳加固定毫秒数。日历日已经给出时可以算；向系统问「今天几号」才需要外部观察。[日历加日的参考合同](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html#plusDays(long))。
+
+                    ```diff
+                    diff --git a/NextDate.java b/NextDate.java
+                    --- a/NextDate.java
+                    +++ b/NextDate.java
+                    @@ -1,8 +1,8 @@
+                     import java.time.LocalDate;
+                    -import java.time.Period;
+                    +import normalizer.intrinsics.N;
+
+                     class NextDate {
+                         static LocalDate run(LocalDate date, int days) {
+                    -        return date.plus(Period.ofDays(days));
+                    +        return N.plusDays(date, days);
+                         }
+                     }
+                    ```
+
+                    **小数舍入。** 原程序的 `BigDecimal` 承载精确小数，`setScale` 在这里按两位小数和 `HALF_UP` 舍入。AI 保留原值和舍入位置，把调用适配为标准库操作。
+
+                    ```diff
+                    --- a/src/DecimalPrice.java
+                    +++ b/src/DecimalPrice.java
+                    @@ -1,8 +1,8 @@
+                     import java.math.BigDecimal;
+                    -import java.math.RoundingMode;
+                    +import normalizer.intrinsics.N;
+
+                     class DecimalPrice {
+                         static BigDecimal roundPrice(BigDecimal value) {
+                    -        return value.setScale(2, RoundingMode.HALF_UP);
+                    +        return N.round(value, 2, N.HALF_UP);
+                         }
+                     }
+                    ```
+
+                    如果源码还要先算精确乘积，可一起交付计算和舍入。对 1.005，HALF_UP 和 HALF_EVEN 分别给出 1.01 和 1.00。TypeScript 要交同样的精确值语义，不能改用普通浮点近似。
+
+                    ```diff
+                    diff --git a/Scale.java b/Scale.java
+                    --- a/Scale.java
+                    +++ b/Scale.java
+                    @@ -1,7 +1,7 @@
+                    -import java.math.RoundingMode;
+                    +import normalizer.intrinsics.N;
+
+                     class Scale {
+                         static java.math.BigDecimal run(java.math.BigDecimal x, java.math.BigDecimal y) {
+                    -        return x.multiply(y).setScale(2, RoundingMode.HALF_UP);
+                    +        return N.round(N.multiply(x, y), 2, N.HALF_UP);
+                         }
+                     }
+                    ```
+
+                    同一舍入写在扩展指令中，仍使用[清单中的调用](#design-ai-02)。下面的 `scale` 是执行到这里时已经取得的整数，源于本次调用，也可以为负数。
+
+                    ```java
+                    import normalizer.intrinsics.N;
+                    import java.math.BigDecimal;
+
+                    class DecimalPrice {
+                        static BigDecimal run(BigDecimal value, int scale) {
+                            BigDecimal rounded;
+                            /* @normalizer-ir rounded = N.round(value, scale, N.HALF_EVEN) */
+                            return rounded;
+                        }
+                    }
+                    ```
+            - question: "把成批计算改写为关系式"
+              intent: "集合库、循环或递归把对一批数据的计算藏起来时，怎样确定实际参与的成员和运算，再交付有同样结果和完成行为的关系式？"
+              body: |-
+                先确定程序在对哪批已取得的值或哪段整数范围做计算。能够用现有关系操作表达时，在原位置写出来源和实际的筛选、投影、计数、求和或选择。交付时保留原有的成员及重复项、求值顺序、整批处理与提前停止的区别，以及空输入和失败的结果。只从已经取得的值计算时，沿用这批值的来源。
+
+                比如程序从已取得的行中只加正数金额，可以交付下面的关系运算。每一条符合条件的行贡献自己的金额，重复金额仍按原来的行分别参与。
 
                 ```java
-                import normalizer.intrinsics.N;
-                import java.math.BigDecimal;
-
-                class DecimalPrice {
-                    static BigDecimal run(BigDecimal value, int scale) {
-                        BigDecimal rounded;
-                        /* @normalizer-ir rounded = N.round(value, scale, N.HALF_EVEN) */
-                        return rounded;
-                    }
-                }
+                /* @normalizer-ir
+                   total += sum from rows as row
+                       where row.amount > 0
+                       yield row.amount
+                */
                 ```
-        - question: "随源码交付已核实的本地实现"
-          intent: "库方法的行为只能由本地实现解释时，需要核实和交付哪些源码？如果只有签名，又缺了什么？"
-          body: |-
-            有些 JAR 调用没有离开进程，只是还没把它的逻辑带进分析工程。已经从允许交付的依赖源码核实 `Limits.clamp`，就把方法体带进来；调用仍是原来的调用。
 
-            ```diff
-            diff --git a/Entry.java b/Entry.java
-            --- a/Entry.java
-            +++ b/Entry.java
-            @@ -1,7 +1,5 @@
-            -import vendor.policy.Limits;
-            -
-             class Entry {
-                 static int run(int x, int max) {
-                     return Limits.clamp(x, max);
+                这里的 `total` 已由原程序初始化。核对真实的查询和循环如何分别交付，见[完整改写示例](#关系代数/sql-查询和后续计算怎样交付)。正式指令和适用来源见[关系代数语法](#关系代数/关系代数语法)。
+
+                若原程序先用映射收集成员，再对成员做批量计算，先核实同键覆盖之后实际有哪些成员，以及原程序是否观察遍历顺序。证据能支持把这些成员交成现有合同允许的值序列或行时，再交付后续关系计算。只按指定键创建、写入或读取一个局部绑定时，按[局部映射](#design-local-map)交付。
+              sections:
+                - question: "用等价的整体运算替代逐步展开"
+                  intent: "什么时候可以逐步展开，什么时候要找等价的整体运算？改写要保留哪些动作和退出条件，无法证明时又该怎样处理？"
+                  body: |-
+                    循环和递归都先检查是否有可证明的展开边界。下面用循环展示两种交付结果。
+
+                    <span id="design-bounded-retry">同一份[评分重试源码](../tests/e2e/seed_tree/kernel/loops/bounded/seed.yaml)有两个循环。前一个最多尝试三次，内核可以逐轮执行。给真实评分端口标出身份与失败合同以后，这个循环原样交付，包括每次调用、提前返回和失败后继续。</span>
+
+                    ```java
+                    for (int attempt = 0; attempt < 3; attempt++) {
+                        try {
+                            return scoreClient.fetchScore(accountId);
+                        } catch (RetryableScoreError ignored) {
+                            // retry
+                        }
+                    }
+                    ```
+
+                    三次都失败才走到第二段。`availableCredits` 是这一次给定的整数，可能是 0、3 或更大。这段循环要执行多少轮由入参决定。选一个像重试次数那样的小常数直接展开，会漏掉需要更多轮的输入。循环体只为区间中的每一项加一，因此可以在原位置交付区间计数。
+
+                    ```diff
+                             int fallbackScore = 0;
+                    -        for (int credit = 0; credit < availableCredits; credit++) {
+                    -            fallbackScore++;
+                    -        }
+                    +        /* @normalizer-ir
+                    +           fallbackScore += count from [0, availableCredits) as credit
+                    +        */
+                             return fallbackScore;
+                    ```
+
+                    若每一轮还会写库存、发请求或根据上一轮结果提前退出，计数就表达不了它。按[逐项运算与等价交付](#关系代数/逐项运算与等价交付)核对能否用已定义的值操作表达。找不到等价形式时，指出循环位置和哪项行为无法保留。
+
+                    若分析只是在既定资源预算内未能完成，应报告未完成。不能用预算当作源码的循环上界。
+
+                    只有证明范围运算能保留原循环时，才按跳过和退出条件确定每个参与项，保留实际贡献和访问范围。具体输入和语法见[区间与位置](#关系代数/区间与位置)。
+            - question: "<span id=\"design-local-map\">把按键存取改写为局部映射</span>"
+              intent: "一次调用借集合库按键存取时，怎样判断它用的确实是局部映射？创建、写键和取值怎样交付，才能保留缺键、键存在且值为空的区别？"
+              body: |-
+                程序只在本次调用内维护一组键值，用键定位要读写的项。宿主集合库没有随源码交付时，预处理先核实这份映射的用途、键和值的类型，以及读取缺失键时的行为。若一组键其实代表预先规定的不同业务字段，按[消除弱类型](#AI救赎/把弱类型改成明确的业务类型)交付明确的结构。单凭使用字面量键，无法区分这两种用法。
+
+                局部映射和[关系代数](#关系代数/关系代数语法)是并列的扩展语义。局部映射在一个本地绑定上按键存取。关系代数按来源、筛选和投影描述对一批行或位置的运算。两者沿用[扩展指令的放置与赋值规则](#design-ra-02)。
+
+                | 指令主体 | 用法 |
+                | --- | --- |
+                | `m = value.map_empty(text, text?)` | 给已声明的局部绑定创建空映射。`text` 和 `text?` 按字面写，分别表示文本键和可空文本值。 |
+                | `m = value.map_put(m, "k", v)` | 在已有映射上写入或覆盖指定键。目标与首个实参是同一个局部绑定，键是文本字面量，值为可空文本。 |
+                | `out = value.map_get_or(m, "k", fallback)` | 从已初始化的映射按文本字面量查键。缺省值为已取得的非空文本，结果绑定须允许空值。 |
+
+                三条指令统一使用 `value.` 前缀和小写下划线分隔的操作名，采用 `=` 赋值。键为双引号文本字面量，写入值可用文本字面量、`null` 或已取得的可空文本绑定。缺省值可用文本字面量或已取得的非空文本绑定。`value.map_put` 只更新原来已初始化的绑定。<span id="design-map-get-default">查键在键缺失时返回缺省值。键存在时返回实际保存的值，包括 `null`。</span> 若缺省值在原调用前已经求出，仍在原位置求值，即使最后读到了键里已有的值。
+
+                下例用一个键检验两种情况。在按键维护的一组文本里，将这个键明确写为空值时，查键得到空值。从未写入这个键时，查同一个键得到缺省值。`CaptionMap` 是随分析源码声明的载体，`@N.Nullable` 说明读出的值和入口结果都可能为空。
+
+                ```diff
+                --- a/src/Caption.java
+                +++ b/src/Caption.java
+                @@ -1,8 +1,16 @@
+                -import java.util.HashMap;
+                +import normalizer.intrinsics.N;
+                +
+                +class CaptionMap {}
+                 class Caption {
+                +    @N.Nullable
+                     static String select(boolean cleared, String fallback) {
+                -        HashMap<String,String> captions = new HashMap<>();
+                -        if (cleared) captions.put("main", null);
+                -        return captions.getOrDefault("main", fallback);
+                +        CaptionMap captions;
+                +        /* @normalizer-ir captions = value.map_empty(text, text?) */
+                +        if (cleared) {
+                +            /* @normalizer-ir captions = value.map_put(captions, "main", null) */
+                +        }
+                +        @N.Nullable String selected;
+                +        /* @normalizer-ir selected = value.map_get_or(captions, "main", fallback) */
+                +        return selected;
+                     }
                  }
-             }
-            diff --git a/Limits.java b/Limits.java
-            new file mode 100644
-            --- /dev/null
-            +++ b/Limits.java
-            @@ -0,0 +1,7 @@
-            +class Limits {
-            +    static int clamp(int x, int max) {
-            +        if (x < 0) return 0;
-            +        if (x > max) return max;
-            +        return x;
-            +    }
-            +}
-            ```
+                ```
 
-            带入本地实现之前，要核实字段映射、缺省值和失败等实际行为。仅有方法签名时，应指出还缺哪项合同。
-    - question: "杂质3：循环或递归缺少可证明的展开上界"
-      intent: "什么时候可以逐步展开，什么时候要找等价的整体运算？改写要保留哪些动作和退出条件，无法证明时又该怎样处理？"
-      body: |-
-        循环和递归都先检查是否有可证明的展开边界。下面用循环展示两种交付结果。
+                创建、写键和查键沿原位置执行。写键发生在分支内，只改变该路径的本地映射。结果可以从[主例的 PERS](../tests/e2e/seed_tree/kernel/collection-types/map-presence/original/case.yaml)核对，发生写键时返回 `null`，其余情况返回入参里的缺省值。
+        - question: "按真实合同交付外部操作"
+          intent: "操作确实向程序外部取值或发起动作时，怎样凭已核实的事实选内置读取、关系读写或应用端口？"
+          body: |-
+            从真实接收对象、实际配置和可核实的合同出发。与内置合同相符的时钟读取在原位置交付。能拿到实际 SQL 并核实相应合同的读表或写表，交付对应的关系指令。只确认了应用端口的请求、回执和失败时，按该端口交付。证据不足就说明还缺哪一项。
 
-        <span id="design-bounded-retry">同一份[评分重试源码](../tests/e2e/seed_tree/kernel/loops/bounded/seed.yaml)有两个循环。前一个最多尝试三次，内核可以逐轮执行。给真实评分端口标出身份与失败合同以后，这个循环原样交付，包括每次调用、提前返回和失败后继续。</span>
+            内置时钟和物理表读取按实际发生的观察记入 E。数据库写入和应用端口调用各按对应的合同进入 S，保留实际动作和完成。动态取得的输出写法见[PERS 动态环境值](../implementation/contracts/business-pers.md#动态环境值的当前字段)。
+          sections:
+            - question: "用内置操作保留时钟读取"
+              intent: "原程序在执行时读取当前时间，什么时候能换成内置操作？读取的位置、次数、单位和取得的值怎样保留？"
+              body: |-
+                原调用读取的确是 Unix 纪元毫秒时，用 `N.currentTimeMillis()` 表达同一次环境读取。Java 和严格 TypeScript 均提供该操作。时间在原调用处取得，每次实际执行各记一次 E。具体签名见[原生标准操作的合同](#design-ai-02)。
 
-        ```java
-        for (int attempt = 0; attempt < 3; attempt++) {
-            try {
-                return scoreClient.fetchScore(accountId);
-            } catch (RetryableScoreError ignored) {
-                // retry
-            }
-        }
-        ```
+                **读时钟。** 当前时间是常见的外部输入，Normalizer 为它提供公开的内置操作 `N.currentTimeMillis()`。AI 把原调用显式换成这个操作，不用写时钟接口、装配对象或修改入口签名。`start` 仍是原来的参数。
 
-        三次都失败才走到第二段。`availableCredits` 是这一次给定的整数，可能是 0、3 或更大。这段循环要执行多少轮由入参决定。选一个像重试次数那样的小常数直接展开，会漏掉需要更多轮的输入。循环体只为区间中的每一项加一，因此可以在原位置交付区间计数。
-
-        ```diff
-                 int fallbackScore = 0;
-        -        for (int credit = 0; credit < availableCredits; credit++) {
-        -            fallbackScore++;
-        -        }
-        +        /* @normalizer-ir
-        +           fallbackScore += count from [0, availableCredits) as credit
-        +        */
-                 return fallbackScore;
-        ```
-
-        若每一轮还会写库存、发请求或根据上一轮结果提前退出，计数就表达不了它。按[逐项运算与等价交付](#关系代数/逐项运算与等价交付)核对能否用已定义的值操作表达。找不到等价形式时，指出循环位置和哪项行为无法保留。
-
-        若分析只是在既定资源预算内未能完成，应报告未完成。不能用预算当作源码的循环上界。
-
-        只有证明范围运算能保留原循环时，才按跳过和退出条件确定每个参与项，保留实际贡献和访问范围。具体输入和语法见[区间与位置](#关系代数/区间与位置)。
-    - question: "杂质4：一次调用留下的状态影响后续调用"
-      intent: "一次调用留下的值，什么时候要当作后续调用的进场状态？怎样标明来源，并和本次入参、临时对象及外部端口区分开？"
-      body: |-
-        <span id="design-state-declarations">一次调用临时创建的对象、上一次请求留下的库存、能向订单服务创单的端口，都可能声明成普通字段。把三者都当作本地堆对象，程序即使能走完，也会漏掉已有库存的来源或真实发生的创单。标记实际声明，让内核在原代码读、写、调用时认出它；业务后果见[PERS 中的库存与创单](#PERS登场/完整例先写库存再发起调用)。</span>
-
-        **点击。** Vue 的按钮点击调用 `onReset`。规范源码导出处理器，并用 `/** @N entryState */` 标明计数是本次点击之前就存在的组件状态。处理器不读事件参数，入口就不需要参数。初始化写的 0 是创建组件时的值，不代表每次点击都从 0 开始；点击前是 8，也要由处理器真正写回 0。这个对象属于选中的组件实例，保留原来的 `count.value` 写入即可。
-
-        ```diff
-        diff --git a/src/Counter.js b/src/Counter.ts
-        rename from src/Counter.js
-        rename to src/Counter.ts
-        --- a/src/Counter.js
-        +++ b/src/Counter.ts
-        @@ -1,11 +1,8 @@
-        -import { defineComponent, h, ref } from "vue";
-        +import * as N from "@normalizer/stdlib";
-
-        -export default defineComponent({
-        -    setup() {
-        -        const count = ref(0);
-        -        async function onReset() {
-        -            count.value = 0;
-        -        }
-        -        return () => h("button", { onClick: onReset }, String(count.value));
-        -    }
-        -});
-        +/** @N entryState */
-        +const count = { value: 0 };
-        +
-        +export async function onReset(): Promise<void> {
-        +    count.value = 0;
-        +}
-        ```
-
-        Java 的状态和入参也按来源区分。下面用 `@N.EntryState` 标已有字段：`quota` 是这次传入的值，`this.quota` 才是对象原来的状态。同名不代表同一个值；若程序让两个引用真的指向同一对象，也不能把它们拆成两份。
-
-        ```diff
-        diff --git a/src/QuotaService.java b/src/QuotaService.java
-        --- a/src/QuotaService.java
-        +++ b/src/QuotaService.java
-        @@ -1,11 +1,14 @@
-        +import normalizer.intrinsics.N;
-        +
-         class Quota {
-             short units;
-         }
-
-         class QuotaService {
-        +    @N.EntryState
-             Quota quota;
-
-             int difference(Quota quota, short adjustment) {
-                 return quota.units - this.quota.units + adjustment;
-             }
-         }
-        ```
-
-        状态标记说明读写的是哪份已有状态，原来的读取和写入仍在各自的语句位置执行。Java 的 `@N.EntryState` 直接标注声明，无需给注解加参数。
-    - question: "杂质5：调用由外部系统处理"
-      intent: "外部系统处理请求时，交付工程需要提供哪些请求、回执和失败约定，才能在原调用处继续分析？"
-      body: |-
-        **RPC。** 接口、请求 DTO、回执 DTO 和异常是同一份合同。AI 把这些声明一起写进工程，给实际调用的接收者标 `@N.External`；TypeScript 对应写法是 `/** @N external */`。
-
-        远端调用的接口可见，不代表远端逻辑可见。如何区分可核实的数据对象与未知实现，见[外部端口要有真实合同](#AI救赎/外部端口要有真实合同)。
-
-        常识能帮 AI 读懂这份合同，不能替远端决定结果。下面恢复的是调用方能看到的接口和数据结构。远端怎样计算 `value`、这次会不会抛 `Unavailable`，都不由 AI 填答案。
-
-        ```diff
-        diff --git a/Entry.java b/Entry.java
-        --- a/Entry.java
-        +++ b/Entry.java
-        @@ -1,23 +1,21 @@
-        -import vendor.rpc.ValueService;
-        -import vendor.rpc.Request;
-        -import vendor.rpc.Reply;
-        -import vendor.rpc.Unavailable;
-        +import normalizer.intrinsics.N;
-
-         class Entry {
-        +    @N.External
-             private final ValueService service;
-
-             Entry(ValueService service) {
-                 this.service = service;
-             }
-
-             int read(int id) {
-                 Request req = new Request();
-                 req.setId(id);
-                 try {
-                     Reply reply = service.read(req);
-                     return reply.getValue();
-                 } catch (Unavailable ex) {
-                     return 0;
+                ```diff
+                diff --git a/Elapsed.java b/Elapsed.java
+                --- a/Elapsed.java
+                +++ b/Elapsed.java
+                @@ -1,5 +1,7 @@
+                +import normalizer.intrinsics.N;
+                +
+                 class Elapsed {
+                     static long elapsed(long start) {
+                -        return System.currentTimeMillis() - start;
+                +        return N.currentTimeMillis() - start;
+                     }
                  }
-             }
-         }
-        diff --git a/ValueContract.java b/ValueContract.java
-        new file mode 100644
-        --- /dev/null
-        +++ b/ValueContract.java
-        @@ -0,0 +1,16 @@
-        +interface ValueService {
-        +    Reply read(Request request) throws Unavailable;
-        +}
-        +
-        +class Request {
-        +    private int id;
-        +    void setId(int id) { this.id = id; }
-        +    int getId() { return this.id; }
-        +}
-        +
-        +class Reply {
-        +    private int value;
-        +    int getValue() { return this.value; }
-        +}
-        +
-        +class Unavailable extends RuntimeException {}
-        ```
+                ```
 
-        模拟器走到原调用处，记录这次请求，用**这一回**的符号回执继续读字段，或在合同允许的失败路径进入 `catch`。回执属于这次调用，不是固定值或新增入参。传输层的连接池和编码过程不必逐步模拟；实际重试、错误映射、签名或字节内容若会改变外部看到的行为，就要保留。
+                这次改写让「程序去问当前时间」留在原位置，取得的仍是环境信息。关系读取的时点见[同一个 SELECT，发生在 INSERT 前后](#design-ra-08)。
 
-        **读文件。** 已确认客户端读指定文件的标志，失败会抛 `ReadFailed`。读取虽不写文件，仍是有独立完成合同的外部调用。是否继续执行 `f(x)` 仍由原来的分支决定。
+                对照两次 `N.currentTimeMillis()`：到各自语句时分别取得两个以 Unix 纪元毫秒表示的符号值，记为两次 E，不补 S，也不能断言这两个值必然相等或不等。
 
-        ```diff
-        diff --git a/ReadFlag.java b/ReadFlag.java
-        --- a/ReadFlag.java
-        +++ b/ReadFlag.java
-        @@ -1,14 +1,20 @@
-        -import vendor.files.FileFlagClient;
-        -import vendor.files.ReadFailed;
-        +import normalizer.intrinsics.N;
+                **反例：替内核决定两次环境读取的结果。** 同一个时钟调用出现两次，不代表两次读到同一个值。AI 可以把两次 JDK 调用分别换成 `N.currentTimeMillis()`，但不能合并调用或直接交一个 0。
 
-         class ReadFlag {
-        +    @N.External
-             private final FileFlagClient files;
-             ReadFlag(FileFlagClient files) { this.files = files; }
+                ```diff
+                diff --git a/ReadTwice.java b/ReadTwice.java
+                --- a/ReadTwice.java
+                +++ b/ReadTwice.java
+                @@ -1,7 +1,5 @@
+                 class ReadTwice {
+                     static long run() {
+                -        long first = System.currentTimeMillis();
+                -        long second = System.currentTimeMillis();
+                -        return second - first;
+                +        return 0L;
+                     }
+                 }
+                ```
+            - question: "用关系指令交付物理表读取"
+              intent: "原程序通过持久化接口读表时，怎样找到真实表、筛选和顺序，并保留读取的时点和完成？"
+              body: |-
+                **读物理表。** ORM 查询把取数、筛选和排序交给了数据库。预处理从实际 SQL 找回表、列和条件，在查询发生的地方交付指令。例如原查询按账户读取备注，要求先按优先级、再按编号排序：
 
-             int run(int x) throws ReadFailed {
-                 if (!files.readFlag("/flags/enabled")) return 0;
-                 return f(x);
-             }
+                ```java
+                /* @normalizer-ir
+                   rows = from bill as b
+                       where b.account_id == accountId
+                       order by b.priority, b.id
+                       yield { id: b.id, priority: b.priority, memo: b.memo }
+                */
+                ```
 
-             static int f(int x) { return x + 1; }
-         }
-        +
-        +interface FileFlagClient {
-        +    boolean readFlag(String path) throws ReadFailed;
-        +}
-        +
-        +class ReadFailed extends RuntimeException {}
-        ```
+                预处理根据真实数据来源判断这里是否发生物理取数。对已有的行再求值时，沿用这批行。计数、投影、分组和连接的正式写法见[关系代数语法清单](#关系代数/关系代数语法)。
 
-        HTTP、Socket、消息、系统配置和外部熵源也这样处理。反过来，当种子、算法和状态都已知，随机数生成也可能是可还原的确定计算；不能只看到 `Random` 就认定与外部交互。
-      sections:
-        - question: "<span id=\"design-ai-08\">外部端口要有真实合同</span>"
-          intent: "交付外部端口时，什么证据能确定成功回执的类型，以及请求、回执对象可以按普通数据处理？对象里的校验、默认值和失败怎样保留？"
+                原调用每次真正查询都在原时点取得一份快照。继续使用已取得的行时沿用该快照。若查询可能失败，按[关系代数的异常完成](#关系代数/关系代数的异常完成)核对设计的完成合同。相同查询在写入前后的取数差别见[同一个 SELECT，发生在 INSERT 前后](#design-ra-08)。
+            - question: "用关系指令交付数据库写入"
+              intent: "源码只露出一次持久化调用时，怎样确认实际要写哪张表、哪些行？预处理怎样保留执行位置、影响行数、原子性和失败？"
+              body: |-
+                应用只看到一次 Mapper 或持久化接口调用时，先从实际执行的 SQL 和接口合同找到写入目标、列值及命中条件。与已声明的关系写入合同相符时，在原调用处交付同样的写入。写入的实际影响行数交给原来的后续处理。若入口原本直接返回该值，就照常返回。下面以更新为例，核对实际装配、单条写入的原子性和失败类型。
+
+                **更新。** 原接口只结清指定账户尚未结清的账单。已经从实际装配确认，这个入口接到的 Mapper 固定绑定到下图的 SQL 和数据源，装配发生在入口之前。预处理直接写出这个绑定，保留指定账户、尚未结清两项条件及数据库操作的失败合同。
+
+                ```diff
+                --- a/Settle.java
+                +++ b/Settle.java
+                @@ -1,13 +1,14 @@
+                -interface BillMapper {
+                -    @Update("""
+                -        UPDATE bill SET status = 'CLOSED'
+                -        WHERE account_id = #{accountId} AND status = 'OPEN'
+                -        """)
+                -    int closeOpenBills(int accountId) throws DatabaseWriteError;
+                -}
+                -
+                 class Settle {
+                -    static int close(BillMapper mapper, int accountId) throws DatabaseWriteError {
+                -        return mapper.closeOpenBills(accountId);
+                +    static int close(int accountId) throws DatabaseWriteError {
+                +        int affected;
+                +        /* @normalizer-ir
+                +           affected = update bill as b
+                +               set { status: "CLOSED" }
+                +               where b.account_id == accountId and b.status == "OPEN"
+                +               returning affected_rows
+                +               atomic
+                +               throws DatabaseWriteError
+                +        */
+                +        return affected;
+                     }
+                 }
+                ```
+
+                同样的取证过程也用于插入与删除。插入前的金额校验和删除时按归档状态筛选，都仍属各自原语句的条件。
+
+                插入、更新和删除的写法见[关系代数语法清单](#关系代数/关系代数语法)。拿不到能证明等价的 SQL 或约定时，要指出缺少的证据。若能核实的只有外部端口的请求、回执及失败约定，则按[外部端口的合同](#design-ai-08)交付调用。单凭接口名称无法证明会发生哪次数据库写入。
+            - question: "声明应用外部端口"
+              intent: "外部系统处理请求时，交付工程需要提供哪些请求、回执和失败约定，才能在原调用处继续分析？"
+              body: |-
+                **RPC。** 接口、请求 DTO、回执 DTO 和异常是同一份合同。AI 把这些声明一起写进工程，给实际调用的接收者标 `@N.External`；TypeScript 对应写法是 `/** @N external */`。
+
+                远端调用的接口可见，不代表远端逻辑可见。如何区分可核实的数据对象与未知实现，见[外部端口要有真实合同](#AI救赎/外部端口要有真实合同)。
+
+                常识能帮 AI 读懂这份合同，不能替远端决定结果。下面恢复的是调用方能看到的接口和数据结构。远端怎样计算 `value`、这次会不会抛 `Unavailable`，都不由 AI 填答案。
+
+                ```diff
+                diff --git a/Entry.java b/Entry.java
+                --- a/Entry.java
+                +++ b/Entry.java
+                @@ -1,23 +1,21 @@
+                -import vendor.rpc.ValueService;
+                -import vendor.rpc.Request;
+                -import vendor.rpc.Reply;
+                -import vendor.rpc.Unavailable;
+                +import normalizer.intrinsics.N;
+
+                 class Entry {
+                +    @N.External
+                     private final ValueService service;
+
+                     Entry(ValueService service) {
+                         this.service = service;
+                     }
+
+                     int read(int id) {
+                         Request req = new Request();
+                         req.setId(id);
+                         try {
+                             Reply reply = service.read(req);
+                             return reply.getValue();
+                         } catch (Unavailable ex) {
+                             return 0;
+                         }
+                     }
+                 }
+                diff --git a/ValueContract.java b/ValueContract.java
+                new file mode 100644
+                --- /dev/null
+                +++ b/ValueContract.java
+                @@ -0,0 +1,16 @@
+                +interface ValueService {
+                +    Reply read(Request request) throws Unavailable;
+                +}
+                +
+                +class Request {
+                +    private int id;
+                +    void setId(int id) { this.id = id; }
+                +    int getId() { return this.id; }
+                +}
+                +
+                +class Reply {
+                +    private int value;
+                +    int getValue() { return this.value; }
+                +}
+                +
+                +class Unavailable extends RuntimeException {}
+                ```
+
+                模拟器走到原调用处，记录这次请求，用**这一回**的符号回执继续读字段，或在合同允许的失败路径进入 `catch`。回执属于这次调用，不是固定值或新增入参。传输层的连接池和编码过程不必逐步模拟；实际重试、错误映射、签名或字节内容若会改变外部看到的行为，就要保留。
+
+                **读文件。** 已确认客户端读指定文件的标志，失败会抛 `ReadFailed`。读取虽不写文件，仍是有独立完成合同的外部调用。是否继续执行 `f(x)` 仍由原来的分支决定。
+
+                ```diff
+                diff --git a/ReadFlag.java b/ReadFlag.java
+                --- a/ReadFlag.java
+                +++ b/ReadFlag.java
+                @@ -1,14 +1,20 @@
+                -import vendor.files.FileFlagClient;
+                -import vendor.files.ReadFailed;
+                +import normalizer.intrinsics.N;
+
+                 class ReadFlag {
+                +    @N.External
+                     private final FileFlagClient files;
+                     ReadFlag(FileFlagClient files) { this.files = files; }
+
+                     int run(int x) throws ReadFailed {
+                         if (!files.readFlag("/flags/enabled")) return 0;
+                         return f(x);
+                     }
+
+                     static int f(int x) { return x + 1; }
+                 }
+                +
+                +interface FileFlagClient {
+                +    boolean readFlag(String path) throws ReadFailed;
+                +}
+                +
+                +class ReadFailed extends RuntimeException {}
+                ```
+
+                HTTP、Socket、消息、系统配置和外部熵源也这样处理。反过来，当种子、算法和状态都已知，随机数生成也可能是可还原的确定计算；不能只看到 `Random` 就认定与外部交互。
+              sections:
+                - question: "<span id=\"design-ai-08\">外部端口要有真实合同</span>"
+                  intent: "交付外部端口时，什么证据能确定成功回执的类型，以及请求、回执对象可以按普通数据处理？对象里的校验、默认值和失败怎样保留？"
+                  body: |-
+                    只有在可达输入范围内确认对象只是搬运数据，才可把 `setId(id)` 和 `getValue()` 还原成字段写入和读取。可以用接口签名、字段定义、序列化约定及原工程用法核对。原来会做的校验、默认值转换及由此发生的失败，都须保留。缺少影响结果的证据时，报告缺少的依据。
+
+                    外部端口的成功回执须有明确的类型。原接口只给宽类型时，按[消除弱类型](#AI救赎/把弱类型改成明确的业务类型)核实实际回执及字段约定。没有依据时，报告缺少的合同。失败路径见[外部异常须显式声明](#AI救赎/外部异常须显式声明)。
+
+                    例如，支付成功后取得的 `receiptId` 来自同一次 `charge`，通过这次调用的完成绑定读取。把成功和余额不足的对照放在[外部异常](#design-ai-09)一起看。
+                    Java 用不带参数的 `@N.External` 标记实际接收者，参数、返回值和异常取自方法签名。标记只交代接收者的角色，原调用及其位置由源码保留。
+                - question: "<span id=\"design-ai-09\">外部异常须显式声明</span>"
+                  intent: "什么时候要声明具体的外部异常，什么时候可以用通用失败？外部异常被捕获或传播时，入口的结果如何变化？"
+                  body: |-
+                    本地异常按源码和语言语义推导。AI 预处理优先根据可核实的合同标记外部异常。拿不到具体异常合同，可以根据已确认的操作和常见故障识别通用失败，同时检查失败是否会到达调用方，以及原程序是否区分类别或载荷。内核只为已声明的外部异常产生对应路径。
+
+                    **例如：**
+
+                    原程序用 HTTP 查询回执。已核实 HTTP 客户端把网络失败抛给调用方，处理器对这些失败不区分类别，也不读取异常内容，一律返回 `"unavailable"`。即使拿不到服务的异常合同，AI 也能根据 HTTP 调用可能遇到网络故障，用通用外部失败来建模。预处理后的代码如下（`ExternalFailure` 是 Normalizer 内置的失败类型，不是第三方异常类）：
+
+                    ```ts
+                    interface ReceiptPort {
+                      /** @N rejects ExternalFailure */
+                      fetchReceipt(id: string): Promise<{ receiptId: string }>;
+                    }
+
+                    /** @N external */
+                    declare const receipts: ReceiptPort;
+
+                    export async function readReceipt(id: string): Promise<string> {
+                      try {
+                        const receipt = await receipts.fetchReceipt(id);
+                        return receipt.receiptId;
+                      } catch {
+                        return "unavailable";
+                      }
+                    }
+                    ```
+
+                    **有标记时：** PERS 的 `S` 记录这次端口调用；`R` 在调用成功时返回回执编号，在调用失败时返回 `"unavailable"`。异常已被捕获，不向入口外传播。
+
+                    **只删掉 `@N rejects ExternalFailure` 时：** 内核按交付的声明生成 PERS。`S` 仍记录端口调用，`R` 只保留回执编号。本例的 `try` 没有其他异常来源，因此 `catch` 不可达。原程序遇到网络失败会返回 `"unavailable"`，这个返回结果在删去声明后丢失，分析副本须保留这项失败合同。
+
+                    支付端口提供另一种对照。该合同已核实：成功回执包含 `receiptId`；余额不足抛出 `InsufficientFunds`。分析副本在方法上声明 `@N rejects InsufficientFunds`。两条路都保留 `S` 中的支付调用。成功时返回同一次调用的回执编号；失败时源码没有捕获，`throws` 记录该异常。
+        - question: "省去业务观察不到的宿主机制"
+          intent: "哪些宿主机制经核实可以从分析副本省去？如果一个动作会改变业务结果、状态或失败，怎样留下原本会发生的行为？"
           body: |-
-            只有在可达输入范围内确认对象只是搬运数据，才可把 `setId(id)` 和 `getValue()` 还原成字段写入和读取。可以用接口签名、字段定义、序列化约定及原工程用法核对。原来会做的校验、默认值转换及由此发生的失败，都须保留。缺少影响结果的证据时，报告缺少的依据。
+            <span id="design-omit-host-mechanism">**省去宿主机制。** 这一机制确实让工程不符合纯净要求，且有证据表明拿掉它以后，业务值、可见状态、对外动作、失败和先后关系都不变，才可以省略。</span> [判断业务可观察性的几个信号](#design-bf-04)说明怎样取证。
 
-            外部端口的成功回执须有明确的类型。原接口只给宽类型时，按[消除弱类型](#AI救赎/杂质6消除弱类型)核实实际回执及字段约定。没有依据时，报告缺少的合同。失败路径见[外部异常须显式声明](#AI救赎/外部异常须显式声明)。
-
-            例如，支付成功后取得的 `receiptId` 来自同一次 `charge`，通过这次调用的完成绑定读取。把成功和余额不足的对照放在[外部异常](#design-ai-09)一起看。
-            Java 用不带参数的 `@N.External` 标记实际接收者，参数、返回值和异常取自方法签名。标记只交代接收者的角色，原调用及其位置由源码保留。
-        - question: "<span id=\"design-ai-09\">外部异常须显式声明</span>"
-          intent: "什么时候要声明具体的外部异常，什么时候可以用通用失败？外部异常被捕获或传播时，入口的结果如何变化？"
+            例如，若预留容量只影响内部空间，并且已经核实业务范围不观察分配失败，可以省去预留容量，同时保留程序原来拼接的每一段内容。若关闭资源会提交连接或释放租约，分析副本应按原时点执行该动作。
+        - question: "报告缺口与拒绝分析"
+          intent: "分析工程有缺口时，什么问题要在执行前拦下，什么问题要走到对应路径才会暴露？怎样区分交付缺口和分析器还没实现的能力？"
           body: |-
-            本地异常按源码和语言语义推导。AI 预处理优先根据可核实的合同标记外部异常。拿不到具体异常合同，可以根据已确认的操作和常见故障识别通用失败，同时检查失败是否会到达调用方，以及原程序是否区分类别或载荷。内核只为已声明的外部异常产生对应路径。
+            **报告缺口。** 证据不足时指出缺什么。缓存、重试或事务若会改变实际动作、完成或次序，也需要依据才能改写。比如原程序先扣减库存再调用订单服务创单。删掉创单，即便一次返回值恰好相同，也丢了调用动作和服务失败时的完成方式。这种副本无法描述原程序，须拒绝交付并指出端口合同的缺口。[库存与创单](#PERS登场/完整例先写库存再发起调用)
 
-            **例如：**
+            先检查交付的分析工程能否进入内核。通过检查后，内核按源码推进，直到完成分析或在实际走到的位置发现缺口。
 
-            原程序用 HTTP 查询回执。已核实 HTTP 客户端把网络失败抛给调用方，处理器对这些失败不区分类别，也不读取异常内容，一律返回 `"unavailable"`。即使拿不到服务的异常合同，AI 也能根据 HTTP 调用可能遇到网络故障，用通用外部失败来建模。预处理后的代码如下（`ExternalFailure` 是 Normalizer 内置的失败类型，不是第三方异常类）：
+            原码符合[纯净工程的定义](#AI救赎/纯净工程与杂质)，可达语义已由设计规定，当前分析器仍无法处理时，报告工程实现缺口。原码依[非杂质的处理原则](#design-ai-05)保留。
+          sections:
+            - question: "事前拒绝"
+              intent: "入口还没执行，怎样检查依赖、绑定和类型？分析副本里的声明标记、扩展指令和原生标准操作分别按哪份清单校验？"
+              body: |-
+                执行前先检查包清单和源码引用，再检查入口、类型、绑定和确定赋值。分析器先识别源码扩展，再按各自的合同校验。
 
-            ```ts
-            interface ReceiptPort {
-              /** @N rejects ExternalFailure */
-              fetchReceipt(id: string): Promise<{ receiptId: string }>;
-            }
+                | 交付时要说明什么 | 查哪份清单 |
+                | --- | --- |
+                | 某个声明有什么角色、是否可空，或外部端口怎样失败 | [声明标记](#design-source-markers) |
+                | 某条语句怎样按关系语义取数、计算或写入 | [关系代数语法](#关系代数/关系代数语法) |
+                | 某条语句怎样创建局部映射、写键或查值 | [局部映射扩展](#design-local-map) |
+                | 某处怎样调用已登记的原生标准操作 | [原生标准操作的合同](#design-ai-02) |
 
-            /** @N external */
-            declare const receipts: ReceiptPort;
+                关系代数和局部映射共用[扩展指令的放置与赋值规则](#design-ra-02)。需要调用原生标准操作时，在该语法允许的位置使用同一个调用合同。
+              sections:
+                - question: "<span id=\"design-zero-packages\">零包依赖</span>"
+                  intent: "怎样从包清单和父配置判断工程是否零包依赖？当前入口用不到的包声明是否也要检查？"
+                  body: |-
+                    先检查交付目录中的包清单，再检查源码。清单可以省略，已有清单可以保留工程名和版本。npm 的运行、开发、可选、同伴和打包依赖都须为空。Maven 的依赖声明（含 profile、依赖管理及插件内声明的依赖）也须为空；用到父 POM 时须能在交付目录内核实。机器已有缓存或入口没有用到所声明的包，都不改变这个要求。
 
-            export async function readReceipt(id: string): Promise<string> {
-              try {
-                const receipt = await receipts.fetchReceipt(id);
-                return receipt.receiptId;
-              } catch {
-                return "unavailable";
-              }
-            }
-            ```
+                    例如，同一份 TypeScript 源码，带下面的清单时拒收；经预处理消除框架依赖后可以这样交付：
 
-            **有标记时：** PERS 的 `S` 记录这次端口调用；`R` 在调用成功时返回回执编号，在调用失败时返回 `"unavailable"`。异常已被捕获，不向入口外传播。
+                    ```diff
+                    -{"name":"arrears-analysis","dependencies":{"@alipay/minifish-store":"^1.0.15"}}
+                    +{"name":"arrears-analysis"}
+                    ```
+                - question: "<span id=\"design-allowed-imports\">合法引用白名单</span>"
+                  intent: "一个名字最终绑定到哪份声明，怎样决定它能不能随工程交付？别名、全限定名和没有导入语句的宿主调用怎么判？"
+                  body: |-
+                    白名单检查的是**导入和类型实际绑定的声明**，不是一份包名表。除工程自己的声明、Normalizer 内置定义及明确登记的值载体外，JDK、JS 标准库、浏览器、Node 和第三方模块都不自动获准。别名、全限定名或默认导入不改变声明来源。形参、字段、泛型、类型注解和异常所用的类型也要满足闭合要求。不写 import 的宿主调用另按下文的执行规则处理。
 
-            **只删掉 `@N rejects ExternalFailure` 时：** 内核按交付的声明生成 PERS。`S` 仍记录端口调用，`R` 只保留回执编号。本例的 `try` 没有其他异常来源，因此 `catch` 不可达。原程序遇到网络失败会返回 `"unavailable"`，这个返回结果在删去声明后丢失，分析副本须保留这项失败合同。
+                    | 允许的导入 | Java | 严格 TypeScript |
+                    | --- | --- | --- |
+                    | 分析工程自己的声明 | 显式导入最终解析到交付源码内的类或接口，如 `import app.model.Bill;`。 | 只导入工程内可解析的项目相对源码，不能越出根目录。具名、显式默认导入和类型导入按真实导出解析。 |
+                    | Normalizer 内置入口 | `import normalizer.intrinsics.N;` | `import * as N from "@normalizer/stdlib";`，由 Normalizer 供给声明，不是 npm 包。 |
+                    | 明确登记的宿主值载体 | `import java.math.BigDecimal;`、`import java.time.LocalDate;`，分别承载精确小数和日历日。 | 没有额外的宿主模块可导入。内建的 `number`、`boolean`、`string` 等用语言自身的类型。 |
 
-            支付端口提供另一种对照。该合同已核实：成功回执包含 `receiptId`；余额不足抛出 `InsufficientFunds`。分析副本在方法上声明 `@N rejects InsufficientFunds`。两条路都保留 `S` 中的支付调用。成功时返回同一次调用的回执编号；失败时源码没有捕获，`throws` 记录该异常。
-    - question: "杂质6：消除弱类型"
-      intent: "哪些代码和合同能证明业务值的真实类型？把弱类型改成明确类型后，怎样判断原有的检查、缺省和失败仍然有效？"
-      body: |-
-        分析副本里的业务值必须有明确的类型。TypeScript 的 `any`、`unknown`，以及 Java 中拿 `Object` 承载未声明类型的业务值，都要在 AI 预处理时消除。类型由真实接口、声明和原程序的校验决定。若这些依据不足以说明允许的值及其后果，就指出缺的是哪项类型或行为合同。
+                    <span id="design-local-imports">闭合 TypeScript 工程中的项目相对导入，按目标模块实际导出的绑定解析。显式导出的 `default` 是可以静态定位的导出，`import { default as step } from "./helper.js"` 与 `import step from "./helper.js"` 都绑定到该默认导出，不按本地别名猜一个同名具名导出。目标源码、类型、依赖闭合及初始化证据要求不变；实际没有 `default` 时应拒绝，不能回退到同名函数。</span>
 
-        **用映射充当结构体，也按弱类型处理。** 例如，业务固定用 `"name"` 存文本、用 `"age"` 存整数。AI 从声明和所有相关读写核实字段及类型，再把它们写成结构体的 `String name` 和 `int age` 字段。若原程序区分字段缺失、字段值为 `null` 或取缺省值，改写须保留这些区别。只看见几个字面量键，还不足以证明它们组成固定字段。
+                    工程内代码不是豁免通道：沿导入继续解析引用，检查声明、类型和绑定。声明成类型也不能掩盖副作用导入。合法声明是否缺少实际会调用的方法体，见[事中拒绝](#design-se-02)。Java 不开放 `java.time.*`、`java.math.*`、`java.util.*` 等整包；TypeScript 不开放动态加载、宿主模块或靠副作用完成装配的导入。原始项目若确实依赖这些行为，取出可核实的语义再交付，不能删掉行为。
 
-        接口已声明 `id` 为文本，原 JS 函数只把它返回。把分析副本写成严格 TypeScript 时，只需补入参类型：
+                    语言原生运算和已定义的隐式类型不需要额外导入，例如 Java 的 `String`，不因此开放整个 `java.lang`。允许一个值载体也不等于批准其库方法，`N` 同样只承诺[已登记的操作](#design-ai-02)。[业务原生类型](#业务至上/统一原生类型与宿主适配)里尚无明确宿主载体或用法的类型，不能靠业务名字推定某个库已获准。
 
-        ```diff
-        -export function orderId(id) {
-        +export function orderId(id: string) {
-             return id;
-         }
-        ```
+                    例如，`LocalDate` 可承载已知日历日，`N.plusDays(date, 1)` 对它做已定义的运算；`LocalDate.now()` 即使用全限定名写，也不能借该类型的批准读取系统时钟和默认时区。TypeScript 的 `new Date()`、`Intl`、`fetch()` 不写 import 也不是纯净代码的原生操作。实际 HTTP 调用应交付成有[可核实合同的外部端口](#AI救赎/外部端口要有真实合同)，不能把本地库调用伪装成端口。
 
-        原程序有类型检查时，预处理要保留每类输入会进入的分支、正常结果及失败。几种输入各有明确的业务语义时，可以用类型明确的联合表示。仅改成 `as string` 之类的断言，既不能证明真实类型，也不能替代原检查。
+                    TypeScript 的准入编译只加载约定的 ECMAScript 语言声明、交付源码和 Normalizer 提供的定义，不载入浏览器等宿主类型库，也不接受通过项目配置或三斜线引用补进宿主声明。比如 `KeyboardEvent` 虽然不用 import，但它来自 DOM 类型库，不能用作入口参数。若回调只读键名、Shift 和组字状态，分析副本应交付这些字段的本地类型；若回调还取消默认动作，要另按已确认的宿主边界保留该动作，而不是只替换类型名。
+                - question: "<span id=\"design-source-markers\">声明标记</span>"
+                  intent: "声明需要补充已有状态、端口、空值、失败或属性入口的信息时，Java 和严格 TypeScript 各写在哪里、用什么名字？"
+                  body: |-
+                    声明标记为分析器补充声明的含义。原来的读写、调用及其执行条件继续由源码和扩展指令表达。
 
-        例如，原入口只在收到文本时返回原值，其他情况一律抛出同一个异常，且从未把其他值往下传。文本值对应 `{ kind: "text", value }`，其中 `value` 就是原入参。其他输入对应 `{ kind: "invalid" }`，分析入口仍抛出原来的 `TypeError("Expected text")`。如果原程序会读取或回传被拒绝的值，就要把这些行为也纳入合同。
+                    | 用途 | Java | 严格 TypeScript | 标记位置与合同 |
+                    | --- | --- | --- | --- |
+                    | 进场状态 | `@N.EntryState` | `/** @N entryState */` | 标实际持有已有状态的字段或状态绑定。初始化值和本次进场值各自保留。见[跨调用的状态](#design-state-declarations)。 |
+                    | 外部端口 | `@N.External` | `/** @N external */` | 标实际调用的外部接收者。用真实声明核对请求、回执及失败。见[端口的合同](#design-ai-08)。 |
+                    | 可空 | `@N.Nullable` | 原生类型写法 `T \| null` | Java 标明允许为空的参数、字段、局部变量或方法返回值，由相应类型合同决定可用位置。TypeScript 用明确的联合类型。见[可空文本示例](#design-bf-05)。 |
+                    | 外部失败 | 在端口方法签名使用原生 `throws ErrorType` | `/** @N rejects ErrorType */` | 写在外部方法的声明上，给出可解析的异常类型；TypeScript 有多种可能失败时逐项声明。见[外部异常须显式声明](#design-ai-09)。 |
+                    | 组件属性入口 | — | `/** @N componentProp Component#instance.prop */` | 标在同步、无参的属性取值函数上，给出组件、实例和属性。见[前端消费允许改什么](#design-frontend-consumption)。 |
 
-        ```diff
-        -export function read(value: unknown): string {
-        -    if (typeof value !== "string") throw new TypeError("Expected text");
-        -    return value;
-        +type TextInput = { kind: "text"; value: string } | { kind: "invalid" };
-        +
-        +export function read(input: TextInput): string {
-        +    if (input.kind === "invalid") throw new TypeError("Expected text");
-        +    return input.value;
-         }
-        ```
+                    Java 注解统一写作 `@N.UpperCamelCase`，常用导入是 `import normalizer.intrinsics.N;`。这些注解直接标注声明，无需注解参数。TypeScript 用 JSDoc 的 `@N lowerCamelCase`，`rejects` 和 `componentProp` 后各带一项已绑定或可定位的信息。名称按表中大小写解析。`@N.Nullable` 与 `T | null` 声明空值范围，缺省值仍按原代码处理。
+                - question: "<span id=\"design-ai-11\">分析副本先通过静态校验</span>"
+                  intent: "源码和扩展指令混写时，怎样一起检查入口、语法、绑定、类型和确定赋值？校验失败时怎样定位回源码？"
+                  body: |-
+                    分析器先识别扩展指令，再校验交付的入口、宿主语法、类型、绑定和确定赋值。原生语句和扩展赋值按同一份控制流检查。外部端口按[外部端口要有真实合同](#design-ai-08)交付。保留指令位置以便诊断，未知保留标记须报错。原模板和改写对照无需随副本参与分析。
 
-        如果原系统已有一个校验后的入口，只有观察范围本来就从校验完成后开始，才可以直接选那个入口。分析整个请求时，校验失败仍然属于原入口的结果。
-    - question: "杂质7：可统一表达的外部依赖"
-      intent: "哪些外部取值已有内置合同，怎样在原时点取得它们？和应用自己声明的外部端口相比，这些读取在结果里怎样记录？"
-      body: |-
-        程序问当前时间，或从物理表取一批行时，值来自程序之外。若已有与原行为相符的内置合同，AI 在原位置交付相应的取值指令。内核用该操作取得符号值并保留这次观察。在[外部系统调用](#AI救赎/杂质5调用由外部系统处理)里，请求由应用声明的外部端口处理，PERS 在 S 中记录调用并绑定回执。
+                    <span id="design-ra-02">扩展指令使用块注释 `/* @normalizer-ir target = operation */` 放在原语句位置，一块注释只写一条，并显式写出赋值方式。`target = operation` 给同一作用域内已声明的目标赋值，`target += operation` 则先读取已初始化的目标，再累加结果。它们沿原有的分支、绑定和求值时点执行。</span>
 
-        | 依赖 | 交付方式 | 内核怎样记录 |
-        | --- | --- | --- |
-        | 当前时间 | 标准库 `N.currentTimeMillis()`，Java 和 TypeScript 均提供这个入口。 | 取 Unix 纪元毫秒。每次取得都是独立的 E 观察，见[原生标准操作清单](#design-ai-02)。 |
-        | 物理表的数据 | 关系扩展中的 `from <已声明的物理表>`，交代原查询的来源和条件。 | 记录表来源及取得时点。再次实际读取使用新的快照。对已取得的行继续算值时，沿用原来源。 |
+                    [关系代数](#关系代数/关系代数语法)和[局部映射](#design-local-map)各自规定指令的合法写法。指令中的某个表达式位置允许调用原生标准操作时，沿用文件中已绑定的 `N.函数名(实参)`，并按[原生标准操作清单](#design-ai-02)校验。
 
-        两类观察的输出字段见[PERS 动态环境值](../implementation/contracts/business-pers.md#动态环境值的当前字段)。
+                    分析器必须识别这些指令并检查绑定、类型和各自的准入条件，例如关系的列与行别名、映射的键与绑定，或写入的完成合同。不符合条件时拒绝分析。移除被指令替代的原语句，避免执行两遍。宿主运行时不会执行扩展注释，分析副本无需作为生产代码部署。遇到[声明标记](#design-source-markers)时，同时检查它标注的对象及所声明的合同。
 
-        **读时钟。** 当前时间是常见的外部输入，Normalizer 为它提供公开的内置操作 `N.currentTimeMillis()`。AI 把原调用显式换成这个操作，不用写时钟接口、装配对象或修改入口签名。`start` 仍是原来的参数。
+                    **示例：** `Count.run` 先声明 `int rows;`，再以有效的 `@normalizer-ir rows = count from bill as b` 赋值，最后返回 rows，可在表合同完整时进入分析。若只在 true 臂赋值、false 臂仍返回 rows，则在执行前拒绝，不生成 PERS；不能补 `= 0` 改变该臂结果。这项校验识别扩展指令，并检查赋值是否覆盖这次读取能走到的路径。
 
-        ```diff
-        diff --git a/Elapsed.java b/Elapsed.java
-        --- a/Elapsed.java
-        +++ b/Elapsed.java
-        @@ -1,5 +1,7 @@
-        +import normalizer.intrinsics.N;
-        +
-         class Elapsed {
-             static long elapsed(long start) {
-        -        return System.currentTimeMillis() - start;
-        +        return N.currentTimeMillis() - start;
-             }
-         }
-        ```
+                    <span id="design-ai-04">交付的源码必须通过强类型准入。业务值仍依赖 TypeScript 的 `any`、`unknown` 或 Java 用来承载任意业务值的 `Object` 时，在执行入口前拒绝，不生成 PERS。直接写出、通过别名引用或经类型解析得到的弱类型，适用同一规则。</span>
+            - question: "<span id=\"design-se-02\">事中拒绝</span>"
+              intent: "通过静态校验后，执行到一处缺少依据的调用，怎样判断要拒绝分析还是报告实现缺口？之前已经发生的动作怎么理解？"
+              body: |-
+                在纯净、有界的输入范围内，设计目标覆盖所有合法 Java 写法；严格 TypeScript 的可分析源码也按相同原则执行。凡影响结果的步骤都要执行。已知不合规的输入在入口拒绝；执行中遇到无法分析的行为，报告缺口，不得跳过或猜测。
 
-        这次改写让「程序去问当前时间」留在原位置，取得的仍是环境信息。关系读取的时点见[同一个 SELECT，发生在 INSERT 前后](#design-ra-08)。
+                <span id="design-missing-body">准入发现名单外导入或不允许的类型绑定，拒绝执行并指出具体位置。**方法体不可得，与导入不合法不是同一件事。** 在能通过编译的程序中，调用是否会发生由符号执行按真实路径判断。一旦走到调用点，既无可执行源码或内置语义，又没有合法外部合同，立即 `Panic: not-support`，不交部分 PERS；不可达或未调用的方法不能单凭无源码而使这次执行失败。</span>
 
-        对照两次 `N.currentTimeMillis()`：到各自语句时分别取得两个以 Unix 纪元毫秒表示的符号值，记为两次 E，不补 S，也不能断言这两个值必然相等或不等。
+                例如，工程内一个 `native` 声明通过了静态校验。若当前入口实际调用它，又没有已定义的语义或外部合同，就在该调用处拒绝。若设计已经规定了该行为但分析器仍做不到，则报告工程实现缺口。
 
-        **反例：替内核决定两次环境读取的结果。** 同一个时钟调用出现两次，不代表两次读到同一个值。AI 可以把两次 JDK 调用分别换成 `N.currentTimeMillis()`，但不能合并调用或直接交一个 0。
-
-        ```diff
-        diff --git a/ReadTwice.java b/ReadTwice.java
-        --- a/ReadTwice.java
-        +++ b/ReadTwice.java
-        @@ -1,7 +1,5 @@
-         class ReadTwice {
-             static long run() {
-        -        long first = System.currentTimeMillis();
-        -        long second = System.currentTimeMillis();
-        -        return second - first;
-        +        return 0L;
-             }
-         }
-        ```
-
-        **读物理表。** ORM 查询把取数、筛选和排序交给了数据库。预处理从实际 SQL 找回表、列和条件，在查询发生的地方交付指令。例如原查询按账户读取备注，要求先按优先级、再按编号排序：
-
-        ```java
-        /* @normalizer-ir
-           rows = from bill as b
-               where b.account_id == accountId
-               order by b.priority, b.id
-               yield { id: b.id, priority: b.priority, memo: b.memo }
-        */
-        ```
-
-        预处理根据真实数据来源判断这里是否发生物理取数。对已有的行再求值时，沿用这批行。计数、投影、分组和连接的正式写法见[关系代数语法清单](#关系代数/关系代数语法)。
-    - question: "<span id=\"design-local-map\">杂质9：局部映射藏在集合库里</span>"
-      intent: "一次调用借集合库按键存取时，怎样判断它用的确实是局部映射？创建、写键和取值怎样交付，才能保留缺键、键存在且值为空的区别？"
-      body: |-
-        程序只在本次调用内维护一组键值，用键定位要读写的项。宿主集合库没有随源码交付时，预处理先核实这份映射的用途、键和值的类型，以及读取缺失键时的行为。若一组键其实代表预先规定的不同业务字段，按[消除弱类型](#AI救赎/杂质6消除弱类型)交付明确的结构。单凭使用字面量键，无法区分这两种用法。
-
-        局部映射和[关系代数](#关系代数/关系代数语法)是并列的扩展语义。局部映射在一个本地绑定上按键存取。关系代数按来源、筛选和投影描述对一批行或位置的运算。两者沿用[扩展指令的放置与赋值规则](#design-ra-02)。
-
-        | 指令主体 | 用法 |
-        | --- | --- |
-        | `m = value.map_empty(text, text?)` | 给已声明的局部绑定创建空映射。`text` 和 `text?` 按字面写，分别表示文本键和可空文本值。 |
-        | `m = value.map_put(m, "k", v)` | 在已有映射上写入或覆盖指定键。目标与首个实参是同一个局部绑定，键是文本字面量，值为可空文本。 |
-        | `out = value.map_get_or(m, "k", fallback)` | 从已初始化的映射按文本字面量查键。缺省值为已取得的非空文本，结果绑定须允许空值。 |
-
-        三条指令统一使用 `value.` 前缀和小写下划线分隔的操作名，采用 `=` 赋值。键为双引号文本字面量，写入值可用文本字面量、`null` 或已取得的可空文本绑定。缺省值可用文本字面量或已取得的非空文本绑定。`value.map_put` 只更新原来已初始化的绑定。<span id="design-map-get-default">查键在键缺失时返回缺省值。键存在时返回实际保存的值，包括 `null`。</span> 若缺省值在原调用前已经求出，仍在原位置求值，即使最后读到了键里已有的值。
-
-        下例用一个键检验两种情况。在按键维护的一组文本里，将这个键明确写为空值时，查键得到空值。从未写入这个键时，查同一个键得到缺省值。`CaptionMap` 是随分析源码声明的载体，`@N.Nullable` 说明读出的值和入口结果都可能为空。
-
-        ```diff
-        --- a/src/Caption.java
-        +++ b/src/Caption.java
-        @@ -1,8 +1,16 @@
-        -import java.util.HashMap;
-        +import normalizer.intrinsics.N;
-        +
-        +class CaptionMap {}
-         class Caption {
-        +    @N.Nullable
-             static String select(boolean cleared, String fallback) {
-        -        HashMap<String,String> captions = new HashMap<>();
-        -        if (cleared) captions.put("main", null);
-        -        return captions.getOrDefault("main", fallback);
-        +        CaptionMap captions;
-        +        /* @normalizer-ir captions = value.map_empty(text, text?) */
-        +        if (cleared) {
-        +            /* @normalizer-ir captions = value.map_put(captions, "main", null) */
-        +        }
-        +        @N.Nullable String selected;
-        +        /* @normalizer-ir selected = value.map_get_or(captions, "main", fallback) */
-        +        return selected;
-             }
-         }
-        ```
-
-        创建、写键和查键沿原位置执行。写键发生在分支内，只改变该路径的本地映射。结果可以从[主例的 PERS](../tests/e2e/seed_tree/kernel/collection-types/map-presence/original/case.yaml)核对，发生写键时返回 `null`，其余情况返回入参里的缺省值。
-    - question: "杂质12：数据库写入藏在持久化接口里"
-      intent: "源码只露出一次持久化调用时，怎样确认实际要写哪张表、哪些行？预处理怎样保留执行位置、影响行数、原子性和失败？"
-      body: |-
-        应用只看到一次 Mapper 或持久化接口调用时，先从实际执行的 SQL 和接口合同找到写入目标、列值及命中条件。与已声明的关系写入合同相符时，在原调用处交付同样的写入。写入的实际影响行数交给原来的后续处理。若入口原本直接返回该值，就照常返回。下面以更新为例，核对实际装配、单条写入的原子性和失败类型。
-
-        **更新。** 原接口只结清指定账户尚未结清的账单。已经从实际装配确认，这个入口接到的 Mapper 固定绑定到下图的 SQL 和数据源，装配发生在入口之前。预处理直接写出这个绑定，保留指定账户、尚未结清两项条件及数据库操作的失败合同。
-
-        ```diff
-        --- a/Settle.java
-        +++ b/Settle.java
-        @@ -1,13 +1,14 @@
-        -interface BillMapper {
-        -    @Update("""
-        -        UPDATE bill SET status = 'CLOSED'
-        -        WHERE account_id = #{accountId} AND status = 'OPEN'
-        -        """)
-        -    int closeOpenBills(int accountId) throws DatabaseWriteError;
-        -}
-        -
-         class Settle {
-        -    static int close(BillMapper mapper, int accountId) throws DatabaseWriteError {
-        -        return mapper.closeOpenBills(accountId);
-        +    static int close(int accountId) throws DatabaseWriteError {
-        +        int affected;
-        +        /* @normalizer-ir
-        +           affected = update bill as b
-        +               set { status: "CLOSED" }
-        +               where b.account_id == accountId and b.status == "OPEN"
-        +               returning affected_rows
-        +               atomic
-        +               throws DatabaseWriteError
-        +        */
-        +        return affected;
-             }
-         }
-        ```
-
-        同样的取证过程也用于插入与删除。插入前的金额校验和删除时按归档状态筛选，都仍属各自原语句的条件。
-
-        插入、更新和删除的写法见[关系代数语法清单](#关系代数/关系代数语法)。拿不到能证明等价的 SQL 或约定时，要指出缺少的证据。若能核实的只有外部端口的请求、回执及失败约定，则按[外部端口的合同](#design-ai-08)交付调用。单凭接口名称无法证明会发生哪次数据库写入。
+                若调用之前已发生可观察动作，拒绝分析不等于断言没有执行过这些动作；正常归约同样不消除已发生的观察。完成路径的区别见[多重宇宙](#design-mv-02)。
     - question: "<span id=\"design-ai-02\">原生标准操作的合同</span>"
       intent: "原生标准操作有哪些，签名、常量和使用条件分别是什么？普通源码与扩展指令怎样用同一个调用合同，PERS 怎样表达保留下来的运算？"
       body: |-
@@ -1332,96 +1469,6 @@ chapters:
         **示例：** Java 的 `new int[2]` 得 `[0, 0]`，不能定成 `[2]`；负长度与越界仍按源码失败。已取得的不可变 Vector 可用 `N.length(values) == 0` 表达空序列，但不能因此假定第零项存在。宿主稀疏数组的 length 不能证明实有等量元素，业务可观察的窄化亦不从一般基数推得。
 
         用 `N.vectorEvery(vector, predicate)` 验证纯谓词，逐段处理时下标仍对应整个向量。所有位置都违背谓词时，结果取决于向量是否为空。未知长度且证明不足时报告分析缺口。使用 `N.sameNumber(left, right)` 比较同一份已取得输入的同一位置时，两次读取可证明相同。比较可能为正零或负零的不同位置时，仍须有足够的符号证据。
-    - question: "杂质拒绝策略"
-      intent: "分析工程有缺口时，什么问题要在执行前拦下，什么问题要走到对应路径才会暴露？怎样区分交付缺口和分析器还没实现的能力？"
-      body: |-
-        先检查交付的分析工程能否进入内核。通过检查后，内核按源码推进，直到完成分析或在实际走到的位置发现缺口。
-
-        原码符合[纯净工程的定义](#AI救赎/纯净工程与杂质)，可达语义已由设计规定，当前分析器仍无法处理时，报告工程实现缺口。原码依[非杂质的处理原则](#design-ai-05)保留。
-      sections:
-        - question: "事前拒绝"
-          intent: "入口还没执行，怎样检查依赖、绑定和类型？分析副本里的声明标记、扩展指令和原生标准操作分别按哪份清单校验？"
-          body: |-
-            执行前先检查包清单和源码引用，再检查入口、类型、绑定和确定赋值。分析器先识别源码扩展，再按各自的合同校验。
-
-            | 交付时要说明什么 | 查哪份清单 |
-            | --- | --- |
-            | 某个声明有什么角色、是否可空，或外部端口怎样失败 | [声明标记](#design-source-markers) |
-            | 某条语句怎样按关系语义取数、计算或写入 | [关系代数语法](#关系代数/关系代数语法) |
-            | 某条语句怎样创建局部映射、写键或查值 | [局部映射扩展](#design-local-map) |
-            | 某处怎样调用已登记的原生标准操作 | [原生标准操作的合同](#design-ai-02) |
-
-            关系代数和局部映射共用[扩展指令的放置与赋值规则](#design-ra-02)。需要调用原生标准操作时，在该语法允许的位置使用同一个调用合同。
-          sections:
-            - question: "<span id=\"design-zero-packages\">零包依赖</span>"
-              intent: "怎样从包清单和父配置判断工程是否零包依赖？当前入口用不到的包声明是否也要检查？"
-              body: |-
-                先检查交付目录中的包清单，再检查源码。清单可以省略，已有清单可以保留工程名和版本。npm 的运行、开发、可选、同伴和打包依赖都须为空。Maven 的依赖声明（含 profile、依赖管理及插件内声明的依赖）也须为空；用到父 POM 时须能在交付目录内核实。机器已有缓存或入口没有用到所声明的包，都不改变这个要求。
-
-                例如，同一份 TypeScript 源码，带下面的清单时拒收；经预处理消除框架依赖后可以这样交付：
-
-                ```diff
-                -{"name":"arrears-analysis","dependencies":{"@alipay/minifish-store":"^1.0.15"}}
-                +{"name":"arrears-analysis"}
-                ```
-            - question: "<span id=\"design-allowed-imports\">合法引用白名单</span>"
-              intent: "一个名字最终绑定到哪份声明，怎样决定它能不能随工程交付？别名、全限定名和没有导入语句的宿主调用怎么判？"
-              body: |-
-                白名单检查的是**导入和类型实际绑定的声明**，不是一份包名表。除工程自己的声明、Normalizer 内置定义及明确登记的值载体外，JDK、JS 标准库、浏览器、Node 和第三方模块都不自动获准。别名、全限定名或默认导入不改变声明来源。形参、字段、泛型、类型注解和异常所用的类型也要满足闭合要求。不写 import 的宿主调用另按下文的执行规则处理。
-
-                | 允许的导入 | Java | 严格 TypeScript |
-                | --- | --- | --- |
-                | 分析工程自己的声明 | 显式导入最终解析到交付源码内的类或接口，如 `import app.model.Bill;`。 | 只导入工程内可解析的项目相对源码，不能越出根目录。具名、显式默认导入和类型导入按真实导出解析。 |
-                | Normalizer 内置入口 | `import normalizer.intrinsics.N;` | `import * as N from "@normalizer/stdlib";`，由 Normalizer 供给声明，不是 npm 包。 |
-                | 明确登记的宿主值载体 | `import java.math.BigDecimal;`、`import java.time.LocalDate;`，分别承载精确小数和日历日。 | 没有额外的宿主模块可导入。内建的 `number`、`boolean`、`string` 等用语言自身的类型。 |
-
-                <span id="design-local-imports">闭合 TypeScript 工程中的项目相对导入，按目标模块实际导出的绑定解析。显式导出的 `default` 是可以静态定位的导出，`import { default as step } from "./helper.js"` 与 `import step from "./helper.js"` 都绑定到该默认导出，不按本地别名猜一个同名具名导出。目标源码、类型、依赖闭合及初始化证据要求不变；实际没有 `default` 时应拒绝，不能回退到同名函数。</span>
-
-                工程内代码不是豁免通道：沿导入继续解析引用，检查声明、类型和绑定。声明成类型也不能掩盖副作用导入。合法声明是否缺少实际会调用的方法体，见[事中拒绝](#design-se-02)。Java 不开放 `java.time.*`、`java.math.*`、`java.util.*` 等整包；TypeScript 不开放动态加载、宿主模块或靠副作用完成装配的导入。原始项目若确实依赖这些行为，取出可核实的语义再交付，不能删掉行为。
-
-                语言原生运算和已定义的隐式类型不需要额外导入，例如 Java 的 `String`，不因此开放整个 `java.lang`。允许一个值载体也不等于批准其库方法，`N` 同样只承诺[已登记的操作](#design-ai-02)。[业务原生类型](#业务至上/统一原生类型与宿主适配)里尚无明确宿主载体或用法的类型，不能靠业务名字推定某个库已获准。
-
-                例如，`LocalDate` 可承载已知日历日，`N.plusDays(date, 1)` 对它做已定义的运算；`LocalDate.now()` 即使用全限定名写，也不能借该类型的批准读取系统时钟和默认时区。TypeScript 的 `new Date()`、`Intl`、`fetch()` 不写 import 也不是纯净代码的原生操作。实际 HTTP 调用应交付成有[可核实合同的外部端口](#AI救赎/外部端口要有真实合同)，不能把本地库调用伪装成端口。
-
-                TypeScript 的准入编译只加载约定的 ECMAScript 语言声明、交付源码和 Normalizer 提供的定义，不载入浏览器等宿主类型库，也不接受通过项目配置或三斜线引用补进宿主声明。比如 `KeyboardEvent` 虽然不用 import，但它来自 DOM 类型库，不能用作入口参数。若回调只读键名、Shift 和组字状态，分析副本应交付这些字段的本地类型；若回调还取消默认动作，要另按已确认的宿主边界保留该动作，而不是只替换类型名。
-            - question: "<span id=\"design-source-markers\">声明标记</span>"
-              intent: "声明需要补充已有状态、端口、空值、失败或属性入口的信息时，Java 和严格 TypeScript 各写在哪里、用什么名字？"
-              body: |-
-                声明标记为分析器补充声明的含义。原来的读写、调用及其执行条件继续由源码和扩展指令表达。
-
-                | 用途 | Java | 严格 TypeScript | 标记位置与合同 |
-                | --- | --- | --- | --- |
-                | 进场状态 | `@N.EntryState` | `/** @N entryState */` | 标实际持有已有状态的字段或状态绑定。初始化值和本次进场值各自保留。见[跨调用的状态](#design-state-declarations)。 |
-                | 外部端口 | `@N.External` | `/** @N external */` | 标实际调用的外部接收者。用真实声明核对请求、回执及失败。见[端口的合同](#design-ai-08)。 |
-                | 可空 | `@N.Nullable` | 原生类型写法 `T \| null` | Java 标明允许为空的参数、字段、局部变量或方法返回值，由相应类型合同决定可用位置。TypeScript 用明确的联合类型。见[可空文本示例](#design-bf-05)。 |
-                | 外部失败 | 在端口方法签名使用原生 `throws ErrorType` | `/** @N rejects ErrorType */` | 写在外部方法的声明上，给出可解析的异常类型；TypeScript 有多种可能失败时逐项声明。见[外部异常须显式声明](#design-ai-09)。 |
-                | 组件属性入口 | — | `/** @N componentProp Component#instance.prop */` | 标在同步、无参的属性取值函数上，给出组件、实例和属性。见[前端消费允许改什么](#design-frontend-consumption)。 |
-
-                Java 注解统一写作 `@N.UpperCamelCase`，常用导入是 `import normalizer.intrinsics.N;`。这些注解直接标注声明，无需注解参数。TypeScript 用 JSDoc 的 `@N lowerCamelCase`，`rejects` 和 `componentProp` 后各带一项已绑定或可定位的信息。名称按表中大小写解析。`@N.Nullable` 与 `T | null` 声明空值范围，缺省值仍按原代码处理。
-            - question: "<span id=\"design-ai-11\">分析副本先通过静态校验</span>"
-              intent: "源码和扩展指令混写时，怎样一起检查入口、语法、绑定、类型和确定赋值？校验失败时怎样定位回源码？"
-              body: |-
-                分析器先识别扩展指令，再校验交付的入口、宿主语法、类型、绑定和确定赋值。原生语句和扩展赋值按同一份控制流检查。外部端口按[外部端口要有真实合同](#design-ai-08)交付。保留指令位置以便诊断，未知保留标记须报错。原模板和改写对照无需随副本参与分析。
-
-                <span id="design-ra-02">扩展指令使用块注释 `/* @normalizer-ir target = operation */` 放在原语句位置，一块注释只写一条，并显式写出赋值方式。`target = operation` 给同一作用域内已声明的目标赋值，`target += operation` 则先读取已初始化的目标，再累加结果。它们沿原有的分支、绑定和求值时点执行。</span>
-
-                [关系代数](#关系代数/关系代数语法)和[局部映射](#design-local-map)各自规定指令的合法写法。指令中的某个表达式位置允许调用原生标准操作时，沿用文件中已绑定的 `N.函数名(实参)`，并按[原生标准操作清单](#design-ai-02)校验。
-
-                分析器必须识别这些指令并检查绑定、类型和各自的准入条件，例如关系的列与行别名、映射的键与绑定，或写入的完成合同。不符合条件时拒绝分析。移除被指令替代的原语句，避免执行两遍。宿主运行时不会执行扩展注释，分析副本无需作为生产代码部署。遇到[声明标记](#design-source-markers)时，同时检查它标注的对象及所声明的合同。
-
-                **示例：** `Count.run` 先声明 `int rows;`，再以有效的 `@normalizer-ir rows = count from bill as b` 赋值，最后返回 rows，可在表合同完整时进入分析。若只在 true 臂赋值、false 臂仍返回 rows，则在执行前拒绝，不生成 PERS；不能补 `= 0` 改变该臂结果。这项校验识别扩展指令，并检查赋值是否覆盖这次读取能走到的路径。
-
-                <span id="design-ai-04">交付的源码必须通过强类型准入。业务值仍依赖 TypeScript 的 `any`、`unknown` 或 Java 用来承载任意业务值的 `Object` 时，在执行入口前拒绝，不生成 PERS。直接写出、通过别名引用或经类型解析得到的弱类型，适用同一规则。</span>
-        - question: "<span id=\"design-se-02\">事中拒绝</span>"
-          intent: "通过静态校验后，执行到一处缺少依据的调用，怎样判断要拒绝分析还是报告实现缺口？之前已经发生的动作怎么理解？"
-          body: |-
-            在纯净、有界的输入范围内，设计目标覆盖所有合法 Java 写法；严格 TypeScript 的可分析源码也按相同原则执行。凡影响结果的步骤都要执行。已知不合规的输入在入口拒绝；执行中遇到无法分析的行为，报告缺口，不得跳过或猜测。
-
-            <span id="design-missing-body">准入发现名单外导入或不允许的类型绑定，拒绝执行并指出具体位置。**方法体不可得，与导入不合法不是同一件事。** 在能通过编译的程序中，调用是否会发生由符号执行按真实路径判断。一旦走到调用点，既无可执行源码或内置语义，又没有合法外部合同，立即 `Panic: not-support`，不交部分 PERS；不可达或未调用的方法不能单凭无源码而使这次执行失败。</span>
-
-            例如，工程内一个 `native` 声明通过了静态校验。若当前入口实际调用它，又没有已定义的语义或外部合同，就在该调用处拒绝。若设计已经规定了该行为但分析器仍做不到，则报告工程实现缺口。
-
-            若调用之前已发生可观察动作，拒绝分析不等于断言没有执行过这些动作；正常归约同样不消除已发生的观察。完成路径的区别见[多重宇宙](#design-mv-02)。
   关系代数:
     intent: "集合处理和 SQL 怎样交成同一种关系表达？哪些计算可以合写，哪些实际读写及其完成必须保留？"
     sections:
@@ -3016,7 +3063,7 @@ chapters:
             - **显式写出容器如何装配实例。** 可以用原生 Java 表达配置实际选择的接收对象、依赖及其生存期，让原方法静态可达。接收对象可静态定位，方法仍沿原实例及其依赖执行。
             - **标记跨请求的业务状态。** 若下一次请求的行为取决于上一次留在内存里的值，允许在原状态上标记 `@N.EntryState`，例如库存字段 `remaining`。
 
-            怎样还原 Spring 的实际装配、标记库存或订单服务端口，分别见[入口和接收者](#AI救赎/入口和接收者可定位)、[内存状态重组](#AI救赎/杂质4一次调用留下的状态影响后续调用)和[外部端口合同](#AI救赎/外部端口要有真实合同)。
+            怎样还原 Spring 的实际装配、标记库存或订单服务端口，分别见[入口和接收者](#AI救赎/入口和接收者可定位)、[内存状态重组](#AI救赎/声明跨调用的进场状态)和[外部端口合同](#AI救赎/外部端口要有真实合同)。
 
             这些是显式建立 Java 服务入口所允许的改动。其他预处理要逐处按[纯净工程的判据](#AI救赎/纯净工程与杂质)提供依据。
 
@@ -3124,7 +3171,7 @@ chapters:
             - **把事件绑定还原为可直接调用的 handler。** 保留真实接收实例和事件实参。上文的按钮绑定 `@click="addOne"`，因此可以导出 `addOne()`；函数体里的加一和置为就绪照原样执行。
             - **显式给出 handler 使用的 VO。** 可以标记原页面已有的业务状态。若 VO 藏在框架容器里，可以把容器还原为原持有者上的原生状态，保留实际的共享关系和读写时点。
 
-            处理框架转交的事件实参，见[入口函数重组](#AI救赎/入口函数重组)；还原 VO 和后端、宿主调用，见[内存状态重组](#AI救赎/杂质4一次调用留下的状态影响后续调用)、[外部端口合同](#AI救赎/外部端口要有真实合同)及[外部调用的失败声明](#AI救赎/外部异常须显式声明)。
+            处理框架转交的事件实参，见[入口函数重组](#AI救赎/入口函数重组)；还原 VO 和后端、宿主调用，见[内存状态重组](#AI救赎/声明跨调用的进场状态)、[外部端口合同](#AI救赎/外部端口要有真实合同)及[外部调用的失败声明](#AI救赎/外部异常须显式声明)。
 
             其他预处理仍按[纯净工程的判据](#AI救赎/纯净工程与杂质)逐处核实。显式化回调时还要保留调用方实际观察到的完成时点。例如，下面的改写应拒绝：
 
