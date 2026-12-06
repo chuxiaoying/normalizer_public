@@ -213,44 +213,14 @@ chapters:
       body: |-
         符号执行遇到一个真假都可达的判断，就从当前状态分出两份模拟 JVM。每一份沿自己的路径走，只改自己的栈和堆。这样能算对每条路，但如果分出去的 JVM 一直各自运行，遇到下一个未知判断时，每一份又可能再分成两份。十个彼此独立的二分判断，在所有组合都可达、且一路不合并时，最多会留下 1024 份状态。这就是分支爆炸。只把分叉时的内存复制做快，并不能减少这些状态各自要做的工作。
 
-        沿用上一章的例子，把局部变量赋值和字段写入合写到一行：
+        沿用[上一章逐行执行的例子](#符号执行/符号执行案例)，从第 ⑤ 步之后接着看。两条路径都到了下一条 `return box.value`，仍各自持有对象 `B1` 的状态。
 
-        ```java
-        class Box { int value; }
+        | 路径条件 | 合并之前的 `B1.value` |
+        | --- | --- |
+        | `X > 0` | `(X + 1) + 10` |
+        | `X <= 0` | `X + 1` |
 
-        class Demo {
-            static int run(int x) {
-                Box box = new Box();
-                box.value = x + 1;
-                if (x > 0) {
-                    box.value += 10;
-                }
-                return box.value;         // 两条路径的共同后续
-            }
-        }
-        ```
-
-        用 `X` 代表还未知的入口参数。判断之前，`box` 指向已创建的对象 `B1`，它的字段值是 `X + 1`。执行 `if` 时，真分支在自己的堆上加十，假分支跳过这一行。现在两条路都来到了同一条 `return`，但还没执行它：
-
-        ```text
-        A  X > 0    next: return box.value
-        STACK                        HEAP
-        ┌────────────────────┐       ┌────────────────────────┐
-        │ run() frame        │       │ B1 : Box               │
-        │ x   = X            │       ├────────────────────────┤
-        │ box = B1           │──────▶│ value = (X + 1) + 10   │
-        └────────────────────┘       └────────────────────────┘
-
-        B  X <= 0   next: return box.value
-        STACK                        HEAP
-        ┌────────────────────┐       ┌────────────────────────┐
-        │ run() frame        │       │ B1 : Box               │
-        │ x   = X            │       ├────────────────────────┤
-        │ box = B1           │──────▶│ value = X + 1          │
-        └────────────────────┘       └────────────────────────┘
-        ```
-
-        两边的栈帧一样，`box` 指向的也是分叉前就存在的同一个对象。不同的只有 `B1.value`。于是把两份 JVM 合成一份：相同的内容只留一份，不同的字段值用 `CASE WHEN` 连同成立的条件一起存下。
+        两边的栈帧和局部变量一样，`box` 指向的也是分叉前就存在的同一个对象。不同的只有 `B1.value`。于是把两份 JVM 合成一份：相同的内容只留一份，不同的字段值用 `CASE WHEN` 连同成立的条件一起存下。
 
         ```text
         next: return box.value
@@ -259,13 +229,13 @@ chapters:
         │ run() frame        │       │ B1 : Box                           │
         │ x   = X            │       ├────────────────────────────────────┤
         │ box = B1           │──────▶│ value = CASE                       │
-        │                    │       │   WHEN X > 0 THEN (X + 1) + 10     │
+        │ y   = X + 1        │       │   WHEN X > 0 THEN (X + 1) + 10     │
         │                    │       │   ELSE X + 1                       │
         │                    │       │ END                                │
         └────────────────────┘       └────────────────────────────────────┘
         ```
 
-        这就是**坍缩**。两份状态不再分别往下走，模拟器只执行一次 `return box.value`，从堆里读出刚存进去的条件表达式。带入 `X = 2`，得到 13；带入 `X = -2`，得到 -1。两种结果都还在，只是不再需要两份 JVM 来装它们。
+        这就是**坍缩**。两份状态不再分别往下走，模拟器只执行一次 `return box.value`，从堆里读出刚存进去的条件表达式。两种结果都还在，只是不再需要两份 JVM 来装它们。
 
         两条路恰好覆盖进入这个 `if` 的所有可能，所以这个例子里能写 `ELSE`。一般情况见[分裂与覆盖](#多重宇宙/分裂与覆盖)。
     - question: "分裂和坍缩的条件"
@@ -348,7 +318,7 @@ chapters:
 
         可按当前表达式查找[普通代数](#数学化简/普通代数)、[等式与边界](#数学化简/等式与边界)、[布尔条件](#数学化简/布尔条件)或[CASE 化简](#数学化简/case-化简)。
 
-        子式变小就重访父节点；新得的事实只用在它成立的路径上。化简怎样推进，见[极致化简算法](#数学化简/极致化简算法)。
+        子式变小就重访父节点；新得的事实只用在它成立的路径上。化简怎样推进，见[一次完整演算](#数学化简/一次完整演算)。
       sections:
         - question: "<span id=\"design-ma-01\">普通代数</span>"
           intent: "用常量折叠、抵消和提取公因子说明，同一个数值合同内哪些计算可以直接消掉，以及何时必须保留失败。"
@@ -458,73 +428,64 @@ chapters:
             **规则：** 只用已取得引用的身份化简等值或不等值。条件引用可沿原守卫逐臂比较，不能靠字段值、私有堆编号或显示名证明同一对象。
 
             **示例：** `x` 是调用开始时取得的入口引用，`fresh` 是这次调用里随后新分配的对象。两者即使字段相同，`x == fresh` 也归约为 false。若条件引用的一臂换成另一个入口引用 `y`，那一臂保留 `x == y`；若换成 null，只有已知 x 非空才可直接归约为 false。
-    - question: "极致化简算法"
-      intent: "说明怎样用已知事实决定先试哪条定律、何时回头检查父式、何时停止。用一次完整演算展示这个过程。"
+    - question: "一次完整演算"
+      intent: "用同一条含条件的算式演示常量折叠、消元和局部事实怎样接力，核对父式、各臂和回代结果。"
       body: |-
-        先检查哪些改写已经有依据。比如要把一个数除以自身化成 1，就先确定它不为零。
+        沿着下面的演算看每一步凭什么成立。先找能直接处理的子式；缩小子式或解出新的约束后，再看它影响的父式和当前路径。消元只在当前约束组内推进，减少未解变量。完整的候选次序、重访和停止条件见[化简与候选优先级](#design-cf-03)。
 
-        先处理子式。一般先折叠常量、去掉单位元、删去已知不可达的分支，再试抵消或移项。需要多个条件才能继续时，才做区间交集或方程消元。如果消元立刻证明一个守卫为假，就先去掉那条分支，再继续处理别处。消元限定在当前约束组内，按更少的未解变量推进。
+        下面用一条含条件和算术的表达式，展示方程消元如何产生新事实，以及这些事实怎样沿着各自的路径一步步简化结果。
 
-        子式变了，就回头检查用到它的上一层。新得到的事实只用在它成立的路径。例如在已经知道 y 等于 4 的分支里，y 大于 4 就能化成假；在外层不能沿用这个判断。按首命中处理各条 `CASE` 分支，算完后再检查整个选择是否还能化简。
+        假设一次符号执行后，要计算下面这条规则。为便于逐步看清变化，用 `G`、`H` 等名字给子式做记号；它们只用于演算，最后的结果不会依赖这些名字。`x`、`y`、`z` 和 `base` 都是已取得的精确整数，`p`、`q` 是已取得的二值布尔值。下面只计算这些值，不会发生额外动作。
 
-        当前事实和规则都不能继续推动时，这一步化简就结束。多个合格候选怎样比较、不同起点怎样得到同一结果、预算用尽怎样报告，见《统一定形》的[化简与候选优先级](#design-cf-03)。
-      sections:
-        - question: "一次完整演算"
-          intent: "沿同一个表达式检验局部改写、方程消元、路径事实和最后的回代。"
-          body: |-
-            下面用一条含条件和算术的表达式，展示方程消元如何产生新事实，以及这些事实怎样沿着各自的路径一步步简化结果。
+        ```text
+        G = (x + y <= 10 AND x + y >= 10) AND x - y == 2
+        H = (x >= 6 AND p) OR (x >= 6 AND NOT p)
+        J = z + 2 < 5 AND z >= 3
 
-            假设一次符号执行后，要计算下面这条规则。为便于逐步看清变化，用 `G`、`H` 等名字给子式做记号；它们只用于演算，最后的结果不会依赖这些名字。`x`、`y`、`z` 和 `base` 都是已取得的精确整数，`p`、`q` 是已取得的二值布尔值。下面只计算这些值，不会发生额外动作。
-
-            ```text
-            G = (x + y <= 10 AND x + y >= 10) AND x - y == 2
-            H = (x >= 6 AND p) OR (x >= 6 AND NOT p)
-            J = z + 2 < 5 AND z >= 3
-
+        CASE
+          WHEN G AND H THEN
             CASE
-              WHEN G AND H THEN
-                CASE
-                  WHEN y > 4 THEN base + 100
-                  ELSE ((base + (x + 0)) - x) + 0
-                END
-              WHEN J THEN base + 200
-              ELSE
-                CASE WHEN q THEN 0 + (base - base) ELSE 0 END
+              WHEN y > 4 THEN base + 100
+              ELSE ((base + (x + 0)) - x) + 0
             END
-            ```
+          WHEN J THEN base + 200
+          ELSE
+            CASE WHEN q THEN 0 + (base - base) ELSE 0 END
+        END
+        ```
 
-            下表每次只动一个位置。没写到的部分保持上一行的状态。注意一条定律算完之后，表格下一步为什么有了原先没有的条件。
+        下表每次只动一个位置。没写到的部分保持上一行的状态。注意一条定律算完之后，表格下一步为什么有了原先没有的条件。
 
-            | 步 | 用在哪、哪条定律 | 🟠 原式 | 🟢 改写后 |
-            | --- | --- | --- | --- |
-            | 1 | 进入 `G`，先收紧和的上下界 | `(x + y <= 10 AND x + y >= 10) AND x - y == 2` | `G = (x+y == 10) AND (x-y == 2)` |
-            | 2 | 联立上一行的两个等式。相加得 `2x=12`；解出 `x=6` 后回代得 `y=4`，反向代入也成立 | `(x+y == 10) AND (x-y == 2)` | `G = (x == 6) AND (y == 4)` |
-            | 3 | 进入 `H`，用布尔分配律提出公共条件 | `(x >= 6 AND p) OR (x >= 6 AND NOT p)` | `H = (x >= 6) AND (p OR NOT p)` |
-            | 4 | 子式里的 `p` 和 `NOT p` 互补 | `(x >= 6) AND (p OR NOT p)` | `H = (x >= 6) AND true` |
-            | 5 | 返回 `H` 的外层，去掉 `AND true` | `(x >= 6) AND true` | `H = x >= 6` |
-            | 6 | 回到第一条 `WHEN`，`x == 6` 已经蕴含 `x >= 6` | `(x == 6 AND y == 4) AND x >= 6` | 第一条守卫是 `x == 6 AND y == 4` |
-            | 7 | 进入第一臂时已知 `y == 4`；用它判断内层比较 | `CASE WHEN y > 4 THEN base+100 ELSE ((base+(x+0))-x)+0 END` | 内层变成 `CASE WHEN false THEN base+100 ELSE ((base+(x+0))-x)+0 END` |
-            | 8 | 用 CASE 的不可达臂规则 | `CASE WHEN false THEN base+100 ELSE ((base+(x+0))-x)+0 END` | 第一臂只剩 `((base + (x + 0)) - x) + 0`，不用算 `base+100` |
-            | 9 | 进入最里面，用加零定律 | `((base + (x + 0)) - x) + 0` | `((base + x) - x) + 0` |
-            | 10 | 回到减法，用加减抵消 | `((base + x) - x) + 0` | `base + 0` |
-            | 11 | 回到最外层加法，再用加零定律 | `base + 0` | 第一臂的结果变成 `base` |
-            | 12 | 进入第二个守卫 `J`，匹配「值 + 常量 < 常量」，把偏移 2 折进边界 5，直接算出 3 | `z + 2 < 5 AND z >= 3` | `J = (z < 3) AND (z >= 3)` |
-            | 13 | 两个区间没有交集 | `(z < 3) AND (z >= 3)` | `J = false` |
-            | 14 | 回到外层 CASE，删不可达臂 | `WHEN false THEN base+200` | 整条 `WHEN J THEN base+200` 消失 |
-            | 15 | 进入默认臂里最深的减法，同一个值减自己 | `CASE WHEN q THEN 0 + (base - base) ELSE 0 END` | `CASE WHEN q THEN 0 + 0 ELSE 0 END` |
-            | 16 | 回到加法，折叠两个常量 | `CASE WHEN q THEN 0 + 0 ELSE 0 END` | `CASE WHEN q THEN 0 ELSE 0 END` |
-            | 17 | 回到默认臂的 CASE，两臂相同且 `q` 已取得 | `CASE WHEN q THEN 0 ELSE 0 END` | 外层的 `ELSE` 只剩 `0` |
+        | 步 | 用在哪、哪条定律 | 🟠 原式 | 🟢 改写后 |
+        | --- | --- | --- | --- |
+        | 1 | 进入 `G`，先收紧和的上下界 | `(x + y <= 10 AND x + y >= 10) AND x - y == 2` | `G = (x+y == 10) AND (x-y == 2)` |
+        | 2 | 联立上一行的两个等式。相加得 `2x=12`；解出 `x=6` 后回代得 `y=4`，反向代入也成立 | `(x+y == 10) AND (x-y == 2)` | `G = (x == 6) AND (y == 4)` |
+        | 3 | 进入 `H`，用布尔分配律提出公共条件 | `(x >= 6 AND p) OR (x >= 6 AND NOT p)` | `H = (x >= 6) AND (p OR NOT p)` |
+        | 4 | 子式里的 `p` 和 `NOT p` 互补 | `(x >= 6) AND (p OR NOT p)` | `H = (x >= 6) AND true` |
+        | 5 | 返回 `H` 的外层，去掉 `AND true` | `(x >= 6) AND true` | `H = x >= 6` |
+        | 6 | 回到第一条 `WHEN`，`x == 6` 已经蕴含 `x >= 6` | `(x == 6 AND y == 4) AND x >= 6` | 第一条守卫是 `x == 6 AND y == 4` |
+        | 7 | 进入第一臂时已知 `y == 4`；用它判断内层比较 | `CASE WHEN y > 4 THEN base+100 ELSE ((base+(x+0))-x)+0 END` | 内层变成 `CASE WHEN false THEN base+100 ELSE ((base+(x+0))-x)+0 END` |
+        | 8 | 用 CASE 的不可达臂规则 | `CASE WHEN false THEN base+100 ELSE ((base+(x+0))-x)+0 END` | 第一臂只剩 `((base + (x + 0)) - x) + 0`，不用算 `base+100` |
+        | 9 | 进入最里面，用加零定律 | `((base + (x + 0)) - x) + 0` | `((base + x) - x) + 0` |
+        | 10 | 回到减法，用加减抵消 | `((base + x) - x) + 0` | `base + 0` |
+        | 11 | 回到最外层加法，再用加零定律 | `base + 0` | 第一臂的结果变成 `base` |
+        | 12 | 进入第二个守卫 `J`，匹配「值 + 常量 < 常量」，把偏移 2 折进边界 5，直接算出 3 | `z + 2 < 5 AND z >= 3` | `J = (z < 3) AND (z >= 3)` |
+        | 13 | 两个区间没有交集 | `(z < 3) AND (z >= 3)` | `J = false` |
+        | 14 | 回到外层 CASE，删不可达臂 | `WHEN false THEN base+200` | 整条 `WHEN J THEN base+200` 消失 |
+        | 15 | 进入默认臂里最深的减法，同一个值减自己 | `CASE WHEN q THEN 0 + (base - base) ELSE 0 END` | `CASE WHEN q THEN 0 + 0 ELSE 0 END` |
+        | 16 | 回到加法，折叠两个常量 | `CASE WHEN q THEN 0 + 0 ELSE 0 END` | `CASE WHEN q THEN 0 ELSE 0 END` |
+        | 17 | 回到默认臂的 CASE，两臂相同且 `q` 已取得 | `CASE WHEN q THEN 0 ELSE 0 END` | 外层的 `ELSE` 只剩 `0` |
 
-            最后再看外层，两个结果并不总一样，第一条守卫也不是恒真或恒假。这个判断是真正留下来的业务区别：
+        最后再看外层，两个结果并不总一样，第一条守卫也不是恒真或恒假。这个判断是真正留下来的业务区别：
 
-            ```text
-            CASE
-              WHEN x == 6 AND y == 4 THEN base
-              ELSE 0
-            END
-            ```
+        ```text
+        CASE
+          WHEN x == 6 AND y == 4 THEN base
+          ELSE 0
+        END
+        ```
 
-            当 `base = 9`、`x = 6`、`y = 4` 时，结果是 9；只满足和、不满足差，例如 `x = 7`、`y = 3`，结果是 0。如果后续分支证明这个表达式引用的原 `base` 等于 0，就能在该分支内继续化简：先替换第一臂的值，发现两臂都是 0，再消去最后一个 CASE。局部变量后来被重新赋值，不能据此改写旧表达式引用的值。
+        当 `base = 9`、`x = 6`、`y = 4` 时，结果是 9；只满足和、不满足差，例如 `x = 7`、`y = 3`，结果是 0。如果后续分支证明这个表达式引用的原 `base` 等于 0，就能在该分支内继续化简：先替换第一臂的值，发现两臂都是 0，再消去最后一个 CASE。局部变量后来被重新赋值，不能据此改写旧表达式引用的值。
   AI救赎:
     intent: "从真实工程里哪些地方会卡住符号执行说起，逐类展示怎样等价预处理，以及证据不足时在哪里拒绝。"
     sections:
@@ -551,7 +512,7 @@ chapters:
 
         - **等价表达。** 原行为会影响业务，就用内核支持的写法保留实际的值、状态、对外动作、失败及先后关系。找回可执行的方法体也是一种交付办法。
         - <span id="design-omit-host-mechanism">**省去宿主机制。** 这一机制确实让工程不符合纯净要求，且有证据表明拿掉它以后，业务值、可见状态、对外动作、失败和先后关系都不变，才可以省略。</span> [判断业务可观察性的几个信号](#design-bf-04)说明怎样取证。
-        - **报告缺口。** 证据不足时指出缺什么。缓存、重试或事务若会改变实际动作、完成或次序，也需要依据才能改写。比如原程序先扣减库存再调用订单服务创单。删掉创单，即便一次返回值恰好相同，也丢了调用动作和服务失败时的完成方式。这种副本无法描述原程序，须拒绝交付并指出端口合同的缺口。[库存与创单](#PERS登场/java-完整入口从已有状态到外部回执)
+        - **报告缺口。** 证据不足时指出缺什么。缓存、重试或事务若会改变实际动作、完成或次序，也需要依据才能改写。比如原程序先扣减库存再调用订单服务创单。删掉创单，即便一次返回值恰好相同，也丢了调用动作和服务失败时的完成方式。这种副本无法描述原程序，须拒绝交付并指出端口合同的缺口。[库存与创单](#PERS登场/完整例先写库存再发起调用)
     - question: "杂质1：入口、接收实例或调用目标未显式交付"
       intent: "从实际注册、装配或动态查找中还原入口、调用目标、接收实例和参数，并保留原来的触发条件与可观察的绑定失败。"
       body: |-
@@ -559,7 +520,7 @@ chapters:
 
         入口已经确定后，仍可能遇到由服务发现或反射决定的调用。先核对实际目标、装配及查找失败，再判断能否改成直接调用。
 
-        **模板属性。** 框架替具体组件实例发起求值。交付时用属性标记指明同一实例的同一属性，并把原绑定提成同步、无参的函数。宿主仍按原挂载与绑定条件发起这次调用。完整源码见[订单卡片的属性取值](#场景归一/前端消费)。
+        如果缺的是调用某项组件属性的方式，按[前端消费的入口约定](#design-frontend-consumption)交付真实的属性求值入口。
       sections:
         - question: "<span id=\"design-ai-03\">入口和接收者可定位</span>"
           intent: "说明分析入口必须给出可定位的方法、实参和接收对象，尤其是实例方法依赖的装配。"
@@ -571,55 +532,9 @@ chapters:
 
             原入口已经满足这条规则就不改。如果入口由框架注册，AI 把调用方式和缺失的装配写清楚。形参接收的是这次调用的输入，接收对象上原有的状态不挪进形参。
         - question: "入口函数重组"
-          intent: "对照 HTTP 参数绑定和宿主已提供的事件值，说明入口从哪里起算、哪些动作及失败仍属于这次调用。"
+          intent: "说明选定起点后怎样交付已取得的实参，以及原入口内发生的绑定、读取和失败为何仍须保留。"
           body: |-
-            框架替程序找到的入口、接收对象和装配，在分析工程里都要写得看得见。规则见[入口和接收者可定位](#AI救赎/入口和接收者可定位)。
-
-            **Servlet 的入口。** 这个例子从参数 `x` 已成功绑定为整数开始，所以把它写进入口签名。原处理方法仍是实例方法；这个无状态的例子用静态字段明确提供接收对象，新入口是 `Endpoint.INSTANCE.run(x)`。要是分析从收到 HTTP 请求开始，缺参、解析失败及对应的 HTTP 返回也要表达，不能直接跳到解析成功之后。
-
-            ```diff
-            diff --git a/Endpoint.java b/Endpoint.java
-            --- a/Endpoint.java
-            +++ b/Endpoint.java
-            @@ -1,10 +1,8 @@
-            -import jakarta.servlet.http.HttpServletRequest;
-            -
-             class Endpoint {
-            +    static final Endpoint INSTANCE = new Endpoint();
-            -    int run(HttpServletRequest request) {
-            -        int x = Integer.parseInt(request.getParameter("x"));
-            +    int run(int x) {
-                     return f(x);
-                 }
-
-                 int f(int x) { return x + 1; }
-             }
-            ```
-
-            **宿主已经交来的入口值。** 页面已有账单总额和限额。点击时，模板把这两个数值作为实参交给处理器。预处理直接导出原来的比较函数，保留参数顺序和判断。若原处理器是在函数体里取属性，仍在原位置读取。
-
-            ```diff
-            diff --git a/src/BillPage.vue b/src/BillPage.ts
-            rename from src/BillPage.vue
-            rename to src/BillPage.ts
-            --- a/src/BillPage.vue
-            +++ b/src/BillPage.ts
-            @@ -1,11 +1,3 @@
-            -<template>
-            -  <button @click="onLoad(props.limit, props.total)">刷新</button>
-            -</template>
-            -
-            -<script setup lang="ts">
-            -const props = defineProps<{ limit: number; total: number }>();
-            -
-            -function onLoad(limit: number, total: number): boolean {
-            +export function onLoad(limit: number, total: number): boolean {
-                 return total > limit;
-             }
-            -</script>
-            ```
-
-            用[普通模块入口](../usage/cli.md)分析 `src/BillPage.ts#onLoad`。P 保留限额和总额两个数值参数，R 是 `limit < total`，表示账单总额是否超过限额。
+            分析起点以前已经真实交付的实参，可以直接写到签名中。原入口内部才完成的绑定、读取及其失败，仍须留在分析范围。交付时明确实际的入口和接收对象；选哪个实例、绑定前还是绑定后起算，分别见[Java 服务端](#场景归一/java-服务端)和[前端生产](#场景归一/前端生产)。
         - question: "容器配置决定接收实例"
           intent: "沿实际生效的容器配置找到接收实例和依赖，展示怎样把这份装配显式写进分析工程。"
           body: |-
@@ -767,16 +682,7 @@ chapters:
 
         如果只有 `OpaqueEngine.compute(int)` 的签名，就无法从中推知它怎样计算。名单外的 JAR 引用在[事前准入](#design-allowed-imports)就会被拒绝。若引用的声明本身合法，却在可达位置缺方法体，按[事中拒绝](#design-se-02)报告调用点。
 
-        原库包着集合计算时，先核实它对哪一批值、按什么顺序运算，以及空输入怎样返回。下表用原操作说明入口选择与交付位置，正式写法及准入见[关系指令的语法与准入](#关系代数/关系指令的语法与准入)。
-
-        | 原程序要做的事 | 交付到原位置的指令 |
-        | --- | --- |
-        | 遍历整批记录，取每项的工单编号，再由后面的语句取第零项 | `ids = from rows as row yield row.ticket.id`。保留整批取字段，后面的记录访问失败仍会发生。 |
-        | 合计已经取得的行，数值加到已初始化的累计量 | `total += sum from rows as r where r.amount > 0 yield r.amount`。两层集合求和可写成 `total = sum from groups as group yield sum from group as value yield value`。 |
-        | 沿原顺序找首个匹配行，没找到用原缺省 | `selected = first from rows as r where r.amount > 0 yield r.amount else fallback`。 |
-        | 取整数数组的第零项或下标 1 的项，原程序在该项不存在时已返回缺省值 | `selected = first from values else fallback`；从下标 1 开始写 `selected = first from values[1:] else fallback`。 |
-        | 内层每项先扣减，正数才参与求和 | `total = sum from groups as group yield sum from group as value let net = value - withheld where net > 0 yield net`。`net` 只属于当前内层元素。 |
-        | 库合同明确允许从候选中任选一个整数，空集用缺省 | `selected = choose from values else fallback`。要求按原顺序取首项时，使用上一类写法。 |
+        原库包着集合计算时，先核实来源、整批处理还是短路、原顺序和空输入的行为。保留这些区别后，再按[关系指令的语法与准入](#关系代数/关系指令的语法与准入)选择原位置的写法。
       sections:
         - question: "换成原语言原生写法"
           intent: "展示怎样用原语言的表达式、条件和抛错替换库里的计算与校验，保留求值顺序、可空、短路和业务约定的回卷。再用原生数组展开演示如何保留拼接顺序和重复元素。"
@@ -867,69 +773,14 @@ chapters:
         - question: "换成 Normalizer 标准库"
           intent: "说明怎样把宿主库操作交给统一标准库，让 Java、TypeScript 和扩展指令使用同一个调用合同。"
           body: |-
-            JDK 和第三方 API 提供原行为的依据。需要把这些行为交成 Normalizer 自带的函数时，按下节清单选择 `N.函数名(实参)`。Java 和 TypeScript 可以使用各自获准的值载体。
+            JDK 和第三方 API 提供原行为的依据。需要把这些行为交成 Normalizer 自带的函数时，按[原生标准操作的清单](#design-ai-02)选择 `N.函数名(实参)`。Java 和 TypeScript 可以使用各自获准的值载体。
           sections:
-            - question: "<span id=\"design-ai-02\">原生标准操作的合同</span>"
-              intent: "定义原生标准操作并集中列出名称、签名和调用条件。说明源码和扩展指令怎样统一调用、PERS 怎样表达保留的调用，以及局部映射和有序序列各自的取值边界。"
-              body: |-
-                **原生标准操作**是 Normalizer 定义、由内核按已登记合同识别和执行的操作。普通语句和扩展指令统一写成 `N.函数名(实参)`。Java 用 `import normalizer.intrinsics.N;`，TypeScript 用 `import * as N from "@normalizer/stdlib";`。扩展指令沿用所在文件的绑定。内核按实际绑定识别官方 `N` 和具体成员签名。设计中的 `decimal` 指精确小数，`Vector` 指密集数值向量，实际的语言载体按各自类型合同交付。
-
-                | 类别 | 标准签名 | 结果与边界 |
-                | --- | --- | --- |
-                | 文本 | `N.trim(value: text?) → text?` | 只裁去两端不大于 U+0020 的 UTF-16 码元，保留 null。 |
-                | 文本 | `N.defaultIfBlank(value: text?, fallback: text) → text` | null、空串或完全由 [Java SE 17 的 Character.isWhitespace(char) 定义的空白码元](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Character.html#isWhitespace(char)) 组成时取缺省值，其他值原样返回。 |
-                | 数值 | `N.multiply(left: decimal, right: decimal) → decimal` | 两个精确十进制数相乘，结果保留精确乘积。 |
-                | 数值 | `N.round(value: decimal, scale: integer, mode: RoundingMode) → decimal` | 在调用处按指定的位数和模式舍入。位数接收整数值，可直接写出或来自已取得的变量。`2` 表示保留两位小数，`-1` 表示舍入到十位。模式使用 `N.HALF_UP` 或 `N.HALF_EVEN`。 |
-                | 数值 | `N.quotient(dividend: integer, divisor: integer) → integer` | 精确整数商向零截断。零除数按[整数除法的完成合同](#design-bf-02)处理。 |
-                | 数值 | `N.min(left: integer, right: integer) → integer` | 取两个精确整数中较小的值。 |
-                | 数值 | `N.max(left: integer, right: integer) → integer` | 取两个精确整数中较大的值。 |
-                | 数值 | `N.sameNumber(left: number, right: number) → bool` | 按业务数值合同判断同一值。若合同保留正负零或 NaN，按相应的 SameValue 规则比较。 |
-                | 日期 | `N.plusDays(value: date, days: integer) → date` | 在已取得的 ISO 日历日上加有符号天数，越界按日期合同失败。 |
-                | 序列 | `N.length(sequence: Sequence<T>) → integer` | 取得密集序列的长度，结果为自然数。 |
-                | 序列 | `N.vectorConcat(left: Vector, right: Vector) → Vector` | 按先左后右的顺序拼接密集数值向量，保留元素和重复项。 |
-                | 序列 | `N.vectorAt(vector: Vector, index: integer) → number` | 读取密集数值向量的一个有效位置。 |
-                | 序列 | `N.vectorEvery(vector: Vector, predicate: (value: number, index: integer) → bool) → bool` | 对各有效位置检查同一个纯谓词，下标按整个向量计算，空向量得真。 |
-                | 局部映射 | `N.mapEmpty() → Map<text, text?>` | 产生一份文本键、可空文本值的局部空映射。 |
-                | 局部映射 | `N.mapPut(map: Map<text, text?>, key: text, value: text?) → Map<text, text?>` | 返回写入该文本字面量键后的映射。交付源码沿原写入位置将结果赋回同一绑定。 |
-                | 局部映射 | `N.mapGetOr(map: Map<text, text?>, key: text, fallback: text) → text?` | 用文本字面量键查找。存在则返回实际值，包括 null；缺失时返回缺省值。 |
-                | 环境读取 | `N.currentTimeMillis() → integer` | 每次执行都独立取得一次 Unix 纪元毫秒，保留原读取位置并记录为 E。 |
-
-                值函数在原执行位置使用显式实参，按原时点求值。会影响结果的模式、单位等条件由签名明确给出。普通语句和扩展指令采用同一个参数顺序、类型和值域，也保留同样的空值、失败和观察行为。比如 `rounded = N.round(price, scale, N.HALF_EVEN)` 可写作普通赋值，也可写在扩展指令里。关系指令内部需要舍入时，也写作 `yield N.round(row.amount, 2, N.HALF_EVEN)`。只接受纯值计算的关系位置不能读时钟。
-
-                关系语法的 `from`、`where`、`yield` 等负责表达读哪批数据、怎样筛选和投影。普通的加减、索引等语言写法继续按语言合同解释。PERS 中的条件、绑定和调用完成守卫各按结果结构表达。符号结果仍保留某个原生函数调用时，PERS 使用清单中的同一名称；能化成值或其他规范表达式时，按统一定形规则交付。
-
-                **局部映射的适用范围。** <span id="design-map-get-default">查键在键缺失时返回缺省值。</span>
-
-                把局部映射交成清单里的创建、写键和查键操作时，须保留原绑定，并区分键缺失和值为 null。缺省值如果在调用前已求出，即使键存在、最终没有取缺省值，那次求值也须保留。
-
-                **有序序列。** <span id="design-ra-11">序列的确定长度是自然数，但长度不是取项许可。保留元素次序、重复项、空值和访问边界。</span>
-
-                **示例：** Java 的 `new int[2]` 得 `[0, 0]`，不能定成 `[2]`；负长度与越界仍按源码失败。已取得的不可变 Vector 可用 `N.length(values) == 0` 表达空序列，但不能因此假定第零项存在。宿主稀疏数组的 length 不能证明实有等量元素，业务可观察的窄化亦不从一般基数推得。
-
-                用 `N.vectorEvery(vector, predicate)` 验证纯谓词，逐段处理时下标仍对应整个向量。所有位置都违背谓词时，结果取决于向量是否为空。未知长度且证明不足时报告分析缺口。使用 `N.sameNumber(left, right)` 比较同一份已取得输入的同一位置时，两次读取可证明相同。比较可能为正零或负零的不同位置时，仍须有足够的符号证据。
             - question: "标准库怎么设计，调用就怎么写"
               intent: "用文本、日期、小数舍入和局部映射演示如何核实原行为，再交成原生标准操作。说明何时可把不同调用识别为同一运算。"
               body: |-
                 标准调用要让人一眼看出对哪个值做什么。签名、参数顺序和识别规则见[原生标准操作的合同](#design-ai-02)。下面用文本、日期、小数舍入和局部映射演示。
 
-                **文本。** 已核实 `raw` 可以为空，`fallback` 始终是非空文本。原程序先裁剪，再给空白值选兜底。标准库调用按这个顺序执行，可空标记写在 `raw` 的声明上。
-
-                ```diff
-                diff --git a/src/LabelService.java b/src/LabelService.java
-                --- a/src/LabelService.java
-                +++ b/src/LabelService.java
-                @@ -1,7 +1,7 @@
-                -import org.apache.commons.lang3.StringUtils;
-                +import normalizer.intrinsics.N;
-
-                 class LabelService {
-                -    String normalizeLabel(String raw, String fallback) {
-                -        return StringUtils.defaultIfBlank(StringUtils.trim(raw), fallback);
-                +    String normalizeLabel(@N.Nullable String raw, String fallback) {
-                +        return N.defaultIfBlank(N.trim(raw), fallback);
-                     }
-                 }
-                ```
+                **文本。** [业务文本的跨宿主对照](#design-bf-05)已完整展示先裁剪再取缺省的源码改写。这里看这两步成为标准操作以后，内核怎样利用已确认的空值规则。
 
                 一旦两个纯调用都被证明是同一项标准运算，用的又是同一个值，内核就能认出结果相同。例如 `N.trim` 保留 null，`N.trim(x) != null AND x == null` 的真分支因此不可达。前提是两边在所交付的业务合同里等价，包括需要保留的字符、空值和失败行为，不能只凭方法名合并。宿主文本规则不属于业务合同时，按[业务至上的文本清理规则](#业务至上/文本清理按业务合同统一)交付同一标准操作。
 
@@ -1102,20 +953,11 @@ chapters:
 
         若分析只是在既定资源预算内未能完成，应报告未完成。不能用预算当作源码的循环上界。
 
-        如果已证明整个循环等价于范围计算，可在原位置选下列操作。先按原循环的跳过与退出条件确定参与项，保留每项的实际贡献和访问范围。
-
-        | 原循环 | 交付到原位置的指令 |
-        | --- | --- |
-        | 把区间中的整数各加一次 | `total = sum from [lo, hi)`。原来累加到已有值时用 `total += sum from [lo, hi)`。 |
-        | 只累加命中的位置所携带的贡献 | `total = sum from [lo, hi) as i where i > cutoff yield i * i`。 |
-        | 数区间中实际命中的位置 | `count = count from [lo, hi) as i where i > cutoff`。 |
-        | 找到第一个命中的位置就返回；找不到返回原缺省 | `selected = first from [lo, hi) as i where i > cutoff yield i else fallback`。 |
-
-        正式语法、索引访问和结果绑定各自的范围见[区间与位置合同](#关系代数/区间与位置)。
+        只有证明范围运算能保留原循环时，才按跳过和退出条件确定每个参与项，保留实际贡献和访问范围。具体输入和语法见[区间与位置](#关系代数/区间与位置)。
     - question: "杂质4：一次调用留下的状态影响后续调用"
       intent: "说明一次调用写入的值何时成为后续调用的已有状态，以及怎样标记它的来源、区分本次实参、临时对象和外部端口。"
       body: |-
-        <span id="design-state-declarations">一次调用临时创建的对象、上一次请求留下的库存、能向订单服务创单的端口，都可能声明成普通字段。把三者都当作本地堆对象，程序即使能走完，也会漏掉已有库存的来源或真实发生的创单。标记实际声明，让内核在原代码读、写、调用时认出它；业务后果见[PERS 中的库存与创单](#PERS登场/java-完整入口从已有状态到外部回执)。</span>
+        <span id="design-state-declarations">一次调用临时创建的对象、上一次请求留下的库存、能向订单服务创单的端口，都可能声明成普通字段。把三者都当作本地堆对象，程序即使能走完，也会漏掉已有库存的来源或真实发生的创单。标记实际声明，让内核在原代码读、写、调用时认出它；业务后果见[PERS 中的库存与创单](#PERS登场/完整例先写库存再发起调用)。</span>
 
         **点击。** Vue 的按钮点击调用 `onReset`。规范源码导出处理器，并用 `/** @N entryState */` 标明计数是本次点击之前就存在的组件状态。处理器不读事件参数，入口就不需要参数。初始化写的 0 是创建组件时的值，不代表每次点击都从 0 开始；点击前是 8，也要由处理器真正写回 0。这个对象属于选中的组件实例，保留原来的 `count.value` 写入即可。
 
@@ -1403,31 +1245,11 @@ chapters:
         */
         ```
 
-        下面按原程序的业务观察举例。是否需要物理取数取决于真实数据来源；对已经取得的行做计算时，公式不能额外发起读取。
-
-        | 业务观察 | 交付到原位置的指令 |
-        | --- | --- |
-        | 数取得的行、数非空备注、数不同的非空备注 | `n = count from rows as r`、`n = count from rows as r yield r.memo`、`n = count distinct from rows as r yield r.memo`。同一批备注为 null、A、A 时，结果分别是 3、2、1。 |
-        | 只取未填备注的记录编号 | `rows = from bill as b where b.memo IS NULL yield { id: b.id }`。原查询若查的是已有备注，则用 `IS NOT NULL`。 |
-        | 按未筛选的已声明表分组，数不同状态或状态与账户的组合 | `n = count groups from bills as b by b.status` 或 `n = count groups from bills as b by b.status, b.account_id`。 |
-        | 按实际列连接两份已绑定的物理表关系，数符合条件的配对 | `n = count from accounts as a join bills as b on a.id == b.account_id where b.status == "OPEN" and a.id == accountId`。 |
-        | 两个来源先各自投影，再合并统计不同的账户 | `n = count distinct union pending.accountId, posted.accountId`。 |
-
-        各项允许的来源、行内子句和输入组合见[关系指令的语法与准入](#关系代数/关系指令的语法与准入)。
+        预处理根据真实数据来源判断这里是否发生物理取数。对已有的行再求值时，沿用这批行。计数、投影、分组和连接的正式写法见[关系指令的语法与准入](#关系代数/关系指令的语法与准入)。
     - question: "杂质12：数据库写入藏在持久化接口里"
-      intent: "对照插入、更新和删除，说明怎样把藏在持久化接口里的写入交给内核，并保留目标行、实际影响行数、原子性和失败。"
+      intent: "用一个 Mapper 更新对照说明怎样核实真实装配、SQL 和写入合同，保留原位置、目标行、实际影响行数、原子性和失败。"
       body: |-
-        应用只看到一次 Mapper 或持久化接口调用时，先从实际执行的 SQL 和接口合同找到写入目标、列值及命中条件。与已声明的关系写入合同相符时，在原调用处交付同样的写入。写入的实际影响行数交给原来的后续处理。若入口原本直接返回该值，就照常返回。以下三个例子均已核实单条写入的原子性和所列失败类型。
-
-        **插入。** 登记应付款前仍先检查金额；提前返回时，这条写入没有发生。
-
-        ```java
-        /* @normalizer-ir
-           affected = insert into payable_log
-               values { account_id: accountId, amount: amount }
-               returning affected_rows atomic throws DatabaseWriteError
-        */
-        ```
+        应用只看到一次 Mapper 或持久化接口调用时，先从实际执行的 SQL 和接口合同找到写入目标、列值及命中条件。与已声明的关系写入合同相符时，在原调用处交付同样的写入。写入的实际影响行数交给原来的后续处理。若入口原本直接返回该值，就照常返回。下面以更新为例，核对实际装配、单条写入的原子性和失败类型。
 
         **更新。** 原接口只结清指定账户尚未结清的账单。已经从实际装配确认，这个入口接到的 Mapper 固定绑定到下图的 SQL 和数据源，装配发生在入口之前。预处理直接写出这个绑定，保留指定账户、尚未结清两项条件及数据库操作的失败合同。
 
@@ -1461,17 +1283,47 @@ chapters:
          }
         ```
 
-        **删除。** 只清理归档状态等于本次参数的记录，保持原匹配条件及失败路径。
-
-        ```java
-        /* @normalizer-ir
-           removed = delete from delivery as d
-               where d.archived == archivedFlag
-               returning affected_rows atomic throws CleanupFailure
-        */
-        ```
+        同样的取证过程也用于插入与删除。插入前的金额校验和删除时按归档状态筛选，都仍属各自原语句的条件。
 
         [数据库写入合同](#design-relation-write)列出正式语法。拿不到能证明等价的 SQL 或约定时，要指出缺少的证据。若能核实的只有外部端口的请求、回执及失败约定，则按[外部端口的合同](#design-ai-08)交付调用。单凭接口名称无法证明会发生哪次数据库写入。
+    - question: "<span id=\"design-ai-02\">原生标准操作的合同</span>"
+      intent: "定义原生标准操作，列出名称、签名和调用条件。说明源码和扩展指令怎样统一调用、PERS 怎样表达保留的调用，以及局部映射和有序序列各自的取值边界。"
+      body: |-
+        **原生标准操作**是 Normalizer 定义、由内核按已登记合同识别和执行的操作。普通语句和扩展指令统一写成 `N.函数名(实参)`。Java 用 `import normalizer.intrinsics.N;`，TypeScript 用 `import * as N from "@normalizer/stdlib";`。扩展指令沿用所在文件的绑定。内核按实际绑定识别官方 `N` 和具体成员签名。设计中的 `decimal` 指精确小数，`Vector` 指密集数值向量，实际的语言载体按各自类型合同交付。
+
+        | 类别 | 标准签名 | 结果与边界 |
+        | --- | --- | --- |
+        | 文本 | `N.trim(value: text?) → text?` | 只裁去两端不大于 U+0020 的 UTF-16 码元，保留 null。 |
+        | 文本 | `N.defaultIfBlank(value: text?, fallback: text) → text` | null、空串或完全由 [Java SE 17 的 Character.isWhitespace(char) 定义的空白码元](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Character.html#isWhitespace(char)) 组成时取缺省值，其他值原样返回。 |
+        | 数值 | `N.multiply(left: decimal, right: decimal) → decimal` | 两个精确十进制数相乘，结果保留精确乘积。 |
+        | 数值 | `N.round(value: decimal, scale: integer, mode: RoundingMode) → decimal` | 在调用处按指定的位数和模式舍入。位数接收整数值，可直接写出或来自已取得的变量。`2` 表示保留两位小数，`-1` 表示舍入到十位。模式使用 `N.HALF_UP` 或 `N.HALF_EVEN`。 |
+        | 数值 | `N.quotient(dividend: integer, divisor: integer) → integer` | 精确整数商向零截断。零除数按[整数除法的完成合同](#design-bf-02)处理。 |
+        | 数值 | `N.min(left: integer, right: integer) → integer` | 取两个精确整数中较小的值。 |
+        | 数值 | `N.max(left: integer, right: integer) → integer` | 取两个精确整数中较大的值。 |
+        | 数值 | `N.sameNumber(left: number, right: number) → bool` | 按业务数值合同判断同一值。若合同保留正负零或 NaN，按相应的 SameValue 规则比较。 |
+        | 日期 | `N.plusDays(value: date, days: integer) → date` | 在已取得的 ISO 日历日上加有符号天数，越界按日期合同失败。 |
+        | 序列 | `N.length(sequence: Sequence<T>) → integer` | 取得密集序列的长度，结果为自然数。 |
+        | 序列 | `N.vectorConcat(left: Vector, right: Vector) → Vector` | 按先左后右的顺序拼接密集数值向量，保留元素和重复项。 |
+        | 序列 | `N.vectorAt(vector: Vector, index: integer) → number` | 读取密集数值向量的一个有效位置。 |
+        | 序列 | `N.vectorEvery(vector: Vector, predicate: (value: number, index: integer) → bool) → bool` | 对各有效位置检查同一个纯谓词，下标按整个向量计算，空向量得真。 |
+        | 局部映射 | `N.mapEmpty() → Map<text, text?>` | 产生一份文本键、可空文本值的局部空映射。 |
+        | 局部映射 | `N.mapPut(map: Map<text, text?>, key: text, value: text?) → Map<text, text?>` | 返回写入该文本字面量键后的映射。交付源码沿原写入位置将结果赋回同一绑定。 |
+        | 局部映射 | `N.mapGetOr(map: Map<text, text?>, key: text, fallback: text) → text?` | 用文本字面量键查找。存在则返回实际值，包括 null；缺失时返回缺省值。 |
+        | 环境读取 | `N.currentTimeMillis() → integer` | 每次执行都独立取得一次 Unix 纪元毫秒，保留原读取位置并记录为 E。 |
+
+        值函数在原执行位置使用显式实参，按原时点求值。会影响结果的模式、单位等条件由签名明确给出。普通语句和扩展指令采用同一个参数顺序、类型和值域，也保留同样的空值、失败和观察行为。比如 `rounded = N.round(price, scale, N.HALF_EVEN)` 可写作普通赋值，也可写在扩展指令里。关系指令内部需要舍入时，也写作 `yield N.round(row.amount, 2, N.HALF_EVEN)`。只接受纯值计算的关系位置不能读时钟。
+
+        关系语法的 `from`、`where`、`yield` 等负责表达读哪批数据、怎样筛选和投影。普通的加减、索引等语言写法继续按语言合同解释。PERS 中的条件、绑定和调用完成守卫各按结果结构表达。符号结果仍保留某个原生函数调用时，PERS 使用清单中的同一名称；能化成值或其他规范表达式时，按统一定形规则交付。
+
+        **局部映射的适用范围。** <span id="design-map-get-default">查键在键缺失时返回缺省值。</span>
+
+        把局部映射交成清单里的创建、写键和查键操作时，须保留原绑定，并区分键缺失和值为 null。缺省值如果在调用前已求出，即使键存在、最终没有取缺省值，那次求值也须保留。
+
+        **有序序列。** <span id="design-ra-11">序列的确定长度是自然数，但长度不是取项许可。保留元素次序、重复项、空值和访问边界。</span>
+
+        **示例：** Java 的 `new int[2]` 得 `[0, 0]`，不能定成 `[2]`；负长度与越界仍按源码失败。已取得的不可变 Vector 可用 `N.length(values) == 0` 表达空序列，但不能因此假定第零项存在。宿主稀疏数组的 length 不能证明实有等量元素，业务可观察的窄化亦不从一般基数推得。
+
+        用 `N.vectorEvery(vector, predicate)` 验证纯谓词，逐段处理时下标仍对应整个向量。所有位置都违背谓词时，结果取决于向量是否为空。未知长度且证明不足时报告分析缺口。使用 `N.sameNumber(left, right)` 比较同一份已取得输入的同一位置时，两次读取可证明相同。比较可能为正零或负零的不同位置时，仍须有足够的符号证据。
     - question: "杂质拒绝策略"
       intent: "按拒绝发生的时点讲清原因。执行前检查整份分析工程，执行中沿原程序的可达路径发现具体缺口。"
       body: |-
@@ -1655,7 +1507,7 @@ chapters:
             class ReadError extends RuntimeException {}
             ```
 
-            设入口文件为 `src/Foo.java`，PERS 为下面的结构。读取成功且表为空时计数为 `0`，读取失败时由原来的 `catch` 返回 `-1`。
+            以 `src/Foo.java` 为入口文件，下面的 YAML 展示本节的设计写法。读取成功且表为空时计数为 `0`，读取失败时由原来的 `catch` 返回 `-1`。现行[机器 schema](../implementation/contracts/pers/schema.yaml)的表取得条目尚未声明 `throws`。
 
             ```yaml
             schema: normalizer.pers/1
@@ -1672,7 +1524,7 @@ chapters:
         - question: "SQL 查询和后续计算怎样交付"
           intent: "用一次账单查询和后续循环演示怎样在取数原位保留查询，并在循环原位计算已取得的行。用变量流判断循环能否改成聚合，以及上一轮状态何时会改变结果。"
           body: |-
-            从 Mapper 注解里的 SQL 找出实际取数的表、条件和次序，在原调用位置表达查询。后续计算在循环原位置使用取得的行。数据库写入另见[按条件更新账单](#关系代数/可以化简计算不能搬动真实操作)。
+            从 Mapper 注解里的 SQL 找出实际取数的表、条件和次序，在原调用位置表达查询。后续计算在循环原位置使用取得的行。数据库写入另见[数据库写入合同](#design-relation-write)。
 
             以下例子只读一次账单表。金额是非空的精确整数，逐行读取没有副作用，数据库故障不在这个例子的观察范围。原程序按账户和 `OPEN` 状态取账单，再按正金额筛选；每笔金额还先加上 `extra`，又减掉同一个 `extra`。
 
@@ -1777,7 +1629,7 @@ chapters:
 
             同样的逐层证明也适用于有序首项。例如，对已取得的有序行，先按 `r.amount > 0` 筛选，再投影 `CASE WHEN r.amount > 0 THEN r.amount ELSE 0 END` 并取首项。每个通过筛选的行都满足投影的真支，所以该投影可化为 `r.amount`。筛选、行来源、顺序和空集时的缺省值都保留。
         - question: "<span id=\"design-ra-08\">同一个 SELECT，发生在 INSERT 前后</span>"
-          intent: "用同一个 SELECT 解释两次实际读取怎样看到不同的数据，再说明什么时候只是重算已有结果，什么时候第二次读取根本没有发生。"
+          intent: "用同一个 SELECT 对照写后重读、复用旧行及写入失败时未发生的读取，再区分写入影响的行数和查询计数的变化。"
           body: |-
             两次用同一个 SELECT 查一张表。第一次查询之后，程序插入一条符合条件的记录。如果第二次查询能看到这次插入，它就会多查到一条。两次查询可以使用同一个关系式。归一化结果还要保留每次取数的时点，以及后面的计算用的是哪一次取得的数据。
 
@@ -1788,16 +1640,8 @@ chapters:
             **示例：**
 
             仍以同一账户起初只有一条匹配记录为例，并假设期间没有其他修改。三种走法的差异在实际读取：插入成功且再次查询可见，第二次多查到一条；用旧结果重新计数，只会得到原来的一条；插入失败并向外传播，第二次读取没有发生。各次读取保留真实发生的次数和依赖。[PERS 的观察身份](#PERS登场/观察身份先于显示编号)
-        - question: "可以化简计算，不能搬动真实操作"
-          intent: "用数据库写入说明，条件可以化简，更新本身、影响行数和失败仍须保留。用前后两次查询说明，计数增减取决于哪些记录进入或退出查询条件。"
-          body: |-
-            以[结清账单的改写](#AI救赎/杂质12数据库写入藏在持久化接口里)为例。原 SQL 只更新指定账户尚未结清的账单，单条更新原子提交，失败抛出 `DatabaseWriteError`。
 
-            把筛选条件化简，不等于能删掉这次写入。比如有两笔未结账单，结果是**修改两笔**并返回 2，而不只是算出 2；发生写入失败时也不能照常返回 2。
-
-            查询在计算中的位置见[取得后的化简不搬动读写](#design-ra-08)。
-
-            比较行数前，须确认两次查询的谓词相同、后一次能看到本次写入，且无其他操作改变计数。然后逐项看本次写入让哪些记录进入或退出该谓词的命中集合。比如一条 OPEN 账单改成 CLOSED，影响行数为 1，按 OPEN 计数少 1，按全表计数则不变。更新两行备注也可以影响两行，而不改变全表行数。原查询和写入仍按实际发生的操作记录。
+                **写入影响行数与查询计数。** 写入会改变满足原查询条件的成员，也可能只修改其他内容。比较行数前，须确认两次查询的谓词相同、后一次能看到本次写入，且无其他操作改变计数。然后逐项看本次写入让哪些记录进入或退出该谓词的命中集合。比如一条 OPEN 账单改成 CLOSED，影响行数为 1，按 OPEN 计数少 1，按全表计数则不变。更新两行备注也可以影响两行，而不改变全表行数。原查询和写入仍按实际发生的操作记录。
     - question: "关系代数语法"
       intent: "用源码例子说明筛选、投影、聚合、首项、跨来源运算和数据库写入的正式写法及适用边界。"
       body: |-
@@ -1847,6 +1691,8 @@ chapters:
 
             - <span id="design-eager-projection">`ids = from rows as r yield r.ticket.id` 会读完整批记录。第二张票是 null，即使下一行只取 `ids[0]`，也会先在投影中失败。</span>把投影改成 `yield r.ticket.id + 1` 就超出了这条整批取字段指令。[完整取号种子](../tests/e2e/seed_tree/kernel/collection-types/eager-projection/seed.yaml)
             - 三行的备注依次是 `null, "A", "A"`。数行得 3，投影备注后计数得 2，再加 `distinct` 得 1。若原程序要求把 null 也当作一种备注，直接写 `count distinct from rows as r yield r.memo` 会漏算。[可空列计数种子](../tests/e2e/seed_tree/kernel/collection-types/relational-algebra/distinct/cases/original-distinct-memo-count/case.yaml)
+
+            嵌套求和的内层可以先绑定每项再筛选。例如 `sum from groups as group yield sum from group as value let net = value - withheld where net > 0 yield net`。`net` 只属于当前内层元素，不能用作下一项的累计状态。
 
             **行内子句和标量怎么读。** 下列记号用于读表。引号里的内容按字面写；问号表示可省，星号表示可重复，竖线表示选择。标量是对当前项求出的值；用于筛选时须为谓词，用作排序键时须能按该键的合同排序。
 
@@ -2114,7 +1960,7 @@ chapters:
                 原 SQL 如果在一次查询里合并两张表，交付时也须保留这次查询的来源和观察边界。拆成两个独立的表读取后，两次读取之间的变化可能进入结果。只有交付形式能表达原查询的观察合同，才有依据作等价改写。
 
         - question: "<span id=\"design-relation-write\">数据库写入</span>"
-          intent: "列出正式写入语法，说明目标、列值、受影响行数、原子性和失败怎样一起交付。"
+          intent: "列出正式写入语法，说明可化简的条件怎样与真实写入、影响行数、原子性和失败一起交付。"
           body: |-
             **规则：**
 
@@ -2129,72 +1975,19 @@ chapters:
             写入值来自闭合变量、整数或文本，写入条件当前是已绑定列的相等合取。表中 `{ col: value, … }` 逐项列出写入的列和值。三种指令都要声明实际影响行数、原子性和有依据的失败类型。这里的 `throws ErrorType` 是表中这些数据库写入指令的语法，不是要求每个 Java 或 TypeScript 外部端口都声明失败。`where` 用 `==` 和双引号是**源码扩展语法**；最终写入 SQL 才使用 SQL 自己的 `=` 与文本引号。注入指令、工程执行和输出表达是三层，不能互相冒充。
 
             **示例。** 同一次删除命中两行时返回 2，正常完成但没有命中时返回 0。若数据库抛出声明的异常，这次写入仍在 S 里，调用方取不到影响行数。
+
+            条件的化简可以统一写法，仍须保留原写入及完成。例如两笔未结账单正常结清时，PERS 应记录修改并返回影响行数 2；更新抛出失败时，调用方取不到这个值。影响行数与后续查询计数的关系见[同一个 SELECT，发生在 INSERT 前后](#design-ra-08)。
   业务至上:
     intent: "用业务可观察的结果判断哪些宿主细节可以省去、哪些必须保留，并规定数值、文本及其他原生值跨宿主时怎样按同一业务合同表达。"
     sections:
-    - question: "<span id=\"design-bf-04\">判断业务可观察性的几个信号</span>"
-      intent: "用时钟、超时、并发更新和容量限制给出判断信号，看这些机制是否改变决策或动作。"
-      body: |-
-        **规则：**
-
-        读时钟若决定是否超期，就不能删，必须保留那次实际读取和后面的判断。已按内置时钟合同表达且可直接执行时，按[非杂质的处理原则](#design-ai-05)原样交付。
-
-        如果先完成的一方决定答案，或等满 50 毫秒就回退，等待就参与了业务。可以不模拟工作线程，却必须保留超时和选择规则。共享状态若要求原子更新，也不能拆成任意交错的读写。
-
-        容量或批次提示是否影响实收数量，见[容量和性能的对照](#业务至上/容量和性能别把实现上限认成业务上限)。
-
-        **原子更新。** 下面的 `AtomicInteger` 每次在入口内新建，别的线程看不到，也不会逃逸。比较再写入可以还原为普通 Java。对共享槽就不能照搬：如果两个请求都读到旧值、都走成功分支，结果已经变了。
-
-        ```diff
-        diff --git a/Slot.java b/Slot.java
-        --- a/Slot.java
-        +++ b/Slot.java
-        @@ -1,8 +1,17 @@
-        -import java.util.concurrent.atomic.AtomicInteger;
-        -
-         class Slot {
-             static boolean perform(int start, int next) {
-        -        AtomicInteger x = new AtomicInteger(start);
-        +        Cell x = new Cell(start);
-                 return x.compareAndSet(0, next);
-             }
-         }
-        +
-        +class Cell {
-        +    private int value;
-        +    Cell(int value) { this.value = value; }
-        +
-        +    boolean compareAndSet(int expected, int next) {
-        +        if (value != expected) return false;
-        +        value = next;
-        +        return true;
-        +    }
-        +}
-        ```
-    - question: "逻辑无关的杂质"
-      intent: "用日志、线程调度、容量提示和运行维护的例子判断哪些宿主机制可以省去、哪些原有动作和失败必须保留。"
+    - question: "<span id=\"design-bf-04\">逻辑无关的杂质</span>"
+      intent: "按时钟、日志、调度、原子性及容量提示对照哪些宿主机制可以省、哪些观察和失败必须保留。"
       body: |-
         日志、调度和运行维护的例子都按[宿主机制的省略条件](#design-omit-host-mechanism)判断。下面逐个看原程序中哪些效果须继续发生。
 
         能直接执行的普通 Java 缓存判断、局部拷贝或清理，仍按[原样交付的规则](#design-ai-05)处理。
 
-        **例子：省去主动请求 GC。** `System.gc()` 是对宿主运行时的请求，不属于纯净工程里的规范操作。这里原程序不会观察弱引用何时清除、清理回调是否运行，或内存耗尽；也没有业务依赖这次请求。去掉它，及格与否仍由原来的比较决定，不需要 AI 归约任何条件。
-
-        ```diff
-        diff --git a/Grade.java b/Grade.java
-        --- a/Grade.java
-        +++ b/Grade.java
-        @@ -1,7 +1,6 @@
-         class Grade {
-             static boolean run(int score, int passMark) {
-                 boolean passed = score >= passMark;
-        -        System.gc();
-                 return passed;
-             }
-         }
-        ```
-
-        清理动作一旦改变后续计算，便不是本例要移除的维护安排。
+        时钟参与超期判断时，保留实际读取和后续判断。下面将这类业务观察与可省略的宿主安排逐项对照。
       sections:
         - question: "埋点和日志：省掉内核不需要接管的宿主观测"
           intent: "说明何时可以省去诊断计时和日志，并核对业务判断、审计及日志参数的求值是否还有动作或失败需要保留。"
@@ -2222,11 +2015,11 @@ chapters:
              }
             ```
 
-            一旦时钟或日志改变了业务决策，这个例子的省略依据就不成立，见[判断业务可观察性的几个信号](#业务至上/判断业务可观察性的几个信号)。
+            读时钟若决定是否超期，就不能删，必须保留那次实际读取和后面的判断。已按内置时钟合同表达且可直接执行时，按[非杂质的处理原则](#design-ai-05)原样交付。
 
             如果 `debug(f(x))` 的打印只是调试，但 `f(x)` 会修改业务状态或抛出原程序观察的异常，改写后仍执行 `f(x);`。写入照实发生，失败时后续语句照样停下。审计日志的可观察效果也须保留。
         - question: "线程调度：保留两个计算，不接管线程池"
-          intent: "用两项相互独立的计算说明何时能省去线程安排。若完成先后或超时会改变答案，就须保留。"
+          intent: "对照可省的线程安排和必须保留的抢先、超时、共享状态原子性；用局部 CAS 和共享槽说明区别。"
           body: |-
             原代码依赖 `CompletableFuture` 的库类型和执行调度，不能直接作为纯净工程交付。这里两个函数独立、没有对外动作，分析合同也不观察提交失败、调度或等待故障。改写只去掉并行安排，两项计算和比较仍旧由内核执行。
 
@@ -2252,7 +2045,36 @@ chapters:
              }
             ```
 
-            如果首个完成结果或等待期限决定答案，调度就不再只是本例可省掉的外壳。
+            如果先完成的一方决定答案，或等满 50 毫秒就回退，等待就参与了业务。可以不模拟工作线程，却必须保留超时和选择规则。共享状态若要求原子更新，也不能拆成任意交错的读写。
+
+            **原子更新。** 下面的 `AtomicInteger` 每次在入口内新建，别的线程看不到，也不会逃逸。比较再写入可以还原为普通 Java。对共享槽就不能照搬：如果两个请求都读到旧值、都走成功分支，结果已经变了。
+
+            ```diff
+            diff --git a/Slot.java b/Slot.java
+            --- a/Slot.java
+            +++ b/Slot.java
+            @@ -1,8 +1,17 @@
+            -import java.util.concurrent.atomic.AtomicInteger;
+            -
+             class Slot {
+                 static boolean perform(int start, int next) {
+            -        AtomicInteger x = new AtomicInteger(start);
+            +        Cell x = new Cell(start);
+                     return x.compareAndSet(0, next);
+                 }
+             }
+            +
+            +class Cell {
+            +    private int value;
+            +    Cell(int value) { this.value = value; }
+            +
+            +    boolean compareAndSet(int expected, int next) {
+            +        if (value != expected) return false;
+            +        value = next;
+            +        return true;
+            +    }
+            +}
+            ```
         - question: "容量和性能：别把实现上限认成业务上限"
           intent: "用字符串预分配与 JDBC 分批取数对照宿主性能提示，说明什么时候容量或行数才是业务限制。"
           body: |-
@@ -2322,9 +2144,11 @@ chapters:
 
             如果该账户有 300 行且每行都是 1，总数仍是 300，不是 256。真的限制最多查 256 行时，必须保留限制；若分批读取会改变快照或错误处理，那个变化也不能省。
     - question: "保留资源收尾"
-      intent: "用单个本地资源演示去掉宿主接口依赖后，怎样让正常和失败路径都在原时点执行关闭。"
+      intent: "对照无业务观察的宿主维护和原时点的资源关闭，用单资源例检查正常与失败路径怎样执行收尾。"
       body: |-
         去掉不获准的资源接口依赖时，仍须在原时点执行有业务意义的关闭动作。是否连某个动作也可以省去，按[宿主机制的省略条件](#design-omit-host-mechanism)判断。
+
+        只请求宿主运行维护、业务没有观察到后果时可以省略。比如只负责请求垃圾回收的 `System.gc()`，前提是程序不观察弱引用清除、清理回调或内存耗尽。对照下面必须在原时点执行的资源关闭。
 
         例如，`LocalResource` 在本地源码中实现了 JDK 的 `AutoCloseable`，只有这一项资源，构造和关闭都不会抛异常。移除该接口依赖后，用原生 `finally` 接回原来的关闭动作即可。负数检查仍在原来的 `read` 方法里执行。
 
@@ -2439,12 +2263,23 @@ chapters:
 
         舍入在普通语句和扩展指令中统一使用 `N.round`；调用示例见[标准库怎么设计，调用就怎么写](#AI救赎/标准库怎么设计调用就怎么写)。
   PERS登场:
-    intent: "用几种入口读懂 P、E、R、S，弄清一次调用取了什么、返回什么，以及哪些动作和失败也要算进结果。"
+    intent: "说明一份 PERS 由哪些部分构成，以及入口、参数、环境、动作和不同完成方式各怎样写。用一份完整结果串起字段之间的关系。"
     sections:
-    - question: "PR 正式定义"
-      intent: "用一个只计算返回值的入口正式定义 P 和 R。读者可以从同一份例子核对函数入口、参数位置、参数类型和正常返回表达式。"
+    - question: "PERS 正式定义"
+      intent: "定义一次调用的结果骨架。用只有入参和返回值的完整 PERS，说明哪些字段必写，哪些随实际观察和完成方式出现。"
       body: |-
-        本章的 PERS 示例省略格式版本字段 `schema: normalizer.pers/1`。`run` 是 `src/Add.java` 里的静态方法，所以入口写成 `src/Add.java#Add.run`。代码只做加法。
+        PERS 记录一次符号执行的完整业务结果。给定这次调用的入参、环境和外部回执，可以从它读出做过哪些动作，以及调用怎样完成。
+
+        | 字段 | 记录什么 |
+        | --- | --- |
+        | `schema`、`entry` | 格式版本、这次分析的入口及其业务返回类型。 |
+        | `P` | 调用方传入的参数。有参数就逐项声明，无参时保留空参数表。 |
+        | `E` | 已有状态、表来源和执行中实际发生的环境读取。 |
+        | `S` | 实际发生的可观察动作，并为相关调用绑定完成。 |
+        | `R` | 正常完成时的结果表达式，或表示无返回值的 `void`。 |
+        | `throws` | 从入口传播出去的异常完成。 |
+
+        例如 `src/Add.java` 的入口只把两个入参相加。
 
         ```java
         class Add {
@@ -2455,6 +2290,7 @@ chapters:
         ```
 
         ```yaml
+        schema: normalizer.pers/1
         entry:
           function: src/Add.java#Add.run
           returns: number
@@ -2465,262 +2301,155 @@ chapters:
         R: delta + value
         ```
 
-        这份 YAML 定义了最基本的字段：
-
-        | 字段 | 在这个例子里的含义 |
-        | --- | --- |
-        | `entry`、`entry.function` | `entry` 描述本次分析的入口，`function` 统一写成「工程相对路径#入口调用」，指向可实际发起的调用。 |
-        | `entry.returns` | 正常返回的业务类型。这里是 `number`；它不是返回值本身。 |
-        | `P`、`P.parameters` | `P` 声明调用方提供的输入。`parameters` 按参数名列出定义，这里是 `value` 和 `delta`。 |
-        | `position`、`type` | 每个参数在原签名里的位置和业务类型。位置从 0 开始：`value` 是第一项，`delta` 是第二项。 |
-        | `R` | 正常返回值的表达式。传入 2 和 3 得 5；分析未知入参时，按统一写法交付 `delta + value`，参数位置不变。 |
-
-        本例没有环境来源、对外动作或异常完成，不写 `E`、`S` 或 `throws`。
-
+        这里有 `schema`、`entry`、`P` 和正常返回值 `R`。没有环境来源、对外动作或异常，省略 `E`、`S` 和 `throws`。两个入参代入 2 和 3 得 5；符号结果按规范形写成 `delta + value`，参数位置仍按签名。下文只展示部分字段时会标成片段。
+    - question: "入口和参数的写法"
+      intent: "说明 entry 怎样定位调用并声明返回类型，P 怎样记录原来的参数位置、类型及无参入口。"
+      body: |-
         <span id="design-entry-locator">Java 和 TypeScript 都用 **`工程相对路径#入口调用`**。路径指向声明调用起点的文件；`#` 后写从那里怎么调用，不写某次调用的参数值。Java 可以从静态方法开始，也可以经静态字段取得对象再调用实例方法；TypeScript 从模块导出的函数或已导出对象上的方法开始。这里的「静态」是调用起点能从源码定位，不要求最后调用的方法声明为 `static`。</span>
 
-        有歧义时只补必要的信息：例如重载用 `src/Add.java#Add.run(int, int)` 区分。PERS 里的 `number` 是业务类型，不能用来区分 Java 的 `int` 和 `long` 重载。
-    - question: "PERS 正式定义"
-      intent: "用服务端和前端入口定义 P、E、R、S，说明参数、状态和回执来自哪里，怎样区分不同的读取，以及正常完成、异常和动作怎样记录。"
+        `entry.returns` 声明入口的业务返回类型，`R` 写实际算出的结果。重载有歧义时，补足区分入口所需的原签名。例如 `src/Add.java#Add.run(int, int)`；PERS 的 `number` 无法区分 Java 的 `int` 和 `long` 重载。若入口来自一项组件属性，模板标记说明的是组件、实例和属性，`entry.function` 仍写实际可调的函数。参见[属性入口](#design-frontend-consumption)。
+
+        | 情况 | PERS 片段 |
+        | --- | --- |
+        | 有参数 | `P: {parameters: {units: {position: 0, type: number}}}` |
+        | 无参数 | `P: {parameters: {}}` |
+
+        `P.parameters` 保留原形参名、从零起算的位置和业务类型。局部形参重新赋值时，`P` 仍表示调用方传入的值。化简后某个参数用不上，也保留它。对象参数携带引用，后续对对象的读写仍按原语言执行。
+    - question: "<span id=\"design-pers-01\">参数、环境和回执的来源</span>"
+      intent: "说明同名的实参与已有字段如何区分，比较 E 的状态、表来源和实际读取写法，以及 S 调用回执为什么另有绑定。"
       body: |-
-        以[库存扣减和创单](#PERS登场/java-完整入口从已有状态到外部回执)为例，调用会读取当前库存，扣减后请求订单服务，再返回回执。要核对这次业务行为，还须看失败前已经做了哪些动作。
+        本次入参进 P。已有状态和表用 E 声明来源，运行中的环境读取还要记录实际取得的那一次。调用回执沿 S 中发起的调用绑定。局部计算直接写在使用它的表达式里，例如 `send(units + delta)` 的加法写在本次调用的参数中。
 
-        **PERS 是一次符号执行的完整业务结果。** 它回答：给定这次输入、环境和回执，程序做了哪些事，又怎样结束？
+        下面是三种 E 来源的写法片段。`source` 用「工程相对路径#绑定路径」定位已有状态，表则引用表的真实来源及列定义。
 
-        | | 含义 | 这个例子里是什么 |
-        | --- | --- | --- |
-        | **P · Parameters** | 调用方给这一次入口的输入 | 本次要下单的 `units` |
-        | **E · Environment** | 进场状态、读表或时钟等独立环境观察 | 进场时的 `remaining` |
-        | **R · Response** | 入口正常结束时交给调用方的值 | 这一次创单返回的订单号 |
-        | **S · Side effects** | 执行中发生的可观察动作，按发生顺序记录 | 先写剩余量，再发起创单，回执绑定在该次调用上 |
+        ```yaml
+        E:
+          remaining: {kind: state, source: src/Dispatch.java#Beans.DISPATCH.remaining, type: number}
+          draft: {kind: state, source: src/OrderView.ts#draft, fields: {units: number, ready: bool}}
+          T: {kind: table, source: T, columns: {id: number}}
+        ```
 
-        程序也可能抛异常。异常完成单独列出，不混进正常的 R，也不会抹掉异常之前已经发生的 S。`R: void` 表示正常完成但没有返回值，不等于这条路径没有正常完成。
+        - **已有标量用 `type`，内联记录状态用 `fields`。** `remaining` 表示进场值。状态写入后，新的读取在表达式里使用写入后的值。`draft` 即使只作为写入目标，仍须声明这个已有状态根。参数 `units` 和字段 `draft.units` 名字相同，来源和角色各自保留。
+        - **表声明用 `columns`。** 把表声明为写入目标，不表示已经读取了里面的行。读表发生时仍须区分当次取得。
+        - **动态观察用 `$a_i`。** 执行中的时钟和物理读表按各自实际发生的时点记录。再次实际查表会取得新的快照；用已取得的行重算则沿用原来源。字段写法见[动态环境值的机器接口](../implementation/contracts/business-pers.md#动态环境值的当前字段)，读取与写入的因果对照见[写入前后的实际读取](#design-ra-08)。
+
+        下面是一次已记录的读表和一次时钟读取的 E 片段。读表引用已声明的 T，时钟声明它的操作和结果类型。
+
+        ```yaml
+        E:
+          T: {kind: table, source: T, columns: {id: number}}
+          $a_0: {kind: acquisition, source: T}
+          $a_1: {kind: acquisition, operation: normalizer.intrinsics.N.currentTimeMillis, type: number}
+        ```
+
+        状态来源和外部端口的路径都要能定位到实际实例。只写 `Dispatch.remaining` 会把不同实例上的状态混在一起；`src/Dispatch.java#Beans.DISPATCH.remaining` 指向选定实例的那个字段。路径描述来源，不要求在 Java 里直接访问这个私有字段。
+
+        `@N.External` 或 `@N external` 声明的端口即使只查询也在 S 中记录。回执由该调用的 `result: $e_0` 定义，R 和后续动作从实际完成绑定取值，E 无需再声明一份。共享表达式按[LET 的提取边界](#统一定形/let-的提取边界)处理。
       sections:
-        - question: "Java 完整入口：从已有状态到外部回执"
-          intent: "用一次服务调用展示入参、已有状态、写入和外部回执的记录位置，以及创单失败时已发生的动作怎样保留。"
+        - question: "观察身份先于显示编号"
+          intent: "说明怎样根据来源、条件和依赖区分实际观察，保留重复取得的各自身份并同步引用。"
           body: |-
-            **为什么是这个入口？** 分析的是已有实例上的 `place` 方法，所以用 **`Beans.DISPATCH.place`** 定位接收对象。从类名 `Beans` 出发，取静态字段 `DISPATCH`，再调用实例方法 `place`。静态初始化代码显式创建创单端口和 `Dispatch` 实例；分析的是这个已装配实例上的一次调用，不重新构造对象。启动时写的 10 不等于每次调用前都还剩 10，`@N.EntryState` 标记的是当次已有状态。
+            **规则：** 先区分实际发生的取得，再按真实来源、可达条件及执行依赖确定稳定身份，最后派生显示编号并同步所有引用。同一条路径连续从同一来源读取两次时，实际的两次取得须各自保留。
 
-            原工程的 `OrderPort.create` 是生产环境绑定到订单服务的网关。它的声明给出参数、正常回执和已知失败。规范源码用 `@N.External` 标记接收者字段。走到调用处，S 绑定本次调用的符号回执；端口不进入 P。本例只讨论扣减与发起调用的顺序，不额外假造库存校验或失败补偿。
+            **示例：** 同一条动作链连续调用两次 `check(x)`，PERS 保留两个调用及不同回执；改局部变量名不影响这两个绑定。相互排斥的路径没有共同执行先后，展示时不得制造这种依赖；若真实身份无法区分，报告缺口，不以发现次序打破平局。相同毫秒的两次时钟读取仍是两个 E；即使 R 不再引用其中一个，也保留实际观察及与写入的先后。对表的再次物理读取以新的 E 取得记录引用原表和实际前序完成；这不是凭空添加 S。
+    - question: "S 的写入、调用和快照"
+      intent: "对照无动作、状态写入、外部调用和数据库写入的记录方式，说明动作条件、顺序与请求快照。"
+      body: |-
+        没有可观察动作时省略 S。有动作时每次实际发生的动作有自己的条目，带条件的动作写出发生条件。
 
-            ```java
-            import normalizer.intrinsics.N;
+        <span id="design-pers-02">**S 按动作实际发生的顺序记录。** 两次可观察写入即使最后落到同一个值，也不能只记录最后一次；写完再调外部端口，与先调端口再写，不是同一份 PERS。若一个动作只在某些路径上发生，就在其条目记录条件；没执行的路径没有这条动作，不生成一条「写回原值」凑数。只影响本次调用的、不逃逸的局部操作则不进入 S，但仍由内核执行。</span>
 
-            class Beans {
-                static final Dispatch DISPATCH = new Dispatch(new OrderPort(), 10);
-            }
+        下面是状态更新的 S 片段。事件拿到的 `units` 来自本次入参，写入目标是 E 中已有状态的字段。
 
-            class Dispatch {
-                @N.EntryState
-                private int remaining;
-                @N.External
-                private final OrderPort orders;
+        ```yaml
+        S:
+          - write: {target: draft.units, value: units}
+          - write: {target: draft.ready, value: true}
+        ```
 
-                Dispatch(OrderPort orders, int initialRemaining) {
-                    this.orders = orders;
-                    this.remaining = initialRemaining;
-                }
+        `write.target` 写状态路径，`write.value` 写当时真正写入的值。某次写入只在 `accepted` 成立时发起，就把 `when: accepted` 放进那一条 `write`。外部调用用 `call`，写所绑定的端口和方法 `external`、按原顺序传的 `args`、正常回执类型 `returns`，以及这一次调用的完成绑定 `result`。例如[完整结果里的创单调用](#PERS登场/完整例先写库存再发起调用)。物理写入也作为动作保留，目标、影响行数和失败按[数据库写入合同](#design-relation-write)解释。
 
-                int place(int units) {
-                    remaining = remaining - units;
-                    return orders.create(units, remaining);
-                }
-            }
+        <span id="design-request-fields">如果外部合同在调用时把整个请求对象序列化，快照的是当次实际提交的字段值，而不是挂一条可被后续赋值改动的引用。这并不意味着 Java 的每一次对象传参都会深拷贝。若一个异步端口是在稍晚才真正读取共享对象，必须按那个真实读取边界表达，不能把快照前移到调用语句上。</span>
 
-            class OrderPort {
-                native int create(int units, int remaining) throws OrderUnavailable;
-            }
+        例如，端口 `send(draft)` 在调用时把请求对象序列化。第一次调用时 `draft.units` 是 3，随后改成 5，再把同一个对象传给第二次调用。
 
-            class OrderUnavailable extends RuntimeException {}
-            ```
+        | 执行到哪里 | 字段当时的值 | 已记录的对外动作 |
+        | --- | --- | --- |
+        | 第一次调用 | 3 | 第一次提交的请求含 `units: 3` |
+        | 修改字段 | 5 | 第一次请求的 `units` 仍是 3 |
+        | 第二次调用 | 5 | 两次请求的 `units` 分别是 3 和 5 |
+    - question: "<span id=\"design-pers-03\">R 与 throws 的写法</span>"
+      intent: "在同一处对照有返回值、正常无返回值、全部抛出与正常异常并存，并说明异常类型、载荷和守卫的写法。"
+      body: |-
+        `entry.returns` 声明业务返回类型。用下面几种情况判断要怎样写 R 和 `throws`。
 
-            这次执行起步时，参数 `units` 和旧剩余量都还未知。执行第一句时，内核从已有状态取旧值，算出 `remaining - units`，写回同一字段。执行第二句时，参数里第二项读取的是**刚写过的值**；外部服务给这次调用的未知回执记为 `$e_0`。下面是这条执行的 PERS。
+        | 调用怎样完成 | R 和 throws 怎样写 |
+        | --- | --- |
+        | 正常返回一个值 | `R` 写值表达式，例如 `R: delta + value`。 |
+        | 正常完成且没有返回值 | 写 `R: void`。例如入口先写数量和就绪标志，再结束调用。 |
+        | 所有可达路径都抛出 | 省略 `R`，在 `throws` 写向外传播的异常及条件。 |
+        | 部分路径正常，部分路径抛出 | `R` 只在正常完成的域表达返回，`throws` 各自带原来的触发条件。失败前已发生的 S 仍记录。 |
+        | 异常在入口内部被捕获，再正常返回 | 处理器产生的结果写入 `R`，被捕获的异常不再列入顶层 `throws`。 |
 
-            ```yaml
-            entry:
-              function: src/Dispatch.java#Beans.DISPATCH.place
-              returns: number
+        如果已选定的是只读状态的组件属性，`P.parameters` 为空，`E` 声明 `draft`，`S` 省略，属性值写入 `R`。以下是 `R` 片段，入口的选定见[前端消费](#场景归一/前端消费)。
 
-            P:
-              parameters:
-                units: { position: 0, type: number }
+        ```yaml
+        R: |-
+          CASE WHEN draft.ready THEN draft.units ELSE 0 END
+        ```
 
-            E:
-              remaining:
-                kind: state
-                source: src/Dispatch.java#Beans.DISPATCH.remaining
-                type: number
+        TypeScript 可以直接抛一个值。比如 `blocked` 为真时抛文本 `"blocked"`，否则抛用 `reason` 构造的 `Error`。下列异常片段对照有无异常类、载荷值和载荷类型。
 
-            S:
-              - write:
-                  target: remaining
-                  value: remaining - units
-              - call:
-                  external: src/Dispatch.java#Beans.DISPATCH.orders.create
-                  args: [units, remaining - units]
-                  returns: number
-                  result: $e_0
+        ```yaml
+        throws:
+          - when: blocked
+            payload: '"blocked"'
+          - type: Error
+            when: 'NOT (blocked)'
+            payload: reason
+            payload_type: text
+        ```
 
-            R: $e_0
+        **抛出原对象与新对象。** 当调用方能观察被抛出对象的身份时，直接在 `payload` 中保留它。抛出已有对象时用原引用。下面的 `NEW X { n: x.n }` 表示这次调用实际新分配的对象，字段值取自 `x`。比较或合并异常完成时，载荷字段相同仍要核对对象身份。
 
-            throws:
-              - type: OrderUnavailable
-                when: completion.is_throw($e_0, OrderUnavailable)
-            ```
+        分析入口是 `src/foo.ts#foo`。如果调用方捕获抛出的值 `e` 后比较 `e === x`，`a` 为真时得到 `true`，为假时得到 `false`。
 
-            这一份在 P 和 R 之外增加了环境、动作和异常完成：
+        ```typescript
+        type X = { n: number };
 
-            | 字段 | 在这个例子里的含义 |
-            | --- | --- |
-            | `E`、`E.remaining` | `E` 声明环境来源；`remaining` 是给入口已有库存取的引用名，对应初值，不是额外入参。 |
-            | `kind`、`source`、`type` | `kind: state` 表示已有状态，`source: src/Dispatch.java#Beans.DISPATCH.remaining` 指到哪个实例上的字段，`type: number` 说明这个标量状态的业务类型。 |
-            | `S` | 有序的可观察动作序列。本例先写库存，再调用外部服务。 |
-            | `write`、`write.target`、`write.value` | 一次写入、写到哪、在该动作发生时写入什么。这里把 `remaining - units` 写回 `remaining`。 |
-            | `call`、`call.external`、`call.args` | 一次外部调用、调哪个端口的方法、按原顺序传什么实参。`external` 用和状态来源相同的定位规则；`args` 的第二项是扣减后的数值。 |
-            | `call.returns`、`call.result` | 前者是外部调用成功时的回执类型，后者为**本次**调用的完成绑定名字 `$e_0`。成功时 R 读它的值；失败时按其完成状态判断异常。 |
-            | `throws`、`throws[].type`、`throws[].when` | 入口可能抛出的异常清单、异常类型以及发生条件。这里是当 `$e_0` 以 `OrderUnavailable` 失败时，入口也抛出该异常。 |
+        export function foo(a: boolean, x: X): void {
+            if (a) throw x;
+            const y: X = { n: x.n };
+            throw y;
+        }
+        ```
 
-            代入 `units = 3` 和旧值 `remaining = 10`：先写成 7，外部调用拿到的是 `create(3, 7)`。如果这次回执是订单号 42，入口就返回 42；如果调用以 `OrderUnavailable` 结束，入口就抛它，但先前写下的 7 还在。调用失败也不能证明服务端没创出订单；是否有提交、回滚或幂等保证，要看真实合同，不由 Normalizer 猜。
-        - question: "前端生产：事件把新值写进页面状态"
-          intent: "从一次页面事件出发，区分这次传入的值与页面已有状态，并展示怎样保留连续写入。"
+        这份完整结果中使用 `types` 声明载荷引用的类型 `X`：
+
+        ```yaml
+        schema: normalizer.pers/1
+        entry: {function: src/foo.ts#foo, returns: void}
+        P:
+          parameters:
+            a: {position: 0, type: bool}
+            x: {position: 1, type: X}
+        types:
+          X: {fields: {n: number}}
+        throws:
+          - when: a
+            payload: x
+            payload_type: X
+          - when: NOT (a)
+            payload: 'NEW X { n: x.n }'
+            payload_type: X
+        ```
+
+        多条终态异常的展示顺序按[统一定形](#design-pers-05)。
+      sections:
+        - question: "完成与完整等价"
+          intent: "区分正常返回值相同与完整业务等价，保留异常值和对象身份，并用同一次失败核对已发生的动作。"
           body: |-
-            **为什么是这个入口？** 这一例分析数量变更事件，所以选 `src/OrderView.ts` 导出的 `onUnitsChanged`。写成 `src/OrderView.ts#onUnitsChanged`，能和别的模块里同名的处理器区分开。同一模块也导出下一例的属性入口。两个入口都绑定到同一个页面实例；下面的初始化只在创建实例时执行，不会在每次事件或渲染前重置。
-
-            这里的处理器从事件实参取得新数量。场景归一中的 [addOne](#场景归一/前端生产) 则从已有页面状态读出数量再加一。两个入口的取值来源不同。
-
-            ```typescript
-            import * as N from "@normalizer/stdlib";
-
-            /** @N entryState */
-            const draft = { units: 0, ready: false };
-
-            export function onUnitsChanged(units: number): void {
-                draft.units = units;
-                draft.ready = true;
-            }
-
-            /** @N componentProp OrderCard#summary.units */
-            export function cardUnits(): number {
-                return draft.ready ? draft.units : 0;
-            }
-            ```
-
-            事件入口这次收到的数量属于 P，`draft` 是 E 里的已有状态。事件不返回业务值，但先写数量、再把状态标成就绪，两次写入都属于 S。
-
-            ```yaml
-            entry:
-              function: src/OrderView.ts#onUnitsChanged
-              returns: void
-            P:
-              parameters:
-                units: { position: 0, type: number }
-            E:
-              draft:
-                kind: state
-                source: src/OrderView.ts#draft
-                fields: { units: number, ready: bool }
-            S:
-              - write: { target: draft.units, value: units }
-              - write: { target: draft.ready, value: true }
-            R: void
-            ```
-
-            这一例新出现的是记录型状态：`E.draft` 是状态根，`source` 指向归一化模块里的 `draft`；`fields` 按字段名列出它的成员和业务类型，所以 `units` 是 `number`，`ready` 是 `bool`。它和上一例的标量不同，不在状态根再写一个 `type`。参数表里的 `units` 是本次输入，状态里的 `draft.units` 是写入目标，不能因为同名而合并。
-
-            这次正常完成没有返回值，`R` 为 `void`。新的数量和就绪标志按 `S` 中写明的顺序更新。
-        - question: "前端消费：属性入口只读已有状态"
-          intent: "用单项组件属性说明无参入口从哪个状态读取值、怎样记录返回，以及为何这次没有动作。"
-          body: |-
-            **为什么是这个入口？** 要分析的是原模板里的 `units` 属性，不是整次渲染，也不是数量变更事件。准备好的模块导出 `cardUnits()`，所以实际入口是 `src/OrderView.ts#cardUnits`。源码上的 `@N componentProp OrderCard#summary.units` 另外说明它对应哪个组件、实例和属性。模板身份不代替实际可调用的入口。
-
-            ```yaml
-            entry:
-              function: src/OrderView.ts#cardUnits
-              returns: number
-            P:
-              parameters: {}
-            E:
-              draft:
-                kind: state
-                source: src/OrderView.ts#draft
-                fields: { units: number, ready: bool }
-            R: |-
-              CASE WHEN draft.ready THEN draft.units ELSE 0 END
-            ```
-
-            这次属性求值没有形参，`P.parameters: {}` 表示空参数表。它只读当前实例的状态，`R` 里的 CASE 决定属性的值。没有状态写入或请求，因此没有 `S`。前一节的事件是另一次调用，可以形成这里读取的状态。
-        - question: "<span id=\"design-pers-01\">参数、环境和回执的来源</span>"
-          intent: "规定怎样按原来源记录 P、E 和外部回执，避免因局部改名、重新赋值或结果化简混淆身份。"
-          body: |-
-            **规则：**
-
-            `units` 是 P，因为它来自入口调用。形式参数在 YAML 里保留名称、位置和类型，即使后续化简不再用到它，也不改入口签名。代码若把局部形参变量重新赋值，入口的那份 P 仍是调用时的值。对象参数不因此被深冻结；程序对引用对象的读写仍按原语言执行。
-
-            `remaining` 是 E，因为调用方并没有把它作为本次参数传进来。`source: src/Dispatch.java#Beans.DISPATCH.remaining` 从源码文件里的静态根 `Beans.DISPATCH` 定位这一个实例的字段。只写 `Dispatch.remaining` 会丢掉实例路径，无法区分同一字段声明在不同实例上的状态。这里写的是来源定位，不是一条直接访问私有字段的 Java 语句。这个例子里的公式用 `remaining` 表示进场初值；第一次写完后，新的字段读取在公式里体现为 `remaining - units`。不能拿新值反过来改写初值。有的 E 来自已声明的数据表，有的来自执行中才发生的环境读取，例如读时钟；它们不变成新增入口参数，也不一律提前读。
-
-            **一次外部调用可以同时产生动作和信息。** 创单的动作由 S 的那条 `call` 记录；回执是程序得到的新信息，直接由这条调用的 `result: $e_0` 定义，不再在顶层 E 里声明第二份。同一次回执读两遍，仍是同一个符号；同参数再次调用，是另一次发生，不能共用上一次回执。归类看交付的操作合同，不看方法名是否叫 `read`。按内置语义交付的时钟读取或关系读表只引入环境观察，不虚构一个 S 调用；带完成合同的 `@N.External` / `@N external` 端口即使只查不写，也保留一次 S 调用及其回执。
-
-            状态来源和外部端口也统一用「工程相对路径#绑定路径」定位。入口指向怎么发起调用，状态来源指向哪份已有状态，外部端口指向调用所绑定的接收者和方法。
-
-            局部计算写在使用它的结果或动作表达式里。例如 `send(units + delta)` 的和写在这次动作的参数里。若一项来自外部回执，表达式引用实际调用的完成绑定。共享表达式按[LET 的提取边界](#统一定形/let-的提取边界)判断。
-        - question: "<span id=\"design-pers-03\">完成与完整等价</span>"
-          intent: "区分返回值相同与完整业务等价，说明正常完成、异常的值与对象身份，以及异常前已发生的动作怎样一起比较。"
-          body: |-
-            **规则：**
-
-            只有参数来源、环境依赖、完成、动作条件、内容和顺序都一致才可视为同一业务行为。异常与正常 R 分开，异常之前已发生的动作照常保留。保留入口最终抛出时业务可观察的值、类型和身份；不能要求任意 TypeScript 抛出值都具有某个异常类。
-
-            这里判断的是两次调用对外表现的业务行为。测试若要验收某次交付的完整结构，还应比较入口定位和字段是否存在，见[完整 PERS 验收](#统一定形/完整-pers-验收)。
-
-            **示例：**
-
-            [第零项与首项](#design-ra-01)给出了正常返回值一致、完整观察仍不同的对照。
-
-            TypeScript 可以直接抛出一个已知类型的值。比如布尔入参 `blocked` 为真时抛出文本 `"blocked"`，否则抛出用入参 `reason` 构造的 `Error`。顶层 `throws` 记录两条从入口向外传播的异常：
-
-            ```yaml
-            throws:
-              - when: blocked
-                payload: '"blocked"'
-              - type: Error
-                when: 'NOT (blocked)'
-                payload: reason
-                payload_type: text
-            ```
-
-            两条路径都以抛出结束，所以这份结果省略 `R`。有正常完成且没有返回值时，才用 `R: void`。
-
-            **抛出原对象与新对象。** 当调用方能观察被抛出对象的身份时，直接在 `payload` 中保留它。抛出已有对象时用原引用。下面的 `NEW X { n: x.n }` 表示这次调用实际新分配的对象，字段值取自 `x`。比较或合并异常完成时，载荷字段相同仍要核对对象身份。
-
-            分析入口是 `src/foo.ts#foo`。如果调用方捕获抛出的值 `e` 后比较 `e === x`，`a` 为真时得到 `true`，为假时得到 `false`。
-
-            ```typescript
-            type X = { n: number };
-
-            export function foo(a: boolean, x: X): void {
-                if (a) throw x;
-                const y: X = { n: x.n };
-                throw y;
-            }
-            ```
-
-            ```yaml
-            schema: normalizer.pers/1
-            entry: {function: src/foo.ts#foo, returns: void}
-            P:
-              parameters:
-                a: {position: 0, type: bool}
-                x: {position: 1, type: X}
-            types:
-              X: {fields: {n: number}}
-            throws:
-              - when: a
-                payload: x
-                payload_type: X
-              - when: NOT (a)
-                payload: 'NEW X { n: x.n }'
-                payload_type: X
-            ```
+            只有参数来源、环境依赖、完成、动作条件、内容和顺序都一致才可视为同一业务行为。异常中可观察的值、类型和身份也参与比较。捕获异常后可继续执行并正常返回，最终正常结果放进 R。比如[第零项与首项](#design-ra-01)可以有相同的正常返回值，却保留不同的失败。
 
             仍看订单执行的例子。两次执行的正常路径都能返回订单号。把扣库存放到创单前或创单成功后，用一次失败就能区分：
 
@@ -2730,48 +2459,88 @@ chapters:
             | 创单成功后才扣库存 | 已发起创单，尚未扣库存 |
 
             只对 `R` 做断言分不出这两种实现。
-        - question: "<span id=\"design-pers-05\">终态异常的展示顺序</span>"
-          intent: "说明哪些互斥的终态异常可以按固定顺序展示，以及异常类型、载荷和守卫怎样参与比较。"
-          body: |-
-            **规则：**
 
-            只有当一组顶层 `throws` 记录已证明互斥，且重排不改变有效域、载荷取得范围或完成优先级，才按「异常类型 → 可选载荷 → 守卫」排序。各字段复用[《统一定形》的比较器](#统一定形/共享结构与顺序)：类型使用已解析的声明身份，无类的抛出值不补造类型；载荷存在时保留其规范类型和值。无载荷与显式 `null` 不同，前者排在有载荷之前。只排终态清单，不重排 catch、S 或端口合同内的完成绑定。
-
-            **示例：**
-
-            同一入口在 `code == 1` 抛出载荷为 `"alpha"` 的异常，在 `code == 2` 抛出载荷为 `"zeta"` 的异常，在 `code == 3` 抛出同类但无载荷的异常。三域互斥，清单依次写 3、1、2；不是按守卫中的整数排序。若第三条异常显式带有 `null` 载荷，它进入有载荷组。若两个源码守卫可能同时成立，先按原完成优先级计算各自真实命中的域，不能把原守卫直接排序。
+            对交付物作完整断言时，比较入口定位和字段是否存在等结构信息，见[完整 PERS 验收](#统一定形/完整-pers-验收)。
         - question: "完成的互补只在已取得域内成立"
-          intent: "用已发生的调用说明正常和失败何时才能互为补集，未调用的路径要留在两者之外。"
+          intent: "说明成功和失败的互补何时成立，以及调用未发生时何种完成和结果都不可引用。"
           body: |-
             **规则：** 已取得的回执按实际完成结果划分互斥域；类型声明或 catch 匹配条件本身不证明互斥。只有候选判定恰好覆盖剩余域中的全部补集时，才用它表示补集。未调用不算任何一种完成。
 
             **示例：** 某次调用已发生，合同只有正常返回或抛出 `RiskUnavailable`；入口捕获该异常并返回 0。此时 `completion.is_return($e_0)` 与 `completion.is_throw($e_0, RiskUnavailable)` 互补。这两个守卫的统一方向见[完整二分 CASE](#统一定形/完整二分-case)。如果调用还可能抛 `NetworkError`，不成功便包含两类失败，不能只写 `RiskUnavailable`。如果 `RiskUnavailable` 继承 `RuntimeException`，按 catch 规则「匹配 RuntimeException」和「匹配 RiskUnavailable」可以命中同一次失败；要先算各处理器真正命中的域，不能拿未扣除优先级的匹配范围当互斥分区。未发起调用的路径不读它的完成状态。
 
             例如第二次调用只在第一次完成成功后发生。第一次失败时不存在第二个回执，不等于第二次返回 null，也不是第二次失败。R、S 的条件和实参、throws 都不能在该路径引用它；若失败布尔在未发生域应为 false，使用保护 CASE。
-        - question: "观察身份先于显示编号"
-          intent: "规定先凭来源、条件和依赖区分观察，再派生显示编号，让重复取得仍可区分。"
-          body: |-
-            **规则：** 先区分实际发生的取得，再按真实来源、可达条件及执行依赖确定稳定身份，最后派生显示编号并同步所有引用。同一条路径连续从同一来源读取两次时，实际的两次取得须各自保留。
-
-            **示例：** 同一条动作链连续调用两次 `check(x)`，PERS 保留两个调用及不同回执；改局部变量名不影响这两个绑定。相互排斥的路径没有共同执行先后，展示时不得制造这种依赖；若真实身份无法区分，报告缺口，不以发现次序打破平局。相同毫秒的两次时钟读取仍是两个 E；即使 R 不再引用其中一个，也保留实际观察及与写入的先后。对表的再次物理读取以新的 E 取得记录引用原表和实际前序完成；这不是凭空添加 S。
-    - question: "S 的顺序和快照"
-      intent: "S 按实际顺序记录每次可观察的动作及其发生条件。用两次提交同一对象说明，端口取字段值时，快照要记录它实际读取的那一刻。"
+    - question: "完整例：先写库存，再发起调用"
+      intent: "以一份完整 PERS 串联实参、进场值、有序动作、成功回执和异常完成，说明失败前写入为何仍保留。"
       body: |-
-        **规则：**
+        分析入口已经选定为 `src/Dispatch.java#Beans.DISPATCH.place`。它在同一个已有实例上先扣减库存，再调用有成功回执和失败声明的订单端口。选入口与还原装配的方法见[Java 服务端](#场景归一/java-服务端)。
 
-        <span id="design-request-fields">如果外部合同在调用时把整个请求对象序列化，快照的是当次实际提交的字段值，而不是挂一条可被后续赋值改动的引用。这并不意味着 Java 的每一次对象传参都会深拷贝。若一个异步端口是在稍晚才真正读取共享对象，必须按那个真实读取边界表达，不能把快照前移到调用语句上。</span>
+        ```java
+        import normalizer.intrinsics.N;
 
-        <span id="design-pers-02">**S 按动作实际发生的顺序记录。** 两次可观察写入即使最后落到同一个值，也不能只记录最后一次；写完再调外部端口，与先调端口再写，不是同一份 PERS。若一个动作只在某些路径上发生，就在其条目记录条件；没执行的路径没有这条动作，不生成一条「写回原值」凑数。只影响本次调用的、不逃逸的局部操作则不进入 S，但仍由内核执行。</span>
+        class Beans {
+            static final Dispatch DISPATCH = new Dispatch(new OrderPort(), 10);
+        }
 
-        **示例：**
+        class Dispatch {
+            @N.EntryState
+            private int remaining;
+            @N.External
+            private final OrderPort orders;
 
-        例如，端口 `send(draft)` 在调用时把请求对象序列化。第一次调用时 `draft.units` 是 3，随后改成 5，再把同一个对象传给第二次调用。
+            Dispatch(OrderPort orders, int initialRemaining) {
+                this.orders = orders;
+                this.remaining = initialRemaining;
+            }
 
-        | 执行到哪里 | 字段当时的值 | 已记录的对外动作 |
-        | --- | --- | --- |
-        | 第一次调用 | 3 | 第一次提交的请求含 `units: 3` |
-        | 修改字段 | 5 | 第一次请求的 `units` 仍是 3 |
-        | 第二次调用 | 5 | 两次请求的 `units` 分别是 3 和 5 |
+            int place(int units) {
+                remaining = remaining - units;
+                return orders.create(units, remaining);
+            }
+        }
+
+        class OrderPort {
+            native int create(int units, int remaining) throws OrderUnavailable;
+        }
+
+        class OrderUnavailable extends RuntimeException {}
+        ```
+
+        `remaining` 在 E 中代表进场时的值，构造时传入的 10 只描述实例初始化。先在 S 写入 `remaining - units`，再把扣减后的值作为创单的第二个参数。正常结果来自本次创单绑定的 `$e_0`，失败按同一个绑定判断。
+
+        ```yaml
+        schema: normalizer.pers/1
+        entry:
+          function: src/Dispatch.java#Beans.DISPATCH.place
+          returns: number
+
+        P:
+          parameters:
+            units: { position: 0, type: number }
+
+        E:
+          remaining:
+            kind: state
+            source: src/Dispatch.java#Beans.DISPATCH.remaining
+            type: number
+
+        S:
+          - write:
+              target: remaining
+              value: remaining - units
+          - call:
+              external: src/Dispatch.java#Beans.DISPATCH.orders.create
+              args: [units, remaining - units]
+              returns: number
+              result: $e_0
+
+        R: $e_0
+
+        throws:
+          - type: OrderUnavailable
+            when: completion.is_throw($e_0, OrderUnavailable)
+        ```
+
+        代入 `units = 3` 和进场时的 `remaining = 10`，结果先写成 7，再发起 `create(3, 7)`。回执是 42 时入口返回 42。若抛 `OrderUnavailable`，入口也抛出它，已经写好的 7 仍然保留。服务端是否实际创单、是否回滚或幂等，取决于端口的真实合同。
   统一定形:
     intent: "为已证明等价的表达式选一种稳定写法，让执行中的化简和执行后的完整断言都能判断它们是不是同一个结果。"
     sections:
@@ -2795,7 +2564,7 @@ chapters:
         | 在 `a > 10` 的路径上，`CASE WHEN a > 0 THEN b ELSE c END` | 保留两臂；本例的比较已是规范方向 | 当前路径只会命中真臂，化为 `b`；不能把这个结论带到其他路径。 |
       sections:
         - question: "<span id=\"design-equation-orientation\">先统一表示：排序、括号、方向</span>"
-          intent: "用加乘重排、括号重组、常量偏移和比较式换边，演示同复杂度表达式怎样得到固定结构。"
+          intent: "用加乘重排、括号重组、常量偏移和比较换边说明固定结构，并对照始终保序的减法和拼接。"
           body: |-
             | 定形前 | 定形后 | 关键变形 |
             | --- | --- | --- |
@@ -2807,23 +2576,12 @@ chapters:
             | `q AND (p AND r)` | `(p AND q) AND r` | 三项都已取得、总有定义且无副作用，才允许交换并固定括号。 |
             | `$e_10 + $e_2` | `$e_2 + $e_10` | 两个数值回执都已取得；比较已确定的事件身份。这里同一条动作链上的事件序位置 2 在 10 前，显示编号只是结果，不参与分配，也不移动 S 中的调用。 |
             | `CASE WHEN count <= 0 THEN 0 ELSE count END` | `CASE WHEN count > 0 THEN count ELSE 0 END` | 完整二分且比较互补；同时取反和交换两臂。选统一方向，不删任何一臂。 |
+            | `b - a` | `b - a` | 减法的两端有各自的位置，不按加法规则排序。 |
+            | `"B" + "A"` | `"B" + "A"` 的拼接次序 | 可以在值层折叠成 `"BA"`，但不能交换成 `"AB"`。 |
 
             完整的 `CASE … END` 自成一个表达式，可直接作为二元运算的操作数，例如 `rate * CASE WHEN estimated THEN quoted ELSE measured END`。二元运算沿用同一套括号规则，按优先级和结合方向标明必要的分组。
 
             连加已归并出一个常量偏移时，净偏移为正时沿用连加的结构顺序，为负时用剩下的和值减去偏移的绝对值，为零时交付剩下的和值。比如 `x + -2` 定形为 `x - 2`，`(x + -2) + y` 与 `(x + y) - 2` 归到同一形。若原式是 `(x - 3) + 1`，先按[等式与边界](#design-ma-02)合并两个常量偏移，再用同一写法表示净偏移。使用这条规则前需证明类型、取得域和完成方式相同。
-        - question: "反例：表面上能排，实际上不能动"
-          intent: "用减法、文本拼接、受保护的回执读取和动作顺序，说明哪些位置不能在定形时交换。"
-          body: |-
-            | 定形前 | 定形后 | 为什么不动 |
-            | --- | --- | --- |
-            | `b - a` | `b - a` | 减法的两端有各自的位置，不按加法规则排序。 |
-            | `"B" + "A"` | `"B" + "A"` 的拼接次序 | 可以在值层折叠成 `"BA"`，但不能交换成 `"AB"`。 |
-            | `CASE WHEN hasReply THEN reply.ok ELSE false END` | 保留这个保护结构 | 没取得回执的路径不能读 `reply.ok`；不能做成可任意重排的两个布尔项。 |
-            | 第一次调用后写状态，再发第二次调用 | S 仍是「调用、写入、调用」 | 回执编号可以用于比较已取得的值，不能反过来重排产生它们的动作。 |
-
-            这三组例子合起来才是规范：**能化简的优先化简，复杂度相同的必须统一，该保序或受保护的必须保留。**
-
-            [多臂 CASE 的反例](#统一定形/完整二分-case)展示了改动首命中顺序的后果。
     - question: "统一定形的意义 · 执行中"
       intent: "用两个等价式相减演示，为什么内核需要在执行下一步时就能用结构相等识别同一个值。"
       body: |-
@@ -2865,9 +2623,7 @@ chapters:
 
             `port.readA() + port.readB()` 和 `port.readB() + port.readA()` 不是同一个执行。即使两次成功后的相加可以统一，**先调谁、谁失败就不再调另一个**，都可能不同。正确的分工是：先按原顺序执行并记录外部调用，再对已经取得而且允许重排的值做运算。不能重排 S，也不能把两次调用合成一次。出 PERS 时，P/E 的声明可以按稳定规则呈现，P 的 `position` 仍是原调用顺序；S 仍是有序动作，不能对动作列表做字典序。
 
-            **示例：**
-
-            若只在 `ready` 为真时才取得回执，不能把 `ready && reply.ok` 重排为提前读取 `reply.ok`。未取得与取得了 null 是两种不同状态。
+            回执未取得与取得了 null 各自保留。守卫保护的访问范围见[等价候选的准入](#design-cf-01)。
     - question: "统一定形的意义 · 执行后"
       intent: "用一份独立推导的完整 PERS 预期直接断言，分别检查等价输入、二次定形和行为确实不同的输入。"
       body: |-
@@ -2884,7 +2640,7 @@ chapters:
          }
         ```
 
-        两边都直接比较[第七章为 Add.run 推导的同一份完整预期](#PERS登场/pr-正式定义)。两项参数的类型、来源种类相同，因此按公开参数名定形；参数位置仍按原签名。
+        两边都直接比较[第七章为 Add.run 推导的同一份完整预期](#PERS登场/pers-正式定义)。两项参数的类型、来源种类相同，因此按公开参数名定形；参数位置仍按原签名。
 
         对已经定形的 `delta + value` 再做一次定形，仍得到同一表达式，完整预期也相同。
 
@@ -3022,7 +2778,7 @@ chapters:
           body: |-
             **规则：**
 
-            统一写法和消去计算是两项工作。`b + a → a + b` 只统一写法；`x - x → 0` 才消去计算，而且仅对当前域内两边确实是同一个已取得值、减法合同允许时成立。每次化简产生新节点，都通过同一个规范构造器重建，并把受影响的父节点加回待处理队列。
+            统一写法和消去计算是两项工作。`b + a → a + b` 只统一写法；`x - x → 0` 才消去计算，而且仅对当前域内两边确实是同一个已取得值、减法合同允许时成立。每次化简产生新节点，都通过同一个规范构造器重建，并把受影响的父节点加回待处理队列。 子式通常先折叠常量、去单位元并删已知不可达的分支，再试抵消或移项。需要多个条件时可用区间交集或消元；证明某个守卫为假时，先处理该不可达分支。
 
             **复杂度是第一排序条件。** 对符合语义和观察条件的候选，按 [CF-02](#统一定形/共享结构与顺序)的同一复杂度衡量。这里度量的是值的表示，不是 S 里真实发生的动作。只要已证明有更小的候选，就先化简，不能因为较复杂的写法字典序更靠前就选它。只有复杂度相等，才按前面的结构键裁决。可证明可交换结合的同族连加、连乘、AND 或 OR，先展开同族、按共享结构键排序，再固定左折叠构造候选。有相同加数的结合括号不算新运算，因此可用定形统一；消掉 0 和把 2、3 合成 5 则确实减少运算，属于化简。这个优先级比较的是已定义的变形和可证明的候选，不是穷举世界上所有等价程序。
 
@@ -3166,6 +2922,16 @@ chapters:
             若从普通程序的布尔式迁移推导，先核对类型是否仍为总布尔值。第 3 章[二值布尔规则](#design-ma-03)不用于可能为 UNKNOWN 的关系条件。
 
             **示例：** 已取得的布尔参数 `enabled` 不含运算，比一项列比较简单。对同一快照的无副作用内连接，`WHERE 列比较 AND enabled` 和 `WHERE enabled AND 列比较` 都把 `enabled` 放在 WHERE 的第一个合取项。若列为 NULL 且该比较结果为 UNKNOWN，`enabled` 为真时整体仍为 UNKNOWN、为假时整体为 FALSE；换位不能抹掉这一区别，也不能把 WHERE 的过滤移到 ON。结果上的 `ORDER BY priority, id` 仍先比 priority 再比 id。
+        - question: "<span id=\"design-pers-05\">终态异常的展示顺序</span>"
+          intent: "规定互斥的顶层异常按哪些字段定形排序，保留完成优先级及无载荷和显式 null 的区别。"
+          body: |-
+            **规则：**
+
+            只有当一组顶层 `throws` 记录已证明互斥，且重排不改变有效域、载荷取得范围或完成优先级，才按「异常类型 → 可选载荷 → 守卫」排序。各字段复用[《统一定形》的比较器](#统一定形/共享结构与顺序)：类型使用已解析的声明身份，无类的抛出值不补造类型；载荷存在时保留其规范类型和值。无载荷与显式 `null` 不同，前者排在有载荷之前。只排终态清单，不重排 catch、S 或端口合同内的完成绑定。
+
+            **示例：**
+
+            同一入口在 `code == 1` 抛出载荷为 `"alpha"` 的异常，在 `code == 2` 抛出载荷为 `"zeta"` 的异常，在 `code == 3` 抛出同类但无载荷的异常。三域互斥，清单依次写 3、1、2；不是按守卫中的整数排序。若第三条异常显式带有 `null` 载荷，它进入有载荷组。若两个源码守卫可能同时成立，先按原完成优先级计算各自真实命中的域，不能把原守卫直接排序。
   场景归一:
     intent: "从一次简单调用走到服务端和前端，说明怎样在各个场景找到真实入口、输入和已有状态。"
     sections:
@@ -3176,16 +2942,16 @@ chapters:
 
         这种能从源码定位并发起的一次调用，叫作**标准函数入口**。真实工程也要找到这样的起点，从 Spring 的装配找到接收者，从浏览器事件找到处理器，或从模板绑定找到一次属性求值。入口之内按[纯净工程与杂质](#AI救赎/纯净工程与杂质)决定哪些行为需要预处理，再做[事前校验](#design-ai-11)。
     - question: "Java 服务端"
-      intent: "说明从真实路由怎样找到已经装配的 Java 实例，再用库存案例判断来自上次请求的状态是否需要保留。"
+      intent: "说明从真实路由怎样定位已装配的 Java 实例，以及什么时候要保留这个实例上跨请求的状态。"
       body: |-
         从实际的 HTTP 或 RPC 路由找到接手的方法。借助[容器配置决定接收实例](#AI救赎/容器配置决定接收实例)，核对该次请求的实际接收者与装配。参数绑定及其失败是否属于这次调用，见[Java 服务端允许改什么](#design-java-receiver)。
 
         是否需要保留进场状态，要看这次调用实际观察什么。若结果只依赖当前参数和已声明的环境，就从这些值起算。若前一次请求留下的内存值会影响本次返回、写入或对外调用，就要保留它的来源。
 
-        例如，剩余库存若存在这个服务实例里，上次扣完剩 7 件，这次就只能从 7 件开始算。即使找到了正确的服务方法，每次从构造器的初值开始也会算错。这次读到的原有库存属于 E，扣减写回属于 S。具体怎样标记，见[Java 服务端允许改什么](#design-java-receiver)。同一条判断也适用于名叫 cache 的字段：如果命中会省掉一次有业务意义的对外调用，就要保留这个差别。[PERS 中的库存与创单](#PERS登场/java-完整入口从已有状态到外部回执)
+        入口要绑定到这次请求真正用到的实例，保留已存在的值。缓存命中若会省掉一个有业务意义的调用，也要保留这一区别。怎样标记状态见[Java 服务端允许改什么](#design-java-receiver)，怎样记录状态和之后的动作见[完整 PERS](#PERS登场/完整例先写库存再发起调用)。
       sections:
         - question: "<span id=\"design-java-receiver\">Java 服务端允许改什么</span>"
-          intent: "界定服务端允许显式化的路由、装配和跨请求状态，并说明不同观察起点要保留哪些绑定失败。"
+          intent: "界定服务端允许显式化的路由、装配和跨请求状态。用 Servlet 对照绑定前后作为起点时要保留哪些动作和失败。"
           body: |-
             从原工程实际对外提供 HTTP 或 RPC 服务的方法开始。只允许为这个入口做以下改动。
 
@@ -3196,6 +2962,27 @@ chapters:
             怎样还原 Spring 的实际装配、标记库存或订单服务端口，分别见[入口和接收者](#AI救赎/入口和接收者可定位)、[内存状态重组](#AI救赎/杂质4一次调用留下的状态影响后续调用)和[外部端口合同](#AI救赎/外部端口要有真实合同)。
 
             这些是显式建立 Java 服务入口所允许的改动。其他预处理要逐处按[纯净工程的判据](#AI救赎/纯净工程与杂质)提供依据。
+
+            **例子：Servlet 从参数绑定后起算。** 这个例子从参数 `x` 已成功绑定为整数开始，所以把它写进入口签名。原处理方法仍是实例方法；这个无状态的例子用静态字段明确提供接收对象，新入口是 `Endpoint.INSTANCE.run(x)`。要是分析从收到 HTTP 请求开始，缺参、解析失败及对应的 HTTP 返回也要表达，不能直接跳到解析成功之后。
+
+            ```diff
+            diff --git a/Endpoint.java b/Endpoint.java
+            --- a/Endpoint.java
+            +++ b/Endpoint.java
+            @@ -1,10 +1,8 @@
+            -import jakarta.servlet.http.HttpServletRequest;
+            -
+             class Endpoint {
+            +    static final Endpoint INSTANCE = new Endpoint();
+            -    int run(HttpServletRequest request) {
+            -        int x = Integer.parseInt(request.getParameter("x"));
+            +    int run(int x) {
+                     return f(x);
+                 }
+
+                 int f(int x) { return x + 1; }
+             }
+            ```
     - question: "前端 · 为什么从状态两头看"
       intent: "定义页面实例跨事件保有的状态 VO。从同一份状态区分两次独立调用：事件怎样产生或改变它，渲染怎样从中取值。"
       body: |-
@@ -3203,7 +2990,7 @@ chapters:
 
         页面源码又有两种写法混在一起：算法可以写成普通 JS 或 TS，而「何时触发这段算法」「哪个值送到哪个组件属性」常写成框架和模板的绑定。如果只找现成的 JS 函数，就会漏掉绑定本身表达的业务。沿着同一份 VO 可以把两头认出来：**从宿主事件追到应用的 handler，看状态怎样产生或改变，是生产归一化；从界面上一项具体属性反查它怎样从状态取值，是消费归一化。** 两头共享状态的身份，各自有一次独立调用。
     - question: "前端生产"
-      intent: "从宿主事件找到实际 handler，看这次调用怎样读取、更新页面状态及发起请求。"
+      intent: "从宿主事件找到实际 handler。对照从已有页面状态读值和宿主已交付的实参，说明这次调用怎样更新状态及发起请求。"
       body: |-
         一次生产从宿主把控制权交给应用开始。按钮上的监听容易认；框架代为注册的生命周期回调，光看函数名就认不出来。要沿实际派发关系找到应用接手的 handler。事件绑定脱糖到这里，内核就可以从这个可定位的入口发起调用。原来由它调用的业务函数，仍在这次调用的范围里。
 
@@ -3245,7 +3032,32 @@ chapters:
 
         VO 要由预处理主动标记。一个选中的订单号即使从未显示，只要下次提交还要读取，就要认出它属于哪个页面实例。handler 为了算新数量临时开一个局部变量，也会占用内存，但它的作用随这次计算结束。这就是为什么页面通常有许多 VO 要标，却不能把每一个堆对象都标成 VO。
 
-        handler 还可能发 HTTP 或 RPC 请求，或调用宿主的支付接口。这些真实的外部调用都进入 S，回执由发生调用的那一步绑定。成功后写 VO、失败后提示用户，就分别保留在各自路径上。一个事件即使只发出了请求，也值得从它的真实 handler 分析。[PERS 中的外部调用与回执](#PERS登场/参数环境和回执的来源)
+        只向外发起请求的 handler 也可以是生产入口。选定调用后，按[外部调用与回执的写法](#design-pers-01)核对它在结果里的记录。
+
+        **例子：宿主已交来的实参。** 页面已有账单总额和限额。点击时，模板把这两个数值作为实参交给处理器。预处理直接导出原来的比较函数，保留参数顺序和判断。若原处理器是在函数体里取属性，仍在原位置读取。
+
+        ```diff
+        diff --git a/src/BillPage.vue b/src/BillPage.ts
+        rename from src/BillPage.vue
+        rename to src/BillPage.ts
+        --- a/src/BillPage.vue
+        +++ b/src/BillPage.ts
+        @@ -1,11 +1,3 @@
+        -<template>
+        -  <button @click="onLoad(props.limit, props.total)">刷新</button>
+        -</template>
+        -
+        -<script setup lang="ts">
+        -const props = defineProps<{ limit: number; total: number }>();
+        -
+        -function onLoad(limit: number, total: number): boolean {
+        +export function onLoad(limit: number, total: number): boolean {
+             return total > limit;
+         }
+        -</script>
+        ```
+
+        用[普通模块入口](../usage/cli.md)分析 `src/BillPage.ts#onLoad`。P 保留限额和总额两个数值参数，R 是 `limit < total`，表示账单总额是否超过限额。
       sections:
         - question: "<span id=\"design-frontend-production\">前端生产允许改什么</span>"
           intent: "明确事件入口可改写的绑定和状态声明，保留真实接收实例、事件实参与共享关系。回调若观察不同完成时点，也要保留原时点。"
@@ -3268,7 +3080,7 @@ chapters:
              }
             ```
 
-            <span id="design-completion-callback">两边都发出查询，成功后都显示账单。左边登记回调后就返回 `void`；右边把一个 Promise 交给调用方，查询失败也会使这个 Promise 失败。原件本身没有需要这样改写的杂质。分析点击入口时保留实际发起的请求和同步完成。如果还要比较后续如何显示账单，需要识别真实执行的 `showBills` 回调及其触发请求，并保留它发生在点击入口返回之后这一事实。[操作时点](#PERS登场/s-的顺序和快照) · [完成与完整等价](#PERS登场/完成与完整等价)</span>
+            <span id="design-completion-callback">两边都发出查询，成功后都显示账单。左边登记回调后就返回 `void`；右边把一个 Promise 交给调用方，查询失败也会使这个 Promise 失败。原件本身没有需要这样改写的杂质。分析点击入口时保留实际发起的请求和同步完成。如果还要比较后续如何显示账单，需要识别真实执行的 `showBills` 回调及其触发请求，并保留它发生在点击入口返回之后这一事实。[操作时点](#design-pers-02) · [完成与完整等价](#PERS登场/完成与完整等价)</span>
     - question: "前端消费"
       intent: "从具体组件实例的一项属性找到原取值表达式，提成同步、无参的入口，保留它原来的求值条件和状态来源。"
       body: |-
@@ -3281,7 +3093,7 @@ chapters:
 
         给两页同一份初始数据，令当前数量为 4。第一张页面的「加一件」按钮已经禁用，第二张还能点击。要解释这个差异，入口就得选在按钮的 `disabled` 属性上。提取的取值函数分别返回 `draft.units >= 4` 和 `draft.units > 4`，同一个草稿状态下得到 `true` 和 `false`。
 
-        接着看订单卡片的 `OrderCard#summary.units`。把这项绑定的表达式放进**同步、无参的取值函数（supplier）**，模板里的求值便有了标准函数入口。该函数绑定原页面实例，读到的已有 VO 归 E，交给属性的值归 R。
+        接着看订单卡片的 `OrderCard#summary.units`。把这项绑定的表达式放进**同步、无参的取值函数（supplier）**，模板里的求值便有了标准函数入口。该函数绑定原页面实例。
 
         ```typescript
         /** @N componentProp OrderCard#summary.units */
@@ -3290,7 +3102,7 @@ chapters:
         }
         ```
 
-        当渲染实际求这项属性时，`cardUnits()` 回答「此刻给这张卡片多少件？」这次读的是卡片所属实例当时的草稿，无须猜它之前点了几次按钮。事件怎样把页面带到这个状态，由生产入口解释；给定这个状态，属性得到什么值，由消费入口解释。[属性入口的约定](#design-frontend-consumption) · [属性入口的完整 PERS](#PERS登场/前端消费属性入口只读已有状态)
+        当渲染实际求这项属性时，`cardUnits()` 回答「此刻给这张卡片多少件？」这次读的是卡片所属实例当时的草稿，无须猜它之前点了几次按钮。事件怎样把页面带到这个状态，由生产入口解释；给定这个状态，属性得到什么值，由消费入口解释。[属性入口的约定](#design-frontend-consumption) · [属性取值的 R 写法](#PERS登场/r-与-throws-的写法)
       sections:
         - question: "<span id=\"design-frontend-consumption\">前端消费允许改什么</span>"
           intent: "界定提取单项属性时可改的绑定和状态声明，同时保留组件是否挂载、原取值时机和状态来源。"
