@@ -1,0 +1,23 @@
+implementation/tools/frontend/module-event.mjs
+  s_85b97adf1e602f::t_0647cb5c3842a3 439,446-450
+tests/e2e/seed_tree/language/frontend/vo-production/cases/inferred-text-helper-supplies-state-write/case.yaml
+  s_85b97adf1e602f::t_f9904009588004 1-14
+tests/e2e/seed_tree/language/frontend/vo-production/cases/inferred-text-helper-supplies-state-write/project/src/Panel.ts
+  s_85b97adf1e602f::t_ecb7a8e3b3b7a5 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d07ad2ec932fe6b771e7caa40e607e20dca75190",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
