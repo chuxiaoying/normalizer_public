@@ -1,0 +1,48 @@
+tests/e2e/seed_tree/language/frontend/vo-production/seed.yaml
+  s_bf25257a817dfa::t_d486890b4a563a 2
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/text-cleanup/seed.yaml
+  s_bf25257a817dfa::t_d486890b4a563a 2
+tests/e2e/seed_tree/language/entry-path/seed.yaml
+  s_bf25257a817dfa::t_fc3c8c71693092 2
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/text-value/seed.yaml
+  s_bf25257a817dfa::t_d486890b4a563a 2
+tests/e2e/seed_tree/kernel/external/port-binding/seed.yaml
+  s_bf25257a817dfa::t_d486890b4a563a 2
+tests/e2e/seed_tree/language/java/generic-binding/seed.yaml
+  s_bf25257a817dfa::t_d486890b4a563a 2
+tests/e2e/seed_tree/language/java/assignment/seed.yaml
+  s_bf25257a817dfa::t_1037f2e8bc21af 2
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/first/seed.yaml
+  s_bf25257a817dfa::t_d486890b4a563a 2
+design/提纲.yaml
+  s_bf25257a817dfa::t_d486890b4a563a 338,1599,1898,3153
+  s_bf25257a817dfa::t_1037f2e8bc21af 15,37,206-209,249,257-258,316,321,347-348,503,511-512,917,921,923,925-932,934-937,939-940,942,944-955,957-958,960,962-973,975-976,978,980-988,990-991,1093,1102,1151,1287,1390,1422,1459-1463,1465,1467,1535,1539,2052,2060,2065,2223-2226,2228,2230,2232-2239,2241-2248,2250,2252,2276,2321,2423,2431-2438,2492,2617-2632,2673,2713,2743,2780,2847-2848,3018-3021,3023,3025,3027,3044,3156,3165
+  s_bf25257a817dfa::t_fc3c8c71693092 2739,2752-2755
+  s_bf25257a817dfa::t_8596862831b2b6 3166
+tests/e2e/seed_tree/language/java/text-block/seed.yaml
+  s_bf25257a817dfa::t_503766a5abb55a 2
+tests/e2e/seed_tree/language/typescript/record-properties/seed.yaml
+  s_bf25257a817dfa::t_503766a5abb55a 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8cdc0bbbb1f11fd05e9e3f4af9928fa9f2d5ea63",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1037f2e8bc21af": 751,
+    "t_503766a5abb55a": 751,
+    "t_d486890b4a563a": 751,
+    "t_fc3c8c71693092": 751
+  }
+}
