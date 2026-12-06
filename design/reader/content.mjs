@@ -2,6 +2,7 @@ import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { basename, extname, join, posix, relative, resolve } from 'node:path';
 import YAML from 'yaml';
 import MarkdownIt from 'markdown-it';
+import Token from 'markdown-it/lib/token.mjs';
 import hljs from 'highlight.js/lib/common';
 import { chapterPathPrefix, collectDesignAnchors, designInlineAnchor, designReference, outlinePath, parseOutline } from '../outline.mjs';
 import { seedDirectory, seedTreePath } from '../../tests/tools/harness/catalog.mjs';
@@ -231,11 +232,15 @@ function outlineTokens({title, intro}, chapters) {
   for (const chapter of chapters) {
     tokens.push(...heading(2, chapter.title));
     for (const {id, text, level, intent} of chapter.sections) {
-      const card = heading(level + 1, text, {href: '#' + encodeURIComponent(chapter.title + '/' + id)});
-      card[0].attrSet('class', 'outline-card-title');
-      card[0].meta = {outlineTitle: text};
-      tokens.push(...card);
+      const card = new Token('section_open', 'section', 1);
+      card.attrSet('class', 'outline-card');
+      card.attrSet('style', '--depth: ' + (level - 2));
+      const title = heading(level + 1, text, {href: '#' + encodeURIComponent(chapter.title + '/' + id)});
+      title[0].attrSet('class', 'outline-card-title');
+      title[0].meta = {outlineTitle: text};
+      tokens.push(card, ...title);
       if (intent) tokens.push(...outlineMarkdown(intent, chapter.title + ' → ' + text));
+      tokens.push(new Token('section_close', 'section', -1));
     }
   }
   return tokens;
