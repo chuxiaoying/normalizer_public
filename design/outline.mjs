@@ -20,14 +20,19 @@ function validateSections(sections, location, level) {
   const questions = new Set();
   for (const [index, section] of sections.entries()) {
     const item = location + ' 第 ' + (index + 1) + ' 节';
-    const keys = ['question', 'intent', 'body'];
+    const keys = ['question', 'body'];
+    if (section && Object.hasOwn(section, 'intent')) keys.push('intent');
     const nested = section && Object.hasOwn(section, 'sections');
     if (nested) keys.push('sections');
     requireKeys(section, keys, item);
-    if (!hasText(section.question) || /[\r\n]/.test(section.question) || !hasText(section.intent)) {
-      throw new Error(item + ' 需要单行问题和写作要求');
+    if (!hasText(section.question) || /[\r\n]/.test(section.question) || (Object.hasOwn(section, 'intent') && !hasText(section.intent))) {
+      throw new Error(item + ' 需要单行标题，提要若填写须为非空文本');
     }
     const question = section.question.trim();
+    const title = question.replace(designInlineAnchor, '$2');
+    if (/^(?:[A-Z]+-\d+\s|[一二三四五六七八九十]+[、．.]|例[一二三四五六七八九十]+[ ·]|[①-⑳]|\d+[.．、)）]|杂质\d+)/u.test(title)) {
+      throw new Error(item + ' 的标题须去掉编号：' + title);
+    }
     if (questions.has(question)) throw new Error(location + ' 有重复问题：' + question);
     questions.add(question);
     if (section.body !== null && !hasText(section.body)) throw new Error(item + ' 的 body 应为 null 或 Markdown 正文');
@@ -60,7 +65,7 @@ export function collectDesignAnchors(outline) {
   function scan(sections, chapter) {
     for (const {question, body, sections: children = []} of sections) {
       let fence;
-      for (const line of (body ?? '').split(/\r?\n/)) {
+      for (const line of [question, ...(body ?? '').split(/\r?\n/)]) {
         const delimiter = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
         if (fence) {
           if (delimiter && delimiter[1][0] === fence[0] && delimiter[1].length >= fence.length && !delimiter[2].trim()) fence = undefined;

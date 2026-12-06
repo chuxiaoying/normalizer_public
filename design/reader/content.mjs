@@ -186,60 +186,56 @@ function compareSeedSource(primary) {
   return sourceDiff(raw[0].content, code, file);
 }
 
-function heading(level, text, href) {
-  const tokens = md.parse('#'.repeat(level) + (href ? ' [title](#target)' : ' title'), {});
-  const children = tokens[1].children;
-  children[href ? 1 : 0].content = text;
+function heading(level, text, {markup = false, href} = {}) {
+  const tokens = md.parse('#'.repeat(level) + ' title');
+  const inline = tokens[1];
+  if (markup) {
+    inline.children = [];
+    md.inline.parse(text, md, {path: outlinePath}, inline.children);
+  } else inline.children[0].content = text;
   if (href) {
-    children[0].attrSet('href', href);
-    children[0].attrSet('class', 'outline-section');
+    const link = md.parseInline('[阅读正文](#target)')[0].children;
+    link[0].attrSet('href', href);
+    link[0].attrSet('class', 'outline-section');
+    link[0].attrSet('aria-label', '阅读正文 · ' + text);
+    inline.children.push(...link);
   }
   return tokens;
 }
 
-function outlineMarkdown(text, location, level = 3, offset = 0) {
-  const tokens = md.parse(text, {path: outlinePath});
-  if (tokens.some(token => token.type === 'heading_open' && Number(token.tag.slice(1)) <= level)) {
-    throw new Error(outlinePath + ' → ' + location + '：正文中的标题须低于提纲所属小节');
+function outlineMarkdown(text, location, chapter = false) {
+  const tokens = md.parse(text, chapter ? {path: outlinePath} : {});
+  if (tokens.some(token => token.type === 'heading_open')) {
+    throw new Error(outlinePath + ' → ' + location + '：标题须声明在 sections 中');
   }
-  for (const token of tokens) {
-    token.meta = { ...token.meta, outlineLocation: location };
-    if (token.type === 'heading_open' || token.type === 'heading_close') {
-      token.tag = 'h' + (Number(token.tag.slice(1)) + offset);
-    }
-  }
+  for (const token of tokens) token.meta = {...token.meta, outlineLocation: location};
   return tokens;
 }
 
-function sectionTokens(items, location, level = 3) {
+function sectionTokens(items, location, level = 2) {
   const tokens = [];
   for (const {question, intent, body, sections = []} of items) {
     const item = location + ' → ' + question;
-    const title = heading(level - 1, question);
-    title[0].meta = {section: {intent, written: body !== null}};
+    const title = heading(level, question, {markup: true});
+    title[0].meta = {section: {intent}};
     tokens.push(...title);
-    if (body !== null || sections.length === 0) tokens.push(...outlineMarkdown(body ?? intent, item, level, -1));
+    const content = body ?? (sections.length ? undefined : intent);
+    if (content) tokens.push(...outlineMarkdown(content, item, body !== null));
     tokens.push(...sectionTokens(sections, item, level + 1));
   }
   return tokens;
 }
 
-function designLink(chapter, section) {
-  return '#' + encodeURIComponent(section ? chapter + '/' + section : chapter);
-}
-
 function outlineTokens({title, intro}, chapters) {
-  const sections = chapters.flatMap(chapter => chapter.sections);
-  const written = sections.filter(section => section.written).length;
-  const tokens = [
-    ...heading(1, title), ...outlineMarkdown(intro, 'intro'),
-    ...outlineMarkdown('正文已填写 **' + written + ' / ' + sections.length + '** 节。', '正文进度'),
-  ];
+  const tokens = [...heading(1, title), ...outlineMarkdown(intro, 'intro')];
   for (const chapter of chapters) {
-    tokens.push(...heading(2, chapter.title, designLink(chapter.title)));
+    tokens.push(...heading(2, chapter.title));
     for (const {id, text, level, intent} of chapter.sections) {
-      tokens.push(...heading(level + 1, text, designLink(chapter.title, id)));
-      tokens.push(...outlineMarkdown(intent, chapter.title + ' → ' + text, level + 1));
+      const card = heading(level + 1, text, {href: '#' + encodeURIComponent(chapter.title + '/' + id)});
+      card[0].attrSet('class', 'outline-card-title');
+      card[0].meta = {outlineTitle: text};
+      tokens.push(...card);
+      if (intent) tokens.push(...outlineMarkdown(intent, chapter.title + ' → ' + text));
     }
   }
   return tokens;
@@ -303,7 +299,7 @@ function describeDocument(path, from, tokens, markdown, content = '', seedNode) 
   for (let i = 0; i < tokens.length; i++) {
     if (tokens[i].type !== 'heading_open') continue;
     const level = Number(tokens[i].tag.slice(1));
-    const text = textOf(tokens[i + 1].children);
+    const text = tokens[i].meta?.outlineTitle ?? textOf(tokens[i + 1].children);
     const base = seedNode && text === '扩散规则' ? 'seed-rules' : text.toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '').trim().replace(/ /g, '-') || 'section';
     let id = base;
     let n = 0;

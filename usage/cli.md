@@ -46,7 +46,7 @@ TypeScript 用仓库固定的严格编译配置做静态校验，并检查 Norma
 
 ## 失败时怎么处理
 
-**先看退出状态，再读 stdout。** `source`、`module`、`scenario` 成功才解析完整 PERS。失败时看 stderr；不能把现有的空输出文件或日志当成结果。正常 PERS 可以包含 `throws` 或 `R: void`，这是业务完成轨迹，[不是 CLI 错误](../design/提纲.yaml#PERS登场/pers-03-完成与完整等价)。
+**先看退出状态，再读 stdout。** `source`、`module`、`scenario` 成功才解析完整 PERS。失败时看 stderr；不能把现有的空输出文件或日志当成结果。正常 PERS 可以包含 `throws` 或 `R: void`，这是业务完成轨迹，[不是 CLI 错误](../design/提纲.yaml#PERS登场/完成与完整等价)。
 
 完整[错误码、解释和处理建议](../implementation/docs/cli-error-codes.md)也可用 `implementation/tools/normalizer errors` 查看。文本错误首行给出 `[错误码] kind=类别 stage=阶段`。例如：
 
