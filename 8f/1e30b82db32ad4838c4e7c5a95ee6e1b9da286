@@ -1,0 +1,30 @@
+design/reader/README.md
+  h_c70aa1407e9daa 11
+design/reader/content.mjs
+  h_c70aa1407e9daa 332,341-347,384
+design/reader/practice.mjs
+  h_c70aa1407e9daa 6,9
+design/reader/reader.css
+  h_c70aa1407e9daa 80
+tests/practice/pine-chat/README.md
+  h_c70aa1407e9daa 5-6
+tests/practice/pine-chat/SCREENS.md
+  h_c70aa1407e9daa 1-59
+tests/practice/pine-chat/preprocessing/LESSON.md
+  h_c70aa1407e9daa 71,78,81
+tests/practice/pine-chat/preprocessing/README.md
+  h_c70aa1407e9daa 43,45,48,61
+tests/practice/pine-chat/preprocessing/RESULTS.md
+  h_c70aa1407e9daa 1-677
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8f1e30b82db32ad4838c4e7c5a95ee6e1b9da286",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
