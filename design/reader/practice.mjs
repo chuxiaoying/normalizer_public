@@ -3,8 +3,10 @@ const root = 'tests/practice/pine-chat/';
 export const practiceSections = [
   ['松果聊天', [
     ['业务体验路线', 'README.md'],
+    ['聊天界面演示', 'SCREENS.md'],
     ['双身份演练 · 发送、已读与撤回', 'CONVERSATION.md'],
     ['从一次提及读懂 PERS', 'preprocessing/LESSON.md'],
+    ['全部独立入口的 PERS', 'preprocessing/RESULTS.md'],
   ]],
   ['原应用', [
     ['会话工作台 · Vue', 'frontend/src/App.vue'],

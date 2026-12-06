@@ -40,12 +40,12 @@ implementation/tools/normalizer scenario frontend-vo-consumption "$root" --entry
 | 演示账号，页面上已挂载的 select | 生产 `onAccountValueChanged`、消费 `accountValue` | Vue 交付字符串后写入 `account.value`，属性读回该字段。另一个 `@change` 回调才负责重置页面并刷新。 | 两份 PERS |
 | 群聊编辑区，选中成员或「不提醒成员」 | 生产 `onMentionChanged`、消费 `mentionValue` | 写、读同一 `mention.value`，选择成员或清空都无 HTTP 动作。 | 两份 PERS |
 | 群主打开群设置，选中待邀请好友或空选项 | 生产 `onInviteeChanged`、消费 `inviteeValue` | 写、读同一 `invitee.value`。另点邀请按钮才提交命令。 | 两份 PERS |
-| 同一群主邀请区域的按钮 | 消费 `inviteDisabled` | `busy.value || !invitee.value`；空选择禁用，已选好友仍受忙碌约束。 | 引擎诊断，无 PERS |
+| 同一群主邀请区域的按钮 | 消费 `inviteDisabled` | `busy.value || !invitee.value`；空选择禁用，已选好友仍受忙碌约束。 | PERS |
 | 账号选择框的禁用属性 | 消费 `accountDisabled` | 忙碌或正在加载时禁用。 | PERS |
-| 提示条已挂载，可见错误或通知 | 消费 `noticeRole`、`noticeText` | 错误优先，角色为 alert，否则为 status；正文取第一个非空的错误或通知文本。 | 角色有 PERS，正文返回引擎诊断 |
+| 提示条已挂载，可见错误或通知 | 消费 `noticeRole`、`noticeText` | 错误优先，角色为 alert，否则为 status；正文取第一个非空的错误或通知文本。 | 两份 PERS |
 | 提示条上的关闭按钮 | 生产 `onCloseNotice` | 先清 `problem.value` 再清 `notice.value`；返回 void。 | PERS |
 
-`inviteDisabled` 和 `noticeText` 在正式 CLI 上均返回 `NORM-ENGINE-FAILURE`（`UNEXPECTED`），标准输出为空。可在 `scenario` 前加 `--diagnostic-format=json` 查看诊断。保留原有字符串取反和短路取值，供后续用同一入口复核。
+所有入口的完整结果可在[独立入口 PERS 演示](RESULTS.md)中按页面动作查看。
 
 ## 补充切片：切换页签、展开群设置
 
@@ -58,7 +58,7 @@ implementation/tools/normalizer scenario frontend-vo-consumption "$root" --entry
 | 群设置按钮；处在会话页且选中的会话是群聊 | 生产 `onGroupSettingsClick()` / 消费 `groupExpanded()` | 前者无 P，读取并翻转 `panel.value`，R 为 `void`；后者无 P、无 S，读同一槽并返回模板实际绑定的布尔值（宿主序列化为 DOM 属性之前）。没有按钮时两者都不在调用域，不能用 `false` 代替没有观察。 |
 | 窄屏返回按钮；聊天页有选中会话 | 生产 `onBackClick()` | 依次写空的 `activeId.value` 和为假的 `panel.value`，无入参，R 为 void。 |
 
-定向查验用 `root=tests/practice/pine-chat/preprocessing/navigation` 和 `--entry 'src/Navigation.ts#<导出名>'` 或 `--entry 'src/GroupPanel.ts#<导出名>'`。原联合类型下，搜索占位文案已能产出两臂 CASE。两个页签点击仍在生产适配阶段触发 `NORM-ENGINE-FAILURE`（`UNEXPECTED`），没有 PERS。返回按钮的两次写入也可独立复现。群设置的生产和消费均已通过正式 CLI 定向验证：生产写入 `NOT panel.value`，消费读回同一字段。
+定向查验用 `root=tests/practice/pine-chat/preprocessing/navigation` 和 `--entry 'src/Navigation.ts#<导出名>'` 或 `--entry 'src/GroupPanel.ts#<导出名>'`。原联合类型下，搜索占位文案已能产出两臂 CASE。两个页签点击均保留了本地函数的四次有序写入。返回按钮的两次写入也可独立复现。群设置的生产和消费均已通过正式 CLI 定向验证：生产写入 `NOT panel.value`，消费读回同一字段。
 
 ## 工作台生产预处理稿
 

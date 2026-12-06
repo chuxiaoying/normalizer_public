@@ -68,16 +68,16 @@ implementation/tools/normalizer scenario frontend-vo-production "$root" --entry 
 
 结果的 S 只有两次写入，先清空当前会话 ID，再关闭面板，R 为 `void`。原件把换房时清草稿的代码放在 `selectRoom`；这个返回按钮没有调用它。私聊也有返回按钮，即使面板原本已经关闭，仍执行第二次写入。[分析切片](navigation/src/GroupPanel.ts)
 
-## 在相邻入口辨认工具缺口
+## 切换页签后，搜索框发生什么变化？
 
 顶部页签与搜索占位文案共用 `page`。在仓库根目录分别运行：
 
 ```sh
 root=tests/practice/pine-chat/preprocessing/navigation
 implementation/tools/normalizer scenario frontend-vo-consumption "$root" --entry 'src/Navigation.ts#searchPlaceholder'
-implementation/tools/normalizer --diagnostic-format=json scenario frontend-vo-production "$root" --entry 'src/Navigation.ts#onContactsClick'
+implementation/tools/normalizer scenario frontend-vo-production "$root" --entry 'src/Navigation.ts#onContactsClick'
 ```
 
-第一条返回按 `page.value` 选择「搜索会话和消息」或「搜索联系人」的 CASE。第二条沿真实点击进入 `switchPage('contacts')`，当前 CLI 报 `NORM-ENGINE-FAILURE`、`panic_kind=UNEXPECTED`、`result=not-produced`。原码要求依次写页签、清搜索、清通知、清错误；保留这个集中处理切页的本地函数和联合类型。用同一命令换成 `onChatsClick` 可复现另一按钮。[页签源码](navigation/src/Navigation.ts)
+点击通讯录，`switchPage('contacts')` 先写 `page.value`，再依次清空搜索、通知和错误。占位文案从同一份 `page.value` 取值，此时得到「搜索联系人」。把点击入口换成 `onChatsClick`，后三次清空动作相同，占位文案随页签变为「搜索会话和消息」。[页签源码](navigation/src/Navigation.ts)
 
 全部独立入口的调用域、预期和当前限制见[绑定与交付范围](README.md)。要看发送后另一位成员实际收到了什么，继续[双身份消息演练](../CONVERSATION.md)。

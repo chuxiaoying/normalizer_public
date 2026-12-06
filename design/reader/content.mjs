@@ -329,6 +329,7 @@ export async function loadContent(repoRoot, {checkLinks = false} = {}) {
   const entryPageFiles = new Set([...seedTests.values()].flatMap(seed => [seed.primary, ...seed.variants].map(test => test.file)));
   const pages = new Map();
   const pending = new Set(browse);
+  const images = new Map();
   for (const path of pending) {
     if (path === seedTreePath) continue;
     if (!browsePaths.has(path) && !(await projectTarget(root, path))?.isFile()) continue;
@@ -337,6 +338,13 @@ export async function loadContent(repoRoot, {checkLinks = false} = {}) {
     for (const token of doc.tokens) {
       const children = token.children ?? [];
       for (let i = 0; i < children.length; i++) {
+        if (children[i].type === 'image') {
+          const link = localLink(doc.from, children[i].attrGet('src'));
+          if (link?.path.endsWith('.png') && !images.has(link.path) && (await projectTarget(root, link.path))?.isFile()) {
+            const data = await readFile(join(root, link.path));
+            images.set(link.path, 'data:image/png;base64,' + data.toString('base64'));
+          }
+        }
         if (children[i].type !== 'link_open') continue;
         const link = localLink(doc.from, children[i].attrGet('href'));
         if (!link) continue;
@@ -373,6 +381,7 @@ export async function loadContent(repoRoot, {checkLinks = false} = {}) {
         }
         if (inline.attrGet('id')?.startsWith('cite-')) references.push([target.path, target.anchor.slice(1)]);
         if (attribute === 'href' && target?.path === seedTreePath) inline.attrSet('href', '#/' + routePath(firstSeed));
+        else if (attribute === 'src' && images.has(target?.path)) inline.attrSet('src', images.get(target.path));
         else updateLink(inline, attribute, target, routes);
       }
     }
