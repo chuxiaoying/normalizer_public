@@ -1,0 +1,14 @@
+design/提纲.yaml
+  h_c70aa1407e9daa 320,324,343,1386,1446,1793,1799,1815,2357,2394,2918
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "04aaf12b3b518081f0254e15db1e37e0ab4521fd",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
