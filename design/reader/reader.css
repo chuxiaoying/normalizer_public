@@ -263,7 +263,31 @@ kbd { font: 11px/17px var(--mono); border: 1px solid var(--line); border-radius:
 }
 #article .outline-note { padding: 8px 0; }
 #article .outline-note > :last-child { margin-bottom: 0; }
-#article .outline-note p { margin-block: 4px 0; line-height: 1.6; color: var(--muted); font-size: 14px; }
+#article .outline-note > p { margin-block: 4px 0; line-height: 1.6; color: var(--muted); font-size: 14px; }
+#article .outline-review-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+#article .outline-review-tools button {
+  padding: 6px 12px;
+  border: 1px solid #b8cec4;
+  border-radius: 6px;
+  background: var(--paper, #fff);
+  color: var(--outline-link);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+#article .outline-review-tools button:hover { background: var(--outline-note); }
+#article .outline-review { margin-top: 7px; }
+#article .outline-review summary { width: fit-content; color: var(--outline-link); cursor: pointer; font-size: 13px; }
+#article .outline-review-body {
+  min-width: 0;
+  margin-top: 9px;
+  padding: 10px clamp(10px, 2vw, 18px);
+  border-inline-start: 2px solid #b8cec4;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+#article .outline-review-body > :first-child { margin-top: 0; }
+#article .outline-review-body > :last-child { margin-bottom: 0; }
 #article .outline-chapter > .outline-branches > .outline-node + .outline-node { margin-top: 14px; }
 #article .outline-chapter > .outline-branches > .outline-node > .outline-note {
   padding: 11px 14px;

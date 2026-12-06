@@ -665,6 +665,68 @@
     }
   }
 
+  function wrapTables(container) {
+    for (const table of container.querySelectorAll('table')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      table.replaceWith(wrap);
+      wrap.append(table);
+    }
+  }
+
+  function mountOutlineReview() {
+    const bodies = new Map();
+    for (const chapter of chapters) {
+      const source = document.createElement('template');
+      source.innerHTML = chapter.html;
+      const sections = new Map(chapter.sections.map(({id, hasBody}) => [id, hasBody ? document.createDocumentFragment() : null]));
+      let body;
+      for (const node of [...source.content.childNodes]) {
+        if (/^H[2-6]$/.test(node.nodeName) && sections.has(node.id)) {
+          body = sections.get(node.id);
+        } else if (body) {
+          body.append(node);
+        }
+      }
+      bodies.set(chapter.path, sections);
+    }
+
+    const disclosures = [];
+    for (const heading of article.querySelectorAll('.outline-topic-title')) {
+      const [path, section] = heading.querySelector('a').hash.slice(2).split('#').map(decode);
+      const body = bodies.get(path)?.get(section);
+      if (!body?.childElementCount) continue;
+      const details = document.createElement('details');
+      details.className = 'outline-review';
+      const summary = document.createElement('summary');
+      summary.textContent = '审阅正文';
+      const content = document.createElement('div');
+      content.className = 'outline-review-body';
+      details.append(summary, content);
+      heading.parentElement.append(details);
+      disclosures.push(details);
+      details.addEventListener('toggle', () => {
+        if (details.open && body.childElementCount) {
+          content.append(body);
+          wrapTables(content);
+        }
+      });
+    }
+
+    const controls = document.createElement('div');
+    controls.className = 'outline-review-tools';
+    for (const [open, label] of [[true, '展开全部正文'], [false, '收起全部正文']]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.addEventListener('click', () => {
+        for (const details of disclosures) details.open = open;
+      });
+      controls.append(button);
+    }
+    article.querySelector('.outline-intro').append(controls);
+  }
+
   function render() {
     hideCitation();
     const {path, section} = readLocation();
@@ -710,12 +772,8 @@
           excerpt.setAttribute('aria-controls', preview.id);
           excerpt.setAttribute('aria-expanded', 'false');
         }
-        for (const table of article.querySelectorAll('table')) {
-          const wrap = document.createElement('div');
-          wrap.className = 'table-wrap';
-          table.replaceWith(wrap);
-          wrap.append(table);
-        }
+        wrapTables(article);
+        if (view === 'outline') mountOutlineReview();
       } else {
         const h1 = document.createElement('h1');
         h1.textContent = '未找到这篇文档';

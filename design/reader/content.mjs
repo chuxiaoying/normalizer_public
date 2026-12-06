@@ -218,7 +218,7 @@ function sectionTokens(items, location, level = 2) {
   for (const {question, intent, body, sections = []} of items) {
     const item = location + ' → ' + question;
     const title = heading(level, question, {markup: true});
-    title[0].meta = {section: {intent}};
+    title[0].meta = {section: {intent, hasBody: body !== null}};
     tokens.push(...title);
     const content = body ?? (sections.length ? undefined : intent);
     if (content) tokens.push(...outlineMarkdown(content, item, body !== null));
@@ -462,7 +462,7 @@ export async function loadContent(repoRoot, {checkLinks = false} = {}) {
     const html = doc.markdown ? md.renderer.render(doc.tokens, md.options, {path}) :
       '<h1>' + escape(doc.title) + '</h1>' + codeBlock(doc.content, codeLanguages[extname(path)] ?? 'yaml');
     const page = {path, group: group(path), title: doc.title, headings: doc.headings, html, references};
-    if (doc.sections.length) page.sections = doc.sections.map(({id, text, level}) => ({id, text, level}));
+    if (doc.sections.length) page.sections = doc.sections.map(({id, text, level, hasBody}) => ({id, text, level, hasBody}));
     return page;
   });
   if (unrenderedAnchors.size) throw new Error('设计锚点缺少渲染原文：' + [...unrenderedAnchors].join('、'));
