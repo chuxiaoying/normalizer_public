@@ -682,7 +682,7 @@ chapters:
 
         如果只有 `OpaqueEngine.compute(int)` 的签名，就无法从中推知它怎样计算。名单外的 JAR 引用在[事前准入](#design-allowed-imports)就会被拒绝。若引用的声明本身合法，却在可达位置缺方法体，按[事中拒绝](#design-se-02)报告调用点。
 
-        原库包着集合计算时，先核实来源、整批处理还是短路、原顺序和空输入的行为。保留这些区别后，再按[关系指令的语法与准入](#关系代数/关系指令的语法与准入)选择原位置的写法。
+        原库包着集合计算时，先核实来源、整批处理还是短路、原顺序和空输入的行为，再按[关系指令的语法与准入](#关系代数/关系指令的语法与准入)交付。库只为本次调用提供按键存取时，见[局部映射扩展](#design-local-map)。
       sections:
         - question: "换成原语言原生写法"
           intent: "什么时候可以把库里的计算和校验写回原语言？怎样判断改写还保留原来的求值顺序、空值、失败，以及数值和序列的约定？"
@@ -771,14 +771,14 @@ chapters:
 
             例如左段是 `[1]`，右段是 `[3]`，结果是 `[1, 2, 2, 3]`。输入未知时，内核把拼接归约为同一套 `N.vectorConcat` 结构。具体写法见[有序序列的规范形](#统一定形/有序序列的规范形)。
         - question: "换成 Normalizer 标准库"
-          intent: "宿主库的行为什么时候可以交给原生标准操作？不同语言和扩展指令怎样沿用同一个调用合同？"
+          intent: "宿主库的运算什么时候可以适配到 Normalizer 的原生类型边界？普通源码和扩展指令怎样沿用同一套原生标准操作？"
           body: |-
-            JDK 和第三方 API 提供原行为的依据。需要把这些行为交成 Normalizer 自带的函数时，按[原生标准操作的清单](#design-ai-02)选择 `N.函数名(实参)`。Java 和 TypeScript 可以使用各自获准的值载体。
+            JDK 和第三方 API 提供原行为的依据。需要把宿主运算适配到 Normalizer 的原生类型边界时，按[原生标准操作的清单](#design-ai-02)选择 `N.函数名(实参)`。Java 和 TypeScript 可以使用各自获准的值载体。
           sections:
             - question: "标准库怎么设计，调用就怎么写"
               intent: "把宿主调用替换成原生标准操作之前，要核对哪些业务行为？两个原来的调用什么时候能归为同一个运算？"
               body: |-
-                标准调用要让人一眼看出对哪个值做什么。签名、参数顺序和识别规则见[原生标准操作的合同](#design-ai-02)。下面用文本、日期、小数舍入和局部映射演示。
+                标准调用要让人一眼看出对哪个值做什么。签名、参数顺序和识别规则见[原生标准操作的合同](#design-ai-02)。下面用文本、日期和小数舍入演示。
 
                 **文本。** [业务文本的跨宿主对照](#design-bf-05)已完整展示先裁剪再取缺省的源码改写。这里看这两步成为标准操作以后，内核怎样利用已确认的空值规则。
 
@@ -853,40 +853,6 @@ chapters:
                     }
                 }
                 ```
-
-                **局部映射。** 这一类映射表达的是按键存取一组值，例如按客户编号查余额。用键藏起固定业务字段的情况归[杂质 6](#AI救赎/杂质6消除弱类型)。下例用一个字面量键核对映射语义中的缺键和空值。
-
-                这张表只在本次调用内使用，键是固定文本，值允许为空。AI 把 `HashMap` 的创建、写入和查键换成[清单中的标准函数](#design-ai-02)。`if` 以及写入发生的位置沿用原代码。
-
-                ```diff
-                --- a/src/Caption.java
-                +++ b/src/Caption.java
-                @@ -1,9 +1,16 @@
-                -import java.util.HashMap;
-                +import normalizer.intrinsics.N;
-
-                +class CaptionMap {}
-                 class Caption {
-                +    @N.Nullable
-                     static String select(boolean cleared, String fallback) {
-                -        HashMap<String,String> captions = new HashMap<>();
-                -        if (cleared) captions.put("main", null);
-                -        return captions.getOrDefault("main", fallback);
-                +        CaptionMap captions;
-                +        /* @normalizer-ir captions = N.mapEmpty() */
-                +        if (cleared) {
-                +            /* @normalizer-ir captions = N.mapPut(captions, "main", null) */
-                +        }
-                +        @N.Nullable String selected;
-                +        /* @normalizer-ir selected = N.mapGetOr(captions, "main", fallback) */
-                +        return selected;
-                     }
-                 }
-                ```
-
-                清空标题时 `"main"` 明确存在，值为 `null`；只有不存在才返回默认标题。`CaptionMap` 是随源码声明的局部映射载体。创建、写键和查键各在原位置执行。
-
-                这里的 `@N.Nullable` 声明值允许为空，无需给注解加参数。它不会把空值换成缺省值。
         - question: "随源码交付已核实的本地实现"
           intent: "库方法的行为只能由本地实现解释时，需要核实和交付哪些源码？如果只有签名，又缺了什么？"
           body: |-
@@ -1246,6 +1212,50 @@ chapters:
         ```
 
         预处理根据真实数据来源判断这里是否发生物理取数。对已有的行再求值时，沿用这批行。计数、投影、分组和连接的正式写法见[关系指令的语法与准入](#关系代数/关系指令的语法与准入)。
+    - question: "<span id=\"design-local-map\">杂质9：局部映射藏在集合库里</span>"
+      intent: "一次调用借集合库按键存取时，怎样判断它用的确实是局部映射？创建、写键和取值怎样交付，才能保留缺键、键存在且值为空的区别？"
+      body: |-
+        程序只在本次调用内维护一组键值，用键定位要读写的项。宿主集合库没有随源码交付时，预处理先核实这份映射的用途、键和值的类型，以及读取缺失键时的行为。若一组键其实代表预先规定的不同业务字段，按[消除弱类型](#AI救赎/杂质6消除弱类型)交付明确的结构。单凭使用字面量键，无法区分这两种用法。
+
+        局部映射和[关系代数](#关系代数/关系代数语法)是并列的扩展语义。局部映射在一个本地绑定上按键存取。关系代数按来源、筛选和投影描述对一批行或位置的运算。两者沿用[扩展指令的放置与赋值规则](#design-ra-02)。
+
+        | 指令主体 | 用法 |
+        | --- | --- |
+        | `m = value.map_empty(text, text?)` | 给已声明的局部绑定创建空映射，键为文本，值允许为空。 |
+        | `m = value.map_put(m, "k", v)` | 在已有映射上写入或覆盖指定键。目标与首个实参是同一个局部绑定，键是文本字面量，值为可空文本。 |
+        | `out = value.map_get_or(m, "k", fallback)` | 从已初始化的映射按文本字面量查键。缺省值为已取得的非空文本，结果绑定须允许空值。 |
+
+        三条指令均用 `=`。写键只更新原来的绑定。<span id="design-map-get-default">查键在键缺失时返回缺省值。键存在时返回实际保存的值，包括 `null`。</span> 若缺省值在原调用前已经求出，仍在原位置求值，即使最后读到了键里已有的值。
+
+        下例用一个键检验两种情况。在按键维护的一组文本里，将这个键明确写为空值时，查键得到空值。从未写入这个键时，查同一个键得到缺省值。`CaptionMap` 是随分析源码声明的载体，`@N.Nullable` 说明读出的值和入口结果都可能为空。
+
+        ```diff
+        --- a/src/Caption.java
+        +++ b/src/Caption.java
+        @@ -1,8 +1,16 @@
+        -import java.util.HashMap;
+        +import normalizer.intrinsics.N;
+        +
+        +class CaptionMap {}
+         class Caption {
+        +    @N.Nullable
+             static String select(boolean cleared, String fallback) {
+        -        HashMap<String,String> captions = new HashMap<>();
+        -        if (cleared) captions.put("main", null);
+        -        return captions.getOrDefault("main", fallback);
+        +        CaptionMap captions;
+        +        /* @normalizer-ir captions = value.map_empty(text, text?) */
+        +        if (cleared) {
+        +            /* @normalizer-ir captions = value.map_put(captions, "main", null) */
+        +        }
+        +        @N.Nullable String selected;
+        +        /* @normalizer-ir selected = value.map_get_or(captions, "main", fallback) */
+        +        return selected;
+             }
+         }
+        ```
+
+        创建、写键和查键沿原位置执行。写键发生在分支内，只改变该路径的本地映射。结果可以从[主例的 PERS](../tests/e2e/seed_tree/kernel/collection-types/map-presence/original/case.yaml)核对，发生写键时返回 `null`，其余情况返回入参里的缺省值。
     - question: "杂质12：数据库写入藏在持久化接口里"
       intent: "源码只露出一次持久化调用时，怎样确认实际要写哪张表、哪些行？预处理怎样保留执行位置、影响行数、原子性和失败？"
       body: |-
@@ -1289,7 +1299,7 @@ chapters:
     - question: "<span id=\"design-ai-02\">原生标准操作的合同</span>"
       intent: "定义原生标准操作，列出各操作的签名和使用条件。怎样让源码和扩展指令调用同一操作？PERS 怎样表达保留下来的运算？"
       body: |-
-        **原生标准操作**是 Normalizer 定义、由内核按已登记合同识别和执行的操作。普通语句和扩展指令统一写成 `N.函数名(实参)`。Java 用 `import normalizer.intrinsics.N;`，TypeScript 用 `import * as N from "@normalizer/stdlib";`。扩展指令沿用所在文件的绑定。内核按实际绑定识别官方 `N` 和具体成员签名。设计中的 `decimal` 指精确小数，`Vector` 指密集数值向量，实际的语言载体按各自类型合同交付。
+        **原生标准操作**给 Java 和严格 TypeScript 提供统一的原生类型边界函数，例如文本裁剪、精确小数舍入和日历日运算。普通语句和允许调用这些函数的扩展指令统一写成 `N.函数名(实参)`。Java 用 `import normalizer.intrinsics.N;`，TypeScript 用 `import * as N from "@normalizer/stdlib";`。扩展指令沿用所在文件的绑定。内核按实际绑定识别官方 `N` 和已登记的成员签名。设计中的 `decimal` 指精确小数，`Vector` 指密集数值向量，实际的语言载体按各自类型合同交付。
 
         | 类别 | 标准签名 | 结果与边界 |
         | --- | --- | --- |
@@ -1306,18 +1316,11 @@ chapters:
         | 序列 | `N.vectorConcat(left: Vector, right: Vector) → Vector` | 按先左后右的顺序拼接密集数值向量，保留元素和重复项。 |
         | 序列 | `N.vectorAt(vector: Vector, index: integer) → number` | 读取密集数值向量的一个有效位置。 |
         | 序列 | `N.vectorEvery(vector: Vector, predicate: (value: number, index: integer) → bool) → bool` | 对各有效位置检查同一个纯谓词，下标按整个向量计算，空向量得真。 |
-        | 局部映射 | `N.mapEmpty() → Map<text, text?>` | 产生一份文本键、可空文本值的局部空映射。 |
-        | 局部映射 | `N.mapPut(map: Map<text, text?>, key: text, value: text?) → Map<text, text?>` | 返回写入该文本字面量键后的映射。交付源码沿原写入位置将结果赋回同一绑定。 |
-        | 局部映射 | `N.mapGetOr(map: Map<text, text?>, key: text, fallback: text) → text?` | 用文本字面量键查找。存在则返回实际值，包括 null；缺失时返回缺省值。 |
         | 环境读取 | `N.currentTimeMillis() → integer` | 每次执行都独立取得一次 Unix 纪元毫秒，保留原读取位置并记录为 E。 |
 
         值函数在原执行位置使用显式实参，按原时点求值。会影响结果的模式、单位等条件由签名明确给出。普通语句和扩展指令采用同一个参数顺序、类型和值域，也保留同样的空值、失败和观察行为。比如 `rounded = N.round(price, scale, N.HALF_EVEN)` 可写作普通赋值，也可写在扩展指令里。关系指令内部需要舍入时，也写作 `yield N.round(row.amount, 2, N.HALF_EVEN)`。只接受纯值计算的关系位置不能读时钟。
 
-        关系语法的 `from`、`where`、`yield` 等负责表达读哪批数据、怎样筛选和投影。普通的加减、索引等语言写法继续按语言合同解释。PERS 中的条件、绑定和调用完成守卫各按结果结构表达。符号结果仍保留某个原生函数调用时，PERS 使用清单中的同一名称；能化成值或其他规范表达式时，按统一定形规则交付。
-
-        **局部映射的适用范围。** <span id="design-map-get-default">查键在键缺失时返回缺省值。</span>
-
-        把局部映射交成清单里的创建、写键和查键操作时，须保留原绑定，并区分键缺失和值为 null。缺省值如果在调用前已求出，即使键存在、最终没有取缺省值，那次求值也须保留。
+        扩展指令各自规定操作的结构和准入边界。关系指令用 `from`、`where`、`yield` 等表达来源和行内运算。局部映射的创建、写入和查键由[局部映射扩展](#design-local-map)规定。普通的加减、索引等语言写法继续按语言合同解释。PERS 中的条件、绑定和调用完成守卫各按结果结构表达。符号结果仍保留某个原生函数调用时，PERS 使用清单中的同一名称；能化成值或其他规范表达式时，按统一定形规则交付。
 
         **有序序列。** <span id="design-ra-11">序列的确定长度是自然数，但长度不是取项许可。保留元素次序、重复项、空值和访问边界。</span>
 
@@ -1374,9 +1377,9 @@ chapters:
 
                 <span id="design-ra-02">扩展指令用 Java 或 TypeScript 允许的注释写在原语句位置，一块注释只写一条，并显式写出赋值方式。`target = operation` 给同一作用域内已声明的目标赋值，`target += operation` 则先读取已初始化的目标，再累加结果。它们沿原有的分支、绑定和求值时点执行。</span>
 
-                扩展指令需要内置函数时，沿用文件中已经绑定的 `N.函数名(实参)`，并按[原生标准操作清单](#design-ai-02)校验。
+                [关系代数](#关系代数/关系代数语法)和[局部映射](#design-local-map)各自规定指令的合法写法。指令中的某个表达式位置允许调用原生标准操作时，沿用文件中已绑定的 `N.函数名(实参)`，并按[原生标准操作清单](#design-ai-02)校验。
 
-                分析器必须识别这些指令并检查支持的输入组合，绑定、类型、列、行别名或完成合同不符时拒绝分析。移除被指令替代的原语句，避免执行两遍。宿主运行时不会执行扩展注释，分析副本无需作为生产代码部署。声明标记用来说明状态、端口、可空性或属性入口等合同，不代替原来的读写或调用。
+                分析器必须识别这些指令并检查绑定、类型和各自的准入条件，例如关系的列与行别名、映射的键与绑定，或写入的完成合同。不符合条件时拒绝分析。移除被指令替代的原语句，避免执行两遍。宿主运行时不会执行扩展注释，分析副本无需作为生产代码部署。声明标记用来说明状态、端口、可空性或属性入口等合同，不代替原来的读写或调用。
 
                 **示例：** `Count.run` 先声明 `int rows;`，再以有效的 `@normalizer-ir rows = count from bill as b` 赋值，最后返回 rows，可在表合同完整时进入分析。若只在 true 臂赋值、false 臂仍返回 rows，则在执行前拒绝，不生成 PERS；不能补 `= 0` 改变该臂结果。这项校验识别扩展指令，并检查赋值是否覆盖这次读取能走到的路径。
 
