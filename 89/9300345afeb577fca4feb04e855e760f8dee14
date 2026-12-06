@@ -1,0 +1,72 @@
+tests/e2e/seed_tree/kernel/collection-types/reverse-match/original/case.yaml
+  s_bf25257a817dfa::t_a7db6d0c85db51 19,22
+design/提纲.yaml
+  s_bf25257a817dfa::t_f8c474aa916c5b 2403
+  s_bf25257a817dfa::t_6a4b053212fa21 2402
+  s_bf25257a817dfa::t_93b69f4deca91b 286,826,1008-1011,1013,1015-1020,1022-1023,1025,1027-1036,1038,1040,1042,1540,1557,1579,1719-1726,1814,2051,2062,2219,2265,2386,2475,3027
+tests/e2e/seed_tree/kernel/relations/snapshots/original/case.yaml
+  s_bf25257a817dfa::t_a7db6d0c85db51 18-20,28,35
+tests/e2e/seed_tree/kernel/relations/snapshots/seed.yaml
+  s_bf25257a817dfa::t_a7db6d0c85db51 2
+tests/e2e/seed_tree/kernel/collection-types/eager-projection/original/case.yaml
+  s_bf25257a817dfa::t_a7db6d0c85db51 21
+tests/e2e/seed_tree/kernel/collection-types/eager-projection/seed.yaml
+  s_bf25257a817dfa::t_a7db6d0c85db51 2
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/count/original/case.yaml
+  s_bf25257a817dfa::t_a7db6d0c85db51 19-21,26
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/first/original/case.yaml
+  s_bf25257a817dfa::t_a7db6d0c85db51 26-28,32
+tests/e2e/seed_tree/kernel/collection-types/reverse-match/original/project/src/TaskBatch.java
+  s_bf25257a817dfa::t_a7db6d0c85db51 1-2,6-7,10
+implementation/contracts/business-pers.md
+  s_bf25257a817dfa::t_65bb0e3335e6ab 22
+tests/e2e/seed_tree/kernel/collection-types/reverse-match/seed.yaml
+  s_bf25257a817dfa::t_a7db6d0c85db51 2
+tests/e2e/seed_tree/kernel/relations/materialize/original/case.yaml
+  s_bf25257a817dfa::t_a7db6d0c85db51 13-16,23
+tests/e2e/seed_tree/kernel/relations/null/original/case.yaml
+  s_bf25257a817dfa::t_a7db6d0c85db51 20-22
+  s_bf25257a817dfa::t_65bb0e3335e6ab 25-26
+tests/e2e/seed_tree/kernel/relations/join/original/case.yaml
+  s_bf25257a817dfa::t_a7db6d0c85db51 25-30,35-36
+tests/e2e/seed_tree/kernel/relations/groups/original/case.yaml
+  s_bf25257a817dfa::t_a7db6d0c85db51 17-19,26
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/seed.yaml
+  s_bf25257a817dfa::t_e826f2389b6c2c 2
+tests/e2e/seed_tree/kernel/collection-types/map-presence/original/case.yaml
+  s_bf25257a817dfa::t_e2227f2a3c8f0d 28
+tests/e2e/seed_tree/kernel/collection-types/relational-algebra/distinct/seed.yaml
+  s_bf25257a817dfa::t_669953a17515c3 2
+tests/e2e/seed_tree/kernel/fundamentals/heap-variable-reduction/original/case.yaml
+  s_bf25257a817dfa::t_769050c4c3d58f 1,29-36,39
+tests/e2e/seed_tree/kernel/fundamentals/heap-variable-reduction/seed.yaml
+  s_bf25257a817dfa::t_e4c729a7ac9e16 2
+tests/e2e/seed_tree/kernel/state/state-origin/seed.yaml
+  s_bf25257a817dfa::t_650e6b1b3eb07d 2
+tests/e2e/seed_tree/language/frontend/vo-consumption/original/project/src/OrderView.ts
+  s_bf25257a817dfa::t_a0b9bc6940bad2 6-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "899300345afeb577fca4feb04e855e760f8dee14",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_65bb0e3335e6ab": 752,
+    "t_6a4b053212fa21": 752,
+    "t_93b69f4deca91b": 752,
+    "t_a7db6d0c85db51": 752,
+    "t_d05214952ea1b9": 752,
+    "t_f8c474aa916c5b": 752
+  }
+}
