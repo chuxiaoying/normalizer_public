@@ -1,0 +1,37 @@
+design/提纲.yaml
+  s_bf25257a817dfa::t_f45dd230478c16 5
+  s_bf25257a817dfa::t_e16ddf834d1cfd 793,2769,3060
+  s_bf25257a817dfa::t_d35b7373286f02 469,937-938,940,1000-1001,1164,1171,1203-1204,1404,2141,2287,2295,2907-2908,2981-2982,2992,3072,3142,3144,3146
+  s_bf25257a817dfa::t_6946aedef24d3d 1275,1565,3150
+  s_bf25257a817dfa::t_fefb3dba3c9224 208-226,228-230,329,380,404,465,795,798,801-803,1294,1382,1519,1680-1681,1693,1732-1733,1873,1875,1906-1915,2027,2421,2441,2487,2551,2674-2675,2697-2698,2714,2716,2754,2768,3019,3059,3119
+  s_bf25257a817dfa::t_69cecd5344aac5 551,555,559,561,791-792,794,796-797,799-800,804-805,1278-1293,1501-1518,2109
+design/README.md
+  s_bf25257a817dfa::t_6946aedef24d3d 13,15
+tests/practice/pine-chat/preprocessing/DIFF.md
+  s_bf25257a817dfa::t_a6835d06405810 3
+usage/skills/normalizer-preprocess/SKILL.md
+  s_bf25257a817dfa::t_845c84a9b02254 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ea5a1b068448e560cb2b436317b27740bca026af",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_6946aedef24d3d": 618,
+    "t_d35b7373286f02": 618,
+    "t_e16ddf834d1cfd": 618,
+    "t_f45dd230478c16": 618,
+    "t_fefb3dba3c9224": 618
+  }
+}
