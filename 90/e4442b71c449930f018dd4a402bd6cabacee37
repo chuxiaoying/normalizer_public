@@ -1,0 +1,26 @@
+design/reader/content.mjs
+  s_bf25257a817dfa::t_a40275b33e5228 198-202,230-235,237-240,242-243,245-260,262,325
+design/reader/reader.js
+  s_bf25257a817dfa::t_d3b9251a8fd3c6 539-580,583-584,586,588-592,603-611,744-748,774,777-785
+design/reader/README.md
+  s_bf25257a817dfa::t_ffef377ce41e6d 5
+design/reader/reader.css
+  s_bf25257a817dfa::t_09751e4d369b16 228,268-272
+  s_bf25257a817dfa::t_d3b9251a8fd3c6 214-227,229-267,273-283,285-289,291-294,296-297,302-316
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "90e4442b71c449930f018dd4a402bd6cabacee37",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
