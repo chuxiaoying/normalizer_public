@@ -28,10 +28,6 @@ function validateSections(sections, location, level) {
       throw new Error(item + ' 需要单行标题和非空写作意图');
     }
     const question = section.question.trim();
-    const title = question.replace(designInlineAnchor, '$2');
-    if (/^(?:[A-Z]+-\d+\s|[一二三四五六七八九十]+[、．.]|例[一二三四五六七八九十]+[ ·]|[①-⑳]|\d+[.．、)）]|杂质\d+)/u.test(title)) {
-      throw new Error(item + ' 的标题须去掉编号：' + title);
-    }
     if (questions.has(question)) throw new Error(location + ' 有重复问题：' + question);
     questions.add(question);
     if (section.body !== null && !hasText(section.body)) throw new Error(item + ' 的 body 应为 null 或 Markdown 正文');
