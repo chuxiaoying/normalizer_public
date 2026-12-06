@@ -2681,7 +2681,7 @@ chapters:
 
             局部计算写在使用它的结果或动作表达式里。例如 `send(units + delta)` 的和写在这次动作的参数里。若一项来自外部回执，表达式引用实际调用的完成绑定。共享表达式按[LET 的提取边界](#统一定形/let-的提取边界)判断。
         - question: "<span id=\"design-pers-03\">完成与完整等价</span>"
-          intent: "区分返回值相同与完整业务等价，说明正常、异常及异常前已发生的动作都要一起比较。"
+          intent: "区分返回值相同与完整业务等价，说明正常完成、异常的值与对象身份，以及异常前已发生的动作怎样一起比较。"
           body: |-
             **规则：**
 
@@ -2706,6 +2706,38 @@ chapters:
             ```
 
             两条路径都以抛出结束，所以这份结果省略 `R`。有正常完成且没有返回值时，才用 `R: void`。
+
+            **抛出原对象与新对象。** 当调用方能观察被抛出对象的身份时，直接在 `payload` 中保留它。抛出已有对象时用原引用。下面的 `NEW X { n: x.n }` 表示这次调用实际新分配的对象，字段值取自 `x`。比较或合并异常完成时，载荷字段相同仍要核对对象身份。
+
+            分析入口是 `src/foo.ts#foo`。如果调用方捕获抛出的值 `e` 后比较 `e === x`，`a` 为真时得到 `true`，为假时得到 `false`。
+
+            ```typescript
+            type X = { n: number };
+
+            export function foo(a: boolean, x: X): void {
+                if (a) throw x;
+                const y: X = { n: x.n };
+                throw y;
+            }
+            ```
+
+            ```yaml
+            schema: normalizer.pers/1
+            entry: {function: src/foo.ts#foo, returns: void}
+            P:
+              parameters:
+                a: {position: 0, type: bool}
+                x: {position: 1, type: X}
+            types:
+              X: {fields: {n: number}}
+            throws:
+              - when: a
+                payload: x
+                payload_type: X
+              - when: NOT (a)
+                payload: 'NEW X { n: x.n }'
+                payload_type: X
+            ```
 
             仍看订单执行的例子。两次执行的正常路径都能返回订单号。把扣库存放到创单前或创单成功后，用一次失败就能区分：
 
