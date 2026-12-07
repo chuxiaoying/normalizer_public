@@ -1,6 +1,7 @@
 intent: "让 try 先返回备用文本，再在 finally 中返回查键结果。即使 try 已选好返回值，finally 的返回也要覆盖它：有该键时可以得到 null [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Caption.java#Caption.select
     returns: text?

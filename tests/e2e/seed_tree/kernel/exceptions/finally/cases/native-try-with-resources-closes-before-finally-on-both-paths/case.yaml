@@ -1,6 +1,7 @@
 intent: "无论资源体正常返回还是发生可恢复异常，已取得资源都应先 close，再执行共享 finally [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/FinallyService.java#FinallyService.INSTANCE.read
     returns: number
@@ -10,10 +11,10 @@ expected:
         position: 0
         type: number
   E:
-    attempts:
-      kind: state
-      source: src/FinallyService.java#FinallyService.INSTANCE.attempts
-      type: number
+    states:
+      attempts:
+        source: src/FinallyService.java#FinallyService.INSTANCE.attempts
+        type: number
   S:
     - call:
         external: src/FinallyService.java#FinallyService.INSTANCE.client.fetch

@@ -1,6 +1,7 @@
 intent: "投影发生在选择分支之前，任何行的空成员都可使两条分支无法到达；只有选中索引路径才由其处理器接管越界 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Ticket:
       fields:
@@ -19,5 +20,5 @@ expected:
       selected: {position: 1, type: bool}
   R: 'CASE WHEN selected THEN -1 ELSE 7 END'
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: 0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)

@@ -1,6 +1,7 @@
 intent: "向空数组写入没有可达槽，实际进入捕获；选中非空数组时更新共享槽并读取该新值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:

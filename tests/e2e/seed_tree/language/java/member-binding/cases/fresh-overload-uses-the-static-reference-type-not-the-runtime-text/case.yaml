@@ -1,6 +1,7 @@
 intent: "引用重载使用调用点实参的静态类型；持有同一文本的 String 与 Object 绑定可合法选择不同的方法，不能按运行值合并 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

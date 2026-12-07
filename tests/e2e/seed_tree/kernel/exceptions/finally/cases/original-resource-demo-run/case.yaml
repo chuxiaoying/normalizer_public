@@ -1,6 +1,7 @@
 intent: "本地资源的 close 正常完成且没有业务效果，退出资源作用域后保留资源体已经取得的返回值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ResourceDemo.java#ResourceDemo.run
     returns: number

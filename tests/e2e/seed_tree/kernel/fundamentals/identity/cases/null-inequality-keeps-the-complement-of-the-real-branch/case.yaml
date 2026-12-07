@@ -1,6 +1,7 @@
 intent: "交换空比较的操作数并取不等时，只有不发生清空的路径保留非空；结果对应原替换守卫的补集 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Box:
       fields:

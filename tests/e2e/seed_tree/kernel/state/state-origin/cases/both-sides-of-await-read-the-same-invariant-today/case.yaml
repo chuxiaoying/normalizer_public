@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "入口日期在等待前后的两次引用代表同一个值，用二者对同一到期日设上限时可合并重复筛选条件 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:
@@ -27,17 +28,17 @@ expected:
         position: 1
         type: number
   E:
-    arrears:
-      kind: state
-      source: src/ArrearsPage.ts#arrears
-      fields:
-        loadedAccountId: number
-        status:
-          loading: bool
-          ready: bool
-          failed: bool
-        summary:
-          payable: number
+    states:
+      arrears:
+        source: src/ArrearsPage.ts#arrears
+        fields:
+          loadedAccountId: number
+          status:
+            loading: bool
+            ready: bool
+            failed: bool
+          summary:
+            payable: number
   S:
     - write:
         target: arrears.loadedAccountId

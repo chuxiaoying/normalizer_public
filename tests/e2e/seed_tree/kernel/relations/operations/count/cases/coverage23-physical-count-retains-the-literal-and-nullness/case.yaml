@@ -1,6 +1,7 @@
 intent: "让计数同时受一个常量条件和一个可空列的判空条件限制 [ref:exp-01]。可以算出常量条件，但仍须按列的实际空值情况选取行。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number
@@ -8,18 +9,17 @@ expected:
     parameters:
       {}
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        memo: text?
-    $a_0: {kind: acquisition, source: bill}
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          memo: text?
   R: |-
     COALESCE(
       SUM(
         SELECT 1
-        FROM $a_0 AS bill
+        FROM bill
         WHERE bill.account_id == 173
           AND bill.memo IS NULL
       ),

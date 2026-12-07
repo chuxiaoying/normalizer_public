@@ -1,6 +1,7 @@
 intent: "同一账户的账单先用 SQL IS NOT NULL 排除 NULL 备注，再统计匹配行；空字符串仍是非空备注，没有匹配行时归零 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number
@@ -10,18 +11,17 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        memo: text?
-    $a_0: {kind: acquisition, source: bill}
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          memo: text?
   R: |-
     COALESCE(
       SUM(
         SELECT 1
-        FROM $a_0 AS bill
+        FROM bill
         WHERE bill.account_id == accountId
           AND bill.memo IS NOT NULL
       ),

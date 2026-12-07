@@ -1,6 +1,7 @@
 intent: "外层零值检查把乘积约分限定在非零路径；可跨乘法括号识别同一因子，但不能丢掉零路径的业务回退 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "无条件状态更新完成后才读取时钟；返回的样本须定位在该写入之后 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ClockRead.java#Beans.ENTRY.run
     returns: number
@@ -10,10 +11,10 @@ expected:
         position: 0
         type: number
   E:
-    count:
-      kind: state
-      source: src/ClockRead.java#Beans.ENTRY.count
-      type: number
+    states:
+      count:
+        source: src/ClockRead.java#Beans.ENTRY.count
+        type: number
     $a_0:
       kind: acquisition
       operation: N.currentTimeMillis

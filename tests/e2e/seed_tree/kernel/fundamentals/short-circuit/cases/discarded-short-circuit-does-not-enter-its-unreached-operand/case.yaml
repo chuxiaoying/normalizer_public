@@ -1,6 +1,7 @@
 intent: "丢弃短路表达式的结果不改变原有求值顺序；可证明不会执行的操作数不应因缺少方法源码而导致拒绝 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "把两段已知文本拼起来。应直接得到完整文本，并保留两段原有的顺序。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalLabel.java#CanonicalLabel.label
     returns: text

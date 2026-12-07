@@ -1,6 +1,7 @@
 intent: "以 Object 返回已知文本时，拓宽返回类型不改变值来源，返回值仍是原文本参数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Entry.java#Entry.read, returns: unknown}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "未逃逸的局部解构值不参与任何动作或返回。混合元素的局部数组不改变常量结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

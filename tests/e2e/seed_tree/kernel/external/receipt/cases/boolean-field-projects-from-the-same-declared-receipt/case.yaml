@@ -1,6 +1,7 @@
 intent: "从同一记录回执选取布尔字段时，结果类型须随所选字段变为布尔值，回执来源保持不变 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ExternalTypeDemo.java#Beans.ENTRY.label
     returns: bool

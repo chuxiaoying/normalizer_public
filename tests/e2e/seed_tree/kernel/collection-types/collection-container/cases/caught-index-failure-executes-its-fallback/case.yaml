@@ -1,6 +1,7 @@
 intent: "负下标引发的具体越界异常为运行时异常子类；匹配上层捕获后按其明示回退正常完成 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalArray.java#CanonicalArray.guarded
     returns: number

@@ -1,6 +1,7 @@
 intent: "登记端口的数值实参要在调用处进入 S。随后按原守卫派发回调，两次调用保留各自的完成身份 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/handler.ts#handle
     returns: void

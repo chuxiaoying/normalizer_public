@@ -1,6 +1,7 @@
 intent: "用 |= 更新布尔字段，让右边的调用也会修改状态 [ref:exp-04]。即使字段原本为真，右边仍须执行，后面的读取应看到这次修改。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

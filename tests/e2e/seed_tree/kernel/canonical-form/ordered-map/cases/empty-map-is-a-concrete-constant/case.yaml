@@ -1,6 +1,7 @@
 intent: "把待插入条目减为空序列，三个可空形参都不产生条目；期望返回不含任何成员的具名 tuple [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ordered-map.ts#labels
     returns: tuple

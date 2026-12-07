@@ -1,6 +1,7 @@
 intent: "给可空文本字段设置解构默认值，再传入显式的 null [ref:exp-02]。默认值只在字段值为 undefined 时生效，此处应保留 null。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: "text?"}
   types:
     Label: {fields: {value: "text?"}}

@@ -1,6 +1,7 @@
 intent: "记录生成的访问器可以实现闭合源码接口；接口调用须分派到已构造记录的实际分量，而非视作无体调用 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

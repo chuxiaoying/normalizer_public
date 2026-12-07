@@ -1,6 +1,7 @@
 intent: "明确绑定到精确小数局部的扩展舍入可在常量域完整求值；保留独立的已声明结果类型，不凭原局部初值覆盖扩展赋值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Demo.java#Demo.run
     returns: number

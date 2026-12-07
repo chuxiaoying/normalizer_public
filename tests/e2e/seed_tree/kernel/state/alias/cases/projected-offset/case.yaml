@@ -1,6 +1,7 @@
 intent: "通过别名对写后数组逐项加一并求和时，替换首项只改变该项的原值，逐项偏移仍作用于所有元素 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/AliasCollection.java#AliasCollection.total
     returns: number
@@ -19,5 +20,5 @@ expected:
         when: 0 < N.length(values)
   R: next + (COALESCE(SUM(SELECT value + 1 FROM values), 0) - FIRST(value FROM values))
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: 0 == N.length(values)

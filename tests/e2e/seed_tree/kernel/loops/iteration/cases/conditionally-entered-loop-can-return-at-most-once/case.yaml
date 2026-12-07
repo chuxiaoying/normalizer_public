@@ -1,6 +1,7 @@
 intent: "while 进入即返回时，条件只决定进入的返回还是循环后的返回；已结束路径不再测试或执行普通后续 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

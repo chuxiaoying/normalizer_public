@@ -1,6 +1,7 @@
 intent: "在精确小数加法中加入固定偏移，再减去一个独立输入 [ref:exp-02]。偏移可参与加法排序，减数仍须保留原来的符号和来源。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Order.java#Order.total, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "用本地已初始化的空条目序列构造有序映射，结果没有成员 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ordered-map.ts#labels
     returns: tuple

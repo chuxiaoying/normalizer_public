@@ -1,6 +1,7 @@
 intent: "用长度为零的显式判断选空序列的结果 [ref:exp-01]。按非空条件交换两臂也会得到同一份定形，空时返回 11，非空时返回 7。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/vector-case.ts#choose
     returns: number

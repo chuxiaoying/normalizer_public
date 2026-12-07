@@ -1,6 +1,7 @@
 intent: "精确数值参数允许非整数解，例如 x 为 1.5 时两倍恰为 3，因此奇偶性不能将该等式折叠为假 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: 'bool'}
   P:
     parameters:

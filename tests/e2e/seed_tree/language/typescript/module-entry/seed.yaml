@@ -5,3 +5,5 @@ expand:
     rule: 导出方式、入口定位及形参顺序，包括同名函数位于不同模块。
   - id: exp-02
     rule: 从独立函数或导出对象的方法进入时，调用方传入的值与接收者已有的值各自来自哪里。
+  - id: exp-03
+    rule: 改变导出入口的形参类型、位置和默认值，核对[哪些值可作为入口参数](../../../../../../../design/提纲.yaml#design-language-promise-input)，以及[绑定实参时是否执行默认表达式](../../../../../../../design/提纲.yaml#design-language-desugaring)。

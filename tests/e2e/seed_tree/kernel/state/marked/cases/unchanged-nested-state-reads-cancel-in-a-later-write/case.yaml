@@ -1,15 +1,16 @@
 intent: "中间没有写入时，对同一嵌套字段的两次读取可以相减归零；仍须记录把零写入报告字段的动作，返回值保留这次读取的原字段值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Alias.java#Beans.ENTRY.read, returns: number}
   P: {parameters: {}}
   types:
     Box: {fields: {value: number}}
   E:
-    outer:
-      kind: state
-      source: src/Alias.java#Beans.ENTRY.outer
-      fields: {box: Box, reported: number}
+    states:
+      outer:
+        source: src/Alias.java#Beans.ENTRY.outer
+        fields: {box: Box, reported: number}
   R: outer.box.value
   S:
     - write: {target: outer.reported, value: "0"}

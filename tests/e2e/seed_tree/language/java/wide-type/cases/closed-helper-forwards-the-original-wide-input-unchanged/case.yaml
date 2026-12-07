@@ -1,6 +1,7 @@
 intent: "通过可见辅助方法原样转发 Object 参数，应保留其宽类型和入口值身份 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Entry.java#Entry.read, returns: unknown}
   P:
     parameters:

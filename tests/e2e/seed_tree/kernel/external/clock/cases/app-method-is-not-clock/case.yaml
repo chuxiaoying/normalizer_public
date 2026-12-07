@@ -1,6 +1,7 @@
 intent: "应用类可以声明与内建时钟同名的静态方法；归一化须依据声明来源展开该方法 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ClockRead.java#ClockRead.run
     returns: number

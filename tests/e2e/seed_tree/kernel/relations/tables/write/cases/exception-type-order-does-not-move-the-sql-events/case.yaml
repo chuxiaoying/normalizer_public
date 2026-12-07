@@ -1,6 +1,7 @@
 intent: "终态异常可按类型作统一展示，但展示顺序不改变动作因果；首次插入仍在更新之前，第二个异常只能从已执行的更新传播 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/PayableAudit.java#PayableAudit.closeWithAudit
     returns: number
@@ -13,18 +14,17 @@ expected:
         position: 1
         type: number
   E:
-    payable_log:
-      kind: table
-      source: payable_log
-      columns:
-        account_id: number
-        amount: number
-    payable:
-      kind: table
-      source: payable
-      columns:
-        account_id: number
-        status: text
+    tables:
+      payable_log:
+        source: payable_log
+        columns:
+          account_id: number
+          amount: number
+      payable:
+        source: payable
+        columns:
+          account_id: number
+          status: text
   S:
     - sql: |-
         INSERT INTO payable_log (account_id, amount)

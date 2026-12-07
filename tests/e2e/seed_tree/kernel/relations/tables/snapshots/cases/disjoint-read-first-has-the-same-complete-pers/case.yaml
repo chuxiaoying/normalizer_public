@@ -1,13 +1,15 @@
 intent: "读取和删除位于互斥路径时，把读取分支写在前面不改变观察；读取不引用未执行删除的回执，也不建立写后依赖 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Snapshot.java#Snapshot.delta, returns: number}
   P:
     parameters:
       accountId: {position: 0, type: number}
       enabled: {position: 1, type: bool}
   E:
-    bill: {kind: table, source: bill, columns: {account_id: number}}
+    tables:
+      bill: {"source":"bill","columns":{"account_id":"number"}}
     $a_0:
       kind: acquisition
       source: bill

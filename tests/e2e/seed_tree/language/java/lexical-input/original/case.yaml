@@ -1,6 +1,7 @@
 intent: "让普通字符与换行转义相加。返回值应等于两个码元之和。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalLabel.java#CanonicalLabel.charCode
     returns: number

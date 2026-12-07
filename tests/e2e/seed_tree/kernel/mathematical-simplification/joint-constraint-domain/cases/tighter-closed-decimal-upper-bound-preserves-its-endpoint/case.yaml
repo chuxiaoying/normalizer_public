@@ -1,6 +1,7 @@
 intent: "同一稠密值的两条上界中，较紧闭界已蕴含较宽开界；消去冗余条件的时候必须保留较紧端点本身 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Balance.java#Balance.addFee, returns: bool}
   P:
     parameters:

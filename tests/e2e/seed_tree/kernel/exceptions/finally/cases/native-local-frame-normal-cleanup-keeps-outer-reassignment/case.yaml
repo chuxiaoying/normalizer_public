@@ -1,6 +1,7 @@
 intent: "try 正常完成时对外层局部的赋值须进入 finally，清理所作的再次赋值应在继续路径可见 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P: {parameters: {}}
   R: '5'

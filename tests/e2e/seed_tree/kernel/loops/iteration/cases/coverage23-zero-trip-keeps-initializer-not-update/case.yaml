@@ -1,6 +1,7 @@
 intent: "首次循环条件为假时，仍需执行 for 的初始化，但不能执行循环体或更新 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/LoopOnce.java#LoopOnce.run, returns: number}
   P:
     parameters: {}

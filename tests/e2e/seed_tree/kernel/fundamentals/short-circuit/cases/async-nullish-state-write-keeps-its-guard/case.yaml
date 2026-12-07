@@ -1,14 +1,15 @@
 runner: frontend-vo-production
 intent: "异步入口对可空状态执行空值赋值时，仅在原字段为 null 的路径写入后备文本 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/View.ts#onLoad, returns: void}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/View.ts#state
-      fields: {notice: 'text?'}
+    states:
+      state:
+        source: src/View.ts#state
+        fields: {notice: 'text?'}
   S:
     - write: {target: state.notice, value: '"fallback"', when: 'null == state.notice'}
   R: void

@@ -1,6 +1,7 @@
 intent: "让取得舍入位数的实参先发生数组越界 [ref:exp-03]。应保留实参的越界异常，舍入操作尚未执行。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DecimalPrice.java#DecimalPrice.roundPrice
     returns: number
@@ -11,4 +12,4 @@ expected:
         type: number
       scales: {position: 1, type: 'number[]'}
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException

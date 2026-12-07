@@ -1,6 +1,7 @@
 intent: "十六进制整数里的 e 是数位而非十进制指数标记；词法定界后按十六进制精确取值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

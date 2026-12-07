@@ -1,6 +1,7 @@
 intent: "通过 this 的别名给状态根赋值时，写入目标仍是该实例的原字段，写入值保留输入对象的身份 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Counter.java#Beans.ENTRY.read
     returns: void
@@ -14,10 +15,10 @@ expected:
       fields:
         units: number
   E:
-    quota:
-      kind: state
-      source: src/Counter.java#Beans.ENTRY.quota
-      fields: {units: number}
+    states:
+      quota:
+        source: src/Counter.java#Beans.ENTRY.quota
+        fields: {units: number}
   S:
     - write:
         target: quota

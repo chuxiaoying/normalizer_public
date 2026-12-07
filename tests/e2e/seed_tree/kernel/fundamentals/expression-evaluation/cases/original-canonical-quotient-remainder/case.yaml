@@ -1,6 +1,7 @@
 intent: "符号整数取余使用被除数减去除数乘整数商的规范形式；除数为零时不产生正常余数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/CanonicalQuotient.java#CanonicalQuotient.remainder, returns: number }
   P:
     parameters:
@@ -8,4 +9,4 @@ expected:
       divisor: {position: 1, type: number}
   R: input - divisor * N.quotient(input, divisor)
   throws:
-    - {type: java.lang.ArithmeticException, when: divisor == 0}
+    - {type: ArithmeticException, when: divisor == 0}

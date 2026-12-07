@@ -1,6 +1,7 @@
 intent: "只在输入为负时构造子类。父构造器先抛错，子类字段还没有初始化；其余输入可以直接返回 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number
@@ -11,5 +12,5 @@ expected:
         type: number
   R: value
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       when: value < 0

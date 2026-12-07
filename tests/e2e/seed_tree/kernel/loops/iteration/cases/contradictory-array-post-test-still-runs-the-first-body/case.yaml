@@ -1,11 +1,12 @@
 intent: "矛盾的后测不能消去第一轮循环体或条件中实际求值的数组访问；正常路径保留一次累加，空向量路径保留异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/PostTest.java#PostTest.run, returns: number}
   P:
     parameters:
       values: {position: 0, type: "number[]"}
   R: "1"
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: '0 == N.length(values)'

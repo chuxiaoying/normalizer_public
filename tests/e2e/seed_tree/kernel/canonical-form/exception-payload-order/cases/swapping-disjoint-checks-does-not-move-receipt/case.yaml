@@ -1,6 +1,7 @@
 intent: "取得一次分类回执后的互斥检查可规范排序终态，但不搬动、复制端口调用或扩大其执行域 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/GuardedCanonicalFailure.java#GuardedCanonicalFailure.INSTANCE.validate
     returns: number
@@ -22,11 +23,11 @@ expected:
         result: $e_0
         when: enabled
   throws:
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: CASE WHEN enabled THEN $e_0 == 1 ELSE false END
       payload: '"alpha"'
       payload_type: text
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: CASE WHEN enabled THEN $e_0 == 2 ELSE false END
       payload: '"zeta"'
       payload_type: text

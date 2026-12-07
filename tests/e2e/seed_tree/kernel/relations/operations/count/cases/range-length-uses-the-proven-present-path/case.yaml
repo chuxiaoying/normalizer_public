@@ -1,6 +1,7 @@
 intent: "在读取区间界限之前先排除空引用 [ref:exp-04]。早退保留零，其余路径对完整索引区间计数，结果等于向量长度。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/RangeLength.java#RangeLength.run, returns: number}
   P:
     parameters:

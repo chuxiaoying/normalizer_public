@@ -1,6 +1,7 @@
 intent: "判空析取跳过右侧方法的路径不产生写入；非空路径调用方法后，即使返回条件不成立也保留字段更新 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Decision.java#Decision.choose, returns: number}
   P:
     parameters:

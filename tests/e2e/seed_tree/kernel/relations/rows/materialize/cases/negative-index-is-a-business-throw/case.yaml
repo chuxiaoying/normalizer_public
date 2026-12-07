@@ -1,15 +1,16 @@
 intent: "常量负下标在任何数组长度下都无法选中元素，结果须只保留无条件的数组越界异常，不能当成可空备注返回 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }
   P:
     parameters:
       accountId: { position: 0, type: number }
   E:
-    bill:
-      kind: table
-      source: bill
-      columns: { account_id: number, id: number, priority: number, memo: 'text?' }
+    tables:
+      bill:
+        source: bill
+        columns: { account_id: number, id: number, priority: number, memo: 'text?' }
     $a_0: {kind: acquisition, source: bill}
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException

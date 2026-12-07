@@ -1,6 +1,7 @@
 intent: "两个槽内容相同不表示它们是同一个槽；位置访问和组合仍保留两个依次出现的元素 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalArray.java#CanonicalArray.digits
     returns: number

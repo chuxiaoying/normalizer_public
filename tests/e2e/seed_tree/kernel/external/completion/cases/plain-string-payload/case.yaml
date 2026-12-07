@@ -1,6 +1,7 @@
 intent: "声明的 PortError 按外部失败合同传播。未被读取的 String 字段名不能赋予它异常消息的语义 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/PayloadDemo.java#Service.INSTANCE.run
     returns: number

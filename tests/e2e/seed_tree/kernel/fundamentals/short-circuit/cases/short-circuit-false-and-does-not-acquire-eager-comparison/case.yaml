@@ -1,6 +1,7 @@
 intent: "外层短路跳过整个右操作数时，内层立即求值操作中的时钟读取也不可发生 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:

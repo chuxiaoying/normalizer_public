@@ -1,6 +1,7 @@
 intent: "已启用路径取得分类回执后才可判断两个本地异常；未调用路径不得访问其回执或被纳入异常守卫 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/GuardedCanonicalFailure.java#GuardedCanonicalFailure.INSTANCE.validate
     returns: number
@@ -22,11 +23,11 @@ expected:
         result: $e_0
         when: enabled
   throws:
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: CASE WHEN enabled THEN $e_0 == 1 ELSE false END
       payload: '"alpha"'
       payload_type: text
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: CASE WHEN enabled THEN $e_0 == 2 ELSE false END
       payload: '"zeta"'
       payload_type: text

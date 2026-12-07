@@ -1,6 +1,7 @@
 intent: "嵌套工程类可以声明自己的类型形参，入口不使用该类时，其合法泛型声明不改变入口结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

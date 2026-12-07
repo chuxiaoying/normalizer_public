@@ -1,6 +1,7 @@
 intent: "通过官方命名空间先裁剪文本，再对空白文本取备用值。两个操作的先后以及备用值的来源都应保留。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/labels.ts#normalized
     returns: text

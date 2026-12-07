@@ -1,6 +1,7 @@
 intent: "处理器返回常量的变化应只改变被捕获的异常路径，正常输入仍返回原值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Guarded.java#Guarded.read
     returns: number

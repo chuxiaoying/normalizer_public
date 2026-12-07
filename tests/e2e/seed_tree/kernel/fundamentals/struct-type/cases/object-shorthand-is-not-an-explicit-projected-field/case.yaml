@@ -1,6 +1,7 @@
 intent: "用同名局部变量的简写形式创建记录，再读回该字段。字段的值应等于局部变量保存的 3 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

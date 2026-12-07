@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "第二条关系求和的复合赋值使用同一局部变量的现有值，而不是覆盖它；两次对同一回执的等价投影形成相同和值，且只在两次等待成功后发生 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:
@@ -27,17 +28,17 @@ expected:
         position: 1
         type: number
   E:
-    arrears:
-      kind: state
-      source: src/ArrearsPage.ts#arrears
-      fields:
-        loadedAccountId: number
-        status:
-          loading: bool
-          ready: bool
-          failed: bool
-        summary:
-          payable: number
+    states:
+      arrears:
+        source: src/ArrearsPage.ts#arrears
+        fields:
+          loadedAccountId: number
+          status:
+            loading: bool
+            ready: bool
+            failed: bool
+          summary:
+            payable: number
   S:
     - write:
         target: arrears.loadedAccountId

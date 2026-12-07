@@ -1,13 +1,15 @@
 intent: "先取得的状态字段用作外部调用实参。无论调用返回后由本地抛出，还是调用本身抛出同类异常，捕获后都重抛；保留该字段来源与调用回执，但没有正常返回 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose, returns: number}
   P:
     parameters:
       values: {position: 0, type: 'number[]'}
       backup: {position: 1, type: number}
   E:
-    retained: {kind: state, source: src/ReceiptPick.java#ReceiptPick.INSTANCE.retained, type: number}
+    states:
+      retained: {"source":"src/ReceiptPick.java#ReceiptPick.INSTANCE.retained","type":"number"}
   S:
     - call:
         external: src/ReceiptPick.java#ReceiptPick.INSTANCE.checkpoints.read

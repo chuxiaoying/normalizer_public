@@ -1,6 +1,7 @@
 intent: "通过两层已经初始化的字段寻找实际调用的对象 [ref:exp-01]。计算应使用末端对象自己的字段，并保留决定它如何构造的条件。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

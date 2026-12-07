@@ -1,6 +1,7 @@
 intent: "按路径向前改写有界计数器必须保留两种合法执行前缀与退出时点；不能因为共享上界就把两边索引序列合并 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

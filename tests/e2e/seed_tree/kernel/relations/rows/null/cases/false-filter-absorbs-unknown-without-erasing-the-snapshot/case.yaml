@@ -1,12 +1,14 @@
 intent: "可空列比较可能为 SQL UNKNOWN，但与恒假合取不会放行任何行；计数归零仍保留已经取得的物理表快照 [ref:exp-01]。"
 profile: math-relation
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}
   P:
     parameters:
       label: {position: 0, type: text}
   E:
-    bill: {kind: table, source: bill, columns: {memo: 'text?'}}
+    tables:
+      bill: {"source":"bill","columns":{"memo":"text?"}}
     $a_0: {kind: acquisition, source: bill}
   R: '0'

@@ -1,6 +1,7 @@
 intent: "闭包捕获的是已分配对象的身份，不会冻结字段；创建后由另一别名对该身份的写入须在调用读取时可见 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P: {parameters: {delta: {position: 0, type: number}}}
   R: delta + 9

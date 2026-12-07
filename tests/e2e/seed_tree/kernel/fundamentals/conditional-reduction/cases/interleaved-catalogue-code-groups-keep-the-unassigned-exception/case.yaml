@@ -1,6 +1,7 @@
 intent: "间隔出现的整数编号仍按实际等值集合归档；未分配的编号形成真实异常完成，不得填进任一正常档 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
   P:
     parameters:
@@ -12,7 +13,7 @@ expected:
       ELSE 30
     END
   throws:
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: code != -18 AND code != -15 AND code != -12 AND code != -9 AND code != -6 AND code != -3 AND (code > 1 OR code < 0) AND (code > 4 OR code < 3) AND (code > 7 OR code < 6) AND (code > 10 OR code < 9) AND (code > 13 OR code < 12) AND (code > 16 OR code < 15)
       payload: '"unassigned"'
       payload_type: text

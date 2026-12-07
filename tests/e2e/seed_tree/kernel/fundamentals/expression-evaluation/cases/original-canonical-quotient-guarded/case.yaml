@@ -1,6 +1,7 @@
 intent: "已知除零只发生在守卫允许的路径；正常结果不补充一个无效商，也不把异常扩大到未执行路径 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalQuotient.java#CanonicalQuotient.guarded
     returns: number
@@ -11,5 +12,5 @@ expected:
         type: bool
   R: "7"
   throws:
-    - type: java.lang.ArithmeticException
+    - type: ArithmeticException
       when: fail

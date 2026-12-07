@@ -1,6 +1,7 @@
 intent: "翻转数组选择守卫并同步换臂不改变实际取得的数组；其有界遍历与初值求和应得同一规范形 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:

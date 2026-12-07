@@ -1,6 +1,7 @@
 intent: "同一个已取得整数引用作为被减数和减数时可化为零；不借这种对称性消去不同绑定 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Order.java#Order.total
     returns: number

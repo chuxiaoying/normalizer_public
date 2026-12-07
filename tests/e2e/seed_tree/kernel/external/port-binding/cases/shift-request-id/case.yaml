@@ -1,6 +1,7 @@
 intent: "请求标识的偏移属于端口实参。查询相邻标识时，成功报价和超时条件仍须关联到这次以偏移后标识发起的调用 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/QuoteService.java#Beans.ENTRY.quote
     returns: number

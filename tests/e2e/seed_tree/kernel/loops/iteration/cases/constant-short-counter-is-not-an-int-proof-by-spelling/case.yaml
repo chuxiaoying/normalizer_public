@@ -1,2 +1,2 @@
 intent: "明确声明的 short 局部不等同 int；本例的 1 到 3 均处于 short 范围，能执行的合法循环应得到实际三轮累加 [ref:exp-04]。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "6"}
+expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "6"}

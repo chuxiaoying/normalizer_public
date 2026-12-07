@@ -1,6 +1,7 @@
 intent: "数组选择形成指向一个对象的真实别名；通过它写入时未选中数组保持原内容 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:

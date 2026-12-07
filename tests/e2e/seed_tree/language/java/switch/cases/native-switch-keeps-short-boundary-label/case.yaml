@@ -1,6 +1,7 @@
 intent: "short 选择值位于正上界时，边界整数标签应精确命中 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
   P: {parameters: {code: {position: 0, type: number}}}
   R: "10"

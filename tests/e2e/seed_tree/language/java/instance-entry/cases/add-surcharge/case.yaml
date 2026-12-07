@@ -1,6 +1,7 @@
 intent: "无状态实例方法增加费用参数时，该费用作为独立入口输入参与加法归一化，接收者本身无需引入状态读取 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
     returns: number

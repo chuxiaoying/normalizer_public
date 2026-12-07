@@ -1,10 +1,12 @@
 intent: "装配可用正确元素类型的 long 数组定位入口状态；运行时长度仍是状态观察而非静态容量，与入口偏移独立 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/StateList.java#Beans.ENTRY.update, returns: number}
   P:
     parameters:
       offset: {position: 0, type: number}
   E:
-    values: {kind: state, source: src/StateList.java#Beans.ENTRY.values, type: 'number[]'}
+    states:
+      values: {"source":"src/StateList.java#Beans.ENTRY.values","type":"number[]"}
   R: offset + N.length(values)

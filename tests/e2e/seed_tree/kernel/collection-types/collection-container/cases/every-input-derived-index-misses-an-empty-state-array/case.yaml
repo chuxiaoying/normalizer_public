@@ -1,12 +1,14 @@
 intent: "来源于另一输入的数组长度也是非负下标；目标状态数组为空时该索引必越界，不能因符号未知发布写入 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/StateList.java#Beans.ENTRY.update, returns: number}
   P:
     parameters:
       input: {position: 0, type: 'number[]'}
   E:
-    values: {kind: state, source: src/StateList.java#Beans.ENTRY.values, type: 'number[]'}
+    states:
+      values: {"source":"src/StateList.java#Beans.ENTRY.values","type":"number[]"}
   R: N.length(input)
   throws:
-    - {type: java.lang.ArrayIndexOutOfBoundsException, when: '0 == N.length(values)'}
+    - {type: ArrayIndexOutOfBoundsException, when: '0 == N.length(values)'}

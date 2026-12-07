@@ -1,6 +1,7 @@
 intent: "按给定次序逐行查找，跳过未满足全部条件的记录。返回第一条合格记录的值，没有合格记录才取备用值。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ArrearsService.java#ArrearsService.INSTANCE.firstPayableAmount
     returns: number
@@ -13,23 +14,20 @@ expected:
         position: 1
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        id: number
-        account_id: number
-        due_date: number
-        amount: number
-        priority: number
-        status: text
-    $a_0:
-      kind: acquisition
-      source: bill
+    tables:
+      bill:
+        source: bill
+        columns:
+          id: number
+          account_id: number
+          due_date: number
+          amount: number
+          priority: number
+          status: text
   R: |-
     COALESCE(
       FIRST(bill.amount
-        FROM $a_0 AS bill
+        FROM bill
         WHERE bill.account_id == accountId
           AND bill.status == "OPEN"
           AND bill.amount > 0

@@ -1,6 +1,7 @@
 intent: "改用另一个具名整数成员作配对条件 [ref:exp-03]。应从两边对应位置读取明确指定的字段，不能按惯用名称寻找编号。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Task:
       fields:
@@ -18,5 +19,5 @@ expected:
         type: Task[]
   R: N.length(closed) == N.length(opened)
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       when: N.length(closed) > N.length(opened) OR 0 < COALESCE(SUM(SELECT 1 FROM indices(N.min(N.length(closed), N.length(opened))) AS i WHERE closed[i].sequence != opened[N.length(opened) - 1 - i].sequence), 0)

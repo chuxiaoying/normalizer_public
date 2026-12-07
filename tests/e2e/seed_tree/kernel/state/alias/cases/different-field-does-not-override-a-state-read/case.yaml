@@ -1,18 +1,19 @@
 intent: "通过别名写入同一对象的另一个字段 [ref:exp-02]。未写入的字段应保留原值，不能把针对不同字段的读写合并。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Alias.java#Beans.ENTRY.read
     returns: number
   P:
     parameters: {}
   E:
-    box:
-      kind: state
-      source: src/Alias.java#Beans.ENTRY.box
-      fields:
-        value: number
-        other: number
+    states:
+      box:
+        source: src/Alias.java#Beans.ENTRY.box
+        fields:
+          value: number
+          other: number
   R: box.value
   S:
     - write:

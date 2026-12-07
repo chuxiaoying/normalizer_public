@@ -1,6 +1,7 @@
 intent: "作用于同一已取得精确值的相反系数可以合并为零；不把不同值的来源或未发生的求值也一并删除 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Balance.java#Balance.addFee, returns: number}
   P:
     parameters:

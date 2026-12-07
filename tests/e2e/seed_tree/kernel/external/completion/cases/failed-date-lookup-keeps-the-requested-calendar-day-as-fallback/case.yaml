@@ -1,6 +1,7 @@
 intent: "日期请求保留所选日历日。查询成功时返回同一端口回执中的日期，声明的失败发生时返回原请求日 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/ExternalTypeDemo.java#Beans.ENTRY.label, returns: date}
   P: {parameters: {requested: {position: 0, type: date}}}
   S:

@@ -1,6 +1,7 @@
 intent: "免计分数后正常返回值只取自续期奖励回执；另一次资料查询仍须执行，奖励已取得也不能屏蔽资料查询失败 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Credit:
       fields: {bonus: number}

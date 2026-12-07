@@ -1,6 +1,7 @@
 intent: "把同一个输入通过很长但有限的非递归调用链原样转交 [ref:exp-01]。最外层收到的仍应是最初那个输入，中间不应多出运算或参数。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Deep.java#Deep.f130
     returns: number

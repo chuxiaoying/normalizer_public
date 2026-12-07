@@ -1,6 +1,7 @@
 intent: "闭合 Lambda 的异常在实际调用上下文传播；调用被 try 包围时，函数体除零必须由调用处的匹配 catch 接住 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P:
     parameters:

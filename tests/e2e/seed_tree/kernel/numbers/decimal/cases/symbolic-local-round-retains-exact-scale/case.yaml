@@ -1,6 +1,7 @@
 intent: "把未知金额的舍入位数设为 4294967296 [ref:exp-01]。返回式应保留这一完整位数以及 HALF_EVEN 模式，即使无法算出具体金额。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/DecimalRound.java#DecimalRound.run, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "投影可捕获从独立局部数组已知位置读出的常量，偏移应作用于被遍历数组的每一项 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/MapValues.java#MapValues.sumPlusOne, returns: number}
   P:
     parameters:

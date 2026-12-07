@@ -1,6 +1,7 @@
 intent: "顺序索引求和可化为按源行字段直接聚合，同时必须保留完整投影在聚合前的空成员失败条件 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: 'Ticket?'}}
@@ -11,5 +12,5 @@ expected:
   R: |-
     COALESCE(SUM(SELECT r.ticket.id FROM rows AS r), 0)
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: 0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)

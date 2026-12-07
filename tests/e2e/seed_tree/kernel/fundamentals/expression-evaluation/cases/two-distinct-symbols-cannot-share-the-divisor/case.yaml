@@ -1,6 +1,7 @@
 intent: "来自不同入参的符号即使出现在相邻乘除位置也不能当作同一因子；保留整数商和实际除数的零异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}
   P:
     parameters:
@@ -10,5 +11,5 @@ expected:
       other: {position: 3, type: number}
   R: "N.quotient(a * b * d, other)"
   throws:
-    - type: java.lang.ArithmeticException
+    - type: ArithmeticException
       when: other == 0

@@ -1,6 +1,7 @@
 intent: "原子删除声明具体的宿主异常时，必须以其完整类型保留失败合同；只在删除正常完成后重新取得同表 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Snapshot.java#Snapshot.delta
     returns: number
@@ -8,10 +9,10 @@ expected:
     parameters:
       accountId: { position: 0, type: number }
   E:
-    bill:
-      kind: table
-      source: bill
-      columns: { account_id: number }
+    tables:
+      bill:
+        source: bill
+        columns: { account_id: number }
     $a_0: {kind: acquisition, source: bill}
     $a_1:
       kind: acquisition
@@ -42,5 +43,5 @@ expected:
       result: $e_0
       returns: number
   throws:
-    - type: java.lang.IllegalArgumentException
-      when: completion.is_throw($e_0, java.lang.IllegalArgumentException)
+    - type: IllegalArgumentException
+      when: completion.is_throw($e_0, IllegalArgumentException)

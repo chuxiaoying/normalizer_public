@@ -1,6 +1,7 @@
 intent: "让非正数直接返回零，正数继续执行末尾的加一。两个输出域应恰好覆盖整数输入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Rec.java#Rec.count
     returns: number

@@ -1,6 +1,7 @@
 intent: "让内层收尾用 break 替代原定的返回 [ref:exp-02]。跳出多路分支前，外层收尾中的写入仍须执行。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/SwitchMode.java#SwitchMode.classify
     returns: number

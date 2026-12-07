@@ -1,10 +1,12 @@
 intent: "装配写入的是数值状态，不改动已构造的 final 外部端口；入口先更新实时状态，再把实际新值传给端口并返回其回执 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}
   P: {parameters: {adjustment: {position: 0, type: number}}}
   E:
-    value: {kind: state, source: src/Counter.java#Beans.ENTRY.value, type: number}
+    states:
+      value: {"source":"src/Counter.java#Beans.ENTRY.value","type":"number"}
   S:
     - write: {target: value, value: 'value + adjustment'}
     - call:

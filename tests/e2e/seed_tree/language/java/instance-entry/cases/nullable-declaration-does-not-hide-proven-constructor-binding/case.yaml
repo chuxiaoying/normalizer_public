@@ -1,6 +1,7 @@
 intent: "字段声明允许空值时，构造器实际注入的已知非空对象仍可排除空分支，入口应展开该对象的方法 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
   P:
     parameters:

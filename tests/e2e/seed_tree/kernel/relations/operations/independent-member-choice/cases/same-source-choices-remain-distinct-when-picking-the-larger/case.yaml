@@ -1,6 +1,7 @@
 intent: "即使从同一数组取较大候选，两次任选也各自绑定独立值和缺省值，比较必须使用两个实际结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Offers.java#Offers.sample, returns: number}
   P:
     parameters:

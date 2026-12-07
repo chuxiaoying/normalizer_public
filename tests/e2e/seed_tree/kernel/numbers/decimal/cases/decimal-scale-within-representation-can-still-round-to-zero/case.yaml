@@ -1,6 +1,7 @@
 intent: "极小非零精确小数不必先展开全部十进制位才能舍入；只有源码明确要求整数舍入且合同证明结果为零时才可归零 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/DecimalRound.java#DecimalRound.run, returns: number}
   P: {parameters: {}}
   R: '0'

@@ -1,6 +1,7 @@
 intent: "空语句没有可观察的业务效果，不改变入口的返回值或外部动作 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

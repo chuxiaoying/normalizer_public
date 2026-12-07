@@ -1,5 +1,5 @@
 intent: >-
-  从带可选字段的记录中删掉一个确实存在的键，再用 in 查询。结果应为假；若只是将该键的值改为 undefined，结果仍会为真。这一区别检验具名 tuple 把成员是否存在与成员的值分别保存 [ref:design-native-tuple]，并按源码的删除、查询顺序执行 [ref:design-native-execution]。
+  从带可选字段的记录中删掉一个确实存在的键，再用 in 查询，结果应为假。这检验可选字段的键可以真正缺席 [ref:design-language-optional-field]，且记录按源码顺序先删除、再检查该键 [ref:design-native-execution]。
 expand:
   - id: exp-01
     rule: 改变属性键的写法、存在性和值，区分缺键、值为 undefined 以及删除后的实际状态。

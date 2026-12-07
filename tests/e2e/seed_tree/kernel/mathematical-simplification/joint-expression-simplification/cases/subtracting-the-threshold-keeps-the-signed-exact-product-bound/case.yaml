@@ -1,6 +1,7 @@
 intent: "用精确乘积减去阈值，再以差值大于零的反向条件筛选 [ref:exp-01]。结果应按阈值大于乘积时的命中数计数，两项任意符号都不影响移项。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Filter.java#Filter.run, returns: number}
   P:
     parameters:

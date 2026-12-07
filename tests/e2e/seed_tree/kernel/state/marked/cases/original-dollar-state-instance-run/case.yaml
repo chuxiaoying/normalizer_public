@@ -1,6 +1,7 @@
 intent: "含内嵌美元字符的合法字段名应保留整个状态标识；不能按该字符截断名称或将字段从 E 错归为调用回执 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DollarState.java#DollarState.INSTANCE.run
     returns: number
@@ -8,8 +9,8 @@ expected:
     parameters:
       add: {position: 0, type: number}
   E:
-    a$b:
-      kind: state
-      source: src/DollarState.java#DollarState.INSTANCE.a$b
-      type: number
+    states:
+      a$b:
+        source: src/DollarState.java#DollarState.INSTANCE.a$b
+        type: number
   R: a$b + add

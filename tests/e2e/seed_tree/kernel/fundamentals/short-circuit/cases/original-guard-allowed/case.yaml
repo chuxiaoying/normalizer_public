@@ -1,6 +1,7 @@
 intent: "开关与正整数阈值均已取得且总定义时，短路结果可定形为两个独立条件的合取 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Guard.java#Guard.allowed
     returns: bool

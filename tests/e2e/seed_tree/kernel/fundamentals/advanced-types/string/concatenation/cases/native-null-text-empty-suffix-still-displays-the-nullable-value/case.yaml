@@ -1,6 +1,7 @@
 intent: "空后缀可从拼接中消去，但拼接对可空输入的文本转换仍须保留：null 应显示为字符串 null [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters:

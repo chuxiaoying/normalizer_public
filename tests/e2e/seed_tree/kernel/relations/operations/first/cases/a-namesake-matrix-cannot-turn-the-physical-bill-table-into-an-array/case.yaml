@@ -1,17 +1,18 @@
 intent: "让调用方持有一个与表同名的矩阵，再由本地函数从表中选取首项 [ref:exp-03]。首项应按表中的字段取值和排序，不能改从矩阵读取。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/BillEntry.java#BillEntry.run, returns: number}
   P:
     parameters:
       bills: {position: 0, type: "number[][]"}
   E:
-    bills: {kind: table, source: bills, columns: {id: number, price: number}}
-    $a_0: {kind: acquisition, source: bills}
+    tables:
+      bills: {"source":"bills","columns":{"id":"number","price":"number"}}
   R: |-
     COALESCE(
       FIRST(bills.price
-        FROM $a_0 AS bills
+        FROM bills
         ORDER BY bills.id
       ),
       0

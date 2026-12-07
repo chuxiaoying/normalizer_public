@@ -1,6 +1,7 @@
 intent: "第一次类初始化失败后捕获异常，再次访问同一个类 [ref:exp-02]。走过失败路径时应报告类已不可用；此前从未访问过的路径仍应收到首次初始化错误。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

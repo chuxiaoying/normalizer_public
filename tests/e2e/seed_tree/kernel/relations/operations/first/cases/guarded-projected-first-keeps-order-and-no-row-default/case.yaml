@@ -1,6 +1,7 @@
 intent: "首项存在时才读取其金额并加一，选择须依照过滤后的金额顺序，无匹配行的默认零不参与加一 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/First.java#First.first
     returns: number
@@ -10,12 +11,12 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      columns:
-        account_id: number
-        amount: number
-      kind: table
-      source: bill
+    tables:
+      bill:
+        columns:
+          account_id: number
+          amount: number
+        source: bill
     $a_0: {kind: acquisition, source: bill}
   R: |-
     CASE

@@ -1,6 +1,7 @@
 intent: "借用二维数组的 length 是外层行槽位数量；读取外层基数不需要遍历或取得任何内层元素 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalArray.java#CanonicalArray.sized, returns: number}
   P:
     parameters:

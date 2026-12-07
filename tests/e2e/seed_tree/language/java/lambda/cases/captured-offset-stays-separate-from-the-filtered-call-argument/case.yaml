@@ -1,6 +1,7 @@
 intent: "闭合 Lambda 可以同时使用已取得的过滤计数和词法捕获的偏移；计数仍依赖集合筛选，不能被捕获变量代替或重算 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P:
     parameters:

@@ -1,2 +1,2 @@
 intent: "字段所在类带源码父类型时，不能只按字段名走无初始化影响的快速路径；实际定义的静态装配仍引用正确的接收者 [ref:exp-01]。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Calculator.java#Calculator.summarize", "returns": "number"}, "P": {"parameters": {}}, "R": "23"}
+expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/Calculator.java#Calculator.summarize", "returns": "number"}, "P": {"parameters": {}}, "R": "23"}

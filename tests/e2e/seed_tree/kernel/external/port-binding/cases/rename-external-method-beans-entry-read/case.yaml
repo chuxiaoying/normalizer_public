@@ -1,6 +1,7 @@
 intent: "外部方法改名后，调用目标须随实际声明更新；入口正常返回和异常传播仍关联到新目标的同一次调用 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Pass.java#Beans.ENTRY.read
     returns: number

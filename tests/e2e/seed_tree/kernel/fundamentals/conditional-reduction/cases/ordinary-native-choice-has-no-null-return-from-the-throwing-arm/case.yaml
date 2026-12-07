@@ -1,6 +1,7 @@
 intent: "条件表达式中，抛错分支仅贡献带触发条件的异常，正常返回公式由另一分支独立确定 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

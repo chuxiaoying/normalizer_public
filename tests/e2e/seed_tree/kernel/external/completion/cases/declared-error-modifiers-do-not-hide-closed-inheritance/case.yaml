@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "让外部端口声明模块导出的 Error 子类，并实际等待一次读取。成功时入口返回 void，失败时传播同一回执的 SourceError；导出修饰不改变异常身份 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/View.ts#onLoad
     returns: void

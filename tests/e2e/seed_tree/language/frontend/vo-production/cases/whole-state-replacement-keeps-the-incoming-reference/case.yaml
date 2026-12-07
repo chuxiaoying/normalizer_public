@@ -1,6 +1,7 @@
 intent: "保留状态根身份，将入参的同一引用写入 state.inner 字段；不把字段引用赋值展开成复制数值，也不将它混同于替换状态根 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Click.ts#onClick
     returns: void
@@ -11,10 +12,10 @@ expected:
     parameters:
       input: {position: 0, type: Input}
   E:
-    state:
-      kind: state
-      source: src/Click.ts#state
-      fields: {inner: {units: number}}
+    states:
+      state:
+        source: src/Click.ts#state
+        fields: {inner: {units: number}}
   S:
     - write: {target: state.inner, value: input}
   R: void

@@ -1,6 +1,7 @@
 intent: "只交换互斥检查源码顺序不改变其有效域；终态异常可独立按规范顺序展示，保留各原消息 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalFailure.java#CanonicalFailure.validate
     returns: number
@@ -11,13 +12,13 @@ expected:
         type: number
   R: code
   throws:
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: code == 3
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: code == 1
       payload: '"alpha"'
       payload_type: text
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: code == 2
       payload: '"zeta"'
       payload_type: text

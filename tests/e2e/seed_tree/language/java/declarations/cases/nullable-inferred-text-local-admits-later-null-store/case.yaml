@@ -1,6 +1,7 @@
 intent: "var 从文本初值推断出引用类型后，局部可空标记允许随后写入 null，空值检查应观察到该次写入 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/TicketCode.java#TicketCode.readValid, returns: bool}
   P: {parameters: {value: {position: 0, type: number}}}
   R: "true"

@@ -1,0 +1,7 @@
+runner: frontend-vo-production
+intent: "让调用方把一个任务作为入口实参传入 [ref:exp-03]。即使函数体只等待完成，绑定入口参数时也应指出 pending 的 Promise 类型不能作为 P 输入。"
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - pending

@@ -1,6 +1,7 @@
 intent: "后测里的源码函数读取第一轮改写后的局部值；依据该值证明不再重复，不能用入参快照代替 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/PostTest.java#PostTest.run, returns: number}
   P:
     parameters:

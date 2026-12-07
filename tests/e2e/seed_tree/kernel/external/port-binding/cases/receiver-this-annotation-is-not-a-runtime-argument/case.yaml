@@ -1,16 +1,17 @@
 runner: frontend-vo-production
 intent: "给外部方法声明一个显式的 TypeScript this 形参 [ref:exp-02]。它限定接收者，不占实际参数的位置；请求应只携带调用处真正传入的值。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   P:
     parameters:
       units: {position: 0, type: number}
   E:
-    state:
-      kind: state
-      source: src/Amounts.ts#state
-      fields: {total: number}
+    states:
+      state:
+        source: src/Amounts.ts#state
+        fields: {total: number}
   S:
     - call:
         external: src/Amounts.ts#reader.read

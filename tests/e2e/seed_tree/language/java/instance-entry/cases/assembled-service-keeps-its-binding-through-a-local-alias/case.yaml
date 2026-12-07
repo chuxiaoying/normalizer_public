@@ -1,6 +1,7 @@
 intent: "已装配服务经局部别名传递后，接收者身份仍可追溯；定价结果应继续取自同一源码实现 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Beans.java#Beans.QUOTE_CONTROLLER.quote, returns: number}
   P: {parameters: {units: {position: 0, type: number}}}
   R: units * 2

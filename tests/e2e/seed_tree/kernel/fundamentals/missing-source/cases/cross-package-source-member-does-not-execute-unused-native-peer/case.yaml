@@ -1,6 +1,7 @@
 intent: "选中的跨包静态方法有源码时，同类未被调用的 native 成员不会产生效果或阻止该方法展开 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/example/use/Entry.java#example.use.Entry.run, returns: number}
   P:
     parameters:

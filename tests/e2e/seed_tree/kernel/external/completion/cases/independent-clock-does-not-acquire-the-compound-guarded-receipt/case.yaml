@@ -1,6 +1,7 @@
 intent: "无条件读取的时钟与另一个条件端口的回执互不替代；复合调用守卫未满足时，各失败标签都不得读取该端口回执 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/RemotePayload.java#RemotePayload.INSTANCE.read, returns: void}
   P:
     parameters:

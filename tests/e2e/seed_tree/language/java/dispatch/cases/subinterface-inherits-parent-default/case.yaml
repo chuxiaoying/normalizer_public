@@ -1,6 +1,7 @@
 intent: "子接口没有重写时，实际对象的调用取得父接口唯一的默认实现；继承链无需额外输入或环境选择 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
   P: {parameters: {}}
   R: "1"

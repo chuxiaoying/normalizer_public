@@ -1,6 +1,7 @@
 intent: "替换为另一个借入值并不必然改变身份；替换路径保留两个原输入的相等测试，未替换路径仍是同一引用 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Box:
       fields:

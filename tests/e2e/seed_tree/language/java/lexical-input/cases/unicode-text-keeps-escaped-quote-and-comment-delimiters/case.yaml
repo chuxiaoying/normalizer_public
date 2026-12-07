@@ -1,6 +1,7 @@
 intent: "Unicode 字符串中的转义引号不结束字面量，其后的注释标记与花括号仍须作为文本原样保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: text

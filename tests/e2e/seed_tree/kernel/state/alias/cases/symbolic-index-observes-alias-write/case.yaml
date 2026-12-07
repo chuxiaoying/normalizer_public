@@ -1,6 +1,7 @@
 intent: "通过别名写入固定位置后，符号索引只有命中该位置才读取新值，写入或随后读取越界均须传播 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:
@@ -14,5 +15,5 @@ expected:
         when: 1 < N.length(values)
   R: CASE WHEN index == 1 THEN next ELSE values[index] END
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: index < 0 OR 2 > N.length(values) OR index >= N.length(values)

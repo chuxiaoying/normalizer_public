@@ -1,2 +1,2 @@
 intent: "赋值表达式嵌在算式中时，应先写选择的槽再返回写入值；后一项读回同一槽必须见到更新 [ref:exp-01]。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/AssignmentConversion.java#AssignmentConversion.read", "returns": "number"}, "P": {"parameters": {"value": {"position": 0, "type": "number"}}}, "R": "value + value"}
+expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/AssignmentConversion.java#AssignmentConversion.read", "returns": "number"}, "P": {"parameters": {"value": {"position": 0, "type": "number"}}}, "R": "value + value"}

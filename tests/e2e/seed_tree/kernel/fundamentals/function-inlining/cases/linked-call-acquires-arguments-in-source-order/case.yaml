@@ -1,6 +1,7 @@
 intent: "把两次采样结果作为不同位置的实参传给另一模块中的函数 [ref:exp-03]。应先后读取两次，再按形参位置用第二个读数减去第一个。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/main.ts#run, returns: number}
   P: {parameters: {}}
   E:

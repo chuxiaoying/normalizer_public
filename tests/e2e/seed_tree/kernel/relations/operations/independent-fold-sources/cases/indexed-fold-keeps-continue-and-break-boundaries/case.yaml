@@ -1,6 +1,7 @@
 intent: "有界索引循环的提前停止和起始边界映射为同一个半开区间；不得算入截断端点及以后各项 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/RangeFold.java#RangeFold.total, returns: number}
   P:
     parameters:

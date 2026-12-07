@@ -1,6 +1,7 @@
 intent: "闭包身份判等与操作数次序无关；槽已保存该回调时，反向书写的相等判断仍应执行登记审计 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/handler.ts#handle
     returns: void

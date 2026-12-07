@@ -1,16 +1,17 @@
 intent: "将数组长度保存到局部变量后，边界检查仍能证明对同一查询结果的读取安全 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }
   P:
     parameters:
       accountId: { position: 0, type: number }
       offset: {position: 1, type: number}
   E:
-    bill:
-      kind: table
-      source: bill
-      columns: { account_id: number, id: number, priority: number, memo: 'text?' }
+    tables:
+      bill:
+        source: bill
+        columns: { account_id: number, id: number, priority: number, memo: 'text?' }
     $a_0: {kind: acquisition, source: bill}
   R: |-
     CASE

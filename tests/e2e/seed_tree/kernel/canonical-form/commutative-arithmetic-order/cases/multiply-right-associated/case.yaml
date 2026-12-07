@@ -1,6 +1,7 @@
 intent: "原来右结合的同族精确乘积经展开后与左结合版本同形；未知因子的重复使用不被误当成幂等 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Order.java#Order.total
     returns: number

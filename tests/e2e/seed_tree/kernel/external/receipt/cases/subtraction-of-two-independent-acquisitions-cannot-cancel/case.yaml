@@ -1,6 +1,7 @@
 intent: "分别取得的两个号码相减时，即使出自同一端口，差值也不能恒化为零；两个回执在减法中的位置须保留 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NumberService.java#Beans.ENTRY.doubled
     returns: number

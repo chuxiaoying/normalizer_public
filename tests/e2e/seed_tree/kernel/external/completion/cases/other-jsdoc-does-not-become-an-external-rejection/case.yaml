@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "给端口的数值参数写普通 JSDoc，再实际调用该端口。输出应记录实参 1 和这次回执；参数说明没有声明任何外部异常，因此入口只有正常完成 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/View.ts#onLoad
     returns: void

@@ -1,6 +1,7 @@
 intent: "非零索引应保留其实际位置，读取第二项时，空数组和单元素数组均越界 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/FirstValue.java#FirstValue.firstRequired
     returns: number
@@ -11,5 +12,5 @@ expected:
         type: number[]
   R: values[1]
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: 2 > N.length(values)

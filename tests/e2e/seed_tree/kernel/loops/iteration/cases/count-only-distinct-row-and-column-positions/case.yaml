@@ -1,6 +1,7 @@
 intent: "对已证明有限的矩形逐位置遍历，只有行列不等时累计；两个尺寸分支按各自真值域排除对角线 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/NestedLoop.java#NestedLoop.count, returns: number}
   P:
     parameters:

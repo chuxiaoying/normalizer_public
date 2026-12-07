@@ -1,6 +1,7 @@
 intent: "有界数值循环按实际越过阈值的次数递增。在一至三之间分别需要两轮或一轮，并保留小数部分；范围外的输入原样返回 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

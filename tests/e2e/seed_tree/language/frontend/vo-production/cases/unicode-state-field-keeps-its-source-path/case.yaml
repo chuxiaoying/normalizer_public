@@ -1,18 +1,19 @@
 runner: frontend-vo-production
 intent: "状态写入目标保留原实例的完整嵌套路径，包括合法中文末端名称；不能改写到其他层级或把它当作入口变量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Entry.ts#onLoad, returns: void}
   P:
     parameters:
       units: {position: 0, type: number}
   E:
-    state:
-      kind: state
-      source: src/Entry.ts#state
-      fields:
-        inner:
-          数量: number
+    states:
+      state:
+        source: src/Entry.ts#state
+        fields:
+          inner:
+            数量: number
   S:
     - write:
         target: state.inner.数量

@@ -1,6 +1,7 @@
 intent: "分支汇合后只写一次状态。写入值保留启用条件，只有启用时才按两个入参的引用身份选值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Counter.java#Beans.ENTRY.incrementIfRequested, returns: number}
   types:
     Box:
@@ -12,7 +13,8 @@ expected:
       left: {position: 1, type: Box}
       right: {position: 2, type: Box}
   E:
-    status: {kind: state, source: src/Counter.java#Beans.ENTRY.status, type: number}
+    states:
+      status: {"source":"src/Counter.java#Beans.ENTRY.status","type":"number"}
   R: |-
     CASE
       WHEN NOT(enabled) THEN 5

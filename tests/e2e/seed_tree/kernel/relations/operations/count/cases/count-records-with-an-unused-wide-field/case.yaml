@@ -1,6 +1,7 @@
 intent: "记录计数仅取决于行数，未观察的 Object 字段保留在公开类型中，无需将其解释为更具体的值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   types:
     Review: {fields: {id: number, payload: unknown}}

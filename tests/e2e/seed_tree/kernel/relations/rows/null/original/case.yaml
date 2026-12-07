@@ -1,6 +1,7 @@
 intent: "检查第一条合格记录的字段是否为空。没有记录时应返回假，存在记录且字段为空时才返回真。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NullMemoService.java#NullMemoService.firstRowHasNullMemo
     returns: bool
@@ -10,13 +11,13 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        id: number
-        memo: text?
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          id: number
+          memo: text?
     $a_0:
       kind: acquisition
       source: bill

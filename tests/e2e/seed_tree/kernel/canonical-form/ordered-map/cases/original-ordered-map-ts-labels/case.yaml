@@ -1,6 +1,7 @@
 intent: "可空文本只在有值时形成键值项；每种可达输入组合都须保留已插入项的相对顺序 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ordered-map.ts#labels
     returns: tuple

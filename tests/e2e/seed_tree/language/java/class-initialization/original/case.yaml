@@ -1,6 +1,7 @@
 intent: "初始化块先给静态字段赋值，辅助方法随后读取它。按入口条件选择结果时，应使用已建立的配置。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

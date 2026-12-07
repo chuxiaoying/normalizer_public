@@ -1,7 +1,8 @@
 intent: "在常规预算内，相邻的同值整数段应合并；再将允许的步骤设为零，必须报告分析未完成，不能交付部分结果 [ref:exp-01]。"
 profile: math-step-exhaustion
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalQuantity.java#CanonicalQuantity.band
     returns: number

@@ -1,6 +1,7 @@
 intent: "条件重绑定局部引用后读取的字段须来自选中的对象；两次已取得分配的不同初值应以原选择条件区分 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Identity.java#Identity.readSelected, returns: number}
   P:
     parameters:

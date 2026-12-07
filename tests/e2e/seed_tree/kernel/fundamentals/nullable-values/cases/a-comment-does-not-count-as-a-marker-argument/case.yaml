@@ -1,6 +1,7 @@
 intent: "标记括号内只有注释仍表示没有参数；可空合同应照常建立，并保留状态写入和观察别名的读取 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Quota:
       fields:
@@ -14,11 +15,11 @@ expected:
         position: 0
         type: Quota?
   E:
-    quota:
-      kind: state
-      source: src/Account.java#Beans.ENTRY.quota
-      fields:
-        units: number
+    states:
+      quota:
+        source: src/Account.java#Beans.ENTRY.quota
+        fields:
+          units: number
   S:
     - write:
         target: quota.units
@@ -29,5 +30,5 @@ expected:
       ELSE observer.units
     END
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: observer == null

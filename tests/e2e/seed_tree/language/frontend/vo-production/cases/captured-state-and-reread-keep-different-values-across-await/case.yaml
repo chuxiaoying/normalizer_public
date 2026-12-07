@@ -1,14 +1,15 @@
 runner: frontend-vo-production
 intent: "等待前保存的状态快照保留旧值，等待后用外部回执覆盖该字段再读取时应得到新值，两次写回须区分来源 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/ArrearsPage.ts#onLoad, returns: void}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/ArrearsPage.ts#state
-      fields: {current: number, before: number, after: number}
+    states:
+      state:
+        source: src/ArrearsPage.ts#state
+        fields: {current: number, before: number, after: number}
   S:
     - call: {external: src/ArrearsPage.ts#counter.read, args: [], returns: number, result: $e_0}
     - write: {target: state.current, value: $e_0}

@@ -1,6 +1,7 @@
 intent: "把等式写成一个输入减一等于另一个输入 [ref:exp-01]。换边后，目标值仍须比另一输入小一。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Equation.java#Equation.matches
     returns: bool

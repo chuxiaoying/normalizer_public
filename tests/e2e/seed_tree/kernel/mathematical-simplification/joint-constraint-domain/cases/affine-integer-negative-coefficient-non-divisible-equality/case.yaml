@@ -1,6 +1,7 @@
 intent: "负系数同样受整数整除性约束，求得分数解时相等判断恒假 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/System.java#System.consistent, returns: bool}
   P:
     parameters:

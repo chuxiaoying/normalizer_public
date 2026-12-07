@@ -1,6 +1,7 @@
 intent: "用只读数值数组的长度计算费用 [ref:exp-03]。参与乘法的是实际槽位数，每个位置计 1.5，空数组得零。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/vector-case.ts#choose, returns: 'number'}
   P:
     parameters:

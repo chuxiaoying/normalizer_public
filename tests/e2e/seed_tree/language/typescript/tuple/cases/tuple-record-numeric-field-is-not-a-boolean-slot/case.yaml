@@ -1,6 +1,7 @@
 intent: "记录是否存在与其内部数值字段是独立事实。记录存在时保留实际跟踪长度，失败时返回零 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/receipt.ts#traceCount
     returns: number

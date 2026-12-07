@@ -1,21 +1,21 @@
 intent: "以投影后的非空账户标量作为去重键，跨待处理和已入账两张表只统计不同账户值，不以各支计数之和代替 [ref:exp-01]。"
 profile: math-relation
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/BillReport.java#BillReport.countAccounts
     returns: number
   E:
-    pending_bill:
-      columns:
-        account_id: number
-      kind: table
-      source: pending_bill
-    posted_bill:
-      columns:
-        account_id: number
-      kind: table
-      source: posted_bill
+    tables:
+      pending_bill:
+        columns:
+          account_id: number
+        source: pending_bill
+      posted_bill:
+        columns:
+          account_id: number
+        source: posted_bill
     $a_0: {kind: acquisition, source: pending_bill}
     $a_1: {kind: acquisition, source: posted_bill}
   P:

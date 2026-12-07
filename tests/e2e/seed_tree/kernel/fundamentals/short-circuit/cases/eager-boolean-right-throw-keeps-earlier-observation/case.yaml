@@ -1,6 +1,7 @@
 intent: "立即求值的右项抛出时，保留左项已完成的时钟观察及右项的实际异常 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:
@@ -11,6 +12,6 @@ expected:
       operation: N.currentTimeMillis
       type: number
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       payload: '"right"'
       payload_type: text

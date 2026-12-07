@@ -1,2 +1,2 @@
 intent: "让无参的本地函数返回两个跟踪元素。入口声明的两个形参均未传给它，返回值应为 2，两个形参仍分别保留在入口合同中 [ref:exp-01]。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/receipt.ts#traceCount", "returns": "number"}, "P": {"parameters": {"failed": {"position": 0, "type": "bool"}, "detailed": {"position": 1, "type": "bool"}}}, "R": "2"}
+expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/receipt.ts#traceCount", "returns": "number"}, "P": {"parameters": {"failed": {"position": 0, "type": "bool"}, "detailed": {"position": 1, "type": "bool"}}}, "R": "2"}

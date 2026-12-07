@@ -1,6 +1,7 @@
 intent: "非空路径先按开关选值，再用独立整数上限划界；上限没有穷尽其余非空域时，须保留后续开关的两种结果，且空路径不读取字段 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/D.java#Beans.ENTRY.run, returns: number}
   P:
     parameters:
@@ -8,10 +9,10 @@ expected:
       fallback: {position: 1, type: bool}
       x: {position: 2, type: number}
   E:
-    pair:
-      kind: state
-      source: src/D.java#Beans.ENTRY.pair
-      fields: {inner: "Box?", other: "Box?"}
+    states:
+      pair:
+        source: src/D.java#Beans.ENTRY.pair
+        fields: {inner: "Box?", other: "Box?"}
   types:
     Box: {fields: {value: number}}
   R: |-

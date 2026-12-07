@@ -1,6 +1,7 @@
 intent: "先取得拒绝条件，再按两套互斥校验策略提前抛出时，已经取得的真值不能使异常路径恢复执行。完整投影及取首项必须跳过，保留早先的业务异常；只有通过校验的路径返回缺省值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Ticket:
       fields: { id: number }
@@ -15,4 +16,4 @@ expected:
       blockedBackup: { position: 3, type: bool }
   R: '-1'
   throws:
-    - { type: java.lang.IllegalArgumentException, when: 'blockedPrimary == (primary OR blockedBackup == blockedPrimary)' }
+    - { type: IllegalArgumentException, when: 'blockedPrimary == (primary OR blockedBackup == blockedPrimary)' }

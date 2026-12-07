@@ -1,6 +1,7 @@
 intent: "向量长度必定大于负小数阈值，比较可消去而保留成立分支 [ref:exp-06]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/vector-case.ts#choose, returns: 'number'}
   P:
     parameters:

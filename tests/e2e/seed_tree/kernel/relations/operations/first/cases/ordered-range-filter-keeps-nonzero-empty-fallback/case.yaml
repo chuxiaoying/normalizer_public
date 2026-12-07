@@ -1,6 +1,7 @@
 intent: "从有序范围取首值时，发生的关系不是入口数组读取，也不是计数；无命中时仍使用非零默认值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:

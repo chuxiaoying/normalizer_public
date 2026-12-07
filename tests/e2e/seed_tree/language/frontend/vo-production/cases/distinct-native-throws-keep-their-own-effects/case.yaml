@@ -1,16 +1,17 @@
 intent: "事件处理中的不同抛出值须分别保留各自的触发条件；每次状态写入只发生在尚未被前序异常中断的路径 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Click.ts#onClick, returns: void}
   P:
     parameters:
       first: {position: 0, type: bool}
       second: {position: 1, type: bool}
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields: {count: number}
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields: {count: number}
   R: void
   S:
     - write: {target: counter.count, value: '1'}

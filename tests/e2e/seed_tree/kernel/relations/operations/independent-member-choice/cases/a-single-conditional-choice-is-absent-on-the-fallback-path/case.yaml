@@ -1,6 +1,7 @@
 intent: "只有后备参数等于零时才执行任选，因此该分支的任选默认值可定为零；其他输入不执行任选，直接返回原后备参数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalPick.java#CanonicalPick.total
     returns: number

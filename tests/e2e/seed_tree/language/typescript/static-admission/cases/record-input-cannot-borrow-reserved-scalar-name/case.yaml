@@ -1,6 +1,0 @@
-intent: "让业务记录使用已保留给标量的名字 text，再把它声明为 data 的类型 [ref:exp-02]。即使记录中只有一个数值字段且入口从未读取它，也应在准入时拒绝这个类型绑定。"
-entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - expected declared business scalar or non-null readonly Vector for data

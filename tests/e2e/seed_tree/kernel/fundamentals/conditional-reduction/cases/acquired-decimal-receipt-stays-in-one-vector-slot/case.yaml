@@ -1,6 +1,7 @@
 intent: "分支前取得的外部数值回执在两支占据同一槽位时，应保留一次端口调用并让公共槽直接引用该回执，仅对变化的槽作条件选择 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters:

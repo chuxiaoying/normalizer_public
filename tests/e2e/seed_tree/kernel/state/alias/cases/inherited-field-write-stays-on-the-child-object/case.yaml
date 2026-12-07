@@ -1,6 +1,7 @@
 intent: "子类型对象上的继承字段属于当前这个实例；写入后对其读取须看到同一身份更新，不能假定有独立父类对象 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P: {parameters: {}}
   R: '7'

@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "同一局部变量上的第二条普通赋值指令覆盖前一次和，而不是与之累加；限额计算使用新投影，先前已发生的端口动作仍保留 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:
@@ -27,17 +28,17 @@ expected:
         position: 1
         type: number
   E:
-    arrears:
-      kind: state
-      source: src/ArrearsPage.ts#arrears
-      fields:
-        loadedAccountId: number
-        status:
-          loading: bool
-          ready: bool
-          failed: bool
-        summary:
-          payable: number
+    states:
+      arrears:
+        source: src/ArrearsPage.ts#arrears
+        fields:
+          loadedAccountId: number
+          status:
+            loading: bool
+            ready: bool
+            failed: bool
+          summary:
+            payable: number
   S:
     - write:
         target: arrears.loadedAccountId

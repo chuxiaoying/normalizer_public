@@ -1,6 +1,7 @@
 intent: "比较左右换位同时翻转关系符时真值域不变；在完整二分中应与相同阈值的正向写法选出同一结构 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalCount.java#CanonicalCount.clamp
     returns: number

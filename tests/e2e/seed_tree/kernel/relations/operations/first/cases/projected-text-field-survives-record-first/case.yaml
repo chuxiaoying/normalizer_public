@@ -1,6 +1,7 @@
 intent: "投影出的常量文本是每条入选记录的业务值；选首条记录后可以读该槽，不新增物理列，无行仍采用文本缺省 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DueDateService.java#DueDateService.firstDueDate
     returns: text
@@ -8,17 +9,16 @@ expected:
     parameters:
       accountId: { position: 0, type: number }
   E:
-    review:
-      kind: table
-      source: review
-      columns:
-        account_id: number
-        id: number
-    $a_0: {kind: acquisition, source: review}
+    tables:
+      review:
+        source: review
+        columns:
+          account_id: number
+          id: number
   R: |-
     COALESCE(
       FIRST("queued"
-        FROM $a_0 AS review
+        FROM review
         WHERE review.account_id == accountId
         ORDER BY review.id
       ),

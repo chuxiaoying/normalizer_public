@@ -1,10 +1,11 @@
 intent: "首次读取静态持有者时，类初始化抛出的运行时异常被包装为初始化错误。调用目标不可达，捕获原异常类型的处理器也不会命中 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Calculator.java#Calculator.summarize
     returns: number
   P:
     parameters: {}
   throws:
-    - type: java.lang.ExceptionInInitializerError
+    - type: ExceptionInInitializerError

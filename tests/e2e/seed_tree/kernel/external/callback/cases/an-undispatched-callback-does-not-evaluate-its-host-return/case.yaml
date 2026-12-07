@@ -1,6 +1,7 @@
 intent: "派发守卫恒假时，回调中的宿主字符串转换不会求值。登记本身仍保留一次审计 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/handler.ts#handle, returns: void}
   P:
     parameters:

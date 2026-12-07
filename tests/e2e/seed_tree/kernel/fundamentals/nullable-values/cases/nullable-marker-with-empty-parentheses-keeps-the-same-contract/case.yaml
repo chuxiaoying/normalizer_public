@@ -1,6 +1,7 @@
 intent: "Nullable 明确写空括号仍是无参标记；不改变别名和空值边界，也不改变状态写入的来源 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Quota:
       fields:
@@ -14,11 +15,11 @@ expected:
         position: 0
         type: Quota?
   E:
-    quota:
-      kind: state
-      source: src/Account.java#Beans.ENTRY.quota
-      fields:
-        units: number
+    states:
+      quota:
+        source: src/Account.java#Beans.ENTRY.quota
+        fields:
+          units: number
   S:
     - write:
         target: quota.units
@@ -29,5 +30,5 @@ expected:
       ELSE observer.units
     END
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: observer == null

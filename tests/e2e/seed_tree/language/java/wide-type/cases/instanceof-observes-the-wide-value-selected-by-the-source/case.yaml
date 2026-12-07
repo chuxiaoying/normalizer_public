@@ -1,6 +1,7 @@
 intent: "对条件选出的宽值做类型判断时，只检验被选中的来源，判断结果须分别依赖对应的入口参数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Entry.java#Entry.read, returns: bool}
   P:
     parameters:

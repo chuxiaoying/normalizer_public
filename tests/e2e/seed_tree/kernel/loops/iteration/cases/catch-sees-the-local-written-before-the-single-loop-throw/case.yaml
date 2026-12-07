@@ -1,6 +1,7 @@
 intent: "进入循环后更新局部再抛出时，catch 可读取已写入的值；未进入的正常路径仍看到原值 [ref:exp-05]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

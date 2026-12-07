@@ -1,12 +1,14 @@
 intent: "以整数初始化的小数状态仍可保存非整数；写入本次取得的参数后，返回值和原字段的写入效果应指向同一个值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}
   P:
     parameters:
       next: {position: 0, type: number}
   E:
-    value: {kind: state, source: src/Counter.java#Beans.ENTRY.value, type: number}
+    states:
+      value: {"source":"src/Counter.java#Beans.ENTRY.value","type":"number"}
   R: next
   S:
     - write: {target: value, value: next}

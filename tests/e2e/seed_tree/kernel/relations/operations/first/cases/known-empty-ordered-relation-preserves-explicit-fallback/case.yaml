@@ -1,6 +1,7 @@
 intent: "筛选已证明没有匹配行，有序首项直接返回明确给定的账户缺省；不能换成通用的零值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DueDateService.java#DueDateService.firstDueDate
     returns: number
@@ -10,12 +11,12 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        due_date: number
-        id: number
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          due_date: number
+          id: number
     $a_0: {kind: acquisition, source: bill}
   R: accountId

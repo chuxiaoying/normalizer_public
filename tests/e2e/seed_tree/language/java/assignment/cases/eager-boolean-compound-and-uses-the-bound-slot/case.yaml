@@ -1,6 +1,7 @@
 intent: "复合与赋值须读取已绑定局部的原值，并将两操作数的合取写回同一局部 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:

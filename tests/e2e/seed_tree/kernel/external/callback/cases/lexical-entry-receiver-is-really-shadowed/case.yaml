@@ -1,6 +1,7 @@
 intent: "入口布尔形参遮蔽同名宿主对象后，回调内的名称只参与本地文本选择；派发不会产生外部通知 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/handler.ts#handle
     returns: void

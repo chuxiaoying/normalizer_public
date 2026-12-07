@@ -1,6 +1,7 @@
 intent: "先前未找到而已确认的分支返回空文本，须短路跳过记录属性；其余两条得到记录的路径按布尔成员选择，不能因另一条不可观察而失败 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/receipt.ts#traceCount, returns: number}
   P:
     parameters: {found: {position: 0, type: bool}, confirmed: {position: 1, type: bool}}

@@ -1,12 +1,14 @@
 intent: "通过 this 的别名给明确声明的数组字段赋入参时，应写入原对象的字段并保留赋入数组身份；不是替换整个宿主接收者 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/StateList.java#Beans.ENTRY.update, returns: bool}
   P:
     parameters:
       input: {position: 0, type: 'number[]'}
   E:
-    values: {kind: state, source: src/StateList.java#Beans.ENTRY.values, type: 'number[]'}
+    states:
+      values: {"source":"src/StateList.java#Beans.ENTRY.values","type":"number[]"}
   S:
     - write: {target: values, value: input}
   R: 'true'

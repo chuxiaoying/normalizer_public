@@ -1,6 +1,7 @@
 intent: "删除前后的状态组数分别使用各次取得的账单快照；只有写入成功才取得第二份，不能因分组键相同而抵消 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/GroupService.java#GroupService.statusGroupCount
     returns: number
@@ -8,12 +9,12 @@ expected:
     parameters:
       accountId: {position: 0, type: number}
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        status: text
-        account_id: number
+    tables:
+      bill:
+        source: bill
+        columns:
+          status: text
+          account_id: number
     $a_0: {kind: acquisition, source: bill}
     $a_1:
       kind: acquisition

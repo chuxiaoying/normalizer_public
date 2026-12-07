@@ -1,16 +1,17 @@
 intent: "从入口已有的字段读取数值，加一后返回。结果应引用该字段的原值，动作记录里没有写入。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Counter.java#Beans.ENTRY.read
     returns: number
   P:
     parameters: {}
   E:
-    value:
-      kind: state
-      source: src/Counter.java#Beans.ENTRY.value
-      type: number
+    states:
+      value:
+        source: src/Counter.java#Beans.ENTRY.value
+        type: number
   R: value + 1
 source: |
   ```java

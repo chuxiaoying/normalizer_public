@@ -1,6 +1,7 @@
 intent: "把数值较小的一项移到有序候选最前面 [ref:exp-01]。两项都合格时应取前项；只有后一项合格时仍应取后项。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/PrefixSelection.java#PrefixSelection.firstAbove, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "不同小数拼写可表示同一个精确等值点，较早分支优先；不能赋予同一个点两个结果，也不能吞掉另一个独立点 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "交换 MAX 的候选顺序保持区间基数 [ref:exp-02]。零上界置于首项时，末项的负数仍不贡献成员，计数同样归零。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/RangeValue.java#RangeValue.run, returns: number}
   P:
     parameters: {}

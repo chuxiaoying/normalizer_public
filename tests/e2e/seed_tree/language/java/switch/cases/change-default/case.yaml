@@ -1,6 +1,7 @@
 intent: "更改默认返回值只改变所有标签均未命中的输入域，显式标签结果保持一致 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/SwitchMode.java#SwitchMode.classify
     returns: number

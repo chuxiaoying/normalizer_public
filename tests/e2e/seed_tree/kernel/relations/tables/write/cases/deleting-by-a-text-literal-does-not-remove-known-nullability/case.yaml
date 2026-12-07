@@ -1,6 +1,7 @@
 intent: "同列先前已观察到可空时，后续删除用非空字面量比较不能把列合同改成非空；谓词只约束本次匹配，不能重写物理表的类型 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CleanupService.java#CleanupService.removeClosed
     returns: number
@@ -10,12 +11,12 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        status: text?
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          status: text?
     $a_0: {kind: acquisition, source: bill}
   S:
     - sql: |-

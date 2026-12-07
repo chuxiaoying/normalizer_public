@@ -1,6 +1,7 @@
 intent: "让两个抛错分支使用同一个条件 [ref:exp-02]。条件成立就会在第一处抛出，第二处永远走不到；展示异常时重新排序不能改变实际抛出的值。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalFailure.java#CanonicalFailure.validate
     returns: number
@@ -11,9 +12,9 @@ expected:
         type: number
   R: code
   throws:
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: code == 3
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: code == 1
       payload: '"zeta"'
       payload_type: text

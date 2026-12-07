@@ -1,6 +1,7 @@
 intent: "宽类型 Object 入参仍可与具体引用保留身份比较；外部通知只在同一引用时发生，常量正常返回不能消去该条件动作 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/ProfileService.java#Beans.ENTRY.load, returns: number}
   types:
     Profile: {fields: {score: number}}

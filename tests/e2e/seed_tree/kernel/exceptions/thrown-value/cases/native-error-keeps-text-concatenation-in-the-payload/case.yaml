@@ -1,6 +1,7 @@
 intent: "异常消息由固定前缀和入口文本拼接时，异常载荷须保留完整拼接表达式及触发条件 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/total.ts#total, returns: number }
   P:
     parameters:

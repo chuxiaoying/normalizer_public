@@ -1,6 +1,7 @@
 intent: "源码显式用被除数减去除数乘整数商表达余数关系时，保持相同正常算式及原除零路径；不能让定形掩盖商的求值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/CanonicalQuotient.java#CanonicalQuotient.remainder, returns: number }
   P:
     parameters:
@@ -8,4 +9,4 @@ expected:
       divisor: {position: 1, type: number}
   R: input - divisor * N.quotient(input, divisor)
   throws:
-    - {type: java.lang.ArithmeticException, when: divisor == 0}
+    - {type: ArithmeticException, when: divisor == 0}

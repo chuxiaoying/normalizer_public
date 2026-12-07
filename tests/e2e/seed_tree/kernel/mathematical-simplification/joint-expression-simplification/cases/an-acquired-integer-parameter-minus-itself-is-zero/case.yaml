@@ -1,6 +1,7 @@
 intent: "同一已取得整数参数可作自减并消成零；保留入口参数合同，但不虚构属于另一个参数的依赖 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

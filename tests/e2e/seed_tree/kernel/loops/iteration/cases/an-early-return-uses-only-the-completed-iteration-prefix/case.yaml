@@ -1,6 +1,7 @@
 intent: "提前 return 只使用那一轮已执行完的累计前缀，不执行其后的更新、条件或循环外返值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

@@ -1,6 +1,7 @@
 intent: "相邻整数阈值只有约束同一字段时才能互补；两个独立字段各自不命中时，默认结果仍可达 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Decision.java#Decision.choose, returns: number}
   P: {parameters: {box: {position: 0, type: "Box?"}}}
   types:

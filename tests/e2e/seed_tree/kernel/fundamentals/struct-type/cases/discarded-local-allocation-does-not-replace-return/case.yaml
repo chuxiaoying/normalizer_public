@@ -1,2 +1,2 @@
 intent: "丢弃新建的对象，但让构造器抛出异常。入口仍应运行构造器并进入处理器，返回 5；直接跳过分配会错误地返回 17 [ref:exp-03]。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/PairFactory.java#PairFactory.make", "returns": "number"}, "P": {"parameters": {}}, "R": "5"}
+expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/PairFactory.java#PairFactory.make", "returns": "number"}, "P": {"parameters": {}}, "R": "5"}

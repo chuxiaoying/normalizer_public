@@ -1,6 +1,7 @@
 intent: "右侧求值在外层商成立之前抛出异常时，保留实际内层失败；不得构造外层除法正常值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalQuotient.java#CanonicalQuotient.guarded
     returns: number
@@ -11,5 +12,5 @@ expected:
         type: bool
   R: "7"
   throws:
-    - type: java.lang.ArithmeticException
+    - type: ArithmeticException
       when: fail

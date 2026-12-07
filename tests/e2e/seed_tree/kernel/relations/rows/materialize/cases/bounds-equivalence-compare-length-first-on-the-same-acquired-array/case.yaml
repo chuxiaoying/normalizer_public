@@ -1,16 +1,17 @@
 intent: "先检查上界再检查负数，与反序检查限定同一合法区间；两侧越界都返回缺省文本 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }
   P:
     parameters:
       accountId: { position: 0, type: number }
       offset: {position: 1, type: number}
   E:
-    bill:
-      kind: table
-      source: bill
-      columns: { account_id: number, id: number, priority: number, memo: 'text?' }
+    tables:
+      bill:
+        source: bill
+        columns: { account_id: number, id: number, priority: number, memo: 'text?' }
     $a_0: {kind: acquisition, source: bill}
   R: |-
     CASE

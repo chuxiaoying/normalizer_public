@@ -1,6 +1,7 @@
 intent: "给形参与类字段起同一个名字 round [ref:exp-02]。读取这个名字应取得实参，返回原值。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/DecimalRound.java#DecimalRound.run, returns: number}
   P:
     parameters:

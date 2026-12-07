@@ -1,6 +1,7 @@
 intent: "调用实参按从左到右求值，首个实参必然抛错时，后续实参的异常不可达 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/value.ts#read, returns: number}
   P: {parameters: {}}
   throws:

@@ -1,17 +1,18 @@
 intent: "局部名称的前缀不改变来源。状态写入取得源码内的数值常量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Click.ts#onClick
     returns: void
   P:
     parameters: {}
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields:
-        count: number
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields:
+          count: number
   S:
     - write:
         target: counter.count

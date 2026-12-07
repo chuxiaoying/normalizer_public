@@ -1,6 +1,7 @@
 intent: "先命中的输入域不应重复出现在后续析取的有效域里；才能正确合并相同结果并保留中间优先级 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalChecks.java#CanonicalChecks.priority
     returns: number

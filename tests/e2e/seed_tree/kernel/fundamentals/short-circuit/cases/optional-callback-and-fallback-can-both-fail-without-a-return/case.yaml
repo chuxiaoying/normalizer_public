@@ -1,6 +1,7 @@
 intent: "可选回调存在时实参抛错，缺席时后备表达式抛错；两条路径合起来没有正常返回值，且各自保留异常载荷 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

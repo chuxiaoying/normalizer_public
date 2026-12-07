@@ -1,6 +1,7 @@
 intent: "按非负整数筛选后统计不同值，零属于候选范围，同一数值重复出现仍只计一次 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DistinctValues.java#DistinctValues.distinctCount
     returns: number

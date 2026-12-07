@@ -1,6 +1,7 @@
 intent: "新建记录的自动访问器绑定到其声明对应的构造参数位置；首分量依赖原实参，不能被邻近的常量掩盖 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

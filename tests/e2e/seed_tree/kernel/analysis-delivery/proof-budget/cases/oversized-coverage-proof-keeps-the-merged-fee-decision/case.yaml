@@ -1,7 +1,8 @@
 intent: "覆盖证明输入过大时，不能凭未完成的证明删减有效路径；如果后续两条路径都返回同一个审批值，仍应保留这个完整且可确定的返回值 [ref:exp-01]。"
 profile: math-coverage-input-size
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: bool}
   P:
     parameters:

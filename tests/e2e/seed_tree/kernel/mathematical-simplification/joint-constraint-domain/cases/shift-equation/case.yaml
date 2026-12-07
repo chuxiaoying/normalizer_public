@@ -1,6 +1,7 @@
 intent: "改变联合约束中的偏移会改变等式解集，独立的闭上界应原样保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/System.java#System.consistent
     returns: bool

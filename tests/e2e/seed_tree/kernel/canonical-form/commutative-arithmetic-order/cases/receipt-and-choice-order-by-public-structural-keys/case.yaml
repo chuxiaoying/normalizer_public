@@ -1,6 +1,7 @@
 intent: "已取得的成员与回执参加可交换精确加法时可以按公共结构键统一；调用及取得顺序不可因此移动 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
     returns: number

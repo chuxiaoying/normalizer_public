@@ -1,6 +1,7 @@
 intent: "在扩展指令中从已取得的整数入参取舍入位数 [ref:exp-03]。返回式须引用同一个入参并保留半偶模式。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DecimalRound.java#DecimalRound.run
     returns: number

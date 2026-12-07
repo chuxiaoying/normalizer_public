@@ -1,6 +1,7 @@
 intent: "同一文本已限定为两个候选标签之一时，排除第三个互异标签的条件可消去 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: bool}
   P:
     parameters:

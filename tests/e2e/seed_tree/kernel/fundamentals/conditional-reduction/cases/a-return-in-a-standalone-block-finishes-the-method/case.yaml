@@ -1,6 +1,7 @@
 intent: "独立语句块中的无条件返回会结束整个方法，该返回值即为入口结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

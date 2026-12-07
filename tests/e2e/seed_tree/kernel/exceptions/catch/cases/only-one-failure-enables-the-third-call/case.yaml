@@ -1,6 +1,7 @@
 intent: "第二次调用声明的两类失败具有不同去向：只有被捕获的 NErr 能开启第三次调用，OtherErr 在第二次调用实际发生时向外传播 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Nest.java#Nest.INSTANCE.run
     returns: bool

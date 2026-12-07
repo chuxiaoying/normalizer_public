@@ -1,6 +1,7 @@
 intent: "外层 CASE 使用同一算术结果时，纯算术子式保持内联；整数守卫与两臂结果按统一方向定形 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CaseReuse.java#CaseReuse.cap
     returns: number

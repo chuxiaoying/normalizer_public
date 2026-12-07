@@ -1,6 +1,7 @@
 intent: "同名静态和私有方法若不满足实例覆盖签名，不会挡住已继承的接口默认体；调用按实际实参与合法动作合同分派 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
   P: {parameters: {value: {position: 0, type: number}}}
   R: "value + 1"

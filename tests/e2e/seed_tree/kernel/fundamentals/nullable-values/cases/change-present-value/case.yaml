@@ -1,6 +1,7 @@
 intent: "在借入对象的文本字段存在或缺失时，分别返回不同的数值 [ref:exp-02]。返回值可以区分这两条路径，却不能反过来确定字段中具体写了什么。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:

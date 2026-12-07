@@ -1,6 +1,7 @@
 intent: "后缀递增作用于符号输入时，标签守卫应比较入口原值，不能把命中条件偏移一位 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
   P: {parameters: {code: {position: 0, type: number}}}
   R: |-

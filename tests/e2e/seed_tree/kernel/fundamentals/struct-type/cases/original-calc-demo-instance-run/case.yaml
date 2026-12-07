@@ -1,6 +1,7 @@
 intent: "同类构造委托前允许用形参初始化局部变量，该局部值可作为委托实参并通过实例字段影响后续方法的结果 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CalcDemo.java#CalcDemo.INSTANCE.run
     returns: number

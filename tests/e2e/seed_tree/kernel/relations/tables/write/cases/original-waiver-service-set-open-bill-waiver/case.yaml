@@ -1,6 +1,7 @@
 intent: "让一次数据库更新只作用于同时满足两个条件的行，并用输入值更新指定列 [ref:exp-01]。成功应返回实际受影响的行数，失败应传出声明的异常。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/WaiverService.java#WaiverService.setOpenBillWaiver
     returns: number
@@ -13,13 +14,13 @@ expected:
         position: 1
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        waived_amount: number
-        status: text
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          waived_amount: number
+          status: text
   S:
     - sql: |-
         UPDATE bill

@@ -341,7 +341,7 @@ nodes:
             scope: 静态导入实际指向哪个工程文件、哪一份导出。
           stdlib:
             title: 标准库名称的绑定
-            scope: 核对 TypeScript 的导入、别名和同名遮蔽是否仍指向官方声明，以及标量实参是否符合声明。
+            scope: 核对导入、别名或接收者上的成员究竟绑定到哪个标准库声明，读到什么属性，调用实参是否符合签名。
           record-properties:
             title: 记录的属性与解构
             scope: 核对 TypeScript 的属性存在性、解构、展开和覆写怎样决定实际结构与读取次序。

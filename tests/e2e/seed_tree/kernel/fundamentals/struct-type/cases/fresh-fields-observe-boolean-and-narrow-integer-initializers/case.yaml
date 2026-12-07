@@ -1,6 +1,7 @@
 intent: "新对象各字段按声明初始化；只有布尔已开启且标签确为空时才取两个窄整数端点的精确和，不能按字段字宽截断加法 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:

@@ -1,6 +1,7 @@
 intent: "请求字段经局部别名用于 SQL 过滤，仍是已取得的请求值；规范筛选应认出原字段，不能将别名误当成物理列 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number
@@ -10,18 +11,17 @@ expected:
         position: 0
         type: MemoFilter
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        memo: text?
-    $a_0: {kind: acquisition, source: bill}
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          memo: text?
   R: |-
     COALESCE(
       SUM(
         SELECT 1
-        FROM $a_0 AS bill
+        FROM bill
         WHERE bill.memo IS NULL
           AND bill.account_id == request.accountId
       ),

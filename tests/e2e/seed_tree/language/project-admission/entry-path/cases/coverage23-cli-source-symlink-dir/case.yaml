@@ -1,7 +1,8 @@
 intent: "封闭源码根不跟随目录软链接；相同工程去掉该目录链接时仍可交付原 PERS [ref:exp-01]。"
 profile: cli-source-symlink-dir
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/HelloWorld.java#HelloWorld.addOne, returns: number }
   P:
     parameters:

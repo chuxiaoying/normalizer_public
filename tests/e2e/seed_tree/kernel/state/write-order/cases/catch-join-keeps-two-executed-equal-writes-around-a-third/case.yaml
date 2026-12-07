@@ -1,13 +1,15 @@
 intent: "在同一正常路径执行的两次等值写入即使中间隔一项也都须记 S；被 catch 接走的分支未曾执行这些动作 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Counter.java#Beans.ENTRY.incrementIfRequested, returns: number}
   P:
     parameters:
       enabled: {position: 0, type: bool}
   E:
-    count: {kind: state, source: src/Counter.java#Beans.ENTRY.count, type: number}
-    stage: {kind: state, source: src/Counter.java#Beans.ENTRY.stage, type: number}
+    states:
+      count: {"source":"src/Counter.java#Beans.ENTRY.count","type":"number"}
+      stage: {"source":"src/Counter.java#Beans.ENTRY.stage","type":"number"}
   R: CASE WHEN enabled THEN 5 ELSE 0 END
   S:
     - write: {target: count, value: '5', when: enabled}

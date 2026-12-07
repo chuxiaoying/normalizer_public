@@ -1,19 +1,20 @@
 intent: "把一笔有条件的加项放到整批求和之后 [ref:exp-02]。无论有多少行，它都只在条件成立时加一次。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/NestedValues.java#NestedValues.total, returns: number}
   P:
     parameters:
       addBonus: {position: 0, type: bool}
       bonus: {position: 1, type: number}
   E:
-    bill: {kind: table, source: bill, columns: {id: number}}
-    $a_0: {kind: acquisition, source: bill}
+    tables:
+      bill: {"source":"bill","columns":{"id":"number"}}
   R: |-
     COALESCE(
       SUM(
         SELECT bill.id
-        FROM $a_0 AS bill
+        FROM bill
       ),
       0
     ) + CASE WHEN addBonus THEN bonus ELSE 0 END

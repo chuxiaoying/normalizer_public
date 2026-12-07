@@ -1,6 +1,7 @@
 intent: "写入发生在 break 判断前时，触发退出的那项已经提交；前缀必须包含这项，不能当成先判断再更新 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/BreakContinue.java#BreakContinue.sum
     returns: number

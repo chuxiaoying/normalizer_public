@@ -1,6 +1,7 @@
 intent: "文本类型检查失败时，异常载荷可以直接引用独立的文本参数，保留实际输入及其类型 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/value.ts#read, returns: text }
   P:
     parameters:

@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "按已声明顺序选择回执向量首项；投影字段保证非空时，缺行后备可由值合并表达，不会把真实字段误当成缺行 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/View.ts#onLoad, returns: void}
   types:
     Line:
@@ -9,10 +10,10 @@ expected:
   P:
     parameters: {}
   E:
-    state:
-      kind: state
-      source: src/View.ts#state
-      fields: {caption: text}
+    states:
+      state:
+        source: src/View.ts#state
+        fields: {caption: text}
   S:
     - call:
         external: src/View.ts#reader.read

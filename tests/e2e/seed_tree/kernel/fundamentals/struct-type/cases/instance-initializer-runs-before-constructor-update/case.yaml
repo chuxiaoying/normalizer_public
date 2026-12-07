@@ -1,6 +1,7 @@
 intent: "实例初始化块先于构造体执行；构造体的条件累加基于已写入的初值，不能颠倒两步或从默认零开始 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "异常字段类型绑定到工程自己的 Object 类。没有读取该字段时，外部失败仍按实际声明的异常类型传播 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/PayloadDemo.java#Service.INSTANCE.run
     returns: number

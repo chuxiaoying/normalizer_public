@@ -1,6 +1,7 @@
 intent: "显式一维数组初始化允许尾逗号；它不是额外元素，不改变长度或两个既定位置 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalArray.java#CanonicalArray.digits
     returns: number

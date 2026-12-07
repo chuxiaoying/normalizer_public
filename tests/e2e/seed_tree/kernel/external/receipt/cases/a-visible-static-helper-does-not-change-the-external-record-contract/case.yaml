@@ -1,6 +1,7 @@
 intent: "可见的静态辅助方法可以对回执分数加一，无须为该运算增加外部操作或改变记录字段合同 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:

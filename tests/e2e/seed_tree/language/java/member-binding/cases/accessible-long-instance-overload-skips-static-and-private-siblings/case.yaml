@@ -1,6 +1,7 @@
 intent: "实例调用按实参类型及成员可见性选择可调用的 long 重载；不要因同名静态或私有兄弟方法而误绑或拒绝唯一合法声明 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

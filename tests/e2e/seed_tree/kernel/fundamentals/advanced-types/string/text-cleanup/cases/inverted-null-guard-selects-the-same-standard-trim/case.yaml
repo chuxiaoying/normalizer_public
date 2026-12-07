@@ -1,6 +1,7 @@
 intent: "按非空条件选择裁剪、空值分支返回 null，与保留空值的标准裁剪等价 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/LabelService.java#Beans.ENTRY.normalizeLabel
     returns: text?

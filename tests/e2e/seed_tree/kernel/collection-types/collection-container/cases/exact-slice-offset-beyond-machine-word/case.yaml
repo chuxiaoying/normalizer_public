@@ -1,6 +1,7 @@
 intent: "切片起点超过机器字宽时，索引及保证该项存在的最小长度仍须精确表示，长度不足才采用默认值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/FirstValue.java#FirstValue.firstOrZero
     returns: number

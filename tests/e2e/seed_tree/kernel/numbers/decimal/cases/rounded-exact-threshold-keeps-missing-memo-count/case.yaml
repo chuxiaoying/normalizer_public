@@ -1,21 +1,20 @@
 intent: "将舍入后的数值减去阈值再与零比较 [ref:exp-02]。可以直接比较舍入结果与阈值，但仍须保留原舍入模式、严格边界和其他筛选条件。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}
   P:
     parameters:
       net: {position: 0, type: number}
       minimum: {position: 1, type: number}
   E:
-    bill: {kind: table, source: bill, columns: {memo: 'text?'}}
-    $a_0:
-      kind: acquisition
-      source: bill
+    tables:
+      bill: {"source":"bill","columns":{"memo":"text?"}}
   R: |-
     COALESCE(
       SUM(
         SELECT 1
-        FROM $a_0 AS bill
+        FROM bill
         WHERE bill.memo IS NULL
           AND minimum < N.round(net, 2, N.HALF_EVEN)
       ),

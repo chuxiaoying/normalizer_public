@@ -1,6 +1,7 @@
 intent: "直接返回可空的首项时，存在行就返回备注，哪怕为 null；缺省仅属于无行路径，不能用空值合并替换存在性判定 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
     returns: 'text?'
@@ -10,13 +11,13 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        id: number
-        memo: text?
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          id: number
+          memo: text?
     $a_0: {kind: acquisition, source: bill}
   R: |-
     (CASE WHEN 0 < COALESCE(SUM(SELECT 1 FROM $a_0 AS bill WHERE bill.account_id == accountId), 0) THEN FIRST(bill.memo FROM $a_0 AS bill WHERE bill.account_id == accountId ORDER BY bill.id) ELSE "missing" END)

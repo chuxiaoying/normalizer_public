@@ -1,15 +1,16 @@
 intent: "注册始终可观察；回调内的两次写入和中间通知分别受同一个反向派发条件约束，三者的先后关系也应保留 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/Dispatch.ts#dispatch, returns: void }
   P:
     parameters:
       deliver: { position: 0, type: bool }
   E:
-    ledger:
-      kind: state
-      source: src/Dispatch.ts#ledger
-      fields: { stage: number }
+    states:
+      ledger:
+        source: src/Dispatch.ts#ledger
+        fields: { stage: number }
   S:
     - call: { external: src/Dispatch.ts#audit.registered, args: [], returns: void, result: $e_0 }
     - write: { target: ledger.stage, value: "1", when: NOT(deliver) }

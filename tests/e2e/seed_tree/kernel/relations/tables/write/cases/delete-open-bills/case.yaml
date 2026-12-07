@@ -1,6 +1,7 @@
 intent: "删除条件取自扩展语句实际给出的账单状态，不从入口名字推断；正常完成返回受影响行数的同一个回执，写入失败依照端口声明传播 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CleanupService.java#CleanupService.removeClosed
     returns: number
@@ -10,12 +11,12 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        status: text
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          status: text
   S:
     - sql: |-
         DELETE FROM bill

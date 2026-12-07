@@ -1,6 +1,7 @@
 intent: "同一守卫的完整两臂可先将等值十进制字面量定形；两棵结果结构相同后才可自减为零 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

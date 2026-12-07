@@ -1,6 +1,7 @@
 intent: "循环进入后选择 break 的路径不执行后面的显式抛出；只把异常归给确实走到 throw 的继续路径 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/BreakContinue.java#BreakContinue.sum, returns: number}
   P:
     parameters:
@@ -8,7 +9,7 @@ expected:
       skip: {position: 1, type: bool}
   R: '0'
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       payload: '"still active"'
       payload_type: text
       when: enter != (enter AND skip)

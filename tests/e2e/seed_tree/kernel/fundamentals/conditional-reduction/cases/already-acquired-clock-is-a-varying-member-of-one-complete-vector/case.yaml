@@ -1,6 +1,7 @@
 intent: "多个槽位受同一条件控制时，可按条件选择完整向量；分支前已读取的时钟即使仅在一支用到，也应保留一次无条件读取 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters:

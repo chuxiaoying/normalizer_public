@@ -1,6 +1,7 @@
 intent: "把引号、括号及注释起始符写入文本块 [ref:exp-03]。它们在块内属于普通文本，不能改变块外代码的解析。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/TextBlock.java#TextBlock.read, returns: text}
   P: {parameters: {}}
   R: '"status \" } { /* ( )\nmore\n"'

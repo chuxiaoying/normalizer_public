@@ -1,6 +1,7 @@
 intent: "进入即 break 的循环仍可能先写数组槽；保留进入条件、有效下标写入和相应越界路径，退出证明不能删掉这些效果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:
@@ -14,5 +15,5 @@ expected:
         when: 'change AND 0 < N.length(values)'
   R: "next"
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: 'change AND 0 == N.length(values)'

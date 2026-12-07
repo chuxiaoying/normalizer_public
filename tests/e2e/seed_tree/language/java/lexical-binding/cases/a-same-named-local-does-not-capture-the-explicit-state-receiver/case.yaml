@@ -1,14 +1,15 @@
 intent: "给局部变量和已有状态字段取同名，再用 this 显式读取字段 [ref:exp-02]。加一应以字段原值为基础，局部常量不参与。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Counter.java#Beans.ENTRY.read
     returns: number
   P:
     parameters: {}
   E:
-    value:
-      kind: state
-      source: src/Counter.java#Beans.ENTRY.value
-      type: number
+    states:
+      value:
+        source: src/Counter.java#Beans.ENTRY.value
+        type: number
   R: value + 1

@@ -1,6 +1,7 @@
 intent: "空值合并的右操作数惰性求值。只有备注为 null 时才执行后备函数及其环境读取，其他路径直接保留备注 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters:

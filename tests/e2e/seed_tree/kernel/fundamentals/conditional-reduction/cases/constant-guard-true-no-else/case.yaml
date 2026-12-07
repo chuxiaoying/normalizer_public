@@ -1,6 +1,7 @@
 intent: "恒真分支已经返回时，无须额外的 else 返回来补全回执，入口结果由该分支的尾部长度确定 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/receipt.ts#traceCount
     returns: number

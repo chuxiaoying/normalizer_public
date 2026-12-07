@@ -1,6 +1,7 @@
 intent: "合法的静态嵌套类型可通过其完整所属路径定位入口，规范结果应保留该方法对形参的运算 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.Nested.readNested
     returns: number

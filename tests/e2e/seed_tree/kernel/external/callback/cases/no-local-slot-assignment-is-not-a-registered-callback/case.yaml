@@ -1,6 +1,7 @@
 intent: "登记函数即使已记审计，若没有保存回调，派发时槽仍为空；只有实际调用该槽的路径抛出 TypeError [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/handler.ts#handle
     returns: void

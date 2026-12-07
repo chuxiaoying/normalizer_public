@@ -1,6 +1,7 @@
 intent: "标准库异常名并非需要捏造的外部类；端口显式声明算术异常时，按限定类型捕获，保留同一次外部调用与成功评分 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/RiskService.java#Beans.ENTRY.riskScore
     returns: number

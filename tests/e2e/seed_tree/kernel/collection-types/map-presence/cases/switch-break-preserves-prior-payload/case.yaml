@@ -1,6 +1,7 @@
 intent: "switch 中提前 break 若跳过覆盖，键仍保留进入分支前的文本；执行覆盖时才返回新写入的 null [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Caption.java#Caption.select, returns: 'text?'}
   P:
     parameters:

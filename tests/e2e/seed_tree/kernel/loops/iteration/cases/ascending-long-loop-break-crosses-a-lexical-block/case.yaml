@@ -1,6 +1,7 @@
 intent: "跨词法块执行的 break 仍指向所属升序长整数循环；只纳入首次满足退出前的实际迭代 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

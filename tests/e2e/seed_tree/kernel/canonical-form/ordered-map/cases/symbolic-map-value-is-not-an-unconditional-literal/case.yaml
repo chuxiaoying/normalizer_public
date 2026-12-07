@@ -1,6 +1,7 @@
 intent: "无条件插入的条目可以保存已取得的文本参数，固定键与符号值各自保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ordered-map.ts#labels
     returns: tuple

@@ -1,10 +1,12 @@
 intent: "资源体更新状态后，隐式 close 的追加更新应作为独立有序写入，并计入后续读取的状态差值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P: {parameters: {accountId: {position: 0, type: number}}}
   E:
-    attempts: {kind: state, source: src/FinallyService.java#FinallyService.INSTANCE.attempts, type: number}
+    states:
+      attempts: {"source":"src/FinallyService.java#FinallyService.INSTANCE.attempts","type":"number"}
   S:
     - write: {target: attempts, value: 'attempts + accountId'}
     - write: {target: attempts, value: 'attempts + accountId + 10'}

@@ -1,6 +1,7 @@
 intent: "本地刚分配对象不可能是前已取得的 Object 入参；左值的新鲜性可决定不等，不需猜测宽输入的真实类型 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}
   P:
     parameters:

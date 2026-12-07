@@ -1,7 +1,8 @@
 intent: "声明路径虽以 .ts 结尾，实际解析目标不是可执行 TS 源文件仍应拒绝 [ref:exp-01]。"
 profile: cli-ts-entry-symlink-non-ts
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/value.ts#read, returns: text }
   P:
     parameters:

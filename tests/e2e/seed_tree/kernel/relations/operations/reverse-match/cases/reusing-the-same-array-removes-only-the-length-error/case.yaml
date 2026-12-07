@@ -1,6 +1,7 @@
 intent: "两边复用同一已取得数组时长度相等可证明，超长失败消失；首尾位置的成员依然可能不同，错配异常仍需保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Task:
       fields:
@@ -18,5 +19,5 @@ expected:
         type: Task[]
   R: "true"
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       when: 0 < COALESCE(SUM(SELECT 1 FROM indices(N.length(opened)) AS i WHERE opened[i].id != opened[N.length(opened) - 1 - i].id), 0)

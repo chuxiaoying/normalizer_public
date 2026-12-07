@@ -1,6 +1,7 @@
 intent: "short 普通赋值允许带负号的整数常量恰好取有符号下界，并保留精确数值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/AssignmentConversion.java#AssignmentConversion.read
     returns: number

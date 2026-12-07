@@ -1,6 +1,7 @@
 intent: "两个精确小数等值检查针对不同参数，能同时成立；必须扣除较早匹配域后再交付第二个结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
   P:
     parameters:

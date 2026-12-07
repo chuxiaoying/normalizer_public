@@ -1,6 +1,7 @@
 intent: "事件记录中的数值字段可作为小数运算的操作数；写入须保留该字段来源及半个单位的增量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Click.ts#onClick, returns: void}
   P:
     parameters:
@@ -9,10 +10,10 @@ expected:
     ClickEvent:
       fields: {amount: number}
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields: {count: number}
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields: {count: number}
   S:
     - write: {target: counter.count, value: '0.5 + event.amount'}
   R: void

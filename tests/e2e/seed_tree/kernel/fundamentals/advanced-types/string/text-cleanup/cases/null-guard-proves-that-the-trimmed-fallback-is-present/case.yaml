@@ -1,6 +1,7 @@
 intent: "提前处理缺失的备用标签后，余下路径可确定备用文本存在，裁剪与空主文本的默认选择可直接归并到对应标签 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/LabelService.java#Beans.ENTRY.normalizeLabel, returns: text}
   P:
     parameters:

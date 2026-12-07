@@ -1,6 +1,7 @@
 intent: "不可达的标签相等判断不影响已保留的布尔决定，结果应直接引用入口提供的决定值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.ts#total, returns: bool}
   P:
     parameters:

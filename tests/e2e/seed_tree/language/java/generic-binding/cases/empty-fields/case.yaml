@@ -1,6 +1,7 @@
 intent: "用不接收任何构造实参的泛型类创建非空对象 [ref:exp-01]。空的菱形参数由左侧声明确定，随后检查对象存在时应返回入口实参。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Demo.java#Demo.run
     returns: number

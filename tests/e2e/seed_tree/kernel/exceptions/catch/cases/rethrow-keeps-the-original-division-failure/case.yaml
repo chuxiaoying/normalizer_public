@@ -1,10 +1,11 @@
 intent: "捕获并重新抛出同一个除零异常值不改变失败来源；只在非零路径保留正常商，不能把重新抛出当作新的异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Ratio.java#Ratio.safeDivide, returns: number}
   P:
     parameters:
       divisor: {position: 0, type: number}
   R: N.quotient(10, divisor)
   throws:
-    - {type: java.lang.ArithmeticException, when: divisor == 0}
+    - {type: ArithmeticException, when: divisor == 0}

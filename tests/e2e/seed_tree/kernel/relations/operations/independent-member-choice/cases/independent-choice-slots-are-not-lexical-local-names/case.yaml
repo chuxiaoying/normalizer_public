@@ -1,6 +1,7 @@
 intent: "两个实际任选事件保留独立符号槽；局部重命名、交换加数和常量偏移均不让两个事件合为一个 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalPick.java#CanonicalPick.total
     returns: number

@@ -1,10 +1,12 @@
 intent: "比较同一个已取得状态数组的身份时，状态读取仍记为 E；两条路径都返回独立输入数组的长度，因此 R 不携带状态数组长度或身份分支 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/StateList.java#Beans.ENTRY.update, returns: number}
   P:
     parameters:
       input: {position: 0, type: 'number[]'}
   E:
-    values: {kind: state, source: src/StateList.java#Beans.ENTRY.values, type: 'number[]'}
+    states:
+      values: {"source":"src/StateList.java#Beans.ENTRY.values","type":"number[]"}
   R: N.length(input)

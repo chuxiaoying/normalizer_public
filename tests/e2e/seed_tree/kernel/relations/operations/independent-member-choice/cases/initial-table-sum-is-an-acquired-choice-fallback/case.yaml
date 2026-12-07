@@ -1,18 +1,19 @@
 intent: "物理表投影的求和在任选前形成闭合整数值；空候选用该真实总额，不能译成虚构的入参 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:
       options: {position: 0, type: 'number[]'}
   E:
-    bill: {kind: table, source: bill, columns: {amount: number}}
-    $a_0: {kind: acquisition, source: bill}
+    tables:
+      bill: {"source":"bill","columns":{"amount":"number"}}
   R: |-
     CHOOSE(options DEFAULT COALESCE(
       SUM(
         SELECT bill.amount
-        FROM $a_0 AS bill
+        FROM bill
       ),
       0
     ) AS member0 YIELD member0)

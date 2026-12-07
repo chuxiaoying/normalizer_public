@@ -1,6 +1,7 @@
 intent: "单独回车与回车换行都应终止单行注释，使两种行尾之后的赋值各执行一次 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

@@ -1,6 +1,7 @@
 intent: "严格大于负一覆盖所有合法向量长度，包括空向量，条件可折叠为真 [ref:exp-06]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/vector-case.ts#choose
     returns: number

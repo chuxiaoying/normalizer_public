@@ -1,6 +1,7 @@
 intent: "字符常量作为数值标签时先取得码元值再应用一元符号，正负标签须区分不同输入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/SwitchMode.java#SwitchMode.classify
     returns: number

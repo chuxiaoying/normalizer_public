@@ -1,6 +1,7 @@
 intent: "把回卷特例改为“编号为零时返回一” [ref:exp-01]。这恰好与普通加一相同，整个输入范围都可直接返回原编号加一。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Sequence.java#Sequence.next
     returns: number

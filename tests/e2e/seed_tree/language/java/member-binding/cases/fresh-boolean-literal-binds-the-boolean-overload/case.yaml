@@ -1,6 +1,7 @@
 intent: "布尔常量调用按其源码布尔类型绑定本地精确重载；不能因字面值已知就选择同名整数实现或把成员当作标准 equals [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: bool}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "同一入口记录的两个借入对象成员既可能别名也可能不别名；比较时应保留两条声明级字段路径而不是展开结构 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Box:
       fields:
@@ -11,10 +12,10 @@ expected:
   P:
     parameters: {}
   E:
-    pair:
-      kind: state
-      source: src/Alias.java#Beans.ENTRY.pair
-      fields:
-        left: Box
-        right: Box
+    states:
+      pair:
+        source: src/Alias.java#Beans.ENTRY.pair
+        fields:
+          left: Box
+          right: Box
   R: pair.left == pair.right

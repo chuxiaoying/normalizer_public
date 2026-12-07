@@ -1,6 +1,7 @@
 intent: "条件分支写入的局部状态须在贯穿时传入下一组，后续更新以该路径的实际值为起点 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
   P: {parameters: {}}
   R: '895'

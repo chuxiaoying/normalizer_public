@@ -1,2 +1,2 @@
 intent: "在文本块的共同缩进中混入 U+001C [ref:exp-01]。它应与该处普通空格一起按 Java 规则裁去，正文和末尾换行应保留。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/TextBlock.java#TextBlock.read", "returns": "text"}, "P": {"parameters": {}}, "R": "\"alpha\\n\""}
+expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/TextBlock.java#TextBlock.read", "returns": "text"}, "P": {"parameters": {}}, "R": "\"alpha\\n\""}

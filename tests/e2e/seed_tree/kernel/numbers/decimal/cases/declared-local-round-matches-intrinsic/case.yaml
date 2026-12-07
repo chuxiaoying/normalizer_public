@@ -1,6 +1,7 @@
 intent: "声明式局部舍入与绑定到同一标准操作的调用共享数值合同；未知值保留符号舍入和明确的位数及规则 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/DecimalRound.java#DecimalRound.round, returns: number}
   P:
     parameters:

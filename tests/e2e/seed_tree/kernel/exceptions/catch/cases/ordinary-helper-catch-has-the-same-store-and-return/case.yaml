@@ -1,6 +1,7 @@
 intent: "数组写入移入辅助方法后，调用方仍能捕获越界；正常路径汇总写后内容，捕获路径汇总未修改的数组 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/AliasCollection.java#AliasCollection.total
     returns: number

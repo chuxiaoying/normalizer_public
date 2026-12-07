@@ -1,6 +1,7 @@
 intent: "同名入参与状态根仍属不同来源；显式 this 绑定的字段参与聚合，不能被当前入参遮蔽 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalFolds.java#CanonicalFolds.INSTANCE.fromState
     returns: number
@@ -13,10 +14,10 @@ expected:
         position: 1
         type: number
   E:
-    seed:
-      kind: state
-      source: src/CanonicalFolds.java#CanonicalFolds.INSTANCE.seed
-      fields:
-        value: number
+    states:
+      seed:
+        source: src/CanonicalFolds.java#CanonicalFolds.INSTANCE.seed
+        fields:
+          value: number
   R: |-
     COALESCE(SUM(SELECT value + E.seed.value FROM values), 0)

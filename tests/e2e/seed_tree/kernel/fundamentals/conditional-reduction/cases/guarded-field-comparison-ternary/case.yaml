@@ -1,6 +1,7 @@
 intent: "由多项条件选取字段阈值的谓词须保留选择次序，并确保仅在对象存在的路径读取字段 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: "src/Partition.java#Beans.ENTRY.choose", returns: number}
   P:
     parameters:
@@ -8,10 +9,10 @@ expected:
       b: {position: 1, type: bool}
       flag: {position: 2, type: bool}
   E:
-    pair:
-      kind: state
-      source: src/Partition.java#Beans.ENTRY.pair
-      fields: {inner: "Box?"}
+    states:
+      pair:
+        source: src/Partition.java#Beans.ENTRY.pair
+        fields: {inner: "Box?"}
   types:
     Box: {fields: {value: number}}
   R: |-

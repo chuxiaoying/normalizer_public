@@ -1,6 +1,7 @@
 intent: "删除记录的可选属性后检查该键。结果应为假，体现键本身已被移除。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: bool}
   P: {parameters: {}}
   R: "false"

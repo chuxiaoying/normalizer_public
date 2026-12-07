@@ -1,6 +1,7 @@
 intent: "取得记录参数里的同一数组后读取实际长度，再写入页面计数；保留完整字段类型与状态写入，不凭空增加长度参数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Click.ts#onClick, returns: void}
   P:
     parameters:
@@ -9,10 +10,10 @@ expected:
     ClickEvent:
       fields: {values: 'number[]'}
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields: {count: number}
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields: {count: number}
   S:
     - write: {target: counter.count, value: 'N.length(event.values)'}
   R: void

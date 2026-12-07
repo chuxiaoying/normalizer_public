@@ -1,6 +1,7 @@
 intent: "深层拼接产生的文本在可空选择后用于显示时，应只保留一次显示条件，缺失路径仍产生带方括号的 null 文本 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Greeting.java#Greeting.label
     returns: text

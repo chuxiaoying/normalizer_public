@@ -1,6 +1,7 @@
 intent: "能证明前测起始为假时，循环体内的时钟观察并未发生，不应出现在环境中 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

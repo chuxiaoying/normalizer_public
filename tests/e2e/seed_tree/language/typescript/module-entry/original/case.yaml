@@ -1,6 +1,7 @@
 intent: "从模块的导出函数进入。两个形参的位置应符合声明，返回式用它们求和。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

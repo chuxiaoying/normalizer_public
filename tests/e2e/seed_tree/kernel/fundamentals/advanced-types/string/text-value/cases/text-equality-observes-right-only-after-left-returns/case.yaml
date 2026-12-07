@@ -1,22 +1,23 @@
 runner: frontend-vo-production
 intent: "让文本比较的左操作数可能抛错，右操作数需要读取外部值 [ref:exp-02]。即使正常比较总为真，也只有在左侧成功后才应出现右侧的读取和相应写入。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/View.ts#toggleDetails, returns: void}
   P:
     parameters:
       blocked: {position: 0, type: bool}
   E:
+    states:
+      state:
+        source: src/View.ts#state
+        fields: {matches: bool}
     $a_0:
       kind: acquisition
       operation: N.currentTimeMillis
       type: number
       when: NOT(blocked)
       afterS: 0
-    state:
-      kind: state
-      source: src/View.ts#state
-      fields: {matches: bool}
   S:
     - write: {target: state.matches, value: true, when: NOT(blocked)}
   R: void

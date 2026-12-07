@@ -1,6 +1,7 @@
 intent: "让每个外层记录都取同一数组的第二项作为贡献 [ref:exp-04]。只有数组长度足够才可取值；数组过短或外层没有记录时总和为零。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: Ticket}}
@@ -9,7 +10,8 @@ expected:
     parameters:
       rows: {position: 0, type: 'Row[]'}
   E:
-    invoice: {kind: table, source: invoice, columns: {id: number}}
+    tables:
+      invoice: {"source":"invoice","columns":{"id":"number"}}
     $a_0: {kind: acquisition, source: invoice}
   R: |-
     CASE

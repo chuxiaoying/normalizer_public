@@ -1,6 +1,7 @@
 intent: "可空文本在空分支返回 null、在非空分支返回原值时，两支汇合仍是原输入；经局部变量传递也无需额外条件 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/LabelService.java#Beans.ENTRY.normalizeLabel
     returns: text?

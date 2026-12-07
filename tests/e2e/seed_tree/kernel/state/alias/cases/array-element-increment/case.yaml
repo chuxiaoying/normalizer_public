@@ -1,6 +1,7 @@
 intent: "借入数组的首项自增后对调用方可见。非空时按原值加一写回并返回长度，空数组抛出越界异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Demo.java#Demo.run
     returns: number
@@ -15,6 +16,6 @@ expected:
         value: 1 + FIRST(value FROM values)
         when: 0 < N.length(values)
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: 0 == N.length(values)
   R: N.length(values)

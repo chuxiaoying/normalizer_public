@@ -1,6 +1,7 @@
 intent: "原生可变数值数组在本入口只有长度被读取 [ref:exp-03]。空数组取十一，非空数组取七，保留入口序列来源。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/vector-case.ts#choose
     returns: number

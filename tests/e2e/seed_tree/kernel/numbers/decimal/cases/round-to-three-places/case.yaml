@@ -1,6 +1,7 @@
 intent: "源码指定三位的 HALF_UP 应保留为三位；小数位数由调用合同决定，不统一改成金额常用的两位 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DecimalPrice.java#DecimalPrice.roundPrice
     returns: number

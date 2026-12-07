@@ -1,6 +1,7 @@
 intent: "在整数域，两项系数都是二保证和为偶数；奇数目标的等式不可满足，无需枚举未知参数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalQuantity.java#CanonicalQuantity.band
     returns: bool

@@ -1,15 +1,16 @@
 intent: "读取第二行前先确认至少有两行 [ref:exp-02]。行数不足时应正常取备用值；行数足够时，所读字段本身仍可能为空。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }
   P:
     parameters:
       accountId: { position: 0, type: number }
   E:
-    bill:
-      kind: table
-      source: bill
-      columns: { account_id: number, id: number, priority: number, memo: 'text?' }
+    tables:
+      bill:
+        source: bill
+        columns: { account_id: number, id: number, priority: number, memo: 'text?' }
     $a_0: {kind: acquisition, source: bill}
   R: |-
     CASE

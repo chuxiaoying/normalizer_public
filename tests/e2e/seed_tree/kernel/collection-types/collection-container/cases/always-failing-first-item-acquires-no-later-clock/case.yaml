@@ -1,6 +1,7 @@
 intent: "向量按元素顺序求值，首项必然抛错时只产生该异常，后续时钟读取不可达 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters: {}

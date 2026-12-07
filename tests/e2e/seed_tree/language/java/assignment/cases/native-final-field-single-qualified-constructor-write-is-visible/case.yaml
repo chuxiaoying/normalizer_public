@@ -1,6 +1,7 @@
 intent: "空白 final 经过构造器的一次限定写入后可被读取；保存字段时要对应该次构造实际传入的符号值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

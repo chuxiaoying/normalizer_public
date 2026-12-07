@@ -1,6 +1,7 @@
 intent: "转义的单引号是字符内容，不关闭字面量；完整解码后与另一个字符按码元数值相加 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalLabel.java#CanonicalLabel.charCode
     returns: number

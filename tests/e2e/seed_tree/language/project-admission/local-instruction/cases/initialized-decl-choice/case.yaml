@@ -1,6 +1,7 @@
 intent: "用任选指令给已有整数初值的目标再次赋值 [ref:exp-02]。应返回新选中的值，只有候选为空时才返回指令写明的零。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/ChoiceDemo.java#ChoiceDemo.run, returns: number}
   P:
     parameters:

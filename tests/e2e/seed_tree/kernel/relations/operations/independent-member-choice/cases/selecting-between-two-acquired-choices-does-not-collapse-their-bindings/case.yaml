@@ -1,6 +1,7 @@
 intent: "先后已经取得的两次任选不会因最终条件只引用一次结果而同一；条件应选择已有绑定而不是重新执行 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
   P:
     parameters:

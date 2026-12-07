@@ -1,6 +1,7 @@
 intent: "尝试从独立调整数组读取首项时，越界捕获只取消差额调整，两条路径共享同一个基础数组总和 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:

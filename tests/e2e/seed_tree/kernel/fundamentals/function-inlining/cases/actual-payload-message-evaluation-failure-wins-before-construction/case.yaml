@@ -1,17 +1,18 @@
 intent: "把可能失败的计算放进异常构造器的消息参数 [ref:exp-03]。消息都还没算出就失败时，应传出这次失败，外层异常没有被构造。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}
   P:
     parameters:
       message: {position: 0, type: 'text'}
       ready: {position: 1, type: 'bool'}
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       when: NOT(ready)
       payload: '"cannot-build"'
       payload_type: text
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: ready
       payload: message + "!"
       payload_type: text

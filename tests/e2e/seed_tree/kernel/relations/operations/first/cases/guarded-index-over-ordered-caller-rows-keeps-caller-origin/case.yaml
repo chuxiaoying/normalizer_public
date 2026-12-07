@@ -1,6 +1,7 @@
 intent: "对调用者行排序后，只有证明非空才访问第零行；可定形为有序首项及原缺省，不构造外部表观察 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/DueDateService.java#DueDateService.firstDueDate, returns: number}
   types:
     PendingRow: {fields: {id: number, priority: number, amount: number}}

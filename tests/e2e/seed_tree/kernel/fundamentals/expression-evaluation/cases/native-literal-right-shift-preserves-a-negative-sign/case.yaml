@@ -1,6 +1,7 @@
 intent: "对负整数作有符号右移时，常量折叠须保留符号扩展的结果，并保留选择该值的入口条件 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/TicketCode.java#TicketCode.readValid, returns: number}
   P:
     parameters:

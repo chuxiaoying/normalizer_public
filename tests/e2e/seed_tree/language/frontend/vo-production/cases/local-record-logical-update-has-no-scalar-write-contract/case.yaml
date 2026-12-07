@@ -1,17 +1,18 @@
 intent: "本地文本字段的空串触发逻辑写入。只有随后对已装配状态字段的赋值进入公开动作 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Click.ts#onClick
     returns: void
   P:
     parameters: {}
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields:
-        label: text
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields:
+          label: text
   S:
     - write:
         target: counter.label

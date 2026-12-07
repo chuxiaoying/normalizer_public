@@ -1,6 +1,7 @@
 intent: "属性存在性判断必须先成功构造被检验的对象；构造期间抛错时保留此前的时钟读取与异常完成 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.ts#total, returns: bool}
   P: {parameters: {}}
   E:

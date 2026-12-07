@@ -1,6 +1,7 @@
 intent: "通过本地包装别名更新标量时，下游读取须观察到传入对象上的真实写入；字段中保存输入引用不等于拷贝输入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Offset: {fields: {value: number}}
   entry: {function: src/LocalCycle.java#LocalCycle.readSelf, returns: number}

@@ -1,6 +1,7 @@
 intent: "捕获分支中的有界循环仍按自己的初始值、边界和步进执行；终止处理返回其完整和值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters: {}

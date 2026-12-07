@@ -1,6 +1,7 @@
 intent: "两次同参查询各自取得记录。其同名字段相减不能按同一值相消，结果须保留两个字段来源和减法方向 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:

@@ -1,6 +1,7 @@
 intent: "char 局部变量可保存无符号码元上界，提升后加一应保留超出 char 范围的整数结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/HelloWorld.java#HelloWorld.addOne
     returns: number

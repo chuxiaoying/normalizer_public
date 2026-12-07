@@ -1,6 +1,7 @@
 intent: "对符号十进制值按零位和明确的中点规则舍入；输入未知时保留该显式操作，不把零位当作无舍入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DecimalConcat.java#DecimalConcat.run
     returns: number

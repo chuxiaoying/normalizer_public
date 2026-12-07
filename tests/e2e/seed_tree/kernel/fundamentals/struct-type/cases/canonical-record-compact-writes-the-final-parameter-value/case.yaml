@@ -1,6 +1,7 @@
 intent: "紧凑构造器中对分量形参的复合赋值应在隐式存储前执行；自动生成的访问器不能返回进入构造器时的旧值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

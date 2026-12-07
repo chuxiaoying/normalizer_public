@@ -1,6 +1,7 @@
 intent: "一条路径返回调用结果，另一条捕获异常并返回备用值。两条路径都应先完成同一次计数更新。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/FinallyService.java#FinallyService.INSTANCE.read
     returns: number
@@ -10,10 +11,10 @@ expected:
         position: 0
         type: number
   E:
-    attempts:
-      kind: state
-      source: src/FinallyService.java#FinallyService.INSTANCE.attempts
-      type: number
+    states:
+      attempts:
+        source: src/FinallyService.java#FinallyService.INSTANCE.attempts
+        type: number
   S:
     - call:
         external: src/FinallyService.java#FinallyService.INSTANCE.client.fetch

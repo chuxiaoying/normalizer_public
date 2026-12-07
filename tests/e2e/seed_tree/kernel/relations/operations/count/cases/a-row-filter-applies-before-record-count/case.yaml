@@ -1,6 +1,7 @@
 intent: "按行判断的条件必须先于计数；通过条件的每条记录各贡献一，评分仅决定是否入选，不是被求和的数值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:

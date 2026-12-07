@@ -1,6 +1,7 @@
 intent: "直接验证偏移落在半开有效区间，与先排除越界的写法应归一为相同的安全读取和后备结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: Ticket}}

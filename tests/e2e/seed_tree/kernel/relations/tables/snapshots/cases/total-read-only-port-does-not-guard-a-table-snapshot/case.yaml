@@ -1,6 +1,7 @@
 intent: "让一次只返回数值的端口调用与一张独立表的计数同时参与结果 [ref:exp-02]。端口没有写表合同，因此表计数不应带有写后依赖；两种取值都应保留。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Snapshot.java#Snapshot.INSTANCE.delta
     returns: number
@@ -8,7 +9,8 @@ expected:
     parameters:
       accountId: {position: 0, type: number}
   E:
-    bill: {kind: table, source: bill, columns: {id: number}}
+    tables:
+      bill: {"source":"bill","columns":{"id":"number"}}
     $a_0: {kind: acquisition, source: bill}
   S:
     - call:

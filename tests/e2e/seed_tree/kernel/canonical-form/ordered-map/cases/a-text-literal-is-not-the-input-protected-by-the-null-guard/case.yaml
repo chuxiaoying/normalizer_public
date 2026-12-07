@@ -1,6 +1,7 @@
 intent: "把由可空输入控制的成员换成固定文本。用 b 的空值与不同文本控制插入，只有 b 非空才保留该键，存入的始终是字面量而非入参 [ref:exp-01] [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ordered-map.ts#labels
     returns: tuple

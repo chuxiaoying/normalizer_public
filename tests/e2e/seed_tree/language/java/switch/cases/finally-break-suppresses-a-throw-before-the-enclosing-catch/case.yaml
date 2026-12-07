@@ -1,6 +1,7 @@
 intent: "在收尾代码里用 break 跳出多路分支，同时已有一个异常等待传出 [ref:exp-02]。这次跳出会替代原异常，外层处理器不应再捕获它。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/SwitchMode.java#SwitchMode.classify
     returns: number

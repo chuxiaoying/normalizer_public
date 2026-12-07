@@ -1,6 +1,7 @@
 intent: "未参与入参或完成类型的泛型形参不引入业务输入。登记按实际无参合同执行一次 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/handler.ts#handle
     returns: void

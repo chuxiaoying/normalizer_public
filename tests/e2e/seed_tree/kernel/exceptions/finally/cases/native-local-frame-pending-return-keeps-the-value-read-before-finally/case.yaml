@@ -1,6 +1,7 @@
 intent: "return 的值在进入 finally 前已取得，正常结束的清理即使改写同一局部也不改变该待返回值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P: {parameters: {}}
   R: '2'

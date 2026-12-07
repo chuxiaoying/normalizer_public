@@ -1,6 +1,7 @@
 intent: "除数为零的执行失败由同一次调用里的捕获分支转换为正常回退；相除成一仅适用于未失败路径，不应留下终态异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Ratio.java#Ratio.unchecked
     returns: number

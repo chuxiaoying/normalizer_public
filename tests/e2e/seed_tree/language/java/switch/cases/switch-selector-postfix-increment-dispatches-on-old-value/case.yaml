@@ -1,6 +1,7 @@
 intent: "后缀递增用旧值匹配标签，进入命中分支后读取同一局部应取得新值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
   P: {parameters: {code: {position: 0, type: number}}}
   R: "102"

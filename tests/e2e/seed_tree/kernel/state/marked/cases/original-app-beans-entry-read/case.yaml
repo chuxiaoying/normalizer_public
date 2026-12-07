@@ -1,12 +1,13 @@
 intent: "跨包可访问的公开字段可用于明确装配；启动时可写入真正字段，但入口返回观察的是本次快照而非启动常量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/app/Beans.java#app.Beans.ENTRY.read, returns: number}
   P:
     parameters: {}
   E:
-    units:
-      kind: state
-      source: src/app/Beans.java#app.Beans.ENTRY.units
-      type: number
+    states:
+      units:
+        source: src/app/Beans.java#app.Beans.ENTRY.units
+        type: number
   R: units

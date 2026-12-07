@@ -1,6 +1,7 @@
 intent: "多个槽位分别受独立纯条件控制时，可逐槽保留选择，避免枚举各条件组合产生的整向量分支 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/vector-construction.ts#pair
     returns: number[]

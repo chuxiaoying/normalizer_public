@@ -1,3 +1,14 @@
-intent: "给运行时错误构造器在文本消息之后多传一个含 cause 的对象 [ref:exp-02]。当前构造合同只接收文本消息，应报告参数不符合要求。"
-entry: "src/value.ts#read"
-reject: {"fragments": ["[NORM-TS-MODULE]", "native error needs its checked platform constructor and a text argument"]}
+intent: "在构造类型错误时同时传入固定消息和原入参作 cause [ref:exp-02]。文本照常返回；其他输入触发错误，载荷的原因保留原值，传进对象时仍引用同一个对象。"
+expected:
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
+  entry: {function: src/value.ts#read, returns: text}
+  P:
+    parameters:
+      value: {position: 0, type: unknown}
+  R: value
+  throws:
+    - type: TypeError
+      when: 'NOT(is_type(value, text))'
+      payload: '{"message": "Expected text", "cause": value}'
+      payload_type: tuple

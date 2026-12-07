@@ -1,6 +1,7 @@
 intent: "显式访问器通过局部变量传递记录字段时，返回字段仍属于该接收者对应的选择，不会触发另一次任选 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Offer:
       fields:

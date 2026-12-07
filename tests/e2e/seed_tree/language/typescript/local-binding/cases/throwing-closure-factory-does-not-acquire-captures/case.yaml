@@ -1,6 +1,7 @@
 intent: "闭包工厂的选择条件若无条件抛错，闭包创建与捕获均不可达，入口仅保留原异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

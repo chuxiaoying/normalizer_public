@@ -1,6 +1,7 @@
 intent: "已排除引用相等时，对第二个数组的写入不影响按第一个数组的索引范围求和，写入异常仍取决于第二个数组 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/DistinctArrays.java#DistinctArrays.run, returns: number}
   P:
     parameters:
@@ -17,5 +18,5 @@ expected:
         value: '12'
         when: a != b AND 0 < N.length(b)
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: a != b AND 0 == N.length(b)

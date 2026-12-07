@@ -1,6 +1,7 @@
 intent: "将参与加法的字符换成非 ASCII 字符 [ref:exp-01]。算术仍按字符的 UTF-16 码元取值，已知字符可以直接算出整数结果。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/HelloWorld.java#HelloWorld.addOne
     returns: number

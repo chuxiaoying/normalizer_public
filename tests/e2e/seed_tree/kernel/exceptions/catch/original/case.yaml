@@ -1,6 +1,7 @@
 intent: "一条路径直接返回，另一条抛错后由匹配的处理器返回备用值。两个返回值都应保留各自的输入条件。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Guarded.java#Guarded.read
     returns: number

@@ -1,6 +1,7 @@
 intent: "十六进制浮点可省略点前零，按有效数和二进制指数精确取值；大写指数标志和 float 后缀不改变其业务值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

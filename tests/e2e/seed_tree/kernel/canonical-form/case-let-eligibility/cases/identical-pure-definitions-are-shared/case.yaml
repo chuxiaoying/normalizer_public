@@ -1,6 +1,7 @@
 intent: "让两次求和使用同一数组及同一偏移，得到重复的纯聚合 [ref:exp-01]。两项内部都没有 CASE，交付时保留内联。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalFolds.java#CanonicalFolds.difference
     returns: number

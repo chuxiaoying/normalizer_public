@@ -1,6 +1,7 @@
 intent: "让已经存在的键存着空值，同时用一次外部调用计算备用参数 [ref:exp-02]。正常时读回空值，但调用仍须先执行一次；若它失败，就没有正常返回。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/FallbackCaption.java#FallbackCaption.INSTANCE.select, returns: 'text?' }
   P:
     parameters:

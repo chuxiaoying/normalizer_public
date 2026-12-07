@@ -1,6 +1,7 @@
 intent: "每行加上再减去同一入口参数可精确抵消，消去该参数对总和的影响，并保留空集合的零值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/RowArithmetic.java#RowArithmetic.sum
     returns: number

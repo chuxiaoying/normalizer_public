@@ -1,6 +1,7 @@
 intent: "单纯注册监听器只产生注册审计；从未调用的回调不能给入口增加状态写入或通知 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/Dispatch.ts#dispatch, returns: void }
   P:
     parameters:

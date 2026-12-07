@@ -1,6 +1,7 @@
 intent: "偏移移项后可被整数系数整除时，不等约束精确排除唯一整数点 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/System.java#System.consistent, returns: bool}
   P:
     parameters:

@@ -1,12 +1,14 @@
 intent: "已装配接收者的局部别名指向原状态；经别名写入小数后，从原字段读回同一次写入的值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}
   P:
     parameters:
       next: {position: 0, type: number}
   E:
-    value: {kind: state, source: src/Counter.java#Beans.ENTRY.value, type: number}
+    states:
+      value: {"source":"src/Counter.java#Beans.ENTRY.value","type":"number"}
   R: next
   S:
     - write: {target: value, value: next}

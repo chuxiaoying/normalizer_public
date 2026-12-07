@@ -1,6 +1,7 @@
 intent: "八进制前导零是数位，可与后续八进制数位用下划线分隔而保持原值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
   P:
     parameters:

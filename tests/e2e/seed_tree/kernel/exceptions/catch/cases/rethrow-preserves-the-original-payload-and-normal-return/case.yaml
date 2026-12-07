@@ -1,10 +1,11 @@
 intent: "重抛被捕获的异常应保留原始载荷，未触发该异常的输入仍正常返回 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:
       fail: {position: 0, type: bool}
   R: '7'
   throws:
-    - { type: java.lang.RuntimeException, when: fail, payload: '"original"', payload_type: text }
+    - { type: RuntimeException, when: fail, payload: '"original"', payload_type: text }

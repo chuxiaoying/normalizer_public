@@ -1,6 +1,7 @@
 intent: "用当前作用域内的箭头函数完成登记 [ref:exp-03]。应沿实际绑定找到它保存的回调和登记动作，再判断派发时究竟执行哪次通知。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/handler.ts#handle
     returns: void

@@ -1,6 +1,7 @@
 intent: "登记一个带默认形参的回调，在派发时不给实参。通知必须收到默认文本 \"reserved\"；未派发时只发生登记 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/handler.ts#handle
     returns: void

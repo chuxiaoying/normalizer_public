@@ -1,17 +1,18 @@
 intent: "没有接收者且无效果的本地调用正常完成，后续计数写入保留源码顺序 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Click.ts#onClick
     returns: void
   P:
     parameters: {}
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields:
-        count: number
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields:
+          count: number
   S:
     - write:
         target: counter.count

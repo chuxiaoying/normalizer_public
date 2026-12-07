@@ -1,6 +1,7 @@
 intent: "在第一项条件已经为假的路径上，用它和另一项条件的合取选择请求参数 [ref:exp-03]。这时参数可以确定，但是否发送请求的守卫和求值时的除零异常仍须保留。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/RiskService.java#Beans.ENTRY.riskScore
     returns: number
@@ -30,5 +31,5 @@ expected:
       ELSE 0
     END
   throws:
-    - type: java.lang.ArithmeticException
+    - type: ArithmeticException
       when: code == 0

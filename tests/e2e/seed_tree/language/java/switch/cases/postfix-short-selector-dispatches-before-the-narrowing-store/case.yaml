@@ -1,6 +1,7 @@
 intent: "switch 对 short 后缀递增先以旧值分派，再从后续读取观察窄化写回；到达上界时既命中上界标签，又读到写回后的负值，不把普通业务整数加法一概视为回卷 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
   P:
     parameters:

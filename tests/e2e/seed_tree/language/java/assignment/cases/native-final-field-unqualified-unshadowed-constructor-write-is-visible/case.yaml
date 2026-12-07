@@ -1,6 +1,7 @@
 intent: "已分配 this 的空白 final 可由构造器用未被遮蔽的字段名初始化；该合法写入与显式 this 写入一样可从新对象读取 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

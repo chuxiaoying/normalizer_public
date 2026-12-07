@@ -1,6 +1,7 @@
 intent: "将宽类型的操作数放在右侧，让它的两个可能取值都来自文本 [ref:exp-01]。无论实际选中哪一个，它与左侧记录对象的身份比较都应为假。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}
   types:
     Box: {fields: {value: number}}

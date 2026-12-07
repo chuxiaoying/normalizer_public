@@ -1,6 +1,7 @@
 intent: "对非空成员做无筛选的一对一投影保留行数，观察投影长度可直接使用输入长度，与字段值是否重复无关 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: Ticket}}

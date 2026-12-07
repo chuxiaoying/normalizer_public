@@ -1,6 +1,7 @@
 intent: "不具翻译资格的反斜线保持在原文本中；不能仅看到类似 Unicode 转义的内容就替换成另一个字符 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalLabel.java#CanonicalLabel.label
     returns: text

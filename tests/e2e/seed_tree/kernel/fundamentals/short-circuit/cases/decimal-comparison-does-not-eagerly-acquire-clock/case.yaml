@@ -1,6 +1,7 @@
 intent: "小数比较控制短路合取时，仅在左侧成立的路径读取时钟，结果对时钟值的使用也受该路径约束 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:

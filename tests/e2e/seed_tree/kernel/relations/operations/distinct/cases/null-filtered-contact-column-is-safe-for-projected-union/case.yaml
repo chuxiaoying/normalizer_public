@@ -1,11 +1,13 @@
 intent: "可空联系代码先经非空谓词筛选后可以作为并集投影；非空证明只用于该支，筛选与另一张表仍各自保留 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}
   P: {parameters: {}}
   E:
-    pending_bill: {kind: table, source: pending_bill, columns: {contact_code: 'text?'}}
-    posted_bill: {kind: table, source: posted_bill, columns: {contact_code: text}}
+    tables:
+      pending_bill: {"source":"pending_bill","columns":{"contact_code":"text?"}}
+      posted_bill: {"source":"posted_bill","columns":{"contact_code":"text"}}
     $a_0: {kind: acquisition, source: pending_bill}
     $a_1: {kind: acquisition, source: posted_bill}
   R: |-

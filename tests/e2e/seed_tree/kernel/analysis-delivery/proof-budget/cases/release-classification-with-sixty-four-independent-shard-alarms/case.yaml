@@ -2,7 +2,8 @@ intent: "六十四个分片告警中任一触发即进入告警分类，全部�
 capacityDetail: normalization candidate_nodes budget exhausted
 candidateBudget: 128
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/BooleanBudget.java#BooleanBudget.classify
     returns: number

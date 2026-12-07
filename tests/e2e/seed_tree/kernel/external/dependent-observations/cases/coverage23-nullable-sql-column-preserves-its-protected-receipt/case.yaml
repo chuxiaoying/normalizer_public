@@ -1,13 +1,15 @@
 intent: "可空物理列保持 SQL 三值语义；只有实际收到查询实参后才执行带该实参的行筛选，未查询与查询抛出都不能读回执 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/RiskService.java#Beans.ENTRY.riskScore, returns: number}
   P:
     parameters:
       accountId: {position: 0, type: number}
       enabled: {position: 1, type: bool}
   E:
-    bill: {kind: table, source: bill, columns: {id: number, memo: 'text?'}}
+    tables:
+      bill: {"source":"bill","columns":{"id":"number","memo":"text?"}}
     $a_0:
       kind: acquisition
       source: bill

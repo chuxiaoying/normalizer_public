@@ -1,17 +1,18 @@
 runner: frontend-vo-production
 intent: "事件入参中的数值基数和向量是独立输入，状态写入公式须同时保留基数与向量的符号长度 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Entry.ts#onLoad, returns: void}
   P:
     parameters:
       base: {position: 0, type: number}
       values: {position: 1, type: 'number[]'}
   E:
-    state:
-      kind: state
-      source: src/Entry.ts#state
-      fields: {count: number}
+    states:
+      state:
+        source: src/Entry.ts#state
+        fields: {count: number}
   S:
     - write:
         target: state.count

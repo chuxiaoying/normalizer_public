@@ -1,14 +1,15 @@
 runner: frontend-vo-production
 intent: "先把字段清空，再调用辅助函数给同一字段补值 [ref:exp-02]。辅助函数应看到刚写入的空值；补值后的读取应得到新文本。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Panel.ts#replaceNotice, returns: void}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/Panel.ts#state
-      fields: {message: 'text?', previous: text}
+    states:
+      state:
+        source: src/Panel.ts#state
+        fields: {message: 'text?', previous: text}
   S:
     - write: {target: state.message, value: 'null'}
     - write: {target: state.message, value: '"queued"'}

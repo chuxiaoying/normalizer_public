@@ -1,6 +1,7 @@
 intent: "按整数键连接两份数据，再按可空字段筛选 [ref:exp-02]。比较为真时才计入匹配，字段为空而无法确定真假时不应计数。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/JoinService.java#JoinService.openBillCount
     returns: number
@@ -10,17 +11,16 @@ expected:
         position: 0
         type: number
   E:
-    account:
-      kind: table
-      source: account
-      columns:
-        id: number
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        status: text?
+    tables:
+      account:
+        source: account
+        columns:
+          id: number
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          status: text?
     $a_0: {kind: acquisition, source: account}
     $a_1: {kind: acquisition, source: bill}
   R: |-

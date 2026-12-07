@@ -1,6 +1,7 @@
 intent: "只有引用不同才允许发生的左数组写入，不会替换右数组的首项；最终读取是否越界仅取决于右数组 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:
@@ -13,5 +14,5 @@ expected:
         when: left != right AND 0 < N.length(left)
   R: FIRST(value FROM right)
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: 0 == N.length(right)

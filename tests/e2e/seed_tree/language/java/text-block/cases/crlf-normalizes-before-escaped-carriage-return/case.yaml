@@ -1,6 +1,7 @@
 intent: "在文本块的物理行尾前显式转义出回车 [ref:exp-02]。源码的行尾先统一成换行，再解释转义；结果中应同时保留回车和换行。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/TextBlock.java#TextBlock.read, returns: text}
   P: {parameters: {}}
   R: '"first\r\nsecond\n"'

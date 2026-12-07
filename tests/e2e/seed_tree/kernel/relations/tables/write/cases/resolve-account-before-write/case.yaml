@@ -1,6 +1,7 @@
 intent: "先调用端口取得目标账户编号，再把这个数写入新行 [ref:exp-02]。金额为正时应先记录端口调用，再记录以其回执作为列值的插入；返回值取插入实际影响的行数。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/PayableService.java#PayableService.INSTANCE.recordPayable
     returns: number
@@ -13,12 +14,12 @@ expected:
         position: 1
         type: number
   E:
-    payable_log:
-      kind: table
-      source: payable_log
-      columns:
-        account_id: number
-        amount: number
+    tables:
+      payable_log:
+        source: payable_log
+        columns:
+          account_id: number
+          amount: number
   S:
     - call:
         external: src/PayableService.java#PayableService.INSTANCE.directory.lookup

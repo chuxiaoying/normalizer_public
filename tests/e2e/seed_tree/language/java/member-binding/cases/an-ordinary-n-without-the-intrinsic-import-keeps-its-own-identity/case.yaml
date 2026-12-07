@@ -1,6 +1,7 @@
 intent: "没有导入内建 N 时，普通工程类可以使用简单名 N，该声明本身不影响入口的参数与结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

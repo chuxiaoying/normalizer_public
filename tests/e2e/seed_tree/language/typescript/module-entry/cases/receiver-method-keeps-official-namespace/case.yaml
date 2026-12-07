@@ -1,6 +1,7 @@
 intent: "接收者的常量配置可消去方法中的条件选择，所选路径仍保留官方命名空间中的文本修剪与空白回退运算 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/main.ts#controller.read
     returns: text

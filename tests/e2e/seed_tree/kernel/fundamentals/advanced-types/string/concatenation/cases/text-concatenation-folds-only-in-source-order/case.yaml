@@ -1,6 +1,7 @@
 intent: "常量文本拼接可以折叠为单个字面值，字符排列须遵循源码中的拼接顺序 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters: {}

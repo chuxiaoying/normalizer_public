@@ -1,6 +1,7 @@
 intent: "空半开区间没有任何投影值；即使表达式有非零常数、一次和平方项，也不能让常数项单独贡献 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/RangeFold.java#RangeFold.total, returns: number}
   P:
     parameters: {}

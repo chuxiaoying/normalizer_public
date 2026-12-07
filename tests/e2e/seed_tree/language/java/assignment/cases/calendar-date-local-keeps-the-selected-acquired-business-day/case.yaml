@@ -1,6 +1,7 @@
 intent: "日期参数经局部变量和条件更新后仍须保留日期类型，返回表达式应按布尔条件选择对应的输入日期 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/TicketCode.java#TicketCode.readValid, returns: date}
   P:
     parameters:

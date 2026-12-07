@@ -1,6 +1,7 @@
 intent: "大于三的阈值无法由非负性推出；规范比较应保留排除恰好三条的严格边界 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: bool
@@ -10,18 +11,17 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        memo: text?
-    $a_0: {kind: acquisition, source: bill}
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          memo: text?
   R: |-
     3 < COALESCE(
       SUM(
         SELECT 1
-        FROM $a_0 AS bill
+        FROM bill
         WHERE bill.account_id == accountId
           AND bill.memo IS NULL
       ),

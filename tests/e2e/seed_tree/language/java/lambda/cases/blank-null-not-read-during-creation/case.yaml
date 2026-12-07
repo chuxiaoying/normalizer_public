@@ -1,6 +1,7 @@
 intent: "闭包创建只捕获已赋值的局部绑定；即使该绑定为 null，只要闭包不调用，就不能提前解引用或抛异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P:
     parameters:

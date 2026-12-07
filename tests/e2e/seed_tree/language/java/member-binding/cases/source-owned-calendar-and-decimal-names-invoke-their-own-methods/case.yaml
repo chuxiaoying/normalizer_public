@@ -1,6 +1,7 @@
 intent: "工程自有的 LocalDate 和 BigDecimal 须按实际声明构造并调用各自的方法，返回表达式应保留两套业务计算的贡献 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/TicketCode.java#TicketCode.readValid, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "不换行空格不满足本例的空白判定；裁剪和默认值选择后仍须保留该字符 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/LabelService.java#Beans.ENTRY.normalizeLabel
     returns: text

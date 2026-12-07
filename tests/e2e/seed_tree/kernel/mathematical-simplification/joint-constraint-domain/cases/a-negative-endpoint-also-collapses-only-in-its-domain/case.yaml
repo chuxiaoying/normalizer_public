@@ -1,7 +1,8 @@
 intent: "一个负整数端点只在外层高量路径失败后证明和字面值等同；该局部证明不可改写先返回的高量结果 [ref:exp-02]。"
 profile: math-path-proof
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
   P:
     parameters:

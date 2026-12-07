@@ -1,6 +1,7 @@
 intent: "返回可空文本的辅助函数若走到抛出路径，非空返回合同没有值可检查；仍须保留异常前的时钟读取与随后抛出的异常载荷 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Greeting.java#Greeting.label, returns: text}
   P: {parameters: {}}
   E:
@@ -9,6 +10,6 @@ expected:
       operation: N.currentTimeMillis
       type: number
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       payload: '"no label"'
       payload_type: text

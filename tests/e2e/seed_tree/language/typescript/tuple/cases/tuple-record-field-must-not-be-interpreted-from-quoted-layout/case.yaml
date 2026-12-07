@@ -1,6 +1,7 @@
 intent: "记录的引号键与同名标识符键绑定同一属性。元组解构后的读取仍受真实成功路径保护 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/receipt.ts#traceCount
     returns: number

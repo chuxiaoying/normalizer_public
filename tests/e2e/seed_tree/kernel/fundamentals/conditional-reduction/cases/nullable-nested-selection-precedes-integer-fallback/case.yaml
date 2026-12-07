@@ -1,6 +1,7 @@
 intent: "受判空保护的复合选择先匹配，未命中时进入整数回退；即使阈值相同，也不能把前置的布尔选择和后置的字段比较混作一个分区 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/D.java#Beans.ENTRY.run, returns: number}
   P:
     parameters:
@@ -8,10 +9,10 @@ expected:
       fallback: {position: 1, type: bool}
       x: {position: 2, type: number}
   E:
-    pair:
-      kind: state
-      source: src/D.java#Beans.ENTRY.pair
-      fields: {inner: "Box?", other: "Box?"}
+    states:
+      pair:
+        source: src/D.java#Beans.ENTRY.pair
+        fields: {inner: "Box?", other: "Box?"}
   types:
     Box: {fields: {value: number}}
   R: |-

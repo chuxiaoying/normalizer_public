@@ -1,6 +1,7 @@
 intent: "去掉显式回卷条件，让普通整数加一跨过 Java int 上界 [ref:exp-02]。结果仍应是精确的下一个整数，不应自行增加回到起点的分支。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Sequence.java#Sequence.next
     returns: number

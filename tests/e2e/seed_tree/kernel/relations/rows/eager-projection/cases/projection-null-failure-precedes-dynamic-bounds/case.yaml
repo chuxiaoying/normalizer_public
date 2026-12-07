@@ -1,6 +1,7 @@
 intent: "动态下标越界只在整批投影成功后才可能发生，任意行空成员导致的投影失败须优先传播 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: 'Ticket?'}}
@@ -12,7 +13,7 @@ expected:
   R: |-
     (SELECT r.ticket.id FROM rows AS r)[offset]
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: (offset < 0 OR offset >= N.length(rows)) AND 0 == COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: 0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)

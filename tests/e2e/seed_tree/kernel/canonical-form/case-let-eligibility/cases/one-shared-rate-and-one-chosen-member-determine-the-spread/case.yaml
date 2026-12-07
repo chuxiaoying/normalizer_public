@@ -1,6 +1,7 @@
 intent: "同一纯 CASE 费率在整值中实际重复时可提取局部定义；与它组合的任选只读取原成员身份，不复制或与 CASE 合并 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Rate.java#Rate.quote, returns: number}
   P:
     parameters:

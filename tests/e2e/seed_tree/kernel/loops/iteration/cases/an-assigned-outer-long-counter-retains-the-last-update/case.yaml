@@ -1,6 +1,7 @@
 intent: "复用外层长整数计数器时保留初始赋值与各步进的准确值；最后一次条件失败后看到的是终止索引而非最后参与累加的索引 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

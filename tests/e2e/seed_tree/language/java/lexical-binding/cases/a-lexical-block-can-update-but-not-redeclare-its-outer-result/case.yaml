@@ -1,6 +1,7 @@
 intent: "内层词法块可以通过可见的外层变量更新结果，退出块后该写入仍应对外层返回值可见 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

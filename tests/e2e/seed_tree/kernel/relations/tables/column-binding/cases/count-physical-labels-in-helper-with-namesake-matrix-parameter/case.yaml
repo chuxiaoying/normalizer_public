@@ -1,6 +1,7 @@
 intent: "让调用方的矩阵参数与本地函数读取的表同名 [ref:exp-02]。本地函数仍应按表中投影的字段统计非空值，不应改从矩阵取数。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Inventory.java#Inventory.countTagged
     returns: number
@@ -10,10 +11,9 @@ expected:
         position: 0
         type: number[][]
   E:
-    orders:
-      kind: table
-      source: orders
-      columns:
-        label: text?
-    $a_0: {kind: acquisition, source: orders}
-  R: SELECT COUNT(orders.label) FROM $a_0 AS orders
+    tables:
+      orders:
+        source: orders
+        columns:
+          label: text?
+  R: SELECT COUNT(orders.label) FROM orders

@@ -1,6 +1,7 @@
 intent: "由正金额守卫限定原子 SQL 写入，正常路径返回受影响行数；不符合守卫时直接返回零，既无写入也无该动作的异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/PayableService.java#PayableService.recordPayable
     returns: number
@@ -13,12 +14,12 @@ expected:
         position: 1
         type: number
   E:
-    payable_log:
-      kind: table
-      source: payable_log
-      columns:
-        account_id: number
-        amount: number
+    tables:
+      payable_log:
+        source: payable_log
+        columns:
+          account_id: number
+          amount: number
   S:
     - sql: |-
         INSERT INTO payable_log (account_id, amount)

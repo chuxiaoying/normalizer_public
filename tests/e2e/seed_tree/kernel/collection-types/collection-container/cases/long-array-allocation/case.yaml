@@ -1,6 +1,7 @@
 intent: "新建 long 数组的元素初值为零。读取后窄化零并加到入参，归一化仍得该入参 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Demo.java#Demo.INSTANCE.run
     returns: number

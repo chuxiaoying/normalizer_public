@@ -1,6 +1,7 @@
 intent: "经已知对象身份分派到具体实现时，若实现抛出异常就不能补一个正常方法结果；调用处只在对应守卫路径转入匹配 catch [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

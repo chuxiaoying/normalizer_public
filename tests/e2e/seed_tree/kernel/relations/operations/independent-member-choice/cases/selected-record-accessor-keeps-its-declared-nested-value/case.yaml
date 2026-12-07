@@ -1,6 +1,7 @@
 intent: "从记录集合任选一项，再通过记录访问方法读出嵌套的数值字段 [ref:exp-01]。字段应属于第一次选中的记录，读取时不能重新任选一次。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Amount:
       fields: {units: number}

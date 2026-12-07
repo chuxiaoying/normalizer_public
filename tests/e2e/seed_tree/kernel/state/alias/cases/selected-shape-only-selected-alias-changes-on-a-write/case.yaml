@@ -1,6 +1,7 @@
 intent: "对选择别名写入只改变相应对象的共享槽；随后并读两块数组时应保留何者被修改的路径差别 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:

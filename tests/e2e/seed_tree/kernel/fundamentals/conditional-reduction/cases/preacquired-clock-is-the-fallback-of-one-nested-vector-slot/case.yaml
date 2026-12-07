@@ -1,6 +1,7 @@
 intent: "提前取得的时钟读数仅充当差异槽的最终后备值，收拢嵌套分支后仍须保留无条件读取 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters:

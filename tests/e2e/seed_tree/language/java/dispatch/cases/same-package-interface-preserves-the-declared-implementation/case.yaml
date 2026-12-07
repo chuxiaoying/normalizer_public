@@ -1,6 +1,7 @@
 intent: "同包接口调用应沿源码中实际绑定的实现分派，保留该实现对入口数值的变换 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/demo/Entry.java#demo.Entry.run, returns: number}
   P:
     parameters:

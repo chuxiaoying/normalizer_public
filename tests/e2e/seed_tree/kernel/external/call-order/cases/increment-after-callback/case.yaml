@@ -1,6 +1,7 @@
 intent: "让通知返回一个数值，入口忽略该回执，自己把入参加二后返回。登记和通知应按源码顺序各出现一次，两个动作都使用原始入参 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NotifyService.java#Beans.ENTRY.send
     returns: number

@@ -1,6 +1,7 @@
 intent: "短路合取中的递增只在开关为真的路径发生，汇合后的局部值须保留该条件 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Guard.java#Guard.allowed, returns: number}
   P:
     parameters:

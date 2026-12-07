@@ -1,6 +1,7 @@
 intent: "即使部分自由变量之和可为零，代回首项后与独立取值冲突仍使系统无解 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/System.java#System.consistent, returns: bool}
   P:
     parameters:

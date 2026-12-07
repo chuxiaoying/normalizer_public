@@ -1,6 +1,7 @@
 intent: "立即求值的左项可能抛出时，仅在左项正常完成的路径获取右侧时钟，左项正常返回假仍会触发读取 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:
@@ -14,7 +15,7 @@ expected:
       type: number
       when: 'NOT(flag)'
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       when: 'flag'
       payload: '"left"'
       payload_type: text

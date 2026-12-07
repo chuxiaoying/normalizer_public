@@ -1,6 +1,7 @@
 intent: "两个精确小数先按实际数值相乘；显式位数足够表示结果时，舍入不应引入二进制误差或修改业务值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DecimalPrice.java#DecimalPrice.roundPrice
     returns: number

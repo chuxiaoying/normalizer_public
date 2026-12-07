@@ -1,6 +1,7 @@
 intent: "请求记录中的确认标志只选择正常返回值；即使请求未确认，外部读取仍使用请求中的代码，读取失败仍向外传播 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Request:
       fields: {code: number, confirmed: bool}

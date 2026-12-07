@@ -1,6 +1,7 @@
 intent: "交换两个已取得纯比较的书写顺序可用同一规范守卫；零值对应的返回仍需与原来的两结果匹配 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalChecks.java#CanonicalChecks.tier
     returns: number

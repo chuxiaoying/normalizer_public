@@ -1,6 +1,7 @@
 intent: "循环头首次条件已假时不执行循环体，累加器保持进入前的值；已知步长不能凭空制造一次迭代 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

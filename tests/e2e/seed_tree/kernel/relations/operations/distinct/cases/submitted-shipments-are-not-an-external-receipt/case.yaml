@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "直接对事件形参里的记录向量筛选、投影并去重计数；来源仍是业务入参，不产生取得向量的外部调用或回执 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Shipments.ts#onLoad, returns: void}
   types:
     Shipment:
@@ -10,10 +11,10 @@ expected:
     parameters:
       submitted: {position: 0, type: 'Shipment[]'}
   E:
-    manifest:
-      kind: state
-      source: src/Shipments.ts#manifest
-      fields: {pendingDockCount: number}
+    states:
+      manifest:
+        source: src/Shipments.ts#manifest
+        fields: {pendingDockCount: number}
   S:
     - write:
         target: manifest.pendingDockCount

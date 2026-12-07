@@ -1,6 +1,7 @@
 intent: "字段初始化无条件抛错时，记录无法正常构造，后续字段读取没有可返回的值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/value.ts#read, returns: number}
   P: {parameters: {}}
   throws:

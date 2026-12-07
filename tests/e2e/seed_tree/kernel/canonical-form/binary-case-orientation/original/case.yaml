@@ -1,6 +1,7 @@
 intent: "正数返回原值，其余输入返回零。改变规范表达式的判断方向，仍须让零落在正确的分支。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalCount.java#CanonicalCount.clamp
     returns: number

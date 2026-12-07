@@ -1,17 +1,18 @@
 intent: "同一别名连续写入时，第二次计算读取第一次写后的字段；两个动作均应保留，最后经原状态根读到第二个结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Alias.java#Beans.ENTRY.read
     returns: number
   P:
     parameters: {}
   E:
-    box:
-      kind: state
-      source: src/Alias.java#Beans.ENTRY.box
-      fields:
-        value: number
+    states:
+      box:
+        source: src/Alias.java#Beans.ENTRY.box
+        fields:
+          value: number
   R: 1 + box.value
   S:
     - write:

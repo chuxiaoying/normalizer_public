@@ -1,6 +1,7 @@
 intent: "UTF-8 读取的汉字在此 Java char 中恰占一个码元；字符运算按码元数值，而非 UTF-8 字节 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalLabel.java#CanonicalLabel.charCode
     returns: number

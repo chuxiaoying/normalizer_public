@@ -1,6 +1,7 @@
 intent: "证明后测退出要读取第一轮更新后的计数器；不能以递增前的值误判还有一轮 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/PostTest.java#PostTest.run, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "加法的精确十进制结果应直接参与后续相等判断；宿主浮点尾差不应创造额外条件路径 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

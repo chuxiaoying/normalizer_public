@@ -1,6 +1,7 @@
 intent: "发布开关决定是否调用端口，多层资格判断另行决定端口收到的档位；规范化实参须保留所有能改变档位的条件 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/RiskService.java#Beans.ENTRY.riskScore
     returns: number

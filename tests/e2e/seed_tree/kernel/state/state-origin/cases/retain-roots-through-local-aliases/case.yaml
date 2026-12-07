@@ -1,6 +1,7 @@
 intent: "分别通过局部别名读取同名形参与实例状态时，两个字段仍须追溯到原有 P、E 根 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Quota:
       fields:
@@ -17,9 +18,9 @@ expected:
         position: 1
         type: number
   E:
-    quota:
-      kind: state
-      source: src/QuotaService.java#QuotaService.INSTANCE.quota
-      fields:
-        units: number
+    states:
+      quota:
+        source: src/QuotaService.java#QuotaService.INSTANCE.quota
+        fields:
+          units: number
   R: adjustment + (P.quota.units - E.quota.units)

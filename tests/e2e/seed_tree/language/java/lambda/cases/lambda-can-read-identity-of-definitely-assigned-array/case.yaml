@@ -1,6 +1,7 @@
 intent: "先声明后确定赋值的数组引用可被闭包捕获；比较同一绑定的引用身份时，不需要读取元素或重新分配数组 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P:
     parameters:

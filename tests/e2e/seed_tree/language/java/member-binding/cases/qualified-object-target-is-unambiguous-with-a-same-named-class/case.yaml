@@ -1,6 +1,7 @@
 intent: "工程中存在同名类时，全限定 java.lang.Object 仍指向根类型，允许条件两臂的整数和布尔值分别装箱 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Shape.java#Shape.read
     returns: number

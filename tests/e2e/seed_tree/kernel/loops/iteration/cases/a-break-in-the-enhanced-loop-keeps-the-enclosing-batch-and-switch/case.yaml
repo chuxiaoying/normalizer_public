@@ -1,6 +1,7 @@
 intent: "内层遍历的 break 只结束取项；当前分支的尾部扣减和下一批次仍按各自控制结构执行 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P: {parameters: {}}
   R: '7'

@@ -1,6 +1,7 @@
 intent: "直接声明的默认函数应由默认导入取得，导入方给它起的名字不改变所执行的导出实现 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/main.ts#run, returns: number}
   P:
     parameters:

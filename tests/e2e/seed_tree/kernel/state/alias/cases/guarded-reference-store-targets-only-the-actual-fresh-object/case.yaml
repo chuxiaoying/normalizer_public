@@ -1,6 +1,7 @@
 intent: "用同一守卫证明被选择的引用是拥有的新对象后，条件写只修改该对象；不把未走到的借入参数路径标成写目标 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Node: {fields: {next: Node, value: number}}
   entry: {function: src/LocalCycle.java#LocalCycle.readSelf, returns: number}

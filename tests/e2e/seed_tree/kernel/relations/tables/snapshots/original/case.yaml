@@ -1,6 +1,7 @@
 intent: "比较删除前后两次查询的行数。成功时应从两次独立读取算差，删除失败时不应进行第二次查询。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Snapshot.java#Snapshot.delta
     returns: number
@@ -8,10 +9,10 @@ expected:
     parameters:
       accountId: { position: 0, type: number }
   E:
-    bill:
-      kind: table
-      source: bill
-      columns: { account_id: number }
+    tables:
+      bill:
+        source: bill
+        columns: { account_id: number }
     $a_0:
       kind: acquisition
       source: bill

@@ -1,13 +1,15 @@
 intent: "即使代码先写删除分支，另一分支的读取也不依赖与它互斥的删除回执；返回、写入和失败各保留自己的路径 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Snapshot.java#Snapshot.delta, returns: number}
   P:
     parameters:
       accountId: {position: 0, type: number}
       enabled: {position: 1, type: bool}
   E:
-    bill: {kind: table, source: bill, columns: {account_id: number}}
+    tables:
+      bill: {"source":"bill","columns":{"account_id":"number"}}
     $a_0:
       kind: acquisition
       source: bill

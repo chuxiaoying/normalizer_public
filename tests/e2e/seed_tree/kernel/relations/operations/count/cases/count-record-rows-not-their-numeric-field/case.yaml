@@ -1,6 +1,7 @@
 intent: "无投影的记录计数计算行数而非评分总和；记录字段是否为零不影响该行的一次单位贡献 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:

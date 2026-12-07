@@ -1,7 +1,8 @@
 intent: "先把多个小数因子全部相乘，再对完整乘积舍入一次 [ref:exp-02]。成功时应得到按规定位数舍入的零；预算不足时，不能用部分乘积提前结算。"
 capacityDetail: decimal product exceeds its factor budget
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DecimalPrice.java#DecimalPrice.roundPrice
     returns: number

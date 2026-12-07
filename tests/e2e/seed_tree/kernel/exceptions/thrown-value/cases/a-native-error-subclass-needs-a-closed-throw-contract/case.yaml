@@ -1,6 +1,7 @@
 intent: "让一条路径抛出本地类的实例，另一条正常返回数值 [ref:exp-01]。异常路径应保留实例类型和它的原因字段。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

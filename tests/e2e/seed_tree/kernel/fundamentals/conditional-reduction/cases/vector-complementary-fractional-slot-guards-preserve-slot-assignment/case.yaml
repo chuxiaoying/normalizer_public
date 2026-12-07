@@ -1,6 +1,7 @@
 intent: "同一精确小数阈值两侧的互补比较可共享一次选择，恰等于阈值时须保留对应分支的槽位组合 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "显式 this 限定应解析到已声明的外部字段，使调用目标、成功回执及失败恢复与隐式字段访问一致 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/RiskService.java#Beans.ENTRY.riskScore
     returns: number

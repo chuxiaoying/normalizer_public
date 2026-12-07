@@ -1,6 +1,7 @@
 intent: "显式声明公开的空构造器保持原有装配语义；入口仍沿已注入的服务展开定价计算 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "两次调用端口时都读取同一个对象的字段作为实参。中间通过别名修改数量，第一次调用应带旧数量，第二次调用及入口返回值取新数量。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}
   P:
     parameters:

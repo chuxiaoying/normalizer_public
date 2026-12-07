@@ -1,0 +1,8 @@
+intent: "让记录与内置类型 text 同名 [ref:exp-02]。在记录声明和参数类型上都用模块限定名 total.text，保留其数值字段；函数仍正常返回 7。"
+expected:
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
+  entry: {function: "src/total.ts#total", returns: number}
+  P: {parameters: {data: {position: 0, type: total.text}}}
+  types: {total.text: {fields: {units: number}}}
+  R: "7"

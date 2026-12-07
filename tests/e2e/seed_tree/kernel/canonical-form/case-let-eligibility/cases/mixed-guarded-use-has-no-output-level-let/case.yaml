@@ -1,6 +1,7 @@
 intent: "让两个因子共用一个分支表达式，另一个加项在独立条件下写出相同表达式 [ref:exp-02]。两个因子可以共享计算，独立加项仍须在它自己的条件成立时取值。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/CaseParity.java#CaseParity.evaluate, returns: number }
   P:
     parameters:

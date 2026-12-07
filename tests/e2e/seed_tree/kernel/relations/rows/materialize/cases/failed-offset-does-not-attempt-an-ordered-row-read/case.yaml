@@ -1,20 +1,21 @@
 intent: "下标求值异常会中止本次取行。仅在下标正常取得的路径上，行数不足才触发数组越界异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?'}
   P:
     parameters:
       accountId: {position: 0, type: number}
       missingOffset: {position: 1, type: bool}
   E:
-    bill:
-      kind: table
-      source: bill
-      columns: {account_id: number, id: number, priority: number, memo: 'text?'}
+    tables:
+      bill:
+        source: bill
+        columns: {account_id: number, id: number, priority: number, memo: 'text?'}
     $a_0: {kind: acquisition, source: bill}
   R: (SELECT bill.memo FROM $a_0 AS bill WHERE bill.account_id == accountId ORDER BY bill.priority, bill.id)[1]
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: |-
         NOT (missingOffset) AND 2 > COALESCE(
           SUM(
@@ -24,5 +25,5 @@ expected:
           ),
           0
         )
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       when: missingOffset

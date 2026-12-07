@@ -1,6 +1,7 @@
 intent: "将外部回执的分数复制到本地对象不会改变值的来源；读回本地副本仍应得到成功回执的字段值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:

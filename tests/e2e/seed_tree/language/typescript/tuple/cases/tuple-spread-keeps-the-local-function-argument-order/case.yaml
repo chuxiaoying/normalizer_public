@@ -1,6 +1,7 @@
 intent: "将数值元组展开为位置实参时，形参绑定遵循元素顺序，返回首形参应追溯至首元素 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: number}
   P: {parameters: {a: {position: 0, type: number}, b: {position: 1, type: number}}}
   R: a

@@ -1,6 +1,7 @@
 intent: "不同回执的同名字段参与求和时按事件序号规范排序，序号 2 在 10 前；十一笔外部调用仍按原执行顺序保留 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:

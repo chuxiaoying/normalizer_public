@@ -1,6 +1,7 @@
 intent: "按 z、a 的次序插入，再覆盖 z，最后用入口文本写一项。返回式应让 z 留在首位，并保留末次写入的动态键。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ordered-map.ts#labels
     returns: tuple

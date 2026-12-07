@@ -1,14 +1,16 @@
 intent: "启用域的两份账单来源参与实际去重联合计数；空候选后备在停用域仍为独立原值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:
       options: {position: 0, type: 'number[]'}
       enabled: {position: 1, type: bool}
   E:
-    open_bill: {kind: table, source: open_bill, columns: {id: number}}
-    paid_bill: {kind: table, source: paid_bill, columns: {id: number}}
+    tables:
+      open_bill: {"source":"open_bill","columns":{"id":"number"}}
+      paid_bill: {"source":"paid_bill","columns":{"id":"number"}}
     $a_0: {kind: acquisition, source: open_bill, when: enabled}
     $a_1: {kind: acquisition, source: paid_bill, when: enabled}
   R: |-

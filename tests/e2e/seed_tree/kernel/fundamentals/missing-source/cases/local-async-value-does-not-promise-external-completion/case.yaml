@@ -1,6 +1,7 @@
 intent: "等待已交付源码的本地异步函数只取得它的正常完成值，结果是原数值的两倍 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

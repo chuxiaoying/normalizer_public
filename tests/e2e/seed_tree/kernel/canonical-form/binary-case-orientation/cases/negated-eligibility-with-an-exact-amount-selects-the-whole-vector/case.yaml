@@ -1,6 +1,7 @@
 intent: "让完整二分的两臂各返回一对不同的值，再把条件反过来看 [ref:exp-01]。只有开关关闭且数值严格为正时才取第一对；数值为零时应取第二对。换臂时要整对交换。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters:

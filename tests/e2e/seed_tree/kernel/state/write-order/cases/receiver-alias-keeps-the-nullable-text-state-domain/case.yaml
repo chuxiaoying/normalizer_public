@@ -1,10 +1,12 @@
 intent: "通过接收者别名写入可空文本时，写入目标仍是原状态字段。null 也是一次有效写入，后续读取返回刚写入的值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: 'text?'}
   P: {parameters: {input: {position: 0, type: 'text?'}}}
   E:
-    label: {kind: state, source: src/Counter.java#Beans.ENTRY.label, type: 'text?'}
+    states:
+      label: {"source":"src/Counter.java#Beans.ENTRY.label","type":"text?"}
   S:
     - write: {target: label, value: input}
   R: input

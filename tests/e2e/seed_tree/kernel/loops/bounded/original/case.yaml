@@ -1,6 +1,7 @@
 intent: "最多尝试三次。任一次成功就返回该次结果；只有三次都以可重试异常结束才数可用积分，区间为空时取零。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ScoreService.java#ScoreService.INSTANCE.fetchScore
     returns: number

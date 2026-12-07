@@ -1,6 +1,7 @@
 intent: "正数字面量作为宿主条件恒真，通知应在登记后无条件发生，归一化结果无需保留数值真值转换 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/handler.ts#handle
     returns: void

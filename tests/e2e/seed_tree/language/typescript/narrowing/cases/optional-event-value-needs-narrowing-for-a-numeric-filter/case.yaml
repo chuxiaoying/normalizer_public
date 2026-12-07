@@ -1,0 +1,9 @@
+runner: frontend-vo-production
+intent: "让事件接收可省略的日期，再在没有收窄类型的路径上用它筛选到期行 [ref:exp-02]。入口允许传入 undefined，但筛选要求数值上界，应在使用 todayAtEntry 的比较处拒绝。"
+entry: src/ArrearsPage.ts#onLoad
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/ArrearsPage.ts
+  fragments:
+    - "[NORM-PROJECT]"
+    - todayAtEntry

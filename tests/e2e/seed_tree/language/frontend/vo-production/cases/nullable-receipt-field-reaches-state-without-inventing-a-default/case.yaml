@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "可空文本回执字段与可空状态合同一致时可原样写入；保持 null 和空串的真实区别，不补默认值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   types:
     Line:
@@ -9,10 +10,10 @@ expected:
   P:
     parameters: {}
   E:
-    state:
-      kind: state
-      source: src/Amounts.ts#state
-      fields: {caption: 'text?'}
+    states:
+      state:
+        source: src/Amounts.ts#state
+        fields: {caption: 'text?'}
   S:
     - call:
         external: src/Amounts.ts#reader.read

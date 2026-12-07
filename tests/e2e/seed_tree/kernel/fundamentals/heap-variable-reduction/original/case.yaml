@@ -1,6 +1,7 @@
 intent: "从已有的递归结构沿引用读一个字段。只需交付这次读取，即使对象可以指向自身。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Node:
       fields:
@@ -12,12 +13,12 @@ expected:
   P:
     parameters: {}
   E:
-    root:
-      kind: state
-      source: src/CycleState.java#Beans.ENTRY.root
-      fields:
-        next: Node
-        value: number
+    states:
+      root:
+        source: src/CycleState.java#Beans.ENTRY.root
+        fields:
+          next: Node
+          value: number
   R: root.next.value
 source: |
   ```java

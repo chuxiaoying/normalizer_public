@@ -1,6 +1,7 @@
 intent: "在同一小数端点相接的两个半轴中，若至少一侧包含端点，其并集覆盖整个数值域 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: bool}
   P:
     parameters:

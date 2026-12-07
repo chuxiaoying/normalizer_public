@@ -1,6 +1,7 @@
 intent: "泛型构造器可以先按空值选择再初始化字段，所发布的标签应保留选择结果，备用字段仍保留自己的初值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: text

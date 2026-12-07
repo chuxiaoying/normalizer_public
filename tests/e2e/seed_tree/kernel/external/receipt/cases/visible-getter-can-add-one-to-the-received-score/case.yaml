@@ -1,6 +1,7 @@
 intent: "访问器的可见方法体决定投影后的业务值。读取分数后加一必须反映在成功结果中，调用失败时仍传播异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:

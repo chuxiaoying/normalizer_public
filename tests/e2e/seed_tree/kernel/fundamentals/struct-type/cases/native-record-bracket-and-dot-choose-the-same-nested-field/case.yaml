@@ -1,6 +1,7 @@
 intent: "固定字符串键与点号混用仍可解析同一嵌套路径；金额必须来自两层条件实际选中的记录 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.ts#total, returns: number}
   P:
     parameters:

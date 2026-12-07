@@ -1,11 +1,12 @@
 intent: "账户范围内按布尔列的非空值逐行计数，真假都可计入，重复状态保留各自行的贡献 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/DistinctMemo.java#DistinctMemo.count, returns: number}
   P:
     parameters:
       accountId: {position: 0, type: number}
   E:
-    bill: {kind: table, source: bill, columns: {account_id: number, enabled: bool}}
-    $a_0: {kind: acquisition, source: bill}
-  R: SELECT COUNT(bill.enabled) FROM $a_0 AS bill WHERE bill.account_id == accountId
+    tables:
+      bill: {"source":"bill","columns":{"account_id":"number","enabled":"bool"}}
+  R: SELECT COUNT(bill.enabled) FROM bill WHERE bill.account_id == accountId

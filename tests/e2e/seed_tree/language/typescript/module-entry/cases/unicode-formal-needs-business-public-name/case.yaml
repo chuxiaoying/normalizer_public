@@ -1,6 +1,7 @@
 intent: "入口参数保留源码声明的中文名、位置和数值类型；直接返回该参数时，结果引用同一个输入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

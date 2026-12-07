@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "同一端口先后返回两份行集，中间还取得一次进度 [ref:exp-02]。三次调用按实际顺序保留，计数只查看第一份行集中有值的备注。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   types:
     Line:
@@ -9,10 +10,10 @@ expected:
   P:
     parameters: {}
   E:
-    state:
-      kind: state
-      source: src/Amounts.ts#state
-      fields: {total: number}
+    states:
+      state:
+        source: src/Amounts.ts#state
+        fields: {total: number}
   S:
     - call:
         external: src/Amounts.ts#reader.readArchive

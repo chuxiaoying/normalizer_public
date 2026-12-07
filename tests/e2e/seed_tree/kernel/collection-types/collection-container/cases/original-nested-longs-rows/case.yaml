@@ -1,6 +1,7 @@
 intent: "二维 long 数组应保留为嵌套数值序列，读取其长度只统计外层行数，与各行元素个数无关 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NestedLongs.java#NestedLongs.rows
     returns: number

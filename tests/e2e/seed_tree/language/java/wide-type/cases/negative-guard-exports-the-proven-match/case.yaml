@@ -1,13 +1,14 @@
 intent: "否定模式守卫在不匹配时必然抛错，因此守卫后的正常路径可直接使用已收窄的原文本 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Entry.java#Entry.read, returns: text}
   P:
     parameters:
       value: {position: 0, type: unknown}
   R: 'value'
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       when: 'NOT(is_type(value, text))'
       payload: '"guard"'
       payload_type: text

@@ -1,6 +1,7 @@
 intent: 将已取得布尔值转成业务支持的两种文字；条件来源仍是原输入，不引入外部格式化调用 [ref:exp-01]。
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: text

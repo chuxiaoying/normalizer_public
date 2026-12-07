@@ -1,6 +1,7 @@
 intent: "槽内条件对常量假取反时可直接保留真分支的输入，结果无需引入新的符号条件 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/vector-construction.ts#pair
     returns: number[]

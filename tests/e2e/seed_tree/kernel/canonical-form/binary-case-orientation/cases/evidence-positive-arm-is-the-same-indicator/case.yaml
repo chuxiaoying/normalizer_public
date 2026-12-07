@@ -1,6 +1,7 @@
 intent: "标签非空是已取得值的正向证据；从非空臂写出的 0/1 指示与互补写法应统一，但不能移除可空性 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalCount.java#CanonicalCount.present
     returns: number

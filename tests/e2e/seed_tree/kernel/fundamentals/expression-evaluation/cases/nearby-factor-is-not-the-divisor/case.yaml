@@ -1,6 +1,7 @@
 intent: "乘积因子里出现加一后的除数不是同一值；不能误约去有共同子式的因子，原整数商与零检查都保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuotient.java#CanonicalQuotient.remainder, returns: number}
   P:
     parameters:
@@ -8,4 +9,4 @@ expected:
       divisor: {position: 1, type: number}
   R: N.quotient(input * (divisor + 1), divisor)
   throws:
-    - {type: java.lang.ArithmeticException, when: divisor == 0}
+    - {type: ArithmeticException, when: divisor == 0}

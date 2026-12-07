@@ -1,6 +1,7 @@
 intent: "除数为负时整数商向零截断，余数保持被除数方向；两者组合必须保留各自的符号约定 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalQuotient.java#CanonicalQuotient.signed
     returns: number

@@ -1,6 +1,7 @@
 intent: "显示文本里的换行、八进制字符及转义引号都是实际有序内容；规范转义序列化不得丢失任何一个 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalLabel.java#CanonicalLabel.label
     returns: text

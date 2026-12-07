@@ -1,6 +1,7 @@
 intent: "工程内可以定位唯一装配实例，且源码没有重绑它。该实例方法交付自己的常量返回 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Beans.java#Beans.ENTRY.read
     returns: number

@@ -1,6 +1,7 @@
 intent: "给只有一个抽象方法的接口再加一个有实现的静态方法 [ref:exp-03]。这样仍能确定 lambda 实现的是哪个方法；调用静态方法和调用 lambda 时，应分别按各自的实现计算。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

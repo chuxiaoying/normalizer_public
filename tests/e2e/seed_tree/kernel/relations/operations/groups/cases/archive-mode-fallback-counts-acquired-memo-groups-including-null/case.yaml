@@ -1,13 +1,15 @@
 intent: "归档路径才取得备忘快照并按实际 memo 分组；计数包括空值组，关闭路径既不取快照也不用该后备 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:
       options: {position: 0, type: 'number[]'}
       includeArchive: {position: 1, type: bool}
   E:
-    archived_memo: {kind: table, source: archived_memo, columns: {memo: 'text?'}}
+    tables:
+      archived_memo: {"source":"archived_memo","columns":{"memo":"text?"}}
     $a_0: {kind: acquisition, source: archived_memo, when: includeArchive}
   R: |-
     CASE WHEN includeArchive THEN CHOOSE(options DEFAULT COALESCE(

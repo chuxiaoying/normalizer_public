@@ -1,6 +1,7 @@
 intent: "等值守卫内部的最小值选择无须保留已证明无差异的第二层分支；由稳定绑定规则选择同一代表 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}
   P:
     parameters:

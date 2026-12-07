@@ -1,15 +1,16 @@
 intent: "事件数值与小数常量相加可直接更新数值状态，写入表达式应保留半个单位的增量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Click.ts#onClick, returns: void}
   P:
     parameters:
       value: {position: 0, type: number}
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields: {count: number}
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields: {count: number}
   S:
     - write: {target: counter.count, value: 'value + 0.5'}
   R: void

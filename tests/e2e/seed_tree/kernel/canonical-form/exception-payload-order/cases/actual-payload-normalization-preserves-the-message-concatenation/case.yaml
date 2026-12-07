@@ -1,6 +1,7 @@
 intent: "常量前缀与未知消息组成的文本表达是实际异常载荷；定形不交换拼接顺序，也不改写正常返回域 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}
   P:
     parameters:
@@ -8,4 +9,4 @@ expected:
       message: {position: 1, type: 'text'}
   R: code
   throws:
-    - {type: java.lang.IllegalArgumentException, when: 'code == 0', payload: '"bad: " + message', payload_type: text}
+    - {type: IllegalArgumentException, when: 'code == 0', payload: '"bad: " + message', payload_type: text}

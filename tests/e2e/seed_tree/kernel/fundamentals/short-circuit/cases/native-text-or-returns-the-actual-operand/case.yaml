@@ -1,6 +1,7 @@
 intent: "文本逻辑或按空串与非空串选择操作数，结果保留所选文本的原值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters:

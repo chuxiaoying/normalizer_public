@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "有序首项的投影字段与空序列后备值均不为空时，严格 null 测试可定为恒假；此前已经发出的读取仍保留 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/View.ts#onLoad, returns: void}
   types:
     Line:
@@ -9,10 +10,10 @@ expected:
   P:
     parameters: {}
   E:
-    state:
-      kind: state
-      source: src/View.ts#state
-      fields: {isNull: bool}
+    states:
+      state:
+        source: src/View.ts#state
+        fields: {isNull: bool}
   S:
     - call:
         external: src/View.ts#reader.read

@@ -1,6 +1,7 @@
 intent: "让返回记录的一项依赖时钟，另一项由独立条件决定 [ref:exp-03]。应只采样一次，并保留两项各自的选择条件。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters:

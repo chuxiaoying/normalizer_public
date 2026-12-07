@@ -1,7 +1,8 @@
 intent: "命名管道不是普通 Java 源文件；CLI 必须在读取前拒绝，不挂等管道数据 [ref:exp-01]。"
 profile: cli-source-fifo
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/HelloWorld.java#HelloWorld.addOne, returns: number }
   P:
     parameters:

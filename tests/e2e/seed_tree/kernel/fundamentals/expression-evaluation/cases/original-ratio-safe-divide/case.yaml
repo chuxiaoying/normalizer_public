@@ -1,6 +1,7 @@
 intent: "同值整数相除只在已证明除数非零的路径上化为一；显式挡住零后，零路径采用业务回退且不执行除法 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Ratio.java#Ratio.safeDivide
     returns: number

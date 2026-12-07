@@ -1,10 +1,12 @@
 intent: "经由 this 的局部别名写布尔状态，仍写入原实例的同一字段并按 bool 返回，不把接收者或旧状态变成参数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: bool}
   P: {parameters: {input: {position: 0, type: bool}}}
   E:
-    ready: {kind: state, source: src/Counter.java#Beans.ENTRY.ready, type: bool}
+    states:
+      ready: {"source":"src/Counter.java#Beans.ENTRY.ready","type":"bool"}
   S:
     - write: {target: ready, value: input}
   R: input

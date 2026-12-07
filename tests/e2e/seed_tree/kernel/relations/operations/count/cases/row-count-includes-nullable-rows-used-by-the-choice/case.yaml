@@ -1,18 +1,19 @@
 intent: "行计数包含可空列为空的行；向空候选交付该基数，不改写成仅非空列的计数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:
       options: {position: 0, type: 'number[]'}
   E:
-    bill: {kind: table, source: bill, columns: {label: "text?"}}
-    $a_0: {kind: acquisition, source: bill}
+    tables:
+      bill: {"source":"bill","columns":{"label":"text?"}}
   R: |-
     CHOOSE(options DEFAULT COALESCE(
       SUM(
         SELECT 1
-        FROM $a_0 AS bill
+        FROM bill
       ),
       0
     ) AS member0 YIELD member0)

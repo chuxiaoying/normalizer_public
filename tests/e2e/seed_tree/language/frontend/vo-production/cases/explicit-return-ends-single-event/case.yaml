@@ -1,17 +1,18 @@
 intent: 显式空返回结束本次事件而不撤销已经发生的页面状态写入；不添加新的输出 [ref:exp-02]。
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Click.ts#onClick
     returns: void
   P:
     parameters: {}
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields:
-        count: number
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields:
+          count: number
   S:
   - write:
       target: counter.count

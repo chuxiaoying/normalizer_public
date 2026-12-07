@@ -1,6 +1,7 @@
 intent: "由两个有符号参数相乘得到的初值只计入一次，累加须保留完整乘积以及独立的嵌套求和 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NestedValues.java#NestedValues.total
     returns: number

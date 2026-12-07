@@ -1,6 +1,7 @@
 intent: "已经 return 的标签路径不能贯穿至会抛出的后续组，异常条件仅覆盖真实到达者 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
   P: {parameters: {code: {position: 0, type: number}}}
   R: |-
@@ -9,4 +10,4 @@ expected:
       ELSE 0
     END
   throws:
-    - {type: java.lang.IllegalArgumentException, when: code == 2}
+    - {type: IllegalArgumentException, when: code == 2}

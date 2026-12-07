@@ -2,7 +2,8 @@ intent: "限制候选搜索，再核对完整审批条件：每一对候补至�
 profile: math-candidate-fallback
 candidateBudget: 32768
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}
   P:
     parameters:

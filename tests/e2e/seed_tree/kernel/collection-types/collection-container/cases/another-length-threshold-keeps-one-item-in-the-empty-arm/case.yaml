@@ -1,6 +1,7 @@
 intent: "把长度阈值设为严格大于 1 [ref:exp-06]。长度为 1 时应和空向量走同一分支，至少有两项才进入另一分支。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/vector-case.ts#choose
     returns: number

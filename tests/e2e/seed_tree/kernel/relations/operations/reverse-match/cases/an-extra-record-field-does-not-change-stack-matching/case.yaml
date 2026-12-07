@@ -1,6 +1,7 @@
 intent: "栈式匹配只读取声明选定的 id 分量；就算记录还有 rank 字段，也不能把整记录或无关字段拉入配对 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Task:
       fields:
@@ -19,5 +20,5 @@ expected:
         type: Task[]
   R: N.length(closed) == N.length(opened)
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       when: N.length(closed) > N.length(opened) OR 0 < COALESCE(SUM(SELECT 1 FROM indices(N.min(N.length(closed), N.length(opened))) AS i WHERE closed[i].id != opened[N.length(opened) - 1 - i].id), 0)

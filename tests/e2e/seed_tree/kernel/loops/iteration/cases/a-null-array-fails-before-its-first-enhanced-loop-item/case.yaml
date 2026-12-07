@@ -1,10 +1,11 @@
 intent: "参数为 null 时才进入增强 for。取不到数组引用，应在绑定第一个元素前抛出空指针异常；传入实际数组则跳过循环，返回原值 7 [ref:exp-05]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:
       debits: {position: 0, type: 'number[]?'}
   R: '7'
   throws:
-    - {type: java.lang.NullPointerException, when: debits == null}
+    - {type: NullPointerException, when: debits == null}

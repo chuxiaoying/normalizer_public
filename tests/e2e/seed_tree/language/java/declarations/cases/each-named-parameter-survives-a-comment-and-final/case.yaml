@@ -1,6 +1,7 @@
 intent: "final 和声明中的注释不改变入口参数的名称、位置和数值类型，返回该参数时应保留输入引用 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

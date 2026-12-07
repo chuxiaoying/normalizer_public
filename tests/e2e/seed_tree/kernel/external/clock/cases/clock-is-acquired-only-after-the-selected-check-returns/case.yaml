@@ -1,6 +1,7 @@
 intent: "加法左侧选中的检查正常返回后才能对右侧时钟采样；该检查抛错时，其余候选检查与采样均不可达 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/ClockRead.java#ClockRead.run, returns: number}
   P:
     parameters:

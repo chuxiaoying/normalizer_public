@@ -1,6 +1,7 @@
 intent: "以父类型发布实例时，定价方法仍按实际构造的子类分派；两种业务条件均应采用该子类的覆盖实现 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote, returns: number}
   P:
     parameters:

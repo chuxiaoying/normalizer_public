@@ -1,6 +1,7 @@
 intent: "将排序靠后的文本标签写在前面不改变互斥标签的匹配结果或规范顺序 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Stage.java#Stage.read, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "局部接收者遮蔽入口状态时，对局部对象的赋值不产生入口状态写入，即使字段名称完全相同 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/Click.ts#onClick, returns: void }
   P:
     parameters:

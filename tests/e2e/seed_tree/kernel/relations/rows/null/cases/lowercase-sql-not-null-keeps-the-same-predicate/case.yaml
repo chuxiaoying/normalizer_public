@@ -1,6 +1,7 @@
 intent: "SQL 非空谓词的小写拼写应规范为同一列谓词，不改变其对空备注的排除和账户筛选 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number
@@ -10,18 +11,17 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        memo: text?
-    $a_0: {kind: acquisition, source: bill}
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          memo: text?
   R: |-
     COALESCE(
       SUM(
         SELECT 1
-        FROM $a_0 AS bill
+        FROM bill
         WHERE bill.account_id == accountId
           AND bill.memo IS NOT NULL
       ),

@@ -1,6 +1,7 @@
 intent: "同一数组分别与两个其他数组比较长度时，任一相等都能引发异常，不能仅因共享一侧操作数就合并两项判断 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/BatchSizes.java#BatchSizes.uniqueLength, returns: number}
   P:
     parameters:
@@ -9,5 +10,5 @@ expected:
       reserve: {position: 2, type: 'number[]'}
   R: N.length(active)
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       when: N.length(active) == N.length(backup) OR N.length(active) == N.length(reserve)

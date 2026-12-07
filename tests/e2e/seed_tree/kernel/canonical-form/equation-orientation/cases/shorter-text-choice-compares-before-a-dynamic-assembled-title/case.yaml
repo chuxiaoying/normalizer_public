@@ -1,6 +1,7 @@
 intent: "比较静态标签选择与动态拼接文本时，等式规范化将较短的选择式置于左侧，保留动态前缀和独立的后缀选择 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: bool}
   P:
     parameters:

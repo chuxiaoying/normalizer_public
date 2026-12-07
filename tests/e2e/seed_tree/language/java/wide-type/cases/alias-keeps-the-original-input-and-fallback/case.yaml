@@ -1,6 +1,7 @@
 intent: "宽输入经别名参与匹配时，成功分支返回原输入，失败分支保留独立的后备文本 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Entry.java#Entry.read, returns: text}
   P:
     parameters:

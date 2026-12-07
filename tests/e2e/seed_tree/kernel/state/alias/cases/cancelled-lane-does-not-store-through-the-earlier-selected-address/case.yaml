@@ -1,6 +1,7 @@
 intent: "关闭路径较早返回后不会使用此前选择的写地址；仅余下的活动路径写相应槽 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:

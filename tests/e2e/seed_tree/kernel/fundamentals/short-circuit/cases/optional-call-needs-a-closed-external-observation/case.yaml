@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "端口合同保证方法存在，可选调用命中实际方法并发出一次请求 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/View.ts#onLoad
     returns: void

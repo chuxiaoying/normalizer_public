@@ -1,6 +1,7 @@
 intent: "选中分支内的数组读取只在实际越界时进入匹配处理器，成功读取和其他标签仍沿各自路径完成 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
   P: {parameters: {}}
   R: '847'

@@ -1,6 +1,7 @@
 intent: "未受保护的同值整数相除可在正常域化为一，但零仍能进入原除法，因此正常值与除零异常必须同时表达 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Ratio.java#Ratio.unchecked
     returns: number
@@ -11,5 +12,5 @@ expected:
         type: number
   R: "1"
   throws:
-    - type: java.lang.ArithmeticException
+    - type: ArithmeticException
       when: divisor == 0

@@ -1,6 +1,7 @@
 intent: "以入口文本构造异常时，载荷应引用实际参数；异常只在指定代码值上发生，其他路径返回代码 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/total.ts#total, returns: number }
   P:
     parameters:

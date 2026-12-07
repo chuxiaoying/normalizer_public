@@ -1,6 +1,7 @@
 intent: "构造器的 this 与同类型实参仍可能指向不同对象；修改旧对象的字段和初始化新对象不能写到同一个堆身份 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "空指针处理器若仅包围投影后的索引读取，就捕获不到先前投影的失败；合法完成投影后才可进入越界处理器 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Ticket:
       fields:
@@ -18,5 +19,5 @@ expected:
         type: Row[]
   R: "-1"
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: 0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)

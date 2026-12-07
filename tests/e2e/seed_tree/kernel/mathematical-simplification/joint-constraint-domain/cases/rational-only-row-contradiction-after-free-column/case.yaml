@@ -1,6 +1,7 @@
 intent: "消元后即使存在自由列，另一列被迫取非整数值仍足以证明整组无解 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/System.java#System.consistent, returns: bool}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "整数的非负守卫可定形为严格大于负一，但必须包含零这条路径；动作和失败条件都沿用此有效域，而非原先仅正数的范围 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/PayableService.java#PayableService.close
     returns: number
@@ -13,13 +14,13 @@ expected:
         position: 1
         type: number
   E:
-    payable:
-      kind: table
-      source: payable
-      columns:
-        account_id: number
-        closed_amount: number
-        status: text
+    tables:
+      payable:
+        source: payable
+        columns:
+          account_id: number
+          closed_amount: number
+          status: text
   S:
     - sql: |-
         UPDATE payable

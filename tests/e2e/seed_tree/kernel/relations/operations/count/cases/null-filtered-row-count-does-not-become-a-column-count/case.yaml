@@ -1,18 +1,19 @@
 intent: "空值谓词筛出的行依然计入行计数；不能用忽略空值的列计数代替选择后备中的行数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:
       options: {position: 0, type: 'number[]'}
   E:
-    bill: {kind: table, source: bill, columns: {label: "text?"}}
-    $a_0: {kind: acquisition, source: bill}
+    tables:
+      bill: {"source":"bill","columns":{"label":"text?"}}
   R: |-
     CHOOSE(options DEFAULT COALESCE(
       SUM(
         SELECT 1
-        FROM $a_0 AS bill
+        FROM bill
         WHERE bill.label IS NULL
       ),
       0

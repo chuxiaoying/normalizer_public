@@ -1,6 +1,7 @@
 intent: "固定正单位除数的合法整数取余可恒为零；此处零不来自假定输入为零，也没有除零路径 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuotient.java#CanonicalQuotient.remainder, returns: number}
   P:
     parameters:

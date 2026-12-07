@@ -1,6 +1,7 @@
 intent: "物化数组的长度由完整的行筛选条件决定。暂停状态与账户算术关系必须同时满足，任一条件失败均得到零行 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: number }
   P:
     parameters:
@@ -8,16 +9,15 @@ expected:
       accountId: {position: 1, type: number}
       target: {position: 2, type: number}
   E:
-    bill:
-      kind: table
-      source: bill
-      columns: { id: number, priority: number, memo: 'text?' }
-    $a_0: {kind: acquisition, source: bill}
+    tables:
+      bill:
+        source: bill
+        columns: { id: number, priority: number, memo: 'text?' }
   R: |-
     COALESCE(
       SUM(
         SELECT 1
-        FROM $a_0 AS bill
+        FROM bill
         WHERE NOT (paused)
           AND accountId == target - 7
       ),

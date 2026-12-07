@@ -1,6 +1,7 @@
 intent: "闭合调用可将整数装入 Object 并按宽引用观察存在性；实际获得的是非空包装的标量，不必猜成员或增加外部回执 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Service.java#Service.INSTANCE.run
     returns: number

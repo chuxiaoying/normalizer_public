@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "状态写入不会使先前取得的局部向量换成别的来源；随后统计其非空文本字段，输出同时保留两次写入的源码顺序 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   types:
     Line:
@@ -9,10 +10,10 @@ expected:
   P:
     parameters: {}
   E:
-    state:
-      kind: state
-      source: src/Amounts.ts#state
-      fields: {total: number, ready: bool}
+    states:
+      state:
+        source: src/Amounts.ts#state
+        fields: {total: number, ready: bool}
   S:
     - call:
         external: src/Amounts.ts#reader.read

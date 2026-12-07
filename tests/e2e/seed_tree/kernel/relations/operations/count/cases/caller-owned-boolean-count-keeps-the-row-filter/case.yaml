@@ -1,6 +1,7 @@
 intent: "入口记录序列上的计数须保留逐行筛选：只统计启用的记录，多条启用记录分别计入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/DistinctMemo.java#DistinctMemo.count, returns: number}
   P:
     parameters:

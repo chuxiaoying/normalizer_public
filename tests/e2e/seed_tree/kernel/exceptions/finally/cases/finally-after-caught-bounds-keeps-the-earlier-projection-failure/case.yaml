@@ -1,6 +1,7 @@
 intent: "finally 可有条件地替换越界处理器的返回值，但先于 try 的投影失败不会进入该 finally [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Ticket:
       fields:
@@ -19,5 +20,5 @@ expected:
       replace: {position: 1, type: bool}
   R: 'CASE WHEN replace THEN 8 ELSE -1 END'
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: 0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)

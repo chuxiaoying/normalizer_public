@@ -1,6 +1,7 @@
 intent: "异步对象方法绑定到导出的实际接收者，正常完成值吸收该对象的常量字段 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/main.ts#controller.read
     returns: number

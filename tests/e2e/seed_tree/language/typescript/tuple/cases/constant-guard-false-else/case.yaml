@@ -1,6 +1,7 @@
 intent: "恒假条件带有显式 else 返回时，只有 else 的回执参与槽位观察，追踪码数可确定为常量 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/receipt.ts#traceCount
     returns: number

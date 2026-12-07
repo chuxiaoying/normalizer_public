@@ -1,6 +1,7 @@
 intent: "首项查询指令完成局部变量的初始化，后续普通赋值应读取选出的值，连空集默认值也参与加一 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/FirstValue.java#FirstValue.firstOrZero, returns: number }
   P:
     parameters:

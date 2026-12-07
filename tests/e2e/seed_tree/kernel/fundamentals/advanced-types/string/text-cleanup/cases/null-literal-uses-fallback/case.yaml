@@ -1,6 +1,7 @@
 intent: "裁剪 null 保留空引用，随后按空白取默认值时仍应选中后备文本 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/LabelService.java#Beans.ENTRY.normalizeLabel
     returns: text

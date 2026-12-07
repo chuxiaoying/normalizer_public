@@ -1,7 +1,8 @@
 intent: "文件软链接解析到工程外，即使原始相对路径看似合法，也必须在读取前拒绝 [ref:exp-01]。"
 profile: cli-source-symlink-outside
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/HelloWorld.java#HelloWorld.addOne, returns: number }
   P:
     parameters:

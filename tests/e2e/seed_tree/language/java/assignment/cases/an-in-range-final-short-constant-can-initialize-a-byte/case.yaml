@@ -1,6 +1,7 @@
 intent: "由范围内常量初始化的 final short 局部变量也可以按常量规则窄化为 byte [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/AssignmentConversion.java#AssignmentConversion.read
     returns: number

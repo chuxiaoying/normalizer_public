@@ -1,6 +1,7 @@
 intent: "对于任选，局部数组顺序及重复成员不改变候选支持；支持相同时可统一表示，但不改变原数组在普通索引中的语义 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
   P:
     parameters:

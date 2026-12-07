@@ -1,6 +1,7 @@
 intent: "每组各自求和后先平方，再把各组结果相加并乘上权重 [ref:exp-02]。平方发生在组内，若先把所有组的值加在一起再平方，就会得到不同的结果。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/BucketImpact.java#BucketImpact.score, returns: number}
   P:
     parameters:

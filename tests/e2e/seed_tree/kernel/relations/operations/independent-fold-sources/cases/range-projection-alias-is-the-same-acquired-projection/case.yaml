@@ -1,6 +1,7 @@
 intent: "范围上界取自投影数组、逐项读取经由其别名时，二者指向同一数组，完整求和可还原为按源行字段求和 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: Ticket}}

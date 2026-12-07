@@ -1,6 +1,7 @@
 intent: "两个输入既要满足既定的差值，又要满足目标上限。恰好等于上限时，也应继续检查差值条件。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/System.java#System.consistent
     returns: bool

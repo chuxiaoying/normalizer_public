@@ -1,6 +1,7 @@
 intent: "把记录中的整数投影到新数组，保存原记录首项后修改新数组首项。再次读取原记录，前后差应为零，因此非空时返回新值 7；空数组返回 −1，不写入源记录 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Batch.java#Batch.firstId, returns: number}
   types:
     Row:

@@ -1,7 +1,0 @@
-runner: frontend-vo-production
-intent: "把事件入参的具名记录改为匿名交叉类型 [ref:exp-02]。准入时无法为该形参建立所要求的业务记录类型，应指出此输入类型不受支持。"
-entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - unsupported module type

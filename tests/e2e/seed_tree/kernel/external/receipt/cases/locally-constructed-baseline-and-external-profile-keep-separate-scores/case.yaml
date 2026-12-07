@@ -1,6 +1,7 @@
 intent: "本地构造的基准分数由构造实参决定，查询分数来自独立的外部回执；同型对象的访问器应分别还原这两种来源 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:

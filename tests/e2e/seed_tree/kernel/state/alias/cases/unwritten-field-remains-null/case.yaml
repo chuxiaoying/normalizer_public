@@ -1,6 +1,7 @@
 intent: "只有实际进入写入分支时，局部新对象的文本字段才取得后缀值；未写入路径保留 Java 缺省 null，并在可空结果中观察 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: text?}
   P:
     parameters:

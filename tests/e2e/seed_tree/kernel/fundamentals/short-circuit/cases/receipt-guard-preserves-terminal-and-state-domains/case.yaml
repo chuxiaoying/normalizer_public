@@ -1,6 +1,7 @@
 intent: "短路合取同时决定返回分支和状态写入时，两处都须使用受保护的回执条件，写入本身仅发生在条件成立时 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
     returns: number
@@ -9,10 +10,10 @@ expected:
       active: {position: 0, type: bool}
       value: {position: 1, type: number}
   E:
-    stored:
-      kind: state
-      source: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.stored
-      type: bool
+    states:
+      stored:
+        source: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.stored
+        type: bool
   R: |-
     CASE
       WHEN CASE WHEN active THEN $e_0 > 0 ELSE false END THEN 1

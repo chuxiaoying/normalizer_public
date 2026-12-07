@@ -1,6 +1,7 @@
 intent: "调用本地函数时省略有默认值的实参 [ref:exp-03]。函数应先取默认值，再将它加倍。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     returns: number
   P:

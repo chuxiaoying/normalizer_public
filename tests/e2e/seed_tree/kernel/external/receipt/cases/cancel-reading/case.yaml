@@ -1,6 +1,7 @@
 intent: "同一回执与自身相减可化为零，但领号本身是可观察的外部调用，仍须保留 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NumberService.java#Beans.ENTRY.doubled
     returns: number

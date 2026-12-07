@@ -1,6 +1,7 @@
 intent: "第一次前测读取数组时就发生越界，应先走匹配的 catch；该路径从未进入循环体 [ref:exp-05]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P: {parameters: {}}
   R: "17"

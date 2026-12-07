@@ -1,6 +1,7 @@
 intent: "恒假谓词证明该物理关系没有行，所以有序首项直接返回源码给的 0；只消去首项计算，不删去先前取得的账单表 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DueDateService.java#DueDateService.firstDueDate
     returns: number
@@ -10,12 +11,12 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        due_date: number
-        id: number
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          due_date: number
+          id: number
     $a_0: {kind: acquisition, source: bill}
   R: "0"

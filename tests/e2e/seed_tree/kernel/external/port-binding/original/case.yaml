@@ -1,6 +1,7 @@
 intent: "故意让端口字段的名字像另一种服务。分析应按实际装配的接收者确定外部操作，并保留原实参。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/RiskService.java#Beans.ENTRY.riskScore
     returns: number

@@ -1,7 +1,8 @@
 intent: "大规模可证有限的逐日、地点和商品汇总保持精确符号总额；数学缓存淘汰或性能观测均不得改变业务 PERS [ref:exp-02]。"
 profile: math-cache-eviction
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/NestedLoop.java#NestedLoop.count, returns: number}
   P:
     parameters:

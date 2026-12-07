@@ -1,6 +1,7 @@
 intent: "方法内创建的箭头函数按词法作用域捕获 this，单独调用该函数仍应从原接收对象读取配置值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/main.ts#controller.read, returns: number}
   P: {parameters: {value: {position: 0, type: number}}}
   R: value + 7

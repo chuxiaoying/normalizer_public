@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "统计已取得记录向量的行数不需要打开嵌套记录；空向量计零，回执合同仍保留未被读取的完整嵌套类型 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/RecordCount.ts#onLoad, returns: void}
   types:
     Child:
@@ -11,10 +12,10 @@ expected:
   P:
     parameters: {}
   E:
-    state:
-      kind: state
-      source: src/RecordCount.ts#state
-      fields: {total: number}
+    states:
+      state:
+        source: src/RecordCount.ts#state
+        fields: {total: number}
   S:
     - call:
         external: src/RecordCount.ts#reader.read

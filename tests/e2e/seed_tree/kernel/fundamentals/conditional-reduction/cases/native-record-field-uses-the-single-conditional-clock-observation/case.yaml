@@ -1,6 +1,7 @@
 intent: "从条件选中的记录读取金额时，时钟分支只采样一次，另一分支仍返回其原值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.ts#total, returns: number}
   P:
     parameters:

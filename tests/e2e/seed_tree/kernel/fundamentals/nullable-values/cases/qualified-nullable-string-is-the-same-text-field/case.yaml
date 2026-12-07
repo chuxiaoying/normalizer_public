@@ -1,6 +1,7 @@
 intent: "用全限定名声明可空文本字段，再通过传入的对象对它判空 [ref:exp-01]。简写与全称指向同一类型，判断仍应读取这个对象的原字段。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:

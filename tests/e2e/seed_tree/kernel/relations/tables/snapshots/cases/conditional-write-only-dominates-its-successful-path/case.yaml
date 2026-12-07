@@ -1,6 +1,7 @@
 intent: "条件删除只在执行且成功的路径形成后续读的写后依赖；跳过删除也会读取，删除失败则不读取 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Snapshot.java#Snapshot.delta
     returns: number
@@ -9,10 +10,10 @@ expected:
       accountId: { position: 0, type: number }
       remove: { position: 1, type: bool }
   E:
-    bill:
-      kind: table
-      source: bill
-      columns: { account_id: number }
+    tables:
+      bill:
+        source: bill
+        columns: { account_id: number }
     $a_0: {kind: acquisition, source: bill}
     $a_1:
       kind: acquisition

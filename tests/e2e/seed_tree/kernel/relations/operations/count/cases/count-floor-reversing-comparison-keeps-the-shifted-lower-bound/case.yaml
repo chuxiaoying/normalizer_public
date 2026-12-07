@@ -1,6 +1,7 @@
 intent: "交换比较两侧并翻转方向后，计数减二的下界仍可证明负三严格小于结果 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number
@@ -10,11 +11,11 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        memo: text?
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          memo: text?
     $a_0: {kind: acquisition, source: bill}
   R: "7"

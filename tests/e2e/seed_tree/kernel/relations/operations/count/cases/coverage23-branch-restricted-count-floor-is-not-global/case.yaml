@@ -1,6 +1,7 @@
 intent: "只有执行计数的分支才取得账单快照并得到非负计数 [ref:exp-03]。跳过读取时保留原负初值，两个分支分别决定返回值。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number
@@ -11,11 +12,11 @@ expected:
         type: number
       include: {position: 1, type: bool}
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        memo: text?
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          memo: text?
     $a_0: {kind: acquisition, source: bill, when: include}
   R: CASE WHEN include THEN 703 ELSE 701 END

@@ -1,6 +1,7 @@
 intent: "固定附加费与两个已取得的整数同域相加；规范化保留各参数的依赖和附加项，不引入载体位宽的回卷 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

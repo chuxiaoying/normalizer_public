@@ -1,6 +1,7 @@
 intent: "加入符号布尔筛选可以删行但不能使行数为负；因此包含零的下界比较成立，原关系仍须记录 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number
@@ -13,11 +14,11 @@ expected:
         position: 1
         type: bool
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        memo: text?
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          memo: text?
     $a_0: {kind: acquisition, source: bill}
   R: "7"

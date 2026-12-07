@@ -1,6 +1,7 @@
 intent: "复合赋值应读同一数值状态并以原快照加参数写回；新旧值精确相减可化为参数，但实际写入须保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Ledger.java#Beans.ENTRY.delta
     returns: number
@@ -10,10 +11,10 @@ expected:
         position: 0
         type: number
   E:
-    balance:
-      kind: state
-      source: src/Ledger.java#Beans.ENTRY.balance
-      type: number
+    states:
+      balance:
+        source: src/Ledger.java#Beans.ENTRY.balance
+        type: number
   S:
     - write:
         target: balance

@@ -1,6 +1,7 @@
 intent: "并列的负小数相等条件按精确数值定形，而非按文本拼写或绝对值；每个原等值点都仍被保留 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Bound.java#Bound.safe, returns: bool}
   P:
     parameters:

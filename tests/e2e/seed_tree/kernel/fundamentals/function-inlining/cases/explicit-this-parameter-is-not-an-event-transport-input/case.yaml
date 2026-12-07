@@ -1,17 +1,18 @@
 intent: "给本地函数声明一个 void 类型的接收者 [ref:exp-01]。它不占调用时的实参位置，函数结果仍应写入状态一次。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Click.ts#onClick
     returns: void
   P:
     parameters: {}
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields:
-        count: number
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields:
+          count: number
   S:
     - write:
         target: counter.count

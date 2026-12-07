@@ -1,11 +1,13 @@
 runner: frontend-vo-production
 intent: "三级回退按实际等待顺序推进，只在上一级声明失败时发起下一级；成功写该级回执，三次均失败才写终极后备值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Fail.ts#onLoad, returns: void}
   P: {parameters: {}}
   E:
-    state: {kind: state, source: 'src/Fail.ts#state', fields: {accepted: bool}}
+    states:
+      state: {"source":"src/Fail.ts#state","fields":{"accepted":"bool"}}
   S:
     - call: {external: 'src/Fail.ts#ports.first', args: [], returns: bool, result: '$e_0'}
     - write: {target: state.accepted, value: '$e_0', when: 'completion.is_return($e_0)'}

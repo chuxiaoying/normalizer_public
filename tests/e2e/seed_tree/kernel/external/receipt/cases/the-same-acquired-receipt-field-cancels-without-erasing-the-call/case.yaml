@@ -1,6 +1,7 @@
 intent: "成功回执的字段绑定到局部变量后仍是同一值，自减可化零；局部复用不会消除外部查询及其异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:

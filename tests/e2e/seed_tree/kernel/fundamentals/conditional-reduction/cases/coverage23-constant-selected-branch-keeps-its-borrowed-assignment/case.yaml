@@ -1,6 +1,7 @@
 intent: "执行期取得常量条件时，只按被选择的分支写局部变量；结果引用真实形参，不混入未选的缺省值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Decision.java#Decision.choose, returns: number}
   P:
     parameters: {fallback: {position: 0, type: number}, actual: {position: 1, type: number}}

@@ -1,15 +1,16 @@
 runner: frontend-vo-production
 intent: "精确加法可合并来自两项的常量偏移，但同一端口先后发生的两次读取不是同一个数；写入式保留两个回执与原发起顺序 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   P:
     parameters: {}
   E:
-    state:
-      kind: state
-      source: src/Amounts.ts#state
-      fields: {total: number}
+    states:
+      state:
+        source: src/Amounts.ts#state
+        fields: {total: number}
   S:
     - call:
         external: src/Amounts.ts#reader.read

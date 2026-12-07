@@ -1,6 +1,7 @@
 intent: "对本地对象调用修改方法只改变该接收者；与另行取得的回执计算差值时，外部分数仍来自原回执 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:

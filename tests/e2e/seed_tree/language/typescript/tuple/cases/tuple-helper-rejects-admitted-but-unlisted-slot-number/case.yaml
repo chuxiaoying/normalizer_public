@@ -1,6 +1,7 @@
 intent: "错误槽的数字载荷与成功路径的缺席值可区分。跟踪长度只取决于成功且要求详细记录的路径 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/receipt.ts#traceCount
     returns: number

@@ -1,6 +1,7 @@
 intent: "用局部变量保存入口状态引用后经它写入，写目标仍是同一个已声明状态字段；不能按变量改名制造新回执或另一个状态根 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Quota:
       fields:
@@ -14,11 +15,11 @@ expected:
         position: 0
         type: Quota?
   E:
-    quota:
-      kind: state
-      source: src/Account.java#Beans.ENTRY.quota
-      fields:
-        units: number
+    states:
+      quota:
+        source: src/Account.java#Beans.ENTRY.quota
+        fields:
+          units: number
   S:
     - write:
         target: quota.units
@@ -29,5 +30,5 @@ expected:
       ELSE observer.units
     END
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: observer == null

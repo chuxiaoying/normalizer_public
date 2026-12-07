@@ -1,6 +1,7 @@
 intent: "负分数上界夹在相邻整数之间时，向下取整保留最后一个可行值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/System.java#System.consistent, returns: bool}
   P:
     parameters:

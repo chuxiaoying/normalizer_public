@@ -1,6 +1,7 @@
 intent: "合法 Unicode 翻译得到的单个代理码元处于注释里，不构成业务文本或字符操作；不得改变后续可达程序 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalLabel.java#CanonicalLabel.label
     returns: text

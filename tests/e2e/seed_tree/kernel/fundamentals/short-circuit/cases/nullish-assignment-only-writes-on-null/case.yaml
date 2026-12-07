@@ -1,14 +1,15 @@
 runner: frontend-vo-production
 intent: "可空文本状态的空值赋值只在入口值为 null 时写默认值；已有空字符串是合法文本，不走写入分支 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Panel.ts#replaceNotice, returns: void}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/Panel.ts#state
-      fields: {notice: "text?"}
+    states:
+      state:
+        source: src/Panel.ts#state
+        fields: {notice: "text?"}
   S:
     - write: {target: state.notice, value: '"fallback"', when: 'null == state.notice'}
   R: void

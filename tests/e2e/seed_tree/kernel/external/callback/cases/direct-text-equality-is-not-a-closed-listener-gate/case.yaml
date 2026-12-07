@@ -1,6 +1,7 @@
 intent: "已取得的布尔量与 true 比较，派发域与该布尔量相同。登记和通知仍按源码次序发生 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/handler.ts#handle
     returns: void

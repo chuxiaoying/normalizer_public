@@ -1,6 +1,7 @@
 intent: "字符中的回车转义可合法求值为单码元，和直接出现在字面量内的物理换行不同；与换行字符相加走整数域 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalLabel.java#CanonicalLabel.charCode
     returns: number

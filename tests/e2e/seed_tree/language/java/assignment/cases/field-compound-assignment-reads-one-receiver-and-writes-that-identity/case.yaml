@@ -1,6 +1,7 @@
 intent: "复合字段赋值只求值一次接收者，按旧字段及随后取得的右侧计算，并写回原身份；两个环境读取须保留顺序和次数 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P: {parameters: {}}
   E:

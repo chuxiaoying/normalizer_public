@@ -1,6 +1,7 @@
 intent: "条件表达式选中恒假分支会短路后续合取；只有首个结果为假且第二个结果为真，才执行第三次调用并可能传播其异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Nest.java#Nest.INSTANCE.run
     returns: bool

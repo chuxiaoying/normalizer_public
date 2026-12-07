@@ -1,6 +1,7 @@
 intent: "对刚创建的工程内对象检查它是否属于 Java 的根对象类型 [ref:exp-01]。该判断必定成立，备用分支可以消去。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

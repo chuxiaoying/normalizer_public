@@ -1,6 +1,7 @@
 intent: "完整二进制数字后的小写 long 后缀合法，位间分隔符不改变数值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
   P:
     parameters:

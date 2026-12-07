@@ -1,6 +1,7 @@
 intent: "状态数组与入参数组可能指向同一对象。成功写入后，同一数组两次读到新值，互异数组保留入参原首项；越界前已经发生的写入仍保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/StateList.java#Beans.ENTRY.update
     returns: number
@@ -13,17 +14,17 @@ expected:
         position: 1
         type: number[]
   E:
-    values:
-      kind: state
-      source: src/StateList.java#Beans.ENTRY.values
-      type: number[]
+    states:
+      values:
+        source: src/StateList.java#Beans.ENTRY.values
+        type: number[]
   S:
     - write:
         target: values[0]
         value: next
         when: 0 < N.length(values)
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: 0 == N.length(values) OR 0 == N.length(incoming)
   R: |-
     next + CASE

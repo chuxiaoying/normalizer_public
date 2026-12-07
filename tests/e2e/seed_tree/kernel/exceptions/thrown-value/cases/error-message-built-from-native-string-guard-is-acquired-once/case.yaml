@@ -1,6 +1,7 @@
 intent: "严格类型检查失败的路径按实参文本选择异常消息。空消息选缺省，非空消息原样成为载荷，正常路径返回已经缩窄的文本 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/value.ts#read
     returns: text

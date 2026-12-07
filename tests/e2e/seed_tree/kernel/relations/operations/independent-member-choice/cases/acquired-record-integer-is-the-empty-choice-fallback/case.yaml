@@ -1,6 +1,7 @@
 intent: "将空候选的备用值改为先前一次远端调用返回的 amount [ref:exp-03]。没有候选时应使用这次回执的字段，不需要新增入口参数或再次调用。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Quote:
       fields: {amount: number}

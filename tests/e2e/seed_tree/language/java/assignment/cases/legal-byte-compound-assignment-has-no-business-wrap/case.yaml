@@ -1,6 +1,7 @@
 intent: "复合赋值把加一的结果写回 byte 槽 [ref:exp-01]。返回值观察到这次窄化，127 加一写回后读得 -128。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/AssignmentConversion.java#AssignmentConversion.read
     returns: number

@@ -1,6 +1,7 @@
 intent: "整数输入的取值格点不含正分数；与该分数的相等测试可化为假，不按截断后的值比较 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Bound.java#Bound.safe, returns: bool}
   P:
     parameters:

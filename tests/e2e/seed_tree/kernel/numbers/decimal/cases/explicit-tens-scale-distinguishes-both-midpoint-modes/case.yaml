@@ -1,6 +1,7 @@
 intent: "让两种舍入模式都在十位上处理同一个中点值 [ref:exp-01]。负的舍入位数决定舍入位置；两种模式在这个中点的结果不同时，应保留各自的分支。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/DecimalPrice.java#DecimalPrice.roundPrice, returns: number}
   P:
     parameters:

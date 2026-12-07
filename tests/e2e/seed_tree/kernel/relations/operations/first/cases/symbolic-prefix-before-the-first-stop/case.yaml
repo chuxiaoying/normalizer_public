@@ -1,6 +1,7 @@
 intent: "用第一个终止标记的位置限制搜索范围 [ref:exp-04]。无标记时搜索到数组末尾，在可达前缀里才可选第一个达标值。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/PrefixSelection.java#PrefixSelection.firstAbove, returns: number}
   P:
     parameters:

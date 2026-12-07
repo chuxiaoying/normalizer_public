@@ -1,6 +1,7 @@
 intent: "Java 字面量中的转义空白须先解码再参与裁剪，规范结果应保留两侧空白之间的可见文本 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/LabelService.java#Beans.ENTRY.normalizeLabel
     returns: text

@@ -1,6 +1,7 @@
 intent: "共同守卫内的另一个输入及其否定穷尽两路时，可以只保留共同守卫；条件来源必须相同 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalChecks.java#CanonicalChecks.approved
     returns: bool

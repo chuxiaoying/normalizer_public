@@ -1,6 +1,7 @@
 intent: "纯关系投影可捕获确定选中的已取得回执；仍须引用正确调用序位，不能重新执行端口或读取另一回执 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
     returns: number

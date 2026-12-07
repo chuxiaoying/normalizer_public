@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "默认泛型实参已闭合端口声明。未调用该方法的空事件正常完成，不产生回执 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/View.ts#onLoad
     returns: void

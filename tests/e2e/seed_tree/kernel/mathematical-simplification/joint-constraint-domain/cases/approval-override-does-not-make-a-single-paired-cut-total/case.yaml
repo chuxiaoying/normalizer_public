@@ -1,6 +1,7 @@
 intent: "授权是独立的正常覆盖，未授权且数量不足仍会异常；不能把两项大小比较当成覆盖所有完成方式的二分 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
   P:
     parameters:
@@ -9,7 +10,7 @@ expected:
       reserved: {position: 2, type: number}
   R: CASE WHEN authorized THEN 20 ELSE 10 END
   throws:
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: offered <= reserved AND NOT (authorized)
       payload: '"insufficient"'
       payload_type: text

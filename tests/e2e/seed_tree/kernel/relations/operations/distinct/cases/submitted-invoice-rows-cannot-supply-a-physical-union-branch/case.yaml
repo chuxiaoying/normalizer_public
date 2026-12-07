@@ -1,6 +1,7 @@
 intent: "调用方提交的行与物理表快照分别投影到账户字段。跨来源的相同账户只计一次，提交参数保留自身身份 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/InvoiceReport.java#InvoiceReport.accounts
     returns: number
@@ -14,15 +15,14 @@ expected:
       fields:
         account: number
   E:
-    posted_invoice:
-      kind: table
-      source: posted_invoice
-      columns:
-        account: number
-    $a_0: {kind: acquisition, source: posted_invoice}
+    tables:
+      posted_invoice:
+        source: posted_invoice
+        columns:
+          account: number
   R: |-
     COALESCE(SUM(SELECT 1 FROM (
-      SELECT account FROM $a_0 AS posted_invoice
+      SELECT account FROM posted_invoice
       UNION
       SELECT account FROM submitted
     ) AS accounts), 0)

@@ -1,6 +1,7 @@
 intent: "形似时钟的应用方法仍按实参和实际接收者执行其方法体，纯阈值计算不产生环境读取 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:

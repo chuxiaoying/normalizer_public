@@ -1,6 +1,7 @@
 intent: "额度查询成功后才读取记录、按条件求和并用额度封顶。查询抛错时，后续读取不应发生。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:
@@ -19,17 +20,16 @@ expected:
         position: 1
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        due_date: number
-        amount: number
-        waived_amount: number
-        priority: number
-        status: text
-
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          due_date: number
+          amount: number
+          waived_amount: number
+          priority: number
+          status: text
     $a_0:
       kind: acquisition
       source: bill

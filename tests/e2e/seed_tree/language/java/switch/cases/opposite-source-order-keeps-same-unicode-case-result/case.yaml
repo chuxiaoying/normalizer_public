@@ -1,6 +1,7 @@
 intent: "将含孤立码元及补充码点的互斥标签整组倒序书写，应与原顺序得到逐项一致的规范 CASE [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Stage.java#Stage.read, returns: number}
   P:
     parameters:

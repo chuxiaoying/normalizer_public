@@ -1,7 +1,8 @@
 intent: "在外层开关打开后依次做两次检查，各不命中时也有一个返回值 [ref:exp-01]。它属于开关打开的路径，不能和开关关闭时的返回值混在一起。"
 profile: math-coverage-proof
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
   P:
     parameters:

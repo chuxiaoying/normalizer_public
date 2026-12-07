@@ -1,6 +1,7 @@
 intent: "先读一张表，删除成功后才读取另一张表 [ref:exp-02]。两次读取各有自己的来源。删除操作只影响第一张表；读第二张表需要删除成功，因此保留成功条件，省略 after。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Snapshot.java#Snapshot.delta
     returns: number
@@ -8,14 +9,13 @@ expected:
     parameters:
       accountId: { position: 0, type: number }
   E:
-    bill:
-      kind: table
-      source: bill
-      columns: { account_id: number }
-    archived_bill:
-      kind: table
-      source: archived_bill
-      columns: { account_id: number }
+    tables:
+      bill:
+        source: bill
+        columns: { account_id: number }
+      archived_bill:
+        source: archived_bill
+        columns: { account_id: number }
     $a_0:
       kind: acquisition
       source: bill

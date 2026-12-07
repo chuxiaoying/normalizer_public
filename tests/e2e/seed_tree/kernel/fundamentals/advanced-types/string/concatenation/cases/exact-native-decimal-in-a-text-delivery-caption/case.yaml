@@ -1,6 +1,7 @@
 intent: "明确取得的有限精确小数按文本显示合同组成标题；各路径的实际小数、前缀、单位顺序都保留 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "从零到投影长度的半开区间恰好覆盖每个位置一次，计数可直接取输入行数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: Ticket}}

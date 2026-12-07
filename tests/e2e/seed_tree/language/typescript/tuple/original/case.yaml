@@ -1,6 +1,7 @@
 intent: "按位置拆开本地函数返回的元组。错误项为空且记录标明成功时返回尾部长度，失败时返回零。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/receipt.ts#traceCount
     returns: number

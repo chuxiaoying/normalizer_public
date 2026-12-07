@@ -1,12 +1,14 @@
 intent: "构造实参中的数组读取限定资源获取域；越界路径不得进入资源体或关闭未取得的实例 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:
       values: {position: 0, type: 'number[]'}
   E:
-    attempts: {kind: state, source: src/FinallyService.java#FinallyService.INSTANCE.attempts, type: number}
+    states:
+      attempts: {"source":"src/FinallyService.java#FinallyService.INSTANCE.attempts","type":"number"}
   R: |-
     CASE
       WHEN 0 == N.length(values) THEN 0

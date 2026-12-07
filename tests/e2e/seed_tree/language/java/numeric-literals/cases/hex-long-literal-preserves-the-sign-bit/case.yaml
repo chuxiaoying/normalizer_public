@@ -1,6 +1,7 @@
 intent: "带 long 后缀的十六进制位型按 64 位解释符号，随后的精确减法可越过 long 下界 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/HelloWorld.java#HelloWorld.addOne
     returns: number

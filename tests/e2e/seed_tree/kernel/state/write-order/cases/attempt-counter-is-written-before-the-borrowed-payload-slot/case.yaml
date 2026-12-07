@@ -1,6 +1,7 @@
 intent: "状态计数先按记录数组长度更新，随后写入另一个数组可能越界；后一次写入失败仍须保留此前的计数更新 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/AliasCollection.java#AliasCollection.INSTANCE.total, returns: number}
   types:
     Review:
@@ -11,10 +12,11 @@ expected:
       next: {position: 1, type: number}
       values: {position: 2, type: 'number[]'}
   E:
-    attempts: {kind: state, source: src/AliasCollection.java#AliasCollection.INSTANCE.attempts, type: number}
+    states:
+      attempts: {"source":"src/AliasCollection.java#AliasCollection.INSTANCE.attempts","type":"number"}
   S:
     - write: {target: attempts, value: attempts + N.length(reviews)}
     - write: {target: 'values[1]', value: next, when: '1 < N.length(values)'}
   R: FIRST(value FROM values)
   throws:
-    - {type: java.lang.ArrayIndexOutOfBoundsException, when: '2 > N.length(values)'}
+    - {type: ArrayIndexOutOfBoundsException, when: '2 > N.length(values)'}

@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "普通说明注释不改变已经显式声明的端口合同；有无注释都要保持两次等待及相应的成功写入和失败异常 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:
@@ -27,17 +28,17 @@ expected:
         position: 1
         type: number
   E:
-    arrears:
-      kind: state
-      source: src/ArrearsPage.ts#arrears
-      fields:
-        loadedAccountId: number
-        status:
-          loading: bool
-          ready: bool
-          failed: bool
-        summary:
-          payable: number
+    states:
+      arrears:
+        source: src/ArrearsPage.ts#arrears
+        fields:
+          loadedAccountId: number
+          status:
+            loading: bool
+            ready: bool
+            failed: bool
+          summary:
+            payable: number
   S:
     - write:
         target: arrears.loadedAccountId

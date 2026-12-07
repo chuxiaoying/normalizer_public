@@ -1,6 +1,7 @@
 intent: "局部分配的字段按嵌套守卫写入或保持零；分支保留业务差异，而对该本地对象的更改不出现在外部动作中 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/StoreRoute.java#StoreRoute.local
     returns: number

@@ -1,6 +1,7 @@
 intent: "缺少函数和函数返回 null 是两条不同路径，两条路径都命中同一空值后备 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

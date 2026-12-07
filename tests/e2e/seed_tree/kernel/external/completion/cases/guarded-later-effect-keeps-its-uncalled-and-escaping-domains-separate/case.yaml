@@ -1,6 +1,7 @@
 intent: "后续发布须区分未启用查询、已捕获超时及未捕获失败。前两者都可继续发布，只有实际查询抛出未捕获异常才中断 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/RiskService.java#Beans.ENTRY.riskScore, returns: number}
   P:
     parameters:

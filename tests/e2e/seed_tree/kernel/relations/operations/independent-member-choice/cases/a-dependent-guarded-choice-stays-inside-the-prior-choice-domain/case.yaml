@@ -1,6 +1,7 @@
 intent: "前一次受条件保护的选择建立后，下一次选择才可读取其结果；不把依赖的读取提升到入口或守卫外 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/MixedTemporal.java#MixedTemporal.settle
     returns: number

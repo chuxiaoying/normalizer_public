@@ -1,6 +1,7 @@
 intent: "筛选后取得最早索引遵守区间自身位置顺序；没有命中才用显式零，后备不能退成任意成员 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:

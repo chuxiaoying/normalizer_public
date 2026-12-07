@@ -1,6 +1,7 @@
 intent: "先前子块的绑定离开作用域后可复用其名称，后续读取应绑定到新声明及其初值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/LexicalScope.java#LexicalScope.INSTANCE.read
     returns: number

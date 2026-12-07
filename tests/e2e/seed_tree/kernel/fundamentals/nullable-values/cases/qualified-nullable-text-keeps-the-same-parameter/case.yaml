@@ -1,6 +1,7 @@
 intent: "以全限定名声明平台字符串不改变形参的位置、文本类型及显式可空语义 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/OptionalText.java#OptionalText.isMissing
     returns: bool

@@ -1,15 +1,16 @@
 intent: "只有落在零到一之间的事件输入才触发时钟采样；写入须使用该路径取得的样本，其他输入写零 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Click.ts#onClick, returns: void}
   P:
     parameters:
       value: {position: 0, type: number}
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields: {count: number}
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields: {count: number}
     $a_0:
       kind: acquisition
       operation: N.currentTimeMillis

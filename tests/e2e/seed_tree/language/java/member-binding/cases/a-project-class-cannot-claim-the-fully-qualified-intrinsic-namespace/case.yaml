@@ -1,6 +1,7 @@
 intent: "工程内的嵌套类型没有参与入口绑定。即使其路径拼写与内建类型相同，恒等入口仍返回原参数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

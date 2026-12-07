@@ -1,6 +1,7 @@
 intent: "记录构造中的分量初始化应执行新建接收者上的方法，再将各路径算得的值存入相应分量 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Pair:
       fields:

@@ -1,6 +1,7 @@
 intent: "从数组下标读取推断出的局部应保留元素类型及该位置的实际符号值 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
   P:
     parameters:

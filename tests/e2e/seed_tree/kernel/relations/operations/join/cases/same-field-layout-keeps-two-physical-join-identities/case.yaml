@@ -1,6 +1,7 @@
 intent: "两张表有相同的字段布局，各自还有一道筛选条件 [ref:exp-03]。同名字段应从各自的行读取；将两道条件放到同一边会改变匹配的行对。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/JoinService.java#JoinService.openBillCount
     returns: number
@@ -10,18 +11,17 @@ expected:
         position: 0
         type: number
   E:
-    account:
-      kind: table
-      source: account
-      columns:
-        id: number
-        status: text
-    old_account:
-      kind: table
-      source: old_account
-      columns:
-        id: number
-        status: text
+    tables:
+      account:
+        source: account
+        columns:
+          id: number
+          status: text
+      old_account:
+        source: old_account
+        columns:
+          id: number
+          status: text
     $a_0: {kind: acquisition, source: account}
     $a_1: {kind: acquisition, source: old_account}
   R: |-

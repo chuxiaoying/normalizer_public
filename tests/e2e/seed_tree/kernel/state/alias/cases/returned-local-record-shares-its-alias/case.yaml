@@ -1,6 +1,7 @@
 intent: "本地助手返回已取得的记录。通过调用方的别名改写字段后，从原引用读取累加后的值，只写一次页面计数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Click.ts#onClick
     returns: void
@@ -10,11 +11,11 @@ expected:
         position: 0
         type: number
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields:
-        count: number
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields:
+          count: number
   S:
     - write:
         target: counter.count

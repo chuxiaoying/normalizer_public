@@ -1,6 +1,7 @@
 intent: "快照中每个成员的值取决于该成员的读取时点。将右字段的末次采样移到第二次写入之后，应捕获新右值，先前采样仍保留旧值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     StateSnapshot:
       fields:
@@ -20,12 +21,12 @@ expected:
         position: 1
         type: number
   E:
-    pair:
-      kind: state
-      source: src/SnapshotEntry.java#Beans.ENTRY.pair
-      fields:
-        left: number
-        right: number
+    states:
+      pair:
+        source: src/SnapshotEntry.java#Beans.ENTRY.pair
+        fields:
+          left: number
+          right: number
   S:
   - write:
       target: pair.left

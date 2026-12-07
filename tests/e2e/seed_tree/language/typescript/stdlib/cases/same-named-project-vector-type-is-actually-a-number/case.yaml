@@ -1,6 +1,7 @@
 intent: "项目内同名泛型别名若解析为数值，入口参数与返回值均应保留标量类型 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/vector-case.ts#choose, returns: "number"}
   P:
     parameters:

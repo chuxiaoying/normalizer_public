@@ -1,11 +1,13 @@
 runner: frontend-vo-production
 intent: "采用明确的半偶舍入合同，精确中点产生偶数末位后写入状态；纯本地标准运算不生成外部调用 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Event.ts#onLoad, returns: void}
   P: {parameters: {}}
   E:
-    state: {kind: state, source: src/Event.ts#state, fields: {total: number}}
+    states:
+      state: {"source":"src/Event.ts#state","fields":{"total":"number"}}
   S:
     - write: {target: state.total, value: "1.12"}
   R: void

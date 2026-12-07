@@ -1,6 +1,7 @@
 intent: "另一数组的长度经上界检查后可用作投影求和的前缀长度，需求超过实际投影长度时走提前返回 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: Ticket}}

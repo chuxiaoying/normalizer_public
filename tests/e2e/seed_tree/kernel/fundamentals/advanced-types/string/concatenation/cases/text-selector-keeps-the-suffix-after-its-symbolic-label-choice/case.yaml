@@ -1,6 +1,7 @@
 intent: "在条件选出的文本之后追加公共后缀时，后缀作用于整个选择结果，包括动态文本分支 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters:

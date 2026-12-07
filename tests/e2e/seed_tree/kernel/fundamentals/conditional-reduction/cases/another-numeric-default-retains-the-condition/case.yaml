@@ -1,6 +1,7 @@
 intent: "改变合法的数值默认值只应改变假臂的结果，规范表达式仍须保留入口参数控制的选择 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Shape.java#Shape.read
     returns: number

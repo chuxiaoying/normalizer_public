@@ -1,6 +1,7 @@
 intent: "把整数商放在减号右边，再判断差是否为负 [ref:exp-01]。化简后应保留上限小于商这一方向。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: bool}
   P:
     parameters:

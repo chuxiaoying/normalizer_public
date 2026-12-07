@@ -1,6 +1,7 @@
 intent: "恒假筛选使去重前的集合必为空，因此不同值的个数可直接折叠为零 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DistinctValues.java#DistinctValues.distinctCount
     returns: number

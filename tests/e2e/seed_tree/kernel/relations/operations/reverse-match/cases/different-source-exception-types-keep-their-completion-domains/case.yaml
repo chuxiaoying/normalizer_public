@@ -1,6 +1,7 @@
 intent: "让长度超出范围与成员错配分别抛出不同的异常 [ref:exp-02]。先按源码检查长度；长度合适时若成员错配，才应得到另一种异常。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Task:
       fields:

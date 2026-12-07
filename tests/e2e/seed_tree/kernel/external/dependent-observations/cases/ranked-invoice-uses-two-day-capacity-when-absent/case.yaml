@@ -1,6 +1,7 @@
 intent: "用先前回执中的数值算出空集的备用值 [ref:exp-02]。找到合格记录时取排序后的首项；全部未命中时才用回执中的值乘二。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/InvoiceSchedule.java#InvoiceSchedule.INSTANCE.next, returns: number}
   types:
     CapacityQuote:
@@ -9,7 +10,8 @@ expected:
     parameters:
       accountId: {position: 0, type: number}
   E:
-    invoice: {kind: table, source: invoice, columns: {account_id: number, id: number, priority: number, units: number}}
+    tables:
+      invoice: {"source":"invoice","columns":{"account_id":"number","id":"number","priority":"number","units":"number"}}
     $a_0: {kind: acquisition, source: invoice}
   S:
     - call:

@@ -1,15 +1,16 @@
 intent: "监听器被派发时，对同一嵌套布尔字段的置位和复位分处通知两侧；归一化应保留字段路径、写入值和顺序 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Dispatch.ts#dispatch, returns: void}
   P:
     parameters:
       deliver: {position: 0, type: bool}
   E:
-    ledger:
-      kind: state
-      source: src/Dispatch.ts#ledger
-      fields: {status: {ready: bool}}
+    states:
+      ledger:
+        source: src/Dispatch.ts#ledger
+        fields: {status: {ready: bool}}
   S:
     - call: {external: src/Dispatch.ts#audit.registered, args: [], returns: void, result: $e_0}
     - write: {target: ledger.status.ready, value: true, when: deliver}

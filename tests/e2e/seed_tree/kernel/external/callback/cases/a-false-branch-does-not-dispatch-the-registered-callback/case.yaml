@@ -1,6 +1,7 @@
 intent: "保存回调并不会执行它。派发条件恒假时，注册审计是唯一可观察的外部调用 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/handler.ts#handle
     returns: void

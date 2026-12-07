@@ -1,6 +1,7 @@
 intent: "有界 while 的源码辅助调用仅在特定迭代和入参条件下抛出；只终止该路径，正常路径完整累计此前和之后的值 [ref:exp-05]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:
@@ -8,4 +9,4 @@ expected:
       stop: {position: 1, type: bool}
   R: 'value + 6'
   throws:
-    - {type: java.lang.IllegalArgumentException, when: stop}
+    - {type: IllegalArgumentException, when: stop}

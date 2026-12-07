@@ -1,6 +1,7 @@
 intent: "跨模块解析为 unknown 的别名允许原值直接返回，输入与输出都保留未知类型 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/main.ts#run, returns: unknown}
   P: {parameters: {value: {position: 0, type: unknown}}}
   R: value

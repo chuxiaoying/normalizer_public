@@ -1,6 +1,7 @@
 intent: "解构时给字段取局部别名不改变值来源，返回值仍须指向原记录的金额字段 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.ts#total, returns: number}
   types:
     Quote: {fields: {amount: number, fee: number}}

@@ -1,6 +1,7 @@
 intent: "对工程内另一个方法的调用不是当前方法自递归；必须按源码传递实参、取实际返回再加一 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Rec.java#Rec.count
     returns: number

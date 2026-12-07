@@ -1,5 +1,5 @@
 intent: >-
-  一条查询合并两张表的账户号，两支必须来自同一查询视图，预期只出现一次取得，两个投影都引用它 [ref:design-query-view] [ref:design-pers-01]。同一账户在任一表重复或在两表同时出现都只计一次；两表都为空时计零 [ref:design-ra-12]。
+  一条查询合并两张表的账户号，两支必须来自同一查询视图，两张表直接出现在同一条 UNION 查询中 [ref:design-query-view] [ref:design-pers-01]。同一账户在任一表重复或在两表同时出现都只计一次；两表都为空时计零 [ref:design-ra-12]。
 expand:
   - id: exp-01
     rule: 去重的对象与发生位置，包括整行、投影字段、合并前后以及跨来源重复。

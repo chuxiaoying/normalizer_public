@@ -1,6 +1,7 @@
 intent: "辅助对象在注入前取得的增量配置应随对象保留；经 setter 转交后仍以该配置计算入口结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "第三次定义如果使用先得到的成员与聚合值，应保持它们之间的传递依赖；不能仅按名称定形就把定义重新排序 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/MixedTemporal.java#MixedTemporal.settle
     returns: number

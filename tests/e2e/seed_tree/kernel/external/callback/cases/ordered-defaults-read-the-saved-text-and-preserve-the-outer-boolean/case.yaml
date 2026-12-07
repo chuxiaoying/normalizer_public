@@ -1,6 +1,7 @@
 intent: "登记审计先取得固定文本和小数。无参派发时，第二个默认形参使用刚求出的第一个默认形参；通知必须收到该文本及入口布尔值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/handler.ts#handle, returns: void}
   P:
     parameters:

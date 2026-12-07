@@ -1,6 +1,7 @@
 intent: "规范排序只调整互斥标签的展示顺序；交换标签所对应的业务结果必须改变最终映射 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Stage.java#Stage.read, returns: number}
   P:
     parameters:

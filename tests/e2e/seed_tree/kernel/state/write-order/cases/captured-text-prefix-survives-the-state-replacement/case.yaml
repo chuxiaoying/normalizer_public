@@ -1,12 +1,14 @@
 intent: "先捕获的文本快照仍代表写入前前缀；用后缀替换字段后，返回应拼接先前取得的文本而非两次取新值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Account.java#Beans.ENTRY.read, returns: text}
   P:
     parameters:
       suffix: {position: 0, type: text}
   E:
-    label: {kind: state, source: src/Account.java#Beans.ENTRY.label, type: text}
+    states:
+      label: {"source":"src/Account.java#Beans.ENTRY.label","type":"text"}
   S:
     - write: {target: label, value: suffix}
   R: label + suffix

@@ -1,6 +1,7 @@
 intent: "类型测试和随后的虚调用要共享实际对象身份；按具体类型选出的最低数额必须传给同一实例的对应实现 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

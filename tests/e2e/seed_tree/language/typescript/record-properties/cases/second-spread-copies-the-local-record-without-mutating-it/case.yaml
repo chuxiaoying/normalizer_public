@@ -1,6 +1,7 @@
 intent: "先覆盖一个本地副本的字段，再将它展开成第二个副本 [ref:exp-02]。新副本应带上已覆盖的值；随后只改新副本时，第一个副本的字段不应跟着改变。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.ts#total, returns: bool}
   types:
     Quote: {fields: {amount: number, fee: number}}

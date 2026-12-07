@@ -1,6 +1,7 @@
 intent: "单独的物理回车也是行结束符，在文本块值中统一为换行 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/TextBlock.java#TextBlock.read, returns: text}
   P: {parameters: {}}
   R: '"first\nsecond\n"'

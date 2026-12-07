@@ -1,6 +1,7 @@
 intent: "按行存在性更新缺省文本时，读出的 null 仍是有效赋值；最终空值观察应区分选中空备注与未选中而保留非空缺省 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
     returns: bool
@@ -10,13 +11,13 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        id: number
-        memo: text?
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          id: number
+          memo: text?
     $a_0: {kind: acquisition, source: bill}
   R: |-
     CASE

@@ -1,6 +1,7 @@
 intent: "短路合取的左侧恒真时，右侧端口必定调用一次，结果由该次回执决定 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
     returns: bool

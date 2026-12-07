@@ -1,6 +1,7 @@
 intent: "泛型构造实参绑定到工程内的 String 类。新对象只作局部存储，返回值保留原数值输入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

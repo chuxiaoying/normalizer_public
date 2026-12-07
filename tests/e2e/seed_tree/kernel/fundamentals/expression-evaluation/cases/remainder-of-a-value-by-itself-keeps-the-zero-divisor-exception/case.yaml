@@ -1,6 +1,7 @@
 intent: "同一个整数除以自身取余的正常结果为零；在原余数求值点遇到零除数仍抛异常，不得恒定返回零 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Ratio.java#Ratio.unchecked
     returns: number
@@ -11,5 +12,5 @@ expected:
         type: number
   R: "0"
   throws:
-    - type: java.lang.ArithmeticException
+    - type: ArithmeticException
       when: divisor == 0

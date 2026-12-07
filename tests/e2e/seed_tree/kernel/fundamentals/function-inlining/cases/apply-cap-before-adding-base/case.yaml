@@ -1,6 +1,7 @@
 intent: "调换两个方法的调用顺序，先封顶，再给结果加上另一项 [ref:exp-02]。上限只约束第一次调用收到的值，后加的一项可以让最终结果超过上限。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Pricing.java#Pricing.calculate
     returns: number

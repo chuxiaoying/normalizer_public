@@ -1,6 +1,7 @@
 intent: "除数仅出现在一个和式的加项里，并非整体乘积的因子；不能做约分，且除数为零时仍按原语句抛异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}
   P:
     parameters:
@@ -9,5 +10,5 @@ expected:
       d: {position: 2, type: number}
   R: "N.quotient(a * (b + d), d)"
   throws:
-    - type: java.lang.ArithmeticException
+    - type: ArithmeticException
       when: d == 0

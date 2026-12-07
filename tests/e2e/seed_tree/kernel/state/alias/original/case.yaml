@@ -1,6 +1,7 @@
 intent: "写完一个对象的字段，再从另一个可空引用读取。同一对象读到新值，另一对象读到自己的值，空引用触发异常；此前的写入均应保留。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Quota:
       fields:
@@ -14,11 +15,11 @@ expected:
         position: 0
         type: Quota?
   E:
-    quota:
-      kind: state
-      source: src/Account.java#Beans.ENTRY.quota
-      fields:
-        units: number
+    states:
+      quota:
+        source: src/Account.java#Beans.ENTRY.quota
+        fields:
+          units: number
   S:
     - write:
         target: quota.units
@@ -29,7 +30,7 @@ expected:
       ELSE observer.units
     END
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: observer == null
 source: |
   ```java

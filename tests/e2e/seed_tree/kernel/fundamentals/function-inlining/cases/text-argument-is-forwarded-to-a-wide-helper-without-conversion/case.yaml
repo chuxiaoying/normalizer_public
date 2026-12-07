@@ -1,6 +1,7 @@
 intent: "把已取得的文本传给接收 Object 的本地方法 [ref:exp-01]。实参可以直接转交；若方法体返回固定值，入口应得到这个固定值。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Pricing.java#Pricing.calculate, returns: number}
   P:
     parameters:

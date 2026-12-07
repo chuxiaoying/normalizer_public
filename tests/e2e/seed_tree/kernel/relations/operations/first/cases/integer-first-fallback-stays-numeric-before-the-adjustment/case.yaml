@@ -1,6 +1,7 @@
 intent: "整数后备值和实际首项产生同一数值域的选择结果，后续调整量在两条路径上都应计入一次 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/FirstValue.java#FirstValue.firstOrZero, returns: number}
   P:
     parameters:

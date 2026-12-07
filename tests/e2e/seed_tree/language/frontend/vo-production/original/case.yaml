@@ -1,15 +1,16 @@
 runner: frontend-vo-production
 intent: "在一次页面事件中先更新数量，再设置就绪标志。应依次记录两次写入，页面上另一个只读属性不参与这次更新。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/OrderPage.ts#addOne, returns: void}
   P:
     parameters: {}
   E:
-    draft:
-      kind: state
-      source: src/OrderPage.ts#draft
-      fields: {ready: bool, units: number}
+    states:
+      draft:
+        source: src/OrderPage.ts#draft
+        fields: {ready: bool, units: number}
   S:
     - write: {target: draft.units, value: '1 + draft.units'}
     - write: {target: draft.ready, value: true}

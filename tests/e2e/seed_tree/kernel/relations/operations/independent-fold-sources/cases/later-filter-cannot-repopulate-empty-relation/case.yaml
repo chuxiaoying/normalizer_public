@@ -1,6 +1,7 @@
 intent: "恒假条件与逐行谓词合取仍为空集，即使投影会给行值加一，聚合结果也应恒为零 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/MapValues.java#MapValues.sumPlusOne
     returns: number

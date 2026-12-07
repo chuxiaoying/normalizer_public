@@ -1,14 +1,15 @@
 runner: frontend-vo-production
 intent: "字面量联合类型的页面状态可以在相容字段之间直接复制；读取当前已保存的标签，不以任一字段的初始化字面量代替 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Panel.ts#openSettings, returns: void}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/Panel.ts#state
-      fields: {tab: text, saved: text}
+    states:
+      state:
+        source: src/Panel.ts#state
+        fields: {tab: text, saved: text}
   S:
     - write: {target: state.tab, value: state.saved}
   R: void

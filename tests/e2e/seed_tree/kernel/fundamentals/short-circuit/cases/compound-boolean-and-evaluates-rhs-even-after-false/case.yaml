@@ -1,6 +1,7 @@
 intent: "布尔复合与赋值在左值为假时仍求右值，右侧对另一局部的赋值须生效 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:

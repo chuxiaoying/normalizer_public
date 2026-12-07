@@ -1,6 +1,7 @@
 intent: "加法可按精确整数定形，但源码在零操作数路径返回零而非原总额；不能因零是加法单位元而消去业务分支 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/AdditionControl.java#AdditionControl.addNonzero
     returns: number

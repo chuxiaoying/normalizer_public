@@ -1,6 +1,7 @@
 intent: "已取得真假文本与可能为空的文本可按实际顺序拼接；只有为空时才显式显示 null [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
   P:
     parameters:

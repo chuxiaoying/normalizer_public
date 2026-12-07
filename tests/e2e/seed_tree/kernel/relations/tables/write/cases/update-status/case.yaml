@@ -1,6 +1,7 @@
 intent: "状态列赋值由实际 SQL 扩展语句决定，不由 close 入口名猜测；更换状态只改变写入值，保留账户过滤、正数门限及异常完成 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/PayableService.java#PayableService.close
     returns: number
@@ -13,13 +14,13 @@ expected:
         position: 1
         type: number
   E:
-    payable:
-      kind: table
-      source: payable
-      columns:
-        account_id: number
-        closed_amount: number
-        status: text
+    tables:
+      payable:
+        source: payable
+        columns:
+          account_id: number
+          closed_amount: number
+          status: text
   S:
     - sql: |-
         UPDATE payable

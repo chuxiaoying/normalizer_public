@@ -1,6 +1,7 @@
 intent: "全限定 Object 字段仍不是远程异常载荷合同；成功取得值后可继续精确加一，这一后继不能泄漏到异常路径 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/RemotePayload.java#RemotePayload.INSTANCE.read
     returns: number

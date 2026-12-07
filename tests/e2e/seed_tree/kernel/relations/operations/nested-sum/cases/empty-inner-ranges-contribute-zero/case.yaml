@@ -1,6 +1,7 @@
 intent: "保留外层分组，却让每次内层遍历都为空 [ref:exp-01]。每组的贡献都是零，所以无论权重如何，最终总和都应为零。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/BucketImpact.java#BucketImpact.score, returns: number}
   P:
     parameters:

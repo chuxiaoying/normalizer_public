@@ -1,6 +1,7 @@
 intent: "没有导入相应标准类型时，工程类可以取名 BigDecimal 或 LocalDate，简单名相同本身不会触发内建类型冲突 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

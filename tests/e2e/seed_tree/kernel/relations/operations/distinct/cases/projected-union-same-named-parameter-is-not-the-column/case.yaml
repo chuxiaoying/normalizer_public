@@ -1,6 +1,7 @@
 intent: "筛选中物理账户列与同名形参是两个来源，去重投影仍读列，并保留列与真实入参的等值条件 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/BillReport.java#BillReport.countAccounts
     returns: number
@@ -8,16 +9,15 @@ expected:
     parameters:
       account_id: { position: 0, type: number }
   E:
-    pending_bill:
-      kind: table
-      source: pending_bill
-      columns:
-        account_id: number
-    posted_bill:
-      kind: table
-      source: posted_bill
-      columns:
-        account_id: number
+    tables:
+      pending_bill:
+        source: pending_bill
+        columns:
+          account_id: number
+      posted_bill:
+        source: posted_bill
+        columns:
+          account_id: number
     $a_0: {kind: acquisition, source: pending_bill}
     $a_1: {kind: acquisition, source: posted_bill}
   R: |-

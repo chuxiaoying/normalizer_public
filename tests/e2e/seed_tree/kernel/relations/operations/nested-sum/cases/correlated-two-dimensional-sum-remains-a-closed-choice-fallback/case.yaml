@@ -1,6 +1,7 @@
 intent: "先在每组内部按阈值筛选并求和，再把各组总和用作任选操作的备用值 [ref:exp-04]。即使只在没有候选时才用这个值，内层的筛选也要针对各自组内的成员。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:

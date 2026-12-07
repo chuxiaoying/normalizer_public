@@ -1,19 +1,20 @@
 intent: "按位置取得的有效记录本身存在，即使备注为空也不会触发行缺失的后备值；越界另行抛出 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }
   P:
     parameters:
       accountId: { position: 0, type: number }
   E:
-    bill:
-      kind: table
-      source: bill
-      columns: { account_id: number, id: number, priority: number, memo: 'text?' }
+    tables:
+      bill:
+        source: bill
+        columns: { account_id: number, id: number, priority: number, memo: 'text?' }
     $a_0: {kind: acquisition, source: bill}
   R: (SELECT bill.memo FROM $a_0 AS bill WHERE bill.account_id == accountId ORDER BY bill.priority, bill.id)[1]
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: |-
         2 > COALESCE(
           SUM(

@@ -1,6 +1,7 @@
 intent: "局部引用改指向已取得的状态数组后，经它写入仍应归属原数组的真实位置；旧的新建身份不再成为目标 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/StateList.java#Beans.ENTRY.update
     returns: number
@@ -10,12 +11,12 @@ expected:
         position: 0
         type: number
   E:
-    values:
-      kind: state
-      source: src/StateList.java#Beans.ENTRY.values
-      type: number[]
+    states:
+      values:
+        source: src/StateList.java#Beans.ENTRY.values
+        type: number[]
   S:
     - write: { target: 'values[0]', value: next, when: '0 < N.length(values)' }
   R: next
   throws:
-    - { type: java.lang.ArrayIndexOutOfBoundsException, when: '0 == N.length(values)' }
+    - { type: ArrayIndexOutOfBoundsException, when: '0 == N.length(values)' }

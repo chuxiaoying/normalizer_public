@@ -1,6 +1,7 @@
 intent: "同包不同文件中的公开泛型类只要文件名匹配，就应能按具体类型实参调用其构造器并读取已初始化的字段 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/items/TicketCode.java#items.TicketCode.readValid
     returns: text

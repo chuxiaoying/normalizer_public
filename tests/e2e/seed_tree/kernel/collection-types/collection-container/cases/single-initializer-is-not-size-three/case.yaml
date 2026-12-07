@@ -1,6 +1,7 @@
 intent: "单个值为三的数组初始化只分配一个槽；不能把元素值误作容量，长度和首值依各自身份参与算术 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalArray.java#CanonicalArray.sized
     returns: number

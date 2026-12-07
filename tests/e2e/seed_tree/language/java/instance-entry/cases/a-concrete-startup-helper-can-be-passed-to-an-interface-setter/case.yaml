@@ -1,6 +1,7 @@
 intent: "启动时可将实现接口的具体对象经 setter 注入接口字段；入口调用应沿该绑定展开具体实现的增量规则 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "从同名的入口参数和实例字段各取一个数再相减。结果应分别引用这两个来源。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Quota:
       fields:
@@ -17,11 +18,11 @@ expected:
         position: 1
         type: number
   E:
-    quota:
-      kind: state
-      source: src/QuotaService.java#QuotaService.INSTANCE.quota
-      fields:
-        units: number
+    states:
+      quota:
+        source: src/QuotaService.java#QuotaService.INSTANCE.quota
+        fields:
+          units: number
   R: adjustment + (P.quota.units - E.quota.units)
 source: |
   ```java

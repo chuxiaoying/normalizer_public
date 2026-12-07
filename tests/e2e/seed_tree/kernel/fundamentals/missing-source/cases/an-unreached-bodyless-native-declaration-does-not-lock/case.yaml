@@ -1,6 +1,7 @@
 intent: "未调用的 synchronized native 方法可以保留为无方法体声明，入口执行不会因此触发加锁或缺失源码错误 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

@@ -1,6 +1,7 @@
 intent: "前缀与后缀递增的表达式值虽不同，后续观察同一局部时两臂均留下同一递增结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Guard.java#Guard.allowed, returns: number}
   P:
     parameters:

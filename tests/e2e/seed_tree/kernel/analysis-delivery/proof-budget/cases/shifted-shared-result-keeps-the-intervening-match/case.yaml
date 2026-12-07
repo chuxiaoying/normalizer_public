@@ -1,7 +1,8 @@
 intent: "改变证明预算，核对同值分支的合并仍服从首个命中：前两次检查都未命中时，才由第三个条件决定能否返回第一种结果 [ref:exp-01]。"
 profile: math-proof-budget
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
   P:
     parameters:

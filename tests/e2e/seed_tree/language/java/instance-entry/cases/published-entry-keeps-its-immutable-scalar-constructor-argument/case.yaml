@@ -1,6 +1,7 @@
 intent: "发布入口应保留构造时固定的标量配置；批量与普通报价均叠加同一配置，无需从入口参数重新取得 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote, returns: number}
   P:
     parameters:

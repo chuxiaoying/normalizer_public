@@ -1,6 +1,7 @@
 intent: "同一守卫重复出现时应携带外层已成立条件；内层矛盾分支的第三个具体实现不可达，不能加入虚调用结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Billing.java#Billing.chargeClosed
     returns: number

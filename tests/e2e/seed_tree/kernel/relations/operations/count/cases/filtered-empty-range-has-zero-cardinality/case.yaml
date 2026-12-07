@@ -1,6 +1,7 @@
 intent: "上界小于起点使半开区间没有行；附带一个可能成立的谓词也不会创造可计数的位置 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/VariableLoop.java#VariableLoop.count, returns: number}
   P: {parameters: {}}
   R: "0"

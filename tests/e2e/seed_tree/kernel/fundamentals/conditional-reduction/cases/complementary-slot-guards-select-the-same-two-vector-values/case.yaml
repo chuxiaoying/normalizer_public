@@ -1,6 +1,7 @@
 intent: "不同槽位由互补条件控制时，可共用一个整向量选择，取反条件对应的槽值须随之交换分支 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/vector-construction.ts#pair
     returns: number[]

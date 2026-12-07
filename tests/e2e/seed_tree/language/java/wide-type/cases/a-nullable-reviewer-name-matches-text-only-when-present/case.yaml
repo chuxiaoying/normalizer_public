@@ -1,6 +1,7 @@
 intent: "已声明为可空文本的输入，其文本模式匹配条件可精确化为非空判断 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Entry.java#Entry.read, returns: bool}
   P: {parameters: {reviewer: {position: 0, type: text?}}}
   R: reviewer != null

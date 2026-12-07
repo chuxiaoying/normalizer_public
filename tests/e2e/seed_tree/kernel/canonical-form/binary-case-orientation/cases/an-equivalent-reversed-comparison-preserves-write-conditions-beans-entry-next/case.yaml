@@ -1,6 +1,7 @@
 intent: "把正数判断反过来写 [ref:exp-01]，让这个判断只控制其中一臂的写入 [ref:exp-02]。另一臂总写固定值；在受判断控制的这一臂，正数才写入原数，非正数应读回旧值且没有写入动作。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/StoreRoute.java#Beans.ENTRY.next
     returns: number
@@ -13,11 +14,11 @@ expected:
         position: 1
         type: bool
   E:
-    quota:
-      kind: state
-      source: src/StoreRoute.java#Beans.ENTRY.quota
-      fields:
-        units: number
+    states:
+      quota:
+        source: src/StoreRoute.java#Beans.ENTRY.quota
+        fields:
+          units: number
   S:
     - write:
         target: quota.units

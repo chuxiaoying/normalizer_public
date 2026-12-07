@@ -1,6 +1,7 @@
 intent: "端口声明的失败类型保持其原身份。异常类上的可空 Object 字段没有被读取，不能据此发明另一种失败 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/PayloadDemo.java#Service.INSTANCE.run
     returns: number

@@ -1,6 +1,7 @@
 intent: "抛出异常时用短类名，捕获时用标准库全限定名 [ref:exp-01]。两种写法指向同一类型，应能捕获该异常，正常路径仍返回原值。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/Catalog.java#Catalog.price, returns: number }
   P:
     parameters:

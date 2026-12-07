@@ -1,6 +1,7 @@
 intent: "构造器前置语句对形参的重新赋值须先于 this 委托实参求值，最终字段应使用更新后的参数 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Pair:
       fields:

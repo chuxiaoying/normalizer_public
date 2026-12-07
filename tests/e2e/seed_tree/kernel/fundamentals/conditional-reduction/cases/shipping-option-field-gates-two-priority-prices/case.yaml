@@ -1,6 +1,7 @@
 intent: "字段开关关闭时直接取常规定价；开启时优先条件决定价格，两个条件均不成立的输入应保留带载荷的异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Shipping.java#Shipping.quote, returns: number}
   P:
     parameters:
@@ -16,7 +17,7 @@ expected:
       ELSE 11
     END
   throws:
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: box.rush AND NOT(held) AND NOT(urgent)
       payload: '"unpriced"'
       payload_type: text

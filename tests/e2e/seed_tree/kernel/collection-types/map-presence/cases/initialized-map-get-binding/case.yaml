@@ -1,6 +1,7 @@
 intent: "把缺键结果赋给已有空串初值的非空文本变量。映射为空且备用文本非空，赋值后应返回这个备用文本 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Caption.java#Caption.select, returns: text?}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "对同一序列任选两次再相加。结果应保留两次独立选择，空序列时它们才都取备用值。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalPick.java#CanonicalPick.total
     returns: number

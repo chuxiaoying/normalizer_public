@@ -1,6 +1,7 @@
 intent: "只在一条路径任选一个成员作为严格阈值，另一条路径用零 [ref:exp-02]。后续计数应使用当前路径的阈值，不应在另一条路径上执行任选。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/OfferLimit.java#OfferLimit.count, returns: number}
   P:
     parameters:

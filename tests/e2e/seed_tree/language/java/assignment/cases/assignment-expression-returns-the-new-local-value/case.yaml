@@ -1,6 +1,7 @@
 intent: "普通赋值表达式产生刚写入的值，后续读取同一局部变量也应观察到新值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}
   P:
     parameters:

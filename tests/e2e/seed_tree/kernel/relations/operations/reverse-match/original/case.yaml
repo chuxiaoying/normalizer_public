@@ -1,6 +1,7 @@
 intent: "只在两份序列都有成员的位置作逆序配对。成员错配或一方过长都应保留各自的处理，不能只看长度是否相等。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Task:
       fields:
@@ -18,7 +19,7 @@ expected:
         type: Task[]
   R: N.length(closed) == N.length(opened)
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       when: N.length(closed) > N.length(opened) OR 0 < COALESCE(SUM(SELECT 1 FROM indices(N.min(N.length(opened), N.length(closed))) AS i WHERE closed[i].id != opened[N.length(opened) - 1 - i].id), 0)
 source: |
   ```java

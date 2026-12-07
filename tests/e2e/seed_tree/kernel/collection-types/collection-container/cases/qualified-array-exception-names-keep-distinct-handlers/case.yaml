@@ -1,6 +1,7 @@
 intent: "负长度和空数组越界分别进入各自的处理器。使用 java.lang 限定名时，异常身份与短名相同 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/CanonicalArray.java#CanonicalArray.digits, returns: number }
   P:
     parameters:

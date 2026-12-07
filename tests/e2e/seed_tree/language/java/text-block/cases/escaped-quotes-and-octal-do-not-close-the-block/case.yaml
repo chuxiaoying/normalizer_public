@@ -1,6 +1,7 @@
 intent: "在连续三个引号之前加入转义，使它们留在文本里 [ref:exp-03]。后面的八进制转义应读成字母 a [ref:exp-02]，返回结果含三个引号、a 和换行。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/TextBlock.java#TextBlock.read, returns: text}
   P: {parameters: {}}
   R: '"\"\"\"a\n"'

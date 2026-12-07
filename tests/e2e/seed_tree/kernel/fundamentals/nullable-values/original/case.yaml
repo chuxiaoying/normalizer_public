@@ -1,6 +1,7 @@
 intent: "直接返回一个默认非空的文本参数。返回式应引用这个参数，无需额外判空。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     returns: text
   P:

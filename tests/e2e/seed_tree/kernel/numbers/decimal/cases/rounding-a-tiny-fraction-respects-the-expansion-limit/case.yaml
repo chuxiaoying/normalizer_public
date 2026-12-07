@@ -1,7 +1,8 @@
 intent: "极小正数按 HALF_UP 舍入到个位得到零。能直接证明舍入结果时可以完整交付；实际展开耗尽位数额度时须报告未完成 [ref:exp-01]。"
 capacityDetail: exact decimal expansion exceeded the digit budget
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DecimalRound.java#DecimalRound.run
     returns: number

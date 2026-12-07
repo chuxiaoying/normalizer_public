@@ -1,6 +1,7 @@
 intent: "让两个因子由同一个条件选择，再把各分支的值分别平方 [ref:exp-01]。若这样化简后选择本身已不再重复，就无需再为它单设一个共享定义。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/CaseParity.java#CaseParity.evaluate, returns: number }
   P:
     parameters:

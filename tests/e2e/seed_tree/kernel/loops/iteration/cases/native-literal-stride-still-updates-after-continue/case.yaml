@@ -1,6 +1,7 @@
 intent: "for 中的 continue 跳过当前累计仍执行头部步进；保持其它可达索引及正常终止 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "用已取得的数值字段作条件时保留原生真假语义，成功记录中的非零标志允许读取实际尾部长度 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/receipt.ts#traceCount
     returns: number

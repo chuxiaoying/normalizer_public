@@ -1,6 +1,7 @@
 intent: "在匹配成功时准备返回原文本，再在收尾代码中改写局部变量 [ref:exp-01]。应返回改写前的文本；类型未匹配和匹配后被拒绝这两条路径仍各自抛出对应的异常。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Entry.java#Entry.read, returns: text}
   P:
     parameters:
@@ -8,5 +9,5 @@ expected:
       accept: {position: 1, type: bool}
   R: 'value'
   throws:
-    - { type: java.lang.IllegalArgumentException, when: 'NOT(is_type(value, text))', payload: '"invalid"', payload_type: text }
-    - { type: java.lang.IllegalArgumentException, when: 'NOT (accept) AND is_type(value, text)', payload: '"stop"', payload_type: text }
+    - { type: IllegalArgumentException, when: 'NOT(is_type(value, text))', payload: '"invalid"', payload_type: text }
+    - { type: IllegalArgumentException, when: 'NOT (accept) AND is_type(value, text)', payload: '"stop"', payload_type: text }

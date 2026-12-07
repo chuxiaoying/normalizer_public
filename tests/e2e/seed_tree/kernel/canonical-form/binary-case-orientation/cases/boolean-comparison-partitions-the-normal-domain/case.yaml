@@ -1,6 +1,7 @@
 intent: "把一个布尔比较放在可能提前抛错的路径之后 [ref:exp-02]。只有正常域比较两个输入；它们相等时得到零，不等时得到一，拒绝继续的路径只传播异常。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Guarded.java#Guarded.read
     returns: number
@@ -10,7 +11,7 @@ expected:
       left: {position: 1, type: bool}
       right: {position: 2, type: bool}
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       when: NOT (allow)
   R: |-
     CASE

@@ -1,6 +1,7 @@
 intent: "两次同参领号各自产生独立回执。返回值同时依赖两次结果，不能合并调用或把总和改为单个结果的两倍 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NumberService.java#Beans.ENTRY.doubled
     returns: number

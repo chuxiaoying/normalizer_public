@@ -1,6 +1,7 @@
 intent: "在双方都已取得且身份谓词可交换时，反转相等比较的操作数仍定形为同一表达式，不把比较换成字段值比较 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Box:
       fields:

@@ -1,6 +1,7 @@
 intent: "新建对象通过宽返回类型交付后仍是已知非空引用，因而对 Object 的类型判断恒真 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Entry.java#Entry.read
     returns: bool

@@ -1,6 +1,7 @@
 intent: "无条件写入短路合取的结果时，写入值和返回值均须在未取得回执的路径取假 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
     returns: bool
@@ -25,7 +26,7 @@ expected:
         value: CASE WHEN active THEN $e_0 > 0 ELSE false END
   R: CASE WHEN active THEN $e_0 > 0 ELSE false END
   E:
-    stored:
-      kind: state
-      source: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.stored
-      type: bool
+    states:
+      stored:
+        source: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.stored
+        type: bool

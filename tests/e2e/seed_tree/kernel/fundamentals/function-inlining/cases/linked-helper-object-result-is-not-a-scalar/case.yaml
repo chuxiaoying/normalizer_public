@@ -1,6 +1,7 @@
 intent: "被导入的工厂只创建本地记录。未使用其返回值时，没有公开写入，入口仍返回原参数 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     returns: number
   P:

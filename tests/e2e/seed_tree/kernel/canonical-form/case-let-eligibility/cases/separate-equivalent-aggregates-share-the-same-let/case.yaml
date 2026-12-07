@@ -1,6 +1,7 @@
 intent: "两个独立书写的聚合在条件投影定形后整值等价，乘积可共享同一个 LET [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CaseReuse.java#CaseReuse.square
     returns: number

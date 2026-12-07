@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "用逻辑或赋值给空串或空值补值，再保存两个布尔标志是否相等。原文本非空时跳过写入，标志的比较在两条路径上都执行 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Entry.ts#onLoad, returns: void}
   P:
     parameters:
@@ -9,10 +10,10 @@ expected:
       seen: {position: 1, type: bool}
       expected: {position: 2, type: bool}
   E:
-    state:
-      kind: state
-      source: src/Entry.ts#state
-      fields: {message: 'text?', agreed: bool}
+    states:
+      state:
+        source: src/Entry.ts#state
+        fields: {message: 'text?', agreed: bool}
   S:
     - write: {target: state.message, value: incoming, when: 'null == state.message OR "" == state.message'}
     - write: {target: state.agreed, value: 'expected == seen'}

@@ -1,6 +1,7 @@
 intent: "让选中记录的字段声明为 Object，并直接返回该字段 [ref:exp-04]。应保留值来自哪个成员，无需为它假定更具体的类型。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Offer:
       fields: {payload: unknown}

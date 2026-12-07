@@ -1,6 +1,7 @@
 intent: "先在组内求和，再合计各组。空组贡献零，没有任何组时总和也是零。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NestedValues.java#NestedValues.total
     returns: number

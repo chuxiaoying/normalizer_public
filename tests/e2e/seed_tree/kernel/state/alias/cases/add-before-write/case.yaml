@@ -1,6 +1,7 @@
 intent: "给状态数组位置写入前先计算参数加一；同一数组别名随后读取的是这个新值，索引失败时不提交写入 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/StateList.java#Beans.ENTRY.update
     returns: number
@@ -10,10 +11,10 @@ expected:
         position: 0
         type: number
   E:
-    values:
-      kind: state
-      source: src/StateList.java#Beans.ENTRY.values
-      type: number[]
+    states:
+      values:
+        source: src/StateList.java#Beans.ENTRY.values
+        type: number[]
   S:
     - write:
         target: values[0]
@@ -21,5 +22,5 @@ expected:
         when: 0 < N.length(values)
   R: next + 1
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: 0 == N.length(values)

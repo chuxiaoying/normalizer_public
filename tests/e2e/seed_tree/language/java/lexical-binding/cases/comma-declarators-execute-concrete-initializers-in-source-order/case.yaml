@@ -1,6 +1,7 @@
 intent: "同一声明内的多个局部变量按源码顺序初始化，后项可读取前项已算出的值并继续折叠常量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

@@ -1,6 +1,7 @@
 intent: "复合赋值先取得接收者并读取旧字段；随后整数除零失败时，不提交字段写入，也不回滚已取得接收者时的外部观察 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P: {parameters: {}}
   E:

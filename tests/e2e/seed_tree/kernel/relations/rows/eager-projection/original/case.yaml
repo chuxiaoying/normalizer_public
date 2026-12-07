@@ -1,6 +1,7 @@
 intent: "在逐行读取全部嵌套字段后取首项。任意一行遇到空引用都会先失败；输入为空时才在取首项处越界。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Ticket:
       fields:
@@ -18,8 +19,8 @@ expected:
         type: Row[]
   R: FIRST(r.ticket.id FROM rows AS r)
   throws:
-    - { type: java.lang.ArrayIndexOutOfBoundsException, when: '0 == N.length(rows)' }
-    - { type: java.lang.NullPointerException, when: '0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)' }
+    - { type: ArrayIndexOutOfBoundsException, when: '0 == N.length(rows)' }
+    - { type: NullPointerException, when: '0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)' }
 source: |
   ```java
   class Ticket { int id; }

@@ -1,14 +1,15 @@
 runner: frontend-vo-production
 intent: "页面开关取反基于此次调用读到的入口布尔值，而非对象声明初值；一次取反对应一次同字段写入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Panel.ts#toggleDetails, returns: void}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/Panel.ts#state
-      fields: {expanded: bool}
+    states:
+      state:
+        source: src/Panel.ts#state
+        fields: {expanded: bool}
   S:
     - write: {target: state.expanded, value: 'NOT (state.expanded)'}
   R: void

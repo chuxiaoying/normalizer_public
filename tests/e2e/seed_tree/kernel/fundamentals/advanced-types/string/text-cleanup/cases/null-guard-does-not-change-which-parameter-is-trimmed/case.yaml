@@ -1,6 +1,7 @@
 intent: "用一个参数判空，却裁剪另一个参数 [ref:exp-02]。前者的检查不能消除，裁剪也必须落在后者上。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/LabelService.java#Beans.ENTRY.normalizeLabel
     returns: text?

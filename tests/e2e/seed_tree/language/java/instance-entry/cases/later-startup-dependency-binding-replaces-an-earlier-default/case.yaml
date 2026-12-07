@@ -1,6 +1,7 @@
 intent: "启动期间先设置默认依赖再以配置对象覆盖时，入口应调用最后绑定的实现，早先的默认行为不再参与结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
   P:
     parameters:

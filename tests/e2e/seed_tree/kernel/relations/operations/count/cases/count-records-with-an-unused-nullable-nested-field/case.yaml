@@ -1,6 +1,7 @@
 intent: "记录计数不解引用未使用的可空嵌套字段，能否返回计数取决于此前对独立数组的写入是否成功 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   types:
     Review:
@@ -16,4 +17,4 @@ expected:
     - write: {target: 'values[0]', value: next, when: '0 < N.length(values)'}
   R: COALESCE(SUM(SELECT 1 FROM reviews AS r), 0)
   throws:
-    - {type: java.lang.ArrayIndexOutOfBoundsException, when: '0 == N.length(values)'}
+    - {type: ArrayIndexOutOfBoundsException, when: '0 == N.length(values)'}

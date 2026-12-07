@@ -1,6 +1,7 @@
 intent: "同包调用可访问 protected 静态方法；链接成功后应展开其源码计算 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/demo/Entry.java#demo.Entry.run, returns: number}
   P: {parameters: {value: {position: 0, type: number}}}
   R: value + 1

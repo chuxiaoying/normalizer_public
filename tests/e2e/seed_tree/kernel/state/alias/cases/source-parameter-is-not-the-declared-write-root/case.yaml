@@ -1,6 +1,7 @@
 intent: "对借入参数实际引用的字段写入按它自身的目标和空守卫执行；不能仅因字段结构相同就记作已声明入口状态根的写入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Quota:
       fields: { units: number }
@@ -17,5 +18,5 @@ expected:
         when: observer != null
   R: '7'
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: observer == null

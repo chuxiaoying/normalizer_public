@@ -1,6 +1,7 @@
 intent: "先算整数商，再用它减去另一个整数并判断差是否为负 [ref:exp-01]。化简后应直接比较目标值和向零截断的商。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: bool}
   P:
     parameters:

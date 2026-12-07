@@ -1,6 +1,7 @@
 intent: "可空声明下真正取得的 null 与空字符串不同；拼接时保留 Java 字面显示与后续内容 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
   P: {parameters: {}}
   R: '"nullX"'

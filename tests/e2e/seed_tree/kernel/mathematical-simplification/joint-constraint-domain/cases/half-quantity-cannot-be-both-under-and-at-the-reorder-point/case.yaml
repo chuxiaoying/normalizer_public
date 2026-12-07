@@ -1,6 +1,7 @@
 intent: "固定非零除数先取得同一个整数商；它不能既达到补货阈值又低于该阈值，矛盾守卫不进入结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
   P:
     parameters:

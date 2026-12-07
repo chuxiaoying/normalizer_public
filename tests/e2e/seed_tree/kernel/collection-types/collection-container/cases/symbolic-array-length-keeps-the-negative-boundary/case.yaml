@@ -1,10 +1,11 @@
 intent: "读取新数组长度只能发生在分配成功的路径，正常长度来自实际取得的维度，负维度保留分配异常 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Capacity.java#Capacity.checkedLength, returns: number}
   P:
     parameters:
       requested: {position: 0, type: number}
   R: requested
   throws:
-    - {type: java.lang.NegativeArraySizeException, when: 'requested < 0'}
+    - {type: NegativeArraySizeException, when: 'requested < 0'}

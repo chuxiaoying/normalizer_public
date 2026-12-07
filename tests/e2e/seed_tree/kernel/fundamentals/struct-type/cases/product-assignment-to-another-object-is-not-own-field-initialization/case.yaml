@@ -1,6 +1,7 @@
 intent: "构造第二个对象时，把同一个新文本同时写入第一个对象和本对象。随后读取第一个对象的字段也应得到新值，使入口返回入参加一 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

@@ -1,6 +1,7 @@
 intent: "向量长度只取整数，零与一之间的开区间在计数域内为空 [ref:exp-06]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/vector-case.ts#choose, returns: bool}
   P:
     parameters:

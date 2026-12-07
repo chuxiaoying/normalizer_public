@@ -1,6 +1,7 @@
 intent: "项目内导入的数值别名须贯通入口签名和辅助函数，使参数与返回值保留数值类型及其加法关系 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/main.ts#run, returns: number}
   P: {parameters: {value: {position: 0, type: number}}}
   R: 'value + 1'

@@ -1,6 +1,7 @@
 intent: "已装配入口接收者与另一不兼容具体类型的借入对象不能是同一身份；拓宽到 Object 不抹去已知的类型不相交事实 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Identity.java#Beans.ENTRY.sameIdentity, returns: bool}
   types:
     Box: {fields: {value: number}}

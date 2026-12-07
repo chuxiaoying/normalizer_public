@@ -1,6 +1,7 @@
 intent: "在收尾代码中先把一个区间的和赋给局部变量，再累加另一区间的和并返回 [ref:exp-02]。应使用两次更新后的值，取代进入收尾前准备返回的值。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/RangeFold.java#RangeFold.total, returns: number}
   P:
     parameters: {}

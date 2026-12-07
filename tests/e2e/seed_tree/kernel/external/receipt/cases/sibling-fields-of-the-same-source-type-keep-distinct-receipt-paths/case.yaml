@@ -1,6 +1,7 @@
 intent: "让回执的两个字段共用记录声明，并让其中的类型与平台文本同名 [ref:exp-01]。读取应沿实际选中的字段取得记录中的值，不能改用另一字段或当作文本处理。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/ExternalTypeDemo.java#Beans.ENTRY.label, returns: number}
   P: {parameters: {id: {position: 0, type: number}}}
   types:

@@ -1,6 +1,7 @@
 intent: "从第二个位置起取首项时，局部数组的条件形状决定结果：双元素路径取得第二项，单元素路径采用后备输入 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/FirstValue.java#FirstValue.firstOrZero, returns: number}
   P:
     parameters:

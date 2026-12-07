@@ -1,6 +1,7 @@
 intent: "用一个开关决定是否按数值所在的区间选择结果 [ref:exp-02]。开关打开时，严格小于和严格大于分界值各有一个结果；恰好等于分界值时，应与开关关闭时得到同一结果。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
   P:
     parameters:

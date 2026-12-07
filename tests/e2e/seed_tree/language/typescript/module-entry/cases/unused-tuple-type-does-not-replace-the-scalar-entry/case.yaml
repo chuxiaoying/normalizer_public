@@ -1,6 +1,7 @@
 intent: "模块入口的分析方式由实际导出函数决定，未使用的元组类型声明不改变标量参数及其加法结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

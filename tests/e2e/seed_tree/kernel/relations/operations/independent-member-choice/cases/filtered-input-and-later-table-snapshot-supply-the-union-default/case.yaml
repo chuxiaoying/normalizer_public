@@ -1,6 +1,7 @@
 intent: "空候选域以已取得的两支并集基数为缺省。同名的账户参数与记录字段各自绑定，物理分支使用第二次表快照 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}
   P:
     parameters:
@@ -11,7 +12,8 @@ expected:
     AccountRow:
       fields: {account: number}
   E:
-    posted_bill: {kind: table, source: posted_bill, columns: {account: number}}
+    tables:
+      posted_bill: {"source":"posted_bill","columns":{"account":"number"}}
     $a_0: {kind: acquisition, source: posted_bill}
     $a_1: {kind: acquisition, source: posted_bill}
   R: |-

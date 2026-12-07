@@ -1,6 +1,7 @@
 intent: "多个实参中的时钟读取须按源顺序各求值一次；形参引用保留各自样本，使差值的方向可观察 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ClockRead.java#ClockRead.run
     returns: number

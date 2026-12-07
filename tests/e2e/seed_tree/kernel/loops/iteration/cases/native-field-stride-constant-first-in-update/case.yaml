@@ -1,6 +1,7 @@
 intent: "不同对象引用经证明是同一实例时，可沿别名更新原计数器；常量在更新式左侧不改变其有界步进 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

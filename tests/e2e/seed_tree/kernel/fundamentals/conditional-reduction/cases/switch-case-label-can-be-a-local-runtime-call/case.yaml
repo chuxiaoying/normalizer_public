@@ -1,6 +1,7 @@
 intent: "switch 的分支标签允许本地函数调用，匹配依据是该调用实际返回的值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: text}
   P: {parameters: {}}
   R: '"matched"'

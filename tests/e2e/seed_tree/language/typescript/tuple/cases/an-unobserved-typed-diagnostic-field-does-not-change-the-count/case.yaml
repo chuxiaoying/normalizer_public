@@ -1,6 +1,7 @@
 intent: "回执类型合法扩展的可选诊断字段若未被观察，不应改变成功条件或尾部追踪码计数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/receipt.ts#traceCount
     returns: number

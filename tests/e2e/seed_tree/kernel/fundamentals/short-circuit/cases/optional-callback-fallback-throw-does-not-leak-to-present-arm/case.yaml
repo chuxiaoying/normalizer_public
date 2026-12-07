@@ -1,6 +1,7 @@
 intent: "回调正常返回非空数值时保留该值，后备表达式的异常仅在回调缺席的路径可达 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

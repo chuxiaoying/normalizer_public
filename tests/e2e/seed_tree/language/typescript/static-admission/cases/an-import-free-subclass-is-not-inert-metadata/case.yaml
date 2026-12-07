@@ -1,6 +1,7 @@
 intent: "未实例化的本地继承层次不产生业务状态或动作，入口原样返回数值输入 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

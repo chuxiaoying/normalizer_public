@@ -1,6 +1,7 @@
 intent: "两个互异常量标签由条件唯一决定时，判断结果等于其中一个标签可化简为选中该标签的条件 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: bool}
   P:
     parameters:

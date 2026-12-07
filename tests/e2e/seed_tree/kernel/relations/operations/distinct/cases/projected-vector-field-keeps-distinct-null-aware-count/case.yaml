@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "关系投影重命名可空文本字段后，仍可按原回执字段做去重计数；融合投影不能计入 null 或丢失回执身份 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   types:
     Line:
@@ -9,10 +10,10 @@ expected:
   P:
     parameters: {}
   E:
-    state:
-      kind: state
-      source: src/Amounts.ts#state
-      fields: {total: number}
+    states:
+      state:
+        source: src/Amounts.ts#state
+        fields: {total: number}
   S:
     - call:
         external: src/Amounts.ts#reader.read

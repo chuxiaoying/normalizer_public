@@ -1,6 +1,7 @@
 intent: "从二倒数到零，含两个端点。每轮累计索引加一，最后零也贡献 1，三轮合计 6。 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

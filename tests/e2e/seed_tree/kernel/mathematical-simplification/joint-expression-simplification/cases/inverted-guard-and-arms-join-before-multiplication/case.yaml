@@ -1,6 +1,7 @@
 intent: "守卫取反且两臂同步换位的两个完整 CASE 应先对齐同一划分，再在各实际可达臂内相乘并化简 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CaseParity.java#CaseParity.evaluate, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "三个符号域虽穷尽整数，但各自要求不同金额守卫；不能消去选择条件或把别组阈值当成共用事实 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: bool}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "从请求对象的金额字段减去另一个整数入参，用所得差值作空候选的备用值 [ref:exp-03]。两份输入和减法方向都要保留。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
   P:
     parameters:

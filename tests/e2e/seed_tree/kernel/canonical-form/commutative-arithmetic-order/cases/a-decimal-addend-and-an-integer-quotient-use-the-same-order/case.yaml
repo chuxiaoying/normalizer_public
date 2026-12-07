@@ -1,6 +1,7 @@
 intent: "精确加法交换已取得的整数商和小数常量时，按同一个结构顺序定形，整数商保留原来的截断 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}
   P:
     parameters:

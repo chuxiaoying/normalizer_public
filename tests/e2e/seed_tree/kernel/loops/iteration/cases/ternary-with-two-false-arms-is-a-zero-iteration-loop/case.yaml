@@ -1,6 +1,7 @@
 intent: "三元前测的两个候选值都为假，布尔输入不能产生进入路径；循环体没执行，返回原来的符号数量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

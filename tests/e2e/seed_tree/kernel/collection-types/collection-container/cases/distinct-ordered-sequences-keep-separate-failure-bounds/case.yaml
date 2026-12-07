@@ -1,6 +1,7 @@
 intent: "先后从两个数组参数中读取不同位置 [ref:exp-02]。每次都应按当前数组的长度检查下标；即使参数名不同，也可能指向同一个数组。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/FirstValue.java#FirstValue.firstRequired, returns: number}
   P:
     parameters:
@@ -8,5 +9,5 @@ expected:
       b: {position: 1, type: 'number[]'}
   R: FIRST(value FROM a) - b[1]
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: 0 == N.length(a) OR 2 > N.length(b)

@@ -1,6 +1,7 @@
 intent: "文本字面量的实际类型已知，对原生 String 的判断可直接确定为真 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Entry.java#Entry.read, returns: bool}
   P:
     parameters: {}

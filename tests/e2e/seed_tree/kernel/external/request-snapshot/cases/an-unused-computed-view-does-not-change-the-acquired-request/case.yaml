@@ -1,6 +1,7 @@
 intent: "让实际提交的实现从固定字段提供数量，另一个实现的取值方法会多加一 [ref:exp-03]。端口应取得实际对象的数量十一。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}
   P:
     parameters: {}

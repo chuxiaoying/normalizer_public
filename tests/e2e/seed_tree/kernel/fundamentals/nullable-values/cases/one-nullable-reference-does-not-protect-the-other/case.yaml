@@ -1,6 +1,7 @@
 intent: "对一个可空入参的判空只保护它自身的字段读取，另一个入参是否为空仍须独立决定回退结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Decision.java#Decision.choose, returns: number}
   P:
     parameters:

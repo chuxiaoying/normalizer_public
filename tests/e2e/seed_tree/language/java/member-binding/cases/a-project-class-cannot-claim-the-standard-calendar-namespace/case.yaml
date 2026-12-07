@@ -1,6 +1,7 @@
 intent: "未引用的工程嵌套日历类型保留其声明身份，数值入口的结果只来自原入参 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

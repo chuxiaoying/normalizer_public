@@ -1,16 +1,17 @@
 intent: "通知存在时先按通知内容选取优先条件，剩余路径上的相邻数量区间穷尽整数域，末尾出口不可达 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Shipping.java#Beans.ENTRY.quote, returns: number}
   P:
     parameters:
       units: {position: 0, type: number}
       urgent: {position: 1, type: bool}
   E:
-    account:
-      kind: state
-      source: src/Shipping.java#Beans.ENTRY.account
-      fields: {notice: "Notice?"}
+    states:
+      account:
+        source: src/Shipping.java#Beans.ENTRY.account
+        fields: {notice: "Notice?"}
   types:
     Notice: {fields: {code: number}}
   R: |-

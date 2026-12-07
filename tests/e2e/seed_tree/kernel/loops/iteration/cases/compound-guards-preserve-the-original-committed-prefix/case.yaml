@@ -1,6 +1,7 @@
 intent: "复合守卫跳过前两项并在索引五停止，算出的前缀必须与源码顺序一致；上界较小时仅包含真实进入且未跳过的项 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/BreakContinue.java#BreakContinue.sum
     returns: number

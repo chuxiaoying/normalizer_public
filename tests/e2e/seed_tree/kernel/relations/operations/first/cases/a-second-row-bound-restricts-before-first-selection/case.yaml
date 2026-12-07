@@ -1,6 +1,7 @@
 intent: "在现有筛选上再加一项对行编号的下限要求 [ref:exp-01]。两项条件都须在排序取首项前生效。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DueDateService.java#DueDateService.firstDueDate
     returns: number
@@ -10,18 +11,17 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        due_date: number
-        id: number
-    $a_0: {kind: acquisition, source: bill}
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          due_date: number
+          id: number
   R: |-
     COALESCE(
       FIRST(bill.due_date
-        FROM $a_0 AS bill
+        FROM bill
         WHERE bill.account_id == accountId
           AND bill.id >= accountId
         ORDER BY bill.due_date, bill.id

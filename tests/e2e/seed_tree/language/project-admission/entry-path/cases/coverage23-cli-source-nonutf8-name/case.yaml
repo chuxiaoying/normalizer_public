@@ -1,7 +1,8 @@
 intent: "Linux 工作区中的不可解码 Java 文件名不能被默默替换为另一源码名 [ref:exp-01]。"
 profile: cli-source-nonutf8-name
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/HelloWorld.java#HelloWorld.addOne, returns: number }
   P:
     parameters:

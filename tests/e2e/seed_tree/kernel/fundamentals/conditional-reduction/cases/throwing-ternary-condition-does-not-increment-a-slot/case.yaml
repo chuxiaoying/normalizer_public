@@ -1,6 +1,7 @@
 intent: "条件表达式的守卫必然抛出时，分支中的前缀递增不可执行，入口仅以守卫异常结束 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Guard.java#Guard.allowed
     returns: number
@@ -8,4 +9,4 @@ expected:
     parameters:
       value: {position: 0, type: number}
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException

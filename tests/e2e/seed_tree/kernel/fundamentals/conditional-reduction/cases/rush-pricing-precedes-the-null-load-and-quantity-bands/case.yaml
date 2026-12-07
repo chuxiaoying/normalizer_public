@@ -1,6 +1,7 @@
 intent: "加急条件优先于载荷和数量，只有常规运件才按载荷是否存在及其数量阈值定价 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Pricing.java#Pricing.band, returns: number}
   P:
     parameters:

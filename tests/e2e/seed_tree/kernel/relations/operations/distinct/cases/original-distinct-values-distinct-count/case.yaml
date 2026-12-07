@@ -1,7 +1,8 @@
 intent: "显式去重计数按元素值区分，同一值多次出现只贡献一个不同值 [ref:exp-01]。"
 profile: math-relation
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DistinctValues.java#DistinctValues.distinctCount
     returns: number

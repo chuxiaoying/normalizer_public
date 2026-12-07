@@ -1,6 +1,7 @@
 intent: "常量上界截断后，整段非空整数区间可用闭式精确求和；不因索引数超过旧展开额度而拒绝 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/RangeFold.java#RangeFold.total, returns: number}
   P:
     parameters: {}

@@ -1,6 +1,7 @@
 intent: "未知精确小数的算术取负保留其符号变换；没有正负路径证据时，不替输入预设符号或将其折叠为常量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

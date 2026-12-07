@@ -1,6 +1,7 @@
 intent: "删除成功后按状态分组时，聚合必须引用写后重新取得的快照；写入失败不执行该读取 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/GroupService.java#GroupService.statusGroupCount
     returns: number
@@ -8,12 +9,12 @@ expected:
     parameters:
       accountId: {position: 0, type: number}
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        status: text
-        account_id: number
+    tables:
+      bill:
+        source: bill
+        columns:
+          status: text
+          account_id: number
     $a_0:
       kind: acquisition
       source: bill

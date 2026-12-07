@@ -1,6 +1,7 @@
 intent: "finally 中的返回覆盖 try 中待返回的值，结果字段应分别绑定 finally 中实际发生的两次选择 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Offer:
       fields:

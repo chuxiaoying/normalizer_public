@@ -1,7 +1,8 @@
 intent: "消元后存在相容的自由整数时须保留联合约束，不能误判矛盾或擅定唯一解。本例选定的四档仿射证明额度均应完成分析并交付同一完整结果 [ref:exp-01]。"
 profile: math-affine-budget
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/System.java#System.consistent, returns: bool}
   P:
     parameters:

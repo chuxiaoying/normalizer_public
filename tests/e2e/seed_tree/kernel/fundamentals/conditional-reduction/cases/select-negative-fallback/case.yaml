@@ -1,6 +1,7 @@
 intent: "早返回路径上的值不受后续计算影响；取负只作用于继续执行路径的返回值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Early.java#Early.choose
     returns: number

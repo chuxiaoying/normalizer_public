@@ -1,6 +1,7 @@
 intent: "后缀递减用旧值选择标签；即使进入空的默认分支，分派后的局部读取也应取得递减后的值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
   P: {parameters: {code: {position: 0, type: number}}}
   R: "1"

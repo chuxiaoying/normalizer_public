@@ -1,6 +1,7 @@
 intent: "同一次领号的结果可重复用于求和。两个加数应引用同一个回执，效果序列只包含一次领号 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NumberService.java#Beans.ENTRY.doubled
     returns: number

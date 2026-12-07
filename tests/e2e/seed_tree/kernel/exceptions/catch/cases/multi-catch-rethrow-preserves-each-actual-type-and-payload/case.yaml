@@ -1,10 +1,11 @@
 intent: "多类型 catch 重抛绑定对象时须保留本次实际异常的类型与载荷，并按各自发生域分别报告 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:
       first: {position: 0, type: bool}
   throws:
-    - {type: java.lang.ArrayIndexOutOfBoundsException, when: 'NOT (first)'}
-    - { type: java.lang.IllegalArgumentException, when: first, payload: '"alpha"', payload_type: text }
+    - {type: ArrayIndexOutOfBoundsException, when: 'NOT (first)'}
+    - { type: IllegalArgumentException, when: first, payload: '"alpha"', payload_type: text }

@@ -1,6 +1,7 @@
 intent: "显式把 null 写在左边不改变身份比较 [ref:exp-03]。空接收者分支访问字段确实抛异常，不能因定形翻转比较方向而删去该终态。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   types:
     Amount: {fields: {units: number}}
@@ -9,5 +10,5 @@ expected:
       amount: {position: 0, type: 'Amount?'}
   R: "31"
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: 'amount == null'

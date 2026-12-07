@@ -1,6 +1,7 @@
 intent: "元组首槽保留入口布尔值，按该守卫选择另一槽的数值或后备零 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

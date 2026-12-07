@@ -1,2 +1,2 @@
 intent: "外层 double 槽虽可保存起点和更新，不能依据整数循环证明直接省略它的真实求值；本例界限只需三次原样执行 [ref:exp-03]。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "6"}
+expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "6"}

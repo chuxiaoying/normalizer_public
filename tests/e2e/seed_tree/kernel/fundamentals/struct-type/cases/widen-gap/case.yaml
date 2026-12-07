@@ -1,6 +1,7 @@
 intent: "只调整第二个构造实参的偏移时，返回结构与首字段保持一致，第二字段的表达式须体现差异 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Pair:
       fields:

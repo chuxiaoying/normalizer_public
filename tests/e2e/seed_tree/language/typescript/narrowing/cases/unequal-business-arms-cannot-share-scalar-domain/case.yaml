@@ -1,6 +1,7 @@
 intent: "数值零与文本零在严格比较下不同，所选类型保留其布尔来源 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

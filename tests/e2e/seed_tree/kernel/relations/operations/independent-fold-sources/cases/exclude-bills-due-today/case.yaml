@@ -1,6 +1,7 @@
 intent: "把参加求和的账单限于输入日期之前 [ref:exp-01]。一笔恰好当天到期的正净额账单即使满足回执门槛，也不会计入总额；其他条件、回执封顶和读取时点照旧。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:
@@ -19,16 +20,16 @@ expected:
         position: 1
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        due_date: number
-        amount: number
-        waived_amount: number
-        priority: number
-        status: text
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          due_date: number
+          amount: number
+          waived_amount: number
+          priority: number
+          status: text
     $a_0:
       kind: acquisition
       source: bill

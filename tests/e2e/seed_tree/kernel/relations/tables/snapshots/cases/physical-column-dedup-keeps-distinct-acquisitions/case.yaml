@@ -1,6 +1,7 @@
 intent: "按账户列做去重并集时，写前和写后的同名物理列仍来自两次取得；只能按投影值去重，不能按列名合并分支 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Snapshot.java#Snapshot.delta
     returns: number
@@ -8,10 +9,10 @@ expected:
     parameters:
       accountId: { position: 0, type: number }
   E:
-    bill:
-      kind: table
-      source: bill
-      columns: { account_id: number }
+    tables:
+      bill:
+        source: bill
+        columns: { account_id: number }
     $a_0: {kind: acquisition, source: bill}
     $a_1:
       kind: acquisition

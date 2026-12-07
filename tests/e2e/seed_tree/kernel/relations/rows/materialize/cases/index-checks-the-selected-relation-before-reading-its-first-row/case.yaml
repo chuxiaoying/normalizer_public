@@ -1,6 +1,7 @@
 intent: "每次只读取所选有序关系的第零位。两个真实快照均保留，越界条件只取决于所选分支是否为空 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/OrderedMemo.java#OrderedMemo.atOffset
     returns: number
@@ -8,10 +9,10 @@ expected:
     parameters:
       pick: {position: 0, type: bool}
   E:
-    bill:
-      kind: table
-      source: bill
-      columns: {id: number}
+    tables:
+      bill:
+        source: bill
+        columns: {id: number}
     $a_0: {kind: acquisition, source: bill}
     $a_1:
       kind: acquisition
@@ -20,7 +21,7 @@ expected:
     CASE WHEN pick THEN FIRST(bill.id FROM $a_0 AS bill WHERE bill.id > 0 ORDER BY bill.id)
     ELSE FIRST(bill.id FROM $a_1 AS bill WHERE bill.id < 0 ORDER BY bill.id) END
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: >-
         pick AND 0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS bill WHERE bill.id > 0), 0)
         OR NOT (pick) AND 0 == COALESCE(SUM(SELECT 1 FROM $a_1 AS bill WHERE bill.id < 0), 0)

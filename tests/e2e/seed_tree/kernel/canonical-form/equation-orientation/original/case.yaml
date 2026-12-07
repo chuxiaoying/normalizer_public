@@ -1,6 +1,7 @@
 intent: "比较独立输入和带偏移的表达式。规范结果应把独立输入放在等号左侧，右侧保留偏移。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Equation.java#Equation.matches
     returns: bool

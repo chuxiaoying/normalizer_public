@@ -1,4 +1,4 @@
-// 接口的业务输入是非空文本或数值；调用方区分 InvalidInput，并读取其消息。
+// 接口接收类型待定的值。调用方区分 InvalidInput，并读取其消息。
 class InvalidInput extends IllegalArgumentException {
     InvalidInput(String message) { super(message); }
 }

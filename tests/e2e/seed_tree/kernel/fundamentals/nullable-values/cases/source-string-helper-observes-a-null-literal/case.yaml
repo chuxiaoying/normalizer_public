@@ -1,6 +1,7 @@
 intent: "向源码辅助方法传入确定的空引用时，其文本判空结果可折叠为真，不依赖未使用的入口参数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/OptionalText.java#OptionalText.isMissing
     returns: bool

@@ -1,6 +1,7 @@
 intent: "可空数组的复合赋值先检查接收者，再检查下标，最后求右值；三类异常须分别受启用条件及对应前提约束 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:
@@ -10,7 +11,7 @@ expected:
   throws:
     - type: RightFailed
       when: 'attempt AND values != null AND 1 < N.length(values)'
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: 'attempt AND values != null AND 2 > N.length(values)'
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: 'attempt AND values == null'

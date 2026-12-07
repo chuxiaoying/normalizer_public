@@ -1,6 +1,7 @@
 intent: "把加数从零改为一 [ref:exp-01]。这次加法改变输入，返回式必须保留这一单位的偏移。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Constant.java#Constant.normalize
     returns: number

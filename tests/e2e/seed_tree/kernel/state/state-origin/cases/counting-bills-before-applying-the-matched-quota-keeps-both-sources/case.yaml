@@ -1,9 +1,20 @@
-intent: "表计数参与配额比较时，即使相等分支还能化简，状态和表仍是两个已观察来源，同名冲突须诊断 [ref:exp-01]。"
-entry: src/BillEntry.java#Beans.ENTRY.run
-reject:
-  kind: OUTPUT_UNSUPPORTED
-  location: src/BillEntry.java
-  fragments:
-    - "[NORM-BUSINESS-IDENTITY]"
-    - state and table share the E name bill
-    - entry=src/BillEntry.java#Beans.ENTRY.run
+intent: "把表中符合条件的行数写进同名状态。配额相等时返回总额，否则返回 7；状态写入在两个分支上都发生 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
+  entry: {function: src/BillEntry.java#Beans.ENTRY.run, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+      $quota: {position: 1, type: number}
+      total: {position: 2, type: number}
+  E:
+    states:
+      bill: {source: src/BillEntry.java#Beans.ENTRY.bill, type: number}
+    tables:
+      bill: {source: bill, columns: {account_id: number, id: number}}
+  S:
+    - write:
+        target: bill
+        value: COALESCE(SUM(SELECT 1 FROM bill WHERE bill.account_id == accountId), 0)
+  R: CASE WHEN $quota == total THEN total ELSE 7 END

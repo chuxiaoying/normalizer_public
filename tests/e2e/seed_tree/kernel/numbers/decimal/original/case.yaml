@@ -1,6 +1,7 @@
 intent: "对未知金额明确指定保留两位小数和 HALF_UP 舍入。返回式必须同时保留金额、位数和模式。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DecimalPrice.java#DecimalPrice.roundPrice
     returns: number

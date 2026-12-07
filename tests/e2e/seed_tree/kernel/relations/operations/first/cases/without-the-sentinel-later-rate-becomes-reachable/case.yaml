@@ -1,6 +1,7 @@
 intent: "改变会结束查找的标记 [ref:exp-04]。原来无法到达的后项现在可以胜出，前项已达标时仍应先返回它。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/PrefixSelection.java#PrefixSelection.firstAbove, returns: number}
   P:
     parameters:

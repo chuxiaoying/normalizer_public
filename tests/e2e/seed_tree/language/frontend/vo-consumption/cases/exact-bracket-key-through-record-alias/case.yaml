@@ -1,19 +1,20 @@
 runner: frontend-vo-consumption
 intent: "以静态字符串键取得子记录并赋给局部别名后，再按键读取其字段，仍应追溯到完整的页面状态路径 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ArrearsPage.ts#amount
     returns: number
   P:
     parameters: {}
   E:
-    arrears:
-      kind: state
-      source: src/ArrearsPage.ts#arrears
-      fields:
-        status:
-          ready: bool
-        summary:
-          payable: number
+    states:
+      arrears:
+        source: src/ArrearsPage.ts#arrears
+        fields:
+          status:
+            ready: bool
+          summary:
+            payable: number
   R: CASE WHEN arrears.status.ready THEN arrears.summary.payable ELSE 0 END

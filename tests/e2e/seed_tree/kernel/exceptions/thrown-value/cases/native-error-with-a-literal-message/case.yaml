@@ -1,6 +1,7 @@
 intent: "原生异常的类型、固定消息与触发条件共同定义异常结果；正常路径保留入口代码 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/total.ts#total, returns: number }
   P:
     parameters:

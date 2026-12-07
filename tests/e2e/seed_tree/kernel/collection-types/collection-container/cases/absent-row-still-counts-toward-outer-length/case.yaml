@@ -1,6 +1,7 @@
 intent: "外层数组长度数真实位置，包括值为空的行；不能把它解释成非空行计数 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalArray.java#CanonicalArray.sized, returns: number}
   P:
     parameters:

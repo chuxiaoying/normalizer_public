@@ -1,6 +1,7 @@
 intent: "零有效数乘任意合法二进制指数仍为零；可消掉精确加法的零项，不展开巨大指数且不丢失其他加项 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

@@ -1,6 +1,7 @@
 intent: "穿透到同一返回语句的两个 switch 标签共享结果。数值不是整数专域，只有恰好等于二或三时才取九 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

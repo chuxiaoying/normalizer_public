@@ -1,6 +1,7 @@
 intent: "数学化简应跨括号抵消符号项两侧等量异号的常量偏移，即使正偏移写在表达式最左侧也应还原原符号项 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

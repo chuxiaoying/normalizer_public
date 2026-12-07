@@ -1,6 +1,7 @@
 intent: "元素类即使实现某个接口，读取具体类数组的长度仍应保留实际元素类型，无需调用接口方法 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     ConfirmedArrival:
       fields:

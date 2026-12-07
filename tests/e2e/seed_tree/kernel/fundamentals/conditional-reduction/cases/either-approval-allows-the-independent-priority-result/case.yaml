@@ -1,6 +1,7 @@
 intent: "授权和审核的并集决定正常执行域；正常路径才使用独立优先标记，二者都缺失时保留拒绝异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.tier, returns: number}
   P:
     parameters:
@@ -9,7 +10,7 @@ expected:
       priority: {position: 2, type: bool}
   R: CASE WHEN priority THEN 20 ELSE 10 END
   throws:
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: NOT(authorized) AND NOT(review)
       payload: '"not approved"'
       payload_type: text

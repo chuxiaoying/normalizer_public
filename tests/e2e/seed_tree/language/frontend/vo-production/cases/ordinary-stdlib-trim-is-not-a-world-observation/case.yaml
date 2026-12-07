@@ -1,6 +1,7 @@
 intent: "向文本状态写入标准 N.trim 的纯计算结果，动作引用原文本参数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Click.ts#onClick
     returns: void
@@ -10,11 +11,11 @@ expected:
         position: 0
         type: text
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields:
-        label: text
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields:
+          label: text
   S:
     - write:
         target: counter.label

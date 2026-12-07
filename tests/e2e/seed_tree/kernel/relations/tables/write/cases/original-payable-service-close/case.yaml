@@ -1,6 +1,7 @@
 intent: "正数守卫下按账户执行一次原子多行更新；外部影响行数虽不作为入口结果，仍属于该动作的回执，入口正常返回量保持为参数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/PayableService.java#PayableService.close
     returns: number
@@ -13,13 +14,13 @@ expected:
         position: 1
         type: number
   E:
-    payable:
-      kind: table
-      source: payable
-      columns:
-        account_id: number
-        closed_amount: number
-        status: text
+    tables:
+      payable:
+        source: payable
+        columns:
+          account_id: number
+          closed_amount: number
+          status: text
   S:
     - sql: |-
         UPDATE payable

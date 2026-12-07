@@ -1,13 +1,15 @@
 intent: "先确认表中没有匹配行，再插入一行并重新查询首项 [ref:exp-01]。先前的空结果不能决定新快照的首项，插入成功后应按当时的数据重新筛选。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Snapshot.java#Snapshot.delta, returns: bool}
   P:
     parameters:
       invoiceId: {position: 0, type: number}
       amount: {position: 1, type: number}
   E:
-    invoice: {kind: table, source: invoice, columns: {id: number, amount: number}}
+    tables:
+      invoice: {"source":"invoice","columns":{"id":"number","amount":"number"}}
     $a_0: {kind: acquisition, source: invoice}
     $a_1:
       kind: acquisition

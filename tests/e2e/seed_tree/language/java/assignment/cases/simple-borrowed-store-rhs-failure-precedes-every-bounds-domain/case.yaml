@@ -1,6 +1,7 @@
 intent: "对借用数组执行普通赋值时，右值必抛错就不会进入下标检查；只要尝试写入，无论长度如何都应报告右值异常 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:

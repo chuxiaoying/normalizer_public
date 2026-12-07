@@ -1,6 +1,7 @@
 intent: "乘法只能在两个实参都取得后发生；后一个因子抛异常时保留先前时钟观察和原异常，不构造正常乘积 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/DecimalPrice.java#DecimalPrice.roundPrice, returns: number}
   P:
     parameters:
@@ -11,6 +12,6 @@ expected:
       operation: N.currentTimeMillis
       type: number
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       payload: '"invalid factor"'
       payload_type: text

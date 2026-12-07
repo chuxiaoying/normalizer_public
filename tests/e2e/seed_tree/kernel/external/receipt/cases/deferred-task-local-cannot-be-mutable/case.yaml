@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "任务变量只绑定一次，await 取得同一次端口调用的完成。局部变量的可写声明不增加第二次调用 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/View.ts#onLoad
     returns: void

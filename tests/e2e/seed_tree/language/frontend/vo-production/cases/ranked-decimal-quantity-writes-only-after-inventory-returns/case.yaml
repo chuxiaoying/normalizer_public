@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "库存读取成功才有排序所需的行，以及可写入的精确小数投影和缺行后备值；拒绝路径保留原异常而不写数量 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Inventory.ts#onLoad, returns: void}
   types:
     StockLine:
@@ -10,10 +11,10 @@ expected:
     parameters:
       fallback: {position: 0, type: number}
   E:
-    inventory:
-      kind: state
-      source: src/Inventory.ts#inventory
-      fields: {firstQuantity: number}
+    states:
+      inventory:
+        source: src/Inventory.ts#inventory
+        fields: {firstQuantity: number}
   S:
     - call:
         external: src/Inventory.ts#reader.read

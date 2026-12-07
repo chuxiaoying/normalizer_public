@@ -1,6 +1,7 @@
 intent: "空值字面量参与原生字符串拼接时采用固定文本 null，可连同两侧分隔符一起折叠为文本常量 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: text}
   P: {parameters: {}}
   R: '"[null]"'

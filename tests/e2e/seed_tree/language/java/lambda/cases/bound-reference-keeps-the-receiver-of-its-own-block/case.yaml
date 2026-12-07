@@ -1,6 +1,7 @@
 intent: "块内方法引用绑定到该块声明的具体实例；不能按名字把另一块中独立构造的同名接收者合并成同一对象 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "两路毛额与独立三路折扣各有自己的守卫，保持减法右侧的三路结构；不为定形将它们交叉展开 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Order.java#Order.total, returns: number}
   P:
     parameters:

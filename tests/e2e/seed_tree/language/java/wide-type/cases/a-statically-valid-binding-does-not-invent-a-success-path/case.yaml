@@ -1,10 +1,11 @@
 intent: "模式变量在语法上可供后续返回使用，但已知输入为 null 时只有守卫抛错路径可达 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Entry.java#Entry.read, returns: text}
   P:
     parameters: {}
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       payload: '"guard"'
       payload_type: text

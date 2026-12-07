@@ -1,18 +1,19 @@
 intent: "表名、参数名与行绑定名相同时，入口表快照、数组参数和再次读表取得的快照仍有三个独立的判空条件；同一基数判断按绑定身份定序 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Namesake.java#Namesake.run, returns: number}
   P:
     parameters:
       value: {position: 0, type: 'number[]'}
   E:
-    value:
-      kind: table
-      source: value
-      columns: {id: number}
+    tables:
+      value:
+        source: value
+        columns: {id: number}
     $a_0: {kind: acquisition, source: value}
     $a_1: {kind: acquisition, source: value}
-  R: N.length(P.value)
+  R: N.length(value)
   throws:
-    - type: java.lang.IllegalArgumentException
-      when: 0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS value), 0) OR 0 == N.length(P.value) OR 0 == COALESCE(SUM(SELECT 1 FROM $a_1 AS value), 0)
+    - type: IllegalArgumentException
+      when: 0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS value), 0) OR 0 == N.length(value) OR 0 == COALESCE(SUM(SELECT 1 FROM $a_1 AS value), 0)

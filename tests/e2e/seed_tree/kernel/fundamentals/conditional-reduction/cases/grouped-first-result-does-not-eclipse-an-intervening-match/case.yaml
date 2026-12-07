@@ -1,7 +1,8 @@
 intent: "两处分组到同一结果时，后出现的一处不能遮盖中间的先命中条件；只并入有效而非原始守卫域 [ref:exp-02]。"
 profile: math-proof-budget
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
   P:
     parameters:

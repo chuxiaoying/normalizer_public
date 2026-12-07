@@ -1,6 +1,7 @@
 intent: "两个已取得序列的公共索引前缀按较短长度界定；三次投影不能误用二次求和规则，完整关系结果可作后备 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:

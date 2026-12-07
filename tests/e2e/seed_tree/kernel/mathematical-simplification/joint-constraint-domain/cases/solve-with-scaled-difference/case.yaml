@@ -1,6 +1,7 @@
 intent: "将差值等式两侧按同一倍数缩放，再与另一条方程联立 [ref:exp-01]。解仍是 x = 6、y = 4；只有这组输入返回 base，其他输入返回 0。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Adjustment.java#Adjustment.adjust
     returns: number

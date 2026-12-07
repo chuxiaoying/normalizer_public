@@ -1,6 +1,7 @@
 intent: "只把括号中的局部变量改成小写，保留后面的加号 [ref:exp-01]。该名字仍指向原来的数值，结果仍是输入加一。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/SignedGrouping.java#SignedGrouping.read
     returns: number

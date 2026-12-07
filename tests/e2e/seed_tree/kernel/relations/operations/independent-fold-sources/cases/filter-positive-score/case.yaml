@@ -1,6 +1,7 @@
 intent: "筛选和求和都引用同一行的分数 [ref:exp-01]。应先选出正分，再把所选分数相加；直接数入选行会改变结果。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:

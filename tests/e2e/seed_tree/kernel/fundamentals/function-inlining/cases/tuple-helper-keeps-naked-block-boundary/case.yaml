@@ -1,2 +1,2 @@
 intent: "元组辅助函数里的普通块不改变返回完成；未在块中返回时继续观察原回执的可选槽和定位后的尾部 [ref:exp-02]。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/receipt.ts#traceCount", "returns": "number"}, "P": {"parameters": {"failed": {"position": 0, "type": "bool"}, "detailed": {"position": 1, "type": "bool"}}}, "R": "CASE\n  WHEN detailed == (detailed AND failed) THEN 0\n  ELSE 2\nEND"}
+expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/receipt.ts#traceCount", "returns": "number"}, "P": {"parameters": {"failed": {"position": 0, "type": "bool"}, "detailed": {"position": 1, "type": "bool"}}}, "R": "CASE\n  WHEN detailed == (detailed AND failed) THEN 0\n  ELSE 2\nEND"}

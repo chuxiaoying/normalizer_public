@@ -1,5 +1,5 @@
 intent: >-
-  TypeScript 的 unknown 形参经 typeof 判断后，只在文本路径返回原值 [ref:design-runtime-type]。同一接口传入数值时，PERS 应用统一类型判断的反面作为失败条件，保留 InvalidInput 和源码的消息 [ref:design-pers-operators] [ref:design-pers-03]。
+  TypeScript 的 unknown 形参经 typeof 判断后，只在文本路径返回原值 [ref:design-runtime-type]。任何非文本值都走异常路径，PERS 应以同一类型判断的反面作为失败条件，保留 InvalidInput 和源码的消息 [ref:design-pers-operators] [ref:design-pers-03]。
 expand:
   - id: exp-01
     rule: 类型判断的条件与可达分支，包括联合类型、空值和多步收窄。

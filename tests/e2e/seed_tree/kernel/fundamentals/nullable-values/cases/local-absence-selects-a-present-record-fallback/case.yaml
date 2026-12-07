@@ -1,6 +1,7 @@
 intent: "局部记录可能缺失时，缺失路径可通过新建回退记录满足非空返回合同；两个字段都须保留各自的条件值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Pair:
       fields:

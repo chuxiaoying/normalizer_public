@@ -1,6 +1,7 @@
 intent: "不可变记录的合法字段名 $sku 随调用快照原样发布。两次提交分别保存当时的数量，重新绑定局部变量不改变首次提交 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}
   P:
     parameters:

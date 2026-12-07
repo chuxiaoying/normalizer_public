@@ -1,6 +1,7 @@
 intent: "对守卫取补并互换两臂保持完整二分结果，等价写法应得到同一 CASE 定形 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CaseReuse.java#CaseReuse.cap
     returns: number

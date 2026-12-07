@@ -1,6 +1,7 @@
 intent: "先对物理表 r 计数，再从调用者的 rows 数组按序取首项。定形时给数组行另选不冲突的别名，不把数组读成表，也不把物理表观察移到参数中 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/FirstFlag.java#FirstFlag.earliest, returns: number}
   P:
     parameters:
@@ -8,13 +9,13 @@ expected:
   types:
     FlagRow: {fields: {enabled: bool, id: number, priority: number}}
   E:
-    r: {kind: table, source: r, columns: {id: number}}
-    $a_0: {kind: acquisition, source: r}
+    tables:
+      r: {"source":"r","columns":{"id":"number"}}
   R: |-
     COALESCE(
       SUM(
         SELECT 1
-        FROM $a_0 AS r
+        FROM r
       ),
       0
     ) - COALESCE(FIRST(r_.priority FROM rows AS r_ ORDER BY r_.priority, r_.id), 0)

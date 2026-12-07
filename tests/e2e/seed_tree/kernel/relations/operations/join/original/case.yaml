@@ -1,7 +1,8 @@
 intent: "按键连接两份数据并筛选。一个键若对应多对合格记录，每一对都要计入结果。"
 profile: math-relation
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/JoinService.java#JoinService.openBillCount
     returns: number
@@ -11,17 +12,16 @@ expected:
         position: 0
         type: number
   E:
-    account:
-      kind: table
-      source: account
-      columns:
-        id: number
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        status: text
+    tables:
+      account:
+        source: account
+        columns:
+          id: number
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          status: text
     $a_0:
       kind: acquisition
       source: account

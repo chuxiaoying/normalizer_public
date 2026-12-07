@@ -1,6 +1,7 @@
 intent: "先在两个文本中选一个，再把它存入 Object 变量 [ref:exp-01]。类型拓宽没有改变值的来源，选中的文本与另一个记录对象比较身份时应返回假。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}
   types:
     Box: {fields: {value: number}}

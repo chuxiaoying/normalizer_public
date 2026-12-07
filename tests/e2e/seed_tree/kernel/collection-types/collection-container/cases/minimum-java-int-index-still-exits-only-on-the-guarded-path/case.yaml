@@ -1,6 +1,7 @@
 intent: "Java 最小 int 作为合法源码字面量仍是负下标；只在条件允许运行读取的路径产生失败 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalArray.java#CanonicalArray.guarded
     returns: number
@@ -11,5 +12,5 @@ expected:
         type: bool
   R: "7"
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: fail

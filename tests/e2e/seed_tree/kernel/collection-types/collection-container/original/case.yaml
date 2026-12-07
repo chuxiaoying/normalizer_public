@@ -1,6 +1,7 @@
 intent: "让数组中的两项分别决定十位和个位。返回数的两个数位应对应它们各自的原位置。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalArray.java#CanonicalArray.digits
     returns: number

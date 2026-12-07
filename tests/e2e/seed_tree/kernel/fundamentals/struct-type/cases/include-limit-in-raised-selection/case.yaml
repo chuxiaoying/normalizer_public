@@ -1,6 +1,7 @@
 intent: "让返回记录中的多个字段共用一次调整后的数值 [ref:exp-02]。选择时应拿调整后的值比较；最后求差时应使用实际选中的值，不能总取同一个候选。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     SummaryRequest:
       fields:

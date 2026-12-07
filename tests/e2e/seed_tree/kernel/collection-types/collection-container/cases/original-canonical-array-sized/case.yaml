@@ -1,6 +1,7 @@
 intent: "指定长度创建整数数组，直接读取长度和仍未写过的首项 [ref:exp-01]。长度应取分配时的值，首项应使用整数初值零。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalArray.java#CanonicalArray.sized
     returns: number

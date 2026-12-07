@@ -1,6 +1,7 @@
 intent: "将一次领号得到的标量用于返回值的计算 [ref:exp-01]。结果应是这份回执加一，领号只发生一次。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NumberService.java#Beans.ENTRY.doubled
     returns: number

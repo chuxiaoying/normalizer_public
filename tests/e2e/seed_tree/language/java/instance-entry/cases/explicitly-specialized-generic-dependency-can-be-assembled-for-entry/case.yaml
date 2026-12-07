@@ -1,6 +1,7 @@
 intent: "显式提供类型实参的泛型依赖可参与启动装配；入口调用须沿构造绑定展开该实例的源码方法 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "两个分支各读取一次时钟，再用不同的文本构造同类异常 [ref:exp-01]。每个异常应带上对应文本和触发条件，两条路径都没有正常返回。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

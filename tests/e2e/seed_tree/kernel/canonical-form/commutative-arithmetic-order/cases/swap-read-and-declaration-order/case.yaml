@@ -1,20 +1,20 @@
 intent: "调换状态声明的顺序，同时调换两个已取得数值的相加顺序 [ref:exp-01]。两项仍各自引用原状态，定形后的和应相同。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Counter.java#Beans.ENTRY.readPair
     returns: number
   P:
     parameters: {}
   E:
-    zebra:
-      kind: state
-      source: src/Counter.java#Beans.ENTRY.zebra
-      fields:
-        units: number
-    amber:
-      kind: state
-      source: src/Counter.java#Beans.ENTRY.amber
-      fields:
-        units: number
+    states:
+      zebra:
+        source: src/Counter.java#Beans.ENTRY.zebra
+        fields:
+          units: number
+      amber:
+        source: src/Counter.java#Beans.ENTRY.amber
+        fields:
+          units: number
   R: amber.units + zebra.units

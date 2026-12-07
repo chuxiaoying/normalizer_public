@@ -1,6 +1,7 @@
 intent: "同为 int 的两个条件分支可给局部变量确定单一类型，返回值仍由原条件选取 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
   P:
     parameters:

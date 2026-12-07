@@ -1,11 +1,13 @@
 intent: "先取得归档表的行，再取得当前表中金额为正的行，最后分别判断是否为空 [ref:exp-01]。两次查询都要记录，返回真要求两批行各自为空。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/InvoicePresence.java#InvoicePresence.clear, returns: bool}
   P: {parameters: {}}
   E:
-    invoice_archive: {kind: table, source: invoice_archive, columns: {id: number}}
-    invoice: {kind: table, source: invoice, columns: {id: number, amount: number}}
+    tables:
+      invoice_archive: {"source":"invoice_archive","columns":{"id":"number"}}
+      invoice: {"source":"invoice","columns":{"id":"number","amount":"number"}}
     $a_0: {kind: acquisition, source: invoice_archive}
     $a_1: {kind: acquisition, source: invoice}
   R: 0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS invoice_archive), 0) AND 0 == COALESCE(SUM(SELECT 1 FROM $a_1 AS invoice WHERE invoice.amount > 0), 0)

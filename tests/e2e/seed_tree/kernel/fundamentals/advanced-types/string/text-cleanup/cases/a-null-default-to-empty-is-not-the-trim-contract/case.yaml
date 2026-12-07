@@ -1,6 +1,7 @@
 intent: "在裁剪前显式把空值替换成空串 [ref:exp-01]。裁剪本身会保留空值，因此这次替换改变了结果，应保留该分支。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/labels.ts#normalized
     returns: text?

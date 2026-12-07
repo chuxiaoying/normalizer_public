@@ -1,14 +1,15 @@
 intent: "同一个已取得文本可在有序有行时作为投影、无行时作为缺省；返回式可归为该值，但既有表观察要保留 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/DueDateService.java#DueDateService.firstDueDate, returns: text}
   P:
     parameters:
       accountLabel: {position: 0, type: text}
   E:
-    queue:
-      kind: table
-      source: queue
-      columns: {id: number}
+    tables:
+      queue:
+        source: queue
+        columns: {id: number}
     $a_0: {kind: acquisition, source: queue}
   R: accountLabel

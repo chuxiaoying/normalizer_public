@@ -1,6 +1,7 @@
 intent: "直接取首行标量时，非空列与非空缺省共同排除 null，因此不必在返回式中保留首行空值比较 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
     returns: bool
@@ -10,12 +11,12 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        id: number
-        memo: text
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          id: number
+          memo: text
     $a_0: {kind: acquisition, source: bill}
   R: "false"

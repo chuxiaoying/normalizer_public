@@ -1,6 +1,7 @@
 intent: "同一入口内同名调用可绑定到不同声明；采样分支读取环境，局部遮蔽分支返回应用方法的值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/ClockRead.java#ClockRead.run, returns: number}
   P:
     parameters:

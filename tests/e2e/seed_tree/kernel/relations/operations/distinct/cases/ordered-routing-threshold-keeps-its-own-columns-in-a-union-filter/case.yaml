@@ -1,17 +1,18 @@
 intent: "只筛选并集的一支，阈值取自另一份有序数据的首项，未命中时取输入的备用阈值 [ref:exp-04]。只有通过筛选的成员才与另一支一同去重。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}
   P:
     parameters:
       fallbackThreshold: {position: 0, type: number}
   E:
-    pending_bill: {kind: table, source: pending_bill, columns: {account_id: number, amount: number}}
-    posted_bill: {kind: table, source: posted_bill, columns: {account_id: number}}
-    routing_rule:
-      kind: table
-      source: routing_rule
-      columns: {base_limit: number, id: number, priority: number, reserve: number}
+    tables:
+      pending_bill: {"source":"pending_bill","columns":{"account_id":"number","amount":"number"}}
+      posted_bill: {"source":"posted_bill","columns":{"account_id":"number"}}
+      routing_rule:
+        source: routing_rule
+        columns: {base_limit: number, id: number, priority: number, reserve: number}
     $a_0: {kind: acquisition, source: routing_rule}
     $a_1: {kind: acquisition, source: pending_bill}
     $a_2: {kind: acquisition, source: posted_bill}

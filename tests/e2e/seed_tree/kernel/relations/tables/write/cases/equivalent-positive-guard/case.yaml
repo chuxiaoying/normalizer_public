@@ -1,6 +1,7 @@
 intent: "取反的早返回可与直接非正数早返回使用同一正整数写入守卫；只有实际到达的正数路径才有 SQL 回执和声明的写失败 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/PayableService.java#PayableService.recordPayable
     returns: number
@@ -13,12 +14,12 @@ expected:
         position: 1
         type: number
   E:
-    payable_log:
-      kind: table
-      source: payable_log
-      columns:
-        account_id: number
-        amount: number
+    tables:
+      payable_log:
+        source: payable_log
+        columns:
+          account_id: number
+          amount: number
   S:
     - sql: |-
         INSERT INTO payable_log (account_id, amount)

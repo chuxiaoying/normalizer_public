@@ -1,6 +1,7 @@
 intent: "复合条件及其否定穷尽正常返回路径，可排除末尾的后备返回值，同时保留仅在指定模式下发生的采样 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/ClockRead.java#ClockRead.run, returns: number}
   P:
     parameters:

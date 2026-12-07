@@ -1,6 +1,7 @@
 intent: "两支向量在同一位置共享独立的条件表达式时，可提取该元素并保留其自身判断，仅差异槽受外层条件控制 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters:

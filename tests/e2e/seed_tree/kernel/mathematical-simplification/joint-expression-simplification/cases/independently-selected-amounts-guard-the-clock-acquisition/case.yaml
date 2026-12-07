@@ -1,6 +1,7 @@
 intent: "两个金额由独立条件分别选取；只有实际选中的左值大于右值时才取得时钟样本，不能把两次选择合成同一条件 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

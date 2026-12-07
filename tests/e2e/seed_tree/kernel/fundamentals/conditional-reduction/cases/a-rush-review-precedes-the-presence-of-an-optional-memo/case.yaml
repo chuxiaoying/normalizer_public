@@ -1,6 +1,7 @@
 intent: "优先审核条件已满足时，备忘录是否存在不影响结果；仅在其余输入上按可空参数是否存在区分返回 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Partition.java#Partition.choose, returns: number}
   P:
     parameters:

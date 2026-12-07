@@ -1,7 +1,8 @@
 runner: frontend-vo-production
 intent: "取得嵌套记录后，状态写入沿声明的完整字段链取原回执中的值；不能把内层字段压成顶层字段或另造读取 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   types:
     Detail:
@@ -11,10 +12,10 @@ expected:
   P:
     parameters: {}
   E:
-    state:
-      kind: state
-      source: src/Amounts.ts#state
-      fields: {total: number}
+    states:
+      state:
+        source: src/Amounts.ts#state
+        fields: {total: number}
   S:
     - call:
         external: src/Amounts.ts#reader.read

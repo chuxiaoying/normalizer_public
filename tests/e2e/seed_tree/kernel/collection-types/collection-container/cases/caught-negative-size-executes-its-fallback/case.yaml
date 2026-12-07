@@ -1,6 +1,7 @@
 intent: "负长度分配抛出的运行时异常可由匹配超型处理；捕获路径不读取未创建数组的长度 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalArray.java#CanonicalArray.guarded
     returns: number

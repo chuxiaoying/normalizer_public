@@ -1,6 +1,7 @@
 intent: "用条件选择两份数组中的一份，再从初值逐项减去所选数组的元素 [ref:exp-04]。返回的差应取决于实际选中的那份数组。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

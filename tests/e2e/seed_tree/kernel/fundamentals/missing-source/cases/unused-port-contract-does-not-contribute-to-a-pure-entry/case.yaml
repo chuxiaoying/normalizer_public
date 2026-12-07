@@ -1,6 +1,7 @@
 intent: "归一化的观察范围由选定入口决定。工程内未被调用的外部端口及其异常不应进入纯入口的结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
   P:
     parameters:

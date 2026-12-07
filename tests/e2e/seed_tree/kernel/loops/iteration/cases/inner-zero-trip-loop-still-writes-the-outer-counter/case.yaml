@@ -1,6 +1,7 @@
 intent: "内层循环哪怕零轮也会执行头部给外层索引赋值；外层必须基于这次写入重新判断，不能当作无效果语句 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

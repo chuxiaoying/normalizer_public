@@ -1,6 +1,7 @@
 intent: "用已取得的时钟与阈值比较时，条件只控制变化的元素，两个返回分支的公共常量可提取 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters:

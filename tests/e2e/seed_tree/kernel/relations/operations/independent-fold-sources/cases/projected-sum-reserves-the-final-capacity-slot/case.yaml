@@ -1,6 +1,7 @@
 intent: "预留最后一个容量位置后，需求量应为容量长度减一；只有投影足以覆盖这个前缀时才按该范围求和 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: Ticket}}

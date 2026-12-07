@@ -1,6 +1,7 @@
 intent: "未限定调用在所属类的词法作用域解析重载；同名的局部接收者不是显式限定，不得改用它的实例方法 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

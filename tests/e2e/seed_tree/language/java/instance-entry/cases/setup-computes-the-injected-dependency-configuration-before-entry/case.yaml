@@ -1,6 +1,7 @@
 intent: "启动逻辑可先计算配置再注入依赖，入口报价应沿依赖取得已算出的固定配置 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote, returns: number}
   P:
     parameters:

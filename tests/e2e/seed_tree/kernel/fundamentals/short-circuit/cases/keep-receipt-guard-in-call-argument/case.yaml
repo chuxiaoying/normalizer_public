@@ -1,6 +1,7 @@
 intent: "无条件发布短路合取的结果时，实参应在跳过读取的路径传假，只在实际调用过的路径引用回执 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
     returns: bool

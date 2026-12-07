@@ -1,9 +1,10 @@
 intent: "关系查询须保留仅用于筛选的布尔列及其类型；该列决定哪些行入选，去重计数的对象仍是入选行的积分 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/DistinctMemo.java#DistinctMemo.count, returns: number}
   P: {parameters: {}}
   E:
-    bill: {kind: table, source: bill, columns: {enabled: bool, points: number}}
-    $a_0: {kind: acquisition, source: bill}
-  R: SELECT COUNT(DISTINCT bill.points) FROM $a_0 AS bill WHERE bill.enabled
+    tables:
+      bill: {"source":"bill","columns":{"enabled":"bool","points":"number"}}
+  R: SELECT COUNT(DISTINCT bill.points) FROM bill WHERE bill.enabled

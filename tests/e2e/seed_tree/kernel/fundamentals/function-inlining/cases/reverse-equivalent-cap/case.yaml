@@ -1,6 +1,7 @@
 intent: "在最后一个方法里反向书写比较，并同时交换两个返回分支 [ref:exp-02]。这两处变化恰好抵消。上限仍作用于前面各次调用算出的完整结果，相等时应得到上限本身。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Pricing.java#Pricing.calculate
     returns: number

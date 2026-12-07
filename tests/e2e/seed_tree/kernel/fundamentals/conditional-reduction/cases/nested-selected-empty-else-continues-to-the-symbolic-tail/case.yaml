@@ -1,6 +1,7 @@
 intent: "嵌套常量条件选中空的 else 块时，应继续执行外围条件之后的语句，保留后续符号化回执选择 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/receipt.ts#traceCount
     returns: number

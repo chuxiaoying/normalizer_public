@@ -1,6 +1,7 @@
 intent: "让具体接收者继承接口的默认方法，而该方法可能抛出声明的异常 [ref:exp-03]。应执行默认方法的源码，只有发生匹配异常的路径进入调用处的处理器。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
   P:
     parameters:

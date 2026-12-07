@@ -1,6 +1,7 @@
 intent: "不同类型的异常分别将抛出时的局部状态交给匹配处理器，两个 catch 不可共用同一份局部值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:

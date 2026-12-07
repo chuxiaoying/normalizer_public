@@ -1,7 +1,8 @@
 intent: "相对导入可以绑定工程内源码；目标若经链接落到工程外，即使是相同的 TypeScript 内容也不得纳入符号执行 [ref:exp-01]。"
 profile: cli-ts-linked-source-outside
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/main.ts#run, returns: number}
   P:
     parameters:

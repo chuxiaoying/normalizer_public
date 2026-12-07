@@ -1,6 +1,7 @@
 intent: "可空缺省先经空值分支早退后，在继续路径上已证明非空，可与非空首行备注共同满足非空返回合同 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
     returns: text
@@ -11,13 +12,13 @@ expected:
         type: number
       emptyMemo: { position: 1, type: 'text?' }
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        id: number
-        memo: text
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          id: number
+          memo: text
     $a_0: {kind: acquisition, source: bill}
   R: |-
     CASE

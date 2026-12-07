@@ -1,13 +1,16 @@
 intent: "返回值可以保留删除前的累计快照，即使成功删除后内存状态已经更新。更新仍取同一次数据库写入报告的行数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/CleanupLog.java#CleanupLog.INSTANCE.removeClosed, returns: number }
   P:
     parameters:
       accountId: { position: 0, type: number }
   E:
-    bill: { kind: table, source: bill, columns: { account_id: number, status: text } }
-    removed: { kind: state, source: src/CleanupLog.java#CleanupLog.INSTANCE.removed, type: number }
+    states:
+      removed: {"source":"src/CleanupLog.java#CleanupLog.INSTANCE.removed","type":"number"}
+    tables:
+      bill: {"source":"bill","columns":{"account_id":"number","status":"text"}}
   S:
     - result: $e_0
       returns: number

@@ -1,6 +1,7 @@
 intent: "从时钟调用推断数值类型应只产生一次环境读取，后续算术引用该次取得的值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
   P:
     parameters: {}

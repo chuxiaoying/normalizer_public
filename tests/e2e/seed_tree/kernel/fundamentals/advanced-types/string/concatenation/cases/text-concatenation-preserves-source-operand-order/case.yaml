@@ -1,6 +1,7 @@
 intent: "参数文本的拼接遵循表达式中的左右次序，即使该次序与入口参数声明相反 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters:

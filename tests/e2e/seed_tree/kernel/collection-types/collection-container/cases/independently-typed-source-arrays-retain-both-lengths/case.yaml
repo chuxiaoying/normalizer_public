@@ -1,6 +1,7 @@
 intent: "两个已取得的数组无论元素类型是否相同，都各有独立长度；相减保留两个来源，不凭载体相近合并 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/VariableLoop.java#VariableLoop.count
     returns: number

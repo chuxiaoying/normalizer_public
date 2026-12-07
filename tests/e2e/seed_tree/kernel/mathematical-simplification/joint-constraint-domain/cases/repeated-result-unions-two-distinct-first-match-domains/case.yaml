@@ -1,6 +1,7 @@
 intent: "多个交错的同结果域可以按有效域并集定形；每个后置守卫仍需排除已命中的全部较早路径 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "第一次调用空槽即抛出 TypeError，同一路径中后续审计与第二次派发均不可达；先前注册审计仍保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/handler.ts#handle
     returns: void

@@ -1,6 +1,7 @@
 intent: "多次调用同一闭包共享捕获值，但每次按自己的实参选择函数体分支；不能把首次调用的分支结果复用于下一次 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P: {parameters: {input: {position: 0, type: number}, delta: {position: 1, type: number}}}
   R: input + 3

@@ -1,6 +1,7 @@
 intent: "改变静态入口中的常量增量须改变返回表达式的偏移，同时保留对原输入的依赖 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/HelloWorld.java#HelloWorld.addOne
     returns: number

@@ -1,7 +1,8 @@
 intent: "在候选预算内比较完全相同的条件划分，守卫取反且交换值时仍保持被乘量；非必要候选不得抹掉第四个 c 或改变结果域 [ref:exp-01]。"
 profile: math-candidate-fallback
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/GuardedResult.java#GuardedResult.pure, returns: number}
   P:
     parameters:

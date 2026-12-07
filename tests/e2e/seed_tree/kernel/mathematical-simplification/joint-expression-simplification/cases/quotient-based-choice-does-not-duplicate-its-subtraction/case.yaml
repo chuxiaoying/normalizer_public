@@ -1,6 +1,7 @@
 intent: "用整数余数决定二分后再做减法时，可保留共同的外层扣减；不为无收益的展开把它复制到两臂 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Order.java#Order.total, returns: number}
   P:
     parameters:

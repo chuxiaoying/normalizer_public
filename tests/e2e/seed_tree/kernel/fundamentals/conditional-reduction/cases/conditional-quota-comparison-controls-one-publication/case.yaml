@@ -1,6 +1,7 @@
 intent: "让两条路径返回同一个常量，只在所选数值恰好达到指定值时调用一次端口 [ref:exp-02]。返回值可以合并，调用却只应出现在满足该条件的路径上。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quota.java#Quota.INSTANCE.assess, returns: number}
   P:
     parameters:

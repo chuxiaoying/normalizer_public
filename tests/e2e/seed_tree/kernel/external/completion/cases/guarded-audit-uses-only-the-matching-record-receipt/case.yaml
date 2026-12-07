@@ -1,6 +1,7 @@
 intent: "发布审计须同时满足发布开关及对应查询成功。即使审计参数化为零，也不能用先前的预览回执证明后一次查询成功 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/ProfileService.java#Beans.ENTRY.score, returns: number}
   types:
     Profile:

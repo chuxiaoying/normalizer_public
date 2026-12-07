@@ -1,6 +1,7 @@
 intent: "连接两份数据，第一份在删除之前取得，第二份只在删除成功后取得 [ref:exp-01]。连接键不变，两边却来自不同读取时点，失败路径也没有第二份数据。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/JoinService.java#JoinService.openBillCount
     returns: number
@@ -11,18 +12,17 @@ expected:
         type: number
       removeId: {position: 1, type: number}
   E:
-    account:
-      kind: table
-      source: account
-      columns:
-        id: number
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        status: text
-        id: number
+    tables:
+      account:
+        source: account
+        columns:
+          id: number
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          status: text
+          id: number
     $a_0: {kind: acquisition, source: account}
     $a_1:
       kind: acquisition

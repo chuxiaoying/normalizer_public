@@ -1,6 +1,7 @@
 intent: "运行期数组的求和只观察各位置的最终值。两个通过别名写入同一下标的值是覆盖关系，其余位置保持零 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Capacity.java#Capacity.checkedLength, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "实例字段初始化、构造成功时的累加和后续方法读共享一个分配身份；构造拒绝的路径不得继续读字段或补正常值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/Identity.java#Identity.sameValue, returns: number }
   P:
     parameters:
@@ -8,5 +9,5 @@ expected:
       fail: { position: 1, type: bool }
   R: amount + 7
   throws:
-  - type: java.lang.IllegalArgumentException
+  - type: IllegalArgumentException
     when: fail

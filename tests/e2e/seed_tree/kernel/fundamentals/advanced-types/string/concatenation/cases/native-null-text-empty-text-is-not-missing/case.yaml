@@ -1,6 +1,7 @@
 intent: "模板插值须区分空字符串和 null：前者贡献零个字符，后者贡献文本 null，两条路径应得到不同的带括号结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters:

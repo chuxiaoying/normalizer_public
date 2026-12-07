@@ -1,6 +1,7 @@
 intent: "把一个宽类型的值转交给接收 Object 的辅助方法 [ref:exp-01]。方法虽然只返回常量，入口仍应保留实参原本的类型。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Pricing.java#Pricing.calculate, returns: number}
   P:
     parameters:

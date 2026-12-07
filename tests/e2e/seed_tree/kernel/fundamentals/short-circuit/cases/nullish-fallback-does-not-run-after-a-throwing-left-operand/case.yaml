@@ -1,6 +1,7 @@
 intent: "空值回退仅在左侧正常产生空值时启动；左侧抛出的异常必须传播 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: text}
   P: {parameters: {}}
   throws:

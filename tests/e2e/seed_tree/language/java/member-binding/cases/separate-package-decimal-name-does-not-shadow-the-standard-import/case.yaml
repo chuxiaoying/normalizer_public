@@ -1,6 +1,7 @@
 intent: "其他包内的同名工程类不遮蔽显式导入的标准 BigDecimal，参数和返回值均应映射到业务数值类型 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/demo/TicketCode.java#demo.TicketCode.readValid, returns: number}
   P:
     parameters:

@@ -1,17 +1,18 @@
 intent: "已取得账单投影的首项须遵守明确排序，空结果用零；作为后备仍不能更换排序或来源字段 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:
       options: {position: 0, type: 'number[]'}
   E:
-    bill: {kind: table, source: bill, columns: {amount: number}}
-    $a_0: {kind: acquisition, source: bill}
+    tables:
+      bill: {"source":"bill","columns":{"amount":"number"}}
   R: |-
     CHOOSE(options DEFAULT COALESCE(
       FIRST(bill.amount
-        FROM $a_0 AS bill
+        FROM bill
         ORDER BY bill.amount
       ),
       0

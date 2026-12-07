@@ -1,6 +1,7 @@
 intent: "同一标签改为交付不同值时，规范 CASE 须只改变该标签的返回臂 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/SwitchMode.java#SwitchMode.classify
     returns: number

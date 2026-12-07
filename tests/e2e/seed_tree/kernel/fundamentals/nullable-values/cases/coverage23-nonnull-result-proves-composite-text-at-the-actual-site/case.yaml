@@ -1,6 +1,7 @@
 intent: "非空返回的证明必须沿使用处路径验证两次文本取得；空的辅助分支没有被执行时，不能为了它拒绝正常拼接 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Greeting.java#Greeting.label, returns: text}
   P:
     parameters: {present: {position: 0, type: bool}, head: {position: 1, type: text}, tail: {position: 2, type: text}}

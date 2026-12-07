@@ -1,6 +1,7 @@
 intent: "在条件的两臂分别构造不同的接口实现，然后调用同一个接口方法 [ref:exp-01]。应按原条件选中实际对象的方法，不应出现第三种接收者。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Billing.java#Billing.chargeClosed
     returns: number

@@ -1,6 +1,7 @@
 intent: "实际资源类继承源码接口的关闭实现时，隐式 close 应执行该实现并保留对实例状态的更新 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:

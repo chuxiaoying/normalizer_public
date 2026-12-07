@@ -1,6 +1,7 @@
 intent: "文本常量与空值可合流为声明的可空文本类型，空值分支仍是正常返回路径 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: "text?"}
   P:
     parameters:

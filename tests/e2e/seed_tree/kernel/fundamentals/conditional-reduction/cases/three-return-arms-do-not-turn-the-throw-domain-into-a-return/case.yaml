@@ -1,6 +1,7 @@
 intent: "只有编号 1、2、3 属于正常完成域，返回 CASE 的 ELSE 只代表其中剩下的编号 3；其余整数走带消息的异常，不能被解释为正常返回 30 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalFailure.java#CanonicalFailure.validate
     returns: number
@@ -16,7 +17,7 @@ expected:
       ELSE 30
     END
   throws:
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: code > 3 OR code < 1
       payload: '"invalid"'
       payload_type: text

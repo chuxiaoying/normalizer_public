@@ -1,6 +1,7 @@
 intent: "两个分数开端点之间没有整数格点时，合取可化为恒假；同样证明不适用于连续小数输入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Bound.java#Bound.safe, returns: bool}
   P:
     parameters:

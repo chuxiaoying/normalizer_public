@@ -1,6 +1,7 @@
 intent: "零长度数组依然是有效对象，却没有索引零；读取路径必须交付越界，不把默认初始化值扩展到不存在的槽 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalArray.java#CanonicalArray.guarded
     returns: number
@@ -11,5 +12,5 @@ expected:
         type: bool
   R: "7"
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: fail

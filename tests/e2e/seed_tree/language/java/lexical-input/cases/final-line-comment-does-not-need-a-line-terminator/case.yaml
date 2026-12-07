@@ -1,6 +1,7 @@
 intent: "单行注释可由文件结束符终止，即使文件末尾没有换行，已有入口仍应正常解析 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

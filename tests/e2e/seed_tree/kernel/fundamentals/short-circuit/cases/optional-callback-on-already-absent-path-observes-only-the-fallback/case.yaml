@@ -1,6 +1,7 @@
 intent: "已有路径条件证明回调缺席时，即使实参与后备都读取时钟，也只在该路径记录一次后备读取 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

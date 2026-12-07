@@ -1,6 +1,7 @@
 intent: "不可达的可空标签拼接可消去；关闭路由的异常与正常返回中使用的基准文本均须保留 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.ts#total, returns: text}
   P:
     parameters:

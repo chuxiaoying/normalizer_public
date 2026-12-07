@@ -1,6 +1,7 @@
 intent: "同时给局部变量改名、给选择条件取反并交换两臂 [ref:exp-03]。如果仍是同一份可共享的计算，提取后的定义和引用应与原来一致。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/CaseParity.java#CaseParity.evaluate, returns: number }
   P:
     parameters:

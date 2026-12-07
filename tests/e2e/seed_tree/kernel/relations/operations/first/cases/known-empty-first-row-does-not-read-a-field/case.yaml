@@ -1,6 +1,7 @@
 intent: "首项谓词恒假时可直接确定无匹配，返回空值分支的默认零，无需读取不存在记录的字段 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/First.java#First.first
     returns: number
@@ -10,11 +11,11 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      columns:
-        account_id: number
-        amount: number
-      kind: table
-      source: bill
+    tables:
+      bill:
+        columns:
+          account_id: number
+          amount: number
+        source: bill
     $a_0: {kind: acquisition, source: bill}
   R: "0"

@@ -1,6 +1,7 @@
 intent: "由整数运算得到超出数组范围的下标时，不得将其当成有效位置；捕获越界后仍能读到未改写的首槽 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:

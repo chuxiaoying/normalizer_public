@@ -1,6 +1,7 @@
 intent: "把原值写回同一位置应保留写入效果及其长度前提，但随后符号索引的读值无需按是否命中该位置再分支 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:
@@ -13,5 +14,5 @@ expected:
         when: 1 < N.length(values)
   R: values[index]
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
+    - type: ArrayIndexOutOfBoundsException
       when: index < 0 OR 2 > N.length(values) OR index >= N.length(values)

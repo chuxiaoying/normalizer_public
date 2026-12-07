@@ -1,6 +1,7 @@
 intent: "从一次端口查询返回的记录里读一个字段。字段类型取自声明，实际返回的值取自这次查询。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ExternalTypeDemo.java#Beans.ENTRY.label
     returns: text

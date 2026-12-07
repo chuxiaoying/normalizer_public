@@ -1,6 +1,7 @@
 intent: "让递归从不同输入出发，检查它实际先到达哪个停止条件 [ref:exp-02]。只从先命中的结果开始累加，同一位置上被跳过的后续条件不应影响结果。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Recursive.java#Recursive.finiteDown, returns: number}
   P:
     parameters:

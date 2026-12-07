@@ -1,6 +1,7 @@
 intent: "整数商与阈值的差可在正常完成域直接比较；符号除数为零时，原先的算术异常仍可观察 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: bool}
   P:
     parameters:
@@ -9,4 +10,4 @@ expected:
       divisor: {position: 2, type: number}
   R: target > N.quotient(units, divisor)
   throws:
-    - {type: java.lang.ArithmeticException, when: divisor == 0}
+    - {type: ArithmeticException, when: divisor == 0}

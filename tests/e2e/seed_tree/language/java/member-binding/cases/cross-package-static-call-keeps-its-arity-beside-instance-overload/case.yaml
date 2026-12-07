@@ -1,6 +1,7 @@
 intent: "单参数静态调用可与同名但参数个数不同的实例重载并存；实际调用须绑定到匹配的静态签名 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/example/use/Entry.java#example.use.Entry.run, returns: number}
   P:
     parameters:

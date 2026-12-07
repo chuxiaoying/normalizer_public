@@ -1,6 +1,7 @@
 intent: 没有 default 的 switch 只在匹配时返回指定值；其他输入还会执行原方法的后续返回 [ref:exp-01]。
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

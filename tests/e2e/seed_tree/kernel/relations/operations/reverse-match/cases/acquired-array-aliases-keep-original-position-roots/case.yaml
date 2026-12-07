@@ -1,6 +1,7 @@
 intent: "借入有序数组的局部别名保留各自位置根；公共范围内逆序配对按原两数组取成员，长度错误与配对错误都保持真实路径 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Task:
       fields:
@@ -18,5 +19,5 @@ expected:
         type: Task[]
   R: N.length(closed) == N.length(opened)
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       when: N.length(closed) > N.length(opened) OR 0 < COALESCE(SUM(SELECT 1 FROM indices(N.min(N.length(closed), N.length(opened))) AS i WHERE closed[i].id != opened[N.length(opened) - 1 - i].id), 0)

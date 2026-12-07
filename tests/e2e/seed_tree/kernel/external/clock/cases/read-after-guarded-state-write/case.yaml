@@ -1,6 +1,7 @@
 intent: "状态写入由开关控制，随后采样对两条路径均发生；发生写入的路径须保留先写后读的次序 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ClockRead.java#Beans.ENTRY.run
     returns: number
@@ -13,10 +14,10 @@ expected:
         position: 1
         type: bool
   E:
-    count:
-      kind: state
-      source: src/ClockRead.java#Beans.ENTRY.count
-      type: number
+    states:
+      count:
+        source: src/ClockRead.java#Beans.ENTRY.count
+        type: number
     $a_0:
       kind: acquisition
       operation: N.currentTimeMillis

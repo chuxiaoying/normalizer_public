@@ -1,14 +1,15 @@
 runner: frontend-vo-production
 intent: "真实事件入口调用项目内带字面量联合参数的同步辅助函数，按源码先写所选标签再清空筛选；类型约束不引入额外输入或外部动作 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Panel.ts#openSettings, returns: void}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/Panel.ts#state
-      fields: {tab: text, filter: text}
+    states:
+      state:
+        source: src/Panel.ts#state
+        fields: {tab: text, filter: text}
   S:
     - write: {target: state.tab, value: '"settings"'}
     - write: {target: state.filter, value: '""'}

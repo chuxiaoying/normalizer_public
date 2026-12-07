@@ -1,7 +1,8 @@
 intent: "在嵌套遍历中，把每个位置的贡献加到初值上，并额外计入只在第一组出现的值 [ref:exp-04]。结果应包含所有走过的位置；步数用尽时应报告未完成。"
 capacityDetail: execution step budget exhausted at NestedLoop.count
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NestedLoop.java#NestedLoop.count
     returns: number

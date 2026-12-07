@@ -1,6 +1,7 @@
 intent: "空候选回退取两个不同时间取得的回执之差；不能将同一端口的两次执行视为同一个值而抵消 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
     returns: number

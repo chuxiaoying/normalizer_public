@@ -1,6 +1,7 @@
 intent: "带 F 后缀的常量决定局部 float 类型，可精确表示的二进制小数相加后仍保留小数值 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
   P:
     parameters:

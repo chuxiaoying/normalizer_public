@@ -1,6 +1,7 @@
 intent: "把长度判断放在解构出的回执尾部，只有长度大于零时才返回尾部长度 [ref:exp-06]。只有请求成功且要求详细信息时有两项轨迹，结果为 2；失败或没有详细信息时结果为 0。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/receipt.ts#traceCount
     returns: number

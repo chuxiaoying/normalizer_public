@@ -1,12 +1,14 @@
 intent: "this 的局部别名保持唯一入口接收者身份；通过该别名写入和再读应归属原状态字段，不是本地新对象上的修改 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Counter.java#Beans.ENTRY.incrementIfRequested, returns: bool}
   P:
     parameters:
       increment: {position: 0, type: number}
   E:
-    value: {kind: state, source: src/Counter.java#Beans.ENTRY.value, type: number}
+    states:
+      value: {"source":"src/Counter.java#Beans.ENTRY.value","type":"number"}
   S:
     - write: {target: value, value: increment}
   R: 'true'

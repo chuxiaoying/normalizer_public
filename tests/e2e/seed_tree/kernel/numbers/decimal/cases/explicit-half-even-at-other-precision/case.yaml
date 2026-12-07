@@ -1,6 +1,7 @@
 intent: "业务可指定不同位数和中点模式；符号输入上的四位 HALF_EVEN 应保持显式，不套用默认两位或其他策略 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DecimalPrice.java#DecimalPrice.roundPrice
     returns: number

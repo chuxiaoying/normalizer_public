@@ -1,6 +1,7 @@
 intent: "短路拒绝条件同时排除未匹配文本和未获保留的路径；继续执行时可安全返回通过匹配的文本 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Entry.java#Entry.read, returns: text}
   P:
     parameters:

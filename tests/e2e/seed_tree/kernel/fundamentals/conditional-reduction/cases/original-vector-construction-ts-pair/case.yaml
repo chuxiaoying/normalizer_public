@@ -1,6 +1,7 @@
 intent: "直接构造向量时，单个元素依赖条件只需在该位置保留选择，固定元素始终占据原位 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/vector-construction.ts#pair
     returns: number[]

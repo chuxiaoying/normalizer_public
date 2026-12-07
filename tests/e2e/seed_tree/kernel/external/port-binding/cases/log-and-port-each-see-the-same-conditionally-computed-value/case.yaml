@@ -1,6 +1,7 @@
 intent: "让两个入参决定待发数值，另一个入参单独决定是否调用端口 [ref:exp-03]。发送时先记录再交出同一个值；跳过发送时两项动作都不发生，入口仍返回选中的数值。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}
   P:
     parameters:
@@ -8,7 +9,8 @@ expected:
       approved: {position: 1, type: bool}
       issued: {position: 2, type: bool}
   E:
-    logged: {kind: state, source: src/Dispatch.java#Beans.ENTRY.logged, type: number}
+    states:
+      logged: {"source":"src/Dispatch.java#Beans.ENTRY.logged","type":"number"}
   R: |-
     CASE
       WHEN active AND approved THEN 3

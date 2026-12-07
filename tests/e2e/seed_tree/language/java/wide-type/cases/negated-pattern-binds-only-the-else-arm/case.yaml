@@ -1,6 +1,7 @@
 intent: "对文本模式取反后，模式变量在否定条件为假的 else 分支可用，未匹配分支返回后备值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Entry.java#Entry.read, returns: text}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "同一状态对象内的兄弟字段有各自身份；聚合只能使用实际读到的偏移字段，不能凭类型或布局选择另一成员 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalFolds.java#CanonicalFolds.INSTANCE.fromState
     returns: number
@@ -10,11 +11,11 @@ expected:
         position: 0
         type: number[]
   E:
-    seed:
-      kind: state
-      source: src/CanonicalFolds.java#CanonicalFolds.INSTANCE.seed
-      fields:
-        value: number
-        offset: number
+    states:
+      seed:
+        source: src/CanonicalFolds.java#CanonicalFolds.INSTANCE.seed
+        fields:
+          value: number
+          offset: number
   R: |-
     COALESCE(SUM(SELECT value + seed.offset FROM values), 0)

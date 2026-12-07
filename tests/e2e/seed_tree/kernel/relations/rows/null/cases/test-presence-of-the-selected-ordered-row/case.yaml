@@ -1,6 +1,7 @@
 intent: "条件选择两个查询首行再判空时，存在性只取决于所选分支是否有匹配行，两次查询各自的来源与条件都应保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/OrderedMemo.java#OrderedMemo.atOffset
     returns: bool
@@ -8,10 +9,10 @@ expected:
     parameters:
       pick: {position: 0, type: bool}
   E:
-    bill:
-      kind: table
-      source: bill
-      columns: {id: number}
+    tables:
+      bill:
+        source: bill
+        columns: {id: number}
     $a_0: {kind: acquisition, source: bill}
     $a_1:
       kind: acquisition

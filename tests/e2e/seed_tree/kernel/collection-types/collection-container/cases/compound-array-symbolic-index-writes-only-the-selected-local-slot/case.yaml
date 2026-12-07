@@ -1,6 +1,7 @@
 intent: "未知下标只更新其对应的那个合法局部槽；其他槽不变，越界按本地捕获的实际结果完成 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:

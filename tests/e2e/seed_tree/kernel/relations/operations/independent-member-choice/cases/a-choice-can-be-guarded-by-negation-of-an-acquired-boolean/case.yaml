@@ -1,6 +1,7 @@
 intent: "已取得布尔量的否定可限定任选执行域；停在另一条路径时直接返回后备，不先取得成员 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalPick.java#CanonicalPick.total
     returns: number

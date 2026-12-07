@@ -1,10 +1,11 @@
 intent: "只读取条件选到的数组；空的另一条路径真实越界，不因有一个可读实例而生成该路径的元素 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:
       first: {position: 0, type: bool}
   R: '7'
   throws:
-    - {type: java.lang.ArrayIndexOutOfBoundsException, when: 'NOT(first)'}
+    - {type: ArrayIndexOutOfBoundsException, when: 'NOT(first)'}

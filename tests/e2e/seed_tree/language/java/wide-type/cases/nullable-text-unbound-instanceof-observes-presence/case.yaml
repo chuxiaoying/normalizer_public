@@ -1,2 +1,2 @@
 intent: "已声明为可空文本的入参，直接作为无绑定的 String 实例测试时，真分支与非空完全等价；不能因未声明模式变量而丢失对原入参的依赖 [ref:exp-01]。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Entry.java#Entry.read", "returns": "bool"}, "P": {"parameters": {"reviewer": {"position": 0, "type": "text?"}}}, "R": "reviewer != null"}
+expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/Entry.java#Entry.read", "returns": "bool"}, "P": {"parameters": {"reviewer": {"position": 0, "type": "text?"}}}, "R": "reviewer != null"}

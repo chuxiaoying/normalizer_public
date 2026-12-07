@@ -1,6 +1,7 @@
 intent: "整数乘加中间项超出 long 不发生默认回卷；随后用固定非零除数按精确中间值求商 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalQuotient.java#CanonicalQuotient.large
     returns: number

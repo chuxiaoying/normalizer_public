@@ -1,6 +1,7 @@
 intent: "前导美元字符的源码状态名须保留原声明绑定；它作为真实快照与独立实参相加，不能只因其名称前缀推成合成回执 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/DollarAnchor.java#DollarAnchor.INSTANCE.run
     returns: number
@@ -8,8 +9,8 @@ expected:
     parameters:
       add: {position: 0, type: number}
   E:
-    $a:
-      kind: state
-      source: src/DollarAnchor.java#DollarAnchor.INSTANCE.$a
-      type: number
+    states:
+      $a:
+        source: src/DollarAnchor.java#DollarAnchor.INSTANCE.$a
+        type: number
   R: $a + add

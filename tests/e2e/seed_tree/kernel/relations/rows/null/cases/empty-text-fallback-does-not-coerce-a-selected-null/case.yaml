@@ -1,6 +1,7 @@
 intent: "空字符串是非空缺省，只用于没有首行；一旦选中首行，备注仍可覆盖为 null，空值判断须保留该区别 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
     returns: bool
@@ -10,13 +11,13 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        id: number
-        memo: text?
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          id: number
+          memo: text?
     $a_0: {kind: acquisition, source: bill}
   R: |-
     CASE

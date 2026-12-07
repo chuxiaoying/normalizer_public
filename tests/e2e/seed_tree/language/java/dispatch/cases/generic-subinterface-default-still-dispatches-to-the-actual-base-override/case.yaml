@@ -1,6 +1,7 @@
 intent: "闭合泛型子接口的默认体仍通过原接收者调用基接口成员；具体类重写应优先于旧默认值，之后再应用当前守卫的附加费 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
   P:
     parameters:

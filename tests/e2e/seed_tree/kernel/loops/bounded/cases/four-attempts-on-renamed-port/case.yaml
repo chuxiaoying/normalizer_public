@@ -1,6 +1,7 @@
 intent: "把重试上限改为四次。任一次调用成功就返回该次结果；只有四次都失败，才根据备用额度计算返回值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ScoreService.java#ScoreService.INSTANCE.fetchScore
     returns: number

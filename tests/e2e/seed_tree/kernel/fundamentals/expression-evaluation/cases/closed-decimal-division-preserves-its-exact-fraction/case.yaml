@@ -1,6 +1,7 @@
 intent: "封闭小数除法应保留精确的正负小数商，各分支的结果均不能按整数除法截断 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Adjustment.java#Adjustment.adjust, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "按入口条件选择一次助手返回的记录，读取所选对象的字段并写入状态 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Click.ts#onClick
     returns: void
@@ -13,11 +14,11 @@ expected:
         position: 1
         type: number
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields:
-        count: number
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields:
+          count: number
   S:
     - write:
         target: counter.count

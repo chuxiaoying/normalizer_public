@@ -1,6 +1,7 @@
 intent: "全限定类型和显式空文本给出唯一异常构造合同；真实空载荷与无参数构造的异常在交付时仍不同 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalFailure.java#CanonicalFailure.validate
     returns: number
@@ -11,13 +12,13 @@ expected:
         type: number
   R: code
   throws:
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: code == 3
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: code == 1
       payload: "null"
       payload_type: 'null'
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: code == 2
       payload: '"zeta"'
       payload_type: text

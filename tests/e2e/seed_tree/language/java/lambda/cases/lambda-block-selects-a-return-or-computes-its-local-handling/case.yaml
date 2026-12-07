@@ -1,6 +1,7 @@
 intent: "Lambda 块体按本次实参先检查提前返回；命中的路径不再执行后面的局部处理费计算，另一条路径才取得该局部值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P:
     parameters:

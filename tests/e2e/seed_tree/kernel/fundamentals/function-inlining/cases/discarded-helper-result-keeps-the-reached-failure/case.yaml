@@ -1,6 +1,7 @@
 intent: "已执行的辅助函数即使返回值未被使用，仍能因零输入抛错；其他输入正常返回入口参数 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "传入文本时返回原值。其余输入按业务接口的失败合同交付 InvalidInput 及原消息，守卫使用 IR 的文本类型判断。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Entry.java#Entry.read, returns: text}
   P:
     parameters:
@@ -13,7 +14,7 @@ expected:
       payload_type: text
 source: |
   ```java
-  // 接口的业务输入是非空文本或数值；调用方区分 InvalidInput，并读取其消息。
+  // 接口接收类型待定的值。调用方区分 InvalidInput，并读取其消息。
   class InvalidInput extends IllegalArgumentException {
       InvalidInput(String message) { super(message); }
   }

@@ -1,6 +1,7 @@
 intent: "复合除法仅在计算成功后写回；除零转入捕获分支时，局部变量应仍持有原值 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}
   P:
     parameters:

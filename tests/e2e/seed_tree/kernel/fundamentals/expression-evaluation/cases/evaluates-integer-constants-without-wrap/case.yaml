@@ -1,6 +1,7 @@
 intent: "合法 int 常量进入业务数域后，加法结果越过 int 正上界仍保留精确值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/HelloWorld.java#HelloWorld.addOne
     returns: number

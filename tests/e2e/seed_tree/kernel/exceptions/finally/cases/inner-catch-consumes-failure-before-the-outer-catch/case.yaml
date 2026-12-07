@@ -1,12 +1,14 @@
 intent: "内层 catch 已消费的异常不会再触发外层处理器，finally 仍须在恢复路径与正常路径执行 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:
       fail: {position: 0, type: bool}
   E:
-    attempts: {kind: state, source: src/FinallyService.java#FinallyService.INSTANCE.attempts, type: number}
+    states:
+      attempts: {"source":"src/FinallyService.java#FinallyService.INSTANCE.attempts","type":"number"}
   S:
     - write: {target: attempts, value: '9'}
   R: CASE WHEN fail THEN 4 ELSE 7 END

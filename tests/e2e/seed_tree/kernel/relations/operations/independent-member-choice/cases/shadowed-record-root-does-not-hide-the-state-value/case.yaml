@@ -1,6 +1,7 @@
 intent: "入口参数与状态根同名时，任选的后备值仍分别引用参数和已取得的状态字段 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/StatePick.java#StatePick.INSTANCE.choose
     returns: number
@@ -13,9 +14,9 @@ expected:
         position: 1
         type: number
   E:
-    seed:
-      kind: state
-      source: src/StatePick.java#StatePick.INSTANCE.seed
-      fields:
-        value: number
+    states:
+      seed:
+        source: src/StatePick.java#StatePick.INSTANCE.seed
+        fields:
+          value: number
   R: CHOOSE(values DEFAULT P.seed + E.seed.value AS member0 YIELD member0)

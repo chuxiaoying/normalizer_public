@@ -1,7 +1,8 @@
 intent: "已取得整数与常量选择较小值时，闭下半区可用相邻整数表达；相等点必须保持同一个业务值 [ref:exp-01]。"
 profile: math-candidate-exhaustion
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}
   P:
     parameters:

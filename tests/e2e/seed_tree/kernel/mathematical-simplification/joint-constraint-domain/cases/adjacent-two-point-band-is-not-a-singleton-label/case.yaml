@@ -1,6 +1,7 @@
 intent: "相邻两个整数构成长度为二的闭区间，不等于单一标签；保留该档全部真域及独立的另一标签 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
   P:
     parameters:

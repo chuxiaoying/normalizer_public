@@ -1,6 +1,7 @@
 intent: "对调用方传入的记录序列可直接按布尔字段去重计数，结果只依赖入口数据中实际出现的状态 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/DistinctMemo.java#DistinctMemo.count, returns: number}
   P:
     parameters:

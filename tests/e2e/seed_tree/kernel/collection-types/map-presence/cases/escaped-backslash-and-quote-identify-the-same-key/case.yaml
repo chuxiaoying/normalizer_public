@@ -1,6 +1,7 @@
 intent: "让写入和查询使用含反斜线与引号的转义键 [ref:exp-04]。解码后两处指向同一键；已写入时读回 null，未写入时才返回备用值。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Caption.java#Caption.select
     returns: text?

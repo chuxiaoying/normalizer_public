@@ -1,6 +1,7 @@
 intent: "非空域内改用原阈值的整数补集并交换返回值，应与原二分得到同一规范结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Decision.java#Decision.choose, returns: number}
   P: {parameters: {box: {position: 0, type: "Box?"}}}
   types:

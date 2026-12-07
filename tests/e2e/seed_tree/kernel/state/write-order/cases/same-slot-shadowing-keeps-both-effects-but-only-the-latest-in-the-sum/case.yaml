@@ -1,6 +1,7 @@
 intent: "通过别名连续覆盖同一位置时，两次成功写入均可观察，遍历求和只使用最后写入的值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/AliasCollection.java#AliasCollection.total
     returns: number

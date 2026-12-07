@@ -1,6 +1,7 @@
 intent: "类型导入的本地重命名保留原记录身份，参数合同及字段读取应沿用导出声明中的类型和字段 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Quote:
       fields: {amount: number}

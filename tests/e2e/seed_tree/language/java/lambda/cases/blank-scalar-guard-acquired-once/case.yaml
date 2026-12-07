@@ -1,6 +1,7 @@
 intent: "闭包守卫依赖捕获前取得的那一次时钟样本。创建和调用闭包都复用同一份环境取得 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P:
     parameters:

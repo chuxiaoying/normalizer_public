@@ -1,6 +1,7 @@
 intent: "移位后的计数乘右侧正整数与交换因子同用下界证明，负六的最小值排除小于或等于负七的路径 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number
@@ -10,11 +11,11 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        memo: text?
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          memo: text?
     $a_0: {kind: acquisition, source: bill}
   R: "7"

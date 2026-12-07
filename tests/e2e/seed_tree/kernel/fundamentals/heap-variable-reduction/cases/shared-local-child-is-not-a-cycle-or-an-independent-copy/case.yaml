@@ -1,6 +1,7 @@
 intent: "两条字段引用可以共享同一子对象而没有形成回路；一条路径写入后另一条路径读取应看到新值，而不是一份独立拷贝 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/LocalCycle.java#LocalCycle.readSelf
     returns: number

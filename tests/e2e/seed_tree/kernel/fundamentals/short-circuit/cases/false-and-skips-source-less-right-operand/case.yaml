@@ -1,6 +1,7 @@
 intent: "逻辑与的左侧恒假时右侧不可达，即使右侧包含无源码方法，入口仍可正常归一为假 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/main.ts#run, returns: bool}
   P: {parameters: {text: {position: 0, type: text}}}
   R: "false"

@@ -1,6 +1,7 @@
 intent: "让程序在取得待写对象时读取时钟，再让待写的值因除零而算不出来 [ref:exp-04]。字段写入应当取消，已经发生的那次时钟读取仍应保留。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P: {parameters: {}}
   E:

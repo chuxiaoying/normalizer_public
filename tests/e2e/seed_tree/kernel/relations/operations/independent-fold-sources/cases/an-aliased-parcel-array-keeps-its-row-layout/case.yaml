@@ -1,6 +1,7 @@
 intent: "通过局部别名聚合记录数组须保留记录结构，让筛选标志与求和数量取自同一条记录 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Dispatch.java#Dispatch.readyUnits, returns: number}
   types:
     Parcel:

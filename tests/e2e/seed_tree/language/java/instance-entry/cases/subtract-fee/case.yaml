@@ -1,6 +1,7 @@
 intent: "无状态入口以费用抵减输入值时，差值保留两个参数各自的角色与方向；实例身份不增加数值输入 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
     returns: number

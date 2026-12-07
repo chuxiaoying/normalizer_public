@@ -1,6 +1,7 @@
 intent: "char 与 long 相加时，左右操作数换位均应先按数值提升取得码元贡献，再把两个局部结果并入符号输入的偏移 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
   P:
     parameters:

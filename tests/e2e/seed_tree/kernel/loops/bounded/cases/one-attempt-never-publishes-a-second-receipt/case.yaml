@@ -1,6 +1,7 @@
 intent: "将重试上限缩到一次 [ref:exp-01]。成功时返回这一次的结果，可重试失败时取备用值，终止性失败向外抛出。三条路径都不应出现第二次调用。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/QuoteRetry.java#QuoteRetry.INSTANCE.quote, returns: number}
   P:
     parameters:

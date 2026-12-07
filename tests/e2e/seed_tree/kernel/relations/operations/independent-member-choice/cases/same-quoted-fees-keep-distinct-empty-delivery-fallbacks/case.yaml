@@ -1,6 +1,7 @@
 intent: "让两个分支共享同一批候选，却分别计算各自的备用值 [ref:exp-03]。候选为空时，应使用当前分支已经取得的那一个。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
   P:
     parameters:

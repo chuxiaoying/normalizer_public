@@ -1,6 +1,7 @@
 intent: "筛选后求和须区分入选资格与贡献值：用原读数判定是否严格超过阈值，每个命中项独立抵扣一次，空集总额为零 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/QuotaFold.java#QuotaFold.charge, returns: number}
   P:
     parameters:

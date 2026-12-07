@@ -1,6 +1,7 @@
 intent: "两个已取得且总定义的小数等式作短路合取时，可归为纯合取；其联合约束在小数域仍可能有解 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:

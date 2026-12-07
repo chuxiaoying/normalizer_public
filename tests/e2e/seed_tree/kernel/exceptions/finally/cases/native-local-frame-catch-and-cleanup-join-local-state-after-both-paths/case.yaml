@@ -1,6 +1,7 @@
 intent: "正常路径和异常恢复路径各自携带最新局部值进入公共 finally，清理后的返回应保留两条路径的差异 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:

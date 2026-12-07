@@ -1,6 +1,7 @@
 intent: "仅排除除数等于一不能证明除数非零；保留一的正常特例和零的异常，相消只能发生在其余已定义的除法路径 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Ratio.java#Ratio.safeDivide
     returns: number
@@ -15,5 +16,5 @@ expected:
       ELSE 1
     END
   throws:
-    - type: java.lang.ArithmeticException
+    - type: ArithmeticException
       when: divisor == 0

@@ -1,6 +1,7 @@
 intent: "把标准操作的首个实参声明为文本或 null 的类型别名 [ref:exp-02]。保留入参可空性，并用同一个标准操作取得空白回退值。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/labels.ts#normalized, returns: text}
   P: {parameters: {value: {position: 0, type: "text?"}}}
   R: 'N.defaultIfBlank(value, "fallback")'

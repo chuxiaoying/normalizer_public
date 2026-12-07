@@ -1,6 +1,7 @@
 intent: "前面已绑定同一个条件选择。在两个随后分开的源码路径中判空时，各自只检查该路径选中的首行，输出应与直接对所选首行判空一致 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/OrderedMemo.java#OrderedMemo.atOffset
     returns: bool
@@ -8,10 +9,10 @@ expected:
     parameters:
       pick: {position: 0, type: bool}
   E:
-    bill:
-      kind: table
-      source: bill
-      columns: {id: number}
+    tables:
+      bill:
+        source: bill
+        columns: {id: number}
     $a_0: {kind: acquisition, source: bill}
     $a_1:
       kind: acquisition

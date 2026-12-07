@@ -1,6 +1,16 @@
-intent: "异常构造中作为原因对象的参数不是文本消息；没有声明的原因载荷合同不能推断为某段错误文本 [ref:exp-02]。"
-entry: src/CanonicalFailure.java#CanonicalFailure.validate
-reject:
-  fragments:
-    - "[NORM-EXPLICIT-THROW]"
-    - kind=PREPROCESS_REQUIRED
+intent: "让同一种异常分别用原因对象、普通文本或无参构造 [ref:exp-02]。用原因对象构造时，消息来自它的 Java 文本，原因仍是本次新建的对象；另外两条路径各自保留原载荷。"
+expected:
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
+  entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}
+  P:
+    parameters:
+      code: {position: 0, type: number}
+  R: code
+  throws:
+    - {type: RuntimeException, when: 'code == 3'}
+    - {type: RuntimeException, when: 'code == 2', payload: '"zeta"', payload_type: text}
+    - type: RuntimeException
+      when: 'code == 1'
+      payload: '{"message": "java.lang.RuntimeException", "cause": NEW RuntimeException {}}'
+      payload_type: tuple

@@ -1,6 +1,7 @@
 intent: "先声明子类、后声明父类时，子类异常由首个匹配处理器消费，较宽处理器不能改写其恢复结果 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/FinallyService.java#FinallyService.INSTANCE.read
     returns: number
@@ -10,10 +11,10 @@ expected:
         position: 0
         type: number
   E:
-    attempts:
-      kind: state
-      source: src/FinallyService.java#FinallyService.INSTANCE.attempts
-      type: number
+    states:
+      attempts:
+        source: src/FinallyService.java#FinallyService.INSTANCE.attempts
+        type: number
   S:
     - call:
         external: src/FinallyService.java#FinallyService.INSTANCE.client.fetch

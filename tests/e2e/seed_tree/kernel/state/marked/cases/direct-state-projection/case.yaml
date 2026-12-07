@@ -1,15 +1,16 @@
 intent: "即使同时存在字段的局部别名，显式 this 的读取仍沿同一个入口状态根投影；不要重复发布一个等同来源 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Alias.java#Beans.ENTRY.read
     returns: number
   P:
     parameters: {}
   E:
-    box:
-      kind: state
-      source: src/Alias.java#Beans.ENTRY.box
-      fields:
-        value: number
+    states:
+      box:
+        source: src/Alias.java#Beans.ENTRY.box
+        fields:
+          value: number
   R: box.value

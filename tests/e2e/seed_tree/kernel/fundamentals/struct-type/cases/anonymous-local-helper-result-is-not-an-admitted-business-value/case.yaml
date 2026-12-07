@@ -1,6 +1,7 @@
 intent: "让本地函数把加一后的值放入记录。输入为零时忽略记录并返回零，其余路径取记录的字段；只读取实际用到的结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

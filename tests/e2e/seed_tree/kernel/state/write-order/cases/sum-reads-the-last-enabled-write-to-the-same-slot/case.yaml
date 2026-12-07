@@ -1,6 +1,7 @@
 intent: "同一位置有两次可选写入时，聚合须采用最后一次实际启用且成功的写入，并分别保留两次写入条件 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/AliasCollection.java#AliasCollection.total
     returns: number

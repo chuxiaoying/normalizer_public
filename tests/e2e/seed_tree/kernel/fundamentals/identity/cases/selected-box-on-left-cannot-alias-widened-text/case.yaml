@@ -1,6 +1,7 @@
 intent: "在两个传入的记录对象中选择一个，与类型已拓宽的文本引用比较 [ref:exp-01]。不论选哪个，记录对象都不可能与那个文本是同一对象。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}
   types:
     Box: {fields: {value: number}}

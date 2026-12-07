@@ -1,6 +1,7 @@
 intent: "让文本标签只在与输入内容完全相同时命中 [ref:exp-01]。即使引用身份不同，同内容的非空文本也应选中该臂；其他非空文本走默认分支。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Stage.java#Stage.read, returns: number}
   P:
     parameters:

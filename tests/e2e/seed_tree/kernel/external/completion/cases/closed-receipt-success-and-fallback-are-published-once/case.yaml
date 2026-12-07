@@ -1,6 +1,7 @@
 intent: "让调用成功和超时恢复两条路径汇合，再发出一次提交 [ref:exp-01]。提交参数应取决于前一次结果，入口返回的是后一次提交的回执。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/RiskService.java#Beans.ENTRY.riskScore, returns: number}
   P:
     parameters:

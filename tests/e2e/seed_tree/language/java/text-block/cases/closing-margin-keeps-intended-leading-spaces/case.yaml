@@ -1,6 +1,7 @@
 intent: "结束定界符的缩进参与共同缩进计算，内容行超出该边界的前导空格属于字符串值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/TextBlock.java#TextBlock.read, returns: text}
   P: {parameters: {}}
   R: '"   first\n     second\n"'

@@ -1,6 +1,7 @@
 intent: "捕获子句只能接住匹配的源码异常；观察者空引用所抛的空指针不会被无关越界类型吞掉，先前的状态写入仍有效 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Quota:
       fields:
@@ -14,11 +15,11 @@ expected:
         position: 0
         type: Quota?
   E:
-    quota:
-      kind: state
-      source: src/Account.java#Beans.ENTRY.quota
-      fields:
-        units: number
+    states:
+      quota:
+        source: src/Account.java#Beans.ENTRY.quota
+        fields:
+          units: number
   S:
     - write:
         target: quota.units
@@ -29,5 +30,5 @@ expected:
       ELSE observer.units
     END
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: observer == null

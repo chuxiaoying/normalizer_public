@@ -1,6 +1,7 @@
 intent: 条件写入状态根后，读取沿当前路径使用输入引用或入口时已有的引用 [ref:exp-01]。
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Demo.java#Demo.INSTANCE.run
     returns: number
@@ -13,11 +14,11 @@ expected:
       fields:
         v: number
   E:
-    holder:
-      kind: state
-      source: src/Demo.java#Demo.INSTANCE.holder
-      fields:
-        v: number
+    states:
+      holder:
+        source: src/Demo.java#Demo.INSTANCE.holder
+        fields:
+          v: number
   S:
     - write:
         target: holder

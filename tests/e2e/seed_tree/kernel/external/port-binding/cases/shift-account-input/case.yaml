@@ -1,6 +1,7 @@
 intent: "外部调用先求值账户参数上的本地加法，再把结果作为实际出站实参；入口返回绑定同次调用取得的记录 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:

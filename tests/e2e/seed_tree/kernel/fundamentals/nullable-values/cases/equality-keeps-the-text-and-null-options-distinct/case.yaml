@@ -1,6 +1,7 @@
 intent: "比较条件选择的可空文本时，须分别保留所选文本和 null 与期望值相等的可能性，同时满足启用条件 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/total.ts#total, returns: bool}
   P:
     parameters:

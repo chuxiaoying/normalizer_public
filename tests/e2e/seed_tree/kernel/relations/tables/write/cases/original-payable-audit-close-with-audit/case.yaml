@@ -1,6 +1,7 @@
 intent: "前后两条原子写入各有独立回执；插入正常完成才更新，正常返回来源于更新，任一写入失败均按其实际完成分支建模而不是合并动作 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/PayableAudit.java#PayableAudit.closeWithAudit
     returns: number
@@ -13,18 +14,17 @@ expected:
         position: 1
         type: number
   E:
-    payable_log:
-      kind: table
-      source: payable_log
-      columns:
-        account_id: number
-        amount: number
-    payable:
-      kind: table
-      source: payable
-      columns:
-        account_id: number
-        status: text
+    tables:
+      payable_log:
+        source: payable_log
+        columns:
+          account_id: number
+          amount: number
+      payable:
+        source: payable
+        columns:
+          account_id: number
+          status: text
   S:
     - sql: |-
         INSERT INTO payable_log (account_id, amount)

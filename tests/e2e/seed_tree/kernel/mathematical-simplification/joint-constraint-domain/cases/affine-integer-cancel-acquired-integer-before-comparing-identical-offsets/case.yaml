@@ -1,6 +1,7 @@
 intent: "不等式两侧的同系数项和偏移均相同时，加数换序不改变同值关系，不等判断恒假 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/System.java#System.consistent, returns: bool}
   P:
     parameters:

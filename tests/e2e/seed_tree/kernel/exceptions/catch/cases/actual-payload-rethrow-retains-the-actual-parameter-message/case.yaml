@@ -1,9 +1,10 @@
 intent: "重新抛出捕获到的同一个本地异常时，保持其类型以及原入参消息的来源；不构建一条缺载荷的独立失败 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}
   P:
     parameters:
       message: {position: 0, type: 'text'}
   throws:
-    - { type: java.lang.IllegalArgumentException, payload: message, payload_type: text }
+    - { type: IllegalArgumentException, payload: message, payload_type: text }

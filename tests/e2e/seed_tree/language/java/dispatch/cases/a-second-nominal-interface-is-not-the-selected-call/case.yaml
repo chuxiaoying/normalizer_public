@@ -1,6 +1,7 @@
 intent: "同一具体类实现多个接口时，按已绑定调用签名寻找对应实现；另一个接口的无关成员不能改变业务分派 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Billing.java#Billing.chargeClosed
     returns: number

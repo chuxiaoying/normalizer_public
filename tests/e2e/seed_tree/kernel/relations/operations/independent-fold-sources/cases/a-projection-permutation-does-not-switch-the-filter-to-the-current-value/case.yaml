@@ -1,6 +1,7 @@
 intent: "当筛选读取当前位置、求和却读取镜像位置时，化简须保留两种索引的对应关系，不能按同一元素既筛选又求和 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: Ticket}}

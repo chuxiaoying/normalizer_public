@@ -1,13 +1,14 @@
 runner: frontend-vo-consumption
 intent: "同一页面既更新数量又提供卡片属性时，可独立分析消费入口：按当前就绪标志读取数量，不执行同文件的增量更新 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/OrderPage.ts#cardUnits, returns: number}
   P:
     parameters: {}
   E:
-    draft:
-      kind: state
-      source: src/OrderPage.ts#draft
-      fields: {ready: bool, units: number}
+    states:
+      draft:
+        source: src/OrderPage.ts#draft
+        fields: {ready: bool, units: number}
   R: CASE WHEN draft.ready THEN draft.units ELSE 0 END

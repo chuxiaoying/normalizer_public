@@ -1,6 +1,7 @@
 intent: "声明类的数值字段由初始值推断。入口保留实参的记录类型，即使结果为常量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

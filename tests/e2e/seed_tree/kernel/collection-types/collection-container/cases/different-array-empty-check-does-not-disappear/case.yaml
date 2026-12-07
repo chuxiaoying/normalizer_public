@@ -1,6 +1,7 @@
 intent: "一个数组为空不能证明另一个数组满足长度上界，短路选择必须保留两次观察各自的输入来源 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Bounds.java#Bounds.run, returns: bool}
   P:
     parameters:

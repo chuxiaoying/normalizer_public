@@ -1,6 +1,7 @@
 intent: "条件选择的别名只写入实际取得的对象；随后观察首对象时，写入是否可见恰由选中守卫决定 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/Identity.java#Identity.sameIdentity, returns: bool }
   P:
     parameters:

@@ -1,6 +1,7 @@
 intent: "换页转义有独立的 Java 码元值；其参与整数加法不等同于空白标准化 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalLabel.java#CanonicalLabel.charCode
     returns: number

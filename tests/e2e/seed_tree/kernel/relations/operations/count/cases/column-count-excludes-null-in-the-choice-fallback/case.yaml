@@ -1,11 +1,12 @@
 intent: "以可空列为计数操作数只统计非空值；把结果作为空候选后备不能改成全行计数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:
       options: {position: 0, type: 'number[]'}
   E:
-    bill: {kind: table, source: bill, columns: {label: "text?"}}
-    $a_0: {kind: acquisition, source: bill}
-  R: CHOOSE(options DEFAULT (SELECT COUNT(bill.label) FROM $a_0 AS bill) AS member0 YIELD member0)
+    tables:
+      bill: {"source":"bill","columns":{"label":"text?"}}
+  R: CHOOSE(options DEFAULT (SELECT COUNT(bill.label) FROM bill) AS member0 YIELD member0)

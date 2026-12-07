@@ -1,6 +1,7 @@
 intent: "先选定一个值，再进入条件更严格的分支 [ref:exp-01]。如果这条路径已经确定先前选中了哪一项，返回式就只应保留那一项。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Decision.java#Decision.choose, returns: number}
   P:
     parameters: {express: {position: 0, type: bool}, member: {position: 1, type: bool}}

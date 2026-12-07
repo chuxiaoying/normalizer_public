@@ -1,13 +1,15 @@
 intent: "账单联合投影只保留实际账户列，同时保留各来源的有效筛选；取得的联合基数在空选择域不能失去来源 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}
   P:
     parameters:
       options: {position: 0, type: 'number[]'}
   E:
-    pending_bill: {kind: table, source: pending_bill, columns: {account_id: number}}
-    posted_bill: {kind: table, source: posted_bill, columns: {account_id: number}}
+    tables:
+      pending_bill: {"source":"pending_bill","columns":{"account_id":"number"}}
+      posted_bill: {"source":"posted_bill","columns":{"account_id":"number"}}
     $a_0: {kind: acquisition, source: pending_bill}
     $a_1: {kind: acquisition, source: posted_bill}
   R: |-

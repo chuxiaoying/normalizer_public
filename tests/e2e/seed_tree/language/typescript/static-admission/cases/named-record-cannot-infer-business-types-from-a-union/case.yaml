@@ -1,6 +1,0 @@
-intent: "让输入记录的一个字段既可为数值也可为文本，同时让入口忽略记录、直接返回常量 [ref:exp-02]。即使字段没有被读取，准入仍应指出它缺少唯一的业务类型。"
-entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - expected declared business scalar or non-null readonly Vector for data

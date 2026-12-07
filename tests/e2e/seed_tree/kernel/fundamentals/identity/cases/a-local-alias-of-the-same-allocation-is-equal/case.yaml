@@ -1,6 +1,7 @@
 intent: "两个局部变量都来自同一次分配时可证明引用等同；证明来自对象身份而不是比较默认字段 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Box:
       fields:

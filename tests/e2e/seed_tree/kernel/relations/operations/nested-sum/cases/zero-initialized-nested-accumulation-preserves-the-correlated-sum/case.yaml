@@ -1,6 +1,7 @@
 intent: "零初值是加法单位元，消去它之后仍须保留内层依赖当前组的两层求和及各层的空集零值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/NestedValues.java#NestedValues.total
     returns: number

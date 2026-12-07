@@ -1,6 +1,7 @@
 intent: "接口私有方法在声明接口内部静态绑定，不被实现类同名方法覆盖；其内部对抽象成员的调用仍按实际对象分派 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

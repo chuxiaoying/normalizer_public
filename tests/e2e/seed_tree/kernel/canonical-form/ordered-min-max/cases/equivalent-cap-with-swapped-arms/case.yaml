@@ -1,6 +1,7 @@
 intent: "用含等比较选较小值，同时对换封顶条件和两个结果 [ref:exp-01]。总额低于、等于或高于额度时都应与原写法得到相同的上限表达式；两者相等时换臂不会改变金额。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   types:
     Profile:
       fields:
@@ -19,16 +20,16 @@ expected:
         position: 1
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        due_date: number
-        amount: number
-        waived_amount: number
-        priority: number
-        status: text
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          due_date: number
+          amount: number
+          waived_amount: number
+          priority: number
+          status: text
     $a_0:
       kind: acquisition
       source: bill

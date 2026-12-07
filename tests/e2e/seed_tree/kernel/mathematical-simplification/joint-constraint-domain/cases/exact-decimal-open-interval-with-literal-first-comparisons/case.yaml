@@ -1,6 +1,7 @@
 intent: "交换稠密比较的两端要同步翻转符号；选择与原写法同一分区时仍需保留零和一之间的值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CanonicalQuantity.java#CanonicalQuantity.band
     returns: number

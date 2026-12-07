@@ -1,6 +1,7 @@
 intent: "先取得的时钟样本只决定调用成功后返回回执还是零。无论样本取何值，外部读取都会执行，其失败均可传播 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Pass.java#Beans.ENTRY.read, returns: number}
   P:
     parameters:

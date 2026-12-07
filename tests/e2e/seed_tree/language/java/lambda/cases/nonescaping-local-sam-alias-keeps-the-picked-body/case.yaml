@@ -1,6 +1,7 @@
 intent: "未逃逸的局部 SAM 可由另一个局部变量持有；通过别名调用仍运行原来绑定的函数体，不引入新的外部实现 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P:
     parameters:

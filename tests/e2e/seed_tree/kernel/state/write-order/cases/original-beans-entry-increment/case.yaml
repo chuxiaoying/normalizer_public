@@ -1,16 +1,17 @@
 intent: "第一次本地调用在同一接收者上写入加一，第二次调用读取最近写入；不能为第二次调用另取一个初始 E [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Counter.java#Beans.ENTRY.increment
     returns: number
   P:
     parameters: {}
   E:
-    value:
-      kind: state
-      source: src/Counter.java#Beans.ENTRY.value
-      type: number
+    states:
+      value:
+        source: src/Counter.java#Beans.ENTRY.value
+        type: number
   S:
     - write:
         target: value

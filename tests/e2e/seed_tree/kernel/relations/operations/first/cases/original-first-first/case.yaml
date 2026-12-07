@@ -1,6 +1,7 @@
 intent: "有序首项选择应先限定账户和正金额，再取按金额排序的第一项，无匹配时返回默认零 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/First.java#First.first
     returns: number
@@ -10,17 +11,16 @@ expected:
         position: 0
         type: number
   E:
-    bill:
-      columns:
-        account_id: number
-        amount: number
-      kind: table
-      source: bill
-    $a_0: {kind: acquisition, source: bill}
+    tables:
+      bill:
+        columns:
+          account_id: number
+          amount: number
+        source: bill
   R: |-
     COALESCE(
       FIRST(bill.amount
-        FROM $a_0 AS bill
+        FROM bill
         WHERE bill.account_id == accountId
           AND bill.amount > 0
         ORDER BY bill.amount

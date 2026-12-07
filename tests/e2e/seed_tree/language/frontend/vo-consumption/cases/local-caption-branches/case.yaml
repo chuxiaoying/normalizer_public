@@ -1,17 +1,18 @@
 runner: frontend-vo-consumption
 intent: "将加载标志和两个标题文本分别绑定到局部常量后，应还原与直接读取页面状态相同的标题选择及字段依赖 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/ArrearsPage.ts#caption
     returns: text
   P:
     parameters: {}
   E:
-    arrears:
-      kind: state
-      source: src/ArrearsPage.ts#arrears
-      fields:
-        status:
-          loading: bool
+    states:
+      arrears:
+        source: src/ArrearsPage.ts#arrears
+        fields:
+          status:
+            loading: bool
   R: CASE WHEN arrears.status.loading THEN "加载中" ELSE "应付金额" END

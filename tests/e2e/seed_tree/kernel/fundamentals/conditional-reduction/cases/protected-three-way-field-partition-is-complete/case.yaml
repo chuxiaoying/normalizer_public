@@ -1,6 +1,7 @@
 intent: "在非空整数域内分别判断大于和小于同一端点后，默认结果只对应相等端点 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/Decision.java#Decision.choose, returns: number}
   P: {parameters: {box: {position: 0, type: "Box?"}}}
   types:

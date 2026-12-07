@@ -1,6 +1,7 @@
 intent: "仅在真臂重复使用的聚合应在真臂内绑定 LET，绑定范围与使用路径一致 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/CaseReuse.java#CaseReuse.square
     returns: number

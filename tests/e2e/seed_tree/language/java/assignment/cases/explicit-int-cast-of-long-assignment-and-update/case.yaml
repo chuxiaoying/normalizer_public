@@ -1,6 +1,7 @@
 intent: "显式 int 转换使用 long 赋值与更新表达式的结果类型，保留赋值后的值、后置更新的旧值及前置更新的新值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number }
   P: { parameters: {} }
   R: '13355'

@@ -1,6 +1,7 @@
 intent: "构造器里写了共享静态字段，选定入口只返回入参，始终没有调用它。这个入口应返回原值，不登记共享状态或写入；与实际调用该构造器的用例形成对照 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/Demo.java#Demo.run
     returns: number

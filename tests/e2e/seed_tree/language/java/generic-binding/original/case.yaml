@@ -1,6 +1,7 @@
 intent: "将泛型实例的类型确定为文本，并在构造时把非空文本写进字段。读回字段判空后，入口应返回另一个整数形参。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

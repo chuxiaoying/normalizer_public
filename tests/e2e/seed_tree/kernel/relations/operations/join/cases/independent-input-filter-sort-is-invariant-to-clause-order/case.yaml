@@ -1,6 +1,7 @@
 intent: "独立布尔入参条件和两侧局部谓词可在证明等价后按结构定形；源码子句换位不改变连接键、有效域或行对计数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/JoinService.java#JoinService.openBillCount
     returns: number
@@ -13,17 +14,16 @@ expected:
         position: 1
         type: bool
   E:
-    account:
-      kind: table
-      source: account
-      columns:
-        id: number
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        status: text
+    tables:
+      account:
+        source: account
+        columns:
+          id: number
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          status: text
     $a_0: {kind: acquisition, source: account}
     $a_1: {kind: acquisition, source: bill}
   R: |-

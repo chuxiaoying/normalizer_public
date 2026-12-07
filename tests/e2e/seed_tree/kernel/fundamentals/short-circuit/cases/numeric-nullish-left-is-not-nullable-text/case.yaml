@@ -1,6 +1,7 @@
 intent: "非空数值域内的空值合并总是选择原值，零也属于该正常值域 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

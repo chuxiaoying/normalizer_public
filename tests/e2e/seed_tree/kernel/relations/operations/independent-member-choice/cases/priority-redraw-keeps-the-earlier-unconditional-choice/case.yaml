@@ -1,6 +1,7 @@
 intent: "首次任选在优先判断之前已经取得；优先域可以另做一次选择，不能把第一次延到非优先域 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
   P:
     parameters:

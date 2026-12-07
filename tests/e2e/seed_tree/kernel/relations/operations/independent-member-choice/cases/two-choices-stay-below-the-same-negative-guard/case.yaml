@@ -1,6 +1,7 @@
 intent: "两个依赖的任选只能在同一个已证明的负值边界域中取得；外部路径只返回原始输入，不能读取另域中的任选结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/MixedTemporal.java#MixedTemporal.settle
     returns: number

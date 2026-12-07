@@ -1,6 +1,7 @@
 intent: "空字符串满足空白谓词，默认值操作应返回调用方给出的后备文本 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/LabelService.java#Beans.ENTRY.normalizeLabel
     returns: text

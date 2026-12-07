@@ -1,6 +1,7 @@
 intent: "数值加法右结合且常数在前时，仍应与同项左结合的写法得到相同的规范和式 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry:
     function: src/total.ts#total
     returns: number

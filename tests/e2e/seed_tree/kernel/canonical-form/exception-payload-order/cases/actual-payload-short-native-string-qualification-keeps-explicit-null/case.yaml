@@ -1,10 +1,11 @@
 intent: "给 null 显式指明平台文本类型后可选中文本消息构造；抛出时需要保留明确传入的空载荷 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}
   P:
     parameters:
       code: {position: 0, type: 'number'}
   R: code
   throws:
-    - {type: java.lang.RuntimeException, when: 'code == 0', payload: 'null', payload_type: 'null'}
+    - {type: RuntimeException, when: 'code == 0', payload: 'null', payload_type: 'null'}
