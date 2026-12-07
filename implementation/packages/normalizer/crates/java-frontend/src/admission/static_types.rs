@@ -4337,13 +4337,77 @@ fn construction_expr(
 
 /// Certify the final record component stores without using a constructor
 /// result, running a call, or treating host field defaults as initialized.
-fn proved_canonical_record_body(
+fn check_canonical_record_body(
     program: &JavaProgram,
     class: &JavaClass,
     method: &JavaMethod,
     body: &[S],
-) -> bool {
+) -> Result<(), (&'static str, String)> {
     use std::collections::BTreeSet;
+    type ProofError = (&'static str, String);
+
+    fn unresolved() -> ProofError {
+        ("NORM-RECORD-CONSTRUCTOR", "canonical record construction needs exactly one component assignment on each normal path with no unproved receiver read".into())
+    }
+
+    fn unavailable(
+        value: &E,
+        fields: &BTreeSet<String>,
+        assigned: &BTreeSet<String>,
+    ) -> ProofError {
+        fn unassigned<'a>(
+            value: &'a E,
+            fields: &BTreeSet<String>,
+            assigned: &BTreeSet<String>,
+        ) -> Option<&'a str> {
+            let find = |v| unassigned(v, fields, assigned);
+            match value {
+                E::FieldAccess { target, field }
+                    if matches!(target.as_ref(), E::Ident(name) if name == "this")
+                        && fields.contains(field)
+                        && !assigned.contains(field) =>
+                {
+                    Some(field)
+                }
+                E::FieldAccess { target, .. }
+                | E::UnaryOp {
+                    operand: target, ..
+                }
+                | E::Cast {
+                    operand: target, ..
+                }
+                | E::InstanceOf { value: target, .. } => find(target),
+                E::BinOp { left, right, .. } => find(left).or_else(|| find(right)),
+                E::Ternary {
+                    cond,
+                    then_expr,
+                    else_expr,
+                    ..
+                } => find(cond)
+                    .or_else(|| find(then_expr))
+                    .or_else(|| find(else_expr)),
+                E::New { args, .. } => args.iter().find_map(find),
+                E::MethodCall { target, args, .. } => target
+                    .as_deref()
+                    .and_then(find)
+                    .or_else(|| args.iter().find_map(find)),
+                _ => None,
+            }
+        }
+        unassigned(value, fields, assigned).map_or_else(unresolved, |field| {
+            (
+                "NORM-SOURCE-TYPE",
+                format!("record component {field} is read before assignment"),
+            )
+        })
+    }
+
+    fn missing(field: &str) -> ProofError {
+        (
+            "NORM-FIELD-DECLARATION",
+            format!("record component {field} is not initialized on every normal path"),
+        )
+    }
 
     fn available(
         value: &E,
@@ -4388,13 +4452,7 @@ fn proved_canonical_record_body(
                 then_expr,
                 else_expr,
                 ..
-            } => {
-                ({
-                    normalizer_feedback::expect_condition(available(cond), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3899:18");
-                    true
-                }) && available(then_expr)
-                    && available(else_expr)
-            }
+            } => available(cond) && available(then_expr) && available(else_expr),
             _ => construction_expr(
                 value,
                 &|name| bindings.contains(name),
@@ -4410,7 +4468,7 @@ fn proved_canonical_record_body(
         fields: &BTreeSet<String>,
         mut bindings: BTreeSet<String>,
         mut assigned: BTreeSet<String>,
-    ) -> Result<Option<BTreeSet<String>>, ()> {
+    ) -> Result<Option<BTreeSet<String>>, ProofError> {
         for statement in body {
             let available = |value: &E| available(value, program, class, &bindings);
             match statement {
@@ -4418,63 +4476,85 @@ fn proved_canonical_record_body(
                     name,
                     initializer: Some(value),
                     ..
-                } if available(value) => {
+                } => {
+                    if !available(value) {
+                        return Err(unavailable(value, fields, &assigned));
+                    }
                     if !bindings.insert(name.clone()) {
-                        return Err(());
+                        return Err((
+                            "NORM-SOURCE-NAME",
+                            format!("duplicate local declaration {name}"),
+                        ));
                     }
                 }
                 S::Assign {
                     target,
                     value,
                     is_compound,
-                } if ({
-                    normalizer_feedback::expect_condition(available(value), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3932:22");
-                    true
-                }) =>
-                {
+                } => {
+                    if !available(value) {
+                        return Err(unavailable(value, fields, &assigned));
+                    }
                     match target {
                         E::Ident(name) if bindings.contains(name) => {}
-                        E::FieldAccess { target, field }
-                            if ({
-                                normalizer_feedback::expect_condition(!is_compound, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3935:28");
-                                true
-                            }) && matches!(target.as_ref(), E::Ident(name) if name == "this")
-                                && fields.contains(field)
-                                && assigned.insert(field.clone()) => {}
+                        E::Ident(name) => {
+                            return Err(("NORM-SOURCE-NAME", format!("undeclared value {name}")))
+                        }
+                        E::FieldAccess { target, field } if matches!(target.as_ref(), E::Ident(name) if name == "this") =>
+                        {
+                            if !fields.contains(field) {
+                                return Err((
+                                    "NORM-RECORD-CONSTRUCTOR",
+                                    format!("unknown record component {field}"),
+                                ));
+                            }
+                            if *is_compound {
+                                return Err(unresolved());
+                            }
+                            if !assigned.insert(field.clone()) {
+                                return Err((
+                                    "NORM-FIELD-DECLARATION",
+                                    format!("record component {field} is already assigned"),
+                                ));
+                            }
+                        }
                         E::FieldAccess { target, .. } if available(target) => {}
-                        _ => return Err(()),
+                        _ => return Err(unresolved()),
                     }
                 }
                 S::If {
                     cond,
                     then_block,
                     else_block,
-                } if ({
-                    normalizer_feedback::expect_condition(available(cond), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3946:22");
-                    true
-                }) =>
-                {
-                    let yes = (walk(
+                } => {
+                    if !available(cond) {
+                        return Err(unavailable(cond, fields, &assigned));
+                    }
+                    let yes = walk(
                         then_block,
                         program,
                         class,
                         fields,
                         bindings.clone(),
                         assigned.clone(),
-                    )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3659:31", None, None));
-                    let no = (walk(
+                    )?;
+                    let no = walk(
                         else_block.as_deref().unwrap_or(&[]),
                         program,
                         class,
                         fields,
                         bindings.clone(),
                         assigned,
-                    )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3667:30", None, None));
+                    )?;
                     assigned = match (yes, no) {
-                        (Some(yes), Some(no)) if yes == no => yes,
+                        (Some(yes), Some(no)) => {
+                            if let Some(field) = yes.symmetric_difference(&no).next() {
+                                return Err(missing(field));
+                            }
+                            yes
+                        }
                         (Some(value), None) | (None, Some(value)) => value,
                         (None, None) => return Ok(None),
-                        _ => return Err(()),
                     };
                 }
                 S::Block(block) => {
@@ -4488,10 +4568,13 @@ fn proved_canonical_record_body(
                 // A linked noncanonical overload obtains its final stores
                 // from the checked delegation. The call graph rejects cycles.
                 S::ThisConstructor(_) => assigned.clone_from(fields),
-                S::Throw(E::New { args, .. }) if args.iter().all(available) => {
+                S::Throw(E::New { args, .. }) => {
+                    if let Some(arg) = args.iter().find(|arg| !available(arg)) {
+                        return Err(unavailable(arg, fields, &assigned));
+                    }
                     return Ok(None);
                 }
-                _ => return Err(()),
+                _ => return Err(unresolved()),
             }
         }
         Ok(Some(assigned))
@@ -4507,8 +4590,12 @@ fn proved_canonical_record_body(
         .iter()
         .map(|(_, name)| name.clone())
         .collect();
-    walk(body, program, class, &fields, bindings, BTreeSet::new())
-        .is_ok_and(|assigned| assigned.is_none_or(|assigned| assigned == fields))
+    if let Some(assigned) = walk(body, program, class, &fields, bindings, BTreeSet::new())? {
+        if let Some(field) = fields.difference(&assigned).next() {
+            return Err(missing(field));
+        }
+    }
+    Ok(())
 }
 
 pub(super) fn validate(
@@ -4531,16 +4618,15 @@ pub(super) fn validate(
     ),
     String,
 > {
-    if class.is_record()
-        && method.is_constructor()
-        && !proved_canonical_record_body(program, class, method, body)
-    {
-        return Err(crate::preprocess::required(
-            "NORM-RECORD-CONSTRUCTOR",
-            id,
-            "canonical record construction needs exactly one component assignment on each normal path with no unproved receiver read",
-            "保留原构造顺序和分量赋值；无法证明完成时不要假定默认值或跳过构造。",
-        ));
+    if class.is_record() && method.is_constructor() {
+        check_canonical_record_body(program, class, method, body).map_err(|(code, detail)| {
+            crate::preprocess::required(
+                code,
+                id,
+                &detail,
+                "保留原构造顺序和分量赋值；无法证明完成时不要假定默认值或跳过构造。",
+            )
+        })?;
     }
     let mut scope = method
         .params()
