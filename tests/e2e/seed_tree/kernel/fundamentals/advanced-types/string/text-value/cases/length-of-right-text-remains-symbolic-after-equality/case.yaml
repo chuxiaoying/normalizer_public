@@ -1,0 +1,6 @@
+intent: "两个文本不等时直接完成；相等时才实际观察右侧文本是否为空 [ref:exp-01]。仍要保留这项空串条件，不能拿左侧符号当成一个已知字面量。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Value.ts#isEmpty, returns: bool}
+  P: {parameters: {left: {position: 0, type: text}, right: {position: 1, type: text}}}
+  R: 'right == "" OR left != right'

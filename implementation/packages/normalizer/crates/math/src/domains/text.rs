@@ -82,7 +82,11 @@ pub fn from_integer(value: Expr) -> Expr {
             vec![Primitive::Number],
             Some(Primitive::String),
             FuncSemantics::pure_function().with_evaluator(|args| {
-                let [value] = args else { return None };
+                let [value] = args else {
+                    normalizer_feedback::unreachable!(
+                        "integer text conversion is registered and constructed with one operand"
+                    );
+                };
                 Some(Lit::Str(value.as_integer()?.to_string()))
             }),
         )
