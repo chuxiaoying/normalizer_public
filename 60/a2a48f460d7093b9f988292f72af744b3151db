@@ -1,0 +1,153 @@
+design/README.md
+  s_bf25257a817dfa::t_4f5b09360d3517 13
+tests/e2e/seed_tree/kernel/loops/bounded/original/case.yaml
+  s_bf25257a817dfa::t_7af51b0f21c3a4 53-54,82-86,89
+design/提纲.yaml
+  s_bf25257a817dfa::t_f5f63e8cace87a 389,432,1027,1029-1036,1427,1429,1614,2354,3080
+  s_bf25257a817dfa::t_4f5b09360d3517 398,1497,1501,1544,1744,1757-1759,1867,1870,1894,2191,2194-2195,2204-2205,2210,2214,2421
+  s_bf25257a817dfa::t_40c75d9ce9ac82 1760,2430,2466-2467,2857
+tests/e2e/seed_tree/kernel/fundamentals/nullable-values/seed.yaml
+  s_bf25257a817dfa::t_a8fc227f5f9a48 2
+tests/e2e/seed_tree/language/java/allowed-source/seed.yaml
+  s_bf25257a817dfa::t_ed6e449e5558c7 2
+tests/e2e/seed_tree/language/java/allowed-source/original/case.yaml
+  s_bf25257a817dfa::t_ed6e449e5558c7 1,7,11-15
+tests/e2e/seed_tree/kernel/external/dependent-observations/seed.yaml
+  s_bf25257a817dfa::t_40c75d9ce9ac82 2
+tests/e2e/seed_tree/kernel/state/alias/original/case.yaml
+  s_bf25257a817dfa::t_f2406e4885d423 44-49,52
+tests/e2e/seed_tree/kernel/mathematical-simplification/joint-expression-simplification/original/case.yaml
+  s_bf25257a817dfa::t_a8fc227f5f9a48 1
+tests/e2e/seed_tree/language/java/wide-type/seed.yaml
+  s_bf25257a817dfa::t_8610b16f0960c1 2
+tests/e2e/seed_tree/kernel/canonical-form/exception-payload-order/original/case.yaml
+  s_bf25257a817dfa::t_09fb0e6d8a06aa 14,16,19-20,23,26-30,33-35
+tests/e2e/seed_tree/language/java/allowed-source/original/project/src/Caption.java
+  s_bf25257a817dfa::t_ed6e449e5558c7 2-6
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/original/project/src/ordered-map.ts
+  s_bf25257a817dfa::t_0a20d0891b16fe 1-5
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/seed.yaml
+  s_bf25257a817dfa::t_0a20d0891b16fe 2
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/text-value/seed.yaml
+  s_bf25257a817dfa::t_a8fc227f5f9a48 2
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/original/case.yaml
+  s_bf25257a817dfa::t_0a20d0891b16fe 1,6,12,15-19
+tests/e2e/seed_tree/kernel/state/write-order/original/case.yaml
+  s_bf25257a817dfa::t_f2406e4885d423 33-37,40
+tests/e2e/seed_tree/kernel/relations/operations/distinct/original/case.yaml
+  s_bf25257a817dfa::t_a8fc227f5f9a48 20-22,24-25,27-28,32,46
+tests/e2e/seed_tree/kernel/fundamentals/advanced-types/string/text-cleanup/original/case.yaml
+  s_bf25257a817dfa::t_f2406e4885d423 21,29-32,35
+tests/e2e/seed_tree/language/java/wide-type/original/project/src/Entry.java
+  s_bf25257a817dfa::t_8610b16f0960c1 1-5,9
+tests/e2e/seed_tree/kernel/canonical-form/exception-payload-order/original/project/src/CanonicalFailure.java
+  s_bf25257a817dfa::t_09fb0e6d8a06aa 1-5,8-10
+tests/e2e/seed_tree/kernel/state/state-origin/original/case.yaml
+  s_bf25257a817dfa::t_f2406e4885d423 33-34,42
+tests/e2e/seed_tree/language/project-admission/local-instruction/original/project/src/Caption.java
+  s_bf25257a817dfa::t_47f78c1f6d0deb 2-5
+tests/e2e/seed_tree/language/typescript/narrowing/original/project/src/value.ts
+  s_bf25257a817dfa::t_8610b16f0960c1 1-3,5
+tests/e2e/seed_tree/kernel/relations/operations/distinct/seed.yaml
+  s_bf25257a817dfa::t_a8fc227f5f9a48 2
+tests/e2e/seed_tree/kernel/fundamentals/struct-type/seed.yaml
+  s_bf25257a817dfa::t_a8fc227f5f9a48 2
+tests/e2e/seed_tree/language/typescript/narrowing/original/case.yaml
+  s_bf25257a817dfa::t_8610b16f0960c1 1,10-11,13,16-18,20
+tests/e2e/seed_tree/language/project-admission/local-instruction/original/case.yaml
+  s_bf25257a817dfa::t_47f78c1f6d0deb 11-14
+tests/e2e/seed_tree/kernel/state/state-origin/seed.yaml
+  s_bf25257a817dfa::t_40c75d9ce9ac82 2
+tests/e2e/seed_tree/language/java/wide-type/original/case.yaml
+  s_bf25257a817dfa::t_8610b16f0960c1 1,10-11,13,16-20,24
+tests/e2e/seed_tree/kernel/fundamentals/conditional-reduction/original/case.yaml
+  s_bf25257a817dfa::t_a8fc227f5f9a48 1
+design/design-harness.md
+  s_bf25257a817dfa::t_09fb0e6d8a06aa 1-31,33-38
+  s_bf25257a817dfa::t_40c75d9ce9ac82 32
+tests/e2e/seed_tree/kernel/mathematical-simplification/joint-expression-simplification/seed.yaml
+  s_bf25257a817dfa::t_1ca3dbcbb1b5f1 2
+tests/e2e/seed_tree/language/typescript/narrowing/seed.yaml
+  s_bf25257a817dfa::t_8610b16f0960c1 2
+tests/e2e/seed_tree/kernel/loops/polling/original/case.yaml
+  s_bf25257a817dfa::t_7af51b0f21c3a4 13-14,41-47,50
+tests/e2e/seed_tree/kernel/relations/operations/distinct/original/project/src/BillReport.java
+  s_bf25257a817dfa::t_a8fc227f5f9a48 4-6
+tests/e2e/seed_tree/language/java/lambda/seed.yaml
+  s_bf25257a817dfa::t_af5d45d12e35e4 2
+tests/e2e/seed_tree/language/typescript/tuple/original/case.yaml
+  s_bf25257a817dfa::t_af5d45d12e35e4 1
+tests/e2e/seed_tree/kernel/relations/tables/snapshots/seed.yaml
+  s_bf25257a817dfa::t_40c75d9ce9ac82 2
+tests/e2e/seed-tree.yaml
+  s_bf25257a817dfa::t_e8333ad473fd9f 92,98-99,136-137,350,366
+tests/e2e/seed_tree/kernel/canonical-form/case-let-eligibility/seed.yaml
+  s_bf25257a817dfa::t_0e736bab16f8b2 2
+tests/e2e/seed_tree/kernel/canonical-form/commutative-arithmetic-order/original/case.yaml
+  s_bf25257a817dfa::t_70132f7c512bd2 1
+tests/e2e/seed_tree/kernel/canonical-form/exception-payload-order/seed.yaml
+  s_bf25257a817dfa::t_5b56b2fa345788 2
+tests/e2e/seed_tree/kernel/collection-types/map-presence/original/case.yaml
+  s_bf25257a817dfa::t_3e00b7df13459a 28
+tests/e2e/seed_tree/kernel/collection-types/map-presence/original/project/src/Caption.java
+  s_bf25257a817dfa::t_3d0cacb53ab1a9 2,6-8
+tests/e2e/seed_tree/kernel/collection-types/map-presence/seed.yaml
+  s_bf25257a817dfa::t_ad762b3735a7b7 2
+tests/e2e/seed_tree/kernel/exceptions/thrown-value/original/case.yaml
+  s_bf25257a817dfa::t_ac47768c4fe145 11,14-16
+tests/e2e/seed_tree/kernel/external/clock/original/case.yaml
+  s_bf25257a817dfa::t_ea70837ad40850 15
+tests/e2e/seed_tree/kernel/external/clock/seed.yaml
+  s_bf25257a817dfa::t_74034b614dfe24 2
+tests/e2e/seed_tree/kernel/external/request-snapshot/original/case.yaml
+  s_bf25257a817dfa::t_127f4350c382f3 1
+tests/e2e/seed_tree/language/java/dispatch/seed.yaml
+  s_bf25257a817dfa::t_0d7ac208972906 2
+tests/e2e/seed_tree/language/java/generic-binding/original/case.yaml
+  s_bf25257a817dfa::t_38da4887a8ae96 1
+tests/e2e/seed_tree/language/java/instance-entry/original/case.yaml
+  s_bf25257a817dfa::t_e6681745089a1c 19-20
+tests/e2e/seed_tree/language/java/lexical-binding/original/case.yaml
+  s_bf25257a817dfa::t_d7e5c2666ae9ee 19
+tests/e2e/seed_tree/language/java/lexical-input/seed.yaml
+  s_bf25257a817dfa::t_ee9e9e0debe06a 2
+tests/e2e/seed_tree/language/project-admission/entry-path/original/case.yaml
+  s_bf25257a817dfa::t_f19057182b9b80 2
+tests/e2e/seed_tree/language/project-admission/entry-path/seed.yaml
+  s_bf25257a817dfa::t_5cdea418848595 2
+tests/e2e/seed_tree/language/typescript/record-properties/seed.yaml
+  s_bf25257a817dfa::t_6b995aa3a4d306 2
+tests/e2e/seed_tree/language/typescript/tuple/seed.yaml
+  s_bf25257a817dfa::t_b0b5a5e86f3cac 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "60a2a48f460d7093b9f988292f72af744b3151db",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_09fb0e6d8a06aa": 768,
+    "t_0a20d0891b16fe": 1,
+    "t_1ca3dbcbb1b5f1": 1,
+    "t_40c75d9ce9ac82": 768,
+    "t_47f78c1f6d0deb": 1,
+    "t_4f5b09360d3517": 768,
+    "t_7af51b0f21c3a4": 1,
+    "t_8610b16f0960c1": 1,
+    "t_a8fc227f5f9a48": 1,
+    "t_af5d45d12e35e4": 1,
+    "t_ed6e449e5558c7": 1,
+    "t_f2406e4885d423": 1,
+    "t_f5f63e8cace87a": 768
+  }
+}
