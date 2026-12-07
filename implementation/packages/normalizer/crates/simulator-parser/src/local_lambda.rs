@@ -1195,6 +1195,7 @@ fn walk<E>(
                 cond,
                 update,
                 body,
+                ..
             } => {
                 if let Some(init) = init {
                     walk(std::slice::from_mut(init.as_mut()), visit, declare)?;

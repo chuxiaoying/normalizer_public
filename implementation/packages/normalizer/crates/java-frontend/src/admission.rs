@@ -25,13 +25,26 @@ use std::{
 };
 
 fn error(code: &str, at: &str) -> String {
+    source_error(code, at, "输入不满足当前规范 Java 合同。")
+}
+
+fn unproved_loop(at: &str, header: &str) -> String {
+    let header = header.replace(['\r', '\n'], " ");
+    source_error(
+        "NORM-LOOP",
+        at,
+        &format!("无法证明循环的有限执行：for ({header})"),
+    )
+}
+
+fn source_error(code: &str, at: &str, problem: &str) -> String {
     let action = match code {
         "NORM-LOOP" => "先核实源码是否有可证明的循环边界。合规原生循环不应为绕过内核缺口而改写；其余仅在能证明等价时交付正式扩展语义，并保留状态、调用顺序和异常。",
         "NORM-RECURSION" => "按 Skill 消解递归调用环；无法用已有固定语义表达时报告能力缺口，不要截断递归深度。",
         "NORM-UNBOUND-CALL" | "NORM-MISSING-BODY" => "按 Skill 提供闭合函数体或真实外部交互依据；不得用空实现、默认值或伪造输入隐藏缺口。",
         _ => "按纯净工程规范交付源码；遇到内核尚不能分析的类型、状态或语义时报告缺口，不得删除业务行为。",
     };
-    crate::preprocess::required(code, at, "输入不满足当前规范 Java 合同。", action)
+    crate::preprocess::required(code, at, problem, action)
 }
 fn integral_literal(e: &E) -> Option<(i128, bool)> {
     match e {
@@ -3005,7 +3018,7 @@ fn statements(
                 init,
                 cond,
                 update,
-                body,
+                body, ..
             } if fixed_for::BoundedControlFor::from_header(
                 init.as_deref(),
                 cond.as_ref(),
@@ -3015,11 +3028,11 @@ fn statements(
             .is_some() => {
                 fixed_for::visit_induction_operands(body, &mut |operand| expr(operand, at, calls))?;
             }
-            S::For { init, cond, update, body }
+            S::For { init, cond, update, body, .. }
                 if fixed_for::IntegerSumFor::from_source(
                     init.as_deref(), cond.as_ref(), update.as_ref(), body,
                 ).is_some() => {}
-            S::For { init: Some(init), cond, update, body }
+            S::For { init: Some(init), cond, update, body, .. }
                 if fixed_for::AcquiredStartFor::from_source(
                     Some(init), cond.as_ref(), update.as_ref(), body,
                 ).is_some() =>
@@ -3032,7 +3045,7 @@ fn statements(
                 init,
                 cond,
                 update,
-                body,
+                body, ..
             } if fixed_for::FixedFieldFor::from_header(
                 init.as_deref(),
                 cond.as_ref(),
@@ -3050,7 +3063,7 @@ fn statements(
                 init,
                 cond,
                 update,
-                body,
+                body, ..
             } if fixed_for::FixedFor::from_header(
                 init.as_deref(),
                 cond.as_ref(),
@@ -3321,11 +3334,11 @@ fn statements(
                 expr(cond, at, calls)?;
                 statements(body, at, calls, catch_admission)?;
             }
-            S::For { init: None, cond: None, update: None, body } => {
+            S::For { init: None, cond: None, update: None, body, .. } => {
                 statements(body, at, calls, catch_admission)?;
                 if !closed_terminal_block(body) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:3103:49", None, None) }
             }
-            S::For { init: Some(init), .. }
+            S::For { header, init: Some(init), .. }
                 if matches!(init.as_ref(), S::VarDecl { .. } | S::Block(_)) =>
             {
                 // The native declarations can carry a name or type error
@@ -3336,10 +3349,10 @@ fn statements(
                 };
                 statements(declarations, at, calls, catch_admission)?;
                 catch_admission.unproved_declared_loop = Some(CallSiteBindings::site(stmt));
-                return Err(error("NORM-LOOP", at));
+                return Err(unproved_loop(at, header));
             }
-            S::For { .. } | S::ForEach { .. } => {
-                return Err(error("NORM-LOOP", at))
+            S::For { header, .. } | S::ForEach { header, .. } => {
+                return Err(unproved_loop(at, header))
             }
             _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:3123:18", None, None),
         }

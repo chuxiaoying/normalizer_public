@@ -30,6 +30,7 @@ pub(super) fn validate_entry(
                 cond: Some(cond),
                 update: None,
                 body,
+                ..
             } => {
                 let boundary = |expr: &JavaExpr| external_call(&owner_name, ports, &shadowed, expr);
                 if let Some(probe) = poll_operand(cond, &boundary).filter(|_| {

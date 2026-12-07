@@ -619,12 +619,15 @@ impl<'a> Parser<'a> {
 
     fn parse_for_or_foreach(&mut self) -> Result<JavaStatement, ParseError> {
         self.require_delimiter(b'(', "expected '(' after 'for'")?;
+        let head_start = self.pos;
         // 尝试识别 for-each: Type name : expr
         if let Some(fe) = self.try_parse_foreach_head()? {
+            let header = self.source[head_start..self.pos - 1].into();
             let mut body =
                 self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
             bind_loop_exits(&mut body);
             return Ok(JavaStatement::ForEach {
+                header,
                 var_type: fe.0,
                 var_name: fe.1,
                 iterable: fe.2,
@@ -670,10 +673,12 @@ impl<'a> Parser<'a> {
             Some(self.parse_expression()?)
         };
         self.require_delimiter(b')', "expected ')' after for clauses")?;
+        let header = self.source[head_start..self.pos - 1].into();
         let mut body =
             self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
         bind_loop_exits(&mut body);
         Ok(JavaStatement::For {
+            header,
             init,
             cond: condition,
             update,

@@ -1140,6 +1140,7 @@ impl Names<'_> {
                     cond,
                     update,
                     body,
+                    ..
                 } => {
                     let mut for_locals = locals.clone();
                     if let Some(init) = init {
@@ -1160,6 +1161,7 @@ impl Names<'_> {
                     var_name,
                     iterable,
                     body,
+                    ..
                 } => {
                     self.ty(var_type, types);
                     self.expr(iterable, types, locals);

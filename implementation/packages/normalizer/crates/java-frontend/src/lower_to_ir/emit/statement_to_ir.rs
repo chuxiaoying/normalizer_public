@@ -1175,7 +1175,7 @@ impl Lowering<'_> {
                     let (body, exits) = self.statements(body, &mut scope.clone(), returns, key)?;
                     (Action::Scope { body }, exits)
                 }
-                S::For { init: None, cond: None, update: None, body } => {
+                S::For { init: None, cond: None, update: None, body, .. } => {
                     let (body, exits) = self.statements(body, &mut scope.clone(), returns, key)?;
                     // Source admission proved that the body cannot return to its implicit test.
                     (
@@ -1194,7 +1194,7 @@ impl Lowering<'_> {
                     init,
                     cond,
                     update,
-                    body,
+                    body, ..
                 } if crate::admission::fixed_for::FixedFieldFor::from_header(
                     init.as_deref(),
                     cond.as_ref(),
@@ -1389,7 +1389,7 @@ impl Lowering<'_> {
                     init,
                     cond,
                     update,
-                    body,
+                    body, ..
                 } if crate::admission::fixed_for::BoundedControlFor::from_header(
                     init.as_deref(),
                     cond.as_ref(),
@@ -1482,7 +1482,7 @@ impl Lowering<'_> {
                     init,
                     cond,
                     update,
-                    body,
+                    body, ..
                 } => {
                     use crate::admission::fixed_for::FixedFor;
                     let header =

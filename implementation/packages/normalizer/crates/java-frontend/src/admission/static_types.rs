@@ -3876,7 +3876,9 @@ impl Admission<'_> {
                     self.expression(value, scope)?;
                 }
                 S::For {
-                    init: Some(init), ..
+                    header,
+                    init: Some(init),
+                    ..
                 } if self.unproved_declared_loop
                     == Some(super::CallSiteBindings::site(statement)) =>
                 {
@@ -3885,7 +3887,7 @@ impl Admission<'_> {
                         declaration => std::slice::from_ref(declaration),
                     };
                     self.block(declarations, &mut with_unproved_first_writes(scope))?;
-                    return Err(super::error("NORM-LOOP", self.id));
+                    return Err(super::unproved_loop(self.id, header));
                 }
                 // Structural admission already required both components of
                 // each fixed or rectangular loop. Only check their bindings here.
@@ -3894,6 +3896,7 @@ impl Admission<'_> {
                     cond,
                     update: Some(update),
                     body,
+                    ..
                 } => {
                     let mut loop_scope = with_unproved_first_writes(scope);
                     let assignment = super::fixed_for::assignment_init(init.as_ref());
@@ -4126,6 +4129,7 @@ impl Admission<'_> {
                     cond: None,
                     update: None,
                     body,
+                    ..
                 } => {
                     self.block(body, &mut with_unproved_first_writes(scope))?;
                 }
@@ -4134,6 +4138,7 @@ impl Admission<'_> {
                     var_name,
                     iterable,
                     body,
+                    ..
                 } => {
                     let kind = self.expression(iterable, scope)?;
                     let Some(JavaType::Array(component)) =

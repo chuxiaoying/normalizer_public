@@ -502,6 +502,7 @@ pub enum JavaStatement {
 
     /// for 循环（3 段式）
     For {
+        header: String,
         init: Option<Box<JavaStatement>>,
         cond: Option<JavaExpr>,
         update: Option<JavaExpr>,
@@ -510,6 +511,7 @@ pub enum JavaStatement {
 
     /// for-each: `for (T x : iterable) body`
     ForEach {
+        header: String,
         var_type: JavaType,
         var_name: String,
         iterable: JavaExpr,

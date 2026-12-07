@@ -728,6 +728,7 @@ impl<'a> AcquiredEndFor<'a> {
             cond,
             update,
             body,
+            ..
         } = statement
         else {
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:623:66", None, None)
@@ -1402,6 +1403,7 @@ impl<'a> RepeatedLocalWrite<'a> {
             cond,
             update,
             body,
+            ..
         } = statement
         else {
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:1133:66", None, None)
@@ -1503,6 +1505,7 @@ impl<'a> RectangularCounter<'a> {
             cond,
             update,
             body,
+            ..
         } = statement
         {
             let (name, ty, start) = declares_counter(init.as_deref()?)?;
