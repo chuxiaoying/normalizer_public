@@ -81,6 +81,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   function entryDomain(parameter) {
     const declared = parameter.type && checker.getTypeAtLocation(parameter.type);
+    if (declared && checker.getPromisedTypeOfPromise(declared)) {
+      fail(`${modulePath}#${entryName}: entry parameter ${parameter.name.getText()} cannot accept a Promise (${parameter.type.getText()})`);
+    }
     if (synchronous && callableInput(parameter, checker, type => isNullableTextType(type) ? 'text?' : scalarDomain(type))) {
       openReceivers.set(parameter, declared?.aliasSymbol);
       return 'unknown';
