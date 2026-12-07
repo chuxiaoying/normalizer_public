@@ -12,8 +12,6 @@ expected:
       kind: acquisition
       source: bill
       when: 'CASE WHEN enabled THEN completion.is_return($e_0) ELSE false END'
-      after:
-        - result: $e_0
   S:
     - call:
         external: src/RiskService.java#Beans.ENTRY.riskClient.fetchMemo

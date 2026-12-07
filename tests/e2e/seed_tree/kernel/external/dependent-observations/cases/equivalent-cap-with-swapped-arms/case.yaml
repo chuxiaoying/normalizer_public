@@ -33,8 +33,6 @@ expected:
       kind: acquisition
       source: bill
       when: completion.is_return($e_0)
-      after:
-        - result: $e_0
   S:
     - call:
         external: src/ArrearsService.java#ArrearsBeans.SERVICE.profileClient.fetchProfile

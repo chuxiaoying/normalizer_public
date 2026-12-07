@@ -1,4 +1,4 @@
-intent: "先读一张表，删除成功后才读取另一张表 [ref:exp-02]。应保留后一次读取的时点和来源，不能把它当成重新读取了第一张表。"
+intent: "先读一张表，删除成功后才读取另一张表 [ref:exp-02]。两次读取各有自己的来源。删除操作只影响第一张表；读第二张表需要删除成功，因此保留成功条件，省略 after。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -18,22 +18,23 @@ expected:
       columns: { account_id: number }
     $a_0:
       kind: acquisition
+      source: bill
+    $a_1:
+      kind: acquisition
       source: archived_bill
       when: completion.is_return($e_0)
-      after:
-        - result: $e_0
   R: |-
     COALESCE(
       SUM(
         SELECT 1
-        FROM bill
+        FROM $a_0 AS bill
         WHERE bill.account_id == accountId
       ),
       0
     ) - COALESCE(
       SUM(
         SELECT 1
-        FROM $a_0 AS archived_bill
+        FROM $a_1 AS archived_bill
         WHERE archived_bill.account_id == accountId
       ),
       0
