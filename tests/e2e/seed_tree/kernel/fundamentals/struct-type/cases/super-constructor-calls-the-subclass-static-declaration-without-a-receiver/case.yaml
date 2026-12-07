@@ -1,0 +1,6 @@
+intent: "父构造器实参里的未限定静态调用按子类声明绑定，不改绑到其他类的同名方法，也不读取尚未初始化的接收者 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {units: {position: 0, type: number}}}
+  R: units + 3

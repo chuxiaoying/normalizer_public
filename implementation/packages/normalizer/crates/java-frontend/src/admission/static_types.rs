@@ -3552,14 +3552,15 @@ impl Admission<'_> {
                     normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3037:68", None, None)
                 };
                 let target = target.as_deref();
-                // A bound local can qualify a static call without observing
-                // the instance under construction. Its value is still evaluated.
-                if matches!(target, Some(E::Ident(name)) if normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2831:57", None, None))
-                {
-                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3043:83", None, None)
+                // Explicit delegation may acquire receiver-free locals
+                // or call a closed static declaration. It cannot read the
+                // current object or an arbitrary receiver expression.
+                if !target.is_none_or(|target| {
+                    matches!(target, E::Ident(name) if scope.contains_key(name)
+                        || self.program.find_class(name).is_some())
+                }) {
+                    return false;
                 }
-                if !target.is_none_or(|target| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3046:44", None, None))
-            { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3048:13", None, None) }
                 self.exact_method(target, method, args, scope)
                     .map(|(_, member)| member)
                     .or_else(|| self.method(target, method, args, scope, call))
@@ -4650,12 +4651,7 @@ fn construction_expr(
         } => [cond.as_ref(), then_expr.as_ref(), else_expr.as_ref()]
             .into_iter()
             .all(checked),
-        E::MethodCall { args, .. } => {
-            ({
-                normalizer_feedback::expect_condition(args.iter().all(checked), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3844:39");
-                true
-            }) && static_call(value)
-        }
+        E::MethodCall { args, .. } => args.iter().all(checked) && static_call(value),
         _ => false,
     }
 }

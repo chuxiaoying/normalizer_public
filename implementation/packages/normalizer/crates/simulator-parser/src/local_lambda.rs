@@ -122,14 +122,6 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
     for class in program.classes.iter().filter(|class| !class.is_interface) {
         for method in &class.methods {
             if method.is_private
-                || (method.is_static
-                    && (({
-                        normalizer_feedback::expect_condition(!class.type_parameters.is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:121:42");
-                        false
-                    }) || ({
-                        normalizer_feedback::expect_condition(class.supertype.is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:121:79");
-                        false
-                    })))
                 || method.is_native
                 || method.is_constructor
                 || (method.body.is_none() && !method.is_abstract)

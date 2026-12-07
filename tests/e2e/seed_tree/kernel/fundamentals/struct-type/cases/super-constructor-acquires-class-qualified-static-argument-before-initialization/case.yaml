@@ -1,0 +1,6 @@
+intent: "父构造器收到的是实际执行类限定静态方法后的结果；构造前没有读取正在建立的对象，初始化后的字段仍来自这一实参 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {units: {position: 0, type: number}}}
+  R: units + 2
