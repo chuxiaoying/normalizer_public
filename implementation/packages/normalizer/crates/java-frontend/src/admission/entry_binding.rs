@@ -450,7 +450,10 @@ fn closed_startup_body<'a>(
             let [JavaStatement::Throw(value)] = then_block.as_slice() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:416:76", None, None) };
             ({ normalizer_feedback::expect_condition(guard(cond, &locals), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:419:13"); true })
                 && super::native_throw_source(program, value).is_some_and(|(class, payload)| {
-                    ({ normalizer_feedback::expect_condition(normalizer_ir::exception_catalog::builtin_unchecked_exception(class), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:421:21"); true })
+                    ({ normalizer_feedback::expect_condition(normalizer_ir::exception_catalog::builtin_unchecked_exception(&class)
+                        || program.find_class(&class).and_then(JavaClass::supertype)
+                            .is_some_and(normalizer_ir::exception_catalog::builtin_unchecked_exception),
+                        true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:421:21"); true })
                         && payload.is_none_or(|value| {
                             matches!(value, JavaExpr::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_)))
                         })

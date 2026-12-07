@@ -1662,7 +1662,7 @@ impl Lowering<'_> {
                             None => None,
                             Some(value) => Some(self.destination_expression(value, scope, Domain::NullableText).unwrap_or_else(|| raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1417:1", None, None))),
                         };
-                        (class.to_owned(), payload)
+                        (class, payload)
                     } else if matches!(expression, J::Lit(JavaLit::Null)) {
                         ("java.lang.NullPointerException".into(), None)
                     } else {

@@ -3996,7 +3996,30 @@ impl Admission<'_> {
                     merge_blank_locals(scope, &[&inner]);
                 }
                 S::Throw(value) => {
-                    if let Some((_, message)) = super::native_throw_source(self.program, value) {
+                    if let E::New {
+                        java_type: JavaType::Class(owner),
+                        args,
+                    } = value
+                    {
+                        if matches!(args.as_slice(), [E::Lit(JavaLit::Null)])
+                            && super::builtin_text_failure(self.program, owner).is_some()
+                        {
+                            return Err(self.diagnostic(
+                                "NORM-OVERLOADED-CALL",
+                                &format!("{owner}(null) cannot choose between the String and Throwable constructors"),
+                            ));
+                        }
+                    }
+                    if let Some((class, message)) = super::native_throw_source(self.program, value)
+                    {
+                        if self.program.find_class(&class).is_some() {
+                            let E::New { java_type, args } = value else {
+                                normalizer_feedback::unreachable!(
+                                    "a checked failure comes from a source allocation"
+                                )
+                            };
+                            self.check_constructor_visibility(java_type, args.len())?;
+                        }
                         if let Some(message) = message {
                             if !matches!(message, E::Lit(JavaLit::Null))
                                 && (self.expression(message, scope)? != Kind::Text

@@ -211,9 +211,10 @@ impl Project {
     }
 
     pub(super) fn type_only_exception(&self, name: &str) -> bool {
-        self.exceptions
-            .get(name)
-            .map_or_else(|| builtin_exception(name), |ty| ty == "unit")
+        self.exceptions.get(name).map_or_else(
+            || builtin_exception(name),
+            |ty| matches!(ty.as_str(), "unit" | "text"),
+        )
     }
 }
 pub fn builtin_exception(name: &str) -> bool {

@@ -1077,6 +1077,7 @@ pub(crate) fn source_layouts(
     for class in program.classes() {
         let exception = exceptions.contains_key(&class.full_name());
         let object_exception = exception
+            && !transparent_text_failure(program, class)
             && (source_fields(program, class).any(|(_, field)| !field.is_static())
                 || class.methods().iter().any(JavaMethod::is_constructor));
         if object_exception
@@ -2302,6 +2303,11 @@ pub(crate) fn validate_with_receiver(
             }
         }
         for (index, m) in c.methods().iter().enumerate() {
+            if transparent_text_failure(program, c) {
+                // The validated constructors only forward to the registered
+                // platform message or no-argument constructor.
+                continue;
+            }
             if generic_product && m.is_constructor() {
                 if product
                     .as_ref()
@@ -2967,12 +2973,63 @@ impl SourceCall {
     }
 }
 
-/// Bind only the declared Java platform exceptions. The argument is
+/// A source exception retaining its own nominal identity can share the
+/// platform message contract only when its checked body is transparent.
+pub(crate) fn transparent_text_failure(program: &JavaProgram, class: &JavaClass) -> bool {
+    let native_parent = class.supertype().is_some_and(|parent| {
+        program.find_class(parent).is_none()
+            && builtin_exception_name(parent).is_some_and(native_text_exception_type)
+    });
+    if !native_parent
+        || class.is_interface()
+        || class.is_record()
+        || !class.annotations().is_empty()
+        || !class.interfaces().is_empty()
+        || !class.type_parameters().is_empty()
+        || !class.fields().is_empty()
+        || !class.record_static_fields().is_empty()
+        || !class.static_initializers().is_empty()
+        || !class.instance_initializers().is_empty()
+        || class.methods().is_empty()
+    {
+        return false;
+    }
+    let mut arities = BTreeSet::new();
+    class.methods().iter().all(|ctor| {
+        if !ctor.is_constructor()
+            || !ctor.annotations().is_empty()
+            || !ctor.throws().is_empty()
+            || !ctor.type_parameters().is_empty()
+            || !arities.insert(ctor.arity())
+        {
+            return false;
+        }
+        match (ctor.params(), ctor.body()) {
+            ([], Some([])) => true,
+            ([], Some([S::SuperConstructor(args)])) => args.is_empty(),
+            ([(ty, parameter)], Some([S::SuperConstructor(args)])) => {
+                ctor.param_annotations(parameter).is_empty()
+                    && platform_string_type(program, ty)
+                    && matches!(args.as_slice(), [E::Ident(name)] if name == parameter)
+            }
+            _ => false,
+        }
+    })
+}
+
+pub(crate) fn builtin_text_failure(program: &JavaProgram, owner: &str) -> Option<&'static str> {
+    (program.find_class(owner).is_none())
+        .then(|| builtin_exception_name(owner))
+        .flatten()
+        .filter(|class| native_text_exception_type(class))
+}
+
+/// Bind registered platform exceptions or a checked transparent source subclass. The argument is
 /// a source acquisition, never a guessed call to RuntimeException.getMessage().
 pub(crate) fn native_throw_source<'a>(
     program: &JavaProgram,
     e: &'a E,
-) -> Option<(&'static str, Option<&'a E>)> {
+) -> Option<(String, Option<&'a E>)> {
     let E::New {
         java_type: JavaType::Class(owner),
         args,
@@ -2980,13 +3037,19 @@ pub(crate) fn native_throw_source<'a>(
     else {
         return None;
     };
-    if program.find_class(owner).is_some() {
-        return None;
-    }
-    let class = builtin_exception_name(owner)?;
-    if !native_text_exception_type(class) {
-        return None;
-    }
+    let (class, ambiguous_null) = if let Some(source) = program.find_class(owner) {
+        if !transparent_text_failure(program, source)
+            || !source
+                .methods()
+                .iter()
+                .any(|ctor| ctor.arity() == args.len())
+        {
+            return None;
+        }
+        (source.full_name(), false)
+    } else {
+        (builtin_text_failure(program, owner)?.to_owned(), true)
+    };
     match args.as_slice() {
         [] => Some((class, None)),
         // Admission still checks the operand as platform text. Dropping
@@ -3002,7 +3065,9 @@ pub(crate) fn native_throw_source<'a>(
             Some((class, Some(operand)))
         }
         // Bare null would not select the String overload unambiguously.
-        [value] if !matches!(value, E::Lit(JavaLit::Null)) => Some((class, Some(value))),
+        [value] if !ambiguous_null || !matches!(value, E::Lit(JavaLit::Null)) => {
+            Some((class, Some(value)))
+        }
         _ => None,
     }
 }
