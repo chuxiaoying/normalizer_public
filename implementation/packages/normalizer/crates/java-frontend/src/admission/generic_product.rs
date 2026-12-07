@@ -303,9 +303,12 @@ pub(super) fn argument_assignable(
     actual: &JavaType,
     formal: &JavaType,
 ) -> bool {
-    ({ normalizer_feedback::expect_condition(actual == formal, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:265:5"); true })
-        || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:266:12", None, None)
-        || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:267:12", None, None)
+    actual == formal
+        || super::root_object_type(program, formal)
+        || matches!((actual, formal), (JavaType::Class(actual), JavaType::Class(formal))
+        if program.find_class(actual).is_some_and(|class| {
+            super::source_class_chain(program, class).any(|owner| owner.full_name() == *formal)
+        }))
 }
 
 pub(crate) fn instantiated<'program>(

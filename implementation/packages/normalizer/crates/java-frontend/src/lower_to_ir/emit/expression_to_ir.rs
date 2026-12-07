@@ -863,7 +863,11 @@ impl<'a> Lowering<'a> {
                     })
                     .collect::<Option<Vec<_>>>()?;
                 let owner = self.program.classes().get(layout.class)?;
-                let body = if ({ normalizer_feedback::expect_condition(owner.supertype().is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:769:31"); false }) || ({ normalizer_feedback::expect_condition(proof.needs_static_receiver(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:769:62"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:769:92", None, None) } else {
+                let body = if owner.supertype().is_some() || proof.needs_static_receiver() {
+                    // Storage mapping alone cannot execute a superclass body
+                    // or a write to a distinct acquired receiver.
+                    self.construct_product_object(layout, arguments)?
+                } else {
                     self.construct_generic_product(&proof, arguments)
                 };
                 (domain, self.with_class_startup(owner, body, domain.ty())?)

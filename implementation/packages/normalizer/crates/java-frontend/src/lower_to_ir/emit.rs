@@ -1140,7 +1140,22 @@ impl<'a> Lowering<'a> {
                         // initializers. Keep explicit prologue locals in scope.
                         if let Some(layout) = self.generic_constructor_receiver(self.owner) {
                             if let Some(parent) = self.owner.supertype() {
-                                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1038:74", None, None)
+                                let parent = self.program.find_class(parent)?;
+                                if let Some((function, _)) =
+                                    self.lower_generic_super(layout, parent)?
+                                {
+                                    steps.push(Action::Discard {
+                                        value: Node::InvokeObject {
+                                            function,
+                                            args: vec![Node::Var {
+                                                name: "this".into(),
+                                            }],
+                                        },
+                                    });
+                                }
+                                if matches!(statements.first(), Some(S::SuperConstructor(_))) {
+                                    remaining = &statements[1..];
+                                }
                             }
                         } else if let Some(index) = statements.iter().position(|step| {
                             matches!(step, S::SuperConstructor(_) | S::ObjectSuperConstructor)
@@ -1769,7 +1784,13 @@ impl<'a> Lowering<'a> {
         layout: GenericLayout,
         parent: &'a simulator_parser::JavaClass,
     ) -> Option<Option<(String, Domain)>> {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1649:43", None, None)
+        let child = self.program.classes().get(layout.class)?;
+        match crate::admission::generic_product::zero_argument_super(child, parent)? {
+            Some(target) => self
+                .lower_receiver_callable(ReceiverLayout::GenericProduct(layout), &target)
+                .map(Some),
+            None => Some(None),
+        }
     }
 
     fn lower_receiver_callable(
@@ -2313,7 +2334,30 @@ impl<'a> Lowering<'a> {
     }
 
     fn construct_product_object(&mut self, layout: GenericLayout, args: Vec<Node>) -> Option<Node> {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2139:23", None, None)
+        let owner = self.program.classes().get(layout.class)?;
+        let receiver = ReceiverLayout::GenericProduct(layout);
+        let fields = self.object_field_defaults(owner, Some(layout))?;
+        let constructor =
+            if let Some((key, _)) = crate::admission::constructor_for_arity(owner, args.len()) {
+                Some(self.lower_receiver_callable(receiver, &key)?)
+            } else {
+                let parent = self.program.find_class(owner.supertype()?)?;
+                self.lower_generic_super(layout, parent)?
+            };
+        match constructor {
+            Some((initializer, Domain::Unit)) => Some(Node::Construct {
+                nominal: owner.full_name(),
+                fields,
+                initializer,
+                args,
+            }),
+            None => Some(Node::NewObject {
+                nominal: owner.full_name(),
+                fields,
+                initializers: Vec::new(),
+            }),
+            _ => None,
+        }
     }
 
     fn construct(

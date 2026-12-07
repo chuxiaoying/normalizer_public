@@ -964,7 +964,7 @@ impl Admission<'_> {
         let actual = self.exact_argument_types(args, scope)?;
         let mut identical = candidates.filter(|(_, method)| {
             super::instance_member_visible(self.class, class, method)
-                && Self::matches_argument_types(method, &actual)
+                && self.matches_argument_types(method, &actual)
         });
         let (index, method) = identical.next()?;
         (({ normalizer_feedback::expect_condition(identical.next().is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:894:10"); true })
@@ -979,13 +979,19 @@ impl Admission<'_> {
             .collect()
     }
 
-    fn matches_argument_types(method: &JavaMethod, actual: &[JavaType]) -> bool {
+    fn matches_argument_types(&self, method: &JavaMethod, actual: &[JavaType]) -> bool {
         method.type_parameters().is_empty()
             && method
                 .params()
                 .iter()
                 .zip(actual)
-                .all(|((formal, _), actual)| formal == actual)
+                .all(|((formal, _), actual)| {
+                    formal == actual
+                        || (super::root_object_type(self.program, formal)
+                            && super::root_object_type(self.program, actual))
+                        || (super::platform_string_type(self.program, formal)
+                            && super::platform_string_type(self.program, actual))
+                })
     }
 
     fn expanded_static_varargs(
