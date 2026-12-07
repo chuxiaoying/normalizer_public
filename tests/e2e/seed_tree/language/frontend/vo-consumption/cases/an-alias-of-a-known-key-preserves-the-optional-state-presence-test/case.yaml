@@ -1,0 +1,12 @@
+runner: frontend-vo-consumption
+intent: "对局部常量键再取别名后检查可选 VO 字段是否存在 [ref:exp-01]。读取的是键的存在性，不是文本值；启动时的空记录不能把当前判定固定为假。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#read, returns: bool}
+  P: {parameters: {}}
+  E:
+    states:
+      view:
+        source: src/View.ts#view
+        fields: {note: {optional: true, type: "text | undefined"}}
+  R: '"note" in view'

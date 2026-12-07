@@ -271,11 +271,16 @@ export function readModuleProjection(modulePath, source, entryName) {
   localDirectives(sf, sf).requireConsumed();
   const locals = [];
   const literalKeys = new Map();
+  const knownStateKey = source => {
+    const value = unwrapParens(source);
+    if (ts.isStringLiteralLike(value)) return value.text;
+    if (ts.isIdentifier(value)) {
+      return literalKeys.get(checker.getSymbolAtLocation(value)?.valueDeclaration);
+    }
+  };
   function lowerLiteralKey(node, lower) {
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.InKeyword) {
-      const source = unwrapParens(node.left);
-      const declaration = checker.getSymbolAtLocation(source)?.valueDeclaration;
-      const key = ts.isStringLiteralLike(source) ? source.text : literalKeys.get(declaration);
+      const key = knownStateKey(node.left);
       if (key === undefined) fail('projection key presence requires a statically bound state field');
       return {op: 'has-state-field', key, record: lower(node.right)};
     }
@@ -284,8 +289,8 @@ export function readModuleProjection(modulePath, source, entryName) {
     const key = literalKeys.get(binding);
     if (key === undefined) return;
     const base = lower(node.expression);
-    if (base.op === 'read' || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:242:31")) {
-      return {op: 'read', target: [...(base.target ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:243:55")), key]};
+    if (base.op === 'read' || base.op === 'var') {
+      return {op: 'read', target: [...(base.target ?? [base.name]), key]};
     }
   }
   for (const st of statements.slice(0, -1)) {
@@ -309,8 +314,10 @@ export function readModuleProjection(modulePath, source, entryName) {
         }
       }
       if (!ts.isIdentifier(declaration.name) || !declaration.initializer) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:268:75"); }
-      const initial = unwrapParens(declaration.initializer);
-      if (ts.isStringLiteral(initial)) literalKeys.set(declaration, initial.text);
+      // Only already acquired local values participate. A same-spelled
+      // identifier from another scope or a state-derived key is not a proof.
+      const key = knownStateKey(declaration.initializer);
+      if (key !== undefined) literalKeys.set(declaration, key);
       locals.push({name: declaration.name.text, value: lowerExpression(declaration.initializer, sf, lowerLiteralKey)});
     }
   }
