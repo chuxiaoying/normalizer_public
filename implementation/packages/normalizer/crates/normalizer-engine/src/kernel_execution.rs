@@ -1172,6 +1172,8 @@ impl<'a> Engine<'a> {
             Ty::Record(members) => members
                 .keys()
                 .map(|name| {
+                    need(!members.is_optional(name),
+                        "a spread of optional input fields needs a presence-aware source projection")?;
                     let value = self.read_checked_field(source.clone(), name)?;
                     let field = AdmittedConstant {
                         ty: value.ty(),
@@ -1267,7 +1269,9 @@ impl<'a> Engine<'a> {
         let Some((arms, fallback)) = key.as_total_case_when() else {
             let key = data_key_text(key)?;
             return match record {
-                Value::Term(Ty::Record(_), _) => self.read_checked_field(record.clone(), key),
+                Value::Term(Ty::Record(_), _) => {
+                    self.read_acquired_record_field(record.clone(), key, path)
+                }
                 _ => self.read_data_field(record.clone(), key, path, None),
             };
         };
@@ -1309,6 +1313,14 @@ impl<'a> Engine<'a> {
         Ok(value)
     }
 
+    fn typed_record_field_presence(record: Expr, key: &str) -> Expr {
+        let record = match math::domains::composite::input_name(&record) {
+            Some(name) => b::param(name, ScalarSymbolType::OpaqueReference),
+            None => record,
+        };
+        math::domains::composite::field_presence(record, key)
+    }
+
     fn read_acquired_record_field(
         &mut self,
         acquired: Value,
@@ -1325,6 +1337,13 @@ impl<'a> Engine<'a> {
         }
 
         if let Value::Term(Ty::Record(fields), reference) = &acquired {
+            if fields.is_optional(name) {
+                let present = Self::typed_record_field_presence(reference.clone(), name);
+                need(
+                    self.condition_under_path(present, &path).as_bool() == Some(true),
+                    "a record's optional key must be present before projecting its value",
+                )?;
+            }
             if is_source_reference(reference) {
                 let ty = fields
                     .get(name)
@@ -2680,8 +2699,14 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
                 let key = data_key(&key)?;
-                if matches!(record.ty(), Ty::Record(fields) if ({ normalizer_feedback::expect_condition(fields.contains_key(&key), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2383:64"); true })) {
-                    return Ok(Value::Term(Ty::Bool, b::lit_bool(true)));
+                if let Ty::Record(fields) = record.ty() {
+                    let present = if fields.is_optional(&key) {
+                        Self::typed_record_field_presence(record.scalar()?, &key)
+                    } else {
+                        need(fields.contains_key(&key), "input record presence requires a declared field")?;
+                        b::lit_bool(true)
+                    };
+                    return Ok(Value::Term(Ty::Bool, self.condition_under_path(present, &path)));
                 }
                 let present = self
                     .data_record_choices(record, path.clone())?
@@ -2712,7 +2737,7 @@ impl<'a> Engine<'a> {
                 if acquired.ty() == Ty::Ref {
                     self.read_data_field(acquired, name, active, Some((fallback, env)))
                 } else {
-                    self.read_checked_field(acquired, name)
+                    self.read_acquired_record_field(acquired, name, active)
                 }
             }
             Node::Settled { returns, steps } => {

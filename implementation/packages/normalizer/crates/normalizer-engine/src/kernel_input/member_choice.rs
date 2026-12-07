@@ -232,7 +232,12 @@ impl Engine<'_> {
         if b::path_implies(&path, &empty_candidates) {
             env.insert(
                 binding.into(),
-                Value::Term(Ty::Record(layout.clone().into()), reference),
+                Value::Term(
+                    Ty::Record(normalizer_ir::executable::RecordFields::required(
+                        layout.clone(),
+                    )),
+                    reference,
+                ),
             );
             return Ok(());
         }
@@ -250,7 +255,9 @@ impl Engine<'_> {
         env.insert(
             binding.into(),
             Value::Term(
-                Ty::Record(layout.clone().into()),
+                Ty::Record(normalizer_ir::executable::RecordFields::required(
+                    layout.clone(),
+                )),
                 b::record_temporal_result(id as u64),
             ),
         );

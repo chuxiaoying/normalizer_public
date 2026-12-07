@@ -5,7 +5,32 @@ use std::{
     sync::Arc,
 };
 
-pub type RecordFields = BTreeMap<String, ValueType>;
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RecordFields {
+    fields: BTreeMap<String, ValueType>,
+    optional: std::collections::BTreeSet<String>,
+}
+
+impl RecordFields {
+    pub fn required(fields: BTreeMap<String, ValueType>) -> Arc<Self> {
+        Arc::new(Self {
+            fields,
+            optional: Default::default(),
+        })
+    }
+
+    pub fn is_optional(&self, name: &str) -> bool {
+        self.optional.contains(name)
+    }
+}
+
+impl std::ops::Deref for RecordFields {
+    type Target = BTreeMap<String, ValueType>;
+
+    fn deref(&self) -> &Self::Target {
+        &self.fields
+    }
+}
 /// An admitted invocation's positional signature. A front end supplies the
 /// evaluated type contract; source-language type syntax does not cross here.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -209,6 +234,7 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
     }
     if let Some(t) = s.strip_prefix("record<").and_then(|s| s.strip_suffix('>')) {
         let mut fields = BTreeMap::new();
+        let mut optional = std::collections::BTreeSet::new();
         let mut start = 0;
         // parse_wire bounds the number of opening delimiters.
         let mut depth = 0i32;
@@ -245,6 +271,12 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
             let (name, typ) = p
                 .split_once(':')
                 .ok_or_else(|| "record field needs name:type".to_owned())?;
+            let name = if let Some(name) = name.strip_suffix('?') {
+                optional.insert(name.to_owned());
+                name
+            } else {
+                name
+            };
             let typ = ValueType::parse_wire(typ)?;
             need(typ != ValueType::Unit, "record field cannot have type void")?;
             (need(
@@ -252,7 +284,10 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
                 "invalid/duplicate record field",
             )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-ir/src/executable.rs:199:13", None, None));
         }
-        return Ok(Some(ValueType::Record(fields.into())));
+        return Ok(Some(ValueType::Record(Arc::new(RecordFields {
+            fields,
+            optional,
+        }))));
     }
     Ok(None)
 }

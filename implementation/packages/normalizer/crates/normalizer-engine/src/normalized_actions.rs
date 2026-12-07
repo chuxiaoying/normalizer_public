@@ -68,7 +68,7 @@ impl PortRecords<'_> {
             }
             fields.insert(field.clone(), ty);
         }
-        let ty = Ty::Record(fields.into());
+        let ty = Ty::Record(normalizer_ir::executable::RecordFields::required(fields));
         self.resolving.remove(name);
         self.resolved.insert(name.into(), ty.clone());
         Ok(ty)

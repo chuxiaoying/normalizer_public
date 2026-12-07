@@ -2535,7 +2535,9 @@ impl<'a> Lowering<'a> {
             .map(|field| {
                 let ty = match self.field_domain(declaration, field)? {
                     Domain::Object(child) => {
-                        Ty::Record(self.record_field_types(child, active)?.into())
+                        Ty::Record(normalizer_ir::executable::RecordFields::required(
+                            self.record_field_types(child, active)?,
+                        ))
                     }
                     domain => domain.ty(),
                 };

@@ -137,7 +137,7 @@ function resolvedRecord(type, checker, node, nestedRecord) {
   const fields = new Map();
   for (const member of members) {
     const plainField = member && (dataClass ? ts.isPropertyDeclaration(member) : ts.isPropertySignature(member));
-    if (!plainField || member.questionToken || !ts.isIdentifier(member.name)) return;
+    if (!plainField || !ts.isIdentifier(member.name)) return;
     const key = member.name.text;
     if (fields.has(key)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:108:26"); }
     const property = checker.getPropertyOfType(type, key);
@@ -148,9 +148,11 @@ function resolvedRecord(type, checker, node, nestedRecord) {
     const field = ['number', 'boolean', 'string', nullableText, nullableNumber].includes(domain)
       ? domain : scalarFieldUnion(actual, checker) ?? nestedRecord(actual);
     if (!field) return;
-    fields.set(key, field);
+    if (member.questionToken && !field.scalarUnion) return;
+    fields.set(key, member.questionToken ? {...field, optional: true} : field);
   }
-  const wire = 'record<' + Array.from(fields, ([key, field]) => key + ':' + recordFieldWire(field)).sort().join(',') + '>';
+  const wire = 'record<' + Array.from(fields, ([key, field]) =>
+    key + (field.optional ? '?' : '') + ':' + recordFieldWire(field)).sort().join(',') + '>';
   return {name, declaration, fields, wire};
 }
 
@@ -445,7 +447,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (existing) {
       const sameFields = existing.wire === record.wire
         && Array.from(record.fields).every(([name, field]) =>
-          recordFieldDomain(existing.fields.get(name)) === recordFieldDomain(field));
+          recordFieldDomain(existing.fields.get(name)) === recordFieldDomain(field)
+          && Boolean(existing.fields.get(name)?.optional) === Boolean(field.optional));
       if (existing.declaration !== record.declaration || !sameFields)
         panic.unexpected("coverage blind spot: frontend/standalone.mjs:326:9");
     } else boundRecords.set(record.name, record);
@@ -1187,6 +1190,12 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const left = lowerChild(expr.left);
       if (expr.operator === '??' && left.type === 'number') return left;
       const right = lowerChild(expr.right);
+      if (expr.operator === '??' && left.optionalMember && left.type === right.type + ' | undefined') {
+        const {present, read} = left.optionalMember;
+        const value = internal('if', {cond: internal('value.is_undefined', {value: read}),
+          then: right.node, else: internal('narrow_defined', {value: read, returns: wire(right.type)})});
+        return {type: right.type, node: internal('if', {cond: present, then: value, else: right.node})};
+      }
       if (expr.operator === '??' && isTextDomain(left.type) && isTextDomain(right.type)) {
         return {type: right.type, node: internal('value.text_null_fallback', {
           value: left.node, fallback: right.node,
@@ -1293,7 +1302,16 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         for (const member of expr.target.slice(1)) {
           const next = typeof declared !== 'string' && declared.fields.get(member);
           if (!next) panic.unexpected("coverage blind spot: frontend/standalone.mjs:890:22");
-          value = internal('value.field', {value, name: member});
+          const read = internal('value.field', {value, name: member});
+          if (next.optional) {
+            // Source member access returns undefined for a missing key;
+            // the actual IR projection runs only when that key exists.
+            const present = internal('value.has_data_field', {value, key: slot(member)});
+            return {type: next.name, optionalMember: {present, read},
+              node: internal('if', {cond: present, then: read,
+                else: internal('widen_union', {value: internal('value.undefined'), returns: next.wire})})};
+          }
+          value = read;
           declared = next;
         }
         return {
@@ -1816,6 +1834,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
   }
   const types = Object.fromEntries(Array.from(boundRecords.values(), record => [record.name, {
     fields: Object.fromEntries(Array.from(record.fields, ([name, field]) => [name, recordFieldDomain(field)])),
+    optional_fields: Array.from(record.fields, ([name, field]) => field.optional && name).filter(Boolean),
   }]));
   return projectInput(file, entry, params, returnDomain, orderedMap, returns, body, fn.getText(sf), {
     types, helperBodies, helperSources, numericWire: true,

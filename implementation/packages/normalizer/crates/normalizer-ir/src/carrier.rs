@@ -1809,6 +1809,23 @@ pub struct State {
 #[serde(deny_unknown_fields)]
 pub struct Record {
     pub fields: BTreeMap<String, String>,
+    #[serde(default, skip_serializing)]
+    pub optional_fields: BTreeSet<String>,
+}
+impl Record {
+    pub fn public_fields(&self) -> BTreeMap<&str, serde_json::Value> {
+        self.fields
+            .iter()
+            .map(|(name, value)| {
+                let field = if self.optional_fields.contains(name) {
+                    serde_json::json!({"optional": true, "type": value})
+                } else {
+                    serde_json::json!(value)
+                };
+                (name.as_str(), field)
+            })
+            .collect()
+    }
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -1876,6 +1893,7 @@ impl EntryContext {
             nominal,
             Record {
                 fields: fields.into_iter().collect(),
+                optional_fields: BTreeSet::new(),
             },
         );
     }

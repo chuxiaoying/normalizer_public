@@ -327,7 +327,7 @@ impl EntryContext {
         }
     }
 
-    fn published_state_presence(
+    fn published_field_presence(
         &self,
         expr: &Expr,
         state_bindings: &BTreeMap<u64, String>,
@@ -335,21 +335,42 @@ impl EntryContext {
         let Some((record, key)) = math::domains::composite::field_presence_operands(expr) else {
             return false;
         };
-        let (
+        let Some(math::Lit::Str(key)) = key.as_lit() else {
+            return false;
+        };
+        match record.as_sym_var() {
             Some(SymVarOrigin::External {
                 binding_id, path, ..
-            }),
-            Some(math::Lit::Str(key)),
-        ) = (record.as_sym_var(), key.as_lit())
-        else {
-            return false;
-        };
-        let Some(root) = state_bindings.get(binding_id) else {
-            return false;
-        };
-        let mut selected = path.clone();
-        selected.push(key.clone());
-        self.optional_state_domain(root, &selected).is_some()
+            }) => {
+                let Some(root) = state_bindings.get(binding_id) else {
+                    return false;
+                };
+                let mut selected = path.clone();
+                selected.push(key.clone());
+                self.optional_state_domain(root, &selected).is_some()
+            }
+            Some(SymVarOrigin::Parameter { name, .. }) => {
+                let mut owner = name.split('.');
+                let Some(mut domain) = owner.next().and_then(|root| self.parameter_type(root))
+                else {
+                    return false;
+                };
+                for segment in owner {
+                    let Some(ty) = self
+                        .types
+                        .get(domain)
+                        .and_then(|record| record.fields.get(segment))
+                    else {
+                        return false;
+                    };
+                    domain = ty;
+                }
+                self.types
+                    .get(domain)
+                    .is_some_and(|shape| shape.optional_fields.contains(key))
+            }
+            _ => false,
+        }
     }
 
     pub(super) fn validate_ir_signature(
@@ -444,7 +465,8 @@ impl EntryContext {
                 !checked.insert((std::sync::Arc::as_ptr(fields), domain))
                     || (({ normalizer_feedback::expect_condition(record.fields.len() == fields.len(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:326:25"); true }) && fields.iter().all(|(name, ty)| {
                         record.fields.get(name)
-                            .is_some_and(|field_domain| self.matches_adapter_domain_in(ty, field_domain, checked))
+                            .is_some_and(|field_domain| record.optional_fields.contains(name) == fields.is_optional(name)
+                                && self.matches_adapter_domain_in(ty, field_domain, checked))
                     }))
             }),
             Ty::Union(alternatives) => {
@@ -1007,7 +1029,7 @@ impl EntryContext {
                         || node.as_heap_ref().is_some_and(|id| identities.contains_key(&id))
                         || node.as_lit().is_some() || node.as_binop().is_some() || node.as_unary_op().is_some()
                         || node.as_case_when().is_some() || math::domains::decimal::is_decimal(node)
-                        || self.published_state_presence(node, &result.source_state_bindings)
+                        || self.published_field_presence(node, &result.source_state_bindings)
                         || math::domains::integer_quotient::is_quotient(node)
                         || (certified_composite_return && ({ normalizer_feedback::expect_condition(self.returns == "number[]", true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:873:59"); true })
                             && math::domains::composite::vector_concat_operands(node).is_some())
@@ -1116,7 +1138,7 @@ impl EntryContext {
                     let record = self.types.get(&parameter.ty).expect_invariant(
                         "an inline parameter retains a checked structural record",
                     );
-                    json!({"position": parameter.position, "fields": record.fields})
+                    json!({"position": parameter.position, "fields": record.public_fields()})
                 } else {
                     json!({"position": parameter.position, "type": parameter.ty})
                 };
@@ -1136,7 +1158,7 @@ impl EntryContext {
                 .map(|(name, state)| {
                     let rendered =
                         if let Some(record) = state.ty.as_ref().and_then(|ty| self.types.get(ty)) {
-                            json!({"source": state.source, "fields": record.fields})
+                            json!({"source": state.source, "fields": record.public_fields()})
                         } else if let Some(ty) = &state.ty {
                             json!({"source": state.source, "type": ty})
                         } else {
@@ -1175,7 +1197,10 @@ impl EntryContext {
         // The internal root type stays available for typed lookup and identity.
         let definitions = self.published_types(&doc);
         if !definitions.is_empty() {
-            doc["types"] = json!(definitions);
+            doc["types"] = json!(definitions
+                .into_iter()
+                .map(|(name, shape)| (name, json!({"fields": shape.public_fields()})))
+                .collect::<BTreeMap<_, _>>());
         }
         serde_yaml::to_string(&doc).map_err(|e| e.to_string())
     }
