@@ -2627,7 +2627,9 @@ pub(crate) fn validate_with_receiver(
                                 &format!("{id} -> {root}.{field}.{member}/{arity}"),
                             )
                         })?;
-                    targets.push(target.2);
+                    if target.1.body().is_some() {
+                        targets.push(target.2);
+                    }
                     continue;
                 }
                 SourceCall::PlatformConstructor { carrier } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:2431:64", None, None) }
@@ -2742,7 +2744,7 @@ pub(crate) fn validate_with_receiver(
                     targets.push(key);
                     continue;
                 }
-                if let Some((_, _, key)) = entry_binding::inert_instance_method(
+                if let Some((_, method, key)) = entry_binding::inert_instance_method(
                     program,
                     owner,
                     owner,
@@ -2751,7 +2753,9 @@ pub(crate) fn validate_with_receiver(
                     arity,
                     None,
                 ) {
-                    targets.push(key);
+                    if method.body().is_some() {
+                        targets.push(key);
+                    }
                     continue;
                 }
             }

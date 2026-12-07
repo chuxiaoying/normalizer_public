@@ -2049,15 +2049,6 @@ impl<'a> Lowering<'a> {
             .iter()
             .position(|class| std::ptr::eq(class, allocated))?;
         let layout = ReceiverLayout::Object(index);
-        let old_public = self.public_receiver.replace(identity.clone());
-        let old_wrapper = self.wrapper_receiver.replace(identity.clone());
-        let old_port_arguments =
-            std::mem::replace(&mut self.port_arguments, receiver.fields.port_arguments);
-        let lowered = self.lower_receiver_callable(layout, &key);
-        self.public_receiver = old_public;
-        self.wrapper_receiver = old_wrapper;
-        self.port_arguments = old_port_arguments;
-        let (function, returns) = lowered?;
         let mut fields = BTreeMap::new();
         for (name, initializer) in &receiver.fields.scalars {
             let member = allocated
@@ -2081,13 +2072,35 @@ impl<'a> Lowering<'a> {
                 },
             );
         }
-        let receiver = Node::AssemblyReference {
-            identity,
+        let assembled = Node::AssemblyReference {
+            identity: identity.clone(),
             nominal,
             fields,
         };
-        let receiver = self.with_class_startup(holder, receiver, Ty::Ref)?;
-        let arguments = std::iter::once(receiver).chain(arguments).collect();
+        let assembled = self.with_class_startup(holder, assembled, Ty::Ref)?;
+        let arguments = std::iter::once(assembled).chain(arguments).collect();
+        if method.is_native() {
+            let returns = self.local_domain(method.return_type())?;
+            return Some((
+                returns,
+                Node::UnavailableCall {
+                    location: self.entry_locator.into(),
+                    target: key,
+                    returns: returns.ty(),
+                    operands: arguments,
+                    check_object_receiver: true,
+                },
+            ));
+        }
+        let old_public = self.public_receiver.replace(identity.clone());
+        let old_wrapper = self.wrapper_receiver.replace(identity);
+        let old_port_arguments =
+            std::mem::replace(&mut self.port_arguments, receiver.fields.port_arguments);
+        let lowered = self.lower_receiver_callable(layout, &key);
+        self.public_receiver = old_public;
+        self.wrapper_receiver = old_wrapper;
+        self.port_arguments = old_port_arguments;
+        let (function, returns) = lowered?;
         Some((returns, layout.invoke(function, arguments)))
     }
 

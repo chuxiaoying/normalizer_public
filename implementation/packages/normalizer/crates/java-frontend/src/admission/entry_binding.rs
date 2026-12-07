@@ -1531,7 +1531,7 @@ impl<'a> InertCallReceiver<'a> {
         let class = self.allocated;
         let (key, method) = super::method_for_call(class, name, arity, selected)?;
         (({ normalizer_feedback::expect_condition(!method.is_static(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1391:10"); true })
-            && method.body().is_some()
+            && (method.body().is_some() || method.is_native())
             && super::instance_member_visible(caller, class, method))
         .then_some((class, method, key))
     }
