@@ -219,6 +219,7 @@ pub(super) struct Engine<'a> {
     pub(super) temporal_definitions: Vec<super::temporal_graph::Definition>,
     pub(super) source_relations: super::business_relation::Relations,
     pub(super) source_objects: super::source_objects::SourceObjects,
+    pub(super) source_text_maps: source_map::TextMaps,
     pub(super) source_array_writes: BTreeMap<String, BTreeSet<i64>>,
     pub(super) returned_arrays: BTreeMap<i64, Value>,
     pub(super) local_array_elements: BTreeMap<i64, Vec<Value>>,
@@ -1976,15 +1977,14 @@ impl<'a> Engine<'a> {
                 }
                 crate::preprocess::out_of_source(location, target)
             }
-            Node::TextMapEmpty => Ok(Value::LocalTextMap(Default::default())),
-            Node::TextMapNull => Ok(Value::LocalTextMap(source_map::LocalTextMap::null())),
+            Node::TextMapEmpty => Ok(Value::LocalTextMap(self.source_text_maps.allocate())),
+            Node::TextMapNull => Ok(Value::LocalTextMap(Default::default())),
             Node::TextMapAccess { binding, key, value, store } => {
-                // Java first evaluates the receiver, then both arguments, and
-                // applies the receiver's null check only at invocation.
-                let Some(Value::LocalTextMap(receiver)) = env.get(binding) else {
+                // Capture the actual receiver identity before evaluating the
+                // arguments, and check its null partition only at invocation.
+                let Some(Value::LocalTextMap(receiver)) = env.get(binding).cloned() else {
                     normalizer_feedback::unreachable!("admission binds an initialized local text map")
                 };
-                let present = receiver.reference_present();
                 let stopped = || Ok(Value::Term(Ty::Text, b::lit_null()));
                 let Some((key, path)) = self.node_operand(key, env, path)? else {
                     return stopped();
@@ -1992,6 +1992,7 @@ impl<'a> Engine<'a> {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return stopped();
                 };
+                let present = receiver.reference_present();
                 self.throw_source_on_path(
                     b::and(path.clone(), b::not(present.clone())),
                     "java.lang.NullPointerException",
@@ -2002,16 +2003,20 @@ impl<'a> Engine<'a> {
                 }
                 let key = key.scalar()?;
                 let value = value.scalar()?;
-                let Some(Value::LocalTextMap(map)) = env.get_mut(binding) else {
-                    normalizer_feedback::unreachable!("admission binds an initialized local text map")
-                };
-                let result = if *store {
-                    let previous = map.get_or_expr(&key, b::lit_null());
-                    map.put_expr(key, path, value);
-                    previous
-                } else {
-                    map.get_or_expr(&key, value)
-                };
+                let fallback = if *store { b::lit_null() } else { value.clone() };
+                let mut result = fallback.clone();
+                for (id, domain) in receiver.receivers() {
+                    let selected = self.condition_under_path(domain.clone(), &path);
+                    if selected.as_bool() == Some(false) {
+                        continue;
+                    }
+                    let acquired = self.source_text_maps.get_or(id, &key, fallback.clone());
+                    if *store {
+                        self.source_text_maps.put(id, key.clone(),
+                            math::normalize(b::and(path.clone(), selected.clone())), value.clone());
+                    }
+                    result = source_map::select(selected, acquired, result);
+                }
                 Ok(Value::Term(Ty::Text, result))
             }
             Node::ReadClock => Ok(self.observe_clock(path)),

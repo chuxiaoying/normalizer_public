@@ -1,84 +1,74 @@
-//! A local, nonescaping text map. Presence and nullable payload are distinct.
+//! Nonescaping native text maps: local slots hold guarded reference identities.
 use super::*;
 
-#[derive(Clone, PartialEq)]
-struct Entry {
+#[derive(Clone)]
+struct Write {
     key: Expr,
-    present: Expr,
+    guard: Expr,
     payload: Expr,
 }
 
-#[derive(Clone, PartialEq)]
-pub(super) struct LocalTextMap {
-    reference_present: Expr,
-    writes: Vec<Entry>,
-}
-
-impl Default for LocalTextMap {
-    fn default() -> Self {
-        Self {
-            reference_present: b::lit_bool(true),
-            writes: Vec::new(),
-        }
-    }
-}
+/// A null receiver has no allocation identity. Different paths can select
+/// different allocations, but two locals on one path may name the same one.
+#[derive(Clone, Default, PartialEq)]
+pub(super) struct LocalTextMap(BTreeMap<usize, Expr>);
 
 impl LocalTextMap {
-    pub(super) fn null() -> Self {
-        Self {
-            reference_present: b::lit_bool(false),
-            writes: Vec::new(),
-        }
-    }
-
     pub(super) fn reference_present(&self) -> Expr {
-        self.reference_present.clone()
+        math::normalize(self.0.values().cloned().fold(b::lit_bool(false), b::or))
     }
 
-    pub(super) fn put_expr(&mut self, key: Expr, present: Expr, payload: Expr) {
-        self.writes.push(Entry {
-            key,
-            present,
-            payload,
-        });
+    pub(super) fn receivers(&self) -> impl Iterator<Item = (usize, &Expr)> {
+        self.0.iter().map(|(id, guard)| (*id, guard))
     }
 
-    pub(super) fn get_or_expr(&self, key: &Expr, fallback: Expr) -> Expr {
-        self.writes.iter().fold(fallback, |previous, entry| {
-            let same_key = b::eq(entry.key.clone(), key.clone());
-            branch(
-                b::and(entry.present.clone(), same_key),
-                entry.payload.clone(),
+    pub(super) fn join(self, condition: Expr, other: Self) -> Self {
+        let mut selected = BTreeMap::new();
+        let inverse = b::not(condition.clone());
+        for (path, reference) in [(condition, self), (inverse, other)] {
+            for (id, domain) in reference.0 {
+                let active = b::and(path.clone(), domain);
+                let prior = selected.remove(&id).unwrap_or_else(|| b::lit_bool(false));
+                selected.insert(id, math::normalize(b::or(prior, active)));
+            }
+        }
+        selected.retain(|_, guard| guard.as_bool() != Some(false));
+        Self(selected)
+    }
+}
+
+/// Each write is guarded by both the source control path and the receiver
+/// selection. Locals can diverge without losing a shared earlier allocation.
+#[derive(Default)]
+pub(super) struct TextMaps(Vec<Vec<Write>>);
+
+impl TextMaps {
+    pub(super) fn allocate(&mut self) -> LocalTextMap {
+        let id = self.0.len();
+        self.0.push(Vec::new());
+        LocalTextMap(BTreeMap::from([(id, b::lit_bool(true))]))
+    }
+
+    pub(super) fn get_or(&self, id: usize, key: &Expr, fallback: Expr) -> Expr {
+        self.0[id].iter().fold(fallback, |previous, write| {
+            let same_key = b::eq(write.key.clone(), key.clone());
+            select(
+                b::and(write.guard.clone(), same_key),
+                write.payload.clone(),
                 previous,
             )
         })
     }
 
-    pub(super) fn join(mut self, condition: Expr, other: Self) -> Self {
-        let common = self
-            .writes
-            .iter()
-            .zip(&other.writes)
-            .take_while(|(yes, no)| yes == no)
-            .count();
-        for entry in &mut self.writes[common..] {
-            entry.present = math::normalize(b::and(condition.clone(), entry.present.clone()));
-        }
-        self.reference_present = branch(
-            condition.clone(),
-            self.reference_present,
-            other.reference_present,
-        );
-        let inverse = b::not(condition);
-        self.writes
-            .extend(other.writes.into_iter().skip(common).map(|mut entry| {
-                entry.present = math::normalize(b::and(inverse.clone(), entry.present));
-                entry
-            }));
-        self
+    pub(super) fn put(&mut self, id: usize, key: Expr, guard: Expr, payload: Expr) {
+        self.0[id].push(Write {
+            key,
+            guard,
+            payload,
+        });
     }
 }
 
-fn branch(guard: Expr, yes: Expr, no: Expr) -> Expr {
+pub(super) fn select(guard: Expr, yes: Expr, no: Expr) -> Expr {
     math::normalize(b::case_when(vec![(guard, yes)], no))
 }

@@ -202,6 +202,12 @@ pub(crate) fn native_text_map_type(program: &JavaProgram, ty: &JavaType) -> bool
             if platform_string_type(program, key) && platform_string_type(program, value)))
 }
 
+pub(crate) fn native_text_map_owner_assignable(actual: &str, target: &str) -> bool {
+    actual == target
+        || target == "java.util.Map"
+        || (actual == "java.util.LinkedHashMap" && target == "java.util.HashMap")
+}
+
 pub(crate) fn native_text_map_allocation(program: &JavaProgram, ty: &JavaType) -> bool {
     matches!(ty, JavaType::Generic(owner, args)
         if matches!(owner.as_str(), "java.util.HashMap" | "java.util.LinkedHashMap")

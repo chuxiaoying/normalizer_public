@@ -2145,8 +2145,7 @@ impl Admission<'_> {
                 if let Some(target_ty) = target {
                     if !matches!(target_ty, JavaType::Generic(owner, _)
                         if super::native_text_map_type(self.program, target_ty)
-                            && (owner == allocated || owner == "java.util.Map"
-                                || (owner == "java.util.HashMap" && allocated == "java.util.LinkedHashMap")))
+                            && super::native_text_map_owner_assignable(allocated, owner))
                     {
                         return Err(self.diagnostic(
                             "NORM-SOURCE-TYPE",
@@ -3217,6 +3216,21 @@ impl Admission<'_> {
         Ok(())
     }
 
+    fn native_text_map_source(&self, target: &JavaType, source: &E, scope: &Scope) -> bool {
+        match source {
+            E::New { .. } | E::Lit(JavaLit::Null) => true,
+            E::Ident(source) => {
+                let Some(slot) = scope.get(source) else {
+                    return false;
+                };
+                matches!((&slot.ty, target), (JavaType::Generic(actual, _), JavaType::Generic(target, _))
+                    if super::native_text_map_type(self.program, &slot.ty)
+                        && super::native_text_map_owner_assignable(actual, target))
+            }
+            _ => false,
+        }
+    }
+
     fn text_map_binding_error(&self, target: &JavaType, source: &E, scope: &Scope) -> String {
         if let (E::MethodCall { method, .. }, Some(ty)) =
             (source, self.declared_type(source, scope))
@@ -3228,7 +3242,10 @@ impl Admission<'_> {
                 );
             }
         }
-        self.diagnostic("NORM-PROJECT", "a native text map requires closed allocation; shared map identity is not supported by this adapter")
+        self.diagnostic(
+            "NORM-PROJECT",
+            "a native text map needs closed allocation, null, or a compatible local map reference",
+        )
     }
 
     fn assignment(
@@ -3260,9 +3277,9 @@ impl Admission<'_> {
                         &format!("compound assignment (such as +=) cannot update a {ty:?}"),
                     ));
                 }
-                let self_assignment = matches!((target, value),
-                    (E::Ident(target), E::Ident(source)) if target == source);
-                if !self_assignment && !matches!(value, E::New { .. } | E::Lit(JavaLit::Null)) {
+                if !matches!(target, E::Ident(name) if scope.contains_key(name))
+                    || !self.native_text_map_source(ty, value, scope)
+                {
                     return Err(self.text_map_binding_error(ty, value, scope));
                 }
             }
@@ -3565,7 +3582,7 @@ impl Admission<'_> {
                     }
                     if let Some(value) = initializer {
                         if super::native_text_map_type(self.program, java_type)
-                            && !matches!(value, E::New { .. } | E::Lit(JavaLit::Null))
+                            && !self.native_text_map_source(java_type, value, scope)
                         {
                             return Err(self.text_map_binding_error(java_type, value, scope));
                         }

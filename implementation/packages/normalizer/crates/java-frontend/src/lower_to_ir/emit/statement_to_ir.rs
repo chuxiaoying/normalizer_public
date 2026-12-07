@@ -682,14 +682,7 @@ impl Lowering<'_> {
                     self.require_static_slot_contract(target, scope)?;
                     if let J::Ident(name) = target {
                         if let Some(expected) = scope.get(name).copied() {
-                            let value = if expected == Domain::LocalTextMap
-                                && !is_compound
-                                && matches!(value, J::Ident(source) if source == name)
-                            {
-                                Node::Var { name: name.clone() }
-                            } else {
-                                self.destination_expression(value, scope, expected)?
-                            };
+                            let value = self.destination_expression(value, scope, expected)?;
                             steps.push(Action::AssignLocal {
                                 name: name.clone(),
                                 value,

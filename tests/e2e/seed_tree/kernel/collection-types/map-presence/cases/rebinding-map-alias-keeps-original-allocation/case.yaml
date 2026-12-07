@@ -1,0 +1,8 @@
+intent: "两个局部变量可指向同一个映射；条件性地把第二个变量改绑到新映射，只改变该条件下的写入对象。原映射在共享路径上读到新值，在改绑路径上仍读到备用值 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Caption.java#Caption.select, returns: text?}
+  P:
+    parameters:
+      detached: {position: 0, type: bool}
+  R: CASE WHEN detached THEN "missing" ELSE "new" END

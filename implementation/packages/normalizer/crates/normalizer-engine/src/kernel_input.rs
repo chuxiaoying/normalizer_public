@@ -309,6 +309,7 @@ impl Loaded {
             node_depth: 0,
             max_node_depth: 0,
             source_objects: source_objects::SourceObjects::default(),
+            source_text_maps: Default::default(),
             source_relations: Default::default(),
             temporal_definitions: Vec::new(),
             source_array_writes: Default::default(),

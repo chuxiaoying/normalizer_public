@@ -566,7 +566,6 @@ impl<'a> Lowering<'a> {
                 )
             }
             J::Ident(name) if scope.contains_key(name) => {
-                if scope[name] == Domain::LocalTextMap { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:481:56", None, None) }
                 (scope[name], Node::Var { name: name.clone() })
             }
             J::Ident(_) | J::FieldAccess { .. }
