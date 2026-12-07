@@ -940,6 +940,8 @@ chapters:
 
                 如果源码还要先算精确乘积，可一起交付计算和舍入。对 1.005，HALF_UP 和 HALF_EVEN 分别给出 1.01 和 1.00。TypeScript 要交同样的精确值语义，不能改用普通浮点近似。
 
+                <span id="design-decimal-display">精确小数参与文本拼接时，须另外保留宿主实际产生的字符，包括可观察的小数位数。</span> 例如 Java 将 2.5 按 HALF_UP 舍入到零位再拼上 `"x"`，结果是 `"3x"`。对符号输入，`N.round` 只交代数值怎样舍入。若显示规则还没有适配为已交付的运算或代码，则报告 `PREPROCESS_REQUIRED`，由预处理补足表示。
+
                 ```diff
                 diff --git a/Scale.java b/Scale.java
                 --- a/Scale.java
@@ -1255,9 +1257,13 @@ chapters:
                     例如，支付成功后取得的 `receiptId` 来自同一次 `charge`，通过这次调用的完成绑定读取。把成功和余额不足的对照放在[外部异常](#design-ai-09)一起看。
                     Java 用不带参数的 `@N.External` 标记实际接收者，参数、返回值和异常取自方法签名。标记只交代接收者的角色，原调用及其位置由源码保留。
                 - question: "<span id=\"design-ai-09\">外部异常须显式声明</span>"
-                  intent: "什么时候要声明具体的外部异常，什么时候可以用通用失败？外部异常被捕获或传播时，入口的结果如何变化？"
+                  intent: "哪些类型可以声明为端口的失败？何时可以用通用失败？同一方法重复声明一种失败，或入口捕获这次失败时，会得到什么结果？"
                   body: |-
                     本地异常按源码和语言语义推导。AI 预处理优先根据可核实的合同标记外部异常。拿不到具体异常合同，可以根据已确认的操作和常见故障识别通用失败，同时检查失败是否会到达调用方，以及原程序是否区分类别或载荷。内核只为已声明的外部异常产生对应路径。不同语言的声明适配到同一 IR 失败合同后，完成守卫与对外异常使用[同一套类型、条件和载荷字段](#design-pers-03)。
+
+                    在 TypeScript 中，`@N rejects T` 可以引用可解析的普通项目类。只要端口合同确认失败时交出这种对象，就保留 T 和实际载荷，无须给 T 增加 Error 基类。Java 的 throws 声明仍须符合 Java 对可抛出类型的要求。
+
+                    同一个端口方法多次声明同一个已解析的失败类型，准入接受这些声明，将它们归为一种可能的失败。每次实际调用各自保留这条失败路径；入口没有调用该方法时，PERS 中也没有相应的动作或异常。
 
                     **例如：**
 
@@ -2455,13 +2461,15 @@ chapters:
 
         `delta` 和 `fee` 单独就能定位。`LEFT.bill` 要保留实例，`east.Policy.bill` 要保留包名中起区分作用的那一段。两张表同属一个数据库，分别用 schema 限定。两行都带 `id`，查询里还须保留 `r0` 和 `r1`。
     - question: "入口和参数的写法"
-      intent: "PERS 怎样定位一次调用并声明其返回类型？路径里有父目录分段时，在哪一步拒绝？入口有重载、没有参数、重写参数或化简后不再使用某个参数时，入口和 P 各怎么写？"
+      intent: "PERS 怎样定位一次调用并声明其返回类型？路径里有父目录分段时，在哪一步拒绝？P 可以接收哪些值？入口有重载、没有参数、重写参数或化简后不再使用某个参数时，入口和 P 各怎么写？"
       body: |-
         <span id="design-entry-locator">Java 和 TypeScript 都用 **`工程相对路径#入口调用`**。路径指向声明调用起点的文件；`#` 后写从那里怎么调用，不写某次调用的参数值。Java 可以从静态方法开始，也可以经静态字段取得对象再调用实例方法；TypeScript 从模块导出的函数或已导出对象上的方法开始。这里的「静态」是调用起点能从源码定位，不要求最后调用的方法声明为 `static`。</span>
 
         <span id="design-entry-path">入口的文件部分使用工程相对路径。任何独立的 `..` 分段都在入口准入时拒绝，先于折叠路径、读取目标文件和匹配方法。</span> 例如文件是 `src/Foo.java`，合法定位是 `src/Foo.java#Foo.run`。即使 `src/a/../Foo.java#Foo.run` 折叠后指向同一个文件，也拒绝该输入。
 
         `entry.returns` 声明入口的业务返回类型，`R` 写实际算出的结果。重载有歧义时，补足区分入口所需的原签名。例如 `src/Add.java#Add.run(int, int)`；PERS 的 `number` 无法区分 Java 的 `int` 和 `long` 重载。若入口来自一项组件属性，模板标记说明的是组件、实例和属性，`entry.function` 仍写实际可调的函数。参见[属性入口](#design-frontend-consumption)。
+
+        <span id="design-language-promise-input">P 接受调用时交给入口的业务值。已经启动、留待未来完成的 Promise 不能作为入口参数，即使函数体从未读取它，也在入口准入时拒绝。</span> 入口内发起异步操作并等待其完成，按那次操作及其回执执行。
 
         | 情况 | PERS 片段 |
         | --- | --- |
@@ -2604,7 +2612,7 @@ chapters:
         | `payload` | 有业务载荷就写值表达式。直接抛出的值本身就是载荷。若身份可观察，保留实际对象的引用或构造。无载荷时省略；显式携带空值则写表达式 `'null'`。 |
         | `payload_type` | 载荷的 IR 类型与 `type` 不同时才写。两者相同时由 `type` 确定；无载荷时省略。 |
 
-        比较两个入口：同一业务接口允许传入文本或数值。文本作为稠密的一项序列按值返回；其他输入报告 `InvalidInput`，携带文本 `"text required"`。该接口只区分这个失败和它的消息，两份宿主异常都对应这项已约定的失败。
+        比较两个入口：同一业务接口接受类型未限定的输入。文本作为稠密的一项序列按值返回；其他输入报告 `InvalidInput`，携带文本 `"text required"`。该接口只区分这个失败和它的消息，两份宿主异常都对应这项已约定的失败。
 
         ```java
         class Foo {
@@ -2649,6 +2657,8 @@ chapters:
         | 具名失败携带文本参数 | `{type: Rejected, when: NOT(blocked), payload: reason, payload_type: text}` |
 
         直接抛出 null 时，记录写作 `{type: "null", payload: "null"}`（本例无条件）。某种操作若在拿到 null 时触发空引用失败，则记录实际的失败类型。两者都沿用上表的字段。
+
+        <span id="design-failure-cause">具名失败同时携带消息和原因时，`payload_type` 写 `tuple`，`payload` 按消息、原因的顺序表达这两项。消息取构造器实际产生的文本，原因保留原值；对象原因保留原引用或本次实际发生的构造。</span> 只有消息时沿用文本载荷。例如 TypeScript 的 `new TypeError("Expected text", {cause: x})` 交付 `{"message": "Expected text", "cause": x}`。Java 的 `new RuntimeException(cause)` 在 cause 非空时取它的 `toString()` 作为消息，同时保留同一个 cause；当 cause 本身是新建的无消息 RuntimeException，消息就是原语言产生的文本 `"java.lang.RuntimeException"`。
 
         **抛出原对象与新对象。** 当调用方能观察被抛出对象的身份时，直接在 `payload` 中保留它。抛出已有对象时用原引用。下面的 `NEW X { n: x.n }` 表示这次调用实际新分配的对象，字段值取自 `x`。比较或合并异常完成时，载荷字段相同仍要核对对象身份。
 
@@ -3367,6 +3377,8 @@ chapters:
       body: |-
         每种语言都先把源码翻译成统一的中间表示（IR）。若两种写法在允许的输入上作同一个判断，就交付同一项 IR 运算。例如输入只能是数值或文本时，Java 的 `a instanceof String` 和 TypeScript 的 `typeof a === "string"` 都在判断 a 是否为文本。内核执行同一项类型检查，PERS 的结果都写作 `is_type(a, text)`。[算子与值的统一写法](#design-pers-operators)
 
+        <span id="design-language-bound-member">同一个属性名先按接收值解析。TypeScript 读取数组的 length 得到元素个数；若先取得已核实的内置 Array.prototype.map，再读它的 length，取得的是函数的形参数量 1。</span> 后一种写法不调用 map，也不取数组的元素个数。
+
         统一 IR 要能表达各语言需要保留的语义。先看已有运算能否保留原来的求值时点、值和异常。能保留就直接翻译或脱糖。若一种语言能把类型限定为几个候选，而内核只能写一个类型或写 unknown，前者会漏掉合法的值，后者会放进原来不允许的值。这时就要给内核增加表达能力，并让 PERS 保留这个区别。
     - question: "<span id=\"design-language-desugaring\">语法糖是伪杂质</span>"
       intent: "源码把几步行为简写成一种语法时，谁负责把它展开？如果其中一步还要调用外部服务，AI 需要处理哪一部分？"
@@ -3412,3 +3424,11 @@ chapters:
         ```
 
         数值 3 和文本 `"x"` 都是合法实参，布尔值 `true` 在声明的范围之外。把类型写成 `unknown` 会丢掉这条边界。
+    - question: "<span id=\"design-language-optional-field\">可选字段与缺席</span>"
+      intent: "调用方可以省略一个字段，也可以给已有字段传入未定义值。语言模块怎样让 IR 区分这两种输入？读值和检查键是否存在时，各自会得到什么？"
+      body: |-
+        记录字段有两项独立的约束。键允许缺席时，在 IR 记录合同和 PERS 的字段声明上写 `optional: true`；未标可选的键必须存在。`type` 只限定键存在时允许存什么值。参数记录和已有状态记录沿用同一写法。
+
+        例如，TypeScript 的 `x?: number | undefined` 写成 `x: {optional: true, type: "number | undefined"}`；必填的 `x: number | undefined` 写成 `x: "number | undefined"`。前者接受空记录，两者都接受已有键的值为 undefined。对只写 `x?: number` 的声明，严格 TypeScript 在开启 `exactOptionalPropertyTypes` 时限定键存在时的值为 number，关闭时也允许 undefined。语言模块按交付工程实际采用的类型合同翻译。
+
+        内核保留键是否存在。对普通记录 `{}`、`{x: undefined}`、`{x: 0}`，TypeScript 的 `b.x` 依次读到 undefined、undefined、0，而 `"x" in b` 依次得到假、真、真。语言模块把对缺席字段的读取按原语言语义展开；只在键存在的路径上读取成员。若两个输入读出了同一个值，后续对原记录查键时仍能区分它们。
