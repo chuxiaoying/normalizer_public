@@ -1,0 +1,11 @@
+intent: "构造 TypeError 时，失败路径的原因取本次已取得的数值入参 [ref:exp-02]。原因不能变成文本，也不影响另一条路径返回同一数值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Validation.ts#checked, returns: number}
+  P: {parameters: {ok: {position: 0, type: bool}, amount: {position: 1, type: number}}}
+  R: amount
+  throws:
+    - type: TypeError
+      payload_type: tuple
+      payload: '{"message": "Rejected", "cause": amount}'
+      when: NOT(ok)

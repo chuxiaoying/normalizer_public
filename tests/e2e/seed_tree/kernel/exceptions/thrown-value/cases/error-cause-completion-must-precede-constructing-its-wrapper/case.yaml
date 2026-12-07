@@ -1,0 +1,14 @@
+intent: "错误构造实参自身会抛出时，只有在它正常返回的路径才构造外层 TypeError [ref:exp-03]。实参失败则传播实际抛出的文本；正常入口路径不执行实参。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Validation.ts#checked, returns: number}
+  P: {parameters: {ok: {position: 0, type: bool}, trusted: {position: 1, type: bool}}}
+  R: '0'
+  throws:
+    - type: TypeError
+      payload_type: tuple
+      payload: '{"message": "Rejected", "cause": 7}'
+      when: ok != (ok OR trusted)
+    - type: text
+      payload: '"no cause"'
+      when: NOT(ok) AND NOT(trusted)
