@@ -422,8 +422,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const selected = unwrapParens(n.left);
         if ((ts.isPropertyAccessExpression(selected) || ts.isElementAccessExpression(selected)) && selected.questionDotToken) {
           const source = unwrapParens(selected.expression);
+          const index = ts.isElementAccessExpression(selected) && unwrapParens(selected.argumentExpression);
           const key = ts.isPropertyAccessExpression(selected) ? selected.name.text
-            : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:350:15");
+            : index && ts.isStringLiteral(index) ? index.text : undefined;
           const owner = checker.getNonNullableType(checker.getTypeAtLocation(source));
           const field = key !== undefined && checker.getPropertyOfType(owner, key);
           const record = types[sourceRecord(owner)];
