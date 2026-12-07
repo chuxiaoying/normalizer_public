@@ -1,0 +1,12 @@
+runner: frontend-vo-production
+intent: "被省略回调的可选调用语句不会执行其实参中的本地写入 [ref:exp-03]。辅助方法正常结束，调用方仍会执行自己后面的写入。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#handle, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      panel: {source: src/Click.ts#panel, fields: {ready: bool}}
+  S:
+    - write: {target: panel.ready, value: true}
+  R: void

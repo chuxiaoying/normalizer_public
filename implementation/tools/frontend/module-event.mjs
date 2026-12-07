@@ -618,6 +618,13 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     // The proof is about completion of this local frame only. A proven
     // bare return stops its suffix, but does not stop the calling event.
     const continues = 1, returns = 2;
+    function omittedOptionalCall(expression) {
+      const call = unwrapParens(expression);
+      if (!ts.isCallExpression(call) || !call.questionDotToken) return false;
+      const receiver = unwrapParens(call.expression);
+      // A definitely absent formal short-circuits before arguments.
+      return ts.isIdentifier(receiver) && absent.has(symbol(receiver));
+    }
     function quiet(statement) {
       if (ts.isBlock(statement)) {
         let exits = continues;
@@ -630,7 +637,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         return exits;
       }
       if (ts.isEmptyStatement(statement)) return continues;
-      if (ts.isReturnStatement(statement) && !statement.expression) return returns;
+      if (ts.isReturnStatement(statement)
+          && (!statement.expression || omittedOptionalCall(statement.expression))) return returns;
+      if (ts.isExpressionStatement(statement) && omittedOptionalCall(statement.expression)) return continues;
       if (!ts.isIfStatement(statement)) return 0;
       const condition = predicate(statement.expression);
       if (condition === undefined) return 0;

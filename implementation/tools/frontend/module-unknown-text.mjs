@@ -91,6 +91,10 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
   };
   const guard = expr => {
     expr = unwrapParens(expr);
+    const negatedBoolean = ts.isPrefixUnaryExpression(expr) && expr.operator === ts.SyntaxKind.ExclamationToken;
+    const boolean = bound(negatedBoolean ? unwrapParens(expr.operand) : expr);
+    if (boolean?.domain === 'boolean')
+      return {condition: {kind: 'boolean', name: boolean.name}, negate: negatedBoolean};
     if (!ts.isBinaryExpression(expr)) return;
     const operator = expr.operatorToken.kind;
     let expression = unwrapParens(expr.left), token = unwrapParens(expr.right);
@@ -157,9 +161,10 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       const test = native
         ? node.condition.tag === 'string' ? {op: 'wide_text_test', value: input}
           : {op: 'native_type_tag_test', name: node.condition.name, tag: textWireValue(node.condition.tag)}
-        : node.condition.kind === 'equal-text'
-          ? {op: 'wide_text_equal', value: input, text: variable(node.condition.text)}
-          : {op: 'wide_text_literal_equal', value: input, literal: constant(node.condition.literal)};
+        : node.condition.kind === 'boolean' ? input
+          : node.condition.kind === 'equal-text'
+            ? {op: 'wide_text_equal', value: input, text: variable(node.condition.text)}
+            : {op: 'wide_text_literal_equal', value: input, literal: constant(node.condition.literal)};
       return {op: 'branch', condition: test, yes: node.negate ? other : taken, no: node.negate ? taken : other};
     }
     if (ts.isVariableStatement(first) && first.declarationList.flags & ts.NodeFlags.Const
