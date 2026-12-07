@@ -7,7 +7,7 @@ import ts from 'typescript';
 import { closedReceiver } from './module-receiver.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { checkedProjectModules, hasProjectImports } from './module-links.mjs';
-import { definedModuleExport, isLocalExportList, lowerExpression, nativeTextErrorConstructor, staticMemberName, textWireValue, unreferencedName, unwrapParens as unwrap } from './source-syntax.mjs';
+import { definedModuleExport, isLocalExportList, lowerExpression, nativeTextErrorConstructor, plainRecordFieldName, staticMemberName, textWireValue, unreferencedName, unwrapParens as unwrap } from './source-syntax.mjs';
 import { eventContract } from './module-event-project.mjs';
 import { normalizerMarkers } from './module-projection.mjs';
 import { compileTypedTuple } from './module-tuple.mjs';
@@ -137,11 +137,14 @@ function resolvedRecord(type, checker, node, nestedRecord) {
   const fields = new Map();
   for (const member of members) {
     const plainField = member && (dataClass ? ts.isPropertyDeclaration(member) : ts.isPropertySignature(member));
-    if (!plainField || !ts.isIdentifier(member.name)) return;
-    const key = member.name.text;
-    if (fields.has(key)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:108:26"); }
+    if (!plainField) return;
+    const key = plainRecordFieldName(member.name);
+    if (key === undefined) return;
     const property = checker.getPropertyOfType(type, key);
     if (!property) panic.unexpected("coverage blind spot: frontend/standalone.mjs:88:20");
+    // Type checking already rejected conflicting declarations. All declarations
+    // of a merged interface slot share this one resolved property symbol.
+    if (isInterface && property.declarations[0] !== member) continue;
     const actual = checker.getTypeOfSymbolAtLocation(property, node);
     const domain = isNullableNumber(actual) && checker.getNonNullableType(actual).flags === ts.TypeFlags.Number
       ? nullableNumber : resolvedParameter(actual, checker);

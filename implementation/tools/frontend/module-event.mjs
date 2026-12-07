@@ -3,7 +3,7 @@
 import ts from 'typescript';
 import { expectCondition, panic } from '../diagnostics/internal.mjs';
 import { closedErrorDeclaration, normalizerMarkers, rejectionNames, retainStateField, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
-import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, expandLiteralArguments, isLocalExportList, isNullableTextType, parseSourceModule, staticMemberName, textWireValue, unreferencedName, unwrapParens } from './source-syntax.mjs';
+import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, expandLiteralArguments, isLocalExportList, isNullableTextType, parseSourceModule, plainRecordFieldName, staticMemberName, textWireValue, unreferencedName, unwrapParens } from './source-syntax.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { assertTypeScript, callableInput, typeScriptProgram } from './typed-module.mjs';
 import { hasLocalDirectiveNamespace, isOfficialNamespaceImport, standardCalls } from './standard-library.mjs';
@@ -69,10 +69,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       && !declaration.typeParameters?.length ? declaration.name.text : undefined;
   }
   function isNamedDataField(declaration) {
-    if (!ts.isPropertySignature(declaration)) return false;
-    const field = declaration.name;
-    return ts.isIdentifier(field) || (ts.isStringLiteral(field)
-      && ts.isIdentifierText(field.text, ts.ScriptTarget.ES2022));
+    return ts.isPropertySignature(declaration) && plainRecordFieldName(declaration.name) !== undefined;
   }
   function registerInputInterface(declared, name) {
     if (Object.hasOwn(types, name)) return;

@@ -1,0 +1,7 @@
+intent: "两次 interface 声明给同一字段相同的必填数值合同 [ref:exp-02]。按实际编译器身份合为一个字段，同时保留仅在后一个声明中出现的另一字段；结果仍读取各自的值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Input.ts#run, returns: number}
+  P: {parameters: {quote: {position: 0, type: Quote}}}
+  types: {Quote: {fields: {amount: number, fee: number}}}
+  R: quote.amount - quote.fee

@@ -217,6 +217,12 @@ export function textWireValue(text) {
   return text;
 }
 
+// A quoted identifier declares the same slot as its unquoted spelling.
+export function plainRecordFieldName(name) {
+  return ts.isIdentifier(name) || (ts.isStringLiteral(name)
+    && ts.isIdentifierText(name.text, ts.ScriptTarget.ES2022)) ? name.text : undefined;
+}
+
 export function staticMemberName(node) {
   if (node.questionDotToken) panic.unexpected("coverage blind spot: frontend/source-syntax.mjs:157:30"); // Optional access is not an unconditional read.
   if (ts.isPropertyAccessExpression(node)) return node.name.text;
