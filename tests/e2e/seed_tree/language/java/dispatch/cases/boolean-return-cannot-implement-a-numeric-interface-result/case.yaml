@@ -1,0 +1,9 @@
+intent: "接口要求数值返回，实现却声明布尔返回 [ref:exp-02] [ref:exp-03]。没有源码类型上的可替代关系，不能把它当成合法重写。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-CLASS-SHAPE]"
+    - stage=admission
+    - location=Counter
+    - result=not-produced

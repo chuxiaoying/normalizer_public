@@ -1,0 +1,9 @@
+intent: "接口返回 Quote，类方法返回字段恰好相同但没有继承关系的 Unrelated [ref:exp-02] [ref:exp-03]。这不是协变，静态准入必须拒绝。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-CLASS-SHAPE]"
+    - stage=admission
+    - location=Counter
+    - result=not-produced

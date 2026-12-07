@@ -993,16 +993,13 @@ impl Admission<'_> {
                     .iter()
                     .find(|(_, _, method)| self.matches_argument_types(method, &actual))
                     .or_else(|| {
-                        if !actual.iter().all(|ty| super::integral_source(ty).is_some()) {
-                            return None;
-                        }
                         let applicable = |method: &JavaMethod| {
                             method
                                 .params()
                                 .iter()
                                 .zip(&actual)
                                 .all(|((formal, _), actual)| {
-                                    accepts_primitive_widening(actual, formal)
+                                    self.strict_invocation_widening(actual, formal)
                                 })
                         };
                         // Specificity is a componentwise widening relation, not
@@ -1017,7 +1014,7 @@ impl Admission<'_> {
                                     .all(|(_, _, other)| {
                                         candidate.params().iter().zip(other.params()).all(
                                             |((narrow, _), (wide, _))| {
-                                                accepts_primitive_widening(narrow, wide)
+                                                self.strict_invocation_widening(narrow, wide)
                                             },
                                         )
                                     })
@@ -1044,6 +1041,24 @@ impl Admission<'_> {
             && ({ normalizer_feedback::expect_condition(must_be_static.is_none_or(|expected| method.is_static() == expected), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:895:16"); true })
             && (!inert || method.body().is_some()))
             .then(|| (super::method_key(class, index, method), method))
+    }
+
+    // Strict invocation has no boxing, narrowing or runtime type tests.
+    fn strict_invocation_widening(&self, source: &JavaType, target: &JavaType) -> bool {
+        if accepts_primitive_widening(source, target) {
+            return true;
+        }
+        let (JavaType::Class(declared), JavaType::Class(widened)) = (source, target) else {
+            return false;
+        };
+        super::root_object_type(self.program, target)
+            || (super::platform_string_type(self.program, source)
+                && super::platform_string_type(self.program, target))
+            || self.program.find_class(declared).is_some_and(|class| {
+                super::source_class_chain(self.program, class)
+                    .any(|base| base.full_name() == *widened)
+                    || super::implements_specialization(self.program, class, target)
+            })
     }
 
     fn exact_argument_types(&self, args: &[E], scope: &Scope) -> Option<Vec<JavaType>> {
