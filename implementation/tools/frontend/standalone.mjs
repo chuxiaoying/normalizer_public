@@ -1236,6 +1236,16 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (expr.op === 'binary' && Object.hasOwn(numericOperators, expr.operator)) {
       const [type, operator, negate] = numericOperators[expr.operator];
       const left = lowerChild(expr.left), right = lowerChild(expr.right);
+      if (operator === 'eq') {
+        const other = left.node.op === 'value.undefined' ? right
+          : right.node.op === 'value.undefined' ? left : undefined;
+        if (other?.optionalMember) {
+          // The member node preserves missing keys as undefined without
+          // trying to project them. Comparing with the literal adds no read.
+          const equal = internal('value.is_undefined', {value: other.node});
+          return {type: 'bool', node: negate ? internal('not', {value: equal}) : equal};
+        }
+      }
       const reference = operator === 'eq' && recordComparison(left, right, negate);
       if (reference) return {type: 'bool', node: reference};
       if (operator === 'eq' && (left.type === 'primitive-choice' || right.type === 'primitive-choice')

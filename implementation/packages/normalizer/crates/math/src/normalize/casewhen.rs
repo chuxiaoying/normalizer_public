@@ -581,8 +581,19 @@ fn factor_optional_field_guard(expr: &Expr) -> Option<Expr> {
     else {
         return None;
     };
-    let (crate::BinOpKind::And, first, next) = guard.as_binop()? else {
-        return None;
+    // TypeScript short-circuiting can keep a protected field test as
+    // a Boolean CASE instead of an AND. In either form the member is
+    // evaluated only after the same acquired key has been found.
+    let (first, next) = if let Some((crate::BinOpKind::And, first, next)) = guard.as_binop() {
+        (first, next)
+    } else {
+        let ([(first, next)], fallback) = guard.as_total_case_when()? else {
+            return None;
+        };
+        if fallback.as_bool() != Some(false) {
+            return None;
+        }
+        (first, next)
     };
     if first != presence || !protects_undefined_test(presence, next) {
         return None;
