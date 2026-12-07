@@ -1,0 +1,48 @@
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/cases/nonliteral-map-array-is-not-assembly/case.yaml
+  s_bf25257a817dfa::t_da4521a81c6f06 6,12
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/cases/moving-insertions-changes-map-iteration-order/case.yaml
+  s_bf25257a817dfa::t_da4521a81c6f06 6,20-23
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/cases/inverse-with-swapped-branches-keeps-the-same-map/case.yaml
+  s_bf25257a817dfa::t_da4521a81c6f06 6,20-27
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/cases/symbolic-map-value-is-not-an-unconditional-literal/case.yaml
+  s_bf25257a817dfa::t_da4521a81c6f06 6,12
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/cases/literal-map-preserves-lone-surrogates-in-key-and-value/case.yaml
+  s_bf25257a817dfa::t_da4521a81c6f06 4,6
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/cases/repeated-guard-does-not-force-unbounded-map-expansion/case.yaml
+  s_bf25257a817dfa::t_da4521a81c6f06 6,20-27
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/cases/literal-map-keeps-its-position-after-a-guarded-replacement/case.yaml
+  s_bf25257a817dfa::t_da4521a81c6f06 4,10-11
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/cases/literal-duplicate-key-replaces-value-in-place/case.yaml
+  s_bf25257a817dfa::t_da4521a81c6f06 4,6
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/cases/unguarded-spread-is-not-fixed-map-entry/case.yaml
+  s_bf25257a817dfa::t_da4521a81c6f06 6,12
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/cases/shared-null-guard-does-not-publish-impossible-maps/case.yaml
+  s_bf25257a817dfa::t_da4521a81c6f06 6,20-21
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/cases/independent-null-decisions-report-analysis-incomplete/case.yaml
+  s_bf25257a817dfa::t_da4521a81c6f06 7,36-291
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/cases/repeated-null-decision-keeps-interleaved-key-order/case.yaml
+  s_bf25257a817dfa::t_da4521a81c6f06 6,20-27
+tests/e2e/seed_tree/kernel/canonical-form/ordered-map/cases/original-ordered-map-ts-labels/case.yaml
+  s_bf25257a817dfa::t_da4521a81c6f06 6,20-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d4edd211a23a5b740fc30cf00ddff09c2845c78a",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_a233e3fc1553e0": 772,
+    "t_d225e74b9160fb": 4,
+    "t_da4521a81c6f06": 4
+  }
+}
