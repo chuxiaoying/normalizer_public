@@ -439,10 +439,14 @@ pub(super) fn observations(
                                issued: &BTreeSet<u64>,
                                temporals: Option<&BTreeMap<u64, usize>>,
                                reference_assignment: Option<&str>,
-                               nested_reference_write: bool|
+                               nested_reference_write: bool,
+                               returned_references: &BTreeMap<i64, usize>|
      -> Result<()> {
         let mut closed = true;
-        let mut heap_operands = BTreeMap::<i64, (usize, usize)>::new();
+        let mut heap_operands: BTreeMap<i64, (usize, usize)> = returned_references
+            .iter()
+            .map(|(&id, &count)| (id, (0, count)))
+            .collect();
         if let Some(domain) = reference_assignment {
             let mut pending = vec![expr];
             while let Some(value) = pending.pop() {
@@ -542,8 +546,8 @@ pub(super) fn observations(
                 }
             }
         }
-        // Bare source identities are public only as reference-valued writes.
-        // In other expressions they can only participate in identity tests.
+        // Bare source identities are public at checked reference-valued
+        // fields and in identity tests, not as arbitrary heap handles.
         need(
             ({
                 normalizer_feedback::expect_condition(closed, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:328:13");
@@ -556,7 +560,7 @@ pub(super) fn observations(
     };
     let validate_ids =
         |expr: &Expr, issued: &BTreeSet<u64>, temporals: Option<&BTreeMap<u64, usize>>| {
-            validate_output_ids(expr, issued, temporals, None, false)
+            validate_output_ids(expr, issued, temporals, None, false, &BTreeMap::new())
         };
     let event_identities = result
         .realtime_effects
@@ -582,6 +586,7 @@ pub(super) fn observations(
                 None,
                 reference_assignment,
                 nested_reference_write,
+                &BTreeMap::new(),
             )?;
         }
         // Port/state guard text is rendered before registering any receipt.
@@ -1229,7 +1234,43 @@ pub(super) fn observations(
         )
         .collect();
     let returned = if let Some(returned) = returned {
-        validate_ids(&returned, &issued, Some(temporal_names))?;
+        let mut references = BTreeMap::new();
+        let layout = entry.nominal_fields(entry.return_type().trim_end_matches('?'));
+        if let Some((fields, layout)) = projected_record.zip(layout) {
+            for (field, value) in fields {
+                let Some(domain) = layout.get(field) else {
+                    continue;
+                };
+                let nominal = domain.trim_end_matches('?');
+                if entry.nominal_fields(nominal).is_none() {
+                    continue;
+                }
+                let mut leaves = vec![value];
+                while let Some(value) = leaves.pop() {
+                    if let Some((arms, fallback)) = value.as_total_case_when() {
+                        leaves.extend(arms.iter().map(|(_, value)| value));
+                        leaves.push(fallback);
+                    } else if let Some(id) = value.as_heap_ref() {
+                        if result
+                            .source_identity_parameters
+                            .get(&id)
+                            .and_then(|name| entry.parameter_type(name))
+                            .is_some_and(|declared| declared.trim_end_matches('?') == nominal)
+                        {
+                            *references.entry(id).or_insert(0) += 1;
+                        }
+                    }
+                }
+            }
+        }
+        validate_output_ids(
+            &returned,
+            &issued,
+            Some(temporal_names),
+            None,
+            false,
+            &references,
+        )?;
         // Supply settled observation identities to normalization, without
         // using the renderer's receipt ordinals as ordering keys.
         let mut reads_total_integer_field = false;
