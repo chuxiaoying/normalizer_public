@@ -2892,11 +2892,9 @@ impl Admission<'_> {
         match expr {
             E::Lit(JavaLit::Int(_) | JavaLit::Long(_)) => true,
             E::UnaryOp { op: U::Neg | U::BitNot, .. }
-            | E::BinOp { op: B::Add | B::Sub | B::Mul | B::Div | B::Mod | B::ShiftLeft | B::ShiftRight, .. } =>
-                self.integer_width(expr, scope).is_some(),
+            | E::BinOp { op: B::Add | B::Sub | B::Mul | B::Div | B::Mod | B::ShiftLeft | B::ShiftRight, .. }
+            | E::Ternary { .. } => self.integer_width(expr, scope).is_some(),
             E::ScopedLocalValue { declaration, value } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2458:59", None, None),
-            E::Ternary { then_expr, else_expr, .. } =>
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2462:17", None, None),
             _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2464:18", None, None),
         }
     }

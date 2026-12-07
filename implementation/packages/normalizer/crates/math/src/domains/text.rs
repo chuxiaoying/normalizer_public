@@ -70,7 +70,11 @@ static INTEGER_TEXT: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::
 /// until it reduces to text expressions supported by the publication contract.
 pub fn from_integer(value: Expr) -> Expr {
     if let Some((arms, fallback)) = value.as_total_case_when() {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:70:64", None, None)
+        let arms = arms
+            .iter()
+            .map(|(guard, value)| (guard.clone(), from_integer(value.clone())))
+            .collect();
+        return b::case_when(arms, from_integer(fallback.clone()));
     }
     let key = *INTEGER_TEXT.get_or_init(|| {
         crate::register_func(

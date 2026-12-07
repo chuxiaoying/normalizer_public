@@ -1,0 +1,6 @@
+intent: "整数先由布尔条件选定，再按十进制显示并拼接单位 [ref:exp-02]。两条文本结果须引用实际选中的整数，不能提前固定某一臂或重新选择。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Label.java#Label.make, returns: text}
+  P: {parameters: {bulk: {position: 0, type: bool}}}
+  R: CASE WHEN bulk THEN "8 units" ELSE "3 units" END
