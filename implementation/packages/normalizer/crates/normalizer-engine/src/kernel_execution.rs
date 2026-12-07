@@ -2820,7 +2820,14 @@ impl<'a> Engine<'a> {
                 );
                 let exact = math::domains::decimal::negate(value.scalar()?);
                 Ok(match value {
-                    Value::DisplayedDecimal { display, .. } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2596:64", None, None),
+                    Value::DisplayedDecimal { display, .. } => Value::DisplayedDecimal {
+                        value: exact,
+                        display: DecimalDisplay {
+                            text: display.negated,
+                            negated: display.text,
+                            acquired_on: display.acquired_on,
+                        },
+                    },
                     _ => Value::Term(Ty::Decimal, exact),
                 })
             }

@@ -1,0 +1,6 @@
+intent: "精确数值的零在负号后仍是零，但 Java 文本观察能区分负零，拼接须保留负号 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Label.java#Label.make, returns: text}
+  P: {parameters: {}}
+  R: '"-0.0 kg"'
