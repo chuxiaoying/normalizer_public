@@ -6,4 +6,8 @@ expected:
     parameters:
       cleared: {position: 0, type: bool}
       fallback: {position: 1, type: text}
-  R: 'CASE WHEN cleared AND fallback == "main" THEN null ELSE fallback END'
+  R: |-
+    CASE
+      WHEN cleared AND fallback == "main" THEN null
+      ELSE fallback
+    END
