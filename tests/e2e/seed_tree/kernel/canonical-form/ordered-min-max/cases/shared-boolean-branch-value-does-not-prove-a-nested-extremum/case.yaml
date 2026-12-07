@@ -1,0 +1,6 @@
+intent: "外层取大的一侧恰好等于已取得的布尔 CASE 某个臂，不代表内层本身是取大或取小 [ref:exp-03]。必须核对每个实际分区；另一臂的 5 不能被共同值 2 替代。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Bound.java#Bound.run, returns: number}
+  P: {parameters: {preferred: {position: 0, type: bool}}}
+  R: CASE WHEN preferred THEN 2 ELSE 5 END
