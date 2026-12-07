@@ -412,12 +412,11 @@ impl JavaType {
     }
 }
 
-/// A source annotation with linked host identity and literal warning metadata proof.
+/// A source annotation with its linked host identity, when applicable.
 #[derive(Debug, Clone)]
 pub struct AnnotationRef {
     pub(crate) name: String,
     pub(crate) has_arguments: bool,
-    pub(crate) warning_literals: bool,
     pub(crate) host_binding: Option<String>,
 }
 

@@ -22,6 +22,14 @@ fn implicit_java_type(raw: &str) -> bool {
 }
 
 impl JavaProgram {
+    pub fn unapproved_constructor_annotation(&self) -> Option<(&str, &'static str)> {
+        let declared = self.classes.iter().map(JavaClass::full_name).collect::<BTreeSet<_>>();
+        self.classes.iter().find_map(|class| {
+            constructor_host_annotation(class, &declared)
+                .map(|annotation| (class.source_file(), annotation))
+        })
+    }
+
     /// Bind the closed source tree after its compilation units are known.
     /// Adapters that only parse a signature carrier do not use this linker.
     pub fn bind_source_names(&mut self) -> Result<(), String> {
@@ -100,9 +108,6 @@ impl JavaProgram {
                     ));
                 }
             }
-        }
-        for class in &mut self.classes {
-            strip_constructor_warning_metadata(class, &packages);
         }
         // Static interface methods are never inherited. A class qualifier
         // needs a closed inheritance shape to rule out other overloads.
@@ -436,11 +441,8 @@ impl JavaProgram {
     }
 }
 
-fn strip_constructor_warning_metadata(class: &mut JavaClass, packages: &BTreeMap<String, String>) {
+fn constructor_host_annotation(class: &JavaClass, declared: &BTreeSet<String>) -> Option<&'static str> {
     const WARNING: &str = "java.lang.SuppressWarnings";
-    if packages.contains_key(WARNING) {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:407:39", None, None)
-    }
     let owner = class.full_name();
     let package = class.package.as_str();
     let nested = |name: &str| {
@@ -448,7 +450,7 @@ fn strip_constructor_warning_metadata(class: &mut JavaClass, packages: &BTreeMap
             scope.rsplit_once('.').map(|(outer, _)| outer)
         })
         .take_while(|scope| *scope != package)
-        .any(|scope| packages.contains_key(&format!("{scope}.{name}")))
+        .any(|scope| declared.contains(&format!("{scope}.{name}")))
     };
     let in_package = |name: &str| {
         let qualified = if package.is_empty() {
@@ -456,7 +458,7 @@ fn strip_constructor_warning_metadata(class: &mut JavaClass, packages: &BTreeMap
         } else {
             format!("{package}.{name}")
         };
-        packages.contains_key(&qualified)
+        declared.contains(&qualified)
     };
     let imported = |name: &str| {
         class.imports.iter().find(|path| {
@@ -465,44 +467,22 @@ fn strip_constructor_warning_metadata(class: &mut JavaClass, packages: &BTreeMap
         })
     };
     let type_parameter = |name: &str| class.type_parameters.iter().any(|ty| ty == name);
-    let implicit = ({
-        normalizer_feedback::expect_condition(!nested("SuppressWarnings"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:434:20");
-        true
-    }) && ({
-        normalizer_feedback::expect_condition(!type_parameter("SuppressWarnings"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:435:12");
-        true
-    }) && imported("SuppressWarnings")
-        .map_or_else(|| !in_package("SuppressWarnings"), |path| path == WARNING);
-    let qualified = ({
-        normalizer_feedback::expect_condition(!nested("java"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:438:21");
-        true
-    }) && ({
-        normalizer_feedback::expect_condition(!type_parameter("java"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:439:12");
-        true
-    }) && !in_package("java")
+    let implicit = !nested("SuppressWarnings")
+        && !type_parameter("SuppressWarnings")
+        && imported("SuppressWarnings")
+            .map_or_else(|| !in_package("SuppressWarnings"), |path| path == WARNING);
+    let qualified = !nested("java")
+        && !type_parameter("java")
+        && !in_package("java")
         && imported("java").is_none();
-    for method in class
-        .methods
-        .iter_mut()
-        .filter(|method| method.is_constructor)
-    {
-        let [annotation] = method.annotations.as_slice() else {
-            continue;
-        };
-        let matched = match annotation.name.as_str() {
+    class.methods.iter().filter(|method| method.is_constructor)
+        .flat_map(|method| &method.annotations)
+        .any(|annotation| match annotation.name.as_str() {
             "SuppressWarnings" => implicit,
             WARNING => qualified,
             _ => false,
-        };
-        if matched
-            && ({
-                normalizer_feedback::expect_condition(annotation.warning_literals, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:455:23");
-                true
-            })
-        {
-            method.annotations.clear();
-        }
-    }
+        })
+        .then_some(WARNING)
 }
 
 struct ClassFields {

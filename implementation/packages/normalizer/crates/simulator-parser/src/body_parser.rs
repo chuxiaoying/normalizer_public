@@ -1001,14 +1001,17 @@ impl<'a> Parser<'a> {
                 && (annotation.name() == "normalizer.intrinsics.N.Nullable"
                     || (self.official_n && annotation.name() == "N.Nullable"))
         };
+        if let Some(annotation) = annotations.iter().find(|annotation| {
+            annotation.name() == "java.lang.SuppressWarnings"
+        }) {
+            return Err(self.unapproved_local_annotation(annotation_at, annotation.name()));
+        }
         let mut markers = annotations
             .iter()
             .filter(|annotation| nullable_marker(annotation));
         let nullable = markers.next().cloned();
         if markers.next().is_some()
-            || annotations.iter().any(|annotation| {
-                annotation.name() != "java.lang.SuppressWarnings" && !nullable_marker(annotation)
-            })
+            || annotations.iter().any(|annotation| !nullable_marker(annotation))
         {
             return Err(self.err_at(
                 annotation_at,

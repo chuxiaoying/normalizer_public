@@ -4,4 +4,5 @@ reject:
   fragments:
     - "[NORM-IMPORT]"
     - SuppressWarnings
-    - kind=PREPROCESS_REQUIRED
+    - stage=admission
+  kind: INPUT

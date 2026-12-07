@@ -25,6 +25,7 @@ pub enum ParseCause {
     Grammar,
     ReceiverWrite,
     StandardDirectiveSignature,
+    UnapprovedLocalAnnotation,
 }
 
 impl std::fmt::Display for ParseError {
@@ -48,6 +49,10 @@ impl std::error::Error for ParseError {}
 impl ParseError {
     pub fn is_standard_directive_signature(&self) -> bool {
         matches!(self, Self::Syntax { cause: ParseCause::StandardDirectiveSignature, .. })
+    }
+
+    pub fn is_unapproved_local_annotation(&self) -> bool {
+        matches!(self, Self::Syntax { cause: ParseCause::UnapprovedLocalAnnotation, .. })
     }
 
     pub fn is_receiver_write(&self) -> bool {
@@ -247,6 +252,14 @@ impl<'a> Parser<'a> {
                 ParseCause::StandardDirectiveSignature,
         };
         self.error_at(offset, &format!("invalid @normalizer-ir: {error}"), cause)
+    }
+
+    pub(crate) fn unapproved_local_annotation(&self, offset: usize, name: &str) -> ParseError {
+        self.error_at(
+            offset,
+            &format!("local annotation @{name} is outside the source allowlist"),
+            ParseCause::UnapprovedLocalAnnotation,
+        )
     }
 
     pub(crate) fn receiver_write_error(&self, offset: usize) -> ParseError {
@@ -602,43 +615,22 @@ impl<'a> Parser<'a> {
                 .read_qualified_ident()
                 .ok_or_else(|| self.err("expected annotation name"))?;
             self.skip_ws();
-            let (has_arguments, warning_literals) = if self.peek() == Some(b'(') {
+            let has_arguments = if self.peek() == Some(b'(') {
                 self.pos += 1;
                 let inner = self.skip_balanced_body(b'(', b')', "unclosed '('")?;
                 let mut contents = Parser::new(inner, &self.file);
                 contents.skip_ws();
-                let present = contents.peek().is_some();
-                let warnings = matches!(
-                    name.as_str(),
-                    "SuppressWarnings" | "java.lang.SuppressWarnings"
-                ) && contents.warning_annotation_literals();
-                (present, warnings)
+                contents.peek().is_some()
             } else {
-                (false, false)
+                false
             };
             out.push(AnnotationRef {
                 name,
                 has_arguments,
-                warning_literals,
                 host_binding: None,
             });
         }
         Ok(out)
-    }
-
-    fn warning_annotation_literals(&mut self) -> bool {
-        if ({ normalizer_feedback::expect_condition(self.eat_keyword("value"), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:580:12"); false }) && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:580:41", None, None) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:580:62", None, None) }
-        let array = self.eat_char(b'{');
-        while ({ normalizer_feedback::expect_condition(!array, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:584:15"); true }) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:584:25", None, None) {
-            self.skip_ws();
-            if ({ normalizer_feedback::expect_condition(self.peek() != Some(b'"'), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:586:16"); false }) || ({ normalizer_feedback::expect_condition(self.read_string_literal().is_err(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:586:45"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:586:81", None, None) }
-            if { normalizer_feedback::expect_condition(!array, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:589:16"); true } {
-                break;
-            }
-            { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/parser.rs:586:13", None, None) }
-        }
-        self.skip_ws();
-        self.peek().is_none()
     }
 
     fn parse_program(&mut self) -> Result<JavaProgram, ParseError> {

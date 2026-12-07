@@ -111,6 +111,8 @@ pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError>
         let parsed = parse(content, file).map_err(|error| {
             let (code, action) = if error.is_receiver_write() {
                 ("NORM-SOURCE-TYPE", "保留 this 的接收者身份；只能向可写变量或字段赋值。")
+            } else if error.is_unapproved_local_annotation() {
+                ("NORM-IMPORT", "注解必须来自获准的闭合声明；不能静默忽略宿主注解。")
             } else if error.is_standard_directive_signature() {
                 ("NORM-SOURCE-TYPE", "按照已登记的 N 标准操作签名核对实参；不要默认舍入模式。")
             } else {
@@ -120,6 +122,14 @@ pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError>
             PipelineError::Resolve(crate::preprocess::required(code, file, &error.to_string(), action))
         })?;
         program.extend_source(parsed);
+    }
+    if let Some((file, host)) = program.unapproved_constructor_annotation() {
+        return Err(PipelineError::Resolve(crate::preprocess::required(
+            "NORM-IMPORT",
+            file,
+            &format!("constructor annotation @{host} is outside the source allowlist"),
+            "核对注解的实际声明及准入合同，不要把宿主注解当作已获准的元数据。",
+        )));
     }
     program.bind_source_names().map_err(|error| {
         PipelineError::Resolve(crate::preprocess::required(
