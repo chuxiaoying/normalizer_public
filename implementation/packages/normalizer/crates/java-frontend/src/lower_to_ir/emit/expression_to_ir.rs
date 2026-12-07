@@ -1155,7 +1155,9 @@ impl<'a> Lowering<'a> {
                         };
                         let test = if *op == B::Eq {
                             Node::Not { value: Box::new(present) }
-                        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1103:32", None, None) };
+                        } else {
+                            present
+                        };
                         return Some((Bool, test));
                     }
                     _ => {}

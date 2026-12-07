@@ -2880,6 +2880,7 @@ impl<'a> Lowering<'a> {
                 Domain::Object(_) | Domain::GenericProduct(_) | Domain::Interface(_) | Domain::SpecializedInterface(_, _)
             ) => Some(node),
             (Domain::NullReference, _) if ({ normalizer_feedback::expect_condition(expected == Domain::TextArray, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2700:43"); false }) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2700:76", None, None) }
+            (Domain::NullReference, _) if expected == Domain::LocalTextMap => Some(Node::TextMapNull),
             (Domain::NullReference, _) if expected == Domain::NullableText => {
                 Some(Self::constant(expected, b::lit_null()).1)
             }

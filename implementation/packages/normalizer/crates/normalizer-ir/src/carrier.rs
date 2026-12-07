@@ -321,6 +321,8 @@ pub enum Node {
     #[serde(skip_deserializing)]
     TextMapEmpty,
     #[serde(skip_deserializing)]
+    TextMapNull,
+    #[serde(skip_deserializing)]
     TextMapAccess {
         binding: String,
         key: Box<Node>,

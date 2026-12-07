@@ -2499,6 +2499,12 @@ impl Admission<'_> {
                 let ty = self
                     .declared_type(expr, scope)
                     .ok_or_else(|| super::error("NORM-EXPRESSION", self.id))?;
+                if super::native_text_map_type(self.program, &ty) {
+                    return Err(self.diagnostic(
+                        "NORM-PROJECT",
+                        "a native text map can be rebound only in a separate statement",
+                    ));
+                }
                 self.assignment(target, value, *is_compound, scope)?;
                 Kind::declared(self.program, &ty)
             }
@@ -3222,7 +3228,7 @@ impl Admission<'_> {
                 );
             }
         }
-        self.diagnostic("NORM-PROJECT", "a native text map requires closed allocation; shared or nullable map identity is not supported by this adapter")
+        self.diagnostic("NORM-PROJECT", "a native text map requires closed allocation; shared map identity is not supported by this adapter")
     }
 
     fn assignment(
@@ -3256,7 +3262,7 @@ impl Admission<'_> {
                 }
                 let self_assignment = matches!((target, value),
                     (E::Ident(target), E::Ident(source)) if target == source);
-                if !self_assignment && !matches!(value, E::New { .. }) {
+                if !self_assignment && !matches!(value, E::New { .. } | E::Lit(JavaLit::Null)) {
                     return Err(self.text_map_binding_error(ty, value, scope));
                 }
             }
@@ -3559,7 +3565,7 @@ impl Admission<'_> {
                     }
                     if let Some(value) = initializer {
                         if super::native_text_map_type(self.program, java_type)
-                            && !matches!(value, E::New { .. })
+                            && !matches!(value, E::New { .. } | E::Lit(JavaLit::Null))
                         {
                             return Err(self.text_map_binding_error(java_type, value, scope));
                         }

@@ -1977,7 +1977,14 @@ impl<'a> Engine<'a> {
                 crate::preprocess::out_of_source(location, target)
             }
             Node::TextMapEmpty => Ok(Value::LocalTextMap(Default::default())),
+            Node::TextMapNull => Ok(Value::LocalTextMap(source_map::LocalTextMap::null())),
             Node::TextMapAccess { binding, key, value, store } => {
+                // Java first evaluates the receiver, then both arguments, and
+                // applies the receiver's null check only at invocation.
+                let Some(Value::LocalTextMap(receiver)) = env.get(binding) else {
+                    normalizer_feedback::unreachable!("admission binds an initialized local text map")
+                };
+                let present = receiver.reference_present();
                 let stopped = || Ok(Value::Term(Ty::Text, b::lit_null()));
                 let Some((key, path)) = self.node_operand(key, env, path)? else {
                     return stopped();
@@ -1985,6 +1992,14 @@ impl<'a> Engine<'a> {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return stopped();
                 };
+                self.throw_source_on_path(
+                    b::and(path.clone(), b::not(present.clone())),
+                    "java.lang.NullPointerException",
+                );
+                let path = self.node_live_path(b::and(path, present));
+                if path.as_bool() == Some(false) {
+                    return stopped();
+                }
                 let key = key.scalar()?;
                 let value = value.scalar()?;
                 let Some(Value::LocalTextMap(map)) = env.get_mut(binding) else {
@@ -2355,8 +2370,8 @@ impl<'a> Engine<'a> {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
-                if matches!(value, Value::LocalTextMap(_)) {
-                    return Ok(Value::Term(Ty::Bool, b::lit_bool(true)));
+                if let Value::LocalTextMap(map) = &value {
+                    return Ok(Value::Term(Ty::Bool, map.reference_present()));
                 }
                 let scalar = value.scalar()?;
                 let test = match value.ty() {

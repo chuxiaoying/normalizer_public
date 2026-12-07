@@ -9,8 +9,20 @@ struct Entry {
     payload: Expr,
 }
 
-#[derive(Clone, Default, PartialEq)]
-pub(super) struct LocalTextMap(Vec<Entry>);
+#[derive(Clone, PartialEq)]
+pub(super) struct LocalTextMap {
+    reference_present: Expr,
+    writes: Vec<Entry>,
+}
+
+impl Default for LocalTextMap {
+    fn default() -> Self {
+        Self {
+            reference_present: b::lit_bool(true),
+            writes: Vec::new(),
+        }
+    }
+}
 
 pub(super) fn text_operand(operand: &MapText, env: &Env) -> Result<Expr> {
     match operand {
@@ -27,12 +39,23 @@ pub(super) fn text_operand(operand: &MapText, env: &Env) -> Result<Expr> {
 }
 
 impl LocalTextMap {
+    pub(super) fn null() -> Self {
+        Self {
+            reference_present: b::lit_bool(false),
+            writes: Vec::new(),
+        }
+    }
+
+    pub(super) fn reference_present(&self) -> Expr {
+        self.reference_present.clone()
+    }
+
     pub(super) fn put(&mut self, key: String, value: Expr) {
         self.put_expr(b::lit_str(key), b::lit_bool(true), value);
     }
 
     pub(super) fn put_expr(&mut self, key: Expr, present: Expr, payload: Expr) {
-        self.0.push(Entry {
+        self.writes.push(Entry {
             key,
             present,
             payload,
@@ -44,7 +67,7 @@ impl LocalTextMap {
     }
 
     pub(super) fn get_or_expr(&self, key: &Expr, fallback: Expr) -> Expr {
-        self.0.iter().fold(fallback, |previous, entry| {
+        self.writes.iter().fold(fallback, |previous, entry| {
             let same_key = b::eq(entry.key.clone(), key.clone());
             branch(
                 b::and(entry.present.clone(), same_key),
@@ -56,17 +79,22 @@ impl LocalTextMap {
 
     pub(super) fn join(mut self, condition: Expr, other: Self) -> Self {
         let common = self
-            .0
+            .writes
             .iter()
-            .zip(&other.0)
+            .zip(&other.writes)
             .take_while(|(yes, no)| yes == no)
             .count();
-        for entry in &mut self.0[common..] {
+        for entry in &mut self.writes[common..] {
             entry.present = math::normalize(b::and(condition.clone(), entry.present.clone()));
         }
+        self.reference_present = branch(
+            condition.clone(),
+            self.reference_present,
+            other.reference_present,
+        );
         let inverse = b::not(condition);
-        self.0
-            .extend(other.0.into_iter().skip(common).map(|mut entry| {
+        self.writes
+            .extend(other.writes.into_iter().skip(common).map(|mut entry| {
                 entry.present = math::normalize(b::and(inverse.clone(), entry.present));
                 entry
             }));
