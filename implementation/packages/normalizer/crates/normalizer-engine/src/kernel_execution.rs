@@ -2656,7 +2656,7 @@ impl<'a> Engine<'a> {
                 let condition = match value.ty() {
                     Ty::Undefined => b::lit_bool(true),
                     Ty::Union(types) if types.contains(&Ty::Undefined) => {
-                        b::eq(value.scalar()?, b::lit_undefined())
+                        self.undefined_guard(&value.scalar()?)
                     }
                     Ty::UnknownInput => return Err(fail("undefined check requires a declared value range")),
                     _ => b::lit_bool(false),
@@ -2675,8 +2675,11 @@ impl<'a> Engine<'a> {
                     && *returns != Ty::Undefined && types.contains(returns),
                     "defined-member narrowing must preserve the remaining declared type")?;
                 let term = value.scalar()?;
-                let defined = self.condition_under_path(b::ne(term.clone(), b::lit_undefined()), &active);
+                let undefined = self.undefined_guard(&term);
+                let defined = self.condition_under_path(b::not(undefined), &active);
                 need(defined.as_bool() == Some(true), "defined-member narrowing requires an active proof")?;
+                let term = self.defined_value(&term)
+                    .expect_invariant("the active domain proves a defined value");
                 // Retain the actual acquisition or parameter identity while
                 // granting the scalar solver the proved type on this arm.
                 let domain = match returns {
@@ -4653,6 +4656,41 @@ impl Engine<'_> {
                     b::lit_null(),
                 )
             })
+    }
+
+    /// Test an already acquired value in its original first-match partition.
+    fn undefined_guard(&mut self, value: &Expr) -> Expr {
+        self.budget();
+        if let Some((arms, fallback)) = value.as_total_case_when() {
+            let arms = arms
+                .iter()
+                .map(|(guard, arm)| (guard.clone(), self.undefined_guard(arm)))
+                .collect();
+            let fallback = self.undefined_guard(fallback);
+            return b::case_when(arms, fallback);
+        }
+        b::eq(value.clone(), b::lit_undefined())
+    }
+
+    /// This runs only after the active domain proved the original result
+    /// is not undefined. Omitted arms cannot win on that domain.
+    fn defined_value(&mut self, value: &Expr) -> Option<Expr> {
+        self.budget();
+        if let Some((arms, fallback)) = value.as_total_case_when() {
+            let mut kept: Vec<_> = arms
+                .iter()
+                .filter_map(|(guard, arm)| self.defined_value(arm).map(|arm| (guard.clone(), arm)))
+                .collect();
+            let fallback = self
+                .defined_value(fallback)
+                .or_else(|| kept.pop().map(|(_, arm)| arm))?;
+            return Some(if kept.is_empty() {
+                fallback
+            } else {
+                b::case_when(kept, fallback)
+            });
+        }
+        (value != &b::lit_undefined()).then(|| value.clone())
     }
 
     pub(super) fn condition_under_path(&self, condition: Expr, path: &Expr) -> Expr {

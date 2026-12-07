@@ -665,6 +665,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (ts.isIdentifier(node) && node.text === 'undefined'
         && !bindings?.getSymbolAtLocation(node)?.declarations?.some(decl => !decl.getSourceFile().isDeclarationFile))
       return {op: 'undefined'};
+    if (ts.isIdentifier(node)) {
+      const narrowed = scalarAt(node);
+      if (narrowed) return {op: 'var', name: node.text, narrowed};
+    }
     if (ts.isNewExpression(node)) {
       const declaration = localClassAtConstruction(node, node.getSourceFile());
       if (declaration) return {op: 'construct-local-class', declaration};
@@ -990,6 +994,19 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (bound.type !== 'callable?') panic.unexpected("coverage blind spot: frontend/standalone.mjs:620:37");
     return bound.node;
   }
+  function narrowDefined(value, type) {
+    if (['text', 'bool', 'number'].includes(type) && value.type === type + ' | undefined')
+      return {type, node: internal('narrow_defined', {value: value.node, returns: wire(type)})};
+    return value;
+  }
+  function optionalMember(value, name, field) {
+    // A missing key produces undefined without performing a field projection.
+    const present = internal('value.has_data_field', {value, key: slot(name)});
+    const read = internal('value.field', {value, name});
+    return {type: field.name, optionalMember: {present, read},
+      node: internal('if', {cond: present, then: read,
+        else: internal('widen_union', {value: internal('value.undefined'), returns: field.wire})})};
+  }
   function emitOperand(expr, lexical = names, entryScope = lexical === names, unobservedAsync = false) {
     const lowerChild = child => emitOperand(child, lexical, entryScope);
     if (expr.op === 'startup-field') return {type: expr.type, node: variable(expr.name)};
@@ -1019,6 +1036,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         return {type: expr.type, node: internal('value.field', {value: record.node, name: expr.numericName})};
       }
       const key = expr.key && lowerChild(expr.key);
+      const name = expr.name ?? (expr.key?.op === 'literal' && typeof expr.key.value === 'string'
+        ? expr.key.value : undefined);
+      const declared = name === undefined ? undefined : record.record?.fields.get(name);
+      if (declared?.optional) return narrowDefined(optionalMember(record.node, name, declared), expr.type);
       if (key?.type !== 'text') { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:957:33"); }
       const node = expr.name === undefined
         ? internal('value.field_at', {value: record.node, key: key.node})
@@ -1143,7 +1164,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const binding = lexical.get(expr.name);
       if (!binding) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1079:21"); }
       expectCondition(!binding.node, 'unexpected bound vector node');
-      return {type: binding.type, record: binding.record, node: internal('var', {name: binding.name})};
+      return narrowDefined({type: binding.type, record: binding.record,
+        node: internal('var', {name: binding.name})}, expr.narrowed);
     }
     if (expr.op === 'literal' && (expr.type === 'boolean' || expr.type === 'number')) {
       const type = scalar(expr.type);
@@ -1277,6 +1299,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
             else: internal('const', {type: 'bool', value: true})});
           return {type: 'bool', node: negate ? internal('not', {value: equal}) : equal};
         }
+        if (other?.type.split(' | ').includes('undefined')) {
+          const equal = internal('value.is_undefined', {value: other.node});
+          return {type: 'bool', node: negate ? internal('not', {value: equal}) : equal};
+        }
         const isNull = operand => operand.node.op === 'const' && operand.node.value === null;
         const acquiredNumber = left.type === 'number?' && isNull(right) ? left
           : right.type === 'number?' && isNull(left) ? right : undefined;
@@ -1352,14 +1378,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           const next = typeof declared !== 'string' && declared.fields.get(member);
           if (!next) panic.unexpected("coverage blind spot: frontend/standalone.mjs:890:22");
           const read = internal('value.field', {value, name: member});
-          if (next.optional) {
-            // Source member access returns undefined for a missing key;
-            // the actual IR projection runs only when that key exists.
-            const present = internal('value.has_data_field', {value, key: slot(member)});
-            return {type: next.name, optionalMember: {present, read},
-              node: internal('if', {cond: present, then: read,
-                else: internal('widen_union', {value: internal('value.undefined'), returns: next.wire})})};
-          }
+          if (next.optional) return optionalMember(value, member, next);
           value = read;
           declared = next;
         }

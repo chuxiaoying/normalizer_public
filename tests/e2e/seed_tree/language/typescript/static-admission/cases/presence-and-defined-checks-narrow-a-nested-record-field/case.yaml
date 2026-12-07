@@ -1,0 +1,14 @@
+intent: "在嵌套的声明记录上分别判断键缺席和已有值为 undefined [ref:exp-02]。两个早退使用不同结果；只有第三条路径能把同一字段读取为数值。点号检查与字符串下标读取要对准同一字段。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Input.ts#run, returns: number}
+  P: {parameters: {data: {position: 0, type: Box}}}
+  types:
+    Box: {fields: {quote: Quote}}
+    Quote: {fields: {units: {optional: true, type: "number | undefined"}}}
+  R: |-
+    CASE
+      WHEN NOT("units" in data.quote) THEN 3
+      WHEN undefined == data.quote.units THEN 5
+      ELSE data.quote.units
+    END
