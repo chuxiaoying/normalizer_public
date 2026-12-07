@@ -1,0 +1,54 @@
+design/pers-schema.yaml
+  s_bf25257a817dfa::t_36426d2f013a1a 1-11,16-143,145-192
+  s_bf25257a817dfa::t_57131f56edcc5e 12-15,144
+design/README.md
+  s_bf25257a817dfa::t_47e0f293158e18 19-20
+design/提纲.yaml
+  s_bf25257a817dfa::t_68bbe6e64dbaa3 943-944,1260,1264-1267,2661
+  s_bf25257a817dfa::t_d97402f466b743 2464,2472-2473,2615,3380
+  s_bf25257a817dfa::t_f3384e7ad901b8 3427-3434
+  s_bf25257a817dfa::t_b2af799bedf25e 2662,3381
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "190ab1ed2d16d6d53e40620809c9e7749c7e0db1",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0a0280ed8ef024": 6,
+    "t_0e0a856c81cefa": 6,
+    "t_104d19b3e7cd1f": 6,
+    "t_17b354f5174b4e": 6,
+    "t_248d073a9c3943": 6,
+    "t_269f94f41b0190": 6,
+    "t_2b52e536505e4a": 6,
+    "t_36426d2f013a1a": 6,
+    "t_47e0f293158e18": 6,
+    "t_4818325e65e43c": 6,
+    "t_5662c57ea5f9ea": 6,
+    "t_57131f56edcc5e": 6,
+    "t_65eec180d6744c": 790,
+    "t_68bbe6e64dbaa3": 6,
+    "t_94b371a83a2516": 6,
+    "t_99813227791879": 790,
+    "t_c40505b4b13652": 6,
+    "t_d97402f466b743": 790,
+    "t_e0214b6990e49c": 6,
+    "t_ed516743b744e1": 6,
+    "t_ed6055d675a34e": 6,
+    "t_ee532573e4c1f8": 6,
+    "t_ef227b64b9cfe7": 6,
+    "t_f281902ae8d26b": 790,
+    "t_f3384e7ad901b8": 790
+  }
+}
