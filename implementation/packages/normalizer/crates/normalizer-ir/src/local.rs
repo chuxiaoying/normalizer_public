@@ -257,7 +257,11 @@ pub fn parse(input: &str, official_n: bool) -> Result<LocalIr, DirectiveError> {
     parse_operation(binding, accumulate, tokens).map_err(DirectiveError::from)
 }
 
-fn parse_operation(binding: String, accumulate: bool, mut tokens: Tokens<'_>) -> Result<LocalIr, String> {
+fn parse_operation(
+    binding: String,
+    accumulate: bool,
+    mut tokens: Tokens<'_>,
+) -> Result<LocalIr, String> {
     if let Some(source) = tokens
         .rest()
         .strip_prefix("value")

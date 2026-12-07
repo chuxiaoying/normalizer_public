@@ -1782,7 +1782,11 @@ impl Admission<'_> {
                                 ),
                             ));
                         }
-                        if crate::sequence_bindings::length_intrinsic(self.program, self.class, &callee) {
+                        if crate::sequence_bindings::length_intrinsic(
+                            self.program,
+                            self.class,
+                            &callee,
+                        ) {
                             let [value] = args.as_slice() else {
                                 return Err(self.diagnostic(
                                     "NORM-SOURCE-TYPE",

@@ -83,7 +83,9 @@ impl FormatCtx {
     }
 
     pub(crate) fn failure_display_name<'a>(&'a self, identity: &'a str) -> &'a str {
-        self.failure_display_names.get(identity).map_or(identity, String::as_str)
+        self.failure_display_names
+            .get(identity)
+            .map_or(identity, String::as_str)
     }
 
     fn projected_column_label<'a>(&self, path: &'a str) -> &'a str {
@@ -555,7 +557,9 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
                 .iter()
                 .map(|entry| {
                     let Some([key, value]) = entry.as_array_lit() else {
-                        normalizer_feedback::unreachable!("ordered text map must contain key-value pairs")
+                        normalizer_feedback::unreachable!(
+                            "ordered text map must contain key-value pairs"
+                        )
                     };
                     let key = match key.as_lit() {
                         Some(literal @ (Lit::Str(_) | Lit::StrUnits(_))) => format_lit(literal),
@@ -810,7 +814,9 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
     let name = if ctx.business_inputs.is_some() && registered_name == "LEAST" {
         "N.min"
     } else {
-        math::domains::completion::output_name(math::domains::composite::output_name(&registered_name))
+        math::domains::completion::output_name(math::domains::composite::output_name(
+            &registered_name,
+        ))
     };
     let args_str: Vec<String> = args.iter().map(|a| format_expr_with_ctx(a, ctx)).collect();
     format!("{}({})", name, args_str.join(", "))
@@ -1083,7 +1089,11 @@ fn format_runtime_type_test(
         _ => return None,
     };
     let positive = format!("is_type({}, {domain})", format_expr_with_ctx(value, ctx));
-    Some(if op == BinOpKind::Eq { positive } else { format!("NOT({positive})") })
+    Some(if op == BinOpKind::Eq {
+        positive
+    } else {
+        format!("NOT({positive})")
+    })
 }
 
 fn format_lit(lit: &Lit) -> String {

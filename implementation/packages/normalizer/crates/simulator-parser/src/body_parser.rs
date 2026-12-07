@@ -131,9 +131,8 @@ impl<'a> Parser<'a> {
             let opener = self.pos;
             self.skip_block_comment()?;
             let source = &self.source[start..self.pos - 2];
-            let directive =
-                normalizer_ir::local::parse(source, self.official_n)
-                    .map_err(|error| self.directive_error(opener, error))?;
+            let directive = normalizer_ir::local::parse(source, self.official_n)
+                .map_err(|error| self.directive_error(opener, error))?;
             return Ok(JavaStatement::LocalIr(directive));
         }
 
@@ -1001,9 +1000,10 @@ impl<'a> Parser<'a> {
                 && (annotation.name() == "normalizer.intrinsics.N.Nullable"
                     || (self.official_n && annotation.name() == "N.Nullable"))
         };
-        if let Some(annotation) = annotations.iter().find(|annotation| {
-            annotation.name() == "java.lang.SuppressWarnings"
-        }) {
+        if let Some(annotation) = annotations
+            .iter()
+            .find(|annotation| annotation.name() == "java.lang.SuppressWarnings")
+        {
             return Err(self.unapproved_local_annotation(annotation_at, annotation.name()));
         }
         let mut markers = annotations
@@ -1011,7 +1011,9 @@ impl<'a> Parser<'a> {
             .filter(|annotation| nullable_marker(annotation));
         let nullable = markers.next().cloned();
         if markers.next().is_some()
-            || annotations.iter().any(|annotation| !nullable_marker(annotation))
+            || annotations
+                .iter()
+                .any(|annotation| !nullable_marker(annotation))
         {
             return Err(self.err_at(
                 annotation_at,

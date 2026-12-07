@@ -1066,7 +1066,11 @@ impl EntryContext {
             BusinessOutput::Observed(observations) => Some(observations),
             BusinessOutput::Pure(_) => None,
         };
-        let public_returns = if self.returns == "map<text,text>" { "tuple" } else { self.returns.as_str() };
+        let public_returns = if self.returns == "map<text,text>" {
+            "tuple"
+        } else {
+            self.returns.as_str()
+        };
         let mut doc = json!({"schema": super::kernel_result::PERS_SCHEMA,
             "entry": {"function": self.function, "returns": public_returns},
             "P": {"parameters": self.parameters}});
@@ -1074,16 +1078,21 @@ impl EntryContext {
             doc["R"] = json!(value);
         }
         if !self.environment.is_empty() {
-            let states = self.environment.iter().map(|(name, state)| {
-                let rendered = if let Some(record) = state.ty.as_ref().and_then(|ty| self.types.get(ty)) {
-                    json!({"source": state.source, "fields": record.fields})
-                } else if let Some(ty) = &state.ty {
-                    json!({"source": state.source, "type": ty})
-                } else {
-                    json!({"source": state.source, "fields": state.fields})
-                };
-                (name, rendered)
-            }).collect::<BTreeMap<_, _>>();
+            let states = self
+                .environment
+                .iter()
+                .map(|(name, state)| {
+                    let rendered =
+                        if let Some(record) = state.ty.as_ref().and_then(|ty| self.types.get(ty)) {
+                            json!({"source": state.source, "fields": record.fields})
+                        } else if let Some(ty) = &state.ty {
+                            json!({"source": state.source, "type": ty})
+                        } else {
+                            json!({"source": state.source, "fields": state.fields})
+                        };
+                    (name, rendered)
+                })
+                .collect::<BTreeMap<_, _>>();
             doc["E"]["states"] = json!(states);
         }
         let tables = observations

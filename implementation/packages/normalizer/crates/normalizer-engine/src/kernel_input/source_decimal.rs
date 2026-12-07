@@ -54,7 +54,10 @@ impl Engine<'_> {
                         let bound = env
                             .get(name)
                             .ok_or_else(|| fail("N.round scale has no acquired binding"))?;
-                        need(bound.ty() == Ty::Integer, "N.round scale requires an integer binding")?;
+                        need(
+                            bound.ty() == Ty::Integer,
+                            "N.round scale requires an integer binding",
+                        )?;
                         bound.scalar()?
                     }
                 };

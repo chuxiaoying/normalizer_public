@@ -145,17 +145,30 @@ fn impossible_under_required_null(guard: &Expr) -> bool {
     false_arm_nulls.iter().any(|id| required_nulls.contains(id))
 }
 
-fn native_failure_display_names(project: &Project, entry: &EntryContext) -> BTreeMap<String, String> {
+fn native_failure_display_names(
+    project: &Project,
+    entry: &EntryContext,
+) -> BTreeMap<String, String> {
     // Only shorten an established builtin failure identity, and only when
     // a competing nominal/exception declaration cannot resolve that suffix.
     let builtin = crate::exception_catalog::builtin_exception_names().collect::<BTreeSet<_>>();
-    let scope = project.exceptions.keys().chain(entry.types.keys()).map(String::as_str)
-        .chain(builtin.iter().copied()).collect::<BTreeSet<_>>();
-    builtin.into_iter().filter_map(|identity| {
-        let suffix = identity.rsplit('.').next()?;
-        let unique = !scope.iter().any(|other| *other != identity && other.rsplit('.').next() == Some(suffix));
-        unique.then(|| (identity.into(), suffix.into()))
-    }).collect()
+    let scope = project
+        .exceptions
+        .keys()
+        .chain(entry.types.keys())
+        .map(String::as_str)
+        .chain(builtin.iter().copied())
+        .collect::<BTreeSet<_>>();
+    builtin
+        .into_iter()
+        .filter_map(|identity| {
+            let suffix = identity.rsplit('.').next()?;
+            let unique = !scope
+                .iter()
+                .any(|other| *other != identity && other.rsplit('.').next() == Some(suffix));
+            unique.then(|| (identity.into(), suffix.into()))
+        })
+        .collect()
 }
 
 pub(super) fn observations(
@@ -737,9 +750,10 @@ pub(super) fn observations(
                         "unobserved condition R363",
                     );
                 }
-                if let Some((_, _, guard)) = exceptions.iter_mut().find(|(class, payload, _)| {
-                    class.is_none() && payload.as_ref() == Some(value)
-                }) {
+                if let Some((_, _, guard)) = exceptions
+                    .iter_mut()
+                    .find(|(class, payload, _)| class.is_none() && payload.as_ref() == Some(value))
+                {
                     *guard = math::normalize(b::or(guard.clone(), alternative.guard.clone()));
                 } else {
                     exceptions.push((None, Some(value.clone()), alternative.guard.clone()));
@@ -836,7 +850,11 @@ pub(super) fn observations(
             };
             let payload_type = payload.as_ref().map(|value| {
                 if let Some(name) = name.as_ref() {
-                    if let Some(ty) = project.exceptions.get(name).filter(|ty| ty.as_str() != "unit") {
+                    if let Some(ty) = project
+                        .exceptions
+                        .get(name)
+                        .filter(|ty| ty.as_str() != "unit")
+                    {
                         return ty.clone();
                     }
                     if crate::exception_catalog::native_text_exception_type(name) {
@@ -845,9 +863,11 @@ pub(super) fn observations(
                 }
                 direct_type(value).into()
             });
-            let declared_type = name.as_deref()
+            let declared_type = name
+                .as_deref()
                 .map(|identity| ctx.failure_display_name(identity).to_owned())
-                .or_else(|| payload_type.clone()).unwrap_or_else(|| "unknown".into());
+                .or_else(|| payload_type.clone())
+                .unwrap_or_else(|| "unknown".into());
             let mut record = json!({"type":declared_type});
             if guard != "true" {
                 record["when"] = json!(guard);

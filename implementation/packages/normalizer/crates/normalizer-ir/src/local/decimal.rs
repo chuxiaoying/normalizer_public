@@ -52,7 +52,10 @@ fn decimal(t: &mut Tokens<'_>) -> Result<Decimal, String> {
     Ok(Decimal::Literal { coefficient, scale })
 }
 
-pub(super) fn parse(binding: &str, t: &mut Tokens<'_>) -> Result<Option<Assignment>, DirectiveError> {
+pub(super) fn parse(
+    binding: &str,
+    t: &mut Tokens<'_>,
+) -> Result<Option<Assignment>, DirectiveError> {
     let mut prefix = *t;
     if prefix.take("N") && prefix.take(".") && prefix.take("round") && prefix.take("(") {
         if !t.official_n {
@@ -70,9 +73,11 @@ pub(super) fn parse(binding: &str, t: &mut Tokens<'_>) -> Result<Option<Assignme
             first
         };
         t.expect(",")?;
-        let signature = |detail: &str| DirectiveError::StandardSignature(format!(
-            "N.round requires an integer scale and an explicit N midpoint mode: {detail}"
-        ));
+        let signature = |detail: &str| {
+            DirectiveError::StandardSignature(format!(
+                "N.round requires an integer scale and an explicit N midpoint mode: {detail}"
+            ))
+        };
         let scale = match t.value()? {
             ScalarOperand::Integer(value) => Scale::Literal(value),
             ScalarOperand::Local(name) => Scale::Local(name),

@@ -48,11 +48,23 @@ impl std::error::Error for ParseError {}
 
 impl ParseError {
     pub fn is_standard_directive_signature(&self) -> bool {
-        matches!(self, Self::Syntax { cause: ParseCause::StandardDirectiveSignature, .. })
+        matches!(
+            self,
+            Self::Syntax {
+                cause: ParseCause::StandardDirectiveSignature,
+                ..
+            }
+        )
     }
 
     pub fn is_unapproved_local_annotation(&self) -> bool {
-        matches!(self, Self::Syntax { cause: ParseCause::UnapprovedLocalAnnotation, .. })
+        matches!(
+            self,
+            Self::Syntax {
+                cause: ParseCause::UnapprovedLocalAnnotation,
+                ..
+            }
+        )
     }
 
     pub fn is_receiver_write(&self) -> bool {
@@ -248,8 +260,9 @@ impl<'a> Parser<'a> {
     ) -> ParseError {
         let cause = match error {
             normalizer_ir::local::DirectiveError::Syntax(_) => ParseCause::Grammar,
-            normalizer_ir::local::DirectiveError::StandardSignature(_) =>
-                ParseCause::StandardDirectiveSignature,
+            normalizer_ir::local::DirectiveError::StandardSignature(_) => {
+                ParseCause::StandardDirectiveSignature
+            }
         };
         self.error_at(offset, &format!("invalid @normalizer-ir: {error}"), cause)
     }

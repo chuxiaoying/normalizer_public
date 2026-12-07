@@ -23,7 +23,11 @@ fn implicit_java_type(raw: &str) -> bool {
 
 impl JavaProgram {
     pub fn unapproved_constructor_annotation(&self) -> Option<(&str, &'static str)> {
-        let declared = self.classes.iter().map(JavaClass::full_name).collect::<BTreeSet<_>>();
+        let declared = self
+            .classes
+            .iter()
+            .map(JavaClass::full_name)
+            .collect::<BTreeSet<_>>();
         self.classes.iter().find_map(|class| {
             constructor_host_annotation(class, &declared)
                 .map(|annotation| (class.source_file(), annotation))
@@ -441,7 +445,10 @@ impl JavaProgram {
     }
 }
 
-fn constructor_host_annotation(class: &JavaClass, declared: &BTreeSet<String>) -> Option<&'static str> {
+fn constructor_host_annotation(
+    class: &JavaClass,
+    declared: &BTreeSet<String>,
+) -> Option<&'static str> {
     const WARNING: &str = "java.lang.SuppressWarnings";
     let owner = class.full_name();
     let package = class.package.as_str();
@@ -475,7 +482,10 @@ fn constructor_host_annotation(class: &JavaClass, declared: &BTreeSet<String>) -
         && !type_parameter("java")
         && !in_package("java")
         && imported("java").is_none();
-    class.methods.iter().filter(|method| method.is_constructor)
+    class
+        .methods
+        .iter()
+        .filter(|method| method.is_constructor)
         .flat_map(|method| &method.annotations)
         .any(|annotation| match annotation.name.as_str() {
             "SuppressWarnings" => implicit,
