@@ -1,0 +1,6 @@
+intent: "父子类各有同名同元数的方法 [ref:exp-01] [ref:exp-02]。第二个实参已经声明为 long；把它缩到子类 int 形参不是合法调用转换，只有父类方法能接收全部参数。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {count: {position: 0, type: number}, units: {position: 1, type: number}}}
+  R: "3"

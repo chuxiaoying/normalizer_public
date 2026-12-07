@@ -1,0 +1,9 @@
+intent: "父子类同名重载在不同形参位置上各自更具体 [ref:exp-01] [ref:exp-02]。两个 short 实参都能拓宽，但没有唯一最佳方法，静态准入须拒绝而不是按同元数选子类。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "ambiguous call to price: no single most specific inherited signature"
+    - result=not-produced

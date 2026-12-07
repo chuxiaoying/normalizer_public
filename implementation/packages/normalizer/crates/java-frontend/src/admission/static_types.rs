@@ -890,7 +890,7 @@ impl Admission<'_> {
             (ComputedReceiver::Interface, Some(member))
         } else {
             let (key, member) = self
-                .exact_method(Some(receiver), method, args, scope)
+                .checked_exact_method(Some(receiver), method, args, scope)?
                 .or_else(|| super::named_method_for_arity(class, method, args.len()))
                 .or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:821:29", None, None))
                 .filter(|(key, member)| {
@@ -914,14 +914,45 @@ impl Admission<'_> {
         Ok(selected)
     }
 
-    /// Bind a closed overload by its actuals' source types before the IR
-    /// erases distinctions such as int vs long or String vs Object.
     fn exact_method(
         &self,
         target: Option<&E>,
         name: &str,
         args: &[E],
         scope: &Scope,
+    ) -> Option<(String, &JavaMethod)> {
+        self.checked_exact_method(target, name, args, scope)
+            .ok()
+            .flatten()
+    }
+
+    fn checked_exact_method(
+        &self,
+        target: Option<&E>,
+        name: &str,
+        args: &[E],
+        scope: &Scope,
+    ) -> Result<Option<(String, &JavaMethod)>, String> {
+        let mut ambiguous = false;
+        let result = self.resolve_source_overload(target, name, args, scope, &mut ambiguous);
+        if ambiguous {
+            return Err(self.diagnostic(
+                "NORM-SOURCE-TYPE",
+                &format!("ambiguous call to {name}: no single most specific inherited signature"),
+            ));
+        }
+        Ok(result)
+    }
+
+    /// Bind a closed overload by its actuals' source types before the IR
+    /// erases distinctions such as int vs long or String vs Object.
+    fn resolve_source_overload(
+        &self,
+        target: Option<&E>,
+        name: &str,
+        args: &[E],
+        scope: &Scope,
+        ambiguous: &mut bool,
     ) -> Option<(String, &JavaMethod)> {
         let computed = target.and_then(|receiver| self.computed_receiver_class(receiver, scope));
         let (class, must_be_static, inert) = match (computed, target) {
@@ -993,32 +1024,30 @@ impl Admission<'_> {
                     .iter()
                     .find(|(_, _, method)| self.matches_argument_types(method, &actual))
                     .or_else(|| {
-                        let applicable = |method: &JavaMethod| {
-                            method
-                                .params()
-                                .iter()
-                                .zip(&actual)
-                                .all(|((formal, _), actual)| {
-                                    self.strict_invocation_widening(actual, formal)
-                                })
-                        };
+                        let applicable: Vec<_> = candidates
+                            .iter()
+                            .filter(|(_, _, method)| {
+                                method.type_parameters().is_empty()
+                                    && method.params().iter().zip(&actual).all(
+                                        |((formal, _), actual)| {
+                                            self.strict_invocation_widening(actual, formal)
+                                        },
+                                    )
+                            })
+                            .collect();
                         // Specificity is a componentwise widening relation, not
                         // a sum of distances or the order of declarations.
-                        candidates
-                            .iter()
-                            .filter(|(_, _, method)| applicable(method))
-                            .find(|(_, _, candidate)| {
-                                candidates
-                                    .iter()
-                                    .filter(|(_, _, method)| applicable(method))
-                                    .all(|(_, _, other)| {
-                                        candidate.params().iter().zip(other.params()).all(
-                                            |((narrow, _), (wide, _))| {
-                                                self.strict_invocation_widening(narrow, wide)
-                                            },
-                                        )
-                                    })
+                        let selected = applicable.iter().copied().find(|(_, _, candidate)| {
+                            applicable.iter().all(|(_, _, other)| {
+                                candidate.params().iter().zip(other.params()).all(
+                                    |((narrow, _), (wide, _))| {
+                                        self.strict_invocation_widening(narrow, wide)
+                                    },
+                                )
                             })
+                        });
+                        *ambiguous = selected.is_none() && applicable.len() > 1;
+                        selected
                     });
                 if let Some((owner, index, method)) = selected {
                     return Some((super::method_key(owner, *index, method), *method));
@@ -2123,10 +2152,10 @@ impl Admission<'_> {
                     Some(member)
                 } else if let Some((class, receiver)) = computed {
                     self.bind_computed_receiver(class, receiver, expr, method, args, scope)?
-                } else if let Some((key, member)) = checked_port
-                    .or(static_primary)
-                    .or_else(|| self.exact_method(target.as_deref(), method, args, scope))
-                {
+                } else if let Some((key, member)) = checked_port.or(static_primary).map_or_else(
+                    || self.checked_exact_method(target.as_deref(), method, args, scope),
+                    |binding| Ok(Some(binding)),
+                )? {
                     let binding = super::CallSiteBinding {
                         key,
                         has_body: member.body().is_some(),
