@@ -394,7 +394,7 @@ fn protected_failure_prefix(
 
 /// Flatten an already proved conjunction plan. Each early exit is the
 /// complement of a guard in its original domain, so later reads stay lazy.
-fn flatten_protected_conjunction(mut guard: &Expr, value: &Expr) -> Expr {
+fn protected_conjunction_prefix(mut guard: &Expr) -> (Vec<(Expr, Expr)>, &Expr) {
     let stopped = b::lit_bool(false);
     let stop = |test: &Expr| (math::normalize(b::not(test.clone())), stopped.clone());
     let mut arms = Vec::new();
@@ -405,8 +405,13 @@ fn flatten_protected_conjunction(mut guard: &Expr, value: &Expr) -> Expr {
         arms.push(stop(test));
         guard = selected;
     }
-    arms.push((guard.clone(), value.clone()));
-    b::case_when(arms, stopped)
+    (arms, guard)
+}
+
+fn flatten_protected_conjunction(guard: &Expr, value: &Expr) -> Expr {
+    let (mut arms, last) = protected_conjunction_prefix(guard);
+    arms.push((last.clone(), value.clone()));
+    b::case_when(arms, b::lit_bool(false))
 }
 
 /// A first-match list can expose a new two-way tail after the shared
@@ -465,6 +470,18 @@ pub(crate) fn format_guarded_boolean(
             ShortCircuit::Or => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs:462:33", None, None),
         };
         let plan = plan_short_circuit(operation, left, right, domain, ctx)?;
+        // The plan has already proved the availability of each successive
+        // test. A first-match list keeps those same domains without repeating
+        // the stopping value in a nested ELSE for each prerequisite.
+        let (prefix, tail) = protected_conjunction_prefix(&plan);
+        let flat = b::case_when(prefix, tail.clone());
+        if math::canonical_order_compare(&flat, &plan, &ctx.bound_order()).is_lt() {
+            let canonical = canonical_acquired_failure_tail(&flat, domain, ctx);
+            return Some(super::format_expr_with_ctx(
+                canonical.as_ref().unwrap_or(&flat),
+                ctx,
+            ));
+        }
         return Some(super::format_expr_with_ctx(&plan, ctx));
     };
     let (yes, no) = match op {

@@ -12,10 +12,8 @@ expected:
           WHEN completion.is_return($e_0) THEN $e_0 > 0
           ELSE true
         END ELSE false END THEN CASE
-          WHEN completion.is_return($e_0) THEN CASE
-            WHEN completion.is_return($e_1) THEN $e_1 <= 0
-            ELSE false
-          END
+          WHEN completion.is_throw($e_0, Timeout) THEN false
+          WHEN completion.is_return($e_1) THEN $e_1 <= 0
           ELSE false
         END
         ELSE true
@@ -25,7 +23,7 @@ expected:
         ELSE false
       END THEN $e_1
       WHEN CASE
-        WHEN completion.is_return($e_0) THEN completion.is_throw($e_1, Timeout) AND $e_0 > 0
+        WHEN completion.is_return($e_0) THEN $e_0 > 0 AND completion.is_throw($e_1, Timeout)
         ELSE true
       END THEN -1
     END

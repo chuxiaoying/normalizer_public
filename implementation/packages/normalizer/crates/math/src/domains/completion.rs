@@ -346,3 +346,11 @@ pub(crate) fn is_decimal_value(value: &Expr) -> bool {
         .as_call()
         .is_some_and(|(key, _)| DECIMAL_VALUE.get() == Some(&key))
 }
+
+/// The successful integer projection has exact numeric order only where it
+/// is defined. This predicate does not discharge its receipt guard.
+pub(crate) fn is_integer_value(value: &Expr) -> bool {
+    value
+        .as_call()
+        .is_some_and(|(key, _)| crate::func_name(key) == "completion.value@number")
+}

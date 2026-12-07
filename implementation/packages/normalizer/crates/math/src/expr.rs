@@ -653,6 +653,7 @@ RelationExpr::Select { input, .. } | RelationExpr::Distinct(input) => immutable_
                         || ({ normalizer_feedback::expect_condition(crate::domains::composite::vector_index_operands(self).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/expr.rs:651:28"); false })
                         || crate::domains::composite::is_decimal_field(self)
                         || crate::domains::completion::is_decimal_value(self)
+                        || crate::domains::completion::is_integer_value(self)
                 }
             },
             _ => false,
