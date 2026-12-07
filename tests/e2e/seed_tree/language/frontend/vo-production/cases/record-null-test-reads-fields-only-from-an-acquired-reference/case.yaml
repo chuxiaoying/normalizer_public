@@ -1,0 +1,22 @@
+runner: frontend-vo-production
+intent: "事件从入口取得可空记录时，反向写出的严格判空仍须识别实际入参 [ref:exp-01]。指定的默认值仅在 null 分区写入，另一分区才可读取金额字段，包括实际取得的零。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P: {parameters: {input: {position: 0, type: 'Input?'}}}
+  types:
+    Input: {fields: {amount: number}}
+  E:
+    states:
+      invoice:
+        source: src/Click.ts#invoice
+        fields: {total: number}
+  S:
+    - write:
+        target: invoice.total
+        value: |-
+          CASE
+            WHEN input == null THEN 5
+            ELSE input.amount
+          END
+  R: void

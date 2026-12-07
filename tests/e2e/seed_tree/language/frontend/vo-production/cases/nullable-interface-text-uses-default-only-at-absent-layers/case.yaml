@@ -1,0 +1,23 @@
+runner: frontend-vo-production
+intent: "闭合接口通过编译器绑定的静态方括号键读取可空文本 [ref:exp-01]。接收者为空时不得读字段；字段有值时保留其实际文本，包括空串；两种 null 才取同一默认值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P: {parameters: {input: {position: 0, type: 'Input?'}}}
+  types:
+    Input: {fields: {caption: 'text?'}}
+  E:
+    states:
+      panel:
+        source: src/Click.ts#panel
+        fields: {caption: text}
+  S:
+    - write:
+        target: panel.caption
+        value: |-
+          CASE
+            WHEN input != null AND null == input.caption THEN "未填"
+            WHEN input != null THEN input.caption
+            ELSE "未填"
+          END
+  R: void

@@ -153,15 +153,17 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       openReceivers.set(parameter, declared?.aliasSymbol);
       return 'unknown';
     }
-    const nominal = declared && inputInterfaceName(declared);
+    const nullableRecord = declared?.isUnion() && declared.types.length === 2
+      && declared.types.some(member => member.flags === ts.TypeFlags.Null);
+    const present = nullableRecord ? checker.getNonNullableType(declared) : declared;
+    const nominal = present && inputInterfaceName(present);
     if (nominal) {
-      registerInputInterface(declared, nominal);
+      registerInputInterface(present, nominal);
       borrowedInterfaceInputs.add(parameter);
-      return nominal;
+      return nominal + (nullableRecord ? '?' : '');
     }
-    if (declared?.isUnion() && declared.types.length === 2
-        && declared.types.some(member => member.flags & ts.TypeFlags.Null)) {
-      const name = sourceRecord(checker.getNonNullableType(declared));
+    if (nullableRecord) {
+      const name = sourceRecord(present);
       if (name) return name + '?';
     }
     if (declared?.isIntersection() && ts.isIntersectionTypeNode(parameter.type)
@@ -323,6 +325,13 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     return name;
   };
   const variable = (name) => ({ op: 'var', name });
+  function objectFieldValue(object, field, type) {
+    const nominal = inputInterfaceName(checker.getNonNullableType(type));
+    const returns = nominal && Object.hasOwn(types, nominal) ? 'ref?'
+      : isNullableTextType(type) ? 'text?' : eventScalarTypes[scalarDomain(type)];
+    if (!returns) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:312:23"); }
+    return {op: 'object_field', object, field, returns};
+  }
   function localObject(node, scope) {
     node = unwrapParens(node);
     if (!ts.isIdentifier(node)) return;
@@ -395,14 +404,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:307:7"); }
     const member = staticMemberName(n);
     if (member !== undefined) {
-      const objectField = object => {
-        const type = checker.getTypeAtLocation(n);
-        const nominal = inputInterfaceName(checker.getNonNullableType(type));
-        const returns = nominal && Object.hasOwn(types, nominal) ? 'ref?'
-          : isNullableTextType(type) ? 'text?' : eventScalarTypes[localFieldDomain(n)];
-        if (!returns) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:312:23"); }
-        return {op: 'object_field', object, field: member, returns};
-      };
+      const objectField = object => objectFieldValue(object, member, checker.getTypeAtLocation(n));
       if (localObject(n.expression, scope)) return objectField(lowerValue(n.expression, scope));
       const fields = [];
       let root = n, name;
@@ -440,18 +442,18 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             : index && ts.isStringLiteral(index) ? index.text : undefined;
           const owner = checker.getNonNullableType(checker.getTypeAtLocation(source));
           const field = key !== undefined && checker.getPropertyOfType(owner, key);
-          const record = types[sourceRecord(owner)];
+          const record = types[sourceRecord(owner) ?? inputInterfaceName(owner)];
           if (!ts.isIdentifier(source) || !record || !field || !Object.hasOwn(record.fields, key)
               || !scalarDomain(checker.getTypeAtLocation(n))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:355:63"); }
           // A frame slot already holds the receiver. The missing branch never
           // reads its member, and the selected fallback is acquired once.
           const receiver = lowerValue(source, scope);
           const cond = {op: 'reference_present', value: receiver};
+          const fieldType = checker.getTypeOfSymbolAtLocation(field, selected);
           const member = localObject(source, scope)
-            ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:363:15")
+            ? objectFieldValue(receiver, key, fieldType)
             : {op: 'value.field', value: receiver, name: key};
           const fallback = lowerValue(n.right, scope);
-          const fieldType = checker.getTypeOfSymbolAtLocation(field, selected);
           const then = isNullableTextType(fieldType)
             ? {op: 'value.text_null_fallback', value: member, fallback} : member;
           return {op: 'if', cond, then, else: fallback};
