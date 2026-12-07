@@ -1181,9 +1181,28 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     }
     if (expr.op === 'boolean-not') {
       const operand = lowerChild(expr.operand);
-      if (operand.type === 'number') {
+      const nullableNot = testPresent => {
+        const name = acquisitionName(), acquired = variable(name);
+        return internal('action', {returns: 'bool', steps: [
+          {op: 'let', name, value: operand.node},
+          {op: 'return', value: internal('if', {
+            cond: internal('reference_present', {value: acquired}),
+            then: testPresent(acquired),
+            else: internal('const', {type: 'bool', value: true}),
+          })},
+        ]});
+      };
+      if (operand.type === 'number' || operand.type === 'number?') {
         const zero = asDecimal(internal('const', {type: 'number', value: '0'}));
-        return {type: 'bool', node: internal('exact_decimal_binary', {operator: 'Eq', left: operand.node, right: zero})};
+        const isZero = left => internal('exact_decimal_binary', {operator: 'Eq', left, right: zero});
+        const node = operand.type === 'number' ? isZero(operand.node)
+          : nullableNot(acquired => isZero(internal('value.decimal_null_fallback', {value: acquired, fallback: zero})));
+        return {type: 'bool', node};
+      }
+      if (isTextDomain(operand.type)) {
+        const empty = slot('');
+        const isEmpty = left => internal('value.text_equal', {left, right: empty});
+        return {type: 'bool', node: operand.type === 'text' ? isEmpty(operand.node) : nullableNot(isEmpty)};
       }
       if (operand.type !== 'bool') { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1126:36"); }
       return {type: 'bool', node: internal('not', {value: operand.node})};

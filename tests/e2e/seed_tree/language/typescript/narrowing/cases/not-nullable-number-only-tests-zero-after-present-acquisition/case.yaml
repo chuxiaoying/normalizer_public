@@ -1,0 +1,10 @@
+intent: "对可空精确数字作原生逻辑否定时，null 直接得真；只在取得实际数字的路径判断是否为零 [ref:exp-04]。不能在 null 路径读取数字或把非零值当空值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Value.ts#missing, returns: bool}
+  P: {parameters: {units: {position: 0, type: 'number?'}}}
+  R: |-
+    CASE
+      WHEN units == null THEN true
+      ELSE units == 0
+    END
