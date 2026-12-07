@@ -1,0 +1,26 @@
+intent: "连接后的筛选读取已取得的非空序列长度作为上限 [ref:exp-03]。这个上限不是任一表列，也不是拿到的行数；保留 ON 的两行绑定及 WHERE 中实际入参序列的长度。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/JoinService.java#JoinService.openBillCount, returns: number}
+  P: {parameters: {limits: {position: 0, type: 'number[]'}}}
+  E:
+    tables:
+      account:
+        source: account
+        columns: {id: number}
+      bill:
+        source: bill
+        columns: {account_id: number, status: text}
+    $a_0: {kind: acquisition, source: account}
+    $a_1: {kind: acquisition, source: bill}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS a
+        JOIN $a_1 AS b ON a.id == b.account_id
+        WHERE b.status == "OPEN"
+          AND a.id <= N.length(limits)
+      ),
+      0
+    )

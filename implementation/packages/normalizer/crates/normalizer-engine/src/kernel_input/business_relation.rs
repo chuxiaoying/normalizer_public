@@ -730,9 +730,17 @@ impl<'a> Engine<'a> {
                     ),
                 ))
             }
-            Scalar::IntegerBound(IntegerBound::Length, _) | Scalar::Indexed { .. } => {
-                Err(fail("sequence length and indices require an integer range"))
+            Scalar::IntegerBound(IntegerBound::Length, args) => {
+                let [sequence] = args.as_slice() else {
+                    normalizer_feedback::unreachable!("length has one parsed operand")
+                };
+                let value = self.query_value(sequence, alias, fields, locals, active)?;
+                Ok(Value::Term(
+                    Ty::Integer,
+                    super::source_arrays::proved_sequence_length(&value, active)?,
+                ))
             }
+            Scalar::Indexed { .. } => Err(fail("indices require an integer range")),
             Scalar::Bool(value) => Ok(Value::Term(Ty::Bool, b::lit_bool(*value))),
             Scalar::Text(text) => Ok(Value::Term(Ty::Text, b::lit_str(text))),
             Scalar::Integer(n) => Ok(Value::Term(Ty::Integer, b::lit_integer(n.clone()))),

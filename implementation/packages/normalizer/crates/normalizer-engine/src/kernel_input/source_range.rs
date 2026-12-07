@@ -55,18 +55,10 @@ fn expression(
         }
         Scalar::IntegerBound(IntegerBound::Length, args) => {
             let value = expression(&args[0], env, position, active)?;
-            let length = if let Some(length) = value.materialized_array_length() {
-                length
-            } else if let Value::Sequence { name, null, .. } = value {
-                need(
-                    b::path_implies(active, &math::normalize(b::not(null))),
-                    "length requires an acquired non-null sequence",
-                )?;
-                super::source_arrays::borrowed_array_length(&name)
-            } else {
-                return Err(fail("length requires an acquired non-null sequence"));
-            };
-            (Ty::Integer, length)
+            (
+                Ty::Integer,
+                super::source_arrays::proved_sequence_length(&value, active)?,
+            )
         }
         Scalar::IntegerBound(bound, args) => {
             let left = integer(expression(&args[0], env, position, active)?)?;

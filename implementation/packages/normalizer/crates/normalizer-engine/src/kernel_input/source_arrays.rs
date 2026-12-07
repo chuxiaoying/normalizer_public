@@ -158,6 +158,22 @@ pub(super) fn borrowed_array_length(root: &str) -> Expr {
     r::relation_count(initial_array(root))
 }
 
+/// Pure length used by relation operands. No dereference failure can be
+/// invented inside a relation expression; presence must already be proved.
+pub(super) fn proved_sequence_length(value: &Value, active: &Expr) -> Result<Expr> {
+    if let Some(length) = value.materialized_array_length() {
+        return Ok(length);
+    }
+    if let Value::Sequence { name, null, .. } = value {
+        need(
+            b::path_implies(active, &math::normalize(b::not(null.clone()))),
+            "length requires an acquired non-null sequence",
+        )?;
+        return Ok(borrowed_array_length(name));
+    }
+    Err(fail("length requires an acquired non-null sequence"))
+}
+
 fn bounds_failure(root: &str, index: i64) -> Expr {
     if index < 0 {
         return b::lit_bool(true);
