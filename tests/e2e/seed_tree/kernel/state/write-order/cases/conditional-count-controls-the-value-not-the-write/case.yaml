@@ -1,0 +1,16 @@
+intent: "关闭开关时不读表，却仍用本地缺省值写入页面状态 [ref:exp-01]。开启时先取得表快照再计数。读表条件和写入条件必须独立记录，不能互相替代。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Dashboard.java#Dashboard.INSTANCE.refresh, returns: void}
+  P: {parameters: {fetch: {position: 0, type: bool}}}
+  E:
+    states:
+      displayed: {source: src/Dashboard.java#Dashboard.INSTANCE.displayed, type: number}
+    tables:
+      bill: {source: bill, columns: {label: 'text?'}}
+    $a_0: {kind: acquisition, source: bill, when: fetch}
+  S:
+    - write:
+        target: displayed
+        value: 'CASE WHEN fetch THEN SELECT COUNT(bill.label) FROM $a_0 AS bill ELSE 0 END'
+  R: void
