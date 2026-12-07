@@ -3133,10 +3133,12 @@ impl<'a> Engine<'a> {
                     values.len() <= formals.len(),
                     "source call expands to the checked argument count"
                 );
-                values.resize(formals.len(), Value::Term(Ty::Unit, b::lit_null()));
+                // Explicit undefined and an omitted argument share the
+                // same source value; void is not a default operand.
+                values.resize(formals.len(), Value::Term(Ty::Undefined, b::lit_undefined()));
                 let mut defaults_scope = Env::new();
                 for (index, (value, formal)) in values.iter_mut().zip(formals).enumerate() {
-                    if value.ty() == Ty::Unit {
+                    if value.ty() == Ty::Undefined {
                         let initializer = defaults
                             .iter()
                             .find(|(slot, _)| *slot == index)
