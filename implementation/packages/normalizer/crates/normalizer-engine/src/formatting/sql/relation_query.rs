@@ -42,6 +42,7 @@ fn relation_name<'a>(
     ctx: &'a crate::FormatCtx,
 ) -> Option<&'a str> {
     match snapshot {
+        Some(id) if ctx.is_inline_table_acquisition(id) => Some(physical),
         Some(id) => ctx.acquisition_name(id),
         None => Some(physical),
     }
@@ -53,15 +54,17 @@ fn table_reference(
     ctx: &crate::FormatCtx,
 ) -> Option<String> {
     let relation = relation_name(physical, snapshot, ctx)?;
-    Some(if snapshot.is_some() {
-        if snapshot.is_some_and(|id| ctx.is_multi_table_acquisition(id)) {
-            format!("{relation}.{physical}")
+    Some(
+        if snapshot.is_some_and(|id| !ctx.is_inline_table_acquisition(id)) {
+            if snapshot.is_some_and(|id| ctx.is_multi_table_acquisition(id)) {
+                format!("{relation}.{physical}")
+            } else {
+                format!("{relation} AS {physical}")
+            }
         } else {
-            format!("{relation} AS {physical}")
-        }
-    } else {
-        physical.into()
-    })
+            physical.into()
+        },
+    )
 }
 
 pub(super) fn render(expr: &Expr, ctx: &mut crate::FormatCtx) -> Option<String> {

@@ -171,6 +171,132 @@ fn native_failure_display_names(
         .collect()
 }
 
+/// The inline expression must itself account for the one actual SQL read.
+/// Do not use a conditional result, a repeated use, or a dropped result as
+/// evidence that the read can be moved to the return expression.
+fn inline_table_read(
+    result: &ExecutionResult,
+    returned: &Expr,
+    publication: Option<&super::temporal_graph::Publication>,
+) -> Option<u64> {
+    use super::realtime_state::{Acquisition, EffectEvent};
+    let [EffectEvent {
+        guard,
+        operation:
+            EffectOperation::Acquire {
+                acquisition: Acquisition::Sql { .. },
+                binding_id,
+            },
+        ..
+    }] = result.realtime_effects.events()
+    else {
+        return None;
+    };
+    // The sole event has no earlier write to depend on.
+    if guard.as_bool() != Some(true) {
+        return None;
+    }
+    let matches_snapshot = |node: &Expr| {
+        let mut matches = false;
+        if let Some(relation) = node.as_relation().or_else(|| {
+            node.as_relation_aggregate()
+                .map(|(_, relation, _, _)| relation)
+        }) {
+            relation.visit_acquisitions(&mut |id| matches |= id == *binding_id);
+        }
+        matches
+    };
+    use crate::formatting::sql::scoped_relation::{Operand, Slot};
+    fn operands(slot: &Slot) -> [&Operand; 2] {
+        let Slot::Choice { members, empty, .. } = slot;
+        [members, empty]
+    }
+    let slots = publication.map_or(&[][..], |scope| scope.slots.as_slice());
+    let mut total = 0;
+    returned.walk(&mut |node| total += usize::from(matches_snapshot(node)));
+    for operand in slots.iter().flat_map(operands) {
+        if let Operand::Computed { value, .. } = operand {
+            value.walk(&mut |node| total += usize::from(matches_snapshot(node)));
+        }
+    }
+    if total != 1 {
+        return None;
+    }
+    fn eager_table_aggregate(node: &Expr, binding: u64) -> bool {
+        if let Some((kind, relation, value, fallback)) = node.as_relation_aggregate() {
+            use math::RelationAggregateKind::{Count, Exists, FirstValue, NthValue, Sum};
+            let one_table_reference = match kind {
+                Count | Exists | NthValue | Sum => true,
+                // A nullable selected value with a non-null fallback is
+                // printed as both presence and FIRST over the same rows.
+                FirstValue => {
+                    !value.is_some_and(|v| v.text_value_nullable() == Some(true))
+                        || fallback.is_some_and(Expr::is_null)
+                }
+            };
+            let input = match (kind, relation) {
+                (NthValue, RelationExpr::Project { input, .. }) => input,
+                _ => relation,
+            };
+            let physical = r::order_components(input).map_or(input, |(input, _)| input);
+            let mut matches = false;
+            physical.visit_acquisitions(&mut |read| matches |= read == binding);
+            return one_table_reference && matches;
+        }
+        if let Some((op, left, right)) = node.as_binop() {
+            return !matches!(op, BinOpKind::And | BinOpKind::Or)
+                && (eager_table_aggregate(left, binding) || eager_table_aggregate(right, binding));
+        }
+        if let Some((_, operand)) = node.as_unary_op() {
+            return eager_table_aggregate(operand, binding);
+        }
+        if let Some((guard, _)) = node.as_case_when().and_then(|arms| arms.first()) {
+            return eager_table_aggregate(guard, binding);
+        }
+        node.as_array_lit().is_some_and(|items| {
+            items
+                .iter()
+                .any(|item| eager_table_aggregate(item, binding))
+        })
+    }
+    if eager_table_aggregate(returned, *binding_id) {
+        return Some(*binding_id);
+    }
+    let scope = publication?;
+    let [slot @ Slot::Choice { guard, .. }] = slots else {
+        return None;
+    };
+    let Some(SymVarOrigin::Temporal {
+        binding_id: choice, ..
+    }) = returned.as_sym_var()
+    else {
+        return None;
+    };
+    if guard.as_bool() != Some(true) || scope.aliases.get(choice) != Some(&0) {
+        return None;
+    }
+    // Source and fallback are evaluated in the sole choice's outer domain.
+    operands(slot)
+        .into_iter()
+        .any(|operand| {
+            matches!(operand, Operand::Computed { value, dependencies }
+            if dependencies.is_empty() && eager_table_aggregate(value, *binding_id))
+        })
+        .then_some(*binding_id)
+}
+
+fn publish_inline_table_read(
+    id: u64,
+    acquisitions: &mut BTreeMap<String, serde_json::Value>,
+    ctx: &mut crate::FormatCtx,
+) {
+    let label = ctx
+        .acquisition_name(id)
+        .expect_invariant("published SQL acquisition");
+    acquisitions.remove(label);
+    ctx.inline_table_acquisition(id);
+}
+
 pub(super) fn observations(
     project: &Project,
     entry: &EntryContext,
@@ -836,7 +962,16 @@ pub(super) fn observations(
             )
         });
     }
-    let throws = exceptions
+    if returned.is_none() {
+        if let [(_, Some(payload), condition)] = exceptions.as_slice() {
+            if condition.as_bool() == Some(true) {
+                if let Some(id) = inline_table_read(result, payload, None) {
+                    publish_inline_table_read(id, &mut acquisitions, &mut ctx);
+                }
+            }
+        }
+    }
+    let throws: Vec<_> = exceptions
         .into_iter()
         .map(|(name, payload, cond)| {
             let guard = if name
@@ -953,8 +1088,6 @@ pub(super) fn observations(
         } else {
             returned
         };
-        ctx.set_temporal_names(publication.aliases);
-        ctx.set_relation_slots(publication.slots);
         let normal_domain = math::normalize(
             alternatives
                 .as_slice()
@@ -972,6 +1105,13 @@ pub(super) fn observations(
             &normal_domain,
             projected_inputs,
         );
+        if throws.is_empty() {
+            if let Some(id) = inline_table_read(result, &returned, Some(&publication)) {
+                publish_inline_table_read(id, &mut acquisitions, &mut ctx);
+            }
+        }
+        ctx.set_temporal_names(publication.aliases);
+        ctx.set_relation_slots(publication.slots);
         Some(
             ctx.with_business_evaluation_guard(&normal_domain, |ctx| -> Result<_> {
                 Ok(if let Some(fields) = projected_record {

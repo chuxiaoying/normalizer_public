@@ -78,7 +78,6 @@ pub(super) struct OrderedRows {
 #[derive(Default)]
 pub(super) struct Relations {
     pub(super) tables: BTreeMap<String, BTreeMap<String, String>>,
-    physically_read: BTreeSet<String>,
     pub(super) first_rows: BTreeMap<i64, OrderedRows>,
     pub(super) acquired_lengths: std::collections::HashSet<Expr>,
 }
@@ -392,14 +391,14 @@ impl<'a> Engine<'a> {
     }
 
     fn acquire_table_snapshot(&mut self, table: &str, path: &Expr) -> TableSource {
-        let snapshot = self.acquire_sql_snapshot(BTreeSet::from([table.into()]), path);
+        let snapshot = Some(self.acquire_sql_snapshot(BTreeSet::from([table.into()]), path));
         TableSource {
             name: table.into(),
             snapshot,
         }
     }
 
-    fn acquire_sql_snapshot(&mut self, sources: BTreeSet<String>, path: &Expr) -> Option<u64> {
+    fn acquire_sql_snapshot(&mut self, sources: BTreeSet<String>, path: &Expr) -> u64 {
         use super::realtime_state::{Acquisition, EffectOperation};
         let guard = self.normal_path(path.clone());
         let after: Vec<_> = self
@@ -441,22 +440,12 @@ impl<'a> Engine<'a> {
                 Some((receipt.binding_id(), relative))
             })
             .collect();
-        // Action dispatch has already excluded a false continuing path.
-        // A plain table binding can represent the unconditional initial
-        // snapshot. It has no occurrence condition: a guarded first read
-        // needs an acquisition even if no prior write could affect it.
-        // A later physical read is a separate observation in either case.
-        let first = sources.is_disjoint(&self.source_relations.physically_read);
-        self.source_relations
-            .physically_read
-            .extend(sources.iter().cloned());
-        if first && after.is_empty() && guard.as_bool() == Some(true) {
-            return None;
-        }
+        // Every execution binds the observation before simplifying its
+        // result. Only the final publisher may elide a redundant label.
         let id = self.fresh_binding();
         self.realtime_effects
             .acquire(guard, Acquisition::Sql { sources, after }, id);
-        Some(id)
+        id
     }
 
     fn table_rows(
@@ -946,9 +935,7 @@ impl<'a> Engine<'a> {
         }
         // Physical branches in this directive share a single read. Resolving
         // an already acquired local choice must not repeat that observation.
-        let snapshot = (!physical.is_empty())
-            .then(|| self.acquire_sql_snapshot(physical, path))
-            .flatten();
+        let snapshot = (!physical.is_empty()).then(|| self.acquire_sql_snapshot(physical, path));
         self.with_acquired_row_inputs(&sources, env, path, &|engine, local, _| {
             engine.projected_union_value(first, remaining, local, snapshot)
         })

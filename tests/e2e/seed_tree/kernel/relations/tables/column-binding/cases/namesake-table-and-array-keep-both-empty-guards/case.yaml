@@ -6,6 +6,7 @@ expected:
     parameters:
       bills: {position: 0, type: 'number[]'}
   E:
+    $a_0: {kind: acquisition, source: bills}
     tables:
       bills:
         source: bills
@@ -13,4 +14,4 @@ expected:
   R: N.length(bills)
   throws:
     - type: IllegalArgumentException
-      when: 0 == COALESCE(SUM(SELECT 1 FROM bills), 0) OR 0 == N.length(bills)
+      when: 0 == N.length(bills) OR 0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS bills), 0)

@@ -39,6 +39,7 @@ pub struct FormatCtx {
     observation_identities: std::collections::BTreeMap<u64, math::ObservationIdentity>,
     business_acquisitions: std::collections::BTreeMap<u64, String>,
     multi_table_acquisitions: std::collections::BTreeSet<u64>,
+    inline_table_acquisition: Option<u64>,
     business_receipt_guards: std::collections::BTreeMap<u64, Expr>,
     business_normal_completions: std::collections::BTreeMap<u64, Expr>,
     business_observation_projections: Vec<(Expr, String)>,
@@ -67,6 +68,7 @@ impl Default for FormatCtx {
             observation_identities: Default::default(),
             business_acquisitions: Default::default(),
             multi_table_acquisitions: Default::default(),
+            inline_table_acquisition: None,
             business_receipt_guards: Default::default(),
             business_normal_completions: Default::default(),
             business_observation_projections: Vec::new(),
@@ -159,6 +161,14 @@ impl FormatCtx {
 
     pub(crate) fn is_multi_table_acquisition(&self, id: u64) -> bool {
         self.multi_table_acquisitions.contains(&id)
+    }
+
+    pub(crate) fn inline_table_acquisition(&mut self, id: u64) {
+        self.inline_table_acquisition = Some(id);
+    }
+
+    pub(crate) fn is_inline_table_acquisition(&self, id: u64) -> bool {
+        self.inline_table_acquisition == Some(id)
     }
 
     pub(crate) fn receipt_name(&self, id: u64) -> Option<String> {
