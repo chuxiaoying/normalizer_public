@@ -113,7 +113,7 @@ impl Project {
         }
         for (name, ty) in &self.exceptions {
             match (ty.as_str(), name.as_str()) {
-                ("unit", _) | ("text", "Error" | "TypeError") => {}
+                ("unit" | "text", _) => {}
                 _ if ({
                     normalizer_feedback::expect_condition(self.record_exception(name, context).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:113:22");
                     true
@@ -206,6 +206,10 @@ impl Project {
         }
         Ok(ports)
     }
+    pub(super) fn text_exception(&self, name: &str) -> bool {
+        self.exceptions.get(name).is_some_and(|ty| ty == "text")
+    }
+
     pub(super) fn type_only_exception(&self, name: &str) -> bool {
         self.exceptions
             .get(name)
@@ -2492,8 +2496,8 @@ impl Engine<'_> {
                     break;
                 }
                 Action::Throw { class, payload, cause } => {
-                    need(cause.is_none() || (matches!(class.as_str(), "Error" | "TypeError")
-                        && payload.is_some()), "an error cause requires a native error message")?;
+                    let native_text = self.project.text_exception(class) && payload.is_some();
+                    need(cause.is_none() || native_text, "an error cause requires a declared text error message")?;
                     if let Some(fields) = self.project.record_exception(class, self.entry_context) {
                         let payload = payload
                             .as_ref()
@@ -2517,13 +2521,6 @@ impl Engine<'_> {
                             });
                         break;
                     }
-                    let native_text = matches!(class.as_str(), "Error" | "TypeError")
-                        && self
-                            .project
-                            .exceptions
-                            .get(class)
-                            .is_some_and(|ty| ty == "text")
-                        && payload.is_some();
                     { { let condition = self.project.type_only_exception(class); if !condition { normalizer_feedback::expect_condition((native_text), true, "unobserved condition R449"); } }  }
                     let payload = match payload {
                         None => None,

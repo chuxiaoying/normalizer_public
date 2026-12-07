@@ -1550,11 +1550,6 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
                 value: Node::Const(_),
             } => {}
             Action::Throw {
-                payload: Some(_),
-                class,
-                ..
-            } if matches!(class.as_str(), "Error" | "TypeError") => {}
-            Action::Throw {
                 payload: Some(Node::ConstructRecord { nominal, .. }),
                 class,
                 cause: None,
@@ -1562,6 +1557,12 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
                 normalizer_feedback::expect_condition(nominal == class, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1508:18");
                 true
             }) => {}
+            // A declared scalar error payload is checked against the closed
+            // exception table on entry; its class is not a fixed host name.
+            Action::Throw {
+                payload: Some(payload),
+                ..
+            } if !matches!(payload, Node::ConstructRecord { .. }) => {}
             Action::Guarded { body, .. } => validate_sync_scope(body)?,
             Action::Branch { yes, no, .. } => {
                 validate_sync_scope(yes)?;

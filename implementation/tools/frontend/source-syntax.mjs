@@ -153,6 +153,19 @@ export function nativeCoreIdentifier(node, checker) {
   return declarations?.length > 0 && declarations.every(declaration => declaration.getSourceFile().hasNoDefaultLib);
 }
 
+const nativeTextErrorNames = new Set(['Error', 'TypeError']);
+
+export function transparentNativeTextErrorClass(declaration, checker) {
+  if (!ts.isClassDeclaration(declaration) || !declaration.name
+      || declaration.modifiers?.length || declaration.typeParameters?.length
+      || declaration.members.length || declaration.heritageClauses?.length !== 1) return false;
+  const [clause] = declaration.heritageClauses;
+  if (clause.token !== ts.SyntaxKind.ExtendsKeyword || clause.types.length !== 1) return false;
+  const [base] = clause.types;
+  return !base.typeArguments?.length && ts.isIdentifier(base.expression)
+    && nativeTextErrorNames.has(base.expression.text) && nativeCoreIdentifier(base.expression, checker);
+}
+
 export function nativeTextErrorConstructor(expression, checker) {
   if (!expression) panic.unexpected('a checked throw statement must contain an expression');
   const thrown = unwrapParens(expression);
@@ -162,10 +175,15 @@ export function nativeTextErrorConstructor(expression, checker) {
     const globalObject = checker.resolveName('globalThis', undefined, ts.SymbolFlags.Value, false);
     if (checker.getSymbolAtLocation(constructor.expression) === globalObject) constructor = constructor.name;
   }
-  if (!nativeCoreIdentifier(constructor, checker)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/source-syntax.mjs:165:52"); }
-  expectCondition(thrown.typeArguments == null, 'unexpected constructor type arguments');
+  if (!ts.isIdentifier(constructor)) return;
   const name = constructor.text;
-  if (name !== 'Error' && name !== 'TypeError') return;
+  if (nativeCoreIdentifier(constructor, checker)) {
+    if (!nativeTextErrorNames.has(name)) return;
+  } else {
+    const declarations = checker.getSymbolAtLocation(constructor)?.declarations;
+    if (declarations?.length !== 1 || !transparentNativeTextErrorClass(declarations[0], checker)) return;
+  }
+  expectCondition(thrown.typeArguments == null, 'unexpected constructor type arguments');
   if (thrown.arguments?.length === 1) return {name, message: thrown.arguments[0]};
   if (thrown.arguments?.length === 2) {
     const [message, argument] = thrown.arguments;

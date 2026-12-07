@@ -228,7 +228,7 @@ function compileUnknownValue(sf, fn, file, entry, checker, allowTypeImports = fa
     && statement.expression && ts.isIdentifier(unwrap(statement.expression))
     && !fn.asteriskToken && !fn.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)
     && checker.getSymbolAtLocation(unwrap(statement.expression)) === checker.getSymbolAtLocation(parameter.name)
-    && unknownValueModule(sf, fn, allowTypeImports);
+    && unknownValueModule(sf, fn, checker, allowTypeImports);
   const signature = checker.getSignatureFromDeclaration(fn);
   const returnedType = signature && checker.getReturnTypeOfSignature(signature);
   if (simple) {

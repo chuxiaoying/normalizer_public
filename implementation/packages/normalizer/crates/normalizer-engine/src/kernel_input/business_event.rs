@@ -841,8 +841,7 @@ pub(super) fn observations(
                             .is_some_and(|values| values.len() == fields.len())
                     } else {
                         crate::exception_catalog::native_text_exception_type(class)
-                            || (matches!(class.as_str(), "Error" | "TypeError")
-                                && project.exceptions.get(class).is_some_and(|ty| ty == "text"))
+                            || project.text_exception(class)
                     };
                     need(valid, "exception payload outside closed typed entry")?;
                     validate_ids(value, &issued, None)?;

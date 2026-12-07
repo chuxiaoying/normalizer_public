@@ -2,14 +2,15 @@ import { panic } from '../diagnostics/internal.mjs';
 // A checked native TypeScript type-test boundary. A conversion is transparent
 // only when the branch already proves the same acquired native value.
 import ts from 'typescript';
-import {isLocalExportList, nativeCoreIdentifier, nativeTextErrorConstructor, textWireValue, unwrapParens} from './source-syntax.mjs';
+import {isLocalExportList, nativeCoreIdentifier, nativeTextErrorConstructor, transparentNativeTextErrorClass, textWireValue, unwrapParens} from './source-syntax.mjs';
 
 const nativeTypeTags = new Set(['undefined', 'object', 'boolean', 'number', 'bigint', 'string', 'symbol', 'function']);
 
-export function unknownValueModule(sf, fn, allowTypeImports) {
+export function unknownValueModule(sf, fn, checker, allowTypeImports) {
   return sf.statements.every(statement => statement === fn
     || ts.isTypeAliasDeclaration(statement) || ts.isInterfaceDeclaration(statement)
     || isLocalExportList(statement)
+    || transparentNativeTextErrorClass(statement, checker)
     || allowTypeImports && ts.isImportDeclaration(statement) && statement.importClause?.isTypeOnly);
 }
 
@@ -19,7 +20,7 @@ export function unknownValueModule(sf, fn, allowTypeImports) {
 export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = false) {
   const signature = checker.getSignatureFromDeclaration(fn);
   if (!signature || !(checker.getReturnTypeOfSignature(signature).flags & ts.TypeFlags.String)
-      || !unknownValueModule(sf, fn, allowTypeImports) || fn.asteriskToken
+      || !unknownValueModule(sf, fn, checker, allowTypeImports) || fn.asteriskToken
       || fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:23:74"); }
   const domains = fn.parameters.map(param => checker.getTypeAtLocation(param.name).flags);
   if (domains.some(flags => !(flags & (ts.TypeFlags.Unknown | ts.TypeFlags.String | ts.TypeFlags.Boolean)))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:25:110"); }
@@ -140,7 +141,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
   // Only reads already proved to be text by value() reach these projections.
   const projections = new Map(params.filter(param => param.domain === 'unknown').map(param =>
     [param.name, {op: 'wide_text_projection', value: variable(param.name)}]));
-  const exceptions = {};
+  const exceptions = Object.create(null);
   const statements = node => ts.isBlock(node) ? node.statements : [node];
   const statement = (first, depth) => {
     if (ts.isIfStatement(first)) {
