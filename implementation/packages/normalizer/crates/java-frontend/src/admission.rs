@@ -949,18 +949,43 @@ pub(crate) fn interface_call_signature<'a>(
     }
 }
 
+/// A source class method takes precedence over interface defaults even
+/// when it is declared in a superclass. Select its actual declaring owner.
+fn nearest_class_interface_members<'a>(
+    program: &'a JavaProgram,
+    class: &'a JavaClass,
+    signature: &JavaMethod,
+) -> Option<(&'a JavaClass, Vec<(usize, &'a JavaMethod)>)> {
+    source_class_chain(program, class)
+        .enumerate()
+        .find_map(|(depth, owner)| {
+            let matching: Vec<_> = owner
+                .methods()
+                .iter()
+                .enumerate()
+                .filter(|(_, method)| {
+                    !method.is_constructor()
+                        && method.name() == signature.name()
+                        && same_parameters(signature, method)
+                        && (depth == 0
+                            || !method.is_private()
+                                && (method.is_public() || owner.package() == class.package()))
+                })
+                .collect();
+            (!matching.is_empty()).then_some((owner, matching))
+        })
+}
+
 pub(crate) fn selected_interface_method(
     program: &JavaProgram,
     class: &JavaClass,
     signature: &JavaMethod,
 ) -> Option<String> {
-    if let Some((index, method)) = class
-        .methods()
-        .iter()
-        .enumerate()
-        .find(|(_, method)| override_matches(signature, method))
-    {
-        return Some(method_key(class, index, method));
+    if let Some((owner, matching)) = nearest_class_interface_members(program, class, signature) {
+        let [(index, method)] = matching.as_slice() else {
+            return None;
+        };
+        return override_matches(signature, method).then(|| method_key(owner, *index, method));
     }
     // The runtime class can implement a more-specific interface than
     // the static receiver type. Do not select the static type's body.
@@ -2403,24 +2428,20 @@ pub(crate) fn validate_with_receiver(
                 && ordinary
                     .and_then(|roots| effective_interface_members(program, roots))
                     .is_some_and(|members| {
-                        members.iter().all(|(_, _, required)| {
-                            let matching = c
-                                .methods()
-                                .iter()
-                                .filter(|method| {
-                                    method.name() == required.name()
-                                        && same_parameters(method, required)
-                                })
-                                .collect::<Vec<_>>();
-                            match matching.as_slice() {
-                                [actual] => override_matches(required, actual),
-                                [] => {
+                        members.iter().all(
+                            |(_, _, required)| match nearest_class_interface_members(
+                                program, c, required,
+                            ) {
+                                Some((_, matching)) => match matching.as_slice() {
+                                    [(_, actual)] => override_matches(required, actual),
+                                    _ => false,
+                                },
+                                None => {
                                     required.is_default()
                                         && !conflicting_default(&members, required)
                                 }
-                                _ => false,
-                            }
-                        })
+                            },
+                        )
                     })
         };
         let declaration_only = c.is_interface()

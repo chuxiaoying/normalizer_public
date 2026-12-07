@@ -1,0 +1,6 @@
+intent: "两个接口均有同签名默认实现，但接收者已从父类继承公开具体方法 [ref:exp-03]。调用即使通过其中一个接口类型，也应执行父类方法，只使用它的数值结果。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {items: {position: 0, type: number}}}
+  R: items + 3
