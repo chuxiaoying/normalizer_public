@@ -44,7 +44,7 @@ fn try_simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
 
     if matches!(op, BinOpKind::Eq | BinOpKind::Ne) {
         if let Some(candidate) = reduce_text_comparison(expr, *op, left, right, ctx) {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:40:86", None, None)
+            return Some(candidate);
         }
     }
 
@@ -158,20 +158,16 @@ fn reduce_text_comparison(
     } else {
         (right, left)
     };
+    let fixed = fixed.as_lit()?.text_units()?;
     let (arms, fallback) = choice.as_total_case_when()?;
     if choice.size() > 2048
-        || ({
-            normalizer_feedback::expect_condition(choice.depth() > 48, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:165:32");
-            false
-        })
-        || ({
-            normalizer_feedback::expect_condition(!arms.iter().all(|(g, _)| acquired_guard(g, ctx)), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:165:55");
-            false
-        })
+        || choice.depth() > 48
+        || !arms.iter().all(|(guard, _)| acquired_guard(guard, ctx))
     {
+        // A protected field read does not become a total, acquired guard
+        // merely because it appears inside a CASE being compared.
         return None;
     }
-    let fixed = fixed.as_lit()?.text_units()?;
     let compared = |value: &Expr| {
         let equal = value.as_lit()?.text_units()? == fixed;
         Some(if op == BinOpKind::Eq { equal } else { !equal })
@@ -181,7 +177,10 @@ fn reduce_text_comparison(
         .iter()
         .map(|(guard, value)| Some((guard.clone(), b::lit_bool(compared(value)?))))
         .collect::<Option<Vec<_>>>()?;
-    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:178:5", None, None);
+    let candidate = b::case_when(branches, b::lit_bool(fallback));
+    crate::canonical_order::canonical_cost_compare(&candidate, original, ctx)
+        .is_lt()
+        .then_some(candidate)
 }
 
 /// A rejected candidate never escapes this local phase. Its guards and first-match

@@ -1240,9 +1240,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         const other = left.node.op === 'value.undefined' ? right
           : right.node.op === 'value.undefined' ? left : undefined;
         if (other?.optionalMember) {
-          // The member node preserves missing keys as undefined without
-          // trying to project them. Comparing with the literal adds no read.
-          const equal = internal('value.is_undefined', {value: other.node});
+          // An absent key compares equal to undefined without a field
+          // read. Keep the predicate inside the actual record's presence
+          // guard rather than comparing with a choice of unprotected values.
+          const {present, read} = other.optionalMember;
+          const equal = internal('if', {cond: present,
+            then: internal('value.is_undefined', {value: read}),
+            else: internal('const', {type: 'bool', value: true})});
           return {type: 'bool', node: negate ? internal('not', {value: equal}) : equal};
         }
       }

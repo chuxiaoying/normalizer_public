@@ -1,0 +1,6 @@
+intent: "纯布尔输入从两个文本常量中择一，再与其中一个常量做严格等值比较 [ref:exp-01]。比较无需再保留文本选择，只剩下原本决定命中的布尔输入。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Choice.ts#matches, returns: bool}
+  P: {parameters: {preferred: {position: 0, type: bool}}}
+  R: preferred
