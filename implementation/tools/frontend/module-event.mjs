@@ -615,18 +615,33 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (right === undefined || right === stop || left === !stop) return right;
       return null;
     }
+    // The proof is about completion of this local frame only. A proven
+    // bare return stops its suffix, but does not stop the calling event.
+    const continues = 1, returns = 2;
     function quiet(statement) {
-      if (ts.isBlock(statement)) return statement.statements.every(quiet);
-      if (ts.isEmptyStatement(statement)) return true;
-      if (!ts.isIfStatement(statement)) return false;
+      if (ts.isBlock(statement)) {
+        let exits = continues;
+        for (const child of statement.statements) {
+          if (!(exits & continues)) break;
+          const next = quiet(child);
+          if (!next) return 0;
+          exits = (exits & returns) | next;
+        }
+        return exits;
+      }
+      if (ts.isEmptyStatement(statement)) return continues;
+      if (ts.isReturnStatement(statement) && !statement.expression) return returns;
+      if (!ts.isIfStatement(statement)) return 0;
       const condition = predicate(statement.expression);
+      if (condition === undefined) return 0;
       if (condition === true) return quiet(statement.thenStatement);
-      if (condition === false) return !statement.elseStatement || quiet(statement.elseStatement);
-      // A declared Boolean input is pure but may select either arm.
-      return condition === null && quiet(statement.thenStatement)
-        && (!statement.elseStatement || quiet(statement.elseStatement));
+      const otherwise = statement.elseStatement ? quiet(statement.elseStatement) : continues;
+      if (condition === false) return otherwise;
+      // A pure symbolic Boolean may select either path.
+      const taken = quiet(statement.thenStatement);
+      return taken && otherwise ? taken | otherwise : 0;
     }
-    return quiet(helper.body);
+    return quiet(helper.body) !== 0;
   }
   function localHelperCall(call, scope, {discard = false, asyncBody = false} = {}) {
     if (call.questionDotToken || call.arguments.some(ts.isSpreadElement)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:450:75"); }
