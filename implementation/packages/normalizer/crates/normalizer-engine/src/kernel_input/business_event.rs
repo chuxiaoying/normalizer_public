@@ -814,7 +814,13 @@ pub(super) fn observations(
     };
     let temporal_names = &publication.aliases;
 
-    let mut exceptions: Vec<(Option<String>, Option<Expr>, Expr)> = Vec::new();
+    struct ObservedThrow {
+        class: Option<String>,
+        payload: Option<Expr>,
+        object: Option<Expr>,
+        guard: Expr,
+    }
+    let mut exceptions: Vec<ObservedThrow> = Vec::new();
     for alternative in alternatives.as_slice() {
         validate_ids(&alternative.guard, &issued, None)?;
         match &alternative.outcome {
@@ -852,16 +858,20 @@ pub(super) fn observations(
                         "unobserved condition R361",
                     );
                 }
-                if let Some((_, _, guard)) = exceptions.iter_mut().find(|(name, existing, _)| {
-                    name.as_deref() == Some(class) && existing == payload
+                if let Some(prior) = exceptions.iter_mut().find(|prior| {
+                    prior.class.as_deref() == Some(class)
+                        && &prior.payload == payload
+                        && &prior.object == object
                 }) {
-                    *guard = math::normalize(b::or(guard.clone(), alternative.guard.clone()));
+                    prior.guard =
+                        math::normalize(b::or(prior.guard.clone(), alternative.guard.clone()));
                 } else {
-                    exceptions.push((
-                        Some(class.clone()),
-                        payload.clone(),
-                        alternative.guard.clone(),
-                    ));
+                    exceptions.push(ObservedThrow {
+                        class: Some(class.clone()),
+                        payload: payload.clone(),
+                        object: object.clone(),
+                        guard: alternative.guard.clone(),
+                    });
                 }
             }
             TerminalOutcome::ThrowValue(value) => {
@@ -881,13 +891,19 @@ pub(super) fn observations(
                         "unobserved condition R363",
                     );
                 }
-                if let Some((_, _, guard)) = exceptions
+                if let Some(prior) = exceptions
                     .iter_mut()
-                    .find(|(class, payload, _)| class.is_none() && payload.as_ref() == Some(value))
+                    .find(|prior| prior.class.is_none() && prior.payload.as_ref() == Some(value))
                 {
-                    *guard = math::normalize(b::or(guard.clone(), alternative.guard.clone()));
+                    prior.guard =
+                        math::normalize(b::or(prior.guard.clone(), alternative.guard.clone()));
                 } else {
-                    exceptions.push((None, Some(value.clone()), alternative.guard.clone()));
+                    exceptions.push(ObservedThrow {
+                        class: None,
+                        payload: Some(value.clone()),
+                        object: None,
+                        guard: alternative.guard.clone(),
+                    });
                 }
             }
             TerminalOutcome::Return(value) => {
@@ -909,7 +925,7 @@ pub(super) fn observations(
         acquired_lengths: Some(&result.acquired_lengths),
         temporals: None,
     };
-    for (_, _, guard) in &mut exceptions {
+    for ObservedThrow { guard, .. } in &mut exceptions {
         let stable_guard = math::normalize_with(guard.clone(), &public_guards);
         let stable_guard =
             if stable_guard.has_case_when() && entry.uses_total_boolean_projection(&stable_guard) {
@@ -919,28 +935,37 @@ pub(super) fn observations(
             };
         *guard = math::normalize::canonical_terminal_guard(stable_guard);
     }
-    exceptions.retain(|(_, _, guard)| guard.as_bool() != Some(false));
+    exceptions.retain(|throw| throw.guard.as_bool() != Some(false));
     // PERS-05 applies equally to typed payloads and to type-only exits.
     // A proof about two tags concerns the same acquired receipt only.
-    let reorderable = exceptions
-        .iter()
-        .enumerate()
-        .all(|(i, (_, _, left_guard))| {
-            exceptions[i + 1..].iter().all(|(_, _, right_guard)| {
-                let tagged_disjoint = receipt_throw_partitions.iter().any(|tags| {
-                    tags.iter().any(|left| {
-                        requires_completion_tag(left_guard, left)
-                            && tags.iter().any(|right| {
-                                left != right && requires_completion_tag(right_guard, right)
-                            })
-                    })
-                });
-                tagged_disjoint
-                    || math::normalize(b::and(left_guard.clone(), right_guard.clone())).as_bool()
-                        == Some(false)
-                    || b::total_boolean_inputs_imply(left_guard, &b::not(right_guard.clone()))
-            })
-        });
+    let reorderable = exceptions.iter().enumerate().all(
+        |(
+            i,
+            ObservedThrow {
+                guard: left_guard, ..
+            },
+        )| {
+            exceptions[i + 1..].iter().all(
+                |ObservedThrow {
+                     guard: right_guard, ..
+                 }| {
+                    let tagged_disjoint = receipt_throw_partitions.iter().any(|tags| {
+                        tags.iter().any(|left| {
+                            requires_completion_tag(left_guard, left)
+                                && tags.iter().any(|right| {
+                                    left != right && requires_completion_tag(right_guard, right)
+                                })
+                        })
+                    });
+                    tagged_disjoint
+                        || math::normalize(b::and(left_guard.clone(), right_guard.clone()))
+                            .as_bool()
+                            == Some(false)
+                        || b::total_boolean_inputs_imply(left_guard, &b::not(right_guard.clone()))
+                },
+            )
+        },
+    );
     if reorderable {
         let identities = ctx.observation_identities();
         let public = crate::canonical_names::CanonicalNames {
@@ -951,18 +976,31 @@ pub(super) fn observations(
             acquired_lengths: Some(&result.acquired_lengths),
             temporals: None,
         };
-        exceptions.sort_by_cached_key(|(name, payload, cond)| {
+        exceptions.sort_by_cached_key(|throw| {
             (
-                name.clone(),
-                payload
+                throw.class.clone().unwrap_or_else(|| {
+                    throw
+                        .payload
+                        .as_ref()
+                        .map(direct_thrown_type)
+                        .unwrap_or("unknown")
+                        .into()
+                }),
+                throw
+                    .payload
                     .as_ref()
                     .map(|value| math::canonical_order_key(value, &public)),
-                math::canonical_order_key(cond, &public),
+                math::canonical_order_key(&throw.guard, &public),
             )
         });
     }
     if returned.is_none() {
-        if let [(_, Some(payload), condition)] = exceptions.as_slice() {
+        if let [ObservedThrow {
+            payload: Some(payload),
+            guard: condition,
+            ..
+        }] = exceptions.as_slice()
+        {
             if condition.as_bool() == Some(true) {
                 if let Some(id) = inline_table_read(result, payload, None) {
                     publish_inline_table_read(id, &mut acquisitions, &mut ctx);
@@ -970,102 +1008,124 @@ pub(super) fn observations(
             }
         }
     }
+    fn direct_thrown_type(value: &Expr) -> &'static str {
+        match value.as_lit() {
+            Some(math::Lit::Null) => "null",
+            Some(math::Lit::Str(_) | math::Lit::StrUnits(_)) => "text",
+            Some(math::Lit::Bool(_)) => "bool",
+            Some(math::Lit::Int(_) | math::Lit::BigInt(_)) => "number",
+            None => "unknown",
+        }
+    }
     let throws: Vec<_> = exceptions
         .into_iter()
-        .map(|(name, payload, cond)| {
-            let guard = if name
-                .as_ref()
-                .is_some_and(|name| sql_exceptions.contains(&name.as_str()))
-            {
-                crate::format_expr_with_ctx(&cond, &mut ctx)
-            } else {
-                condition_text(&cond, &mut ctx)
-            };
-            let direct_type = |value: &Expr| match value.as_lit() {
-                Some(math::Lit::Null) => "null",
-                Some(math::Lit::Str(_) | math::Lit::StrUnits(_)) => "text",
-                Some(math::Lit::Bool(_)) => "bool",
-                Some(math::Lit::Int(_) | math::Lit::BigInt(_)) => "number",
-                None => "unknown",
-            };
-            fn allows_null_text(value: &Expr) -> bool {
-                value.is_null()
-                    || value.text_value_nullable() == Some(true)
-                    || value.as_case_when().is_some_and(|branches| {
-                        branches.iter().any(|(_, value)| allows_null_text(value))
-                    })
-            }
-            let payload_type = payload.as_ref().map(|value| {
-                if math::domains::completion::error_payload_parts(value).is_some() {
-                    return "tuple".into();
+        .map(
+            |ObservedThrow {
+                 class: name,
+                 payload,
+                 object,
+                 guard: cond,
+             }| {
+                let guard = if name
+                    .as_ref()
+                    .is_some_and(|name| sql_exceptions.contains(&name.as_str()))
+                {
+                    crate::format_expr_with_ctx(&cond, &mut ctx)
+                } else {
+                    condition_text(&cond, &mut ctx)
+                };
+                fn allows_null_text(value: &Expr) -> bool {
+                    value.is_null()
+                        || value.text_value_nullable() == Some(true)
+                        || value.as_case_when().is_some_and(|branches| {
+                            branches.iter().any(|(_, value)| allows_null_text(value))
+                        })
                 }
-                if let Some(name) = name.as_ref() {
-                    let text = project.text_exception(name)
-                        || crate::exception_catalog::native_text_exception_type(name);
-                    if text {
-                        // Choose the acquired payload's IR type, not the
-                        // constructor's registered message carrier.
-                        return if value.is_null() {
-                            "null"
-                        } else if allows_null_text(value) {
-                            "text?"
-                        } else {
-                            "text"
+                let payload_type = payload.as_ref().map(|value| {
+                    if math::domains::completion::error_payload_parts(value).is_some() {
+                        return "tuple".into();
+                    }
+                    if let Some(name) = name.as_ref() {
+                        let text = project.text_exception(name)
+                            || crate::exception_catalog::native_text_exception_type(name);
+                        if text {
+                            // Choose the acquired payload's IR type, not the
+                            // constructor's registered message carrier.
+                            return if value.is_null() {
+                                "null"
+                            } else if allows_null_text(value) {
+                                "text?"
+                            } else {
+                                "text"
+                            }
+                            .into();
                         }
-                        .into();
+                        if let Some(ty) = project
+                            .exceptions
+                            .get(name)
+                            .filter(|ty| ty.as_str() != "unit")
+                        {
+                            return ty.clone();
+                        }
                     }
-                    if let Some(ty) = project
-                        .exceptions
-                        .get(name)
-                        .filter(|ty| ty.as_str() != "unit")
-                    {
-                        return ty.clone();
+                    direct_thrown_type(value).into()
+                });
+                let declared_type = name
+                    .as_deref()
+                    .map(|identity| ctx.failure_display_name(identity).to_owned())
+                    .or_else(|| payload_type.clone())
+                    .unwrap_or_else(|| "unknown".into());
+                let mut record = json!({"type":declared_type});
+                if guard != "true" {
+                    record["when"] = json!(guard);
+                }
+                if let Some(value) = payload {
+                    record["payload"] = json!(ctx.with_business_evaluation_guard(&cond, |ctx| {
+                        if let Some((message, cause)) =
+                            math::domains::completion::error_payload_parts(&value)
+                        {
+                            let message = crate::format_expr_with_ctx(message, ctx);
+                            let cause = crate::format_expr_with_ctx(cause, ctx);
+                            return format!(r#"{{"message": {message}, "cause": {cause}}}"#);
+                        }
+                        if let Some((class, fields)) = name.as_ref().and_then(|class| {
+                            project
+                                .record_exception(class, entry)
+                                .map(|fields| (class, fields))
+                        }) {
+                            if let Some(reference) = object.as_ref() {
+                                if let Some(id) = reference.as_heap_ref() {
+                                    if let Some(published) = identities.get(&id) {
+                                        return published.clone();
+                                    }
+                                }
+                            }
+                            let values = value
+                                .as_array_lit()
+                                .expect_invariant("checked exception record");
+                            let pairs = fields
+                                .keys()
+                                .zip(values)
+                                .map(|(field, value)| {
+                                    format!("{field}: {}", crate::format_expr_with_ctx(value, ctx))
+                                })
+                                .collect::<Vec<_>>();
+                            let class = ctx.failure_display_name(class);
+                            return if pairs.is_empty() {
+                                format!("NEW {class} {{}}")
+                            } else {
+                                format!("NEW {class} {{ {} }}", pairs.join(", "))
+                            };
+                        }
+                        crate::format_expr_with_ctx(&value, ctx)
+                    }));
+                    if let Some(ty) = payload_type.filter(|ty| ty != &declared_type) {
+                        record["payload_type"] = json!(ty);
                     }
                 }
-                direct_type(value).into()
-            });
-            let declared_type = name
-                .as_deref()
-                .map(|identity| ctx.failure_display_name(identity).to_owned())
-                .or_else(|| payload_type.clone())
-                .unwrap_or_else(|| "unknown".into());
-            let mut record = json!({"type":declared_type});
-            if guard != "true" {
-                record["when"] = json!(guard);
-            }
-            if let Some(value) = payload {
-                record["payload"] = json!(ctx.with_business_evaluation_guard(&cond, |ctx| {
-                    if let Some((message, cause)) =
-                        math::domains::completion::error_payload_parts(&value)
-                    {
-                        let message = crate::format_expr_with_ctx(message, ctx);
-                        let cause = crate::format_expr_with_ctx(cause, ctx);
-                        return format!(r#"{{"message": {message}, "cause": {cause}}}"#);
-                    }
-                    if let Some(fields) = name
-                        .as_ref()
-                        .and_then(|class| project.record_exception(class, entry))
-                    {
-                        let values = value
-                            .as_array_lit()
-                            .expect_invariant("checked exception record");
-                        let fields = fields
-                            .keys()
-                            .cloned()
-                            .zip(values.iter().cloned())
-                            .collect::<Vec<_>>();
-                        return crate::formatting::sql::business_value::format_record(
-                            &value, &fields, ctx,
-                        );
-                    }
-                    crate::format_expr_with_ctx(&value, ctx)
-                }));
-                if let Some(ty) = payload_type.filter(|ty| ty != &declared_type) {
-                    record["payload_type"] = json!(ty);
-                }
-            }
-            record
-        })
+                record
+            },
+        )
         .collect();
     let returned = if let Some(returned) = returned {
         validate_ids(&returned, &issued, Some(temporal_names))?;

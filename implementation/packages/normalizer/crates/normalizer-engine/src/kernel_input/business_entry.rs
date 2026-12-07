@@ -1138,6 +1138,7 @@ impl EntryContext {
         }
         if let Some(throws) = doc["throws"].as_array() {
             for exception in throws {
+                field_types(&exception["type"], &mut pending);
                 field_types(&exception["payload_type"], &mut pending);
             }
         }
