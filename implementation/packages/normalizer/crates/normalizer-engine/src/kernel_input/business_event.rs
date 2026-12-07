@@ -988,20 +988,38 @@ pub(super) fn observations(
                 Some(math::Lit::Int(_) | math::Lit::BigInt(_)) => "number",
                 None => "unknown",
             };
+            fn allows_null_text(value: &Expr) -> bool {
+                value.is_null()
+                    || value.text_value_nullable() == Some(true)
+                    || value.as_case_when().is_some_and(|branches| {
+                        branches.iter().any(|(_, value)| allows_null_text(value))
+                    })
+            }
             let payload_type = payload.as_ref().map(|value| {
                 if math::domains::completion::error_payload_parts(value).is_some() {
                     return "tuple".into();
                 }
                 if let Some(name) = name.as_ref() {
+                    let text = project.text_exception(name)
+                        || crate::exception_catalog::native_text_exception_type(name);
+                    if text {
+                        // Choose the acquired payload's IR type, not the
+                        // constructor's registered message carrier.
+                        return if value.is_null() {
+                            "null"
+                        } else if allows_null_text(value) {
+                            "text?"
+                        } else {
+                            "text"
+                        }
+                        .into();
+                    }
                     if let Some(ty) = project
                         .exceptions
                         .get(name)
                         .filter(|ty| ty.as_str() != "unit")
                     {
                         return ty.clone();
-                    }
-                    if crate::exception_catalog::native_text_exception_type(name) {
-                        return "text".into();
                     }
                 }
                 direct_type(value).into()
