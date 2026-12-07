@@ -1,0 +1,23 @@
+runner: frontend-vo-production
+intent: "页面事件用可空入参记录的可空文本决定写入值 [ref:exp-01]。记录缺席时不读字段；记录存在但字段为 null 时也走缺省；空文本不触发缺省。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P: {parameters: {input: {position: 0, type: 'Input?'}}}
+  types:
+    Input: {fields: {caption: 'text?'}}
+  E:
+    states:
+      panel:
+        source: src/Click.ts#panel
+        fields: {caption: text}
+  S:
+    - write:
+        target: panel.caption
+        value: |-
+          CASE
+            WHEN input != null AND null == input.caption THEN "未填"
+            WHEN input != null THEN input.caption
+            ELSE "未填"
+          END
+  R: void

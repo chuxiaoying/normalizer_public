@@ -440,8 +440,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           const fallback = lowerValue(n.right, scope);
           const fieldType = checker.getTypeOfSymbolAtLocation(field, selected);
           const then = isNullableTextType(fieldType)
-            ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:368:15")
-            : member;
+            ? {op: 'value.text_null_fallback', value: member, fallback} : member;
           return {op: 'if', cond, then, else: fallback};
         }
         // A scalar with undefined as its only missing value keeps the
