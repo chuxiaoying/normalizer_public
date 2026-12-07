@@ -731,8 +731,17 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const strict = operator === (increasing ? ts.SyntaxKind.LessThanToken : ts.SyntaxKind.GreaterThanToken);
     const inclusive = operator === (increasing ? ts.SyntaxKind.LessThanEqualsToken : ts.SyntaxKind.GreaterThanEqualsToken);
     if (!strict && !inclusive) fail('event loop test must approach its bound');
-    const start = exactIntegerLiteral(counter.initializer, sf);
-    const end = exactIntegerLiteral(condition.right, sf);
+    function knownInteger(expression) {
+      const node = unwrapParens(expression);
+      const direct = exactIntegerLiteral(node, sf);
+      if (direct !== undefined) return direct;
+      const declaration = ts.isIdentifier(node) && scope.get(node.text)?.declaration;
+      return declaration && declaration === symbol(node) && ts.isVariableDeclaration(declaration)
+        && (declaration.parent.flags & ts.NodeFlags.Const) && declaration.initializer
+        ? exactIntegerLiteral(declaration.initializer, sf) : undefined;
+    }
+    const start = knownInteger(counter.initializer);
+    const end = knownInteger(condition.right);
     if (start === undefined || end === undefined
         || !Number.isSafeInteger(Number(start)) || !Number.isSafeInteger(Number(end)))
       fail('event loop bounds must be exact safe integers');

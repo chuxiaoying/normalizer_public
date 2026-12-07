@@ -1,0 +1,15 @@
+runner: frontend-vo-production
+intent: "有限循环使用同一事件里已经绑定的常量作为始末值 [ref:exp-02]。由编译器绑定确定区间后，应执行每一轮写入，不把常量名当未知次数。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#onClick, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      panel:
+        source: src/Panel.ts#panel
+        fields: {current: number}
+  S:
+    - write: {target: panel.current, value: "3"}
+    - write: {target: panel.current, value: "4"}
+  R: void

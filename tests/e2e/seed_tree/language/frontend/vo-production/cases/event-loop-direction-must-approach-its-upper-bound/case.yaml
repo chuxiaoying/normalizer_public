@@ -1,0 +1,5 @@
+runner: frontend-vo-production
+intent: "条件给出上界，但每轮 index-- 只会远离上界，不能按两轮循环交付 [ref:exp-02]。本例没有其他正常退出路径，不能截断后发布部分事件动作。"
+entry: src/Panel.ts#onClick
+reject:
+  fragments: ["[NORM-SCENARIO-INPUT]", "event loop test must approach its bound"]

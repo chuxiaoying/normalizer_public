@@ -1,0 +1,5 @@
+runner: frontend-vo-production
+intent: "循环更新只计算 +index，不增加局部槽的值，不能拿上界当成有限迭代的证明 [ref:exp-02]。本例没有其他正常退出路径，不能截断后发布部分事件动作。"
+entry: src/Panel.ts#onClick
+reject:
+  fragments: ["[NORM-SCENARIO-INPUT]", "event loop requires a unit increment or decrement"]
