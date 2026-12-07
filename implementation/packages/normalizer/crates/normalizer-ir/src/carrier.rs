@@ -1762,6 +1762,9 @@ pub struct PublicParameter {
     pub position: usize,
     #[serde(rename = "type")]
     pub ty: String,
+    /// This type provides a structural field contract, not a public type name.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub inline_record: bool,
 }
 
 #[derive(Clone, Copy, Deserialize, Serialize)]
@@ -1815,6 +1818,7 @@ impl EntryContext {
                         PublicParameter {
                             position,
                             ty: parameter.ty,
+                            inline_record: false,
                         },
                     )
                 })

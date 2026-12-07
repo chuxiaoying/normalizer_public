@@ -1,0 +1,18 @@
+runner: frontend-vo-production
+intent: "匿名交叉类型的两个必填字段可以从同一份事件实参读取 [ref:exp-02]。函数把两者之和写入页面状态，P 必须同时保留两项字段，S 不能将它们当成不同输入。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/View.ts#onLoad", returns: void}
+  P:
+    parameters:
+      value: {position: 0, fields: {n: number, m: number}}
+  E:
+    states:
+      view:
+        source: "src/View.ts#view"
+        fields: {total: number}
+  R: void
+  S:
+    - write:
+        target: view.total
+        value: value.m + value.n

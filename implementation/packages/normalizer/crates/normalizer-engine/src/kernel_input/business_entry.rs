@@ -1052,9 +1052,24 @@ impl EntryContext {
         } else {
             self.returns.as_str()
         };
+        let parameters = self
+            .parameters
+            .iter()
+            .map(|(name, parameter)| {
+                let declaration = if parameter.inline_record {
+                    let record = self.types.get(&parameter.ty).expect_invariant(
+                        "an inline parameter retains a checked structural record",
+                    );
+                    json!({"position": parameter.position, "fields": record.fields})
+                } else {
+                    json!({"position": parameter.position, "type": parameter.ty})
+                };
+                (name, declaration)
+            })
+            .collect::<BTreeMap<_, _>>();
         let mut doc = json!({"schema": super::kernel_result::PERS_SCHEMA,
             "entry": {"function": self.function, "returns": public_returns},
-            "P": {"parameters": self.parameters}});
+            "P": {"parameters": parameters}});
         if let Some(value) = value {
             doc["R"] = json!(value);
         }
@@ -1121,7 +1136,17 @@ impl EntryContext {
         }
 
         let mut pending = vec![self.returns.clone()];
-        pending.extend(self.parameters.values().map(|p| p.ty.clone()));
+        for parameter in self.parameters.values() {
+            if parameter.inline_record {
+                let record = self
+                    .types
+                    .get(&parameter.ty)
+                    .expect_invariant("an inline parameter retains a checked structural record");
+                pending.extend(record.fields.values().cloned());
+            } else {
+                pending.push(parameter.ty.clone());
+            }
+        }
         for group in ["states", "tables"] {
             if let Some(environment) = doc["E"][group].as_object() {
                 for state in environment.values() {

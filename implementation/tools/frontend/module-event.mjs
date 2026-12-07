@@ -93,6 +93,29 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       const name = sourceRecord(checker.getNonNullableType(declared));
       if (name) return name + '?';
     }
+    if (declared?.isIntersection() && ts.isIntersectionTypeNode(parameter.type)
+        && declared.types.every(type => type.flags & ts.TypeFlags.Object
+          && type.objectFlags & ts.ObjectFlags.Anonymous)) {
+      const fields = Object.create(null);
+      const members = checker.getPropertiesOfType(declared);
+      if (!members.length || checker.getIndexInfosOfType(declared).length
+          || declared.getCallSignatures().length)
+        fail('anonymous record input requires closed declared fields');
+      for (const member of members) {
+        if (member.flags & ts.SymbolFlags.Optional
+            || !member.declarations?.every(declaration =>
+              ts.isPropertySignature(declaration) && ts.isIdentifier(declaration.name)))
+          fail('anonymous record input requires named, required data fields');
+        const domain = scalarDomain(checker.getTypeOfSymbolAtLocation(member, parameter.type));
+        if (!domain) fail(`unsupported anonymous record field ${member.name}`);
+        fields[member.name] = domain;
+      }
+      // This identity is only a carrier lookup key, not a source/PERS type.
+      const binding = `@anonymous:${parameter.name.text}`;
+      types[binding] = {fields};
+      anonymousParameters.add(parameter);
+      return binding;
+    }
     return hostType(parameter.type, checker);
   }
   const lowerOfficial = standardCalls(checker, fail);
@@ -100,7 +123,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   const typedIRReads = new Set();
   const inputs = new Map(), externalReceivers = new Map(), stateDeclarations = new Map();
   const ports = [];
-  const openReceivers = new Map();
+  const openReceivers = new Map(), anonymousParameters = new Set();
   const fn = definedModuleExport(sf, entryName, fail);
   const async = fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword);
   // A local directive can prove definite assignment later in this pass.
@@ -129,7 +152,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   const result = synchronous ? 'void'
     : hostType(promiseValue(fn.type, options.valueResult ? undefined : ts.SyntaxKind.VoidKeyword), checker);
   for (const [position, p] of closedFormals(fn.parameters, modulePath + '#' + entryName, checker, entryDomain).entries()) {
-    parameters[p.name] = {position, type: p.type};
+    parameters[p.name] = {position, type: p.type,
+      ...(anonymousParameters.has(p.declaration) && {inline_record: true})};
     inputs.set(p.name, p.declaration);
   }
   const openTypes = new Set(openReceivers.values());
