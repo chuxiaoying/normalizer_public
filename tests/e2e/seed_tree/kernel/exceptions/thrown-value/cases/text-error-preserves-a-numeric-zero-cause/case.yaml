@@ -1,0 +1,11 @@
+intent: "整数 0 是实际构造实参，不能因为值为假便省略原因 [ref:exp-02]。类型检查失败才会产生这份异常载荷。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: text}
+  P: {parameters: {value: {position: 0, type: unknown}}}
+  R: value
+  throws:
+    - type: TypeError
+      when: 'NOT(is_type(value, text))'
+      payload: '{"message": "Expected text", "cause": 0}'
+      payload_type: tuple

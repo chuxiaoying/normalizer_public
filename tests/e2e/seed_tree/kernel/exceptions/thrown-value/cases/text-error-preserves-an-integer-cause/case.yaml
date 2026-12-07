@@ -1,4 +1,4 @@
-intent: "整数原因原样保留为数值，不得转成消息或字符串 [ref:exp-02]。类型检查失败才会产生这份异常载荷。"
+intent: "十六进制整数原因原样保留为数值，不得转成消息或字符串 [ref:exp-02]。类型检查失败才会产生这份异常载荷。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/value.ts#read, returns: text}

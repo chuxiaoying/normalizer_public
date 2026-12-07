@@ -189,7 +189,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
         const source = unwrapParens(thrown.cause);
         const observed = bound(source);
         const integer = exactIntegerLiteral(source, sf);
-        const decimal = exactDecimalToken(source, sf);
+        const decimal = integer === undefined ? exactDecimalToken(source, sf) : undefined;
         if (observed) {
           // Retain the input itself, not its current text projection.
           cause = variable(observed.name);
