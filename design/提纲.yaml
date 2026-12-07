@@ -1051,7 +1051,7 @@ chapters:
           body: |-
             从真实接收对象、实际配置和可核实的合同出发。与内置合同相符的时钟读取在原位置交付。能拿到实际 SQL 并核实相应合同的读表或写表，交付对应的关系指令。只确认了应用端口的请求、回执和失败时，按该端口交付。证据不足就说明还缺哪一项。判断是否真的与外部交互也要看合同。例如，随机数如果完全由已知种子、算法和状态决定，就可作为确定计算交付。
 
-            内置时钟和物理表读取按实际发生的观察记入 E。数据库写入和应用端口调用各按对应的合同进入 S，保留实际动作和完成。动态取得的来源和操作标识见[PERS 的 E 字段](#design-pers-01)和[算子与值的统一写法](#design-pers-operators)。
+            内置时钟按实际读取记入 E。物理表声明在 `E.tables`，关系式直接引用或显式绑定实际读取，见[PERS 的来源与读取绑定](#design-pers-01)。数据库写入和应用端口调用各按对应的合同进入 S，保留实际动作和完成。动态取得的来源和操作标识见[PERS 的 E 字段](#design-pers-01)和[算子与值的统一写法](#design-pers-operators)。
           sections:
             - question: "用内置操作保留时钟读取"
               intent: "原程序在执行时读取当前时间，什么时候能换成内置操作？读取的位置、次数、单位和取得的值怎样保留？"
@@ -1510,7 +1510,7 @@ chapters:
       body: |-
         SQL 查询结果交给 Java 再筛一遍，两个筛选都可以写进同一个关系式。SQL 的条件决定哪些行进入这次计算，Java 的条件决定其中哪些行参与后续计算。只要后一道筛选作用于同一次取得的行，且合并保留原程序的可观察行为，就可以一起表达。
 
-        <span id="design-query-view">Normalizer 把每一次 SQL 查询视为一次读事务。查询开始时确定本次可见的数据库视图，整个查询期间该视图不可变。子查询、连接、并集、自连接和聚合都从同一视图取数。</span> 查询的发起条件、时点、完成及其对前序写入的依赖进入 E；筛选、投影和聚合写入引用这次取得的关系表达式。再次执行 SQL 要取得新的视图；程序重用先前已取得的行时仍引用原视图。
+        <span id="design-query-view">Normalizer 把每一次 SQL 查询视为一次读事务。查询开始时确定本次可见的数据库视图，整个查询期间该视图不可变。子查询、连接、并集、自连接和聚合都从同一视图取数。</span> 筛选、投影和聚合写进关系式。能直接在式中唯一表达的单次读取使用表名。需要区分发起条件、取得时点、失败或写入依赖时，按[PERS 的来源与读取绑定](#design-pers-01)记录对应事件。再次执行 SQL 要取得新的视图；程序重用先前已取得的行时仍引用原视图。
       sections:
         - question: "关系代数的异常完成"
           intent: "同一次查询可能取到数据，也可能抛出异常。PERS 怎样把数据和完成状态关联到这次查询？哪些路径能读数据，哪些要沿源码处理失败？"
@@ -1544,11 +1544,13 @@ chapters:
             以 `src/Foo.java` 为入口文件，下面的 YAML 展示本节的设计写法。读取成功且表为空时计数为 `0`，读取失败时由原来的 `catch` 返回 `-1`。关系式中的表和判断完成的守卫都引用这一次取得。
 
             ```yaml
-            schema: normalizer.pers/1
+            schema: normalizer.pers/2
+            origin: org.example/design
             entry: {function: src/Foo.java#Foo.run, returns: number}
             P: {parameters: {}}
             E:
-              T: {kind: table, source: T, columns: {id: number}}
+              tables:
+                T: {source: T}
               $a_0: {kind: acquisition, source: T, throws: [ReadError]}
             R: |-
               CASE WHEN completion.is_return($a_0)
@@ -2341,7 +2343,7 @@ chapters:
 
             有时源码把类型标签本身当作返回值。此时标签是业务可见的文本。例如入口只接收文本或 null，返回 JavaScript 的 `typeof a`。PERS 写 `CASE WHEN is_type(a, text) THEN "string" ELSE "object" END`，保留调用方实际收到的文本。若源码判断 `typeof a === "object"`，其命中域也包含 null；须把实际允许的各类输入映射到对应结果。若只是判断输入是否为文本，直接使用该布尔判断即可。
   PERS登场:
-    intent: "一次调用的 IR 怎样写成统一的 PERS？怎样从结果读出入口、输入、环境、动作和最终完成，并判断两份结果差在哪儿？"
+    intent: "一次调用的 IR 怎样写成统一的 PERS？怎样辨认各处的名字所指的对象，从结果读出入口、输入、环境、动作和最终完成，并判断两份结果差在哪儿？"
     sections:
     - question: "PERS 正式定义"
       intent: "一份 PERS 记录一次调用的哪些内容？即使某次调用很简单，哪些字段也必须写，哪些随类型、环境、动作和完成方式出现？"
@@ -2350,7 +2352,7 @@ chapters:
 
         | 字段 | 记录什么 |
         | --- | --- |
-        | `schema`、`entry` | 格式版本、这次分析的入口及其业务返回类型。 |
+        | `schema`、`origin`、`entry` | 格式版本、来源工程的逻辑标识，以及本次入口和业务返回类型。完整来源与可省略的限定见[命名空间与最短无歧义引用](#design-pers-namespaces)。 |
         | `types` | 引用具名数据类型时，声明它的字段。只用来识别一次异常完成的类型写在异常记录或完成守卫中；若载荷本身是具名数据，再声明其结构。 |
         | `P` | 调用方传入的参数。有参数就逐项声明，无参时保留空参数表。 |
         | `E` | 已有状态、表来源和执行中实际发生的环境读取。 |
@@ -2369,7 +2371,8 @@ chapters:
         ```
 
         ```yaml
-        schema: normalizer.pers/1
+        schema: normalizer.pers/2
+        origin: org.example/design
         entry:
           function: src/Add.java#Add.run
           returns: number
@@ -2380,7 +2383,7 @@ chapters:
         R: delta + value
         ```
 
-        `schema`、`entry` 和 `P` 必写。这个入口正常完成，所以还写 `R`。它只使用内置类型，也没有环境来源、对外动作或异常，省略 `types`、`E`、`S` 和 `throws`。两个入参代入 2 和 3 得 5；符号结果按规范形写成 `delta + value`，参数位置仍按签名。下文只展示部分字段时会标成片段。
+        `schema`、`origin`、`entry` 和 `P` 必写。这个入口正常完成，所以还写 `R`。它只使用内置类型，也没有环境来源、对外动作或异常，省略 `types`、`E`、`S` 和 `throws`。两个入参代入 2 和 3 得 5；符号结果按规范形写成 `delta + value`，参数位置仍按签名。下文只展示部分字段时会标成片段。
     - question: "<span id=\"design-pers-operators\">算子与值的统一写法</span>"
       intent: "两种语言执行了同一项计算，PERS 怎样保证只有一种写法？值、类型检查、标准操作和完成守卫写在哪里？源码里的差别什么时候会真正改变输出？"
       body: |-
@@ -2397,7 +2400,60 @@ chapters:
 
         例如，同一输入 a 可能是文本或数值。Java 判断 `a instanceof String`，TypeScript 判断 `typeof a === "string"`，两个入口的返回表达式都是 `is_type(a, text)`。若一个入口只测试类型，另一个入口还会在不匹配时抛错，二者的完成域不同，这个差别要出现在 `R` 和 `throws` 中。[同一失败的两份源码和一份输出](#design-pers-03)
 
-        `entry.function`、已有状态的 `source` 和外部端口的 `external` 负责定位实际入口或绑定，按来源保留真实路径。把同一份 IR 和同一组来源绑定交给生成器，完整 PERS 就相同。换成另一个文件中的等价入口时，定位可以不同；表达同一行为的算子、类型和字段格式仍然相同。
+        `entry.function`、已有状态的 `source` 和外部端口的 `external` 负责定位实际入口或绑定，按来源保留真实路径。声明与表达式的显示名遵循[最短无歧义引用](#design-pers-short-name)。把同一份 IR 和同一组来源绑定交给生成器，完整 PERS 就相同。换成另一个文件中的等价入口时，定位可以不同；表达同一行为的算子、类型和字段格式仍然相同。
+    - question: "<span id=\"design-pers-namespaces\">命名空间与最短无歧义引用</span>"
+      intent: "两个参数、状态、表或类型用了相同的名字，怎样认出各自的来源？在哪个范围里可以省略限定，怎样从短名找回原对象？"
+      body: |-
+        <span id="design-pers-short-name">先绑定实际对象，再为整份输出选名。一个短名合格，当且仅当在它出现的位置重新解析，唯一得到原来的完整绑定。对同一绑定取满足这个条件的最短路径后缀。</span> `origin` 给出分析工程的稳定逻辑标识。源文件路径相对于该工程，Java 包名取自实际声明，TypeScript 模块取自已解析的导出来源。换工作目录、改 import 别名或交换声明顺序，都不改变绑定的身份。
+
+        | 引用对象 | 怎样认出同一个对象 | 在哪里读到它 |
+        | --- | --- | --- |
+        | 入口和外部方法 | 工程、声明文件、包或模块、完整持有者、方法和消除重载歧义所需的签名。实例方法还要定位接收实例。 | `entry.function`、状态的 `source` 和端口的 `external` 保留独立可定位的来源。 |
+        | 入口参数 | 一次分析只有一个入口，参数按该入口及形参位置绑定，声明保留公开参数名。 | 在 `P.parameters` 声明。表达式中唯一时写 `q`，与进场状态同名时写 `P.q`。 |
+        | 进场状态 | 实例字段由实际接收对象和字段声明共同确定。静态字段属于声明它的完整类型，模块状态属于实际模块的绑定。两个同类实例可以各有一份同名字段。父子类在同一实例上隐藏了同名字段时，完整绑定还须限定各自的声明类。 | 在 `E.states` 声明。表达式可写 `fee`、`LEFT.bill` 或 `E.q`。`states` 是声明分组，引用沿用 `E.q`。 |
+        | 物理表和列 | 数据源、数据库、数据库内的 schema 和表名共同定位一张表。物理列还要定位所属表和列。自连接的两行可以来自同一张表的不同绑定。 | 在 `E.tables` 声明表。`FROM sales.bill` 读表，`FROM P.bill` 遍历作为参数传入的集合。查询行的字段通过对应的行绑定引用。 |
+        | 业务类型、失败类型和原生类型 | 业务类型保留工程、模块、包、嵌套持有者与类型声明。已有统一业务合同的类型按其 IR 身份绑定。原生 `text` 等名字保留其固定含义。 | `types` 的声明键、参数或返回类型、`is_type`、`cast`、`throws.type` 和 `payload_type` 共用类型绑定。若某模块也声明了 `text`，业务类型用可解析的 `模块名.text`，即使没有字段被读也能交付其声明。 |
+        | 查询行、LET、调用与读取 | 行和 LET 属于各自的词法作用域。回执和需要编号的读取按实际发生的事件绑定。一次取得的值可以用多次，执行两次产生两个事件。 | 规范行别名、`$l_i`、`$e_i`、`$a_i` 各按实际作用域解析。`N.round` 和 `completion.is_return` 等保留操作绑定。同名业务参数可用 `P["$e_0"]` 精确引用。 |
+        | 表达式和动作中的引用 | `R`、`S` 的目标、条件、实参和 `throws` 的守卫、载荷引用上述已有绑定。 | 同一个槽位的读写共用同一声明。SQL 行、类型位置和普通值表达式分别按所在位置回查。 |
+
+        先收齐本份 PERS 中的全部声明、实际可见的字段和局部绑定。把 `this` 换成真正接收本次调用的实例。证明两个路径始终通向同一槽位时，只登记一次，优先使用工程的正式绑定。若有多个等价的正式路径，取段数最少者，仍相同则按路径段的码点序选取。仅在部分路径上可能相等的引用保留其条件。若连完整来源也无法区分，报告缺少的绑定依据。
+
+        对每个名字依次尝试末尾一段、末尾两段，直到在所属声明区内唯一。例如 `bill`、`Policy.bill`、`east.Policy.bill` 都是 `com.acme.east.Policy.bill` 的后缀。逐段尝试可以省掉共同包、类或实例路径，保留区分对象所需的每一段。模块仍同名时继续限定到实际模块或声明文件。各竞争项同时求短名，访问顺序不赋予任何一项优先权。同一份 PERS 中的声明键采用这一结果。跨工程比较来源时带上 `origin` 及完整绑定。
+
+        在具体使用处再核对一次。`q` 同时指向形参和状态时，分别写 `P.q`、`E.q`。若 `LEFT.bill` 既能读成完整的状态声明键，又能读成另一个状态的字段路径，用 `E["LEFT.bill"]` 明确选择声明键，用 `E["LEFT"].bill` 选择记录成员。引号内精确匹配一个键，点号属于键本身。任何缩写经此回查仍有多个候选，就继续限定到原声明。
+
+        **完整例。** 入口 `com.acme.app.Beans.LEFT.run(int,int)` 的两个参数是 `q`、`delta`。它按顺序返回一个 tuple：参数 `q`、当前实例的 `q`、参数 `delta`、当前实例的 `fee`、两个不同实例 `LEFT` 和 `RIGHT` 的 `bill`、两个不同包的 `Policy.bill`，以及一次连接查询的行数。该查询无条件执行一次，合同保证成功，仅在这里使用其结果。
+
+        ```yaml
+        schema: normalizer.pers/2
+        origin: org.example/checkout
+        entry: {function: "src/com/acme/app/Beans.java#com.acme.app.Beans.LEFT.run(int,int)", returns: tuple}
+        P:
+          parameters:
+            q: {position: 0, type: number}
+            delta: {position: 1, type: number}
+        E:
+          states:
+            q: {source: "src/com/acme/app/Beans.java#com.acme.app.Beans.LEFT.q", type: number}
+            fee: {source: "src/com/acme/app/Beans.java#com.acme.app.Beans.LEFT.fee", type: number}
+            LEFT.bill: {source: "src/com/acme/app/Beans.java#com.acme.app.Beans.LEFT.bill", type: number}
+            RIGHT.bill: {source: "src/com/acme/app/Beans.java#com.acme.app.Beans.RIGHT.bill", type: number}
+            east.Policy.bill: {source: "src/com/acme/east/Policy.java#com.acme.east.Policy.bill", type: number}
+            west.Policy.bill: {source: "src/com/acme/west/Policy.java#com.acme.west.Policy.bill", type: number}
+          tables:
+            sales.bill: {source: main.ledger.sales.bill, columns: {id: number}}
+            archive.bill: {source: main.ledger.archive.bill, columns: {id: number}}
+        R: |-
+          [
+            P.q, E.q, delta, fee, LEFT.bill, RIGHT.bill, east.Policy.bill, west.Policy.bill,
+            COALESCE(SUM(
+              SELECT 1 FROM sales.bill AS r0
+              JOIN archive.bill AS r1 ON r0.id == r1.id
+            ), 0)
+          ]
+        ```
+
+        `delta` 和 `fee` 单独就能定位。`LEFT.bill` 要保留实例，`east.Policy.bill` 要保留包名中起区分作用的那一段。两张表同属一个数据库，分别用 schema 限定。两行都带 `id`，查询里还须保留 `r0` 和 `r1`。
     - question: "入口和参数的写法"
       intent: "PERS 怎样定位一次调用并声明其返回类型？路径里有父目录分段时，在哪一步拒绝？入口有重载、没有参数、重写参数或化简后不再使用某个参数时，入口和 P 各怎么写？"
       body: |-
@@ -2414,39 +2470,43 @@ chapters:
 
         `P.parameters` 保留原形参名、从零起算的位置和业务类型。局部形参重新赋值时，`P` 仍表示调用方传入的值。化简后某个参数用不上，也保留它。按值交付的 tuple 参数保留成员，按身份使用的对象参数保留调用方传入的引用。类型待定的形参登记为 `unknown`，成功路径上的类型收窄只影响那条路径的表达式。
     - question: "<span id=\"design-pers-01\">参数、环境和回执的来源</span>"
-      intent: "本次入参、进场状态、表、实际发生的环境读取和外部回执，在 PERS 里怎样声明和引用？一条查询用到多张表时怎样认出同一次读取？入参与状态根同名时怎样限定来源，何时可以省略前缀？"
+      intent: "本次入参、进场状态、表、实际发生的环境读取和外部回执，在 PERS 里怎样声明和引用？一条查询用到多张表时怎样认出同一次读取？表的哪些列要声明，又有哪些读取需要显式绑定？"
       body: |-
-        本次入参进 P。已有状态和表用 E 声明来源，运行中的环境读取还要记录实际取得的那一次。调用回执沿 S 中发起的调用绑定。局部计算直接写在使用它的表达式里，例如 `send(units + delta)` 的加法写在本次调用的参数中。
+        本次入参在 `P.parameters` 声明。已有状态和物理表分别在 `E.states`、`E.tables` 声明。只有对应来源存在时才写该组。简写是否唯一按[命名空间与最短无歧义引用](#design-pers-namespaces)判断。运行中的环境读取还要保留实际取得的那一次。调用回执沿 S 中发起的调用绑定。局部计算直接写在使用它的表达式里，例如 `send(units + delta)` 的加法写在本次调用的参数中。
 
-        下面先列出标量状态、记录状态和表的声明。动态读取在后面的例子中单独列出。`source` 用「工程相对路径#绑定路径」定位已有状态，表则引用表的真实来源及列定义。
+        下面列出标量状态、记录状态及表依赖。`source` 用「工程相对路径#绑定路径」定位已有状态，表的 `source` 则定位实际关系来源。
 
         ```yaml
         E:
-          remaining: {kind: state, source: src/Dispatch.java#Beans.DISPATCH.remaining, type: number}
-          draft: {kind: state, source: src/OrderView.ts#draft, fields: {units: number, ready: bool}}
-          T: {kind: table, source: T, columns: {id: number}}
+          states:
+            remaining: {source: src/Dispatch.java#Beans.DISPATCH.remaining, type: number}
+            draft: {source: src/OrderView.ts#draft, fields: {units: number, ready: bool}}
+          tables:
+            T: {source: T, columns: {id: number}}
         ```
 
         - **已有标量用 `type`，内联记录状态用 `fields`。** `remaining` 表示进场值。状态写入后，新的读取在表达式里使用写入后的值。`draft` 即使只作为写入目标，仍须声明这个已有状态根。参数 `units` 和字段 `draft.units` 名字相同，来源和角色各自保留。<span id="design-pers-source-prefix">入参和已有状态的根名相同时，表达式引用该入参用 `P.`，引用该状态用 `E.`。根名没有冲突时可以省略前缀。</span> 例如两边都叫 `q`，入参的数量为 5、已有状态的数量为 2，`P.q.n - E.q.n` 得 3。若状态根叫 `stock`，同一计算可以写成 `q.n - stock.n`。
-        - **表声明用 `columns`。** 表声明交代哪张表和哪些列可用。只写入某张表时，在 E 中只为这张表写声明。
-        - **动态观察用 `$a_i`。** 每次发起 SQL 查询分配一个取得编号。单表的 `source` 直接引用表声明；同一查询使用多张物理表时，`source` 列出本次涉及的不同表声明，按规范标识升序排列。一个表在同一查询中用了多次，仍用单表写法。关系式用同一编号限定各表，自连接通过别名区分同一表的不同角色。每次重新执行 SQL 或读时钟都记录实际发生的观察。对已取得的行重算时，继续引用那次读取。读取与写入的因果对照见[写入前后的实际读取](#design-ra-08)。
+        - **表声明只列本入口用到的列。** <span id="design-pers-used-columns">`columns` 交代本次投影、筛选、连接或写入实际依赖的物理列及其 IR 业务类型。类型依据来自已核实的投影字段、操作数或交付的列合同。</span> 对同一物理列的证据互相矛盾时，指出冲突并要求补齐依据。数据库还可以有程序未触及的列，主键、索引、物理字宽等也不能仅据这份 PERS 推断。`SELECT COUNT(*) FROM T` 只数行时写 `T: {source: T}`，省略 `columns`。仅有写入的表列出相关列，写入本身在 S 中。
+        - **引用一次读取。** 单次、无条件、保证成功的查询，若直接写进关系式足以唯一确定读取的次数、时点和用途，就直接用表名。条件执行、可失败、涉及写入先后、重复取得、共享或丢弃结果等情形中，若直接展开会丢掉或重复一次观察，则保留独立的 `$a_i` 绑定及其完成条件。单表的 `source` 直接引用表声明；同一查询使用多张物理表时，`source` 列出本次涉及的不同表声明，按规范标识升序排列。一个表在同一查询中用了多次，仍用单表写法。关系式用同一编号限定各表，自连接通过别名区分同一表的不同角色。每次重新执行 SQL 或读时钟都记录实际发生的观察。对已取得的行重算时，继续引用那次读取。读取与写入的因果对照见[写入前后的实际读取](#design-ra-08)。
 
-        下面是一次已记录的读表和一次时钟读取的 E 片段。读表引用已声明的 T，时钟声明它的操作和结果类型。
+        下面的查询可能抛出 ReadError，随后一次时钟读取只在查询成功时发生。这个 E 片段保留两个事件的身份和读取条件。
 
         ```yaml
         E:
-          T: {kind: table, source: T, columns: {id: number}}
-          $a_0: {kind: acquisition, source: T}
-          $a_1: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+          tables:
+            T: {source: T, columns: {id: number}}
+          $a_0: {kind: acquisition, source: T, throws: [ReadError]}
+          $a_1: {kind: acquisition, operation: N.currentTimeMillis, type: number, when: completion.is_return($a_0)}
         ```
 
-        例如，一条 SQL 数 A、B 两表中互不重复的非空 id。下面的 PERS 片段给出 E 和成功时的 R。两张表共用同一查询视图；两处引用都从 `$a_0` 取数据。
+        例如，一条可能抛出 ReadError 的 SQL 数 A、B 两表中互不重复的非空 id。下面的 PERS 片段给出 E 和成功时的 R。两张表共用同一查询视图；两处引用都从 `$a_0` 取数据。
 
         ```yaml
         E:
-          A: {kind: table, source: A, columns: {id: number}}
-          B: {kind: table, source: B, columns: {id: number}}
-          $a_0: {kind: acquisition, source: [A, B]}
+          tables:
+            A: {source: A, columns: {id: number}}
+            B: {source: B, columns: {id: number}}
+          $a_0: {kind: acquisition, source: [A, B], throws: [ReadError]}
         R: |-
           COALESCE(SUM(SELECT 1 FROM (
             SELECT id FROM $a_0.A UNION SELECT id FROM $a_0.B
@@ -2460,7 +2520,7 @@ chapters:
         - question: "观察身份先于显示编号"
           intent: "执行中从同一来源取了不止一次，PERS 凭什么区分各次观察？编号怎样保留真实依赖并避免给互斥路径排先后？读表记录怎样区分发起查询的条件和影响表视图的写入？"
           body: |-
-            **规则：** 先区分实际发生的取得，再按真实来源、可达条件及执行依赖确定稳定身份，最后派生显示编号并同步所有引用。同一条路径连续从同一来源读取两次时，实际的两次取得须各自保留。
+            **规则：** 先区分实际发生的取得，再按真实来源、可达条件及执行依赖确定稳定身份，最后派生显示编号并同步所有引用。静态来源的名字依[最短无歧义引用](#design-pers-short-name)生成。同一条路径连续从同一来源读取两次时，实际的两次取得须各自保留。
 
             **示例：** 同一条动作链连续调用两次 `check(x)`，PERS 保留两个调用及不同回执；改局部变量名不影响这两个绑定。相互排斥的路径没有共同执行先后，展示时不得制造这种依赖；若真实身份无法区分，报告缺口，不以发现次序打破平局。相同毫秒的两次时钟读取仍是两个 E；即使 R 不再引用其中一个，也保留实际观察及与写入的先后。再次发起物理查询时，用新的 E 取得记录引用所读的表。同一条 SQL 在不同子句中引用表，共用这次查询的 E。
 
@@ -2565,7 +2625,8 @@ chapters:
         下列是 Java 入口的完整 PERS。TypeScript 入口只将 `entry.function` 换为 `src/foo.ts#run`。传入文本 `"x"` 时两边都返回 `["x"]`；传入数值时，两边都只有同一条失败。
 
         ```yaml
-        schema: normalizer.pers/1
+        schema: normalizer.pers/2
+        origin: org.example/design
         entry: {function: src/Foo.java#Foo.run, returns: tuple}
         P:
           parameters: {a: {position: 0, type: unknown}}
@@ -2606,7 +2667,8 @@ chapters:
         这份完整结果中使用 `types` 声明载荷引用的类型 `X`：
 
         ```yaml
-        schema: normalizer.pers/1
+        schema: normalizer.pers/2
+        origin: org.example/design
         entry: {function: src/foo.ts#foo, returns: void}
         P:
           parameters:
@@ -2663,7 +2725,8 @@ chapters:
         `remaining` 在 E 中代表进场时的值，构造时传入的 10 只描述实例初始化。先在 S 写入 `remaining - units`，再把扣减后的值作为创单的第二个参数。正常结果来自本次创单绑定的 `$e_0`，失败按同一个绑定判断。
 
         ```yaml
-        schema: normalizer.pers/1
+        schema: normalizer.pers/2
+        origin: org.example/design
         entry:
           function: src/Dispatch.java#Beans.DISPATCH.place
           returns: number
@@ -2673,10 +2736,10 @@ chapters:
             units: { position: 0, type: number }
 
         E:
-          remaining:
-            kind: state
-            source: src/Dispatch.java#Beans.DISPATCH.remaining
-            type: number
+          states:
+            remaining:
+              source: src/Dispatch.java#Beans.DISPATCH.remaining
+              type: number
 
         S:
           - write:
@@ -2821,7 +2884,7 @@ chapters:
           body: |-
             **规则：**
 
-            断言比较解析后的完整交付结构：YAML 缩进和映射键的书写顺序不参与比较；字段有无、表达式内容、动作顺序、写入快照和异常条件都参与。P 和 E 的声明可按稳定顺序展示，P 的 `position` 仍按原签名，S 的次序仍按原动作。局部等价的式子不能作为第二个答案，测试也不能重排 S、重写表达式，或把本次实际输出抄成预期。同一 IR 和同一组来源绑定必须得到相同的完整 PERS。跨语言对照时，逐项写出各自真实的入口、状态及端口定位；其余输入与业务合同相同，就对值、动作、完成、异常守卫和载荷断言同一份预期。[算子与值的统一写法](#design-pers-operators)
+            断言比较解析后的完整交付结构：YAML 缩进和映射键的书写顺序不参与比较；字段有无、表达式内容、动作顺序、写入快照和异常条件都参与。`origin` 和完整绑定参与来源核对，输出中的声明键和引用均须满足[最短无歧义规则](#design-pers-short-name)。P 和 E 的声明可按稳定顺序展示，P 的 `position` 仍按原签名，S 的次序仍按原动作。局部等价的式子不能作为第二个答案，测试也不能重排 S、重写表达式，或把本次实际输出抄成预期。同一 IR 和同一组来源绑定必须得到相同的完整 PERS。跨语言对照时，逐项写出各自真实的入口、状态及端口定位；其余输入与业务合同相同，就对值、动作、完成、异常守卫和载荷断言同一份预期。[算子与值的统一写法](#design-pers-operators)
 
             只跑一条 `equals` 还不够。规则验收再做三类检查：
 
