@@ -4021,7 +4021,12 @@ impl Admission<'_> {
                             self.check_constructor_visibility(java_type, args.len())?;
                         }
                         if let Some(message) = message {
-                            if !matches!(message, E::Lit(JavaLit::Null))
+                            let closed_cause = super::builtin_text_failure(self.program, &class)
+                                .is_some()
+                                && super::empty_native_failure_cause(self.program, message)
+                                    .is_some();
+                            if !closed_cause
+                                && !matches!(message, E::Lit(JavaLit::Null))
                                 && (self.expression(message, scope)? != Kind::Text
                                     || ({
                                         normalizer_feedback::expect_condition(self.declared_type(message, scope).is_some_and(|ty|

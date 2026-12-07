@@ -1655,24 +1655,38 @@ impl Lowering<'_> {
                     (Action::ThrowObject { value }, true)
                 }
                 S::Throw(expression) => {
-                    let (class, payload) = if let Some((class, message)) =
+                    let (class, payload, cause) = if let Some((class, message)) =
                         crate::admission::native_throw_source(self.program, expression)
                     {
-                        let payload = match message {
-                            None => None,
-                            Some(value) => Some(self.destination_expression(value, scope, Domain::NullableText).unwrap_or_else(|| raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1417:1", None, None))),
-                        };
-                        (class, payload)
+                        let fresh_cause = message.and_then(|value| {
+                            crate::admission::builtin_text_failure(self.program, &class)?;
+                            crate::admission::empty_native_failure_cause(self.program, value)
+                        });
+                        if let Some(nominal) = fresh_cause {
+                            // Throwable(Throwable) uses the acquired cause's
+                            // toString. This checked native, message-free
+                            // allocation has the inherited class-name text.
+                            let payload = Self::constant(Domain::Text, b::lit_str(nominal)).1;
+                            let cause = Node::NewObject {
+                                nominal: nominal.to_owned(),
+                                fields: Default::default(),
+                                initializers: Vec::new(),
+                            };
+                            (class, Some(payload), Some(cause))
+                        } else {
+                            let payload = match message {
+                                None => None,
+                                Some(value) => Some(self.destination_expression(value, scope, Domain::NullableText).unwrap_or_else(|| raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1417:1", None, None))),
+                            };
+                            (class, payload, None)
+                        }
                     } else if matches!(expression, J::Lit(JavaLit::Null)) {
-                        ("java.lang.NullPointerException".into(), None)
+                        ("java.lang.NullPointerException".into(), None, None)
                     } else {
                         let raw = crate::admission::type_only_throw_name(statement)?;
-                        (
-                            self.evidence.exception_bindings.get(key)?.get(raw)?.clone(),
-                            None,
-                        )
+                        (self.evidence.exception_bindings.get(key)?.get(raw)?.clone(), None, None)
                     };
-                    (Action::Throw { class, payload, cause: None }, true)
+                    (Action::Throw { class, payload, cause }, true)
                 }
                 S::If {
                     cond,

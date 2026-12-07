@@ -12,6 +12,7 @@ pub(super) struct ExecutionResult {
     pub(super) entry_signature: normalizer_ir::executable::Signature<super::Ty>,
     pub(super) source_record_return: Option<Vec<(String, Expr)>>,
     pub(super) source_state_bindings: BTreeMap<u64, String>,
+    pub(super) native_failure_causes: BTreeMap<i64, String>,
     pub(super) source_identity_parameters: BTreeMap<i64, String>,
     pub(super) source_identity_states: BTreeMap<i64, (u64, Vec<String>)>,
     pub(super) realtime_effects: EffectSequence,

@@ -309,6 +309,7 @@ impl Loaded {
             node_depth: 0,
             max_node_depth: 0,
             source_objects: source_objects::SourceObjects::default(),
+            native_failure_causes: Default::default(),
             source_text_maps: Default::default(),
             source_relations: Default::default(),
             temporal_definitions: Vec::new(),
@@ -465,6 +466,7 @@ impl Loaded {
         Ok(ExecutionResult {
             temporal_definitions: e.temporal_definitions,
             source_state_bindings: e.source_objects.state_bindings,
+            native_failure_causes: e.native_failure_causes,
             source_identity_parameters: e.source_objects.compared_parameters,
             source_identity_states: e.source_objects.compared_states,
             source_record_return,

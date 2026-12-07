@@ -2457,7 +2457,8 @@ impl Engine<'_> {
                 }
                 Action::Throw { class, payload, cause } => {
                     let native_text = self.project.text_exception(class) && payload.is_some();
-                    need(cause.is_none() || native_text, "an error cause requires a declared text error message")?;
+                    let host_message = payload.is_some() && crate::exception_catalog::native_text_exception_type(class);
+                    need(cause.is_none() || native_text || host_message, "an error cause requires a declared text error message")?;
                     if let Some(fields) = self.project.record_exception(class, self.entry_context) {
                         let payload = payload
                             .as_ref()
@@ -2494,6 +2495,14 @@ impl Engine<'_> {
                             let message = observed.scalar()?;
                             Some(if let Some(cause) = cause {
                                 let cause = self.action_value(cause, env)?.scalar()?;
+                                if host_message {
+                                    let owner = self.source_objects.allocation_owner(&cause);
+                                    let owner = owner.filter(|owner| crate::exception_catalog::native_text_exception_type(owner));
+                                    let identity = cause.as_heap_ref().zip(owner).expect_invariant(
+                                        "source inspection proved a fresh message-free platform failure cause",
+                                    );
+                                    self.native_failure_causes.insert(identity.0, identity.1.to_owned());
+                                }
                                 math::domains::completion::error_payload(message, cause)
                             } else {
                                 message

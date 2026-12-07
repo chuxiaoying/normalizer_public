@@ -3024,6 +3024,19 @@ pub(crate) fn builtin_text_failure(program: &JavaProgram, owner: &str) -> Option
         .filter(|class| native_text_exception_type(class))
 }
 
+pub(crate) fn empty_native_failure_cause(program: &JavaProgram, value: &E) -> Option<&'static str> {
+    let E::New {
+        java_type: JavaType::Class(owner),
+        args,
+    } = value
+    else {
+        return None;
+    };
+    args.is_empty()
+        .then(|| builtin_text_failure(program, owner))
+        .flatten()
+}
+
 /// Bind registered platform exceptions or a checked transparent source subclass. The argument is
 /// a source acquisition, never a guessed call to RuntimeException.getMessage().
 pub(crate) fn native_throw_source<'a>(
@@ -3378,9 +3391,13 @@ fn statements(
                     {
                         catch_admission.rethrow_depths.insert(CallSiteBindings::site(stmt), depth);
                     } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission.rs:2889:21", None, None) }
-                } else if let Some((_, message)) = native_throw_source(catch_admission.program, e) {
+                } else if let Some((class, message)) = native_throw_source(catch_admission.program, e) {
                     if let Some(message) = message {
-                        expr(message, at, calls)?;
+                        if builtin_text_failure(catch_admission.program, &class).is_none()
+                            || empty_native_failure_cause(catch_admission.program, message).is_none()
+                        {
+                            expr(message, at, calls)?;
+                        }
                     }
                 } else if let Some(class) = type_only_throw_name(stmt)
                     .filter(|class| !catch_admission.parents.contains_key(*class)

@@ -219,6 +219,7 @@ pub(super) struct Engine<'a> {
     pub(super) temporal_definitions: Vec<super::temporal_graph::Definition>,
     pub(super) source_relations: super::business_relation::Relations,
     pub(super) source_objects: super::source_objects::SourceObjects,
+    pub(super) native_failure_causes: BTreeMap<i64, String>,
     pub(super) source_text_maps: source_map::TextMaps,
     pub(super) source_array_writes: BTreeMap<String, BTreeSet<i64>>,
     pub(super) returned_arrays: BTreeMap<i64, Value>,

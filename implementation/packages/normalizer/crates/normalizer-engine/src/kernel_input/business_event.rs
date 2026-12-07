@@ -850,7 +850,22 @@ pub(super) fn observations(
                             || project.text_exception(class)
                     };
                     need(valid, "exception payload outside closed typed entry")?;
-                    validate_ids(value, &issued, None)?;
+                    if let Some((message, cause)) =
+                        math::domains::completion::error_payload_parts(value)
+                    {
+                        if cause
+                            .as_heap_ref()
+                            .is_some_and(|id| result.native_failure_causes.contains_key(&id))
+                        {
+                            // A certified freshly allocated cause is published
+                            // as a constructor, never as a bare heap identity.
+                            validate_ids(message, &issued, None)?;
+                        } else {
+                            validate_ids(value, &issued, None)?;
+                        }
+                    } else {
+                        validate_ids(value, &issued, None)?;
+                    }
                 } else {
                     normalizer_feedback::expect_condition(
                         project.type_only_exception(class),
@@ -986,10 +1001,24 @@ pub(super) fn observations(
                         .unwrap_or("unknown")
                         .into()
                 }),
-                throw
-                    .payload
-                    .as_ref()
-                    .map(|value| math::canonical_order_key(value, &public)),
+                throw.payload.as_ref().map(|value| {
+                    if let Some((message, cause)) =
+                        math::domains::completion::error_payload_parts(value)
+                    {
+                        if let Some(nominal) = cause
+                            .as_heap_ref()
+                            .and_then(|id| result.native_failure_causes.get(&id))
+                        {
+                            let public_construction = b::array_lit(vec![b::lit_str(nominal)]);
+                            let public_payload = math::domains::completion::error_payload(
+                                message.clone(),
+                                public_construction,
+                            );
+                            return math::canonical_order_key(&public_payload, &public);
+                        }
+                    }
+                    math::canonical_order_key(value, &public)
+                }),
                 math::canonical_order_key(&throw.guard, &public),
             )
         });
@@ -1085,7 +1114,14 @@ pub(super) fn observations(
                             math::domains::completion::error_payload_parts(&value)
                         {
                             let message = crate::format_expr_with_ctx(message, ctx);
-                            let cause = crate::format_expr_with_ctx(cause, ctx);
+                            let cause = if let Some(nominal) = cause
+                                .as_heap_ref()
+                                .and_then(|id| result.native_failure_causes.get(&id))
+                            {
+                                format!("NEW {} {{}}", ctx.failure_display_name(nominal))
+                            } else {
+                                crate::format_expr_with_ctx(cause, ctx)
+                            };
                             return format!(r#"{{"message": {message}, "cause": {cause}}}"#);
                         }
                         if let Some((class, fields)) = name.as_ref().and_then(|class| {
