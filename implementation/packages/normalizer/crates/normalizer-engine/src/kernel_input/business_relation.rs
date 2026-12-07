@@ -26,8 +26,21 @@ pub(super) struct Rows {
 }
 
 impl Rows {
+    fn dense_sequence_length(&self) -> Option<Expr> {
+        let RelationExpr::Base {
+            name,
+            origin: BaseOrigin::Sequence,
+            ..
+        } = &self.input
+        else {
+            return None;
+        };
+        Some(super::source_arrays::borrowed_array_length(name))
+    }
+
     pub(super) fn length_expr(&self) -> Expr {
-        r::relation_sum(self.input.clone(), b::lit_int(1))
+        self.dense_sequence_length()
+            .unwrap_or_else(|| r::relation_sum(self.input.clone(), b::lit_int(1)))
     }
 }
 
@@ -1597,7 +1610,19 @@ impl<'a> Engine<'a> {
             "where requires bool",
             guard,
         )?;
+        let sequence_length = rows.dense_sequence_length();
         let result = match operation {
+            RowOperation::Count { distinct: false } if sequence_length.is_some() => {
+                // A direct dense sequence has one element for each acquired
+                // position. Counting its raw rows equals its native length.
+                Value::IntegerFloor {
+                    value: sequence_length.expect_invariant("direct sequence length"),
+                    evidence: IntegerFloor::Lower {
+                        lower: 0.into(),
+                        domain: self.normal_path(guard.clone()),
+                    },
+                }
+            }
             RowOperation::Project(fields) => {
                 rows.fields = fields
                     .iter()

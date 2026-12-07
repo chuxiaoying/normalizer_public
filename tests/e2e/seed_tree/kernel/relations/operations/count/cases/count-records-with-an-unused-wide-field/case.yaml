@@ -7,4 +7,4 @@ expected:
   P:
     parameters:
       reviews: {position: 0, type: 'Review[]'}
-  R: COALESCE(SUM(SELECT 1 FROM reviews AS r), 0)
+  R: N.length(reviews)

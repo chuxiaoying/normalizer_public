@@ -14,6 +14,6 @@ expected:
       values: {position: 2, type: 'number[]'}
   S:
     - write: {target: 'values[0]', value: next, when: '0 < N.length(values)'}
-  R: COALESCE(SUM(SELECT 1 FROM reviews AS r), 0)
+  R: N.length(reviews)
   throws:
     - {type: ArrayIndexOutOfBoundsException, when: '0 == N.length(values)'}

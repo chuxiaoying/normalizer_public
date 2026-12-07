@@ -16,4 +16,4 @@ expected:
     END
   throws:
     - type: ArrayIndexOutOfBoundsException
-      when: 0 == N.length(pending) AND 0 != N.length(checked)
+      when: 0 == N.length(pending) AND 0 < N.length(checked)

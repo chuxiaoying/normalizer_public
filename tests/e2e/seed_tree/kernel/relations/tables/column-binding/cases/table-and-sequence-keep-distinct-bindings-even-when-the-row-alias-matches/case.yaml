@@ -1,4 +1,4 @@
-intent: "表名、参数名与行绑定名相同时，入口表快照、数组参数和再次读表取得的快照仍有三个独立的判空条件；同一基数判断按绑定身份定序 [ref:exp-02]。"
+intent: "表名、参数名与行绑定名相同时，入口表快照、数组参数和再次读表取得的快照仍有三个独立的判空条件；三项在取得后按表达式复杂度排序，同级快照再按读取身份定序 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Namesake.java#Namesake.run, returns: number}
@@ -15,4 +15,4 @@ expected:
   R: N.length(value)
   throws:
     - type: IllegalArgumentException
-      when: 0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS value), 0) OR 0 == N.length(value) OR 0 == COALESCE(SUM(SELECT 1 FROM $a_1 AS value), 0)
+      when: 0 == N.length(value) OR 0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS value), 0) OR 0 == COALESCE(SUM(SELECT 1 FROM $a_1 AS value), 0)

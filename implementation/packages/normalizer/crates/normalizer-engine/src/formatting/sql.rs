@@ -914,9 +914,17 @@ fn format_scalar_array_observation(expr: &Expr, ctx: &mut FormatCtx) -> Option<S
         return None;
     };
     if !ctx.scalar_arrays.contains(name) {
-        return ((ctx.record_arrays.contains(name) || ({ normalizer_feedback::expect_condition(ctx.nested_arrays.contains(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs:833:54"); true }))
-            && matches!((kind, select, default), (Count, None, None)))
-        .then(|| format!("N.length({})", array_name(name, ctx)));
+        if !ctx.record_arrays.contains(name) && !ctx.nested_arrays.contains(name) {
+            return None;
+        }
+        let array = array_name(name, ctx);
+        return match (kind, select, default) {
+            (Count, None, None) => Some(format!("N.length({array})")),
+            (Exists, Some(test), None) if test.as_bool() == Some(true) => {
+                Some(format!("0 < N.length({array})"))
+            }
+            _ => None,
+        };
     }
     let array = array_name(name, ctx).to_owned();
     match (kind, select, default) {

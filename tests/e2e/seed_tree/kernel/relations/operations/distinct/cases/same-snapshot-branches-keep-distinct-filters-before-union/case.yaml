@@ -1,4 +1,4 @@
-intent: "从同一快照派生的两个投影如果筛选域不同，必须先各自筛选再按账户值做并集，不能因同表同列合并成一支 [ref:exp-04]。"
+intent: "从同一快照派生的两个投影如果筛选域不同，必须先各自筛选再按账户值做并集，同一条 SQL 的两支共用读视图，但不能因同表同列合并成一支 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}
@@ -7,10 +7,9 @@ expected:
   E:
     tables:
       bill: {"source":"bill","columns":{"account_id":"number","status":"text"}}
-    $a_0: {kind: acquisition, source: bill}
   R: |-
     COALESCE(SUM(SELECT 1 FROM (
-      SELECT account_id FROM $a_0 AS bill WHERE status == "HOLD"
+      SELECT account_id FROM bill WHERE status == "HOLD"
       UNION
-      SELECT account_id FROM $a_0 AS bill WHERE status == "OPEN" AND account_id > 0
+      SELECT account_id FROM bill WHERE status == "OPEN" AND account_id > 0
     ) AS accounts), 0)
