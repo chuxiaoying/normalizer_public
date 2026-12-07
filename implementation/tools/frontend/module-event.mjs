@@ -602,6 +602,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       const node = unwrapParens(expression);
       if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
       if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
+      if (ts.isIdentifier(node) && absent.has(symbol(node))) return false;
+      if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken) {
+        const operand = predicate(node.operand);
+        return typeof operand === 'boolean' ? !operand : operand;
+      }
       if (ts.isIdentifier(node) && inputs.has(node.text) && inputs.get(node.text) === symbol(node)
           && (checker.getTypeAtLocation(node).flags & ts.TypeFlags.BooleanLike)) return null;
       if (!ts.isBinaryExpression(node)) return;
