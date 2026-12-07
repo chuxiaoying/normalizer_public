@@ -287,7 +287,7 @@ for path in sorted(tracked):
     if ownrust(path) and path not in rc:
         kind='rust-runtime-not-mapped' if any(row[1]=='rust-runtime-body' for row in sites[path]) else 'rust-declarations-not-mapped'
         unmeasured.append((kind,path))
-    elif path.startswith(('implementation/tools/frontend/','implementation/tools/cli/','implementation/tools/scenarios/')) and path.endswith(('.mjs','.js','.cjs')) and path not in seen:
+    elif path.startswith('implementation/tools/') and path.endswith(('.mjs','.js','.cjs')) and path not in seen:
         unmeasured.append(('node-not-loaded',path))
 writer('not-in-measurement.tsv',['scope','path'],unmeasured)
 tap=(out/'e2e.tap').read_text(errors='replace')
