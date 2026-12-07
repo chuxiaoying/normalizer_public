@@ -126,6 +126,19 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (present.length && present.every(member => (member.flags & flag) !== 0)) return domain;
     }
   }
+  function builtinEntryDomain(type) {
+    const seen = new Set();
+    let dimensions = '';
+    while (type && !seen.has(type)) {
+      if (type.flags === ts.TypeFlags.Number) return 'number' + dimensions;
+      if (type.flags === ts.TypeFlags.String) return 'text' + dimensions;
+      if (type.flags === ts.TypeFlags.Boolean) return 'bool' + dimensions;
+      if (!checker.isArrayType(type)) return;
+      seen.add(type);
+      [type] = checker.getTypeArguments(type);
+      dimensions += '[]';
+    }
+  }
   function entryDomain(parameter) {
     const declared = parameter.type && checker.getTypeAtLocation(parameter.type);
     if (parameter.questionToken) {
@@ -173,7 +186,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       anonymousParameters.add(parameter);
       return binding;
     }
-    return hostType(parameter.type, checker);
+    return builtinEntryDomain(declared) ?? hostType(parameter.type, checker);
   }
   const lowerOfficial = standardCalls(checker, fail);
   const types = Object.create(null), states = Object.create(null), parameters = Object.create(null);
