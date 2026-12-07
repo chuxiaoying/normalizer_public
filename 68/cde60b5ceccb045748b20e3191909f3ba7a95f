@@ -1,0 +1,35 @@
+tests/e2e/cli-contracts/cli-carrier-size-limit/case.yaml
+  s_bf25257a817dfa::t_3ec3799edaee8b 4-5,13-14
+tests/e2e/cli-contracts/cli-errors-catalog/case.yaml
+  s_bf25257a817dfa::t_3ec3799edaee8b 4-5
+tests/e2e/cli-contracts/cli-result-transport/case.yaml
+  s_bf25257a817dfa::t_3ec3799edaee8b 4-5
+tests/e2e/README.md
+  s_bf25257a817dfa::t_3ec3799edaee8b 14
+tests/e2e/cli-contracts/cli-controlled-kernel-transport/case.yaml
+  s_bf25257a817dfa::t_3ec3799edaee8b 4-5,13-14
+tests/e2e/cli-contracts/math-budget-config/case.yaml
+  s_bf25257a817dfa::t_3ec3799edaee8b 4-5
+tests/e2e/cli-contracts/cli-linked-module-budget/case.yaml
+  s_bf25257a817dfa::t_3ec3799edaee8b 4-5,13-14
+tests/e2e/cli-contracts/cli-nonutf8-argument/case.yaml
+  s_bf25257a817dfa::t_3ec3799edaee8b 4-5
+tests/tools/harness/fixtures.mjs
+  s_bf25257a817dfa::t_3ec3799edaee8b 63-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "68cde60b5ceccb045748b20e3191909f3ba7a95f",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
