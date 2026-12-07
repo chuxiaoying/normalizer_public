@@ -1357,13 +1357,13 @@ chapters:
 
                     TypeScript 的准入编译只加载约定的 ECMAScript 语言声明、交付源码和 Normalizer 提供的定义，不载入浏览器等宿主类型库，也不接受通过项目配置或三斜线引用补进宿主声明。比如 `KeyboardEvent` 虽然不用 import，但它来自 DOM 类型库，不能用作入口参数。事件字段和宿主动作怎样交付，参见[前端生产允许改什么](#design-frontend-production)。
                 - question: "<span id=\"design-source-markers\">声明标记</span>"
-                  intent: "声明需要补充已有状态、端口、空值、失败或属性入口的信息时，Java 和严格 TypeScript 各写在哪里、用什么名字？"
+                  intent: "已有状态、端口、空值、失败和属性入口在 Java 和严格 TypeScript 中分别怎样标记？同一份 TypeScript 状态声明重复标记时怎样处理？"
                   body: |-
                     声明标记为分析器补充声明的含义。原来的读写、调用及其执行条件继续由源码和扩展指令表达。
 
                     | 用途 | Java | 严格 TypeScript | 标记位置与合同 |
                     | --- | --- | --- | --- |
-                    | 进场状态 | `@N.EntryState` | `/** @N entryState */` | 标实际持有已有状态的字段或状态绑定。初始化值和本次进场值各自保留。见[跨调用的状态](#design-state-declarations)。 |
+                    | 进场状态 | `@N.EntryState` | `/** @N entryState */` | 标实际持有已有状态的字段或状态绑定。同一份 TypeScript 声明上的多个 `@N entryState` 合并为一个进场状态绑定。标记本身不触发读取；入口没有读写该状态时，PERS 省略它。初始化值和本次进场值各自保留。见[跨调用的状态](#design-state-declarations)。 |
                     | 外部端口 | `@N.External` | `/** @N external */` | 标实际调用的外部接收者。用真实声明核对请求、回执及失败。见[端口的合同](#design-ai-08)。 |
                     | 可空 | `@N.Nullable` | 原生类型写法 `T \| null` | Java 标明允许为空的参数、字段、局部变量或方法返回值，由相应类型合同决定可用位置。TypeScript 用明确的联合类型。见[可空文本示例](#design-bf-05)。 |
                     | 外部失败 | 在端口方法签名使用原生 `throws ErrorType` | `/** @N rejects ErrorType */` | 写在外部方法的声明上，给出可解析的异常类型；TypeScript 有多种可能失败时逐项声明。见[外部异常须显式声明](#design-ai-09)。 |
