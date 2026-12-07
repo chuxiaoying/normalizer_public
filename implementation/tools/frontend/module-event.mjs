@@ -468,6 +468,63 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       location: `${modulePath}#${entryName}:call:${line + 1}:${character + 1}`,
       operands: [lowerValue(receiver, scope), ...call.arguments.map(arg => panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:447:76"))]};
   }
+  // An omitted optional callback is definitely undefined. A local,
+  // synchronous invocation is silent only if every executed statement
+  // disappears under that actual binding and the remaining tests are pure.
+  function quietOmittedCallback(call) {
+    if (call.arguments.length || call.questionDotToken) return false;
+    const target = unwrapParens(call.expression);
+    const helper = ts.isIdentifier(target) && symbol(target);
+    if (!helper || !ts.isFunctionDeclaration(helper) || !helper.body
+        || helper.parent === sf || helper.asteriskToken
+        || helper.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)
+        || checker.getResolvedSignature(call)?.getDeclaration() !== helper
+        || !helper.parameters.length)
+      return false;
+    const absent = new Set();
+    for (const formal of helper.parameters) {
+      if (!ts.isIdentifier(formal.name) || !formal.questionToken || formal.initializer
+          || !checker.getNonNullableType(checker.getTypeAtLocation(formal)).getCallSignatures().length)
+        return false;
+      absent.add(formal);
+    }
+
+    // null means analysis proved a pure Boolean input, but not its value.
+    // undefined means purity or the expression's meaning is not established.
+    function predicate(expression) {
+      const node = unwrapParens(expression);
+      if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
+      if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
+      if (ts.isIdentifier(node) && inputs.has(node.text) && inputs.get(node.text) === symbol(node)
+          && (checker.getTypeAtLocation(node).flags & ts.TypeFlags.BooleanLike)) return null;
+      if (!ts.isBinaryExpression(node)) return;
+      const op = node.operatorToken.kind;
+      if (op === ts.SyntaxKind.EqualsEqualsEqualsToken || op === ts.SyntaxKind.ExclamationEqualsEqualsToken) {
+        const left = unwrapParens(node.left), right = unwrapParens(node.right);
+        const isAbsent = value => ts.isIdentifier(value) && absent.has(symbol(value));
+        const isUndefined = value => ts.isIdentifier(value) && value.text === 'undefined' && !symbol(value);
+        if ((isAbsent(left) && isUndefined(right)) || (isAbsent(right) && isUndefined(left)))
+          return op === ts.SyntaxKind.EqualsEqualsEqualsToken;
+        return;
+      }
+      if (op !== ts.SyntaxKind.AmpersandAmpersandToken && op !== ts.SyntaxKind.BarBarToken) return;
+      const stop = op === ts.SyntaxKind.BarBarToken;
+      const left = predicate(node.left);
+      if (left === undefined || left === stop) return left;
+      const right = predicate(node.right);
+      if (right === undefined || right === stop || left === !stop) return right;
+      return null;
+    }
+    function quiet(statement) {
+      if (ts.isBlock(statement)) return statement.statements.every(quiet);
+      if (ts.isEmptyStatement(statement)) return true;
+      if (!ts.isIfStatement(statement)) return false;
+      const condition = predicate(statement.expression);
+      if (condition === true) return quiet(statement.thenStatement);
+      return condition === false && (!statement.elseStatement || quiet(statement.elseStatement));
+    }
+    return quiet(helper.body);
+  }
   function localHelperCall(call, scope, {discard = false, asyncBody = false} = {}) {
     if (call.questionDotToken || call.arguments.some(ts.isSpreadElement)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:450:75"); }
     const target = unwrapParens(call.expression);
@@ -627,6 +684,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       }
       if (!st) break;
       before = st.end;
+      // Declaration binding is established by TypeScript, with no body
+      // evaluation until an actual call.
+      if (action && ts.isFunctionDeclaration(st) && st.body) continue;
       if (action && ts.isForStatement(st)) {
         const loop = countedLoop(st, scope);
         if (loop) {
@@ -918,6 +978,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             steps.push({op: 'discard', value: unavailable});
             continue;
           }
+          if (!detached && quietOmittedCallback(call)) continue;
           const lowered = !detached && localHelperCall(call, scope, {discard: true});
           if (lowered) {
             steps.push({op: 'invoke_discard', call: lowered});
