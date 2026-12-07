@@ -1,0 +1,8 @@
+intent: "入口给 N.length 一个整数而不是密集序列。数值不能冒充序列长度，准入指出实参的领域不符。 [ref:exp-03]"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Entry.java
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "N.length requires a typed Java array"
