@@ -26,6 +26,68 @@ impl<'a> Lowering<'a> {
         Some((domain, array, index))
     }
 
+    fn nested_borrowed_record_field(
+        &mut self,
+        source: &J,
+        scope: &Scope,
+    ) -> Option<(Domain, Node)> {
+        let mut names = Vec::new();
+        let mut target = source;
+        while let J::FieldAccess {
+            target: receiver,
+            field,
+        } = target
+        {
+            names.push(field.as_str());
+            target = receiver;
+        }
+        let J::ArrayAccess {
+            target: array,
+            index,
+        } = target
+        else {
+            return None;
+        };
+        if names.len() < 2 {
+            return None;
+        }
+        let J::Ident(array_name) = array.as_ref() else {
+            return None;
+        };
+        let Domain::RecordArray(mut layout) = *scope.get(array_name)? else {
+            return None;
+        };
+        names.reverse();
+        let (last, intermediate) = names.split_last()?;
+        for &name in intermediate {
+            let class = self.program.classes().get(layout)?;
+            let (declaring, field) = crate::admission::source_field(self.program, class, name)?;
+            if field.is_static() || crate::admission::source_nullable_field(declaring, field) {
+                // An intermediate nullable reference would need its own
+                // conditional acquisition and null completion.
+                return None;
+            }
+            let Domain::Object(next) = self.layout_field(layout, name)? else {
+                return None;
+            };
+            layout = next;
+        }
+        let leaf = self.layout_field(layout, last)?;
+        if !matches!(leaf, Domain::Integer | Domain::Bool) {
+            return None;
+        }
+        let (_, array, index) = self.array_operands(array, index, scope)?;
+        Some((
+            leaf,
+            Node::RecordArrayField {
+                array: Box::new(array),
+                index: Box::new(index),
+                field: names.join("."),
+                returns: leaf.ty(),
+            },
+        ))
+    }
+
     fn array_element(domain: Domain, array: Node, index: Node) -> Option<(Domain, Node)> {
         match domain {
             Domain::Rows(layout) => Some((
@@ -739,6 +801,9 @@ impl<'a> Lowering<'a> {
                 (Integer, Node::InlineMatrixLength { rows })
             }
             J::FieldAccess { target, field } => {
+                if let Some(derived) = self.nested_borrowed_record_field(expression, scope) {
+                    return Some(derived);
+                }
                 if let Some(owner) = self.evidence.call_site_bindings.enum_member_owner(expression) {
                     let domain = self.local_domain(&JavaType::Class(owner.into()))?;
                     return Some((domain, enum_member_reference(owner, field)));

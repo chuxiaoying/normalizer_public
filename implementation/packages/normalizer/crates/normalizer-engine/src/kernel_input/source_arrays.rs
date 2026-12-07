@@ -960,7 +960,7 @@ impl Engine<'_> {
         };
         let primitive = match returns {
             Ty::Integer => math::Primitive::Number,
-            Ty::Bool => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:935:25", None, None),
+            Ty::Bool => math::Primitive::Boolean,
             _ => normalizer_feedback::unreachable!("the adapter types an indexed record field"),
         };
         let index = self.normalize_execution_value(index.scalar()?);

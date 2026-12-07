@@ -1,0 +1,20 @@
+runner: frontend-vo-production
+intent: "用有限的字段路径读取递归声明，不递归展开整份输入 [ref:exp-02]。S 只消费 input.child.total，P 的类型表通过同一 Rec 声明保留递归边。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/View.ts#onLoad", returns: void}
+  types:
+    Rec: {fields: {child: Rec, total: number}}
+  P:
+    parameters:
+      input: {position: 0, type: Rec}
+  E:
+    states:
+      view:
+        source: "src/View.ts#view"
+        fields: {total: number}
+  R: void
+  S:
+    - write:
+        target: view.total
+        value: input.child.total

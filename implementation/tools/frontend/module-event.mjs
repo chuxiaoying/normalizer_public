@@ -63,6 +63,39 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (alias?.getSourceFile() === sf && ts.isTypeAliasDeclaration(alias) && ts.isTypeLiteralNode(alias.type))
       return alias.name.text;
   }
+  function inputInterfaceName(declared) {
+    const declaration = declared.getSymbol()?.declarations?.[0];
+    return declaration?.getSourceFile() === sf && ts.isInterfaceDeclaration(declaration)
+      && !declaration.typeParameters?.length ? declaration.name.text : undefined;
+  }
+  function registerInputInterface(declared, name) {
+    if (Object.hasOwn(types, name)) return;
+    if (checker.getIndexInfosOfType(declared).length || declared.getCallSignatures().length)
+      fail('entry interface requires closed data fields');
+    const fields = Object.create(null);
+    // Register the declaration before its field edges, so recursive types
+    // stay nominal instead of being eagerly expanded into infinite records.
+    types[name] = {fields};
+    for (const member of checker.getPropertiesOfType(declared)) {
+      if (member.flags & ts.SymbolFlags.Optional
+          || !member.declarations?.every(declaration =>
+            ts.isPropertySignature(declaration) && ts.isIdentifier(declaration.name)))
+        fail('entry interface requires named, required data fields');
+      const value = checker.getTypeOfSymbolAtLocation(member, member.declarations[0]);
+      const scalar = isNullableTextType(value) ? 'text?' : scalarDomain(value);
+      if (scalar) {
+        fields[member.name] = scalar;
+        continue;
+      }
+      const present = checker.getNonNullableType(value);
+      const nested = inputInterfaceName(present);
+      if (!nested || (present !== value && !value.types?.every(
+        part => part === present || part.flags === ts.TypeFlags.Null)))
+        fail(`unsupported entry interface field ${member.name}`);
+      registerInputInterface(present, nested);
+      fields[member.name] = nested + (present !== value ? '?' : '');
+    }
+  }
   function resolvedPortDomain(type) {
     const seen = new Set();
     let dimensions = '';
@@ -87,6 +120,12 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (synchronous && callableInput(parameter, checker, type => isNullableTextType(type) ? 'text?' : scalarDomain(type))) {
       openReceivers.set(parameter, declared?.aliasSymbol);
       return 'unknown';
+    }
+    const nominal = declared && inputInterfaceName(declared);
+    if (nominal) {
+      registerInputInterface(declared, nominal);
+      borrowedInterfaceInputs.add(parameter);
+      return nominal;
     }
     if (declared?.isUnion() && declared.types.length === 2
         && declared.types.some(member => member.flags & ts.TypeFlags.Null)) {
@@ -123,7 +162,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   const typedIRReads = new Set();
   const inputs = new Map(), externalReceivers = new Map(), stateDeclarations = new Map();
   const ports = [];
-  const openReceivers = new Map(), anonymousParameters = new Set();
+  const openReceivers = new Map(), anonymousParameters = new Set(), borrowedInterfaceInputs = new Set();
   const fn = definedModuleExport(sf, entryName, fail);
   const async = fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword);
   // A local directive can prove definite assignment later in this pass.
@@ -234,8 +273,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       && Object.values(types[type].fields).every(domain => Object.hasOwn(eventScalarTypes, domain) && domain !== 'void');
   }
   const nestedState = Object.values(states).some(state => Object.values(state.fields).some(field => typeof field === 'object'));
-  const borrowedInputs = new Set(Object.entries(parameters).filter(([, {type}]) =>
-    synchronous && nestedState && scalarRecord(type))
+  const borrowedInputs = new Set(Object.entries(parameters).filter(([name, {type}]) =>
+    borrowedInterfaceInputs.has(inputs.get(name)) || synchronous && nestedState && scalarRecord(type))
     .map(([name]) => name));
   const sourceNames = new Set();
   function collectSourceNames(node) {
@@ -256,7 +295,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     node = unwrapParens(node);
     if (!ts.isIdentifier(node)) return;
     const declaration = symbol(node);
-    if (borrowedInputs.has(node.text) && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:241:42")) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:241:81"); }
+    if (borrowedInputs.has(node.text) && declaration === inputs.get(node.text)) return true;
     const slot = scope.get(node.text);
     return slot?.localObject && declaration === slot.declaration;
   }
@@ -271,6 +310,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   function localObjectValue(node, value, scope) {
     if (localObject(node, scope) || stateRecordValue(value)) return true;
     if (value.op === 'invoke') return helpers.get(value.function)?.localObject;
+    if (value.op === 'object_field') return value.returns === 'ref?';
     const expression = unwrapParens(node);
     return value.op === 'if' && ts.isConditionalExpression(expression)
       && localObjectValue(expression.whenTrue, value.then, scope)
@@ -324,7 +364,10 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const member = staticMemberName(n);
     if (member !== undefined) {
       const objectField = object => {
-        const returns = eventScalarTypes[localFieldDomain(n)];
+        const type = checker.getTypeAtLocation(n);
+        const nominal = inputInterfaceName(checker.getNonNullableType(type));
+        const returns = nominal && Object.hasOwn(types, nominal) ? 'ref?'
+          : isNullableTextType(type) ? 'text?' : eventScalarTypes[localFieldDomain(n)];
         if (!returns) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:312:23"); }
         return {op: 'object_field', object, field: member, returns};
       };
@@ -346,7 +389,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         return {op: 'source.state_value', path: [root.text, ...fields]};
       }
       const value = lowerValue(n.expression, scope);
-      return localObjectValue(n.expression, value, scope) ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:335:61") : {op: 'value.field', value, name: member};
+      return localObjectValue(n.expression, value, scope) ? objectField(value) : {op: 'value.field', value, name: member};
     }
     if (ts.isConditionalExpression(n)) {
       const cond = lowerValue(n.condition, scope);

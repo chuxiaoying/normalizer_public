@@ -4101,6 +4101,24 @@ impl<'a> Engine<'a> {
             matches!(value.as_sym_var(), Some(SymVarOrigin::External { binding_id, .. })
                 if self.source_objects.state_bindings.contains_key(binding_id))
                 || self.acquired_number_receipt(value, path)
+                || math::domains::relation::positional::field_projection(value).is_some_and(
+                    |(root, index, field, kind)| {
+                        if kind != math::Primitive::Number
+                            || !self
+                                .entry_context
+                                .has_record_array_field(root, field, "number")
+                        {
+                            return false;
+                        }
+                        let length =
+                            crate::kernel_input::source_arrays::borrowed_array_length(root);
+                        let bounds = b::and(
+                            b::le(b::lit_int(0), index.clone()),
+                            b::lt(index.clone(), length),
+                        );
+                        self.condition_under_path(bounds, path).as_bool() == Some(true)
+                    },
+                )
         };
         if op == Arithmetic::Sub {
             if let Some(difference) =

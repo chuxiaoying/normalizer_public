@@ -1472,6 +1472,7 @@ pub fn assert_closed_expression(node: &Node) {
             assert_closed_expression(value);
             assert_closed_expression(fallback);
         }
+        Node::ObjectField { object, .. } => assert_closed_expression(object),
         _ => normalizer_feedback::unreachable!(
             "the TypeScript adapters emit closed observation expressions"
         ),
