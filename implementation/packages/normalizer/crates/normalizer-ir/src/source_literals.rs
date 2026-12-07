@@ -38,7 +38,7 @@ fn exact_native_display(value: &Expr, single: bool) -> Option<String> {
     };
     let digits = coefficient.to_str_radix(10);
     if digits == "0" {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:35:22", None, None)
+        return Some("0.0".into());
     }
 
     // For normal IEEE values the half-ULP is at most 2^-p times the
@@ -46,7 +46,7 @@ fn exact_native_display(value: &Expr, single: bool) -> Option<String> {
     // digits, even the nearest finer decimal grid at a decade boundary
     // puts any other equally short or shorter decimal outside that interval.
     let (precision, max_digits, min_exponent, max_exponent) = if single {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:43:73", None, None)
+        (24, 6, -126, 127)
     } else {
         (53, 15, -1022, 1023)
     };

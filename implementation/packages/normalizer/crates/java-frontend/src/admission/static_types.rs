@@ -2501,6 +2501,16 @@ impl Admission<'_> {
                 }
                 let carrier = left == Kind::DecimalCarrier || right == Kind::DecimalCarrier;
                 let text_concat = *op == B::Add && (left == Kind::Text || right == Kind::Text);
+                if !text_concat
+                    && matches!(op, B::Add | B::Sub | B::Mul | B::Div | B::Mod)
+                    && (left.primitive_operand() == Kind::Bool
+                        || right.primitive_operand() == Kind::Bool)
+                {
+                    return Err(self.diagnostic(
+                        "NORM-SOURCE-TYPE",
+                        "Java arithmetic requires numeric operands",
+                    ));
+                }
                 if carrier
                     && !text_concat
                     && matches!(
@@ -2544,14 +2554,6 @@ impl Admission<'_> {
                                 .insert(super::CallSiteBindings::site(operand));
                         }
                         Kind::Text
-                    }
-                    B::Add | B::Sub | B::Mul | B::Div | B::Mod
-                        if left == Kind::Bool || right == Kind::Bool =>
-                    {
-                        return Err(self.diagnostic(
-                            "NORM-SOURCE-TYPE",
-                            "Java arithmetic requires numeric operands",
-                        ));
                     }
                     _ if left == Kind::Number
                         && ({

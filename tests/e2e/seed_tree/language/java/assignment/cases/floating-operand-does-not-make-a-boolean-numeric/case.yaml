@@ -1,0 +1,4 @@
+intent: "一个 double 操作数只决定合法数值的提升方式，不能把另一个布尔值变成数值 [ref:exp-02]。必须在检查源码时拒绝，不能进入原生小数算术分支。"
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+reject:
+  fragments: ["[NORM-SOURCE-TYPE]", "Java arithmetic requires numeric operands"]
