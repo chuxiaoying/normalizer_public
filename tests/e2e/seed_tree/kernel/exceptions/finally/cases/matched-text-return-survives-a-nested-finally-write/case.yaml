@@ -8,5 +8,5 @@ expected:
       accept: {position: 1, type: bool}
   R: 'value'
   throws:
-    - {type: java.lang.IllegalArgumentException, when: '"string" != typeof(value)', payload: '"invalid"'}
-    - {type: java.lang.IllegalArgumentException, when: 'NOT (accept) AND "string" == typeof(value)', payload: '"stop"'}
+    - { type: java.lang.IllegalArgumentException, when: 'NOT(is_type(value, text))', payload: '"invalid"', payload_type: text }
+    - { type: java.lang.IllegalArgumentException, when: 'NOT (accept) AND is_type(value, text)', payload: '"stop"', payload_type: text }

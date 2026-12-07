@@ -10,4 +10,5 @@ expected:
   throws:
     - type: TypeError
       payload: '"equal inputs"'
+      payload_type: text
       when: a == b

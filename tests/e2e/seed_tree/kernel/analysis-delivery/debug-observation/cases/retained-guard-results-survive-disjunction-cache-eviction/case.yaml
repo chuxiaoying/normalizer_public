@@ -1,4 +1,4 @@
-intent: "让有限次循环反复判断整数组合条件，并观察缓存回收 [ref:exp-01]。日志应能反映回收，最后一次赋值和完整业务结果应与回收前一致。"
+intent: "让有限循环反复判断一组整数条件，并开启缓存回收日志 [ref:exp-01]。日志应记录回收及条目数变化；开关日志的两次运行都应在 h 大于 12500 时返回 1，其余返回 2。"
 profile: math-cache-eviction
 expected:
   schema: normalizer.pers/1

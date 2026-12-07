@@ -1,7 +1,9 @@
-intent: "映射读取不能作为已初始化局部声明的首次定义，即使该初值恰好与缺键时采用的后备参数相同 [ref:exp-03]。"
-entry: src/Caption.java#Caption.select
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "could not build a checked executable"
+intent: "让接收查键结果的局部变量先保存另一个文本。给它赋查键结果后，返回的是输入的备用值 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Caption.java#Caption.select, returns: text?}
+  P:
+    parameters:
+      marker: {position: 0, type: number}
+      fallback: {position: 1, type: text}
+  R: 'fallback'

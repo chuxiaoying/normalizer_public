@@ -22,12 +22,14 @@ expected:
       columns:
         id: number
         status: text
+    $a_0: {kind: acquisition, source: account}
+    $a_1: {kind: acquisition, source: old_account}
   R: |-
     COALESCE(
       SUM(
         SELECT 1
-        FROM account AS a
-        JOIN old_account AS b ON a.id < b.id
+        FROM $a_0 AS a
+        JOIN $a_1 AS b ON a.id < b.id
         WHERE a.id == accountId
           AND a.status == "ACTIVE"
           AND b.status == "OPEN"

@@ -1,7 +1,11 @@
 intent: "推进的是对象位置而守卫依赖不变的布尔参数；该字段步进不能证明条件终将改变，缺少其他出口时应拒绝 [ref:exp-03]。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
-  kind: PREPROCESS_REQUIRED
   fragments:
     - "[NORM-LOOP]"
+    - stage=execution
     - location=SmallLoop.total
+    - keepGoing
+    - position
+    - entry=src/SmallLoop.java#SmallLoop.total
+  kind: PREPROCESS_REQUIRED

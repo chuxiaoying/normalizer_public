@@ -6,9 +6,11 @@ expected:
   E:
     pending_bill: {kind: table, source: pending_bill, columns: {contact_code: 'text?'}}
     posted_bill: {kind: table, source: posted_bill, columns: {contact_code: text}}
+    $a_0: {kind: acquisition, source: pending_bill}
+    $a_1: {kind: acquisition, source: posted_bill}
   R: |-
-    SELECT COUNT(*) FROM (
-      SELECT contact_code FROM pending_bill WHERE contact_code IS NOT NULL
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT contact_code FROM $a_0 AS pending_bill WHERE contact_code IS NOT NULL
       UNION
-      SELECT contact_code FROM posted_bill
-    ) AS accounts
+      SELECT contact_code FROM $a_1 AS posted_bill
+    ) AS accounts), 0)

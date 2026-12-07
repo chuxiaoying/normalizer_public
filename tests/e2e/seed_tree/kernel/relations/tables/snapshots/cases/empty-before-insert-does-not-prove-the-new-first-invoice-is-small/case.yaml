@@ -8,7 +8,8 @@ expected:
       amount: {position: 1, type: number}
   E:
     invoice: {kind: table, source: invoice, columns: {id: number, amount: number}}
-    $a_0:
+    $a_0: {kind: acquisition, source: invoice}
+    $a_1:
       kind: acquisition
       source: invoice
       when: completion.is_return($e_0)
@@ -21,9 +22,9 @@ expected:
       returns: number
       result: $e_0
   R: |-
-    0 == COALESCE(SUM(SELECT 1 FROM invoice), 0) AND NOT (COALESCE(
+    0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS invoice), 0) AND NOT (COALESCE(
       FIRST(invoice.amount > 10
-        FROM $a_0 AS invoice
+        FROM $a_1 AS invoice
         WHERE invoice.amount > 0
         ORDER BY invoice.id
       ),

@@ -24,4 +24,4 @@ expected:
       ELSE 9
     END
   throws:
-    - {type: java.lang.IllegalArgumentException, when: 'x == y', payload: '"equal"'}
+    - {type: java.lang.IllegalArgumentException, when: 'x == y', payload: '"equal"', payload_type: text}

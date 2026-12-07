@@ -1,8 +1,9 @@
-intent: "舍入位数需要整数证明；乘权重的关系求和可能为分数，即使写入 int 局部也不能隐式截断 [ref:exp-03]。"
+intent: "把分数权重的求和结果传作舍入位数 [ref:exp-03]。即使其中某些输入恰好算出整数，这个小数绑定也不能充当整数位数。"
 entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 reject:
   kind: PREPROCESS_REQUIRED
   location: src/DecimalPrice.java
   fragments:
-    - "[NORM-PROJECT]"
-    - location=src/DecimalPrice.java
+    - "[NORM-SOURCE-TYPE]"
+    - N.round
+    - an integer scale and an explicit N midpoint mode

@@ -10,6 +10,7 @@ expected:
       byStatus: {position: 0, type: bool}
   E:
     invoice: {kind: table, source: invoice, columns: {amount: number, id: number, priority: number, status: text}}
+    $a_0: {kind: acquisition, source: invoice}
   R: |-
     {
       value: CASE WHEN byStatus THEN COALESCE(
@@ -17,14 +18,14 @@ expected:
           SELECT 1
           FROM (
             SELECT invoice.status
-            FROM invoice
+            FROM $a_0 AS invoice
             GROUP BY invoice.status
           ) AS groups
         ),
         0
       ) ELSE COALESCE(
         FIRST(invoice.amount
-          FROM invoice
+          FROM $a_0 AS invoice
           ORDER BY invoice.priority, invoice.id
         ),
         0

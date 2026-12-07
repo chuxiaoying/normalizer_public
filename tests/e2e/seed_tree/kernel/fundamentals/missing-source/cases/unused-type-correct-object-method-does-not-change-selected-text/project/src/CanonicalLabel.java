@@ -1,5 +1,6 @@
 class CanonicalLabel {
-    static Object unused(boolean choose) { return choose ? true : 1; }
+    static native int missing();
+    static Object unused(boolean choose) { return choose ? true : missing(); }
     static String label() {
         return "zone-" + "42";
     }

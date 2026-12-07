@@ -1,0 +1,20 @@
+intent: "让两个条件项使用同一个键。第一次实际插入决定位置，后来的同键写入覆盖值；跳过覆盖则保留第一次的值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ordered-map.ts#labels
+    returns: tuple
+  P:
+    parameters:
+      a: { position: 0, type: 'text?' }
+      b: { position: 1, type: 'text?' }
+      c: { position: 2, type: 'text?' }
+  R: |-
+    CASE
+      WHEN a == null AND b == null AND c == null THEN {}
+      WHEN b == null AND c == null THEN {"a": a}
+      WHEN c == null THEN {"a": b}
+      WHEN a == null AND b == null THEN {"c": c}
+      WHEN b == null THEN {"a": a, "c": c}
+      ELSE {"a": b, "c": c}
+    END

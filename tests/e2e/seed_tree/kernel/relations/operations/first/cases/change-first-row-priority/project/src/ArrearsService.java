@@ -1,3 +1,4 @@
+import normalizer.intrinsics.N;
 class ArrearsService {
     static final ArrearsService INSTANCE = new ArrearsService();
 
@@ -10,7 +11,7 @@ class ArrearsService {
                yield { id: b.id, accountId: b.account_id, dueDate: b.due_date,
                        amount: b.amount, priority: b.priority }
         */
-        BillRow match;
+        @N.Nullable BillRow match;
         /* @normalizer-ir
            match = first from rows as row
                where row.dueDate <= today and row.amount > 0

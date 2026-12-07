@@ -1,0 +1,23 @@
+intent: "无条件发起一次调用，再用同一个回执判断是否为正并计算返回值 [ref:exp-01]。正数原样返回，其余取零。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/GuardedCanonicalFailure.java#GuardedCanonicalFailure.INSTANCE.validate
+    returns: number
+  P:
+    parameters:
+      code:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN $e_0 > 0 THEN $e_0
+      ELSE 0
+    END
+  S:
+    - call:
+        external: src/GuardedCanonicalFailure.java#GuardedCanonicalFailure.INSTANCE.classifier.rank
+        args:
+          - code
+        returns: number
+        result: $e_0

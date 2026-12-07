@@ -12,10 +12,10 @@ expected:
       fields: { count: number }
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
       afterS: 2
-      when: NOT (fail)
+      when: NOT(fail)
   R: void
   S:
   - write:
@@ -24,11 +24,12 @@ expected:
   - write:
       target: counter.count
       value: '2'
-      when: NOT (fail)
+      when: NOT(fail)
   - write:
       target: counter.count
       value: '4'
-      when: NOT (fail)
+      when: NOT(fail)
   throws:
-  - when: fail
-    payload: '"stopped"'
+    - when: fail
+      payload: '"stopped"'
+      type: text

@@ -1,4 +1,4 @@
-intent: "平台异常基类的全限定名与简单名指向同一类型，应捕获相同的子类异常并得到同一恢复结果 [ref:exp-01]。"
+intent: "平台异常基类的全限定名与简单名指向同一类型，应捕获相同的子类异常并得到同一恢复结果 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

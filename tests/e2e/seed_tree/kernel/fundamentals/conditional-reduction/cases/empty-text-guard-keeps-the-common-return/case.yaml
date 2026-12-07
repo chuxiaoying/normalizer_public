@@ -1,2 +1,2 @@
 intent: "接受路径的空分支正常流向公共返回，不制造新的失败；拒绝路径仍保留真实 TypeError [ref:exp-02]。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#read", "returns": "text"}, "P": {"parameters": {"value": {"position": 0, "type": "unknown"}}}, "R": "value", "throws": [{"type": "TypeError", "when": "\"string\" != typeof(value)", "payload": "\"Expected text\""}]}
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#read", "returns": "text"}, "P": {"parameters": {"value": {"position": 0, "type": "unknown"}}}, "R": "value", "throws": [{"type": "TypeError", "when": "NOT(is_type(value, text))", "payload": "\"Expected text\"", "payload_type": "text"}]}

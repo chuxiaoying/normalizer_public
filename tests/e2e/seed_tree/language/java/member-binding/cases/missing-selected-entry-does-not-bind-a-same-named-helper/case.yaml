@@ -5,3 +5,4 @@ reject:
     - "[NORM-ENTRY]"
     - kind=PREPROCESS_REQUIRED
     - location=Catalog.price
+    - no entry method matches

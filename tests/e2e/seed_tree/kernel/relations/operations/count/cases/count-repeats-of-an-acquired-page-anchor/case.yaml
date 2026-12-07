@@ -7,6 +7,6 @@ expected:
       ids: {position: 0, type: 'number[]'}
   R: |-
     CASE
-      WHEN 7 > LENGTH(ids) THEN 0
-      ELSE COALESCE(SUM(SELECT 1 FROM indices(LENGTH(ids)) AS i WHERE ids[i] == ids[6]), 0)
+      WHEN 7 > N.length(ids) THEN 0
+      ELSE COALESCE(SUM(SELECT 1 FROM indices(N.length(ids)) AS i WHERE ids[i] == ids[6]), 0)
     END

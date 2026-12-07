@@ -7,4 +7,4 @@ expected:
   throws:
     - type: TypeError
       payload: '"stop"'
-      when: 'true'
+      payload_type: text

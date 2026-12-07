@@ -1,4 +1,4 @@
-intent: "单独的 null 不能确定局部变量的类型，须在执行前报告源码类型错误 [ref:exp-03]。"
+intent: "单独的 null 不能确定局部变量的类型，须在执行前报告源码类型错误 [ref:exp-04]。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:
   fragments:

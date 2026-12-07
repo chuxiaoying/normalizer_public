@@ -17,7 +17,7 @@ class OrderedMemo {
         */
         MemoSlot[] same = rows;
         int total;
-        /* @normalizer-ir total = count from [0, length(same)) */
+        /* @normalizer-ir total = count from [0, N.length(same)) */
         return total;
     }
 }

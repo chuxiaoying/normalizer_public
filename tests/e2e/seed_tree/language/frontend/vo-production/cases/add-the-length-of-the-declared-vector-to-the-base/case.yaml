@@ -15,5 +15,5 @@ expected:
   S:
     - write:
         target: state.count
-        value: base + LENGTH(values)
+        value: base + N.length(values)
   R: void

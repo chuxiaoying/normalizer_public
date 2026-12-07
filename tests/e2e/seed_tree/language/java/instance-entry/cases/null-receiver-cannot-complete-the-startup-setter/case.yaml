@@ -1,4 +1,4 @@
-intent: "启动设值调用解引用 null 会使装配失败，无法在该接收者上开始业务调用 [ref:exp-01]。"
+intent: "在启动装配中以强转后的 null 表达式作为 setter 接收者 [ref:exp-01]。这个接收者无法绑定到已命名的装配实例，入口准入应指出 setter 的接收者要求。"
 entry: src/Counter.java#Beans.ENTRY.read
 reject:
   fragments:

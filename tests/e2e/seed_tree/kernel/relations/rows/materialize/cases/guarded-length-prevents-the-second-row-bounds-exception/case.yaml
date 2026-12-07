@@ -10,15 +10,16 @@ expected:
       kind: table
       source: bill
       columns: { account_id: number, id: number, priority: number, memo: 'text?' }
+    $a_0: {kind: acquisition, source: bill}
   R: |-
     CASE
       WHEN 2 > COALESCE(
         SUM(
           SELECT 1
-          FROM bill
+          FROM $a_0 AS bill
           WHERE bill.account_id == accountId
         ),
         0
       ) THEN "missing"
-      ELSE (SELECT bill.memo FROM bill WHERE bill.account_id == accountId ORDER BY bill.priority, bill.id)[1]
+      ELSE (SELECT bill.memo FROM $a_0 AS bill WHERE bill.account_id == accountId ORDER BY bill.priority, bill.id)[1]
     END

@@ -11,9 +11,10 @@ expected:
       kind: table
       source: review
       columns: {id: number, priority: number, amount: number}
+    $a_0: {kind: acquisition, source: review}
   R: |-
     CASE
-      WHEN 0 == COALESCE(SUM(SELECT 1 FROM review), 0) THEN fallback
-      WHEN byId THEN FIRST(review.amount FROM review ORDER BY review.id)
-      ELSE FIRST(review.amount FROM review ORDER BY review.priority, review.id)
+      WHEN 0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS review), 0) THEN fallback
+      WHEN byId THEN FIRST(review.amount FROM $a_0 AS review ORDER BY review.id)
+      ELSE FIRST(review.amount FROM $a_0 AS review ORDER BY review.priority, review.id)
     END

@@ -2,6 +2,7 @@ intent: "把普通对象放进需要自动关闭的资源位置 [ref:exp-03]。�
 entry: src/Demo.java#Demo.run
 reject:
   fragments:
-    - "[NORM-RESOURCE-CLOSURE]"
-    - "kind=PREPROCESS_REQUIRED"
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - AutoCloseable
     - location=Demo.run

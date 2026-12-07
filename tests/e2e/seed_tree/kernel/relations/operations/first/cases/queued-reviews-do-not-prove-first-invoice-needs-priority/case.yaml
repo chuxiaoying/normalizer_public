@@ -7,10 +7,11 @@ expected:
       queuedReviewIds: {position: 0, type: 'number[]'}
   E:
     invoice: {kind: table, source: invoice, columns: {id: number, rank: number, amount: number}}
+    $a_0: {kind: acquisition, source: invoice}
   R: |-
-    0 < LENGTH(queuedReviewIds) AND COALESCE(
+    0 < N.length(queuedReviewIds) AND COALESCE(
       FIRST(invoice.amount > 10
-        FROM invoice
+        FROM $a_0 AS invoice
         ORDER BY invoice.rank, invoice.id
       ),
       false

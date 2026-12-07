@@ -19,7 +19,7 @@ expected:
           - value
         returns: number
         result: $e_0
-        when: NOT (active)
+        when: NOT(active)
     - call:
         external: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.probe.publish
         args:

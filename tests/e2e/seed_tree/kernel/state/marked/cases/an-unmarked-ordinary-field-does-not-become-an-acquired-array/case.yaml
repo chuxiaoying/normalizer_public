@@ -1,0 +1,25 @@
+intent: "在标记为进场状态的数组旁声明普通字段。只有被访问的数组需要登记为状态根；非空时，借用该根的别名可以读回本次写入的首项 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/StateList.java#Beans.ENTRY.update
+    returns: number
+  P:
+    parameters:
+      next:
+        position: 0
+        type: number
+  E:
+    values:
+      kind: state
+      source: src/StateList.java#Beans.ENTRY.values
+      type: number[]
+  S:
+    - write:
+        target: values[0]
+        value: next
+        when: 0 < N.length(values)
+  R: next
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: 0 == N.length(values)

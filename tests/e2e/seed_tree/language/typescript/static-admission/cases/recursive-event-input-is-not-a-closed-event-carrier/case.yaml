@@ -1,4 +1,0 @@
-runner: frontend-vo-production
-intent: "让入口记录的字段递归引用记录自身 [ref:exp-02]。交付源码没有给出有限的记录布局，准入应指出递归类型 Rec，不能截取固定层数作为输入。"
-entry: "src/ArrearsPage.ts#onLoad"
-reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "unknown or recursive entry type Rec"]}

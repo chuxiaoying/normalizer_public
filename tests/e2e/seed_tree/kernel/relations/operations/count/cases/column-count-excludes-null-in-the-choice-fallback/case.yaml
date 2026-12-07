@@ -7,4 +7,5 @@ expected:
       options: {position: 0, type: 'number[]'}
   E:
     bill: {kind: table, source: bill, columns: {label: "text?"}}
-  R: CHOOSE(options DEFAULT SELECT COUNT(bill.label) FROM bill AS member0 YIELD member0)
+    $a_0: {kind: acquisition, source: bill}
+  R: CHOOSE(options DEFAULT (SELECT COUNT(bill.label) FROM $a_0 AS bill) AS member0 YIELD member0)

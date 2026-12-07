@@ -8,13 +8,14 @@ expected:
   P: {parameters: {}}
   E:
     invoice_block: {kind: table, source: invoice_block, columns: {escalation: number, id: number, reason: text}}
+    $a_0: {kind: acquisition, source: invoice_block}
   throws:
     - type: java.lang.IllegalArgumentException
-      when: "true"
+      payload_type: text
       payload: |-
         COALESCE(
           FIRST(invoice_block.reason
-            FROM invoice_block
+            FROM $a_0 AS invoice_block
             ORDER BY invoice_block.escalation, invoice_block.id
           ),
           "Review refused"

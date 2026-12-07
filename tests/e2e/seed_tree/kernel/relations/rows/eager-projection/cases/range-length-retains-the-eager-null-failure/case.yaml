@@ -9,7 +9,7 @@ expected:
     parameters:
       rows: {position: 0, type: 'Row[]'}
   R: |-
-    LENGTH(rows)
+    N.length(rows)
   throws:
     - type: java.lang.NullPointerException
       when: 0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)

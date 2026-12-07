@@ -9,6 +9,6 @@ expected:
   R: "1"
   throws:
     - type: RightFailed
-      when: 'attempt AND 1 < LENGTH(values)'
+      when: 'attempt AND 1 < N.length(values)'
     - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 'attempt AND 2 > LENGTH(values)'
+      when: 'attempt AND 2 > N.length(values)'

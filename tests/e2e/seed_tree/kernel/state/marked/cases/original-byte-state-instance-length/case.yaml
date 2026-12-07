@@ -10,4 +10,4 @@ expected:
       kind: state
       source: src/ByteState.java#ByteState.INSTANCE.raw
       type: number[]
-  R: LENGTH(raw)
+  R: N.length(raw)

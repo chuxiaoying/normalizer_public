@@ -1,3 +1,10 @@
 intent: "用一个额外要求其他方法的接口接收空映射 [ref:exp-03]。创建映射并没有实现那个方法，应指出该值不能满足接口要求。"
 entry: "src/Caption.java#Caption.select"
-reject: {"fragments": ["[NORM-PROJECT]", "could not build a checked executable"]}
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - HashMap
+    - CaptionMap
+    - entry=src/Caption.java#Caption.select
+  kind: PREPROCESS_REQUIRED

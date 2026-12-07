@@ -1,7 +1,8 @@
 intent: "整数标量局部变量不是可持有成员的对象；字段写入不能凭后缀名创建结构或变更真实标量输入 [ref:exp-02]。"
 entry: src/Demo.java#Demo.INSTANCE.run
 reject:
-  kind: PREPROCESS_REQUIRED
   fragments:
-    - "[NORM-PROJECT]"
-    - location=src/Demo.java#Demo.INSTANCE.run
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - location=Demo.run
+    - field v

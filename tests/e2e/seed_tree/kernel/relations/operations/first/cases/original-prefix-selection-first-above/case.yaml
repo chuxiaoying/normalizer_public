@@ -1,4 +1,4 @@
-intent: "让候选序列中先出现终止标记，后面才出现满足阈值的项 [ref:exp-01]。搜索应在标记处停止并返回备用值，不能继续使用后面的项。"
+intent: "先放入两个可能命中的值，再放终止标记，最后放更大的值 [ref:exp-04]。当前两项都未达标时，标记应让查找立即返回备用值。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PrefixSelection.java#PrefixSelection.firstAbove, returns: number}

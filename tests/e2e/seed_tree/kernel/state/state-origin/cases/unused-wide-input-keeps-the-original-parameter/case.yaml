@@ -1,8 +1,10 @@
-intent: "入口签名保留未使用的 Java Object 形参，其位置和 unknown 值域仍属于 P；独立的常量返回不引入对该参数的取值约束 [ref:exp-01]。"
+intent: "让未使用的 unknown 形参与真正返回的数值状态同名。P 保留入参位置和类型，R 用 E.value 指明实际读取的状态 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
-  entry: {function: src/Entry.java#Entry.read, returns: number}
+  entry: {function: src/Entry.java#Entry.INSTANCE.read, returns: number}
   P:
     parameters:
       value: {position: 0, type: unknown}
-  R: '7'
+  E:
+    value: {kind: state, source: src/Entry.java#Entry.INSTANCE.value, type: number}
+  R: 'E.value'

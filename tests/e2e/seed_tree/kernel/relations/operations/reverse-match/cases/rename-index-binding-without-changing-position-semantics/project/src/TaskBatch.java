@@ -1,3 +1,4 @@
+import normalizer.intrinsics.N;
 record Task(int id) {}
 class TaskBatch {
     static boolean complete(Task[] opened, Task[] closed) {
@@ -5,7 +6,7 @@ class TaskBatch {
         int m = closed.length;
         int mismatches;
         /* @normalizer-ir
-           mismatches = count from [0, min(n, m)) as position
+           mismatches = count from [0, N.min(n, m)) as position
                         where closed[position].id != opened[n - 1 - position].id
         */
         if (m > n) throw new IllegalArgumentException();

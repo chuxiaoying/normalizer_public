@@ -9,18 +9,21 @@ expected:
     account: {kind: table, source: account, columns: {id: number}}
     bill: {kind: table, source: bill, columns: {account_id: number, amount: number, status: text}}
     reserve_policy: {kind: table, source: reserve_policy, columns: {minimum: number}}
+    $a_0: {kind: acquisition, source: reserve_policy}
+    $a_1: {kind: acquisition, source: account}
+    $a_2: {kind: acquisition, source: bill}
   R: |-
     COALESCE(
       SUM(
         SELECT 1
-        FROM account AS a
-        JOIN bill AS b ON a.id == b.account_id
+        FROM $a_1 AS a
+        JOIN $a_2 AS b ON a.id == b.account_id
         WHERE a.id == accountId
           AND b.status == "OPEN"
           AND b.amount >= COALESCE(
       SUM(
         SELECT reserve_policy.minimum
-        FROM reserve_policy
+        FROM $a_0 AS reserve_policy
       ),
       0
     )

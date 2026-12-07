@@ -10,4 +10,5 @@ expected:
       kind: table
       source: bill
       columns: { account_id: number, audit_memo: 'text?' }
-  R: SELECT COUNT(DISTINCT bill.audit_memo) FROM bill WHERE bill.account_id == accountId
+    $a_0: {kind: acquisition, source: bill}
+  R: SELECT COUNT(DISTINCT bill.audit_memo) FROM $a_0 AS bill WHERE bill.account_id == accountId

@@ -12,8 +12,8 @@ expected:
     - write:
         target: observed
         value: FIRST(value FROM a)
-        when: 0 < LENGTH(a)
+        when: 0 < N.length(a)
   R: FIRST(value FROM b)
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 0 == LENGTH(a) OR 0 == LENGTH(b)
+      when: 0 == N.length(a) OR 0 == N.length(b)

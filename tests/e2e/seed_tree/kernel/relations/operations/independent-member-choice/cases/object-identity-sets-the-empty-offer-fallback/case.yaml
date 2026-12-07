@@ -1,4 +1,4 @@
-intent: "引用身份比较先取得后备值，再用于空报价；候选非空时仍按独立的成员选择合同计算 [ref:exp-02]。"
+intent: "让两个已取得对象的引用身份决定空候选的后备值 [ref:exp-03]。同一对象取十，不同对象取二十。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}

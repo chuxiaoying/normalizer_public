@@ -10,4 +10,5 @@ expected:
       kind: table
       source: queue
       columns: {id: number}
+    $a_0: {kind: acquisition, source: queue}
   R: accountLabel

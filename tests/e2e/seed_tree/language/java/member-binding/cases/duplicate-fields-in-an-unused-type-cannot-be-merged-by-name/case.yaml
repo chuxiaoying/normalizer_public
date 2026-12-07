@@ -4,3 +4,4 @@ reject:
   fragments:
     - "[NORM-FIELD-DECLARATION]"
     - location=DuplicateField
+    - code

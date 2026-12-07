@@ -10,4 +10,4 @@ expected:
       rows: {position: 0, type: 'Row[]'}
       cap: {position: 1, type: 'number[]'}
   R: |-
-    COALESCE(SUM(SELECT (SELECT r.ticket.id FROM rows AS r)[i] FROM indices(LEAST(LENGTH(cap), LENGTH(rows))) AS i), 0)
+    COALESCE(SUM(SELECT (SELECT r.ticket.id FROM rows AS r)[i] FROM indices(N.min(N.length(cap), N.length(rows))) AS i), 0)

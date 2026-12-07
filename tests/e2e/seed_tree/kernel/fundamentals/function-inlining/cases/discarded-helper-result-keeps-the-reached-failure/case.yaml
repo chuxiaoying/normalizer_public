@@ -10,3 +10,4 @@ expected:
     - type: TypeError
       when: 'value == 0'
       payload: '"zero"'
+      payload_type: text

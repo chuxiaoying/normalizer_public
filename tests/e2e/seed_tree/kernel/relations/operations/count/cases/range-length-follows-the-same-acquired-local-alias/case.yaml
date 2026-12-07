@@ -9,4 +9,4 @@ expected:
     parameters:
       rows: {position: 0, type: 'Row[]'}
   R: |-
-    LENGTH(rows)
+    N.length(rows)

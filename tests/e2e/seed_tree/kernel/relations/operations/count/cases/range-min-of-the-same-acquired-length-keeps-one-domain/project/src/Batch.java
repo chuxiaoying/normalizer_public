@@ -1,3 +1,4 @@
+import normalizer.intrinsics.N;
 class Ticket { int id; }
 class Row { Ticket ticket; }
 class Batch {
@@ -7,7 +8,7 @@ class Batch {
            ids = from rows as row yield row.ticket.id
         */
         int total;
-        /* @normalizer-ir total = count from [0, min(length(ids), length(ids))) */
+        /* @normalizer-ir total = count from [0, N.min(N.length(ids), N.length(ids))) */
         return total;
     }
 }

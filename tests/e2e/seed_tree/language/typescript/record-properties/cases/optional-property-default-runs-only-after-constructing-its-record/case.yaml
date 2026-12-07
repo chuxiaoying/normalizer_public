@@ -8,12 +8,12 @@ expected:
   E:
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
       when: NOT (fail)
     $a_1:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
       when: NOT (fail)
   R: $a_1
@@ -21,3 +21,4 @@ expected:
     - type: TypeError
       payload: '"quote unavailable"'
       when: fail
+      payload_type: text

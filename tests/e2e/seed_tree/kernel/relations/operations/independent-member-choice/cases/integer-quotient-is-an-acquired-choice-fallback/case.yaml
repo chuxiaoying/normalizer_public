@@ -8,4 +8,4 @@ expected:
     parameters:
       options: {position: 0, type: 'number[]'}
       amount: {position: 1, type: number}
-  R: CHOOSE(options DEFAULT QUOTIENT(amount, 3) AS member0 YIELD member0)
+  R: CHOOSE(options DEFAULT N.quotient(amount, 3) AS member0 YIELD member0)

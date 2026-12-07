@@ -6,5 +6,5 @@ expected:
     parameters: {}
   throws:
     - type: java.lang.IllegalArgumentException
-      when: 'true'
       payload: '"guard"'
+      payload_type: text

@@ -12,4 +12,4 @@ expected:
     - write: {target: attempts, value: '9'}
   R: '7'
   throws:
-    - {type: java.lang.IllegalArgumentException, when: fail, payload: '"original"'}
+    - { type: java.lang.IllegalArgumentException, when: fail, payload: '"original"', payload_type: text }

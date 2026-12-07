@@ -1,0 +1,12 @@
+runner: frontend-vo-production
+intent: "让具名入口记录的成员引用自己的类型 [ref:exp-02]。类型表只须登记这份声明并由成员指回它；即使处理函数没有读取成员，P 仍应保留原形参。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ArrearsPage.ts#onLoad, returns: void}
+  types:
+    Rec:
+      fields: {child: Rec}
+  P:
+    parameters:
+      input: {position: 0, type: Rec}
+  R: void

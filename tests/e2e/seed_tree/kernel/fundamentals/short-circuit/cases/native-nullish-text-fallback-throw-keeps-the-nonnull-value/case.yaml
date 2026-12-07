@@ -9,4 +9,5 @@ expected:
   throws:
     - type: TypeError
       payload: '"fallback"'
+      payload_type: text
       when: memo == null

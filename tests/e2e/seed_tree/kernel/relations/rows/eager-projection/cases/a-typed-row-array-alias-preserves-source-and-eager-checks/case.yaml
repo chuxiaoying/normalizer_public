@@ -19,6 +19,6 @@ expected:
   R: FIRST(r.ticket.id FROM rows AS r)
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 0 == LENGTH(rows)
+      when: 0 == N.length(rows)
     - type: java.lang.NullPointerException
       when: 0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)

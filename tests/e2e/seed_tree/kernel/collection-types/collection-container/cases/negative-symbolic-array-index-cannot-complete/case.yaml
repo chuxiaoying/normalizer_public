@@ -6,7 +6,7 @@ expected:
     parameters:
       values: {position: 0, type: 'number[]'}
       index: {position: 1, type: number}
-  R: LENGTH(values)
+  R: N.length(values)
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
       when: index < 0

@@ -8,4 +8,4 @@ expected:
   R: "1"
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
-      when: '0 == LENGTH(values)'
+      when: '0 == N.length(values)'

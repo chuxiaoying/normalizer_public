@@ -9,6 +9,7 @@ expected:
       accountId: {position: 0, type: number}
   E:
     bill: {kind: table, source: bill, columns: {id: number}}
+    $a_0: {kind: acquisition, source: bill}
   S:
     - call:
         external: src/Snapshot.java#Snapshot.INSTANCE.quota.readQuota
@@ -19,7 +20,7 @@ expected:
     $e_0 - COALESCE(
       SUM(
         SELECT 1
-        FROM bill
+        FROM $a_0 AS bill
       ),
       0
     )

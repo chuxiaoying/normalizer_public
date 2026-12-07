@@ -1,4 +1,4 @@
-intent: "二维文本序列保留入口的嵌套元素类型和参数位置，即使返回的常量不读取任何元素 [ref:exp-01]。"
+intent: "用二维文本数组作入口参数，只读取外层长度。行内文本的个数和值都不影响结果，入参仍保留两层序列类型 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -9,4 +9,4 @@ expected:
       x:
         position: 0
         type: text[][]
-  R: "1"
+  R: N.length(x)

@@ -13,13 +13,14 @@ expected:
       columns:
         status: text
         account_id: number
+    $a_0: {kind: acquisition, source: bill}
   R: |-
     COALESCE(
       SUM(
         SELECT 1
         FROM (
           SELECT bill.account_id
-          FROM bill
+          FROM $a_0 AS bill
           GROUP BY bill.account_id
         ) AS groups
       ),

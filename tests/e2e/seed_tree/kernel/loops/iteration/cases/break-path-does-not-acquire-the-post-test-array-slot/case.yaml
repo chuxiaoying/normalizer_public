@@ -9,4 +9,4 @@ expected:
   R: "CASE WHEN stop THEN 0 ELSE 1 END"
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 'NOT (stop) AND 0 == LENGTH(values)'
+      when: 'NOT(stop) AND 0 == N.length(values)'

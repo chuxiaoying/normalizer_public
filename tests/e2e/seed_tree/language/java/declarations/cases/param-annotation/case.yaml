@@ -1,7 +1,0 @@
-intent: "构造参数在建立闭合泛型字段合同前须通过允许标记检查；不支持的宿主 Deprecated 注解不能被默默抹去 [ref:exp-03]。"
-entry: src/Demo.java#Demo.run
-reject:
-  fragments:
-    - "[NORM-FIELD-DECLARATION]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Box

@@ -6,4 +6,4 @@ expected:
   throws:
     - type: TypeError
       payload: '"factory failed"'
-      when: "true"
+      payload_type: text

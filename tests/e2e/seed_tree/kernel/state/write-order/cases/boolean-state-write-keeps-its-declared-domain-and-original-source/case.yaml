@@ -11,8 +11,8 @@ expected:
       kind: state
       source: src/Counter.java#Beans.ENTRY.value
       type: bool
-  R: NOT (value)
+  R: NOT(value)
   S:
     - write:
         target: value
-        value: NOT (value)
+        value: NOT(value)

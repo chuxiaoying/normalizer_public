@@ -2,6 +2,6 @@ intent: "无条件 break 后同一循环体中不可达的源码语句，不能�
 entry: src/Demo.java#Demo.run
 reject:
   fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "could not build a checked executable"
+    - "[SOURCE-PARSE-FAILED]"
+    - stage=admission
+    - "[JAVA-UNREACHABLE-STATEMENT]"

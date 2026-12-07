@@ -26,5 +26,5 @@ expected:
         value: attempts + 1
   throws:
     - type: java.lang.RuntimeException
-      when: "true"
       payload: '"message"'
+      payload_type: text

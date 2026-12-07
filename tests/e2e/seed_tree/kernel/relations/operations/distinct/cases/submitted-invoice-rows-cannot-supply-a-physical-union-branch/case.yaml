@@ -19,9 +19,10 @@ expected:
       source: posted_invoice
       columns:
         account: number
+    $a_0: {kind: acquisition, source: posted_invoice}
   R: |-
-    SELECT COUNT(*) FROM (
-      SELECT account FROM posted_invoice
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT account FROM $a_0 AS posted_invoice
       UNION
       SELECT account FROM submitted
-    ) AS accounts
+    ) AS accounts), 0)

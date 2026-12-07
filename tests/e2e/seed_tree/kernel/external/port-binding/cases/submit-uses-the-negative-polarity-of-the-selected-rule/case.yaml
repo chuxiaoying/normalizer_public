@@ -21,10 +21,10 @@ expected:
         args: ['CASE WHEN selected THEN 22 ELSE 11 END']
         result: $e_1
         returns: number
-        when: code != 0 AND note != null AND 0 >= QUOTIENT($e_0, code)
+        when: code != 0 AND note != null AND 0 >= N.quotient($e_0, code)
   R: |-
     CASE
-      WHEN code != 0 AND note != null AND 0 >= QUOTIENT($e_0, code) THEN $e_1
+      WHEN code != 0 AND note != null AND 0 >= N.quotient($e_0, code) THEN $e_1
       ELSE 0
     END
   throws:

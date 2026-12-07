@@ -9,7 +9,7 @@ expected:
   E:
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
       when: NOT (compact)
   R: CASE WHEN compact THEN 2 ELSE adjustment + 4 END

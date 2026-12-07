@@ -1,4 +1,4 @@
-intent: "只读向量的基数以 LENGTH 表达，操作数仍是入口取得的向量 [ref:exp-03]。"
+intent: "只读向量的基数以 N.length 表达，操作数仍是入口取得的向量 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -9,4 +9,4 @@ expected:
       values:
         position: 0
         type: number[]
-  R: LENGTH(values)
+  R: N.length(values)

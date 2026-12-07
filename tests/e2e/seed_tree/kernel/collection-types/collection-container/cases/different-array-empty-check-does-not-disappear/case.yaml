@@ -8,6 +8,6 @@ expected:
       other: {position: 1, type: 'number[]'}
   R: |-
     CASE
-      WHEN 0 == LENGTH(values) THEN true
-      ELSE 9223372036854775809 > LENGTH(other)
+      WHEN 0 == N.length(values) THEN true
+      ELSE 9223372036854775809 > N.length(other)
     END

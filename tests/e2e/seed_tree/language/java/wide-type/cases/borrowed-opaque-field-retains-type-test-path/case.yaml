@@ -7,4 +7,4 @@ expected:
   P:
     parameters:
       incoming: {position: 0, type: Bag}
-  R: '"string" == typeof(incoming.selected)'
+  R: 'is_type(incoming.selected, text)'

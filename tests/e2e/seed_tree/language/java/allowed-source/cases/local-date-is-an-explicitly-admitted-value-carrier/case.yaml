@@ -1,0 +1,12 @@
+intent: "显式从 java.time 导入登记的日期载体 [ref:exp-01]。即使不调用任何日期方法，原样返回也须将入参和返回类型同样写作 date。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: date
+  P:
+    parameters:
+      value:
+        position: 0
+        type: date
+  R: value

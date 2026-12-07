@@ -16,4 +16,5 @@ expected:
         amount: number
       kind: table
       source: bill
+    $a_0: {kind: acquisition, source: bill}
   R: "0"

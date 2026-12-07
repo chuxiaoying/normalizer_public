@@ -17,4 +17,5 @@ expected:
         account_id: number
         id: number
         memo: text
+    $a_0: {kind: acquisition, source: bill}
   R: "true"

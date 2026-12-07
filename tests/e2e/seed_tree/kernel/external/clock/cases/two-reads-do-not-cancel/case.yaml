@@ -1,4 +1,4 @@
-intent: "对同一个时钟连续采样两次，再计算差值 [ref:exp-02]。两次读取可能不同，返回式须保留两个读数及减法方向。"
+intent: "对同一个时钟连续采样两次，再计算差值 [ref:exp-01]。两次读取可能不同，返回式须保留两个读数及减法方向。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -9,10 +9,10 @@ expected:
   E:
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
     $a_1:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
   R: $a_1 - $a_0

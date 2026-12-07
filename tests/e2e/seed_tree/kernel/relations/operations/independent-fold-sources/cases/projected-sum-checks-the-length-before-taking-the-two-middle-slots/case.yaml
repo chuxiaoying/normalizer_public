@@ -10,6 +10,6 @@ expected:
       rows: {position: 0, type: 'Row[]'}
   R: |-
     CASE
-      WHEN 3 > LENGTH(rows) THEN 0
+      WHEN 3 > N.length(rows) THEN 0
       ELSE COALESCE(SUM(SELECT (SELECT r.ticket.id FROM rows AS r)[i] FROM range(1, 3) AS i), 0)
     END

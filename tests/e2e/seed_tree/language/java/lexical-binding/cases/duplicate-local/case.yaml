@@ -2,6 +2,7 @@ intent: "规范构造器的本地初始化中每个词法声明必须唯一；�
 entry: src/Demo.java#Demo.run
 reject:
   fragments:
-    - "[NORM-RECORD-CONSTRUCTOR]"
-    - "kind=PREPROCESS_REQUIRED"
+    - "[NORM-SOURCE-NAME]"
+    - stage=admission
     - location=Point.Point
+    - duplicate local declaration y

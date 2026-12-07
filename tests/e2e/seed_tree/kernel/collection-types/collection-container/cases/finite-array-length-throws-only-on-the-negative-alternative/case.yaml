@@ -7,4 +7,4 @@ expected:
       build: {position: 0, type: bool}
   R: "2"
   throws:
-    - {type: java.lang.NegativeArraySizeException, when: 'NOT (build)'}
+    - {type: java.lang.NegativeArraySizeException, when: 'NOT(build)'}

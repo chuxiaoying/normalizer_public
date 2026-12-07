@@ -7,4 +7,4 @@ expected:
       fail: {position: 0, type: bool}
   R: '7'
   throws:
-    - {type: java.lang.RuntimeException, when: fail, payload: '"original"'}
+    - { type: java.lang.RuntimeException, when: fail, payload: '"original"', payload_type: text }

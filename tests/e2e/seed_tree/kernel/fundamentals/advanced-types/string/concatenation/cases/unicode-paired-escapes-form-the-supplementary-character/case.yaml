@@ -1,4 +1,4 @@
-intent: "两个互补的 UTF-16 代理码元在文本中共同表示补充字符；按完整有效文本交付，不单独丢弃一半 [ref:exp-02]。"
+intent: "把补充字符的高、低代理码元分别放进两个文本片段。依次拼接后应得到一个完整字符 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

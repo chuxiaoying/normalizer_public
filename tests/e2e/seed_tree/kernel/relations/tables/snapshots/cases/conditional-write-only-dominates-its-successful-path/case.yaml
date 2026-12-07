@@ -13,7 +13,8 @@ expected:
       kind: table
       source: bill
       columns: { account_id: number }
-    $a_0:
+    $a_0: {kind: acquisition, source: bill}
+    $a_1:
       kind: acquisition
       source: bill
       when: CASE WHEN remove THEN completion.is_return($e_0) ELSE true END
@@ -24,14 +25,14 @@ expected:
     COALESCE(
       SUM(
         SELECT 1
-        FROM bill
+        FROM $a_0 AS bill
         WHERE bill.account_id == accountId
       ),
       0
     ) - COALESCE(
       SUM(
         SELECT 1
-        FROM $a_0 AS bill
+        FROM $a_1 AS bill
         WHERE bill.account_id == accountId
       ),
       0

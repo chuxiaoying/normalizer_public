@@ -6,4 +6,4 @@ expected:
     parameters:
       options: {position: 0, type: 'number[]'}
       data: {position: 1, type: 'number[]'}
-  R: CHOOSE(options DEFAULT CASE WHEN 2 > LENGTH(data) THEN 0 ELSE data[1] END AS member0 YIELD member0)
+  R: CHOOSE(options DEFAULT CASE WHEN 2 > N.length(data) THEN 0 ELSE data[1] END AS member0 YIELD member0)

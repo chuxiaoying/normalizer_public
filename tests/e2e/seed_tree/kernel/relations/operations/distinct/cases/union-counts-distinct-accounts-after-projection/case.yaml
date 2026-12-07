@@ -16,11 +16,13 @@ expected:
         account_id: number
       kind: table
       source: posted_bill
+    $a_0: {kind: acquisition, source: pending_bill}
+    $a_1: {kind: acquisition, source: posted_bill}
   P:
     parameters: {}
   R: |-
-    SELECT COUNT(*) FROM (
-      SELECT account_id FROM pending_bill
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT account_id FROM $a_0 AS pending_bill
       UNION
-      SELECT account_id FROM posted_bill
-    ) AS accounts
+      SELECT account_id FROM $a_1 AS posted_bill
+    ) AS accounts), 0)

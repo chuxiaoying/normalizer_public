@@ -9,6 +9,6 @@ expected:
     reserve: {kind: state, source: src/OrderPage.ts#reserve, fields: {units: number}}
   S:
     - write: {target: draft.units, value: '1 + draft.units', when: draft.ready}
-    - write: {target: reserve.units, value: '1 + reserve.units', when: NOT (draft.ready)}
+    - write: {target: reserve.units, value: '1 + reserve.units', when: NOT(draft.ready)}
     - write: {target: draft.ready, value: false}
   R: void

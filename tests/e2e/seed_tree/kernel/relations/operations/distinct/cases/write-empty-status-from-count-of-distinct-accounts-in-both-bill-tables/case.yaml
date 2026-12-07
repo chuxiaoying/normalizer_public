@@ -11,18 +11,20 @@ expected:
   E:
     pending_bill: {kind: table, source: pending_bill, columns: {account_id: number}}
     posted_bill: {kind: table, source: posted_bill, columns: {account_id: number}}
+    $a_0: {kind: acquisition, source: pending_bill}
+    $a_1: {kind: acquisition, source: posted_bill}
   S:
     - write:
         target: status.empty
         value: |-
-          0 == SELECT COUNT(*) FROM (
-            SELECT account_id FROM pending_bill
+          0 == COALESCE(SUM(SELECT 1 FROM (
+            SELECT account_id FROM $a_0 AS pending_bill
             UNION
-            SELECT account_id FROM posted_bill
-          ) AS accounts
+            SELECT account_id FROM $a_1 AS posted_bill
+          ) AS accounts), 0)
   R: |-
-    SELECT COUNT(*) FROM (
-      SELECT account_id FROM pending_bill
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT account_id FROM $a_0 AS pending_bill
       UNION
-      SELECT account_id FROM posted_bill
-    ) AS accounts
+      SELECT account_id FROM $a_1 AS posted_bill
+    ) AS accounts), 0)

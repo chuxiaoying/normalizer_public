@@ -16,13 +16,13 @@ expected:
     - write:
         target: values[0]
         value: next
-        when: 0 < LENGTH(values)
+        when: 0 < N.length(values)
     - write:
         target: values[0]
         value: next + 1
-        when: 0 < LENGTH(values)
+        when: 0 < N.length(values)
   R: |-
     COALESCE(SUM(SELECT value FROM values), 0) + CASE
-      WHEN 0 == LENGTH(values) THEN 0
+      WHEN 0 == N.length(values) THEN 0
       ELSE next + 1 - FIRST(value FROM values)
     END

@@ -1,4 +1,4 @@
-intent: "未调用构造器上的 throws 声明不产生异常路径，正常入口仍返回原输入 [ref:exp-01]。"
+intent: "给未调用的构造器声明运行时异常，在入口周围设置一个会返回备用值的处理器 [ref:exp-01]。仅有 throws 声明不会触发这个处理器，入口应直接返回实参。"
 expected:
   schema: normalizer.pers/1
   entry:

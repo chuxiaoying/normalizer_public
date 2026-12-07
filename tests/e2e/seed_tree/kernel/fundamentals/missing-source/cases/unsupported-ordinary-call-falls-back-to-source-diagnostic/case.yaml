@@ -3,5 +3,7 @@ entry: src/total.ts#total
 reject:
   fragments:
     - "[NORM-OUT-OF-SOURCE]"
-    - "Panic: not-support"
-    - read
+    - kind=ABORT
+    - stage=execution
+    - target=source.read
+    - location=src/total.ts#total:call:1:72

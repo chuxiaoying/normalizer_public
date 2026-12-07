@@ -1,0 +1,8 @@
+intent: "关系筛选式使用两个已取得整数中较小的值。省去标准操作 N.min 的限定名 [ref:exp-01]，交付应拒绝这个未登记的写法。"
+entry: src/ReviewTotals.java#ReviewTotals.underBothCaps
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - stage=admission
+    - src/ReviewTotals.java
+    - min(

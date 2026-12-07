@@ -19,3 +19,4 @@ expected:
     - type: java.lang.RuntimeException
       when: code > 3 OR code < 1
       payload: '"invalid"'
+      payload_type: text

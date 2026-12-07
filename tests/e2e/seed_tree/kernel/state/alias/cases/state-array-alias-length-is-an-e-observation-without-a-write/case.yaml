@@ -14,4 +14,4 @@ expected:
       kind: state
       source: src/StateList.java#Beans.ENTRY.values
       type: number[]
-  R: LENGTH(values)
+  R: N.length(values)

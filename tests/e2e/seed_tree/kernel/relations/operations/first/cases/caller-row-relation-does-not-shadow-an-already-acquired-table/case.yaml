@@ -9,11 +9,12 @@ expected:
     FlagRow: {fields: {enabled: bool, id: number, priority: number}}
   E:
     r: {kind: table, source: r, columns: {id: number}}
+    $a_0: {kind: acquisition, source: r}
   R: |-
     COALESCE(
       SUM(
         SELECT 1
-        FROM r
+        FROM $a_0 AS r
       ),
       0
     ) - COALESCE(FIRST(r_.priority FROM rows AS r_ ORDER BY r_.priority, r_.id), 0)

@@ -1,4 +1,4 @@
-intent: "相邻的两个整数子域若有同一结果可合并成连续区间；重写依赖实际首匹配与整数端点 [ref:exp-01]。"
+intent: "在常规预算内，相邻的同值整数段应合并；再将允许的步骤设为零，必须报告分析未完成，不能交付部分结果 [ref:exp-01]。"
 profile: math-step-exhaustion
 expected:
   schema: normalizer.pers/1

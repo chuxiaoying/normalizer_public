@@ -12,4 +12,4 @@ expected:
   R: FIRST(value FROM values)
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 0 == LENGTH(values)
+      when: 0 == N.length(values)

@@ -8,4 +8,4 @@ expected:
   P:
     parameters:
       rows: {position: 0, type: 'Row[]'}
-  R: 0 == LENGTH(rows)
+  R: 0 == N.length(rows)

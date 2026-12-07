@@ -8,11 +8,14 @@ expected:
       minimum: {position: 1, type: number}
   E:
     bill: {kind: table, source: bill, columns: {memo: 'text?'}}
+    $a_0:
+      kind: acquisition
+      source: bill
   R: |-
     COALESCE(
       SUM(
         SELECT 1
-        FROM bill
+        FROM $a_0 AS bill
         WHERE bill.memo IS NULL
           AND minimum < N.round(net, 2, N.HALF_EVEN)
       ),

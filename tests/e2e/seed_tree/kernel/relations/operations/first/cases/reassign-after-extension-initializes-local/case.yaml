@@ -5,4 +5,4 @@ expected:
   P:
     parameters:
       values: { position: 0, type: 'number[]' }
-  R: '1 + CASE WHEN 0 == LENGTH(values) THEN 0 ELSE FIRST(value FROM values) END'
+  R: '1 + CASE WHEN 0 == N.length(values) THEN 0 ELSE FIRST(value FROM values) END'

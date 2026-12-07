@@ -14,10 +14,11 @@ expected:
       columns:
         account_id: number
         id: number
+    $a_0: {kind: acquisition, source: review}
   R: |-
     COALESCE(
       FIRST("queued"
-        FROM review
+        FROM $a_0 AS review
         WHERE review.account_id == accountId
         ORDER BY review.id
       ),

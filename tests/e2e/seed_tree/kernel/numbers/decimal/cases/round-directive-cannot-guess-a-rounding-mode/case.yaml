@@ -2,8 +2,8 @@ intent: "在舍入指令中保留数值和位数，省去中点舍入模式 [ref
 entry: src/DecimalRound.java#DecimalRound.run
 reject:
   fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/DecimalRound.java:6:9"
-    - "decimal rounding requires an explicit midpoint mode"
-    - "entry=src/DecimalRound.java#DecimalRound.run"
-    - "result=not-produced"
+    - "[NORM-SOURCE-TYPE]"
+    - N.round
+    - an integer scale and an explicit N midpoint mode
+  kind: PREPROCESS_REQUIRED
+  location: src/DecimalRound.java

@@ -1,0 +1,8 @@
+runner: frontend-vo-production
+intent: "将关系计数赋给文本变量，再把它写入同为文本的状态字段 [ref:exp-02]。计数交出整数，写入时应报告类型不相容。"
+entry: src/Event.ts#onLoad
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - incompatible state write value

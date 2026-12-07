@@ -19,7 +19,7 @@ expected:
         args:
           - |-
             CASE
-              WHEN NOT (enabled) THEN 0
+              WHEN NOT(enabled) THEN 0
               WHEN completion.is_return($e_0) THEN $e_0
               ELSE -1
             END

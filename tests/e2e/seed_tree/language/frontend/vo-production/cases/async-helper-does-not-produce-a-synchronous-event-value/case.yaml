@@ -1,0 +1,19 @@
+intent: "事件发起本地异步计算后直接给页面字段赋值 [ref:exp-01]。这次写入应取事件写下的常量 3，未使用的计算结果不会写入页面。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters: {}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        count: number
+  S:
+    - write:
+        target: counter.count
+        value: "3"
+  R: void

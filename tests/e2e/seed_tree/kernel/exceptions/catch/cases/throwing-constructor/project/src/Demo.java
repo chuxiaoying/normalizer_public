@@ -4,5 +4,5 @@ class Box<T> {
 }
 
 class Demo {
-    static int run(int x) { return x; }
+    static int run(int x) { try { return x; } catch (RuntimeException unused) { return 7; } }
 }

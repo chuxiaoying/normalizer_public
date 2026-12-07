@@ -7,4 +7,4 @@ expected:
       code: {position: 0, type: 'number'}
   R: code
   throws:
-    - {type: java.lang.RuntimeException, when: 'code == 0', payload: 'null'}
+    - {type: java.lang.RuntimeException, when: 'code == 0', payload: 'null', payload_type: 'null'}

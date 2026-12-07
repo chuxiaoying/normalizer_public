@@ -9,7 +9,7 @@ class Batch {
            ids = from rows as row yield row.ticket.id
         */
         int result;
-        /* @normalizer-ir result = sum from [0, length(ids)) as i yield ids[i] */
+        /* @normalizer-ir result = sum from [0, N.length(ids)) as i yield ids[i] */
         return result;
     }
 }

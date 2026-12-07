@@ -9,4 +9,4 @@ expected:
     parameters:
       rows: {position: 0, type: 'Row[]'}
   R: |-
-    COALESCE(SUM(SELECT (SELECT r.ticket.id FROM rows AS r)[i] FROM indices(COALESCE(FIRST(i FROM indices(LENGTH(rows)) AS i WHERE 0 == (SELECT r.ticket.id FROM rows AS r)[i] ORDER BY i), LENGTH(rows))) AS i), 0)
+    COALESCE(SUM(SELECT (SELECT r.ticket.id FROM rows AS r)[i] FROM indices(COALESCE(FIRST(i FROM indices(N.length(rows)) AS i WHERE 0 == (SELECT r.ticket.id FROM rows AS r)[i] ORDER BY i), N.length(rows))) AS i), 0)

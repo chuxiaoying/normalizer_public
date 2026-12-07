@@ -1,4 +1,4 @@
-intent: "复合乘积规模超出可选仿射证明能力时，仍可利用当前路径已知的等式消去重复检查，保留独立审批 [ref:exp-01]。"
+intent: "连续八次平方后，同一个等式在分支内再测一次。无论等式成立与否都返回独立的审批值，完整返回式应只剩该入参 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/System.java#System.consistent, returns: bool }

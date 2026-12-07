@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "让异步处理先给缺值的文本补值，再比较两个布尔标志 [ref:exp-03]。仅空串或空值触发补值；标志应比较真假是否相同。"
+intent: "用逻辑或赋值给空串或空值补值，再保存两个布尔标志是否相等。原文本非空时跳过写入，标志的比较在两条路径上都执行 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.ts#onLoad, returns: void}

@@ -25,6 +25,8 @@ expected:
     - type: java.lang.RuntimeException
       when: CASE WHEN enabled THEN $e_0 == 1 ELSE false END
       payload: '"alpha"'
+      payload_type: text
     - type: java.lang.RuntimeException
       when: CASE WHEN enabled THEN $e_0 == 2 ELSE false END
       payload: '"zeta"'
+      payload_type: text

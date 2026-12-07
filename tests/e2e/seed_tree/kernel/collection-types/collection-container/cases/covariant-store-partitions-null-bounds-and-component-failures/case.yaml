@@ -13,8 +13,8 @@ expected:
   R: '7'
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 'attempt AND rows != null AND 0 == LENGTH(rows)'
+      when: 'attempt AND rows != null AND 0 == N.length(rows)'
     - type: java.lang.ArrayStoreException
-      when: 'attempt AND rows != null AND 0 < COALESCE(SUM(SELECT 1 FROM rows AS value), 0)'
+      when: 'attempt AND rows != null AND 0 < N.length(rows)'
     - type: java.lang.NullPointerException
       when: 'attempt AND rows == null'

@@ -7,6 +7,6 @@ expected:
       input: {position: 0, type: 'number[]'}
   E:
     values: {kind: state, source: src/StateList.java#Beans.ENTRY.values, type: 'number[]'}
-  R: LENGTH(input)
+  R: N.length(input)
   throws:
-    - {type: java.lang.ArrayIndexOutOfBoundsException, when: '0 == LENGTH(values)'}
+    - {type: java.lang.ArrayIndexOutOfBoundsException, when: '0 == N.length(values)'}

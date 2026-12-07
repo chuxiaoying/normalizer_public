@@ -12,14 +12,15 @@ expected:
       kind: table
       source: bill
       columns: {id: number}
-    $a_0:
+    $a_0: {kind: acquisition, source: bill}
+    $a_1:
       kind: acquisition
       source: bill
   R: >-
-    CASE WHEN pick THEN FIRST(bill.id FROM bill WHERE bill.id > 0 ORDER BY bill.id)
-    ELSE FIRST(bill.id FROM $a_0 AS bill WHERE bill.id < 0 ORDER BY bill.id) END
+    CASE WHEN pick THEN FIRST(bill.id FROM $a_0 AS bill WHERE bill.id > 0 ORDER BY bill.id)
+    ELSE FIRST(bill.id FROM $a_1 AS bill WHERE bill.id < 0 ORDER BY bill.id) END
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
       when: >-
-        pick AND 0 == COALESCE(SUM(SELECT 1 FROM bill WHERE bill.id > 0), 0)
-        OR NOT (pick) AND 0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS bill WHERE bill.id < 0), 0)
+        pick AND 0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS bill WHERE bill.id > 0), 0)
+        OR NOT (pick) AND 0 == COALESCE(SUM(SELECT 1 FROM $a_1 AS bill WHERE bill.id < 0), 0)

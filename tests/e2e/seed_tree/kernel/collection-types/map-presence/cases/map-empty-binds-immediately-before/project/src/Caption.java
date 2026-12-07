@@ -1,14 +1,12 @@
+import java.util.HashMap;
 import normalizer.intrinsics.N;
 
-class CaptionMap {}
 class Caption {
     @N.Nullable
     static String select(int marker) {
-        CaptionMap captions;
-        /* @normalizer-ir captions = value.map_empty(text, text?) */
-        @N.Nullable String selected;
-        /* @normalizer-ir selected = value.map_get_or(captions, "main", "none") */
-        /* @normalizer-ir captions = value.map_empty(text, text?) */
+        HashMap<String, String> captions = new HashMap<>();
+        @N.Nullable String selected = captions.getOrDefault("main", "none");
+        captions = new HashMap<>();
         return selected;
     }
 }

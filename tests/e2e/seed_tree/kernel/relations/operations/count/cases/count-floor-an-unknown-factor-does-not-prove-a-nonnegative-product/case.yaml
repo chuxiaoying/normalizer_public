@@ -16,11 +16,12 @@ expected:
       columns:
         account_id: number
         memo: text?
+    $a_0: {kind: acquisition, source: bill}
   R: |-
     -1 < accountId * COALESCE(
       SUM(
         SELECT 1
-        FROM bill
+        FROM $a_0 AS bill
         WHERE bill.account_id == accountId
           AND bill.memo IS NULL
       ),

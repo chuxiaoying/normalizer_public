@@ -12,18 +12,19 @@ expected:
       kind: table
       source: bill
       columns: { account_id: number }
-    $a_0:
+    $a_0: {kind: acquisition, source: bill}
+    $a_1:
       kind: acquisition
       source: bill
       when: completion.is_return($e_0)
       after:
         - result: $e_0
   R: |-
-    SELECT COUNT(*) FROM (
-      SELECT account_id FROM bill
-      UNION
+    COALESCE(SUM(SELECT 1 FROM (
       SELECT account_id FROM $a_0 AS bill
-    ) AS accounts
+      UNION
+      SELECT account_id FROM $a_1 AS bill
+    ) AS accounts), 0)
   S:
     - sql: |-
         DELETE FROM bill

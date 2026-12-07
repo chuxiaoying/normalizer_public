@@ -9,7 +9,7 @@ expected:
     CASE
       WHEN CASE
         WHEN CASE WHEN enabled THEN CASE
-          WHEN completion.is_return($e_0) THEN NOT ($e_0 <= 0)
+          WHEN completion.is_return($e_0) THEN $e_0 > 0
           ELSE true
         END ELSE false END THEN CASE
           WHEN completion.is_return($e_0) THEN CASE
@@ -25,7 +25,7 @@ expected:
         ELSE false
       END THEN $e_1
       WHEN CASE
-        WHEN completion.is_return($e_0) THEN completion.is_throw($e_1, Timeout) AND NOT ($e_0 <= 0)
+        WHEN completion.is_return($e_0) THEN completion.is_throw($e_1, Timeout) AND $e_0 > 0
         ELSE true
       END THEN -1
     END
@@ -43,8 +43,8 @@ expected:
       returns: number
       when: |-
         CASE
-          WHEN NOT (enabled) THEN false
-          WHEN completion.is_return($e_0) THEN NOT ($e_0 <= 0)
+          WHEN NOT(enabled) THEN false
+          WHEN completion.is_return($e_0) THEN $e_0 > 0
           ELSE false
         END
   entry:

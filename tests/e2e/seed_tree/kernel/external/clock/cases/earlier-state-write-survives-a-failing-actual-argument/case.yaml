@@ -16,19 +16,19 @@ expected:
       type: number
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
       afterS: 2
-      when: NOT (fail)
+      when: NOT(fail)
   R: '4'
   S:
-  - write:
-      target: count
-      value: '1'
-  - write:
-      target: count
-      value: '2'
-      when: NOT (fail)
+    - write:
+        target: count
+        value: '1'
+    - write:
+        target: count
+        value: '2'
+        when: NOT(fail)
   throws:
-  - type: java.lang.IllegalArgumentException
-    when: fail
+    - type: java.lang.IllegalArgumentException
+      when: fail

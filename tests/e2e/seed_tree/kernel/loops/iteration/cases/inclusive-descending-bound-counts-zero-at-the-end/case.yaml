@@ -1,4 +1,4 @@
-intent: "降序条件包含下端点时零也执行一轮；保留实际迭代边界，而不是在第一次达到零时提前退出 [ref:exp-02]。"
+intent: "从二倒数到零，含两个端点。每轮累计索引加一，最后零也贡献 1，三轮合计 6。 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -6,4 +6,4 @@ expected:
     returns: number
   P:
     parameters: {}
-  R: "3"
+  R: "6"

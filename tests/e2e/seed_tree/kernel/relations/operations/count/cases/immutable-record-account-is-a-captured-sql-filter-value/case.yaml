@@ -10,11 +10,12 @@ expected:
       request: {position: 0, type: MemoRequest}
   E:
     bill: {kind: table, source: bill, columns: {account_id: number, memo: 'text?'}}
+    $a_0: {kind: acquisition, source: bill}
   R: |-
     COALESCE(
       SUM(
         SELECT 1
-        FROM bill
+        FROM $a_0 AS bill
         WHERE bill.memo IS NULL
           AND bill.account_id == request.accountId
       ),

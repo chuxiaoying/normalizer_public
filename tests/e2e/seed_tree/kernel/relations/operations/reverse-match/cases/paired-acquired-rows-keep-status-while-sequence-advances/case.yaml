@@ -8,4 +8,4 @@ expected:
     parameters:
       left: {position: 0, type: 'Task[]'}
       right: {position: 1, type: 'Task[]'}
-  R: COALESCE(SUM(SELECT 1 FROM indices(LEAST(LENGTH(left), LENGTH(right))) AS i WHERE left[i].enabled == right[i].enabled AND left[i].sequence < right[i].sequence), 0)
+  R: COALESCE(SUM(SELECT 1 FROM indices(N.min(N.length(left), N.length(right))) AS i WHERE left[i].enabled == right[i].enabled AND left[i].sequence < right[i].sequence), 0)

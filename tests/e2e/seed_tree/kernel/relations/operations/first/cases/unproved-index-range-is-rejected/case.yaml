@@ -1,0 +1,6 @@
+intent: "把搜索的结束位置设为数组长度加一 [ref:exp-04]。若前面的元素均未命中，最后一次读取将越界，不能用可能提前命中证明安全。"
+entry: src/PrefixSelection.java#PrefixSelection.firstAbove
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "index projection cannot prove its subscript stays within the sequence"

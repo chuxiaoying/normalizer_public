@@ -1,4 +1,5 @@
 import java.math.BigDecimal;
+import normalizer.intrinsics.N;
 
 class DatabaseWriteError extends RuntimeException {}
 class PayableService {
@@ -11,7 +12,7 @@ class PayableService {
                where p.account_id == accountId
                returning affected_rows atomic throws DatabaseWriteError
         */
-        /* @normalizer-ir postedCharge = round(charge, 2, HALF_UP) */
+        /* @normalizer-ir postedCharge = N.round(charge, 2, N.HALF_UP) */
         return postedCharge;
     }
 }

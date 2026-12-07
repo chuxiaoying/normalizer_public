@@ -1,6 +1,10 @@
-intent: "在映射的文本键中使用不受支持的转义 [ref:exp-04]。解析应指出该转义非法，不能删掉反斜线后按另一个键查找。"
+intent: "在写入键的 Java 字符串里使用非法转义。应在分析前拒绝这份源码，含反斜线的字符串不能被误读成另一个键 [ref:exp-04]。"
 entry: src/Caption.java#Caption.select
 reject:
   fragments:
     - "[SOURCE-PARSE-FAILED]"
-    - unsupported text escape
+    - stage=admission
+    - "src/Caption.java:9:"
+    - invalid Java literal escape
+    - entry=src/Caption.java#Caption.select
+  kind: PREPROCESS_REQUIRED

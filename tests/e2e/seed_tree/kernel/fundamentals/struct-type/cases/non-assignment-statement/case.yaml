@@ -1,4 +1,4 @@
-intent: "未调用的构造器不产生初始化动作。构造器内经局部变量传递字段值不改变独立入口 [ref:exp-03]。"
+intent: "让构造器先把实参保存在局部变量，再写入字段。入口读回字段时应得到传入的加一结果 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -9,4 +9,4 @@ expected:
       x:
         position: 0
         type: number
-  R: x
+  R: x + 1

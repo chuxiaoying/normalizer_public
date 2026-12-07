@@ -13,6 +13,6 @@ expected:
     (SELECT r.ticket.id FROM rows AS r)[offset]
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
-      when: (offset < 0 OR offset >= LENGTH(rows)) AND 0 == COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)
+      when: (offset < 0 OR offset >= N.length(rows)) AND 0 == COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)
     - type: java.lang.NullPointerException
       when: 0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)

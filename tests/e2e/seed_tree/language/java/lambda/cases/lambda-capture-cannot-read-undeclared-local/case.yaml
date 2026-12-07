@@ -1,4 +1,6 @@
 intent: "未声明的自由变量不能从附近已构造对象或其成员猜测；没有词法来源的捕获应在求值前拒绝 [ref:exp-02]。"
 entry: src/Quote.java#Quote.run
 reject:
-  fragments: ["[SOURCE-LINK-FAILED]", "captured local is not effectively final"]
+  fragments:
+    - "[NORM-SOURCE-NAME]"
+    - "undeclared value surcharge"

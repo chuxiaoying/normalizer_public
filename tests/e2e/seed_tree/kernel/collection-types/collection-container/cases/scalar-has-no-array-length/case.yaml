@@ -1,8 +1,11 @@
 intent: "原生整数没有数组长度属性，对标量读取 length 时应拒绝构建，不能生成基数表达式 [ref:exp-03]。"
 entry: src/FirstValue.java#FirstValue.firstRequired
 reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - length
+    - value
+    - entry=src/FirstValue.java#FirstValue.firstRequired
   kind: PREPROCESS_REQUIRED
   location: src/FirstValue.java
-  fragments:
-    - "[NORM-PROJECT]"
-    - "the adapter could not build a checked executable for the admitted source"

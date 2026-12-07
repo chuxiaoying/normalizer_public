@@ -1,4 +1,4 @@
-intent: "gate 内先按整数标签处理优先结果，其他布尔组合只能覆盖剩余域；关闭 gate 时仍使用外层回退 [ref:exp-01]。"
+intent: "先判断开关，再依次判断数值是否为零和两个布尔条件 [ref:exp-02]。同一输入若同时满足后两个判断，应按先到的分支返回。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}

@@ -9,4 +9,4 @@ expected:
   types:
     Row:
       fields: {amount: number}
-  R: 'CHOOSE(options DEFAULT LENGTH(rows) AS member0 YIELD member0)'
+  R: 'CHOOSE(options DEFAULT N.length(rows) AS member0 YIELD member0)'

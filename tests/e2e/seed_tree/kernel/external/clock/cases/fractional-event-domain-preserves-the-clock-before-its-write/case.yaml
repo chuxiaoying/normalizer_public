@@ -12,7 +12,7 @@ expected:
       fields: {count: number}
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
       when: 'value > 0 AND value < 1'
       afterS: 0

@@ -27,9 +27,9 @@ expected:
     - write:
         target: totals.accounts
         value: |-
-          SELECT COUNT(*) FROM (
+          COALESCE(SUM(SELECT 1 FROM (
             SELECT account FROM pending
             UNION
             SELECT account FROM posted
-          ) AS accounts
+          ) AS accounts), 0)
   R: void

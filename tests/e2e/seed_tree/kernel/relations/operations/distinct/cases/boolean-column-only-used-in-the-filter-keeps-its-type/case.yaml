@@ -5,4 +5,5 @@ expected:
   P: {parameters: {}}
   E:
     bill: {kind: table, source: bill, columns: {enabled: bool, points: number}}
-  R: SELECT COUNT(DISTINCT bill.points) FROM bill WHERE bill.enabled
+    $a_0: {kind: acquisition, source: bill}
+  R: SELECT COUNT(DISTINCT bill.points) FROM $a_0 AS bill WHERE bill.enabled

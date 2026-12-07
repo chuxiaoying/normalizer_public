@@ -1,0 +1,7 @@
+intent: "在参数完整的原生操作调用之后追加一个词 [ref:exp-01]。局部赋值指令须读到行尾，诊断应定位到这条指令。"
+entry: src/Caption.java#Caption.select
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - src/Caption.java:6
+    - extra

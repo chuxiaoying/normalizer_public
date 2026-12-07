@@ -1,0 +1,8 @@
+intent: "搜索时用合法位置筛选，再用该位置与入口下限的较大值取项 [ref:exp-02]。入口下限可能超过数组末尾，应拒绝无法证明安全的投影。"
+entry: src/PrefixSelection.java#PrefixSelection.firstAbove
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/PrefixSelection.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "indexed projection needs a provable affine subscript"

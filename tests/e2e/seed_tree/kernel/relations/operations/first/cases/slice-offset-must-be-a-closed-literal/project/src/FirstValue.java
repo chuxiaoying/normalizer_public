@@ -1,5 +1,5 @@
 class FirstValue {
-    static int firstOrZero(int[] values) {
+    static int firstOrZero(int[] values, int cutoff) {
         int result;
         /* @normalizer-ir
            result = first from values[cutoff:] else 0

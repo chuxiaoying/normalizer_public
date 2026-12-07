@@ -1,0 +1,6 @@
+intent: "在两次行内求和中引用一个没有声明的额外加项 [ref:exp-03]。指令须指出使用处无法绑定 mystery。"
+entry: src/CanonicalFolds.java#CanonicalFolds.difference
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - undeclared query input mystery

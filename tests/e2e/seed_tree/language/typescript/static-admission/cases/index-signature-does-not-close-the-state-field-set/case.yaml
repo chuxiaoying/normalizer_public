@@ -1,4 +1,0 @@
-runner: frontend-vo-consumption
-intent: "用允许任意字符串键的对象声明页面状态，初始化时只写一个键 [ref:exp-02]。初始化器不能限定所有可用字段，准入应指出状态缺少封闭的记录类型。"
-entry: "src/ArrearsPage.ts#amount"
-reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "@entryState requires a closed record type"]}

@@ -2,9 +2,11 @@ import normalizer.intrinsics.N;
 
 class Client { native int fetch(int id); }
 
-class Service {
+class Base { Client client; }
+
+class Service extends Base {
     @N.External
-    private final Client client;
+    private Client client;
 
     Service(Client client) { super.client = client; }
 

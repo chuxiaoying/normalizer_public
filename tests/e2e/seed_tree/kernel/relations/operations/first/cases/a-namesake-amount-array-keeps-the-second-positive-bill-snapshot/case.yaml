@@ -8,17 +8,18 @@ expected:
   E:
     bills: {kind: table, source: bills, columns: {id: number, price: number}}
     $a_0: {kind: acquisition, source: bills}
+    $a_1: {kind: acquisition, source: bills}
   R: |-
     COALESCE(
       FIRST(bills.price
-        FROM $a_0 AS bills
+        FROM $a_1 AS bills
         WHERE bills.price > 0
         ORDER BY bills.id
       ),
       0
     ) - COALESCE(
       FIRST(bills.price
-        FROM bills
+        FROM $a_0 AS bills
         WHERE bills.price > 0
         ORDER BY bills.id
       ),

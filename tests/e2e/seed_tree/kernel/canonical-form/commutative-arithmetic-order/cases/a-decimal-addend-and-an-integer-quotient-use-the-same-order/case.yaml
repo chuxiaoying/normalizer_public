@@ -5,4 +5,4 @@ expected:
   P:
     parameters:
       units: {position: 0, type: number}
-  R: 0.5 + QUOTIENT(units, 5)
+  R: 0.5 + N.quotient(units, 5)

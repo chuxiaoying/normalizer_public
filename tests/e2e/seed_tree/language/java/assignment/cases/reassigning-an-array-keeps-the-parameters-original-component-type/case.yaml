@@ -2,5 +2,6 @@ intent: "参数的组件类型在重新赋值时仍受源码声明约束；不�
 entry: src/CanonicalArray.java#CanonicalArray.sized
 reject:
   fragments:
-    - "[NORM-PROJECT]"
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
     - Java array element type differs from the declared array

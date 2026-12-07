@@ -7,4 +7,4 @@ expected:
   P:
     parameters:
       rows: {position: 0, type: "text[][]"}
-  R: LENGTH(rows)
+  R: N.length(rows)

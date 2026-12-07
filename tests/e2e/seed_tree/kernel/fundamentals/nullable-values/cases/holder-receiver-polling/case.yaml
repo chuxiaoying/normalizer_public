@@ -11,4 +11,3 @@ expected:
         type: number
   throws:
     - type: java.lang.NullPointerException
-      when: "true"

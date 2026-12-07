@@ -1,0 +1,19 @@
+intent: "让两次求和使用同一数组及同一偏移，得到重复的纯聚合 [ref:exp-01]。两项内部都没有 CASE，交付时保留内联。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CanonicalFolds.java#CanonicalFolds.difference
+    returns: number
+  P:
+    parameters:
+      left:
+        position: 0
+        type: number[]
+      right:
+        position: 1
+        type: number[]
+      initial:
+        position: 2
+        type: number
+  R: |-
+    COALESCE(SUM(SELECT value + initial FROM left), 0) + COALESCE(SUM(SELECT value + initial FROM left), 0)

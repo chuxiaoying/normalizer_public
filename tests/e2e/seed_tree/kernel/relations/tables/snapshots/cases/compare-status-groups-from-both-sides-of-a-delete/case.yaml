@@ -14,7 +14,8 @@ expected:
       columns:
         status: text
         account_id: number
-    $a_0:
+    $a_0: {kind: acquisition, source: bill}
+    $a_1:
       kind: acquisition
       source: bill
       when: completion.is_return($e_0)
@@ -26,7 +27,7 @@ expected:
         SELECT 1
         FROM (
           SELECT bill.status
-          FROM bill
+          FROM $a_0 AS bill
           GROUP BY bill.status
         ) AS groups
       ),
@@ -36,7 +37,7 @@ expected:
         SELECT 1
         FROM (
           SELECT bill.status
-          FROM $a_0 AS bill
+          FROM $a_1 AS bill
           GROUP BY bill.status
         ) AS groups
       ),

@@ -1,4 +1,4 @@
-intent: "整数序列的任选结果不能绑定到文本局部；已有字符串初始化也不构成隐式转换或合法空绑定 [ref:exp-04]。"
+intent: "让整数成员选择的结果覆盖一个已初始化的文本变量 [ref:exp-04]。同一作用域内可以重新赋值，但该目标不能接收整数。"
 entry: src/ChoiceDemo.java#ChoiceDemo.run
 reject:
   fragments:

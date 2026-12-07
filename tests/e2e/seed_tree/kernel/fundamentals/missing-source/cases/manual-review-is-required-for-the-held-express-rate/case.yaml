@@ -1,0 +1,10 @@
+intent: "让声明过的方法只在一个有解的分支里被调用 [ref:exp-01]。加急且暂扣、但不满足优先条件时会进入该分支，执行到调用处应报告缺少方法实现。"
+entry: src/Shipment.java#Shipment.price
+reject:
+  kind: ABORT
+  location: src/Shipment.java
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - stage=execution
+    - location=src/Shipment.java#Shipment.price
+    - target=Shipment.manualReview

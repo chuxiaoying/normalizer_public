@@ -1,4 +1,4 @@
-intent: "三个整数测试前后重复同一结果，只有各自仍可达的两段能合并，不能吞掉居中的独立结果 [ref:exp-01]。"
+intent: "改变证明预算，核对同值分支的合并仍服从首个命中：前两次检查都未命中时，才由第三个条件决定能否返回第一种结果 [ref:exp-01]。"
 profile: math-proof-budget
 expected:
   schema: normalizer.pers/1

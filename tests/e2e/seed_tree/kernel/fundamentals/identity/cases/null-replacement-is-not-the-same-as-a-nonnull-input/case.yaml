@@ -19,4 +19,4 @@ expected:
       replace:
         position: 2
         type: bool
-  R: NOT (replace)
+  R: NOT(replace)

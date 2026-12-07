@@ -17,4 +17,5 @@ expected:
         account_id: number
         due_date: number
         id: number
+    $a_0: {kind: acquisition, source: bill}
   R: accountId

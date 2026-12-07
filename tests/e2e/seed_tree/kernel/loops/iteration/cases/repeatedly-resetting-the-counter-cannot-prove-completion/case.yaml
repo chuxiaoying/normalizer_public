@@ -3,5 +3,8 @@ entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:
     - "[NORM-LOOP]"
-    - kind=PREPROCESS_REQUIRED
-    - SmallLoop.total
+    - stage=execution
+    - location=src/SmallLoop.java#SmallLoop.total
+    - a source write to the induction slot invalidates the finite iteration proof
+    - entry=src/SmallLoop.java#SmallLoop.total
+  kind: PREPROCESS_REQUIRED

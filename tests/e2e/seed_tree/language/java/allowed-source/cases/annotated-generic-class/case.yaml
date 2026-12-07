@@ -2,6 +2,6 @@ intent: "泛型声明也受纯净源码有关注解的约束；不支持的宿�
 entry: src/GenAnnotated.java#GenAnnotated.run
 reject:
   fragments:
-    - "[NORM-CLASS-SHAPE]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Box
+    - "[NORM-IMPORT]"
+    - stage=admission
+    - Deprecated

@@ -1,4 +1,4 @@
-intent: "父构造器的抛出属于创建实例的执行路径。入口直接返回参数时，未创建类型的异常不可达 [ref:exp-03]。"
+intent: "只在输入为负时构造子类。父构造器先抛错，子类字段还没有初始化；其余输入可以直接返回 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -10,3 +10,6 @@ expected:
         position: 0
         type: number
   R: value
+  throws:
+    - type: java.lang.IllegalArgumentException
+      when: value < 0

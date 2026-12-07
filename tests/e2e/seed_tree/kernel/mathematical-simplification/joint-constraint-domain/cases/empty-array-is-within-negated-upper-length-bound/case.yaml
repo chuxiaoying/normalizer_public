@@ -5,4 +5,4 @@ expected:
   P:
     parameters:
       values: {position: 0, type: 'number[]'}
-  R: 3 > LENGTH(values)
+  R: 3 > N.length(values)

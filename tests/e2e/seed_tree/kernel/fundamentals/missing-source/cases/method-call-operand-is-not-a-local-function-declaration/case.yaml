@@ -3,5 +3,7 @@ entry: src/Click.ts#onClick
 reject:
   fragments:
     - "[NORM-OUT-OF-SOURCE]"
-    - "Panic: not-support"
-    - read
+    - kind=ABORT
+    - stage=execution
+    - target=input.read
+    - location=src/Click.ts#onClick:call:4:15

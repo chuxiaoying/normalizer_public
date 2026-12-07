@@ -8,4 +8,4 @@ expected:
     parameters:
       parcelIds: {position: 0, type: 'number[]'}
       deliveryTimes: {position: 1, type: 'number[]'}
-  R: LENGTH(deliveryTimes) - LENGTH(parcelIds)
+  R: N.length(deliveryTimes) - N.length(parcelIds)

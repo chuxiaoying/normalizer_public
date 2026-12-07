@@ -6,4 +6,4 @@ expected:
   throws:
     - type: java.lang.IllegalArgumentException
       payload: '"dispatch stopped"'
-      when: 'true'
+      payload_type: text

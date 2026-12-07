@@ -5,3 +5,4 @@ reject:
   location: src/CanonicalArray.java
   fragments:
     - "[NORM-SOURCE-TYPE]"
+    - cannot implicitly unbox Object to a primitive

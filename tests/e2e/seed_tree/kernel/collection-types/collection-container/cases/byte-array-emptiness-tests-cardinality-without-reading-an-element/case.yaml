@@ -3,4 +3,4 @@ expected:
   schema: normalizer.pers/1
   entry: {function: src/FirstValue.java#FirstValue.firstRequired, returns: bool}
   P: {parameters: {bytes: {position: 0, type: 'number[]'}}}
-  R: '0 == LENGTH(bytes)'
+  R: '0 == N.length(bytes)'

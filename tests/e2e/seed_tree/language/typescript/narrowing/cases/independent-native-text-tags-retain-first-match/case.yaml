@@ -8,10 +8,11 @@ expected:
       right: {position: 1, type: unknown}
   R: |-
     CASE
-      WHEN "string" == typeof(left) THEN "release"
+      WHEN is_type(left, text) THEN "release"
       ELSE "manual"
     END
   throws:
     - type: TypeError
       payload: '"unsupported"'
-      when: '"string" != typeof(left) AND "string" != typeof(right)'
+      when: 'NOT(is_type(left, text)) AND NOT(is_type(right, text))'
+      payload_type: text

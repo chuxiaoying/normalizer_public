@@ -6,7 +6,9 @@ class DecimalPrice {
         try {
             return value;
         } finally {
-            BigDecimal exact; /* @normalizer-ir exact = 2.345 */ return N.round(exact, 2, N.HALF_UP);
+            BigDecimal exact;
+            /* @normalizer-ir exact = N.round(2.345, 2, N.HALF_UP) */
+            return exact;
         }
     }
 }

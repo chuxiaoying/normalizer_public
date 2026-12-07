@@ -12,4 +12,4 @@ expected:
       values:
         position: 1
         type: number[]
-  R: LENGTH(values)
+  R: N.length(values)

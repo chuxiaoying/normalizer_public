@@ -8,6 +8,6 @@ expected:
   E:
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
   R: 'raw > 0 AND $a_0 > 0'

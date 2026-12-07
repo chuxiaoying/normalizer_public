@@ -1,3 +1,4 @@
+import normalizer.intrinsics.N;
 class Ticket { int id; }
 class Row { Ticket ticket; }
 class Batch {
@@ -8,7 +9,7 @@ class Batch {
         */
         int[] same = ids;
         int total;
-        /* @normalizer-ir total = count from [0, length(same)) */
+        /* @normalizer-ir total = count from [0, N.length(same)) */
         return total;
     }
 }

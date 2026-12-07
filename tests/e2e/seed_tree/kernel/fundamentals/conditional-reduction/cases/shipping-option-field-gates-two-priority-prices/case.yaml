@@ -11,9 +11,12 @@ expected:
     ShippingOption: {fields: {rush: bool}}
   R: |-
     CASE
-      WHEN NOT (box.rush) THEN 13
+      WHEN NOT(box.rush) THEN 13
       WHEN urgent THEN 9
       ELSE 11
     END
   throws:
-    - {type: java.lang.RuntimeException, when: 'box.rush AND NOT (held) AND NOT (urgent)', payload: '"unpriced"'}
+    - type: java.lang.RuntimeException
+      when: box.rush AND NOT(held) AND NOT(urgent)
+      payload: '"unpriced"'
+      payload_type: text

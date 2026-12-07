@@ -10,9 +10,10 @@ expected:
       fields: {accountId: number}
   E:
     submitted: {kind: table, source: submitted, columns: {account_id: number}}
+    $a_0: {kind: acquisition, source: submitted}
   R: |-
-    SELECT COUNT(*) FROM (
-      SELECT account_id FROM E.submitted
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT account_id FROM $a_0 AS submitted
       UNION
       SELECT accountId FROM P.submitted
-    ) AS accounts
+    ) AS accounts), 0)

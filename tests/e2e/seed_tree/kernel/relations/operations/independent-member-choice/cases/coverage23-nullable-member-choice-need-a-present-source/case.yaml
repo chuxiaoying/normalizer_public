@@ -1,4 +1,4 @@
-intent: "选择首成员前必须取得非空集合；调用守卫与数组存在性无关时，不能把 null 当作空集合并使用后备值 [ref:exp-02]。"
+intent: "在入口数组可能为 null 的情况下，用一个独立开关决定是否任选 [ref:exp-02]。进入选择的路径仍可能没有数组，不能当作空集合接纳。"
 entry: src/CanonicalPick.java#CanonicalPick.total
 reject:
   kind: PREPROCESS_REQUIRED

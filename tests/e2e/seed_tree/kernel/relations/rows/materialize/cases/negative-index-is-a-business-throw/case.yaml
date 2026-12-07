@@ -10,6 +10,6 @@ expected:
       kind: table
       source: bill
       columns: { account_id: number, id: number, priority: number, memo: 'text?' }
+    $a_0: {kind: acquisition, source: bill}
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 'true'

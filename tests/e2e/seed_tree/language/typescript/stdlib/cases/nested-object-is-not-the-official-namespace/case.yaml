@@ -1,3 +1,3 @@
-intent: "让工程自定义对象的方法与标准操作表面同名 [ref:exp-01]。应先查清方法属于哪种对象；同名不能自动赋予它标准库行为。"
+intent: "在模块里导入官方命名空间，再对嵌套记录的文本字段调用宿主方法 [ref:exp-01]。接收者实际是文本，导入标准库不能给 toUpperCase 提供源码实现。"
 entry: "src/labels.ts#normalized"
 reject: {"fragments": ["[NORM-OUT-OF-SOURCE]", "toUpperCase"]}

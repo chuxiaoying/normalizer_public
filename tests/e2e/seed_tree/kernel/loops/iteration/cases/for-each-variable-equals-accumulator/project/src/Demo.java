@@ -1,9 +1,11 @@
 class Demo {
     static int run(int n) {
-        int[] values = new int[3];
+        int[] values = {n, 2, 3};
+        int sum = 0;
         for (int total : values) {
-            total = total + total;
+            total = total + 1;
+            sum += total;
         }
-        return 0;
+        return sum + values[0];
     }
 }

@@ -3,5 +3,4 @@ entry: src/Caption.java#Caption.select
 reject:
   fragments:
     - "[SOURCE-PARSE-FAILED]"
-    - "[NORM-UNSUPPORTED-LOCAL-IR]"
-    - unknown local operation
+    - "unknown local operation"

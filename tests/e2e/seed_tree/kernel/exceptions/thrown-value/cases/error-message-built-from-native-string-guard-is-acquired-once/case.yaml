@@ -15,7 +15,7 @@ expected:
   throws:
     - type: TypeError
       payload_type: text
-      when: '"string" != typeof(value)'
+      when: 'NOT(is_type(value, text))'
       payload: |-
         CASE
           WHEN label == "" THEN "Expected text"

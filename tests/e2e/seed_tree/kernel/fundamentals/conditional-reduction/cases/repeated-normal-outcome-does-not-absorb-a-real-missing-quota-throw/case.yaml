@@ -16,4 +16,4 @@ expected:
     END
   throws:
     - type: MissingQuota
-      when: NOT (deferred) AND NOT (manual) AND NOT (retry) AND NOT (verified)
+      when: NOT(deferred) AND NOT(manual) AND NOT(retry) AND NOT(verified)

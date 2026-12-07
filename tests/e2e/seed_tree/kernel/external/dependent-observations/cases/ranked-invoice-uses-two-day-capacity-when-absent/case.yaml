@@ -10,6 +10,7 @@ expected:
       accountId: {position: 0, type: number}
   E:
     invoice: {kind: table, source: invoice, columns: {account_id: number, id: number, priority: number, units: number}}
+    $a_0: {kind: acquisition, source: invoice}
   S:
     - call:
         external: src/InvoiceSchedule.java#InvoiceSchedule.INSTANCE.port.quote
@@ -19,7 +20,7 @@ expected:
   R: |-
     COALESCE(
       FIRST(invoice.units
-        FROM invoice
+        FROM $a_0 AS invoice
         WHERE invoice.account_id == accountId
         ORDER BY invoice.priority, invoice.id
       ),

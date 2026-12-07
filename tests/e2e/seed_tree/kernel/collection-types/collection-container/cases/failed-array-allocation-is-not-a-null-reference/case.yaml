@@ -4,4 +4,4 @@ expected:
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: bool}
   P: {parameters: {}}
   throws:
-    - {type: java.lang.NegativeArraySizeException, when: 'true'}
+    - type: java.lang.NegativeArraySizeException

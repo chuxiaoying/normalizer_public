@@ -21,4 +21,6 @@ expected:
       columns:
         account_id: number
         status: text
+    $a_0: {kind: acquisition, source: account}
+    $a_1: {kind: acquisition, source: bill}
   R: "0"

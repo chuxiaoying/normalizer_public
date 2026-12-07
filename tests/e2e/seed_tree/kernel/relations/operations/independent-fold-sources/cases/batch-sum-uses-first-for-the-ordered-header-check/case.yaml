@@ -8,6 +8,6 @@ expected:
       header: {position: 1, type: number}
   R: |-
     CASE
-      WHEN 0 == LENGTH(ids) THEN 0
-      ELSE COALESCE(SUM(SELECT ids[i] FROM indices(LENGTH(ids)) AS i WHERE header == FIRST(value FROM ids)), 0)
+      WHEN 0 == N.length(ids) THEN 0
+      ELSE COALESCE(SUM(SELECT ids[i] FROM indices(N.length(ids)) AS i WHERE header == FIRST(value FROM ids)), 0)
     END

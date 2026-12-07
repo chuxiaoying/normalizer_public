@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "已取得回执上的计数即使和小数一起组成条件赋值，也不改变计数臂的整数语义；恒假筛选得到零，但不能消去先前的外部读取 [ref:exp-03]。"
+intent: "给回执行加上恒假的筛选条件 [ref:exp-01]。计数支应得到整数零，另一支仍写入小数；取得这些行的外部调用已经发生。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

@@ -1,4 +1,4 @@
-intent: "识别文本块结束边界时须区分转义引号与结束定界符，并按字符值解释八进制转义 [ref:exp-02]。"
+intent: "在连续三个引号之前加入转义，使它们留在文本里 [ref:exp-03]。后面的八进制转义应读成字母 a [ref:exp-02]，返回结果含三个引号、a 和换行。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/TextBlock.java#TextBlock.read, returns: text}

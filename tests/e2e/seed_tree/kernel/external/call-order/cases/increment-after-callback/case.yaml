@@ -1,4 +1,4 @@
-intent: "改变通知完成后的返回值计算，只应改变入口结果；此前的登记和通知仍各自接收原始参数并按原顺序发生 [ref:exp-02]。"
+intent: "让通知返回一个数值，入口忽略该回执，自己把入参加二后返回。登记和通知应按源码顺序各出现一次，两个动作都使用原始入参 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -20,6 +20,6 @@ expected:
         external: src/NotifyService.java#Beans.ENTRY.notifier.accept
         args:
           - value
-        returns: void
+        returns: number
         result: $e_1
   R: value + 2

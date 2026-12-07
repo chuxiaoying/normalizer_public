@@ -3,5 +3,7 @@ entry: src/ResourceDemo.java#ResourceDemo.run
 reject:
   fragments:
     - "[NORM-CLASS-SHAPE]"
-    - "kind=PREPROCESS_REQUIRED"
+    - kind=PREPROCESS_REQUIRED
     - location=Res
+    - close
+    - static

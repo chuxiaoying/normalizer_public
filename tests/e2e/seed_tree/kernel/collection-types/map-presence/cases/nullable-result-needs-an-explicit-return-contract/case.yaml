@@ -3,4 +3,7 @@ entry: src/Caption.java#Caption.select
 reject:
   fragments:
     - "[NORM-PROJECT]"
-    - local map text result must declare a nullable return
+    - stage=carrier
+    - non-null text result needs a proved present value
+    - entry=src/Caption.java#Caption.select
+  kind: PREPROCESS_REQUIRED

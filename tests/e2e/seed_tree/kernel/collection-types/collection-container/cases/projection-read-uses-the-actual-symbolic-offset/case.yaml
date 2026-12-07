@@ -13,4 +13,4 @@ expected:
     (SELECT r.ticket.id FROM rows AS r)[offset]
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
-      when: offset < 0 OR offset >= LENGTH(rows)
+      when: offset < 0 OR offset >= N.length(rows)

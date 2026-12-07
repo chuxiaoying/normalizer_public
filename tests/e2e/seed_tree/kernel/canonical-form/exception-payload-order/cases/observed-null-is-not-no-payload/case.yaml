@@ -16,6 +16,8 @@ expected:
     - type: java.lang.RuntimeException
       when: code == 1
       payload: "null"
+      payload_type: 'null'
     - type: java.lang.RuntimeException
       when: code == 2
       payload: '"zeta"'
+      payload_type: text

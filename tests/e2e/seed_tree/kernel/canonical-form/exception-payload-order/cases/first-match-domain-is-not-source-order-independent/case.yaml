@@ -16,3 +16,4 @@ expected:
     - type: java.lang.RuntimeException
       when: code == 1
       payload: '"zeta"'
+      payload_type: text

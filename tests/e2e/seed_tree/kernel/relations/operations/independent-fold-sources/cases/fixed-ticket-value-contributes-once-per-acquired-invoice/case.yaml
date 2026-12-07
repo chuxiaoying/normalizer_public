@@ -10,13 +10,14 @@ expected:
       rows: {position: 0, type: 'Row[]'}
   E:
     invoice: {kind: table, source: invoice, columns: {id: number}}
+    $a_0: {kind: acquisition, source: invoice}
   R: |-
     CASE
-      WHEN 2 > LENGTH(rows) THEN 0
+      WHEN 2 > N.length(rows) THEN 0
       ELSE COALESCE(
         SUM(
           SELECT (SELECT r.ticket.id FROM rows AS r)[1]
-          FROM invoice
+          FROM $a_0 AS invoice
         ),
         0
       )

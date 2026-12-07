@@ -15,7 +15,8 @@ expected:
       source: invoice
       columns:
         id: number
+    $a_0: {kind: acquisition, source: invoice}
   R: |-
-    SELECT COUNT(*) FROM (
-      SELECT DISTINCT quote FROM invoice
-    ) AS accounts
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT DISTINCT quote FROM $a_0 AS invoice
+    ) AS accounts), 0)

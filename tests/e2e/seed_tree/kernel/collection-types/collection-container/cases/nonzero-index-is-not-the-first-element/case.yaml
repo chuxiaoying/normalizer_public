@@ -12,4 +12,4 @@ expected:
   R: values[1]
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 2 > LENGTH(values)
+      when: 2 > N.length(values)

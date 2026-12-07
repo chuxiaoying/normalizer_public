@@ -16,6 +16,7 @@ expected:
       columns:
         account_id: number
         status: text?
+    $a_0: {kind: acquisition, source: bill}
   S:
     - sql: |-
         DELETE FROM bill

@@ -6,4 +6,4 @@ expected:
     parameters:
       values: {position: 0, type: 'number[]'}
       i: {position: 1, type: number}
-  R: COALESCE(FIRST(i_ FROM indices(LENGTH(values)) AS i_ WHERE i < values[i_] ORDER BY i_), i)
+  R: COALESCE(FIRST(i_ FROM indices(N.length(values)) AS i_ WHERE i < values[i_] ORDER BY i_), i)

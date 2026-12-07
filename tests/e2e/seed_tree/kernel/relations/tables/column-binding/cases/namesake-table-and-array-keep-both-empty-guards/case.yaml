@@ -10,7 +10,8 @@ expected:
       kind: table
       source: bills
       columns: {id: number}
-  R: LENGTH(bills)
+    $a_0: {kind: acquisition, source: bills}
+  R: N.length(P.bills)
   throws:
     - type: java.lang.IllegalArgumentException
-      when: 0 == COALESCE(SUM(SELECT 1 FROM bills), 0) OR 0 == LENGTH(bills)
+      when: 0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS bills), 0) OR 0 == N.length(P.bills)

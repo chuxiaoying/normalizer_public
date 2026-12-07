@@ -1,0 +1,18 @@
+intent: "先算出一份独立数组的总和，再把它作为每条账单的贡献 [ref:exp-02]。账单有几行就加几次；任意一方为空时，合计为零。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NestedValues.java#NestedValues.total, returns: number}
+  P:
+    parameters:
+      costs: {position: 0, type: 'number[]'}
+  E:
+    bill: {kind: table, source: bill, columns: {id: number}}
+    $a_0: {kind: acquisition, source: bill}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT COALESCE(SUM(SELECT value FROM costs), 0)
+        FROM $a_0 AS bill
+      ),
+      0
+    )

@@ -26,5 +26,5 @@ expected:
         args: []
         returns: void
         result: $e_2
-        when: NOT (deliver)
+        when: NOT(deliver)
   R: void

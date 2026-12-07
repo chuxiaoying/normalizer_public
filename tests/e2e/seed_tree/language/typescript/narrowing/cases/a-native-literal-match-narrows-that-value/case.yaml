@@ -10,3 +10,4 @@ expected:
     - type: TypeError
       when: 'value != "ready"'
       payload: '"Expected ready"'
+      payload_type: text

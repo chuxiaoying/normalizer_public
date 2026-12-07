@@ -12,4 +12,4 @@ expected:
       right:
         position: 1
         type: number[]
-  R: "VECTOR_CONCAT(VECTOR_CONCAT(left, [2, 2]), right)"
+  R: "N.vectorConcat(N.vectorConcat(left, [2, 2]), right)"

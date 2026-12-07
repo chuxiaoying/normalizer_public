@@ -10,4 +10,5 @@ expected:
   throws:
     - type: java.lang.IllegalArgumentException
       payload: '"still active"'
+      payload_type: text
       when: enter != (enter AND skip)

@@ -8,11 +8,12 @@ expected:
       bonus: {position: 1, type: number}
   E:
     bill: {kind: table, source: bill, columns: {id: number}}
+    $a_0: {kind: acquisition, source: bill}
   R: |-
     COALESCE(
       SUM(
         SELECT bill.id
-        FROM bill
+        FROM $a_0 AS bill
       ),
       0
     ) + CASE WHEN addBonus THEN bonus ELSE 0 END

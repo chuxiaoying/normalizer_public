@@ -1,4 +1,4 @@
-intent: "给未逃逸对象的已知字段写入空引用只影响本地对象，既不需要读取旧载荷，也不增加公开写入 [ref:exp-02]。"
+intent: "先为局部对象保存一个非空值，再通过原引用清空它，由别名读取。读到 null 才返回入参加一；本次清空不会向外发布写入 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -9,4 +9,4 @@ expected:
       x:
         position: 0
         type: number
-  R: x
+  R: x + 1

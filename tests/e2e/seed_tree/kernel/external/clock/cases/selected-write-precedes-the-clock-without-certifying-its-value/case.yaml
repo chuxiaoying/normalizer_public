@@ -16,7 +16,7 @@ expected:
     $a_0:
       afterS: 1
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
   S:
     - write:

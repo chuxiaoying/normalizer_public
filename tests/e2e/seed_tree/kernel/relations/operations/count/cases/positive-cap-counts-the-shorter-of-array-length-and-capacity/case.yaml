@@ -7,6 +7,6 @@ expected:
       values: {position: 0, type: 'number[]'}
   R: |-
     CASE
-      WHEN 3 > LENGTH(values) THEN LENGTH(values)
+      WHEN 3 > N.length(values) THEN N.length(values)
       ELSE 3
     END

@@ -1,4 +1,4 @@
-intent: "工程内未实例化的空泛型类不增加业务输入或动作，入口返回原参数 [ref:exp-01]。"
+intent: "用不接收任何构造实参的泛型类创建非空对象 [ref:exp-01]。空的菱形参数由左侧声明确定，随后检查对象存在时应返回入口实参。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -8,10 +8,11 @@ expected:
   E:
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
   R: 'true'
   throws:
     - type: Error
       payload: '"first"'
+      payload_type: text
       when: 'failed'

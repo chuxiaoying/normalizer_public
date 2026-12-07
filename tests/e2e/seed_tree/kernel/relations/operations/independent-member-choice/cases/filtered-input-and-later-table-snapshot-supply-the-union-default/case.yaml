@@ -13,9 +13,10 @@ expected:
   E:
     posted_bill: {kind: table, source: posted_bill, columns: {account: number}}
     $a_0: {kind: acquisition, source: posted_bill}
+    $a_1: {kind: acquisition, source: posted_bill}
   R: |-
-    CHOOSE(options DEFAULT SELECT COUNT(*) FROM (
-      SELECT account FROM $a_0 AS posted_bill
+    CHOOSE(options DEFAULT COALESCE(SUM(SELECT 1 FROM (
+      SELECT account FROM $a_1 AS posted_bill
       UNION
       SELECT account FROM submitted AS r WHERE account == r.account
-    ) AS accounts AS member0 YIELD member0)
+    ) AS accounts), 0) AS member0 YIELD member0)

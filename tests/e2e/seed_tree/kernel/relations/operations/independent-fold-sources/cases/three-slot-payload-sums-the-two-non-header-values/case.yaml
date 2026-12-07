@@ -7,6 +7,6 @@ expected:
       values: {position: 0, type: 'number[]'}
   R: |-
     CASE
-      WHEN 3 == LENGTH(values) THEN COALESCE(SUM(SELECT values[i] FROM range(1, 3) AS i), 0)
+      WHEN 3 == N.length(values) THEN COALESCE(SUM(SELECT values[i] FROM range(1, 3) AS i), 0)
       ELSE 0
     END

@@ -3,4 +3,4 @@ expected:
   schema: normalizer.pers/1
   entry: { function: src/CanonicalQuotient.java#CanonicalQuotient.signed, returns: number }
   P: { parameters: { input: { position: 0, type: number } } }
-  R: QUOTIENT(input, 5)
+  R: N.quotient(input, 5)

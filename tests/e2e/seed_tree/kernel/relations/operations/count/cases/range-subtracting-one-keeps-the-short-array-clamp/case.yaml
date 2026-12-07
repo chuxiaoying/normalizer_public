@@ -10,6 +10,6 @@ expected:
       rows: {position: 0, type: 'Row[]'}
   R: |-
     CASE
-      WHEN 2 > LENGTH(rows) THEN 0
-      ELSE LENGTH(rows) - 1
+      WHEN 2 > N.length(rows) THEN 0
+      ELSE N.length(rows) - 1
     END

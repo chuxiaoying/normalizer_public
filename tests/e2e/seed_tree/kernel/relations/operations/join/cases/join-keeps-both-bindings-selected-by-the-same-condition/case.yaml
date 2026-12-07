@@ -27,12 +27,16 @@ expected:
         account_id: number
         status: text
     former_account: {kind: table, source: former_account, columns: {id: number}}
+    $a_0: {kind: acquisition, source: account}
+    $a_1: {kind: acquisition, source: former_account}
+    $a_2: {kind: acquisition, source: bill}
+    $a_3: {kind: acquisition, source: archive}
   R: |-
     CASE WHEN useArchive THEN COALESCE(
       SUM(
         SELECT 1
-        FROM former_account AS a
-        JOIN archive AS b ON b.account_id == a.id
+        FROM $a_1 AS a
+        JOIN $a_3 AS b ON b.account_id == a.id
         WHERE a.id == accountId
           AND b.status == "OPEN"
       ),
@@ -40,8 +44,8 @@ expected:
     ) ELSE COALESCE(
       SUM(
         SELECT 1
-        FROM account AS a
-        JOIN bill AS b ON a.id == b.account_id
+        FROM $a_0 AS a
+        JOIN $a_2 AS b ON a.id == b.account_id
         WHERE a.id == accountId
           AND b.status == "OPEN"
       ),

@@ -1,4 +1,4 @@
-intent: "默认虚分派进入子类重写后，super 调用应使用指定父实现的源码；父类计算和子类追加值都保留真实调用顺序 [ref:exp-04]。"
+intent: "通过父类型引用调用子类重写的方法，再由 super 调用父实现 [ref:exp-04]。父方法加的数和子方法追加的数都应计入返回值。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}

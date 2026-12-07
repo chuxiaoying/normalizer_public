@@ -10,5 +10,5 @@ expected:
       shipments: {position: 0, type: 'number[][]'}
       manifest: {position: 1, type: Manifest}
   S:
-    - write: {target: manifest.shipmentCount, value: LENGTH(shipments)}
+    - write: {target: manifest.shipmentCount, value: N.length(shipments)}
   R: 'true'

@@ -7,4 +7,4 @@ expected:
       offset: {position: 0, type: number}
   E:
     values: {kind: state, source: src/StateList.java#Beans.ENTRY.values, type: 'number[]'}
-  R: offset + LENGTH(values)
+  R: offset + N.length(values)

@@ -8,6 +8,6 @@ expected:
   R: |-
     CASE
       WHEN hi > 301 THEN 45150
-      WHEN hi > 1 THEN QUOTIENT(hi * (hi - 1), 2)
+      WHEN hi > 1 THEN N.quotient(hi * (hi - 1), 2)
       ELSE 0
     END

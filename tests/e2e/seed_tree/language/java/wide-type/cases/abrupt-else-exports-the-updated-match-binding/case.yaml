@@ -8,5 +8,6 @@ expected:
   R: '"fixed"'
   throws:
     - type: java.lang.IllegalArgumentException
-      when: '"string" != typeof(value)'
+      when: 'NOT(is_type(value, text))'
       payload: '"guard"'
+      payload_type: text

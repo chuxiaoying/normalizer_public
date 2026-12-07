@@ -6,6 +6,6 @@ expected:
     parameters:
       value: {position: 0, type: number}
   E:
-    $a_0: {kind: acquisition, operation: normalizer.intrinsics.N.currentTimeMillis, type: number}
-    $a_1: {kind: acquisition, operation: normalizer.intrinsics.N.currentTimeMillis, type: number}
+    $a_0: { kind: acquisition, operation: N.currentTimeMillis, type: number }
+    $a_1: { kind: acquisition, operation: N.currentTimeMillis, type: number }
   R: 'value + $a_0 + $a_1'

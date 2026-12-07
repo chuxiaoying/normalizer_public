@@ -5,10 +5,11 @@ expected:
   P: {parameters: {}}
   E:
     bill: {kind: table, source: bill, columns: {id: number, memo: "text?", priority: number}}
+    $a_0: {kind: acquisition, source: bill}
   R: |-
     COALESCE(
       FIRST(bill.memo == "go"
-        FROM bill
+        FROM $a_0 AS bill
         WHERE bill.memo IS NOT NULL
         ORDER BY bill.priority, bill.id
       ),

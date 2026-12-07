@@ -1,4 +1,4 @@
-intent: "串联三个可能失败的布尔端口时，每个后续调用都要求前面的调用已成功且结果为真；遇假即短路，异常也只可能来自实际执行的调用 [ref:exp-01]。"
+intent: "用调试日志核对三个布尔端口各自实际发生的路径 [ref:exp-01]。后一个调用只在此前各次成功且回执为真时出现；开关日志应保留相同的调用顺序、返回值和失败条件。"
 profile: kernel-node-receipt-paths
 expected:
   schema: normalizer.pers/1

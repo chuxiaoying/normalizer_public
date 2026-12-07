@@ -1,4 +1,4 @@
-intent: "映射扩展赋值按显式目标绑定。作用域中新声明但未读取的变量不会接管原映射的再次赋值 [ref:exp-03]。"
+intent: "用第二个变量持有旧映射并写入成员，再让第一个变量接收新建的空映射。读取第一个变量时只能得到备用值 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -6,4 +6,4 @@ expected:
     returns: text
   P:
     parameters: {}
-  R: '"unchanged"'
+  R: '"missing"'

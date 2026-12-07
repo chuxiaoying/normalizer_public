@@ -5,7 +5,7 @@ expected:
   P:
     parameters:
       divisor: {position: 0, type: number}
-  R: 6 + QUOTIENT(6, divisor)
+  R: 6 + N.quotient(6, divisor)
   throws:
     - type: java.lang.ArithmeticException
       when: divisor == 0

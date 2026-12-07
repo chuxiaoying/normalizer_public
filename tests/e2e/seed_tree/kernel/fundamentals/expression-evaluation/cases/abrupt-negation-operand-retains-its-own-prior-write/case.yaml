@@ -10,4 +10,4 @@ expected:
   throws:
     - type: java.lang.IllegalArgumentException
       payload: '"fee unavailable"'
-      when: 'true'
+      payload_type: text

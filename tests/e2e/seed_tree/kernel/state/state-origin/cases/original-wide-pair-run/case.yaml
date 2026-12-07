@@ -1,4 +1,4 @@
-intent: "两个宽参数即使只有第一个参与返回，入口签名仍须保留两者的顺序和类型，结果只引用第一个 [ref:exp-01]。"
+intent: "给两个 unknown 形参中的第一个取局部别名再返回。P 仍登记两份原始输入，R 只指向第一个，局部别名不会成为新的来源 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

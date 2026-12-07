@@ -1,4 +1,4 @@
-intent: "长 Unicode 常量返回须保留全部字符及其顺序，规范表示不能按展示长度截断 [ref:exp-02]。"
+intent: "将一段长文本分成两段再拼接。返回值须按原顺序保留首段末尾以及下一段开头，并保留全部字符 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

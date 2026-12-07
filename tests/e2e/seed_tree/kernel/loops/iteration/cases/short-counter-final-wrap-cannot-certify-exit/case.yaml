@@ -1,3 +1,11 @@
-intent: "short 计数器到达上限后再自增会回绕，无法离开包括上限的有序条件；业务数值模型不能替入口源码发明一个有限退出 [ref:exp-03]。"
+intent: "在步进中明确写出到达 32767 就回到 −32768。计数器在这个闭区间内反复经过相同值，始终满足循环条件，分析应报告缺少有限上界 [ref:exp-03]。"
 entry: "src/SmallLoop.java#SmallLoop.total"
-reject: {"fragments": ["[NORM-LOOP]", "short loop counter may overflow before its final update"]}
+reject:
+  fragments:
+    - "[NORM-LOOP]"
+    - stage=execution
+    - location=SmallLoop.total
+    - "32767"
+    - "-32768"
+    - entry=src/SmallLoop.java#SmallLoop.total
+  kind: PREPROCESS_REQUIRED

@@ -7,4 +7,4 @@ expected:
       input: {position: 0, type: 'number[]'}
   E:
     values: {kind: state, source: src/StateList.java#Beans.ENTRY.values, type: 'number[]'}
-  R: LENGTH(input)
+  R: N.length(input)

@@ -1,4 +1,4 @@
-intent: "移除实际生效的终止点会扩大可达前缀 [ref:exp-01]。较后费率由此可以胜出，但此前已有合格费率时仍由前项胜出。"
+intent: "改变会结束查找的标记 [ref:exp-04]。原来无法到达的后项现在可以胜出，前项已达标时仍应先返回它。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PrefixSelection.java#PrefixSelection.firstAbove, returns: number}

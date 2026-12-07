@@ -16,11 +16,11 @@ expected:
       type: number
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
       afterS: 0
   R: $a_0
   S:
-  - write:
-      target: count
-      value: next
+    - write:
+        target: count
+        value: next

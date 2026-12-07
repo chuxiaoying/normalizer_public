@@ -1,0 +1,15 @@
+intent: "在扩展指令中从已取得的整数入参取舍入位数 [ref:exp-03]。返回式须引用同一个入参并保留半偶模式。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DecimalRound.java#DecimalRound.run
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+      places:
+        position: 1
+        type: number
+  R: N.round(value, places, N.HALF_EVEN)

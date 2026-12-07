@@ -8,4 +8,5 @@ expected:
       label: {position: 0, type: text}
   E:
     bill: {kind: table, source: bill, columns: {memo: 'text?'}}
+    $a_0: {kind: acquisition, source: bill}
   R: '0'

@@ -26,4 +26,3 @@ expected:
         value: attempts + 1
   throws:
     - type: TerminalError
-      when: "true"

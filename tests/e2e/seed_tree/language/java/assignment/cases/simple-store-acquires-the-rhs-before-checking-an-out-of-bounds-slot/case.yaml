@@ -5,4 +5,3 @@ expected:
   P: {parameters: {}}
   throws:
     - type: RightFailed
-      when: 'true'

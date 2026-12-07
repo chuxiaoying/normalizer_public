@@ -9,13 +9,13 @@ expected:
   R: |-
     CASE
       WHEN a == b THEN 0
-      ELSE COALESCE(SUM(SELECT b[i] FROM indices(LENGTH(b)) AS i), 0)
+      ELSE COALESCE(SUM(SELECT b[i] FROM indices(N.length(b)) AS i), 0)
     END
   S:
     - write:
         target: a[0]
         value: '12'
-        when: a != b AND 0 < LENGTH(a)
+        when: a != b AND 0 < N.length(a)
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
-      when: a != b AND 0 == LENGTH(a)
+      when: a != b AND 0 == N.length(a)

@@ -10,14 +10,15 @@ expected:
       kind: table
       source: bill
       columns: { account_id: number, id: number, priority: number, memo: 'text?' }
-  R: (SELECT bill.memo FROM bill WHERE bill.account_id == accountId ORDER BY bill.id, bill.priority)[1]
+    $a_0: {kind: acquisition, source: bill}
+  R: (SELECT bill.memo FROM $a_0 AS bill WHERE bill.account_id == accountId ORDER BY bill.id, bill.priority)[1]
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
       when: |-
         2 > COALESCE(
           SUM(
             SELECT 1
-            FROM bill
+            FROM $a_0 AS bill
             WHERE bill.account_id == accountId
           ),
           0

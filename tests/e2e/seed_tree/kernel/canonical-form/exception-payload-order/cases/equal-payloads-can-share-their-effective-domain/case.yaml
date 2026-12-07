@@ -16,3 +16,4 @@ expected:
     - type: java.lang.RuntimeException
       when: code > 0 AND code < 3
       payload: '"alpha"'
+      payload_type: text

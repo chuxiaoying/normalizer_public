@@ -12,15 +12,18 @@ expected:
       kind: table
       source: routing_rule
       columns: {base_limit: number, id: number, priority: number, reserve: number}
+    $a_0: {kind: acquisition, source: routing_rule}
+    $a_1: {kind: acquisition, source: pending_bill}
+    $a_2: {kind: acquisition, source: posted_bill}
   R: |-
-    SELECT COUNT(*) FROM (
-      SELECT account_id FROM pending_bill WHERE amount >= COALESCE(
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT account_id FROM $a_1 AS pending_bill WHERE amount >= COALESCE(
       FIRST(routing_rule.base_limit + routing_rule.reserve
-        FROM routing_rule
+        FROM $a_0 AS routing_rule
         ORDER BY routing_rule.priority, routing_rule.id
       ),
       fallbackThreshold
     )
       UNION
-      SELECT account_id FROM posted_bill
-    ) AS accounts
+      SELECT account_id FROM $a_2 AS posted_bill
+    ) AS accounts), 0)

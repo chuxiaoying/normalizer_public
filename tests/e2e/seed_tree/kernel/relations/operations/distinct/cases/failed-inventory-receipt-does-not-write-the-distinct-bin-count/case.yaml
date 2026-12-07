@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "先从端口取得成员，再筛选并按文本字段去重 [ref:exp-02]。成功路径可写入计数；端口失败时应传出声明的异常，不能写入计数。"
+intent: "先按可用数量为正筛选，再将入选行的编号去重 [ref:exp-04]。只有端口调用成功才取得行并写入计数，失败时传播声明的异常。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Inventory.ts#onLoad, returns: void}

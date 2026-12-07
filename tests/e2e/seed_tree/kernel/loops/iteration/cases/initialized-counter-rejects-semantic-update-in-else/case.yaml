@@ -1,3 +1,10 @@
 intent: "循环计数证明必须同时核对 then 与 else；只有 else 把计数重置为零也会使正常前进失证 [ref:exp-03]。"
 entry: "src/SmallLoop.java#SmallLoop.total"
-reject: {"fragments": ["[NORM-LOOP]"]}
+reject:
+  fragments:
+    - "[NORM-LOOP]"
+    - stage=execution
+    - location=SmallLoop.total
+    - unproved write to induction counter i
+    - entry=src/SmallLoop.java#SmallLoop.total
+  kind: PREPROCESS_REQUIRED

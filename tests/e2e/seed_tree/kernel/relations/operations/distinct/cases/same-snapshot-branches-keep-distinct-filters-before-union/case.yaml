@@ -6,9 +6,10 @@ expected:
     parameters: {}
   E:
     bill: {kind: table, source: bill, columns: {account_id: number, status: text}}
+    $a_0: {kind: acquisition, source: bill}
   R: |-
-    SELECT COUNT(*) FROM (
-      SELECT account_id FROM bill WHERE status == "HOLD"
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT account_id FROM $a_0 AS bill WHERE status == "HOLD"
       UNION
-      SELECT account_id FROM bill WHERE status == "OPEN" AND account_id > 0
-    ) AS accounts
+      SELECT account_id FROM $a_0 AS bill WHERE status == "OPEN" AND account_id > 0
+    ) AS accounts), 0)

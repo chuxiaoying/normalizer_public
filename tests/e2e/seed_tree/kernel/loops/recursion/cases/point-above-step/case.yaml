@@ -11,6 +11,6 @@ expected:
         type: number
   R: |-
     CASE
-      WHEN n > 0 THEN 2 * QUOTIENT(n + 1, 2)
+      WHEN n > 0 THEN 2 * N.quotient(n + 1, 2)
       ELSE 0
     END

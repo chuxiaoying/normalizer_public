@@ -15,4 +15,5 @@ expected:
       source: orders
       columns:
         label: text?
-  R: SELECT COUNT(orders.label) FROM orders
+    $a_0: {kind: acquisition, source: orders}
+  R: SELECT COUNT(orders.label) FROM $a_0 AS orders

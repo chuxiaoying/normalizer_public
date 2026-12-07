@@ -1,3 +1,10 @@
 intent: "函数接收的实参在调用发生前求值；其中对计数器的重置会使正常迭代不能证明终止，不能只审查函数体里的写入 [ref:exp-03]。"
 entry: "src/SmallLoop.java#SmallLoop.total"
-reject: {"fragments": ["[NORM-LOOP]"]}
+reject:
+  fragments:
+    - "[NORM-LOOP]"
+    - stage=execution
+    - location=SmallLoop.total
+    - a write to the induction slot during operand evaluation has no finite progress proof
+    - entry=src/SmallLoop.java#SmallLoop.total
+  kind: PREPROCESS_REQUIRED

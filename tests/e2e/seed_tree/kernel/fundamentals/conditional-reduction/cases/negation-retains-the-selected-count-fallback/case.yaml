@@ -7,4 +7,4 @@ expected:
       manual: {position: 0, type: bool}
       verified: {position: 1, type: bool}
       pending: {position: 2, type: 'number[]'}
-  R: NOT (CASE WHEN manual THEN verified ELSE 0 < COUNT(value FROM pending) END)
+  R: NOT(CASE WHEN manual THEN verified ELSE 0 < N.length(pending) END)

@@ -2,6 +2,7 @@ intent: "显式记录构造的赋值目标必须解析到声明过的局部或�
 entry: src/Demo.java#Demo.run
 reject:
   fragments:
-    - "[NORM-RECORD-CONSTRUCTOR]"
-    - "kind=PREPROCESS_REQUIRED"
+    - "[NORM-SOURCE-NAME]"
+    - stage=admission
     - location=Point.Point
+    - undeclared value z

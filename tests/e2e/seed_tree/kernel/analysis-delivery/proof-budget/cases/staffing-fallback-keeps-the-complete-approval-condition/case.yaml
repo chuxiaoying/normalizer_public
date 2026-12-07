@@ -1,4 +1,4 @@
-intent: "每对候补都要至少到一人，三名组长还要至少到两人；两个等价的组长条件可以合并，但不能省掉这个门槛或任何一对候补的覆盖条件 [ref:exp-01]。"
+intent: "限制候选搜索，再核对完整审批条件：每一对候补至少一人到场，且三名组长至少两人到场。受限运行与常规运行应保留同一结果 [ref:exp-01]。"
 profile: math-candidate-fallback
 candidateBudget: 32768
 expected:

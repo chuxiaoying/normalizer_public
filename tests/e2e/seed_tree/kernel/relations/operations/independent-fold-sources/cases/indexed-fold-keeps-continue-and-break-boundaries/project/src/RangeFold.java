@@ -1,7 +1,8 @@
+import normalizer.intrinsics.N;
 class RangeFold {
     static int total(int hi) {
         int total;
-        /* @normalizer-ir total = sum from [1, min(hi, 301)) */
+        /* @normalizer-ir total = sum from [1, N.min(hi, 301)) */
         return total;
     }
 }

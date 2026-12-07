@@ -16,4 +16,5 @@ expected:
       columns:
         account_id: number
         memo: text?
+    $a_0: {kind: acquisition, source: bill}
   R: "99"

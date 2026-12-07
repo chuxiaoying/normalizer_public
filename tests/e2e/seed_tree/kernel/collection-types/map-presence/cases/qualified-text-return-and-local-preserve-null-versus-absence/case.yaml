@@ -1,4 +1,4 @@
-intent: "局部变量和返回类型采用全限定 String 不改变可空文本值域，仍须区分命中空值与缺键采用后备值 [ref:exp-01]。"
+intent: "把接收查键结果的局部变量与方法返回值都写成带可空声明的全限定 String。两者都能接住显式存入的空值和缺键时的备用文本 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

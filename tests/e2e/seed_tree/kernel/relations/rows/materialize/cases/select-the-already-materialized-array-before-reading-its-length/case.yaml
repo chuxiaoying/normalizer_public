@@ -12,21 +12,22 @@ expected:
       kind: table
       source: bill
       columns: {id: number}
-    $a_0:
+    $a_0: {kind: acquisition, source: bill}
+    $a_1:
       kind: acquisition
       source: bill
   R: |-
     CASE WHEN pick THEN COALESCE(
       SUM(
         SELECT 1
-        FROM bill
+        FROM $a_0 AS bill
         WHERE bill.id > 0
       ),
       0
     ) ELSE COALESCE(
       SUM(
         SELECT 1
-        FROM $a_0 AS bill
+        FROM $a_1 AS bill
         WHERE bill.id < 0
       ),
       0

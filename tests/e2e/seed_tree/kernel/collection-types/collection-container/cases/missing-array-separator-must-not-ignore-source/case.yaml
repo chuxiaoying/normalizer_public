@@ -3,3 +3,8 @@ entry: src/CanonicalArray.java#CanonicalArray.digits
 reject:
   fragments:
     - "[SOURCE-PARSE-FAILED]"
+    - stage=admission
+    - "src/CanonicalArray.java:3:"
+    - expected ',' or '}' in array initializer
+    - entry=src/CanonicalArray.java#CanonicalArray.digits
+  kind: PREPROCESS_REQUIRED

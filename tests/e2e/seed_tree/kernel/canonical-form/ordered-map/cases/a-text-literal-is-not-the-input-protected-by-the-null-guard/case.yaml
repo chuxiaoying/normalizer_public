@@ -1,0 +1,28 @@
+intent: "把由可空输入控制的成员换成固定文本。用 b 的空值与不同文本控制插入，只有 b 非空才保留该键，存入的始终是字面量而非入参 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ordered-map.ts#labels
+    returns: tuple
+  P:
+    parameters:
+      a:
+        position: 0
+        type: text?
+      b:
+        position: 1
+        type: text?
+      c:
+        position: 2
+        type: text?
+  R: |-
+    CASE
+      WHEN a == null AND b == null AND c == null THEN {}
+      WHEN b == null AND c == null THEN {"a": a}
+      WHEN a == null AND c == null THEN {"b": "b"}
+      WHEN c == null THEN {"a": a, "b": "b"}
+      WHEN a == null AND b == null THEN {"c": c}
+      WHEN b == null THEN {"a": a, "c": c}
+      WHEN a == null THEN {"b": "b", "c": c}
+      ELSE {"a": a, "b": "b", "c": c}
+    END

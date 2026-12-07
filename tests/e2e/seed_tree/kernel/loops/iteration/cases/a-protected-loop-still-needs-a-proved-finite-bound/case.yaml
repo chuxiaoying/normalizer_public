@@ -1,7 +1,10 @@
 intent: "try 范围内的循环也必须具备有限性证明；普通的异常捕获不能把无进度布尔守卫变成有界 [ref:exp-03]。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
-  kind: PREPROCESS_REQUIRED
   fragments:
     - "[NORM-LOOP]"
-    - "may enter the loop without a proved finite bound"
+    - stage=execution
+    - location=SmallLoop.total
+    - the native pre-test may enter the loop without a proved finite bound
+    - entry=src/SmallLoop.java#SmallLoop.total
+  kind: PREPROCESS_REQUIRED

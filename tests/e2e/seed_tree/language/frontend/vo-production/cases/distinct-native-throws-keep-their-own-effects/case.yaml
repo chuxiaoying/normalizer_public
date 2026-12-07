@@ -19,5 +19,7 @@ expected:
   throws:
     - when: first != (first OR second)
       payload: '"pause"'
+      type: text
     - when: first
       payload: '"stop"'
+      type: text

@@ -1,4 +1,4 @@
-intent: "条件值作左操作数时不能套用反向比较结果；比较两臂的真值后，仅让原本选到较小值的整数域成立 [ref:exp-03]。"
+intent: "条件值作左操作数时不能套用反向比较结果；比较两臂的真值后，仅让原本选到较小值的整数域成立 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

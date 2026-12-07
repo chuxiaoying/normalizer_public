@@ -1,4 +1,4 @@
-intent: "允许为 null 的数组参数不因绑定而被解引用；函数只返回常量时，保留原可空 P，不增加长度读取或异常 [ref:exp-01]。"
+intent: "把可空数组的取项放入恒假分支。即使数组为 null 或没有第零项，入口也只返回常量，保留可空入参但无读取失败 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}

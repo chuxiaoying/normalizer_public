@@ -11,6 +11,6 @@ expected:
       cap: {position: 1, type: 'number[]'}
   R: |-
     CASE
-      WHEN LENGTH(cap) > LENGTH(rows) THEN -1
-      ELSE COALESCE(SUM(SELECT (SELECT r.ticket.id FROM rows AS r)[i] FROM indices(LENGTH(cap)) AS i), 0)
+      WHEN N.length(cap) > N.length(rows) THEN -1
+      ELSE COALESCE(SUM(SELECT (SELECT r.ticket.id FROM rows AS r)[i] FROM indices(N.length(cap)) AS i), 0)
     END

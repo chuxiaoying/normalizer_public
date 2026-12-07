@@ -12,6 +12,6 @@ expected:
       priority: {position: 2, type: bool}
   R: |-
     CASE
-      WHEN priority OR LENGTH(rows) < QUOTIENT(LENGTH(cap), 2) THEN -1
+      WHEN priority OR N.length(rows) < N.quotient(N.length(cap), 2) THEN -1
       ELSE 8
     END

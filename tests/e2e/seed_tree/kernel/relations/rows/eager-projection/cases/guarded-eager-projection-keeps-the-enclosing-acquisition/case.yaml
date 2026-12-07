@@ -9,4 +9,4 @@ expected:
     parameters:
       rows: {position: 0, type: 'Row[]'}
       enabled: {position: 1, type: bool}
-  R: CASE WHEN enabled THEN LENGTH(rows) ELSE -1 END
+  R: CASE WHEN enabled THEN N.length(rows) ELSE -1 END

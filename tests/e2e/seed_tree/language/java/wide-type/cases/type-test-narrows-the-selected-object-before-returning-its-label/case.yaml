@@ -9,7 +9,7 @@ expected:
       backup: {position: 2, type: unknown}
   R: |-
     CASE
-      WHEN prefer AND "string" == typeof(primary) THEN "name:" + primary
-      WHEN NOT (prefer) AND "string" == typeof(backup) THEN "name:" + backup
+      WHEN prefer AND is_type(primary, text) THEN "name:" + primary
+      WHEN NOT (prefer) AND is_type(backup, text) THEN "name:" + backup
       ELSE "missing"
     END

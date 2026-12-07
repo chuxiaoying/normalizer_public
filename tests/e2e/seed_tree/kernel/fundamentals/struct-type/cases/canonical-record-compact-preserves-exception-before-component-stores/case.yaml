@@ -7,4 +7,7 @@ expected:
       value: {position: 0, type: number}
   R: 'value + 2'
   throws:
-    - {type: java.lang.IllegalArgumentException, when: 'value < 0', payload: '"invalid"'}
+    - type: java.lang.IllegalArgumentException
+      when: value < 0
+      payload: '"invalid"'
+      payload_type: text

@@ -1,8 +1,11 @@
-intent: "无标签 break 必须绑定到词法上包围它的可跳出结构。条件语句里的孤立 break 在静态检查时已非法 [ref:exp-02]。"
+intent: "在循环内写一次 break，再在循环结束后的条件块中写一次。前者有退出目标，后者没有可退出的循环，分析副本应在执行前被拒绝 [ref:exp-02]。"
 entry: src/SwitchMode.java#SwitchMode.classify
 reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/SwitchMode.java
   fragments:
     - "[SOURCE-PARSE-FAILED]"
+    - stage=admission
+    - "src/SwitchMode.java:4:"
     - break
+    - entry=src/SwitchMode.java#SwitchMode.classify
+  kind: PREPROCESS_REQUIRED
+  location: src/SwitchMode.java

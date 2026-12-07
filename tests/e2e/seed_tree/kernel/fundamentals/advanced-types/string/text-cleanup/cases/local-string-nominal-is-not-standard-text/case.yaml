@@ -1,7 +1,11 @@
 intent: "项目自定义的 String 类型保留其名义身份；它不能仅凭同名满足标准文本裁剪的操作数要求 [ref:exp-03]。"
 entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/LabelService.java
   fragments:
     - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - location=LabelService.normalizeLabel
+    - standard text intrinsic has an argument outside its declared text domain
+    - entry=src/LabelService.java#Beans.ENTRY.normalizeLabel
+  kind: PREPROCESS_REQUIRED
+  location: src/LabelService.java

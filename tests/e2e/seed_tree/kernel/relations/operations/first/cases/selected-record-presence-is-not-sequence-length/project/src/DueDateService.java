@@ -8,7 +8,7 @@ class DueDateService {
         @N.Nullable QueueRow selected;
         /* @normalizer-ir selected = first from rows as r order by r.id yield r else null */
         int count;
-        /* @normalizer-ir count = count from [0,length(selected)) */
+        /* @normalizer-ir count = count from [0,N.length(selected)) */
         return count;
     }
 }

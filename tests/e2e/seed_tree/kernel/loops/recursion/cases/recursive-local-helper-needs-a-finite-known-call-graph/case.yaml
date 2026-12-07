@@ -1,4 +1,4 @@
-intent: 局部源码可见不证明符号递归有闭合界；不能在无法证明有限时直接展开或猜测正常返回 [ref:exp-01]。
+intent: "让停止条件只接住恰好等于零的输入。传入负一时每次再减一，永远无法抵达零，因此不能为整个入口证明终止 [ref:exp-01]。"
 entry: src/total.ts#total
 reject:
   fragments:

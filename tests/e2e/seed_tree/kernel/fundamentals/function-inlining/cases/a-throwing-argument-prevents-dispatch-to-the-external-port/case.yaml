@@ -9,4 +9,3 @@ expected:
       values: {position: 0, type: "number[]"}
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
-      when: "true"

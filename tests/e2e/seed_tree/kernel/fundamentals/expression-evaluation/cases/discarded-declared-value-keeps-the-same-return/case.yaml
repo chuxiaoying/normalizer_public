@@ -1,4 +1,4 @@
-intent: "让局部表达式使用入口参数，但丢弃算出的值 [ref:exp-03]。纯运算没有外部动作，最终返回的仍应是源码指定的原参数。"
+intent: "让局部表达式使用入口参数，但丢弃算出的值 [ref:exp-01]。纯运算没有外部动作，最终返回的仍应是源码指定的原参数。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}

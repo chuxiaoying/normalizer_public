@@ -1,8 +1,8 @@
-intent: "指向标准库只读数组的类型别名保留向量身份，长度读取应归一为 LENGTH [ref:exp-03]。"
+intent: "指向标准库只读数组的类型别名保留向量身份，长度读取应归一为 N.length [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/vector-case.ts#choose, returns: "number"}
   P:
     parameters:
       value: {position: 0, type: "number[]"}
-  R: 'LENGTH(value)'
+  R: 'N.length(value)'

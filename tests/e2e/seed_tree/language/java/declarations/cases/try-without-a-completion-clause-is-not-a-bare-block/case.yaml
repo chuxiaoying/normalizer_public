@@ -1,4 +1,4 @@
-intent: "在 Java 中写一个既无资源、又无捕获和收尾的 try [ref:exp-02]。解析应直接指出该语句缺少必要部分。"
+intent: "把缺少 catch、finally 和资源声明的 try 放在入口从不调用的辅助方法里 [ref:exp-01]。源码准入仍应定位到这个残缺的 try。"
 entry: src/Guarded.java#Guarded.read
 reject:
   fragments:

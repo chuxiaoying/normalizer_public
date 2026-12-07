@@ -5,3 +5,4 @@ reject:
     - "[NORM-OVERLOAD]"
     - kind=PREPROCESS_REQUIRED
     - location=Catalog.price
+    - ambiguous entry method

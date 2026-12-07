@@ -1,4 +1,4 @@
-intent: "纯本地 helper 先把实参加一，之后外部 fetch 只调用一次 [ref:exp-03]。返回值由本地结果和该调用的回执共同决定。"
+intent: "先在本地用入口值计算加一，再用原入口值发出一次请求 [ref:exp-03]。端口实参应是原数，最终返回本地结果与这次回执之和。"
 expected:
   schema: normalizer.pers/1
   entry:

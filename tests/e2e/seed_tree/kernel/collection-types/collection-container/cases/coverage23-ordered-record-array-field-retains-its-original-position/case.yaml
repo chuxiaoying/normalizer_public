@@ -9,6 +9,6 @@ expected:
       incoming: {position: 0, type: 'BatchItem[]'}
   R: |-
     CASE
-      WHEN 2 > LENGTH(incoming) THEN 109
+      WHEN 2 > N.length(incoming) THEN 109
       ELSE incoming[1].id
     END

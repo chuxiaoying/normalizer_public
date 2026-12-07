@@ -1,1 +1,1 @@
-export function read(): string { return "账🧾款"; }
+export function read(value: string): boolean { return value === "账🧾款"; }

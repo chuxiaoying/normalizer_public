@@ -9,8 +9,10 @@ expected:
   R: 'value'
   throws:
     - type: java.lang.IllegalArgumentException
-      when: 'stop AND "string" != typeof(value)'
+      when: 'stop AND NOT(is_type(value, text))'
       payload: '"first"'
+      payload_type: text
     - type: java.lang.IllegalArgumentException
-      when: 'NOT (stop) AND "string" != typeof(value)'
+      when: 'NOT (stop) AND NOT(is_type(value, text))'
       payload: '"second"'
+      payload_type: text

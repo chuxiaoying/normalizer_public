@@ -1,7 +1,9 @@
-intent: "映射写入要求目标已有映射绑定，即使最终不观察写入结果，也不能将整数变量用作映射 [ref:exp-01]。"
+intent: "把写入目标换成一个整型变量。它不提供映射的成员写入操作，即使入口丢弃该操作的结果，静态校验也应拒绝 [ref:exp-03]。"
 entry: src/Caption.java#Caption.select
 reject:
   fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "could not build a checked executable"
+    - "[NORM-UNBOUND-CALL]"
+    - stage=admission
+    - location=Caption.select -> captions.put/2
+    - entry=src/Caption.java#Caption.select
+  kind: PREPROCESS_REQUIRED

@@ -1,0 +1,6 @@
+intent: "给未登记的操作冠上标准库前缀 [ref:exp-01]。限定名仍须匹配真实的原生标准操作。"
+entry: src/Caption.java#Caption.select
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "unknown local operation"

@@ -10,11 +10,12 @@ expected:
       kind: table
       source: bill
       columns: {id: number}
+    $a_0: {kind: acquisition, source: bill}
   R: |-
     COALESCE(
       SUM(
         SELECT 1
-        FROM bill
+        FROM $a_0 AS bill
         WHERE bill.id > 0
       ),
       0

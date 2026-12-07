@@ -7,12 +7,13 @@ expected:
       fallback: {position: 0, type: 'text?'}
   E:
     notice: {kind: table, source: notice, columns: {caption: text, id: number, priority: number}}
+    $a_0: {kind: acquisition, source: notice}
   R: |-
     CASE
       WHEN fallback == null THEN "unconfigured"
       ELSE COALESCE(
         FIRST(notice.caption
-          FROM notice
+          FROM $a_0 AS notice
           ORDER BY notice.priority, notice.id
         ),
         fallback

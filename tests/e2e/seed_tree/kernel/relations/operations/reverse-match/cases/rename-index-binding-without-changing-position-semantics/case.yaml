@@ -1,4 +1,4 @@
-intent: "重命名关系索引不改变其词法绑定和逆序地址；配对的字段、源数组和受保护的位置域必须得到同一定形 [ref:exp-02]。"
+intent: "给配对位置换一个局部名字 [ref:exp-01]。两个序列仍只在共同长度内比较，一边按正序、另一边按逆序取成员；长度不足与错配各保留原来的结果。"
 expected:
   schema: normalizer.pers/1
   types:
@@ -16,7 +16,7 @@ expected:
       closed:
         position: 1
         type: Task[]
-  R: LENGTH(closed) == LENGTH(opened)
+  R: N.length(closed) == N.length(opened)
   throws:
     - type: java.lang.IllegalArgumentException
-      when: LENGTH(closed) > LENGTH(opened) OR 0 < COALESCE(SUM(SELECT 1 FROM indices(LEAST(LENGTH(closed), LENGTH(opened))) AS i WHERE closed[i].id != opened[LENGTH(opened) - 1 - i].id), 0)
+      when: N.length(closed) > N.length(opened) OR 0 < COALESCE(SUM(SELECT 1 FROM indices(N.min(N.length(closed), N.length(opened))) AS i WHERE closed[i].id != opened[N.length(opened) - 1 - i].id), 0)

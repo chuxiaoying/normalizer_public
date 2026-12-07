@@ -13,8 +13,10 @@ expected:
     END
   throws:
     - type: Error
-      when: '"string" != typeof(value)'
+      when: 'NOT(is_type(value, text))'
       payload: '"Expected text"'
+      payload_type: text
     - type: Error
-      when: 'mode != "delivery" AND mode != "pickup" AND "string" == typeof(value)'
+      when: 'mode != "delivery" AND mode != "pickup" AND is_type(value, text)'
       payload: '"Unknown mode"'
+      payload_type: text

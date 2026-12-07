@@ -1,4 +1,4 @@
-intent: "应用字段名与标准库命名空间相同时，调用须绑定到字段接收者，保留业务方法自身的阈值 [ref:exp-03]。"
+intent: "在字段上调用与时钟同名的方法 [ref:exp-03]。方法按传入的数值判断是否大于五，结果应保留这项判断。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}

@@ -12,8 +12,8 @@ expected:
     $a_0: {kind: acquisition, source: open_bill, when: enabled}
     $a_1: {kind: acquisition, source: paid_bill, when: enabled}
   R: |-
-    CASE WHEN enabled THEN CHOOSE(options DEFAULT SELECT COUNT(*) FROM (
+    CASE WHEN enabled THEN CHOOSE(options DEFAULT COALESCE(SUM(SELECT 1 FROM (
       SELECT id FROM $a_0 AS open_bill
       UNION
       SELECT id FROM $a_1 AS paid_bill
-    ) AS accounts AS member0 YIELD member0) ELSE CHOOSE(options DEFAULT 3 AS member0 YIELD member0) END
+    ) AS accounts), 0) AS member0 YIELD member0) ELSE CHOOSE(options DEFAULT 3 AS member0 YIELD member0) END

@@ -28,7 +28,7 @@ expected:
       when: amount > 25
   R: |-
     CASE
-      WHEN amount > 25 THEN 1
+      WHEN amount > 25 THEN $e_0
       ELSE 0
     END
   throws:

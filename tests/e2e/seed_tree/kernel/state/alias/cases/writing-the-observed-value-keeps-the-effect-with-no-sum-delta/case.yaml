@@ -9,7 +9,7 @@ expected:
     - write:
         target: 'values[0]'
         value: FIRST(value FROM values)
-        when: 0 < LENGTH(values)
+        when: 0 < N.length(values)
   R: COALESCE(SUM(SELECT value FROM values), 0)
   throws:
-    - {type: java.lang.ArrayIndexOutOfBoundsException, when: '0 == LENGTH(values)'}
+    - {type: java.lang.ArrayIndexOutOfBoundsException, when: '0 == N.length(values)'}

@@ -16,4 +16,5 @@ expected:
   throws:
     - type: java.lang.IllegalArgumentException
       payload: '"Review was declined"'
+      payload_type: text
       when: accepted != (accepted OR review)

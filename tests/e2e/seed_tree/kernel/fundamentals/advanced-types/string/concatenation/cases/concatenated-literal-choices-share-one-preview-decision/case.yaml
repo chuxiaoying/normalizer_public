@@ -1,0 +1,8 @@
+intent: "让同一开关选择前后两段文本 [ref:exp-01]。拼接按原顺序，只可能得到 dry-run 和 live-post；不能将不同路径的两个片段拼在一起。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P:
+    parameters:
+      preview: {position: 0, type: bool}
+  R: 'CASE WHEN preview THEN "dry-run" ELSE "live-post" END'

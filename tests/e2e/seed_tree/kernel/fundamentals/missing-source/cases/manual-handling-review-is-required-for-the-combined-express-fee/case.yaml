@@ -1,0 +1,10 @@
+intent: "同一开关同时改变两个费用，只有打开时其和才超过阈值 [ref:exp-01]。这条路径要调用只有声明的方法，分析应在调用处报告缺少实现。"
+entry: src/Shipment.java#Shipment.price
+reject:
+  kind: ABORT
+  location: src/Shipment.java
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - stage=execution
+    - location=src/Shipment.java#Shipment.price
+    - target=Shipment.manualReview

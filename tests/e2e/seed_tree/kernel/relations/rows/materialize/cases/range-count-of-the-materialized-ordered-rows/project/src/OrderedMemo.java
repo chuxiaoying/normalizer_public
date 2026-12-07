@@ -16,7 +16,7 @@ class OrderedMemo {
                yield { id: b.id, priority: b.priority, memo: b.memo }
         */
         int total;
-        /* @normalizer-ir total = count from [0, length(rows)) */
+        /* @normalizer-ir total = count from [0, N.length(rows)) */
         return total;
     }
 }

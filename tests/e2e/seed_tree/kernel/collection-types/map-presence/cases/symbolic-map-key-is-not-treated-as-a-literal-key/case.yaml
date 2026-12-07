@@ -1,6 +1,9 @@
-intent: "局部映射要求键是文本字面量，即使入口参数已声明为文本也不能充当字面键 [ref:exp-04]。"
-entry: src/Caption.java#Caption.select
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - local map key must be a text literal
+intent: "用输入文本作写入键，再按固定键读取。仅在执行了写入且实际键等于查询键时读回 null，其他路径应返回备用文本 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Caption.java#Caption.select, returns: text?}
+  P:
+    parameters:
+      cleared: {position: 0, type: bool}
+      fallback: {position: 1, type: text}
+  R: 'CASE WHEN cleared AND fallback == "main" THEN null ELSE fallback END'

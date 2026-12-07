@@ -7,11 +7,12 @@ expected:
       code: {position: 0, type: number}
   E:
     due: {kind: table, source: due, columns: {amount: number, id: number, priority: number}}
+    $a_0: {kind: acquisition, source: due}
   R: |-
     CASE
       WHEN code > 0 THEN COALESCE(
         FIRST(due.amount
-          FROM due
+          FROM $a_0 AS due
           ORDER BY due.priority, due.id
         ),
         20

@@ -1,0 +1,7 @@
+intent: "将原装配对可变字段的赋值保留下来，却删除进场状态标记。装配不能充当业务状态来源，入口读取前须指出缺失的声明 [ref:exp-01]。"
+entry: src/Counter.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "static assembly may only write declared state on the entry receiver"
+    - "source locator: src/Counter.java#Beans.ENTRY.read"

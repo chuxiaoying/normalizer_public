@@ -18,12 +18,13 @@ expected:
         account_id: number
         id: number
         memo: text
+    $a_0: {kind: acquisition, source: bill}
   R: |-
     CASE
       WHEN emptyMemo == null THEN "missing"
       ELSE COALESCE(
         FIRST(bill.memo
-          FROM bill
+          FROM $a_0 AS bill
           WHERE bill.account_id == accountId
           ORDER BY bill.id
         ),

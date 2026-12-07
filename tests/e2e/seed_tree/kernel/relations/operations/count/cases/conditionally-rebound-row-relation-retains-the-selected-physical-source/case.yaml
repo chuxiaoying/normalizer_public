@@ -8,19 +8,20 @@ expected:
   E:
     pending_bill: {kind: table, source: pending_bill, columns: {memo: 'text?'}}
     posted_bill: {kind: table, source: posted_bill, columns: {memo: 'text?'}}
-    $a_0: {kind: acquisition, source: posted_bill, when: usePosted}
+    $a_0: {kind: acquisition, source: pending_bill}
+    $a_1: {kind: acquisition, source: posted_bill, when: usePosted}
   R: |-
     CASE WHEN usePosted THEN COALESCE(
       SUM(
         SELECT 1
-        FROM $a_0 AS posted_bill
+        FROM $a_1 AS posted_bill
         WHERE posted_bill.memo IS NULL
       ),
       0
     ) ELSE COALESCE(
       SUM(
         SELECT 1
-        FROM pending_bill
+        FROM $a_0 AS pending_bill
         WHERE pending_bill.memo IS NULL
       ),
       0

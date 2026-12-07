@@ -1,4 +1,4 @@
-intent: "立即求值的或即使左项为真也会执行右项，右项抛出的异常取代正常返回 [ref:exp-02]。"
+intent: "立即求值的或即使左项为真也会执行右项，右项抛出的异常取代正常返回 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
@@ -6,5 +6,5 @@ expected:
     parameters: {}
   throws:
     - type: java.lang.IllegalArgumentException
-      when: 'true'
       payload: '"right"'
+      payload_type: text

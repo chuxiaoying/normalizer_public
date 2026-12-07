@@ -8,5 +8,5 @@ expected:
   R: |-
     CASE
       WHEN values == null THEN 0
-      ELSE LENGTH(values)
+      ELSE N.length(values)
     END

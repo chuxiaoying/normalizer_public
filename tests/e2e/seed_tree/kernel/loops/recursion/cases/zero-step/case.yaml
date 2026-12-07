@@ -3,5 +3,7 @@ entry: src/Rec.java#Rec.count
 reject:
   fragments:
     - "[NORM-RECURSION]"
-    - "kind=PREPROCESS_REQUIRED"
+    - stage=execution
     - location=Rec.count
+    - entry=src/Rec.java#Rec.count
+  kind: PREPROCESS_REQUIRED

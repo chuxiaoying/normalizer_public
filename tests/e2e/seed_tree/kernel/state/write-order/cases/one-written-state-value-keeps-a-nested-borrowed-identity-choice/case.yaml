@@ -15,7 +15,7 @@ expected:
     status: {kind: state, source: src/Counter.java#Beans.ENTRY.status, type: number}
   R: |-
     CASE
-      WHEN NOT (enabled) THEN 5
+      WHEN NOT(enabled) THEN 5
       WHEN left == right THEN 3
       ELSE 4
     END
@@ -24,7 +24,7 @@ expected:
         target: status
         value: |-
           CASE
-            WHEN NOT (enabled) THEN 5
+            WHEN NOT(enabled) THEN 5
             WHEN left == right THEN 3
             ELSE 4
           END

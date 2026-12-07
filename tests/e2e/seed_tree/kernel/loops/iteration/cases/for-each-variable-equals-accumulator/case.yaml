@@ -1,4 +1,4 @@
-intent: "增强 for 的元素变量在各轮独立绑定，改写这个局部副本不累加到下一轮，最终返回零 [ref:exp-04]。"
+intent: "逐项遍历三项数组，在循环内给元素变量加一并累加，再读取原数组首项。每轮必须取自己的元素，修改元素变量也不能写回数组 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -9,4 +9,4 @@ expected:
       n:
         position: 0
         type: number
-  R: "0"
+  R: n * 2 + 8

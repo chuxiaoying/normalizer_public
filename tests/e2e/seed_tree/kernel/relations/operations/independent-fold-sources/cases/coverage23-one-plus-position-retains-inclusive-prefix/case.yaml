@@ -5,4 +5,4 @@ expected:
   P:
     parameters:
       credits: {position: 0, type: 'number[]'}
-  R: COALESCE(SUM(SELECT credits[i] FROM indices(COALESCE(FIRST(i + 1 FROM indices(LENGTH(credits)) AS i WHERE -91 == credits[i] ORDER BY i), LENGTH(credits))) AS i), 0)
+  R: COALESCE(SUM(SELECT credits[i] FROM indices(COALESCE(FIRST(i + 1 FROM indices(N.length(credits)) AS i WHERE -91 == credits[i] ORDER BY i), N.length(credits))) AS i), 0)

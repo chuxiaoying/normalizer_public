@@ -15,4 +15,5 @@ expected:
   throws:
     - type: TypeError
       payload: '"unsupported"'
+      payload_type: text
       when: 'right != "review" AND "ready" != N.defaultIfBlank(left, fallback)'

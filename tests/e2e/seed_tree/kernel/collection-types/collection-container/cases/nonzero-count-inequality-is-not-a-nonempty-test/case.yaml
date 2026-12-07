@@ -7,6 +7,6 @@ expected:
       values: {position: 0, type: 'number[]'}
   R: |-
     CASE
-      WHEN 2 == LENGTH(values) THEN 11
+      WHEN 2 == N.length(values) THEN 11
       ELSE 7
     END

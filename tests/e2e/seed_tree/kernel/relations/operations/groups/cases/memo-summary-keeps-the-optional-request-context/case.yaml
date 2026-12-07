@@ -13,6 +13,7 @@ expected:
       context: {position: 1, type: ReportContext}
   E:
     memo_log: {kind: table, source: memo_log, columns: {memo: 'text?'}}
+    $a_0: {kind: acquisition, source: memo_log}
   R: |-
     {
       total: CASE
@@ -21,13 +22,13 @@ expected:
             SELECT 1
             FROM (
               SELECT memo_log.memo
-              FROM memo_log
+              FROM $a_0 AS memo_log
               GROUP BY memo_log.memo
             ) AS groups
           ),
           0
         )
-        ELSE SELECT COUNT(memo_log.memo) FROM memo_log
+        ELSE SELECT COUNT(memo_log.memo) FROM $a_0 AS memo_log
       END,
       attached: CASE
         WHEN allowed == context THEN context

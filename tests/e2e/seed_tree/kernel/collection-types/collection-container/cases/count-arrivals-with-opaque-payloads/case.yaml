@@ -9,4 +9,4 @@ expected:
   P:
     parameters:
       arrivals: {position: 0, type: 'Arrival[]'}
-  R: LENGTH(arrivals)
+  R: N.length(arrivals)

@@ -7,10 +7,11 @@ expected:
       fallback: {position: 0, type: text}
   E:
     delivery: {kind: table, source: delivery, columns: {id: number}}
+    $a_0: {kind: acquisition, source: delivery}
   R: |-
     COALESCE(
       FIRST("sms"
-        FROM delivery
+        FROM $a_0 AS delivery
         ORDER BY delivery.id
       ),
       fallback

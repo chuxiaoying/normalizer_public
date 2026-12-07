@@ -17,4 +17,5 @@ expected:
         account_id: number
         id: number
         memo: text?
-  R: 0 < COALESCE(SUM(SELECT 1 FROM bill WHERE bill.account_id == accountId AND bill.memo IS NOT NULL), 0)
+    $a_0: {kind: acquisition, source: bill}
+  R: 0 < COALESCE(SUM(SELECT 1 FROM $a_0 AS bill WHERE bill.account_id == accountId AND bill.memo IS NOT NULL), 0)

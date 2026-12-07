@@ -21,12 +21,14 @@ expected:
       columns:
         account_id: number
         status: text
+    $a_0: {kind: acquisition, source: account}
+    $a_1: {kind: acquisition, source: bill}
   R: |-
     COALESCE(
       SUM(
         SELECT 1
-        FROM account AS a
-        JOIN bill AS b ON b.account_id == a.id + 1
+        FROM $a_0 AS a
+        JOIN $a_1 AS b ON b.account_id == a.id + 1
         WHERE a.id == accountId
           AND b.status == "OPEN"
       ),

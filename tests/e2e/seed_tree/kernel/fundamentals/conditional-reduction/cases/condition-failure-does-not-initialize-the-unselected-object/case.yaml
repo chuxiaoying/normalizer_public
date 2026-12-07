@@ -12,4 +12,3 @@ expected:
         level: number
   throws:
     - type: java.lang.IllegalArgumentException
-      when: 'true'

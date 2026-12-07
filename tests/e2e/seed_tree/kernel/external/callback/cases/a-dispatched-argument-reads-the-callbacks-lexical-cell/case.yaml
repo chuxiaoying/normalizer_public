@@ -16,7 +16,7 @@ expected:
         args: ["\"idle\""]
         returns: void
         result: $e_1
-        when: NOT (deliver)
+        when: NOT(deliver)
   R: void
   throws:
     - {type: TypeError, when: deliver}

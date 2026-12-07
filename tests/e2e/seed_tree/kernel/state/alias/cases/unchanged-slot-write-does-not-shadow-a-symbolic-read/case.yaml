@@ -10,8 +10,8 @@ expected:
     - write:
         target: 'values[1]'
         value: values[1]
-        when: 1 < LENGTH(values)
+        when: 1 < N.length(values)
   R: values[index]
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
-      when: index < 0 OR 2 > LENGTH(values) OR index >= LENGTH(values)
+      when: index < 0 OR 2 > N.length(values) OR index >= N.length(values)

@@ -13,9 +13,11 @@ expected:
       kind: table
       source: live_notice
       columns: {is_urgent: bool}
+    $a_0: {kind: acquisition, source: live_notice}
+    $a_1: {kind: acquisition, source: archived_notice}
   R: |-
-    SELECT COUNT(*) FROM (
-      SELECT is_urgent FROM archived_notice
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT is_urgent FROM $a_1 AS archived_notice
       UNION
-      SELECT is_urgent FROM live_notice
-    ) AS accounts
+      SELECT is_urgent FROM $a_0 AS live_notice
+    ) AS accounts), 0)
