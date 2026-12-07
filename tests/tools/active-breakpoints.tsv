@@ -2723,3 +2723,6 @@ afd4a7a111ef16d322273eb21525c71b3480ccf7	Panic	UNREACHABLE	implementation/packag
 4722663bbc0e38226a93503fd36e6b12ebd3db41	Panic	UNREACHABLE	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	716	21	governed
 bc7f3027d86731bbc555ec87b5939908aaaa55a3	Panic	CAPACITY	implementation/tools/frontend/module-event.mjs	807	7	governed
 54f8228801ece7d62b4b13bac54c3d67026fc660	Panic	UNREACHABLE	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	735	21	governed
+30510151d2e6dda5464b937619927660a2ba8cc9	Panic	UNREACHABLE	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	556	21	governed
+30510151d2e6dda5464b937619927660a2ba8cc9	Panic	UNREACHABLE	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	559	21	governed
+30510151d2e6dda5464b937619927660a2ba8cc9	Panic	UNREACHABLE	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2062	21	governed
