@@ -43,7 +43,7 @@ pub(crate) fn parse_constructor_body_text(
         let superclass = !same_class && p.eat_keyword("super");
         p.skip_ws();
         if (same_class || superclass) && p.peek() == Some(b'(') {
-            p.reject_after_direct_return(&body)?;
+            p.reject_after_direct_transfer(&body)?;
             if seen_invocation {
                 return Err(p.err_at(
                     at,
@@ -109,13 +109,18 @@ impl<'a> Parser<'a> {
         result
     }
 
-    fn reject_after_direct_return(&self, earlier: &[JavaStatement]) -> Result<(), ParseError> {
-        if matches!(earlier.last(), Some(JavaStatement::Return(_))) {
-            return Err(
-                self.err("[JAVA-UNREACHABLE-STATEMENT] statement after unconditional return")
-            );
-        }
-        Ok(())
+    fn reject_after_direct_transfer(&self, earlier: &[JavaStatement]) -> Result<(), ParseError> {
+        use JavaStatement::*;
+        let transfer = match earlier.last() {
+            Some(Return(_)) => "return",
+            Some(Throw(_)) => "throw",
+            Some(LoopBreak | ScopedLoopBreak | SwitchBreak) => "break",
+            Some(LoopContinue | ScopedLoopContinue) => "continue",
+            _ => return Ok(()),
+        };
+        Err(self.err(&format!(
+            "[JAVA-UNREACHABLE-STATEMENT] statement after unconditional {transfer}"
+        )))
     }
 
     /// Return the last statement from this source position. A local declaration
@@ -125,7 +130,7 @@ impl<'a> Parser<'a> {
         earlier: &mut Vec<JavaStatement>,
     ) -> Result<JavaStatement, ParseError> {
         self.skip_ws();
-        self.reject_after_direct_return(earlier)?;
+        self.reject_after_direct_transfer(earlier)?;
 
         if let Some(start) = self.local_ir_start() {
             let opener = self.pos;
@@ -565,7 +570,7 @@ impl<'a> Parser<'a> {
                 break;
             }
             if self.eat_keyword("break") {
-                self.reject_after_direct_return(&body)?;
+                self.reject_after_direct_transfer(&body)?;
                 self.require_semicolon("switch break")?;
                 breaks = true;
                 break;

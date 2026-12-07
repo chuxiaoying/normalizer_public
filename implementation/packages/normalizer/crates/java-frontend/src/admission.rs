@@ -2378,6 +2378,21 @@ pub(crate) fn validate_with_receiver(
             if m.body().is_none() && !m.is_native() && !m.is_abstract() {
                 return Err(error("NORM-MISSING-BODY", &id));
             }
+            // Java requires a value-producing method to terminate on every
+            // lexical path. A symbolic run that happens not to fall through
+            // cannot make a method with a missing return compile.
+            if !m.is_constructor()
+                && !matches!(m.return_type(), JavaType::Void)
+                && m.body()
+                    .is_some_and(|body| S::block_can_complete(body) == Some(true))
+            {
+                return Err(crate::preprocess::required(
+                    "NORM-SOURCE-TYPE",
+                    &id,
+                    "missing return on a normally completing path",
+                    "请补齐方法返回值，或显式声明 void。",
+                ));
+            }
         }
     }
     {
