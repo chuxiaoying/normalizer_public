@@ -1186,6 +1186,8 @@ pub(crate) fn source_layouts(
                     entry_binding::assembly_allocation(program, field.java_type(), value)
                 } else {
                     accepts_field_initializer(field.java_type(), value)
+                        || (root_object_type(program, field.java_type())
+                            && matches!(value, E::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_))))
                 }
             });
             if field.is_static() && (({ normalizer_feedback::expect_condition(!exception, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1060:38"); true }) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1060:52", None, None))
