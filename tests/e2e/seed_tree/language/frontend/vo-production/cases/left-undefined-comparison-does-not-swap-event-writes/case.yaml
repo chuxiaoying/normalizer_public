@@ -1,0 +1,13 @@
+runner: frontend-vo-production
+intent: "把 undefined 放在等式左侧。缺值分支重置为零，另一分支写入本次实参；guard 不得调换两处写入的实际值。 [ref:exp-01] [ref:exp-02]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#handle, returns: void}
+  P: {parameters: {units: {position: 0, type: "number | undefined"}}}
+  E:
+    states:
+      view: {source: src/View.ts#view, fields: {units: number}}
+  R: "void"
+  S:
+    - write: {target: view.units, value: "0", when: units == undefined}
+    - write: {target: view.units, value: units, when: units != undefined}

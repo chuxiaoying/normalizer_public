@@ -1,0 +1,12 @@
+runner: frontend-vo-production
+intent: "可选的事件输入只有不是 undefined 才写入 VO；输入 0 必须写回，真正缺值则不产生写入。入口合同仍保留可选值域。 [ref:exp-01] [ref:exp-02]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#handle, returns: void}
+  P: {parameters: {units: {position: 0, type: "number | undefined"}}}
+  E:
+    states:
+      view: {source: src/View.ts#view, fields: {units: number}}
+  R: "void"
+  S:
+    - write: {target: view.units, value: units, when: units != undefined}

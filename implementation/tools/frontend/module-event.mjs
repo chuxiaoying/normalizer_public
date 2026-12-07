@@ -354,13 +354,26 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       && localObjectValue(expression.whenTrue, value.then, scope)
       && localObjectValue(expression.whenFalse, value.else, scope);
   }
+  const nativeUndefined = checker.resolveName('undefined', undefined, ts.SymbolFlags.Value, false);
+  const sourceUndefined = expression => {
+    const value = unwrapParens(expression);
+    return ts.isIdentifier(value) && value.text === 'undefined'
+      && nativeUndefined !== undefined && checker.getSymbolAtLocation(value) === nativeUndefined;
+  };
   // The only callback available in a value expression reads invariant P.
   // State, port and task effects are emitted by sequence at their own site.
   function lowerValue(n, scope) {
     n = unwrapParens(n);
     if (ts.isIdentifier(n)) {
       const declaration = symbol(n);
-      if (inputs.get(n.text) === declaration && declaration) return variable(n.text);
+      if (inputs.get(n.text) === declaration && declaration) {
+        const value = variable(n.text);
+        const defined = scalarDomain(checker.getTypeAtLocation(n));
+        if (defined && parameters[n.text].type === defined + ' | undefined') {
+          return {op: 'narrow_defined', value, returns: eventScalarTypes[defined]};
+        }
+        return value;
+      }
       const slot = scope.get(n.text);
       if (!slot || declaration !== slot.declaration) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:271:54"); }
       if (slot.task) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:272:22"); }
@@ -474,6 +487,13 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       const textOrNull = ts.TypeFlags.StringLike | ts.TypeFlags.Null;
       if (compare) {
         const [left, right] = [n.left, n.right].map(unwrapParens);
+        const possiblyUndefined = sourceUndefined(left) ? right
+          : sourceUndefined(right) ? left : undefined;
+        if (possiblyUndefined && definedScalarDomain(checker.getTypeAtLocation(possiblyUndefined))) {
+          const absent = {op: 'value.is_undefined', value: lowerValue(possiblyUndefined, scope)};
+          return operator === ts.SyntaxKind.ExclamationEqualsEqualsToken
+            ? {op: 'not', value: absent} : absent;
+        }
         const candidate = left.kind === ts.SyntaxKind.NullKeyword ? right
           : right.kind === ts.SyntaxKind.NullKeyword ? left : undefined;
         if (candidate) {
@@ -573,12 +593,6 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   // are pure. A wrapper proved silent has no await, throw or side effect.
   function quietOmittedCallback(call) {
     if (call.questionDotToken) return false;
-    const nativeUndefined = checker.resolveName('undefined', undefined, ts.SymbolFlags.Value, false);
-    const sourceUndefined = expression => {
-      const value = unwrapParens(expression);
-      return ts.isIdentifier(value) && value.text === 'undefined'
-        && nativeUndefined !== undefined && checker.getSymbolAtLocation(value) === nativeUndefined;
-    };
     if (!call.arguments.every(sourceUndefined)) return false;
     const target = unwrapParens(call.expression);
     const helper = ts.isIdentifier(target) && symbol(target);
