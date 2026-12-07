@@ -8,7 +8,7 @@ use normalizer_feedback::{raise, PanicKind::Unexpected};
 fn direct_exact_number(value: &Expr) -> bool {
     matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
         if matches!(primitive_type.as_str(), "integer" | crate::domains::decimal::VALUE_TAG)
-            && !name.starts_with('$') && !name.contains(['.', '[', ']']))
+            && !name.contains(['.', '[', ']']))
 }
 
 /// Equality of already-acquired input numbers can establish an effective
@@ -83,19 +83,7 @@ pub fn equal_input_extremum_binding(
     let (BinOpKind::Eq, left, right) = parent.as_binop()? else {
         return None;
     };
-    if !((left == yes && right == no)
-        || ({
-            let condition = left == no;
-            if condition {
-                normalizer_feedback::expect_condition(
-                    (right == yes),
-                    true,
-                    "unobserved condition R152",
-                );
-            }
-            condition
-        }))
-    {
+    if !((left == yes && right == no) || (left == no && right == yes)) {
         return None;
     }
     Some(

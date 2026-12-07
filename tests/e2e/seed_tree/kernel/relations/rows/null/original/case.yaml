@@ -1,4 +1,4 @@
-intent: "检查第一条合格记录的字段是否为空。没有记录时应返回假，存在记录且字段为空时才返回真。"
+intent: "检查第一条合格记录的字段是否为空。行存在性是查询后的单次布尔观察；只有有行的一臂读取该行字段，无行返回假。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -22,8 +22,8 @@ expected:
       source: bill
   R: |-
     CASE
-      WHEN 0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS bill WHERE bill.account_id == accountId), 0) THEN false
-      ELSE null == FIRST(bill.memo FROM $a_0 AS bill WHERE bill.account_id == accountId ORDER BY bill.id)
+      WHEN 0 < COALESCE(SUM(SELECT 1 FROM $a_0 AS bill WHERE bill.account_id == accountId), 0) THEN null == FIRST(bill.memo FROM $a_0 AS bill WHERE bill.account_id == accountId ORDER BY bill.id)
+      ELSE false
     END
 source: |
   ```java

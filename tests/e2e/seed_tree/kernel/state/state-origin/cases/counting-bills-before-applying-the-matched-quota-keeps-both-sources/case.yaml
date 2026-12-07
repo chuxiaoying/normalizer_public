@@ -1,4 +1,4 @@
-intent: "把表中符合条件的行数写进同名状态。配额相等时返回总额，否则返回 7；状态写入在两个分支上都发生 [ref:exp-01]。"
+intent: "把表中符合条件的行数写进同名状态。配额与总额相等时返回两者共值并按绑定键定形，否则返回 7；状态写入在两个分支上都发生 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BillEntry.java#Beans.ENTRY.run, returns: number}
@@ -26,6 +26,6 @@ expected:
           )
   R: |-
     CASE
-      WHEN $quota == total THEN total
+      WHEN $quota == total THEN $quota
       ELSE 7
     END
