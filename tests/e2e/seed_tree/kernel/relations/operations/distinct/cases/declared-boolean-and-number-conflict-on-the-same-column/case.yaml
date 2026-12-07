@@ -1,0 +1,7 @@
+intent: "同一次并集将物理列 bill.overdue 同时声明为布尔和数值时，列合同互相冲突。应明确指出该列，不生成 PERS [ref:exp-03]。"
+entry: src/BillReport.java#BillReport.countFlags
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "conflicting physical column type: bill.overdue"
+    - "result=not-produced"
