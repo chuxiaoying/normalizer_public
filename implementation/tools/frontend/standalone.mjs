@@ -646,6 +646,25 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       if (key !== undefined && ts.isIdentifier(member.expression))
         return {op: 'delete-field', record: lower(member.expression), key};
     }
+    if (bindings && (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node))
+        && !node.questionDotToken && staticMemberName(node) === 'length') {
+      const method = unwrap(node.expression);
+      if ((ts.isPropertyAccessExpression(method) || ts.isElementAccessExpression(method))
+          && !method.questionDotToken && staticMemberName(method) === 'map') {
+        const receiver = unwrap(method.expression);
+        // Only the pure parameter read may disappear. The bound method must
+        // actually be the standard array method, not an own field named map.
+        const param = ts.isIdentifier(receiver) && bindings.getSymbolAtLocation(receiver)?.valueDeclaration;
+        const member = param && ts.isParameter(param) && scalarAt(receiver) === 'number[]'
+          && bindings.getPropertyOfType(bindings.getTypeAtLocation(receiver), 'map');
+        if (member?.declarations?.length && member.declarations.every(declaration =>
+          ts.isMethodSignature(declaration) && ts.isInterfaceDeclaration(declaration.parent)
+          && ['Array', 'ReadonlyArray'].includes(declaration.parent.name.text)
+          && isCompilerLibrary(declaration.getSourceFile().fileName, compilerLibrary))) {
+          return {op: 'literal', type: 'number', value: '1'};
+        }
+      }
+    }
     if ((ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node))
         && !node.questionDotToken && staticMemberName(node) === 'length'
         && scalarAt(node.expression) === 'text') {
