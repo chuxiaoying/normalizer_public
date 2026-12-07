@@ -8,6 +8,15 @@ use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_ir::local::relation::{
     Clause, Op, Operation, Query, RowLayout, RowOperation, Scalar,
 };
+use normalizer_ir::local::{UnionColumn, UnionColumnType};
+
+fn physical_union_type(ty: UnionColumnType) -> &'static str {
+    match ty {
+        UnionColumnType::Number => "number",
+        UnionColumnType::Text => "text",
+        UnionColumnType::Bool => "bool",
+    }
+}
 
 #[derive(Clone, PartialEq)]
 pub(super) struct Rows {
@@ -383,6 +392,14 @@ impl<'a> Engine<'a> {
     }
 
     fn acquire_table_snapshot(&mut self, table: &str, path: &Expr) -> TableSource {
+        let snapshot = self.acquire_sql_snapshot(BTreeSet::from([table.into()]), path);
+        TableSource {
+            name: table.into(),
+            snapshot,
+        }
+    }
+
+    fn acquire_sql_snapshot(&mut self, sources: BTreeSet<String>, path: &Expr) -> Option<u64> {
         use super::realtime_state::{Acquisition, EffectOperation};
         let guard = self.normal_path(path.clone());
         let after: Vec<_> = self
@@ -417,39 +434,29 @@ impl<'a> Engine<'a> {
                 // Even an unrelated table can only be read after a failure-
                 // gating completion that dominates the read. A conditional
                 // data dependency is relevant only to the mutated table.
-                if mutated_table != Some(table) && !dominant {
+                if !mutated_table.is_some_and(|table| sources.contains(table)) && !dominant {
                     return None;
                 }
                 let relative = if dominant { b::lit_bool(true) } else { when };
                 Some((receipt.binding_id(), relative))
             })
             .collect();
-        let initial = || TableSource {
-            name: table.into(),
-            snapshot: None,
-        };
         // Action dispatch has already excluded a false continuing path.
         // A plain table binding can represent the unconditional initial
         // snapshot. It has no occurrence condition: a guarded first read
         // needs an acquisition even if no prior write could affect it.
         // A later physical read is a separate observation in either case.
-        let first = self.source_relations.physically_read.insert(table.into());
+        let first = sources.is_disjoint(&self.source_relations.physically_read);
+        self.source_relations
+            .physically_read
+            .extend(sources.iter().cloned());
         if first && after.is_empty() && guard.as_bool() == Some(true) {
-            return initial();
+            return None;
         }
         let id = self.fresh_binding();
-        self.realtime_effects.acquire(
-            guard,
-            Acquisition::Sql {
-                source: table.into(),
-                after,
-            },
-            id,
-        );
-        TableSource {
-            name: table.into(),
-            snapshot: Some(id),
-        }
+        self.realtime_effects
+            .acquire(guard, Acquisition::Sql { sources, after }, id);
+        Some(id)
     }
 
     fn table_rows(
@@ -911,17 +918,39 @@ impl<'a> Engine<'a> {
 
     pub(super) fn projected_union_count(
         &mut self,
-        first: &(String, String),
-        remaining: &[(String, String)],
+        first: &UnionColumn,
+        remaining: &[UnionColumn],
         env: &Env,
         path: &Expr,
     ) -> Result<Value> {
-        let sources: Vec<_> = std::iter::once(first)
-            .chain(remaining)
-            .map(|(source, _)| source.as_str())
-            .collect();
+        let mut physical = BTreeSet::new();
+        let mut sources = Vec::new();
+        for column in std::iter::once(first).chain(remaining) {
+            if let Some(ty) = column.declared_type {
+                let table = self
+                    .source_relations
+                    .tables
+                    .entry(column.source.clone())
+                    .or_default();
+                super::business_sql::register_column(
+                    table,
+                    &column.source,
+                    &column.field,
+                    physical_union_type(ty),
+                    super::business_sql::ColumnEvidence::Declaration,
+                )?;
+                physical.insert(column.source.clone());
+            } else {
+                sources.push(column.source.as_str());
+            }
+        }
+        // Physical branches in this directive share a single read. Resolving
+        // an already acquired local choice must not repeat that observation.
+        let snapshot = (!physical.is_empty())
+            .then(|| self.acquire_sql_snapshot(physical, path))
+            .flatten();
         self.with_acquired_row_inputs(&sources, env, path, &|engine, local, _| {
-            engine.projected_union_value(first, remaining, local)
+            engine.projected_union_value(first, remaining, local, snapshot)
         })
     }
 
@@ -967,78 +996,100 @@ impl<'a> Engine<'a> {
 
     fn projected_union_value(
         &self,
-        first: &(String, String),
-        remaining: &[(String, String)],
+        first: &UnionColumn,
+        remaining: &[UnionColumn],
         env: &Env,
+        snapshot: Option<u64>,
     ) -> Result<Value> {
-        let projection =
-            |(source, field): &(String, String)| -> Result<(r::ProjectedColumn, &str)> {
-                let acquired = env.get(source);
-                if let Some(Value::Term(Ty::Vector(item), value)) = acquired {
-                    return self.projected_record_input(item, value, field);
-                }
-                let Some(Value::Rows(AcquiredRows::Bound(rows))) = acquired else {
-                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:979:82", None, None)
+        let projection = |column: &UnionColumn| -> Result<(r::ProjectedColumn, &str)> {
+            let UnionColumn {
+                source,
+                field,
+                declared_type,
+            } = column;
+            if let Some(ty) = declared_type {
+                let domain = physical_union_type(*ty);
+                let table = TableSource {
+                    name: source.clone(),
+                    snapshot,
                 };
-                let mut input = &rows.input;
-                let mut filters = Vec::new();
-                while let RelationExpr::Select {
-                    predicate,
-                    input: inner,
-                } = input
-                {
-                    filters.push(predicate.clone());
-                    input = inner;
-                }
-                let RelationExpr::Base {
-                    name,
-                    alias,
-                    origin,
-                } = input
-                else {
-                    normalizer_feedback::unreachable!("projected union needs bound table rows")
-                };
-                let Some(Value::Term(ty, expression)) = rows.fields.get(field) else {
-                    return Err(fail(format!(
-                        "projected union requires a declared scalar field: {source}.{field}"
-                    )));
-                };
-                let domain = super::business_sql::column_type(ty, false)
-                    .ok_or_else(|| fail("projected union requires a business scalar projection"))?;
-                let requires_presence = expression.may_observe_sql_unknown()
-                    || ({
-                        normalizer_feedback::expect_condition(expression.text_row_nullable() == Some(true), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1003:24");
-                        false
-                    })
-                    || expression
-                        .as_sym_var()
-                        .is_some_and(|input| input.primitive_type() == "text?");
-                let present = !requires_presence
-                    || filters
-                        .iter()
-                        .any(|filter| filter_proves_nonnull(filter, expression));
-                {
-                    if !(({
-                        normalizer_feedback::expect_condition(present, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1008:21");
-                        true
-                    }) && ({
-                        normalizer_feedback::expect_condition(!expression.is_null(), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:945:217");
-                        true
-                    })) {
-                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:948:17", "projected union requires a nonnull scalar projection"), None, None);
-                    }
-                };
-                Ok((
+                return Ok((
                     r::ProjectedColumn {
-                        name: name.clone(),
-                        alias: alias.clone(),
-                        origin: *origin,
-                        value: expression.clone(),
-                        filters,
+                        name: source.clone(),
+                        alias: source.clone(),
+                        origin: BaseOrigin::Table(snapshot),
+                        value: b::sql_column(source, table, 0, field, domain),
+                        filters: Vec::new(),
                     },
                     domain,
-                ))
+                ));
+            }
+            let acquired = env.get(source);
+            if let Some(Value::Term(Ty::Vector(item), value)) = acquired {
+                return self.projected_record_input(item, value, field);
+            }
+            let Some(Value::Rows(AcquiredRows::Bound(rows))) = acquired else {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:979:82", None, None)
             };
+            let mut input = &rows.input;
+            let mut filters = Vec::new();
+            while let RelationExpr::Select {
+                predicate,
+                input: inner,
+            } = input
+            {
+                filters.push(predicate.clone());
+                input = inner;
+            }
+            let RelationExpr::Base {
+                name,
+                alias,
+                origin,
+            } = input
+            else {
+                normalizer_feedback::unreachable!("projected union needs bound table rows")
+            };
+            let Some(Value::Term(ty, expression)) = rows.fields.get(field) else {
+                return Err(fail(format!(
+                    "projected union requires a declared scalar field: {source}.{field}"
+                )));
+            };
+            let domain = super::business_sql::column_type(ty, false)
+                .ok_or_else(|| fail("projected union requires a business scalar projection"))?;
+            let requires_presence = expression.may_observe_sql_unknown()
+                || ({
+                    normalizer_feedback::expect_condition(expression.text_row_nullable() == Some(true), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1003:24");
+                    false
+                })
+                || expression
+                    .as_sym_var()
+                    .is_some_and(|input| input.primitive_type() == "text?");
+            let present = !requires_presence
+                || filters
+                    .iter()
+                    .any(|filter| filter_proves_nonnull(filter, expression));
+            {
+                if !(({
+                    normalizer_feedback::expect_condition(present, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1008:21");
+                    true
+                }) && ({
+                    normalizer_feedback::expect_condition(!expression.is_null(), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:945:217");
+                    true
+                })) {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:948:17", "projected union requires a nonnull scalar projection"), None, None);
+                }
+            };
+            Ok((
+                r::ProjectedColumn {
+                    name: name.clone(),
+                    alias: alias.clone(),
+                    origin: *origin,
+                    value: expression.clone(),
+                    filters,
+                },
+                domain,
+            ))
+        };
         let (first, ty) = projection(first)?;
         let remaining = remaining
             .iter()

@@ -5,6 +5,21 @@ pub mod decimal;
 pub mod relation;
 
 #[derive(Clone, Debug, PartialEq)]
+pub struct UnionColumn {
+    pub source: String,
+    pub field: String,
+    /// A declared physical column contract. No type means an acquired row field.
+    pub declared_type: Option<UnionColumnType>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UnionColumnType {
+    Number,
+    Text,
+    Bool,
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub enum LocalIr {
     SqlWrite(SqlWrite),
     LocalMapEmpty {
@@ -23,8 +38,8 @@ pub enum LocalIr {
     },
     ProjectedUnionCount {
         binding: String,
-        first: (String, String),
-        remaining: Vec<(String, String)>,
+        first: UnionColumn,
+        remaining: Vec<UnionColumn>,
     },
     MemberChoice {
         binding: String,
@@ -333,10 +348,25 @@ fn parse_operation(
         if accumulate {
             return Err("projected union initializes its count with =".into());
         }
-        let projection = |tokens: &mut Tokens<'_>| -> Result<(String, String), String> {
+        let projection = |tokens: &mut Tokens<'_>| -> Result<UnionColumn, String> {
             let source = tokens.name()?;
             tokens.expect(".")?;
-            Ok((source, tokens.name()?))
+            let field = tokens.name()?;
+            let declared_type = if tokens.take(":") {
+                Some(match tokens.name()?.as_str() {
+                    "number" => UnionColumnType::Number,
+                    "text" => UnionColumnType::Text,
+                    "bool" => UnionColumnType::Bool,
+                    _ => return Err("physical union column needs number, text or bool".into()),
+                })
+            } else {
+                None
+            };
+            Ok(UnionColumn {
+                source,
+                field,
+                declared_type,
+            })
         };
         let first = projection(&mut union)?;
         if !union.take(",") {

@@ -54,7 +54,11 @@ fn table_reference(
 ) -> Option<String> {
     let relation = relation_name(physical, snapshot, ctx)?;
     Some(if snapshot.is_some() {
-        format!("{relation} AS {physical}")
+        if snapshot.is_some_and(|id| ctx.is_multi_table_acquisition(id)) {
+            format!("{relation}.{physical}")
+        } else {
+            format!("{relation} AS {physical}")
+        }
     } else {
         physical.into()
     })
@@ -126,8 +130,9 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
             .iter()
             .map(|branch| {
                 let from = match branch.origin {
-                    BaseOrigin::Table(Some(snapshot)) =>
-                        table_reference(&branch.name, Some(snapshot), ctx)?,
+                    BaseOrigin::Table(Some(snapshot)) => {
+                        table_reference(&branch.name, Some(snapshot), ctx)?
+                    }
                     // A physical table belongs to the relation namespace,
                     // not the E.states namespace used by E.foo expressions.
                     BaseOrigin::Table(None) => branch.name.clone(),
@@ -135,7 +140,8 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
                         let name = super::array_name(&branch.name, ctx);
                         if branches.iter().any(|peer| {
                             peer.name == branch.name && peer.origin != BaseOrigin::Sequence
-                        }) && !name.starts_with("P.") {
+                        }) && !name.starts_with("P.")
+                        {
                             format!("P.{name}")
                         } else {
                             name
@@ -144,21 +150,31 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
                 };
                 let previous = ctx.projected_table.replace(branch.alias.clone());
                 let alias = format!("{}.", branch.alias);
-                let column = branch.value.as_row_value().and_then(|path| path.strip_prefix(&alias));
-                let projection = column.map(str::to_owned)
+                let column = branch
+                    .value
+                    .as_row_value()
+                    .and_then(|path| path.strip_prefix(&alias));
+                let projection = column
+                    .map(str::to_owned)
                     .unwrap_or_else(|| crate::format_expr_with_ctx(&branch.value, ctx));
                 let mut filters: Vec<_> = branch.filters.iter().collect();
                 sort_predicates(&mut filters, ctx);
                 let mut qualifier_needed = false;
-                for value in filters.iter().copied().chain(column.is_none().then_some(&branch.value)) {
+                for value in filters
+                    .iter()
+                    .copied()
+                    .chain(column.is_none().then_some(&branch.value))
+                {
                     value.walk(&mut |node| {
                         qualifier_needed |= node.as_row_value().is_some_and(|path| {
                             path.starts_with(&alias) && ctx.projected_column_label(path) == path
                         });
                     });
                 }
-                let predicates: Vec<_> =
-                    filters.into_iter().map(|filter| predicate_text(filter, ctx)).collect();
+                let predicates: Vec<_> = filters
+                    .into_iter()
+                    .map(|filter| predicate_text(filter, ctx))
+                    .collect();
                 ctx.projected_table = previous;
                 let from = if branch.origin == BaseOrigin::Sequence && qualifier_needed {
                     format!("{from} AS {}", branch.alias)

@@ -438,7 +438,7 @@ pub(super) fn observations(
                         }
                         read
                     }
-                    Acquisition::Sql { source, after } => {
+                    Acquisition::Sql { sources, after } => {
                         let after = after
                             .iter()
                             .map(|(receipt, guard)| {
@@ -455,6 +455,11 @@ pub(super) fn observations(
                                 Ok(dependency)
                             })
                             .collect::<Result<Vec<_>>>()?;
+                        let source = if sources.len() == 1 {
+                            json!(sources.first().expect_invariant("single SQL source"))
+                        } else {
+                            json!(sources)
+                        };
                         let mut acquisition = json!({"kind": "acquisition", "source": source});
                         if !after.is_empty() {
                             acquisition["after"] = json!(after);
@@ -478,6 +483,7 @@ pub(super) fn observations(
                         .expect_invariant("an issued receipt retains its acquired identity")
                         .clone(),
                     event.guard.clone(),
+                    matches!(acquisition, Acquisition::Sql { sources, .. } if sources.len() > 1),
                 );
                 acquisitions.insert(label, item);
                 continue;

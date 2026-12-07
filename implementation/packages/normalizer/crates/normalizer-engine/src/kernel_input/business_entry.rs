@@ -742,23 +742,18 @@ impl EntryContext {
                 let EffectOperation::Acquire {
                     acquisition:
                         Acquisition::Sql {
-                            source: acquired, ..
+                            sources: acquired, ..
                         },
                     binding_id,
                 } = &event.operation
                 else {
-                    raise(
-                        Unexpected,
-                        "a table snapshot requires an SQL acquisition",
-                        None,
-                        None,
-                    );
+                    return false;
                 };
                 if *binding_id != snapshot {
                     return false;
                 }
                 normalizer_feedback::expect_condition(
-                    acquired == source,
+                    acquired.contains(source),
                     true,
                     "unobserved condition R340",
                 );

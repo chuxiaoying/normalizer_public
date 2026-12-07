@@ -12,6 +12,7 @@ use super::{
 use math::{builder as b, Expr};
 use normalizer_feedback::Invariant as _;
 use normalizer_feedback::{raise, PanicKind::Unexpected};
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 pub(crate) use normalizer_ir::executable::RegionExit;
@@ -1059,7 +1060,7 @@ impl EffectReceipt {
 pub(crate) enum Acquisition {
     Clock,
     Sql {
-        source: String,
+        sources: BTreeSet<String>,
         after: Vec<(u64, Expr)>,
     },
 }

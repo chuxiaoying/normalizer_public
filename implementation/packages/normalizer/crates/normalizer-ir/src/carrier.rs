@@ -1069,8 +1069,8 @@ pub enum LocalAction {
     Decimal(Box<crate::local::decimal::Assignment>),
     ProjectedUnionCount {
         binding: String,
-        first: (String, String),
-        remaining: Vec<(String, String)>,
+        first: crate::local::UnionColumn,
+        remaining: Vec<crate::local::UnionColumn>,
     },
     NumericRange {
         range: Box<crate::local::relation::IntegerRange>,
@@ -1126,8 +1126,8 @@ pub enum Action {
     #[serde(skip_deserializing)]
     ProjectedUnionCount {
         binding: String,
-        first: (String, String),
-        remaining: Vec<(String, String)>,
+        first: crate::local::UnionColumn,
+        remaining: Vec<crate::local::UnionColumn>,
     },
     #[serde(skip_deserializing)]
     LocalMapEmpty {

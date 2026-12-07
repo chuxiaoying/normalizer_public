@@ -38,6 +38,7 @@ pub struct FormatCtx {
     business_states: std::collections::BTreeMap<u64, String>,
     observation_identities: std::collections::BTreeMap<u64, math::ObservationIdentity>,
     business_acquisitions: std::collections::BTreeMap<u64, String>,
+    multi_table_acquisitions: std::collections::BTreeSet<u64>,
     business_receipt_guards: std::collections::BTreeMap<u64, Expr>,
     business_normal_completions: std::collections::BTreeMap<u64, Expr>,
     business_observation_projections: Vec<(Expr, String)>,
@@ -65,6 +66,7 @@ impl Default for FormatCtx {
             business_states: Default::default(),
             observation_identities: Default::default(),
             business_acquisitions: Default::default(),
+            multi_table_acquisitions: Default::default(),
             business_receipt_guards: Default::default(),
             business_normal_completions: Default::default(),
             business_observation_projections: Vec::new(),
@@ -139,8 +141,12 @@ impl FormatCtx {
         label: String,
         identity: math::ObservationIdentity,
         guard: Expr,
+        multi_table: bool,
     ) {
         self.business_acquisitions.insert(id, label);
+        if multi_table {
+            self.multi_table_acquisitions.insert(id);
+        }
         self.observation_identities.insert(id, identity);
         if guard.as_bool() != Some(true) {
             self.business_receipt_guards.insert(id, guard);
@@ -149,6 +155,10 @@ impl FormatCtx {
 
     pub(crate) fn acquisition_name(&self, id: u64) -> Option<&str> {
         self.business_acquisitions.get(&id).map(String::as_str)
+    }
+
+    pub(crate) fn is_multi_table_acquisition(&self, id: u64) -> bool {
+        self.multi_table_acquisitions.contains(&id)
     }
 
     pub(crate) fn receipt_name(&self, id: u64) -> Option<String> {
