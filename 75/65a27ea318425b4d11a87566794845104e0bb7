@@ -1,0 +1,43 @@
+tests/e2e/seed_tree/language/typescript/module-entry/cases/promise-parameter-is-rejected-before-await/project/src/View.ts
+  s_bf25257a817dfa::t_962e750fe87322 1
+tests/e2e/seed_tree/language/project-admission/package-manifest/cases/coverage23-cli-source-unreadable-directory/case.yaml
+  s_bf25257a817dfa::t_962e750fe87322 1
+tests/e2e/seed_tree/kernel/collection-types/map-presence/cases/ordinary-java-assignment-cannot-rewrite-local-map-identity/case.yaml
+  s_bf25257a817dfa::t_cd19caf985d947 1
+tests/e2e/seed_tree/language/typescript/module-entry/cases/promise-parameter-is-rejected-before-await/case.yaml
+  s_bf25257a817dfa::t_962e750fe87322 2,5,8,10
+tests/e2e/seed_tree/language/typescript/stdlib/cases/a-method-arity-is-not-the-readonly-vector-length/project/src/vector-case.ts
+  s_bf25257a817dfa::t_35c7f8f659a033 2
+tests/e2e/seed_tree/language/typescript/module-entry/seed.yaml
+  s_bf25257a817dfa::t_962e750fe87322 2
+tests/e2e/seed_tree/kernel/collection-types/map-presence/cases/ordinary-java-assignment-cannot-rewrite-local-map-identity/project/src/Caption.java
+  s_bf25257a817dfa::t_cd19caf985d947 8,11
+tests/e2e/seed_tree/kernel/exceptions/thrown-value/cases/a-non-throwable-root-is-not-an-exception-contract/case.yaml
+  s_bf25257a817dfa::t_6db6e36ed9bd80 1
+tests/e2e/seed_tree/kernel/exceptions/thrown-value/cases/finally-throw-rejects-non-throwable-type/case.yaml
+  s_bf25257a817dfa::t_a1df152a0ed773 1
+tests/e2e/seed_tree/kernel/relations/tables/column-binding/seed.yaml
+  s_bf25257a817dfa::t_a8f75a053ea535 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7565a27ea318425b4d11a87566794845104e0bb7",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_35c7f8f659a033": 4,
+    "t_3ec3799edaee8b": 794,
+    "t_962e750fe87322": 4,
+    "t_cd19caf985d947": 4
+  }
+}
