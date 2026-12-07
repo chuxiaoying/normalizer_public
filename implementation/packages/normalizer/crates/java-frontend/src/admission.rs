@@ -289,6 +289,11 @@ fn private_interface_type_parameter(class: &JavaClass, method: &JavaMethod, ty: 
 
 pub(crate) fn plain_source_interface(program: &JavaProgram, class: &JavaClass) -> bool {
     // Source layouts validate static fields independently of interface methods.
+    let closed_value = |ty: &JavaType| {
+        scalar(ty)
+            || matches!(ty, JavaType::Class(name)
+            if program.find_class(name).is_some_and(|result| !result.is_interface()))
+    };
     class.is_interface()
         && class.methods().iter().all(|method| {
             let has_correct_body = if method.is_static() || method.is_private() {
@@ -305,11 +310,9 @@ pub(crate) fn plain_source_interface(program: &JavaProgram, class: &JavaClass) -
                         }), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:256:28"); true }))
                 && method.annotations().is_empty()
                 && (method.type_parameters().is_empty() || ({ normalizer_feedback::expect_condition(method.is_private(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:260:60"); true }))
-                && (matches!(method.return_type(), JavaType::Void) || scalar(method.return_type())
-                    || matches!(method.return_type(), JavaType::Class(name)
-                        if program.find_class(name).is_some_and(|result| !result.is_interface())))
+                && (matches!(method.return_type(), JavaType::Void) || closed_value(method.return_type()))
                 && method.params().iter().all(|(ty, _)| {
-                    scalar(ty) || private_interface_type_parameter(class, method, ty)
+                    closed_value(ty) || private_interface_type_parameter(class, method, ty)
                 })
         })
 }
