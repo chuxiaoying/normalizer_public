@@ -3723,7 +3723,10 @@ impl Admission<'_> {
                     let superclass = matches!(statement, S::SuperConstructor(_));
                     for arg in args {
                         if !self.receiver_free_construction_value(arg, scope) {
-                            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3169:79", None, None)
+                            return Err(self.diagnostic(
+                                "NORM-SOURCE-TYPE",
+                                "explicit constructor delegation requires receiver-free arguments before initialization",
+                            ));
                         }
                     }
                     let (owner, missing) = if superclass {
