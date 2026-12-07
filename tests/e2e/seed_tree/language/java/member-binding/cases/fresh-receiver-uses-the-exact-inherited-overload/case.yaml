@@ -1,0 +1,6 @@
+intent: "新构造的接收者有一个 int 重载，同时从父类继承 long 重载 [ref:exp-01] [ref:exp-02]。实参声明为 long 时执行父类的准确签名；转换成统一 number 不能让它错走同元数的 int 方法。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {items: {position: 0, type: number}}}
+  R: items + 3

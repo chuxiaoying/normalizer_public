@@ -955,6 +955,39 @@ impl Admission<'_> {
         if class.is_interface() {
             return None;
         }
+        // When looking at a concrete instance, an inherited exact
+        // signature can win over a different same-arity declaration on
+        // the actual class. Retain its source owner's method key.
+        if must_be_static == Some(false) && !inert && class.supertype().is_some() {
+            if let Some(actual) = self.exact_argument_types(args, scope) {
+                if let Some(exact) = super::source_class_chain(self.program, class)
+                    .enumerate()
+                    .find_map(|(depth, owner)| {
+                        owner
+                            .methods()
+                            .iter()
+                            .enumerate()
+                            .find(|(_, method)| {
+                                !method.is_constructor()
+                                    && !method.is_static()
+                                    && method.name() == name
+                                    && method.arity() == args.len()
+                                    && (depth == 0
+                                        || !method.is_private()
+                                            && (method.is_public()
+                                                || owner.package() == class.package()))
+                                    && super::instance_member_visible(self.class, owner, method)
+                                    && self.matches_argument_types(method, &actual)
+                            })
+                            .map(|(index, method)| {
+                                (super::method_key(owner, index, method), method)
+                            })
+                    })
+                {
+                    return Some(exact);
+                }
+            }
+        }
         let candidates = class.methods().iter().enumerate().filter(|(_, method)| {
             !method.is_constructor() && method.name() == name && method.arity() == args.len()
         });
