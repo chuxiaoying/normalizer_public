@@ -332,11 +332,17 @@ fn parse_operation(
     let insert = tokens.take("insert");
     let delete = !insert && tokens.take("delete");
     if !insert && !delete && !tokens.take("update") {
-        let operation = tokens
-            .rest()
+        let raw = tokens.rest();
+        let operation = raw
             .split_whitespace()
             .next()
-            .unwrap_or_default()
+            .filter(|word| {
+                word.bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+            })
+            // A malformed call or qualified operation still needs the raw
+            // fragment so the diagnostic retains its bad syntax.
+            .unwrap_or(raw)
             .chars()
             .take(120)
             .collect::<String>();

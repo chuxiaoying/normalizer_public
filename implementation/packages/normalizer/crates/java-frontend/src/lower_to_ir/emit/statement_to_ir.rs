@@ -317,8 +317,7 @@ impl Lowering<'_> {
                     }
                     if scope.get(binding) != Some(&Domain::Integer)
                         || matches!(empty, MemberChoiceFallback::Local(name) if scope.get(name)!=Some(&Domain::Integer))
-                        || !matches!(index.checked_sub(1).and_then(|i| statements.get(i)),
-                            Some(S::VarDecl {name, initializer: None,..}) if ({ normalizer_feedback::expect_condition(name == binding, true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:378:78"); true }))
+
                     {
                         return None;
                     }

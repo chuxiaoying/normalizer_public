@@ -950,6 +950,10 @@ fn closed_resource_close(program: &JavaProgram, class: &JavaClass) -> Option<Str
 }
 
 pub(crate) fn uninitialized_static_integer(field: &simulator_parser::ast::JavaField) -> bool {
+    uninitialized_static_slot(field) && integral(field.java_type())
+}
+
+pub(crate) fn uninitialized_static_slot(field: &simulator_parser::ast::JavaField) -> bool {
     field.is_static()
         && !field.is_final()
         && ({
@@ -960,7 +964,6 @@ pub(crate) fn uninitialized_static_integer(field: &simulator_parser::ast::JavaFi
             normalizer_feedback::expect_condition(field.annotations().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:863:12");
             true
         })
-        && integral(field.java_type())
 }
 
 fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::JavaField) -> bool {
@@ -1164,6 +1167,7 @@ pub(crate) fn source_layouts(
                 continue;
             }
             if uninitialized_static_integer(field)
+                || uninitialized_static_slot(field) && exact_decimal_type(field.java_type())
                 || generic_product::blank_static_peer(class, field)
             {
                 // Default initialization adds no observable action or instance storage.

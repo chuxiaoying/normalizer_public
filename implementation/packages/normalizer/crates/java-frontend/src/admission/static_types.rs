@@ -390,7 +390,10 @@ impl Admission<'_> {
     fn binding<'a>(&'a self, name: &str, scope: &'a Scope) -> Option<&'a JavaType> {
         scope.get(name).map(|binding| &binding.ty).or_else(|| {
             let (owner, field) = super::source_field(self.program, self.class, name)?;
-            ((!self.method.is_static() || super::uninitialized_static_integer(field))
+            ((!self.method.is_static()
+                || super::uninitialized_static_integer(field)
+                || super::uninitialized_static_slot(field)
+                    && super::exact_decimal_type(field.java_type()))
                 && super::source_member_visible(
                     self.class,
                     owner,
@@ -3653,7 +3656,13 @@ impl Admission<'_> {
                                     &body[index + 1..],
                                 )
                                 .is_none_or(|directive| {
-                                    matches!(directive, normalizer_ir::local::LocalIr::Relation(_))
+                                    use normalizer_ir::local::LocalIr;
+                                    matches!(
+                                        directive,
+                                        LocalIr::Relation(_)
+                                            | LocalIr::IntegerRange(_)
+                                            | LocalIr::MemberChoice { .. }
+                                    )
                                 }))
                             .then_some(Cell::new(BlankLocal {
                                 assigned_on_every_path: false,
@@ -4406,6 +4415,18 @@ impl Admission<'_> {
                     // Ordinary Java receiver fields do not enter that scope.
                     let name = directive.assigned_local();
                     self.check_writable(&E::Ident(name.to_owned()), scope)?;
+                    let accumulate = match directive {
+                        LocalIr::IntegerRange(range) => range.accumulate,
+                        LocalIr::Relation(query) => query.accumulate,
+                        _ => false,
+                    };
+                    if accumulate && !scope.get(name).is_some_and(Binding::initialized) {
+                        return Err(self.diagnostic(
+                            "NORM-SOURCE-TYPE",
+                            &format!("local {name} must be assigned before it is read"),
+                        ));
+                    }
+
                     if matches!(directive, LocalIr::Decimal(value) if value.round.is_some()) {
                         if let Some(JavaType::Primitive(ty)) = scope
                             .get(name)
@@ -4444,23 +4465,16 @@ impl Admission<'_> {
                                 }
                             }
                         }
-                        LocalIr::Relation(query) => {
-                            if let Some(local) = scope.get_mut(&query.binding) {
-                                if let Some(blank) = &mut local.blank {
-                                    let blank = blank.get_mut();
-                                    if ({ normalizer_feedback::expect_condition(query.accumulate, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3698:40"); false }) && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3698:60", None, None) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3698:90", None, None) }
-                                    blank.assigned_on_every_path = true;
-                                    blank.assigned_on_some_path = true;
-                                    local.initialized_local = true;
-                                }
-                            } else {
-                                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3423:29", None, None)
-                            }
-                        }
-                        LocalIr::ProjectedUnionCount { binding, .. } => {
-                            let local = scope.get_mut(binding).expect_invariant(
-                                "a projected union writes its checked integer destination",
-                            );
+                        LocalIr::Relation(_)
+                        | LocalIr::ProjectedUnionCount { .. }
+                        | LocalIr::IntegerRange(_)
+                        | LocalIr::MemberChoice { .. } => {
+                            let local = scope.get_mut(name).ok_or_else(|| {
+                                self.diagnostic(
+                                    "NORM-SOURCE-NAME",
+                                    &format!("undeclared local {name}"),
+                                )
+                            })?;
                             if let Some(blank) = &mut local.blank {
                                 let blank = blank.get_mut();
                                 blank.assigned_on_every_path = true;

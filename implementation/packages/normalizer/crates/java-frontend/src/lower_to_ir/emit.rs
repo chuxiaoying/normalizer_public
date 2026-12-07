@@ -659,6 +659,8 @@ impl<'a> Lowering<'a> {
                 && crate::admission::source_field(self.program, self.owner, name).is_some_and(
                     |(owner, field)| {
                         crate::admission::uninitialized_static_integer(field)
+                            || crate::admission::uninitialized_static_slot(field)
+                                && crate::admission::exact_decimal_type(field.java_type())
                             || crate::admission::generic_product::blank_static_peer(owner, field)
                     },
                 )
