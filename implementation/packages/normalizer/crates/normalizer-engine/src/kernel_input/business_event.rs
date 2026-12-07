@@ -502,7 +502,7 @@ pub(super) fn observations(
                                 if primitive_type == "opaque_reference" {
                                     let nullable_input = other.is_null()
                                         && entry.source_parameter_domain(name).is_some_and(|domain| {
-                                            ({ normalizer_feedback::expect_condition(domain == "number?", false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:278:45"); false })
+                                            domain == "number?"
                                                 || domain.strip_suffix('?')
                                                     .is_some_and(|nominal| entry.nominal_fields(nominal).is_some())
                                         });

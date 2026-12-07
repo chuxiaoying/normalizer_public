@@ -467,7 +467,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     }
     const type = param.type ? bindings.getTypeAtLocation(param.type)
       : param.initializer && bindings.getTypeAtLocation(param.name);
-    let domain = type?.flags === ts.TypeFlags.Unknown ? 'unknown' : resolvedParameter(type, bindings);
+    let domain = type?.flags === ts.TypeFlags.Unknown ? 'unknown'
+      : type && isNullableNumber(type) ? nullableNumber : resolvedParameter(type, bindings);
     if (param.initializer && type?.isUnion() && type.types.length === 2
         && type.types.some(part => part.flags === ts.TypeFlags.Undefined)) {
       domain = resolvedParameter(type.types.find(part => part.flags !== ts.TypeFlags.Undefined), bindings);
@@ -1197,6 +1198,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           then: right.node, else: internal('narrow_defined', {value: read, returns: wire(right.type)})});
         return {type: right.type, node: internal('if', {cond: present, then: value, else: right.node})};
       }
+      if (expr.operator === '??' && left.type === 'number?' && right.type === 'number') {
+        return {type: 'number', node: internal('value.decimal_null_fallback', {
+          value: left.node, fallback: right.node,
+        })};
+      }
       if (expr.operator === '??' && isTextDomain(left.type) && isTextDomain(right.type)) {
         return {type: right.type, node: internal('value.text_null_fallback', {
           value: left.node, fallback: right.node,
@@ -1249,6 +1255,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
             then: internal('value.is_undefined', {value: read}),
             else: internal('const', {type: 'bool', value: true})});
           return {type: 'bool', node: negate ? internal('not', {value: equal}) : equal};
+        }
+        const isNull = operand => operand.node.op === 'const' && operand.node.value === null;
+        const acquiredNumber = left.type === 'number?' && isNull(right) ? left
+          : right.type === 'number?' && isNull(left) ? right : undefined;
+        if (acquiredNumber) {
+          const present = internal('reference_present', {value: acquiredNumber.node});
+          return {type: 'bool', node: negate ? present : internal('not', {value: present})};
         }
       }
       const reference = operator === 'eq' && recordComparison(left, right, negate);
@@ -1863,7 +1876,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
 function projectInput(file, entry, params, returnDomain, orderedMap, returns, body, excerpt, typed = {}) {
   const binding = 'run';
   const moduleFile = 'Module.ts';
-  const wireType = param => param.entryWire ?? (param.record ? param.record.wire : valueType(param.domain));
+  const wireType = param => param.entryWire ?? (param.record ? param.record.wire
+    : param.domain === nullableNumber ? 'ts_unknown_input' : valueType(param.domain));
   const run = {
     params: params.map(param => ({name: param.name, type: wireType(param)})),
     returns: returns === 'void' ? 'unit' : orderedMap ? 'map<text,text>'

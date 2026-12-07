@@ -1,0 +1,10 @@
+intent: "可空数值的 ?? 只在实际值为 null 时读取后备 [ref:exp-02]。正常数字都沿用原入参，包括 0，不把 0 的真假性当作缺席。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Input.ts#amountFor, returns: number}
+  P: {parameters: {amount: {position: 0, type: 'number?'}, fallback: {position: 1, type: number}}}
+  R: |-
+    CASE
+      WHEN amount == null THEN fallback
+      ELSE amount
+    END

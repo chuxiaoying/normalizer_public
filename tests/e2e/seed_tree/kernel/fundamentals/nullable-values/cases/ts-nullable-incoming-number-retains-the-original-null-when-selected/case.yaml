@@ -1,0 +1,6 @@
+intent: "从可空数值入参与非空后备值中选择时，须保留被选中的原值 [ref:exp-01]。选中原入参且它为 null 时仍返回 null，不额外调用或选取后备。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Input.ts#selected, returns: 'number?'}
+  P: {parameters: {useExisting: {position: 0, type: bool}, existing: {position: 1, type: 'number?'}, fallback: {position: 2, type: number}}}
+  R: CASE WHEN useExisting THEN existing ELSE fallback END

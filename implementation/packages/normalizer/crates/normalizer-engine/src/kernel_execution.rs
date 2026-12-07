@@ -1736,7 +1736,13 @@ impl<'a> Engine<'a> {
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1570:42", None, None)
         }
         let value = value.scalar()?;
-        let missing = Self::selected_value_condition(&value, &|value| b::lit_bool(value.is_null()));
+        let missing = Self::selected_value_condition(&value, &|value| {
+            if self.nullable_decimal_parameter(value).is_some() {
+                b::eq(value.clone(), b::lit_null())
+            } else {
+                b::lit_bool(value.is_null())
+            }
+        });
         self.conditional_value(
             missing,
             env,
@@ -1749,6 +1755,19 @@ impl<'a> Engine<'a> {
                 ))
             },
         )
+    }
+
+    fn nullable_decimal_parameter<'p>(&self, value: &'p Expr) -> Option<&'p str> {
+        let SymVarOrigin::Parameter {
+            name,
+            primitive_type,
+        } = value.as_sym_var()?
+        else {
+            return None;
+        };
+        (primitive_type == "opaque_reference"
+            && self.entry_context.parameter_type(name) == Some("number?"))
+        .then_some(name)
     }
 
     fn selected_value_condition(value: &Expr, test: &impl Fn(&Expr) -> Expr) -> Expr {
@@ -2342,8 +2361,13 @@ impl<'a> Engine<'a> {
                 )
             }
             Node::DecimalNullFallback { value, fallback } => {
-                let Some((value, path)) = self.node_operand(value, env, path)? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2130:85", None, None) };
-                { if !(value.ty() == Ty::NullableDecimal) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2017:17", "nullish decimal selection requires a nullable number"), None, None); } };
+                let Some((value, path)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Decimal, b::lit_null()));
+                };
+                need(
+                    matches!(value.ty(), Ty::NullableDecimal | Ty::UnknownInput),
+                    "nullish decimal selection requires a nullable number",
+                )?;
                 self.decimal_null_fallback(value, fallback, env, path)
             }
             Node::DefaultTextIfBlank { value, fallback } => {
@@ -4745,6 +4769,14 @@ impl Engine<'_> {
         }
         if let Some(payload) = boxed_primitive_content(reference) {
             return Ok(payload.clone());
+        }
+        if let Some(name) = self.nullable_decimal_parameter(reference) {
+            let present = self.condition_under_path(b::ne(reference.clone(), b::lit_null()), &path);
+            need(
+                present.as_bool() == Some(true),
+                "nullable number must first be proved present",
+            )?;
+            return Ok(b::param(name, ScalarSymbolType::ExactDecimal));
         }
         let Some((arms, fallback)) = reference.as_total_case_when() else {
             normalizer_feedback::raise(
