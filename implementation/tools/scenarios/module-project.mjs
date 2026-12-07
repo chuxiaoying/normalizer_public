@@ -17,6 +17,14 @@ function compileProjection(projection) {
   const bindings = new Map();
   const environment = Object.create(null);
 
+  const union = projection.domains.length > 1
+    ? {name: projection.domains.join(' | '), returns: 'union<' + projection.domains.map(domain => carriers[domain]).join('|') + '>'}
+    : undefined;
+  function widen(value) {
+    if (value.type === union.name) return value;
+    return { type: union.name, body: {op: 'widen_union', value: value.body, returns: union.returns} };
+  }
+
   function textLength(value) {
     return {type: 'number', body: {
       op: 'widen_integer', value: {op: 'value.text_utf16_length', value},
@@ -107,6 +115,10 @@ function compileProjection(projection) {
       if (cond && yes.type && yes.type === no.type) {
         return { type: yes.type, body: { op: 'if', cond, then: yes.body, else: no.body } };
       }
+      if (cond && union && [yes, no].every(value =>
+        projection.domains.includes(value.type) || value.type === union.name)) {
+        return {type: union.name, body: {op: 'if', cond, then: widen(yes).body, else: widen(no).body}};
+      }
       throw new DiagnosticFailure('NORM-SCENARIO-INPUT',
         `projection selection needs a supported guard and branches of the same supported scalar type in ${projection.excerpt}`,
         {location: projection.function});
@@ -128,7 +140,8 @@ function compileProjection(projection) {
     steps.push({ op: 'let', name, value: body });
     bindings.set(local.name, { type, name, body });
   }
-  const returned = compile(projection.expression);
+  let returned = compile(projection.expression);
+  if (union && projection.domains.includes(returned.type)) returned = widen(returned);
   let record;
   let value = returned.body;
   if (returned.statePath) {
@@ -136,8 +149,8 @@ function compileProjection(projection) {
     const [root, ...path] = returned.statePath;
     retainStateField(environment, root, path, projection.states.get(root).source, returned.fields);
     value = {op: 'source.state_value', path: returned.statePath};
-  } else if (!returned.type || !Object.hasOwn(carriers, returned.type)) { panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:143:73"); }
-  const returns = record ? 'ref?' : carriers[returned.type];
+  } else if (!returned.type || !Object.hasOwn(carriers, returned.type) && returned.type !== union?.name) { panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:143:73"); }
+  const returns = record ? 'ref?' : returned.type === union?.name ? union.returns : carriers[returned.type];
   const body = steps.length
     ? { op: 'action', returns, steps: [...steps, { op: 'return', value }] }
     : value;

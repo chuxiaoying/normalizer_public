@@ -598,6 +598,7 @@ fn symbolic(name: &str, t: &Ty) -> Result<Value> {
         | Ty::Tuple(_)
         | Ty::OrderedTextMap
         | Ty::LocalTextMap
+        | Ty::Union(_)
         | Ty::LocalRelation => return Err(fail("this value type has no input symbol contract")),
     })
 }

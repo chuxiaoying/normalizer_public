@@ -90,6 +90,7 @@ pub enum ValueType {
     Record(Arc<RecordFields>),
     Vector(Box<ValueType>),
     Tuple(Vec<ValueType>),
+    Union(Vec<ValueType>),
     OrderedTextMap,
     LocalTextMap,
     LocalRelation,
@@ -149,6 +150,7 @@ impl ValueType {
             Self::CalendarDate => boundary == ValueBoundary::ImmutablePort,
             Self::OrderedTextMap | Self::Ref => state,
             Self::Vector(t) => t.value_allowed(boundary, checked),
+            Self::Union(alternatives) => alternatives.iter().all(|ty| ty.value_allowed(boundary, checked)),
             Self::Record(fields) => !checked.insert(Arc::as_ptr(fields))
                 || fields.values().all(|field| field.value_allowed(boundary, checked)),
             Self::Unit
@@ -174,6 +176,26 @@ impl ValueType {
 
 // Structural types are declarations, never external classes or executable code.
 fn structural_type(s: &str) -> Result<Option<ValueType>> {
+    if let Some(domains) = s.strip_prefix("union<").and_then(|s| s.strip_suffix('>')) {
+        let mut alternatives = Vec::new();
+        for name in domains.split('|') {
+            let ty = ValueType::parse_wire(name)?;
+            need(
+                matches!(
+                    ty,
+                    ValueType::Bool | ValueType::Integer | ValueType::Decimal | ValueType::Text
+                ) && !alternatives.contains(&ty),
+                "union needs distinct checked scalar alternatives",
+            )?;
+            alternatives.push(ty);
+        }
+        need(
+            alternatives.len() >= 2,
+            "union needs at least two scalar alternatives",
+        )?;
+        return Ok(Some(ValueType::Union(alternatives)));
+    }
+
     if let Some(t) = s.strip_prefix("vector<").and_then(|s| s.strip_suffix('>')) {
         let t = ValueType::parse_wire(t)?;
         need(t.state_value(), "vector element must be a state value")?;

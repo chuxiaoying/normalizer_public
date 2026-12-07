@@ -1,0 +1,7 @@
+runner: frontend-vo-consumption
+intent: "取值函数本次恒返回数值，但入口合同允许数值或文本 [ref:exp-02]。结果可化简为常量 3，不能把声明的类型范围也缩成 number。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/ArrearsPage.ts#amount", returns: "number | text"}
+  P: {parameters: {}}
+  R: "3"

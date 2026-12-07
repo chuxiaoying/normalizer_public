@@ -562,6 +562,12 @@ pub enum Node {
         left: Box<Node>,
         right: Box<Node>,
     },
+    /// Preserve the selected value and its checked candidate range.
+    WidenUnion {
+        value: Box<Node>,
+        #[serde(deserialize_with = "read_action_return")]
+        returns: Ty,
+    },
     WidenInteger {
         value: Box<Node>,
     },
@@ -1444,6 +1450,7 @@ pub fn assert_closed_expression(node: &Node) {
         Node::Field { value, .. }
         | Node::ReferencePresent { value }
         | Node::Not { value }
+        | Node::WidenUnion { value, .. }
         | Node::WidenInteger { value }
         | Node::ExactDecimalNegation { value } => assert_closed_expression(value),
         Node::Or { left, right }

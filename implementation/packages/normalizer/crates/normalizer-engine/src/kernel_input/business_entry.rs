@@ -399,6 +399,13 @@ impl EntryContext {
                             .is_some_and(|field_domain| self.matches_adapter_domain_in(ty, field_domain, checked))
                     }))
             }),
+            Ty::Union(alternatives) => {
+                let declared: Vec<_> = domain.split(" | ").collect();
+                alternatives.len() == declared.len()
+                    && alternatives.iter().zip(declared).all(|(ty, domain)| {
+                        self.matches_adapter_domain_in(ty, domain, checked)
+                    })
+            }
             Ty::Ref => self.types.contains_key(domain.trim_end_matches('?')),
             Ty::Tuple(_) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:332:29", None, None),
             Ty::Task(_) | Ty::LocalRelation | Ty::LocalTextMap => raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:273:1", None, None),

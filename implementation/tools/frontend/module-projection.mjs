@@ -282,7 +282,14 @@ export function readModuleProjection(modulePath, source, entryName) {
       locals.push({name: declaration.name.text, value: lowerExpression(declaration.initializer, sf, lowerLiteralKey)});
     }
   }
-  return { function: `${modulePath}#${entryName}`, prop, states, locals,
+  const declared = fn.type && checker.getTypeAtLocation(fn.type);
+  const alternatives = declared?.isUnion() ? declared.types.map(type => {
+    if (type.flags & ts.TypeFlags.NumberLike) return 'number';
+    if (type.flags & ts.TypeFlags.StringLike) return 'text';
+    if (type.flags & ts.TypeFlags.BooleanLike) return 'bool';
+  }) : [];
+  const domains = alternatives.every(Boolean) ? [...new Set(alternatives)].sort() : [];
+  return { function: `${modulePath}#${entryName}`, prop, states, locals, domains,
     excerpt: sf.text.slice(fn.getStart(sf), fn.body.getStart(sf)).trimEnd(),
     recordResult: () => projectionRecordResult(checker.getTypeAtLocation(fn.type ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:276:85")),
       checker, returned.expression),
