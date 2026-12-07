@@ -132,7 +132,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     while (type && !seen.has(type)) {
       if (type.flags === ts.TypeFlags.Number) return 'number' + dimensions;
       if (type.flags === ts.TypeFlags.String) return 'text' + dimensions;
-      if (type.flags === ts.TypeFlags.Boolean) return 'bool' + dimensions;
+      if (type === checker.getBooleanType()) return 'bool' + dimensions;
       if (!checker.isArrayType(type)) return;
       seen.add(type);
       [type] = checker.getTypeArguments(type);

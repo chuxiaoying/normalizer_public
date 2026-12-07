@@ -1,0 +1,13 @@
+runner: frontend-vo-production
+intent: "布尔类型别名和只读布尔向量是不同的已声明输入 [ref:exp-01]。页面依次写入布尔值和向量长度，不把编译器内部的布尔联合表示扩大或当成未知类型。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P: {parameters: {enabled: {position: 0, type: bool}, flags: {position: 1, type: 'bool[]'}}}
+  E:
+    states:
+      panel: {source: src/Entry.ts#panel, fields: {ready: bool, amount: number}}
+  S:
+    - write: {target: panel.ready, value: enabled}
+    - write: {target: panel.amount, value: N.length(flags)}
+  R: void

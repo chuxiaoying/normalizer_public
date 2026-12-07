@@ -1,5 +1,6 @@
 //! Keep arithmetic around CASE unless bounded arm-local reduction makes the
 //! entire value smaller. Two independent CASEs never form a cross product.
+//! Source text comparisons and concatenation use the acquired-text domain.
 
 use crate::{
     builder as b,
@@ -40,18 +41,6 @@ fn try_simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
             _ => return None,
         };
         return reduce_same_partition(expr, operator, left, right, ctx);
-    }
-
-    if matches!(op, BinOpKind::Eq | BinOpKind::Ne) {
-        if let Some(candidate) = reduce_text_comparison(expr, *op, left, right, ctx) {
-            return Some(candidate);
-        }
-    }
-
-    if *op == BinOpKind::Add {
-        if let Some(candidate) = reduce_text_concatenation(expr, left, right, ctx) {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:46:84", None, None)
-        }
     }
 
     if matches!(op, BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul) || op.comparison().is_some() {
@@ -109,75 +98,6 @@ fn reduce_same_partition(
         vec![(guard.clone(), run(left_yes, right_yes))],
         run(left_no, right_no),
     );
-    crate::canonical_order::canonical_cost_compare(&candidate, original, ctx)
-        .is_lt()
-        .then_some(candidate)
-}
-
-/// A constant suffix or prefix can be folded with each literal of a total,
-/// acquired text choice. Keep the original concatenation operand order.
-fn reduce_text_concatenation(
-    original: &Expr,
-    left: &Expr,
-    right: &Expr,
-    ctx: &dyn SortContext,
-) -> Option<Expr> {
-    let (choice, fixed, choice_on_left) = if left.as_case_when().is_some() {
-        (left, right, true)
-    } else {
-        (right, left, false)
-    };
-    let (arms, fallback) = choice.as_total_case_when()?;
-    if choice.size() <= 2048
-        && choice.depth() <= 48
-        && fixed.as_lit().is_some_and(crate::Lit::is_text)
-        && fallback.as_lit().is_some_and(crate::Lit::is_text)
-    {
-        normalizer_feedback::expect_condition(
-            !arms.iter().all(|(guard, value)| {
-                acquired_guard(guard, ctx) && value.as_lit().is_some_and(crate::Lit::is_text)
-            }),
-            true,
-            "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/binop_casewhen.rs:123:12",
-        );
-    }
-    None
-}
-
-/// Compare a fully acquired, total selection of text literals with one text
-/// constant. Only the Boolean partition remains; no effect is re-evaluated.
-fn reduce_text_comparison(
-    original: &Expr,
-    op: BinOpKind,
-    left: &Expr,
-    right: &Expr,
-    ctx: &dyn SortContext,
-) -> Option<Expr> {
-    let (choice, fixed) = if left.as_case_when().is_some() {
-        (left, right)
-    } else {
-        (right, left)
-    };
-    let fixed = fixed.as_lit()?.text_units()?;
-    let (arms, fallback) = choice.as_total_case_when()?;
-    if choice.size() > 2048
-        || choice.depth() > 48
-        || !arms.iter().all(|(guard, _)| acquired_guard(guard, ctx))
-    {
-        // A protected field read does not become a total, acquired guard
-        // merely because it appears inside a CASE being compared.
-        return None;
-    }
-    let compared = |value: &Expr| {
-        let equal = value.as_lit()?.text_units()? == fixed;
-        Some(if op == BinOpKind::Eq { equal } else { !equal })
-    };
-    let fallback = compared(fallback)?;
-    let branches = arms
-        .iter()
-        .map(|(guard, value)| Some((guard.clone(), b::lit_bool(compared(value)?))))
-        .collect::<Option<Vec<_>>>()?;
-    let candidate = b::case_when(branches, b::lit_bool(fallback));
     crate::canonical_order::canonical_cost_compare(&candidate, original, ctx)
         .is_lt()
         .then_some(candidate)

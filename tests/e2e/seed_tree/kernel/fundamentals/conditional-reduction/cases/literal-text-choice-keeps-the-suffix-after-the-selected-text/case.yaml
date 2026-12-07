@@ -1,0 +1,6 @@
+intent: "完整条件选择的两臂都是已取得的文本常量 [ref:exp-01]。固定后缀跟随每条选择臂，但仍拼在文本之后；不能交换拼接方向或改变选中条件。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Choice.ts#label, returns: text}
+  P: {parameters: {priority: {position: 0, type: bool}}}
+  R: 'CASE WHEN priority THEN "FAST:bill" ELSE "NORMAL:bill" END'
