@@ -21,7 +21,7 @@ export function closedErrorDeclaration(declared, checker, sf) {
 }
 
 export function rejectionNames(method, checker, sf, reject = fail) {
-  const names = [];
+  const names = new Set();
   const tags = [...ts.getJSDocTags(method)];
   // A JSDoc on the opening brace's line can qualify only the first member.
   if (method === method.parent.members[0]) {
@@ -33,18 +33,18 @@ export function rejectionNames(method, checker, sf, reject = fail) {
   for (const tag of tags) {
     if (tag.tagName.text !== 'N') continue;
     const name = typeof tag.comment === 'string' && /^rejects\s+([A-Za-z_$][\w$]*)$/.exec(tag.comment.trim())?.[1];
-    if (!name || names.includes(name)) reject('external method requires explicit, nonduplicate @N rejects ErrorType tags');
+    if (!name) reject('external method requires explicit @N rejects ErrorType tags');
     const declared = checker.resolveName(name, method, ts.SymbolFlags.Value, false)?.valueDeclaration;
     if (!declared && name === 'ExternalFailure') {
-      names.push(name);
+      names.add(name);
       continue;
     }
     if (!closedErrorDeclaration(declared, checker, sf)) {
       reject('unresolved project exception declaration ' + name);
     }
-    names.push(name);
+    names.add(name);
   }
-  return names;
+  return [...names];
 }
 
 export function singleAnnotatedBinding(statement, message, reject = fail) {
@@ -120,7 +120,10 @@ export function normalizerMarkers(node, reject = fail) {
     if (!marker || (marker[1] === 'componentProp') !== Boolean(marker[2])) {
       reject('unknown or malformed @N marker: ' + raw);
     }
-    if (markers.has(marker[1])) reject('duplicate @N marker: ' + marker[1]);
+    if (markers.has(marker[1])) {
+      if (marker[1] === 'entryState') continue;
+      reject('duplicate @N marker: ' + marker[1]);
+    }
     markers.set(marker[1], marker[2] ?? true);
   }
   return markers;
