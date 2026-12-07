@@ -755,7 +755,7 @@
       document.body.classList.toggle('seed-view', view === 'seeds');
       const owner = treeRows.get(page?.seedNode)?.node;
       const rootLink = view === 'seeds' ? link(owner?.title || '种子', route(owner?.path || seedHome)) :
-        view === 'practice' ? link('松果实战', route(practiceHome)) : link('设计九章', route(home, '设计章节'));
+        view === 'practice' ? link('松果实战', route(practiceHome)) : link('设计章节', route(home, '设计章节'));
       breadcrumb.replaceChildren(rootLink);
       const group = document.createElement('span');
       const section = view === 'practice' && practiceSections.find(s => s.entries.some(entry => entry.path === path));
