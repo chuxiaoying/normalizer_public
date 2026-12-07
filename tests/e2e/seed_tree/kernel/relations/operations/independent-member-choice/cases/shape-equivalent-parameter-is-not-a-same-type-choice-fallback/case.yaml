@@ -1,0 +1,9 @@
+intent: "空候选的缺省是已经取得的记录入参，但声明类型是 Backup 而不是 Offer [ref:exp-04]。同名同类型的字段不能替代记录的类型身份；拒绝指令并不给出 PERS。"
+entry: src/Offers.java#Offers.sample
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Offers.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - record choice needs a same-type record parameter fallback
+    - result=not-produced
