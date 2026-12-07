@@ -1075,17 +1075,6 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         steps.push(st.expression ? {op: 'return', value: lowerValue(st.expression, scope)} : voidReturn());
         continue;
       }
-      if (!action && ts.isIfStatement(st)
-          && checker.getTypeAtLocation(st.expression).flags & ts.TypeFlags.BooleanLike) {
-        function arm(statement) {
-          if (!statement) return [];
-          const body = ts.isBlock(statement) ? statement.statements : [statement];
-          return sequence(statement, caught, caughtTypes, scope, outstanding, body, returns, false, mutableRecord);
-        }
-        steps.push({op: 'branch', condition: lowerValue(st.expression, scope),
-          yes: arm(st.thenStatement), no: arm(st.elseStatement)});
-        continue;
-      }
       const throwsLiteral = statement => ts.isThrowStatement(statement) && ts.isStringLiteral(unwrapParens(statement.expression));
       const literalThrow = statement => ({op: 'throw_value', value: lowerValue(statement.expression, scope)});
       if (action && throwsLiteral(st)) {
@@ -1112,6 +1101,17 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const suffix = sequence(block, caught, caughtTypes, scope, outstanding, statements.slice(index + 1), returns);
         steps.push({op: 'guarded', condition, body: suffix});
         break;
+      }
+      if (ts.isIfStatement(st)
+          && checker.getTypeAtLocation(st.expression).flags & ts.TypeFlags.BooleanLike) {
+        function arm(statement) {
+          if (!statement) return [];
+          const body = ts.isBlock(statement) ? statement.statements : [statement];
+          return sequence(statement, caught, caughtTypes, scope, outstanding, body, returns, inLoop, mutableRecord);
+        }
+        steps.push({op: 'branch', condition: lowerValue(st.expression, scope),
+          yes: arm(st.thenStatement), no: arm(st.elseStatement)});
+        continue;
       }
       if (action && ts.isExpressionStatement(st)) {
         const expr = unwrapParens(st.expression);
