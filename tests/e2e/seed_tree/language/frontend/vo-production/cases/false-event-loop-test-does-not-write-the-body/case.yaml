@@ -1,0 +1,14 @@
+runner: frontend-vo-production
+intent: "有界循环若首次比较就为假，不能发布块里的页面写入 [ref:exp-02]。循环后的写入依然执行，且是本次事件唯一的状态改变。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#onClick, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      panel:
+        source: src/Panel.ts#panel
+        fields: {current: number}
+  S:
+    - write: {target: panel.current, value: "6"}
+  R: void

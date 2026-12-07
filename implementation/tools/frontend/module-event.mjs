@@ -709,24 +709,31 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (!counter.initializer || !ts.isIdentifier(counter.name) || !ts.isIdentifier(tested)
         || !ts.isIdentifier(updated) || symbol(tested) !== counter || symbol(updated) !== counter) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:559:100"); }
     const increasing = incrementor.operator === ts.SyntaxKind.PlusPlusToken;
+    if (!increasing && incrementor.operator !== ts.SyntaxKind.MinusMinusToken)
+      fail('event loop requires a unit increment or decrement');
     const operator = condition.operatorToken.kind;
-    const strict = operator === (increasing ? ts.SyntaxKind.LessThanToken : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:562:77"));
-    const inclusive = operator === (increasing ? ts.SyntaxKind.LessThanEqualsToken : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:563:86"));
-    if ((!increasing && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:564:25")) || (!strict && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:564:96"))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:564:109"); }
+    const strict = operator === (increasing ? ts.SyntaxKind.LessThanToken : ts.SyntaxKind.GreaterThanToken);
+    const inclusive = operator === (increasing ? ts.SyntaxKind.LessThanEqualsToken : ts.SyntaxKind.GreaterThanEqualsToken);
+    if (!strict && !inclusive) fail('event loop test must approach its bound');
     const start = exactIntegerLiteral(counter.initializer, sf);
     const end = exactIntegerLiteral(condition.right, sf);
     if (start === undefined || end === undefined
-        || !Number.isSafeInteger(Number(start)) || !Number.isSafeInteger(Number(end))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:568:88"); }
-    // Prove a finite bound without executing the source test or body here.
-    const distance = (BigInt(end) - BigInt(start)) * (increasing ? 1n : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:570:73")) + BigInt(inclusive);
-    const bound = Number(distance > 0n ? distance : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:571:53"));
-    if (!Number.isSafeInteger(bound)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:572:39"); }
+        || !Number.isSafeInteger(Number(start)) || !Number.isSafeInteger(Number(end)))
+      fail('event loop bounds must be exact safe integers');
+    // Include the final update in the proof: reaching an exact bound is not
+    // sufficient when the body's last ++ or -- can leave the safe range.
+    const step = increasing ? 1n : -1n;
+    const distance = (BigInt(end) - BigInt(start)) * step + BigInt(inclusive);
+    const count = distance > 0n ? distance : 0n;
+    const bound = Number(count);
+    if (!Number.isSafeInteger(bound) || !Number.isSafeInteger(Number(BigInt(start) + count * step)))
+      fail('event loop induction leaves the exact safe integer range');
     const name = local();
     const frame = new Map(scope);
     frame.set(counter.name.text, {declaration: counter, transport: name});
     const unit = {op: 'widen_integer', value: {op: 'const', type: 'number', value: '1'}};
     const update = {op: 'assign_local', name, value: {
-      op: 'exact_decimal_binary', operator: increasing ? 'Add' : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:578:66"), left: variable(name), right: unit,
+      op: 'exact_decimal_binary', operator: increasing ? 'Add' : 'Sub', left: variable(name), right: unit,
     }};
     return {bound, frame, setup: {op: 'let', name, value: lowerValue(counter.initializer, scope)},
       condition: lowerValue(condition, frame), update};
@@ -764,7 +771,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (action && ts.isForStatement(st)) {
         const loop = countedLoop(st, scope);
         if (loop) {
-          const body = ts.isBlock(st.statement) ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:612:51") : [st.statement];
+          // Both the initial value and comparison bound are pure literals.
+          if (loop.bound === 0) continue;
+          const body = ts.isBlock(st.statement) ? st.statement.statements : [st.statement];
           steps.push({op: 'bounded_loop', max_iterations: loop.bound, setup: [loop.setup], condition: loop.condition,
             update: [loop.update],
             body: sequence(st.statement, caught, caughtTypes, loop.frame, outstanding, body, returns, true, mutableRecord)});
