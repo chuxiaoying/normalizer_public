@@ -1,0 +1,10 @@
+intent: "扩展指令不能自行导入标准命名空间。没有宿主源码的官方绑定，即使算子拼写正确也必须拒绝。 [ref:exp-01] [ref:exp-03]"
+entry: src/Input.java#Input.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Input.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - stage=admission
+    - "N.round does not bind to the official N namespace"
+    - result=not-produced

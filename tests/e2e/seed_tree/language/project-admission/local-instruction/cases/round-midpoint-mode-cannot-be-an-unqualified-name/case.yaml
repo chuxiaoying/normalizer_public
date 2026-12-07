@@ -1,0 +1,10 @@
+intent: "舍入中点模式必须显式引用官方标记；裸同名标识符没有该合同。 [ref:exp-01] [ref:exp-03]"
+entry: src/Input.java#Input.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Input.java
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "mode must be qualified by N"
+    - result=not-produced
