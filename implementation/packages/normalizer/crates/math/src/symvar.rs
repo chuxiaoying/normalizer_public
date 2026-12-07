@@ -12,6 +12,7 @@ pub enum ScalarSymbolType {
     Text,
     NullableText,
     UntrustedSourceValue,
+    TypedUnion,
     OpaqueReference,
 }
 
@@ -24,6 +25,7 @@ impl ScalarSymbolType {
             Self::Text => "text",
             Self::NullableText => "text?",
             Self::UntrustedSourceValue => "ts_unknown",
+            Self::TypedUnion => "typed_union",
             Self::OpaqueReference => "opaque_reference",
             Self::CalendarDate => "date",
         }

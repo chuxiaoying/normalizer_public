@@ -113,6 +113,10 @@ pub fn lit_null() -> Expr {
     Expr::new(ExprKind::Lit(Lit::Null))
 }
 
+pub fn lit_undefined() -> Expr {
+    Expr::new(ExprKind::Lit(Lit::Undefined))
+}
+
 /// 通用 Lit 构造器：包装任意 Lit 为 Expr（P2 方案 B：evaluator 返回值使用）
 pub fn lit(l: Lit) -> Expr {
     let value = match l {

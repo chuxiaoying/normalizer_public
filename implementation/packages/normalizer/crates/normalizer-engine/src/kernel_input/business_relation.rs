@@ -357,6 +357,8 @@ impl<'a> Engine<'a> {
                     | math::Lit::Bool(_)
                     | math::Lit::Str(_)
                     | math::Lit::Null => true,
+                    // Undefined is not a relational literal and is not SQL NULL.
+                    math::Lit::Undefined => false,
                     math::Lit::BigInt(_) | math::Lit::StrUnits(_) => {
                         raise(Unexpected, "unobserved path R530", None, None)
                     }

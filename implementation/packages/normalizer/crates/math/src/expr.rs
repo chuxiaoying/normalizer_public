@@ -70,6 +70,7 @@ pub enum Lit {
     StrUnits(Vec<u16>),
     Bool(bool),
     Null,
+    Undefined,
 }
 
 impl Lit {

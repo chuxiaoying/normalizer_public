@@ -149,8 +149,8 @@ const fail = failTypedModule;
 function namedParameters(parameters) {
   const names = new Set();
   for (const param of parameters) {
-    if (!ts.isIdentifier(param.name) || param.initializer || param.dotDotDotToken || param.questionToken)
-      return {error: `expected named required parameters, found ${param.getText()}`};
+    if (!ts.isIdentifier(param.name) || param.dotDotDotToken || param.questionToken)
+      return {error: `expected named non-rest parameters, found ${param.getText()}`};
     names.add(param.name.text);
   }
   return {names};
@@ -437,8 +437,15 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       names.set(name, {name, type: 'opaque-callable'});
       return {publicName: name, name, domain: 'unknown', position, openReference: true};
     }
-    const type = param.type && bindings.getTypeAtLocation(param.type);
+    const type = param.type ? bindings.getTypeAtLocation(param.type)
+      : param.initializer && bindings.getTypeAtLocation(param.name);
     let domain = type?.flags === ts.TypeFlags.Unknown ? 'unknown' : resolvedParameter(type, bindings);
+    if (param.initializer && type?.isUnion() && type.types.length === 2
+        && type.types.some(part => part.flags === ts.TypeFlags.Undefined)) {
+      domain = resolvedParameter(type.types.find(part => part.flags !== ts.TypeFlags.Undefined), bindings);
+    }
+    if (param.initializer && !['number', 'boolean', 'string'].includes(domain))
+      fail('default initializer needs a declared scalar parameter: ' + param.name.text);
     if (!domain && type?.isUnion() && type.types.length === 2
         && type.types.some(member => member.flags === ts.TypeFlags.Null)
         && type.types.some(member => resolvedParameter(member, bindings) === readonlyVector)
@@ -448,7 +455,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       fail('expected declared business scalar or non-null readonly Vector for ' + param.name.text);
     const binding = param.name.text;
     names.set(param.name.text, {name: binding, type: record ? record.name : parameter(domain), record});
-    return {publicName: param.name.text, name: binding, domain, position, record};
+    const initializer = param.initializer;
+    return {publicName: param.name.text, name: binding, domain, position, record, initializer,
+      ...(initializer && {
+        entryType: parameter(domain) + ' | undefined',
+        entryWire: 'union<' + valueType(domain) + '|undefined>',
+      }),
+    };
   });
   const recordParams = params.filter(param => param.record);
   const declarations = new Map();
@@ -1734,6 +1747,25 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     }
     return steps;
   }
+  // Set each local binding in order; the incoming P slots stay unchanged.
+  const initializedParameters = new Map();
+  for (const formal of params) {
+    let bound = names.get(formal.publicName);
+    if (formal.initializer) {
+      const value = emitOperand(lowerExpression(formal.initializer, sf, lowerCall), initializedParameters, true);
+      if (value.type !== bound.type) fail('default initializer has a different value type: ' + formal.publicName);
+      const incoming = variable(formal.name);
+      const name = acquisitionName();
+      startup.push({op: 'let', name, value: internal('if', {
+        cond: internal('value.is_undefined', {value: incoming}),
+        then: value.node,
+        else: internal('narrow_defined', {value: incoming, returns: valueType(formal.domain)}),
+      })});
+      bound = {...bound, name};
+      names.set(formal.publicName, bound);
+    }
+    initializedParameters.set(formal.publicName, bound);
+  }
   const returns = orderedMap ? 'map<text,text>' : parameter(returnDomain);
   const entryTarget = {ast: sf, returns, orderedMap, entryScope: true, localIr: directives};
   const [first, ...remaining] = fn.body.statements;
@@ -1770,7 +1802,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
 function projectInput(file, entry, params, returnDomain, orderedMap, returns, body, excerpt, typed = {}) {
   const binding = 'run';
   const moduleFile = 'Module.ts';
-  const wireType = param => param.record ? param.record.wire : valueType(param.domain);
+  const wireType = param => param.entryWire ?? (param.record ? param.record.wire : valueType(param.domain));
   const run = {
     params: params.map(param => ({name: param.name, type: wireType(param)})),
     returns: returns === 'void' ? 'unit' : orderedMap ? 'map<text,text>' : !typed.numericWire && returnDomain === 'number' ? 'number' : valueType(returnDomain),
@@ -1789,7 +1821,7 @@ function projectInput(file, entry, params, returnDomain, orderedMap, returns, bo
       ...(typed.filterStateToObserved && {filter_state_to_observed: true}),
       ...(typed.types && Object.keys(typed.types).length && {types: typed.types}),
       parameters: Object.fromEntries(params.map(param => [param.publicName, {
-        position: param.position, type: param.record ? param.record.name + (param.record.nullable ? '?' : '') : parameter(param.domain),
+        position: param.position, type: param.entryType ?? (param.record ? param.record.name + (param.record.nullable ? '?' : '') : parameter(param.domain)),
       }])),
     }},
     functions: {

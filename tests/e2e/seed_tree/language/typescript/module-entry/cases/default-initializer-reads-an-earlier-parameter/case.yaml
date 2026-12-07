@@ -1,0 +1,13 @@
+intent: "只在第二个实参未定义时，从已经初始化的第一个参数读取缺省值 [ref:exp-03]。给定数值（包括 0）时保留该值，不能改写入口参数的顺序或取值域。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/total.ts#total", returns: number}
+  P:
+    parameters:
+      base: {position: 0, type: number}
+      value: {position: 1, type: "number | undefined"}
+  R: |-
+    CASE
+      WHEN value == undefined THEN base
+      ELSE value
+    END

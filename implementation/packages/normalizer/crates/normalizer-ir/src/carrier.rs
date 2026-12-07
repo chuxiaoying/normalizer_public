@@ -568,6 +568,12 @@ pub enum Node {
         #[serde(deserialize_with = "read_action_return")]
         returns: Ty,
     },
+    /// Use the remaining member after a proved undefined check.
+    NarrowDefined {
+        value: Box<Node>,
+        #[serde(deserialize_with = "read_action_return")]
+        returns: Ty,
+    },
     WidenInteger {
         value: Box<Node>,
     },

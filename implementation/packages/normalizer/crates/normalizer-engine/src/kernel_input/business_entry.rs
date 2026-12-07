@@ -381,6 +381,7 @@ impl EntryContext {
         use super::Ty;
         match ty {
             Ty::Unit => domain == "void",
+            Ty::Undefined => domain == "undefined",
             Ty::Integer | Ty::Decimal => domain == "number",
             Ty::NullableDecimal => domain == "number?",
             Ty::Bool => domain == "bool",

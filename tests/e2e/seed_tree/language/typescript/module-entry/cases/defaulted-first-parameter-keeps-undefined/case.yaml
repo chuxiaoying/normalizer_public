@@ -6,4 +6,8 @@ expected:
     parameters:
       value: {position: 0, type: "number | undefined"}
       base: {position: 1, type: number}
-  R: base + (CASE WHEN value == undefined THEN 7 ELSE value END)
+  R: |-
+    base + CASE
+      WHEN value == undefined THEN 7
+      ELSE value
+    END

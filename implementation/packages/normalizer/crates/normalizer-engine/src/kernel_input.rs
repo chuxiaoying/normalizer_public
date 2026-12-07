@@ -586,6 +586,7 @@ fn symbolic(name: &str, t: &Ty) -> Result<Value> {
             t.clone(),
             b::param(name, ScalarSymbolType::UntrustedSourceValue),
         ),
+        Ty::Union(_) => Value::Term(t.clone(), b::param(name, ScalarSymbolType::TypedUnion)),
         Ty::Bool => Value::Term(t.clone(), b::param(name, ScalarSymbolType::Boolean)),
         Ty::Integer => Value::Term(t.clone(), b::param(name, ScalarSymbolType::Integer)),
         Ty::Decimal => Value::Term(t.clone(), b::param(name, ScalarSymbolType::ExactDecimal)),
@@ -598,7 +599,7 @@ fn symbolic(name: &str, t: &Ty) -> Result<Value> {
         | Ty::Tuple(_)
         | Ty::OrderedTextMap
         | Ty::LocalTextMap
-        | Ty::Union(_)
+        | Ty::Undefined
         | Ty::LocalRelation => return Err(fail("this value type has no input symbol contract")),
     })
 }

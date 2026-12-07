@@ -2554,8 +2554,52 @@ impl<'a> Engine<'a> {
                     Ok(Value::Term(Ty::Tuple(types), b::array_lit(values)))
                 }
             }
-            Node::Undefined => Ok(Value::Term(Ty::Unit, b::lit_null())),
-            Node::IsUndefined { value } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2437:44", None, None) }
+            Node::Undefined => Ok(Value::Term(Ty::Undefined, b::lit_undefined())),
+            Node::IsUndefined { value } => {
+                let Some((value, active)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                let condition = match value.ty() {
+                    Ty::Undefined => b::lit_bool(true),
+                    Ty::Union(types) if types.contains(&Ty::Undefined) => {
+                        b::eq(value.scalar()?, b::lit_undefined())
+                    }
+                    Ty::UnknownInput => return Err(fail("undefined check requires a declared value range")),
+                    _ => b::lit_bool(false),
+                };
+                Ok(Value::Term(Ty::Bool, self.condition_under_path(condition, &active)))
+            }
+            Node::NarrowDefined { value, returns } => {
+                let Some((value, active)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                };
+                let ty = value.ty();
+                let Ty::Union(types) = ty else {
+                    return Err(fail("defined-member narrowing requires a checked union"));
+                };
+                need(types.len() == 2 && types.contains(&Ty::Undefined)
+                    && *returns != Ty::Undefined && types.contains(returns),
+                    "defined-member narrowing must preserve the remaining declared type")?;
+                let term = value.scalar()?;
+                let defined = self.condition_under_path(b::ne(term.clone(), b::lit_undefined()), &active);
+                need(defined.as_bool() == Some(true), "defined-member narrowing requires an active proof")?;
+                let term = match term.as_sym_var() {
+                    Some(SymVarOrigin::Parameter { name, .. }) => {
+                        // Reuse the original public binding, but the scalar
+                        // solver may now use facts proved on the defined arm.
+                        let domain = match returns {
+                            Ty::Decimal => ScalarSymbolType::ExactDecimal,
+                            Ty::Integer => ScalarSymbolType::Integer,
+                            Ty::Bool => ScalarSymbolType::Boolean,
+                            Ty::Text => ScalarSymbolType::Text,
+                            _ => return Err(fail("undefined narrowing requires a supported scalar member")),
+                        };
+                        b::param(name, domain)
+                    }
+                    _ => term,
+                };
+                Ok(Value::Term(returns.clone(), term))
+            }
             Node::DataRecord { parts, nominal } => {
                 use normalizer_ir::carrier::DataPart;
                 let mut layouts = vec![(b::lit_bool(true), BTreeMap::new())];

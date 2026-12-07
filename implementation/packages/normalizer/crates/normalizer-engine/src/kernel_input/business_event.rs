@@ -1110,6 +1110,7 @@ pub(super) fn observations(
     fn direct_thrown_type(value: &Expr) -> &'static str {
         match value.as_lit() {
             Some(math::Lit::Null) => "null",
+            Some(math::Lit::Undefined) => "undefined",
             Some(math::Lit::Str(_) | math::Lit::StrUnits(_)) => "text",
             Some(math::Lit::Bool(_)) => "bool",
             Some(math::Lit::Int(_) | math::Lit::BigInt(_)) => "number",

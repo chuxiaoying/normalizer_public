@@ -77,6 +77,7 @@ pub fn valid_record_field(name: &str, typ: &ValueType) -> bool {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ValueType {
     Unit,
+    Undefined,
     Task(Box<ValueType>),
     Bool,
     Integer,
@@ -106,6 +107,7 @@ impl ValueType {
         }
         Ok(match s {
             "unit" => Self::Unit,
+            "undefined" => Self::Undefined,
             "bool" => Self::Bool,
             "number" => Self::Integer,
             "decimal" => Self::Decimal,
@@ -145,7 +147,7 @@ impl ValueType {
     ) -> bool {
         let state = boundary == ValueBoundary::State;
         match self {
-            Self::Bool | Self::Integer | Self::Decimal | Self::Text => true,
+            Self::Bool | Self::Integer | Self::Decimal | Self::Text | Self::Undefined => true,
             Self::NullableDecimal => state,
             Self::CalendarDate => boundary == ValueBoundary::ImmutablePort,
             Self::OrderedTextMap | Self::Ref => state,
@@ -183,7 +185,11 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
             need(
                 matches!(
                     ty,
-                    ValueType::Bool | ValueType::Integer | ValueType::Decimal | ValueType::Text
+                    ValueType::Bool
+                        | ValueType::Integer
+                        | ValueType::Decimal
+                        | ValueType::Text
+                        | ValueType::Undefined
                 ) && !alternatives.contains(&ty),
                 "union needs distinct checked scalar alternatives",
             )?;

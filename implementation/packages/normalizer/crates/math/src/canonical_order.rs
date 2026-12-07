@@ -432,6 +432,7 @@ impl Keys<'_> {
                     )],
                 ),
                 crate::Lit::Null => literal("null", vec![]),
+                crate::Lit::Undefined => literal("undefined", vec![]),
             },
             SymVar { origin } => {
                 let (class, id) = match origin {
