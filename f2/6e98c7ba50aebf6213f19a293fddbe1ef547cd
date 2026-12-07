@@ -1,0 +1,34 @@
+design/提纲.yaml
+  s_bf25257a817dfa::t_d6d78a80225ccd 2461
+  s_bf25257a817dfa::t_da7b816630b04e 2417,2430,2465-2466
+  s_bf25257a817dfa::t_ea18515ded7619 2467
+tests/e2e/seed_tree/kernel/external/dependent-observations/seed.yaml
+  s_bf25257a817dfa::t_da7b816630b04e 2
+tests/e2e/seed_tree/kernel/external/dependent-observations/original/case.yaml
+  s_bf25257a817dfa::t_da7b816630b04e 113
+tests/e2e/seed_tree/kernel/relations/tables/snapshots/cases/unrelated-table-remains-a-distinct-source/case.yaml
+  s_bf25257a817dfa::t_da7b816630b04e 1,20-22,30,37
+tests/e2e/seed_tree/kernel/state/state-origin/seed.yaml
+  s_bf25257a817dfa::t_da7b816630b04e 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f26e98c7ba50aebf6213f19a293fddbe1ef547cd",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_d6d78a80225ccd": 769,
+    "t_da7b816630b04e": 769,
+    "t_ea18515ded7619": 769
+  }
+}
