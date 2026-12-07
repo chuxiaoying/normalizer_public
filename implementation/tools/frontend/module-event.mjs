@@ -790,19 +790,22 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         && (declaration.parent.flags & ts.NodeFlags.Const) && declaration.initializer
         ? exactIntegerLiteral(declaration.initializer, sf) : undefined;
     }
+    const location = modulePath + '#' + entryName;
     const start = knownInteger(counter.initializer);
     const end = knownInteger(condition.right);
     if (start === undefined || end === undefined
         || !Number.isSafeInteger(Number(start)) || !Number.isSafeInteger(Number(end)))
-      fail('event loop bounds must be exact safe integers');
-    // Include the final update in the proof: reaching an exact bound is not
-    // sufficient when the body's last ++ or -- can leave the safe range.
+      fail(location + ': event loop bounds must be exact safe integers');
+    // Every executed index lies between safe endpoints. An inclusive
+    // extreme may leave +/-2^53 after the final update: that value is
+    // representable, and the next comparison exits without reading the body.
     const step = increasing ? 1n : -1n;
     const distance = (BigInt(end) - BigInt(start)) * step + BigInt(inclusive);
     const count = distance > 0n ? distance : 0n;
     const bound = Number(count);
-    if (!Number.isSafeInteger(bound) || !Number.isSafeInteger(Number(BigInt(start) + count * step)))
-      fail('event loop induction leaves the exact safe integer range');
+    if (!Number.isSafeInteger(bound))
+      panic.capacity('event loop iteration count exceeds the exact replay limit',
+        {location, target: entryName});
     const name = local();
     const frame = new Map(scope);
     frame.set(counter.name.text, {declaration: counter, transport: name});
