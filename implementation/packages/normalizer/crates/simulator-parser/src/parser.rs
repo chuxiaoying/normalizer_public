@@ -650,18 +650,22 @@ impl<'a> Parser<'a> {
                 .read_qualified_ident()
                 .ok_or_else(|| self.err("expected annotation name"))?;
             self.skip_ws();
-            let has_arguments = if self.peek() == Some(b'(') {
+            let (has_arguments, first_named_argument) = if self.peek() == Some(b'(') {
                 self.pos += 1;
                 let inner = self.skip_balanced_body(b'(', b')', "unclosed '('")?;
                 let mut contents = Parser::new(inner, &self.file);
                 contents.skip_ws();
-                contents.peek().is_some()
+                let has_arguments = contents.peek().is_some();
+                let first_named_argument =
+                    contents.read_ident().filter(|_| contents.eat_char(b'='));
+                (has_arguments, first_named_argument)
             } else {
-                false
+                (false, None)
             };
             out.push(AnnotationRef {
                 name,
                 has_arguments,
+                first_named_argument,
                 host_binding: None,
             });
         }

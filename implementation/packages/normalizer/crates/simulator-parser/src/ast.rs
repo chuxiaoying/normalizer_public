@@ -417,6 +417,7 @@ impl JavaType {
 pub struct AnnotationRef {
     pub(crate) name: String,
     pub(crate) has_arguments: bool,
+    pub(crate) first_named_argument: Option<String>,
     pub(crate) host_binding: Option<String>,
 }
 
@@ -426,6 +427,10 @@ impl AnnotationRef {
     }
     pub fn has_arguments(&self) -> bool {
         self.has_arguments
+    }
+
+    pub fn first_named_argument(&self) -> Option<&str> {
+        self.first_named_argument.as_deref()
     }
 
     pub fn host_binding(&self) -> Option<&str> {

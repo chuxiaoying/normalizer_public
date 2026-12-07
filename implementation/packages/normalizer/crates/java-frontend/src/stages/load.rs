@@ -123,11 +123,11 @@ pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError>
         })?;
         program.extend_source(parsed);
     }
-    if let Some((file, host)) = program.unapproved_constructor_annotation() {
+    if let Some((file, host)) = program.unapproved_declaration_annotation() {
         return Err(PipelineError::Resolve(crate::preprocess::required(
             "NORM-IMPORT",
             file,
-            &format!("constructor annotation @{host} is outside the source allowlist"),
+            &format!("source annotation @{host} is outside the source allowlist"),
             "核对注解的实际声明及准入合同，不要把宿主注解当作已获准的元数据。",
         )));
     }

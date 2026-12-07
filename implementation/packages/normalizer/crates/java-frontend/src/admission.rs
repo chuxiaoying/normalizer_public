@@ -1115,6 +1115,22 @@ pub(crate) fn source_layouts(
         let mut declared_field_names = BTreeSet::new();
         let mut constant_widths = BTreeMap::new();
         for field in declared_fields {
+            if let Some(marker) = field.annotations().iter().find(|annotation| {
+                annotation.has_arguments()
+                    && [ENTRY_STATE, NULLABLE]
+                        .iter()
+                        .any(|marker| official_marker_name(class, annotation.name(), marker))
+            }) {
+                let argument = marker
+                    .first_named_argument()
+                    .map_or_else(String::new, |name| format!(" (named argument {name})"));
+                return Err(crate::preprocess::required(
+                    "NORM-SOURCE-ANNOTATION",
+                    &format!("{}.{}", class.full_name(), field.name()),
+                    &format!("@{} does not accept arguments{argument}", marker.name()),
+                    "按已登记的状态和可空标记合同声明字段。",
+                ));
+            }
             if !declared_field_names.insert(field.name()) {
                 return Err(error("NORM-FIELD-DECLARATION", &class.full_name()));
             }

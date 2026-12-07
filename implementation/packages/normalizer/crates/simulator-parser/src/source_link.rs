@@ -22,14 +22,14 @@ fn implicit_java_type(raw: &str) -> bool {
 }
 
 impl JavaProgram {
-    pub fn unapproved_constructor_annotation(&self) -> Option<(&str, &'static str)> {
+    pub fn unapproved_declaration_annotation(&self) -> Option<(&str, &'static str)> {
         let declared = self
             .classes
             .iter()
             .map(JavaClass::full_name)
             .collect::<BTreeSet<_>>();
         self.classes.iter().find_map(|class| {
-            constructor_host_annotation(class, &declared)
+            declaration_host_annotation(class, &declared)
                 .map(|annotation| (class.source_file(), annotation))
         })
     }
@@ -446,11 +446,10 @@ impl JavaProgram {
     }
 }
 
-fn constructor_host_annotation(
+fn declaration_host_annotation(
     class: &JavaClass,
     declared: &BTreeSet<String>,
 ) -> Option<&'static str> {
-    const WARNING: &str = "java.lang.SuppressWarnings";
     let owner = class.full_name();
     let package = class.package.as_str();
     let nested = |name: &str| {
@@ -474,26 +473,57 @@ fn constructor_host_annotation(
                 .is_some_and(|(_, short)| short == name)
         })
     };
-    let type_parameter = |name: &str| class.type_parameters.iter().any(|ty| ty == name);
-    let implicit = !nested("SuppressWarnings")
-        && !type_parameter("SuppressWarnings")
-        && imported("SuppressWarnings")
-            .map_or_else(|| !in_package("SuppressWarnings"), |path| path == WARNING);
-    let qualified = !nested("java")
-        && !type_parameter("java")
-        && !in_package("java")
-        && imported("java").is_none();
+    let bound_host = |annotation: &AnnotationRef, method_types: &[String]| {
+        let type_parameter = |name: &str| {
+            class
+                .type_parameters
+                .iter()
+                .chain(method_types)
+                .any(|ty| ty == name)
+        };
+        for (short, qualified) in [
+            ("Deprecated", "java.lang.Deprecated"),
+            ("FunctionalInterface", "java.lang.FunctionalInterface"),
+            ("SuppressWarnings", "java.lang.SuppressWarnings"),
+        ] {
+            let name = annotation.name();
+            let bound = if name == short {
+                !nested(short)
+                    && !type_parameter(short)
+                    && imported(short).map_or_else(|| !in_package(short), |path| path == qualified)
+            } else {
+                name == qualified
+                    && !nested("java")
+                    && !type_parameter("java")
+                    && !in_package("java")
+                    && imported("java").is_none()
+            };
+            if bound {
+                return Some(qualified);
+            }
+        }
+        None
+    };
     class
-        .methods
+        .annotations
         .iter()
-        .filter(|method| method.is_constructor)
-        .flat_map(|method| &method.annotations)
-        .any(|annotation| match annotation.name.as_str() {
-            "SuppressWarnings" => implicit,
-            WARNING => qualified,
-            _ => false,
+        .chain(
+            class
+                .fields
+                .iter()
+                .chain(&class.record_static_fields)
+                .flat_map(|field| &field.annotations),
+        )
+        .find_map(|annotation| bound_host(annotation, &[]))
+        .or_else(|| {
+            class.methods.iter().find_map(|method| {
+                method
+                    .annotations
+                    .iter()
+                    .chain(method.param_annotations.values().flatten())
+                    .find_map(|annotation| bound_host(annotation, &method.type_parameters))
+            })
         })
-        .then_some(WARNING)
 }
 
 struct ClassFields {
