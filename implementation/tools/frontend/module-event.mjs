@@ -573,13 +573,20 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   // executed statement disappears under the actual binding and its tests
   // are pure. A wrapper proved silent has no await, throw or side effect.
   function quietOmittedCallback(call) {
-    if (call.arguments.length || call.questionDotToken) return false;
+    if (call.questionDotToken) return false;
+    const nativeUndefined = checker.resolveName('undefined', undefined, ts.SymbolFlags.Value, false);
+    const sourceUndefined = expression => {
+      const value = unwrapParens(expression);
+      return ts.isIdentifier(value) && value.text === 'undefined'
+        && nativeUndefined !== undefined && checker.getSymbolAtLocation(value) === nativeUndefined;
+    };
+    if (!call.arguments.every(sourceUndefined)) return false;
     const target = unwrapParens(call.expression);
     const helper = ts.isIdentifier(target) && symbol(target);
     if (!helper || !ts.isFunctionDeclaration(helper) || !helper.body
         || helper.parent === sf || helper.asteriskToken
         || checker.getResolvedSignature(call)?.getDeclaration() !== helper
-        || !helper.parameters.length)
+        || !helper.parameters.length || call.arguments.length > helper.parameters.length)
       return false;
     const absent = new Set();
     for (const formal of helper.parameters) {
@@ -602,8 +609,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (op === ts.SyntaxKind.EqualsEqualsEqualsToken || op === ts.SyntaxKind.ExclamationEqualsEqualsToken) {
         const left = unwrapParens(node.left), right = unwrapParens(node.right);
         const isAbsent = value => ts.isIdentifier(value) && absent.has(symbol(value));
-        const isUndefined = value => ts.isIdentifier(value) && value.text === 'undefined' && !symbol(value);
-        if ((isAbsent(left) && isUndefined(right)) || (isAbsent(right) && isUndefined(left)))
+        if ((isAbsent(left) && sourceUndefined(right)) || (isAbsent(right) && sourceUndefined(left)))
           return op === ts.SyntaxKind.EqualsEqualsEqualsToken;
         return;
       }

@@ -98,6 +98,15 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
     if (!ts.isBinaryExpression(expr)) return;
     const operator = expr.operatorToken.kind;
     let expression = unwrapParens(expr.left), token = unwrapParens(expr.right);
+    const isBooleanLiteral = node => node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword;
+    if (operator === ts.SyntaxKind.EqualsEqualsEqualsToken || operator === ts.SyntaxKind.ExclamationEqualsEqualsToken) {
+      const [candidate, fixed] = isBooleanLiteral(expression) ? [token, expression] : [expression, token];
+      const input = bound(candidate);
+      if (input?.domain === 'boolean' && isBooleanLiteral(fixed)) {
+        const different = operator === ts.SyntaxKind.ExclamationEqualsEqualsToken;
+        return {condition: {kind: 'boolean', name: input.name}, negate: different !== (fixed.kind === ts.SyntaxKind.FalseKeyword)};
+      }
+    }
     if (literal(expression)) [expression, token] = [token, expression];
     if (!literal(token)) {
       const equal = operator === ts.SyntaxKind.EqualsEqualsEqualsToken;
@@ -225,7 +234,9 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
     }
     return steps;
   };
-  if (fn.body.statements.length && ts.isIfStatement(fn.body.statements[0])) {
+  if (fn.body.statements.some(ts.isIfStatement)) {
+    // An earlier closed local binding does not change the later branch's
+    // checked narrowing. sequence still proves every preceding statement.
     const steps = sequence(fn.body.statements, 0);
     if (steps) return {params, steps, exceptions, literalCallTargets: [...literalCalls.values()]};
   }

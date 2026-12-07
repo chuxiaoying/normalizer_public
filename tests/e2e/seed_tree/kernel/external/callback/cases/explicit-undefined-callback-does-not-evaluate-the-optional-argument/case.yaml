@@ -1,0 +1,12 @@
+runner: frontend-vo-production
+intent: "明确传入标准 undefined 与省略可选回调有相同的派发结果 [ref:exp-03]。可选调用先查看实际入参值；回调不存在时，不能执行其中的有副作用实参。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#handle, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      panel: {source: src/Click.ts#panel, fields: {ready: bool}}
+  S:
+    - write: {target: panel.ready, value: true}
+  R: void
