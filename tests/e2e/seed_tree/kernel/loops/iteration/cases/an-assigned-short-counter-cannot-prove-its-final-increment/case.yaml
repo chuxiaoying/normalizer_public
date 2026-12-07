@@ -1,0 +1,5 @@
+intent: "窄计数器从 short 的上界开始，闭区间条件为真，最后一次 i++ 却无法在 short 中表示下一值 [ref:exp-03]。不能把该循环推成一次迭代后就退出；源程序绕回后仍满足条件。"
+entry: src/SmallLoop.java#SmallLoop.total
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments: ["[NORM-LOOP]", "short loop counter may overflow before its final update"]
