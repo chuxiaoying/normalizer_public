@@ -185,9 +185,14 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       let cause;
       if (thrown.cause) {
         const observed = bound(unwrapParens(thrown.cause));
-        if (!observed) return;
-        // Retain the input itself, not its current text projection.
-        cause = variable(observed.name);
+        if (observed) {
+          // Retain the input itself, not its current text projection.
+          cause = variable(observed.name);
+        } else {
+          const acquired = value(thrown.cause, depth + 1);
+          if (!acquired) return;
+          cause = text(acquired, projections);
+        }
       }
       return {op: 'throw', class: thrown.name, payload: text(message, projections), cause};
     }
