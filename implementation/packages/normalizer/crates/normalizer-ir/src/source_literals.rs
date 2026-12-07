@@ -49,11 +49,7 @@ fn exact_native_display(value: &Expr, single: bool) -> Option<String> {
     // magnitude. With at most 6 (binary32) or 15 (binary64) significant
     // digits, even the nearest finer decimal grid at a decade boundary
     // puts any other equally short or shorter decimal outside that interval.
-    let (precision, max_digits, min_exponent, max_exponent) = if single {
-        (24, 6, -126, 127)
-    } else {
-        (53, 15, -1022, 1023)
-    };
+    let (precision, max_digits) = if single { (24, 6) } else { (53, 15) };
     let significant = digits.trim_end_matches('0');
     if significant.len() > max_digits {
         return None;
@@ -63,11 +59,16 @@ fn exact_native_display(value: &Expr, single: bool) -> Option<String> {
         return None;
     }
     let binary = coefficient.clone() / divisor;
-    let exponent = i64::try_from(binary.bits()).ok()? - 1 - i64::from(scale);
     let width = binary.bits() - binary.trailing_zeros()?;
-    if width > precision || !(min_exponent..=max_exponent).contains(&exponent) {
+    if width > precision {
         return None;
     }
+    // The accepted subset is normal without a second exponent check.
+    // After discarding decimal trailing zeroes, a fractional value's
+    // coefficient is divisible by 5^scale. At 6 or 15 decimal digits that
+    // bounds the remaining scale to 8 or 21. For integral values, each
+    // trailing zero adds a factor of five to the odd part. The width check
+    // bounds their count to 10 or 22, far below the host exponent limit.
 
     // With that proof, both a float and its exact widening use the same
     // selected decimal. Java changes notation at decimal exponents -3 and 7.
