@@ -1,0 +1,6 @@
+intent: "在开关为假时把别名换到另一张已分配的映射 [ref:exp-01] [ref:exp-03]。只在开关为真时取键，不读取换入映射的同名键；另一执行域直接返回独立结果。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: 'text?'}
+  P: {parameters: {chooseFirst: {position: 0, type: bool}}}
+  R: CASE WHEN chooseFirst THEN "first" ELSE "not-selected" END
