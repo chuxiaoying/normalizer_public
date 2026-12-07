@@ -1,0 +1,14 @@
+intent: "可选字段先赋给局部变量，再用 undefined 检查收窄 [ref:exp-02]。保留已取得的 false；它不是缺键，也不能被当成 undefined 而替换为 true。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Input.ts#run, returns: bool}
+  P: {parameters: {data: {position: 0, type: Mode}}}
+  types: {Mode: {fields: {active: {optional: true, type: "bool | undefined"}}}}
+  R: |-
+    CASE
+      WHEN CASE
+        WHEN "active" in data THEN undefined == data.active
+        ELSE true
+      END THEN true
+      ELSE data.active
+    END

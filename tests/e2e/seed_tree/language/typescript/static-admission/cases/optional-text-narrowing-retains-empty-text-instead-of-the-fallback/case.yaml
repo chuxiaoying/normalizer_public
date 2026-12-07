@@ -1,0 +1,14 @@
+intent: "可选字段先赋给局部变量，再用 undefined 检查收窄 [ref:exp-02]。保留已取得的空串；不能按真值判定把它和缺键一起替换成默认文本。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Input.ts#run, returns: text}
+  P: {parameters: {data: {position: 0, type: Copy}}}
+  types: {Copy: {fields: {label: {optional: true, type: "text | undefined"}}}}
+  R: |-
+    CASE
+      WHEN CASE
+        WHEN "label" in data THEN undefined == data.label
+        ELSE true
+      END THEN "default"
+      ELSE data.label
+    END
