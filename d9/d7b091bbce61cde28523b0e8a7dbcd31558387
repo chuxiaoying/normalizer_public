@@ -1,0 +1,30 @@
+design/pers-schema.yaml
+  s_bf25257a817dfa::t_aa93e8568c8032 4,24,29,43,52,63,72,78,84-85,107,109-110,120-121,123-129,140-141,155,174-175,184,188,193-252
+design/design-harness.md
+  s_bf25257a817dfa::t_283ce8664f7cf8 11
+  s_bf25257a817dfa::t_05b35f295eb955 12
+tests/tools/harness/pers-schema.mjs
+  s_bf25257a817dfa::t_7d1c2e055a6698 6-8,25-26,75,79,93,95-96,98,105,113,119,123-124,131,133,145-151,165-166,191,215,220,226-229,236-241
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d9d7b091bbce61cde28523b0e8a7dbcd31558387",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_05b35f295eb955": 796,
+    "t_283ce8664f7cf8": 796,
+    "t_7d1c2e055a6698": 796,
+    "t_aa93e8568c8032": 796
+  }
+}
