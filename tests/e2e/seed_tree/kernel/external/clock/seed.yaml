@@ -1,5 +1,5 @@
 intent: >-
-  读取当前时间的标准操作应在原调用处取得一次环境值 [ref:design-ai-02]。本例用本次读数减去调用方给定的起点。预期应分别从 E 引用这次读取、从 P 引用入口参数 [ref:design-pers-01]。
+  读取当前时间的标准操作应在原调用处取得一次环境值 [ref:design-ai-02]。本例用本次读数减去调用方给定的起点。E 中应将取得操作写作 N.currentTimeMillis [ref:design-pers-operators]。预期应分别从 E 引用这次读取、从 P 引用入口参数 [ref:design-pers-01]。
 expand:
   - id: exp-01
     rule: 读取发生的时点与条件，包括一次读取后复用、再次读取以及未执行的读取。

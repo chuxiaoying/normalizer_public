@@ -89,14 +89,14 @@ nodes:
             scope: 沿语句与调用的先后次序读写同一份状态。
       collection-types:
         title: 集合值
-        scope: 验证集合本身如何保存值。序列关心位置和成员，局部映射关心键和对应值。
+        scope: 序列按位置保存成员；具名 tuple 按文本键保存成员。核对长度、取项和成员缺席时的行为。
         children:
           collection-container:
             title: 序列创建与访问
             scope: 直接创建或读取序列时，核对各位置保存什么、长度是否正确、读写越界在哪条路径发生。
           map-presence:
-            title: 局部映射的写键与查值
-            scope: 局部映射完成写键后，核对已存在键的实际值、键缺席时的备用值，以及备用值取得的时点。
+            title: 具名 tuple 的写键与取项
+            scope: 向具名 tuple 写入成员后，核对已存在键的实际值、键缺席时的备用值，以及备用值取得的时点。
       mathematical-simplification:
         title: 数学化简
         scope: 高难度的数学演算化简
@@ -133,8 +133,8 @@ nodes:
             title: 总布尔项的排列与结合
             scope: 各布尔项都已经取得时，核对 AND 或 OR 结合、换序后是否得到同一规范式。短路未取得的项仍须保留保护。
           ordered-map:
-            title: 按插入顺序构造映射
-            scope: 已具备映射来源和构造合同以后，核对有序映射的输出怎样保留插入、覆盖和条件决定的成员次序。
+            title: 具名 tuple 的构造次序
+            scope: 宿主容器已按值适配为具名 tuple。核对等价构造的规范写法，以及插入、覆盖和条件怎样决定成员次序。
       analysis-delivery:
         title: 分析结果交付
         scope: 检验分析完成的条件和调试观测的影响。预算决定能否交付完整结果，观测设置可以改变记录的信息。
@@ -347,7 +347,7 @@ nodes:
             scope: 核对 TypeScript 的属性存在性、解构、展开和覆写怎样决定实际结构与读取次序。
           static-admission:
             title: 交付模块的静态校验
-            scope: 核对严格 TypeScript 的类型和模块声明能否通过静态检查，包括隐式宽类型、不能闭合的记录或模块。
+            scope: 核对严格 TypeScript 的类型和模块声明能否通过静态检查，包括推断得到的 any、不能闭合的记录或模块。unknown 可作为入口类型，在需要具体类型时须有依据。
           local-binding:
             title: 局部绑定与闭包
             scope: TypeScript 局部名字绑定到哪里，闭包在何时取得和使用该值。
@@ -363,4 +363,4 @@ nodes:
             scope: 核对工程根、源码文件路径及入口定位符能否用于查找入口。接收者和调用行为由各语言或场景种子验证。
           local-instruction:
             title: 扩展指令的放置与赋值
-            scope: 核对扩展注释是否完整、目标变量是否在作用域内、赋值方式是否适用。变更关系或映射规则时由对应语义种子验证结果。
+            scope: 核对扩展注释是否完整、目标变量是否在作用域内、赋值方式是否适用。关系运算的结果由对应的关系种子验证。

@@ -16,10 +16,10 @@ expected:
 source: |
   ```java
   class InstanceEntry {
+      static final InstanceEntry INSTANCE = new InstanceEntry();
+
       int add(int value, int fee) {
           return value + fee;
       }
   }
   ```
-preprocessing: |
-  补上供分析器定位真实接收者的静态实例，保留原实例方法。

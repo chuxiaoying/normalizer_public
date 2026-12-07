@@ -30,7 +30,8 @@ source: |
   }
 
   class QuotaService {
-      Quota quota;
+      static final QuotaService INSTANCE = new QuotaService();
+      Quota quota = new Quota();
 
       int difference(Quota quota, short adjustment) {
           return quota.units - this.quota.units + adjustment;
@@ -38,4 +39,4 @@ source: |
   }
   ```
 preprocessing: |
-  装配服务，初始化额度对象并把额度字段标为入口状态。
+  保留服务实例与原来的额度对象，在服务持有的额度字段上声明进场状态。

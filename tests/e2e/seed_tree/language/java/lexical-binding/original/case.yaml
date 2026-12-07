@@ -16,6 +16,7 @@ expected:
 source: |
   ```java
   class LexicalScope {
+      static final LexicalScope INSTANCE = new LexicalScope();
       int tally;
       int read(boolean choose, int input) {
           int tally = input;
@@ -29,5 +30,3 @@ source: |
       }
   }
   ```
-preprocessing: |
-  补上实例入口的装配，保留方法里的名称绑定和计算。

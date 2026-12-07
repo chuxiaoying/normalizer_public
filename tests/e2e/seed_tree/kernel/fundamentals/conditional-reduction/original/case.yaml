@@ -1,4 +1,4 @@
-intent: "让同一个开关决定是否提前返回。打开时返回原值，关闭时才给原值加一。"
+intent: "用一个条件表达式在原值与加一后的值之间选择。打开时返回原值，关闭时才给原值加一。"
 expected:
   schema: normalizer.pers/1
   entry:

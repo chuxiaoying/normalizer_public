@@ -17,15 +17,19 @@ expected:
       source: posted_bill
       columns:
         account_id: number
+    $a_0:
+      kind: acquisition
+      source: [pending_bill, posted_bill]
   R: |-
-    SELECT COUNT(*) FROM (
-      SELECT account_id FROM pending_bill
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT account_id FROM $a_0.pending_bill
       UNION
-      SELECT account_id FROM posted_bill
-    ) AS accounts
+      SELECT account_id FROM $a_0.posted_bill
+    ) AS u), 0)
 source: |
   ```java
   import org.apache.ibatis.annotations.Select;
+  // Both account_id columns are INTEGER NOT NULL.
   interface BillReport {
       @Select("""
           SELECT COUNT(DISTINCT account_id)
@@ -39,4 +43,4 @@ source: |
   }
   ```
 preprocessing: |
-  分别读取待入账与已入账账户，再对两处账户 ID 合并后的不同值计数。
+  在原 SQL 的一次读取处使用一条跨表去重计数指令。两列都已声明为非空整数，两张表从同一查询视图取值。

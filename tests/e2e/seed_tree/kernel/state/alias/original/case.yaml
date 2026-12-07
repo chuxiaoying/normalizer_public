@@ -41,6 +41,12 @@ source: |
           return observer.units;
       }
   }
+
+  // This account survives calls. Callers may pass null, this quota or a different quota.
+  class Beans {
+      static final Account ENTRY = new Account();
+      static { ENTRY.quota = new Quota(); }
+  }
   ```
 preprocessing: |
-  装配账户的入口额度对象，声明观察者参数可空，并标明额度字段的入口状态来源。
+  沿用跨调用的账户实例与额度对象，按原合同声明观察者可空，把已有额度标为进场状态。

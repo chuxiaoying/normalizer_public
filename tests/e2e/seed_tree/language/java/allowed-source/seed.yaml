@@ -1,5 +1,5 @@
 intent: >-
-  交付源码引用的类型要按其真实来源检查 [ref:design-allowed-imports]。本例用全限定名引用一个未获准的宿主类型，同时还使用了合法的本地扩展。类型检查仍应指出那项未获准的引用。
+  两种宿主类型都用全限定名引用。一种只按文本键保存和读回值，符合 tuple 的宿主适配 [ref:design-tuple-adaptation]；另一种是未获准的队列。即使没有 import、队列变量也从未使用，准入仍应指出名单外的队列类型 [ref:design-allowed-imports]。
 expand:
   - id: exp-01
     rule: 改变导入、限定名、源码包或标记的来源，核对它指向工程自己的声明、登记类型还是未获准的宿主实现。

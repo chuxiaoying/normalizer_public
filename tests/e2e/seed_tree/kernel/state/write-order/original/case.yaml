@@ -30,6 +30,11 @@ source: |
           return balance - before;
       }
   }
+
+  // Each call uses this same ledger with the balance the previous call left.
+  class Beans {
+      static final Ledger ENTRY = new Ledger();
+  }
   ```
 preprocessing: |
-  装配账本实例，并把原有账本字段标记为入口状态。
+  保留各次调用共用的账本实例，把它已有的余额标记为进场状态。

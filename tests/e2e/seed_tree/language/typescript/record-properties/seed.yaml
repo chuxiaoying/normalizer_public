@@ -1,5 +1,5 @@
 intent: >-
-  记录的键是否存在，与键里的值是两件事 [ref:design-bf-03]。本例从一条记录里删除一个实际存在的可选属性，再用 in 检查这个键 [ref:design-native-execution]。此时应返回假，说明移除的是键本身。
+  从带可选字段的记录中删掉一个确实存在的键，再用 in 查询。结果应为假；若只是将该键的值改为 undefined，结果仍会为真。这一区别检验具名 tuple 把成员是否存在与成员的值分别保存 [ref:design-native-tuple]，并按源码的删除、查询顺序执行 [ref:design-native-execution]。
 expand:
   - id: exp-01
     rule: 改变属性键的写法、存在性和值，区分缺键、值为 undefined 以及删除后的实际状态。

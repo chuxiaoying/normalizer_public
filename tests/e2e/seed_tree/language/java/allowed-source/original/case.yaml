@@ -1,25 +1,18 @@
-intent: "用全限定名引用未获准的宿主集合，同时保留合法的局部扩展指令。链接时仍应指出那项类型引用。"
+intent: "以全限定名使用两种宿主类型。按键写入再读的映射符合 tuple 合同，队列声明不在白名单内，应指明未获准的队列。"
 entry: src/Caption.java#Caption.select
 reject:
   fragments:
     - "[SOURCE-LINK-FAILED]"
     - "[NORM-IMPORT]"
-    - java.util.HashMap
+    - java.util.ArrayDeque
 source: |
   ```java
-  import normalizer.intrinsics.N;
-
   class Caption {
-      @N.Nullable
-      static String select(boolean cleared, String fallback) {
-          java.util.HashMap<String,String> captions;
-          /* @normalizer-ir captions = value.map_empty(text, text?) */
-          if (cleared) {
-              /* @normalizer-ir captions = value.map_put(captions, "main", null) */
-          }
-          @N.Nullable String selected;
-          /* @normalizer-ir selected = value.map_get_or(captions, "main", fallback) */
-          return selected;
+      static String select(String value) {
+          java.util.ArrayDeque<String> queue;
+          java.util.HashMap<String, String> fields = new java.util.HashMap<>();
+          fields.put("main", value);
+          return fields.getOrDefault("main", "");
       }
   }
   ```

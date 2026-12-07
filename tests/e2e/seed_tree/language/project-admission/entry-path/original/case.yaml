@@ -1,5 +1,5 @@
 intent: "在入口路径中加入跳向父目录的分段。应在解析方法之前拒绝这条路径。"
-entry: 'src/../InstanceEntry.java#InstanceEntry.INSTANCE.add'
+entry: 'src/../src/InstanceEntry.java#InstanceEntry.INSTANCE.add'
 reject:
   fragments:
     - '[NORM-ENTRY]'
