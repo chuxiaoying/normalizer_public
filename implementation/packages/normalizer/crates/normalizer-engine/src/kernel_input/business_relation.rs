@@ -6,7 +6,7 @@ use math::domains::relation::{BaseOrigin, TableSource};
 use normalizer_feedback::Invariant as _;
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_ir::local::relation::{
-    Clause, Op, Operation, Query, RowLayout, RowOperation, Scalar,
+    Clause, IntegerBound, Op, Operation, Query, RowLayout, RowOperation, Scalar,
 };
 use normalizer_ir::local::{UnionColumn, UnionColumnType};
 
@@ -711,8 +711,27 @@ impl<'a> Engine<'a> {
         active: &Expr,
     ) -> Result<Value> {
         match scalar {
-            Scalar::IntegerBound(_, _) | Scalar::Indexed { .. } => {
-                Err(fail("integer bound operations require an integer range"))
+            Scalar::IntegerBound(bound @ (IntegerBound::Min | IntegerBound::Max), args) => {
+                let [left, right] = args.as_slice() else {
+                    normalizer_feedback::unreachable!("bound extrema have two parsed operands")
+                };
+                let left = self.query_value(left, alias, fields, locals, active)?;
+                let right = self.query_value(right, alias, fields, locals, active)?;
+                need(
+                    left.ty() == Ty::Integer && right.ty() == Ty::Integer,
+                    "relation extrema require two exact integer operands",
+                )?;
+                Ok(Value::Term(
+                    Ty::Integer,
+                    math::case_orientation::integer_extremum(
+                        left.scalar()?,
+                        right.scalar()?,
+                        *bound == IntegerBound::Min,
+                    ),
+                ))
+            }
+            Scalar::IntegerBound(IntegerBound::Length, _) | Scalar::Indexed { .. } => {
+                Err(fail("sequence length and indices require an integer range"))
             }
             Scalar::Bool(value) => Ok(Value::Term(Ty::Bool, b::lit_bool(*value))),
             Scalar::Text(text) => Ok(Value::Term(Ty::Text, b::lit_str(text))),

@@ -1,0 +1,7 @@
+intent: "分组键必须对应声明表的物理列 [ref:exp-01]。即使 N.max 是合法的标量整数运算，按计算结果分组与按原物理列分组也不同；不能把该表达式冒充原列。"
+entry: src/GroupService.java#GroupService.statusGroupCount
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "group key requires a declared table column"
