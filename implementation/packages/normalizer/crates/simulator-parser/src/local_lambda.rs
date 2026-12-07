@@ -164,20 +164,46 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
             }
         }
     }
+    let fields_by_class: BTreeMap<_, _> = program
+        .classes
+        .iter()
+        .map(|class| {
+            let mut fields = Names::new();
+            let mut seen = Names::new();
+            let mut remaining = vec![class.full_name()];
+            while let Some(name) = remaining.pop() {
+                if !seen.insert(name.clone()) {
+                    continue;
+                }
+                if let Some(owner) = program.find_class(&name) {
+                    fields.extend(
+                        owner
+                            .fields
+                            .iter()
+                            .chain(&owner.record_static_fields)
+                            .map(|field| field.name.clone()),
+                    );
+                    remaining.extend(owner.supertype.iter().chain(&owner.interfaces).cloned());
+                    if let Some((enclosing, _)) = name.rsplit_once('.') {
+                        remaining.push(enclosing.into());
+                    }
+                }
+            }
+            (class.full_name(), fields)
+        })
+        .collect();
     for class in &mut program.classes {
         let mut helpers = Vec::new();
+        let class_name = class.full_name();
+        let fields = &fields_by_class[&class_name];
         for method in &mut class.methods {
             let class_binding = |name: &str| {
-                ({
-                    normalizer_feedback::expect_condition(class.fields.iter()
-                    .chain(&class.record_static_fields)
-                    .any(|field| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:162:34", None, None)), false, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:160:17");
-                    false
-                }) || class
-                    .type_parameters
-                    .iter()
-                    .chain(&method.type_parameters)
-                    .any(|ty| ty == name)
+                fields.contains(name)
+                    || class
+                        .type_parameters
+                        .iter()
+                        .chain(&method.type_parameters)
+                        .any(|ty| ty == name)
             };
             if let Some(body) = &mut method.body {
                 lower(
@@ -189,7 +215,15 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
                     &class.package,
                     class_binding,
                     &mut helpers,
-                )?;
+                )
+                .map_err(|error| {
+                    error.strip_prefix("[NORM-SOURCE-NAME] ").map_or_else(
+                        || error.clone(),
+                        |detail| {
+                            format!("[NORM-SOURCE-NAME] {class_name}.{}: {detail}", method.name)
+                        },
+                    )
+                })?;
             }
         }
         class.methods.extend(helpers);
@@ -367,6 +401,13 @@ fn link_block(
 ) -> Result<(), String> {
     let mut lowered = Vec::with_capacity(body.len());
     for mut stmt in std::mem::take(body) {
+        if let JavaStatement::VarDecl { name, .. } = &stmt {
+            if scope.local_names.contains(name) {
+                return Err(format!(
+                    "[NORM-SOURCE-NAME] duplicate local declaration {name}"
+                ));
+            }
+        }
         if let JavaStatement::VarDecl {
             java_type: JavaType::Class(target),
             name,
@@ -587,6 +628,12 @@ fn link_block(
             let captured = free.difference(&formals).cloned().collect::<Vec<_>>();
             let mut helper_params = Vec::new();
             for capture in &captured {
+                if !linker.declarations.contains_key(capture)
+                    && !(linker.class_binding)(capture)
+                    && !matches!(capture.as_str(), "this" | "super")
+                {
+                    return Err(format!("[NORM-SOURCE-NAME] undeclared value {capture}"));
+                }
                 if linker.writes.contains(capture) || linker.declarations.get(capture) != Some(&1) {
                     return Err(error("captured local is not effectively final"));
                 }

@@ -132,6 +132,17 @@ pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError>
         )));
     }
     program.bind_source_names().map_err(|error| {
+        if let Some((location, detail)) = error
+            .strip_prefix("[NORM-SOURCE-NAME] ")
+            .and_then(|message| message.split_once(": "))
+        {
+            return PipelineError::Resolve(crate::preprocess::required(
+                "NORM-SOURCE-NAME",
+                location,
+                detail,
+                "依据词法作用域核对唯一且可见的变量声明。",
+            ));
+        }
         PipelineError::Resolve(crate::preprocess::required(
             "SOURCE-LINK-FAILED",
             &root.display().to_string(),
