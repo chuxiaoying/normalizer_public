@@ -1,0 +1,4 @@
+intent: "继承的默认方法签名需要在数组和参数化元素两层绑定类型 [ref:exp-03]。Left<String> 的 Page<String>[] 与 Right 的同类型形参相撞，必须在准入拒绝，不能仅按泛型名字或可达调用判断。"
+entry: src/Billing.java#Billing.chargeClosed
+reject:
+  fragments: ["[NORM-CLASS-SHAPE]", "Tariff", "quote"]

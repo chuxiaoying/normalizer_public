@@ -1,0 +1,4 @@
+intent: "泛型接口中的数组形参应递归绑定元素类型 [ref:exp-03]。Left<String> 的 String[] 与 Right 的 String[] 是相同签名；两份默认实现没有覆盖关系时，即使冲突类未被入口调用，也不能接收该工程。"
+entry: src/Billing.java#Billing.chargeClosed
+reject:
+  fragments: ["[NORM-CLASS-SHAPE]", "Tariff", "quote"]
