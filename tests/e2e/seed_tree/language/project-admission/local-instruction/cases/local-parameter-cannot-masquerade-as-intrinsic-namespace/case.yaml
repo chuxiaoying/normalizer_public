@@ -1,0 +1,4 @@
+intent: "扩展指令中 N 必须绑定到正式标准库 [ref:exp-03]。即使文件导入了标准 N，同名入口形参在当前值作用域遮蔽它时，也不能凭拼写把 N.round 当成正式内置调用。"
+entry: src/DecimalPrice.java#DecimalPrice.run
+reject:
+  fragments: ["[NORM-INTRINSIC-SHADOW]", "N in the local directive does not bind to the official namespace"]
