@@ -4232,6 +4232,17 @@ impl Admission<'_> {
                                 normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3423:29", None, None)
                             }
                         }
+                        LocalIr::ProjectedUnionCount { binding, .. } => {
+                            let local = scope.get_mut(binding).expect_invariant(
+                                "a projected union writes its checked integer destination",
+                            );
+                            if let Some(blank) = &mut local.blank {
+                                let blank = blank.get_mut();
+                                blank.assigned_on_every_path = true;
+                                blank.assigned_on_some_path = true;
+                            }
+                            local.initialized_local = true;
+                        }
                         LocalIr::LocalMapEmpty { binding } => {
                             if let Some(local) = scope.get_mut(binding) {
                                 let concrete = matches!(&local.ty, JavaType::Class(name)
