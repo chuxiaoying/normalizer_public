@@ -3340,6 +3340,19 @@ impl Admission<'_> {
     }
 
     fn text_map_binding_error(&self, target: &JavaType, source: &E, scope: &Scope) -> String {
+        if let E::Ident(name) = source {
+            if let Some(binding) = scope.get(name) {
+                if super::native_text_map_type(self.program, &binding.ty) {
+                    return self.diagnostic(
+                        "NORM-SOURCE-TYPE",
+                        &format!(
+                            "declared map type {:?} cannot initialize or assign to {target:?}",
+                            binding.ty
+                        ),
+                    );
+                }
+            }
+        }
         if let (E::MethodCall { method, .. }, Some(ty)) =
             (source, self.declared_type(source, scope))
         {
