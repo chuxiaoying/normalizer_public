@@ -1133,7 +1133,11 @@ pub(crate) fn source_layouts(
                 ));
             }
             if !declared_field_names.insert(field.name()) {
-                return Err(error("NORM-FIELD-DECLARATION", &class.full_name()));
+                return Err(source_error(
+                    "NORM-FIELD-DECLARATION",
+                    &class.full_name(),
+                    &format!("duplicate field {}", field.name()),
+                ));
             }
             if generic_product && !field.is_static() {
                 continue;
