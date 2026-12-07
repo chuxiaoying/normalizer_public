@@ -28,7 +28,7 @@ function hostType(node, checker) {
   return parameterAliases.get(type) ?? type;
 }
 
-function closedFormals(formals, role, checker, domain = p => panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:31:62"), optionalInputs = false) {
+function closedFormals(formals, role, domain, optionalInputs = false) {
   return formals.filter(p => !(ts.isIdentifier(p.name) && p.name.text === 'this')).map((p, index) => {
     if (!ts.isIdentifier(p.name) || p.dotDotDotToken || !optionalInputs && p.questionToken || p.initializer) {
       fail(`${role} requires named required parameters, found ${p.getText()}`);
@@ -204,7 +204,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   const result = synchronous ? 'void'
     : hostType(promiseValue(fn.type, options.valueResult ? undefined : ts.SyntaxKind.VoidKeyword), checker);
-  for (const [position, p] of closedFormals(fn.parameters, modulePath + '#' + entryName, checker, entryDomain, true).entries()) {
+  for (const [position, p] of closedFormals(fn.parameters, modulePath + '#' + entryName, entryDomain, true).entries()) {
     parameters[p.name] = {position, type: p.type,
       ...(anonymousParameters.has(p.declaration) && {inline_record: true})};
     inputs.set(p.name, p.declaration);
@@ -269,7 +269,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const resultType = checker.getReturnTypeOfSignature(signature);
         const returns = synchronousPort ? 'void'
           : portDomain(promiseValue(method.type), checker.getAwaitedType(resultType));
-        const params = closedFormals(method.parameters, 'external port', checker, (parameter, index) =>
+        const params = closedFormals(method.parameters, 'external port', (parameter, index) =>
           portDomain(parameter.type, checker.getTypeOfSymbolAtLocation(signature.parameters[index], declaration.name)));
         const port = {
           id: 'port_' + ports.length, endpoint: modulePath + '#' + root + '.' + method.name.text,
@@ -614,7 +614,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       const formal = signature.parameters[index];
       return formal && scalarDomain(checker.getTypeOfSymbolAtLocation(formal, call));
     } : formalDomain;
-    const params = closedFormals(helper.parameters, 'local helper', checker, domain);
+    const params = closedFormals(helper.parameters, 'local helper', domain);
     if (params.some(param => !param.type)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:473:44"); }
     if (params.length !== call.arguments.length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:474:50"); }
     for (const [index, param] of params.entries()) {
@@ -1055,10 +1055,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           const helper = symbol(target);
           if (helper && ts.isFunctionDeclaration(helper) && helper.getSourceFile() === sf && helper.body
               && !((helper.typeParameters) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/frontend/module-event.mjs:882:40")) && !helper.asteriskToken && !active.has(helper)) {
-            const asynchronous = helper.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword);
-            const params = closedFormals(helper.parameters, 'local helper', checker);
-            if (params.length !== call.arguments.length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:917:58"); }
-            if (asynchronous && detached && helper.body.statements.length === 1 && !params.length) {
+            // This shortcut proves a zero-argument wrapper around one
+            // detached port call. Other helpers go through full lowering.
+            if (detached && !helper.parameters.length && !call.arguments.length
+                && helper.body.statements.length === 1
+                && helper.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) {
               const first = helper.body.statements[0];
               const awaited = ts.isExpressionStatement(first) && ts.isAwaitExpression(first.expression)
                 ? unwrapParens(first.expression.expression) : undefined;

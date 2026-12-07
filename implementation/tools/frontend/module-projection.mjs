@@ -3,7 +3,7 @@ import { panic } from '../diagnostics/internal.mjs';
 // and the types of its instance state. Initial values describe field types only.
 import ts from 'typescript';
 import { definedModuleExport, isLocalExportList, isNullableTextType, lowerExpression, parseSourceModule, unreferencedName, unwrapParens } from './source-syntax.mjs';
-import { analysisCompilerOptions,  checkedTypeScript } from './typed-module.mjs';
+import { checkedTypeScript } from './typed-module.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { isOfficialNamespaceImport } from './standard-library.mjs';
 
@@ -65,7 +65,6 @@ export function stateBinding(decl, name, originPath, checker) {
 function optionalScalarField(field, checker, site) {
   if (!(field.flags & ts.SymbolFlags.Optional)) return;
   const value = checker.getTypeOfSymbolAtLocation(field, site);
-  const source = field.valueDeclaration?.type;
   const present = checker.getNonNullableType(value);
   const domain = present.flags === ts.TypeFlags.Number ? 'number'
     : present.flags === ts.TypeFlags.String ? 'text'
@@ -73,10 +72,9 @@ function optionalScalarField(field, checker, site) {
   if (!domain || !value.isUnion() || value.types.some(type =>
     !(type === present || type.flags === ts.TypeFlags.Undefined || domain === 'bool' && type.flags & ts.TypeFlags.BooleanLiteral)))
     fail('optional state field requires a checked scalar value for ' + field.name);
-  const explicit = source && checker.getTypeAtLocation(source);
-  const undefinedAllowed = !analysisCompilerOptions.exactOptionalPropertyTypes
-    || explicit?.isUnion() && explicit.types.some(type => type.flags === ts.TypeFlags.Undefined);
-  return {optional: true, type: domain + (undefinedAllowed ? ' | undefined' : '')};
+  // The admission compiler uses the fixed non-exact optional-property
+  // contract. The checker includes undefined in each admitted optional field.
+  return {optional: true, type: domain + ' | undefined'};
 }
 
 // These primitive arithmetic expressions only establish a field's type.

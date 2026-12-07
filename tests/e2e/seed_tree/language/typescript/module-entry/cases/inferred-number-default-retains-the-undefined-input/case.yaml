@@ -1,0 +1,12 @@
+intent: "不显式写参数类型而给出数值默认值 [ref:exp-03]。编译器推断函数体的本地量是 number，公开入口仍接受 undefined，不能把该候选抹掉。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/total.ts#total", returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: "number | undefined"}
+  R: |-
+    CASE
+      WHEN value == undefined THEN 7
+      ELSE value
+    END
