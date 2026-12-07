@@ -210,10 +210,10 @@ $defs:
     pattern: '^[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*(\.[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*)*$'
   source-identity:
     type: string
-    minLength: 1
+    pattern: '\S'
   expression:
     type: string
-    minLength: 1
+    pattern: '\S'
   value-expression:
     oneOf:
       - $ref: '#/$defs/expression'

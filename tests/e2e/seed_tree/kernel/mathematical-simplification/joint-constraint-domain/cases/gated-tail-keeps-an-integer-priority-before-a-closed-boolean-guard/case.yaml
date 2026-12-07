@@ -11,7 +11,7 @@ expected:
       owner: {position: 3, type: bool}
   R: |-
     CASE
-      WHEN NOT (gate) THEN 11
+      WHEN NOT(gate) THEN 11
       WHEN x == 0 THEN 5
       WHEN approved AND owner THEN 9
       ELSE 7

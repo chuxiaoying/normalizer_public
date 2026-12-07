@@ -22,7 +22,7 @@ expected:
         result: $e_1
   R: |-
     CHOOSE(values DEFAULT $e_1 AS member0 YIELD CASE
-      WHEN NOT (enabled) THEN 0
+      WHEN NOT(enabled) THEN 0
       WHEN member0 > cap THEN cap
       ELSE member0
     END)

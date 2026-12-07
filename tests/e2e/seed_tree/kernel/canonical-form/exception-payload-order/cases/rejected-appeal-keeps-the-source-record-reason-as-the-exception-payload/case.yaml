@@ -12,4 +12,4 @@ expected:
       approved: {position: 1, type: bool}
   R: '"accepted"'
   throws:
-    - {type: IllegalArgumentException, when: NOT (approved), payload: appeal.reason, payload_type: text}
+    - {type: IllegalArgumentException, when: NOT(approved), payload: appeal.reason, payload_type: text}

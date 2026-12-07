@@ -6,4 +6,4 @@ expected:
   P: {parameters: {active: {position: 0, type: bool}}}
   throws:
     - {type: ArithmeticException, when: active}
-    - {type: NullPointerException, when: NOT (active)}
+    - {type: NullPointerException, when: NOT(active)}

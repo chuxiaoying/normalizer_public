@@ -1,4 +1,4 @@
-intent: "完整整数二分允许守卫取补并同时交换两臂；保持同一结果域和阈值后，用全树比较选出统一方向 [ref:exp-01]。"
+intent: "把主例改成先判断正数，并把两个返回值随条件交换。零和负数仍返回零，正数仍返回一，两种程序应得到同一个 CASE [ref:exp-01]。"
 expected:
   schema: normalizer.pers/2
   origin: normalizer/e2e
@@ -12,6 +12,6 @@ expected:
         type: number
   R: |-
     CASE
-      WHEN count > 0 THEN count
+      WHEN count > 0 THEN 1
       ELSE 0
     END

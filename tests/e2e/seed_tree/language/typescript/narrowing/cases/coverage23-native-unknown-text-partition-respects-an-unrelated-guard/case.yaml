@@ -18,6 +18,6 @@ expected:
       payload: '"paused"'
       payload_type: text
     - type: Error
-      when: 'input != "priority" AND input != "standard" AND NOT (paused)'
+      when: 'input != "priority" AND input != "standard" AND NOT(paused)'
       payload: '"unsupported"'
       payload_type: text

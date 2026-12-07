@@ -12,7 +12,7 @@ expected:
       right: {position: 2, type: bool}
   throws:
     - type: IllegalArgumentException
-      when: NOT (allow)
+      when: NOT(allow)
   R: |-
     CASE
       WHEN left == right THEN 0

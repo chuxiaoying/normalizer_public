@@ -13,11 +13,11 @@ expected:
         source: bill
         columns: {account_id: number, id: number, priority: number, memo: 'text?'}
     $a_0: {kind: acquisition, source: bill}
-  R: NOT (staleCursor)
+  R: NOT(staleCursor)
   throws:
     - type: ArrayIndexOutOfBoundsException
       when: |-
-        NOT (staleCursor) AND 2 > COALESCE(
+        NOT(staleCursor) AND 2 > COALESCE(
           SUM(
             SELECT 1
             FROM $a_0 AS bill

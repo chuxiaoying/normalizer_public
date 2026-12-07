@@ -12,5 +12,5 @@ expected:
       kind: acquisition
       operation: N.currentTimeMillis
       type: number
-      when: NOT (compact)
+      when: NOT(compact)
   R: CASE WHEN compact THEN 2 ELSE adjustment + 4 END

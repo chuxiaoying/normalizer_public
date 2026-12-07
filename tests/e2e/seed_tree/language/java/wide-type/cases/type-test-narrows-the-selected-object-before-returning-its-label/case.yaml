@@ -11,6 +11,6 @@ expected:
   R: |-
     CASE
       WHEN prefer AND is_type(primary, text) THEN "name:" + primary
-      WHEN NOT (prefer) AND is_type(backup, text) THEN "name:" + backup
+      WHEN NOT(prefer) AND is_type(backup, text) THEN "name:" + backup
       ELSE "missing"
     END

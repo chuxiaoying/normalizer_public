@@ -13,7 +13,7 @@ expected:
     $a_0:
       kind: acquisition
       source: bill
-      when: 'NOT (enabled)'
+      when: 'NOT(enabled)'
   R: |-
     CASE WHEN enabled THEN 0 ELSE COALESCE(
       SUM(

@@ -1,5 +1,5 @@
 intent: >-
-  纯净、有界的程序可以使用合法的 Java 写法 [ref:design-native-execution]。本例将泛型类型绑定为文本，构造时写入一个非空文本。按实际对象的字段读回该值 [ref:design-se-01]，空值分支应不可达，入口应返回原有的整数入参。工程中还有一个未被调用且没有方法体的声明，这不影响本次结果 [ref:design-missing-body]。
+  将同一个文本分别存入类型参数为 String 和 Object 的容器，再把各自的字段交给同一组重载方法。按 Java 语义，字段的声明类型决定选中哪个重载 [ref:design-native-execution]。两个方法的返回值应分别进入结果的十位和个位 [ref:design-local-call]；把两处都当成文本或都当成 Object，结果都会变。
 expand:
   - id: exp-01
     rule: 改变类型参数的来源、实参数量及约束，核对构造或调用是否能获得唯一且合法的具体类型。

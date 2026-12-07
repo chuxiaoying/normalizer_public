@@ -4,4 +4,4 @@ expected:
   origin: normalizer/e2e
   entry: {function: src/main.ts#run, returns: bool}
   P: {parameters: {value: {position: 0, type: bool}}}
-  R: 'NOT (value)'
+  R: 'NOT(value)'

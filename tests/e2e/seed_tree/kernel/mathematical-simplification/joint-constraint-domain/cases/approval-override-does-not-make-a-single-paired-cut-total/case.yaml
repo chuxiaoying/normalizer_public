@@ -11,6 +11,6 @@ expected:
   R: CASE WHEN authorized THEN 20 ELSE 10 END
   throws:
     - type: RuntimeException
-      when: offered <= reserved AND NOT (authorized)
+      when: offered <= reserved AND NOT(authorized)
       payload: '"insufficient"'
       payload_type: text

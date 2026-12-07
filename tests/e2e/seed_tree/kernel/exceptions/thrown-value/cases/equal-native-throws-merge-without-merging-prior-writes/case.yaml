@@ -15,8 +15,8 @@ expected:
   R: void
   S:
     - write: {target: counter.count, value: '1'}
-    - write: {target: counter.count, value: '2', when: NOT (first)}
-    - write: {target: counter.count, value: '3', when: NOT (first) AND NOT (second)}
+    - write: {target: counter.count, value: '2', when: NOT(first)}
+    - write: {target: counter.count, value: '3', when: NOT(first) AND NOT(second)}
   throws:
     - when: first OR second
       payload: '"stop"'

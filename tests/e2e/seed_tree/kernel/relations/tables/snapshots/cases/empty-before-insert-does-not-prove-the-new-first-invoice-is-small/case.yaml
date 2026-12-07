@@ -24,7 +24,7 @@ expected:
       returns: number
       result: $e_0
   R: |-
-    0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS invoice), 0) AND NOT (COALESCE(
+    0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS invoice), 0) AND NOT(COALESCE(
       FIRST(invoice.amount > 10
         FROM $a_1 AS invoice
         WHERE invoice.amount > 0

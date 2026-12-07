@@ -1,4 +1,4 @@
-intent: "正数返回原值，其余输入返回零。改变规范表达式的判断方向，仍须让零落在正确的分支。"
+intent: "源码先处理非正数，规范结果先处理正数。两个分支应随条件一起交换，零仍返回零。"
 expected:
   schema: normalizer.pers/2
   origin: normalizer/e2e
@@ -12,7 +12,7 @@ expected:
         type: number
   R: |-
     CASE
-      WHEN count > 0 THEN count
+      WHEN count > 0 THEN 1
       ELSE 0
     END
 source: |
@@ -20,7 +20,7 @@ source: |
   class CanonicalCount {
       static int clamp(int count) {
           if (count <= 0) return 0;
-          return count;
+          return 1;
       }
   }
   ```

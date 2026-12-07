@@ -1,4 +1,4 @@
-intent: "改变阈值会改变实际结果域；即使仍可规范化完整二分，也不能与原阈值共用同一个守卫 [ref:exp-01]。"
+intent: "把返回一的条件从大于零改为大于一。两种程序只在输入一时分出不同结果，规范 CASE 必须保留新的边界 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/2
   origin: normalizer/e2e
@@ -12,6 +12,6 @@ expected:
         type: number
   R: |-
     CASE
-      WHEN count > 1 THEN count
+      WHEN count > 1 THEN 1
       ELSE 0
     END

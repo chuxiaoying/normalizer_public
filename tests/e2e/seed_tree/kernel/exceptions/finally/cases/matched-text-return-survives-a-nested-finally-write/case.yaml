@@ -10,4 +10,4 @@ expected:
   R: 'value'
   throws:
     - { type: IllegalArgumentException, when: 'NOT(is_type(value, text))', payload: '"invalid"', payload_type: text }
-    - { type: IllegalArgumentException, when: 'NOT (accept) AND is_type(value, text)', payload: '"stop"', payload_type: text }
+    - { type: IllegalArgumentException, when: 'NOT(accept) AND is_type(value, text)', payload: '"stop"', payload_type: text }

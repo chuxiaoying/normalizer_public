@@ -17,7 +17,7 @@ expected:
   throws:
     - type: ArrayIndexOutOfBoundsException
       when: |-
-        NOT (missingOffset) AND 2 > COALESCE(
+        NOT(missingOffset) AND 2 > COALESCE(
           SUM(
             SELECT 1
             FROM $a_0 AS bill

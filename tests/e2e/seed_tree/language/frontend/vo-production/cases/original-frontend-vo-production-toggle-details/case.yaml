@@ -11,5 +11,5 @@ expected:
         source: src/Panel.ts#state
         fields: {expanded: bool}
   S:
-    - write: {target: state.expanded, value: 'NOT (state.expanded)'}
+    - write: {target: state.expanded, value: 'NOT(state.expanded)'}
   R: void

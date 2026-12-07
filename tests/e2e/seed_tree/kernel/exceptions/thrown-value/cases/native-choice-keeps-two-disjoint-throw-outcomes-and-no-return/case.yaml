@@ -16,7 +16,7 @@ expected:
       kind: acquisition
       operation: N.currentTimeMillis
       type: number
-      when: NOT (enabled)
+      when: NOT(enabled)
   throws:
     - { type: TypeError, payload: '"left"', when: enabled, payload_type: text }
-    - { type: TypeError, payload: '"right"', when: NOT (enabled), payload_type: text }
+    - { type: TypeError, payload: '"right"', when: NOT(enabled), payload_type: text }

@@ -1,5 +1,5 @@
 intent: >-
-  两种宿主类型都用全限定名引用。一种只按文本键保存和读回值，符合 tuple 的宿主适配 [ref:design-tuple-adaptation]；另一种是未获准的队列。即使没有 import、队列变量也从未使用，准入仍应指出名单外的队列类型 [ref:design-allowed-imports]。
+  Java 用全限定名声明变量时，准入仍要核对该名字实际指向哪一个宿主类型 [ref:design-allowed-imports]。本例的返回值来自映射，另有一个没有参与计算的队列声明。诊断必须指向这个未获准的队列。
 expand:
   - id: exp-01
     rule: 改变导入、限定名、源码包或标记的来源，核对它指向工程自己的声明、登记类型还是未获准的宿主实现。

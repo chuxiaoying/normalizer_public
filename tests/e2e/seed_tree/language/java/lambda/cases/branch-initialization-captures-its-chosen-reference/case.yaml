@@ -10,4 +10,4 @@ expected:
   R: 'delta'
   throws:
     - type: NullPointerException
-      when: 'NOT (first)'
+      when: 'NOT(first)'

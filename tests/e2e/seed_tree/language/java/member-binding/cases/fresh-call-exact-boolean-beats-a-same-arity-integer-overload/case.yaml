@@ -6,4 +6,4 @@ expected:
   P:
     parameters:
       enabled: {position: 0, type: bool}
-  R: 'NOT (enabled)'
+  R: 'NOT(enabled)'

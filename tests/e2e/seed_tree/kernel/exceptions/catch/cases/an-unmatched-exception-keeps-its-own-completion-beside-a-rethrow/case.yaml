@@ -7,5 +7,5 @@ expected:
     parameters:
       first: {position: 0, type: bool}
   throws:
-    - {type: ArrayIndexOutOfBoundsException, when: 'NOT (first)'}
+    - {type: ArrayIndexOutOfBoundsException, when: 'NOT(first)'}
     - { type: IllegalArgumentException, when: first, payload: '"alpha"', payload_type: text }

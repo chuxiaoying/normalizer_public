@@ -11,12 +11,12 @@ expected:
       kind: acquisition
       operation: N.currentTimeMillis
       type: number
-      when: NOT (fail)
+      when: NOT(fail)
     $a_1:
       kind: acquisition
       operation: N.currentTimeMillis
       type: number
-      when: NOT (fail)
+      when: NOT(fail)
   R: $a_1
   throws:
     - type: TypeError

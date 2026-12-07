@@ -1,4 +1,4 @@
-intent: "以全限定名使用两种宿主类型。按键写入再读的映射符合 tuple 合同，队列声明不在白名单内，应指明未获准的队列。"
+intent: "用全限定名声明一个不参与计算的队列。即使返回值只依赖另一个映射，静态诊断也应指出队列的完整类型名。"
 entry: src/Caption.java#Caption.select
 reject:
   fragments:

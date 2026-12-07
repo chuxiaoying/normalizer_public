@@ -14,6 +14,6 @@ expected:
       payload: '"first"'
       payload_type: text
     - type: IllegalArgumentException
-      when: 'NOT (stop) AND NOT(is_type(value, text))'
+      when: 'NOT(stop) AND NOT(is_type(value, text))'
       payload: '"second"'
       payload_type: text

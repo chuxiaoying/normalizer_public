@@ -17,5 +17,5 @@ expected:
         args: ['6']
         returns: void
         result: $e_1
-        when: NOT (stop)
+        when: NOT(stop)
   R: CASE WHEN stop THEN 1 ELSE 6 END

@@ -24,4 +24,4 @@ expected:
     - type: ArrayIndexOutOfBoundsException
       when: >-
         pick AND 0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS bill WHERE bill.id > 0), 0)
-        OR NOT (pick) AND 0 == COALESCE(SUM(SELECT 1 FROM $a_1 AS bill WHERE bill.id < 0), 0)
+        OR NOT(pick) AND 0 == COALESCE(SUM(SELECT 1 FROM $a_1 AS bill WHERE bill.id < 0), 0)
