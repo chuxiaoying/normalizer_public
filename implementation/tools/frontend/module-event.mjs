@@ -588,7 +588,10 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (!ts.isIfStatement(statement)) return false;
       const condition = predicate(statement.expression);
       if (condition === true) return quiet(statement.thenStatement);
-      return condition === false && (!statement.elseStatement || quiet(statement.elseStatement));
+      if (condition === false) return !statement.elseStatement || quiet(statement.elseStatement);
+      // A declared Boolean input is pure but may select either arm.
+      return condition === null && quiet(statement.thenStatement)
+        && (!statement.elseStatement || quiet(statement.elseStatement));
     }
     return quiet(helper.body);
   }

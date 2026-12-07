@@ -1,0 +1,6 @@
+intent: "调用省略可选回调，外层布尔入参仍未知 [ref:exp-01]。短路检查在两个条件里都阻止回调调用；仍取决于 flag 的分支只执行空语句，不应产生副作用。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/handler.ts#handle", returns: void}
+  P: {parameters: {flag: {position: 0, type: bool}}}
+  R: void
