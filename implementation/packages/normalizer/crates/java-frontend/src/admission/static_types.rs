@@ -4904,6 +4904,14 @@ fn check_canonical_record_body(
                 // A linked noncanonical overload obtains its final stores
                 // from the checked delegation. The call graph rejects cycles.
                 S::ThisConstructor(_) => assigned.clone_from(fields),
+                S::Return(None) => {
+                    // A bare return ends a normal constructor invocation.
+                    // Unlike a throw, it must account for every final store.
+                    if let Some(field) = fields.difference(&assigned).next() {
+                        return Err(missing(field));
+                    }
+                    return Ok(None);
+                }
                 S::Throw(E::New { args, .. }) => {
                     if let Some(arg) = args.iter().find(|arg| !available(arg)) {
                         return Err(unavailable(arg, fields, &assigned));
