@@ -1,0 +1,6 @@
+intent: "首项选择先过滤再按原位置选取；N.min 得到阈值 2，不改变读取顺序及无匹配的缺省规则 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Bound.java#Bound.run, returns: number}
+  P: {parameters: {}}
+  R: 'COALESCE(FIRST(i FROM indices(5) AS i WHERE i >= 2 ORDER BY i), -1)'
