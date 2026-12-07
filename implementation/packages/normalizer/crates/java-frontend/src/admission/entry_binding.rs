@@ -380,47 +380,63 @@ fn closed_startup_body<'a>(
     mut locals: BTreeMap<&'a str, StartupType>,
     static_owner: Option<&JavaClass>,
 ) -> bool {
-    fn operand_type(value: &JavaExpr, locals: &BTreeMap<&str, StartupType>) -> Option<StartupType> {
+    fn operand_type(
+        value: &JavaExpr,
+        locals: &BTreeMap<&str, StartupType>,
+        static_owner: Option<&JavaClass>,
+    ) -> Option<StartupType> {
         match value {
             JavaExpr::Lit(JavaLit::Int(_)) => Some(StartupType::Int),
-            JavaExpr::Lit(JavaLit::Long(_)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:356:48", None, None),
+            JavaExpr::Lit(JavaLit::Long(_)) => Some(StartupType::Long),
             JavaExpr::Lit(JavaLit::Bool(_)) => Some(StartupType::Boolean),
             JavaExpr::Lit(JavaLit::Null) => Some(StartupType::Null),
-            JavaExpr::Ident(name) => locals.get(name.as_str()).copied(),
-            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:360:18", None, None),
+            JavaExpr::Ident(name) => locals.get(name.as_str()).copied().or_else(|| {
+                let field = static_owner?
+                    .fields()
+                    .iter()
+                    .find(|field| field.name() == name)?;
+                (super::uninitialized_static_integer(field)
+                    && matches!(
+                        super::integral_source(field.java_type()),
+                        Some(super::IntegralSource::Int)
+                    ))
+                .then_some(StartupType::Int)
+            }),
+            _ => None,
         }
     }
 
-    fn guard(value: &JavaExpr, locals: &BTreeMap<&str, StartupType>) -> bool {
+    fn guard(
+        value: &JavaExpr,
+        locals: &BTreeMap<&str, StartupType>,
+        static_owner: Option<&JavaClass>,
+    ) -> bool {
         if let JavaExpr::BinOp { op, left, right } = value {
             use JavaBinOp::*;
             use StartupType::{Boolean, Null, Reference};
             if matches!(op, And | Or) {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:368:39", None, None)
+                return guard(left, locals, static_owner) && guard(right, locals, static_owner);
             }
-            let (Some(left), Some(right)) =
-                (operand_type(left, locals), operand_type(right, locals))
-            else {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:373:18", None, None)
+            let (Some(left), Some(right)) = (
+                operand_type(left, locals, static_owner),
+                operand_type(right, locals, static_owner),
+            ) else {
+                return false;
             };
             let integers = left.is_integer() && right.is_integer();
             return match op {
                 Eq | Ne => {
-                    normalizer_feedback::expect_condition(
-                        integers,
-                        false,
-                        "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:379:21",
-                    );
-                    matches!(
-                        (left, right),
-                        (Boolean, Boolean) | (Reference | Null, Null) | (Null, Reference)
-                    )
+                    integers
+                        || matches!(
+                            (left, right),
+                            (Boolean, Boolean) | (Reference | Null, Null) | (Null, Reference)
+                        )
                 }
                 Lt | Le | Gt | Ge => integers,
-                _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:386:22", None, None),
+                _ => false,
             };
         }
-        operand_type(value, locals) == Some(StartupType::Boolean)
+        operand_type(value, locals, static_owner) == Some(StartupType::Boolean)
     }
 
     block.iter().all(|step| match step {
@@ -438,7 +454,7 @@ fn closed_startup_body<'a>(
                 "boolean" => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:404:30", None, None),
                 _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:405:22", None, None),
             };
-            ({ normalizer_feedback::expect_condition(operand_type(value, &locals)
+            ({ normalizer_feedback::expect_condition(operand_type(value, &locals, static_owner)
                 .is_some_and(|from| ({ normalizer_feedback::expect_condition(({ normalizer_feedback::expect_condition(({ normalizer_feedback::expect_condition(from == to, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:408:37"); true }), true, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:386:37"); true }), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:386:37"); true }) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:408:51", None, None)), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:385:13"); true })
                 && locals.insert(name.as_str(), to).is_none()
         }
@@ -448,7 +464,7 @@ fn closed_startup_body<'a>(
             else_block: None,
         } => {
             let [JavaStatement::Throw(value)] = then_block.as_slice() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:416:76", None, None) };
-            ({ normalizer_feedback::expect_condition(guard(cond, &locals), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:419:13"); true })
+            guard(cond, &locals, static_owner)
                 && super::native_throw_source(program, value).is_some_and(|(class, payload)| {
                     ({ normalizer_feedback::expect_condition(normalizer_ir::exception_catalog::builtin_unchecked_exception(&class)
                         || program.find_class(&class).and_then(JavaClass::supertype)

@@ -283,6 +283,7 @@ struct Lowering<'a> {
     receiver_layout: Option<ReceiverLayout>,
     state_domains: Scope,
     public_receiver: Option<String>,
+    initializing_static: Option<&'a simulator_parser::JavaClass>,
     port_arguments: BTreeMap<String, usize>,
     used_ports: BTreeMap<String, PortUse>,
     wrapper_receiver: Option<String>,
@@ -444,6 +445,7 @@ fn lower_graph<'a>(
         instance: entry.receiver.is_some(),
         receiver_layout: None,
         state_domains: Scope::new(),
+        initializing_static: None,
         public_receiver,
         port_arguments: entry
             .receiver
@@ -1430,10 +1432,12 @@ impl<'a> Lowering<'a> {
             let (prior_owner, prior_source) = (self.owner, self.source);
             self.owner = owner;
             self.source = source;
+            let previous_initializer = self.initializing_static.replace(owner);
             let steps = blocks
                 .iter()
                 .map(|(_, block)| self.class_startup_block(owner, block, &key))
                 .collect::<Option<Vec<_>>>();
+            self.initializing_static = previous_initializer;
             self.owner = prior_owner;
             self.source = prior_source;
             let classes = normalizer_ir::exception_catalog::builtin_exception_names()
@@ -1491,14 +1495,17 @@ impl<'a> Lowering<'a> {
         let mut steps = Vec::new();
         let mut scope = Scope::new();
         for statement in statements {
-            if let Some((field, value)) = entry_binding::closed_static_write(
-                owner,
-                statement,
-                |name| {
-                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1385:77", None, None)
-                },
-            ) {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1388:13", None, None)
+            if let Some((field, value)) =
+                entry_binding::closed_static_write(owner, statement, |name| {
+                    scope.contains_key(name)
+                })
+            {
+                let value = self.destination_expression(value, &scope, Domain::Integer)?;
+                steps.push(Action::InitializeStaticField {
+                    owner: owner.full_name(),
+                    field: field.to_owned(),
+                    value,
+                });
             } else {
                 let (actions, _) = (self.statements(
                     std::slice::from_ref(statement),

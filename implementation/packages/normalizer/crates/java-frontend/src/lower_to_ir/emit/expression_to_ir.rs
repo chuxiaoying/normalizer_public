@@ -448,8 +448,28 @@ impl<'a> Lowering<'a> {
     }
 
     pub(super) fn expression(&mut self, expression: &J, scope: &Scope) -> Option<(Domain, Node)> {
-        self.require_static_slot_contract(expression, scope)?;
         use Domain::{Bool, Integer, Text};
+        if let (Some(owner), J::Ident(name)) = (self.initializing_static, expression) {
+            if !scope.contains_key(name)
+                && owner.fields().iter().any(|field| {
+                    field.name() == name
+                        && crate::admission::uninitialized_static_integer(field)
+                        && matches!(
+                            crate::admission::integral_source(field.java_type()),
+                            Some(crate::admission::IntegralSource::Int)
+                        )
+                })
+            {
+                return Some((
+                    Integer,
+                    Node::ReadInitializingStaticInteger {
+                        owner: owner.full_name(),
+                        field: name.clone(),
+                    },
+                ));
+            }
+        }
+        self.require_static_slot_contract(expression, scope)?;
         let constant =
             self.evidence
                 .static_constants

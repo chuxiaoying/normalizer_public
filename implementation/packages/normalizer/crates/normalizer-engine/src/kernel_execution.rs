@@ -220,6 +220,7 @@ pub(super) struct Engine<'a> {
     pub(super) source_relations: super::business_relation::Relations,
     pub(super) source_objects: super::source_objects::SourceObjects,
     pub(super) native_failure_causes: BTreeMap<i64, String>,
+    pub(super) initializing_static_integers: BTreeMap<(String, String), Expr>,
     pub(super) source_text_maps: source_map::TextMaps,
     pub(super) source_array_writes: BTreeMap<String, BTreeSet<i64>>,
     pub(super) returned_arrays: BTreeMap<i64, Value>,
@@ -2020,6 +2021,11 @@ impl<'a> Engine<'a> {
                 }
                 Ok(Value::Term(Ty::Text, result))
             }
+            Node::ReadInitializingStaticInteger { owner, field } => Ok(Value::Term(
+                Ty::Integer,
+                self.initializing_static_integers.get(&(owner.clone(), field.clone()))
+                    .cloned().unwrap_or_else(|| b::lit_int(0)),
+            )),
             Node::ReadClock => Ok(self.observe_clock(path)),
             Node::ExactNumericTruth { digits, .. } => Ok(Value::Term(
                 Ty::Bool,

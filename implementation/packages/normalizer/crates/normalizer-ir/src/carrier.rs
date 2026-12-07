@@ -389,6 +389,11 @@ pub enum Node {
         #[serde(default)]
         check_object_receiver: bool,
     },
+    #[serde(skip_deserializing)]
+    ReadInitializingStaticInteger {
+        owner: String,
+        field: String,
+    },
     #[serde(rename = "source.clock")]
     ReadClock,
     #[serde(rename = "value.exact_numeric_truth")]
