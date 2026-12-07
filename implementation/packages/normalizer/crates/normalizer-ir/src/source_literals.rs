@@ -90,6 +90,9 @@ pub fn lit_bool(value: bool) -> LiteralOperand {
 pub fn lit_str(value: &str) -> LiteralOperand {
     LiteralOperand(builder::lit_str(value))
 }
+pub fn interned_text(units: Vec<u16>) -> LiteralOperand {
+    LiteralOperand(builder::lit(Lit::InternedText(units)))
+}
 pub fn lit_null() -> LiteralOperand {
     LiteralOperand(builder::lit_null())
 }

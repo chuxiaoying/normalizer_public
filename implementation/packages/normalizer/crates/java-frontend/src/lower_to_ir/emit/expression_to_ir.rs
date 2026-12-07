@@ -961,8 +961,8 @@ impl<'a> Lowering<'a> {
             J::Lit(JavaLit::Long(value)) => Self::constant(Integer, b::lit_int(*value)),
             J::Lit(JavaLit::Char(value)) => Self::constant(Integer, b::lit_int(i64::from(*value))),
             J::Lit(JavaLit::Bool(value)) => Self::constant(Bool, b::lit_bool(*value)),
-            J::Lit(JavaLit::Str(value)) => Self::constant(Text, b::lit_str(value)),
-            J::Lit(JavaLit::StrUnits(units)) => Self::constant(Text, b::text_units(units.to_vec())),
+            J::Lit(JavaLit::Str(value)) => Self::constant(Text, b::interned_text(value.encode_utf16().collect())),
+            J::Lit(JavaLit::StrUnits(units)) => Self::constant(Text, b::interned_text(units.to_vec())),
 
             J::Assign { target, value, is_compound } => {
                 if let (false, J::ArrayAccess { target: array, index }) =

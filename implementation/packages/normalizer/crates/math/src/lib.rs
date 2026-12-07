@@ -31,7 +31,7 @@ pub use domains::primitive::registry::{func_name, FuncKey};
 pub(crate) use domains::primitive::registry::{register_func, FuncSemantics};
 pub use expr::{BinOpKind, Expr, Lit, RelationAggregateKind, UnaryOpKind};
 pub use normalize::{
-    canonicalize_bound_integer_ops, normalize, normalize_with, try_normalize_with,
+    canonicalize_bound_integer_ops, normalize, normalize_with, text_content, try_normalize_with,
     NormalizationLimit,
 };
 pub use primitive_enum::Primitive;

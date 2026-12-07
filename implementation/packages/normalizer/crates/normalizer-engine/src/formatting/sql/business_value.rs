@@ -127,7 +127,8 @@ fn with_value_plan(
 }
 
 pub(crate) fn format_value(value: &Expr, ctx: &mut FormatCtx) -> String {
-    with_value_plan(value, ctx, super::format_expr_with_ctx)
+    let content = math::text_content(value);
+    with_value_plan(&content, ctx, super::format_expr_with_ctx)
 }
 
 /// Expand first-match domains only for a proof. The emitted expression

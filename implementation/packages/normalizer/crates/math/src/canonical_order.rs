@@ -431,6 +431,21 @@ impl Keys<'_> {
                             .collect(),
                     )],
                 ),
+                crate::Lit::InternedText(units) => literal(
+                    "text",
+                    vec![
+                        Payload::CodePoints(
+                            char::decode_utf16(units.iter().copied())
+                                .map(|item| {
+                                    item.map(u32::from).unwrap_or_else(|isolated| {
+                                        u32::from(isolated.unpaired_surrogate())
+                                    })
+                                })
+                                .collect(),
+                        ),
+                        Payload::Bool(true),
+                    ],
+                ),
                 crate::Lit::Null => literal("null", vec![]),
                 crate::Lit::Undefined => literal("undefined", vec![]),
             },

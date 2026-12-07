@@ -781,6 +781,38 @@ impl<'a> Engine<'a> {
         })
     }
 
+    fn interned_text_reference_equal(left: &Expr, right: &Expr) -> Option<Expr> {
+        use math::Lit;
+        if let Some((arms, fallback)) = left.as_total_case_when() {
+            let arms = arms
+                .iter()
+                .map(|(guard, value)| {
+                    Some((
+                        guard.clone(),
+                        Self::interned_text_reference_equal(value, right)?,
+                    ))
+                })
+                .collect::<Option<_>>()?;
+            return Some(b::case_when(
+                arms,
+                Self::interned_text_reference_equal(fallback, right)?,
+            ));
+        }
+        if right.as_case_when().is_some() {
+            return Self::interned_text_reference_equal(right, left);
+        }
+        match (left.as_lit()?, right.as_lit()?) {
+            (Lit::InternedText(first), Lit::InternedText(second)) => {
+                Some(b::lit_bool(first == second))
+            }
+            (Lit::Null, Lit::Null) => Some(b::lit_bool(true)),
+            (Lit::Null, Lit::InternedText(_)) | (Lit::InternedText(_), Lit::Null) => {
+                Some(b::lit_bool(false))
+            }
+            _ => None,
+        }
+    }
+
     fn allocate_executable_object(
         &mut self,
         nominal: &str,
@@ -2091,8 +2123,8 @@ impl<'a> Engine<'a> {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
-                let a = left.scalar()?;
-                let z = right.scalar()?;
+                let a = math::text_content(&left.scalar()?);
+                let z = math::text_content(&right.scalar()?);
                 normalizer_feedback::assert_invariant!(
                     if (left.ty() == Ty::Text || ({ normalizer_feedback::expect_condition(a.is_null(), false, "coverage blind spot: edde73a59:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1781:50"); false })) {
                         if !(right.ty() == Ty::Text) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: edde73a59:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1782:54", None, None) }
@@ -2114,8 +2146,8 @@ impl<'a> Engine<'a> {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
                     return Ok(Value::Term(Ty::Text, b::lit_null()));
                 };
-                let a = left.scalar()?;
-                let z = right.scalar()?;
+                let a = math::text_content(&left.scalar()?);
+                let z = math::text_content(&right.scalar()?);
                 normalizer_feedback::assert_invariant!(
                     if if left.ty() == Ty::Text && ({ normalizer_feedback::expect_condition(right.ty() == Ty::Text, true, "coverage blind spot: edde73a59:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1810:52"); true }) {
                         normalizer_feedback::expect_condition(
@@ -2229,8 +2261,8 @@ impl<'a> Engine<'a> {
                 Ok(Value::Term(
                     Ty::Text,
                     self.normalize_execution_value(math::domains::text::concat_acquired(
-                        display_text_arms(&left.scalar()?, &display_leaf),
-                        display_text_arms(&right.scalar()?, &display_leaf),
+                        display_text_arms(&math::text_content(&left.scalar()?), &display_leaf),
+                        display_text_arms(&math::text_content(&right.scalar()?), &display_leaf),
                     )),
                 ))
             }
@@ -3637,6 +3669,12 @@ impl<'a> Engine<'a> {
                 let left_record = matches!(left.ty(), Ty::Record(_));
                 let right_record = matches!(right.ty(), Ty::Record(_));
                 let equal = if left_record && ({ normalizer_feedback::expect_condition(z.is_null(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3490:47"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3490:59", None, None) } else if right_record && ({ normalizer_feedback::expect_condition(a.is_null(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3493:43"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3493:55", None, None) } else if left.ty() == Ty::Text && ({ normalizer_feedback::expect_condition(right.ty() == Ty::Text, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3496:52"); true }) {
+                    if let Some(identity) = Self::interned_text_reference_equal(&a, &z) {
+                        let test = if *different { b::not(identity) } else { identity };
+                        return Ok(Value::Term(Ty::Bool, self.condition_under_path(test, &path)));
+                    }
+                    let a = math::text_content(&a);
+                    let z = math::text_content(&z);
                     let contents_match = math::domains::text::equal_literal_choice(&a, &z)
                         .unwrap_or_else(|| self.order_execution_comparison(BinOpKind::Eq, a, z));
                     // Different contents rule out a shared reference. Equal

@@ -1148,6 +1148,7 @@ fn format_lit(lit: &Lit) -> String {
         Lit::Bool(b) => b.to_string(),
         Lit::Null => "null".to_string(),
         Lit::Undefined => "undefined".to_string(),
+        Lit::InternedText(units) => format_lit(&Lit::from_text_units(units.clone())),
     }
 }
 

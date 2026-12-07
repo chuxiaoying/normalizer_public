@@ -356,6 +356,7 @@ impl<'a> Engine<'a> {
                     math::Lit::Int(_)
                     | math::Lit::Bool(_)
                     | math::Lit::Str(_)
+                    | math::Lit::InternedText(_)
                     | math::Lit::Null => true,
                     // Undefined is not a relational literal and is not SQL NULL.
                     math::Lit::Undefined => false,
@@ -1883,7 +1884,7 @@ impl<'a> Engine<'a> {
         else {
             return None;
         };
-        if !matches!(fallback.as_lit(), Some(math::Lit::Str(_))) {
+        if !fallback.as_lit().is_some_and(math::Lit::is_text) {
             return None;
         }
         let (rows, _) = r::order_components(ordered)?;

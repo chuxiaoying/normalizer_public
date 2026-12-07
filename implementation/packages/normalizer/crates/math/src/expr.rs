@@ -68,6 +68,8 @@ pub enum Lit {
     Str(String),
     /// Text containing an isolated UTF-16 code unit.
     StrUnits(Vec<u16>),
+    /// Source-proved interned text identity, distinct from computed contents.
+    InternedText(Vec<u16>),
     Bool(bool),
     Null,
     Undefined,
@@ -82,13 +84,16 @@ impl Lit {
     }
 
     pub fn is_text(&self) -> bool {
-        matches!(self, Self::Str(_) | Self::StrUnits(_))
+        matches!(
+            self,
+            Self::Str(_) | Self::StrUnits(_) | Self::InternedText(_)
+        )
     }
 
     pub fn text_units(&self) -> Option<Vec<u16>> {
         match self {
             Self::Str(text) => Some(text.encode_utf16().collect()),
-            Self::StrUnits(units) => Some(units.clone()),
+            Self::StrUnits(units) | Self::InternedText(units) => Some(units.clone()),
             _ => None,
         }
     }
@@ -419,7 +424,7 @@ impl Expr {
 
     /// Nullability of a text literal, a bound input, or an acquired row slot.
     pub fn text_value_nullable(&self) -> Option<bool> {
-        if matches!(self.as_lit(), Some(Lit::Str(_) | Lit::StrUnits(_))) {
+        if self.as_lit().is_some_and(Lit::is_text) {
             return Some(false);
         }
         match self.as_sym_var().map(SymVarOrigin::primitive_type) {

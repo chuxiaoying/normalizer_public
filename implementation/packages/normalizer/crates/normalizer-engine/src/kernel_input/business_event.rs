@@ -1111,7 +1111,7 @@ pub(super) fn observations(
         match value.as_lit() {
             Some(math::Lit::Null) => "null",
             Some(math::Lit::Undefined) => "undefined",
-            Some(math::Lit::Str(_) | math::Lit::StrUnits(_)) => "text",
+            Some(math::Lit::Str(_) | math::Lit::StrUnits(_) | math::Lit::InternedText(_)) => "text",
             Some(math::Lit::Bool(_)) => "bool",
             Some(math::Lit::Int(_) | math::Lit::BigInt(_)) => "number",
             None => "unknown",

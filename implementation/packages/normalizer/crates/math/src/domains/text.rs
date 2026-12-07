@@ -188,6 +188,7 @@ pub fn utf16_length(value: Expr, path: &Expr) -> Expr {
             FuncSemantics::pure_function().with_evaluator(|args| {
                 let length = match args {
                     [Lit::Str(text)] => text.encode_utf16().count(),
+                    [Lit::InternedText(units)] => units.len(),
                     [Lit::StrUnits(units)] => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:187:47", None, None),
                     _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:188:26", None, None),
                 };
