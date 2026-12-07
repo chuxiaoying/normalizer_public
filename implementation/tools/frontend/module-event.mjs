@@ -460,6 +460,22 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       };
       const pairIn = flags => [n.left, n.right].every(child => checked(child, flags));
       const textOrNull = ts.TypeFlags.StringLike | ts.TypeFlags.Null;
+      if (compare) {
+        const [left, right] = [n.left, n.right].map(unwrapParens);
+        const candidate = left.kind === ts.SyntaxKind.NullKeyword ? right
+          : right.kind === ts.SyntaxKind.NullKeyword ? left : undefined;
+        if (candidate) {
+          const type = checker.getTypeAtLocation(candidate);
+          const present = checker.getNonNullableType(type);
+          const name = sourceRecord(present) ?? inputInterfaceName(present);
+          if (name && Object.hasOwn(types, name) && (type === present
+              || type.isUnion() && type.types.every(part => part === present || part.flags === ts.TypeFlags.Null))) {
+            const isPresent = {op: 'reference_present', value: lowerValue(candidate, scope)};
+            return operator === ts.SyntaxKind.ExclamationEqualsEqualsToken
+              ? isPresent : {op: 'not', value: isPresent};
+          }
+        }
+      }
       if (operator === ts.SyntaxKind.QuestionQuestionToken && pairIn(textOrNull)) {
         return {op: 'value.text_null_fallback',
           value: lowerValue(n.left, scope), fallback: lowerValue(n.right, scope)};
