@@ -1,0 +1,6 @@
+intent: "同一记录分量在 if 的每条正常路径上都已赋值，汇合后可从当前对象读取 [ref:exp-03]。读取须保留各条路径上写入的不同值，不能选取任一分支当共同值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Demo.java#Demo.run, returns: number}
+  P: {parameters: {discount: {position: 0, type: bool}}}
+  R: CASE WHEN discount THEN 6 ELSE 10 END
