@@ -110,7 +110,11 @@ impl TerminalAlternatives {
                 return content.clone();
             }
             if let Some((arms, fallback)) = value.as_total_case_when() {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:110:72", None, None)
+                let arms = arms
+                    .iter()
+                    .map(|(guard, selected)| (guard.clone(), project(selected)))
+                    .collect();
+                return b::case_when(arms, project(fallback));
             }
             value.clone()
         }
@@ -118,8 +122,6 @@ impl TerminalAlternatives {
         for alternative in &mut self.0 {
             if let TerminalOutcome::Return(value) = &mut alternative.outcome {
                 *value = project(value);
-            } else {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:115:13", None, None)
             }
         }
     }

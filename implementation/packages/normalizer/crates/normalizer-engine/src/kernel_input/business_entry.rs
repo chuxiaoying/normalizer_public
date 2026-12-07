@@ -397,7 +397,9 @@ impl EntryContext {
                 );
             }
         }
-        if !self.matches_adapter_domain(&signature.returns, &self.returns) {
+        let nullable_decimal =
+            signature.returns == super::Ty::UnknownInput && self.returns == "number?";
+        if !nullable_decimal && !self.matches_adapter_domain(&signature.returns, &self.returns) {
             raise(
                 Unexpected,
                 format_args!(

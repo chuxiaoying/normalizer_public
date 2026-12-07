@@ -436,8 +436,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     ? bindings.getTypeAtLocation(declaredReturn)
     : bindings.getReturnTypeOfSignature(bindings.getSignatureFromDeclaration(fn));
   const orderedMap = !asynchronous && declaredOrderedMap(declaredReturn, bindings);
-  const returnDomain = orderedMap ? readonlyMap : resolvedParameter(
-    asynchronous && returnType ? bindings.getAwaitedType(returnType) : returnType, bindings);
+  const completionType = asynchronous && returnType ? bindings.getAwaitedType(returnType) : returnType;
+  const returnDomain = orderedMap ? readonlyMap : completionType && isNullableNumber(completionType)
+    ? nullableNumber : resolvedParameter(completionType, bindings);
   if (!orderedMap && (!parameter(returnDomain) || returnDomain === 'unknown')) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:413:80"); }
   const mapEntryArrays = new Map();
   const names = new Map();
@@ -597,7 +598,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     }) : undefined;
   }
   function asNullableNumber(value) {
-    if (value.type === 'number?') { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:558:35"); }
+    if (value.type === 'number?') return value.node;
     if (value.type === 'number' || value.node.op === 'const' && value.node.value === null) {
       return internal('as_wide_value', {value: value.node});
     }
@@ -1401,7 +1402,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       if (test.type === 'bool' && yes.type !== no.type
           && (numeric(yes.type) && (numeric(no.type) || isNull(expr.whenFalse))
               || numeric(no.type) && isNull(expr.whenTrue))) {
-        panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1316:108");
+        return {type: 'number?', node: internal('if', {cond: test.node,
+          then: asNullableNumber(yes), else: asNullableNumber(no)})};
       }
       if (test.type === 'bool' && (yes.type === 'data-record' && isNull(expr.whenFalse)
           || no.type === 'data-record' && isNull(expr.whenTrue))) {
@@ -1426,7 +1428,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (target.returns === 'callable?') return lowerNullableCallable(node, scope, target.ast);
     if (target.orderedMap) return internal('value.ordered_text_map', {entries: mapEntries(node, scope, mapEntryArrays, bindings)});
     const value = emitOperand(lowerExpression(node, target.ast, lowerCall), scope, target.entryScope);
-    if (target.returns === 'number?') { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1343:39"); }
+    if (target.returns === 'number?') return asNullableNumber(value);
     if (value.type !== target.returns && !(isTextDomain(value.type) && isTextDomain(target.returns)))
       panic.unexpected("coverage blind spot: frontend/standalone.mjs:943:7");
     return value.node;
@@ -1864,7 +1866,9 @@ function projectInput(file, entry, params, returnDomain, orderedMap, returns, bo
   const wireType = param => param.entryWire ?? (param.record ? param.record.wire : valueType(param.domain));
   const run = {
     params: params.map(param => ({name: param.name, type: wireType(param)})),
-    returns: returns === 'void' ? 'unit' : orderedMap ? 'map<text,text>' : !typed.numericWire && returnDomain === 'number' ? 'number' : valueType(returnDomain),
+    returns: returns === 'void' ? 'unit' : orderedMap ? 'map<text,text>'
+      : returnDomain === nullableNumber ? 'ts_unknown_input'
+      : !typed.numericWire && returnDomain === 'number' ? 'number' : valueType(returnDomain),
     origin: {path: moduleFile, excerpt},
     body,
   };

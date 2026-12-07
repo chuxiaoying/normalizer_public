@@ -1,0 +1,6 @@
+intent: "入口声明可空数值，未选中数值路径返回显式 null；已选中的 0 仍是合法数值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Choice.ts#selected, returns: 'number?'}
+  P: {parameters: {available: {position: 0, type: bool}, units: {position: 1, type: number}}}
+  R: 'CASE WHEN available THEN units ELSE null END'
