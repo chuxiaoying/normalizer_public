@@ -1862,13 +1862,32 @@ fn first_with_default(guard: &Expr, value: &Expr, default: &Expr, empty: bool) -
         return None;
     };
     let base = order_components(ordered).map_or(ordered, |(relation, _)| relation);
-    let presence = relation_exists(base.clone());
-    let predicate = crate::normalize(if empty {
-        crate::builder::not(presence)
+    let matches_presence = |rows| {
+        let presence = relation_exists(rows);
+        guard
+            == &crate::normalize(if empty {
+                crate::builder::not(presence)
+            } else {
+                presence
+            })
+    };
+    // A dense sequence may be counted before the ordering query binds its
+    // own row name. EXISTS on that same base has no row-dependent predicate.
+    use crate::domains::relation::{BaseOrigin, RelationExpr};
+    let dense_presence = if let RelationExpr::Base {
+        name,
+        origin: BaseOrigin::Sequence,
+        ..
+    } = base
+    {
+        matches_presence(RelationExpr::borrowed_sequence(name))
     } else {
-        presence
-    });
-    if guard == &predicate || super::relation::sum_one_presence(guard) == Some((base, !empty)) {
+        false
+    };
+    if matches_presence(base.clone())
+        || dense_presence
+        || super::relation::sum_one_presence(guard) == Some((base, !empty))
+    {
         return Some(relation_first_value(
             ordered.clone(),
             select.clone(),
