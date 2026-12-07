@@ -1384,7 +1384,7 @@ where
         range_slots,
     } = LocatedSource::deserialize(decoder)?;
     let error = |detail: &str| serde::de::Error::custom(format!("{detail} at {location}"));
-    let operation = crate::local::parse(&text, official_n).map_err(|detail| error(&detail))?;
+    let operation = crate::local::parse(&text, official_n).map_err(|detail| error(&detail.to_string()))?;
     if let Some(slots) = range_slots {
         let LocalIr::IntegerRange(range) = operation else {
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1337:59", None, None)

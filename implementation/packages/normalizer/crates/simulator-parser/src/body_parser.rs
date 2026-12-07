@@ -132,9 +132,8 @@ impl<'a> Parser<'a> {
             self.skip_block_comment()?;
             let source = &self.source[start..self.pos - 2];
             let directive =
-                normalizer_ir::local::parse(source, self.official_n).map_err(|error| {
-                    self.err_at(opener, &format!("invalid @normalizer-ir: {error}"))
-                })?;
+                normalizer_ir::local::parse(source, self.official_n)
+                    .map_err(|error| self.directive_error(opener, error))?;
             return Ok(JavaStatement::LocalIr(directive));
         }
 

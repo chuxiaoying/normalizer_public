@@ -207,7 +207,33 @@ impl<'a> Tokens<'a> {
     }
 }
 
-pub fn parse(input: &str, official_n: bool) -> Result<LocalIr, String> {
+#[derive(Debug)]
+pub enum DirectiveError {
+    Syntax(String),
+    StandardSignature(String),
+}
+
+impl std::fmt::Display for DirectiveError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Syntax(message) | Self::StandardSignature(message) => f.write_str(message),
+        }
+    }
+}
+
+impl From<String> for DirectiveError {
+    fn from(message: String) -> Self {
+        Self::Syntax(message)
+    }
+}
+
+impl From<&str> for DirectiveError {
+    fn from(message: &str) -> Self {
+        Self::Syntax(message.into())
+    }
+}
+
+pub fn parse(input: &str, official_n: bool) -> Result<LocalIr, DirectiveError> {
     let mut tokens = Tokens {
         source: input,
         official_n,
@@ -228,6 +254,10 @@ pub fn parse(input: &str, official_n: bool) -> Result<LocalIr, String> {
             return Ok(LocalIr::Decimal(assignment));
         }
     }
+    parse_operation(binding, accumulate, tokens).map_err(DirectiveError::from)
+}
+
+fn parse_operation(binding: String, accumulate: bool, mut tokens: Tokens<'_>) -> Result<LocalIr, String> {
     if let Some(source) = tokens
         .rest()
         .strip_prefix("value")

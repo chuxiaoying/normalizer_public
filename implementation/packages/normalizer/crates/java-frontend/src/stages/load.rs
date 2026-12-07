@@ -111,6 +111,8 @@ pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError>
         let parsed = parse(content, file).map_err(|error| {
             let (code, action) = if error.is_receiver_write() {
                 ("NORM-SOURCE-TYPE", "保留 this 的接收者身份；只能向可写变量或字段赋值。")
+            } else if error.is_standard_directive_signature() {
+                ("NORM-SOURCE-TYPE", "按照已登记的 N 标准操作签名核对实参；不要默认舍入模式。")
             } else {
                 ("SOURCE-PARSE-FAILED",
                     "核对源码语法；合法输入被解析器拒绝时保留原样并报告实现缺口，不得跳过文件或改写行为。")

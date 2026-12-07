@@ -1,5 +1,5 @@
 //! Exact decimal source syntax, without inference from IEEE binary carriers.
-use super::{ScalarOperand, Tokens};
+use super::{DirectiveError, ScalarOperand, Tokens};
 use num_bigint::BigInt;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -52,7 +52,7 @@ fn decimal(t: &mut Tokens<'_>) -> Result<Decimal, String> {
     Ok(Decimal::Literal { coefficient, scale })
 }
 
-pub(super) fn parse(binding: &str, t: &mut Tokens<'_>) -> Result<Option<Assignment>, String> {
+pub(super) fn parse(binding: &str, t: &mut Tokens<'_>) -> Result<Option<Assignment>, DirectiveError> {
     let mut prefix = *t;
     if prefix.take("N") && prefix.take(".") && prefix.take("round") && prefix.take("(") {
         if !t.official_n {
@@ -70,20 +70,25 @@ pub(super) fn parse(binding: &str, t: &mut Tokens<'_>) -> Result<Option<Assignme
             first
         };
         t.expect(",")?;
+        let signature = |detail: &str| DirectiveError::StandardSignature(format!(
+            "N.round requires an integer scale and an explicit N midpoint mode: {detail}"
+        ));
         let scale = match t.value()? {
             ScalarOperand::Integer(value) => Scale::Literal(value),
             ScalarOperand::Local(name) => Scale::Local(name),
-            ScalarOperand::Text(_) => return Err("N.round scale must be an integer value".into()),
+            ScalarOperand::Text(_) => return Err(signature("scale is text")),
         };
         if !t.take(",") {
-            return Err("N.round requires an explicit midpoint mode".into());
+            return Err(signature("rounding mode is missing"));
         }
-        t.expect("N")?;
-        t.expect(".")?;
-        let mode = match t.name()?.as_str() {
+        if !t.take("N") || !t.take(".") {
+            return Err(signature("mode must be qualified by N"));
+        }
+        let mode_name = t.name().map_err(|error| signature(&error))?;
+        let mode = match mode_name.as_str() {
             "HALF_UP" => Mode::HalfUp,
             "HALF_EVEN" => Mode::HalfEven,
-            _ => return Err("unknown decimal rounding mode".into()),
+            _ => return Err(signature(&format!("unsupported mode N.{mode_name}"))),
         };
         t.expect(")")?;
         t.end("trailing decimal round input")?;

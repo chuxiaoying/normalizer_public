@@ -16,8 +16,15 @@ pub enum ParseError {
         line: usize,
         col: usize,
         msg: String,
-        receiver_write: bool,
+        cause: ParseCause,
     },
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum ParseCause {
+    Grammar,
+    ReceiverWrite,
+    StandardDirectiveSignature,
 }
 
 impl std::fmt::Display for ParseError {
@@ -39,11 +46,15 @@ impl std::fmt::Display for ParseError {
 impl std::error::Error for ParseError {}
 
 impl ParseError {
+    pub fn is_standard_directive_signature(&self) -> bool {
+        matches!(self, Self::Syntax { cause: ParseCause::StandardDirectiveSignature, .. })
+    }
+
     pub fn is_receiver_write(&self) -> bool {
         matches!(
             self,
             Self::Syntax {
-                receiver_write: true,
+                cause: ParseCause::ReceiverWrite,
                 ..
             }
         )
@@ -70,10 +81,10 @@ pub fn parse(source: &str, file_hint: &str) -> Result<JavaProgram, ParseError> {
                 line,
                 col,
                 msg,
-                receiver_write,
+                cause,
                 ..
             } = error;
-            Parser::new(source, file_hint).error_at(t.raw_offset(line, col), &msg, receiver_write)
+            Parser::new(source, file_hint).error_at(t.raw_offset(line, col), &msg, cause)
         })?;
     flatten_inner_classes(&mut prog);
     Ok(prog)
@@ -222,25 +233,38 @@ impl<'a> Parser<'a> {
     }
 
     pub(crate) fn err_at(&self, offset: usize, msg: &str) -> ParseError {
-        self.error_at(offset, msg, false)
+        self.error_at(offset, msg, ParseCause::Grammar)
+    }
+
+    pub(crate) fn directive_error(
+        &self,
+        offset: usize,
+        error: normalizer_ir::local::DirectiveError,
+    ) -> ParseError {
+        let cause = match error {
+            normalizer_ir::local::DirectiveError::Syntax(_) => ParseCause::Grammar,
+            normalizer_ir::local::DirectiveError::StandardSignature(_) =>
+                ParseCause::StandardDirectiveSignature,
+        };
+        self.error_at(offset, &format!("invalid @normalizer-ir: {error}"), cause)
     }
 
     pub(crate) fn receiver_write_error(&self, offset: usize) -> ParseError {
         self.error_at(
             offset,
             "this is a receiver value and cannot be assigned or updated",
-            true,
+            ParseCause::ReceiverWrite,
         )
     }
 
-    fn error_at(&self, offset: usize, msg: &str, receiver_write: bool) -> ParseError {
+    fn error_at(&self, offset: usize, msg: &str, cause: ParseCause) -> ParseError {
         let (line, col) = self.location(offset);
         ParseError::Syntax {
             file: self.file.clone(),
             line,
             col,
             msg: msg.to_string(),
-            receiver_write,
+            cause,
         }
     }
 
@@ -256,7 +280,7 @@ impl<'a> Parser<'a> {
             line,
             col,
             msg,
-            receiver_write,
+            cause,
         } = error;
         let (start_line, start_col) = self.location(offset);
         ParseError::Syntax {
@@ -264,7 +288,7 @@ impl<'a> Parser<'a> {
             line: start_line + line - 1,
             col: if line == 1 { start_col + col - 1 } else { col },
             msg,
-            receiver_write,
+            cause,
         }
     }
 
