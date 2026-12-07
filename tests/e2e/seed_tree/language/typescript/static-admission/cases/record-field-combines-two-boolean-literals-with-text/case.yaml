@@ -1,0 +1,7 @@
+intent: "让必填字段可以是布尔值或文本 [ref:exp-02]。公开合同应以一个 bool 覆盖 true 和 false，再加 text；不把编译器拆出的布尔字面量当成两个业务类型，也不接受数值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/View.ts#read", returns: number}
+  P: {parameters: {item: {position: 0, type: Item}}}
+  types: {Item: {fields: {marker: "bool | text"}}}
+  R: "7"
