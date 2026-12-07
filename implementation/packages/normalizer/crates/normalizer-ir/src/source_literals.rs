@@ -27,7 +27,7 @@ impl LiteralOperand {
 
 fn exact_native_display(value: &Expr, single: bool) -> Option<String> {
     use math::domains::decimal::{display_literal, view, View};
-    use num_bigint::BigInt;
+    use num_bigint::{BigInt, Sign};
 
     let (coefficient, scale) = if let Some(View::Literal(coefficient, scale)) = view(value) {
         (coefficient, scale)
@@ -36,6 +36,10 @@ fn exact_native_display(value: &Expr, single: bool) -> Option<String> {
         // decimal to an integer; its source display still has a .0.
         (value.as_lit()?.as_integer()?, 0)
     };
+    normalizer_feedback::assert_invariant!(
+        coefficient.sign() != Sign::Minus,
+        "the native decimal token is unsigned; negation is an executable node"
+    );
     let digits = coefficient.to_str_radix(10);
     if digits == "0" {
         return Some("0.0".into());
@@ -50,8 +54,7 @@ fn exact_native_display(value: &Expr, single: bool) -> Option<String> {
     } else {
         (53, 15, -1022, 1023)
     };
-    let magnitude = digits.trim_start_matches('-');
-    let significant = magnitude.trim_end_matches('0');
+    let significant = digits.trim_end_matches('0');
     if significant.len() > max_digits {
         return None;
     }
@@ -68,12 +71,11 @@ fn exact_native_display(value: &Expr, single: bool) -> Option<String> {
 
     // With that proof, both a float and its exact widening use the same
     // selected decimal. Java changes notation at decimal exponents -3 and 7.
-    let exponent = i64::try_from(magnitude.len()).ok()? - 1 - i64::from(scale);
+    let exponent = i64::try_from(digits.len()).ok()? - 1 - i64::from(scale);
     if !(-3..7).contains(&exponent) {
         let (head, rest) = significant.split_at(1);
         let fraction = if rest.is_empty() { "0" } else { rest };
-        let sign = if digits.starts_with('-') { "-" } else { "" };
-        return Some(format!("{sign}{head}.{fraction}E{exponent}"));
+        return Some(format!("{head}.{fraction}E{exponent}"));
     }
     if scale == 0 {
         return Some(format!("{coefficient}.0"));
