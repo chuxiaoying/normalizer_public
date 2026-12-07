@@ -1,0 +1,4 @@
+intent: "显式构造器给 final 分量赋值后，合法读取并不意味着可以再写入 [ref:exp-03]。同一字段的 += 即使读的是已经取得的值，也要按重复写入拒绝。"
+entry: src/Demo.java#Demo.run
+reject:
+  fragments: ["[NORM-SOURCE-TYPE]", "compound assignment cannot update final record component amount"]

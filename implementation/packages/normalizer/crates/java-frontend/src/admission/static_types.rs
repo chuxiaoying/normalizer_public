@@ -4848,7 +4848,10 @@ fn check_canonical_record_body(
                                 ));
                             }
                             if *is_compound {
-                                return Err(unresolved());
+                                return Err((
+                                    "NORM-SOURCE-TYPE",
+                                    format!("compound assignment cannot update final record component {field}"),
+                                ));
                             }
                             if !assigned.insert(field.clone()) {
                                 return Err((

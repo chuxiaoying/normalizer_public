@@ -1,0 +1,4 @@
+intent: "显式构造器正常走到末尾却从未给 fee 分量赋值 [ref:exp-03]。普通完成与提前 return 都需要所有必填分量已写入，不能读出默认零值。"
+entry: src/Demo.java#Demo.run
+reject:
+  fragments: ["[NORM-FIELD-DECLARATION]", "record component fee is not initialized on every normal path"]
