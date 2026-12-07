@@ -1,0 +1,6 @@
+intent: "同一方法既有精确小数算术也有数值拼接，显示合同只约束实际观察为文本的路径，不影响 0.1 + 0.2 的精确业务比较 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Label.java#Label.make, returns: text}
+  P: {parameters: {}}
+  R: '"exact"'

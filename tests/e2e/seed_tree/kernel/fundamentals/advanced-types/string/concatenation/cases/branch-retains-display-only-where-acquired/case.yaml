@@ -1,0 +1,6 @@
+intent: "条件合并时显示证据仅在所选小数有确定显示的域存在。只有有证据的臂实际拼接；另一臂的符号小数不必猜宿主显示 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Label.java#Label.make, returns: text}
+  P: {parameters: {ready: {position: 0, type: bool}, amount: {position: 1, type: number}}}
+  R: CASE WHEN ready THEN "1.25 kg" ELSE "not displayed" END

@@ -2189,9 +2189,23 @@ impl<'a> Engine<'a> {
                 ))
             }
             Node::TextFromDisplayedDecimal { value } => {
-                let Some((value, active)) = self.node_operand(value, env, path)? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1976:87", None, None) };
-                let Value::DisplayedDecimal { display, .. } = value else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1979:74", None, None) };
-                { if !(self.condition_under_path(display.acquired_on, &active).as_bool() == Some(true)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1876:17", "native decimal conversion needs a proved display value on each live path"), None, None); } };
+                let Some((value, active)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Text, b::lit_null()));
+                };
+                let missing_display = || {
+                    crate::preprocess::required(
+                        "NORM-PROJECT",
+                        self.selected_entry.id,
+                        "native decimal display is not established on each live text conversion path",
+                        "保留原有取得顺序和数值，并在实际转文本处补齐小数显示规则。",
+                    )
+                };
+                let Value::DisplayedDecimal { display, .. } = value else {
+                    return Err(missing_display());
+                };
+                if self.condition_under_path(display.acquired_on, &active).as_bool() != Some(true) {
+                    return Err(missing_display());
+                }
                 Ok(Value::Term(Ty::Text, project_normal_return(display.text, &active)))
             }
             Node::AssertPresentText { value } => {

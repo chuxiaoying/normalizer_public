@@ -95,15 +95,19 @@ struct DecimalDisplay {
 impl DecimalDisplay {
     fn select(guard: Expr, yes: Option<Self>, no: Option<Self>) -> Self {
         let join = realtime_state::join_value;
-        match (yes, no) {
-            (Some(yes), Some(no)) => Self {
-                text: join(guard.clone(), yes.text, no.text),
-                negated: join(guard.clone(), yes.negated, no.negated),
-                acquired_on: join(guard, yes.acquired_on, no.acquired_on),
-            },
-            (Some(yes), None) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:104:34", None, None),
-            (None, Some(no)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:108:33", None, None),
-            (None, None) => normalizer_feedback::unreachable!("a decimal join has display evidence"),
+        let unavailable = || Self {
+            text: b::lit_null(),
+            negated: b::lit_null(),
+            acquired_on: b::lit_bool(false),
+        };
+        // The numeric value is available throughout the join; display text
+        // is meaningful only in the separately retained acquisition domain.
+        let yes = yes.unwrap_or_else(unavailable);
+        let no = no.unwrap_or_else(unavailable);
+        Self {
+            text: join(guard.clone(), yes.text, no.text),
+            negated: join(guard.clone(), yes.negated, no.negated),
+            acquired_on: join(guard, yes.acquired_on, no.acquired_on),
         }
     }
 }
@@ -626,7 +630,7 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
             let value = realtime_state::join_value(c.clone(), yes.scalar()?, no.scalar()?);
             let evidence = |value| match value {
                 Value::DisplayedDecimal { display, .. } => Some(display),
-                _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:638:22", None, None),
+                _ => None,
             };
             return Ok(Value::DisplayedDecimal {
                 value,

@@ -20,7 +20,7 @@ impl LiteralOperand {
         let exact = self.admit(ValueType::Decimal);
         match display {
             Some(display) => Node::DisplayedDecimalLiteral { exact, display },
-            None => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:20:21", None, None),
+            None => Node::Const(exact),
         }
     }
 }
@@ -53,23 +53,17 @@ fn exact_native_display(value: &Expr, single: bool) -> Option<String> {
     let magnitude = digits.trim_start_matches('-');
     let significant = magnitude.trim_end_matches('0');
     if significant.len() > max_digits {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:49:39", None, None)
+        return None;
     }
     let divisor = BigInt::from(5).pow(scale);
     if &coefficient % &divisor != BigInt::from(0) {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:53:51", None, None)
+        return None;
     }
     let binary = coefficient.clone() / divisor;
     let exponent = i64::try_from(binary.bits()).ok()? - 1 - i64::from(scale);
     let width = binary.bits() - binary.trailing_zeros()?;
-    if ({
-        normalizer_feedback::expect_condition(width > precision, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:59:8");
-        false
-    }) || ({
-        normalizer_feedback::expect_condition(!(min_exponent..=max_exponent).contains(&exponent), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:59:29");
-        false
-    }) {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:59:80", None, None)
+    if width > precision || !(min_exponent..=max_exponent).contains(&exponent) {
+        return None;
     }
 
     // With that proof, both a float and its exact widening use the same
