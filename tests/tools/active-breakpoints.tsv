@@ -2720,3 +2720,4 @@ baseline	class	category	path	line	column	disposition
 10b62a5308aae2d2964585951384b600c64d7199	Panic	UNREACHABLE	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	974	13	governed
 afd4a7a111ef16d322273eb21525c71b3480ccf7	Panic	UNREACHABLE	implementation/packages/normalizer/crates/normalizer-ir/src/source_literals.rs	39	5	governed
 709f30d4b179300ebe1e121b85aef47e0677cf8e	Panic	UNREACHABLE	implementation/packages/normalizer/crates/math/src/domains/text.rs	86	21	governed
+4722663bbc0e38226a93503fd36e6b12ebd3db41	Panic	UNREACHABLE	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	716	21	governed
