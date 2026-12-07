@@ -1,0 +1,6 @@
+intent: "记录构造器先写入 base 分量，再用 this.base 计算另一个分量 [ref:exp-03]。应读取当前对象已经写回的值，而不是未初始化默认值或被改写过的同名形参。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Demo.java#Demo.run, returns: number}
+  P: {parameters: {base: {position: 0, type: number}, surcharge: {position: 1, type: number}}}
+  R: base + surcharge

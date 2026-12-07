@@ -3543,29 +3543,34 @@ impl Admission<'_> {
     }
 
     fn receiver_free_construction_value(&self, value: &E, scope: &Scope) -> bool {
-        construction_expr(value, &|name| scope.contains_key(name), &|call| {
-            let E::MethodCall {
-                target,
-                method,
-                args,
-            } = call
-            else {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3037:68", None, None)
-            };
-            let target = target.as_deref();
-            // A bound local can qualify a static call without observing
-            // the instance under construction. Its value is still evaluated.
-            if matches!(target, Some(E::Ident(name)) if normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2831:57", None, None))
-            {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3043:83", None, None)
-            }
-            if !target.is_none_or(|target| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3046:44", None, None))
+        construction_expr(
+            value,
+            &|name| scope.contains_key(name),
+            &|_| false,
+            &|call| {
+                let E::MethodCall {
+                    target,
+                    method,
+                    args,
+                } = call
+                else {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3037:68", None, None)
+                };
+                let target = target.as_deref();
+                // A bound local can qualify a static call without observing
+                // the instance under construction. Its value is still evaluated.
+                if matches!(target, Some(E::Ident(name)) if normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2831:57", None, None))
+                {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3043:83", None, None)
+                }
+                if !target.is_none_or(|target| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3046:44", None, None))
             { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3048:13", None, None) }
-            self.exact_method(target, method, args, scope)
-                .map(|(_, member)| member)
-                .or_else(|| self.method(target, method, args, scope, call))
-                .is_some_and(JavaMethod::is_static)
-        })
+                self.exact_method(target, method, args, scope)
+                    .map(|(_, member)| member)
+                    .or_else(|| self.method(target, method, args, scope, call))
+                    .is_some_and(JavaMethod::is_static)
+            },
+        )
     }
 
     fn block(&self, body: &[S], scope: &mut Scope) -> Result<(), String> {
@@ -4622,18 +4627,20 @@ pub(super) fn uses_inferred_name(expr: &E, name: &str) -> bool {
 }
 
 pub(super) fn early_construction_expr(value: &E, has_local: &impl Fn(&str) -> bool) -> bool {
-    construction_expr(value, has_local, &|_| false)
+    construction_expr(value, has_local, &|_| false, &|_| false)
 }
 
 fn construction_expr(
     value: &E,
     has_local: &impl Fn(&str) -> bool,
+    initialized_field: &impl Fn(&E) -> bool,
     static_call: &impl Fn(&E) -> bool,
 ) -> bool {
-    let checked = |part: &E| construction_expr(part, has_local, static_call);
+    let checked = |part: &E| construction_expr(part, has_local, initialized_field, static_call);
     match value {
         E::Lit(_) => true,
         E::Ident(name) => has_local(name),
+        E::FieldAccess { .. } => initialized_field(value),
         E::BinOp { left, right, .. } => checked(left) && checked(right),
         E::UnaryOp {
             op: U::Neg | U::Not,
@@ -4737,8 +4744,9 @@ fn check_canonical_record_body(
         program: &JavaProgram,
         class: &JavaClass,
         bindings: &BTreeSet<String>,
+        assigned: &BTreeSet<String>,
     ) -> bool {
-        let available = |value: &E| available(value, program, class, bindings);
+        let available = |value: &E| available(value, program, class, bindings, assigned);
         let call_receiver_available = |call: &E| {
             let E::MethodCall {
                 target,
@@ -4779,6 +4787,11 @@ fn check_canonical_record_body(
             _ => construction_expr(
                 value,
                 &|name| bindings.contains(name),
+                &|read| {
+                    matches!(read, E::FieldAccess { target, field }
+                    if matches!(target.as_ref(), E::Ident(name) if name == "this")
+                      && assigned.contains(field))
+                },
                 &call_receiver_available,
             ),
         }
@@ -4793,7 +4806,7 @@ fn check_canonical_record_body(
         mut assigned: BTreeSet<String>,
     ) -> Result<Option<BTreeSet<String>>, ProofError> {
         for statement in body {
-            let available = |value: &E| available(value, program, class, &bindings);
+            let available = |value: &E| available(value, program, class, &bindings, &assigned);
             match statement {
                 S::VarDecl {
                     name,
