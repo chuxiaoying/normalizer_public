@@ -2247,6 +2247,16 @@ pub(crate) fn validate_with_receiver(
                 }))
             || !c.annotations().is_empty()
         {
+            if !c.is_interface()
+                && has_resource_contract(program, c)
+                && closed_resource_close(program, c).is_none()
+            {
+                return Err(source_error(
+                    "NORM-CLASS-SHAPE",
+                    &name,
+                    "AutoCloseable requires a public, non-static void close() method.",
+                ));
+            }
             return Err(error("NORM-CLASS-SHAPE", &name));
         }
         if !has_concrete_class_implementations(program, c) {
@@ -3087,6 +3097,19 @@ fn statements(
             } => {
                 if let Some(resource) = resource {
                     if !matches!(resource.as_ref(), S::ExprStmt(E::Ident(_))) {
+                        if let S::VarDecl { java_type, .. } = resource.as_ref() {
+                            if let JavaType::Class(name) | JavaType::Generic(name, _) = java_type {
+                                if catch_admission.program.find_class(name).is_some_and(|class| {
+                                    !has_resource_contract(catch_admission.program, class)
+                                }) {
+                                    return Err(source_error(
+                                        "NORM-SOURCE-TYPE",
+                                        at,
+                                        &format!("resource type {name} does not implement AutoCloseable"),
+                                    ));
+                                }
+                            }
+                        }
                         let (_, close) = closed_resource_binding(catch_admission.program, resource)
                             .ok_or_else(|| error("NORM-RESOURCE-CLOSURE", at))?;
                         statements(std::slice::from_ref(resource.as_ref()), at, calls, catch_admission)?;
