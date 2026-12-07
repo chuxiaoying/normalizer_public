@@ -1,0 +1,8 @@
+intent: "类上写宿主注解的全限定名 [ref:exp-01]。省略 import 不改变实际绑定；未登记的宿主注解仍须在准入拒绝。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-IMPORT]"
+    - stage=admission
+    - "@java.lang.Deprecated is outside the source allowlist"
+    - result=not-produced

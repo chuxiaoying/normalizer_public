@@ -1,0 +1,9 @@
+intent: "方法的类型参数名为 java，形参又带相同前缀的注解 [ref:exp-01]。方法类型作用域不能凭拼写授权一个宿主注解；应定位不受支持的形参声明。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-ANNOTATION]"
+    - stage=admission
+    - "location=Entry.run.value"
+    - result=not-produced
