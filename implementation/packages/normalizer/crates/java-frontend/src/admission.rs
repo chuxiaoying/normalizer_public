@@ -314,7 +314,7 @@ pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> boo
 
 /// Check that an interface can remain a source declaration without a
 /// specialized calling contract. Its declarations never enter dispatch.
-fn abstract_interface_declarations(program: &JavaProgram, root: &JavaClass) -> bool {
+pub(crate) fn abstract_interface_declarations(program: &JavaProgram, root: &JavaClass) -> bool {
     fn erased_type(owner: &JavaClass, ty: &JavaType) -> String {
         match ty {
             JavaType::Primitive(name) => name.clone(),
@@ -734,6 +734,141 @@ fn conflicting_default(members: &[InterfaceMember<'_>], method: &JavaMethod) -> 
     }) && members.iter().any(|(_, _, other)| {
         other.is_default() && method.name() == other.name() && same_parameters(method, other)
     })
+}
+
+/// Detect an unambiguous source error before dispatch-profile restrictions
+/// can obscure it. This proves collisions only for fully bound interface
+/// edges; raw or unresolved edges proceed to their ordinary admission.
+fn known_default_conflict<'a>(program: &'a JavaProgram, root: &'a JavaClass) -> Option<&'a str> {
+    fn bind(ty: &JavaType, names: &[String], args: &[JavaType]) -> JavaType {
+        match ty {
+            JavaType::Class(name) => names
+                .iter()
+                .position(|key| key == name)
+                .map_or_else(|| ty.clone(), |index| args[index].clone()),
+            JavaType::Array(item) => JavaType::Array(Box::new(bind(item, names, args))),
+            JavaType::Generic(name, params) => JavaType::Generic(
+                name.clone(),
+                params
+                    .iter()
+                    .map(|param| bind(param, names, args))
+                    .collect(),
+            ),
+            _ => ty.clone(),
+        }
+    }
+
+    let signature = |method: &JavaMethod, owner: &JavaClass, args: &[JavaType]| {
+        method
+            .params()
+            .iter()
+            .map(|(ty, _)| bind(ty, owner.type_parameters(), args))
+            .collect::<Vec<_>>()
+    };
+    let root_args: Vec<_> = root
+        .type_parameters()
+        .iter()
+        .cloned()
+        .map(JavaType::Class)
+        .collect();
+    let mut pending = vec![(root, root_args.clone())];
+    let mut seen = Vec::new();
+    let mut members = Vec::new();
+    while let Some((owner, args)) = pending.pop() {
+        let name = owner.full_name();
+        if seen
+            .iter()
+            .any(|(old, bound)| old == &name && bound == &args)
+        {
+            continue;
+        }
+        if seen.len() >= 512 {
+            return None;
+        }
+        for parent in owner.interfaces() {
+            if builtin_resource_interface(program, parent) {
+                continue;
+            }
+            let declaration = program.find_class(parent)?;
+            let actual = owner.interface_arguments(parent);
+            if declaration.type_parameters().len() != actual.len() {
+                return None;
+            }
+            let arguments = actual
+                .iter()
+                .map(|ty| bind(ty, owner.type_parameters(), &args))
+                .collect();
+            pending.push((declaration, arguments));
+        }
+        if owner.is_interface() {
+            members.extend(
+                owner
+                    .methods()
+                    .iter()
+                    .filter(|method| {
+                        !method.is_static()
+                            && !method.is_private()
+                            && method.type_parameters().is_empty()
+                    })
+                    .map(|method| (owner, method, signature(method, owner, &args))),
+            );
+        }
+        seen.push((name, args));
+    }
+    let same = |left: &JavaMethod, right: &JavaMethod, a: &[JavaType], b: &[JavaType]| {
+        left.name() == right.name() && a == b
+    };
+    let maximal: Vec<_> = members
+        .iter()
+        .filter(|(owner, method, parameters)| {
+            !members.iter().any(|(other, candidate, bound)| {
+                same(method, candidate, parameters, bound)
+                    && extends_interface(program, other, &owner.full_name())
+            })
+        })
+        .collect();
+    for (index, (owner, method, parameters)) in maximal.iter().enumerate() {
+        if !method.is_default() {
+            continue;
+        }
+        if !root.is_interface() {
+            let local = root.methods().iter().any(|local| {
+                !local.is_constructor()
+                    && !local.is_static()
+                    && !local.is_private()
+                    && same(
+                        method,
+                        local,
+                        parameters,
+                        &signature(local, root, &root_args),
+                    )
+            });
+            // A superclass declaration can resolve which implementation
+            // is inherited. Leave those cases to the class-dispatch proof.
+            let inherited = source_class_chain(program, root).skip(1).any(|parent| {
+                parent
+                    .methods()
+                    .iter()
+                    .any(|local| local.name() == method.name() && local.arity() == method.arity())
+            });
+            if local || inherited {
+                continue;
+            }
+        }
+        if maximal
+            .iter()
+            .enumerate()
+            .any(|(other_index, (other, candidate, bound))| {
+                index != other_index
+                    && owner.full_name() != other.full_name()
+                    && candidate.is_default()
+                    && same(method, candidate, parameters, bound)
+            })
+        {
+            return Some(method.name());
+        }
+    }
+    None
 }
 
 /// Lexical interface bodies are deliberately not in the virtual table.
@@ -2176,6 +2311,15 @@ pub(crate) fn validate_with_receiver(
             })
         {
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1955:9", None, None)
+        }
+    }
+    for class in program.classes() {
+        if let Some(method) = known_default_conflict(program, class) {
+            return Err(source_error(
+                "NORM-CLASS-SHAPE",
+                &class.full_name(),
+                &format!("conflicting inherited default declarations for {method}"),
+            ));
         }
     }
     let exceptions = source_exceptions(program)?;

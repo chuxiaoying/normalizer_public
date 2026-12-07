@@ -2743,8 +2743,14 @@ impl<'a> Lowering<'a> {
             return Some(Domain::Object(id));
         }
         if class.is_interface() {
-            let specialized = crate::admission::specialized_interface(self.program, ty)?;
-            return (specialized.type_parameters().is_empty()).then_some(Domain::Interface(id));
+            // A declaration-only interface supplies reference identity, not
+            // a dispatch or type-specialization contract. In particular a
+            // null reference needs no instantiation of unused generic methods.
+            let dispatchable = crate::admission::specialized_interface(self.program, ty)
+                .is_some_and(|declaration| declaration.type_parameters().is_empty());
+            return (dispatchable
+                || crate::admission::abstract_interface_declarations(self.program, class))
+            .then_some(Domain::Interface(id));
         }
         // Class and field shapes are already validated by the source admission
         // pass before lowering, so a referenced class that reaches this point

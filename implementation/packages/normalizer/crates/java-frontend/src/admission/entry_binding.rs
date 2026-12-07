@@ -719,6 +719,52 @@ impl SourceReceiver {
         Ok(())
     }
 
+    fn port_left_unbound_by_super_assignment(
+        program: &JavaProgram,
+        class: &JavaClass,
+        arity: usize,
+    ) -> bool {
+        if class.supertype().is_none()
+            || !class.instance_initializers().is_empty()
+            || !class.fields().iter().any(|field| {
+                !field.is_static()
+                    && !field.has_initializer()
+                    && super::source_ports::marked(class, field)
+            })
+        {
+            return false;
+        }
+        let Some((_, constructor)) = super::constructor_for_arity(class, arity) else {
+            return false;
+        };
+        let Some(body) = constructor.body() else {
+            return false;
+        };
+        // Binding a parent's field cannot initialize an identically named
+        // child field. Prove there is no delegation, call, or initializer
+        // that could write the child's field by another path.
+        !body.is_empty()
+            && body.iter().all(|statement| {
+                matches!(statement,
+                JavaStatement::Assign {
+                    target: JavaExpr::FieldAccess { target, .. },
+                    value: JavaExpr::Ident(parameter), is_compound: false,
+                } if matches!(target.as_ref(), JavaExpr::Ident(name) if name == "super")
+                    && constructor.params().iter().any(|(_, name)| name == parameter))
+            })
+            && super::source_class_chain(program, class)
+                .skip(1)
+                .all(|parent| {
+                    parent.instance_initializers().is_empty()
+                        && parent.fields().iter().all(|field| !field.has_initializer())
+                        && parent
+                            .methods()
+                            .iter()
+                            .filter(|method| method.is_constructor())
+                            .all(|method| method.body().is_some_and(<[JavaStatement]>::is_empty))
+                })
+    }
+
     /// Establish the identity of a pre-existing receiver, not a fresh Java
     /// allocation in the analyzed invocation. Only straight-line, non-throwing
     /// assembly is admitted by this route.
@@ -729,6 +775,9 @@ impl SourceReceiver {
         args: &[JavaExpr],
         admits_static_startup: bool,
     ) -> Result<ConstructorFields> {
+        if Self::port_left_unbound_by_super_assignment(program, class, args.len()) {
+            return Err("external receiver field must be bound to a declared port object".into());
+        }
         if class.is_interface()
             || ({
                 normalizer_feedback::expect_condition(class.is_abstract(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:674:16");
