@@ -1,0 +1,163 @@
+tests/e2e/seed_tree/kernel/exceptions/finally/cases/matched-text-return-survives-a-nested-finally-write/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 13
+tests/e2e/seed_tree/kernel/relations/tables/snapshots/cases/disjoint-write-first-keeps-the-independent-read/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 16
+tests/e2e/seed_tree/kernel/relations/rows/materialize/cases/failed-offset-does-not-attempt-an-ordered-row-read/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 20
+tests/e2e/seed_tree/kernel/mathematical-simplification/joint-constraint-domain/cases/approval-override-does-not-make-a-single-paired-cut-total/case.yaml
+  s_bf25257a817dfa::t_7779e423473bd7 14
+tests/e2e/seed_tree/kernel/loops/iteration/original/case.yaml
+  s_bf25257a817dfa::t_bca8a74f1d042d 1,10,16
+tests/e2e/seed_tree/kernel/relations/rows/materialize/cases/index-checks-the-selected-relation-before-reading-its-first-row/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 27
+tests/e2e/seed_tree/language/java/allowed-source/seed.yaml
+  s_bf25257a817dfa::t_4d887f795e5a71 2
+tests/e2e/seed_tree/language/java/instance-entry/cases/static-wrapper-keeps-its-entry-and-the-singleton-effects/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 27
+tests/e2e/seed_tree/language/java/member-binding/cases/fresh-call-exact-boolean-beats-a-same-arity-integer-overload/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 9
+tests/e2e/seed_tree/language/typescript/record-properties/cases/optional-property-default-runs-only-after-constructing-its-record/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 14,19
+tests/e2e/seed_tree/kernel/canonical-form/binary-case-orientation/cases/complement-and-swap-arms/case.yaml
+  s_bf25257a817dfa::t_7779e423473bd7 15
+  s_bf25257a817dfa::t_ee55b218d40211 1
+tests/e2e/seed_tree/kernel/canonical-form/total-boolean-order/cases/three-negative-alternatives-share-one-negated-conjunction/case.yaml
+  s_bf25257a817dfa::t_7779e423473bd7 11
+tests/e2e/seed_tree/language/typescript/narrowing/cases/coverage23-native-unknown-text-partition-respects-an-unrelated-guard/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 21
+tests/e2e/seed_tree/kernel/mathematical-simplification/joint-expression-simplification/cases/exact-subtraction-folds-through-a-negated-acquired-guard/case.yaml
+  s_bf25257a817dfa::t_7779e423473bd7 13
+tests/e2e/seed_tree/language/java/generic-binding/seed.yaml
+  s_bf25257a817dfa::t_0a88017d5d8a12 2
+tests/e2e/seed_tree/language/typescript/imports/cases/linked-boolean-alias-resolves-in-both-entry-and-helper/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 7
+tests/e2e/seed_tree/kernel/exceptions/thrown-value/cases/native-choice-keeps-two-disjoint-throw-outcomes-and-no-return/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 19,22
+tests/e2e/seed_tree/language/java/assignment/cases/compound-update-observes-rhs-once-after-skipping-inactive-address/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 15
+tests/e2e/seed_tree/language/java/allowed-source/original/case.yaml
+  s_bf25257a817dfa::t_4d887f795e5a71 1
+tests/e2e/seed_tree/kernel/canonical-form/binary-case-orientation/cases/higher-threshold-changes-result/case.yaml
+  s_bf25257a817dfa::t_ee55b218d40211 1
+  s_bf25257a817dfa::t_7779e423473bd7 15
+tests/e2e/seed_tree/kernel/canonical-form/binary-case-orientation/cases/swap-comparison-operands/case.yaml
+  s_bf25257a817dfa::t_ee55b218d40211 1
+  s_bf25257a817dfa::t_7779e423473bd7 15
+tests/e2e/seed_tree/kernel/canonical-form/binary-case-orientation/original/project/src/CanonicalCount.java
+  s_bf25257a817dfa::t_bca8a74f1d042d 4
+tests/e2e/seed_tree/kernel/relations/rows/materialize/cases/caught-stale-cursor-is-not-an-absent-ordered-row/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 16,20
+tests/e2e/seed_tree/language/java/wide-type/cases/type-test-narrows-the-selected-object-before-returning-its-label/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 14
+tests/e2e/seed_tree/kernel/relations/tables/snapshots/cases/empty-before-insert-does-not-prove-the-new-first-invoice-is-small/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 27
+tests/e2e/seed_tree/kernel/exceptions/finally/cases/finally-audits-before-a-break-leaves-the-fixed-loop/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 20
+tests/e2e/seed_tree/kernel/loops/iteration/cases/reversing-the-comparison-operands-keeps-the-same-finite-range/case.yaml
+  s_bf25257a817dfa::t_8ca6c8b00d8c92 1,10
+tests/e2e/seed_tree/language/java/lambda/cases/reference-capture-keeps-caller-argument-failure-first/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 9
+tests/e2e/seed_tree/language/java/wide-type/cases/two-abrupt-nested-arms-leave-only-the-matched-path/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 17
+tests/e2e/seed_tree/kernel/canonical-form/binary-case-orientation/cases/an-equivalent-reversed-comparison-preserves-write-conditions-beans-entry-next/case.yaml
+  s_bf25257a817dfa::t_7779e423473bd7 30,33
+tests/e2e/seed_tree/kernel/canonical-form/exception-payload-order/cases/rejected-appeal-keeps-the-source-record-reason-as-the-exception-payload/case.yaml
+  s_bf25257a817dfa::t_7779e423473bd7 15
+tests/e2e/seed_tree/kernel/canonical-form/binary-case-orientation/cases/higher-threshold-changes-result/project/src/CanonicalCount.java
+  s_bf25257a817dfa::t_7779e423473bd7 4
+tests/e2e/seed_tree/kernel/canonical-form/binary-case-orientation/cases/boolean-comparison-partitions-the-normal-domain/case.yaml
+  s_bf25257a817dfa::t_7779e423473bd7 15
+tests/e2e/seed_tree/language/java/generic-binding/original/case.yaml
+  s_bf25257a817dfa::t_0a88017d5d8a12 1,12-13,16-29
+tests/e2e/seed_tree/kernel/exceptions/catch/cases/multi-catch-rethrow-preserves-each-actual-type-and-payload/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 10
+tests/e2e/seed_tree/kernel/canonical-form/binary-case-orientation/cases/swap-comparison-operands/project/src/CanonicalCount.java
+  s_bf25257a817dfa::t_7779e423473bd7 4
+tests/e2e/seed_tree/kernel/mathematical-simplification/joint-constraint-domain/cases/gated-tail-keeps-an-integer-priority-before-a-closed-boolean-guard/case.yaml
+  s_bf25257a817dfa::t_7779e423473bd7 14
+tests/e2e/seed_tree/kernel/exceptions/catch/cases/only-one-failure-enables-the-third-call/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 27
+tests/e2e/seed_tree/kernel/loops/iteration/cases/native-break-exits-on-the-first-candidate/case.yaml
+  s_bf25257a817dfa::t_8ca6c8b00d8c92 1,13-17
+tests/e2e/seed_tree/language/typescript/record-properties/cases/coverage23-conditional-delete-preserves-the-unselected-key/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 9
+tests/e2e/seed_tree/kernel/canonical-form/binary-case-orientation/cases/an-equivalent-reversed-comparison-preserves-write-conditions-store-route-local/case.yaml
+  s_bf25257a817dfa::t_7779e423473bd7 18
+tests/e2e/seed_tree/kernel/loops/iteration/seed.yaml
+  s_bf25257a817dfa::t_bca8a74f1d042d 2
+tests/e2e/seed_tree/kernel/relations/operations/independent-member-choice/cases/terminal-minimum-is-strict-after-two-ordered-receipts/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 25
+tests/e2e/seed_tree/kernel/canonical-form/binary-case-orientation/original/case.yaml
+  s_bf25257a817dfa::t_bca8a74f1d042d 1,15,23
+tests/e2e/seed_tree/kernel/loops/iteration/cases/reversing-the-comparison-operands-keeps-the-same-finite-range/project/src/SmallLoop.java
+  s_bf25257a817dfa::t_8ca6c8b00d8c92 4
+tests/e2e/seed_tree/kernel/loops/iteration/cases/native-break-exits-on-the-first-candidate/project/src/BreakContinue.java
+  s_bf25257a817dfa::t_8ca6c8b00d8c92 5
+tests/e2e/seed_tree/language/java/lambda/cases/branch-initialization-captures-its-chosen-reference/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 13
+tests/e2e/seed_tree/language/frontend/vo-production/cases/original-frontend-vo-production-toggle-details/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 14
+tests/e2e/seed_tree/language/frontend/vo-production/cases/distinct-native-throws-keep-their-own-effects/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 18-19
+tests/e2e/seed_tree/kernel/loops/iteration/original/project/src/SmallLoop.java
+  s_bf25257a817dfa::t_bca8a74f1d042d 4
+tests/e2e/seed_tree/kernel/exceptions/catch/cases/an-unmatched-exception-keeps-its-own-completion-beside-a-rethrow/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 10
+design/pers-schema.yaml
+  s_bf25257a817dfa::t_607300397cdfd9 213,216
+tests/e2e/seed_tree/language/java/generic-binding/original/project/src/TicketCode.java
+  s_bf25257a817dfa::t_0a88017d5d8a12 1-14
+tests/e2e/seed_tree/kernel/relations/tables/snapshots/cases/disjoint-read-first-has-the-same-complete-pers/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 16
+tests/e2e/seed_tree/kernel/canonical-form/binary-case-orientation/cases/complement-and-swap-arms/project/src/CanonicalCount.java
+  s_bf25257a817dfa::t_7779e423473bd7 3
+tests/e2e/seed_tree/language/java/instance-entry/cases/qualified-static-wrapper-keeps-the-same-singleton-effects/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 27
+design/提纲.yaml
+  s_bf25257a817dfa::t_a7efffef2bff86 2403,2533
+  s_bf25257a817dfa::t_bf32cb37428e1a 2529,2535
+  s_bf25257a817dfa::t_d8066169228495 1433
+  s_bf25257a817dfa::t_d8b300804b25fe 2537
+  s_bf25257a817dfa::t_76f43621277f32 2361
+  s_bf25257a817dfa::t_607300397cdfd9 1435,3382
+  s_bf25257a817dfa::t_ef33b46cba47db 2536
+tests/e2e/seed_tree/kernel/exceptions/thrown-value/cases/equal-native-throws-merge-without-merging-prior-writes/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 18-19
+tests/e2e/seed_tree/language/java/member-binding/cases/project-equals-keeps-its-actual-boolean-argument/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 9
+tests/e2e/seed_tree/kernel/canonical-form/binary-case-orientation/seed.yaml
+  s_bf25257a817dfa::t_bca8a74f1d042d 2
+tests/e2e/seed_tree/language/frontend/vo-production/cases/original-frontend-vo-production-on-editor-key/case.yaml
+  s_bf25257a817dfa::t_6f9b1075316f38 18,24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "405569caa6424f0a1390f1dcd16460846c9c86c6",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0a88017d5d8a12": 1,
+    "t_4d887f795e5a71": 1,
+    "t_607300397cdfd9": 1,
+    "t_6f9b1075316f38": 1,
+    "t_76f43621277f32": 1,
+    "t_7779e423473bd7": 797,
+    "t_8ca6c8b00d8c92": 1,
+    "t_a7efffef2bff86": 797,
+    "t_bca8a74f1d042d": 1,
+    "t_bf32cb37428e1a": 1,
+    "t_d8066169228495": 1,
+    "t_d8b300804b25fe": 1,
+    "t_ee55b218d40211": 797
+  }
+}
