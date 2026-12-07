@@ -7,6 +7,8 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
   function kernelType(domain, seen = new Set()) {
     if (domain.endsWith('[]')) return `vector<${kernelType(domain.slice(0, -2), seen)}>`;
     if (Object.hasOwn(eventScalarTypes, domain)) return eventScalarTypes[domain];
+    const present = domain.endsWith(' | undefined') && domain.slice(0, -' | undefined'.length);
+    if (present) return `union<${kernelType(present, seen)}|undefined>`;
     const name = domain.endsWith('?') ? domain.slice(0, -1) : domain;
     const record = event.types[name];
     if (!record || seen.has(name)) throw new Error(`SCENARIO_MODULE_INPUT: unknown or recursive entry type ${domain}`);

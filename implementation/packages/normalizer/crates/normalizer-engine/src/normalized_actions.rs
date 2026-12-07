@@ -2591,12 +2591,14 @@ impl Engine<'_> {
                     body,
                     handler,
                 } => {
-                    (self.action_handlers(
+                    // Source-language catches handle modeled throws, not
+                    // validation failures from a bound operation.
+                    self.action_handlers(
                         body,
                         [(classes.as_slice(), None, handler.as_slice())],
                         env,
                         returns,
-                    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/normalized_actions.rs:1611:1", None, None));
+                    )?;
                 }
                 Action::Handle { body, handlers } => {
                     self.action_handlers(

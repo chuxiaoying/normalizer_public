@@ -28,9 +28,9 @@ function hostType(node, checker) {
   return parameterAliases.get(type) ?? type;
 }
 
-function closedFormals(formals, role, checker, domain = p => panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:31:62")) {
+function closedFormals(formals, role, checker, domain = p => panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:31:62"), optionalInputs = false) {
   return formals.filter(p => !(ts.isIdentifier(p.name) && p.name.text === 'this')).map((p, index) => {
-    if (!ts.isIdentifier(p.name) || p.dotDotDotToken || p.questionToken || p.initializer) {
+    if (!ts.isIdentifier(p.name) || p.dotDotDotToken || !optionalInputs && p.questionToken || p.initializer) {
       fail(`${role} requires named required parameters, found ${p.getText()}`);
     }
     return {name: p.name.text, type: domain(p, index), declaration: p};
@@ -112,8 +112,22 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       ? hostType(written, checker)
       : resolvedPortDomain(resolved);
   }
+  function definedScalarDomain(type) {
+    if (!type.isUnion() || !type.types.some(member => member.flags === ts.TypeFlags.Undefined))
+      return;
+    const present = type.types.filter(member => !(member.flags & ts.TypeFlags.Undefined));
+    for (const [flag, domain] of [[ts.TypeFlags.StringLike, 'text'],
+      [ts.TypeFlags.BooleanLike, 'bool'], [ts.TypeFlags.NumberLike, 'number']]) {
+      if (present.length && present.every(member => (member.flags & flag) !== 0)) return domain;
+    }
+  }
   function entryDomain(parameter) {
     const declared = parameter.type && checker.getTypeAtLocation(parameter.type);
+    if (parameter.questionToken) {
+      const present = definedScalarDomain(checker.getTypeAtLocation(parameter.name));
+      if (!present) fail(`unsupported optional entry parameter ${parameter.name.getText()}`);
+      return present + ' | undefined';
+    }
     if (declared && checker.getPromisedTypeOfPromise(declared)) {
       fail(`${modulePath}#${entryName}: entry parameter ${parameter.name.getText()} cannot accept a Promise (${parameter.type.getText()})`);
     }
@@ -190,7 +204,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   const result = synchronous ? 'void'
     : hostType(promiseValue(fn.type, options.valueResult ? undefined : ts.SyntaxKind.VoidKeyword), checker);
-  for (const [position, p] of closedFormals(fn.parameters, modulePath + '#' + entryName, checker, entryDomain).entries()) {
+  for (const [position, p] of closedFormals(fn.parameters, modulePath + '#' + entryName, checker, entryDomain, true).entries()) {
     parameters[p.name] = {position, type: p.type,
       ...(anonymousParameters.has(p.declaration) && {inline_record: true})};
     inputs.set(p.name, p.declaration);
@@ -423,6 +437,15 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:368:15")
             : member;
           return {op: 'if', cond, then, else: fallback};
+        }
+        // A scalar with undefined as its only missing value keeps the
+        // present input untouched, including zero and empty text.
+        const domain = definedScalarDomain(checker.getTypeAtLocation(selected));
+        if (domain && scalarDomain(checker.getTypeAtLocation(n.right)) === domain && ts.isIdentifier(selected)) {
+          const value = lowerValue(selected, scope);
+          const cond = {op: 'value.is_undefined', value};
+          return {op: 'if', cond, then: lowerValue(n.right, scope),
+            else: {op: 'narrow_defined', value, returns: eventScalarTypes[domain]}};
         }
       }
       const compare = [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(operator);

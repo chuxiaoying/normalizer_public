@@ -775,10 +775,19 @@ impl<'a> Engine<'a> {
                 let op = if *negated { b::ne } else { b::eq };
                 Ok(Value::Term(Ty::Bool, op(value, b::lit_null())))
             }
-            Scalar::Binary(op, left, right) => {
-                let left = self.query_value(left, alias, fields, locals, active)?;
-                let right = self.query_value(right, alias, fields, locals, active)?;
+            Scalar::Binary(op, left_source, right_source) => {
+                let left = self.query_value(left_source, alias, fields, locals, active)?;
+                let right = self.query_value(right_source, alias, fields, locals, active)?;
                 let (lhs, rhs) = (left.ty(), right.ty());
+                for (domain, source) in
+                    [(&lhs, left_source.as_ref()), (&rhs, right_source.as_ref())]
+                {
+                    if matches!(domain, Ty::Union(types) if types.contains(&Ty::Undefined)) {
+                        if let Scalar::Path(path) = source {
+                            return Err(fail(format!("query operand {} may be undefined; narrow its value before the relation operation", path.join("."))));
+                        }
+                    }
+                }
                 let numeric = |ty: &Ty| matches!(ty, Ty::Integer | Ty::Decimal);
                 let both_numeric = numeric(&lhs) && numeric(&rhs);
                 need(lhs == rhs || both_numeric, "incompatible query operands")?;
