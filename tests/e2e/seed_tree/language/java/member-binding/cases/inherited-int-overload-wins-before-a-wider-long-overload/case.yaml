@@ -1,0 +1,6 @@
+intent: "新建对象的 short 实参可提升到 int 或 long [ref:exp-01] [ref:exp-02]。父类 int 形参比子类 long 更具体；不能按类的距离、声明顺序或归一后的 number 选方法。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {units: {position: 0, type: number}}}
+  R: units + 3

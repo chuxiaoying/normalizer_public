@@ -324,9 +324,9 @@ struct Admission<'a> {
     resource_reference_locals: std::cell::RefCell<Vec<(usize, String)>>,
 }
 
-// An array element is a runtime value. Its loop variable can use the same
-// primitive or a widening conversion, never the narrowing of a constant literal.
-fn accepts_iteration_element(component: &JavaType, variable: &JavaType) -> bool {
+// Runtime primitive values may use identity and widening conversions,
+// never the narrowing of a constant initializer.
+fn accepts_primitive_widening(component: &JavaType, variable: &JavaType) -> bool {
     use super::IntegralSource::{Byte, Char, Int, Long, Short};
     component == variable
         || matches!(
@@ -955,36 +955,76 @@ impl Admission<'_> {
         if class.is_interface() {
             return None;
         }
-        // When looking at a concrete instance, an inherited exact
-        // signature can win over a different same-arity declaration on
-        // the actual class. Retain its source owner's method key.
-        if must_be_static == Some(false) && !inert && class.supertype().is_some() {
+        // An inherited source signature participates alongside declarations
+        // on the actual class. Bind before erasing primitive widths.
+        let inherited_receiver = !inert
+            && class.supertype().is_some()
+            && (must_be_static == Some(false)
+                || must_be_static.is_none()
+                    && !self.method.is_static()
+                    && !super::source_class_chain(self.program, class).any(|owner| {
+                        owner.methods().iter().any(|method| {
+                            !method.is_constructor()
+                                && method.is_static()
+                                && method.name() == name
+                                && method.arity() == args.len()
+                        })
+                    }));
+        if inherited_receiver {
             if let Some(actual) = self.exact_argument_types(args, scope) {
-                if let Some(exact) = super::source_class_chain(self.program, class)
-                    .enumerate()
-                    .find_map(|(depth, owner)| {
-                        owner
-                            .methods()
+                let mut candidates = Vec::new();
+                for (depth, owner) in super::source_class_chain(self.program, class).enumerate() {
+                    candidates.extend(owner.methods().iter().enumerate().filter_map(
+                        |(index, method)| {
+                            (!method.is_constructor()
+                                && !method.is_static()
+                                && method.name() == name
+                                && method.arity() == args.len()
+                                && (depth == 0
+                                    || !method.is_private()
+                                        && (method.is_public()
+                                            || owner.package() == class.package()))
+                                && super::instance_member_visible(self.class, owner, method))
+                            .then_some((owner, index, method))
+                        },
+                    ));
+                }
+                let selected = candidates
+                    .iter()
+                    .find(|(_, _, method)| self.matches_argument_types(method, &actual))
+                    .or_else(|| {
+                        if !actual.iter().all(|ty| super::integral_source(ty).is_some()) {
+                            return None;
+                        }
+                        let applicable = |method: &JavaMethod| {
+                            method
+                                .params()
+                                .iter()
+                                .zip(&actual)
+                                .all(|((formal, _), actual)| {
+                                    accepts_primitive_widening(actual, formal)
+                                })
+                        };
+                        // Specificity is a componentwise widening relation, not
+                        // a sum of distances or the order of declarations.
+                        candidates
                             .iter()
-                            .enumerate()
-                            .find(|(_, method)| {
-                                !method.is_constructor()
-                                    && !method.is_static()
-                                    && method.name() == name
-                                    && method.arity() == args.len()
-                                    && (depth == 0
-                                        || !method.is_private()
-                                            && (method.is_public()
-                                                || owner.package() == class.package()))
-                                    && super::instance_member_visible(self.class, owner, method)
-                                    && self.matches_argument_types(method, &actual)
+                            .filter(|(_, _, method)| applicable(method))
+                            .find(|(_, _, candidate)| {
+                                candidates
+                                    .iter()
+                                    .filter(|(_, _, method)| applicable(method))
+                                    .all(|(_, _, other)| {
+                                        candidate.params().iter().zip(other.params()).all(
+                                            |((narrow, _), (wide, _))| {
+                                                accepts_primitive_widening(narrow, wide)
+                                            },
+                                        )
+                                    })
                             })
-                            .map(|(index, method)| {
-                                (super::method_key(owner, index, method), method)
-                            })
-                    })
-                {
-                    return Some(exact);
+                    });
+                if let Some((owner, index, method)) = selected {
+                    return Some((super::method_key(owner, *index, method), *method));
                 }
             }
         }
@@ -4483,7 +4523,7 @@ impl Admission<'_> {
                     } else {
                         var_type
                     };
-                    if !accepts_iteration_element(&component, slot) {
+                    if !accepts_primitive_widening(&component, slot) {
                         return Err(self.diagnostic(
                             "NORM-SOURCE-TYPE",
                             "array element cannot be assigned to the enhanced loop variable",

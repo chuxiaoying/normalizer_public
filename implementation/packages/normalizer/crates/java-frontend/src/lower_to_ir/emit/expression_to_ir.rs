@@ -1982,7 +1982,7 @@ impl<'a> Lowering<'a> {
                     }
                 ) =>
             {
-                let local = matches!(receiver.as_ref(), J::Ident(name) if ({ normalizer_feedback::expect_condition(name != "this", true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1742:75"); true }));
+                let local = matches!(receiver.as_ref(), J::Ident(name) if name != "this");
                 let (Domain::Object(layout), receiver) = self.expression(receiver, scope)? else {
                     normalizer_feedback::unreachable!(
                         "an object slot or a successful class construction has an object domain"

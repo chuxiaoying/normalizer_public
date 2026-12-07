@@ -1679,13 +1679,11 @@ impl<'a> Lowering<'a> {
     ) -> Option<(Domain, Node)> {
         let actual = self.program.classes().get(method_receiver.layout())?;
         let lexical = if matches!(&receiver, Node::Var { name } if name == "this")
-            && ({
-                normalizer_feedback::expect_condition(crate::admission::source_class_chain(self.program, actual)
+            && crate::admission::source_class_chain(self.program, actual)
                 .skip(1)
-                .any(|owner| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1554:30", None, None)), false, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1487:16");
-                false
-            }) {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1555:9", None, None)
+                .any(|owner| std::ptr::eq(owner, self.owner))
+        {
+            self.owner
         } else {
             actual
         };
