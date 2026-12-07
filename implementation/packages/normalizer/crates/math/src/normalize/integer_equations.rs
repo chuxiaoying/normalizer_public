@@ -228,8 +228,11 @@ pub(super) fn isolate_affine_subject(expr: &Expr) -> Option<Expr> {
     if !affine_work(left) && !affine_work(right) {
         return None;
     }
-    let nodes = expr.size();
-    if nodes > 256 || expr.depth() > 48 || !super::consume_proof_budget(nodes, nodes) {
+    // This walks one bounded expression and collects its exact coefficients.
+    // It is a local algebraic rewrite, not search across independent
+    // premises. A reduced proof-search budget must not skip canonicalization
+    // of this expression. The enclosing fixed-point step budget still applies.
+    if expr.size() > 256 || expr.depth() > 48 {
         return None;
     }
     let mut affine = Equation::default();
