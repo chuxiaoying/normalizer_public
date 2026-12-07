@@ -1359,7 +1359,9 @@ impl Engine<'_> {
         while let Some((value, active)) = remaining.pop() {
             self.budget();
             if active.as_bool() == Some(false) {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1185:48", None, None)
+                // An already acquired choice can include values selected
+                // only on paths that exited before reaching this loop.
+                continue;
             }
             if let Some(end) = value
                 .as_lit()
