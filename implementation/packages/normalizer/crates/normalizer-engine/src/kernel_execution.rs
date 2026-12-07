@@ -1402,6 +1402,7 @@ impl<'a> Engine<'a> {
                     (Some(Ty::Bool), "bool") => Some(ScalarSymbolType::Boolean),
                     (Some(Ty::Text), "text") => Some(ScalarSymbolType::Text),
                     (Some(Ty::Text), "text?") => Some(ScalarSymbolType::NullableText),
+                    (Some(Ty::Union(_)), _) => Some(ScalarSymbolType::TypedUnion),
                     (Some(record @ Ty::Record(_)), _) => {
                         return Ok(Value::Term(
                             record.clone(),

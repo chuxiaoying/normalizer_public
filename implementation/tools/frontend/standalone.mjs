@@ -92,6 +92,30 @@ function declaredRecordName(symbol, declaration) {
 const recordFieldWire = field => typeof field === 'string' ? valueType(field) : field.wire;
 const recordFieldDomain = field => typeof field === 'string' ? parameter(field) : field.name;
 
+// Preserve the full compiler-declared alternatives of a data field.
+// A literal subtype cannot be widened to a whole primitive domain.
+function scalarFieldUnion(type, checker) {
+  if (!type.isUnion()) return;
+  const members = [...type.types];
+  const truths = members.filter(member => member.flags === ts.TypeFlags.BooleanLiteral);
+  if (truths.length === 2) {
+    members.push(checker.getBooleanType());
+  }
+  const domains = members
+    .filter(member => truths.length !== 2 || member.flags !== ts.TypeFlags.BooleanLiteral)
+    .map(member => member.flags === ts.TypeFlags.Undefined ? 'undefined'
+      : resolvedParameter(member, checker));
+  if (domains.length < 2 || domains.some(domain => !['number', 'string', 'boolean', 'undefined'].includes(domain)))
+    return;
+  domains.sort((a, b) => {
+    const label = type => type === 'undefined' ? type : parameter(type);
+    return label(a) < label(b) ? -1 : label(a) > label(b) ? 1 : 0;
+  });
+  const name = domains.map(domain => domain === 'undefined' ? domain : parameter(domain)).join(' | ');
+  const wire = 'union<' + domains.map(domain => domain === 'undefined' ? domain : valueType(domain)).join('|') + '>';
+  return {name, wire, scalarUnion: true};
+}
+
 function resolvedRecord(type, checker, node, nestedRecord) {
   if (!(type.flags & ts.TypeFlags.Object)) return;
   const symbol = type.aliasSymbol ?? type.getSymbol();
@@ -122,7 +146,7 @@ function resolvedRecord(type, checker, node, nestedRecord) {
     const domain = isNullableNumber(actual) && checker.getNonNullableType(actual).flags === ts.TypeFlags.Number
       ? nullableNumber : resolvedParameter(actual, checker);
     const field = ['number', 'boolean', 'string', nullableText, nullableNumber].includes(domain)
-      ? domain : nestedRecord(actual);
+      ? domain : scalarFieldUnion(actual, checker) ?? nestedRecord(actual);
     if (!field) return;
     fields.set(key, field);
   }
@@ -426,7 +450,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         panic.unexpected("coverage blind spot: frontend/standalone.mjs:326:9");
     } else boundRecords.set(record.name, record);
     for (const field of record.fields.values()) {
-      if (typeof field !== 'string') bindRecord(field);
+      if (typeof field !== 'string' && !field.scalarUnion) bindRecord(field);
     }
   };
   const unavailableReceivers = new Set();
