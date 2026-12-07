@@ -1,0 +1,26 @@
+design/提纲.yaml
+  s_bf25257a817dfa::t_6a95e495922bef 2403-2455
+  s_bf25257a817dfa::t_a383b732d88a35 1054,1513,1547-1548,1552-1553,2346,2355,2374-2375,2481-2485,2489-2490,2492,2496-2499,2502,2506-2509,2523,2628-2629,2670-2671,2728-2729,2739-2741
+  s_bf25257a817dfa::t_b34a2643cc5fb5 2386,2456,2473,2475,2477,2742,2887
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "19d143605c066cd2966775ed71fa3d2ad39f2163",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1bbaa635d2ce09": 773,
+    "t_6a95e495922bef": 784,
+    "t_a383b732d88a35": 784
+  }
+}
