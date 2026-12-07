@@ -415,6 +415,16 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   function lowerPortArguments(call, scope) {
     return expandLiteralArguments(call.arguments).map(arg => lowerValue(arg, scope));
   }
+  function launchPortTask(call, port, scope, steps, site) {
+    const args = lowerPortArguments(call, scope);
+    const name = local();
+    steps.push({op: 'task_invoke', port: port.id, site: 'call_' + site, args, name});
+    return name;
+  }
+  function settlePortTask(task, port, name, steps, outstanding) {
+    steps.push({op: 'task_wait', name, task: variable(task)});
+    for (const error of port.throws) outstanding.add(error);
+  }
   function unavailableSourceCall(call, scope) {
     if (call.questionDotToken || call.arguments.some(ts.isSpreadElement)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:431:75"); }
     const target = unwrapParens(call.expression);
@@ -664,13 +674,10 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         if (!action && ts.isCallExpression(argument)) {
           const port = externalCall(argument);
           if (port?.effect === 'async-barrier') {
-            const args = lowerPortArguments(argument, scope);
-            const task = local();
-            steps.push({op: 'task_invoke', port: port.id, site: 'call_' + st.getStart(sf), args, name: task});
+            const task = launchPortTask(argument, port, scope, steps, st.getStart(sf));
             if (wait) {
-              steps.push({op: 'task_wait', name, task: variable(task)});
+              settlePortTask(task, port, name, steps, outstanding);
               scope.set(name, {declaration: dec});
-              for (const error of port.throws) outstanding.add(error);
             } else {
               if (port.throws.length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:692:39"); }
               // Pending task handles are not writable targets for local IR.
@@ -896,6 +903,19 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           const background = localHelperCall(call, scope, {asyncBody: true});
           if (background) {
             emitDetachedInvocation(background, steps);
+            continue;
+          }
+        }
+      }
+      if (!action && ts.isExpressionStatement(st)) {
+        const expression = unwrapParens(st.expression);
+        if (ts.isAwaitExpression(expression)) {
+          const call = unwrapParens(expression.expression);
+          const port = externalCall(call);
+          if (port?.effect === 'async-barrier') {
+            // Ignoring the value does not remove either the call or its wait.
+            const task = launchPortTask(call, port, scope, steps, st.getStart(sf));
+            settlePortTask(task, port, local(), steps, outstanding);
             continue;
           }
         }
