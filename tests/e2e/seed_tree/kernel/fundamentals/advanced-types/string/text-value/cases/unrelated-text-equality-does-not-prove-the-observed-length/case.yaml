@@ -1,0 +1,6 @@
+intent: "独立入参 other 与一个非空字面量相等，不能据此推断 label 的长度 [ref:exp-01]。所读文本仍可能为空，应保留空串判断和独立的条件。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Value.ts#isEmpty, returns: bool}
+  P: {parameters: {label: {position: 0, type: text}, other: {position: 1, type: text}}}
+  R: 'label == "" AND other == "A🙂"'
