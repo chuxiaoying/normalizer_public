@@ -1183,14 +1183,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const operand = lowerChild(expr.operand);
       const nullableNot = testPresent => {
         const name = acquisitionName(), acquired = variable(name);
-        return internal('action', {returns: 'bool', steps: [
-          {op: 'let', name, value: operand.node},
-          {op: 'return', value: internal('if', {
+        return internal('value.let', {name, initializer: operand.node, returns: 'bool',
+          body: internal('if', {
             cond: internal('reference_present', {value: acquired}),
             then: testPresent(acquired),
             else: internal('const', {type: 'bool', value: true}),
-          })},
-        ]});
+          }),
+        });
       };
       if (operand.type === 'number' || operand.type === 'number?') {
         const zero = asDecimal(internal('const', {type: 'number', value: '0'}));

@@ -1,0 +1,12 @@
+intent: "多臂 switch 分别返回一个已取得的布尔值 [ref:exp-04]。展开为总的布尔式时每个标签只使用其对应输入，默认分支恰好覆盖 1 至 3 之外的整数。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Policy.java#Policy.accepted, returns: bool}
+  P:
+    parameters:
+      tier: {position: 0, type: number}
+      basic: {position: 1, type: bool}
+      plus: {position: 2, type: bool}
+      premium: {position: 3, type: bool}
+      fallback: {position: 4, type: bool}
+  R: basic AND tier == 1 OR plus AND tier == 2 OR premium AND tier == 3 OR fallback AND (tier > 3 OR tier < 1)

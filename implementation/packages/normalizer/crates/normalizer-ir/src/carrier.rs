@@ -651,11 +651,13 @@ pub enum Node {
         exact: AdmittedConstant,
         display: String,
     },
-    #[serde(skip_deserializing)]
+    /// Acquire once in the surrounding expression without ending its frame.
+    #[serde(rename = "value.let")]
     LetValue {
         name: String,
         initializer: Box<Node>,
         body: Box<Node>,
+        #[serde(deserialize_with = "read_action_return")]
         returns: Ty,
     },
     If {

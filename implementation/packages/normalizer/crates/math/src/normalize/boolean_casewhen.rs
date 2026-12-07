@@ -4,7 +4,6 @@
 
 use super::logical_chain::{flatten_and, rebuild_and, rebuild_or};
 use crate::expr::{BinOpKind, Expr, ExprKind, Lit, UnaryOpKind};
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 
 pub(super) fn total_value(expr: &Expr) -> bool {
     total_value_with_context(expr, &crate::DefaultSortContext)
@@ -127,19 +126,12 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
             None => None,
         };
         if let Some(candidate) = candidate {
-            if crate::canonical_order_compare(&candidate, expr, ctx).is_lt() {
-                return candidate;
+            return if crate::canonical_order_compare(&candidate, expr, ctx).is_lt() {
+                candidate
             } else {
-                raise(
-                    Unexpected,
-                    "coverage blind spot: math/src/normalize/boolean_casewhen.rs:86:16",
-                    None,
-                    None,
-                )
-            }
+                expr.clone()
+            };
         }
-    } else {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs:107:5", None, None)
     }
 
     // 展开为 OR-of-AND：每个 branch 生成一个 AND 项 (path_cond AND value)
