@@ -2639,9 +2639,15 @@ pub(crate) fn validate_with_receiver(
                         && ({ normalizer_feedback::expect_condition(!class.methods().iter().any(|method| method.is_constructor()), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:2439:28"); true })
                     {
                         if arity != class.fields().len() {
-                            return Err(error(
+                            let components = class.fields().iter()
+                                .map(|component| component.name())
+                                .collect::<Vec<_>>()
+                                .join(", ");
+                            return Err(crate::preprocess::required(
                                 "NORM-RECORD-CONSTRUCTOR",
                                 &format!("{id} -> {owner}"),
+                                &format!("record constructor expects {} component arguments ({components}), received {arity}", class.fields().len()),
+                                "按声明次序提供所有记录分量。",
                             ));
                         }
                         continue;
