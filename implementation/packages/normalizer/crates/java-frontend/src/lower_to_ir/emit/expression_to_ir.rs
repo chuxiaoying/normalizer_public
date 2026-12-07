@@ -1027,10 +1027,12 @@ impl<'a> Lowering<'a> {
                                     yes: vec![Action::Throw {
                                         class: "java.lang.ClassCastException".into(),
                                         payload: None,
+                                        cause: None,
                                     }],
                                     no: vec![Action::Throw {
                                         class: "java.lang.NullPointerException".into(),
                                         payload: None,
+                                        cause: None,
                                     }],
                                 }],
                         }

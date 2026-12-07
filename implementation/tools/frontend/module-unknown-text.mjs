@@ -181,7 +181,14 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       const message = value(thrown.message, depth + 1);
       if (!message) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:182:21"); }
       exceptions[thrown.name] = 'text';
-      return {op: 'throw', class: thrown.name, payload: text(message, projections)};
+      let cause;
+      if (thrown.cause) {
+        const observed = bound(unwrapParens(thrown.cause));
+        if (!observed) return;
+        // Retain the input itself, not its current text projection.
+        cause = variable(observed.name);
+      }
+      return {op: 'throw', class: thrown.name, payload: text(message, projections), cause};
     }
   };
   const sequence = (nodes, depth) => {

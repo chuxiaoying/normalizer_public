@@ -1647,7 +1647,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         const payload = expressionFor(thrown.message);
         if (payload.type !== 'text') panic.unexpected("coverage blind spot: frontend/standalone.mjs:1020:38");
         exceptions.set(thrown.name, 'text');
-        steps.push({op: 'throw', class: thrown.name, payload: payload.node});
+        const cause = thrown.cause ? expressionFor(thrown.cause).node : undefined;
+        steps.push({op: 'throw', class: thrown.name, payload: payload.node, cause});
       } else if (ts.isExpressionStatement(statement)) {
         const value = expressionFor(statement.expression);
         steps.push({op: 'discard', value: value.node});

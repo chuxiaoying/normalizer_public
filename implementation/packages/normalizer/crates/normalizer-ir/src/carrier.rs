@@ -1322,6 +1322,8 @@ pub enum Action {
     Throw {
         class: String,
         payload: Option<Node>,
+        #[serde(default)]
+        cause: Option<Node>,
     },
     ThrowValue {
         value: Node,
@@ -1539,10 +1541,12 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
             Action::Throw {
                 payload: Some(_),
                 class,
+                ..
             } if matches!(class.as_str(), "Error" | "TypeError") => {}
             Action::Throw {
                 payload: Some(Node::ConstructRecord { nominal, .. }),
                 class,
+                cause: None,
             } if ({
                 normalizer_feedback::expect_condition(nominal == class, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1508:18");
                 true

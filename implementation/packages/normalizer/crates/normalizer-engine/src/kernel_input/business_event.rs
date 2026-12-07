@@ -990,6 +990,9 @@ pub(super) fn observations(
                 None => "unknown",
             };
             let payload_type = payload.as_ref().map(|value| {
+                if math::domains::completion::error_payload_parts(value).is_some() {
+                    return "tuple".into();
+                }
                 if let Some(name) = name.as_ref() {
                     if let Some(ty) = project
                         .exceptions
@@ -1015,6 +1018,13 @@ pub(super) fn observations(
             }
             if let Some(value) = payload {
                 record["payload"] = json!(ctx.with_business_evaluation_guard(&cond, |ctx| {
+                    if let Some((message, cause)) =
+                        math::domains::completion::error_payload_parts(&value)
+                    {
+                        let message = crate::format_expr_with_ctx(message, ctx);
+                        let cause = crate::format_expr_with_ctx(cause, ctx);
+                        return format!(r#"{{"message": {message}, "cause": {cause}}}"#);
+                    }
                     if let Some(fields) = name
                         .as_ref()
                         .and_then(|class| project.record_exception(class, entry))

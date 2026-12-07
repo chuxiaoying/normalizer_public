@@ -164,11 +164,23 @@ export function nativeTextErrorConstructor(expression, checker) {
   }
   if (!nativeCoreIdentifier(constructor, checker)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/source-syntax.mjs:165:52"); }
   expectCondition(thrown.typeArguments == null, 'unexpected constructor type arguments');
-  if (thrown.arguments?.length !== 1)
-    throw new DiagnosticFailure('NORM-TS-MODULE',
-      'native error needs its checked platform constructor and a text argument (exactly one argument)');
   const name = constructor.text;
-  if (name === 'Error' || name === 'TypeError') return {name, message: thrown.arguments[0]};
+  if (name !== 'Error' && name !== 'TypeError') return;
+  if (thrown.arguments?.length === 1) return {name, message: thrown.arguments[0]};
+  if (thrown.arguments?.length === 2) {
+    const [message, argument] = thrown.arguments;
+    const options = unwrapParens(argument);
+    if (ts.isObjectLiteralExpression(options) && options.properties.length === 1) {
+      const property = options.properties[0];
+      if (ts.isPropertyAssignment(property)
+          && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
+          && property.name.text === 'cause') {
+        return {name, message, cause: property.initializer};
+      }
+    }
+  }
+  throw new DiagnosticFailure('NORM-TS-MODULE',
+    'native error needs a text message and, if present, a plain checked { cause: value } option');
 }
 
 // JSON text consumed by the Rust bridge must be Unicode scalar text.

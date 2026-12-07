@@ -354,3 +354,30 @@ pub(crate) fn is_integer_value(value: &Expr) -> bool {
         .as_call()
         .is_some_and(|(key, _)| crate::func_name(key) == "completion.value@number")
 }
+
+// This is one exception payload with two ordered slots, not an allocation
+// of a new cause value. Both arguments are the original acquired values.
+static ERROR_PAYLOAD: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
+
+pub fn error_payload(message: Expr, cause: Expr) -> Expr {
+    let operation = *ERROR_PAYLOAD.get_or_init(|| {
+        crate::register_func(
+            "completion.error_payload",
+            vec![Primitive::String, Primitive::Composite],
+            Some(Primitive::Composite),
+            FuncSemantics::pure_function(),
+        )
+    });
+    b::call(operation, vec![message, cause])
+}
+
+pub fn error_payload_parts(value: &Expr) -> Option<(&Expr, &Expr)> {
+    let (key, args) = value.as_call()?;
+    if ERROR_PAYLOAD.get() != Some(&key) {
+        return None;
+    }
+    let [message, cause] = args else {
+        normalizer_feedback::unreachable!("error payload has message and cause");
+    };
+    Some((message, cause))
+}

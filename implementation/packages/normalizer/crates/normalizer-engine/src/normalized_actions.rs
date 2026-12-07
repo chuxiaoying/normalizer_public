@@ -2491,7 +2491,9 @@ impl Engine<'_> {
                         .replace_continue(realtime_state::Completion::Return(value));
                     break;
                 }
-                Action::Throw { class, payload } => {
+                Action::Throw { class, payload, cause } => {
+                    need(cause.is_none() || (matches!(class.as_str(), "Error" | "TypeError")
+                        && payload.is_some()), "an error cause requires a native error message")?;
                     if let Some(fields) = self.project.record_exception(class, self.entry_context) {
                         let payload = payload
                             .as_ref()
@@ -2532,7 +2534,13 @@ impl Engine<'_> {
                                 observed.ty() == Ty::Text,
                                 "throw payload must be acquired text",
                             )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/normalized_actions.rs:1659:1", None, None));
-                            Some(observed.scalar()?)
+                            let message = observed.scalar()?;
+                            Some(if let Some(cause) = cause {
+                                let cause = self.action_value(cause, env)?.scalar()?;
+                                math::domains::completion::error_payload(message, cause)
+                            } else {
+                                message
+                            })
                         }
                     };
                     let guard = self.normalize_execution_value(b::and(

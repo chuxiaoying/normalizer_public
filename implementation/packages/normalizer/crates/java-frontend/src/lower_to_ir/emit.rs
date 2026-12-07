@@ -1449,6 +1449,7 @@ impl<'a> Lowering<'a> {
                     handler: vec![Action::Throw {
                         class: "java.lang.ExceptionInInitializerError".into(),
                         payload: None,
+                        cause: None,
                     }],
                 },
                 unit_return(),

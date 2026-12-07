@@ -1751,7 +1751,7 @@ impl Lowering<'_> {
                             None,
                         )
                     };
-                    (Action::Throw { class, payload }, true)
+                    (Action::Throw { class, payload, cause: None }, true)
                 }
                 S::If {
                     cond,
