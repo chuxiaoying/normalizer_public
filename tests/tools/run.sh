@@ -5,6 +5,7 @@ export PYTHONDONTWRITEBYTECODE=1
 script=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$script/../.." && pwd -P)
 baseline=$(git -C "$root" rev-parse HEAD)
+python3 "$script/breakpoint_match.py" "$root" "$script/active-breakpoints.tsv"
 timings="${NORMALIZER_REPLAY_TIMINGS:-}"
 if [[ -n "$timings" && "$timings" != /* ]]; then timings="$PWD/$timings"; fi
 if [[ -n "${NORMALIZER_E2E_OUTPUT:-}" ]]; then

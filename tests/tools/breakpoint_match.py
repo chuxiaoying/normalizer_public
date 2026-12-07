@@ -8,6 +8,20 @@ from pathlib import Path
 
 TYPES = {'UNREACHABLE', 'NOT_SUPPORT', 'CAPACITY', 'UNEXPECTED'}
 
+def check_baselines(root, ledger):
+    with ledger.open() as f:
+        rows = csv.DictReader(f, delimiter='\t')
+        baselines = {row['baseline'] for row in rows
+                     if row['class'] == 'Panic' and row['category'] in TYPES
+                     and row['disposition'] == 'governed'}
+    for ref in sorted(baselines):
+        if not re.fullmatch(r'[0-9a-f]{7,40}', ref):
+            raise ValueError(f'断点账本的基线不是提交 SHA：{ref!r}')
+        if subprocess.run(['git', 'cat-file', '-e', f'{ref}^{{commit}}'], cwd=root,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
+            raise ValueError(f'缺少断点账本基线 {ref}，无法核对 Panic 源坐标。'
+                             f'请先取回提交，例如 git fetch origin {ref}，再继续测控。')
+
 def read_sites(out):
     for row in (out/'panic-spans.tsv').read_text().splitlines():
         path, mapping, *tail = row.split('\t')
@@ -21,6 +35,7 @@ def inventory_present(counts):
     return sum(counts.values())>0
 
 def authorize(root, out):
+    check_baselines(root, out/'final-breakpoints.tsv')
     sites=defaultdict(list)
     for record in read_sites(out): sites[record[0]].append(record)
     messages={(path,span,kind,name) for path,rows in sites.items()
@@ -101,3 +116,11 @@ def authorize(root, out):
             audit.append([kind,path,d['baseline'],line,col,new or '',status])
     if not inventory_present(ledger_counts):raise ValueError("No categorized Panic rows in final breakpoint ledger")
     return sites,authorizations,audit,ledger_counts
+
+
+if __name__ == '__main__':
+    import sys
+    try:
+        check_baselines(*(Path(arg).resolve() for arg in sys.argv[1:]))
+    except ValueError as error:
+        sys.exit(str(error))
