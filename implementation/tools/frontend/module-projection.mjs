@@ -15,6 +15,8 @@ export function closedErrorDeclaration(declared, checker, sf) {
   if (!declared || declared.getSourceFile() !== sf || !ts.isClassDeclaration(declared)
       || declared.members.length || declared.modifiers?.some(ts.isDecorator)) return false;
   const heritage = declared.heritageClauses?.flatMap(clause => clause.types) ?? [];
+  // A declared rejection may carry an ordinary project object, not only Error.
+  if (!heritage.length) return true;
   return heritage.length === 1 && heritage[0].expression.getText() === 'Error'
     && checker.getSymbolAtLocation(heritage[0].expression)?.declarations?.every(
       declaration => declaration.getSourceFile().isDeclarationFile);
