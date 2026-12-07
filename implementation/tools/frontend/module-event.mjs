@@ -6,7 +6,7 @@ import { closedErrorDeclaration, normalizerMarkers, rejectionNames, retainStateF
 import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, expandLiteralArguments, isLocalExportList, isNullableTextType, parseSourceModule, staticMemberName, textWireValue, unreferencedName, unwrapParens } from './source-syntax.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { assertTypeScript, callableInput, typeScriptProgram } from './typed-module.mjs';
-import { isOfficialNamespaceImport, standardCalls } from './standard-library.mjs';
+import { hasLocalDirectiveNamespace, isOfficialNamespaceImport, standardCalls } from './standard-library.mjs';
 
 function fail(message) {
   throw new Error(`SCENARIO_MODULE_INPUT: ${message}`);
@@ -586,6 +586,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const numeric = checker.getTypeAtLocation(slot.declaration.name).flags === ts.TypeFlags.Number;
         steps.push({op: 'local_ir', source: {
           text, location: modulePath + ':' + line, ...(numeric && {numeric_destination: true}),
+          ...(hasLocalDirectiveNamespace(checker, st ?? block) && {official_n: true}),
         }});
         if (uninitialized === binding[1]) slot.assignedByDirective = true;
         uninitialized = undefined;

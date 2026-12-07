@@ -16,7 +16,7 @@ import { callableInput, checkedTypeScript, failTypedModule, isCompilerLibrary, l
 import { entryLocator } from './entry-locator.mjs';
 import { nativeTextFlow, unknownValueModule } from './module-unknown-text.mjs';
 import { projectSources } from './project-source.mjs';
-import {isOfficialNamespaceImport, standardCalls} from './standard-library.mjs';
+import {hasLocalDirectiveNamespace, isOfficialNamespaceImport, standardCalls} from './standard-library.mjs';
 
 const domains = new Map([['number', ['int', 'number']], ['boolean', ['boolean', 'bool']], ['string', ['String', 'text']]]);
 const scalar = domain => domains.get(domain)?.[1];
@@ -1552,7 +1552,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           if (!writable.has(binding) || scope.get(binding)?.type !== 'number')
             { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1567:13"); }
           const slots = Object.fromEntries(Array.from(scope, ([source, slot]) => [source, slot.name]));
-          steps.push({op: 'local_ir', source: {text, location: `${file}:${line}`, range_slots: slots}});
+          steps.push({op: 'local_ir', source: {text, location: `${file}:${line}`, range_slots: slots,
+            ...(hasLocalDirectiveNamespace(bindings, statement ?? block) && {official_n: true})}});
         }
       }
       if (!statement) break;

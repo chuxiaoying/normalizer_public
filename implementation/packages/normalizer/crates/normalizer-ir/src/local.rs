@@ -37,6 +37,15 @@ pub enum LocalIr {
 }
 
 impl LocalIr {
+    pub fn uses_official_namespace(&self) -> bool {
+        match self {
+            Self::Decimal(value) => value.round.is_some(),
+            Self::IntegerRange(range) => range.uses_official_namespace(),
+            Self::Relation(query) => query.uses_official_namespace(),
+            _ => false,
+        }
+    }
+
     /// A map put mutates the existing map. Other directives assign a local.
     pub fn assigned_local(&self) -> Option<&str> {
         Some(match self {
@@ -103,8 +112,10 @@ impl SqlWrite {
     }
 }
 
+#[derive(Clone, Copy)]
 struct Tokens<'a> {
     source: &'a str,
+    official_n: bool,
 }
 
 impl<'a> Tokens<'a> {
@@ -196,8 +207,11 @@ impl<'a> Tokens<'a> {
     }
 }
 
-pub fn parse(input: &str) -> Result<LocalIr, String> {
-    let mut tokens = Tokens { source: input };
+pub fn parse(input: &str, official_n: bool) -> Result<LocalIr, String> {
+    let mut tokens = Tokens {
+        source: input,
+        official_n,
+    };
     let binding = tokens.name()?;
     // Destination bindings name Java locals, never the instance receiver.
     // SQL aliases and operand names are parsed separately.
@@ -209,9 +223,7 @@ pub fn parse(input: &str) -> Result<LocalIr, String> {
         return Err("[NORM-UNSUPPORTED-LOCAL-IR] a local definition requires = or +=".into());
     }
     if !accumulate {
-        let mut exact = Tokens {
-            source: tokens.source,
-        };
+        let mut exact = tokens;
         if let Some(assignment) = decimal::parse(&binding, &mut exact)? {
             return Ok(LocalIr::Decimal(assignment));
         }
@@ -221,7 +233,7 @@ pub fn parse(input: &str) -> Result<LocalIr, String> {
         .strip_prefix("value")
         .and_then(|tail| tail.trim_start().strip_prefix('.'))
     {
-        let mut map = Tokens { source };
+        let mut map = Tokens { source, ..tokens };
         let key = |t: &mut Tokens<'_>| match t.value()? {
             ScalarOperand::Text(text) => Ok(text),
             _ => Err("local map key must be a text literal".to_owned()),
@@ -282,9 +294,7 @@ pub fn parse(input: &str) -> Result<LocalIr, String> {
         }
         return Ok(operation);
     }
-    let mut union = Tokens {
-        source: tokens.source,
-    };
+    let mut union = tokens;
     if union.take("count") && union.take("distinct") && union.take("union") {
         if accumulate {
             return Err("projected union initializes its count with =".into());
@@ -314,9 +324,7 @@ pub fn parse(input: &str) -> Result<LocalIr, String> {
             remaining,
         });
     }
-    let mut range = Tokens {
-        source: tokens.source,
-    };
+    let mut range = tokens;
     if let Some(query) = relation::parse_range(&binding, accumulate, &mut range)? {
         return Ok(LocalIr::IntegerRange(query));
     }
@@ -350,10 +358,12 @@ pub fn parse(input: &str) -> Result<LocalIr, String> {
     let insert = tokens.take("insert");
     let delete = !insert && tokens.take("delete");
     if !insert && !delete && !tokens.take("update") {
-        let operation = tokens
-            .name()
-            .map(|name| format!(": {name}"))
-            .unwrap_or_default();
+        let operation = tokens.rest().chars().take(120).collect::<String>();
+        let operation = if operation.is_empty() {
+            String::new()
+        } else {
+            format!(": {operation}")
+        };
         return Err(format!(
             "[NORM-UNSUPPORTED-LOCAL-IR] unknown local operation{operation}"
         ));

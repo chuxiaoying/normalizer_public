@@ -47,8 +47,11 @@ fn decimal(t: &mut Tokens<'_>) -> Result<Decimal, String> {
 }
 
 pub(super) fn parse(binding: &str, t: &mut Tokens<'_>) -> Result<Option<Assignment>, String> {
-    let mut prefix = Tokens { source: t.source };
-    if prefix.take("round") && prefix.take("(") {
+    let mut prefix = *t;
+    if prefix.take("N") && prefix.take(".") && prefix.take("round") && prefix.take("(") {
+        if !t.official_n {
+            return Err("N.round does not bind to the official N namespace".into());
+        }
         *t = prefix;
         let first = decimal(t)?;
         let value = if t.take("*") {
@@ -68,8 +71,10 @@ pub(super) fn parse(binding: &str, t: &mut Tokens<'_>) -> Result<Option<Assignme
             return Err("round scale must be nonnegative".into());
         }
         if !t.take(",") {
-            return Err("decimal rounding requires an explicit midpoint mode".into());
+            return Err("N.round requires an explicit midpoint mode".into());
         }
+        t.expect("N")?;
+        t.expect(".")?;
         let mode = match t.name()?.as_str() {
             "HALF_UP" => Mode::HalfUp,
             "HALF_EVEN" => Mode::HalfEven,
@@ -83,7 +88,7 @@ pub(super) fn parse(binding: &str, t: &mut Tokens<'_>) -> Result<Option<Assignme
             round: Some((scale, mode)),
         }));
     }
-    let mut value = Tokens { source: t.source };
+    let mut value = *t;
     let parsed = match decimal(&mut value) {
         Ok(parsed) => parsed,
         Err(_) => return Ok(None),

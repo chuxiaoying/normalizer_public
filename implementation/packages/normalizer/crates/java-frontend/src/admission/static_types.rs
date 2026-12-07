@@ -4138,10 +4138,33 @@ impl Admission<'_> {
                 }
                 S::LocalIr(directive) => {
                     use normalizer_ir::local::LocalIr;
+                    if directive.uses_official_namespace()
+                        && (scope.contains_key("N")
+                            || super::source_field(self.program, self.class, "N").is_some())
+                    {
+                        return Err(self.diagnostic(
+                            "NORM-INTRINSIC-SHADOW",
+                            "N in the local directive does not bind to the official namespace",
+                        ));
+                    }
                     // Directive operands resolve through their declared bindings.
                     // Ordinary Java receiver fields do not enter that scope.
                     if let Some(name) = directive.assigned_local() {
                         self.check_writable(&E::Ident(name.to_owned()), scope)?;
+                        if matches!(directive, LocalIr::Decimal(value) if value.round.is_some()) {
+                            if let Some(JavaType::Primitive(ty)) = scope
+                                .get(name)
+                                .filter(|local| super::integral(&local.ty))
+                                .map(|local| &local.ty)
+                            {
+                                return Err(crate::preprocess::required(
+                                    "NORM-SOURCE-TYPE",
+                                    self.class.source_file(),
+                                    &format!("decimal result of N.round cannot initialize {name} of type {ty}"),
+                                    "用精确小数承载舍入结果；需要整数时显式说明转换规则。",
+                                ));
+                            }
+                        }
                         if matches!(directive, LocalIr::ProjectedUnionCount { .. })
                             && !scope
                                 .get(name)

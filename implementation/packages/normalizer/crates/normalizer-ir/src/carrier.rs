@@ -1372,16 +1372,19 @@ where
         location: String,
         #[serde(default)]
         numeric_destination: bool,
+        #[serde(default)]
+        official_n: bool,
         range_slots: Option<BTreeMap<String, String>>,
     }
     let LocatedSource {
         text,
         location,
         numeric_destination,
+        official_n,
         range_slots,
     } = LocatedSource::deserialize(decoder)?;
     let error = |detail: &str| serde::de::Error::custom(format!("{detail} at {location}"));
-    let operation = crate::local::parse(&text).map_err(|detail| error(&detail))?;
+    let operation = crate::local::parse(&text, official_n).map_err(|detail| error(&detail))?;
     if let Some(slots) = range_slots {
         let LocalIr::IntegerRange(range) = operation else {
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1337:59", None, None)

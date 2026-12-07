@@ -30,6 +30,13 @@ export function isOfficialNamespaceImport(node) {
     && !!clause.namedBindings && ts.isNamespaceImport(clause.namedBindings);
 }
 
+export function hasLocalDirectiveNamespace(checker, location) {
+  const symbol = checker?.resolveName('N', location, ts.SymbolFlags.Value | ts.SymbolFlags.Alias, false);
+  const declaration = symbol?.valueDeclaration ?? symbol?.declarations?.[0];
+  return !!declaration && ts.isNamespaceImport(declaration)
+    && isOfficialNamespaceImport(declaration.parent.parent);
+}
+
 export function standardCalls(checker, fail) {
   return (node, lower) => {
     if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return;
