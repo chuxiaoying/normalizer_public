@@ -2430,6 +2430,24 @@ impl Admission<'_> {
                 } else {
                     self.expression(right_source, scope)?
                 };
+                if matches!(op, B::Eq | B::Ne) && left == Kind::Ref && right == Kind::Ref {
+                    if let (Some(JavaType::Class(lhs)), Some(JavaType::Class(rhs))) = (
+                        self.declared_type(left_source, scope),
+                        self.declared_type(right_source, scope),
+                    ) {
+                        if let (Some(lhs), Some(rhs)) =
+                            (self.program.find_class(&lhs), self.program.find_class(&rhs))
+                        {
+                            if !lhs.is_interface()
+                                && !rhs.is_interface()
+                                && !super::related_source_classes(self.program, lhs, rhs)
+                            {
+                                return Err(self.diagnostic("NORM-SOURCE-TYPE",
+                                    &format!("reference comparison has unrelated source classes {} and {}", lhs.full_name(), rhs.full_name())));
+                            }
+                        }
+                    }
+                }
                 if matches!(op, B::Eq | B::Ne) && left == Kind::Text && right == Kind::Text {
                     let mut declarations = std::collections::BTreeSet::new();
                     if self
@@ -2830,10 +2848,11 @@ impl Admission<'_> {
         actual: Option<&JavaType>,
         formal: &JavaType,
     ) -> Result<(), String> {
-        if actual.is_some_and(|actual| {
-            !super::generic_product::argument_assignable(self.program, actual, formal)
-        }) {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2414:12", None, None)
+        if let Some(actual) = actual {
+            if !super::generic_product::argument_assignable(self.program, actual, formal) {
+                return Err(self.diagnostic("NORM-SOURCE-TYPE",
+                    &format!("generic constructor reference argument {actual:?} is incompatible with {formal:?}")));
+            }
         }
         Ok(())
     }

@@ -1643,6 +1643,16 @@ pub(crate) fn common_source_class<'a>(
         .find(|owner| source_class_chain(program, right).any(|other| std::ptr::eq(*owner, other)))
 }
 
+/// Concrete Java reference equality admits only assignment-related source classes.
+pub(crate) fn related_source_classes(
+    program: &JavaProgram,
+    left: &JavaClass,
+    right: &JavaClass,
+) -> bool {
+    common_source_class(program, left, right)
+        .is_some_and(|owner| std::ptr::eq(owner, left) || std::ptr::eq(owner, right))
+}
+
 pub(crate) fn source_fields<'a>(
     program: &'a JavaProgram,
     class: &'a JavaClass,

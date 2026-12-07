@@ -1485,8 +1485,10 @@ impl<'a> Lowering<'a> {
                     ) if a == z
                         || a == Domain::NullReference
                         || z == Domain::NullReference
-                        || matches!((a, z), (Domain::Object(layout), interface)
-                            | (interface, Domain::Object(layout))
+                        || matches!((a, z), (Domain::Object(lhs), Domain::Object(rhs))
+                            if crate::admission::related_source_classes(self.program, &self.program.classes()[lhs], &self.program.classes()[rhs]))
+                        || matches!((a, z), (Domain::Object(layout), interface @ (Domain::Interface(_) | Domain::SpecializedInterface(_, _)))
+                            | (interface @ (Domain::Interface(_) | Domain::SpecializedInterface(_, _)), Domain::Object(layout))
                             if ({ normalizer_feedback::expect_condition(Self::object_implements_interface(self.program, layout, interface), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1267:32"); true })) =>
                     {
                         (
