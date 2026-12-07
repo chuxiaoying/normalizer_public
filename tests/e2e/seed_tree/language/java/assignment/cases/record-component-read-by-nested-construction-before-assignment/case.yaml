@@ -1,0 +1,4 @@
+intent: "记录规范构造器先作为另一个对象的构造实参读取字段，之后才对字段赋值 [ref:exp-03]。读取必须被外层实际求值顺序约束，不能借它所在的语法结构绕过确定赋值检查。"
+entry: src/Demo.java#Demo.run
+reject:
+  fragments: ["[NORM-SOURCE-TYPE]", "location=Point.Point", "record component x is read before assignment"]
