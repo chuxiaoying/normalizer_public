@@ -272,6 +272,13 @@ export function readModuleProjection(modulePath, source, entryName) {
   const locals = [];
   const literalKeys = new Map();
   function lowerLiteralKey(node, lower) {
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.InKeyword) {
+      const source = unwrapParens(node.left);
+      const declaration = checker.getSymbolAtLocation(source)?.valueDeclaration;
+      const key = ts.isStringLiteralLike(source) ? source.text : literalKeys.get(declaration);
+      if (key === undefined) fail('projection key presence requires a statically bound state field');
+      return {op: 'has-state-field', key, record: lower(node.right)};
+    }
     if (!ts.isElementAccessExpression(node) || node.questionDotToken) return;
     const binding = checker.getSymbolAtLocation(unwrapParens(node.argumentExpression))?.valueDeclaration;
     const key = literalKeys.get(binding);

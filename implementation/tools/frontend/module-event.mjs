@@ -275,7 +275,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           id: 'port_' + ports.length, endpoint: modulePath + '#' + root + '.' + method.name.text,
           excerpt: method.getText(sf), params: params.map(({name, type}) => ({name, type})),
           returns, effect: synchronousPort ? 'sync' : 'async-barrier',
-          throws: rejectionNames(method, checker, sf, fail),
+          throws: rejectionNames(method, checker, sf, detail =>
+            fail(`${modulePath}#${method.name.text}: ${detail}`)),
         };
         methods.set(method, port);
         ports.push(port);
@@ -534,16 +535,16 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       location: `${modulePath}#${entryName}:call:${line + 1}:${character + 1}`,
       operands: [lowerValue(receiver, scope), ...call.arguments.map(arg => panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:447:76"))]};
   }
-  // An omitted optional callback is definitely undefined. A local,
-  // synchronous invocation is silent only if every executed statement
-  // disappears under that actual binding and the remaining tests are pure.
+  // An omitted optional callback is definitely undefined.
+  // An invocation whose result is discarded is silent only if every
+  // executed statement disappears under the actual binding and its tests
+  // are pure. A wrapper proved silent has no await, throw or side effect.
   function quietOmittedCallback(call) {
     if (call.arguments.length || call.questionDotToken) return false;
     const target = unwrapParens(call.expression);
     const helper = ts.isIdentifier(target) && symbol(target);
     if (!helper || !ts.isFunctionDeclaration(helper) || !helper.body
         || helper.parent === sf || helper.asteriskToken
-        || helper.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)
         || checker.getResolvedSignature(call)?.getDeclaration() !== helper
         || !helper.parameters.length)
       return false;

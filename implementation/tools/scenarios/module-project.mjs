@@ -64,6 +64,21 @@ function compileProjection(projection) {
   function unsupported(text) { panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:52:30"); }
 
   function compile(expr) {
+    if (expr.op === 'has-state-field') {
+      const record = compile(expr.record);
+      if (!record.statePath || !Object.hasOwn(record.fields, expr.key)) {
+        throw new DiagnosticFailure('NORM-SCENARIO-INPUT',
+          'projection key presence needs a member of the declared state record',
+          {location: projection.function});
+      }
+      const field = record.fields[expr.key];
+      if (field?.optional !== true) {
+        return {type: 'bool', body: {op: 'const', type: 'bool', value: true}};
+      }
+      const [root, ...path] = record.statePath;
+      retainStateField(environment, root, [...path, expr.key], projection.states.get(root).source, field);
+      return {type: 'bool', body: {op: 'source.state_has_field', path: [...record.statePath, expr.key]}};
+    }
     if (expr.op === 'read') {
       const [name, member] = expr.target;
       const binding = bindings.get(name);
