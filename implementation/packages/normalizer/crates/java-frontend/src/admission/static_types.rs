@@ -1709,6 +1709,18 @@ impl Admission<'_> {
                     return Ok(Kind::Number);
                 }
                 if let Some(target_type) = self.declared_type(target, scope) {
+                    if matches!(target_type, JavaType::Primitive(_))
+                        || super::platform_string_type(self.program, &target_type)
+                    {
+                        let receiver = match target.as_ref() {
+                            E::Ident(name) => format!(" {name}"),
+                            _ => String::new(),
+                        };
+                        return Err(self.diagnostic(
+                            "NORM-SOURCE-TYPE",
+                            &format!("scalar receiver{receiver} has no field {field}"),
+                        ));
+                    }
                     if self.root_object_target(&target_type) {
                         return Err(self.diagnostic(
                             "NORM-SOURCE-TYPE",
@@ -2920,6 +2932,19 @@ impl Admission<'_> {
                 false
             }) {
                 normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2571:94", None, None)
+            }
+        }
+        if let (Some(JavaType::Array(wanted)), Some(JavaType::Array(actual))) =
+            (expected, source.as_ref())
+        {
+            if wanted != actual
+                && (matches!(wanted.as_ref(), JavaType::Primitive(_))
+                    || matches!(actual.as_ref(), JavaType::Primitive(_)))
+            {
+                return Err(self.diagnostic(
+                    "NORM-SOURCE-TYPE",
+                    &format!("{label}: Java array element type differs from the declared array"),
+                ));
             }
         }
         if let Some(wanted) = expected.and_then(super::record_array_component) {
