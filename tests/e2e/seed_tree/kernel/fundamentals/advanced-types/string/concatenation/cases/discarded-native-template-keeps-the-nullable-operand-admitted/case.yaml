@@ -5,4 +5,8 @@ expected:
   P:
     parameters:
       value: {position: 0, type: "text?"}
-  R: '"[" + CASE WHEN value == null THEN "null" ELSE value END + "]"'
+  R: |-
+    "[" + CASE
+      WHEN value == null THEN "null"
+      ELSE value
+    END + "]"
