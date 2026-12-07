@@ -2810,8 +2810,7 @@ pub(crate) fn validate_with_receiver(
                     let target = program
                         .find_class(&name)
                         .filter(|class| !class.is_interface())
-                        .and_then(|class| named_method_for_arity(class, &member, arity))
-                        .filter(|(_, method)| ({ normalizer_feedback::expect_condition(!method.is_static(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:2347:47"); true }) && !method.is_constructor())
+                        .and_then(|class| assembled_instance_method(program, owner, class, &member, arity))
                         .ok_or_else(|| {
                             error(
                                 "NORM-UNBOUND-CALL",
