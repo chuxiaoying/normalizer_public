@@ -812,11 +812,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         steps.push(st.expression ? {op: 'return', value: lowerValue(st.expression, scope)} : voidReturn());
         continue;
       }
-      if (!action && returns !== 'void' && ts.isIfStatement(st)
+      if (!action && ts.isIfStatement(st)
           && checker.getTypeAtLocation(st.expression).flags & ts.TypeFlags.BooleanLike) {
         function arm(statement) {
           if (!statement) return [];
-          const body = ts.isBlock(statement) ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:844:48") : [statement];
+          const body = ts.isBlock(statement) ? statement.statements : [statement];
           return sequence(statement, caught, caughtTypes, scope, outstanding, body, returns, false, mutableRecord);
         }
         steps.push({op: 'branch', condition: lowerValue(st.expression, scope),
