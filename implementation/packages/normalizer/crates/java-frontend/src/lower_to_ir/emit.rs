@@ -2823,11 +2823,6 @@ impl<'a> Lowering<'a> {
         self.state_domains.contains_key(name).then(|| name.clone())
     }
 
-    fn map_text(value: &normalizer_ir::local::MapText, scope: &Scope) -> bool {
-        !matches!(value,normalizer_ir::local::MapText::Local(name)
-            if !matches!(scope.get(name),Some(Domain::Text|Domain::NullableText)))
-    }
-
     fn constant(domain: Domain, value: LiteralOperand) -> (Domain, Node) {
         (domain, Node::Const(value.admit(domain.ty())))
     }

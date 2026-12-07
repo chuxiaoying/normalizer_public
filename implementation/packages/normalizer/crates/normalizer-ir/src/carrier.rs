@@ -1141,23 +1141,6 @@ pub enum Action {
         remaining: Vec<crate::local::UnionColumn>,
     },
     #[serde(skip_deserializing)]
-    LocalMapEmpty {
-        binding: String,
-    },
-    #[serde(skip_deserializing)]
-    LocalMapPut {
-        binding: String,
-        key: String,
-        value: crate::local::MapText,
-    },
-    #[serde(skip_deserializing)]
-    LocalMapGet {
-        binding: String,
-        source: String,
-        key: String,
-        fallback: crate::local::MapText,
-    },
-    #[serde(skip_deserializing)]
     LocalDecimal {
         operation: Box<crate::local::decimal::Assignment>,
     },

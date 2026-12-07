@@ -169,12 +169,6 @@ impl Lowering<'_> {
                     ..
                 } => {
                     use normalizer_ir::local::LocalIr;
-                    if self.evidence.call_site_bindings.declares_local_map(statement) {
-                        scope.insert(name.clone(), Domain::LocalTextMap);
-                        switch_locals.as_deref_mut().unwrap_or(&mut steps)
-                            .push(Action::DeclareLocal { name: name.clone() });
-                        continue;
-                    }
                     let Some(instruction) = crate::admission::initializer_directive(
                         java_type, name, &statements[index + 1..],
                     ) else {
@@ -191,11 +185,6 @@ impl Lowering<'_> {
                         continue;
                     };
                     let expected = match instruction {
-                        LocalIr::LocalMapGet { .. }
-                            if crate::admission::platform_string_type(self.program, java_type) =>
-                        {
-                            Domain::NullableText
-                        }
                         LocalIr::Relation(query)
                             if matches!(
                                 query.operation,
@@ -226,7 +215,6 @@ impl Lowering<'_> {
                         expected
                     };
                     let (destination, result_type) = match instruction {
-                        LocalIr::LocalMapGet { binding, .. } => (binding, Domain::NullableText),
                         LocalIr::IntegerRange(range) if !range.accumulate => {
                             (&range.binding, Domain::Integer)
                         }
@@ -289,66 +277,6 @@ impl Lowering<'_> {
                     }
                     { normalizer_feedback::expect_condition(scope.insert(name.clone(), result_type).is_some(), false, "unobserved condition R105");  }
                     continue;
-                }
-                S::LocalIr(normalizer_ir::local::LocalIr::LocalMapEmpty { binding }) => {
-                    if scope.get(binding) != Some(&Domain::LocalTextMap) {
-                        return None;
-                    }
-                    (
-                        Action::LocalMapEmpty {
-                            binding: binding.clone(),
-                        },
-                        false,
-                    )
-                }
-                S::LocalIr(normalizer_ir::local::LocalIr::LocalMapPut {
-                    binding,
-                    key,
-                    value,
-                }) => {
-                    if scope.get(binding) != Some(&Domain::LocalTextMap)
-                        || !Self::map_text(value, scope)
-                    {
-                        return None;
-                    }
-                    (
-                        Action::LocalMapPut {
-                            binding: binding.clone(),
-                            key: key.clone(),
-                            value: value.clone(),
-                        },
-                        false,
-                    )
-                }
-                S::LocalIr(normalizer_ir::local::LocalIr::LocalMapGet {
-                    binding,
-                    source,
-                    key,
-                    fallback,
-                }) => {
-                    if returns != Domain::NullableText {
-                        return self.refuse(
-                            "NORM-PROJECT",
-                            "local map text result must declare a nullable return",
-                        );
-                    }
-                    if scope.get(source) != Some(&Domain::LocalTextMap)
-                        || !Self::map_text(fallback, scope)
-                        || scope.get(binding) != Some(&Domain::NullableText)
-                        || !matches!(index.checked_sub(1).and_then(|i|statements.get(i)),
-                            Some(S::VarDecl {name,initializer:None,..}) if ({ normalizer_feedback::expect_condition(name==binding, true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:324:76"); true }))
-                    {
-                        return None;
-                    }
-                    (
-                        Action::LocalMapGet {
-                            binding: binding.clone(),
-                            source: source.clone(),
-                            key: key.clone(),
-                            fallback: fallback.clone(),
-                        },
-                        false,
-                    )
                 }
                 S::LocalIr(normalizer_ir::local::LocalIr::MemberChoice {
                     binding,
@@ -1981,7 +1909,6 @@ impl Lowering<'_> {
                 value: Node::UpdateIntegerLocal { name, .. },
             } => slot.is_none_or(|slot| slot == name),
 
-            Action::LocalMapPut { binding, .. } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:2036:52", None, None),
             Action::ChooseRecordMember { binding, .. } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:2037:59", None, None),
             Action::ChooseIntegerMember { binding, .. } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:2038:60", None, None),
             Action::WriteSql { statement } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:2039:47", None, None),

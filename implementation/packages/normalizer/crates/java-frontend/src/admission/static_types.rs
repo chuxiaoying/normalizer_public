@@ -4326,32 +4326,31 @@ impl Admission<'_> {
                     }
                     // Directive operands resolve through their declared bindings.
                     // Ordinary Java receiver fields do not enter that scope.
-                    if let Some(name) = directive.assigned_local() {
-                        self.check_writable(&E::Ident(name.to_owned()), scope)?;
-                        if matches!(directive, LocalIr::Decimal(value) if value.round.is_some()) {
-                            if let Some(JavaType::Primitive(ty)) = scope
-                                .get(name)
-                                .filter(|local| super::integral(&local.ty))
-                                .map(|local| &local.ty)
-                            {
-                                return Err(crate::preprocess::required(
-                                    "NORM-SOURCE-TYPE",
-                                    self.class.source_file(),
-                                    &format!("decimal result of N.round cannot initialize {name} of type {ty}"),
-                                    "用精确小数承载舍入结果；需要整数时显式说明转换规则。",
-                                ));
-                            }
-                        }
-                        if matches!(directive, LocalIr::ProjectedUnionCount { .. })
-                            && !scope
-                                .get(name)
-                                .is_some_and(|binding| super::integral(&binding.ty))
+                    let name = directive.assigned_local();
+                    self.check_writable(&E::Ident(name.to_owned()), scope)?;
+                    if matches!(directive, LocalIr::Decimal(value) if value.round.is_some()) {
+                        if let Some(JavaType::Primitive(ty)) = scope
+                            .get(name)
+                            .filter(|local| super::integral(&local.ty))
+                            .map(|local| &local.ty)
                         {
-                            return Err(self.diagnostic(
-                                "NORM-PROJECT",
-                                "a projected union count needs an integer destination local",
+                            return Err(crate::preprocess::required(
+                                "NORM-SOURCE-TYPE",
+                                self.class.source_file(),
+                                &format!("decimal result of N.round cannot initialize {name} of type {ty}"),
+                                "用精确小数承载舍入结果；需要整数时显式说明转换规则。",
                             ));
                         }
+                    }
+                    if matches!(directive, LocalIr::ProjectedUnionCount { .. })
+                        && !scope
+                            .get(name)
+                            .is_some_and(|binding| super::integral(&binding.ty))
+                    {
+                        return Err(self.diagnostic(
+                            "NORM-PROJECT",
+                            "a projected union count needs an integer destination local",
+                        ));
                     }
                     match directive {
                         LocalIr::Decimal(value) => {
@@ -4390,42 +4389,6 @@ impl Admission<'_> {
                                 blank.assigned_on_some_path = true;
                             }
                             local.initialized_local = true;
-                        }
-                        LocalIr::LocalMapEmpty { binding } => {
-                            if let Some(local) = scope.get_mut(binding) {
-                                let concrete = matches!(&local.ty, JavaType::Class(name)
-                                    if self.program.find_class(name).is_some_and(|class| !class.is_interface()));
-                                if concrete {
-                                    if let Some(blank) = &mut local.blank {
-                                        let blank = blank.get_mut();
-                                        if let Some(declaration) = local.reference_local {
-                                            self.call_sites
-                                                .borrow_mut()
-                                                .local_map_declarations
-                                                .insert(declaration);
-                                        } else {
-                                            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3440:41", None, None)
-                                        }
-                                        blank.assigned_on_every_path = true;
-                                        blank.assigned_on_some_path = true;
-                                        local.initialized_local = true;
-                                    }
-                                }
-                            } else {
-                                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3434:29", None, None)
-                            }
-                        }
-                        LocalIr::LocalMapPut {
-                            binding: source, ..
-                        }
-                        | LocalIr::LocalMapGet { source, .. } => {
-                            if scope
-                                .get(source)
-                                .and_then(Binding::blank_state)
-                                .is_some_and(|blank| !blank.assigned_on_every_path)
-                            {
-                                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3731:29", None, None)
-                            }
                         }
                         _ => {}
                     }

@@ -150,10 +150,7 @@ pub(crate) fn initializer_directive<'a>(
             .find(|statement| matches!(statement, S::LocalIr(LocalIr::Decimal(op)) if op.binding == name))
     }).flatten();
     match decimal.or_else(|| following.first()) {
-        Some(S::LocalIr(LocalIr::LocalMapEmpty { .. })) => None,
-        Some(S::LocalIr(instruction)) if instruction.assigned_local() == Some(name) => {
-            Some(instruction)
-        }
+        Some(S::LocalIr(instruction)) if instruction.assigned_local() == name => Some(instruction),
         _ => None,
     }
 }
@@ -1642,7 +1639,6 @@ pub(crate) struct CallSiteBindings {
     rethrow_depths: BTreeMap<usize, usize>,
     object_throws: BTreeSet<usize>,
     catch_object_reads: BTreeSet<usize>,
-    local_map_declarations: BTreeSet<usize>,
     native_map_members: BTreeSet<usize>,
     literal_text_comparisons: BTreeMap<usize, BTreeSet<usize>>,
 }
@@ -1664,10 +1660,6 @@ impl CallSiteBindings {
     pub(crate) fn compares_interned_text(&self, expression: &E) -> bool {
         self.literal_text_comparisons
             .contains_key(&Self::site(expression))
-    }
-
-    pub(crate) fn declares_local_map(&self, statement: &S) -> bool {
-        self.local_map_declarations.contains(&Self::site(statement))
     }
 
     pub(crate) fn native_map_member(&self, expression: &E) -> bool {
@@ -2494,9 +2486,6 @@ pub(crate) fn validate_with_receiver(
             .catch_object_reads
             .extend(method_call_bindings.catch_object_reads);
         call_site_bindings
-            .local_map_declarations
-            .extend(method_call_bindings.local_map_declarations);
-        call_site_bindings
             .literal_text_comparisons
             .extend(method_call_bindings.literal_text_comparisons);
         let mut resource_calls: Vec<_> = method_call_bindings
@@ -3181,10 +3170,7 @@ fn statements(
                 }
             }
             S::LocalIr(
-                normalizer_ir::local::LocalIr::LocalMapEmpty { .. }
-                | normalizer_ir::local::LocalIr::LocalMapPut { .. }
-                | normalizer_ir::local::LocalIr::LocalMapGet { .. }
-                | normalizer_ir::local::LocalIr::ProjectedUnionCount { .. }
+                normalizer_ir::local::LocalIr::ProjectedUnionCount { .. }
                 | normalizer_ir::local::LocalIr::SqlWrite(_)
                 | normalizer_ir::local::LocalIr::Relation(_)
                 | normalizer_ir::local::LocalIr::Decimal(_),

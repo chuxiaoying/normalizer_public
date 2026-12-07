@@ -1,6 +1,5 @@
 //! A local, nonescaping text map. Presence and nullable payload are distinct.
 use super::*;
-use normalizer_ir::local::MapText;
 
 #[derive(Clone, PartialEq)]
 struct Entry {
@@ -24,20 +23,6 @@ impl Default for LocalTextMap {
     }
 }
 
-pub(super) fn text_operand(operand: &MapText, env: &Env) -> Result<Expr> {
-    match operand {
-        MapText::Null => Ok(b::lit_null()),
-        MapText::Literal(text) => Ok(b::lit_str(text)),
-        MapText::Local(name) => {
-            // 局部 Map 操作数经过准入后，只能绑定到文本。
-            let Some(Value::Term(Ty::Text, value)) = env.get(name) else {
-                normalizer_feedback::unreachable!("local map operand must bind acquired text")
-            };
-            Ok(value.clone())
-        }
-    }
-}
-
 impl LocalTextMap {
     pub(super) fn null() -> Self {
         Self {
@@ -50,20 +35,12 @@ impl LocalTextMap {
         self.reference_present.clone()
     }
 
-    pub(super) fn put(&mut self, key: String, value: Expr) {
-        self.put_expr(b::lit_str(key), b::lit_bool(true), value);
-    }
-
     pub(super) fn put_expr(&mut self, key: Expr, present: Expr, payload: Expr) {
         self.writes.push(Entry {
             key,
             present,
             payload,
         });
-    }
-
-    pub(super) fn get_or(&self, key: &str, fallback: Expr) -> Expr {
-        self.get_or_expr(&b::lit_str(key), fallback)
     }
 
     pub(super) fn get_or_expr(&self, key: &Expr, fallback: Expr) -> Expr {

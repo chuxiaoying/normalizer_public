@@ -1949,47 +1949,6 @@ impl Engine<'_> {
                         env.insert(binding.clone(), count);
                     }
                 }
-                Action::LocalMapEmpty { binding } => {
-                    self.assign_local_value(env, binding, Value::LocalTextMap(Default::default()))?;
-                }
-                Action::LocalMapPut {
-                    binding,
-                    key,
-                    value,
-                } => {
-                    let value = source_map::text_operand(value, env)?;
-                    let Some(Value::LocalTextMap(map)) = env.get_mut(binding) else {
-                        normalizer_feedback::unreachable!(
-                            "map put uses the initialized local map binding"
-                        );
-                    };
-                    let previous = self
-                        .realtime_completion
-                        .has_pending_region_exit()
-                        .then(|| map.clone());
-                    map.put(key.clone(), value);
-                    if let Some(previous) = previous {
-                        *map = map
-                            .clone()
-                            .join(self.realtime_completion.continuing_guard(), previous);
-                    }
-                }
-                Action::LocalMapGet {
-                    binding,
-                    source,
-                    key,
-                    fallback,
-                } => {
-                    let fallback = source_map::text_operand(fallback, env)?;
-                    let Some(Value::LocalTextMap(map)) = env.get(source) else {
-                        normalizer_feedback::unreachable!(
-                            "map get reads the initialized local map binding"
-                        );
-                    };
-                    let value = map.get_or(key, fallback);
-
-                    Self::bind_local(env, binding, Value::Term(Ty::Text, value))?;
-                }
                 Action::LocalDecimal { operation }
                 | Action::LocalIr {
                     operation: LocalAction::Decimal(operation),

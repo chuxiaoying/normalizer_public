@@ -22,20 +22,6 @@ pub enum UnionColumnType {
 #[derive(Clone, Debug, PartialEq)]
 pub enum LocalIr {
     SqlWrite(SqlWrite),
-    LocalMapEmpty {
-        binding: String,
-    },
-    LocalMapPut {
-        binding: String,
-        key: String,
-        value: MapText,
-    },
-    LocalMapGet {
-        binding: String,
-        source: String,
-        key: String,
-        fallback: MapText,
-    },
     ProjectedUnionCount {
         binding: String,
         first: UnionColumn,
@@ -61,19 +47,16 @@ impl LocalIr {
         }
     }
 
-    /// A map put mutates the existing map. Other directives assign a local.
-    pub fn assigned_local(&self) -> Option<&str> {
-        Some(match self {
-            Self::LocalMapEmpty { binding }
-            | Self::LocalMapGet { binding, .. }
-            | Self::ProjectedUnionCount { binding, .. }
-            | Self::MemberChoice { binding, .. } => binding,
+    pub fn assigned_local(&self) -> &str {
+        match self {
+            Self::ProjectedUnionCount { binding, .. } | Self::MemberChoice { binding, .. } => {
+                binding
+            }
             Self::SqlWrite(write) => &write.binding,
             Self::IntegerRange(range) => &range.binding,
             Self::Relation(query) => &query.binding,
             Self::Decimal(assignment) => &assignment.binding,
-            Self::LocalMapPut { .. } => return None,
-        })
+        }
     }
 }
 
@@ -101,13 +84,6 @@ pub enum SqlOperation {
 pub enum MemberChoiceFallback {
     Local(String),
     Integer(num_bigint::BigInt),
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub enum MapText {
-    Null,
-    Literal(String),
-    Local(String),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -277,72 +253,6 @@ fn parse_operation(
     accumulate: bool,
     mut tokens: Tokens<'_>,
 ) -> Result<LocalIr, String> {
-    if let Some(source) = tokens
-        .rest()
-        .strip_prefix("value")
-        .and_then(|tail| tail.trim_start().strip_prefix('.'))
-    {
-        let mut map = Tokens { source, ..tokens };
-        let key = |t: &mut Tokens<'_>| match t.value()? {
-            ScalarOperand::Text(text) => Ok(text),
-            _ => Err("local map key must be a text literal".to_owned()),
-        };
-        let value = |t: &mut Tokens<'_>| match t.value()? {
-            ScalarOperand::Local(name) if name == "null" => Ok(MapText::Null),
-            ScalarOperand::Local(name) => Ok(MapText::Local(name)),
-            ScalarOperand::Text(text) => Ok(MapText::Literal(text)),
-            _ => Err("local map requires a nullable text value".to_owned()),
-        };
-        let operation = match map.name().ok().as_deref() {
-            Some("map_empty") => {
-                map.expect("(")?;
-                map.expect("text")?;
-                map.expect(",")?;
-                map.expect("text")?;
-                map.expect("?")?;
-                LocalIr::LocalMapEmpty { binding }
-            }
-            Some("map_put") => {
-                map.expect("(")?;
-                let target = map.name()?;
-                if target != binding {
-                    return Err("local map update cannot alias to another binding".into());
-                }
-                map.expect(",")?;
-                let key = key(&mut map)?;
-                map.expect(",")?;
-                LocalIr::LocalMapPut {
-                    binding,
-                    key,
-                    value: value(&mut map)?,
-                }
-            }
-            Some("map_get_or") => {
-                map.expect("(")?;
-                let source = map.name()?;
-                map.expect(",")?;
-                let key = key(&mut map)?;
-                map.expect(",")?;
-                LocalIr::LocalMapGet {
-                    binding,
-                    source,
-                    key,
-                    fallback: value(&mut map)?,
-                }
-            }
-            _ if accumulate => {
-                return Err(
-                    "[NORM-UNSUPPORTED-LOCAL-IR] unknown accumulating local operation".into(),
-                )
-            }
-            _ => return Err("[NORM-UNSUPPORTED-LOCAL-IR] unknown local operation".into()),
-        };
-        map.expect(")")?;
-        if accumulate || !map.rest().is_empty() {
-            return Err("local map requires a closed = definition".into());
-        }
-        return Ok(operation);
-    }
     let mut union = tokens;
     if union.take("count") && union.take("distinct") && union.take("union") {
         if accumulate {
