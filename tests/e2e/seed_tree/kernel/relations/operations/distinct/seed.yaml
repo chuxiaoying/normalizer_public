@@ -1,5 +1,5 @@
 intent: >-
-  用一次查询合并两张表的账户号。两支应读取同一视图，同一账户无论在哪一支重复都只计一次，两张空表应得到零。完整预期还声明两列都是数值。原 SQL 材料写明了列类型，实际交付的程序只有去重计数，无法据此判定两列是数值还是文本。
+  用一次 SQL 查询统计两张表一共有多少个不同的账户号。R 应在同一查询视图中合并两列 [ref:design-query-view]，重复账户只计一次，两表都空时计零 [ref:design-ra-12]。预处理把原表已声明的数值类型写在各自的列上 [ref:design-union-column-type]，据此核对 E 中两张表的 account_id 都登记为 number [ref:design-pers-used-columns]。
 expand:
   - id: exp-01
     rule: 去重的对象与发生位置，包括整行、投影字段、合并前后以及跨来源重复。

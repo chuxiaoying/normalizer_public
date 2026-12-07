@@ -1,4 +1,4 @@
-intent: "合并两份记录中的同一字段并去重。相同字段值不论出现几次、来自哪一份记录，都只计一次。"
+intent: "一次查询合并两表的账户号，核对跨表重复只计一次、两表都空时计零，以及两列各自登记的数值类型。"
 expected:
   schema: normalizer.pers/2
   origin: normalizer/e2e
@@ -40,4 +40,4 @@ source: |
   }
   ```
 preprocessing: |
-  在原 SQL 的一次读取处使用一条跨表去重计数指令。两列都已声明为非空整数，两张表从同一查询视图取值。
+  保留原 SQL 的一次读取。原库将两张表的 account_id 都声明为 INTEGER NOT NULL，因此在同一条去重计数指令的两处列引用后分别写入 : number。
