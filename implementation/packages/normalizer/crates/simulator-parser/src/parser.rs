@@ -476,16 +476,27 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn skip_quoted(&mut self, delimiter: u8) {
+    fn skip_quoted(&mut self, delimiter: u8) -> Result<(), ParseError> {
+        let start = self.pos;
+        let unclosed = if delimiter == b'"' {
+            "unterminated string literal"
+        } else {
+            "unterminated character literal"
+        };
         self.pos += 1;
         while let Some(c) = self.peek() {
             self.pos += 1;
             match c {
-                b'\\' if self.peek().is_some() => self.pos += 1,
-                c if c == delimiter => break,
+                c if c == delimiter => return Ok(()),
+                b'\n' | b'\r' => return Err(self.err_at(start, unclosed)),
+                b'\\' => match self.peek() {
+                    None | Some(b'\n' | b'\r') => return Err(self.err_at(start, unclosed)),
+                    Some(_) => self.pos += 1,
+                },
                 _ => {}
             }
         }
+        Err(self.err_at(start, unclosed))
     }
 
     pub(crate) fn skip_balanced_braces(&mut self) -> Result<&'a str, ParseError> {
@@ -518,7 +529,7 @@ impl<'a> Parser<'a> {
                     self.pos += 1;
                 }
                 b'"' if self.starts_with("\"\"\"") => self.scan_text_block(|_| {})?,
-                b'"' | b'\'' => self.skip_quoted(c),
+                b'"' | b'\'' => self.skip_quoted(c)?,
                 b'/' if self.peek_at(1) == Some(b'/') => self.skip_line_comment(),
                 b'/' if self.peek_at(1) == Some(b'*') => self.skip_block_comment()?,
                 _ => self.pos += 1,
