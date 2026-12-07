@@ -149,6 +149,20 @@ function unusedPrimitive(declaration, sf) {
     && unreferencedName(declaration.name, sf);
 }
 
+// An unreferenced VO's inert launch-time initializer describes neither a read
+// nor an effect of the selected projection. Never discard a call, accessor,
+// spread, or computed key under this rule.
+function inertStateInitializer(expression) {
+  if (!expression) return false;
+  const value = unwrapParens(expression);
+  return primitiveLiterals.has(value.kind) || numericInitializer(value)
+    || ts.isObjectLiteralExpression(value) && value.properties.every(property =>
+      ts.isPropertyAssignment(property)
+      && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)
+        || ts.isNumericLiteral(property.name))
+      && inertStateInitializer(property.initializer));
+}
+
 function projectionRecordResult(type, checker, location) {
   const types = Object.create(null);
   const declaredTypes = new Map();
@@ -215,7 +229,8 @@ export function readModuleProjection(modulePath, source, entryName) {
     }
     if (!ts.isVariableStatement(statement) || markers.size !== 1) fail('@N entryState only marks one state declaration');
     const decl = singleAnnotatedBinding(statement, '@N entryState must mark one named binding');
-    if (unusedPrimitive(decl, sf)) continue;
+    if (!(statement.declarationList.flags & ts.NodeFlags.Using)
+        && unreferencedName(decl.name, sf) && inertStateInitializer(decl.initializer)) continue;
     const name = decl.name.text;
     states.set(name, stateBinding(decl, name, modulePath, checker));
   }
