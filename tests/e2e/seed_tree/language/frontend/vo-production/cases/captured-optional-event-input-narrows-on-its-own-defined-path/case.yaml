@@ -1,0 +1,12 @@
+runner: frontend-vo-production
+intent: "先把可选事件输入保存到不可变局部绑定，再检查这次取得是否缺值 [ref:exp-01] [ref:exp-02]。定义域内的写入仍来自该实际输入；不得因局部变量的原类型可缺值而拒绝数值写入。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#handle, returns: void}
+  P: {parameters: {units: {position: 0, type: "number | undefined"}}}
+  E:
+    states:
+      view: {source: src/View.ts#view, fields: {units: number}}
+  R: "void"
+  S:
+    - write: {target: view.units, value: units, when: units != undefined}

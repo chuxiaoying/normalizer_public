@@ -1,0 +1,13 @@
+runner: frontend-vo-production
+intent: "事件缺值时先返回，必须跳过后面的两次 VO 写入 [ref:exp-01] [ref:exp-02]。输入已定义时，先写数量再标为就绪；0 仍是有效数量，不能触发早退。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#handle, returns: void}
+  P: {parameters: {units: {position: 0, type: "number | undefined"}}}
+  E:
+    states:
+      view: {source: src/View.ts#view, fields: {units: number, ready: bool}}
+  R: "void"
+  S:
+    - write: {target: view.units, value: units, when: units != undefined}
+    - write: {target: view.ready, value: true, when: units != undefined}

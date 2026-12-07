@@ -379,7 +379,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (slot.task) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:272:22"); }
       if (slot.recordFields) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:273:30"); }
       if (slot.assignedByDirective) typedIRReads.add(n.getStart(sf));
-      return variable(slot.transport ?? n.text);
+      const value = variable(slot.transport ?? n.text);
+      if (slot.optionalScalar && scalarDomain(checker.getTypeAtLocation(n)) === slot.optionalScalar) {
+        return {op: 'narrow_defined', value, returns: eventScalarTypes[slot.optionalScalar]};
+      }
+      return value;
     }
     if (inActionScope() && ts.isCallExpression(n)) {
       const official = lowerOfficial(n, arg => lowerValue(arg, scope));
@@ -986,7 +990,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const value = lowerValue(init, scope);
         steps.push({ op: 'let', name: slot, value });
         const objectAlias = action && Boolean(localObjectValue(init, value, scope));
-        track({localObject: objectAlias});
+        // Preserve a captured immutable union. Do not infer its IR carrier
+        // from the annotation alone: an already defined initializer is scalar.
+        const optionalScalar = action && !writable
+          ? definedScalarDomain(checker.getTypeAtLocation(init)) : undefined;
+        track({localObject: objectAlias, optionalScalar});
         continue;
       }
       if (ts.isExpressionStatement(st) && ts.isBinaryExpression(st.expression)
