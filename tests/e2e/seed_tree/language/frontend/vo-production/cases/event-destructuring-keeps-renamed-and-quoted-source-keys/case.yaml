@@ -1,0 +1,17 @@
+runner: frontend-vo-production
+intent: "事件内用标识符和字符串两种键解构本地记录 [ref:exp-01]。改名只改变局部绑定；写入页面状态时必须分别读取记录的原键，不能按目标变量名或声明次序取值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P:
+    parameters:
+      requested: {position: 0, type: number}
+  E:
+    states:
+      panel:
+        source: src/Click.ts#panel
+        fields: {display: number, audit: number}
+  S:
+    - write: {target: panel.display, value: requested}
+    - write: {target: panel.audit, value: "7"}
+  R: void

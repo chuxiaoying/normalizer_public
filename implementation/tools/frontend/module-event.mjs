@@ -774,7 +774,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         if (action && ts.isObjectBindingPattern(dec.name) && init && ts.isObjectLiteralExpression(unwrapParens(init))
             && dec.name.elements.every(binding => ts.isIdentifier(binding.name)
               && !binding.dotDotDotToken && !binding.initializer
-              && (!binding.propertyName || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:626:44") || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:626:85")))) {
+              && (!binding.propertyName || ts.isIdentifier(binding.propertyName)
+                || ts.isStringLiteral(binding.propertyName)))) {
           // Acquire the entire literal before introducing any of the bindings.
           const fields = acquireLocalRecord(unwrapParens(init), scope, steps);
           for (const binding of dec.name.elements) {
