@@ -1,0 +1,6 @@
+intent: "两个实际绑定到同一 Java 字面量的引用作不等比较时，必须得到假 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Ref.java#Ref.run, returns: bool}
+  P: {parameters: {}}
+  R: 'false'

@@ -2456,10 +2456,9 @@ impl Admission<'_> {
                     if self
                         .literal_text_sources(left_source, scope, &mut declarations)
                         .is_some()
-                        && ({
-                            normalizer_feedback::expect_condition(self.literal_text_sources(right_source, scope, &mut declarations).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2077:28");
-                            true
-                        })
+                        && self
+                            .literal_text_sources(right_source, scope, &mut declarations)
+                            .is_some()
                     {
                         self.call_sites
                             .borrow_mut()

@@ -1415,7 +1415,9 @@ impl<'a> Lowering<'a> {
                             Bool,
                             if *op == B::Eq {
                                 test
-                            } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1268:36", None, None) },
+                            } else {
+                                Node::Not { value: Box::new(test) }
+                            },
                         )
                     }
                     (B::Eq | B::Ne, Domain::NullableDecimal, Domain::NullReference)

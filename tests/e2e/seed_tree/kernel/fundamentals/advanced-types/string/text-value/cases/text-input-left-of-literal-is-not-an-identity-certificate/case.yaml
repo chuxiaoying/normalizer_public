@@ -1,0 +1,7 @@
+intent: "Java 的一个已取得的文字常量和一个只声明为文本的入口值比较引用 [ref:exp-01]。内容可能相同却不是同一对象，不能依据常量位于哪边误用双字面量的身份化简。"
+entry: src/Ref.java#Ref.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "matching text contents require a reference identity contract"
