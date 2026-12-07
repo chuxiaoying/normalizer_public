@@ -1,7 +1,8 @@
 intent: "提交的相对导入图跨过允许数量时须中止，即使每个单独模块都合法；不得交付局部 PERS。"
 profile: cli-linked-module-budget
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/value.ts#read, returns: text }
   P:
     parameters:
@@ -9,5 +10,6 @@ expected:
   R: value
   throws:
     - type: TypeError
-      when: '"string" != typeof(value)'
+      when: 'NOT(is_type(value, text))'
+      payload_type: text
       payload: '"Expected module graph text"'

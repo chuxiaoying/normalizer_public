@@ -60,8 +60,8 @@ function loadFixture(root, {directory: caseDirectory, document, primary}, inputs
   assert.ok(scene || runner === 'source' || runner === 'module', file + ': unknown runner');
   assert.ok(declared !== undefined || !scene, file + ': a frontend scenario requires an explicit locator');
   const expected = fixture.expected;
-  if (document && expected) {
-    assert.equal(expected.schema, 'normalizer.pers/2', file + ': seed cases require the designed PERS version');
+  if (expected) {
+    assert.equal(expected.schema, 'normalizer.pers/2', file + ': expected PERS must use the current design version');
   }
   if (expected && declared === undefined) {
     assert.ok(expected.entry && typeof expected.entry === 'object' && !Array.isArray(expected.entry), file + ': missing expected entry');

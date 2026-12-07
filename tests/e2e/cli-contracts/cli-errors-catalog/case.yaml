@@ -1,7 +1,8 @@
 intent: "以正式 errors 子命令验证诊断目录各主要类别具备唯一的完整说明，不改变静态业务入口的完整 PERS。"
 profile: cli-errors-catalog
 expected:
-  schema: normalizer.pers/1
+  schema: normalizer.pers/2
+  origin: normalizer/e2e
   entry: { function: src/HelloWorld.java#HelloWorld.addOne, returns: number }
   P:
     parameters:
