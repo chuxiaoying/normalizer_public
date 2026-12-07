@@ -2034,6 +2034,7 @@ impl<'a> Engine<'a> {
             )),
 
             Node::ReadState { path: fields } => self.read_declared_state(fields, &path),
+            Node::StateHasField { path: fields } => self.declared_state_presence(fields, &path),
             Node::ObserveTuple(observation) => self.observe_tuple(observation, env, path),
             Node::OrderedTextMap { entries } => {
                 let acquired_text = |name: &str| {
@@ -2584,18 +2585,19 @@ impl<'a> Engine<'a> {
                 let term = value.scalar()?;
                 let defined = self.condition_under_path(b::ne(term.clone(), b::lit_undefined()), &active);
                 need(defined.as_bool() == Some(true), "defined-member narrowing requires an active proof")?;
+                // Retain the actual acquisition or parameter identity while
+                // granting the scalar solver the proved type on this arm.
+                let domain = match returns {
+                    Ty::Decimal => ScalarSymbolType::ExactDecimal,
+                    Ty::Integer => ScalarSymbolType::Integer,
+                    Ty::Bool => ScalarSymbolType::Boolean,
+                    Ty::Text => ScalarSymbolType::Text,
+                    _ => return Err(fail("undefined narrowing requires a supported scalar member")),
+                };
                 let term = match term.as_sym_var() {
-                    Some(SymVarOrigin::Parameter { name, .. }) => {
-                        // Reuse the original public binding, but the scalar
-                        // solver may now use facts proved on the defined arm.
-                        let domain = match returns {
-                            Ty::Decimal => ScalarSymbolType::ExactDecimal,
-                            Ty::Integer => ScalarSymbolType::Integer,
-                            Ty::Bool => ScalarSymbolType::Boolean,
-                            Ty::Text => ScalarSymbolType::Text,
-                            _ => return Err(fail("undefined narrowing requires a supported scalar member")),
-                        };
-                        b::param(name, domain)
+                    Some(SymVarOrigin::Parameter { name, .. }) => b::param(name, domain),
+                    Some(SymVarOrigin::External { binding_id, path, .. }) => {
+                        b::sym_e_path(*binding_id, path.clone(), domain)
                     }
                     _ => term,
                 };

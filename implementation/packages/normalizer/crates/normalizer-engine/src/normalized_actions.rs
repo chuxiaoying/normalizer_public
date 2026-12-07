@@ -574,9 +574,66 @@ impl Engine<'_> {
         Ok(receiver)
     }
 
+    pub(super) fn declared_state_presence(
+        &mut self,
+        target: &[String],
+        guard: &Expr,
+    ) -> Result<Value> {
+        let (root, fields) = split_declared_state_path(target, "empty state presence path")?;
+        let pred = self.optional_state_presence(root, fields)?;
+        Ok(Value::Term(
+            Ty::Bool,
+            self.condition_under_path(pred, guard),
+        ))
+    }
+
+    fn optional_state_presence(&mut self, root: &str, fields: &[String]) -> Result<Expr> {
+        need(
+            self.entry_context
+                .optional_state_domain(root, fields)
+                .is_some(),
+            "state presence requires a declared optional field",
+        )?;
+        let (key, parents) = fields
+            .split_last()
+            .expect_invariant("optional field has a key");
+        let binding = self.observe_declared_state_root(root);
+        Ok(math::domains::composite::field_presence(
+            b::sym_e_path(binding, parents.to_vec(), ScalarSymbolType::OpaqueReference),
+            key,
+        ))
+    }
+
     pub(super) fn read_declared_state(&mut self, target: &[String], guard: &Expr) -> Result<Value> {
         let (root, fields) = split_declared_state_path(target, "empty state read path")?;
         let context = self.entry_context;
+        if let Some(domain) = context.optional_state_domain(root, fields) {
+            let present = self.optional_state_presence(root, fields)?;
+            need(
+                self.condition_under_path(present, guard).as_bool() == Some(true),
+                "optional state key must be present before reading its value",
+            )?;
+            let numeric = context.dense_state_number(root);
+            let (ty, scalar) = if let Some(base) = domain.strip_suffix(" | undefined") {
+                let (base, _) = adapter_state_domain(base, numeric);
+                (
+                    Ty::Union(vec![base, Ty::Undefined]),
+                    ScalarSymbolType::TypedUnion,
+                )
+            } else {
+                adapter_state_domain(domain, numeric)
+            };
+            let binding = self.observe_declared_state_root(root);
+            let initial = b::sym_e_path(binding, fields.to_vec(), scalar);
+            let reference = self.declared_state_reference(root);
+            let value = self.realtime_store.read_with_initial(
+                &reference,
+                &fields.join("."),
+                guard,
+                initial,
+            );
+            return Ok(Value::Term(ty, value));
+        }
         if context.nested_inline_state(root).is_some() {
             let shape = context.state_shape_at(root, fields)?;
             if guard.as_bool() == Some(false) {

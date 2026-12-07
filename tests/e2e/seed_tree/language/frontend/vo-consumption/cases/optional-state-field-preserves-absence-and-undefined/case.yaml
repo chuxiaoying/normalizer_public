@@ -10,4 +10,10 @@ expected:
         source: "src/ArrearsPage.ts#arrears"
         fields: {payable: {optional: true, type: "number | undefined"}}
   R: |-
-    CASE WHEN "payable" in arrears THEN CASE WHEN arrears.payable == undefined THEN 0 ELSE arrears.payable END ELSE 0 END
+    CASE
+      WHEN "payable" in arrears THEN CASE
+        WHEN undefined == arrears.payable THEN 0
+        ELSE arrears.payable
+      END
+      ELSE 0
+    END

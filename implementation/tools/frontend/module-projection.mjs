@@ -3,7 +3,7 @@ import { panic } from '../diagnostics/internal.mjs';
 // and the types of its instance state. Initial values describe field types only.
 import ts from 'typescript';
 import { definedModuleExport, isLocalExportList, isNullableTextType, lowerExpression, parseSourceModule, unreferencedName, unwrapParens } from './source-syntax.mjs';
-import { checkedTypeScript } from './typed-module.mjs';
+import { analysisCompilerOptions,  checkedTypeScript } from './typed-module.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { isOfficialNamespaceImport } from './standard-library.mjs';
 
@@ -62,6 +62,23 @@ export function stateBinding(decl, name, originPath, checker) {
   return {source: `${originPath}#${name}`, fields};
 }
 
+function optionalScalarField(field, checker, site) {
+  if (!(field.flags & ts.SymbolFlags.Optional)) return;
+  const value = checker.getTypeOfSymbolAtLocation(field, site);
+  const source = field.valueDeclaration?.type;
+  const present = checker.getNonNullableType(value);
+  const domain = present.flags === ts.TypeFlags.Number ? 'number'
+    : present.flags === ts.TypeFlags.String ? 'text'
+    : present.flags & ts.TypeFlags.Boolean ? 'bool' : undefined;
+  if (!domain || !value.isUnion() || value.types.some(type =>
+    !(type === present || type.flags === ts.TypeFlags.Undefined || domain === 'bool' && type.flags & ts.TypeFlags.BooleanLiteral)))
+    fail('optional state field requires a checked scalar value for ' + field.name);
+  const explicit = source && checker.getTypeAtLocation(source);
+  const undefinedAllowed = !analysisCompilerOptions.exactOptionalPropertyTypes
+    || explicit?.isUnion() && explicit.types.some(type => type.flags === ts.TypeFlags.Undefined);
+  return {optional: true, type: domain + (undefinedAllowed ? ' | undefined' : '')};
+}
+
 // These primitive arithmetic expressions only establish a field's type.
 function numericInitializer(expression) {
   const node = unwrapParens(expression);
@@ -88,16 +105,26 @@ function literalShape(node, type, checker, originPath) {
         fail('@entryState requires a plain data record with distinct named properties');
       }
       const field = properties.get(name);
-      if (!field || field.flags & ts.SymbolFlags.Optional) fail(`${originPath}: @entryState requires a declared, present state field for ${name}`);
-      fields[name] = literalShape(property.initializer,
+      if (!field) fail(`${originPath}: @entryState requires a declared state field for ${name}`);
+      const optional = optionalScalarField(field, checker, property.name);
+      if (optional) {
+        const value = unwrapParens(property.initializer);
+        if (!inertStateInitializer(value) && !(ts.isIdentifier(value) && value.text === 'undefined' &&
+          checker.getTypeAtLocation(value).flags === ts.TypeFlags.Undefined)) {
+          fail(`${originPath}: @entryState optional initializer must be inert for ${name}`);
+        }
+      }
+      fields[name] = optional ?? literalShape(property.initializer,
         checker.getTypeOfSymbolAtLocation(field, property.name), checker, originPath);
     }
     if (properties.size !== Object.keys(fields).length) {
-      const root = ts.findAncestor(node, ts.isVariableDeclaration);
-      const onlyOptional = [...properties].every(([key, field]) => Object.hasOwn(fields, key)
-        || field.flags & ts.SymbolFlags.Optional);
-      if (!onlyOptional || !unreferencedName(root.name, node.getSourceFile()))
-        { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:98:9"); }
+      for (const [name, field] of properties) {
+        if (!Object.hasOwn(fields, name)) {
+          if (name === '__proto__') fail('@entryState does not admit a prototype field');
+          fields[name] = optionalScalarField(field, checker, node);
+          if (!fields[name]) fail('@entryState initializer lacks required field ' + name);
+        }
+      }
     }
     return fields;
   }

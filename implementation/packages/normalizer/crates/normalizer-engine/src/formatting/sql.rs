@@ -607,6 +607,13 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
         if let Some(vector) = math::domains::composite::vector_length_input(expr) {
             return format!("N.length({})", format_expr_with_ctx(vector, ctx));
         }
+        if let Some((record, key)) = math::domains::composite::field_presence_operands(expr) {
+            return format!(
+                "{} in {}",
+                format_expr_with_ctx(key, ctx),
+                format_expr_with_ctx(record, ctx)
+            );
+        }
         if let Some((record, name, _)) = math::domains::composite::field_projection(expr) {
             return format!("{}.{name}", format_expr_with_ctx(record, ctx));
         }

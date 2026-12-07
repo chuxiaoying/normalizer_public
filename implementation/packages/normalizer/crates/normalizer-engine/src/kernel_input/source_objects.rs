@@ -342,6 +342,9 @@ impl Engine<'_> {
                     );
                     (Ty::Ref, b::heap_ref(child))
                 }
+                // These leaves are acquired only by the guarded state-read
+                // operation, not installed as required object slots.
+                Field::Optional(_) => continue,
                 Field::Leaf(domain) => {
                     let (ty, scalar) = super::actions::adapter_state_domain(domain, dense_numbers);
                     (ty, b::sym_e_path(binding, field_path, scalar))

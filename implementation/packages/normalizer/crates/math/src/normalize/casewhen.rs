@@ -525,6 +525,78 @@ pub fn factor_acquired_array_total(expression: &Expr) -> Option<Expr> {
         })
 }
 
+/// Recover the protected scope of a comparison of a present member with
+/// undefined. Match the actual acquisition and key, not the field spelling.
+fn protects_undefined_test(presence: &Expr, test: &Expr) -> bool {
+    use crate::{
+        BinOpKind::{Eq, Ne},
+        SymVarOrigin,
+    };
+    let Some((record, key)) = crate::domains::composite::field_presence_operands(presence) else {
+        return false;
+    };
+    let Some(Lit::Str(key)) = key.as_lit() else {
+        return false;
+    };
+    let Some((Eq | Ne, left, right)) = test.as_binop() else {
+        return false;
+    };
+    let Some(member) = ([left, right]
+        .into_iter()
+        .find(|x| x.as_lit() != Some(&Lit::Undefined)))
+    .filter(|_| left.as_lit() == Some(&Lit::Undefined) || right.as_lit() == Some(&Lit::Undefined)) else {
+        return false;
+    };
+    match (record.as_sym_var(), member.as_sym_var()) {
+        (
+            Some(SymVarOrigin::External {
+                binding_id: outer,
+                path: parent,
+                ..
+            }),
+            Some(SymVarOrigin::External {
+                binding_id: inner,
+                path,
+                ..
+            }),
+        ) => {
+            outer == inner
+                && path
+                    .split_last()
+                    .is_some_and(|(name, prefix)| name == key && prefix == parent)
+        }
+        (
+            Some(SymVarOrigin::Parameter { name: parent, .. }),
+            Some(SymVarOrigin::Parameter { name, .. }),
+        ) => name
+            .rsplit_once('.')
+            .is_some_and(|(scope, name)| scope == parent && name == key),
+        _ => false,
+    }
+}
+
+fn factor_optional_field_guard(expr: &Expr) -> Option<Expr> {
+    let ([(guard, when_undefined), (presence, when_defined)], when_absent) =
+        expr.as_total_case_when()?
+    else {
+        return None;
+    };
+    let (crate::BinOpKind::And, first, next) = guard.as_binop()? else {
+        return None;
+    };
+    if first != presence || !protects_undefined_test(presence, next) {
+        return None;
+    }
+    let read = crate::builder::case_when(
+        vec![(next.clone(), when_undefined.clone())],
+        when_defined.clone(),
+    );
+    Some(crate::builder::case_when(
+        vec![(presence.clone(), read)],
+        when_absent.clone(),
+    ))
+}
+
 fn simplify_impl(
     expr: &Expr,
     branches: &[(Expr, Expr)],
@@ -550,6 +622,9 @@ fn simplify_impl(
         return factored;
     }
 
+    if let Some(candidate) = factor_optional_field_guard(expr) {
+        return candidate;
+    }
     if let Some(candidate) = flatten_guarded_fallback(expr, ctx) {
         return candidate;
     }
@@ -1401,6 +1476,15 @@ fn flatten_nested_value_branches(branches: &[(Expr, Expr)]) -> (Vec<(Expr, Expr)
             out.push((outer_cond.clone(), value.clone()));
             continue;
         };
+        // The member does not exist outside this guard. Keep the single
+        // presence test outside the dependent comparisons.
+        if inner_branches
+            .iter()
+            .any(|(test, _)| protects_undefined_test(outer_cond, test))
+        {
+            out.push((outer_cond.clone(), value.clone()));
+            continue;
+        }
         changed = true;
         for (inner_cond, inner_val) in inner_branches.iter() {
             out.push((

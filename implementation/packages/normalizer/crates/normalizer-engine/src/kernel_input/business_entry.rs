@@ -1,5 +1,5 @@
 //! Source-level entry identity and bindings for the business PERS document.
-use super::{ExecutionResult, Loaded, Result};
+use super::{need, ExecutionResult, Loaded, Result};
 use math::{domains::relation::BaseOrigin, Expr, SymVarOrigin};
 use normalizer_feedback::Invariant as _;
 use normalizer_feedback::{raise, PanicKind::Unexpected};
@@ -292,6 +292,13 @@ impl EntryContext {
         for (i, name) in fields.iter().enumerate() {
             match members.get(name).ok_or("undeclared state field")? {
                 Field::Record(record) => members = record,
+                Field::Optional(field) => {
+                    need(
+                        field.optional && i + 1 == fields.len(),
+                        "invalid optional state field path",
+                    )?;
+                    return Ok(Some(&field.ty));
+                }
                 Field::Leaf(ty) => {
                     normalizer_feedback::expect_condition(
                         (i + 1 == fields.len()),
@@ -303,6 +310,46 @@ impl EntryContext {
             }
         }
         Ok(None)
+    }
+
+    pub(super) fn optional_state_domain(&self, root: &str, path: &[String]) -> Option<&str> {
+        let (key, parents) = path.split_last()?;
+        let mut fields = &self.environment.get(root)?.fields;
+        for parent in parents {
+            let Field::Record(nested) = fields.get(parent)? else {
+                return None;
+            };
+            fields = nested;
+        }
+        match fields.get(key)? {
+            Field::Optional(field) if field.optional => Some(&field.ty),
+            _ => None,
+        }
+    }
+
+    fn published_state_presence(
+        &self,
+        expr: &Expr,
+        state_bindings: &BTreeMap<u64, String>,
+    ) -> bool {
+        let Some((record, key)) = math::domains::composite::field_presence_operands(expr) else {
+            return false;
+        };
+        let (
+            Some(SymVarOrigin::External {
+                binding_id, path, ..
+            }),
+            Some(math::Lit::Str(key)),
+        ) = (record.as_sym_var(), key.as_lit())
+        else {
+            return false;
+        };
+        let Some(root) = state_bindings.get(binding_id) else {
+            return false;
+        };
+        let mut selected = path.clone();
+        selected.push(key.clone());
+        self.optional_state_domain(root, &selected).is_some()
     }
 
     pub(super) fn validate_ir_signature(
@@ -960,6 +1007,7 @@ impl EntryContext {
                         || node.as_heap_ref().is_some_and(|id| identities.contains_key(&id))
                         || node.as_lit().is_some() || node.as_binop().is_some() || node.as_unary_op().is_some()
                         || node.as_case_when().is_some() || math::domains::decimal::is_decimal(node)
+                        || self.published_state_presence(node, &result.source_state_bindings)
                         || math::domains::integer_quotient::is_quotient(node)
                         || (certified_composite_return && ({ normalizer_feedback::expect_condition(self.returns == "number[]", true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:873:59"); true })
                             && math::domains::composite::vector_concat_operands(node).is_some())

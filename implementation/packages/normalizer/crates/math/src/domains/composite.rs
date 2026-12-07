@@ -89,6 +89,29 @@ pub(crate) fn is_decimal_field(value: &Expr) -> bool {
         .is_some_and(|(key, _)| DECIMAL_FIELD.get() == Some(&key))
 }
 
+static FIELD_PRESENCE: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
+
+/// Presence of a declared key in the same acquired record, independent of its value.
+pub fn field_presence(record: Expr, key: &str) -> Expr {
+    let op = *FIELD_PRESENCE.get_or_init(|| {
+        crate::register_func(
+            "value.has_field",
+            vec![Primitive::Composite, Primitive::String],
+            Some(Primitive::Boolean),
+            FuncSemantics::pure_function(),
+        )
+    });
+    b::call(op, vec![record, b::lit_str(key)])
+}
+
+pub fn field_presence_operands(value: &Expr) -> Option<(&Expr, &Expr)> {
+    let (op, arguments) = value.as_call()?;
+    let [record, key] = arguments else {
+        return None;
+    };
+    (FIELD_PRESENCE.get() == Some(&op)).then_some((record, key))
+}
+
 static VALUE_INPUT: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
 
 pub fn input(name: &str) -> Expr {

@@ -405,6 +405,10 @@ pub enum Node {
     ReadState {
         path: Vec<String>,
     },
+    #[serde(rename = "source.state_has_field")]
+    StateHasField {
+        path: Vec<String>,
+    },
     #[serde(rename = "value.observe_tuple")]
     ObserveTuple(Observation),
     #[serde(rename = "value.data_record")]
@@ -1811,7 +1815,16 @@ pub struct Record {
 #[serde(untagged)]
 pub enum Field {
     Leaf(String),
+    Optional(OptionalField),
     Record(BTreeMap<String, Field>),
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct OptionalField {
+    pub optional: bool,
+    #[serde(rename = "type")]
+    pub ty: String,
 }
 
 impl EntryContext {

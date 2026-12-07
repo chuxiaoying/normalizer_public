@@ -49,10 +49,14 @@ function compileProjection(projection) {
       }
       type = type[name];
     }
-    if (typeof type === 'object') return { statePath, fields: type };
+    if (type && typeof type === 'object' && type.optional !== true) return { statePath, fields: type };
     if (!reads.has(key)) {
       reads.add(key);
       retainStateField(environment, root, path, state.source, type);
+    }
+    if (type?.optional === true) {
+      return {type: type.type, optionalStatePath: statePath,
+        body: {op: 'source.state_value', path: statePath}};
     }
     return { type, body: { op: 'source.state_value', path: statePath } };
   }
@@ -85,6 +89,20 @@ function compileProjection(projection) {
       if (type) {
         return { type, body: { op: 'const', type: carriers[type], value: expr.value } };
       }
+    }
+    if (expr.op === 'binary' && expr.operator === '??') {
+      const lhs = compile(expr.left), rhs = compile(expr.right);
+      if (!lhs.optionalStatePath || !carriers[rhs.type]
+          || ![rhs.type, rhs.type + ' | undefined'].includes(lhs.type))
+        unsupported('nullish default needs a compatible optional state field');
+      // The property access itself is valid only on the present-key path.
+      const useMember = lhs.type === rhs.type ? lhs.body : {
+        op: 'if', cond: {op: 'value.is_undefined', value: lhs.body},
+        then: rhs.body, else: {op: 'narrow_defined', value: lhs.body, returns: carriers[rhs.type]},
+      };
+      return {type: rhs.type, body: {op: 'if',
+        cond: {op: 'source.state_has_field', path: lhs.optionalStatePath},
+        then: useMember, else: rhs.body}};
     }
     if (expr.op === 'binary' && ['&&', '||'].includes(expr.operator)) {
       const lhs = compile(expr.left), rhs = compile(expr.right);
