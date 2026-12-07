@@ -717,8 +717,6 @@ baseline	class	category	path	line	column	disposition
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4003	117	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4028	29	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4052	57	governed
-0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4164	232	governed
-0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4164	430	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4206	33	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4286	46	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4287	62	governed
@@ -1622,7 +1620,6 @@ baseline	class	category	path	line	column	disposition
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	830	9	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	979	49	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	2018	66	governed
-0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs	174	34	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	614	15	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	856	79	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	833	112	governed
@@ -2009,7 +2006,6 @@ baseline	class	category	path	line	column	disposition
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4017	32	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4022	29	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4025	29	governed
-0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4164	43	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4333	17	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4385	21	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4396	21	governed
@@ -2159,7 +2155,6 @@ baseline	class	category	path	line	column	disposition
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	142	13	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	191	31	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/math/src/symvar.rs	76	17	governed
-0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	851	57	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	188	43	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	391	9	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	489	17	governed
@@ -2311,7 +2306,6 @@ baseline	class	category	path	line	column	disposition
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs	101	23	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs	127	25	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs	130	25	governed
-0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs	172	21	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs	264	33	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs	419	21	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs	423	21	governed
@@ -2394,7 +2388,6 @@ baseline	class	category	path	line	column	disposition
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs	106	13	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1199	26	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1734	21	governed
-0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4170	33	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4194	33	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/math/src/case_orientation.rs	62	13	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs	142	9	governed
@@ -2481,7 +2474,6 @@ baseline	class	category	path	line	column	disposition
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1860	83	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1893	79	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	339	79	governed
-0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	393	81	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	415	81	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	756	75	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1247	43	governed
