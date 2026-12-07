@@ -1041,8 +1041,13 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (action && ts.isIfStatement(st) && !st.elseStatement
           && ts.isReturnStatement(st.thenStatement) && !st.thenStatement.expression
           && checker.getTypeAtLocation(st.expression).flags & ts.TypeFlags.BooleanLike) {
-        if (inLoop) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:865:21"); }
-        const condition = {op: 'not', value: lowerValue(st.expression, scope)};
+        const test = lowerValue(st.expression, scope);
+        if (inLoop) {
+          // This return exits the function, not just the iteration.
+          steps.push({op: 'guarded', condition: test, body: [voidReturn()]});
+          continue;
+        }
+        const condition = {op: 'not', value: test};
         // The opposite arm reaches the end of this void function. Keep the
         // following statements in the admitted branch without moving effects.
         const suffix = sequence(block, caught, caughtTypes, scope, outstanding, statements.slice(index + 1), returns);

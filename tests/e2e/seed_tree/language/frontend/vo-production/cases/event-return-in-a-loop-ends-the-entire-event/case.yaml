@@ -1,0 +1,18 @@
+runner: frontend-vo-production
+intent: "有界循环中提前 return 要结束整次页面事件 [ref:exp-02]。停止前已写入的当前值保留，剩余迭代和循环后的写入都只在继续路径执行。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#onClick, returns: void}
+  P: {parameters: {stop: {position: 0, type: bool}}}
+  E:
+    states:
+      panel:
+        source: src/Panel.ts#panel
+        fields: {current: number, next: number, ready: bool}
+  S:
+    - write: {target: panel.current, value: "0"}
+    - write: {target: panel.next, value: "10", when: NOT(stop)}
+    - write: {target: panel.current, value: "1", when: NOT(stop)}
+    - write: {target: panel.next, value: "11", when: NOT(stop)}
+    - write: {target: panel.ready, value: true, when: NOT(stop)}
+  R: void
