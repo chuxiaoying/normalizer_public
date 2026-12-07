@@ -10,4 +10,12 @@ expected:
       bill: {source: src/BillEntry.java#Beans.ENTRY.bill, type: number}
     tables:
       bill: {source: bill, columns: {account_id: number, id: number}}
-  R: bill + COALESCE(SUM(SELECT 1 FROM bill WHERE bill.account_id == accountId), 0)
+  R: |-
+    bill + COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.account_id == accountId
+      ),
+      0
+    )

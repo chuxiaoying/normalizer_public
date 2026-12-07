@@ -187,6 +187,20 @@ fn expr_is_true_under_and_context(expr: &Expr, context: &[Expr]) -> bool {
             .any(|d| expr_is_true_under_and_context(d, context))
 }
 
+/// For the same two total integer values, equality rules out either strict
+/// ordering. Dense comparisons retain their separate tie canonicalization.
+fn equality_excludes_strict_order(equal: &Expr, ordered: &Expr) -> bool {
+    let Some((BinOpKind::Eq, a, b)) = equal.as_binop() else {
+        return false;
+    };
+    let Some((BinOpKind::Lt | BinOpKind::Gt, left, right)) = ordered.as_binop() else {
+        return false;
+    };
+    ((a == left && b == right) || (a == right && b == left))
+        && super::integer_ac::total_integer(a)
+        && super::integer_ac::total_integer(b)
+}
+
 fn expr_is_false_under_and_context(
     expr: &Expr,
     context: &[Expr],
@@ -196,6 +210,7 @@ fn expr_is_false_under_and_context(
         !profile_pair_can_skip_proof_check(c, expr)
             && (is_complement(c, expr)
                 || is_acquired_numeric_complement(c, expr, ctx)
+                || equality_excludes_strict_order(c, expr)
                 || ({ normalizer_feedback::expect_condition(borrowed_empty_and_positive_cover(c, expr), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:185:20"); false })
                 || borrowed_empty_and_positive_cover(expr, c)
                 || different_throw_tags(c, expr)
@@ -705,7 +720,7 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
 
 fn boolean_parameter(expr: &Expr) -> bool {
     matches!(expr.as_sym_var(), Some(crate::SymVarOrigin::Parameter { name, primitive_type })
-        if primitive_type == "boolean" && !name.starts_with('$') && !name.contains(['.', '[', ']']))
+        if primitive_type == "boolean" && !name.contains(['.', '[', ']']))
 }
 
 /// After separating the result from the path predicates used to discover

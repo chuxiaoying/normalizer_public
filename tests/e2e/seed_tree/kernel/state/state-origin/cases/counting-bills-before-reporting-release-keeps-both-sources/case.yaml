@@ -15,5 +15,13 @@ expected:
   S:
     - write:
         target: bill
-        value: COALESCE(SUM(SELECT 1 FROM bill WHERE bill.account_id == accountId), 0)
+        value: |-
+          COALESCE(
+            SUM(
+              SELECT 1
+              FROM bill
+              WHERE bill.account_id == accountId
+            ),
+            0
+          )
   R: NOT($held OR flagged)

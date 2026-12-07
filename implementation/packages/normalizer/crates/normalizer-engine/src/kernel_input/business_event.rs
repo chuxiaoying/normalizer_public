@@ -171,6 +171,103 @@ fn native_failure_display_names(
         .collect()
 }
 
+fn eager_table_aggregate(node: &Expr, binding: u64) -> bool {
+    if let Some((kind, relation, value, fallback)) = node.as_relation_aggregate() {
+        use math::RelationAggregateKind::{Count, Exists, FirstValue, NthValue, Sum};
+        let one_table_reference = match kind {
+            Count | Exists | NthValue | Sum => true,
+            // A nullable selected value with a non-null fallback is
+            // printed as both presence and FIRST over the same rows.
+            FirstValue => {
+                !value.is_some_and(|v| v.text_value_nullable() == Some(true))
+                    || fallback.is_some_and(Expr::is_null)
+            }
+        };
+        let input = match (kind, relation) {
+            (NthValue, RelationExpr::Project { input, .. }) => input,
+            _ => relation,
+        };
+        let physical = r::order_components(input).map_or(input, |(input, _)| input);
+        let mut matches = false;
+        physical.visit_acquisitions(&mut |read| matches |= read == binding);
+        return one_table_reference && matches;
+    }
+    if let Some((op, left, right)) = node.as_binop() {
+        return !matches!(op, BinOpKind::And | BinOpKind::Or)
+            && (eager_table_aggregate(left, binding) || eager_table_aggregate(right, binding));
+    }
+    if let Some((_, operand)) = node.as_unary_op() {
+        return eager_table_aggregate(operand, binding);
+    }
+    if let Some((guard, _)) = node.as_case_when().and_then(|arms| arms.first()) {
+        return eager_table_aggregate(guard, binding);
+    }
+    node.as_array_lit().is_some_and(|items| {
+        items
+            .iter()
+            .any(|item| eager_table_aggregate(item, binding))
+    })
+}
+
+/// A sole unconditional read is also fully accounted for when it
+/// supplies one unconditional state's write value and nothing else.
+fn inline_table_read_in_state_write(
+    result: &ExecutionResult,
+    returned: Option<&Expr>,
+) -> Option<u64> {
+    use super::realtime_state::{Acquisition, EffectEvent};
+    let [EffectEvent {
+        guard: acquire_guard,
+        operation:
+            EffectOperation::Acquire {
+                acquisition: Acquisition::Sql { sources, after },
+                binding_id,
+            },
+        ..
+    }, EffectEvent {
+        guard: write_guard,
+        operation:
+            EffectOperation::StateWrite {
+                target: FieldWriteTarget::EntryState(_),
+                value,
+            },
+        ..
+    }] = result.realtime_effects.events()
+    else {
+        return None;
+    };
+    if acquire_guard.as_bool() != Some(true)
+        || write_guard.as_bool() != Some(true)
+        || sources.len() != 1
+        || !after.is_empty()
+        || !result.temporal_definitions.is_empty()
+        || !eager_table_aggregate(value, *binding_id)
+    {
+        return None;
+    }
+
+    let count = |expression: &Expr| {
+        let mut count = 0;
+        expression.walk(&mut |node| {
+            let relation = node.as_relation().or_else(|| {
+                node.as_relation_aggregate()
+                    .map(|(_, relation, _, _)| relation)
+            });
+            if let Some(relation) = relation {
+                relation.visit_acquisitions(&mut |id| count += usize::from(id == *binding_id));
+            }
+        });
+        count
+    };
+    (count(value) == 1
+        && returned.is_none_or(|value| count(value) == 0)
+        && result.terminal.as_slice().iter().all(|alternative| {
+            matches!(&alternative.outcome, TerminalOutcome::Return(value) if count(value) == 0)
+                && count(&alternative.guard) == 0
+        }))
+    .then_some(*binding_id)
+}
+
 /// The inline expression must itself account for the one actual SQL read.
 /// Do not use a conditional result, a repeated use, or a dropped result as
 /// evidence that the read can be moved to the return expression.
@@ -221,43 +318,6 @@ fn inline_table_read(
     }
     if total != 1 {
         return None;
-    }
-    fn eager_table_aggregate(node: &Expr, binding: u64) -> bool {
-        if let Some((kind, relation, value, fallback)) = node.as_relation_aggregate() {
-            use math::RelationAggregateKind::{Count, Exists, FirstValue, NthValue, Sum};
-            let one_table_reference = match kind {
-                Count | Exists | NthValue | Sum => true,
-                // A nullable selected value with a non-null fallback is
-                // printed as both presence and FIRST over the same rows.
-                FirstValue => {
-                    !value.is_some_and(|v| v.text_value_nullable() == Some(true))
-                        || fallback.is_some_and(Expr::is_null)
-                }
-            };
-            let input = match (kind, relation) {
-                (NthValue, RelationExpr::Project { input, .. }) => input,
-                _ => relation,
-            };
-            let physical = r::order_components(input).map_or(input, |(input, _)| input);
-            let mut matches = false;
-            physical.visit_acquisitions(&mut |read| matches |= read == binding);
-            return one_table_reference && matches;
-        }
-        if let Some((op, left, right)) = node.as_binop() {
-            return !matches!(op, BinOpKind::And | BinOpKind::Or)
-                && (eager_table_aggregate(left, binding) || eager_table_aggregate(right, binding));
-        }
-        if let Some((_, operand)) = node.as_unary_op() {
-            return eager_table_aggregate(operand, binding);
-        }
-        if let Some((guard, _)) = node.as_case_when().and_then(|arms| arms.first()) {
-            return eager_table_aggregate(guard, binding);
-        }
-        node.as_array_lit().is_some_and(|items| {
-            items
-                .iter()
-                .any(|item| eager_table_aggregate(item, binding))
-        })
     }
     if eager_table_aggregate(returned, *binding_id) {
         return Some(*binding_id);
@@ -360,6 +420,7 @@ pub(super) fn observations(
     let mut issued = BTreeSet::new();
     let mut effects = Vec::new();
     let mut acquisitions = BTreeMap::new();
+    let inline_write_read = inline_table_read_in_state_write(result, returned.as_ref());
     let mut acquisition_names = (0..).filter_map(|index| {
         let label = format!("$a_{index}");
         (!entry.environment.contains_key(&label)).then_some(label)
@@ -611,7 +672,11 @@ pub(super) fn observations(
                     event.guard.clone(),
                     matches!(acquisition, Acquisition::Sql { sources, .. } if sources.len() > 1),
                 );
-                acquisitions.insert(label, item);
+                if inline_write_read == Some(*binding_id) {
+                    ctx.inline_table_acquisition(*binding_id);
+                } else {
+                    acquisitions.insert(label, item);
+                }
                 continue;
             }
             EffectOperation::Sql {

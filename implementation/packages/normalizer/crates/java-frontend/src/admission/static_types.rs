@@ -2043,6 +2043,22 @@ impl Admission<'_> {
                 } else {
                     self.method(target.as_deref(), method, args, scope, expr)
                 };
+                if callee.is_some_and(|member| !member.is_static()) {
+                    let without_instance = match target.as_deref() {
+                        None => self.method.is_static(),
+                        Some(E::Ident(owner)) if owner != "this" && owner != "super" => {
+                            self.binding(owner, scope).is_none()
+                                && self.program.find_class(owner).is_some()
+                        }
+                        _ => false,
+                    };
+                    if without_instance {
+                        return Err(self.diagnostic(
+                            "NORM-CALL-TARGET",
+                            &format!("instance method {method} requires an instance receiver"),
+                        ));
+                    }
+                }
                 if let Some(callee) =
                     callee.filter(|method| super::generic_identity_parameter(method).is_some())
                 {
