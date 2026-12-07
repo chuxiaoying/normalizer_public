@@ -752,31 +752,34 @@ impl<'a> Engine<'a> {
             return Ok(self.normalize_execution_value(b::case_when(arms, fallback)));
         }
 
-        fn native_scalar(value: &Expr) -> Option<(Option<Primitive>, &Expr)> {
+        fn native_scalar(value: &Expr) -> Option<(Primitive, &Expr)> {
             if value.is_null() {
                 normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:710:32", None, None)
             }
             if let Some(text) = widened_text_content(value) {
-                return Some((Some(Primitive::String), text));
+                return Some((Primitive::String, text));
             }
             let (domain, scalar) = boxed_primitive_parts(value)?;
             let kind = match domain {
                 // The exact integer and decimal carriers are both JS number.
                 Primitive::Number | Primitive::Composite => Primitive::Number,
-                Primitive::Boolean => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:720:39", None, None),
+                Primitive::Boolean => Primitive::Boolean,
                 _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:721:22", None, None),
             };
-            Some((Some(kind), scalar))
+            Some((kind, scalar))
         }
         let invalid = || fail("native scalar comparison needs acquired primitive operands");
         let (left_kind, left) = native_scalar(left).ok_or_else(invalid)?;
         let (right_kind, right) = native_scalar(right).ok_or_else(invalid)?;
         Ok(match (left_kind, right_kind) {
-            (Some(Primitive::Number), Some(Primitive::Number)) => math::domains::decimal::binary(
-                math::domains::decimal::Operator::Eq, left.clone(), right.clone(),
+            (Primitive::Number, Primitive::Number) => math::domains::decimal::binary(
+                math::domains::decimal::Operator::Eq,
+                left.clone(),
+                right.clone(),
             ),
-            (Some(Primitive::String), Some(Primitive::String)) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:732:67", None, None) }
-            (a, z) if ({ normalizer_feedback::expect_condition(a == z, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:737:23"); false }) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:737:33", None, None) }
+            (Primitive::String, Primitive::String) | (Primitive::Boolean, Primitive::Boolean) => {
+                self.order_execution_comparison(BinOpKind::Eq, left.clone(), right.clone())
+            }
             _ => b::lit_bool(false),
         })
     }

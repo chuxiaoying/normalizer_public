@@ -1257,7 +1257,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         const equal = internal('native_primitive_equal', {
           left: asPrimitiveChoice(left), right: asPrimitiveChoice(right),
         });
-        return {type: 'bool', node: negate ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1180:46") : equal};
+        return {type: 'bool', node: negate ? internal('not', {value: equal}) : equal};
       }
       // Native text concatenation uses the two acquired values in source
       // order. The exact-number path below never handles coercion.
@@ -1399,8 +1399,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const isNull = operand => operand.op === 'literal' && operand.type === 'null';
       const numeric = type => type === 'number' || type === 'number?';
       if (test.type === 'bool' && yes.type !== no.type
-          && (numeric(yes.type) || numeric(no.type))
-          && (numeric(yes.type) || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1316:36")) && (numeric(no.type) || isNull(expr.whenFalse))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1316:108"); }
+          && (numeric(yes.type) && (numeric(no.type) || isNull(expr.whenFalse))
+              || numeric(no.type) && isNull(expr.whenTrue))) {
+        panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1316:108");
+      }
       if (test.type === 'bool' && (yes.type === 'data-record' && isNull(expr.whenFalse)
           || no.type === 'data-record' && isNull(expr.whenTrue))) {
         const absent = internal('const', {type: 'ref?', value: null});

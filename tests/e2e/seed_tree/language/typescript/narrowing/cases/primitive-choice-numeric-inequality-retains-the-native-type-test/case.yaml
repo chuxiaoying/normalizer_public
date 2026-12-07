@@ -1,0 +1,6 @@
+intent: "异构条件值和整数作严格不等比较，文本臂一定不同；数字臂按已取得的精确数字比较 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Choice.ts#matches, returns: bool}
+  P: {parameters: {flag: {position: 0, type: bool}, units: {position: 1, type: number}, label: {position: 2, type: text}}}
+  R: 'units != 3 OR NOT(flag)'

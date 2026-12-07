@@ -1,0 +1,6 @@
+intent: "与 false 严格比较时只有实际选到布尔 false 的臂成立；文本即使为空，也不能按它的真假性得到相等 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Choice.ts#matches, returns: bool}
+  P: {parameters: {flag: {position: 0, type: bool}, label: {position: 1, type: text}}}
+  R: NOT(flag)

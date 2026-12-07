@@ -1,0 +1,6 @@
+intent: "异构条件值和文本作严格比较，只在实际取得文本的臂核对内容；数字即使显示成相同字符也不会等于文本 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Choice.ts#matches, returns: bool}
+  P: {parameters: {flag: {position: 0, type: bool}, units: {position: 1, type: number}, label: {position: 2, type: text}}}
+  R: 'label == "ok" AND NOT(flag)'
