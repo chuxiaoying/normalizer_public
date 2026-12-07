@@ -488,9 +488,20 @@ impl<'a> Parser<'a> {
             self.pos += 1;
             match c {
                 c if c == delimiter => return Ok(()),
-                b'\n' | b'\r' => return Err(self.err_at(start, unclosed)),
+                b'\n' | b'\r' => {
+                    return Err(self.err_at(
+                        start,
+                        &format!("line terminator in Java literal: {unclosed}"),
+                    ))
+                }
                 b'\\' => match self.peek() {
-                    None | Some(b'\n' | b'\r') => return Err(self.err_at(start, unclosed)),
+                    None => return Err(self.err_at(start, unclosed)),
+                    Some(b'\n' | b'\r') => {
+                        return Err(self.err_at(
+                            start,
+                            &format!("line terminator in Java literal: {unclosed}"),
+                        ))
+                    }
                     Some(_) => self.pos += 1,
                 },
                 _ => {}
