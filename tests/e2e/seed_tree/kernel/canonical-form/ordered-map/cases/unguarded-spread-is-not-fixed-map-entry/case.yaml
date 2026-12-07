@@ -3,10 +3,10 @@ expected:
   schema: normalizer.pers/1
   entry:
     function: src/ordered-map.ts#labels
-    returns: map<text,text>
+    returns: tuple
   P:
     parameters:
       label:
         position: 0
         type: text
-  R: MAP([["x", label]])
+  R: '{"x": label}'
