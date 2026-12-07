@@ -28,6 +28,14 @@ export function localDirectives(sourceFile, body) {
 
   return {
     hasPending: () => pending.size !== 0,
+    initializesAfter(position, end, name) {
+      return commentRanges(position).some(range => {
+        if (range.end > end) return false;
+        const text = pending.get(range.pos);
+        const assignment = text && /^([A-Za-z_$][\w$]*)\s*=(?!=)/.exec(text);
+        return assignment?.[1] === name;
+      });
+    },
     after(position, end) {
       const directives = [];
       for (const range of commentRanges(position)) {

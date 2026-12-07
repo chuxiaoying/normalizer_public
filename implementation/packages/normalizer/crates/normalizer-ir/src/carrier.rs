@@ -1093,7 +1093,6 @@ pub enum LocalAction {
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Action {
     /// A lexical slot exists before the source has provided its first value.
-    #[serde(skip_deserializing)]
     DeclareLocal {
         name: String,
     },
@@ -1525,6 +1524,7 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
             | Action::Discard { .. }
             | Action::StartDetached { .. }
             | Action::Let { .. }
+            | Action::DeclareLocal { .. }
             | Action::AssignLocal { .. }
             | Action::UnitDecimalWhile { .. }
             | Action::Return { .. }
@@ -1579,7 +1579,7 @@ fn validate_settled_scope<'a>(
     let mut tasks = enclosing_tasks.clone();
     for action in steps {
         match action {
-            Action::Rethrow { .. } | Action::LocalIr { .. } => {}
+            Action::Rethrow { .. } | Action::LocalIr { .. } | Action::DeclareLocal { .. } => {}
             Action::Let {
                 value: Node::Invoke { args, .. },
                 ..
@@ -1588,6 +1588,7 @@ fn validate_settled_scope<'a>(
             }
             Action::WriteState { value, .. }
             | Action::Let { value, .. }
+            | Action::AssignLocal { value, .. }
             | Action::Return { value } => assert_closed_expression(value),
             Action::Guarded { condition, body } => {
                 assert_closed_expression(condition);

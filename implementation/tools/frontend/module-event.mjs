@@ -589,7 +589,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       const end = st ? st.getStart(sf) : block.end - 1;
       for (const {text, line} of directives.after(before, end)) {
         const binding = /^([A-Za-z_$][\w$]*)\s*(\+=|=(?!=))/.exec(text);
-        if (!binding || !locals.get(binding[1])
+        if (!binding || !locals.get(binding[1]) || scope.get(binding[1])?.transport
             || uninitialized && (binding[1] !== uninitialized || binding[2] !== '='))
           fail('local IR requires a writable local assignment in this block and must initialize any pending binding');
         const slot = scope.get(binding[1]);
@@ -636,20 +636,29 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         }
         if (!ts.isIdentifier(dec.name)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:640:41"); }
         const name = dec.name.text;
-        if (scope.has(name) || inputs.has(name)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:642:50"); }
+        const transport = scope.has(name) || inputs.has(name) ? local() : undefined;
+        const slot = transport ?? name;
+        const track = (options = {}) => scope.set(name, {declaration: dec, transport, writable, ...options});
         locals.set(name, writable);
         if (!init) {
-          if (!writable || !dec.type || uninitialized) fail('uninitialized event local needs one writable, explicitly typed binding');
-          scope.set(name, {declaration: dec, assignedByDirective: false});
-          uninitialized = name;
+          if (!writable || !dec.type) fail('uninitialized event local needs one writable, explicitly typed binding');
+          const next = statements[index + 1]?.getStart(sf) ?? block.end - 1;
+          if (directives.initializesAfter(st.end, next, name)) {
+            if (uninitialized || transport) fail('local IR initializer requires a fresh destination in this block');
+            track({assignedByDirective: false});
+            uninitialized = name;
+          } else {
+            track();
+            steps.push({op: 'declare_local', name: slot});
+          }
           continue;
         }
         if (action && ts.isObjectLiteralExpression(init) && !writable) {
           const recordFields = acquireLocalRecord(init, scope, steps);
           const scalarFields = init.properties.every(property => localFieldDomain(property.name));
           if (scalarFields) {
-            steps.push({op: 'let', name, value: constructLocalRecord(recordFields)});
-            scope.set(name, {declaration: dec, localObject: true});
+            steps.push({op: 'let', name: slot, value: constructLocalRecord(recordFields)});
+            track({localObject: true});
           } else { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:658:18"); }
           continue;
         }
@@ -660,15 +669,15 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           const pending = scope.get(argument.text);
           if (pending?.task && pending.declaration === symbol(argument)) {
             locals.delete(name);
-            scope.set(name, {declaration: dec, task: pending.task});
+            track({task: pending.task});
             continue;
           }
         }
         if (!action && wait && ts.isIdentifier(argument)) {
           const pending = scope.get(argument.text);
           if (!pending?.task || pending.declaration !== symbol(argument)) panic.unexpected("coverage blind spot: frontend/module-event.mjs:384:75");
-          steps.push({op: 'task_wait', name, task: variable(pending.task)});
-          scope.set(name, {declaration: dec});
+          steps.push({op: 'task_wait', name: slot, task: variable(pending.task)});
+          track();
           continue;
         }
         if (!action && ts.isCallExpression(argument)) {
@@ -676,13 +685,13 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           if (port?.effect === 'async-barrier') {
             const task = launchPortTask(argument, port, scope, steps, st.getStart(sf));
             if (wait) {
-              settlePortTask(task, port, name, steps, outstanding);
-              scope.set(name, {declaration: dec});
+              settlePortTask(task, port, slot, steps, outstanding);
+              track();
             } else {
               if (port.throws.length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:692:39"); }
               // Pending task handles are not writable targets for local IR.
               locals.delete(name);
-              scope.set(name, {declaration: dec, task});
+              track({task});
             }
             continue;
           }
@@ -696,8 +705,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
               if (ts.isTryStatement(parent) && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:706:48") && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:706:76"))
                 { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:707:17"); }
             }
-            steps.push({op: 'let', name, value: call});
-            scope.set(name, {declaration: dec});
+            steps.push({op: 'let', name: slot, value: call});
+            track();
             continue;
           }
         }
@@ -718,10 +727,21 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           }
         }
         const value = lowerValue(init, scope);
-        steps.push({ op: 'let', name, value });
+        steps.push({ op: 'let', name: slot, value });
         const objectAlias = action && Boolean(localObjectValue(init, value, scope));
-        scope.set(name, {declaration: dec, localObject: objectAlias});
+        track({localObject: objectAlias});
         continue;
+      }
+      if (ts.isExpressionStatement(st) && ts.isBinaryExpression(st.expression)
+          && st.expression.operatorToken.kind === ts.SyntaxKind.EqualsToken
+          && ts.isIdentifier(st.expression.left)) {
+        const target = st.expression.left;
+        const binding = scope.get(target.text);
+        if (binding?.writable && !binding.task && symbol(target) === binding.declaration) {
+          steps.push({op: 'assign_local', name: binding.transport ?? target.text,
+            value: lowerValue(st.expression.right, scope)});
+          continue;
+        }
       }
       if (
         ts.isExpressionStatement(st) &&
