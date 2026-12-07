@@ -4588,11 +4588,10 @@ impl Engine<'_> {
         if value.is_null() {
             return b::lit_bool(!different);
         }
+        // Standard trim preserves null and produces text for every text
+        // input. The input was already acquired; do not observe it again.
         if let Some(input) = math::domains::text::trim_input(&value) {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4399:70", None, None)
-        }
-        if let Some((arms, fallback)) = value.as_total_case_when() {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4402:68", None, None)
+            return self.text_null_condition(input.clone(), different);
         }
         self.compare_first_text_to_null(&value, different)
             .unwrap_or_else(|| {

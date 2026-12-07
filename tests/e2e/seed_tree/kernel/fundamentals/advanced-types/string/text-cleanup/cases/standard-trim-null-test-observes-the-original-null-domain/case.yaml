@@ -1,0 +1,8 @@
+intent: "在已经取得的可空文本上判断标准裁剪的结果是否为空引用 [ref:exp-01]。只有原输入为 null 才成立；空串和裁剪后变成空串的空白文本仍不是 null。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/LabelService.java#LabelService.isMissing", returns: bool}
+  P:
+    parameters:
+      raw: {position: 0, type: "text?"}
+  R: raw == null
