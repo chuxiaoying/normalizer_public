@@ -1840,7 +1840,7 @@ impl SourceEntry {
                     .ok_or_else(|| fail("missing receiver field type"))?;
                 if published.is_interface() {
                     if ({
-                        normalizer_feedback::expect_condition(!super::plain_source_interface(published), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1608:24");
+                        normalizer_feedback::expect_condition(!super::plain_source_interface(program, published), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1608:24");
                         false
                     }) || ({
                         normalizer_feedback::expect_condition(!super::implements_specialization(program, declaration, field.java_type()), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1609:28");

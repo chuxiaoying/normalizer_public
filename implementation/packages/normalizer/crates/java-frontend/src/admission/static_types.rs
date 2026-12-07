@@ -641,7 +641,7 @@ impl Admission<'_> {
                     .map(|(_, member)| member);
             }
             if {
-                normalizer_feedback::expect_condition(super::plain_source_interface(owner), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:592:16");
+                normalizer_feedback::expect_condition(super::plain_source_interface(self.program, owner), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:592:16");
                 true
             } {
                 return self.bind_interface_member(owner, site, method, args, scope);
@@ -759,7 +759,7 @@ impl Admission<'_> {
             .interfaces()
             .iter()
             .filter_map(|name| self.program.find_class(name))
-            .filter(|interface| super::plain_source_interface(interface));
+            .filter(|interface| super::plain_source_interface(self.program, interface));
         let inherited = super::effective_interface_members(self.program, interfaces)?
             .into_iter()
             .filter(|(_, _, method)| {

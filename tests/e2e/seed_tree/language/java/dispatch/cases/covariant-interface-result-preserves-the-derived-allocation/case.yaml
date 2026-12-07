@@ -1,0 +1,6 @@
+intent: "接口声明返回 Quote，实现合法地返回子类 RetailQuote。调用方仍按 Quote 访问同一次分配的对象；放宽静态视图不能丢失工厂的字段写入。 [ref:exp-02] [ref:exp-03]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {quantity: {position: 0, type: number}}}
+  R: quantity + 3

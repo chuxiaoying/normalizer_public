@@ -1863,6 +1863,7 @@ impl<'a> Lowering<'a> {
                 | Domain::Text
                 | Domain::NativeDecimal
                 | Domain::WideValue
+                | Domain::Object(_)
         ) {
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1718:11", None, None)
         }
@@ -1884,6 +1885,9 @@ impl<'a> Lowering<'a> {
                     // null until the selected result can be checked on its path.
                     returns = Domain::NullableText;
                 }
+                // Admission proved the concrete return is assignable to the
+                // declared class. Its same acquired reference crosses the call.
+                (Domain::Object(_), Domain::Object(_)) => {}
                 (expected, actual) if ({ normalizer_feedback::expect_condition(expected == actual, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1738:39"); true }) => {}
                 _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1739:22", None, None),
             }

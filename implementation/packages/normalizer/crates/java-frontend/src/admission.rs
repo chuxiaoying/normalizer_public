@@ -287,7 +287,7 @@ fn private_interface_type_parameter(class: &JavaClass, method: &JavaMethod, ty: 
         && matches!(ty, JavaType::Class(name) if ({ normalizer_feedback::expect_condition(method.type_parameters().contains(name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission.rs:240:50"); true }))
 }
 
-pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> bool {
+pub(crate) fn plain_source_interface(program: &JavaProgram, class: &JavaClass) -> bool {
     // Source layouts validate static fields independently of interface methods.
     class.is_interface()
         && class.methods().iter().all(|method| {
@@ -305,7 +305,9 @@ pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> boo
                         }), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:256:28"); true }))
                 && method.annotations().is_empty()
                 && (method.type_parameters().is_empty() || ({ normalizer_feedback::expect_condition(method.is_private(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:260:60"); true }))
-                && (matches!(method.return_type(), JavaType::Void) || scalar(method.return_type()))
+                && (matches!(method.return_type(), JavaType::Void) || scalar(method.return_type())
+                    || matches!(method.return_type(), JavaType::Class(name)
+                        if program.find_class(name).is_some_and(|result| !result.is_interface())))
                 && method.params().iter().all(|(ty, _)| {
                     scalar(ty) || private_interface_type_parameter(class, method, ty)
                 })
@@ -427,6 +429,37 @@ pub(crate) fn override_matches(
     interface: &simulator_parser::JavaMethod,
     concrete: &simulator_parser::JavaMethod,
 ) -> bool {
+    override_matches_return(
+        interface,
+        concrete,
+        interface.return_type() == concrete.return_type(),
+    )
+}
+
+fn source_override_matches(
+    program: &JavaProgram,
+    interface: &JavaMethod,
+    concrete: &JavaMethod,
+) -> bool {
+    let expected = interface.return_type();
+    let actual = concrete.return_type();
+    let same_or_subclass = expected == actual
+        || match (expected, actual) {
+            (JavaType::Class(base), JavaType::Class(derived)) => {
+                program.find_class(derived).is_some_and(|owner| {
+                    source_class_chain(program, owner).any(|parent| parent.full_name() == *base)
+                })
+            }
+            _ => false,
+        };
+    override_matches_return(interface, concrete, same_or_subclass)
+}
+
+fn override_matches_return(
+    interface: &JavaMethod,
+    concrete: &JavaMethod,
+    compatible_return: bool,
+) -> bool {
     interface.name() == concrete.name()
         && !concrete.is_static()
         && concrete.is_public()
@@ -435,7 +468,7 @@ pub(crate) fn override_matches(
                 normalizer_feedback::expect_condition(concrete.is_native(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:364:42");
                 true
             }))
-        && interface.return_type() == concrete.return_type()
+        && compatible_return
         && interface
             .params()
             .iter()
@@ -649,7 +682,7 @@ pub(crate) fn effective_interface_members<'a>(
         active: &mut BTreeSet<String>,
         out: &mut Vec<InterfaceMember<'a>>,
     ) -> Option<()> {
-        if !plain_source_interface(interface) {
+        if !plain_source_interface(program, interface) {
             return None;
         }
         let name = interface.full_name();
@@ -895,7 +928,7 @@ fn dispatch_interface_roots<'a>(
         .iter()
         .filter(move |_| declared.is_none())
         .filter_map(|name| program.find_class(name))
-        .filter(|interface| plain_source_interface(interface));
+        .filter(|interface| plain_source_interface(program, interface));
     declared.into_iter().chain(implemented)
 }
 
@@ -985,7 +1018,8 @@ pub(crate) fn selected_interface_method(
         let [(index, method)] = matching.as_slice() else {
             return None;
         };
-        return override_matches(signature, method).then(|| method_key(owner, *index, method));
+        return source_override_matches(program, signature, method)
+            .then(|| method_key(owner, *index, method));
     }
     // The runtime class can implement a more-specific interface than
     // the static receiver type. Do not select the static type's body.
@@ -2386,7 +2420,7 @@ pub(crate) fn validate_with_receiver(
         let name = c.full_name();
         let product = generic_product::prove(c);
         let generic_product = product.is_some();
-        let plain_interface = plain_source_interface(c);
+        let plain_interface = plain_source_interface(program, c);
         let valid_interfaces = if c.is_interface() {
             !plain_interface && c.interfaces().is_empty()
                 || effective_interface_members(program, [c]).is_some_and(|members| {
@@ -2433,7 +2467,9 @@ pub(crate) fn validate_with_receiver(
                                 program, c, required,
                             ) {
                                 Some((_, matching)) => match matching.as_slice() {
-                                    [(_, actual)] => override_matches(required, actual),
+                                    [(_, actual)] => {
+                                        source_override_matches(program, required, actual)
+                                    }
                                     _ => false,
                                 },
                                 None => {

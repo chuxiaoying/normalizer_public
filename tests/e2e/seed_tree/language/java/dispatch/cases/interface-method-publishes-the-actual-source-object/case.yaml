@@ -1,0 +1,6 @@
+intent: "通过接口调用有源码工厂，工厂写入新建对象再把引用返回。调用方必须读到那次写入的字段，不能把返回对象当成一个额外输入。 [ref:exp-02] [ref:exp-03]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {quantity: {position: 0, type: number}}}
+  R: quantity + 3
