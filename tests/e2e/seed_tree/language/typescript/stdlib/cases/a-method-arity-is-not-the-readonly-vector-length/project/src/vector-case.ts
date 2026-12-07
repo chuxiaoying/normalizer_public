@@ -1,3 +1,3 @@
 export function choose(values: readonly number[]): number {
-  return values.map.length > 0 ? 7 : 11;
+  return values.map.length === 1 ? 7 : 11;
 }

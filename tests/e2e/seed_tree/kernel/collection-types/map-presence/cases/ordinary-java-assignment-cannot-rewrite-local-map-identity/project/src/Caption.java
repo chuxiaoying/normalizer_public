@@ -5,9 +5,10 @@ class Caption {
     @N.Nullable
     static String select(boolean cleared, String fallback) {
         HashMap<String, String> captions = new HashMap<>();
-        captions = captions; if (cleared) {
+        if (cleared) {
             captions.put("main", null);
         }
+        captions = captions;
         @N.Nullable String selected = captions.getOrDefault("main", fallback);
         return selected;
     }
