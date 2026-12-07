@@ -1,0 +1,36 @@
+tests/e2e/seed_tree/kernel/relations/operations/distinct/cases/text-columns-in-one-query/case.yaml
+  s_bf25257a817dfa::t_b9a9790a62063a 1-25
+tests/e2e/seed_tree/kernel/relations/operations/distinct/cases/text-columns-in-one-query/project/src/BillReport.java
+  s_bf25257a817dfa::t_b9a9790a62063a 1-9
+tests/e2e/seed_tree/kernel/relations/operations/distinct/seed.yaml
+  s_bf25257a817dfa::t_b9a9790a62063a 2
+design/提纲.yaml
+  s_bf25257a817dfa::t_b9a9790a62063a 1738,1993,1996,2021-2022
+  s_bf25257a817dfa::t_8f2fb9e4d11a5b 2020
+tests/e2e/seed_tree/kernel/relations/operations/distinct/original/project/src/BillReport.java
+  s_bf25257a817dfa::t_b9a9790a62063a 5
+tests/e2e/seed_tree/kernel/relations/operations/distinct/original/case.yaml
+  s_bf25257a817dfa::t_b9a9790a62063a 43
+  s_bf25257a817dfa::t_0d27e87e5ff72f 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1797d7ea371822851779f1621b5ec72d7c4e2e8f",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0d27e87e5ff72f": 799,
+    "t_8f2fb9e4d11a5b": 799,
+    "t_b9a9790a62063a": 799
+  }
+}
