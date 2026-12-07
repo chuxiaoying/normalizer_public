@@ -2726,3 +2726,4 @@ bc7f3027d86731bbc555ec87b5939908aaaa55a3	Panic	CAPACITY	implementation/tools/fro
 30510151d2e6dda5464b937619927660a2ba8cc9	Panic	UNREACHABLE	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	556	21	governed
 30510151d2e6dda5464b937619927660a2ba8cc9	Panic	UNREACHABLE	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	559	21	governed
 30510151d2e6dda5464b937619927660a2ba8cc9	Panic	UNREACHABLE	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2062	21	governed
+ba8713a943d19026881c9487a0bee7ba24a5dda8	Panic	UNREACHABLE	implementation/packages/normalizer/crates/math/src/domains/completion.rs	380	9	governed
