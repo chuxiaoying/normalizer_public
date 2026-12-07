@@ -2,7 +2,7 @@ import { panic } from '../diagnostics/internal.mjs';
 // A checked native TypeScript type-test boundary. A conversion is transparent
 // only when the branch already proves the same acquired native value.
 import ts from 'typescript';
-import {isLocalExportList, nativeCoreIdentifier, nativeTextErrorConstructor, transparentNativeTextErrorClass, textWireValue, unwrapParens} from './source-syntax.mjs';
+import {exactDecimalToken, exactIntegerLiteral, isLocalExportList, nativeCoreIdentifier, nativeTextErrorConstructor, transparentNativeTextErrorClass, textWireValue, unwrapParens} from './source-syntax.mjs';
 
 const nativeTypeTags = new Set(['undefined', 'object', 'boolean', 'number', 'bigint', 'string', 'symbol', 'function']);
 
@@ -99,7 +99,9 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       const equal = operator === ts.SyntaxKind.EqualsEqualsEqualsToken;
       const different = operator === ts.SyntaxKind.ExclamationEqualsEqualsToken;
       const first = bound(expression), second = bound(token);
-      const [wide, text] = first?.domain === 'unknown' ? [first, second] : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:101:76");
+      // Both operands are bound formals and already acquired. Their spelling
+      // order does not change which value has an unknown or text domain.
+      const [wide, text] = first?.domain === 'unknown' ? [first, second] : [second, first];
       if ((equal || different) && wide?.domain === 'unknown' && text?.domain === 'string') {
         return {condition: {kind: 'equal-text', name: wide.name, text: text.name}, negate: different};
       }
@@ -184,12 +186,23 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       exceptions[thrown.name] = 'text';
       let cause;
       if (thrown.cause) {
-        const observed = bound(unwrapParens(thrown.cause));
+        const source = unwrapParens(thrown.cause);
+        const observed = bound(source);
+        const integer = exactIntegerLiteral(source, sf);
+        const decimal = exactDecimalToken(source, sf);
         if (observed) {
           // Retain the input itself, not its current text projection.
           cause = variable(observed.name);
+        } else if (integer !== undefined) {
+          cause = {op: 'const', type: 'number', value: integer};
+        } else if (decimal) {
+          cause = {op: 'const', type: 'decimal', value: decimal};
+        } else if (source.kind === ts.SyntaxKind.NullKeyword) {
+          cause = constant(null);
+        } else if (source.kind === ts.SyntaxKind.TrueKeyword || source.kind === ts.SyntaxKind.FalseKeyword) {
+          cause = {op: 'const', type: 'bool', value: source.kind === ts.SyntaxKind.TrueKeyword};
         } else {
-          const acquired = value(thrown.cause, depth + 1);
+          const acquired = value(source, depth + 1);
           if (!acquired) return;
           cause = text(acquired, projections);
         }

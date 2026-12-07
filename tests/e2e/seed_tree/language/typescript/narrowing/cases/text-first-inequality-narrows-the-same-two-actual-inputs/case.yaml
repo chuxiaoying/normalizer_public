@@ -1,0 +1,13 @@
+intent: "把已绑定文本放在 unknown 前并用不等式提前返回 [ref:exp-01]。只调换比较顺序与完成位置，不得丢失两个独立输入或改变等值路径返回的文本来源。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: text}
+  P:
+    parameters:
+      value: {position: 0, type: unknown}
+      label: {position: 1, type: text}
+  R: |-
+    CASE
+      WHEN label == value THEN label
+      ELSE "missing"
+    END
