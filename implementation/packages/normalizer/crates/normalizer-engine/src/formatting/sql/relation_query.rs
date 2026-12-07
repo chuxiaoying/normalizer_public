@@ -125,23 +125,22 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         let selection = branches
             .iter()
             .map(|branch| {
-                let namespace = |name: String, namespace: &str| {
-                    let collides = branches.iter().any(|peer| {
-                        peer.name == branch.name && (peer.origin == BaseOrigin::Sequence)
-                            != (branch.origin == BaseOrigin::Sequence)
-                    });
-                    if collides && ({ normalizer_feedback::expect_condition(!name.starts_with(&format!("{namespace}.")), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:125:36"); true }) {
-                        format!("{namespace}.{name}")
-                    } else {
-                        name
-                    }
-                };
                 let from = match branch.origin {
                     BaseOrigin::Table(Some(snapshot)) =>
                         table_reference(&branch.name, Some(snapshot), ctx)?,
-                    BaseOrigin::Table(None) => namespace(branch.name.clone(), "E"),
-                    BaseOrigin::Sequence =>
-                        namespace(super::array_name(&branch.name, ctx), "P"),
+                    // A physical table belongs to the relation namespace,
+                    // not the E.states namespace used by E.foo expressions.
+                    BaseOrigin::Table(None) => branch.name.clone(),
+                    BaseOrigin::Sequence => {
+                        let name = super::array_name(&branch.name, ctx);
+                        if branches.iter().any(|peer| {
+                            peer.name == branch.name && peer.origin != BaseOrigin::Sequence
+                        }) && !name.starts_with("P.") {
+                            format!("P.{name}")
+                        } else {
+                            name
+                        }
+                    }
                 };
                 let previous = ctx.projected_table.replace(branch.alias.clone());
                 let alias = format!("{}.", branch.alias);
