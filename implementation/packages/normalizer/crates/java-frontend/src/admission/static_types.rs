@@ -1717,19 +1717,22 @@ impl Admission<'_> {
                 if field == "length" && receiver == Kind::Sequence {
                     return Ok(Kind::Number);
                 }
+                // Computed primitive and String expressions have no field
+                // members either, even if they have no declaration to query.
+                if matches!(
+                    receiver,
+                    Kind::Number | Kind::Float | Kind::Double | Kind::Bool | Kind::Text
+                ) {
+                    let receiver = match target.as_ref() {
+                        E::Ident(name) => format!(" {name}"),
+                        _ => String::new(),
+                    };
+                    return Err(self.diagnostic(
+                        "NORM-SOURCE-TYPE",
+                        &format!("scalar receiver{receiver} has no field {field}"),
+                    ));
+                }
                 if let Some(target_type) = self.declared_type(target, scope) {
-                    if matches!(target_type, JavaType::Primitive(_))
-                        || super::platform_string_type(self.program, &target_type)
-                    {
-                        let receiver = match target.as_ref() {
-                            E::Ident(name) => format!(" {name}"),
-                            _ => String::new(),
-                        };
-                        return Err(self.diagnostic(
-                            "NORM-SOURCE-TYPE",
-                            &format!("scalar receiver{receiver} has no field {field}"),
-                        ));
-                    }
                     if self.root_object_target(&target_type) {
                         return Err(self.diagnostic(
                             "NORM-SOURCE-TYPE",
