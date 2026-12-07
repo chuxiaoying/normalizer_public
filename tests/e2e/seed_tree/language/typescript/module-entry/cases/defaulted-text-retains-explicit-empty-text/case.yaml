@@ -1,0 +1,12 @@
+intent: "文本默认参数只用 undefined 启用默认值 [ref:exp-03]。显式空串仍为文本，不能按空白或假值规则替换。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/total.ts#total", returns: text}
+  P:
+    parameters:
+      label: {position: 0, type: "text | undefined"}
+  R: |-
+    CASE
+      WHEN label == undefined THEN "missing"
+      ELSE label
+    END
