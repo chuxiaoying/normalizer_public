@@ -2106,9 +2106,10 @@ pub(super) fn correlated_array_relation(relation: &RelationExpr) -> Option<(&str
     }
 }
 
-pub(super) fn is_table_expression(
+/// Pure results may refer to input rows and ranges. Physical sources have
+/// an acquisition event even when their final display label is inlined.
+pub(super) fn is_input_relation_expression(
     expr: &Expr,
-    tables: &BTreeMap<String, BTreeMap<String, String>>,
     arrays: &std::collections::BTreeSet<String>,
     scalar_element: bool,
     nested_arrays: &std::collections::BTreeSet<String>,
@@ -2125,39 +2126,29 @@ pub(super) fn is_table_expression(
             return true;
         }
         return path.split_once('.').is_some_and(|(table, name)| {
-            tables
+            record_rows
                 .get(table)
-                .is_some_and(|columns| columns.contains_key(name))
-                || record_rows
-                    .get(table)
-                    .is_some_and(|fields| fields.contains(name))
+                .is_some_and(|fields| fields.contains(name))
         });
     }
-    let table_source = |relation: &RelationExpr| {
-        relation_base(relation).is_some_and(|(name, alias, origin)| match origin {
-            BaseOrigin::Table(_) => tables.contains_key(name),
-            BaseOrigin::Sequence => {
-                (alias == "value" && arrays.contains(name)) || record_inputs.contains_key(name)
-            }
-        })
+    let input_source = |relation: &RelationExpr| {
+        matches!(relation_base(relation), Some((name, alias, BaseOrigin::Sequence))
+            if (alias == "value" && arrays.contains(name)) || record_inputs.contains_key(name))
     };
     if let Some((kind, relation, value, _)) = expr.as_relation_aggregate() {
         use math::RelationAggregateKind::*;
         // Scalar projections and filters are checked by the outer walker.
         if let RelationExpr::ProjectedUnion(branches) = relation {
             return matches!(kind, Count | Exists)
-                && branches.iter().all(|branch| match branch.origin {
-                    BaseOrigin::Table(_) => tables.contains_key(&branch.name),
-                    BaseOrigin::Sequence => record_inputs.contains_key(&branch.name),
+                && branches.iter().all(|branch| {
+                    branch.origin == BaseOrigin::Sequence
+                        && record_inputs.contains_key(&branch.name)
                 });
         }
         return match kind {
             // The aggregate constructors require a projection for these kinds.
             Sum => {
-                table_source(relation)
-                    // Group and join construction resolve every physical table and key.
-                    || (value == Some(&b::lit_int(1))
-                        && matches!(relation, RelationExpr::Grouped(_) | RelationExpr::Join { .. }))
+                input_source(relation)
                     || matches!(relation_base(relation), Some((name, _, BaseOrigin::Sequence))
                         if ({ normalizer_feedback::expect_condition(nested_arrays.contains(name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1965:28"); true }))
                     || correlated_array_relation(relation).is_some_and(|pair| {
@@ -2166,15 +2157,14 @@ pub(super) fn is_table_expression(
                             .any(|(group, element)| pair == (group.as_str(), element.as_str()))
                     })
             }
-            FirstValue => table_source(relation),
-            Exists => table_source(relation),
+            FirstValue | Exists => input_source(relation),
             Count => {
                 ({ let condition = value.is_some(); if condition { normalizer_feedback::expect_condition((if {
                         let source = match relation {
                             RelationExpr::Distinct(input) => input,
                             other => other,
                         };
-                        if !table_source(source) {
+                        if !input_source(source) {
                             normalizer_feedback::unreachable!("a projected count keeps its admitted row source");
                         }
                         true
@@ -2192,7 +2182,7 @@ pub(super) fn is_table_expression(
                         "unobserved condition R374",
                     );
                     normalizer_feedback::expect_condition(
-                        table_source(input),
+                        input_source(input),
                         true,
                         "unobserved condition R376",
                     );
@@ -2219,7 +2209,7 @@ pub(super) fn is_table_expression(
         };
     }
     if let Some(relation) = expr.as_relation() {
-        return table_source(relation);
+        return input_source(relation);
     }
-    r::order_value_components(expr).is_some_and(|(source, _)| table_source(source))
+    r::order_value_components(expr).is_some_and(|(source, _)| input_source(source))
 }

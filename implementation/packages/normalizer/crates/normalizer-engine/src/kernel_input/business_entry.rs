@@ -879,18 +879,6 @@ impl EntryContext {
                     use super::business_relation::{correlated_array_relation, relation_base};
                     use math::RelationAggregateKind::Sum;
                     if kind == Sum {
-                        if let crate::kernel_input::RelationExpr::Join { left, right, .. } =
-                            relation
-                        {
-                            for (table, alias) in [left, right] {
-                                if let Some(columns) = result.source_tables.get(&table.name) {
-                                    record_rows
-                                        .entry(alias.clone())
-                                        .or_default()
-                                        .extend(columns.keys().cloned());
-                                } else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:670:40", None, None) }
-                            }
-                        }
                         if let (Some((source, group, BaseOrigin::Sequence)), Some((Sum, inner, _, _))) = (
                             relation_base(relation),
                             select.and_then(Expr::as_relation_aggregate),
@@ -928,9 +916,7 @@ impl EntryContext {
                     }
                     if let crate::kernel_input::RelationExpr::ProjectedUnion(branches) = relation {
                         for branch in branches.iter() {
-                            if branch.origin == BaseOrigin::Sequence {
-                                bind_record(&branch.name, &branch.alias);
-                            }
+                            bind_record(&branch.name, &branch.alias);
                         }
                     }
                 }
@@ -950,7 +936,7 @@ impl EntryContext {
                     }
                     Some(SymVarOrigin::Temporal { .. }) => super::temporal_definition_id(node)
                         .is_some_and(|id| definition_names.contains_key(&id)),
-                    None => super::business_relation::is_table_expression(node, &result.source_tables, &arrays, scalar_element, &nested_arrays, &correlated, &record_inputs, &record_rows)
+                    None => super::business_relation::is_input_relation_expression(node, &arrays, scalar_element, &nested_arrays, &correlated, &record_inputs, &record_rows)
                         || node.as_relation_aggregate().is_some_and(|(_, relation, _, _)|
                             math::domains::relation::positional::integer_domain(relation).is_some())
                         || node.as_row_value().is_some_and(|alias| index_bindings.contains(alias))
