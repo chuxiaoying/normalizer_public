@@ -1,0 +1,28 @@
+design/README.md
+  s_bf25257a817dfa::t_68298da153f3c6 13
+design/design-harness.md
+  s_bf25257a817dfa::t_0f7ce25f49b4f2 40
+  s_bf25257a817dfa::t_68298da153f3c6 34-39,41-42,45,47
+  s_bf25257a817dfa::t_0776a6f31f1d57 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fbe16a3d0fbd23a38df727f8ea8fccd32fe74264",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0776a6f31f1d57": 770,
+    "t_0f7ce25f49b4f2": 770,
+    "t_68298da153f3c6": 770
+  }
+}
