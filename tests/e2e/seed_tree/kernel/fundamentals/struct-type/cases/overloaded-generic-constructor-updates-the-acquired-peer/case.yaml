@@ -1,0 +1,12 @@
+intent: "用两参构造器将已有 `Product<String>` 的字段设为 null [ref:exp-03]。新实例的初始化与实参对象的写入各用实际接收者，同时仍可用一参构造器建立第一个对象。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 1

@@ -334,10 +334,11 @@ impl<'a> Lowering<'a> {
         &mut self,
         proof: &crate::admission::generic_product::InstantiatedProduct<'_>,
         arguments: Vec<Node>,
-    ) -> Node {
+    ) -> Option<Node> {
         use crate::admission::generic_product::FieldInitializer;
-        let direct = proof
-            .fields()
+        let arity = arguments.len();
+        let fields = proof.fields(arity)?;
+        let direct = fields
             .iter()
             .map(|(field, initializer)| match initializer {
                 FieldInitializer::Argument(index) => Some(((*field).to_owned(), *index)),
@@ -345,11 +346,11 @@ impl<'a> Lowering<'a> {
             })
             .collect::<Option<Vec<_>>>();
         if let Some(field_arguments) = direct {
-            return Node::ConstructRecord {
+            return Some(Node::ConstructRecord {
                 nominal: proof.name(),
                 arguments,
                 field_arguments,
-            };
+            });
         }
         // Evaluate all actuals in source order before using any of them in a field.
         let names = arguments
@@ -362,9 +363,7 @@ impl<'a> Lowering<'a> {
         let argument = |index: usize| Node::Var {
             name: names[index].clone(),
         };
-        let values = proof
-            .fields()
-            .iter()
+        let values = fields.iter()
             .map(|(_, initializer)| match *initializer {
                 FieldInitializer::Argument(index) => argument(index),
                 FieldInitializer::IfNull {
@@ -373,9 +372,9 @@ impl<'a> Lowering<'a> {
                     otherwise,
                 } => {
                     let ty = proof
-                        .argument_type(tested)
+                        .argument_type(arity, tested)
                         .expect_invariant("the null guard reads its checked reference argument");
-                    let cond = if crate::admission::platform_string_type(self.program, ty) {
+                    let cond = if crate::admission::platform_string_type(self.program, &ty) {
                         Node::TextNullTest {
                             value: Box::new(argument(tested)),
                             different: false,
@@ -392,23 +391,24 @@ impl<'a> Lowering<'a> {
         let product = Node::ConstructRecord {
             nominal: proof.name(),
             arguments: values,
-            field_arguments: proof
-                .fields()
+            field_arguments: fields
                 .iter()
                 .enumerate()
                 .map(|(index, (field, _))| ((*field).to_owned(), index))
                 .collect(),
         };
-        names
-            .into_iter()
-            .zip(arguments)
-            .rev()
-            .fold(product, |body, (name, initializer)| Node::LetValue {
-                name,
-                initializer: Box::new(initializer),
-                body: Box::new(body),
-                returns: Ty::Ref,
-            })
+        Some(
+            names
+                .into_iter()
+                .zip(arguments)
+                .rev()
+                .fold(product, |body, (name, initializer)| Node::LetValue {
+                    name,
+                    initializer: Box::new(initializer),
+                    body: Box::new(body),
+                    returns: Ty::Ref,
+                }),
+        )
     }
 
     pub(super) fn boolean_as_text(cond: Box<Node>) -> Box<Node> {
@@ -914,7 +914,7 @@ impl<'a> Lowering<'a> {
                 let domain @ Domain::GenericProduct(layout) = self.local_domain(java_type)? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:750:98", None, None) };
                 let proof =
                     crate::admission::generic_product::instantiated(self.program, java_type)?;
-                if proof.arity() != args.len() {
+                if !proof.has_constructor(args.len()) {
                     normalizer_feedback::unreachable!(
                         "source admission checked the generic product constructor arity"
                     );
@@ -923,17 +923,17 @@ impl<'a> Lowering<'a> {
                     .iter()
                     .enumerate()
                     .map(|(index, arg)| {
-                        let expected = self.product_value_domain(proof.argument_type(index)?)?;
+                        let expected = self.product_value_domain(&proof.argument_type(args.len(), index)?)?;
                         self.destination_expression(arg, scope, expected)
                     })
                     .collect::<Option<Vec<_>>>()?;
                 let owner = self.program.classes().get(layout.class)?;
-                let body = if owner.supertype().is_some() || proof.needs_static_receiver() {
+                let body = if owner.supertype().is_some() || proof.needs_receiver_execution(args.len()) {
                     // Storage mapping alone cannot execute a superclass body
                     // or a write to a distinct acquired receiver.
                     self.construct_product_object(layout, arguments)?
                 } else {
-                    self.construct_generic_product(&proof, arguments)
+                    self.construct_generic_product(&proof, arguments)?
                 };
                 (domain, self.with_class_startup(owner, body, domain.ty())?)
             }

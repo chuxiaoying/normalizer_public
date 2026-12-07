@@ -2221,12 +2221,15 @@ impl Admission<'_> {
                     .find_class(owner)
                     .and_then(super::generic_product::prove);
                 if let Some(proof) = &proof {
-                    if args.len() != proof.constructor_arity() {
+                    if !proof.has_constructor(args.len()) {
                         return Err(self.diagnostic(
                             "NORM-SOURCE-TYPE",
                             &format!(
                                 "generic constructor {owner} needs {} argument(s), got {}",
-                                proof.constructor_arity(),
+                                proof.only_arity().map_or_else(
+                                    || "a declared number of".into(),
+                                    |count| count.to_string()
+                                ),
                                 args.len()
                             ),
                         ));
@@ -2237,7 +2240,7 @@ impl Admission<'_> {
                     let kind = self.expression(arg, scope)?;
                     if let Some(formal) = proof
                         .as_ref()
-                        .and_then(|proof| proof.argument_type(index, &[]))
+                        .and_then(|proof| proof.argument_type(args.len(), index, &[]))
                     {
                         normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1911:108", None, None)
                     }
@@ -2261,9 +2264,9 @@ impl Admission<'_> {
                     .expect_invariant("diamond inference retains the checked product");
                 for (index, actual) in reference_actuals.iter().enumerate() {
                     let formal = product
-                        .argument_type(index)
+                        .argument_type(args.len(), index)
                         .expect_invariant("diamond inference retained constructor arity");
-                    self.check_product_reference_argument(actual.as_ref(), formal)?;
+                    self.check_product_reference_argument(actual.as_ref(), &formal)?;
                 }
                 self.check_constructor_visibility(&inferred, args.len())?;
                 self.product_constructors
@@ -2280,7 +2283,7 @@ impl Admission<'_> {
                 let product = super::generic_product::instantiated(self.program, ty)
                     .ok_or_else(|| self.diagnostic("NORM-SOURCE-TYPE",
                         &format!("generic constructor {owner} needs explicit supported type arguments")))?;
-                if args.len() != product.arity() {
+                if !product.has_constructor(args.len()) {
                     return Err(self.diagnostic(
                         "NORM-SOURCE-TYPE",
                         &format!("generic constructor {owner} has wrong arity"),
@@ -2289,13 +2292,13 @@ impl Admission<'_> {
                 for (index, arg) in args.iter().enumerate() {
                     let actual = self.expression(arg, scope)?;
                     let formal = product
-                        .argument_type(index)
+                        .argument_type(args.len(), index)
                         .expect_invariant("checked generic product arity");
-                    if super::integral(formal) {
-                        self.check_product_integral_argument(formal, arg, actual, scope)?;
+                    if super::integral(&formal) {
+                        self.check_product_integral_argument(&formal, arg, actual, scope)?;
                     } else {
                         let actual = self.product_reference_actual(owner, arg, actual, scope)?;
-                        self.check_product_reference_argument(actual.as_ref(), formal)?;
+                        self.check_product_reference_argument(actual.as_ref(), &formal)?;
                     }
                 }
                 Kind::Ref

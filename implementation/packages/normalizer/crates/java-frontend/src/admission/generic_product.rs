@@ -12,14 +12,20 @@ use simulator_parser::{
 enum ArgumentType<'a> {
     Parameter(usize),
     Integral(&'a JavaType),
+    Peer,
 }
 
 #[derive(Debug)]
 pub(crate) struct Product<'a> {
     class: &'a JavaClass,
+    constructors: Vec<ProductConstructor<'a>>,
+}
+
+#[derive(Debug)]
+struct ProductConstructor<'a> {
     fields: Vec<(&'a str, FieldInitializer)>,
     argument_types: Vec<ArgumentType<'a>>,
-    needs_static_receiver: bool,
+    needs_receiver_execution: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -119,26 +125,47 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
     {
         return None;
     }
-    let mut constructors = class
+    let mut constructors = Vec::new();
+    for method in class
         .methods()
         .iter()
-        .filter(|method| method.is_constructor());
-    let Some(constructor) = constructors.next() else {
-        // An implicit constructor with no instance fields has no payload
-        // to specialize. Admission still checks the method bodies and startup.
-        return (class.fields().iter().all(|field| field.is_static()) && !class.is_abstract())
-            .then_some(Product {
-                class,
-                fields: Vec::new(),
-                argument_types: Vec::new(),
-                needs_static_receiver: false,
-            });
-    };
+        .filter(|method| method.is_constructor())
+    {
+        let next = prove_constructor(class, method)?;
+        if constructors.iter().any(|known: &ProductConstructor<'_>| {
+            known.argument_types.len() == next.argument_types.len()
+        }) {
+            // This product family has a single source constructor for each
+            // supported arity. Do not guess at same-arity overload resolution.
+            return None;
+        }
+        constructors.push(next);
+    }
+    if constructors.is_empty() {
+        if !class.fields().iter().all(|field| field.is_static()) || class.is_abstract() {
+            return None;
+        }
+        constructors.push(ProductConstructor {
+            fields: Vec::new(),
+            argument_types: Vec::new(),
+            needs_receiver_execution: false,
+        });
+    }
+    Some(Product {
+        class,
+        constructors,
+    })
+}
+
+fn prove_constructor<'a>(
+    class: &'a JavaClass,
+    constructor: &'a JavaMethod,
+) -> Option<ProductConstructor<'a>> {
+    let parameters = class.type_parameters();
     if ({
-        normalizer_feedback::expect_condition(constructors.next().is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:116:8");
-        false
-    }) || ({
-        normalizer_feedback::expect_condition(!constructor.throws().iter().all(|ty| builtin_unchecked_exception(ty)), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:117:12");
+        normalizer_feedback::expect_condition(
+        !constructor.throws().iter().all(|ty| builtin_unchecked_exception(ty)), false,
+        "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:117:12");
         false
     }) || !constructor.annotations().is_empty()
     {
@@ -163,6 +190,9 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
             JavaType::Primitive(name) if matches!(name.as_str(), "int" | "long") => {
                 Some(ArgumentType::Integral(ty))
             }
+            JavaType::Generic(owner, args) if *owner == class.full_name()
+                && args.iter().map(|ty| match ty { JavaType::Class(name) => Some(name), _ => None })
+                    .eq(parameters.iter().map(Some)) => Some(ArgumentType::Peer),
             _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:141:18", None, None),
         })
         .collect::<Option<Vec<_>>>()?;
@@ -171,7 +201,7 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
         statements => statements,
     };
     let mut fields = Vec::new();
-    let mut needs_static_receiver = false;
+    let mut needs_receiver_execution = false;
     for statement in statements {
         let S::Assign {
             target: E::FieldAccess { target, field },
@@ -192,25 +222,28 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
             return None;
         }
         if receiver != "this" {
-            if ({
-                normalizer_feedback::expect_condition(field.is_final(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:167:16");
-                false
-            }) || ({
-                normalizer_feedback::expect_condition(constructor.params().iter().any(|(_, parameter)| parameter == receiver), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:168:20");
-                false
-            }) {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:169:13", None, None)
+            if field.is_final() {
+                return None;
             }
-            let peer = class
+            let is_parameter_peer =
+                constructor
+                    .params()
+                    .iter()
+                    .enumerate()
+                    .any(|(index, (_, name))| {
+                        name == receiver && matches!(argument_types[index], ArgumentType::Peer)
+                    });
+            let is_static_peer = class
                 .fields()
                 .iter()
-                .find(|field| field.name() == receiver)?;
-            if !blank_static_peer(class, peer) {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:173:48", None, None)
+                .any(|decl| decl.name() == receiver && blank_static_peer(class, decl));
+            if !(is_parameter_peer || is_static_peer) {
+                return None;
             }
-            // A foreign write needs the actual static receiver. Keep it out of
-            // the constructor-to-field mapping used to allocate this object.
-            needs_static_receiver = true;
+            field_initializer(value, constructor.params(), field.java_type())?;
+            // Foreign writes must execute with their actual receiver and
+            // remain separate from the new object's initial storage.
+            needs_receiver_execution = true;
             continue;
         }
         if fields.iter().any(|(prior, _)| *prior == field.name()) {
@@ -230,11 +263,10 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
     {
         return None;
     }
-    Some(Product {
-        class,
+    Some(ProductConstructor {
         fields,
         argument_types,
-        needs_static_receiver,
+        needs_receiver_execution,
     })
 }
 
@@ -257,23 +289,41 @@ pub(crate) fn zero_argument_super(child: &JavaClass, parent: &JavaClass) -> Opti
     .then_some(Some(key))
 }
 
-impl Product<'_> {
-    pub(super) fn constructor_arity(&self) -> usize {
-        self.argument_types.len()
+impl<'program> Product<'program> {
+    fn constructor(&self, arity: usize) -> Option<&ProductConstructor<'program>> {
+        self.constructors
+            .iter()
+            .find(|ctor| ctor.argument_types.len() == arity)
     }
 
-    pub(super) fn needs_static_receiver(&self) -> bool {
-        self.needs_static_receiver
+    pub(super) fn has_constructor(&self, arity: usize) -> bool {
+        self.constructor(arity).is_some()
     }
 
-    pub(super) fn argument_type<'a>(
-        &'a self,
+    pub(super) fn only_arity(&self) -> Option<usize> {
+        let [only] = self.constructors.as_slice() else {
+            return None;
+        };
+        Some(only.argument_types.len())
+    }
+
+    pub(super) fn needs_receiver_execution(&self) -> bool {
+        self.constructors
+            .iter()
+            .any(|ctor| ctor.needs_receiver_execution)
+    }
+
+    pub(super) fn argument_type(
+        &self,
+        arity: usize,
         index: usize,
-        arguments: &'a [JavaType],
-    ) -> Option<&'a JavaType> {
-        match self.argument_types.get(index)? {
-            ArgumentType::Parameter(slot) => arguments.get(*slot),
-            ArgumentType::Integral(ty) => Some(ty),
+        arguments: &[JavaType],
+    ) -> Option<JavaType> {
+        match self.constructor(arity)?.argument_types.get(index)? {
+            ArgumentType::Parameter(slot) => arguments.get(*slot).cloned(),
+            ArgumentType::Integral(ty) => Some((*ty).clone()),
+            ArgumentType::Peer => (!arguments.is_empty())
+                .then(|| JavaType::Generic(self.class.full_name(), arguments.to_vec())),
         }
     }
 }
@@ -291,6 +341,9 @@ pub(super) fn reference_argument(program: &JavaProgram, ty: &JavaType) -> Option
     if super::root_object_type(program, ty) {
         return Some(JavaType::Class("java.lang.Object".into()));
     }
+    if matches!(ty, JavaType::Generic(..)) {
+        return instantiated(program, ty).map(|proof| proof.source_type());
+    }
     let JavaType::Class(name) = ty else {
         return None;
     };
@@ -304,6 +357,8 @@ pub(super) fn argument_assignable(
     formal: &JavaType,
 ) -> bool {
     actual == formal
+        || matches!(formal, JavaType::Generic(..))
+            && assignable_to_specialization(program, actual, formal)
         || super::root_object_type(program, formal)
         || matches!((actual, formal), (JavaType::Class(actual), JavaType::Class(formal))
         if program.find_class(actual).is_some_and(|class| {
@@ -354,21 +409,38 @@ pub(super) fn infer_diamond(
 ) -> Option<JavaType> {
     let class = program.find_class(owner)?;
     let proof = prove(class)?;
-    if proof.argument_types.len() != actuals.len() {
-        return None;
-    }
+    let constructor = proof.constructor(actuals.len())?;
     if let Some(target @ JavaType::Generic(..)) = target {
         let target = instantiated(program, target)?;
         return (target.name() == class.full_name()).then(|| target.source_type());
     }
     let mut slots = vec![None::<JavaType>; class.type_parameters().len()];
-    for (formal, actual) in proof.argument_types.iter().zip(actuals) {
-        if let (ArgumentType::Parameter(slot), Some(actual)) = (formal, actual) {
-            let slot = &mut slots[*slot];
-            if let Some(prior) = slot {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:327:39", None, None)
+    for (formal, actual) in constructor.argument_types.iter().zip(actuals) {
+        let Some(actual) = actual else {
+            continue;
+        };
+        let mut constrain = |index, candidate: &JavaType| {
+            let slot: &mut Option<JavaType> = &mut slots[index];
+            *slot = Some(match slot.as_ref() {
+                None => candidate.clone(),
+                Some(prior) if argument_assignable(program, candidate, prior) => prior.clone(),
+                Some(prior) if argument_assignable(program, prior, candidate) => candidate.clone(),
+                Some(_) => return None,
+            });
+            Some(())
+        };
+        match formal {
+            ArgumentType::Parameter(slot) => constrain(*slot, actual)?,
+            ArgumentType::Peer => {
+                let peer = instantiated(program, actual)?;
+                if !peer.declared_in(class) {
+                    return None;
+                }
+                for (index, argument) in peer.arguments().iter().enumerate() {
+                    constrain(index, argument)?;
+                }
             }
-            *slot = Some(actual.clone());
+            ArgumentType::Integral(_) => {}
         }
     }
     let arguments = slots
@@ -447,20 +519,44 @@ impl<'program> InstantiatedProduct<'program> {
         self.arguments.get(slot)
     }
 
-    pub(crate) fn needs_static_receiver(&self) -> bool {
-        self.proof.needs_static_receiver()
+    pub(crate) fn needs_receiver_execution(&self, arity: usize) -> bool {
+        self.proof
+            .constructor(arity)
+            .is_some_and(|ctor| ctor.needs_receiver_execution)
     }
 
-    pub(crate) fn fields(&self) -> &[(&'program str, FieldInitializer)] {
-        &self.proof.fields
+    pub(crate) fn fields(&self, arity: usize) -> Option<&[(&'program str, FieldInitializer)]> {
+        Some(&self.proof.constructor(arity)?.fields)
     }
 
-    pub(crate) fn arity(&self) -> usize {
-        self.proof.argument_types.len()
+    pub(crate) fn has_constructor(&self, arity: usize) -> bool {
+        self.proof.has_constructor(arity)
     }
 
-    pub(crate) fn argument_type(&self, index: usize) -> Option<&JavaType> {
-        self.proof.argument_type(index, &self.arguments)
+    pub(crate) fn argument_type(&self, arity: usize, index: usize) -> Option<JavaType> {
+        self.proof.argument_type(arity, index, &self.arguments)
+    }
+
+    pub(crate) fn substitute(&self, ty: &JavaType) -> Option<JavaType> {
+        if let Some(bound) = self.type_argument(ty) {
+            return Some(bound.clone());
+        }
+        let JavaType::Generic(owner, types) = ty else {
+            return None;
+        };
+        let mut changed = false;
+        let arguments = types
+            .iter()
+            .map(|arg| {
+                if let Some(bound) = self.substitute(arg) {
+                    changed = true;
+                    bound
+                } else {
+                    arg.clone()
+                }
+            })
+            .collect();
+        changed.then(|| JavaType::Generic(owner.clone(), arguments))
     }
 
     pub(super) fn component_type(&self, member: &str, arity: usize) -> Option<JavaType> {
@@ -471,13 +567,13 @@ impl<'program> InstantiatedProduct<'program> {
     }
 
     pub(crate) fn field_type(&self, field: &str) -> Option<JavaType> {
-        let (_, initializer) = self.proof.fields.iter().find(|(name, _)| *name == field)?;
-        let index = match initializer {
-            FieldInitializer::Argument(index)
-            | FieldInitializer::IfNull {
-                when_null: index, ..
-            } => *index,
-        };
-        self.argument_type(index).cloned()
+        let ty = self
+            .proof
+            .class
+            .fields()
+            .iter()
+            .find(|decl| decl.name() == field && !decl.is_static())?
+            .java_type();
+        Some(self.substitute(ty).unwrap_or_else(|| ty.clone()))
     }
 }

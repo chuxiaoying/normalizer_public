@@ -2733,7 +2733,7 @@ impl<'a> Lowering<'a> {
         let proof = &products[layout.specialization];
         proof
             .declared_in(owner)
-            .then(|| proof.type_argument(ty).cloned())
+            .then(|| proof.substitute(ty))
             .flatten()
     }
 

@@ -2465,7 +2465,7 @@ pub(crate) fn validate_with_receiver(
             if generic_product && m.is_constructor() {
                 if product
                     .as_ref()
-                    .is_some_and(generic_product::Product::needs_static_receiver)
+                    .is_some_and(generic_product::Product::needs_receiver_execution)
                     || program.classes().iter().any(|child| {
                         child.supertype() == Some(name.as_str())
                             && !child.supertype_arguments().is_empty()
