@@ -1,0 +1,7 @@
+intent: "拼接左右文本由两个独立布尔输入决定 [ref:exp-03]。左右各有两种值，四种组合都可达，不能把两个 CASE 的同序分支当作同一条件直接配对。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Choice.ts#label, returns: text}
+  P: {parameters: {first: {position: 0, type: bool}, second: {position: 1, type: bool}}}
+  R: |-
+    CASE WHEN first THEN "A" ELSE "B" END + CASE WHEN second THEN "X" ELSE "Y" END

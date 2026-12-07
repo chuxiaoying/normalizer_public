@@ -28,13 +28,7 @@ pub fn concat_acquired(left: Expr, right: Expr) -> Expr {
         (left.as_total_case_when(), right.as_total_case_when())
     {
         let paired = left_arms.iter().zip(right_arms);
-        if ({
-            normalizer_feedback::expect_condition(left_arms.len() == right_arms.len(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:31:12");
-            true
-        }) && ({
-            normalizer_feedback::expect_condition(paired.clone().all(|(a, z)| a.0 == z.0), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:31:51");
-            true
-        }) {
+        if left_arms.len() == right_arms.len() && paired.clone().all(|(a, z)| a.0 == z.0) {
             let arms = paired
                 .map(|((guard, a), (_, z))| (guard.clone(), concat_acquired(a.clone(), z.clone())))
                 .collect();
