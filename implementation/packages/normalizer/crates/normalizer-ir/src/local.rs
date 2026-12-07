@@ -332,7 +332,14 @@ fn parse_operation(
     let insert = tokens.take("insert");
     let delete = !insert && tokens.take("delete");
     if !insert && !delete && !tokens.take("update") {
-        let operation = tokens.rest().chars().take(120).collect::<String>();
+        let operation = tokens
+            .rest()
+            .split_whitespace()
+            .next()
+            .unwrap_or_default()
+            .chars()
+            .take(120)
+            .collect::<String>();
         let operation = if operation.is_empty() {
             String::new()
         } else {

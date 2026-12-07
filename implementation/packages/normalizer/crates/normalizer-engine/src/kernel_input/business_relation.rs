@@ -406,36 +406,23 @@ impl<'a> Engine<'a> {
             .events()
             .iter()
             .filter_map(|event| {
-                let (receipt, success, mutated_table) = match &event.operation {
-                    EffectOperation::Sql { statement, receipt } => {
-                        let success = b::not(math::domains::completion::is_throw(
-                            receipt.response().clone(),
-                            statement.exception(),
-                        ));
-                        (receipt, success, Some(statement.table()))
-                    }
-                    EffectOperation::Port {
-                        receipt,
-                        completion,
-                        ..
-                    } if completion.throwing() => (
-                        receipt,
-                        completion.normal_condition(receipt.response()),
-                        None,
-                    ),
-                    _ => return None,
+                let EffectOperation::Sql { statement, receipt } = &event.operation else {
+                    return None;
                 };
+                // A prior failure can guard the read without modifying its view.
+                // Only writes to one of this snapshot's tables belong in after.
+                if !sources.contains(statement.table()) {
+                    return None;
+                }
+                let success = b::not(math::domains::completion::is_throw(
+                    receipt.response().clone(),
+                    statement.exception(),
+                ));
                 let when = math::normalize(b::and(event.guard.clone(), success));
                 if math::normalize(b::and(guard.clone(), when.clone())).as_bool() == Some(false) {
                     return None;
                 }
                 let dominant = b::path_implies(&guard, &when);
-                // Even an unrelated table can only be read after a failure-
-                // gating completion that dominates the read. A conditional
-                // data dependency is relevant only to the mutated table.
-                if !mutated_table.is_some_and(|table| sources.contains(table)) && !dominant {
-                    return None;
-                }
                 let relative = if dominant { b::lit_bool(true) } else { when };
                 Some((receipt.binding_id(), relative))
             })
