@@ -1,0 +1,16 @@
+runner: frontend-vo-production
+intent: "事件入参中必有说明字段，但字段值可以为 null [ref:exp-01]。直接写入同类型页面字段时应保留入参字段来源，且不把 null 替换为空串。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P: {parameters: {request: {position: 0, type: Request}}}
+  types:
+    Request: {fields: {caption: 'text?'}}
+  E:
+    states:
+      panel:
+        source: src/Click.ts#panel
+        fields: {caption: 'text?'}
+  S:
+    - write: {target: panel.caption, value: request.caption}
+  R: void

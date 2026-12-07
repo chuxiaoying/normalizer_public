@@ -68,6 +68,12 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     return declaration?.getSourceFile() === sf && ts.isInterfaceDeclaration(declaration)
       && !declaration.typeParameters?.length ? declaration.name.text : undefined;
   }
+  function isNamedDataField(declaration) {
+    if (!ts.isPropertySignature(declaration)) return false;
+    const field = declaration.name;
+    return ts.isIdentifier(field) || (ts.isStringLiteral(field)
+      && ts.isIdentifierText(field.text, ts.ScriptTarget.ES2022));
+  }
   function registerInputInterface(declared, name) {
     if (Object.hasOwn(types, name)) return;
     if (checker.getIndexInfosOfType(declared).length || declared.getCallSignatures().length)
@@ -78,8 +84,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     types[name] = {fields};
     for (const member of checker.getPropertiesOfType(declared)) {
       if (member.flags & ts.SymbolFlags.Optional
-          || !member.declarations?.every(declaration =>
-            ts.isPropertySignature(declaration) && ts.isIdentifier(declaration.name)))
+          || !member.declarations?.every(isNamedDataField))
         fail('entry interface requires named, required data fields');
       const value = checker.getTypeOfSymbolAtLocation(member, member.declarations[0]);
       const scalar = isNullableTextType(value) ? 'text?' : scalarDomain(value);
@@ -156,8 +161,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         fail('anonymous record input requires closed declared fields');
       for (const member of members) {
         if (member.flags & ts.SymbolFlags.Optional
-            || !member.declarations?.every(declaration =>
-              ts.isPropertySignature(declaration) && ts.isIdentifier(declaration.name)))
+            || !member.declarations?.every(isNamedDataField))
           fail('anonymous record input requires named, required data fields');
         const domain = scalarDomain(checker.getTypeOfSymbolAtLocation(member, parameter.type));
         if (!domain) fail(`unsupported anonymous record field ${member.name}`);
