@@ -6,7 +6,13 @@ use num_bigint::BigInt;
 pub struct Assignment {
     pub binding: String,
     pub value: Decimal,
-    pub round: Option<(BigInt, Mode)>,
+    pub round: Option<(Scale, Mode)>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Scale {
+    Literal(BigInt),
+    Local(String),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -64,12 +70,11 @@ pub(super) fn parse(binding: &str, t: &mut Tokens<'_>) -> Result<Option<Assignme
             first
         };
         t.expect(",")?;
-        let ScalarOperand::Integer(scale) = t.value()? else {
-            return Err("round scale must be an integer literal".into());
+        let scale = match t.value()? {
+            ScalarOperand::Integer(value) => Scale::Literal(value),
+            ScalarOperand::Local(name) => Scale::Local(name),
+            ScalarOperand::Text(_) => return Err("N.round scale must be an integer value".into()),
         };
-        if scale.sign() == num_bigint::Sign::Minus {
-            return Err("round scale must be nonnegative".into());
-        }
         if !t.take(",") {
             return Err("N.round requires an explicit midpoint mode".into());
         }

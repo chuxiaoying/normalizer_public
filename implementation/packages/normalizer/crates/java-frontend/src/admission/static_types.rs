@@ -4177,6 +4177,19 @@ impl Admission<'_> {
                         }
                     }
                     match directive {
+                        LocalIr::Decimal(value) => {
+                            use normalizer_ir::local::decimal::Scale;
+                            if let Some((Scale::Local(name), _)) = &value.round {
+                                if !scope.get(name).is_some_and(|binding| {
+                                    binding.initialized() && super::integral(&binding.ty)
+                                }) {
+                                    return Err(self.diagnostic(
+                                        "NORM-SOURCE-TYPE",
+                                        &format!("N.round scale {name} needs a declared and initialized integer local or parameter"),
+                                    ));
+                                }
+                            }
+                        }
                         LocalIr::Relation(query) => {
                             if let Some(local) = scope.get_mut(&query.binding) {
                                 if let Some(blank) = &mut local.blank {
