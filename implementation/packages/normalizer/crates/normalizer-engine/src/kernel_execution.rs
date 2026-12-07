@@ -1976,6 +1976,29 @@ impl<'a> Engine<'a> {
                 }
                 crate::preprocess::out_of_source(location, target)
             }
+            Node::TextMapEmpty => Ok(Value::LocalTextMap(Default::default())),
+            Node::TextMapAccess { binding, key, value, store } => {
+                let stopped = || Ok(Value::Term(Ty::Text, b::lit_null()));
+                let Some((key, path)) = self.node_operand(key, env, path)? else {
+                    return stopped();
+                };
+                let Some((value, path)) = self.node_operand(value, env, path)? else {
+                    return stopped();
+                };
+                let key = key.scalar()?;
+                let value = value.scalar()?;
+                let Some(Value::LocalTextMap(map)) = env.get_mut(binding) else {
+                    normalizer_feedback::unreachable!("admission binds an initialized local text map")
+                };
+                let result = if *store {
+                    let previous = map.get_or_expr(&key, b::lit_null());
+                    map.put_expr(key, path, value);
+                    previous
+                } else {
+                    map.get_or_expr(&key, value)
+                };
+                Ok(Value::Term(Ty::Text, result))
+            }
             Node::ReadClock => Ok(self.observe_clock(path)),
             Node::ExactNumericTruth { digits, .. } => Ok(Value::Term(
                 Ty::Bool,

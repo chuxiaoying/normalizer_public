@@ -99,6 +99,7 @@ impl JavaProgram {
                         false
                     })
                     || PlatformCarrier::from_qualified_name(name).is_some()
+                    || crate::native_map_carrier(name)
                     || visible.get(name).is_some_and(|public| {
                         *public
                             || packages
@@ -590,6 +591,7 @@ impl Names<'_> {
         if let Some(import) = self.imports.get(short) {
             if import == NORMALIZER_INTRINSICS_IMPORT
                 || PlatformCarrier::from_qualified_name(import).is_some()
+                || crate::native_map_carrier(import)
             {
                 return None;
             }
@@ -708,7 +710,14 @@ impl Names<'_> {
                 self.require_member_access(&bound, None);
                 *name = bound;
             }
+        } else if let Some(qualified) = self
+            .imports
+            .get(name)
+            .filter(|name| crate::native_map_carrier(name))
+        {
+            *name = qualified.clone();
         } else if host_package(name)
+            && !crate::native_map_carrier(name)
             && ({
                 normalizer_feedback::expect_condition(PlatformCarrier::from_qualified_name(name).is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:646:16");
                 true

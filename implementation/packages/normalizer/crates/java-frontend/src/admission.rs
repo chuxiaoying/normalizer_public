@@ -199,6 +199,18 @@ pub(crate) fn platform_string_type(program: &JavaProgram, ty: &JavaType) -> bool
                 .any(|class| class.full_name().rsplit('.').next() == Some("String")))
 }
 
+pub(crate) fn native_text_map_type(program: &JavaProgram, ty: &JavaType) -> bool {
+    matches!(ty, JavaType::Generic(owner, args) if simulator_parser::native_map_carrier(owner)
+        && matches!(args.as_slice(), [key, value]
+            if platform_string_type(program, key) && platform_string_type(program, value)))
+}
+
+pub(crate) fn native_text_map_allocation(program: &JavaProgram, ty: &JavaType) -> bool {
+    matches!(ty, JavaType::Generic(owner, args)
+        if matches!(owner.as_str(), "java.util.HashMap" | "java.util.LinkedHashMap")
+            && (args.is_empty() || native_text_map_type(program, ty)))
+}
+
 pub(crate) fn text_array(program: &JavaProgram, ty: &JavaType) -> bool {
     matches!(ty, JavaType::Array(element) if platform_string_type(program, element))
 }
@@ -1631,6 +1643,7 @@ pub(crate) struct CallSiteBindings {
     object_throws: BTreeSet<usize>,
     catch_object_reads: BTreeSet<usize>,
     local_map_declarations: BTreeSet<usize>,
+    native_map_members: BTreeSet<usize>,
     literal_text_comparisons: BTreeMap<usize, BTreeSet<usize>>,
 }
 
@@ -1655,6 +1668,10 @@ impl CallSiteBindings {
 
     pub(crate) fn declares_local_map(&self, statement: &S) -> bool {
         self.local_map_declarations.contains(&Self::site(statement))
+    }
+
+    pub(crate) fn native_map_member(&self, expression: &E) -> bool {
+        self.native_map_members.contains(&Self::site(expression))
     }
 
     pub(crate) fn rethrow_depth(&self, statement: &S) -> Option<usize> {
@@ -2436,6 +2453,9 @@ pub(crate) fn validate_with_receiver(
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:2227:32", None, None)
         }
         call_site_bindings
+            .native_map_members
+            .extend(method_call_bindings.native_map_members.iter().copied());
+        call_site_bindings
             .methods
             .extend(method_call_bindings.methods);
         call_site_bindings
@@ -2531,6 +2551,9 @@ pub(crate) fn validate_with_receiver(
                     member,
                     site,
                 } => {
+                    if call_site_bindings.native_map_members.contains(&site) {
+                        continue;
+                    }
                     // Consume the receiver declaration proved at this call
                     // site, not the spelling of the local or its initializer.
                     if let Some(class) = local_receiver_owners

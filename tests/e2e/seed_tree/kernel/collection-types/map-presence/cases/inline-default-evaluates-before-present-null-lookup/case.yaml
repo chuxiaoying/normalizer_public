@@ -1,0 +1,17 @@
+intent: "通过 Map 接口读取 LinkedHashMap 已存在的空值，直接把可能抛错的外部调用作为 getOrDefault 的后备参数。即使键存在也要先求值一次：调用成功后读回 null，调用失败则没有正常返回 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/FallbackCaption.java#FallbackCaption.INSTANCE.select, returns: 'text?' }
+  P:
+    parameters:
+      cleared: { position: 0, type: bool }
+  S:
+    - call:
+        args: []
+        external: src/FallbackCaption.java#FallbackCaption.INSTANCE.defaults.get
+        result: $e_0
+        returns: text
+  throws:
+    - type: CaptionUnavailable
+      when: completion.is_throw($e_0, CaptionUnavailable)
+  R: 'null'

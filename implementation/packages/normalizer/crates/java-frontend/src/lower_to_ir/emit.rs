@@ -2683,6 +2683,9 @@ impl<'a> Lowering<'a> {
     }
 
     fn local_domain(&self, ty: &JavaType) -> Option<Domain> {
+        if crate::admission::native_text_map_type(self.program, ty) {
+            return Some(Domain::LocalTextMap);
+        }
         let name = match ty {
             JavaType::Void | JavaType::Primitive(_) | JavaType::Platform(_) => {
                 return Domain::declared(ty, self.program);

@@ -4,12 +4,13 @@ use normalizer_ir::local::MapText;
 
 #[derive(Clone, PartialEq)]
 struct Entry {
+    key: Expr,
     present: Expr,
     payload: Expr,
 }
 
 #[derive(Clone, Default, PartialEq)]
-pub(super) struct LocalTextMap(BTreeMap<String, Entry>);
+pub(super) struct LocalTextMap(Vec<Entry>);
 
 pub(super) fn text_operand(operand: &MapText, env: &Env) -> Result<Expr> {
     match operand {
@@ -27,49 +28,49 @@ pub(super) fn text_operand(operand: &MapText, env: &Env) -> Result<Expr> {
 
 impl LocalTextMap {
     pub(super) fn put(&mut self, key: String, value: Expr) {
-        self.0.insert(
+        self.put_expr(b::lit_str(key), b::lit_bool(true), value);
+    }
+
+    pub(super) fn put_expr(&mut self, key: Expr, present: Expr, payload: Expr) {
+        self.0.push(Entry {
             key,
-            Entry {
-                present: b::lit_bool(true),
-                payload: value,
-            },
-        );
+            present,
+            payload,
+        });
     }
 
     pub(super) fn get_or(&self, key: &str, fallback: Expr) -> Expr {
-        let Some(entry) = self.0.get(key) else {
-            return fallback;
-        };
-        branch(entry.present.clone(), entry.payload.clone(), fallback)
+        self.get_or_expr(&b::lit_str(key), fallback)
     }
 
-    pub(super) fn join(self, condition: Expr, mut other: Self) -> Self {
-        let mut joined = BTreeMap::new();
-        for (key, yes) in self.0 {
-            let entry = if let Some(no) = other.0.remove(&key) {
-                Entry {
-                    present: branch(condition.clone(), yes.present, no.present),
-                    payload: branch(condition.clone(), yes.payload, no.payload),
-                }
-            } else {
-                Entry {
-                    present: math::normalize(b::and(condition.clone(), yes.present)),
-                    payload: yes.payload,
-                }
-            };
-            joined.insert(key, entry);
+    pub(super) fn get_or_expr(&self, key: &Expr, fallback: Expr) -> Expr {
+        self.0.iter().fold(fallback, |previous, entry| {
+            let same_key = b::eq(entry.key.clone(), key.clone());
+            branch(
+                b::and(entry.present.clone(), same_key),
+                entry.payload.clone(),
+                previous,
+            )
+        })
+    }
+
+    pub(super) fn join(mut self, condition: Expr, other: Self) -> Self {
+        let common = self
+            .0
+            .iter()
+            .zip(&other.0)
+            .take_while(|(yes, no)| yes == no)
+            .count();
+        for entry in &mut self.0[common..] {
+            entry.present = math::normalize(b::and(condition.clone(), entry.present.clone()));
         }
         let inverse = b::not(condition);
-        joined.extend(other.0.into_iter().map(|(key, no)| {
-            (
-                key,
-                Entry {
-                    present: math::normalize(b::and(inverse.clone(), no.present)),
-                    payload: no.payload,
-                },
-            )
-        }));
-        Self(joined)
+        self.0
+            .extend(other.0.into_iter().skip(common).map(|mut entry| {
+                entry.present = math::normalize(b::and(inverse.clone(), entry.present));
+                entry
+            }));
+        self
     }
 }
 

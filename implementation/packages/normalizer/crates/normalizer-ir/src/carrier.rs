@@ -318,6 +318,15 @@ pub enum SignedShift {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Node {
+    #[serde(skip_deserializing)]
+    TextMapEmpty,
+    #[serde(skip_deserializing)]
+    TextMapAccess {
+        binding: String,
+        key: Box<Node>,
+        value: Box<Node>,
+        store: bool,
+    },
     AsWideValue {
         value: Box<Node>,
     },

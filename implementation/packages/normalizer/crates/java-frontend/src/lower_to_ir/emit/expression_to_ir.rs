@@ -465,6 +465,27 @@ impl<'a> Lowering<'a> {
             target,
         } = expression
         {
+            if self
+                .evidence
+                .call_site_bindings
+                .native_map_member(expression)
+            {
+                let J::Ident(binding) = target.as_deref()? else {
+                    normalizer_feedback::unreachable!("admission binds the native text map local")
+                };
+                let [key, value] = args.as_slice() else {
+                    normalizer_feedback::unreachable!("admission checks the native text map arity")
+                };
+                return Some((
+                    Domain::NullableText,
+                    Node::TextMapAccess {
+                        binding: binding.clone(),
+                        key: Box::new(self.expression(key, scope)?.1),
+                        value: Box::new(self.expression(value, scope)?.1),
+                        store: method == "put",
+                    },
+                ));
+            }
             if let Some(shape @ ReceiverLayout::LocalSam(layout)) = self.receiver_layout {
                 normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:394:90", None, None)
             }
@@ -791,6 +812,11 @@ impl<'a> Lowering<'a> {
                         returns: domain.ty(),
                     },
                 )
+            }
+            J::New { java_type, args }
+                if args.is_empty() && crate::admission::native_text_map_allocation(self.program, java_type) =>
+            {
+                (Domain::LocalTextMap, Node::TextMapEmpty)
             }
             J::New {
                 java_type: java_type @ JavaType::Generic(..),

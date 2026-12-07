@@ -1284,6 +1284,13 @@ impl Admission<'_> {
                 let JavaType::Array(element) = self.declared_type(target, scope)? else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:453:21", None, None) };
                 Some(*element)
             }
+            E::MethodCall { target: Some(target), method, args }
+                if matches!((method.as_str(), args.len()), ("put" | "getOrDefault", 2))
+                    && matches!(target.as_ref(), E::Ident(name) if scope.get(name)
+                    .is_some_and(|slot| super::native_text_map_type(self.program, &slot.ty))) =>
+            {
+                Some(JavaType::Class("java.lang.String".into()))
+            }
             E::MethodCall {
                 target,
                 method,
@@ -1754,6 +1761,40 @@ impl Admission<'_> {
                 method,
                 args,
             } => {
+                if let Some(receiver @ E::Ident(name)) = target.as_deref() {
+                    if scope
+                        .get(name)
+                        .is_some_and(|slot| super::native_text_map_type(self.program, &slot.ty))
+                    {
+                        self.expression(receiver, scope)?;
+                        if !matches!((method.as_str(), args.len()), ("put" | "getOrDefault", 2)) {
+                            return Err(self.diagnostic(
+                                "NORM-PROJECT",
+                                "a native text map admits put(key, value) and getOrDefault(key, fallback)",
+                            ));
+                        }
+                        for arg in args {
+                            let kind = self.expression(arg, scope)?;
+                            if !matches!(kind, Kind::Text | Kind::Null) {
+                                let actual = self
+                                    .inferred_local_type(arg, kind, scope)
+                                    .map(|ty| format!("{ty:?}"))
+                                    .unwrap_or_else(|| kind.label().to_owned());
+                                return Err(self.diagnostic(
+                                    "NORM-SOURCE-TYPE",
+                                    &format!(
+                                        "text map {method} requires String operands, got {actual}"
+                                    ),
+                                ));
+                            }
+                        }
+                        self.call_sites
+                            .borrow_mut()
+                            .native_map_members
+                            .insert(super::CallSiteBindings::site(expr));
+                        return Ok(Kind::Text);
+                    }
+                }
                 if let Some(receiver @ E::New { .. }) = target.as_deref() {
                     self.expression(receiver, scope)?;
                 }
@@ -2080,6 +2121,39 @@ impl Admission<'_> {
                     }
                 }
                 declared()
+            }
+            E::New { java_type, args }
+                if super::native_text_map_allocation(self.program, java_type) =>
+            {
+                let JavaType::Generic(allocated, _) = java_type else {
+                    normalizer_feedback::unreachable!(
+                        "the map allocation was matched by its generic owner"
+                    )
+                };
+                if let Some(target_ty) = target {
+                    if !matches!(target_ty, JavaType::Generic(owner, _)
+                        if super::native_text_map_type(self.program, target_ty)
+                            && (owner == allocated || owner == "java.util.Map"
+                                || (owner == "java.util.HashMap" && allocated == "java.util.LinkedHashMap")))
+                    {
+                        return Err(self.diagnostic(
+                            "NORM-SOURCE-TYPE",
+                            &format!("{allocated} cannot initialize {target_ty:?}"),
+                        ));
+                    }
+                } else {
+                    return Err(self.diagnostic(
+                        "NORM-PROJECT",
+                        "a native text map allocation requires a typed local destination",
+                    ));
+                }
+                if !args.is_empty() {
+                    return Err(self.diagnostic(
+                        "NORM-PROJECT",
+                        "a native text map allocation needs the closed empty constructor",
+                    ));
+                }
+                Kind::Ref
             }
             E::New {
                 java_type: JavaType::Generic(owner, type_args),
@@ -3112,6 +3186,20 @@ impl Admission<'_> {
         Ok(())
     }
 
+    fn text_map_binding_error(&self, target: &JavaType, source: &E, scope: &Scope) -> String {
+        if let (E::MethodCall { method, .. }, Some(ty)) =
+            (source, self.declared_type(source, scope))
+        {
+            if super::platform_string_type(self.program, &ty) {
+                return self.diagnostic(
+                    "NORM-SOURCE-TYPE",
+                    &format!("{method} returns String, not {target:?}"),
+                );
+            }
+        }
+        self.diagnostic("NORM-PROJECT", "a native text map requires closed allocation; shared or nullable map identity is not supported by this adapter")
+    }
+
     fn assignment(
         &self,
         target: &E,
@@ -3133,6 +3221,21 @@ impl Admission<'_> {
             _ => self.expression(target, scope)?,
         };
         let target_type = self.declared_type(target, scope);
+        if let Some(ty) = &target_type {
+            if super::native_text_map_type(self.program, ty) {
+                if is_compound {
+                    return Err(self.diagnostic(
+                        "NORM-SOURCE-TYPE",
+                        &format!("compound assignment (such as +=) cannot update a {ty:?}"),
+                    ));
+                }
+                let self_assignment = matches!((target, value),
+                    (E::Ident(target), E::Ident(source)) if target == source);
+                if !self_assignment && !matches!(value, E::New { .. }) {
+                    return Err(self.text_map_binding_error(ty, value, scope));
+                }
+            }
+        }
         let actual = self.expression_in_context(
             value,
             scope,
@@ -3142,6 +3245,15 @@ impl Admission<'_> {
                 target_type.as_ref()
             },
         )?;
+        if let (Some(JavaType::Primitive(ty)), E::MethodCall { method, .. }) = (&target_type, value)
+        {
+            if self.call_sites.borrow().native_map_member(value) {
+                return Err(self.diagnostic(
+                    "NORM-SOURCE-TYPE",
+                    &format!("{method} returns String, not {ty}"),
+                ));
+            }
+        }
         if is_compound && expected == Kind::Number && actual.is_native_decimal() {
             let signed_int_array_slot = matches!(target, E::ArrayAccess { .. })
                 && matches!(target_type.as_ref(), Some(JavaType::Primitive(name)) if ({ normalizer_feedback::expect_condition(name == "int", true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2707:86"); true }));
@@ -3421,6 +3533,11 @@ impl Admission<'_> {
                         normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3123:100", None, None)
                     }
                     if let Some(value) = initializer {
+                        if super::native_text_map_type(self.program, java_type)
+                            && !matches!(value, E::New { .. })
+                        {
+                            return Err(self.text_map_binding_error(java_type, value, scope));
+                        }
                         let actual = self.expression_in_context(value, scope, Some(java_type))?;
                         if super::generic_product::instantiated(self.program, java_type).is_some()
                             && !matches!(value, E::Lit(JavaLit::Null))
