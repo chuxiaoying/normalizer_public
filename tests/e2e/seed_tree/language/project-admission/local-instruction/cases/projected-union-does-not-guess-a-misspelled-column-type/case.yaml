@@ -1,0 +1,10 @@
+intent: "跨来源并集显式标注物理列类型时，拼错的类型名不能从另一支或计数结果反推 [ref:exp-01]。应在指令处拒绝，不能拿后续 text 或默认 number 替代。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Entry.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - stage=admission
+    - physical union column needs number, text or bool
+    - result=not-produced

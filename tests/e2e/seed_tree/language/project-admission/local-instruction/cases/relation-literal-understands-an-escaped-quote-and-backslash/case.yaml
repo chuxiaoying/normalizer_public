@@ -1,0 +1,17 @@
+intent: "扩展查询的文本字面量同时含一个反斜线和一个引号。PERS 必须保留实际筛选文本，而不是用源码转义的拼写与数据库值比较。 [ref:exp-01]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  E:
+    tables:
+      bill: {columns: {status: text}, source: bill}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.status == "A\\B\"C"
+      ),
+      0
+    )
