@@ -1,0 +1,29 @@
+design/README.md
+  s_bf25257a817dfa::t_30f27235290cbd 9,21,23,27
+design/design-harness.md
+  s_bf25257a817dfa::t_30f27235290cbd 3,9,32,36
+design/reader/reader.js
+  s_bf25257a817dfa::t_30f27235290cbd 758
+design/提纲.yaml
+  s_bf25257a817dfa::t_174c976d65ddd3 2,503,517,2291,2317,2325,2331,2401,2471,2602,3362-3414
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "44c923ca19568c446a4714bcde2248667c16e7d2",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_174c976d65ddd3": 788,
+    "t_30f27235290cbd": 788
+  }
+}
