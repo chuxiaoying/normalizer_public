@@ -77,7 +77,10 @@ pub fn from_integer(value: Expr) -> Expr {
             "normalized.text.integer_decimal",
             vec![Primitive::Number],
             Some(Primitive::String),
-            FuncSemantics::pure_function().with_evaluator(|args| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:81:66", None, None) }),
+            FuncSemantics::pure_function().with_evaluator(|args| {
+                let [value] = args else { return None };
+                Some(Lit::Str(value.as_integer()?.to_string()))
+            }),
         )
     });
     crate::normalize(b::call(key, vec![value]))

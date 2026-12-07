@@ -1,0 +1,4 @@
+intent: "布尔值写在加法左侧也不是 Java 数值 [ref:exp-02]。即使另一个操作数和赋值目标都是 int，也必须在静态校验拒绝。"
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+reject:
+  fragments: ["[NORM-SOURCE-TYPE]", "Java arithmetic requires numeric operands"]

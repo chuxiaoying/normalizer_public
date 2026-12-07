@@ -1,0 +1,6 @@
+intent: "布尔值在文本左侧的 + 是带显示转换的拼接，不是算术 [ref:exp-02]。真假两种显示都须保留原先片段顺序。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Label.java#Label.make, returns: text}
+  P: {parameters: {enabled: {position: 0, type: bool}}}
+  R: CASE WHEN enabled THEN "true enabled" ELSE "false enabled" END

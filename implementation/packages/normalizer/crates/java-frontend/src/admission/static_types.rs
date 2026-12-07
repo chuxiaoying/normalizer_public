@@ -2527,15 +2527,11 @@ impl Admission<'_> {
                     }
                     B::Eq | B::Ne | B::Lt | B::Le | B::Gt | B::Ge => Kind::Bool,
                     B::Add if text_concat => {
-                        if ({
-                            normalizer_feedback::expect_condition(left.is_native_decimal(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2142:28");
-                            false
-                        }) || right.is_native_decimal()
-                        {
+                        if left.is_native_decimal() || right.is_native_decimal() {
                             self.call_sites.borrow_mut().observes_native_decimal_display = true;
                         }
                         let operand = match (left, right) {
-                            (Kind::Number, Kind::Text) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2146:59", None, None),
+                            (Kind::Number, Kind::Text) => Some(left_source),
                             (Kind::Text, Kind::Number) => Some(right_source),
                             _ => None,
                         };
@@ -2550,10 +2546,7 @@ impl Admission<'_> {
                         Kind::Text
                     }
                     B::Add | B::Sub | B::Mul | B::Div | B::Mod
-                        if ({
-                            normalizer_feedback::expect_condition(left == Kind::Bool, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2161:28");
-                            false
-                        }) || right == Kind::Bool =>
+                        if left == Kind::Bool || right == Kind::Bool =>
                     {
                         return Err(self.diagnostic(
                             "NORM-SOURCE-TYPE",
@@ -2895,7 +2888,7 @@ impl Admission<'_> {
     fn uses_decimal_string_conversion(&self, expr: &E, scope: &Scope) -> bool {
         use super::IntegralSource::{Byte, Int, Long, Short};
         match expr {
-            E::Lit(JavaLit::Int(_) | JavaLit::Long(_)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2454:59", None, None),
+            E::Lit(JavaLit::Int(_) | JavaLit::Long(_)) => true,
             E::UnaryOp { op: U::Neg | U::BitNot, .. }
             | E::BinOp { op: B::Add | B::Sub | B::Mul | B::Div | B::Mod | B::ShiftLeft | B::ShiftRight, .. } =>
                 self.integer_width(expr, scope).is_some(),

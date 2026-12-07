@@ -1298,7 +1298,10 @@ impl<'a> Lowering<'a> {
                         let right = Box::new(Node::TextFromDisplayedDecimal { value: right });
                         concat(left, right, lhs == Domain::NullableText)
                     }
-                    (B::Add, Domain::NativeDecimal, Text | Domain::NullableText) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1151:85", None, None) }
+                    (B::Add, Domain::NativeDecimal, Text | Domain::NullableText) => {
+                        let left = Box::new(Node::TextFromDisplayedDecimal { value: left });
+                        concat(left, right, rhs == Domain::NullableText)
+                    }
                     (B::Add, Text | Domain::NullableText, Bool) => {
                         concat(left, Self::boolean_as_text(right), lhs == Domain::NullableText)
                     }

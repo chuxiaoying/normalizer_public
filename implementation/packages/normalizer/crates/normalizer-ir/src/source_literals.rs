@@ -32,7 +32,9 @@ fn exact_native_display(value: &Expr, single: bool) -> Option<String> {
     let (coefficient, scale) = if let Some(View::Literal(coefficient, scale)) = view(value) {
         (coefficient, scale)
     } else {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:31:12", None, None)
+        // Exact business arithmetic may have reduced a whole native
+        // decimal to an integer; its source display still has a .0.
+        (value.as_lit()?.as_integer()?, 0)
     };
     let digits = coefficient.to_str_radix(10);
     if digits == "0" {
@@ -76,7 +78,7 @@ fn exact_native_display(value: &Expr, single: bool) -> Option<String> {
         normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:66:37", None, None)
     }
     if scale == 0 {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/source_literals.rs:71:19", None, None)
+        return Some(format!("{coefficient}.0"));
     }
     Some(display_literal(coefficient, scale))
 }

@@ -1,0 +1,6 @@
+intent: "本机小数的显示被文本拼接实际观察，须保留 Java 的 1.0 表示及其在单位之前的顺序 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Label.java#Label.make, returns: text}
+  P: {parameters: {}}
+  R: '"1.0 kg"'
