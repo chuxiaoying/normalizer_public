@@ -1409,6 +1409,19 @@ impl<'a> Lowering<'a> {
                 method,
                 args,
             } if matches!(target.as_ref(), J::Ident(name) if name == "N" && !scope.contains_key(name))
+                && crate::sequence_bindings::length_intrinsic(
+                    self.program, self.owner, &format!("N.{method}")
+                ) =>
+            {
+                let [value] = args.as_slice() else { return None };
+                let (_, array) = self.expression(value, scope)?;
+                (Integer, Node::ArrayLength { array: Box::new(array) })
+            }
+            J::MethodCall {
+                target: Some(target),
+                method,
+                args,
+            } if matches!(target.as_ref(), J::Ident(name) if name == "N" && !scope.contains_key(name))
                 && crate::text_bindings::clock_intrinsic(
                     self.program,
                     self.owner,

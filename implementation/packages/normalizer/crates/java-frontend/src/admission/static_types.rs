@@ -1300,6 +1300,11 @@ impl Admission<'_> {
                     matches!(receiver, E::Ident(name) if self.binding(name, scope).is_none())
                 }) {
                     let callee = format!("{receiver}.{method}");
+                    if crate::sequence_bindings::length_intrinsic(self.program, self.class, &callee)
+                        && args.len() == 1
+                    {
+                        return Some(JavaType::Primitive("int".into()));
+                    }
                     if crate::text_bindings::clock_intrinsic(self.program, self.class, &callee, args.len()) {
                         return Some(JavaType::Primitive("long".into()));
                     }
@@ -1776,6 +1781,21 @@ impl Admission<'_> {
                                     "{callee} qualifies the call with an unbounded type parameter"
                                 ),
                             ));
+                        }
+                        if crate::sequence_bindings::length_intrinsic(self.program, self.class, &callee) {
+                            let [value] = args.as_slice() else {
+                                return Err(self.diagnostic(
+                                    "NORM-SOURCE-TYPE",
+                                    "N.length requires one array argument",
+                                ));
+                            };
+                            if self.expression(value, scope)? != Kind::Sequence {
+                                return Err(self.diagnostic(
+                                    "NORM-SOURCE-TYPE",
+                                    "N.length requires a typed Java array",
+                                ));
+                            }
+                            return Ok(Kind::Number);
                         }
                         if crate::text_bindings::clock_intrinsic(
                             self.program,
