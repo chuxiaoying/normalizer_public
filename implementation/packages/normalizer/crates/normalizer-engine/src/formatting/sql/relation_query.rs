@@ -175,7 +175,9 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
             })
             .collect::<Option<Vec<_>>>()?
             .join("\n  UNION\n");
-        let count = format!("SELECT COUNT(*) FROM (\n{selection}\n) AS accounts");
+        // The union has already removed duplicate projection values. Count
+        // its surviving rows regardless of the projected value's type.
+        let count = format!("COALESCE(SUM(SELECT 1 FROM (\n{selection}\n) AS accounts), 0)");
         return Some(if kind == math::RelationAggregateKind::Exists {
             let comparison = if empty { "==" } else { "<" };
             format!("0 {comparison} {count}")
