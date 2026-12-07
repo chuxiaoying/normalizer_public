@@ -9,4 +9,4 @@ expected:
       n:
         position: 0
         type: number
-  R: n * 2 + 8
+  R: n + n + 8
