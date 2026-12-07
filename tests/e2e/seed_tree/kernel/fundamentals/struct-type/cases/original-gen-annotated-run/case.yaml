@@ -1,7 +1,6 @@
 intent: "直接构造普通数据类，让构造器给传入的数加一。入口只读取该字段，结果应为入参加一 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/GenAnnotated.java#GenAnnotated.run
     returns: number

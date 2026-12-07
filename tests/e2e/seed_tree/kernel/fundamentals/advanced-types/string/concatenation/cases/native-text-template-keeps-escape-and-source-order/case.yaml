@@ -1,7 +1,6 @@
 intent: "模板中的转义插值标记属于字面文本，后续真正的插值仍在原位置展开 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}
   P: {parameters: {}}
   R: '"${flag}:false"'

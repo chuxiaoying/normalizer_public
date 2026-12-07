@@ -1,7 +1,6 @@
 intent: "由装配声明取得的唯一入口接收者可作为返回值观察；返回 this 保留其已初始化字段，不能把已知字段埋成外部未知值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quote.java#Beans.ENTRY.snapshot, returns: Quote}
   types:
     Quote: {fields: {amount: number}}

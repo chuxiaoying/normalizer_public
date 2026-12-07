@@ -1,7 +1,6 @@
 intent: "让一个可在编译期求值的常量引用另一个常量，再在分支中使用它 [ref:exp-01]。应先算出真实配置值，是否采用该值仍由分支条件决定。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/scheduling/Calculator.java#scheduling.Calculator.summarize, returns: number}
   P:
     parameters:

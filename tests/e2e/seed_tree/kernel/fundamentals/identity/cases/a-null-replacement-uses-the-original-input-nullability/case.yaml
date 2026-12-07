@@ -1,7 +1,6 @@
 intent: "把局部别名条件性清空时须保留原入参可空性；未替换则与原引用相同，替换后只有原值已为空才相同 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Box:
       fields:

@@ -1,2 +1,2 @@
 intent: "在实例方法里省去写字段时的 this，再通过该实例读取结果 [ref:exp-02]。即使实参按 Object 声明，也应写入实际接收者的字段，最终读到 11。"
-expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/Calculator.java#Calculator.summarize", "returns": "number"}, "P": {"parameters": {}}, "R": "11"}
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Calculator.java#Calculator.summarize", "returns": "number"}, "P": {"parameters": {}}, "R": "11"}

@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "有序选择的过滤同时使用入口形参和行字段时，定形的行槽不得捕获同名形参；存在性和首项必须引用同一个过滤范围 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/View.ts#onLoad, returns: void}
   types:
     Line:

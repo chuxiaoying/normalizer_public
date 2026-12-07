@@ -1,7 +1,6 @@
 intent: "恒真筛选可从规范查询中消去，但去重计数仍须保留 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/DistinctValues.java#DistinctValues.distinctCount
     returns: number

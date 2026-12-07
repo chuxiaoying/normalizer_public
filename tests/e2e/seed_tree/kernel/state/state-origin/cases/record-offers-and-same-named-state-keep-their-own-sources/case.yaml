@@ -1,7 +1,6 @@
 intent: "同名入口参数与状态字段同时参与计算时，候选集合来自参数，数值加项来自状态，两者须分别限定来源 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Offer: {fields: {fee: number}}
   entry: {function: src/Offers.java#Offers.INSTANCE.sample, returns: number}

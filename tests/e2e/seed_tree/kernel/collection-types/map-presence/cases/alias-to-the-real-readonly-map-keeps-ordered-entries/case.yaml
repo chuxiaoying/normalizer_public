@@ -1,7 +1,6 @@
 intent: "让返回类型通过类型别名指向内建只读映射。返回一项文本成员时，具名 tuple 应当保留该键和值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/ordered-map.ts#labels, returns: "tuple"}
   P:
     parameters: {}

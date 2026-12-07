@@ -1,7 +1,6 @@
 intent: "用整数最小币种计算金额时，附加一单位与已有最小币种尾数同域，不引入舍入或改变整币种的百倍换算 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Money.java#Money.toMinorUnits
     returns: number

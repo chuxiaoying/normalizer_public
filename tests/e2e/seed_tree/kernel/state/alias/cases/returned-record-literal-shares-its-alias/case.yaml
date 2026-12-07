@@ -1,7 +1,6 @@
 intent: "本地助手直接返回记录字面量。通过调用方的别名改写字段后，从原引用读取累加后的值，只写一次页面计数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Click.ts#onClick
     returns: void

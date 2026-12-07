@@ -1,7 +1,6 @@
 intent: "精确减法把计数的下界移到负二，低于下界的负三不可能相等，可直接确定不等分支 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number

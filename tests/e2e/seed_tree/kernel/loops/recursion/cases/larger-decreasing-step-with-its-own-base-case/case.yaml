@@ -1,7 +1,6 @@
 intent: "步长为二的递归在非正数处返回零，在一处返回一。归纳结果须分别保留正偶数链和正奇数链的基值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Recursive.java#Recursive.finiteDown
     returns: number

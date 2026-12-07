@@ -1,7 +1,6 @@
 intent: "把连续的计算交给几个本地方法，每个方法接收上一个方法的结果。最终返回值应等于按原顺序一次算完的值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Pricing.java#Pricing.calculate
     returns: number

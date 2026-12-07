@@ -1,7 +1,6 @@
 intent: "计数器字段的固定步进与另一对象的费率字段独立；执行在各输入路径上分别保留正确的费率及累计 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

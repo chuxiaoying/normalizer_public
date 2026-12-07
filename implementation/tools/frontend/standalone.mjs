@@ -209,10 +209,6 @@ function mapEntries(node, names, arrays, checker) {
   const entries = ts.isArrayLiteralExpression(argument) ? orderedMapRows(argument, names, arrays, checker)
     : ts.isIdentifier(argument) && arrays.get(checker.getSymbolAtLocation(argument));
   if (!entries) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:211:17"); }
-  // A symbolic key must not silently be assumed distinct from another key.
-  const symbolic = entries.find(row => row.key.kind === 'parameter')?.key;
-  if (symbolic && !entries.every(row => row.key.name === symbolic.name))
-    { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:215:5"); }
   return entries;
 }
 

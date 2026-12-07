@@ -1,7 +1,6 @@
 intent: "仅在非优先路径调用的计费方法不能抛出优先路径专有的异常。两个正常返回仍按入口优先条件区分 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Shipping.java#Shipping.quote, returns: number}
   P:
     parameters:

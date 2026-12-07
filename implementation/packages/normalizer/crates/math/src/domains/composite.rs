@@ -631,11 +631,18 @@ pub fn lifted_ordered_text_map(
                 if !include {
                     continue;
                 }
-                // Map.set replaces a value without moving the original key slot.
-                if let Some((_, acquired)) =
-                    ordered.iter_mut().find(|(existing, _)| *existing == key)
-                {
-                    *acquired = value;
+                // Move a replacement to the original slot only across
+                // entries that cannot write the same key.
+                let replaceable = ordered.iter()
+                    .rposition(|(existing, _)| *existing == key)
+                    .filter(|index| {
+                        ordered[index + 1..].iter().all(|(other, _)| matches!(
+                            (key.as_lit(), other.as_lit()),
+                            (Some(left), Some(right)) if left.is_text() && right.is_text() && left != right
+                        ))
+                    });
+                if let Some(index) = replaceable {
+                    ordered[index].1 = value;
                 } else {
                     ordered.push((key, value));
                 }

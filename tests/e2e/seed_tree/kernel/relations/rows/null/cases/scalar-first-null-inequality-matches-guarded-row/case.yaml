@@ -1,7 +1,6 @@
 intent: "选择首行的可空字段，找不到行时则给一个非空的备用值，再判断结果是否非空 [ref:exp-02]。没有行时判断为真，找到行时还要看字段本身。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
     returns: bool

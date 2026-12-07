@@ -1,7 +1,6 @@
 intent: "用箭头规则表达互斥返回时，标签与默认结果应与原语句的返回映射一致 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SwitchMode.java#SwitchMode.classify
     returns: number

@@ -1,7 +1,6 @@
 intent: "整数差的偶数倍不能等于奇数，两个输入均未知时也可证明无解 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Adjustment.java#Adjustment.adjust
     returns: bool

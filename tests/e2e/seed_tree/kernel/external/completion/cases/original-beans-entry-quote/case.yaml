@@ -1,7 +1,6 @@
 intent: "让同一外部调用既可能返回数值，也可能超时 [ref:exp-01]。成功时入口取该次结果，超时时向外传出异常，两种情况都应保留本次调用。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/QuoteService.java#Beans.ENTRY.quote
     returns: number

@@ -1,7 +1,6 @@
 intent: "直接读取入口整数数组的长度 [ref:exp-03]。返回值应是这一层实际的槽位数，空数组取零。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/VariableLoop.java#VariableLoop.count, returns: number}
   P:
     parameters:

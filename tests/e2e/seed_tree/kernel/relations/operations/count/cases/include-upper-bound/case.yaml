@@ -1,7 +1,6 @@
 intent: "对包含整数上界的遍历，可先取得上界加一再做半开计数；保留上界本身对应的项目及非负基数约束 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/VariableLoop.java#VariableLoop.count
     returns: number

@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "从成功库存回执先形成净量投影，再汇总正净量，可融合成同一关系上的条件求和；空集合归零，端口拒绝不写入 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     StockLine: {fields: {id: number, priority: number, available: number, reserved: number}}
   entry: {function: src/Inventory.ts#onLoad, returns: void}

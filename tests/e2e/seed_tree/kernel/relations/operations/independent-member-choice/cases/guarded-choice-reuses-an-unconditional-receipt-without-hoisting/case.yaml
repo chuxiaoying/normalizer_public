@@ -1,7 +1,6 @@
 intent: "在判断条件之前就取得回执，让两条路径都能用它作备用值 [ref:exp-02]。回执可共用，但任选操作仍只在真正进入的分支上执行。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
     returns: number

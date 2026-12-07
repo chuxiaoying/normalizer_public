@@ -1,7 +1,6 @@
 intent: "在多路分支中提前跳出，让首次写入可能被跳过 [ref:exp-01]。跳出时键仍不存在，应返回备用值；执行写入时才应读回空值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Caption.java#Caption.select, returns: 'text?'}
   P:
     parameters:

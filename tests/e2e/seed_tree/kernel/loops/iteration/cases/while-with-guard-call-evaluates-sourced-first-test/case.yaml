@@ -1,2 +1,2 @@
 intent: "用本地函数判断计数器是否小于 2。从零开始应得到两次真和一次假，两次加 3 后从 5 得到 11 [ref:exp-01]。"
-expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "11"}
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "11"}

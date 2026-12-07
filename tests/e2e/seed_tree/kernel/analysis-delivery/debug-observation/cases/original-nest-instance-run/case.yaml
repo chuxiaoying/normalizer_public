@@ -1,8 +1,7 @@
 intent: "用调试日志核对三个布尔端口各自实际发生的路径 [ref:exp-01]。后一个调用只在此前各次成功且回执为真时出现；开关日志应保留相同的调用顺序、返回值和失败条件。"
 profile: kernel-node-receipt-paths
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Nest.java#Nest.INSTANCE.run
     returns: bool

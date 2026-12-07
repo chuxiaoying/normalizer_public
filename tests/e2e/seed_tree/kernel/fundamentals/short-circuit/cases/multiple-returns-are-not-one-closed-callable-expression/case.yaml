@@ -1,7 +1,6 @@
 intent: "可选调用只在本地函数确实存在时执行 [ref:exp-03]。取得闭包时交付九，否则使用空值后备。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

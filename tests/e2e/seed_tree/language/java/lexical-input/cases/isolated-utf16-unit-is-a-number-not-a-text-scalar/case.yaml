@@ -1,7 +1,6 @@
 intent: "让单个 Java char 持有孤立的代理码元，再让它参与算术 [ref:exp-01]。它仍有确定的码元数值，可以计算，无需先构成完整的 Unicode 字符。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalLabel.java#CanonicalLabel.charCode
     returns: number

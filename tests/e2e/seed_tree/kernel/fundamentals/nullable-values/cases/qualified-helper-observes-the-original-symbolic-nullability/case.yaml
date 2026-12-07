@@ -1,7 +1,6 @@
 intent: "跨限定名调用传递可空文本时，方法体的判空应继续引用原入口参数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/OptionalText.java#OptionalText.isMissing
     returns: bool

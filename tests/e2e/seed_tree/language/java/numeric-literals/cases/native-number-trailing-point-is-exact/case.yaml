@@ -1,7 +1,6 @@
 intent: "合法原生十进制可在点后无数字；其词法类型仍为小数，等值的整数业务值可用统一表示 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

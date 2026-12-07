@@ -1,8 +1,7 @@
 intent: "同一合法强类型入口因加载的实际源码超出载体容量时必须报告容量失败，不交付部分结果；未超限保持原有类型收窄。"
 profile: cli-carrier-size-limit
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/value.ts#read, returns: text }
   P:
     parameters:

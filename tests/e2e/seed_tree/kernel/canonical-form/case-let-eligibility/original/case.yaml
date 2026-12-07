@@ -1,8 +1,7 @@
 intent: "用同一份带分支的求和结果与自身相乘。将求和提取一次后，两个因子都应引用同一个定义。"
 profile: math-relation
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CaseReuse.java#CaseReuse.square
     returns: number

@@ -1,7 +1,6 @@
 intent: "已取得的请求对象字段决定匹配范围，不改变过滤计数的非负合同；负计数分支应排除而保留请求类型和关系观察 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number

@@ -1,7 +1,6 @@
 intent: "块内的同名变量遮住外层变量，离开块后再使用该名字。不同读取位置应得到各自绑定的增量。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

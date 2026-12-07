@@ -1,7 +1,6 @@
 intent: "未被任何结果使用的纯求和可省略，但独立返回的较早已取得任选仍保留其实际来源与绑定 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/MixedTemporal.java#MixedTemporal.settle
     returns: number

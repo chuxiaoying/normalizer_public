@@ -1,7 +1,6 @@
 intent: "在创建接收者时，让构造实参可能抛错 [ref:exp-03]。失败的路径还没有可调用的对象，不应报告随后那个重载缺少实现；另一条路径仍可进入有源码的重载。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "未显式覆盖的记录访问器按分量读取定形，从推断接收者取得的值可继续参与数值运算 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
   P:
     parameters:

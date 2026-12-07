@@ -1,7 +1,6 @@
 intent: "非空路径先按开关选值，再用独立整数上限划界；上限没有穷尽其余非空域时，须保留后续开关的两种结果，且空路径不读取字段 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/D.java#Beans.ENTRY.run, returns: number}
   P:
     parameters:

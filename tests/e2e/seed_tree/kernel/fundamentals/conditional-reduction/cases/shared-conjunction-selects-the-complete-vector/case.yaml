@@ -1,7 +1,6 @@
 intent: "多个算术元素共享同一合取条件时，可按整支向量选择，保留对应分支各自的运算 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters:

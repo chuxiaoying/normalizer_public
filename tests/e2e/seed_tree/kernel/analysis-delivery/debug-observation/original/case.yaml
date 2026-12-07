@@ -1,7 +1,6 @@
 intent: "对同一个有提前返回的入口开关调试记录。业务结果应相同，开启的日志还应能区分提前结束和继续执行的条件。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Early.java#Early.choose
     returns: number

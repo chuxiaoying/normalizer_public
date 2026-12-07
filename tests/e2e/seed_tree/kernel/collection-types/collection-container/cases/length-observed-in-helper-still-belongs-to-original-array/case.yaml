@@ -1,7 +1,6 @@
 intent: "辅助方法观察数组长度时应沿实参绑定追溯到入口数组，内部形参名不改变长度来源 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FirstValue.java#FirstValue.firstRequired
     returns: number

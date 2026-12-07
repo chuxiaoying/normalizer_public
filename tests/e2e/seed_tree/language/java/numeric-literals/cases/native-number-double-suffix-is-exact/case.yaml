@@ -1,7 +1,6 @@
 intent: "字面量的 d 后缀建立 double 源码类型，但不改变整数值与其等值十进制写法的业务数值身份 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

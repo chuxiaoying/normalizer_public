@@ -1,7 +1,6 @@
 intent: "带状态更新的模式操作数只求值一次；判断和成功分支的绑定共享所得值，状态也只递增一次 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Beans.java#Beans.ENTRY.read, returns: text}
   P: {parameters: {value: {position: 0, type: unknown}}}
   E:

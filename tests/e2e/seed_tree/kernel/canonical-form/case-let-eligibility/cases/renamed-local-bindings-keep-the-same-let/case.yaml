@@ -1,7 +1,6 @@
 intent: "局部变量重命名不改变聚合的语义身份，定形后的 LET 定义与引用保持一致 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CaseReuse.java#CaseReuse.square
     returns: number

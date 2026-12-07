@@ -1,7 +1,6 @@
 intent: "十进制小数字面量 0.00 与整数零具有相同真值；取反后通知无条件发生 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

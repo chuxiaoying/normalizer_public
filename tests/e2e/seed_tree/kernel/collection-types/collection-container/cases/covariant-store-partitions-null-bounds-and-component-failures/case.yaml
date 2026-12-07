@@ -1,7 +1,6 @@
 intent: "引用数组协变保留原数组的运行时组件类型。右值求值成功后，空引用、越界和组件不兼容各有独立的失败域，组件校验只在接收者和下标均有效时发生 [ref:exp-05]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Row:
       fields:

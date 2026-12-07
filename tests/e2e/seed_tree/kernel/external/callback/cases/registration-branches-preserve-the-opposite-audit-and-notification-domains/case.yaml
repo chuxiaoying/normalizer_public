@@ -1,7 +1,6 @@
 intent: "登记守卫把入口分成互斥的两域 [ref:exp-01]。关闭派发时只发生审计；开启派发时先保存回调，随后通知。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/handler.ts#handle, returns: void}
   P:
     parameters:

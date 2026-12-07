@@ -1,7 +1,6 @@
 intent: "把每次成功返回的回执先存入局部变量。若调用在赋值前失败，应继续下一轮，返回第一次成功赋给该变量的回执；三次均失败才采用备用结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ScoreService.java#ScoreService.INSTANCE.fetchScore
     returns: number

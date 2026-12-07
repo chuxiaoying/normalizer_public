@@ -1,7 +1,6 @@
 intent: "跨模块连续两次调用同一个倍增函数 [ref:exp-01]。每次都应使用上一次的实际结果，所以最终返回输入的四倍。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "捕获 null 引用不触发解引用；实走闭包调用并执行成员读取的路径才抛空指针异常，未调用路径正常返回 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P: {parameters: {active: {position: 0, type: bool}}}
   R: "7"

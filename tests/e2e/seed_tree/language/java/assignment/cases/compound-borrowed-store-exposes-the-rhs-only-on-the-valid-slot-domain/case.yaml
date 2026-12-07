@@ -1,7 +1,6 @@
 intent: "有条件执行复合赋值时，只有启用且索引有效才求右值；启用但越界时先抛索引异常，未启用时正常返回 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:

@@ -1,8 +1,7 @@
 intent: "零依赖核查要求能够枚举交付目录。正常可读时入口应成功；运行账户确实无法读取清单目录时应报告输入错误 [ref:exp-03]。"
 profile: manifest-directory-unreadable
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
   P:
     parameters:

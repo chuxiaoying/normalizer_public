@@ -1,7 +1,6 @@
 intent: "数组正长度的补集只含零，空分支返回真与正上界在零处的取值一致，因此整个条件可归约为一次上界比较 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Bounds.java#Bounds.run, returns: bool}
   P:
     parameters:

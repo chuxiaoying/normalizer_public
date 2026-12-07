@@ -1,7 +1,6 @@
 intent: "即使局部闭包已创建，条件求值抛错时也不会调用闭包；入口只保留条件求值的异常完成 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

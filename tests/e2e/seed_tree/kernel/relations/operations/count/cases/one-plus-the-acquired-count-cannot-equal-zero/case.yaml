@@ -1,7 +1,6 @@
 intent: "计数最小为零，加一后最小为一；零比较恒假但不是对原始关系没有观察的证明 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number

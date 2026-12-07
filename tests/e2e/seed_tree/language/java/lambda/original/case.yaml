@@ -1,7 +1,6 @@
 intent: "创建函数时捕获偏移，调用时再传入数值。最终的和应保留捕获值和实参各自的来源。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P: {parameters: {input: {position: 0, type: number}, delta: {position: 1, type: number}}}
   R: delta + input + 1

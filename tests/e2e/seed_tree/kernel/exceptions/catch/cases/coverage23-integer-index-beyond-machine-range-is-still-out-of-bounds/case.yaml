@@ -1,7 +1,6 @@
 intent: "本地数组下标越界后，匹配的处理器恢复正常完成，返回处理器给定的值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.guarded, returns: number}
   P:
     parameters: {}

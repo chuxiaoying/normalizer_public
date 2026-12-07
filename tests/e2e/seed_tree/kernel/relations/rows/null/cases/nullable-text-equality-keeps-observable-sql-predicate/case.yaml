@@ -1,7 +1,6 @@
 intent: "用普通 SQL 等号比较一个可空列和一个可空参数 [ref:exp-01]。无论哪一边为空，这行都不能凭这项比较入选，包括两边同时为空的情况。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number

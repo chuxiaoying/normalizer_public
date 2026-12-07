@@ -1,7 +1,6 @@
 intent: "辅助方法的矩阵形参绑定调用时传入的实参。即使入口另有与形参同名的矩阵，每个内层和也只来自实际传入矩阵的当前组 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NestedValues.java#NestedValues.total
     returns: number

@@ -1,7 +1,6 @@
 intent: "多声明头部中的第二个槽读取当时的初始索引一次；后续固定步进只改变索引，不重新绑定局部偏移 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

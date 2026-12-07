@@ -1,7 +1,6 @@
 intent: "依次发起两个无返回值的外部调用。两个动作及各自的完成情况都要记录，先后次序要与源码相同。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NotifyService.java#Beans.ENTRY.send
     returns: number

@@ -1,7 +1,6 @@
 intent: "交换两个排序条件的优先级，再取第一条合格记录 [ref:exp-01]。筛选条件不变，但决定谁排在最前的依据已改变，应按新的排序选取。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ArrearsService.java#ArrearsService.INSTANCE.firstPayableAmount
     returns: number

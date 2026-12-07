@@ -1,7 +1,6 @@
 intent: "直接用入口偏移读取投影时，合法范围保留对应位置，负偏移或达到序列长度均触发越界 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: Ticket}}

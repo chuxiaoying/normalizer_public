@@ -1,7 +1,6 @@
 intent: "已知新建零长度数组没有任何候选；此时可直接取得后备，不建立非确定性绑定 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalPick.java#CanonicalPick.total
     returns: number

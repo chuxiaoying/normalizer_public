@@ -1,7 +1,6 @@
 intent: "常量左移的操作数和位数均已知时，可折叠出该分支的数值，仍按入口条件与另一分支区分 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/TicketCode.java#TicketCode.readValid, returns: number}
   P:
     parameters:

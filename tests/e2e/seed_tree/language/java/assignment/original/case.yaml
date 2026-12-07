@@ -1,7 +1,6 @@
 intent: "给 int 变量用 += 累加 long 值。复合赋值允许将和写回左侧类型，应取得写回后的结果。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/AssignmentConversion.java#AssignmentConversion.read
     returns: number

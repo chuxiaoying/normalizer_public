@@ -1,8 +1,7 @@
 intent: "规模较大的条件若触及软证明界限，可以不走该证明手段；仍要保留独立可证的审批总结果，不把放弃证明解释成否定 [ref:exp-01]。"
 profile: math-proof-input-size
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: bool}
   P:
     parameters:

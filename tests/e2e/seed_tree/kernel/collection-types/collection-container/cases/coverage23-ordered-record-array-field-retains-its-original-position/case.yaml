@@ -1,7 +1,6 @@
 intent: "取得调用方记录数组的第一个后继位置时，长度判定与字段读取必须引用同一个输入数组；不能变成物理表扫描或把第二项改成首项 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Batch.java#Batch.firstId, returns: number}
   types:
     BatchItem: {fields: {id: number}}

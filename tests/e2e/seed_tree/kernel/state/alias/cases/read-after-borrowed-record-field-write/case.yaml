@@ -1,7 +1,6 @@
 intent: "向借用记录写入新引用时，在 S 保留写入时的分量，随后从实际写入的对象上读取，返回同一份配置值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   types:
     RefChild: {fields: {units: number}}

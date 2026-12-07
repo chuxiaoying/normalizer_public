@@ -1,7 +1,6 @@
 intent: "使用只含孤立 UTF-16 代理码元的键和值，并再次写入同一个键 [ref:exp-01]。应覆盖原位置的值，键和值的码元都不能丢失或替换。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/ordered-map.ts#labels, returns: tuple}
   P: {parameters: {}}
   R: '{"\uD800": "\uDFFF", "a": "only"}'

@@ -1,7 +1,6 @@
 intent: "整数等值标签互斥，可以按精确带符号值定形；负标签不能按字符或绝对值排序 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
   P:
     parameters:

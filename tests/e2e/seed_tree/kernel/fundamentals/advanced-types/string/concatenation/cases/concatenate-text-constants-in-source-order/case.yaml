@@ -1,7 +1,6 @@
 intent: "纯文本常量按源码顺序拼接，空串贡献零个字符，完整 Unicode 文本仍须保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Greeting.java#Greeting.label
     returns: text

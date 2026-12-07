@@ -1,7 +1,6 @@
 intent: "标准裁剪对 null 保留空值，随后与常量后备标签组合时可直接折叠为该标签 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/labels.ts#normalized
     returns: text

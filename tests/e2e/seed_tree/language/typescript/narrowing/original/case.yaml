@@ -1,7 +1,6 @@
 intent: "传入文本时返回原值。其余输入按业务接口的失败合同交付 InvalidInput 及原消息，守卫使用 IR 的文本类型判断。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/value.ts#read, returns: text }
   P:
     parameters:

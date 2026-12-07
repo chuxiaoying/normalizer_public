@@ -1,7 +1,6 @@
 intent: "一条路径用无参构造器抛错，另一条显式传入空文本引用 [ref:exp-01]。前者没有消息项，后者有消息项且值为空，两种异常不能合并。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalFailure.java#CanonicalFailure.validate
     returns: number

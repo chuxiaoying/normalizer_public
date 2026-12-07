@@ -1,7 +1,6 @@
 intent: "单个已取得布尔量及其否定可穷尽共同因子内部的选择；不需要为同样的证明引入两项条件组合 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalChecks.java#CanonicalChecks.remainder
     returns: bool

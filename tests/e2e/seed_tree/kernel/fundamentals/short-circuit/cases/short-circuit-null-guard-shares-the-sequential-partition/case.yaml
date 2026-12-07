@@ -1,7 +1,6 @@
 intent: "非空判断与字段阈值组成短路合取时，应得到与先判空再比较相同的三个返回域 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}
   P: {parameters: {box: {position: 0, type: "Box?"}}}
   types:

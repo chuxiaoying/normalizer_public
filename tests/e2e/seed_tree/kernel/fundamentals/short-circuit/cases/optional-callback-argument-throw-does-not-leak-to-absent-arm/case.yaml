@@ -1,7 +1,6 @@
 intent: "可选调用的实参异常只属于回调存在的路径，回调缺席时仍可正常返回后备值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

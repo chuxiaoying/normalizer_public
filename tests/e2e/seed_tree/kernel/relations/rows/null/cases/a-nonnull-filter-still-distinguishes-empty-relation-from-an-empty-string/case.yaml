@@ -1,7 +1,6 @@
 intent: "只观察首行是否存在时，可规约为按非空备注过滤的存在性计数；空字符串仍是可计入的非空备注 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.firstRowHasNullMemo
     returns: bool

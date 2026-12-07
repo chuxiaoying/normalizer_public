@@ -1,7 +1,6 @@
 intent: "略低于中点的精确十进制应取较近的下邻值；舍入之前不能丢弃决定它位于中点哪一边的有效末位 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/DecimalPrice.java#DecimalPrice.roundPrice
     returns: number

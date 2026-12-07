@@ -1,7 +1,6 @@
 intent: "由多项条件选取字段阈值的谓词须保留选择次序，并确保仅在对象存在的路径读取字段 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: "src/Partition.java#Beans.ENTRY.choose", returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "可空依赖经启动 setter 确定为非空后，入口判空只保留已注入辅助对象的执行路径 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
   P:
     parameters:

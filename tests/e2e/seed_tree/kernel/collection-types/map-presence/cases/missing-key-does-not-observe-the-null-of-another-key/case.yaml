@@ -1,7 +1,6 @@
 intent: "键的存在性按具体键分别判断，其他键即使存有 null，也不能影响缺失键返回后备值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Caption.java#Caption.select
     returns: text?

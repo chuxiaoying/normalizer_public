@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "按已取得回执向量的可空文本字段计数时跳过 null，重复的非空文本仍各计一次；不把空值改写为空串，也不省略取得向量的调用 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   types:
     Line:

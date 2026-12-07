@@ -1,7 +1,6 @@
 intent: "显式限定实例接收者不会改变已装配的端口身份，字段投影仍须引用该次端口查询 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ExternalTypeDemo.java#Beans.ENTRY.label
     returns: text

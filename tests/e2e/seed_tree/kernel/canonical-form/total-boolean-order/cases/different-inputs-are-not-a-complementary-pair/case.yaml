@@ -1,7 +1,6 @@
 intent: "一侧依据余额，另一侧依据独立同意参数，二者不是互补；可以提取共有的地址条件，但不得消去剩余独立析取 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalChecks.java#CanonicalChecks.approved
     returns: bool

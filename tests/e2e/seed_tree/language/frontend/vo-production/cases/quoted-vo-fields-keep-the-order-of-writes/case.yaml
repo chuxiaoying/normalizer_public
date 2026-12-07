@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "状态字段在声明中加引号不改变其身份，点选更新仍写回原字段，并保留两次状态写入的次序 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/OrderPage.ts#addOne, returns: void}
   P:
     parameters: {}

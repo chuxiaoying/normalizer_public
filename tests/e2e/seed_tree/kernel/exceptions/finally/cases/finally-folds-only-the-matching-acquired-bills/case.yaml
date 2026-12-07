@@ -1,7 +1,6 @@
 intent: "让收尾代码执行筛选、求和并改为返回这个和 [ref:exp-02]。只有满足所有筛选条件的行才计入，结果应取代先前准备好的返回值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ArrearsService.java#ArrearsService.INSTANCE.positiveTotal
     returns: number

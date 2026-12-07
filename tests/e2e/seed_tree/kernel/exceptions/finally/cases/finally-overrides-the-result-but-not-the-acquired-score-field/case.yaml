@@ -1,7 +1,6 @@
 intent: "同一回执分数相消后，正常结果为零，加急时由 finally 覆盖为固定值；两种返回均须保留此前的外部查询 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Profile:
       fields:

@@ -1,7 +1,6 @@
 intent: "没有同名公开参数时仍按入口状态实际字段绑定默认值；可以直接使用无歧义的公开状态标签 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/StatePick.java#StatePick.INSTANCE.choose
     returns: number

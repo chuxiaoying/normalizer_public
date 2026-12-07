@@ -1,7 +1,6 @@
 intent: "先求递归调用的整除实参，非零分母才进入有限递归；零分母保持独立异常，不去执行基例 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Rec.java#Rec.count, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "把导出函数声明成异步入口，函数体直接返回入参加二 [ref:exp-03]。正常完成时应交付这个数值，效果序列为空。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

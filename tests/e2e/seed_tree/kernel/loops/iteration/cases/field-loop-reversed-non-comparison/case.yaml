@@ -1,7 +1,6 @@
 intent: "状态字段从零逐次加一，首次达到十时退出。应保留初始写入和十次递增的有序动作，返回实际轮数 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/LoopDemo.java#LoopDemo.INSTANCE.run
     returns: number

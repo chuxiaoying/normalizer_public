@@ -1,7 +1,6 @@
 intent: "外部读取方法改名后，应以实际声明标识调用；字段投影与失败条件仍引用这次调用的回执 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Profile:
       fields:

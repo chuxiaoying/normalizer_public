@@ -1,7 +1,6 @@
 intent: "源码局部改名不改变该次任选身份；规范名由绑定位置产生，但两次取得仍分别引用 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalPick.java#CanonicalPick.total
     returns: number

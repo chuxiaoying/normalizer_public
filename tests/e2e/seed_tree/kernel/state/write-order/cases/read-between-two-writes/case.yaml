@@ -1,7 +1,6 @@
 intent: "两次写入之间保存的是第一次后的状态；第二次写入再与这份中间快照比较只剩增量一，两次操作仍按序保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Ledger.java#Beans.ENTRY.delta
     returns: number

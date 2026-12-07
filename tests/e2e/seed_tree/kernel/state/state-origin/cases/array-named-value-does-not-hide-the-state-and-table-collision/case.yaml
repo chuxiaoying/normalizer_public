@@ -1,7 +1,6 @@
 intent: "把同名的参数、状态和表都改名为 value。数组从 P.value 取得，缺省数值按表中非空标签计数，最后加上 E.value；改名后仍能辨认三个来源 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/BillEntry.java#Beans.ENTRY.run, returns: number}
   P:
     parameters:

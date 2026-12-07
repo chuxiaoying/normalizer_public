@@ -1,7 +1,6 @@
 intent: "等式中整数差的系数整除常量偏移时，应约去系数并保留两输入间的精确差值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Adjustment.java#Adjustment.adjust
     returns: bool

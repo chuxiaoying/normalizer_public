@@ -1,7 +1,6 @@
 intent: "显式数组签名须选中数组重载，入口参数应保留数组类型，返回表达式应保留对该数组长度的依赖 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Catalog.java#Catalog.price(int[])
     returns: number

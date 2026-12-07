@@ -1,7 +1,6 @@
 intent: "项目泛型记录实例化出的数值字段即便名为 length 也允许为负，负数比较须保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     ReadonlyArray:
       fields: {length: number}

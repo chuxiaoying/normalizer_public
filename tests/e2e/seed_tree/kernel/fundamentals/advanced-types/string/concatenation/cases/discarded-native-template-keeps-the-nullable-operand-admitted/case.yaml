@@ -1,7 +1,6 @@
 intent: "直接将可空文本插入两侧分隔符之间。空串应只留下括号，null 应产生带括号的文本 null，其他输入原样出现在中间 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters:

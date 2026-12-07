@@ -1,7 +1,6 @@
 intent: "finally 无条件 return 时覆盖 try 正常返回和 catch 恢复返回，此前实际发生的调用与写入仍保留 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FinallyService.java#FinallyService.INSTANCE.read
     returns: number

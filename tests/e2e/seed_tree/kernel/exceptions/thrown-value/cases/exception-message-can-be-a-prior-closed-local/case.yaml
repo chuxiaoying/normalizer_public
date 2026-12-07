@@ -1,2 +1,2 @@
 intent: "先把固定的错误文本存进局部变量，再用它构造异常 [ref:exp-01]。非文本输入应抛出携带这段文本的异常，文本输入应原样返回。"
-expected: {"schema":"normalizer.pers/2", "origin": "normalizer/e2e","entry":{"function":"src/value.ts#read","returns":"text"},"P":{"parameters":{"value":{"position":0,"type":"unknown"}}},"R":"value","throws":[{"type":"TypeError","when":"NOT(is_type(value, text))","payload":"\"Expected text\"","payload_type":"text"}]}
+expected: {"schema":"normalizer.pers/1","entry":{"function":"src/value.ts#read","returns":"text"},"P":{"parameters":{"value":{"position":0,"type":"unknown"}}},"R":"value","throws":[{"type":"TypeError","when":"NOT(is_type(value, text))","payload":"\"Expected text\"","payload_type":"text"}]}

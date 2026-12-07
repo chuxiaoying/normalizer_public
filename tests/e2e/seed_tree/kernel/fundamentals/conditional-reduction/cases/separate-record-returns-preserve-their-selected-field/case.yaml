@@ -1,7 +1,6 @@
 intent: "多路提前返回后可以合并同一 PERS 返回结构，但不能合并掉实际优先顺序；首个成立的整数与布尔守卫决定记录字段 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Calculator.java#Calculator.summarize
     returns: Receipt

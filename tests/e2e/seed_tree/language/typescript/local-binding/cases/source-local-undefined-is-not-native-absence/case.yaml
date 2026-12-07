@@ -1,7 +1,6 @@
 intent: "将值为 6 的局部变量命名为 undefined，再返回这个名字 [ref:exp-01]。它绑定到本地声明，返回值应是 6。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

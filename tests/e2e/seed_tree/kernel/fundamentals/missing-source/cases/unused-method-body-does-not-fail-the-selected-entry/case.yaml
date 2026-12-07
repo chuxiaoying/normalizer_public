@@ -1,7 +1,6 @@
 intent: "未被所选入口调用的辅助函数体中出现无源码方法，不影响入口恒等返回的归一化 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: text}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "从记录序列逐行选取数值字段求和 [ref:exp-02]。求和应使用每行的字段，输入为空时得到零。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Profile:
       fields:

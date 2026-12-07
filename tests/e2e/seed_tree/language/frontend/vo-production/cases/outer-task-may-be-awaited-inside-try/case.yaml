@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "外层先发起无失败合同的请求，try 内等待该请求。动作序列只发起一次调用，成功后写回同一次回执，不触发恢复写入 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   P:
     parameters: {}

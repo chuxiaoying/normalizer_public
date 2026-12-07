@@ -1,7 +1,6 @@
 intent: "左项抛出后，处理器读取尚未被右项更新的局部；左项正常完成时才保留右项递增 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "完整二分可提取同一个已取得的基础总和；来自独立数组的首项和额外偏移仍由调整分支的有效域保护 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:

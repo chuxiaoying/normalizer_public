@@ -1,7 +1,6 @@
 intent: "普通业务数值允许为负，其正值判断须保留原阈值，不能套用向量的空与非空划分 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/vector-case.ts#choose
     returns: number

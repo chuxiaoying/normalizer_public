@@ -1,7 +1,6 @@
 intent: "内联多元素数组可直接取得已创建对象的固定基数；仍必须先合法完成各源元素 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalArray.java#CanonicalArray.sized
     returns: number

@@ -1,7 +1,6 @@
 intent: "开启入口准备阶段的性能日志应能观察准备事件，同时保持纯入口完整 PERS 的字节一致性 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/HelloWorld.java#HelloWorld.addOne
     returns: number

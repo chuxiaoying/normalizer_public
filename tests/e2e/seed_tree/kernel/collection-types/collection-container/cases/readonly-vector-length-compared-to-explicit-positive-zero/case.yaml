@@ -1,7 +1,6 @@
 intent: "显式一元正号不改变零阈值，与正零比较长度仍按空与非空划分 [ref:exp-06]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/vector-case.ts#choose
     returns: number

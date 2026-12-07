@@ -1,7 +1,6 @@
 intent: "布尔量作为文本拼接左侧取得，真假分别按原生小写表示；后续文字必须留在右侧 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
   P:
     parameters:

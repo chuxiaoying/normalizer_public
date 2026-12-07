@@ -1,7 +1,6 @@
 intent: "在整商为正且备注为空的提交路径上，剩余选择条件以正向决定档位：选中时传十一，否则传二十二 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/RiskService.java#Beans.ENTRY.riskScore
     returns: number

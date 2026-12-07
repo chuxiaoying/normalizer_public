@@ -1,7 +1,6 @@
 intent: "正常路径以调整数组的总和替换其首项，捕获越界的路径则返回另一输入数组的总和，不能跨路径合并两种来源 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:

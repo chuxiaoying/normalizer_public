@@ -1,7 +1,6 @@
 intent: "调换同一事件对两个字段的写入次序，保持最后的字段值相同 [ref:exp-02]。最终状态虽相同，记录的写入顺序仍应随源码改变。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/QuotePanel.ts#refreshQuote, returns: void }
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "只在开关打开时才连接两份数据并计数 [ref:exp-02]。计数须依赖双方来源和实际连接条件，开关关闭时没有取得这个结果。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:

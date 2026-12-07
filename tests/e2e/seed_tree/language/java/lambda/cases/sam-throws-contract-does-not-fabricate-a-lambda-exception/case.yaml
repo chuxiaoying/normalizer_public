@@ -1,7 +1,6 @@
 intent: "本地 SAM 的 throws 声明限制它能传播的异常，但不能凭声明创造一次抛出；已知 Lambda 若只做加法则按正常完成 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "略高于中点的精确十进制应取较近的上邻值；即使差异只在末位，也不能当作中点把 HALF_EVEN 用于偶数取舍 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/DecimalPrice.java#DecimalPrice.roundPrice
     returns: number

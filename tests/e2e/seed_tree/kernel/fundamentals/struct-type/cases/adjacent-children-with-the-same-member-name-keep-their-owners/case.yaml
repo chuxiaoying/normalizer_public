@@ -1,7 +1,6 @@
 intent: "路径末端的同名字段仍属于各自子引用；两个同级成员路径不能按字段名去重，作差须保留独立来源 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Inner:
       fields:

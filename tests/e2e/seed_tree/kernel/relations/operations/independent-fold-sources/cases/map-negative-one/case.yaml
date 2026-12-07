@@ -1,7 +1,6 @@
 intent: "逐行减去的单位偏移须保留在求和投影内，每个输入项各减一次，空输入的和为零 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/MapValues.java#MapValues.sumPlusOne
     returns: number

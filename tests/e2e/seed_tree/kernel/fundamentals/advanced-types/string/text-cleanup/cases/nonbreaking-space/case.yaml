@@ -1,7 +1,6 @@
 intent: "不换行空格 U+00A0 经标准裁剪后仍是有效标签，空白回退应保留该字符 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/labels.ts#normalized
     returns: text

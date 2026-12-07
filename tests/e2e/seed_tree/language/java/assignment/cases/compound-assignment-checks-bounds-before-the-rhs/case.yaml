@@ -1,7 +1,6 @@
 intent: "数组复合赋值须先检查索引并取得旧槽值，再求右侧；空数组越界路径先失败，只有取得旧槽才会遇到右侧除零 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/StateList.java#Beans.ENTRY.update
     returns: number

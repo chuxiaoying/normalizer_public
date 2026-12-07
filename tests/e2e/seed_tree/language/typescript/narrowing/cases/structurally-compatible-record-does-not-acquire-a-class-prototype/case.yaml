@@ -1,7 +1,6 @@
 intent: "结构类型允许普通记录赋给类类型变量，但运行时实例判定仍取决于实际原型 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: bool}
   P: {parameters: {}}
   R: "false"

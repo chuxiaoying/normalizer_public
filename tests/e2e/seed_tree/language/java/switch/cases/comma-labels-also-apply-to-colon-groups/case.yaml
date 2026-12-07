@@ -1,7 +1,6 @@
 intent: "冒号组可由逗号分隔的多个标签共同进入，各入口执行同一组语句 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
   P: {parameters: {code: {position: 0, type: number}}}
   R: |-

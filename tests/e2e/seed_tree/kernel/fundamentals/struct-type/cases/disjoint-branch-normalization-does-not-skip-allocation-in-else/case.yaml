@@ -1,2 +1,2 @@
 intent: "只在 else 中创建会抛错的对象。条件为真时正常返回假，条件为假时必须执行构造器并以它的异常结束 [ref:exp-03]。"
-expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/Entry.java#Entry.read", "returns": "bool"}, "P": {"parameters": {"selected": {"position": 0, "type": "bool"}}}, "R": "false", "throws": [{"type": "IllegalArgumentException", "when": "NOT(selected)"}]}
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Entry.java#Entry.read", "returns": "bool"}, "P": {"parameters": {"selected": {"position": 0, "type": "bool"}}}, "R": "false", "throws": [{"type": "IllegalArgumentException", "when": "NOT(selected)"}]}

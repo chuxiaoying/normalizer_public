@@ -1,7 +1,6 @@
 intent: "由实参实例化的本地泛型函数返回常量，事件向原状态字段写入该常量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Click.ts#onClick
     returns: void

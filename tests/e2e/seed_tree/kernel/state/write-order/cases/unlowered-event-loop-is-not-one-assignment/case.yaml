@@ -1,7 +1,6 @@
 intent: "两轮循环各写一次状态，循环后的赋值再写一次。相同写入值也保留各自的发生次数和顺序 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Click.ts#onClick
     returns: void

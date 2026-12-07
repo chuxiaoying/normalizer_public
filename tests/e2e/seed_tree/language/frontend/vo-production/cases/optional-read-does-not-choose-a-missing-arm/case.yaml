@@ -1,7 +1,6 @@
 intent: "可空事件输入决定写入已有计数状态的值。缺少记录时采用零，取得记录时读取其中的数量，两种情况都执行一次写回 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Click.ts#onClick
     returns: void

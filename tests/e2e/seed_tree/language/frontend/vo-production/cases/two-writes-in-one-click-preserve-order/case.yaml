@@ -1,7 +1,6 @@
 intent: "同次点击内对同一字段的后写会覆盖最终值，但不能删除先前已经发生的写入 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/Click.ts#onClick, returns: void }
   P:
     parameters:

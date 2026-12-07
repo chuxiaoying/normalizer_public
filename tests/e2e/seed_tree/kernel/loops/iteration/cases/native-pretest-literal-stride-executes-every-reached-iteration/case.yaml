@@ -1,7 +1,6 @@
 intent: "正步长前测循环在每次更新后重新检验边界；累计所有实际进入的值并保留最后一次更新 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

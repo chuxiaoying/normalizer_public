@@ -1,7 +1,6 @@
 intent: "整数值严格小于自身的条件恒假。循环体不可达，累计值保留零 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

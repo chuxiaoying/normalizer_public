@@ -1,7 +1,6 @@
 intent: "将缺少实现的调用放在返回 Object 的辅助方法中。即使该方法的一条分支会调用它，入口并未进入辅助方法，应交付本地拼接的文本 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalLabel.java#CanonicalLabel.label
     returns: text

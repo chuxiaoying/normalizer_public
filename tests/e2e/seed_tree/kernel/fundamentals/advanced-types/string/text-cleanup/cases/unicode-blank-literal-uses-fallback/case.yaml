@@ -1,7 +1,6 @@
 intent: "选择 U+2003 作为唯一字符。裁剪只移除至 U+0020 的码元，应保留它；接下来的空白判断才采用备用文本 [ref:exp-01] [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/LabelService.java#Beans.ENTRY.normalizeLabel
     returns: text

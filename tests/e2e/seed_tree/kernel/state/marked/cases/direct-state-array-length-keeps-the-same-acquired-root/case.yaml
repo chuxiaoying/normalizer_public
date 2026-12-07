@@ -1,7 +1,6 @@
 intent: "为状态数组建立局部别名，却通过 this 读取原字段的长度 [ref:exp-02]。两条路径指向同一份已有状态，不会多一次独立的读取来源。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/StateList.java#Beans.ENTRY.update
     returns: number

@@ -1,7 +1,6 @@
 intent: "零初始化数组的逐项固定偏移求和取决于正常分配的实际元素数，负维度在任何迭代前结束 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Capacity.java#Capacity.checkedLength, returns: number}
   P:
     parameters:

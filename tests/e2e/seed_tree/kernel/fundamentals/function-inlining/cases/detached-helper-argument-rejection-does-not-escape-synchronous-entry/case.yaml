@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "在未等待的本地异步调用中，让实参先抛错 [ref:exp-03]。端口调用因此不会发起；被拒绝的是本次调用返回的 Promise，外层同步入口仍正常结束。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/ArrearsPage.ts#onLoad, returns: void}
   P:
     parameters: {}

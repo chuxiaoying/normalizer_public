@@ -1,7 +1,6 @@
 intent: "派发前先取实参，让第一个实参因回调为空而抛错 [ref:exp-03]。后续实参和外部调用均不执行，但派发前已经发生的登记动作仍须保留。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/handler.ts#handle, returns: void}
   P:
     parameters:

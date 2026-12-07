@@ -1,7 +1,6 @@
 intent: "本地对象调用按实参类型选择精确重载；同名泛型方法的 int 参数不应抢占匹配 long 实参的非泛型实现 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P: {parameters: {value: {position: 0, type: number}}}
   R: 'value + 6'

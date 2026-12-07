@@ -1,7 +1,6 @@
 intent: "可空字段仅在引用存在时参与嵌套布尔选择；外层空臂不能把字段比较变成全域条件，且保留三个独立结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/D.java#Beans.ENTRY.run, returns: number}
   P:
     parameters:

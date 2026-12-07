@@ -1,7 +1,6 @@
 intent: "对同一个时钟连续采样两次，再计算差值 [ref:exp-01]。两次读取可能不同，返回式须保留两个读数及减法方向。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ClockRead.java#ClockRead.run
     returns: number

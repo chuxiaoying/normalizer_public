@@ -1,7 +1,6 @@
 intent: "让两个候选数值已知相等，再引入独立的第三个数参与比较 [ref:exp-02]。第三个数加零可以化简，但它与候选值的大小仍然未知，选择分支须保留。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}
   P:
     parameters:

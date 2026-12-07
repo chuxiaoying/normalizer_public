@@ -1,7 +1,6 @@
 intent: "两个纯布尔合取子式共享同一个析取项，另一个位置恰互补；仅在已取得值总有定义时可化为这个共享项 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalChecks.java#CanonicalChecks.approved
     returns: bool

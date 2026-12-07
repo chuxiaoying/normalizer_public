@@ -1,7 +1,6 @@
 intent: "非负计数乘负常量后不能沿用原下界；除零行等边界外结果可为负，检查须保留计数依赖 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: bool

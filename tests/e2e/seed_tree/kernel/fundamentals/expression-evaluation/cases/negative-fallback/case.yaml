@@ -1,7 +1,6 @@
 intent: "把同一个整数作除数和被除数，先排除零 [ref:exp-02]。非零才执行除法，结果是一；零直接取约定的负数，不会触发除零异常。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Ratio.java#Ratio.safeDivide
     returns: number

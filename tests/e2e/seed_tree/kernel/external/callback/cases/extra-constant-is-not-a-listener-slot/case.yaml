@@ -1,7 +1,6 @@
 intent: "未被观察的局部常量不改变已保存的回调绑定、登记次数或派发条件 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

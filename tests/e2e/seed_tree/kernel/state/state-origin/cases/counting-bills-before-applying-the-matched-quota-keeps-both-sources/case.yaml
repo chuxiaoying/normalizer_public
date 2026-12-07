@@ -1,7 +1,6 @@
 intent: "把表中符合条件的行数写进同名状态。配额相等时返回总额，否则返回 7；状态写入在两个分支上都发生 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/BillEntry.java#Beans.ENTRY.run, returns: number}
   P:
     parameters:

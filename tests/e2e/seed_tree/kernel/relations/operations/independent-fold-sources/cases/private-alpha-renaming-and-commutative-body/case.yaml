@@ -1,7 +1,6 @@
 intent: "仅改变关系的私有行名不改变列绑定；与同一初值相加后应生成等价行投影，不把内部别名带入结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalFolds.java#CanonicalFolds.difference
     returns: number

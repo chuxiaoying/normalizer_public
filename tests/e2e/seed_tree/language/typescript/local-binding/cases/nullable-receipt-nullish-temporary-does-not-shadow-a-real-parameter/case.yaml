@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "让回执非空分支中的同名局部变量遮住入口形参 [ref:exp-01]。这一支写回回执中的值，另一个分支仍写入实际传来的形参。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   types:
     Line:

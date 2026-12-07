@@ -1,7 +1,6 @@
 intent: "新建局部对象与已取得入口状态不能是同一引用；可以消去恒假的身份守卫，但不能消去之前已发生的状态写入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Quota:
       fields:

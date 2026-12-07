@@ -1,7 +1,6 @@
 intent: "标签内捕获异常后，处理器和正常路径都须执行 break 前的公共更新，默认分支保持独立 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "数组长度可作为整数局部的推断来源，已知长度与首元素的符号值共同决定返回结果 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
   P:
     parameters:

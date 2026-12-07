@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "状态写入目标保留原实例的完整嵌套路径，包括合法中文末端名称；不能改写到其他层级或把它当作入口变量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Entry.ts#onLoad, returns: void}
   P:
     parameters:

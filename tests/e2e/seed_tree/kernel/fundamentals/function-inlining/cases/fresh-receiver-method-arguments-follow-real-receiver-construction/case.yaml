@@ -1,7 +1,6 @@
 intent: "新建接收者必须先完成字段初始化，再取得普通方法的实参并进入方法；方法同时观察构造字段和本次附加值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

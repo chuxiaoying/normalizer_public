@@ -1,7 +1,6 @@
 intent: "显式限定的静态调用按所属类型绑定。只改变限定类型，即应采用另一同名方法的返回语义 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Catalog.java#Catalog.price
     returns: number

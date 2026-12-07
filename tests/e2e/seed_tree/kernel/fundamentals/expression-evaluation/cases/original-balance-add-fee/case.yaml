@@ -1,7 +1,6 @@
 intent: "让加法的两个操作数都来自未知整数形参 [ref:exp-02]。预期返回式是 balance + fee；源码没有约定回卷，因此也没有溢出分支。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

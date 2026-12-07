@@ -1,7 +1,6 @@
 intent: "独立采样允许取得相同数值；比较结果应保留为两个样本的相等判断，不能预定真假 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ClockRead.java#ClockRead.run
     returns: bool

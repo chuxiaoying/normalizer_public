@@ -1,7 +1,6 @@
 intent: "正单位除数的整数商等于已取得被除数；常量非零且满足零除数检查，规范形不保留冗余商 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalQuotient.java#CanonicalQuotient.remainder, returns: number}
   P:
     parameters:

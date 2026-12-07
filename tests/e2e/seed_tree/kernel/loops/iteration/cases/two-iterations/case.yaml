@@ -1,7 +1,6 @@
 intent: "具有固定排他上界 2 的正向循环只累计索引零和一；边界测试不让终止索引本身进入循环体 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

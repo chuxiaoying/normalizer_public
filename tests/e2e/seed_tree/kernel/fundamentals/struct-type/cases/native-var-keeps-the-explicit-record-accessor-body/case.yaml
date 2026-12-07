@@ -1,7 +1,6 @@
 intent: "记录显式声明访问器时，推断接收者后仍须执行其方法体，保留其中的时钟读取及其对返回值的贡献 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
   P:
     parameters:

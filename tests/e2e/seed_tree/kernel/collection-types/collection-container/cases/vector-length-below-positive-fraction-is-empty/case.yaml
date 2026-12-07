@@ -1,7 +1,6 @@
 intent: "对零与一之间的小数设严格长度上限时，只有空向量满足条件 [ref:exp-06]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/vector-case.ts#choose, returns: 'number'}
   P:
     parameters:

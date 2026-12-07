@@ -1,7 +1,6 @@
 intent: "交换两个数值参数的加法顺序不改变结果；规范表达式应使用同一加数次序 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

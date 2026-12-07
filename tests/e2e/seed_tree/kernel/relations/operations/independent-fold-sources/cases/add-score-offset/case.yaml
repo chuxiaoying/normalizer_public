@@ -1,7 +1,6 @@
 intent: "把固定偏移加到每个入选值上再求和 [ref:exp-02]。偏移应按入选项数重复计算，空输入得到零。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Profile:
       fields:

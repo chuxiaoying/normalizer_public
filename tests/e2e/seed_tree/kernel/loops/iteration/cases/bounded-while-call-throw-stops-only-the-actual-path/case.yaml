@@ -1,7 +1,6 @@
 intent: "有界 while 的源码辅助调用仅在特定迭代和入参条件下抛出；只终止该路径，正常路径完整累计此前和之后的值 [ref:exp-05]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

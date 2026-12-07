@@ -1,7 +1,6 @@
 intent: "提前拒绝排除整条正常路径；正常返回只按活跃条件选值，但端口调用及其可能异常还须受未拒绝条件保护 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
     returns: number

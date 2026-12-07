@@ -1,7 +1,6 @@
 intent: "已提前返回的分支不接收剩余路径上的自增；返回的旧值和自增后的值必须各在各的可达域内 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Decision.java#Decision.choose
     returns: number

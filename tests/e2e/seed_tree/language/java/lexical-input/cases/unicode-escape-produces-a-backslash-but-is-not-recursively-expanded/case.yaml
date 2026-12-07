@@ -1,7 +1,6 @@
 intent: "用 Unicode 转义生成一个反斜线，再接上能构成普通字面量转义的字符 [ref:exp-02]。应按两个阶段解释，Unicode 翻译不能递归重译自己的结果。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalLabel.java#CanonicalLabel.label
     returns: text

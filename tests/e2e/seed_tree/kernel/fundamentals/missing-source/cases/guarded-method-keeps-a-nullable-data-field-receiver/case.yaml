@@ -1,7 +1,6 @@
 intent: "含可空文本字段的可调用输入仍是入口参数。受恒假守卫保护的无源码方法不会执行，后续状态写入正常交付 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/Click.ts#onClick, returns: void }
   P:
     parameters:

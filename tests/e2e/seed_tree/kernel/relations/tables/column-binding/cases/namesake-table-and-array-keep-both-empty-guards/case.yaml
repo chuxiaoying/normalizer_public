@@ -1,7 +1,6 @@
 intent: "物理表与数值数组即使同名也有独立的空集条件，任一来源为空均应触发异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Namesake.java#Namesake.run, returns: number}
   P:
     parameters:

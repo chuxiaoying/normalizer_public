@@ -1,7 +1,6 @@
 intent: "在求余时由零除数触发标准算术异常，捕获子句使用该类型的全限定名 [ref:exp-01]。捕获成功后入口应返回 11。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalQuotient.java#CanonicalQuotient.caught
     returns: number

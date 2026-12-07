@@ -1,7 +1,6 @@
 intent: "把返回一的条件从大于零改为大于一。两种程序只在输入一时分出不同结果，规范 CASE 必须保留新的边界 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalCount.java#CanonicalCount.clamp
     returns: number

@@ -1,7 +1,6 @@
 intent: "两个类型各声明一个同名方法。用类型名限定调用时，应返回指定类型中方法的结果。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Catalog.java#Catalog.price
     returns: number

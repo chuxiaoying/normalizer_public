@@ -1,7 +1,6 @@
 intent: "精确整数乘积完成求值后，严格比较不可能小于自身；即使乘数未知，也无需保留这个恒假守卫 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Bound.java#Bound.safe, returns: bool}
   P:
     parameters:

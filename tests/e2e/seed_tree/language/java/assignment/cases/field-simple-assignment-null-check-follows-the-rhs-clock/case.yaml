@@ -1,7 +1,6 @@
 intent: "给空接收者的字段执行普通赋值，右侧要读取时钟 [ref:exp-04]。赋值不需要先读旧字段，因此应先留下时钟读取，随后才在写字段时触发空指针异常。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P: {parameters: {}}
   E:

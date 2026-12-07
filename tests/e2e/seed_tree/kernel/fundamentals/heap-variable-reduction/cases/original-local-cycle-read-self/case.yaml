@@ -1,7 +1,6 @@
 intent: "本地对象可建立自环并在有限路径读取已有标量；返回的是已求得标量，不需要发布整张循环对象图 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/LocalCycle.java#LocalCycle.readSelf
     returns: number

@@ -1,7 +1,6 @@
 intent: 同步事件比较两个已取得布尔值，布尔不等直接控制一次布尔状态写入；两次输入不做数值转换 [ref:exp-01]。
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Click.ts#onClick
     returns: void

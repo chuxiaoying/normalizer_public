@@ -1,7 +1,6 @@
 intent: "数学化简应跨括号合并位于符号项两侧的精确常量偏移，净偏移为负时保留为减去正数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

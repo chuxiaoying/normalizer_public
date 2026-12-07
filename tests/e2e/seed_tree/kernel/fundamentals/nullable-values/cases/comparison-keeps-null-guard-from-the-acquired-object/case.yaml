@@ -1,7 +1,6 @@
 intent: "比较用到按可空对象存在性选择的标记时，应维持取得对象的原空值分区；排序比较操作数不消去该保护守卫 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalCount.java#CanonicalCount.present, returns: bool}
   P:
     parameters:

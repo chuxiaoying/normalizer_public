@@ -1,7 +1,6 @@
 intent: "三角形依赖上界只访问满足相对索引顺序的不同队伍对；不计自身对阵，也不把正反顺序重复计算 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/NestedLoop.java#NestedLoop.count, returns: number}
   P: {parameters: {}}
   R: "6"

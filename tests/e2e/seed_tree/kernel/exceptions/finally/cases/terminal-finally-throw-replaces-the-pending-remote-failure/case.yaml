@@ -1,7 +1,6 @@
 intent: "finally 的终止性抛出取代待传播的远端错误，最终仅报告实际逃逸的清理异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FinallyService.java#FinallyService.INSTANCE.read
     returns: number

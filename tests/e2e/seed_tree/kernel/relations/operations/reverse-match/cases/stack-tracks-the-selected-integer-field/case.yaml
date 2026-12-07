@@ -1,7 +1,6 @@
 intent: "改用另一个具名整数成员作配对条件 [ref:exp-03]。应从两边对应位置读取明确指定的字段，不能按惯用名称寻找编号。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Task:
       fields:

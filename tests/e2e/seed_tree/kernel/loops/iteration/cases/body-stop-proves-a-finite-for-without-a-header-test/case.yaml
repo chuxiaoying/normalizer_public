@@ -1,7 +1,6 @@
 intent: "缺少头部条件并不自动等同无限循环；正文按已绑定的有限次数触发 break 时，累计完整实际前缀且不多走一轮 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "未被入口调用的合法标量方法可通过静态检查，其内部的选择不应进入入口的返回表达式 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Shape.java#Shape.read
     returns: number

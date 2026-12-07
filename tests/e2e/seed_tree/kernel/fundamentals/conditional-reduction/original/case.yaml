@@ -1,7 +1,6 @@
 intent: "用一个条件表达式在原值与加一后的值之间选择。打开时返回原值，关闭时才给原值加一。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Unknown.java#Unknown.choose
     returns: number

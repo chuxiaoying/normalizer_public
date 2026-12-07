@@ -1,7 +1,6 @@
 intent: "同一表达式中两次调用应按各自实参宽度独立定下不同的重载；不能缓存同名同参量的单一目标后替换两次调用 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P: {parameters: {}}
   R: '128'

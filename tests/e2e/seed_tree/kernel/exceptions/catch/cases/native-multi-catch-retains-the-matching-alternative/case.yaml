@@ -1,7 +1,6 @@
 intent: "多类型 catch 只要包含实际抛出类型即可恢复；其余候选不应改变正常回执或公共清理 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FinallyService.java#FinallyService.INSTANCE.read
     returns: number

@@ -1,7 +1,6 @@
 intent: "负整数字面量同样具有非零真值；取反后不派发，登记仍生效 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

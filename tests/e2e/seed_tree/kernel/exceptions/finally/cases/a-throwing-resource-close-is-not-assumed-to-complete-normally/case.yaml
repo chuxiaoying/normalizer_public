@@ -1,7 +1,6 @@
 intent: "隐式 close 自身抛出的异常可被匹配处理器捕获，即使资源体已取得返回值，最终仍应交付恢复值并执行 finally [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FinallyService.java#FinallyService.INSTANCE.read
     returns: number

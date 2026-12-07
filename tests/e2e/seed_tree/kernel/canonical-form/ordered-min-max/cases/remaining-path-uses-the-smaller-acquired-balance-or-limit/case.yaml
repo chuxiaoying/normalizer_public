@@ -1,7 +1,6 @@
 intent: "仅在未停用路径选择已取得余额或上限的较小值；停用时的独立回退保留，不能向该域外传播大小证明 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/StatePick.java#StatePick.INSTANCE.choose, returns: number}
   P:
     parameters:

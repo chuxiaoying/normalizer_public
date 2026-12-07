@@ -1,7 +1,6 @@
 intent: "从零到物化数组长度的半开区间与已取得的行逐一对应，区间计数须还原为查询的行数 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: number }
   P:
     parameters:

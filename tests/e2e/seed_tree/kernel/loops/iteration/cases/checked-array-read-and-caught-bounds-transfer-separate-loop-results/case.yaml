@@ -1,7 +1,6 @@
 intent: "同一个后测循环内的数组访问按实际下标求值；正常读值与被捕获的越界控制转移分别影响各次调用，不能合并成相同返回 [ref:exp-05]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}
   P: {parameters: {}}
   R: '673'

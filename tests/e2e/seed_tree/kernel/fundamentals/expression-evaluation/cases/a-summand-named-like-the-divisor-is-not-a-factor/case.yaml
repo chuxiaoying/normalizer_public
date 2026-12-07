@@ -1,7 +1,6 @@
 intent: "除数仅出现在一个和式的加项里，并非整体乘积的因子；不能做约分，且除数为零时仍按原语句抛异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}
   P:
     parameters:

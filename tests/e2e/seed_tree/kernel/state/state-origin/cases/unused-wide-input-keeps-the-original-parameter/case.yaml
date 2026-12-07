@@ -1,7 +1,6 @@
 intent: "让未使用的 unknown 形参与真正返回的数值状态同名。P 保留入参位置和类型，R 用 E.value 指明实际读取的状态 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.INSTANCE.read, returns: number}
   P:
     parameters:

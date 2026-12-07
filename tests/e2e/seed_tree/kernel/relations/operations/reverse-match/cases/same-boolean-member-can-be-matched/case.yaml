@@ -1,7 +1,6 @@
 intent: "位置匹配可以检查实际声明的布尔成员相等；不能因栈式配对通常比较数字而将布尔状态转换成其他字段 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Task:
       fields:

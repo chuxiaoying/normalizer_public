@@ -1,7 +1,6 @@
 intent: "类型判断须等待整个字符串拼接求值。除数为零时先进入异常恢复，只有拼接成功才可确认结果是文本 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.read, returns: text}
   P:
     parameters:

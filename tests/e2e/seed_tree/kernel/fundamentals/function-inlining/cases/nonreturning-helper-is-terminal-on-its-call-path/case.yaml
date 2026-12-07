@@ -1,7 +1,6 @@
 intent: "被调用的纯净本地函数若确定抛异常，调用者当前路径也不能正常完成；与其他不调用路径的正常返回分开 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalQuotient.java#CanonicalQuotient.guarded
     returns: number

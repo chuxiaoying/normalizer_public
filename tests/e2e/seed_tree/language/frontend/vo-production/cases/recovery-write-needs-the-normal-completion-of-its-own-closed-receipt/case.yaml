@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "备用调用仅在主端口出现声明的失败时发起；其状态写入还要等备用回执成功，不能只凭主端口失败就使用备用结果 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   P: {parameters: {}}
   E:

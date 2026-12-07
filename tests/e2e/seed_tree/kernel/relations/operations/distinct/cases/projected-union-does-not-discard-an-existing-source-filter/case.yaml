@@ -1,7 +1,6 @@
 intent: "对已按正账户号筛选的来源做并集投影时，原筛选仍约束该支；不把条件提到全并集或丢失 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/BillReport.java#BillReport.countAccounts
     returns: number

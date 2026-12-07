@@ -1,7 +1,6 @@
 intent: "在扩展指令中把舍入位置设在十位 [ref:exp-03]。未知金额应保留负位数和半偶模式。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/DecimalRound.java#DecimalRound.run
     returns: number

@@ -1,7 +1,6 @@
 intent: "负数下标在复合更新中先使原槽读取失败；不得借复用简单赋值的次序提前求取右值 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P: {parameters: {}}
   R: '9'

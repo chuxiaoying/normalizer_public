@@ -1,7 +1,6 @@
 intent: "直接对已取得整数向量逐元素相加可归为精确求和；无偏移时保留原元素值，空向量结果为零 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

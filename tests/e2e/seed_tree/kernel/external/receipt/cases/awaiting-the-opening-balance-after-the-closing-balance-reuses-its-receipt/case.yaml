@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "发起两个异步请求，交错等待，并重复等待其中较早的一个 [ref:exp-03]。重复等待应读到同一份回执，两次相减为零；最后写入的值仍来自较晚的那次调用。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   P: {parameters: {}}
   E:

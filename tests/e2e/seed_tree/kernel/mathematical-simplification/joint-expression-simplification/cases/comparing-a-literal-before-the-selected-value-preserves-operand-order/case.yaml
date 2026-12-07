@@ -1,7 +1,6 @@
 intent: "常量作比较左操作数时，先依据真实左右顺序求两个条件值的比较，再由两臂真假回到对应的整数域 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalCount.java#CanonicalCount.clamp
     returns: bool

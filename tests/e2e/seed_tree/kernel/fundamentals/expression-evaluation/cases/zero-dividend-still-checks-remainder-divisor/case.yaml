@@ -1,7 +1,6 @@
 intent: "被除数为零且除数非零时，余数可以化为零；除数为零时仍保留原算术异常，不借正常结果相同消去失败路径 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalQuotient.java#CanonicalQuotient.remainder, returns: number}
   P: {parameters: {divisor: {position: 0, type: number}}}
   R: "0"

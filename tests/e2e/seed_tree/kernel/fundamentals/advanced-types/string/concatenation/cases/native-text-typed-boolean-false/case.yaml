@@ -1,7 +1,6 @@
 intent: "常量布尔假参与文本拼接时可折叠为字面文本 false，并保留前缀 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}
   P: {parameters: {}}
   R: '"done:false"'

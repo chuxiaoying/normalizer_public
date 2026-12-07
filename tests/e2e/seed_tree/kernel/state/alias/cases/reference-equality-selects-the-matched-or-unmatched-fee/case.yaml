@@ -1,8 +1,7 @@
 intent: "两个入口数组可能互为别名，费用应按引用相等与否选择；调试轨迹中的两条互补路径须引用同一对符号身份，不能改成元素比较或按参数名认定不相等 [ref:exp-01]。"
 profile: kernel-node-identity-paths
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Fee.java#Fee.choose, returns: number}
   P:
     parameters:

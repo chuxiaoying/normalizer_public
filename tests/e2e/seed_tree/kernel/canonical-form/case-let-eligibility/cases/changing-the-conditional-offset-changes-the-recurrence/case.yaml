@@ -1,7 +1,6 @@
 intent: "开关改为为假时才给每行加步长，不能沿用原种子的两臂；聚合仍被使用两次，故由 LET 共享，而初始值只在聚合外加入一次 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/Reduce.java#Reduce.run, returns: number }
   P:
     parameters:

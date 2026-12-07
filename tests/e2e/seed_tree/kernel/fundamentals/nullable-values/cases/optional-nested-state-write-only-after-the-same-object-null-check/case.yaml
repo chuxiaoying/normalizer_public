@@ -1,7 +1,6 @@
 intent: "只有已取得的可空子对象通过自身空检查时才更新其字段；空时返回后备值且不写，非空时返回本次复合赋值后的值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Alias.java#Beans.ENTRY.read, returns: number}
   types:
     Box:

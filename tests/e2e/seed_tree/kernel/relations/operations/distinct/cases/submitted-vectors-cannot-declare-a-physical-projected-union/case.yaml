@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "从两个输入序列分别取出用于去重的字段，再把合并后的计数写入页面状态 [ref:exp-01]。写入目标属于页面，参与计数的数据仍来自两个输入。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Invoices.ts#onLoad
     returns: void

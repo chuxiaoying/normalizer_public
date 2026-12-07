@@ -1,7 +1,6 @@
 intent: "表达式块在 yield 前执行的局部更新须参与产出的值，不能跳过前置语句 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SwitchMode.java#SwitchMode.classify
     returns: number

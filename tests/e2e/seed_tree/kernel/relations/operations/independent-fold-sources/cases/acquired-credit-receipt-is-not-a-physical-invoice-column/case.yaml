@@ -1,7 +1,6 @@
 intent: "对每条命中的记录扣除同一次回执给出的数值 [ref:exp-02]。两条命中就扣两次，零条返回零；返回式中的减数来自端口回执，只有被减数来自这次读表。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/InvoiceCredit.java#InvoiceCredit.INSTANCE.total, returns: number}
   types:
     CreditQuote:

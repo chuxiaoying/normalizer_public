@@ -1,7 +1,6 @@
 intent: "循环前的条件抛出使该路径不可进入循环；未拒绝时仍按符号上界和首轮后退出规则计算完整局部结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/BreakContinue.java#BreakContinue.sum, returns: number}
   P:
     parameters:

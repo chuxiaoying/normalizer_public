@@ -1,7 +1,6 @@
 intent: "在第一轮筛选得到的行中，再数满足另一项条件的行。每个匹配行计一次，没有匹配时计零。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/PositiveCount.java#PositiveCount.count
     returns: number

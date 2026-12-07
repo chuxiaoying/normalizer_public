@@ -1,7 +1,6 @@
 intent: "嵌套选择位于外层真分支时，内层成立须同时满足两层条件，公共元素可提到条件之外 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters:

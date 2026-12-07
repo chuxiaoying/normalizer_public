@@ -1,7 +1,6 @@
 intent: "分桶归集对成员归属敏感。即使所有条目及其总额相同，跨桶调换条目也可改变各桶净额的平方和 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/BucketImpact.java#BucketImpact.score, returns: number}
   P:
     parameters:

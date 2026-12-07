@@ -1,7 +1,6 @@
 intent: "SQL 空值谓词的小写拼写不改变绑定的列、账户域及只计空备注的观察 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number

@@ -1,7 +1,6 @@
 intent: "先放入两个可能命中的值，再放终止标记，最后放更大的值 [ref:exp-04]。当前两项都未达标时，标记应让查找立即返回备用值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/PrefixSelection.java#PrefixSelection.firstAbove, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "逐值增量归属于内层投影，每个实际元素贡献一次，空组和空外层都不产生额外增量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NestedValues.java#NestedValues.total
     returns: number

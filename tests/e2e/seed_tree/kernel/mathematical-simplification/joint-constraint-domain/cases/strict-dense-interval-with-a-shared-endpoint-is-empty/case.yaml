@@ -1,7 +1,6 @@
 intent: "稠密数同样不可能同时严格大于和小于同一端点；这里不可达来自逻辑矛盾，不依赖整数步长 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalQuantity.java#CanonicalQuantity.band
     returns: bool

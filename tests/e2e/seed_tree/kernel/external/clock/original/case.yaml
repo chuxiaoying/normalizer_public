@@ -1,7 +1,6 @@
 intent: "读取一次当前时间，再减去传入的起点。差值应同时引用这次时钟读数和入口参数。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ClockRead.java#ClockRead.run
     returns: number

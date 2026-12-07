@@ -1,7 +1,6 @@
 intent: "前测起始已经为假时，固定步进从未执行；循环后使用原始索引和值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

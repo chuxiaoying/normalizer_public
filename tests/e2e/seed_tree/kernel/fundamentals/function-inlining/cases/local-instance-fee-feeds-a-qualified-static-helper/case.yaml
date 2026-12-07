@@ -1,7 +1,6 @@
 intent: "先调用实例方法，再把结果传给由类名限定的静态方法 [ref:exp-01]。两个方法各自对数值的调整，都应按这个顺序体现在最终结果中。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

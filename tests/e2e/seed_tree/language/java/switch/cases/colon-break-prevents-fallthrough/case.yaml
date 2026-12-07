@@ -1,7 +1,6 @@
 intent: "冒号分支的 break 截断贯穿，后续组的更新只属于实际到达该组的路径 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
   P: {parameters: {code: {position: 0, type: number}}}
   R: |-

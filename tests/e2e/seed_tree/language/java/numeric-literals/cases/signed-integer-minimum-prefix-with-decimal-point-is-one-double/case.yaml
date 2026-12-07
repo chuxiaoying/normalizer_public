@@ -1,7 +1,6 @@
 intent: "带小数点的负值词元应遵守完整 double 拼写；不能先按带符号的整型最小值截断，再误读剩余部分 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

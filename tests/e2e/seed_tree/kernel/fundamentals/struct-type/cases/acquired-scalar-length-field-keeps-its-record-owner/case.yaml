@@ -1,7 +1,6 @@
 intent: "真实记录字段恰名为 length 时仍是成员读取；对两个字段的标量比较须保留各自所有者，不能按集合长度规则改写 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Box:
       fields:

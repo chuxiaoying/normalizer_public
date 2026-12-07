@@ -1,7 +1,6 @@
 intent: "将舍入后的数值减去阈值再与零比较 [ref:exp-02]。可以直接比较舍入结果与阈值，但仍须保留原舍入模式、严格边界和其他筛选条件。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}
   P:
     parameters:

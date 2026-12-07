@@ -1,7 +1,6 @@
 intent: "让选中的一臂先更新状态再抛错，默认臂直接返回原值 [ref:exp-04]。更新和异常只属于命中标签的路径。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}
   P: {parameters: {mode: {position: 0, type: number}}}
   E:

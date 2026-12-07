@@ -1,7 +1,6 @@
 intent: "每次只减一的递归在非正基例停止；正数结果来自实参的有限递减次数，保留原分段定义 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Rec.java#Rec.count
     returns: number

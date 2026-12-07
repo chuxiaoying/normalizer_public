@@ -1,7 +1,6 @@
 intent: "把接收查键结果的局部变量与方法返回值都写成带可空声明的全限定 String。两者都能接住显式存入的空值和缺键时的备用文本 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Caption.java#Caption.select
     returns: text?

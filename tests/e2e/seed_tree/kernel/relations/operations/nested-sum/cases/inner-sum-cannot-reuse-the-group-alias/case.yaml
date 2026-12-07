@@ -1,7 +1,6 @@
 intent: "内层遍历先绑定外层当前组，再在内层投影作用域绑定元素。同名别名不改变这两个词法位置 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NestedValues.java#NestedValues.total
     returns: number

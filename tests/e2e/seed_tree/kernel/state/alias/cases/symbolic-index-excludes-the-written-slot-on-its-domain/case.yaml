@@ -1,7 +1,6 @@
 intent: "提前返回已排除读取索引等于写入位置的路径，剩余路径的写入不改变所读元素，但写入和读取各自仍可能越界 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "可空文本表达式在取得值前即抛出时，后续判空不能把求值失败当成空值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/OptionalText.java#OptionalText.isMissing
     returns: bool

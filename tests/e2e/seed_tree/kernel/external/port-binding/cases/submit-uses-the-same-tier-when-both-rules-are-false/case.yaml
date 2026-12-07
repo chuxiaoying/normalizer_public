@@ -1,7 +1,6 @@
 intent: "整商和余数均非正时，两条规则都失败，提交档位可定为二十二；仅在除数非零且两项条件成立时提交 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/RiskService.java#Beans.ENTRY.riskScore
     returns: number

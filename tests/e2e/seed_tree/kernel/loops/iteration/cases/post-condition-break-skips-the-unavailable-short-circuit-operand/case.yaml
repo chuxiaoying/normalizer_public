@@ -1,7 +1,6 @@
 intent: "break 路径跳过后测；其余路径的短路左项已为假，不触碰缺少实现的右操作数，也不虚构分析中止 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}
   P:
     parameters:

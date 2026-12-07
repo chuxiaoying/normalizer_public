@@ -1,2 +1,2 @@
 intent: "让循环体中的一个操作数由本地函数算出 [ref:exp-04]。每轮应使用这次调用实际得到的值，不能把它当成固定增量。"
-expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "9"}
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "9"}

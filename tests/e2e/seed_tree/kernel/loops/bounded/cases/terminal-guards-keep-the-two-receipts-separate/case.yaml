@@ -1,7 +1,6 @@
 intent: "只在第一次调用抛出可重试异常时尝试第二次 [ref:exp-02]。第一次的其他异常直接向外传出；重试已经在处理器里，第二次的异常也不能被同一个处理器再次接住。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/FetchService.java#FetchService.INSTANCE.fetch, returns: number}
   P:
     parameters:

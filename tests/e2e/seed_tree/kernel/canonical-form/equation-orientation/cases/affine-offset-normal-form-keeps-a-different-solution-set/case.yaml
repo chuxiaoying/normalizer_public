@@ -1,7 +1,6 @@
 intent: "改变等式两侧的常量，使抵消之后仍相差二 [ref:exp-02]。只有两个输入恰好相差这段偏移才能相等，返回式应保留新的差值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Equation.java#Equation.matches
     returns: bool

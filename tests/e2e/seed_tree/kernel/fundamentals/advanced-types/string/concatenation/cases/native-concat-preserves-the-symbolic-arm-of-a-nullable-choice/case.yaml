@@ -1,7 +1,6 @@
 intent: "让拼接前的选择有时产生文本、有时产生空引用 [ref:exp-02]。前者保留选中的文本，后者按 Java 的拼接规则写出“null”；两种结果都应接上同一个后缀。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
   P:
     parameters:

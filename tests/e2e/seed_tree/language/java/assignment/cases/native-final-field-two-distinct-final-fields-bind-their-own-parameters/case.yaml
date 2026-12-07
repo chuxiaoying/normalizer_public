@@ -1,7 +1,6 @@
 intent: "多个空白 final 独立验证初始化；显式和未限定写入可以各绑到自己的字段，成员读取时不应混同两个构造参数 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

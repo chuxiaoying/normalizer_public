@@ -1,7 +1,6 @@
 intent: "局部引用改名不改变共享对象的身份。通过该引用产生的成员写入和读取仍须归到同一入口状态，并保留相同的快照 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     StateSnapshot:
       fields:

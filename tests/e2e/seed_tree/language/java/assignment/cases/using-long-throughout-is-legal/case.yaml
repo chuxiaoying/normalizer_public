@@ -1,7 +1,6 @@
 intent: "声明、累加和返回均使用 long 时无需窄化，业务数值应与等值的合法整型累加一致 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/AssignmentConversion.java#AssignmentConversion.read
     returns: number

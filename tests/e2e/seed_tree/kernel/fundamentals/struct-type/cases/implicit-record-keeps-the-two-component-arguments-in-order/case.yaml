@@ -1,7 +1,6 @@
 intent: "隐式记录构造器按分量声明次序绑定实参，两个同类型实参互换后字段来源也须互换 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Pair:
       fields:

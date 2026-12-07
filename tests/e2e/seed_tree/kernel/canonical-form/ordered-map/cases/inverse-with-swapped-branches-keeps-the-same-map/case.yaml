@@ -1,7 +1,6 @@
 intent: "将判空条件取反并对调条件插入的两个分支，所得键值和迭代顺序在各输入上都应相同 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ordered-map.ts#labels
     returns: tuple

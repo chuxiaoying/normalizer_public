@@ -1,7 +1,6 @@
 intent: "让派发函数在开关为真且确有回调时才调用它，入口不传回调。即使开关为真也没有可派发对象，两条路径都正常结束且没有通知 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

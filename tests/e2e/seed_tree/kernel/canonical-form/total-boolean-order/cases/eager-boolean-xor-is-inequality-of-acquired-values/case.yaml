@@ -1,7 +1,6 @@
 intent: "已取得的两个布尔值作异或时，按二者不相等统一定形 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:

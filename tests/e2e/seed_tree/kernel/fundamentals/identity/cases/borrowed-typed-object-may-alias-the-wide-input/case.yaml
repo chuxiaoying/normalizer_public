@@ -1,7 +1,6 @@
 intent: "具体类型入参可与 Object 宽入参指向同一借入对象；不同声明宽度并不证明不相等，须保留原引用比较 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}
   P:
     parameters:

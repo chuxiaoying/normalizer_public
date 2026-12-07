@@ -1,7 +1,6 @@
 intent: "空白默认操作只决定是否替换整段文本；非空白输入应原样返回，包括两侧已有的空格 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/LabelService.java#Beans.ENTRY.normalizeLabel
     returns: text

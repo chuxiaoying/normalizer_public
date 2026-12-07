@@ -1,7 +1,6 @@
 intent: "让并集的两支都取同一列，而先前还读取过另一张表 [ref:exp-01]。两支可以合并，但仍须按列值去重，先前实际发生的读表也应保留。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/BillReport.java#BillReport.countAccounts
     returns: number

@@ -1,2 +1,2 @@
 intent: "实例字段的复合加法对于 int 槽和精确值为整数的 2.0 右项应产生同一业务值；不能因为载体不同跳过已执行的写入 [ref:exp-02]。"
-expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/PairFactory.java#PairFactory.make", "returns": "number"}, "P": {"parameters": {}}, "R": "7"}
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/PairFactory.java#PairFactory.make", "returns": "number"}, "P": {"parameters": {}}, "R": "7"}

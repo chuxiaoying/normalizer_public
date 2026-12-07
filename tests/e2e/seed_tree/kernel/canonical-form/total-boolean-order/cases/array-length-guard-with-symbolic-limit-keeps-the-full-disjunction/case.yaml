@@ -1,7 +1,6 @@
 intent: "长度与符号上限的比较、独立的布尔开关均能触发异常；异常条件须保留完整析取及相等边界 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ArrayGuard.java#ArrayGuard.run
     returns: number

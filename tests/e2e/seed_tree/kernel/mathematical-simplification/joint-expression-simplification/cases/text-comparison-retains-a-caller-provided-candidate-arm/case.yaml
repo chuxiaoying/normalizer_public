@@ -1,7 +1,6 @@
 intent: "将候选文本与固定标签比较时，只要一臂来自调用方，就须保留依赖该输入的相等判断 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: bool}
   P:
     parameters:

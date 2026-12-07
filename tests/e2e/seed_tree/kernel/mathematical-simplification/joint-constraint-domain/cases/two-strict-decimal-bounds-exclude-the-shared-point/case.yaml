@@ -1,7 +1,6 @@
 intent: "同一稠密值不可能同时严格在同一阈值两侧；两个开条件都排除公共端点，不得生成有效分支 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Balance.java#Balance.addFee, returns: bool}
   P:
     parameters:

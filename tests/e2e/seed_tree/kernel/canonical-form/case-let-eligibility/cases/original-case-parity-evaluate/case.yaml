@@ -1,7 +1,6 @@
 intent: "同一个完整 CASE 在加、减组成的两个乘数中重复出现时，可提取符合合同的局部定义以降低整值复杂度；乘数及减法方向仍按业务原式 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/CaseParity.java#CaseParity.evaluate, returns: number }
   P:
     parameters:

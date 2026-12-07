@@ -1,7 +1,6 @@
 intent: "符号数值与精确小数相加时，结果须同时保留参数依赖和分数偏移量 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: 'number'}
   P:
     parameters:

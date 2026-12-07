@@ -1,7 +1,6 @@
 intent: "本地帮手参数虽声明为接口，收到已构造实现时仍具有具体身份；方法必须执行真正的重写而非接口默认体 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
   P: {parameters: {value: {position: 0, type: number}}}
   R: "value + 3"

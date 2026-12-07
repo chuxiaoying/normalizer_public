@@ -1,7 +1,6 @@
 intent: "在固定前缀后插入数值，让输入既可能是负整数也可能是正小数 [ref:exp-02]。显示文本应保留负号或小数点，也应保留前缀和原有空格。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: text

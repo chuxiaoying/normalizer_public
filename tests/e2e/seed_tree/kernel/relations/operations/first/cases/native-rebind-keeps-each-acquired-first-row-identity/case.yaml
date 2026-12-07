@@ -1,7 +1,6 @@
 intent: "在同一已取得的 review 关系上，按主键选首行与按优先级再按主键选首行可能得到不同记录；用分支决定取哪个金额，空关系仍走共同的显式缺省 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/DueDateService.java#DueDateService.firstDueDate, returns: number}
   P:
     parameters:

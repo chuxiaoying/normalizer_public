@@ -1,7 +1,6 @@
 intent: "从同一张表先后两次选取符合正数条件的首行 [ref:exp-03]。每次都应保留自己的快照和筛选条件，调用方的同名数组不参与。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/BillEntry.java#BillEntry.run, returns: number}
   P:
     parameters:

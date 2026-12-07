@@ -1,7 +1,6 @@
 intent: "获得状态字段的私有局部改名不改变原观察；规范输出仍使用实际已取得的入口字段作为后备 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/StatePick.java#StatePick.INSTANCE.choose
     returns: number

@@ -1,7 +1,6 @@
 intent: "让数组在分配时收到负长度，再尝试读取它的长度 [ref:exp-04]。应在分配处触发并捕获负长度异常，后面的读取没有执行。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalArray.java#CanonicalArray.guarded
     returns: number

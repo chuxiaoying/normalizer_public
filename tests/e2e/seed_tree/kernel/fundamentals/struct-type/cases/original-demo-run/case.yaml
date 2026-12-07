@@ -1,7 +1,6 @@
 intent: "规范构造器可以先通过局部标量计算准备分量，再写入一次；生成访问器读取已经化简的分量而非中间绑定 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Demo.java#Demo.run
     returns: number

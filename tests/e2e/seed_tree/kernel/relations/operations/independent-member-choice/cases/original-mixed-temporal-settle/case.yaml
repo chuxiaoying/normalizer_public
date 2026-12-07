@@ -1,7 +1,6 @@
 intent: "成员先取得再在行聚合中捕获，同一个绑定也参与最终和式；任何定形都不能将两个引用分别看成两次获取 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/MixedTemporal.java#MixedTemporal.settle
     returns: number

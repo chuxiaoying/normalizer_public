@@ -1,8 +1,7 @@
 runner: frontend-vo-consumption
 intent: "页面未就绪时的金额由源码中局部后备常量决定，归一化应保留其实际数值及对应分支 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ArrearsPage.ts#amount
     returns: number

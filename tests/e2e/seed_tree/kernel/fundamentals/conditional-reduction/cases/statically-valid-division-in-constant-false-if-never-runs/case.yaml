@@ -1,7 +1,6 @@
 intent: "恒假分支中的整数除法能通过静态检查，运行时不会求值，因此潜在的除零异常不应进入入口结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Shape.java#Shape.read
     returns: number

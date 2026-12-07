@@ -1,7 +1,6 @@
 intent: "对象赋给宽类型别名后仍保持同一引用，与原对象进行身份比较应为真 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.read, returns: bool}
   P:
     parameters: {}

@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "用逻辑或赋值给空串或空值补值，再保存两个布尔标志是否相等。原文本非空时跳过写入，标志的比较在两条路径上都执行 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Entry.ts#onLoad, returns: void}
   P:
     parameters:

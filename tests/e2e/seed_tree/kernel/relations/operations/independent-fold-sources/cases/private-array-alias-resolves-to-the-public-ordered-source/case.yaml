@@ -1,7 +1,6 @@
 intent: "局部别名与原有序序列引用同一来源；聚合规范形用公开序列，既不新建独立输入也不改变访问顺序 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalFolds.java#CanonicalFolds.difference
     returns: number

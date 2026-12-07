@@ -50,5 +50,4 @@ expected:
   entry:
     function: src/RiskService.java#Beans.ENTRY.riskScore
     returns: number
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1

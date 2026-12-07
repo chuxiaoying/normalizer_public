@@ -1,7 +1,6 @@
 intent: "共享对象的写入按成员生效。连续两次写右字段不会影响左字段，两次写入之间取得的右值只反映第一次写入 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     StateSnapshot:
       fields:

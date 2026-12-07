@@ -1,7 +1,6 @@
 intent: "数值参数允许小数，因此两倍输入不等于三不能化为恒真；输入为一点五时比较为假 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: 'bool'}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "选择值求值即抛出时，标签与默认分支均不可进入，结果只保留原异常及其载荷 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Stage.java#Stage.read, returns: number}
   P: {parameters: {}}
   throws:

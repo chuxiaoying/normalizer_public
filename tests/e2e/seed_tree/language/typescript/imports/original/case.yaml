@@ -1,7 +1,6 @@
 intent: "通过相对路径导入另一个模块中真正实现的函数。入口应返回传入值加一，体现被导入函数实际做的计算。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: number}
   P:
     parameters:

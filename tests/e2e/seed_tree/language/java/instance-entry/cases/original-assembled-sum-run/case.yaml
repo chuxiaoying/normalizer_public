@@ -1,7 +1,6 @@
 intent: "源码中已绑定到两个静态装配对象的实例调用都可按各自实现执行；两个独立调用对同一入口参数的贡献应同时保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/AssembledSum.java#AssembledSum.run
     returns: number

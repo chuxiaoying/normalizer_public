@@ -1,7 +1,6 @@
 intent: "用类名限定的静态字段找到已装配单例时，仍以包装方法作为公开入口；内部初始化保留两次外部调用的顺序，并在中间元素失败时跳过第二次调用 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalArray.java#CanonicalArray.guarded
     returns: number

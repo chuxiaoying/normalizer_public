@@ -1,7 +1,6 @@
 intent: "在登记过程中立即执行回调，此时保存另一回调的位置仍为空 [ref:exp-02]。选择调用它的路径应失败，另一条路径则按源码将备用文本传给端口。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/handler.ts#handle, returns: void}
   P:
     parameters:

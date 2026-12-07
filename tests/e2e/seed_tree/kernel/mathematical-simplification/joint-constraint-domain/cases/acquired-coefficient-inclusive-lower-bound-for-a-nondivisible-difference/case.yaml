@@ -1,7 +1,6 @@
 intent: "整数差乘正系数后的闭下界不可整除时，须向可行整数一侧收紧边界 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Adjustment.java#Adjustment.adjust
     returns: bool

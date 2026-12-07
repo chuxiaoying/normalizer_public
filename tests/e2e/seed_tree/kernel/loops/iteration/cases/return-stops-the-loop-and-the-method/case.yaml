@@ -1,7 +1,6 @@
 intent: "循环体内的普通方法返回既结束循环也结束整个方法；只给未返回的路径执行循环后的返回 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}
   P: {parameters: {active: {position: 0, type: bool}}}
   R: CASE WHEN active THEN 11 ELSE 7 END

@@ -1,7 +1,6 @@
 intent: "同一数值输入的精确小数系数可以合并；四分之一与四分之三之和为一，因此两项之和可化为原输入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

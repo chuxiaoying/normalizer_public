@@ -1,2 +1,2 @@
 intent: "箭头 switch 的调用表达式是语句：正常路径执行但不产生额外返回项，抛出路径仍由相应 catch 捕获；不能借语法转换跳过调用 [ref:exp-04]。"
-expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/SwitchMode.java#SwitchMode.classify", "returns": "number"}, "P": {"parameters": {"level": {"position": 0, "type": "number"}}}, "R": "CASE\n  WHEN level == 0 THEN 2\n  ELSE 3\nEND"}
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SwitchMode.java#SwitchMode.classify", "returns": "number"}, "P": {"parameters": {"level": {"position": 0, "type": "number"}}}, "R": "CASE\n  WHEN level == 0 THEN 2\n  ELSE 3\nEND"}

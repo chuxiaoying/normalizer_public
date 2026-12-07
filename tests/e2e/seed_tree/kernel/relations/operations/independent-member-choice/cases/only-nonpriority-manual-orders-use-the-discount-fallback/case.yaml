@@ -1,7 +1,6 @@
 intent: "只有手动且非优先域采用折扣后备；相同候选来源不应消去按真实业务条件选择的不同默认值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
   P:
     parameters:

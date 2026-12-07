@@ -1,7 +1,6 @@
 intent: "分别判断一个集合是否非空、另一份有序数据的首项是否超过阈值 [ref:exp-03]。两个条件观察的是不同来源，组合时应保留两者。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/PriorityReview.java#PriorityReview.shouldEscalate, returns: bool}
   P:
     parameters:

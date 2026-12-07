@@ -1,7 +1,6 @@
 intent: "先去掉输入文本两端的空白，再决定是否取备用文本。即使输入未知，结果也应保留这两个操作的顺序。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/LabelService.java#Beans.ENTRY.normalizeLabel
     returns: text

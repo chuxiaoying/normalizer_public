@@ -1,7 +1,6 @@
 intent: "局部自环上的读取可沿同一分配证明固定值；入口根的循环字段是独立快照路径，不能因形状相似而以本地值替换 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Node:
       fields:

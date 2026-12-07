@@ -1,7 +1,6 @@
 intent: "相邻文本片段中的 UTF-16 高、低代理项按此顺序拼接时，可合为一个补充平面字符 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters: {}

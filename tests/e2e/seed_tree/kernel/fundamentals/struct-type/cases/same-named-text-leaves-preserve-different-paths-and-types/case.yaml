@@ -1,7 +1,6 @@
 intent: "不同嵌套记录中的同名备注字段要分别保留路径和可空性；历史备注为空才读取当前备注作为后备 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quote.ts#total, returns: text}
   types:
     Historic:

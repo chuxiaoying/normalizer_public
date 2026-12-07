@@ -1,7 +1,6 @@
 intent: "finally 的实际返回接管早先完成；其中两次按源码执行的任选应保留各自来源和身份 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalPick.java#CanonicalPick.total
     returns: number

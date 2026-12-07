@@ -1,7 +1,6 @@
 intent: "将筛选条件设为数值不等于零 [ref:exp-01]。原筛选范围内的负数与正数都应计入；没有合格行时计零。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/PositiveCount.java#PositiveCount.count
     returns: number

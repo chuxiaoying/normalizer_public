@@ -1,7 +1,6 @@
 intent: "给可空数组建立别名不会触发解引用，只有实际进入遍历且数组为空引用时才抛出空指针异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:

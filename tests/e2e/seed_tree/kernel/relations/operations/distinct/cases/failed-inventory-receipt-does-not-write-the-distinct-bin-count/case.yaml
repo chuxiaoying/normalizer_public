@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "先按可用数量为正筛选，再将入选行的编号去重 [ref:exp-04]。只有端口调用成功才取得行并写入计数，失败时传播声明的异常。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Inventory.ts#onLoad, returns: void}
   types:
     StockLine:

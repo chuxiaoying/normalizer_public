@@ -1,7 +1,6 @@
 intent: "在刚创建的对象上，用反向书写的正数比较决定是否写字段 [ref:exp-01]。进入写入分支就读回该分支的值，没有写入时应读回初值；本地修改不会产生外部动作。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/StoreRoute.java#StoreRoute.local
     returns: number

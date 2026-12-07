@@ -1,7 +1,6 @@
 intent: "计数从零到二，每轮分别加一、二、三。结果应为六；跳过第一轮会得到五，越过上限多做一轮会得到十。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

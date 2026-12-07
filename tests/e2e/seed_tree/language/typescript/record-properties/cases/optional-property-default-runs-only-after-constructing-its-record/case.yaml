@@ -1,7 +1,6 @@
 intent: "解构缺失属性的默认表达式只有在记录构造成功后才求值；构造失败时不能提前采样默认值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quote.ts#total, returns: number}
   P:
     parameters:

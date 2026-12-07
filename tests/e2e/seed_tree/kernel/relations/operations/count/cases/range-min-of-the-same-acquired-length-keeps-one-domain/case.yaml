@@ -1,7 +1,6 @@
 intent: "同一投影长度与自身取最小值不改变索引范围，完整区间计数仍等于原行数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: Ticket}}

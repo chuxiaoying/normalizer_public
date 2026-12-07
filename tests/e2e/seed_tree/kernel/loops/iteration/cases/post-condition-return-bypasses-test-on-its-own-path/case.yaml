@@ -1,7 +1,6 @@
 intent: "循环体提前 return 的路径结束本次方法调用，不再求后测；另一条路径使用更新值并保持不同的返回结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}
   P:
     parameters:

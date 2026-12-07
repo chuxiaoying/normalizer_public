@@ -1,7 +1,6 @@
 intent: "把源码自定义的 Error 实例作为实际抛出值 [ref:exp-01]。失败路径先递增状态，再传播这个具名、无消息的异常；正常路径读取原状态。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:

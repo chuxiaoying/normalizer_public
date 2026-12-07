@@ -1,7 +1,6 @@
 intent: "未调用的接口私有泛型辅助方法不会改变已合法继承的默认分派；返回只按真实的默认体及业务分支求值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "从两个模块导入同名记录，在入口分别给它们别名 [ref:exp-02]。两份类型的字段应各按自己的声明保留，计算只应读取实际使用的那个参数。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     returns: number
   P:

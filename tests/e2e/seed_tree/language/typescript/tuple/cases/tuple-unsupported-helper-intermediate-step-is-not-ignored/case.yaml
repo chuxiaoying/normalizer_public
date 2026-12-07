@@ -1,7 +1,6 @@
 intent: "经局部别名读取失败标志仍保留原布尔值，元组各分支及其跟踪长度保持不变 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/receipt.ts#traceCount
     returns: number

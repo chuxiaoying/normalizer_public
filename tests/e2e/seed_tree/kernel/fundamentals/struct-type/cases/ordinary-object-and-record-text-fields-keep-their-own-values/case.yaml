@@ -1,7 +1,6 @@
 intent: "普通类和记录可各自有同名文本字段；拼接时读对应对象与方法实际取得的值，不按字段名共用同一个属性 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: text}
   P: {parameters: {value: {position: 0, type: number}}}
   R: '"ticketlog!"'

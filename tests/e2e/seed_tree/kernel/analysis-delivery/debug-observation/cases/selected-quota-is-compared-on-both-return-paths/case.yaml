@@ -12,8 +12,7 @@ nodePaths:
       ELSE second
     END
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quota.java#Quota.assess, returns: number}
   P:
     parameters:

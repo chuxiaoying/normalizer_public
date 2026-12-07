@@ -1,7 +1,6 @@
 intent: "逐行映射中的不等偏移应合并为每行的净增量，该增量须留在求和内部，使空集合的结果仍为零 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/RowArithmetic.java#RowArithmetic.sum
     returns: number

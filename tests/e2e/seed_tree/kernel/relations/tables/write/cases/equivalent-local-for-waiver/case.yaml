@@ -1,7 +1,6 @@
 intent: "不产生独立副作用的局部别名可还原为原减免量；SQL 写入值保持同一入参，账户与状态条件、受影响行数和异常合同都不变 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/WaiverService.java#WaiverService.setOpenBillWaiver
     returns: number

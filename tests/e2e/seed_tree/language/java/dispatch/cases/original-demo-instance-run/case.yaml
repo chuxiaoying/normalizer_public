@@ -1,7 +1,6 @@
 intent: "用限定的 super 调用父接口的默认实现 [ref:exp-04]。应把当前实参交给指定的方法体并接回返回值，不能重新进入当前重写的方法。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Demo.java#Demo.INSTANCE.run
     returns: number

@@ -1,7 +1,6 @@
 intent: "通过表达式限定仍可能按源码绑定到静态方法；不可把闭合静态体误判为虚方法或外部调用 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

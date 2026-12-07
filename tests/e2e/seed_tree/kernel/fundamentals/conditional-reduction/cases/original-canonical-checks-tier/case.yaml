@@ -1,7 +1,6 @@
 intent: "两个精确整数同时为零确定低档结果；条件正常化必须保持该联合真集，不把单项满足当成两项同时满足 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalChecks.java#CanonicalChecks.tier
     returns: number

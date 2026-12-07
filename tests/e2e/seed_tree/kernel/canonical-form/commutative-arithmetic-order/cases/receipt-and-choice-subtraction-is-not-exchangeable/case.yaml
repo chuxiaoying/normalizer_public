@@ -1,7 +1,6 @@
 intent: "已取得成员和回执参与有序减法必须保持被减数与减数角色；共享后备来源不提供交换律 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
     returns: number

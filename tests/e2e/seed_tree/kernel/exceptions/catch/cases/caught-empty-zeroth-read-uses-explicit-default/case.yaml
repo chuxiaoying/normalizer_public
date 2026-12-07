@@ -1,7 +1,6 @@
 intent: "入口显式捕获空数组的首项越界时，应采用处理器给出的默认值，非空路径仍返回实际首项 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/FirstValue.java#FirstValue.firstRequired, returns: number}
   P:
     parameters:

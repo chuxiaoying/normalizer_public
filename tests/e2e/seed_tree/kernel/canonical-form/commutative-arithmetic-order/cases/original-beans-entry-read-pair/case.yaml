@@ -1,7 +1,6 @@
 intent: "两个独立状态字段可在精确加法中按同一比较器定形；排序不能把两个来源合并成一次成员读取 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Counter.java#Beans.ENTRY.readPair
     returns: number

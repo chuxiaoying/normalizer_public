@@ -1,7 +1,6 @@
 intent: "结束定界符位于行首时，共同缩进为零，内容行的全部前导空格都属于字符串值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/TextBlock.java#TextBlock.read, returns: text}
   P: {parameters: {}}
   R: '"            first\n              second\n"'

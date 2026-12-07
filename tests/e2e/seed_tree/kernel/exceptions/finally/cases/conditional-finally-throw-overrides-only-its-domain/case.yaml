@@ -1,7 +1,6 @@
 intent: "finally 内的条件 throw 只在其实际发生域替代原完成，其他输入保留正常或已恢复的返回 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FinallyService.java#FinallyService.INSTANCE.read
     returns: number

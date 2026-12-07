@@ -1,7 +1,6 @@
 intent: "整数构造实参可拓宽存入小数字段；后续乘以小数因子须保留精确分数，而不能沿用来源整数域截断 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

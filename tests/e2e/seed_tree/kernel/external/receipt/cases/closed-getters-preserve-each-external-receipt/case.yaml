@@ -1,7 +1,6 @@
 intent: "对两份回执调用同一个可见访问器时，字段读取须按接收对象分别绑定，两次分数相减仍保留来源和方向 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Profile:
       fields:

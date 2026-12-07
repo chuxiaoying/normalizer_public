@@ -1,7 +1,6 @@
 intent: "闭包捕获对象身份而非整个字段链快照；调用时才读取该对象当前指向的资费，即使条件分支已替换其字段也须反映 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P:
     parameters:

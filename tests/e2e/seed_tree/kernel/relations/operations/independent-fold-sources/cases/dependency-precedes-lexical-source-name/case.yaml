@@ -1,7 +1,6 @@
 intent: "左侧聚合的投影读取先取得的右侧结果；公共来源名的字典序不能打断依赖，也不能把共享局部误作行变量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalFolds.java#CanonicalFolds.difference
     returns: number

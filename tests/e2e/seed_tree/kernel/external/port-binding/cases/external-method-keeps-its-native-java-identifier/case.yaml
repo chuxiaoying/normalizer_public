@@ -1,7 +1,6 @@
 intent: "外部操作的身份须保留合法 Java 方法标识符中的美元符号，使回执对应实际声明的端口方法 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/RiskService.java#Beans.ENTRY.riskScore
     returns: number

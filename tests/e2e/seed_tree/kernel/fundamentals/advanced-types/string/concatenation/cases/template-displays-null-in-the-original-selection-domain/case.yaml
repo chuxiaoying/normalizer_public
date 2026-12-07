@@ -1,7 +1,6 @@
 intent: "把可空文本嵌进带固定前缀的模板，并用开关控制是否选用它 [ref:exp-02]。只有开关打开且输入非空时才显示输入内容，其他路径显示“null”，前缀始终保留。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters:

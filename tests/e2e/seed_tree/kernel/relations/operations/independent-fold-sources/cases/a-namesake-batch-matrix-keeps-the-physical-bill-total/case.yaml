@@ -1,7 +1,6 @@
 intent: "让外层逐行累加，而每行的贡献来自另一个输入数组的总和 [ref:exp-01]。即使还有同名的矩阵参数，外层仍须遍历实际的表。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/NestedValues.java#NestedValues.total, returns: number}
   P:
     parameters:

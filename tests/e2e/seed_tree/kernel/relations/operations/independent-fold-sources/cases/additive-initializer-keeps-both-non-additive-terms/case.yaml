@@ -1,7 +1,6 @@
 intent: "由两项加权输入组成的初值须完整保留在两层求和之外，两个权重各只作用于对应的输入参数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NestedValues.java#NestedValues.total
     returns: number

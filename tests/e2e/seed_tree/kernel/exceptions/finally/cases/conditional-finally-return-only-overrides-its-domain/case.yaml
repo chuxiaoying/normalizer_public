@@ -1,7 +1,6 @@
 intent: "finally 内的条件 return 只在自身守卫成立时替代待返回值，其他输入继续原完成路径 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FinallyService.java#FinallyService.INSTANCE.read
     returns: number

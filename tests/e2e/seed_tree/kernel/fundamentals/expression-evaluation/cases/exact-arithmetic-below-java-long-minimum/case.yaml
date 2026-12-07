@@ -1,7 +1,6 @@
 intent: "十进制 long 最小值可以取得，在业务数域继续减一应保留低于源类型下界的精确结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/HelloWorld.java#HelloWorld.addOne
     returns: number

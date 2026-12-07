@@ -1,7 +1,6 @@
 intent: "将排序后的查询结果逐行投影为数组，再读取第二项。第二行的字段为空时应返回空值，不足两行应触发越界。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }
   P:
     parameters:

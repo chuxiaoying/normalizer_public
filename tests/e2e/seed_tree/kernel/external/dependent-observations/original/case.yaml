@@ -1,7 +1,6 @@
 intent: "额度查询成功后才读取记录、按条件求和并用额度封顶。查询抛错时，后续读取不应发生。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Profile:
       fields:

@@ -1,7 +1,6 @@
 intent: "把匿名函数的表达式体改写成带 return 的代码块 [ref:exp-01]。两种写法都应在调用时计算：实参取自本次调用，捕获的局部值取自创建时的绑定。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P: {parameters: {input: {position: 0, type: number}, delta: {position: 1, type: number}}}
   R: delta + input + 1

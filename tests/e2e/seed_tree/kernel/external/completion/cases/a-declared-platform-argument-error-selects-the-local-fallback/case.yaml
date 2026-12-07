@@ -1,7 +1,6 @@
 intent: "端口显式声明的平台参数异常也属于可捕获的失败；成功返回评分，捕获该异常时返回本地后备值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/RiskService.java#Beans.ENTRY.riskScore
     returns: number

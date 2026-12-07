@@ -1,7 +1,6 @@
 intent: "同一布尔开关同时要求为真和为假时，筛选谓词恒假，计数可直接化为零而与输入行无关 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/Filter.java#Filter.run, returns: number }
   P:
     parameters:

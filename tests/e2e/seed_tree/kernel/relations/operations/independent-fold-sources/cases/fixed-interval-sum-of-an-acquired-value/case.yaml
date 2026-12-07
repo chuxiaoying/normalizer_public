@@ -1,7 +1,6 @@
 intent: "投影不依赖区间索引时，按已知行数重复同一已取得值；不能把常量投影误算成只取一次 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/RangeValue.java#RangeValue.run, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "用 var 声明自动关闭的资源，让资源持有调用方分配的计数器 [ref:exp-03]。清理应通过这个资源更新同一个计数器，块后读取应比块内最后写入的数值多三。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:

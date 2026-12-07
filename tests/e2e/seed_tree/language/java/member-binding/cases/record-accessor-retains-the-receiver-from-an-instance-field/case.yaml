@@ -1,7 +1,6 @@
 intent: "显式实例字段提供生成访问器的记录接收者；存在同名类型和静态方法也不能替换该分量读取的已绑定身份 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

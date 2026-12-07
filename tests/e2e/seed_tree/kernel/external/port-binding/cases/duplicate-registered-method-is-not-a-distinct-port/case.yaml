@@ -1,7 +1,6 @@
 intent: "同一端口的两条等价签名对应同一个调用合同。一次登记产生一次动作，通知仍取决于派发条件 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

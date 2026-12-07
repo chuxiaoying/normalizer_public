@@ -1,7 +1,6 @@
 intent: "数量变更事件用入口传入的数量更新草稿，再标记就绪；数量来自本次事件参数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/OrderView.ts#onUnitsChanged
     returns: void

@@ -1,7 +1,6 @@
 intent: "提高下界须同时移动首个分支的守卫与返回值，仅在剩余输入域内比较上限 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Branch.java#Branch.clamp
     returns: number

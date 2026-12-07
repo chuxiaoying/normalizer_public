@@ -1,7 +1,6 @@
 intent: "暂时性异常只允许重试一次；任一次成功均返回该次回执，两次暂时性失败才使用备用值，终止性异常直接传播 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/QuoteRetry.java#QuoteRetry.INSTANCE.quote, returns: number}
   P:
     parameters:

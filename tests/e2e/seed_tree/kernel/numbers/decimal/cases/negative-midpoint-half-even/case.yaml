@@ -1,7 +1,6 @@
 intent: "负中点采用 HALF_EVEN 时按目标末位的奇偶选邻值；它不是无条件远离零或朝负无穷取整 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/DecimalPrice.java#DecimalPrice.roundPrice
     returns: number

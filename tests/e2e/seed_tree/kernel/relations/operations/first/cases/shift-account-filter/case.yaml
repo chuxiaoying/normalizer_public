@@ -1,7 +1,6 @@
 intent: "物理过滤可引用账户值加一，而首项仍按同一全序取到期日；精确偏移应保留在筛选中 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/DueDateService.java#DueDateService.firstDueDate
     returns: number

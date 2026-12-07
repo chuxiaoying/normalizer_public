@@ -1,7 +1,6 @@
 intent: "已取得的布尔值与自身相等，登记无条件发生。后续通知仍以原派发条件为守卫 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

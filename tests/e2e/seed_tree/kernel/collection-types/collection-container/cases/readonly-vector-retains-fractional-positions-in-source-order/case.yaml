@@ -1,7 +1,6 @@
 intent: "同一向量可混合小数常量、符号参数及可折叠的小数算式，逐项化简须保留三者的源码位置 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters:

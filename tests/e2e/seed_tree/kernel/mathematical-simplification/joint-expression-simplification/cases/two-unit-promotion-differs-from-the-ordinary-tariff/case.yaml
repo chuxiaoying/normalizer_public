@@ -1,7 +1,6 @@
 intent: "促销金额与标准计价在两单位处不一致时是真实业务区别；不能仅因其他路径一致而消去特例 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Tariff.java#Tariff.price, returns: number}
   P:
     parameters:

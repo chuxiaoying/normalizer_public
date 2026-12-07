@@ -1,7 +1,6 @@
 intent: "多个槽位共用同一条件时，整向量选择只保留条件两端实际可达的元素组合 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/vector-construction.ts#pair
     returns: number[]

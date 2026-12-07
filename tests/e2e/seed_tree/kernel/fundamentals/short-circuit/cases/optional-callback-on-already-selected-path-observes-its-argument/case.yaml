@@ -1,7 +1,6 @@
 intent: "已有路径条件证明闭包存在时，只在调用路径记录实参的时钟读取，闭包用捕获的数值与该读数相加 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

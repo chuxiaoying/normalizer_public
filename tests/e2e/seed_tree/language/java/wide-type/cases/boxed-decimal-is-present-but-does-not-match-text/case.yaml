@@ -1,7 +1,6 @@
 intent: "装箱小数是存在的非文本对象；分类须将它与缺失引用和实际文本分别处理 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.read, returns: text}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "仅在 ELSE 臂重复使用的含 CASE 聚合应在该臂绑定 LET，早返回路径保留独立的常量结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CaseReuse.java#CaseReuse.square, returns: number}
   P:
     parameters:

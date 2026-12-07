@@ -1,7 +1,6 @@
 intent: "先检查上界再检查负数，与反序检查限定同一合法区间；两侧越界都返回缺省文本 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "交换两个动态文本操作数会改变拼接结果，两种写法须保留各自的公式 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters:

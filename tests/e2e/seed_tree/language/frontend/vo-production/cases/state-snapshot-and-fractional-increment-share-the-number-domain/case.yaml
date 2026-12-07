@@ -1,7 +1,6 @@
 intent: "入口状态快照与小数增量同属数值域；写回值应保留原计数加八分之一的依赖关系 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Click.ts#onClick, returns: void}
   P:
     parameters: {}

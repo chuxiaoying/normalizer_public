@@ -1,7 +1,6 @@
 intent: "借用数组的长度须绑定到实际数组形参，即使前面还有标量参数且读取经过局部别名，也应保留正确的参数位置 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FirstValue.java#FirstValue.firstRequired
     returns: number

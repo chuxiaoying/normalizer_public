@@ -1,7 +1,6 @@
 intent: "按账户条件发起一条原子删除，保留作为返回值的受影响行数回执和显式失败类型，不能只产出行数而省略写入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/WriteDemo.java#WriteDemo.run
     returns: number

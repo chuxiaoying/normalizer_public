@@ -1,7 +1,6 @@
 intent: "用末尾默认分支承接空引用，与前置判空等价；高低两段仍限于非空对象 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}
   P:
     parameters:

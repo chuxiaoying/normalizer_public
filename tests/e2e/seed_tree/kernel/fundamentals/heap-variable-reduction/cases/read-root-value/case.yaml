@@ -1,7 +1,6 @@
 intent: "读取循环状态根自身的直接字段只需取得根及对应分量；不能无故读取 next 或从装配身份猜测业务值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Node:
       fields:

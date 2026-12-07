@@ -1,7 +1,6 @@
 intent: "数值以 Object 返回时，装箱保留输入数值对结果的贡献，无需构造额外业务输入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/WideBox.java#WideBox.run
     returns: unknown

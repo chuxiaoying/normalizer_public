@@ -1,7 +1,6 @@
 intent: "文本与另一独立可空文本合流时，返回类型允许空值，选择条件仍决定结果来自哪个输入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: "text?"}
   P:
     parameters:

@@ -1,8 +1,7 @@
 intent: "开启数学剖析后，两项已取得布尔值的析取仍决定同一个完整二分：任一项为真返回 1，两项都为假返回 0 [ref:exp-01]。"
 profile: math-normalize
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/ProfiledDecision.java#ProfiledDecision.classify, returns: number}
   P:
     parameters:

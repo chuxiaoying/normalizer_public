@@ -1,7 +1,6 @@
 intent: "把纯读取方法作为入口时，只观察已声明状态快照；源码存在可写的兄弟方法不代表这次会调用或写入 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Counter.java#Beans.ENTRY.read
     returns: number

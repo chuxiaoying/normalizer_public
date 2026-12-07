@@ -1,7 +1,6 @@
 intent: "在整数的两个严格边界之外，再用“或”接上恒假的比较 [ref:exp-01]。去掉恒假项后，两个边界之间只容得下一个整数，返回式应直接判断是否等于它。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Constant.java#Constant.normalize, returns: bool}
   P:
     parameters:

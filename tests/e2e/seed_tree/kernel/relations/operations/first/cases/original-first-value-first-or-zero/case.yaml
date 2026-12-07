@@ -1,7 +1,6 @@
 intent: "有默认值的首项读取须以数组是否为空区分路径，空数组返回零，非空数组返回其有序首项 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FirstValue.java#FirstValue.firstOrZero
     returns: number

@@ -1,7 +1,6 @@
 intent: "给已有状态根直接赋予输入对象时，公开写入保留实参身份，返回值从同一对象取得 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Demo.java#Demo.INSTANCE.run
     returns: number

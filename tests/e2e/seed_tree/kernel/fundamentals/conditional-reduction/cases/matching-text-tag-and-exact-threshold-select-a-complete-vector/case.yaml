@@ -1,7 +1,6 @@
 intent: "让同一个数值条件和文本条件共同决定返回的两个成员 [ref:exp-03]。两个成员应随完整条件一起选择，不能拼出原程序里不会出现的组合。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters:

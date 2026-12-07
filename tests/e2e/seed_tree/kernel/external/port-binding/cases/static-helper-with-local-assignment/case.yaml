@@ -1,7 +1,6 @@
 intent: "先在本地用入口值计算加一，再用原入口值发出一次请求 [ref:exp-03]。端口实参应是原数，最终返回本地结果与这次回执之和。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Service.java#Service.INSTANCE.run
     returns: number

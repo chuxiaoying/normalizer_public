@@ -1,7 +1,6 @@
 intent: "已知空引用在拆箱路径上只有异常 [ref:exp-02]。另一条路径仍正常返回其固定布尔值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:

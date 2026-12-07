@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "以零初始化的累加器用复合赋值接收筛选后的净额总和时，可消去加法单位元，并保留额度上限及异步成功、失败路径的状态写入 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Profile:
       fields:

@@ -1,7 +1,6 @@
 intent: "无条件 break 使循环至多进入一轮，即使上界来自符号输入；进入或不进入都不改变初始返回值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Demo.java#Demo.run
     returns: number

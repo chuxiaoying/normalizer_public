@@ -1,7 +1,6 @@
 intent: "让一条路径执行 Java 的 throw null [ref:exp-01]。该路径传播空指针异常，另一条路径正常返回入参。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Guarded.java#Guarded.read
     returns: number

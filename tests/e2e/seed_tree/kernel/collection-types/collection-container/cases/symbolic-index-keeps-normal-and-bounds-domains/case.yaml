@@ -1,7 +1,6 @@
 intent: "符号索引处于合法区间时读取对应入口元素，负索引及达到或超过长度的索引都应触发越界 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:

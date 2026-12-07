@@ -1,7 +1,6 @@
 intent: "被减数各臂都与外层减数共享已取得的变量；仅在分别证明抵消成立时化简，并保留两臂差别 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Order.java#Order.total
     returns: number

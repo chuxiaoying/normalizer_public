@@ -1,7 +1,6 @@
 intent: "表达式式箭头分支直接交付值时，应与同标签下通过语句 return 的完整结果一致 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SwitchMode.java#SwitchMode.classify
     returns: number

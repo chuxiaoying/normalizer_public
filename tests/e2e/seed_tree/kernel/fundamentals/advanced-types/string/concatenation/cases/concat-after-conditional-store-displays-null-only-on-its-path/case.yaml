@@ -1,7 +1,6 @@
 intent: "条件写入决定局部是否取得非空前缀；拼接仅在真实空路径显示 null，其他路径保留新写入的文字 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "让不同条件抛出同类型但消息不同的异常。核对展示次序时，也应核对各消息和触发条件仍然一一对应。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalFailure.java#CanonicalFailure.validate
     returns: number

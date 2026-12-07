@@ -1,7 +1,6 @@
 intent: "让一次事件写入两个字段，只有第一项受额外开关影响，第二项只看输入是否为正 [ref:exp-02]。两项应按源码顺序写入，各自保留真正决定其值的条件。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/QuotePanel.ts#refreshQuote, returns: void }
   P:
     parameters:

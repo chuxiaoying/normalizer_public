@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "同一 Promise 被等待两次只对应一次外部调用，两次状态写入应按源码顺序引用同一回执 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/ArrearsPage.ts#onLoad, returns: void}
   P: {parameters: {}}
   E:

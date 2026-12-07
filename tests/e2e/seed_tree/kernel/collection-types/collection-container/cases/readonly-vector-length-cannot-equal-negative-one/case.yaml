@@ -1,7 +1,6 @@
 intent: "非负计数必定异于负一，与负一的不等比较可折叠为真 [ref:exp-06]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/vector-case.ts#choose
     returns: number

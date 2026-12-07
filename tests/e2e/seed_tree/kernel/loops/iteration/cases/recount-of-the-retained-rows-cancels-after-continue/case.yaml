@@ -1,7 +1,6 @@
 intent: "单次 do 循环里，continue 路径保留第一次计数，另一条路径按同一快照和同一谓词重计。两路最终都与第一次计数相同，所以差为零，前面的表观察不消失 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}
   P:
     parameters:

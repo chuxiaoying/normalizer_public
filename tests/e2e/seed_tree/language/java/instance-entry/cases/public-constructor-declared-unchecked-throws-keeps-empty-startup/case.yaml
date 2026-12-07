@@ -1,7 +1,6 @@
 intent: "公开空构造器仅声明非受检异常时，不应凭声明生成启动失败；依赖可按实际构造过程绑定 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote, returns: number}
   P:
     parameters:

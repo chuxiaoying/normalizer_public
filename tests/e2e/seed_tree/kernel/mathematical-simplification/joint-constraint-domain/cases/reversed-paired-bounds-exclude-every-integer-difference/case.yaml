@@ -1,7 +1,6 @@
 intent: "方向相反的差值边界须换到同一方向求交，空交集证明合取恒假 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}
   P:
     parameters:

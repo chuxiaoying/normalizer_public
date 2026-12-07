@@ -1,7 +1,6 @@
 intent: "将一段长文本分成两段再拼接。返回值须按原顺序保留首段末尾以及下一段开头，并保留全部字符 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Greeting.java#Greeting.label
     returns: text

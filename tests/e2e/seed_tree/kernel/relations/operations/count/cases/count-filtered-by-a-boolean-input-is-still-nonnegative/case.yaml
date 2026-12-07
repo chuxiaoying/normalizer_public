@@ -1,7 +1,6 @@
 intent: "加入符号布尔筛选可以删行但不能使行数为负；因此包含零的下界比较成立，原关系仍须记录 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number

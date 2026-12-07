@@ -1,7 +1,6 @@
 intent: "每次只读取所选有序关系的第零位。两个真实快照均保留，越界条件只取决于所选分支是否为空 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/OrderedMemo.java#OrderedMemo.atOffset
     returns: number

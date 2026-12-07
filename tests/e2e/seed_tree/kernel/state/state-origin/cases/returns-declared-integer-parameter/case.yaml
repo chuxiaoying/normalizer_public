@@ -1,7 +1,6 @@
 intent: "让局部变量以不同名字保存整型入参。返回这个局部变量时，结果应继续引用 P 中的原始形参 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/AssignmentConversion.java#AssignmentConversion.read
     returns: number

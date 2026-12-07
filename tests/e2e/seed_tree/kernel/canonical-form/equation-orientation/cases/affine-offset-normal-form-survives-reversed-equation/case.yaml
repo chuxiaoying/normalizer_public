@@ -1,7 +1,6 @@
 intent: "交换等式两侧，并调换一侧的两个加数 [ref:exp-01]。合并常量后，两输入仍相差一，解出的方向和偏移应与原等式一致。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Equation.java#Equation.matches
     returns: bool

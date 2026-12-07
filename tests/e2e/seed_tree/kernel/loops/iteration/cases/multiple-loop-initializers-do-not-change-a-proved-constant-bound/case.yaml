@@ -1,7 +1,6 @@
 intent: "for 初始化可以同时绑定计数器和步内取值，额外的局部变量不影响已知循环次数，结果应保留各次迭代的累加 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

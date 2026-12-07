@@ -1,7 +1,6 @@
 intent: "初始化、测试和步进可通过同一对象的三个别名；循环后读取须看到最后一次步进后的值，而不是最后累计值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

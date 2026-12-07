@@ -1,7 +1,6 @@
 intent: "嵌套布尔 CASE 的结果真集可根据已取得值直接合并；没有参与该真集的独立输入不能留在最终谓词中 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalChecks.java#CanonicalChecks.approved
     returns: bool

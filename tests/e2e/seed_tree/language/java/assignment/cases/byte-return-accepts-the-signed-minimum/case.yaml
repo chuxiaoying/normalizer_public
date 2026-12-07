@@ -1,7 +1,6 @@
 intent: "byte 的返回上下文允许常量窄化到有符号下界，精确保留 −128 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/AssignmentConversion.java#AssignmentConversion.read
     returns: number

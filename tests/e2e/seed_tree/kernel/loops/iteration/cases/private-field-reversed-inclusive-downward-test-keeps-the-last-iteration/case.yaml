@@ -1,7 +1,6 @@
 intent: "用一个名字检查计数器字段是否大于等于零，用别名递减。2、1、0 三轮按位置加一，各贡献 3、2、1，最后一轮也必须计入。 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

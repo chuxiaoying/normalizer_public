@@ -1,7 +1,6 @@
 intent: "重绑原变量不会改变已经绑定的方法接收者；只有对被捕获对象本身的别名写入才会影响之后的调用 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P: {parameters: {delta: {position: 0, type: number}}}
   R: delta + 9

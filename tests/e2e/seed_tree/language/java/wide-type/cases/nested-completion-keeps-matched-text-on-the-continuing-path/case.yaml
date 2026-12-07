@@ -1,7 +1,6 @@
 intent: "嵌套分支中，未匹配和匹配后停止各自以异常结束；唯一继续路径同时保留已更新的前缀和绑定的文本 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.read, returns: text}
   P:
     parameters:

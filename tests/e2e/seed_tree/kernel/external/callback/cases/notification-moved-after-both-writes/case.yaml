@@ -1,7 +1,6 @@
 intent: "监听器将通知移到两次状态写入之后时，对外可观察的顺序也应随之改变 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/Dispatch.ts#dispatch, returns: void }
   P:
     parameters:

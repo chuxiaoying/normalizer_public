@@ -1,7 +1,6 @@
 intent: "运行期分配的数组按实际下标保留写入。当前路径已证明写入下标与被读下标不同，被读槽仍为默认零 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Capacity.java#Capacity.checkedLength, returns: number}
   P:
     parameters:

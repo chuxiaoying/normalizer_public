@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "等待前保存的日期别名和等待后引用的原参数仍是同一个值，按条件在两者间选择可化简为直接写入日期 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Profile:
       fields:

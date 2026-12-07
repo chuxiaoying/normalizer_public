@@ -1,7 +1,6 @@
 intent: "让计数同时受一个常量条件和一个可空列的判空条件限制 [ref:exp-01]。可以算出常量条件，但仍须按列的实际空值情况选取行。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number

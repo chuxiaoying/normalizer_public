@@ -1,7 +1,6 @@
 intent: "静态装配可以调用有源码的设值方法初始化接收者；正式入口读取的是本次状态快照，不把装配时的值或写动作计入本次输出 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}
   P:
     parameters:

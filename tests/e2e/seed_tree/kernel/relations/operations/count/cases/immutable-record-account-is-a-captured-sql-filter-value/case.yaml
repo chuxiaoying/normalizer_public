@@ -1,7 +1,6 @@
 intent: "不可变请求对象中的账户号已作为业务输入取得，可以作 SQL 比较右侧；物理账户列和捕获字段必须分清 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}
   types:
     MemoRequest:

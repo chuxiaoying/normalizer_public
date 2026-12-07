@@ -1,7 +1,6 @@
 intent: "监听器被派发时，对同一嵌套布尔字段的置位和复位分处通知两侧；归一化应保留字段路径、写入值和顺序 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Dispatch.ts#dispatch, returns: void}
   P:
     parameters:

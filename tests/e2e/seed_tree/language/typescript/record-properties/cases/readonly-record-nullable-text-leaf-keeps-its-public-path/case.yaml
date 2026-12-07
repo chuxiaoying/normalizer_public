@@ -1,7 +1,6 @@
 intent: "让嵌套记录中的字段始终存在，但允许它的值为空 [ref:exp-01]。应沿完整字段路径读取，空值才取备用文本，非空时原样返回。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quote.ts#total, returns: text}
   types:
     Line:

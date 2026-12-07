@@ -1,7 +1,6 @@
 intent: "无条件执行数组复合赋值且右侧必抛错时，长度不足先越界，长度足够则右侧抛错，两类异常覆盖全部路径 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:

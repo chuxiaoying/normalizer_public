@@ -1,7 +1,6 @@
 intent: "有序数组的下标身份取决于源码位置；固定槽的内容不能按纯表达式排序而互换 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalArray.java#CanonicalArray.digits
     returns: number

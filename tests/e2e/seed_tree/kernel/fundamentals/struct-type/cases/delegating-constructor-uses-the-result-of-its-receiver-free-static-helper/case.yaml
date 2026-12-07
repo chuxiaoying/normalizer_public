@@ -1,7 +1,6 @@
 intent: "接收者尚未构造时仍可用无须接收者的静态方法计算委托实参，分支结果应传入对应字段 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Pair:
       fields:

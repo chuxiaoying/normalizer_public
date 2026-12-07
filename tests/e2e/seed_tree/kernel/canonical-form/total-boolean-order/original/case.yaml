@@ -1,7 +1,6 @@
 intent: "将三个已取得的布尔值按不同于规范顺序的写法作合取。应得到统一排列，入口参数的顺序仍按声明保留。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalChecks.java#CanonicalChecks.approved
     returns: bool

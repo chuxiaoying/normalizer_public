@@ -1,7 +1,6 @@
 intent: "通过另一个模块导入表示未知类型的别名，再做运行时文本检查 [ref:exp-01]。别名不改变收窄条件，文本原样返回，其余输入抛出原来的类型异常。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: text}
   P: {parameters: {value: {position: 0, type: unknown}}}
   R: value

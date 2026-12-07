@@ -1,7 +1,6 @@
 intent: "已验证至少有三项时，可安全读取半开区间中的第二、第三项求和，较短输入沿提前返回路径取零 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: Ticket}}

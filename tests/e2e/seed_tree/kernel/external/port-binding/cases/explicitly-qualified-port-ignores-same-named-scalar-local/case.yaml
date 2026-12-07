@@ -1,7 +1,6 @@
 intent: "同名标量局部变量可以提供实参，显式限定的字段仍是调用接收者；局部量的运算只改变传给端口的值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/RiskService.java#Beans.ENTRY.riskScore
     returns: number

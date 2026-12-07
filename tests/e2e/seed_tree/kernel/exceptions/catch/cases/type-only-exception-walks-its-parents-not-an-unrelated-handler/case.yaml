@@ -1,7 +1,6 @@
 intent: "匹配处理器应沿实际异常的父类链查找；较早出现的无关异常类不能截取该路径 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FinallyService.java#FinallyService.INSTANCE.read
     returns: number

@@ -1,7 +1,6 @@
 intent: "让带默认值的第一位形参排在必填参数之前 [ref:exp-03]。两位都按原位置登记；第一位收到 undefined 时取 7，收到 0 就用 0，再与第二位相加。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: "src/total.ts#total", returns: number}
   P:
     parameters:

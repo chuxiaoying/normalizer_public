@@ -1,7 +1,6 @@
 intent: "用全局限定名构造标准类型异常 [ref:exp-02]。输入未通过文本检查时，应保留实际的标准异常类型和源码给出的消息。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/value.ts#read
     returns: text

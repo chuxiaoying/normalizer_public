@@ -1,7 +1,6 @@
 intent: "通过继承原始泛型接口的本地接口声明一个空引用 [ref:exp-01]。只判断该引用是否为空，入口即可返回原形参，未调用的泛型方法无需获得具体类型实参。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

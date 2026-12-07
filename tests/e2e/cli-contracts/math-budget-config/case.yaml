@@ -1,8 +1,7 @@
 intent: 同一布尔入口在合法候选预算下交付完整结果；配置含非数字或不可解码的值时，命令报告预算配置错误并且不交付结果。
 profile: math-budget-config
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/BooleanBudget.java#BooleanBudget.classify, returns: number}
   P:
     parameters:

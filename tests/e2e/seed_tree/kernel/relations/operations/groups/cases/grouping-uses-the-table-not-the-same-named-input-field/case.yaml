@@ -1,7 +1,6 @@
 intent: "让入口参数与分组列同名 [ref:exp-01]。分组只按表列进行，空表得到零组；同名参数只参与查询外的加法。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/GroupService.java#GroupService.statusGroupCount
     returns: number

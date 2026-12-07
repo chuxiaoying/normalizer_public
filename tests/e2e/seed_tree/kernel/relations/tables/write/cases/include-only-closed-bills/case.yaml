@@ -1,7 +1,6 @@
 intent: "只更换更新语句中筛选目标行的状态常量 [ref:exp-01]。即使方法名仍暗示旧状态，实际写入也应按新条件选行；写入值和失败约定仍取自原语句。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/WaiverService.java#WaiverService.setOpenBillWaiver
     returns: number

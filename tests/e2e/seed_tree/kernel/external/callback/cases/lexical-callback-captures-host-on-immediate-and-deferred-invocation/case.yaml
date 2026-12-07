@@ -1,7 +1,6 @@
 intent: "同一闭包被登记函数立即调用和之后条件调用时，两次都使用定义处捕获的通知端口，并保留各自的执行时点 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

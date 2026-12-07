@@ -1,7 +1,6 @@
 intent: "字段开关关闭时直接取常规定价；开启时优先条件决定价格，两个条件均不成立的输入应保留带载荷的异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Shipping.java#Shipping.quote, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "连续提前返回形成有优先级的多路向量选择，两项条件同时成立时取先匹配的整支向量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: "src/vector-construction.ts#pair", returns: "number[]"}
   P:
     parameters:

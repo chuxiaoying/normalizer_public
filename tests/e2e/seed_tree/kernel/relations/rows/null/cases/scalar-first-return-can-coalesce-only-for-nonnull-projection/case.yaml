@@ -1,7 +1,6 @@
 intent: "只在首行投影已有非空保证时，可用空值合并编码无行缺省；这时首项为空不会混淆行存在和值空 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
     returns: text

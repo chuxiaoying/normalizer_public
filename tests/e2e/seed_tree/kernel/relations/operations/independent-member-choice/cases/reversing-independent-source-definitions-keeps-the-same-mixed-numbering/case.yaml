@@ -1,7 +1,6 @@
 intent: "任选和求和共用同一输入序列。交换两个独立定义的位置后，任选保留一个成员绑定，求和保留原来源并在使用处内联 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/MixedTemporal.java#MixedTemporal.settle
     returns: number

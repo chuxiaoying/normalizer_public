@@ -1,7 +1,6 @@
 intent: "将外部读取从条件内移到判断之前 [ref:exp-02]。返回值仍可能取决于开关，但读取现在每次都会发生。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
     returns: bool

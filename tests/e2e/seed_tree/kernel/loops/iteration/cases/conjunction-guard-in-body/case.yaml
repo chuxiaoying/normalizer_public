@@ -1,7 +1,6 @@
 intent: "循环体中的上界判断已由循环头保证。只有至少进入一轮且开关为真时，局部标志才被置一 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

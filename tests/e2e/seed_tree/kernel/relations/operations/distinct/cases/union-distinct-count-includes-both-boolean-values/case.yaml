@@ -1,7 +1,6 @@
 intent: "布尔物理列可在同类型合同下作为去重键；真和假都是可计入的不同非空值，不能把假当过滤条件 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}
   P:
     parameters: {}

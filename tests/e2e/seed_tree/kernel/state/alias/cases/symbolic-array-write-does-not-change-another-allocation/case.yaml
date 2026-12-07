@@ -1,7 +1,6 @@
 intent: "长度和下标相同的两次分配仍产生独立数组。第一次数组的写入不影响第二次数组的零初值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Capacity.java#Capacity.checkedLength, returns: number}
   P:
     parameters:

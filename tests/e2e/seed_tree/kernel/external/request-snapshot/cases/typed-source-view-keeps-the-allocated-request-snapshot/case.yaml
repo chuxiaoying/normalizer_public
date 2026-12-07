@@ -1,7 +1,6 @@
 intent: "通过接口向端口传入已知的不可变对象 [ref:exp-02]。每次提交应取得本次实际对象的字段值，经接口传递也不能把两次请求混成一份。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}
   P:
     parameters:

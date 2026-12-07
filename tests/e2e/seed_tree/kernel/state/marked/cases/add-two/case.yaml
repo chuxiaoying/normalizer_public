@@ -1,7 +1,6 @@
 intent: "直接读取已标记状态再做精确加常量时只产生观察和返回；偏移变化不意味着实际写入字段 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Counter.java#Beans.ENTRY.read
     returns: number

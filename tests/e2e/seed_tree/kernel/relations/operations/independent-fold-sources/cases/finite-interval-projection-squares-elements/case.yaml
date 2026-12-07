@@ -1,7 +1,6 @@
 intent: "对非空半开区间逐索引平方再求和；有限已知边界可精确归约，不应按恒等投影相加 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/RangeFold.java#RangeFold.total, returns: number}
   P:
     parameters: {}

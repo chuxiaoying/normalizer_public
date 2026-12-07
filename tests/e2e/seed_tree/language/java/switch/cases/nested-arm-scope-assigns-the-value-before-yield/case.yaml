@@ -1,7 +1,6 @@
 intent: "在分支的嵌套代码块中先赋值、后用 yield 提供结果 [ref:exp-04]。结果应取执行到 yield 那一刻的值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
   P:
     parameters:

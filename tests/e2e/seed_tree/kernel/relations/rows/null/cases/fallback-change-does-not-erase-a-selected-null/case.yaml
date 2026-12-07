@@ -1,7 +1,6 @@
 intent: "把无行缺省改为另一个非空文本，不改变最终空值判断；有行时仍按选中备注是否为 null 决定 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
     returns: bool

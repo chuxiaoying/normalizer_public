@@ -1,7 +1,6 @@
 intent: "显式规范构造器可在块内使用已声明的分量实参作为条件和数值；正常完成时访问器观察条件存入的分量 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

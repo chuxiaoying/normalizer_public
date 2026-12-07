@@ -1,7 +1,6 @@
 intent: "让接收查键结果的局部变量先保存另一个文本。给它赋查键结果后，返回的是输入的备用值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Caption.java#Caption.select, returns: text?}
   P:
     parameters:

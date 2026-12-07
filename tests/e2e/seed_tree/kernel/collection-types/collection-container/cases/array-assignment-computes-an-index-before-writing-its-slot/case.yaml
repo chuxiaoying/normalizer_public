@@ -1,7 +1,6 @@
 intent: "先求下标表达式以定位具体槽，再取得右值并写入；没有写到的槽位和右侧的时钟观察都须保留 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P: {parameters: {}}
   E:

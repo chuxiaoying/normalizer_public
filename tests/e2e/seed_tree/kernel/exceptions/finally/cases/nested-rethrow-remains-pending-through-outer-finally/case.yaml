@@ -1,7 +1,6 @@
 intent: "内层重抛的异常经过外层正常结束的 finally 后仍须传播，原载荷与 finally 的写入都应保留 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:

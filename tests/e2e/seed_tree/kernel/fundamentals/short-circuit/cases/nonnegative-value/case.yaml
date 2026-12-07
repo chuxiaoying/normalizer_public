@@ -1,7 +1,6 @@
 intent: "短路合取中的整数阈值从严格正数改为非负时，零端点进入真域，独立开关仍须成立 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Guard.java#Guard.allowed
     returns: bool

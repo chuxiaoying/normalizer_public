@@ -1,7 +1,6 @@
 intent: "矛盾的后测不能消去第一轮循环体或条件中实际求值的数组访问；正常路径保留一次累加，空向量路径保留异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}
   P:
     parameters:

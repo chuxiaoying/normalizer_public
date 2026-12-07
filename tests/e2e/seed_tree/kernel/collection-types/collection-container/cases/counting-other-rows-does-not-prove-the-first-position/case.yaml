@@ -1,7 +1,6 @@
 intent: "先检查第二批行有没有成员，再从另一批有序行读第一项。第二批为空时直接返回备用值；第二批非空仍不能保证第一批可读，两批的长度和首项各有自己的来源 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/DueDateService.java#DueDateService.firstDueDate, returns: number}
   types:
     PendingRow: {fields: {id: number, priority: number, amount: number}}

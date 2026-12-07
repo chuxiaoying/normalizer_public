@@ -1,7 +1,6 @@
 intent: "给互不重叠的两个分支各声明一个同名局部变量。两条返回路径应取各自声明的值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/LexicalScope.java#LexicalScope.INSTANCE.read
     returns: number

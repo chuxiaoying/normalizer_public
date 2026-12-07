@@ -1,7 +1,6 @@
 intent: "间隔出现的整数编号仍按实际等值集合归档；未分配的编号形成真实异常完成，不得填进任一正常档 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
   P:
     parameters:

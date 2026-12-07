@@ -1,7 +1,6 @@
 intent: "向量相同位置分别复用记录回执字段与数值根回执；保留两次获取及来源，不因为输出分支只改变第三槽而把一个回执改成另一个类型 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   types:
     Reply:

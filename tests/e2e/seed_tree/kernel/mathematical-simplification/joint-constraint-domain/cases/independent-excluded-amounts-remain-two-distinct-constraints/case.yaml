@@ -1,7 +1,6 @@
 intent: "两个不同排除值分别约束同一个数量，独立覆盖只属于其中一项；不得把一条不等式替代另一条 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: bool}
   P:
     parameters:

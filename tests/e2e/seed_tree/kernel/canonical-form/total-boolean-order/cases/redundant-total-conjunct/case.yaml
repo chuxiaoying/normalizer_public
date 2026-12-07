@@ -1,7 +1,6 @@
 intent: "总布尔条件重复出现于同一合取中时可去重；两个独立的附加约束仍需同时成立 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalChecks.java#CanonicalChecks.approved
     returns: bool

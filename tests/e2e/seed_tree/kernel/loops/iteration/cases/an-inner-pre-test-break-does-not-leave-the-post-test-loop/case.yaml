@@ -1,7 +1,6 @@
 intent: "在一个先执行后判断的循环里，再嵌入一个可提前跳出的循环 [ref:exp-02]。内层跳出后，外层本轮剩余的语句仍应继续执行。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}
   P:
     parameters:

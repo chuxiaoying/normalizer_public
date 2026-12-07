@@ -1,7 +1,6 @@
 intent: "把查询键的拼写改为大写。即使小写键存着 null，大写键仍然缺席，应返回备用值 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Caption.java#Caption.select
     returns: text?

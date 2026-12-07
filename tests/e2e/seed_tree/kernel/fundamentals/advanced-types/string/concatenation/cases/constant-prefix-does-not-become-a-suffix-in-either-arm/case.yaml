@@ -1,7 +1,6 @@
 intent: "在可空文本前加上固定前缀 [ref:exp-01]。无论后面显示原文本还是表示空值的“null”，前缀都应留在最左侧。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
   P:
     parameters:

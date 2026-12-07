@@ -1,7 +1,6 @@
 intent: "稠密输入不因参与比较的两个小数字面量恰为整数而缩窄；分数值仍应进入原有兜底分支 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}
   P:
     parameters:

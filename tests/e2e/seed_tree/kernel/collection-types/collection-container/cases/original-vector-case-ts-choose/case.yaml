@@ -1,7 +1,6 @@
 intent: "只按只读向量的长度是否为正选择分支 [ref:exp-06]。长度只能是非负整数，因此把另一臂写成“长度等于零”应得到同一结果。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/vector-case.ts#choose
     returns: number

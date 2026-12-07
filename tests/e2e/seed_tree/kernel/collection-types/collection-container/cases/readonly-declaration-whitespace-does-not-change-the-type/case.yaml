@@ -1,7 +1,6 @@
 intent: "标准库只读数组类型实参两侧的空白不影响类型解析及基于长度的判空化简 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/vector-case.ts#choose
     returns: number

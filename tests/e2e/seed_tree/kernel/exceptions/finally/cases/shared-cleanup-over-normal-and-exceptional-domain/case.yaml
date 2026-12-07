@@ -1,7 +1,6 @@
 intent: "finally 中无条件清理写入覆盖正常与异常输入；条件恢复只消除其成立域内的待传播异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FinallyService.java#Beans.INSTANCE.read
     returns: number

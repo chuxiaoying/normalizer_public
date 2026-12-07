@@ -1,7 +1,6 @@
 intent: "给两个分别装配的对象各声明一个同名字段 [ref:exp-01]。写其中一个对象后，另一个对象的字段仍应保留原值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Counter.java#Beans.ENTRY.readPair
     returns: number

@@ -1,7 +1,6 @@
 intent: "Nullable 明确写空括号仍是无参标记；不改变别名和空值边界，也不改变状态写入的来源 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Quota:
       fields:

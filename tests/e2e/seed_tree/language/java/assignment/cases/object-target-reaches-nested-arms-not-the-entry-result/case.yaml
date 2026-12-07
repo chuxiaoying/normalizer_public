@@ -1,7 +1,6 @@
 intent: "根类型 Object 的返回约束须传到嵌套的条件臂，使内层整数、布尔可分别装箱，外层也可取空引用；仅准入检查这个辅助方法，入口结果不能因此改变 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Shape.java#Shape.read
     returns: number

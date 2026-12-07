@@ -1,7 +1,6 @@
 intent: "账户范围内按布尔状态去重，每种实际出现的状态各计一次；同一状态出现在多行也只贡献一个值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/DistinctMemo.java#DistinctMemo.count, returns: number}
   P:
     parameters:

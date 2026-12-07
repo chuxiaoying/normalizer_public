@@ -1,2 +1,2 @@
 intent: "无别名的出入口列表仍解析已定义的函数，不因缺少 propertyName 而消失 [ref:exp-01]。"
-expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/value.ts#read", "returns": "number"}, "P": {"parameters": {}}, "R": "93"}
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#read", "returns": "number"}, "P": {"parameters": {}}, "R": "93"}

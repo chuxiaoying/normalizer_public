@@ -1,7 +1,6 @@
 intent: "用同样的参数先后调用同一个端口，只有第一次成功才调用第二次 [ref:exp-02]。每次都可能独立失败；即使处理器选好了备用值，收尾代码仍可能改写最终返回。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ProfileService.java#Beans.ENTRY.score
     returns: number

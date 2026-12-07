@@ -1,7 +1,6 @@
 intent: "否定开关并交换条件两臂、重命名捕获的局部变量，均应保留同一逐行偏移和共享聚合的 LET 形式 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/Reduce.java#Reduce.run, returns: number }
   P:
     parameters:

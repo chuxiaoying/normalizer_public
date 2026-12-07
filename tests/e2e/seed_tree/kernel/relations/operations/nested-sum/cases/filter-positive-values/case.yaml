@@ -1,7 +1,6 @@
 intent: "正数筛选作用于每组的成员而非整组，内层无正数时该组贡献零，其他组仍独立求和 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NestedValues.java#NestedValues.total
     returns: number

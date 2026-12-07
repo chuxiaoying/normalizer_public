@@ -1,7 +1,6 @@
 intent: "重复的正常结果可以合并其真实命中域，但正常域与终态异常的区域必须分开；保留两者的首命中语义 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}
   P:
     parameters:

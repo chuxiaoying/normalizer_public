@@ -1,7 +1,6 @@
 intent: "启动期间通过 setter 将实际服务直接赋给依赖字段后，入口报价可展开为该服务的加价规则 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SelfSetter.java#Beans.SETTER.quote
     returns: number

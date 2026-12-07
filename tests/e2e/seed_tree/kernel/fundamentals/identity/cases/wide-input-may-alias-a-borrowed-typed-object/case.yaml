@@ -1,7 +1,6 @@
 intent: "让一个输入只声明为 Object，另一个声明为具体记录类型 [ref:exp-01]。两个输入仍可能指向同一对象，须保留身份比较。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}
   P:
     parameters:

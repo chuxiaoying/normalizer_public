@@ -1,2 +1,2 @@
 intent: "源类的同名零参静态方法读取的是该静态方法体；只有实例记录访问器解引用已取得对象。因此字段名与方法名相同也不能把 21 和 9 混为一谈 [ref:exp-01]。"
-expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/Calculator.java#Calculator.summarize", "returns": "number"}, "P": {"parameters": {}}, "R": "12"}
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Calculator.java#Calculator.summarize", "returns": "number"}, "P": {"parameters": {}}, "R": "12"}

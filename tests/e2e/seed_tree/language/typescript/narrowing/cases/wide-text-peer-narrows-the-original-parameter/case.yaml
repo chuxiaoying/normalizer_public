@@ -1,7 +1,6 @@
 intent: "不相等的路径已返回后，未知值必然等于已取得的不可空文本形参。保留原值的取得和收窄，其他路径仍返回缺省文本 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/value.ts#read, returns: text}
   P:
     parameters:

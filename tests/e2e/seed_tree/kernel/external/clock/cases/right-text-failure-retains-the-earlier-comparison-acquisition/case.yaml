@@ -1,7 +1,6 @@
 intent: "文本比较的右操作数可能抛错时，左操作数已经发生的时钟读取在成功和失败路径上都须保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/value.ts#read, returns: 'bool'}
   P:
     parameters:

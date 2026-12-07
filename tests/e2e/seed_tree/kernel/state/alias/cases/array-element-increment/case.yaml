@@ -1,7 +1,6 @@
 intent: "借入数组的首项自增后对调用方可见。非空时按原值加一写回并返回长度，空数组抛出越界异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Demo.java#Demo.run
     returns: number

@@ -1,7 +1,6 @@
 intent: "无关处理器不能消费远端失败，finally 正常写入后仍应传播实际失败，正常回执只用于成功域 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FinallyService.java#FinallyService.INSTANCE.read
     returns: number

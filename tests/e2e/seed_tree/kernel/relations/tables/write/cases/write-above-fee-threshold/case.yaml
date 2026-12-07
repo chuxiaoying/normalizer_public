@@ -1,7 +1,6 @@
 intent: "修改早返回的整数门限必须同步收窄 SQL 写入及其失败的有效域；等于二十五仍走零结果路径，不发起写入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/PayableService.java#PayableService.recordPayable
     returns: number

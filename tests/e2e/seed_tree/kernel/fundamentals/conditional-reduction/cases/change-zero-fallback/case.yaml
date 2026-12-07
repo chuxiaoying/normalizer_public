@@ -1,7 +1,6 @@
 intent: "纯加法本身没有除零路径；源码将零操作数特判为负数时保留这个业务结果，不能当成算术异常或加法单位元处理 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/AdditionControl.java#AdditionControl.addNonzero
     returns: number

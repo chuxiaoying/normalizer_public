@@ -1,7 +1,6 @@
 intent: "表名、参数名与行绑定名相同时，入口表快照、数组参数和再次读表取得的快照仍有三个独立的判空条件；同一基数判断按绑定身份定序 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Namesake.java#Namesake.run, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "向量长度不等于零与正长度选择同一组非空向量，均可规范为按空向量分支判断 [ref:exp-06]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/vector-case.ts#choose
     returns: number

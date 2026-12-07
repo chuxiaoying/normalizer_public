@@ -145,6 +145,19 @@ fn impossible_under_required_null(guard: &Expr) -> bool {
     false_arm_nulls.iter().any(|id| required_nulls.contains(id))
 }
 
+fn native_failure_display_names(project: &Project, entry: &EntryContext) -> BTreeMap<String, String> {
+    // Only shorten an established builtin failure identity, and only when
+    // a competing nominal/exception declaration cannot resolve that suffix.
+    let builtin = crate::exception_catalog::builtin_exception_names().collect::<BTreeSet<_>>();
+    let scope = project.exceptions.keys().chain(entry.types.keys()).map(String::as_str)
+        .chain(builtin.iter().copied()).collect::<BTreeSet<_>>();
+    builtin.into_iter().filter_map(|identity| {
+        let suffix = identity.rsplit('.').next()?;
+        let unique = !scope.iter().any(|other| *other != identity && other.rsplit('.').next() == Some(suffix));
+        unique.then(|| (identity.into(), suffix.into()))
+    }).collect()
+}
+
 pub(super) fn observations(
     project: &Project,
     entry: &EntryContext,
@@ -201,6 +214,7 @@ pub(super) fn observations(
     let mut ctx =
         crate::FormatCtx::for_business(names.clone(), states, &result.source_state_bindings);
     ctx.set_business_identities(identities.clone(), heap_keys.clone());
+    ctx.set_failure_display_names(native_failure_display_names(project, entry));
     ctx.set_scalar_arrays(arrays.clone());
     ctx.set_record_arrays(entry.record_array_symbols());
     ctx.set_nested_arrays(entry.nested_array_symbols());
@@ -404,7 +418,7 @@ pub(super) fn observations(
                 let mut item = match acquisition {
                     Acquisition::Clock => {
                         let mut read = json!({
-                            "kind": "acquisition", "operation": "normalizer.intrinsics.N.currentTimeMillis", "type": "number"
+                            "kind": "acquisition", "operation": "N.currentTimeMillis", "type": "number"
                         });
                         if has_effects {
                             read["afterS"] = json!(effects.len());
@@ -724,12 +738,7 @@ pub(super) fn observations(
                     );
                 }
                 if let Some((_, _, guard)) = exceptions.iter_mut().find(|(class, payload, _)| {
-                    normalizer_feedback::expect_condition(
-                        (class.is_none()),
-                        true,
-                        "unobserved condition R364",
-                    );
-                    payload.as_ref() == Some(value)
+                    class.is_none() && payload.as_ref() == Some(value)
                 }) {
                     *guard = math::normalize(b::or(guard.clone(), alternative.guard.clone()));
                 } else {
@@ -818,9 +827,30 @@ pub(super) fn observations(
             } else {
                 condition_text(&cond, &mut ctx)
             };
-            let mut record = json!({"when":guard});
-            if let Some(name) = &name {
-                record["type"] = json!(name);
+            let direct_type = |value: &Expr| match value.as_lit() {
+                Some(math::Lit::Null) => "null",
+                Some(math::Lit::Str(_) | math::Lit::StrUnits(_)) => "text",
+                Some(math::Lit::Bool(_)) => "bool",
+                Some(math::Lit::Int(_) | math::Lit::BigInt(_)) => "number",
+                None => "unknown",
+            };
+            let payload_type = payload.as_ref().map(|value| {
+                if let Some(name) = name.as_ref() {
+                    if let Some(ty) = project.exceptions.get(name).filter(|ty| ty.as_str() != "unit") {
+                        return ty.clone();
+                    }
+                    if crate::exception_catalog::native_text_exception_type(name) {
+                        return "text".into();
+                    }
+                }
+                direct_type(value).into()
+            });
+            let declared_type = name.as_deref()
+                .map(|identity| ctx.failure_display_name(identity).to_owned())
+                .or_else(|| payload_type.clone()).unwrap_or_else(|| "unknown".into());
+            let mut record = json!({"type":declared_type});
+            if guard != "true" {
+                record["when"] = json!(guard);
             }
             if let Some(value) = payload {
                 record["payload"] = json!(ctx.with_business_evaluation_guard(&cond, |ctx| {
@@ -842,23 +872,8 @@ pub(super) fn observations(
                     }
                     crate::format_expr_with_ctx(&value, ctx)
                 }));
-                // A literal already carries its value type. The extra
-                // field is only needed for a dynamically acquired payload.
-                if let Some(ty) = name
-                    .as_ref()
-                    .and_then(|name| project.exceptions.get(name))
-                    .filter(|ty| {
-                        normalizer_feedback::expect_condition(
-                            (ty.as_str() != "unit"),
-                            true,
-                            "unobserved condition R366",
-                        );
-                        value.as_lit().is_none()
-                    })
-                {
+                if let Some(ty) = payload_type.filter(|ty| ty != &declared_type) {
                     record["payload_type"] = json!(ty);
-                } else if name.is_none() && value.as_lit().is_none() {
-                    record["payload_type"] = json!("unknown");
                 }
             }
             record

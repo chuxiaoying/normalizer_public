@@ -1,7 +1,6 @@
 intent: "未知类型的值与文本字面量严格相等时，匹配路径可将该值收窄为确切文本，未匹配路径保留原异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/value.ts#read, returns: text}
   P:
     parameters:

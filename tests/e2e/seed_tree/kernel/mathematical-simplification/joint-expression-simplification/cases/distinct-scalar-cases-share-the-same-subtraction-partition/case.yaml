@@ -1,7 +1,6 @@
 intent: "两个结果虽然不同，但同一个已取得布尔参数划分了相同真值域；可在各对应臂内完成减法，不构造真臂与假臂的交叉配对 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CaseParity.java#CaseParity.evaluate, returns: number}
   P:
     parameters:

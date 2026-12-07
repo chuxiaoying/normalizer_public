@@ -1,7 +1,6 @@
 intent: "符号下标对应单一实际位置，别名读共享同一存储；合法写其他槽和越界捕获都不能改被观察槽 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:

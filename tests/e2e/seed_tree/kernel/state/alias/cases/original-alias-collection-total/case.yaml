@@ -1,7 +1,6 @@
 intent: "通过一个引用替换首项后，另一别名的求和须按新值替换原首项，并保留调用者可见的写入与空数组的越界异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/AliasCollection.java#AliasCollection.total
     returns: number

@@ -1,7 +1,6 @@
 intent: "通过传入对象的嵌套字段取值，在所属类中另外声明一个无关的静态字段 [ref:exp-01]。返回值应沿参数的字段路径取得，无需读取那项静态配置。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Inner:
       fields:

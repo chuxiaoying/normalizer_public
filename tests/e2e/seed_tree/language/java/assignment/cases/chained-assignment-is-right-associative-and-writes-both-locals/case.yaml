@@ -1,7 +1,6 @@
 intent: "链式赋值按右结合求值，两处写入与整个表达式均应取得最右侧的值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}
   P:
     parameters:

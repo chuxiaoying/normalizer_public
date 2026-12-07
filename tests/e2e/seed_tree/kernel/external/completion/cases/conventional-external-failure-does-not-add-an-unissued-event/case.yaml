@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "给端口声明内置的通用失败，再把实际调用放进恒假分支。整个入口正常结束，E、S 和 throws 中都不应出现这次未发起的读取 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/View.ts#onLoad
     returns: void

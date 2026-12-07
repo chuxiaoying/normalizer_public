@@ -1,7 +1,6 @@
 intent: "守卫转成互补析取且同步交换两臂，仍产生同一个规范值；对状态入口还要保留写入本身及其与返回的关系 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/GuardedResult.java#GuardedResult.INSTANCE.state
     returns: number

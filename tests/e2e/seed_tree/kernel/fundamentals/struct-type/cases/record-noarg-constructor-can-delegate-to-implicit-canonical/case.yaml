@@ -1,7 +1,6 @@
 intent: "非规范无参构造器可以委托给编译器生成的规范构造器；最终字段取委托实参，而不采用缺省值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters: {}

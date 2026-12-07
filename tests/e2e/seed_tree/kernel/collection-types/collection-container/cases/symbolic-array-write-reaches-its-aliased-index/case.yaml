@@ -1,7 +1,6 @@
 intent: "别名共享同一运行期分配的数组。只有通过长度界限的写入才发生，读取同一取得下标可观察到写入，即使在已证明下标为零的路径改用常量下标 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Capacity.java#Capacity.checkedLength, returns: number}
   P:
     parameters:

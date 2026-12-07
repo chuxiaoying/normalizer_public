@@ -1,7 +1,6 @@
 intent: "两次连续调用声明相同的失败类型，但只在第一次成功后才发起第二次 [ref:exp-01]。应能区分是哪一次失败，第一次失败时不应出现第二份回执。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/RemotePayload.java#RemotePayload.INSTANCE.read
     returns: number

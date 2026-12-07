@@ -1,7 +1,6 @@
 intent: "嵌套守卫分别决定写入传入值、写入固定值或不写；返回应按真实更新路径取值，未更新时才观察旧状态 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/StoreRoute.java#Beans.ENTRY.next
     returns: number

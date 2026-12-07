@@ -1,7 +1,6 @@
 intent: "在两个互斥分支中分别抛出带固定文本和带输入文本的具名异常 [ref:exp-01]。核对各自的失败类型、文本载荷及其触发条件。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

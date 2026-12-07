@@ -1,7 +1,6 @@
 intent: "对两份序列的每项加上相同偏移，再求两份总和之差。须分清哪一份是被减数、哪一份是减数。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalFolds.java#CanonicalFolds.difference
     returns: number

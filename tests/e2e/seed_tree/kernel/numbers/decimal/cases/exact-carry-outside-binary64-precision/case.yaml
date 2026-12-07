@@ -1,7 +1,6 @@
 intent: "精确十进制在二进制浮点已经区分不了相邻整数时仍可正确进位；只按明确的中点与位数执行舍入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/DecimalPrice.java#DecimalPrice.roundPrice
     returns: number

@@ -1,7 +1,6 @@
 intent: "前测整除必须先取得合法结果，零分母进入异常路径；只有正常测试后才可按入参执行局部更新及 break [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

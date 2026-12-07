@@ -1,7 +1,6 @@
 intent: "用入口参数提供异常消息，只在守卫成立时抛出 [ref:exp-01]。异常记录须在这条路径上保留消息参数，其余输入正常返回 code。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}
   P:
     parameters:

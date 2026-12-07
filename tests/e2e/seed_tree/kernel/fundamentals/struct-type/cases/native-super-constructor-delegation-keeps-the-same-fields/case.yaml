@@ -1,7 +1,6 @@
 intent: "显式调用无参 Object 构造器后，仍须按顺序执行当前构造器的字段赋值；只把隐式委托写成显式 super() 不改变输出字段 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Pair:
       fields:

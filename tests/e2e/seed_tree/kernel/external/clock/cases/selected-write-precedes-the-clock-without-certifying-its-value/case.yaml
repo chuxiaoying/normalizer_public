@@ -1,7 +1,6 @@
 intent: "按条件选定写入对象后，只有选中持久状态才产生外部可见的写入；随后同一样本相减虽可消去，采样仍位于该写入之后 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ClockRead.java#Beans.ENTRY.run
     returns: number

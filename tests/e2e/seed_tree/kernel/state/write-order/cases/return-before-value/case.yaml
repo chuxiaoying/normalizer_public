@@ -1,7 +1,6 @@
 intent: "返回早先保存的状态值不能撤销其后真正执行的更新；R 取旧快照，S 仍记由原值和实参算出的新值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Ledger.java#Beans.ENTRY.delta
     returns: number

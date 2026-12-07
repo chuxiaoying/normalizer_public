@@ -1,7 +1,6 @@
 intent: "交换总定义的小数比较的短路次序保持联合真集，两种写法须得到同一规范形式 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:

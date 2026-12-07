@@ -1,7 +1,6 @@
 intent: "让两个容量条件恰好互补，只在容量足够时再检查一个标志 [ref:exp-01]。布尔条件可以合并，但容量阈值仍须用另一数组的长度做整数除法算出。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: Ticket}}

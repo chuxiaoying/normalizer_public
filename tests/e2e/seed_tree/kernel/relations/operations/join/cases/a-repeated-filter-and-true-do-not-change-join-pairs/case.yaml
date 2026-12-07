@@ -1,7 +1,6 @@
 intent: "在同一匹配行上，重复的状态谓词和恒真项可归约，不改变连接计算或计数重数；仅去重复条件，不去重复数据行 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/JoinService.java#JoinService.openBillCount
     returns: number

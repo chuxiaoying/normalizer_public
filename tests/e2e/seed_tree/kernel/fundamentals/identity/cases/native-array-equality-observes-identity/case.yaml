@@ -1,7 +1,6 @@
 intent: "原生数组相等比较观察对象身份，两个入口形参可能指向同一数组，规范结果应保留引用比较 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/DistinctArrays.java#DistinctArrays.run, returns: bool}
   P:
     parameters:

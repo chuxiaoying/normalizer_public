@@ -2,8 +2,7 @@ runner: frontend-vo-production
 intent: "合格页面先正常交付；定位参数多一个 # 时，CLI 应拒绝而非猜测入口 [ref:exp-02]。"
 profile: cli-scenario-bad-locator
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/OrderPage.ts#addOne, returns: void}
   P:
     parameters: {}

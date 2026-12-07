@@ -1,8 +1,7 @@
 intent: "用多个相互独立的可空输入决定是否向映射插入各项 [ref:exp-02]。完成时每种组合都应保留相应的键、值和插入次序；资源耗尽时应报告未完成。"
 capacityDetail: readonly Map CASE lift exceeds its expansion budget
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ordered-map.ts#labels
     returns: tuple

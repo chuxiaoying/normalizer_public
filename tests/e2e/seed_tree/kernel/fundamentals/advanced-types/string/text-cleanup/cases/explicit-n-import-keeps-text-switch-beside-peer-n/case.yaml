@@ -1,7 +1,6 @@
 intent: "工程中另有同名类，但源码显式导入了提供裁剪操作的内置类型 [ref:exp-03]。应执行所导入的裁剪操作，后续使用空结果时仍可能抛错。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
   P: {parameters: {code: {position: 0, type: "text?"}}}
   R: |-

@@ -1,7 +1,6 @@
 intent: "有序首项选择应先限定账户和正金额，再取按金额排序的第一项，无匹配时返回默认零 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/First.java#First.first
     returns: number

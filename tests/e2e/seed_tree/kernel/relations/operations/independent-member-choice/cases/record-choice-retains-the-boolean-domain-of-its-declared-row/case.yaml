@@ -1,7 +1,6 @@
 intent: "候选记录中未投影的布尔字段仍应保留在公开记录类型中，两次选择的结果只投影实际读取的字段 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Offer:
       fields:

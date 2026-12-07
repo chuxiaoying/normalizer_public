@@ -1,7 +1,6 @@
 intent: "选择较大值与选择较小值对非相等输入不同；不能为了共用条件方向而交换业务结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalQuota.java#CanonicalQuota.smaller
     returns: number

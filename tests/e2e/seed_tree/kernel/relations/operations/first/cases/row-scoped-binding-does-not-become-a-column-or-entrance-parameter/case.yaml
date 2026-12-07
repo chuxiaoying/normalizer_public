@@ -1,7 +1,6 @@
 intent: "逐行绑定的到期日加一只进入投影表达式，不改变实际排序，不新增物理列，也不新增入口参数 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/DueDateService.java#DueDateService.firstDueDate
     returns: number

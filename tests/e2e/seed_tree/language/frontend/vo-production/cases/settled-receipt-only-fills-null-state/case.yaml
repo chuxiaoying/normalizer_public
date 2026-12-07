@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "先等待外部调用取得非空文本，再在原字段为空时用它补值 [ref:exp-03]。无论旧值是否为空都应调用一次，只有旧值为空才写入回执中的字段。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   types:
     Line:

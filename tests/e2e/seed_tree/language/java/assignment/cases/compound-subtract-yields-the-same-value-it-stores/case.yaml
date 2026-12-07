@@ -1,7 +1,6 @@
 intent: "复合减法的表达式值须与随后读取的局部变量相等，两处使用同一差值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}
   P:
     parameters:

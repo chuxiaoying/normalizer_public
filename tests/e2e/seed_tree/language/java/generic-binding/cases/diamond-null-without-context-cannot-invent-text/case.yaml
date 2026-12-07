@@ -1,7 +1,6 @@
 intent: "无文本上界的泛型容器可以保存空引用。该局部对象没有逃逸，其类型推断不改变独立的返回值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

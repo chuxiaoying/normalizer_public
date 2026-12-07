@@ -1,7 +1,6 @@
 intent: "对查询所得分数增加常量只改变正常返回值，字段仍来自同一次对象回执，失败仍传播原异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Profile:
       fields:

@@ -1,7 +1,6 @@
 intent: "接口向上转型不分配新对象；两个静态类型不同的别名仍持有同一已分配身份，引用比较可证明相等 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: bool}
   P:
     parameters: {}

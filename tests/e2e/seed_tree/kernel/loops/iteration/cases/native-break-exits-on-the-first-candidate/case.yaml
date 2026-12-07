@@ -1,7 +1,6 @@
 intent: "上界为正时，首轮先加一，再由第一个 break 退出。上界非正时一次也不加。比较两条路径的返回值，就能检验首轮是否执行、退出后是否还在累加 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/BreakContinue.java#BreakContinue.sum
     returns: number

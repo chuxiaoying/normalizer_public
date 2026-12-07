@@ -1,7 +1,6 @@
 intent: "装配关系由实际字段赋值和被调方法体决定；归一化应反映源码中的定价倍数，不依赖装配方法的命名惯例 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Beans.java#Beans.QUOTE_CONTROLLER.quote, returns: number}
   P: {parameters: {units: {position: 0, type: number}}}
   R: units * 3

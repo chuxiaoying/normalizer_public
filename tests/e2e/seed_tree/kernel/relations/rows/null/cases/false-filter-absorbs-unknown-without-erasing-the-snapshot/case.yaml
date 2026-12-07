@@ -1,8 +1,7 @@
 intent: "可空列比较可能为 SQL UNKNOWN，但与恒假合取不会放行任何行；计数归零仍保留已经取得的物理表快照 [ref:exp-01]。"
 profile: math-relation
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}
   P:
     parameters:

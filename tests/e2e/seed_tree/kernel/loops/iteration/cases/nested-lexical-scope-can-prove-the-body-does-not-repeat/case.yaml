@@ -1,7 +1,6 @@
 intent: "词法块里的 return 仍结束整个方法；进入 while 的路径更新后立即退出，不求第二次前测 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

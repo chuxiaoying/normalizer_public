@@ -1,7 +1,6 @@
 intent: "同一模块保留独立的帮助操作，不会给报价刷新增加输入、状态依赖或写入；观察范围由所选入口的实际行为决定 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/QuotePanel.ts#refreshQuote, returns: void }
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "让数据库写入一个固定值，而入口返回传进来的数 [ref:exp-01]。写入值和返回值应各取自己的来源，原有的写入条件和失败路径仍须保留。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/PayableService.java#PayableService.close
     returns: number

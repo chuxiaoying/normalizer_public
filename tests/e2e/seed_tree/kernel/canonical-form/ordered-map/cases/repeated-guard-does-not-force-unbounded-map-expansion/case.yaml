@@ -1,7 +1,6 @@
 intent: "多个键共用同一判空条件时，应复用同一次输入选择；增加这些键不应按独立条件扩大分支数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ordered-map.ts#labels
     returns: tuple

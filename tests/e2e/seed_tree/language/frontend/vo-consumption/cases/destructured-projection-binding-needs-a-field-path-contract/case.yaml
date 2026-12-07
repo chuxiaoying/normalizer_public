@@ -1,8 +1,7 @@
 runner: frontend-vo-consumption
 intent: "从嵌套状态解构出的局部值保留原字段路径，组件属性返回该次取得的数值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ArrearsPage.ts#amount
     returns: number

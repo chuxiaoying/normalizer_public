@@ -1,2 +1,2 @@
 intent: "让循环条件从本地函数刚构造的数组中读取首项 [ref:exp-01]。必须先执行构造；若首项为零，循环体应一次也不执行。"
-expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "7"}
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "7"}

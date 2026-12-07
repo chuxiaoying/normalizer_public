@@ -1,7 +1,6 @@
 intent: "早返回终止当前路径，后续返回仅在互补路径可达；完整结果按入口守卫保留各自选中的值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Early.java#Early.choose
     returns: number

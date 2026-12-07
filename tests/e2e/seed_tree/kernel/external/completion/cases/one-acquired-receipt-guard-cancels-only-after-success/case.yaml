@@ -1,7 +1,6 @@
 intent: "由同一成功回执选出的档位与自身相减可化为零；获取回执失败时仍执行捕获分支并返回七 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/RiskService.java#Beans.ENTRY.riskScore, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "多个导出对象各有同名方法时，入口中的对象名决定 this 的绑定，返回公式须使用所选对象自己的配置值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/main.ts#other.read, returns: number}
   P:
     parameters:

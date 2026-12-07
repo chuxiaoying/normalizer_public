@@ -1,7 +1,6 @@
 intent: "项目记录与标准只读数组同名时，读取 length 应保留记录字段路径 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     ReadonlyArray:
       fields: {length: number}

@@ -1,7 +1,6 @@
 intent: "让一条路径直接抛文本，另一条用输入的消息构造错误对象再抛出。应分别保留这两种抛出值，两条路径都没有正常返回。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

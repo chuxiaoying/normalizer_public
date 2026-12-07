@@ -1,7 +1,6 @@
 intent: "将输入文本与固定标签作严格相等比较。输入未知时，应保留这项按内容判断的条件。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: bool}
   P:
     parameters:

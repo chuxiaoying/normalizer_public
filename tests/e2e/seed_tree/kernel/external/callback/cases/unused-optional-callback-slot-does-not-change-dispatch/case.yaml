@@ -1,7 +1,6 @@
 intent: "给登记的回调增加一个可省略的形参，派发时省略它。回调未读取这个参数，实际调用的闭包与产生通知的条件均保持一致 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

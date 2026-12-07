@@ -1,7 +1,6 @@
 intent: "让一个分支对零舍入，另一个分支按同样的负位数和模式处理未知数 [ref:exp-01]。零仍是零，另一边的舍入却不能省略。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/DecimalPrice.java#DecimalPrice.roundPrice, returns: number}
   P:
     parameters:

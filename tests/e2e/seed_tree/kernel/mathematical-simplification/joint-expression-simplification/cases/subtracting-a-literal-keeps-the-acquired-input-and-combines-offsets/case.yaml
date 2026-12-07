@@ -1,7 +1,6 @@
 intent: "精确加减的两个常量偏移可合并而保留已取得符号项；减去常量要改变偏移量，不改变符号依赖 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Order.java#Order.total, returns: number}
   P:
     parameters:

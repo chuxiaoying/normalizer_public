@@ -1,7 +1,6 @@
 intent: "把从零开始的逐项累加改写成先筛选再求和 [ref:exp-01]。只有同时满足原条件的正数才应计入，输入为空时仍返回零。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ArrearsService.java#ArrearsService.INSTANCE.positiveTotal
     returns: number

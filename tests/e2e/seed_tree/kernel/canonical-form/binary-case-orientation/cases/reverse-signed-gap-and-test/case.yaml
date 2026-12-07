@@ -1,7 +1,6 @@
 intent: "反转差值的计算方向并同步反转符号判断，正负两侧和零点的业务结果均应保持 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Decision.java#Decision.choose
     returns: number

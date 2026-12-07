@@ -1,7 +1,6 @@
 intent: "十进制 int 最小负值是合法源码值，取得后继续减一不发生业务数域回绕 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/HelloWorld.java#HelloWorld.addOne
     returns: number

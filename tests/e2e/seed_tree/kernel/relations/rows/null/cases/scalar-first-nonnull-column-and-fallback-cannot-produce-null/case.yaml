@@ -1,7 +1,6 @@
 intent: "直接取首行标量时，非空列与非空缺省共同排除 null，因此不必在返回式中保留首行空值比较 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
     returns: bool

@@ -1,7 +1,6 @@
 intent: "下标求取已经进行，但随后原槽读取越界；保留下标观察，不执行右值调用及写入 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P: {parameters: {}}
   E:

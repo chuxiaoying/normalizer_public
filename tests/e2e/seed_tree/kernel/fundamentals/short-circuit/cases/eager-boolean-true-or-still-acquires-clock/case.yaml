@@ -1,7 +1,6 @@
 intent: "立即求值的或即使左侧恒真也须读取右侧时钟，返回值可以独立化简为真 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:

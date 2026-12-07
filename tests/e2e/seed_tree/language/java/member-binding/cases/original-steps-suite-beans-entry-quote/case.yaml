@@ -1,7 +1,6 @@
 intent: "装配类和服务类若同属一个顶层类型，其嵌套类间允许私有访问，可将该私有定价方法解析为入口 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/steps/Suite.java#steps.Suite.Beans.ENTRY.quote, returns: number}
   P:
     parameters:

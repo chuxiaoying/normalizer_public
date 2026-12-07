@@ -1,7 +1,6 @@
 intent: "第一次外调有两种声明失败；后续发布只从真实正常完成取得实参，两个异常都独立传播且不发布 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/RiskService.java#Beans.ENTRY.riskScore, returns: number}
   P:
     parameters:

@@ -1,2 +1,2 @@
 intent: "typeof 的结果本身总是文本，和文本标签比较不引入跨类型转换；只有已证的成功域才能交付原值，而不是由断言猜测 [ref:exp-02]。"
-expected: {"schema":"normalizer.pers/2", "origin": "normalizer/e2e","entry":{"function":"src/value.ts#read","returns":"text"},"P":{"parameters":{"value":{"position":0,"type":"unknown"}}},"R":"value","throws":[{"type":"TypeError","when":"NOT(is_type(value, text))","payload":"\"Expected text\"","payload_type":"text"}]}
+expected: {"schema":"normalizer.pers/1","entry":{"function":"src/value.ts#read","returns":"text"},"P":{"parameters":{"value":{"position":0,"type":"unknown"}}},"R":"value","throws":[{"type":"TypeError","when":"NOT(is_type(value, text))","payload":"\"Expected text\"","payload_type":"text"}]}

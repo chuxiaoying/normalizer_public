@@ -1,7 +1,6 @@
 intent: "降序循环中左侧字面量的相等守卫可以触发索引跳变；求和只纳入跳变后实际到达的值，并仍按真实递减退出 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

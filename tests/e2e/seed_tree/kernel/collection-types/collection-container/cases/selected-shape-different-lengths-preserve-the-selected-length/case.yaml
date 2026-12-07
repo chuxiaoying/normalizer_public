@@ -1,7 +1,6 @@
 intent: "条件选出的数组在不同路径有不同长度；长度字段来自被选对象，而非分配集合中的统一上界 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:

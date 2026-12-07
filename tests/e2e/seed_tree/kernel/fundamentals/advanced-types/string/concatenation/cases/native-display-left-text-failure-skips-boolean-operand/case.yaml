@@ -1,7 +1,6 @@
 intent: "先求左侧文本时抛出的异常结束当前拼接；不执行右侧无源码布尔调用，也不产生字符串结果 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
   P: {parameters: {}}
   throws:

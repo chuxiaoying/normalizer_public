@@ -1,7 +1,6 @@
 intent: "独立仿射方程组成满秩系统时，规范结果给出各未知量同时成立的唯一整数解 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/System.java#System.consistent
     returns: bool

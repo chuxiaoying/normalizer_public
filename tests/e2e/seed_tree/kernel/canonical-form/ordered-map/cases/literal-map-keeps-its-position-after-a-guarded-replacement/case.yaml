@@ -1,7 +1,6 @@
 intent: "条件覆盖已有键时，条件决定保留旧值还是采用新值，两条路径上的键位置均保持首次插入顺序 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/ordered-map.ts#labels, returns: tuple}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "已取得的上游任选只能在其原执行域给下一次选择供值；域之外直接走自己的后备，不读取未绑定成员 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
   P:
     parameters:

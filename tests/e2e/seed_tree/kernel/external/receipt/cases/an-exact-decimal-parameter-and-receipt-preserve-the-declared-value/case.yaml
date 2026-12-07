@@ -1,7 +1,6 @@
 intent: "精确小数形参由入口原样传入端口，成功返回同一调用的数值回执，输入和回执各保留自己的来源 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/ExternalTypeDemo.java#Beans.ENTRY.label, returns: number}
   P: {parameters: {price: {position: 0, type: number}}}
   S:

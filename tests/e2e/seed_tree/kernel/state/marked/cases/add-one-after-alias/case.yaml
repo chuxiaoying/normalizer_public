@@ -1,7 +1,6 @@
 intent: "通过入口对象的局部别名读取成员再加常量，仍引用原状态字段路径；别名不形成额外的环境快照 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Alias.java#Beans.ENTRY.read
     returns: number

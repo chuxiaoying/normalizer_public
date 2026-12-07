@@ -1,7 +1,6 @@
 intent: "十六进制 int 仅最高位置位时，对应源类型的最小负值，提升不改变符号 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/HelloWorld.java#HelloWorld.addOne
     returns: number

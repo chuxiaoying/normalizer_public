@@ -1,7 +1,6 @@
 intent: "实参按顺序求值 [ref:exp-03]。较早实参失败时保留此前写入，跳过后续实参的更新以及依赖调用结果的最终写入。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/Click.ts#onClick, returns: void }
   P:
     parameters:

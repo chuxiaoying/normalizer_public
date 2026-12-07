@@ -1550,8 +1550,7 @@ chapters:
             以 `src/Foo.java` 为入口文件，下面的 YAML 展示本节的设计写法。读取成功且表为空时计数为 `0`，读取失败时由原来的 `catch` 返回 `-1`。关系式中的表和判断完成的守卫都引用这一次取得。
 
             ```yaml
-            schema: normalizer.pers/2
-            origin: org.example/design
+            schema: normalizer.pers/1
             entry: {function: src/Foo.java#Foo.run, returns: number}
             P: {parameters: {}}
             E:
@@ -2360,7 +2359,7 @@ chapters:
 
         | 字段 | 记录什么 |
         | --- | --- |
-        | `schema`、`origin`、`entry` | 现行[结构合同](pers-schema.yaml)的 `$id`、来源工程的逻辑标识，以及本次入口和业务返回类型。完整来源与可省略的限定见[命名空间与最短无歧义引用](#design-pers-namespaces)。 |
+        | `schema`、`entry` | 现行[结构合同](pers-schema.yaml)的 `$id`，以及本次入口和业务返回类型。完整来源与可省略的限定见[命名空间与最短无歧义引用](#design-pers-namespaces)。 |
         | `types` | 引用具名数据类型时，声明它的字段。只用来识别一次异常完成的类型写在异常记录或完成守卫中；若载荷本身是具名数据，再声明其结构。 |
         | `P` | 调用方传入的参数。有参数就逐项声明，无参时保留空参数表。 |
         | `E` | 已有状态、表来源和执行中实际发生的环境读取。 |
@@ -2379,8 +2378,7 @@ chapters:
         ```
 
         ```yaml
-        schema: normalizer.pers/2
-        origin: org.example/design
+        schema: normalizer.pers/1
         entry:
           function: src/Add.java#Add.run
           returns: number
@@ -2391,7 +2389,7 @@ chapters:
         R: delta + value
         ```
 
-        `schema`、`origin`、`entry` 和 `P` 必写。这个入口正常完成，所以还写 `R`。它只使用内置类型，也没有环境来源、对外动作或异常，省略 `types`、`E`、`S` 和 `throws`。两个入参代入 2 和 3 得 5；符号结果按规范形写成 `delta + value`，参数位置仍按签名。下文只展示部分字段时会标成片段。
+        `schema`、`entry` 和 `P` 必写。这个入口正常完成，所以还写 `R`。它只使用内置类型，也没有环境来源、对外动作或异常，省略 `types`、`E`、`S` 和 `throws`。两个入参代入 2 和 3 得 5；符号结果按规范形写成 `delta + value`，参数位置仍按签名。下文只展示部分字段时会标成片段。
     - question: "<span id=\"design-pers-operators\">算子与值的统一写法</span>"
       intent: "两种语言执行了同一项计算，PERS 怎样保证只有一种写法？值、类型检查、标准操作和完成守卫写在哪里？源码里的差别什么时候会真正改变输出？"
       body: |-
@@ -2412,7 +2410,7 @@ chapters:
     - question: "<span id=\"design-pers-namespaces\">命名空间与最短无歧义引用</span>"
       intent: "两个参数、状态、表或类型用了相同的名字，怎样认出各自的来源？在哪个范围里可以省略限定，怎样从短名找回原对象？"
       body: |-
-        <span id="design-pers-short-name">先绑定实际对象，再为整份输出选名。一个短名合格，当且仅当在它出现的位置重新解析，唯一得到原来的完整绑定。对同一绑定取满足这个条件的最短路径后缀。</span> `origin` 给出分析工程的稳定逻辑标识。源文件路径相对于该工程，Java 包名取自实际声明，TypeScript 模块取自已解析的导出来源。换工作目录、改 import 别名或交换声明顺序，都不改变绑定的身份。
+        <span id="design-pers-short-name">先绑定实际对象，再为整份输出选名。一个短名合格，当且仅当在它出现的位置重新解析，唯一得到原来的完整绑定。对同一绑定取满足这个条件的最短路径后缀。</span> 源文件路径以交付工程根目录为基准，不依赖工作目录，也不另声明工程名。Java 包名取自实际声明，TypeScript 模块取自已解析的导出来源。换工作目录、改 import 别名或交换声明顺序，都不改变绑定的身份。
 
         | 引用对象 | 怎样认出同一个对象 | 在哪里读到它 |
         | --- | --- | --- |
@@ -2426,15 +2424,14 @@ chapters:
 
         先收齐本份 PERS 中的全部声明、实际可见的字段和局部绑定。把 `this` 换成真正接收本次调用的实例。证明两个路径始终通向同一槽位时，只登记一次，优先使用工程的正式绑定。若有多个等价的正式路径，取段数最少者，仍相同则按路径段的码点序选取。仅在部分路径上可能相等的引用保留其条件。若连完整来源也无法区分，报告缺少的绑定依据。
 
-        对每个名字依次尝试末尾一段、末尾两段，直到在所属声明区内唯一。例如 `bill`、`Policy.bill`、`east.Policy.bill` 都是 `com.acme.east.Policy.bill` 的后缀。逐段尝试可以省掉共同包、类或实例路径，保留区分对象所需的每一段。模块仍同名时继续限定到实际模块或声明文件。各竞争项同时求短名，访问顺序不赋予任何一项优先权。同一份 PERS 中的声明键采用这一结果。跨工程比较来源时带上 `origin` 及完整绑定。
+        对每个名字依次尝试末尾一段、末尾两段，直到在所属声明区内唯一。例如 `bill`、`Policy.bill`、`east.Policy.bill` 都是 `com.acme.east.Policy.bill` 的后缀。逐段尝试可以省掉共同包、类或实例路径，保留区分对象所需的每一段。模块仍同名时继续限定到实际模块或声明文件。各竞争项同时求短名，访问顺序不赋予任何一项优先权。同一份 PERS 中的声明键采用这一结果。跨工程比对时按各自的分析工程解析绑定；相同的相对路径不代表同一个来源。
 
         在具体使用处再核对一次。`q` 同时指向形参和状态时，分别写 `P.q`、`E.q`。若 `LEFT.bill` 既能读成完整的状态声明键，又能读成另一个状态的字段路径，用 `E["LEFT.bill"]` 明确选择声明键，用 `E["LEFT"].bill` 选择记录成员。引号内精确匹配一个键，点号属于键本身。任何缩写经此回查仍有多个候选，就继续限定到原声明。
 
         **完整例。** 入口 `com.acme.app.Beans.LEFT.run(int,int)` 的两个参数是 `q`、`delta`。它按顺序返回一个 tuple：参数 `q`、当前实例的 `q`、参数 `delta`、当前实例的 `fee`、两个不同实例 `LEFT` 和 `RIGHT` 的 `bill`、两个不同包的 `Policy.bill`，以及一次连接查询的行数。该查询无条件执行一次，合同保证成功，仅在这里使用其结果。
 
         ```yaml
-        schema: normalizer.pers/2
-        origin: org.example/checkout
+        schema: normalizer.pers/1
         entry: {function: "src/com/acme/app/Beans.java#com.acme.app.Beans.LEFT.run(int,int)", returns: tuple}
         P:
           parameters:
@@ -2637,8 +2634,7 @@ chapters:
         下列是 Java 入口的完整 PERS。TypeScript 入口只将 `entry.function` 换为 `src/foo.ts#run`。传入文本 `"x"` 时两边都返回 `["x"]`；传入数值时，两边都只有同一条失败。
 
         ```yaml
-        schema: normalizer.pers/2
-        origin: org.example/design
+        schema: normalizer.pers/1
         entry: {function: src/Foo.java#Foo.run, returns: tuple}
         P:
           parameters: {a: {position: 0, type: unknown}}
@@ -2681,8 +2677,7 @@ chapters:
         这份完整结果中使用 `types` 声明载荷引用的类型 `X`：
 
         ```yaml
-        schema: normalizer.pers/2
-        origin: org.example/design
+        schema: normalizer.pers/1
         entry: {function: src/foo.ts#foo, returns: void}
         P:
           parameters:
@@ -2739,8 +2734,7 @@ chapters:
         `remaining` 在 E 中代表进场时的值，构造时传入的 10 只描述实例初始化。先在 S 写入 `remaining - units`，再把扣减后的值作为创单的第二个参数。正常结果来自本次创单绑定的 `$e_0`，失败按同一个绑定判断。
 
         ```yaml
-        schema: normalizer.pers/2
-        origin: org.example/design
+        schema: normalizer.pers/1
         entry:
           function: src/Dispatch.java#Beans.DISPATCH.place
           returns: number
@@ -2898,7 +2892,7 @@ chapters:
           body: |-
             **规则：**
 
-            断言比较解析后的完整交付结构：YAML 缩进和映射键的书写顺序不参与比较；字段有无、表达式内容、动作顺序、写入快照和异常条件都参与。`origin` 和完整绑定参与来源核对，输出中的声明键和引用均须满足[最短无歧义规则](#design-pers-short-name)。P 和 E 的声明可按稳定顺序展示，P 的 `position` 仍按原签名，S 的次序仍按原动作。局部等价的式子不能作为第二个答案，测试也不能重排 S、重写表达式，或把本次实际输出抄成预期。同一 IR 和同一组来源绑定必须得到相同的完整 PERS。跨语言对照时，逐项写出各自真实的入口、状态及端口定位；其余输入与业务合同相同，就对值、动作、完成、异常守卫和载荷断言同一份预期。[算子与值的统一写法](#design-pers-operators)
+            断言比较解析后的完整交付结构：YAML 缩进和映射键的书写顺序不参与比较；字段有无、表达式内容、动作顺序、写入快照和异常条件都参与。按完整绑定核对实际来源，输出中的声明键和引用均须满足[最短无歧义规则](#design-pers-short-name)。P 和 E 的声明可按稳定顺序展示，P 的 `position` 仍按原签名，S 的次序仍按原动作。局部等价的式子不能作为第二个答案，测试也不能重排 S、重写表达式，或把本次实际输出抄成预期。同一 IR 和同一组来源绑定必须得到相同的完整 PERS。跨语言对照时，逐项写出各自真实的入口、状态及端口定位；其余输入与业务合同相同，就对值、动作、完成、异常守卫和载荷断言同一份预期。[算子与值的统一写法](#design-pers-operators)
 
             只跑一条 `equals` 还不够。规则验收再做三类检查：
 

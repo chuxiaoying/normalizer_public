@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "等待前对日期形参的多层局部别名属于本次调用的同一不可变输入；等待后的筛选继续引用该入参，不新增环境观察 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Profile:
       fields:

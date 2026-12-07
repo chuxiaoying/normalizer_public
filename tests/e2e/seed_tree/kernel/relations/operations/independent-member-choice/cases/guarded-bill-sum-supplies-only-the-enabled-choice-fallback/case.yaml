@@ -1,7 +1,6 @@
 intent: "让空候选的备用值只在开关打开时从表中求和取得 [ref:exp-03]。开关关闭时仍取原值，不应读取或使用另一条路径上的表数据。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:

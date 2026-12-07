@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "可空文本业务形参属于本次调用的 P；可对其取 null 后备值，但不能把形参误认成环境读取或端口回执 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/View.ts#onLoad, returns: void}
   P:
     parameters:

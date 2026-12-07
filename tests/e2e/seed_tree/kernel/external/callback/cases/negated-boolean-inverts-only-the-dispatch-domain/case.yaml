@@ -1,7 +1,6 @@
 intent: "对派发布尔值取反只改变通知的发生条件，先前的登记仍无条件执行 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

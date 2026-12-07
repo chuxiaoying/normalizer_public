@@ -1,7 +1,6 @@
 intent: "右侧 CASE 的两臂是要将其从基数扣除的候选；规范化不可借加法交换律反转减法方向 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Order.java#Order.total
     returns: number

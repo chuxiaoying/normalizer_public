@@ -1,7 +1,6 @@
 intent: "全限定的 Object 类型仍指向同一个字段槽。局部对象接收空引用后，入口的数值返回保持原值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ObjectDemo.java#ObjectDemo.run
     returns: number

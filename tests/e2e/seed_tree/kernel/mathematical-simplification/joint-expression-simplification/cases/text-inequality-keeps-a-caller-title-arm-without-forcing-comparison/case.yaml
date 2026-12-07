@@ -1,7 +1,6 @@
 intent: "候选文本包含调用方输入时，固定候选与目标不同仍不足以判定整体不等，须保留文本不等判断 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: bool}
   P:
     parameters:

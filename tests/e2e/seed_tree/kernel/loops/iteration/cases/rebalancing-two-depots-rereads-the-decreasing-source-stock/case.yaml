@@ -1,7 +1,6 @@
 intent: "让循环每轮在两个位置之间转移数量，并用当前数量作下一轮的判断 [ref:exp-03]。其中一个值虽然充当上界，也必须随写入更新，不能一直用初值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

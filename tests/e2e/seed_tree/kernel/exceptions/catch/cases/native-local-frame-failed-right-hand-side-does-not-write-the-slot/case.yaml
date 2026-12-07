@@ -1,7 +1,6 @@
 intent: "赋值右侧越界时尚未完成写回，处理器应读取旧值；正常读取成功时才以新值继续 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:

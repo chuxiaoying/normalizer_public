@@ -1,7 +1,6 @@
 intent: "对空映射的首次查键取得缺省值。之后重新建立空映射不改变先前已经取得的结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Caption.java#Caption.select
     returns: text?

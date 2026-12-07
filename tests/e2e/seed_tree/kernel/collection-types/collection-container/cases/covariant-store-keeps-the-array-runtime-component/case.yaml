@@ -1,7 +1,6 @@
 intent: "协变数组视图须保留运行时元素类型，写入另一实现类的实例会失败；捕获该异常后仍返回原数组长度 [ref:exp-05]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Row:
       fields:

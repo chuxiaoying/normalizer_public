@@ -1,7 +1,6 @@
 intent: "让两个分支分别使用分组计数和排序后首行的值 [ref:exp-02]。返回记录应保留条件与这两种结果的对应关系，包括未命中时用哪个备用值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Report:
       fields: {value: number}

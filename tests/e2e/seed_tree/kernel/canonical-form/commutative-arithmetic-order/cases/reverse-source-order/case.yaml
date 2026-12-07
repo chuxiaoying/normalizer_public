@@ -1,7 +1,6 @@
 intent: "源码已经按稳定参数顺序书写加法时，定形仍应达到与交换版本同一固定点；不是凭源码先后重新命名参数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Order.java#Order.total
     returns: number

@@ -1,7 +1,6 @@
 intent: "闭合 Lambda 可按静态绑定调用工程内有实现的类方法；静态调用不需捕获接收者，但要保留本次传入的形参值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P:
     parameters:

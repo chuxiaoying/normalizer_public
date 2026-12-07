@@ -1,7 +1,6 @@
 intent: "同一已取得整数的正、负和零覆盖整个取值域，三种条件的析取可证明恒真 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Eligibility.java#Eligibility.eligible
     returns: bool

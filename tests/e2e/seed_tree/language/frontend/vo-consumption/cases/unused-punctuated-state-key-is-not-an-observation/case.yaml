@@ -1,8 +1,7 @@
 runner: frontend-vo-consumption
 intent: "给取值函数从未读取的状态字段起一个带连字符的键名 [ref:exp-01]。取值函数直接返回五，不需要为这个键建立字段读取或环境依赖。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/ArrearsPage.ts#amount, returns: number}
   P: {parameters: {}}
   R: "5"

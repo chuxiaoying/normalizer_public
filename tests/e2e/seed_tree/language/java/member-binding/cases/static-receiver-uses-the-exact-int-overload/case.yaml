@@ -1,7 +1,6 @@
 intent: "从确定装配的单例调用同名 int 和 long 重载时，int 实参应选择精确匹配的声明；装配信息不能覆盖源码的重载规则 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

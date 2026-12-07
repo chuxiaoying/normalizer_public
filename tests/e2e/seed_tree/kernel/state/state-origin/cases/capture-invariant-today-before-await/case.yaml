@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "等待端口返回后直接引用的日期仍绑定到本次入口的日期参数，可用作账单筛选上限，无需重新取得日期 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Profile:
       fields:

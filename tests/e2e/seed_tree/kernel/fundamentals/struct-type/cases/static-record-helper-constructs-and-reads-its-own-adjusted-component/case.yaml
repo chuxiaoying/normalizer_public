@@ -1,7 +1,6 @@
 intent: "记录的静态辅助方法可以调用自有构造器；依次保留传入实参前的增量、紧凑构造的局部调整及实际生成访问器读取 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P: {parameters: {value: {position: 0, type: number}}}
   R: 'value + 7'

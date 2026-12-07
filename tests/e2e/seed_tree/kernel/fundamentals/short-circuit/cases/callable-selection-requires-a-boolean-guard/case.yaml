@@ -1,7 +1,6 @@
 intent: "数值守卫为零时没有可调用闭包，取后备零。非零时调用已取得的本地闭包 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "有序首项的存在性按过滤后的向量判定，而不是按原回执是否有行；投影与判空必须共享同一过滤条件和来源 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/View.ts#onLoad, returns: void}
   types:
     Line:

@@ -1,7 +1,6 @@
 intent: "short 数组的长度直接映射为业务序列的元素个数，不因原生元素位宽而换算 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FirstValue.java#FirstValue.firstRequired
     returns: number

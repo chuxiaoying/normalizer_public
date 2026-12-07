@@ -1,7 +1,6 @@
 intent: "限制循环次数，却让某条分支在第二次取余时遇到零除数 [ref:exp-05]。有界循环仍会在该处抛错，未进入该分支的输入则正常取备用值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

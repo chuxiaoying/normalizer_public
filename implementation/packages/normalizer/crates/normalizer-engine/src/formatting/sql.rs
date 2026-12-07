@@ -23,6 +23,8 @@ use math::{BinOpKind, Expr, Lit, RelationAggregateKind, SymVarOrigin, UnaryOpKin
 /// Formatting context shared by one business result and its boundary events.
 pub struct FormatCtx {
     projected_table: Option<String>,
+    relation_predicate: bool,
+    failure_display_names: std::collections::BTreeMap<String, String>,
     business_inputs: Option<std::collections::BTreeMap<String, String>>,
     scalar_arrays: std::collections::BTreeSet<String>,
     nested_arrays: std::collections::BTreeSet<String>,
@@ -48,6 +50,8 @@ impl Default for FormatCtx {
     fn default() -> Self {
         FormatCtx {
             projected_table: None,
+            relation_predicate: false,
+            failure_display_names: Default::default(),
             business_inputs: None,
             scalar_arrays: Default::default(),
             nested_arrays: Default::default(),
@@ -71,6 +75,17 @@ impl Default for FormatCtx {
 }
 
 impl FormatCtx {
+    pub(crate) fn set_failure_display_names(
+        &mut self,
+        names: std::collections::BTreeMap<String, String>,
+    ) {
+        self.failure_display_names = names;
+    }
+
+    pub(crate) fn failure_display_name<'a>(&'a self, identity: &'a str) -> &'a str {
+        self.failure_display_names.get(identity).map_or(identity, String::as_str)
+    }
+
     fn projected_column_label<'a>(&self, path: &'a str) -> &'a str {
         if let (Some(table), Some((owner, column))) = (&self.projected_table, path.split_once('.'))
         {
@@ -536,24 +551,37 @@ pub fn format_expr_with_ctx(expr: &Expr, ctx: &mut FormatCtx) -> String {
 fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
     if ctx.business_inputs.is_some() {
         if let Some(entries) = math::domains::composite::ordered_text_map_entries(expr) {
-            let rows = entries
+            let members = entries
                 .iter()
-                .map(|entry| format_expr_with_ctx(entry, ctx))
+                .map(|entry| {
+                    let Some([key, value]) = entry.as_array_lit() else {
+                        normalizer_feedback::unreachable!("ordered text map must contain key-value pairs")
+                    };
+                    let key = match key.as_lit() {
+                        Some(literal @ (Lit::Str(_) | Lit::StrUnits(_))) => format_lit(literal),
+                        _ => format!("[{}]", format_expr_with_ctx(key, ctx)),
+                    };
+                    format!("{key}: {}", format_expr_with_ctx(value, ctx))
+                })
                 .collect::<Vec<_>>();
-            return format!("MAP([{}])", rows.join(", "));
+            return format!("{{{}}}", members.join(", "));
         }
         if let Some((left, right)) = math::domains::composite::vector_concat_operands(expr) {
             return format!(
-                "VECTOR_CONCAT({}, {})",
+                "N.vectorConcat({}, {})",
                 format_expr_with_ctx(left, ctx),
                 format_expr_with_ctx(right, ctx)
             );
         }
         if let Some((vector, index)) = math::domains::composite::vector_index_operands(expr) {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs:549:94", None, None)
+            return format!(
+                "N.vectorAt({}, {})",
+                format_expr_with_ctx(vector, ctx),
+                format_expr_with_ctx(index, ctx)
+            );
         }
         if let Some(vector) = math::domains::composite::vector_length_input(expr) {
-            return format!("LENGTH({})", format_expr_with_ctx(vector, ctx));
+            return format!("N.length({})", format_expr_with_ctx(vector, ctx));
         }
         if let Some((record, name, _)) = math::domains::composite::field_projection(expr) {
             return format!("{}.{name}", format_expr_with_ctx(record, ctx));
@@ -628,7 +656,11 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
                     return rendered;
                 }
                 let inner = format_expr_with_ctx(operand, ctx);
-                return format!("NOT ({})", inner);
+                return if ctx.relation_predicate || ctx.business_inputs.is_none() {
+                    format!("NOT ({inner})")
+                } else {
+                    format!("NOT({inner})")
+                };
             }
             UnaryOpKind::Neg => {
                 let inner = format_expr_with_ctx(operand, ctx);
@@ -637,6 +669,11 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
         }
     }
     if let Some((op, left, right)) = expr.as_binop() {
+        if ctx.business_inputs.is_some() {
+            if let Some(rendered) = format_runtime_type_test(op, left, right, ctx) {
+                return rendered;
+            }
+        }
         if let Some(rendered) = business_value::format_guarded_boolean(op, left, right, ctx) {
             return rendered;
         }
@@ -748,6 +785,7 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
             return if operation == "completion.is_return" {
                 format!("{operation}({response})")
             } else {
+                let class = ctx.failure_display_name(class);
                 format!("{operation}({response}, {class})")
             };
         }
@@ -769,9 +807,11 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
     if let Some(input) = math::domains::composite::input_name(expr) {
         return input.to_owned();
     }
-    let name = math::domains::completion::output_name(math::domains::composite::output_name(
-        &registered_name,
-    ));
+    let name = if ctx.business_inputs.is_some() && registered_name == "LEAST" {
+        "N.min"
+    } else {
+        math::domains::completion::output_name(math::domains::composite::output_name(&registered_name))
+    };
     let args_str: Vec<String> = args.iter().map(|a| format_expr_with_ctx(a, ctx)).collect();
     format!("{}({})", name, args_str.join(", "))
 }
@@ -797,7 +837,7 @@ fn array_exists_name(expr: &Expr) -> Option<&str> {
 fn try_format_not_exists_as_count_zero(expr: &Expr, ctx: &FormatCtx) -> Option<String> {
     let name = array_exists_name(expr)?;
     (ctx.scalar_arrays.contains(name) || ctx.record_arrays.contains(name))
-        .then(|| format!("0 == LENGTH({})", array_name(name, ctx)))
+        .then(|| format!("0 == N.length({})", array_name(name, ctx)))
 }
 
 fn array_name(raw: &str, ctx: &FormatCtx) -> String {
@@ -850,12 +890,12 @@ fn format_scalar_array_observation(expr: &Expr, ctx: &mut FormatCtx) -> Option<S
     if !ctx.scalar_arrays.contains(name) {
         return ((ctx.record_arrays.contains(name) || ({ normalizer_feedback::expect_condition(ctx.nested_arrays.contains(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs:833:54"); true }))
             && matches!((kind, select, default), (Count, None, None)))
-        .then(|| format!("LENGTH({})", array_name(name, ctx)));
+        .then(|| format!("N.length({})", array_name(name, ctx)));
     }
     let array = array_name(name, ctx).to_owned();
     match (kind, select, default) {
-        (Count, None, None) => Some(format!("LENGTH({array})")),
-        (Exists, _, None) => Some(format!("0 < LENGTH({array})")),
+        (Count, None, None) => Some(format!("N.length({array})")),
+        (Exists, _, None) => Some(format!("0 < N.length({array})")),
         (NthValue, Some(index), _) => {
             Some(format!("{array}[{}]", format_expr_with_ctx(index, ctx)))
         }
@@ -1011,6 +1051,39 @@ fn format_case_when(branches: &[(Expr, Expr)], ctx: &mut FormatCtx) -> String {
         parts
     };
     format!("{}\nEND", parts.join("\n  "))
+}
+
+fn format_runtime_type_test(
+    op: BinOpKind,
+    left: &Expr,
+    right: &Expr,
+    ctx: &mut FormatCtx,
+) -> Option<String> {
+    if !matches!(op, BinOpKind::Eq | BinOpKind::Ne) {
+        return None;
+    }
+    let (test, tag) = match (left.as_lit(), right.as_lit()) {
+        (Some(Lit::Str(tag)), _) => (right, tag),
+        (_, Some(Lit::Str(tag))) => (left, tag),
+        _ => return None,
+    };
+    let (key, [value]) = test.as_call()? else {
+        return None;
+    };
+    if math::func_name(key) != math::domains::source_type_guard::TYPEOF {
+        return None;
+    }
+    // Host-visible labels are not business type identities. In particular
+    // JavaScript's "object" would also match null, so do not rename it here.
+    let domain = match tag.as_str() {
+        "string" => "text",
+        "number" => "number",
+        "boolean" => "bool",
+        "undefined" => "undefined",
+        _ => return None,
+    };
+    let positive = format!("is_type({}, {domain})", format_expr_with_ctx(value, ctx));
+    Some(if op == BinOpKind::Eq { positive } else { format!("NOT({positive})") })
 }
 
 fn format_lit(lit: &Lit) -> String {

@@ -1,7 +1,6 @@
 intent: "异常到达外层处理器前须经过内层 finally，外层 catch 读取清理后的局部值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P: {parameters: {}}
   R: '5'

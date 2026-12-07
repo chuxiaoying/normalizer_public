@@ -1,7 +1,6 @@
 intent: "用二维文本数组作入口参数，只读取外层长度。行内文本的个数和值都不影响结果，入参仍保留两层序列类型 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Demo.java#Demo.run
     returns: number

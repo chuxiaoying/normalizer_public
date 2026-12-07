@@ -1,7 +1,6 @@
 intent: "选择可空回调时须区分两个签名相同但减法方向相反的闭包，只有两者都未选中的路径使用后备值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

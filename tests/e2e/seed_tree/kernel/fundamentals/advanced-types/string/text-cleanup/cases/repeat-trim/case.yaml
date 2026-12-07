@@ -1,7 +1,6 @@
 intent: "标准裁剪具有幂等性，连续裁剪可合并为一次，后续空白回退仍作用于裁剪结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/labels.ts#normalized
     returns: text

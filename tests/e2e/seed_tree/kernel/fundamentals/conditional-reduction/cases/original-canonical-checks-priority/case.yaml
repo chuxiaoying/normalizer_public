@@ -2,8 +2,7 @@ intent: "两处同结果的满足条件可在扣除较早不同结果的覆盖�
 profile: math-candidate-exhaustion
 candidateBudget: 64
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalChecks.java#CanonicalChecks.priority
     returns: number

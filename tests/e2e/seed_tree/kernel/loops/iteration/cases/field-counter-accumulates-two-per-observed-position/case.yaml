@@ -1,7 +1,6 @@
 intent: "经别名更新的对象计数器仍推进同一字段；累计每次观察到的位置乘二，不把初始或终止值额外纳入 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

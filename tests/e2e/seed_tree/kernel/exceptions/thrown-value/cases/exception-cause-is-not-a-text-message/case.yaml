@@ -1,7 +1,6 @@
 intent: "让同一种异常分别用原因对象、普通文本或无参构造 [ref:exp-02]。用原因对象构造时，消息来自它的 Java 文本，原因仍是本次新建的对象；另外两条路径各自保留原载荷。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}
   P:
     parameters:

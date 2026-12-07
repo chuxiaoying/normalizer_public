@@ -1,7 +1,6 @@
 intent: "把对未知整数加零改成减零 [ref:exp-01]。减去零不改变该整数，返回式应直接保留 value。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Constant.java#Constant.normalize
     returns: number

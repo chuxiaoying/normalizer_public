@@ -1,7 +1,6 @@
 intent: "立即正常结束的本地任务没有额外动作，丢弃其完成不影响调用方随后写入状态 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Click.ts#onClick
     returns: void

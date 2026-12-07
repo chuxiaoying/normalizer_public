@@ -1,7 +1,6 @@
 intent: "精确整数折叠不得因机器位宽改变负数立方的符号，所得负索引对任何数组都必然越界 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/FirstValue.java#FirstValue.firstRequired, returns: number}
   P:
     parameters:

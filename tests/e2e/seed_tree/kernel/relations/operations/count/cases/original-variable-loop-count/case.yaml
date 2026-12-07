@@ -1,7 +1,6 @@
 intent: "以符号整数作为零起半开区间上界时，正值给出精确位置数，非正值表示空区间且计数为零 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/VariableLoop.java#VariableLoop.count
     returns: number

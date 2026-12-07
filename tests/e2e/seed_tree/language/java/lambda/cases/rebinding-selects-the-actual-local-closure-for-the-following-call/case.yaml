@@ -1,7 +1,6 @@
 intent: "局部闭包变量允许在条件分支中重绑；调用应该随该条件选择当时实际指向的函数体，而非总执行初始化时的闭包 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P:
     parameters:

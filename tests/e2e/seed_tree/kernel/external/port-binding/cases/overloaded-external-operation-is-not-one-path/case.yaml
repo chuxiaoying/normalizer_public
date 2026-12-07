@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "入参类型可区分两个端口重载。没有发生调用时不存在待选择的重载或外部动作 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/View.ts#onLoad
     returns: void

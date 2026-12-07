@@ -1,7 +1,6 @@
 intent: "实参求值中途抛错时，已经完成的状态写入仍可观察；后续写入与时钟采样仅在正常路径出现，并保持写入在先 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ClockRead.java#Beans.ENTRY.run
     returns: number

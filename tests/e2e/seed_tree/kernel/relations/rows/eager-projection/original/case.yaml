@@ -1,7 +1,6 @@
 intent: "在逐行读取全部嵌套字段后取首项。任意一行遇到空引用都会先失败；输入为空时才在取首项处越界。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Ticket:
       fields:

@@ -1,7 +1,6 @@
 intent: "先后借用同一个状态数组，任选仍从真实状态根读取；默认值改为负向偏移也不改变源数组身份 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/StatePick.java#Beans.ENTRY.select, returns: number}
   P:
     parameters:

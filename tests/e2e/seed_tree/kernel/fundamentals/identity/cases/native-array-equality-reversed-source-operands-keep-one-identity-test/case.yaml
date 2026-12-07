@@ -1,7 +1,6 @@
 intent: "数组引用相等具有对称性，交换源码操作数后应生成同一规范身份比较 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/DistinctArrays.java#DistinctArrays.run, returns: bool}
   P:
     parameters:

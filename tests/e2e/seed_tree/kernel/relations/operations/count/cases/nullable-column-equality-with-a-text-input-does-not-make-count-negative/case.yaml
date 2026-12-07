@@ -1,7 +1,6 @@
 intent: "用普通 SQL 相等比较筛选可空列，再比较计数是否低于下界 [ref:exp-03]。计数必定非负，这个事实不能改变空值参与筛选的规则。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number

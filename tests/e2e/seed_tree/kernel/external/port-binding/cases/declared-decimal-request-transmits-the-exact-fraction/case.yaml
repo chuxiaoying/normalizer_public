@@ -1,7 +1,6 @@
 intent: "八分之一按精确数值传给端口。回执可能恰好为二分之一，入口据该次实际回执判断 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/ExternalTypeDemo.java#Beans.ENTRY.label, returns: bool}
   P: {parameters: {}}
   S:

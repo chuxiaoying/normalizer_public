@@ -1,7 +1,6 @@
 intent: "两个等式的共享布尔绑定证明投票一致；内部矛盾的分歧守卫为空域，不能据此产生更高优先级 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.priority, returns: number}
   P:
     parameters:

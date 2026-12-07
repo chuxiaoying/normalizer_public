@@ -1,7 +1,6 @@
 intent: "把补充字符的高、低代理码元分别放进两个文本片段。依次拼接后应得到一个完整字符 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalLabel.java#CanonicalLabel.label
     returns: text

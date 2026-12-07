@@ -1,7 +1,6 @@
 intent: "给已装配的端口类型显式写一个空构造器 [ref:exp-01]。它仍应绑定到同一端口，成功时取这次回执，失败被捕获时仍取备用值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/RiskService.java#Beans.ENTRY.riskScore
     returns: number

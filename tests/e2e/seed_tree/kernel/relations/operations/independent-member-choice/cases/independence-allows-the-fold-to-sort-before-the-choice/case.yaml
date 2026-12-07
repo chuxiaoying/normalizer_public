@@ -1,7 +1,6 @@
 intent: "聚合只依赖候选数组和公共后备，不依赖实际任选成员；可以按统一定形重排最终和式，但仍须使用原任选绑定和原聚合来源 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/MixedTemporal.java#MixedTemporal.settle
     returns: number

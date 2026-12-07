@@ -1,7 +1,6 @@
 intent: "负向偏移的两个严格界只包住一个整数差时，应定形为带符号的单点等式 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}
   P:
     parameters:

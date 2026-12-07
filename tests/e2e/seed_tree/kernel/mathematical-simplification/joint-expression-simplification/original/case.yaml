@@ -1,7 +1,6 @@
 intent: "联立和与差的条件确定唯一一组输入。这组输入进入计算分支，加减相抵后返回基数；其他输入返回零。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Adjustment.java#Adjustment.adjust
     returns: number

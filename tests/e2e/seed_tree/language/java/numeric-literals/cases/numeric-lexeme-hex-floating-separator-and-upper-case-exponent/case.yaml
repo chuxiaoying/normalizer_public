@@ -1,7 +1,6 @@
 intent: "十六进制有效数的分隔符和大写指数标志均遵守原生词法；折叠时仍使用带符号的二进制指数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Balance.java#Balance.addFee, returns: number}
   P:
     parameters:

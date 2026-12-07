@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "严格等于 null 的条件只在缺值臂选后备文本；相反分支使用已取得的原字段，不再次调用端口 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   types:
     Line:

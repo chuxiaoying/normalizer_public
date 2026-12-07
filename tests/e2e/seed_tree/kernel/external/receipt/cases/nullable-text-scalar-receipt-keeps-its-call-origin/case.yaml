@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "可空标量回执经过空值选择仍属于实际发起的调用；null 臂取后备文本，非空臂引用同一回执而非新参数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/View.ts#onLoad, returns: void}
   P:
     parameters: {}

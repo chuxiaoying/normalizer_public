@@ -1,7 +1,6 @@
 intent: "可空参数只在空值域返回替代文本；在外层排除空后的分支可按已有证据作为非空文本返回 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
   P:
     parameters:

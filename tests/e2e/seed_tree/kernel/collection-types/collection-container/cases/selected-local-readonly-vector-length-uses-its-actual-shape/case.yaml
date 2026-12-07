@@ -1,7 +1,6 @@
 intent: "条件构造的局部只读向量有可知的分支长度，长度读取可化简为同一条件下的两个计数常量 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/vector-case.ts#choose, returns: number}
   P:
     parameters:

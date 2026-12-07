@@ -1,7 +1,6 @@
 intent: "导出对象在已交付源码中没有被改写，方法在实际接收者上读取已初始化的字段值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/main.ts#controller.read
     returns: number

@@ -1,7 +1,6 @@
 intent: "直接通知只产生一次通知效果；外部接口即使声明了登记方法，也不能据此推导出登记已经发生 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NotifyService.java#Beans.ENTRY.send
     returns: number

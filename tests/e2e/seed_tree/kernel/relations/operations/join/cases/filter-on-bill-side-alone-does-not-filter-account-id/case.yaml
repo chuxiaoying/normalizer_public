@@ -1,7 +1,6 @@
 intent: "只给连接右侧的数据加筛选条件 [ref:exp-02]。连接键和右侧条件应保留，不能仅因入口还有一个参数就给左侧补上筛选。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/JoinService.java#JoinService.openBillCount
     returns: number

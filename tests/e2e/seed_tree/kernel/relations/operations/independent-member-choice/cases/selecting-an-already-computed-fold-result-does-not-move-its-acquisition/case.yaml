@@ -1,7 +1,6 @@
 intent: "先取得的成员及其依赖聚合不会因最后条件只读一条结果而改写发生时点；选择作用域保持原有效域 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/MixedTemporal.java#MixedTemporal.settle
     returns: number

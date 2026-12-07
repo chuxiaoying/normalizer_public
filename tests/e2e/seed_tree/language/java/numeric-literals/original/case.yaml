@@ -1,7 +1,6 @@
 intent: "在二进制整数中加入合法的数位分隔符再参加加法。结果应保留原来的位值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/HelloWorld.java#HelloWorld.addOne
     returns: number

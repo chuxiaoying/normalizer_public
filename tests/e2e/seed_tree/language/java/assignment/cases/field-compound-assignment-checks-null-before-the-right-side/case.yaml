@@ -1,7 +1,6 @@
 intent: "复合字段赋值先取得接收者并读取旧值；接收者为空时保留其求值时钟，但不得调用右侧带另一时钟的函数 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P: {parameters: {}}
   E:

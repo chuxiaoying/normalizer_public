@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "两个 Promise 可以先依次发起，再反向等待；写入按各自等待的顺序读取正确回执，不能以等待顺序倒置外部调用 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/ArrearsPage.ts#onLoad, returns: void}
   P: {parameters: {}}
   E:

@@ -1,7 +1,6 @@
 intent: "首项缺失时的默认值可来自独立局部数组的已知位置，非空路径仍须读取入口数组自己的首项 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/FirstValue.java#FirstValue.firstOrZero, returns: number}
   P:
     parameters:

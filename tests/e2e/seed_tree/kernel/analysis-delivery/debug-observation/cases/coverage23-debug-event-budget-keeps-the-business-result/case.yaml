@@ -1,7 +1,6 @@
 intent: "开启全部调试事件并限制输出条数，再单独选择执行指标 [ref:exp-02]。前者应在标准错误流遵守条数限制，后者应报告实际状态边界，两种配置下业务结果都应一致。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Quota:
       fields:

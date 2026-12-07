@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "入口日期在等待前后的两次引用代表同一个值，用二者对同一到期日设上限时可合并重复筛选条件 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Profile:
       fields:

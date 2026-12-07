@@ -1,7 +1,6 @@
 intent: "非零字面量初值在两层求和之外只加一次，即使外层为空也须返回该初值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NestedValues.java#NestedValues.total
     returns: number

@@ -1,7 +1,6 @@
 intent: "只在两个数组都存在的同一位置配对，并对每对记录检查两个条件 [ref:exp-01]。布尔字段须相等，左侧的顺序值还须严格小于右侧；共同范围为空时计零。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/TaskBatch.java#TaskBatch.complete, returns: number}
   types:
     Task: {fields: {enabled: bool, sequence: number}}

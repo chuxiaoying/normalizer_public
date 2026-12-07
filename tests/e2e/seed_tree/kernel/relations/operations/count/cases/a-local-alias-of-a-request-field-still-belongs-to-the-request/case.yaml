@@ -1,7 +1,6 @@
 intent: "请求字段经局部别名用于 SQL 过滤，仍是已取得的请求值；规范筛选应认出原字段，不能将别名误当成物理列 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number

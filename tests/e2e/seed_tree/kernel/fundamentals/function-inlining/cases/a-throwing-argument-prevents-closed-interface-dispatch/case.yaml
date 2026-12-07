@@ -1,7 +1,6 @@
 intent: "即使能确定接口调用会进入哪个方法，也让它的实参先读取负下标 [ref:exp-03]。求实参时就应越界，目标方法没有执行。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Billing.java#Billing.chargeClosed
     returns: number

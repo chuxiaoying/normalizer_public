@@ -1,7 +1,6 @@
 intent: "仅含非空类型文本插值的模板是恒等变换，结果保留原文本 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "初始化式的算术括号与 Lambda 形参列表必须按语法区分；完整初始化后建立闭包，调用时才能用其捕获的计算结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P: {parameters: {input: {position: 0, type: number}}}
   R: 'input + 20'

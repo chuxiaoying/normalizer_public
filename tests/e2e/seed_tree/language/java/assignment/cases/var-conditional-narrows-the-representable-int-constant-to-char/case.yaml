@@ -1,7 +1,6 @@
 intent: "char 与可由 char 表示的 int 常量构成条件式时须保留字符类型，使后续调用按正确形参类型绑定 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
   P:
     parameters:

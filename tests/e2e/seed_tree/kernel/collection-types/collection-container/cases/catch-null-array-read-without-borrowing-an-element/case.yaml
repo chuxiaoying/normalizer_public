@@ -1,7 +1,6 @@
 intent: "可空引用经确认是 null 后，索引读取引发的真实异常可被捕获；不能从这条路径构造数组元素值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:

@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "状态赋值的条件两臂均引用同一入口参数时，选择可消去，写入值仍是原参数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Profile:
       fields:

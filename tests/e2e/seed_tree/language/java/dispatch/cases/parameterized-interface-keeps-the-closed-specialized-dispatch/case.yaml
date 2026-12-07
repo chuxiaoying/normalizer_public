@@ -1,7 +1,6 @@
 intent: "可解析的泛型实参确定接口调用的合法签名；条件选出的具体对象仍决定执行哪个重写，不能按类型实参改设实现 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Billing.java#Billing.chargeClosed
     returns: number

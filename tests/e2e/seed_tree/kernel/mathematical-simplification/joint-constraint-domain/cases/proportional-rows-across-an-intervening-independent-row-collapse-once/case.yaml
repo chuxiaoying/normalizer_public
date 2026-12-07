@@ -1,7 +1,6 @@
 intent: "比例方程即使被独立条件隔开仍可合并，夹在其间的约束须保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}
   P:
     parameters:

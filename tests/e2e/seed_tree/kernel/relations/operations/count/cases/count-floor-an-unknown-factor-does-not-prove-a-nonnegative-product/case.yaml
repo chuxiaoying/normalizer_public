@@ -1,7 +1,6 @@
 intent: "计数有零下界但乘数的符号未取得保证，非负测试不能折成真，须保留乘数和计数两项 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: bool

@@ -1,7 +1,6 @@
 intent: "只有落在零到一之间的事件输入才触发时钟采样；写入须使用该路径取得的样本，其他输入写零 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Click.ts#onClick, returns: void}
   P:
     parameters:

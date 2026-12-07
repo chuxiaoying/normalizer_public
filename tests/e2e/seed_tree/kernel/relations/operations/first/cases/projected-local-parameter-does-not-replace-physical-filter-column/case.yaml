@@ -1,7 +1,6 @@
 intent: "把入口参数投影进同名记录槽不替代前一阶段的物理账户筛选；查询仍读原列并与参数比较 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/DueDateService.java#DueDateService.firstDueDate
     returns: number

@@ -1,7 +1,6 @@
 intent: "简写 String 与已绑定的全限定平台分量类型相同；显式访问器执行文本拼接，结果仍依赖构造时的条件实参 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: text}
   P:
     parameters:

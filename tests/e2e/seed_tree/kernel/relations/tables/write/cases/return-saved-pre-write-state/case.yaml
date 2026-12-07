@@ -1,7 +1,6 @@
 intent: "返回值可以保留删除前的累计快照，即使成功删除后内存状态已经更新。更新仍取同一次数据库写入报告的行数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/CleanupLog.java#CleanupLog.INSTANCE.removeClosed, returns: number }
   P:
     parameters:

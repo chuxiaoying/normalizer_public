@@ -1,7 +1,6 @@
 intent: "下标表达式自身抛错时不会进入数组读取，不能额外生成一个依赖数组长度的越界结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:

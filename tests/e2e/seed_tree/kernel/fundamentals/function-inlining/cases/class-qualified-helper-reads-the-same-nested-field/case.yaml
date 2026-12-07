@@ -1,7 +1,6 @@
 intent: "通过本地静态方法转发一个对象，再读取它的嵌套字段 [ref:exp-01]。所得值应追溯到原输入的完整字段路径，不能多出一个输入。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Inner:
       fields:

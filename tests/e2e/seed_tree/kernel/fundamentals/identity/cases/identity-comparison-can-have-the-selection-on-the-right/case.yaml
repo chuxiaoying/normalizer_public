@@ -1,7 +1,6 @@
 intent: "引用相等比较允许条件值在右侧；只在选择和左引用为同一实例时成立，内容相同不足以证明 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: bool}
   P:
     parameters:

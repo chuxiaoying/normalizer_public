@@ -1,7 +1,6 @@
 intent: "已通过类型检查的纯数值加法若结果被丢弃，不改变入口返回值，也不引入可观察效果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "符号整数取余使用被除数减去除数乘整数商的规范形式；除数为零时不产生正常余数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/CanonicalQuotient.java#CanonicalQuotient.remainder, returns: number }
   P:
     parameters:

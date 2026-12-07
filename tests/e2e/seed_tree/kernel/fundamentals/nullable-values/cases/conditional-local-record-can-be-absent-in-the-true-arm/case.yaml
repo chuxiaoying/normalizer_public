@@ -1,7 +1,6 @@
 intent: 局部记录条件取得后，对象缺席的真支选后备；对象存在的假支读取原字段，不触发环境取得 [ref:exp-02]。
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

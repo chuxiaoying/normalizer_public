@@ -1,7 +1,6 @@
 intent: "一项与第三个参数相等并不能证明最小值的两项相等；在此前提下应保留对两个候选的真实大小选择 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}
   P:
     parameters:

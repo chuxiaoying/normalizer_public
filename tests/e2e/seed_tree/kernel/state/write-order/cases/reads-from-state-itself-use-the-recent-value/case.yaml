@@ -1,7 +1,6 @@
 intent: "直接从已写入的入口状态字段读取时，应取得本次执行中的最新值；E 所记初始快照不能覆盖该字段新值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Quota:
       fields:

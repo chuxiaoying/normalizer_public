@@ -1,7 +1,6 @@
 intent: "让状态和参数各有一个同名字段，把减法改成状态字段减参数字段 [ref:exp-02]。还要保留原有的调整量，但两个字段不能因为同名就抵消。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Quota:
       fields:

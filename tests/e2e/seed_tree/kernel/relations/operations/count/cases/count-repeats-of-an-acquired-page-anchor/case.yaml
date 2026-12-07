@@ -1,7 +1,6 @@
 intent: "固定锚点索引可先折叠并由长度条件保护，再按该位置的值统计整个数组内的全部匹配项 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Batch.java#Batch.firstId, returns: number}
   P:
     parameters:

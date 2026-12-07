@@ -1,7 +1,6 @@
 intent: "局部引用改指向已取得的状态数组后，经它写入仍应归属原数组的真实位置；旧的新建身份不再成为目标 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/StateList.java#Beans.ENTRY.update
     returns: number

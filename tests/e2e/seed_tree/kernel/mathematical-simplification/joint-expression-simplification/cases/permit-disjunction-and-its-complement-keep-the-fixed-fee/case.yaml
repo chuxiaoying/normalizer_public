@@ -1,7 +1,6 @@
 intent: "让两个条件中至少一个成立与两个都不成立时返回相同的费用 [ref:exp-01]。返回值因此固定，但先前的查询和只在计时分支发生的时钟读取仍应保留。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Nest.java#Nest.INSTANCE.run, returns: number}
   P:
     parameters:

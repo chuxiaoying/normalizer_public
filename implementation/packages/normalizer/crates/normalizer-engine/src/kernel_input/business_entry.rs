@@ -1066,33 +1066,35 @@ impl EntryContext {
             BusinessOutput::Observed(observations) => Some(observations),
             BusinessOutput::Pure(_) => None,
         };
-        let mut doc = json!({"schema": super::kernel_result::PERS_SCHEMA, "entry": {"function": self.function, "returns": self.returns},
+        let public_returns = if self.returns == "map<text,text>" { "tuple" } else { self.returns.as_str() };
+        let mut doc = json!({"schema": super::kernel_result::PERS_SCHEMA,
+            "entry": {"function": self.function, "returns": public_returns},
             "P": {"parameters": self.parameters}});
         if let Some(value) = value {
             doc["R"] = json!(value);
         }
         if !self.environment.is_empty() {
-            let environment = self.environment.iter().map(|(name, state)| {
-                let rendered = match state.ty.as_ref().and_then(|ty| self.types.get(ty)) {
-                    // The public root is a record, not a second named value
-                    // declaration. Do not expand named nested/recursive leaves.
-                    Some(record) => { normalizer_feedback::expect_condition((state.fields.is_empty()), true, "unobserved condition R352"); json!({"kind": state.kind, "source": state.source, "fields": record.fields}) },
-                    _ => json!(state),
+            let states = self.environment.iter().map(|(name, state)| {
+                let rendered = if let Some(record) = state.ty.as_ref().and_then(|ty| self.types.get(ty)) {
+                    json!({"source": state.source, "fields": record.fields})
+                } else if let Some(ty) = &state.ty {
+                    json!({"source": state.source, "type": ty})
+                } else {
+                    json!({"source": state.source, "fields": state.fields})
                 };
                 (name, rendered)
             }).collect::<BTreeMap<_, _>>();
-            doc["E"] = json!(environment);
+            doc["E"]["states"] = json!(states);
         }
         let tables = observations
             .map(|o| &o.tables)
             .unwrap_or(&result.source_tables);
         for (table, columns) in tables {
-            if self.environment.contains_key(table) {
-                return Err(format!(
-                    "[NORM-BUSINESS-IDENTITY] state and table share the E name {table}"
-                ));
+            let mut declared = json!({"source":table});
+            if !columns.is_empty() {
+                declared["columns"] = json!(columns);
             }
-            doc["E"][table] = json!({"kind":"table", "source":table, "columns":columns});
+            doc["E"]["tables"][table] = declared;
         }
         if let Some(observations) = observations {
             for (identity, acquisition) in &observations.acquisitions {
@@ -1130,10 +1132,12 @@ impl EntryContext {
 
         let mut pending = vec![self.returns.clone()];
         pending.extend(self.parameters.values().map(|p| p.ty.clone()));
-        if let Some(environment) = doc["E"].as_object() {
-            for state in environment.values() {
-                for key in ["type", "fields", "columns"] {
-                    field_types(&state[key], &mut pending);
+        for group in ["states", "tables"] {
+            if let Some(environment) = doc["E"][group].as_object() {
+                for state in environment.values() {
+                    for key in ["type", "fields", "columns"] {
+                        field_types(&state[key], &mut pending);
+                    }
                 }
             }
         }

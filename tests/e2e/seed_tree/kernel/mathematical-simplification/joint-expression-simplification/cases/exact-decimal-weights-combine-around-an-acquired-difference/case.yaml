@@ -1,7 +1,6 @@
 intent: "两个精确权重作用于同一已取得差值时可合并权重；保留原差值的符号依赖，不对其操作数用乘法换位 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Balance.java#Balance.addFee, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "让模块之间共享记录类型，再把调用方构造的记录传给辅助函数 [ref:exp-03]。字段类型取自共同声明，字段值仍须追溯到构造它的入口参数。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     returns: number
   P:

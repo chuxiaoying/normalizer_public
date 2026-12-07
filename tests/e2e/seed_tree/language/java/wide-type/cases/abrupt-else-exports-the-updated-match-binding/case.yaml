@@ -1,7 +1,6 @@
 intent: "未匹配分支抛错后，继续执行的路径可使用模式变量；其值须反映匹配分支中的重新赋值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.read, returns: text}
   P:
     parameters:

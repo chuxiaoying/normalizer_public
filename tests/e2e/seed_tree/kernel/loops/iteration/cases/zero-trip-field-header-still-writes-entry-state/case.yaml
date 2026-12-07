@@ -1,7 +1,6 @@
 intent: "即使循环体一次也不执行，循环初始化对入口字段的赋值仍是可观察写入；退出后读取该字段应取得初始化值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SnapshotEntry.java#Beans.ENTRY.run, returns: number}
   P: {parameters: {}}
   E:

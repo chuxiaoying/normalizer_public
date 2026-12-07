@@ -1,7 +1,6 @@
 intent: "先修改状态，再用其新值作为外部请求的实参 [ref:exp-01]。请求应带修改后的值；即使请求失败，之前的写入也已发生。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Dispatch.java#Beans.DISPATCH.place
     returns: number

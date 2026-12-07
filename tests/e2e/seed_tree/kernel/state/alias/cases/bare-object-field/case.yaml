@@ -1,7 +1,6 @@
 intent: "先为局部对象保存一个非空值，再通过原引用清空它，由别名读取。读到 null 才返回入参加一；本次清空不会向外发布写入 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ObjectDemo.java#ObjectDemo.run
     returns: number

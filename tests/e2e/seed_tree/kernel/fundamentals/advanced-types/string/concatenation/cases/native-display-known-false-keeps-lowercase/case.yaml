@@ -1,7 +1,6 @@
 intent: "已取得的假值按小写 false 显示为文本；即使业务结果为常量也不按数字零或空串替换 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
   P: {parameters: {}}
   R: '"false!"'

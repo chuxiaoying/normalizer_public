@@ -1,8 +1,7 @@
 intent: "按字段分组后数有几组。同一字段值出现多次只形成一组，无记录时得到零组。"
 profile: math-relation
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/GroupService.java#GroupService.statusGroupCount
     returns: number

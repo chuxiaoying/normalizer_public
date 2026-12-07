@@ -1,7 +1,6 @@
 intent: "空引用参与文本拼接时产生字面文本 null，与已有前缀按源码顺序组合 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Greeting.java#Greeting.label
     returns: text

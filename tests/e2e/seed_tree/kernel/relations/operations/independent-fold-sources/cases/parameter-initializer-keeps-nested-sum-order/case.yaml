@@ -1,7 +1,6 @@
 intent: "直接使用整型入口参数作为累加初值时，应将其作为独立加项保留，空矩阵返回原参数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NestedValues.java#NestedValues.total
     returns: number

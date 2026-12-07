@@ -1,2 +1,2 @@
 intent: "完全可见的 int 槽复合加法须按强类型入参和源码转换执行；本例加 1.0 后只写一次目标槽，其他槽值保持 [ref:exp-02]。"
-expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/CanonicalArray.java#CanonicalArray.digits", "returns": "number"}, "P": {"parameters": {}}, "R": "2"}
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/CanonicalArray.java#CanonicalArray.digits", "returns": "number"}, "P": {"parameters": {}}, "R": "2"}

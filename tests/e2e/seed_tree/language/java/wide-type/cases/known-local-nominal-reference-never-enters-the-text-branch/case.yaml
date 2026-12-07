@@ -1,7 +1,6 @@
 intent: "已知宽引用实际指向本地非文本对象时，文本分支及其中的写入不可达，只保留未匹配路径的效果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.INSTANCE.read, returns: text}
   P: {parameters: {}}
   E:

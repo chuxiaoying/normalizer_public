@@ -1,7 +1,6 @@
 intent: "可空缺省先经空值分支早退后，在继续路径上已证明非空，可与非空首行备注共同满足非空返回合同 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
     returns: text

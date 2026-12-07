@@ -1,7 +1,6 @@
 intent: "把可能失败的计算放进异常构造器的消息参数 [ref:exp-03]。消息都还没算出就失败时，应传出这次失败，外层异常没有被构造。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}
   P:
     parameters:

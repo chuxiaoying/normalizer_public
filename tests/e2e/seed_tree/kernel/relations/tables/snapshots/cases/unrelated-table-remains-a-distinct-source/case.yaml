@@ -1,7 +1,6 @@
 intent: "先读一张表，删除成功后才读取另一张表 [ref:exp-02]。两次读取各有自己的来源。删除操作只影响第一张表；读第二张表需要删除成功，因此保留成功条件，省略 after。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Snapshot.java#Snapshot.delta
     returns: number

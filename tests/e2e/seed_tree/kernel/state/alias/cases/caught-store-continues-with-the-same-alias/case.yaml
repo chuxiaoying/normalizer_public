@@ -1,7 +1,6 @@
 intent: "捕获第二个位置的写入越界后仍遍历同一数组别名，位置存在才产生写入并以新旧值之差调整总和 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/AliasCollection.java#AliasCollection.total
     returns: number

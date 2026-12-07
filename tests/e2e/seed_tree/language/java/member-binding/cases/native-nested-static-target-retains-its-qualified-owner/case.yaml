@@ -1,7 +1,6 @@
 intent: "限定名调用嵌套类的静态方法须保留完整所属类型，组合该目标方法的返回值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
   P:
     parameters:

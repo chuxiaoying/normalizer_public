@@ -1,7 +1,6 @@
 intent: "在形参名的首个下划线后写出 long 字面量的全部数字和后缀 [ref:exp-02]。减号后应读到同一个标识符，返回该形参的相反数。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/HelloWorld.java#HelloWorld.addOne
     returns: number

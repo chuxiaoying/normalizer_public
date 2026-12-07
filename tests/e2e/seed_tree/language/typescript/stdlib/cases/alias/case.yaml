@@ -1,7 +1,6 @@
 intent: "官方命名空间的本地别名不改变操作身份，文本裁剪与空白回退应归一为同一组标准操作 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/labels.ts#normalized
     returns: text

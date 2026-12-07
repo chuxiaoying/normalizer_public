@@ -1,7 +1,6 @@
 intent: "让记录访问方法用全限定名写出返回类型，分量仍用简写 String [ref:exp-04]。两者绑定到同一文本类型，访问方法中的拼接仍应执行。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: text}
   P:
     parameters:

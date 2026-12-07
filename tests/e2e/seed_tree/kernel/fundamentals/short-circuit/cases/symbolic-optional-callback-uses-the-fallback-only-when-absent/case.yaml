@@ -1,7 +1,6 @@
 intent: "当条件决定闭包是否存在时，仅缺席路径取后备值，存在路径保留捕获值与调用实参的运算 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

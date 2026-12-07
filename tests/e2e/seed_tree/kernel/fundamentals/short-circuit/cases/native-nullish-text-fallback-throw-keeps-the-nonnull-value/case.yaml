@@ -1,7 +1,6 @@
 intent: "后备函数抛出的异常只属于左值为 null 的路径；非空备注仍是可正常返回的原值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters:

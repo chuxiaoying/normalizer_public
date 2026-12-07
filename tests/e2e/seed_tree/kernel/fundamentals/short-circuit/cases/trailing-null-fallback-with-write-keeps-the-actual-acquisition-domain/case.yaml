@@ -1,7 +1,6 @@
 intent: "即使空对象在末尾才返回，短路方法的字段写入仍只覆盖实际调用的非空输入域 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}
   P:
     parameters:

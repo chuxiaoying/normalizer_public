@@ -1,7 +1,6 @@
 intent: "游标失效时，捕获校验异常得到假值；有效游标读取第二行时，行数不足仍须暴露数组越界异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: bool}
   P:
     parameters:

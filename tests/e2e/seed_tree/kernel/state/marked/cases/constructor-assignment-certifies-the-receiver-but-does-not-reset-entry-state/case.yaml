@@ -1,7 +1,6 @@
 intent: "构造器赋值证明接收者已装配，不代表每次分析入口都会重新执行；加一基于当前入口快照而不是构造常量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Counter.java#Beans.ENTRY.read
     returns: number

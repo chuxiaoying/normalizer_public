@@ -1,7 +1,6 @@
 intent: "循环前局部初始化的整除分母恒为零；异常完成发生在条件检查前，即使后续循环有界也不得执行它 [ref:exp-05]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/BreakContinue.java#BreakContinue.sum, returns: number}
   P:
     parameters:

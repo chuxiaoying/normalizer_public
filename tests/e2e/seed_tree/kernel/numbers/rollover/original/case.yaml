@@ -1,7 +1,6 @@
 intent: "只在源码写明的阈值处让编号回到指定起点。其他输入都应按精确整数加一。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Sequence.java#Sequence.next
     returns: number

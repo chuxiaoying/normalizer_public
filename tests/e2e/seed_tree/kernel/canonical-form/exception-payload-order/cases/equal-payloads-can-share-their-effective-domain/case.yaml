@@ -1,7 +1,6 @@
 intent: "异常类型和消息表达式都相同的分支可合并各自有效域；无载荷的第三种完成仍与文本失败区分 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalFailure.java#CanonicalFailure.validate
     returns: number

@@ -1,7 +1,6 @@
 intent: "数值域包含零到一之间的小数；仅该开区间内执行的时钟读取必须保留，区间外返回零 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

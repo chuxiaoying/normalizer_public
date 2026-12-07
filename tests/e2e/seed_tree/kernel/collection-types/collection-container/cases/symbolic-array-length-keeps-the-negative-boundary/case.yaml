@@ -1,7 +1,6 @@
 intent: "读取新数组长度只能发生在分配成功的路径，正常长度来自实际取得的维度，负维度保留分配异常 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Capacity.java#Capacity.checkedLength, returns: number}
   P:
     parameters:

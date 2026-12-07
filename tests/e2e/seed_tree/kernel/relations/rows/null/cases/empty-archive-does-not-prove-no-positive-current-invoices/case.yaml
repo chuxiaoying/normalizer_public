@@ -1,7 +1,6 @@
 intent: "先取得归档表的行，再取得当前表中金额为正的行，最后分别判断是否为空 [ref:exp-01]。两次查询都要记录，返回真要求两批行各自为空。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/InvoicePresence.java#InvoicePresence.clear, returns: bool}
   P: {parameters: {}}
   E:

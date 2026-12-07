@@ -1,7 +1,6 @@
 intent: "关系过滤已证明为空时，不进入首行字段读取；“首行的备注为 NULL”应为假，但账单表仍需留在环境观察中 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.firstRowHasNullMemo
     returns: bool

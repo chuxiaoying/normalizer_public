@@ -1,7 +1,6 @@
 intent: "立即求值的右操作数须看到左操作数已经写回的局部值，两次后缀递增分别交付各自的旧值 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters: {}

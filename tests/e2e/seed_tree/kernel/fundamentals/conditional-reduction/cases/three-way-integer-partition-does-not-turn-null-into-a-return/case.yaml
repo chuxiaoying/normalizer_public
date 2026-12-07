@@ -1,7 +1,6 @@
 intent: "字段未经保护即被读取时，三个整数区间只划分正常返回，空引用仍须产生独立异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}
   P: {parameters: {box: {position: 0, type: "Box?"}}}
   types:

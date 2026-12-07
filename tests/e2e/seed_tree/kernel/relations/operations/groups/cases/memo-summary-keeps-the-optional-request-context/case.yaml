@@ -1,7 +1,6 @@
 intent: "相同引用的条件路径返回按可空备忘分组的计数并附原上下文，另一条只计非空备忘；返回对象的可空字段、行集指标和选路条件不能互相替换 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/MemoSummary.java#MemoSummary.summarize, returns: MemoReport}
   types:
     ReportContext:

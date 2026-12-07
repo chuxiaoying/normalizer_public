@@ -1,7 +1,6 @@
 intent: "已证明有限的循环每一轮实际取时都形成新的环境观察；不能因调用相同而把不同迭代读取合并 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

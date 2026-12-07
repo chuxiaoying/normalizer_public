@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "在一次页面事件中先更新数量，再设置就绪标志。应依次记录两次写入，页面上另一个只读属性不参与这次更新。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/OrderPage.ts#addOne, returns: void}
   P:
     parameters: {}

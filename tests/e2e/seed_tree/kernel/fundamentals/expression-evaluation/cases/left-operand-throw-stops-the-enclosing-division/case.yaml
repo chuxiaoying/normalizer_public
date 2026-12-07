@@ -1,7 +1,6 @@
 intent: "左操作数除零时，外层除法不能形成正常的商。归一化只给出触发的算术异常条件，未进入该运算的路径仍正常返回原值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalQuotient.java#CanonicalQuotient.guarded
     returns: number

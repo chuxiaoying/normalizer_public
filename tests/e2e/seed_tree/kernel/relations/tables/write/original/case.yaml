@@ -1,7 +1,6 @@
 intent: "只删除同时满足两个条件的记录。成功时应返回本次实际删除的行数，写入失败时应传出声明的异常。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CleanupService.java#CleanupService.removeClosed
     returns: number

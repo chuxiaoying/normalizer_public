@@ -1,7 +1,6 @@
 intent: "两个独立输入的等倍差为零当且仅当二者相等；该关系仍须区分不同返回路径 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Adjustment.java#Adjustment.adjust
     returns: number

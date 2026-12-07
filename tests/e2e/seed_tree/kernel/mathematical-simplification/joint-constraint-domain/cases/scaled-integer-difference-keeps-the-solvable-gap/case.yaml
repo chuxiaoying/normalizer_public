@@ -1,7 +1,6 @@
 intent: "整数差的偏移可整除时应约去公共系数，保留两个独立输入之间的固定差值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}
   P:
     parameters:

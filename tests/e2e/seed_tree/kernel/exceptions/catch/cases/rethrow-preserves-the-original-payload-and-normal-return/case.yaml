@@ -1,7 +1,6 @@
 intent: "重抛被捕获的异常应保留原始载荷，未触发该异常的输入仍正常返回 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:

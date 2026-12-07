@@ -1,7 +1,6 @@
 intent: "一次外部调用可声明多个互斥的异常完成类型；四种类型都应从同一回执判定，按规范顺序输出，不根据异常类的内部字段添造载荷 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/RemotePayload.java#RemotePayload.INSTANCE.read
     returns: number

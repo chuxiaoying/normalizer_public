@@ -1,7 +1,6 @@
 intent: "条件选择两个已取得的数组后取长度，计数应跟随选中的来源及其行谓词，两次取得的数据须保持可区分 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/OrderedMemo.java#OrderedMemo.atOffset
     returns: number

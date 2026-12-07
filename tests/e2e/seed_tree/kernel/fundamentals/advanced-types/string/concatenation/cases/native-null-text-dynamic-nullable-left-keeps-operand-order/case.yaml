@@ -1,7 +1,6 @@
 intent: "可空文本位于拼接左侧时，应先将 null 显示为文本，再保留它位于另一动态文本之前的顺序 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters:

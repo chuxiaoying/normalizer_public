@@ -1,7 +1,6 @@
 intent: "跨包启动装配若能证明接收者、setter 与依赖实现均可访问，控制器入口可沿注入关系还原服务的定价规则 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote, returns: number}
   P:
     parameters:

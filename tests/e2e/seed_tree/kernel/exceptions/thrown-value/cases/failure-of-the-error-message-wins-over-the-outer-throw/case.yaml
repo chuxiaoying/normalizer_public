@@ -1,7 +1,6 @@
 intent: "让构造外层异常所需的消息在求值时抛错 [ref:exp-03]。最终传出的是计算消息时的异常，在这一步之前已经发生的时钟读取仍须保留。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

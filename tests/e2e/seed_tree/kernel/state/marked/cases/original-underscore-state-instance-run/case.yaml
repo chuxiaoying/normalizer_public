@@ -1,7 +1,6 @@
 intent: "以下划线开头的已声明字段可作为真实入口状态；读取与参数相加时保持其正式名字和来源，而非视作内部临时绑定 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/UnderscoreState.java#UnderscoreState.INSTANCE.run
     returns: number

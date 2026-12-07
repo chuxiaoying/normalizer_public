@@ -1,7 +1,6 @@
 intent: "入口装配宿主可以继承工程内明确的基类；入口可定位后，状态读与参数偏移仍独立于静态设置值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}
   P:
     parameters:

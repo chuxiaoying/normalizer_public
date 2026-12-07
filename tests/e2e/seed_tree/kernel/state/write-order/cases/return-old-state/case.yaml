@@ -1,7 +1,6 @@
 intent: "先给字段加一写回，再从新值减一并返回 [ref:exp-01]。返回式可以直接取旧值，实际发生的那次写入仍应记录。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Counter.java#Beans.ENTRY.increment
     returns: number

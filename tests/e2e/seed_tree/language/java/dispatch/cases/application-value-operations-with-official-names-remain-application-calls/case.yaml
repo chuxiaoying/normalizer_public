@@ -1,7 +1,6 @@
 intent: "应用对象即使提供与内建文本操作同名的方法，也应按实际绑定的方法体求值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/LabelService.java#Beans.ENTRY.normalizeLabel, returns: text}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "整数数组的元素更新不改变独立记录数组的行数，能否到达计数取决于前一写入是否成功 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   types:
     Review:

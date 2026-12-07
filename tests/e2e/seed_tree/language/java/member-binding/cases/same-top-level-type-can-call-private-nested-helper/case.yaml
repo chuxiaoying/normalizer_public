@@ -1,7 +1,6 @@
 intent: "同一顶层类型内允许访问嵌套类的私有辅助方法；该方法可参与入口展开 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/demo/Entry.java#demo.Entry.run, returns: number}
   P:
     parameters:

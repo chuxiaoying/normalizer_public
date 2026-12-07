@@ -1,2 +1,2 @@
 intent: "十进制负指数逐位作用于源码系数；足够的尾零可精确消去，不需要浮点舍入 [ref:exp-02]。"
-expected: {"schema": "normalizer.pers/2", "origin": "normalizer/e2e", "entry": {"function": "src/value.ts#read", "returns": "number"}, "P": {"parameters": {}}, "R": "14"}
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#read", "returns": "number"}, "P": {"parameters": {}}, "R": "14"}

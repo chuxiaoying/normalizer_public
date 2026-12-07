@@ -1,7 +1,6 @@
 intent: "精确加法可重排两个已取得的值；写作第二次加第一次仍要保留实际执行两次的独立任选身份 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalPick.java#CanonicalPick.total
     returns: number

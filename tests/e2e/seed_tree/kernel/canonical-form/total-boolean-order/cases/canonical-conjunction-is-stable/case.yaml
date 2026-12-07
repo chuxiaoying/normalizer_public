@@ -1,7 +1,6 @@
 intent: "总布尔入参的合取可以固定同族顺序和括号；已经采用规范结构的源码应保持固定点 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalChecks.java#CanonicalChecks.approved
     returns: bool

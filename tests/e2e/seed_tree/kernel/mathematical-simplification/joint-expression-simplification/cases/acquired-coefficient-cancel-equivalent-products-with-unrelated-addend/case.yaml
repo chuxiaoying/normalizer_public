@@ -1,7 +1,6 @@
 intent: "交换加数次序后的两个和仍是同值项；相反系数使两项完全抵消，独立加数应保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Adjustment.java#Adjustment.adjust
     returns: number

@@ -1,7 +1,6 @@
 intent: "把分组后得到的组数用作任选操作的备用值 [ref:exp-02]。没有候选时应使用真正的组数，不能改用原始行数或其他列的去重计数。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/GroupService.java#GroupService.statusGroupCount, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "让未被入口使用的类在初始化时必定抛错 [ref:exp-01]。调用入口应原样返回形参，证明这段静态初始化没有运行。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

@@ -1,7 +1,6 @@
 intent: "授权是独立的正常覆盖，未授权且数量不足仍会异常；不能把两项大小比较当成覆盖所有完成方式的二分 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "区间后备只累加大于门槛的合法索引平方；保留半开上界与行筛选，不拿整个区间的二次和替代 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:

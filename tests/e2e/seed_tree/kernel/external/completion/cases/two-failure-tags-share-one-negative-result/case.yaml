@@ -1,7 +1,6 @@
 intent: "一个端口回执的两种声明异常均恢复为负六；成功仍交付该次评分，不能为两种异常另造第二次调用 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/RiskService.java#Beans.ENTRY.riskScore
     returns: number

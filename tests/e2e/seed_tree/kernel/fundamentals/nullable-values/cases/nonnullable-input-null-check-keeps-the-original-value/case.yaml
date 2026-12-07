@@ -1,7 +1,6 @@
 intent: "已声明为非空的文本参数与 null 比较时，空值分支不可达，正常结果可归一为原输入 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/labels.ts#normalized, returns: 'text?'}
   P:
     parameters:

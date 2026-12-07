@@ -1,7 +1,6 @@
 intent: "常量下标表达式折叠为负数时，对任意长度的投影数组都必然越界，不能产生正常的元素结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Ticket:
       fields:

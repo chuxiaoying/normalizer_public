@@ -1,7 +1,6 @@
 intent: "每一行都投影同一次取得的文本参数。重复引用同一投影只算一支，空输入计零，有行时同一文本只计一次 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Invoice.java#Invoice.count
     returns: number

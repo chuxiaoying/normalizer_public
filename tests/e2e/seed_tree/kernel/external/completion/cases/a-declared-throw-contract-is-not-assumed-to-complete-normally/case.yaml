@@ -1,7 +1,6 @@
 intent: "宿主对象文档中的 @throws 并不是零参 notify 方法的显式异常合同；登记照常发生，通知只在派发路径发生，不凭对象级注释猜测额外异常 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

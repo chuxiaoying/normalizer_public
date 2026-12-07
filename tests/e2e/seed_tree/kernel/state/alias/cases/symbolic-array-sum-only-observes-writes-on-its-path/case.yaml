@@ -1,7 +1,6 @@
 intent: "已提前返回的写入路径不参与后续总和。继续求和的路径只观察该路径实际取得的零初始化数组 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Capacity.java#Capacity.checkedLength, returns: number}
   P:
     parameters:

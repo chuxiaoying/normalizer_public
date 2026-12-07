@@ -1,7 +1,6 @@
 intent: "左结合的精确乘积可按稳定结构键展开重排；相同因子的两个出现次数都须保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Order.java#Order.total
     returns: number

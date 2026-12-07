@@ -1,7 +1,6 @@
 intent: "对新建且未逃逸的数组写入只改变本地值。入口数组和状态数组分别提供自己的长度，返回值保留相应来源 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/StateList.java#Beans.ENTRY.update, returns: number}
   P:
     parameters:

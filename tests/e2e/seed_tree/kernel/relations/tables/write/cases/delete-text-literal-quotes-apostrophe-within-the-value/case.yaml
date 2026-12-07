@@ -1,7 +1,6 @@
 intent: "删除谓词中的单引号属于业务文本值时，SQL 定形必须对它转义而不改变被匹配的状态；受影响行数和声明的失败轨迹均保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CleanupService.java#CleanupService.removeClosed
     returns: number

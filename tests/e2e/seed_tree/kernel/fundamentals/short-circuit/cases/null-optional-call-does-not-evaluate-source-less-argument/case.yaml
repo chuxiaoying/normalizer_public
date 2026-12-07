@@ -1,7 +1,6 @@
 intent: "可选调用在接收者为空时跳过实参求值，即使实参中的调用缺少可解析的实现，仍可取得空值回退结果 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}
   P: {parameters: {text: {position: 0, type: text}}}
   R: "2"

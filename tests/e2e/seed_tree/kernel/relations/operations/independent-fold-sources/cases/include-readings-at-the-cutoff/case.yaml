@@ -1,7 +1,6 @@
 intent: "筛选边界决定等于阈值的读数是否参与折叠。采用含等号的边界时，该读数也应贡献扣除抵扣额后的净值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/QuotaFold.java#QuotaFold.charge, returns: number}
   P:
     parameters:

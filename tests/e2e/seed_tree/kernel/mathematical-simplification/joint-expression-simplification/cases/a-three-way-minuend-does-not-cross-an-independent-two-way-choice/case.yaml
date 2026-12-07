@@ -1,7 +1,6 @@
 intent: "三路毛额与独立二路折扣仍是两个已取得的选择；既无共同守卫也无可消项，不展开六个组合 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Order.java#Order.total, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "只读序列展开后追加一个元素，应完整保留任意长度输入的成员、重复值和位置；新增元素独占最后一个位置，空输入也成立 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: bool

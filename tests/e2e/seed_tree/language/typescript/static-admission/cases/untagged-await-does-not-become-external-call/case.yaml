@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "让事件等待一个可见的本地异步函数，随后丢弃结果并结束 [ref:exp-03]。入口应正常完成，返回 void，效果序列为空。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/View.ts#onLoad
     returns: void

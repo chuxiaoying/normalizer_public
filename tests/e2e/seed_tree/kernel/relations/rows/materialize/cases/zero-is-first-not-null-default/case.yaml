@@ -1,7 +1,6 @@
 intent: "零下标可归一化为有序首项；首行备注为空是正常结果，空数组取首项仍须抛出越界异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }
   P:
     parameters:

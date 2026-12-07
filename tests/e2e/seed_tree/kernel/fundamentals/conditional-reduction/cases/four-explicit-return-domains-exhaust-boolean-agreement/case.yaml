@@ -1,7 +1,6 @@
 intent: "用四个先后判断的守卫分别覆盖 a、b 的四种真假组合 [ref:exp-01]。两者相同返回真，不同返回假；所以 R 是 a == b，最后的 throw 不可达。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}
   P:
     parameters:

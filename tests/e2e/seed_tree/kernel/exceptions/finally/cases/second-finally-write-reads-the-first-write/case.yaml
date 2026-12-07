@@ -1,7 +1,6 @@
 intent: "同一 finally 中连续写入状态时须保持顺序，第二次更新基于第一次写回后的值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FinallyService.java#FinallyService.INSTANCE.read
     returns: number

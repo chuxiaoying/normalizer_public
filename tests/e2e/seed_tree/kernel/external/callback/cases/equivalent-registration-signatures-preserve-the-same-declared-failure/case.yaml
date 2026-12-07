@@ -1,7 +1,6 @@
 intent: "同一登记方法的两份声明约定同一种失败，单次登记只有一个回执；正常完成后才允许派发 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

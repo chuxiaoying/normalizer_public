@@ -1,7 +1,6 @@
 intent: "只读取查询结果的数组长度，让部分行的投影字段为空 [ref:exp-03]。有行就占一个位置，长度应等于行数。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: number }
   P:
     parameters:

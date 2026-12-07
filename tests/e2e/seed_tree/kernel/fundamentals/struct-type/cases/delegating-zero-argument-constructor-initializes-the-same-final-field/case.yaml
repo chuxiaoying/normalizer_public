@@ -1,7 +1,6 @@
 intent: "无参构造器能调用同一对象的显式初始化构造器；委托和直接分配都应各初始化一次最终字段并保留各自实参值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

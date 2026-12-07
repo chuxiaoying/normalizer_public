@@ -1,7 +1,6 @@
 intent: "发布和端口读取受同一开关控制时，发布实参可直接比较已有回执，入口返回仍须覆盖未读取的路径 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
     returns: bool

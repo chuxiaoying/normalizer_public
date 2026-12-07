@@ -1,7 +1,6 @@
 intent: "byte 选择值处于最小有符号边界时，匹配的负整数标签应可达 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
   P: {parameters: {code: {position: 0, type: number}}}
   R: "10"

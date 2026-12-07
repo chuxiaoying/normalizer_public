@@ -1,7 +1,6 @@
 intent: "空资源允许执行资源体，离开时仅在确实取得非空实例的路径调用 close [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:

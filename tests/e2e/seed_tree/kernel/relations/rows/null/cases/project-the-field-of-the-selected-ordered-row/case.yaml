@@ -1,7 +1,6 @@
 intent: "从两个可空首行中选择其一后，存在性守卫与字段投影必须指向同一分支的记录；该分支无行时返回零 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/OrderedMemo.java#OrderedMemo.atOffset
     returns: number

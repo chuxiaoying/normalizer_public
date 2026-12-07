@@ -1,8 +1,7 @@
 intent: "提交的相对导入图跨过允许数量时须中止，即使每个单独模块都合法；不得交付局部 PERS。"
 profile: cli-linked-module-budget
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/value.ts#read, returns: text }
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "三个方程即使两两不成比例，联合消元仍可从派生行证明矛盾 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}
   P:
     parameters:

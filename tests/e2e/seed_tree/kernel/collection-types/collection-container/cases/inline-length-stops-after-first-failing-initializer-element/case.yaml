@@ -1,7 +1,6 @@
 intent: "内联数组的首个元素表达式失败后，第二个可能失败的元素不可达；不能直接用固定长度跳过初始化 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalArray.java#CanonicalArray.guarded
     returns: number

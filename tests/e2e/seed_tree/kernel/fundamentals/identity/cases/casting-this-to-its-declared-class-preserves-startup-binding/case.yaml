@@ -1,7 +1,6 @@
 intent: "将 this 转换为自身声明类型不改变对象身份，启动时建立的依赖字段绑定仍应指向同一辅助实例 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "保存旧值，写入增量，再读取新值。两者之差应等于增量，动作记录里仍须有这次更新。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Ledger.java#Beans.ENTRY.delta
     returns: number

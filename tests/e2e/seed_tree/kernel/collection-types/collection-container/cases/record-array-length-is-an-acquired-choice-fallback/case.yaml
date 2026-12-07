@@ -1,7 +1,6 @@
 intent: "序列长度从实际记录数组取得并作为后备；不需要为基数读取成员字段，也不把行数当单条记录的值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:

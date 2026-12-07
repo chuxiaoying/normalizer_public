@@ -1,7 +1,6 @@
 intent: "直接使用严格比较与其补集应覆盖全部输入对，完整返回结果与按整数差划分的等价写法一致 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Adjustment.java#Adjustment.adjust
     returns: number

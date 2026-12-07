@@ -1,7 +1,6 @@
 intent: "将两个常量片段的顺序改为先拼 42，再拼 zone- [ref:exp-01]。结果应是“42zone-”，字符次序可以区分这两种拼法。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalLabel.java#CanonicalLabel.label
     returns: text

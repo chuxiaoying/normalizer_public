@@ -1,8 +1,7 @@
 intent: "拿走提交工程唯一的 Java 源文件后应拒绝无源码状态，不得生成假返回值 [ref:exp-01]。"
 profile: cli-source-empty
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/HelloWorld.java#HelloWorld.addOne, returns: number }
   P:
     parameters:

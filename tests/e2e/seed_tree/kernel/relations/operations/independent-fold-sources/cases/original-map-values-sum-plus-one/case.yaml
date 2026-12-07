@@ -1,7 +1,6 @@
 intent: "单位增量属于逐项映射，每个输入项贡献自身加一的数值，空集不会产生增量 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/MapValues.java#MapValues.sumPlusOne
     returns: number

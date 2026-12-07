@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "端口实参可以直接引用入参记录的向量字段；保留完整字段路径及数组类型，不把这次传递当作读取新向量或逐元素调用 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Entry.ts#onLoad, returns: void}
   types:
     Stats:

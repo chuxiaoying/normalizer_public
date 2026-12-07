@@ -1,7 +1,6 @@
 intent: "赋给整数局部变量的除法先按整数商截断；加入小数只改变后续加法的数值域，不能把之前的除法改为分数计算 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}
   P:
     parameters:

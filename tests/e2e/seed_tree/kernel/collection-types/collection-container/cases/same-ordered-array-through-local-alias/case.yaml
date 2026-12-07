@@ -1,7 +1,6 @@
 intent: "通过局部别名读取零号元素时，首项及其空数组越界条件均须绑定回原入口数组 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FirstValue.java#FirstValue.firstRequired
     returns: number

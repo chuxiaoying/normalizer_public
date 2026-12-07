@@ -1,7 +1,6 @@
 intent: "改用空字符串作键，检查它能区分「写入了 null」与「没有写入」 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Caption.java#Caption.select
     returns: text?

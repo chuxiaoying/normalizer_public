@@ -1,7 +1,6 @@
 intent: "互换独立聚合的声明次序不改变 LET 的规范编号、定义顺序和引用 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/CaseReuse.java#CaseReuse.difference, returns: number }
   P:
     parameters:

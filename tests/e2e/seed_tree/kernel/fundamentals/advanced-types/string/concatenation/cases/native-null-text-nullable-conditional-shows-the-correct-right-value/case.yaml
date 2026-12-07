@@ -1,7 +1,6 @@
 intent: "前缀后的可空条件操作数应按选中的分支转为文本；即使选中 null，前后两个分隔符也都保留 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters:

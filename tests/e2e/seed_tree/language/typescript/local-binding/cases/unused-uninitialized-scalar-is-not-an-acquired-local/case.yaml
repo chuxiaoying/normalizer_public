@@ -1,7 +1,6 @@
 intent: "在已经绑定的入参旁声明另一个尚未赋值的局部变量。读取入参仍然合法，仅声明另一名字不会遮蔽或替换该输入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

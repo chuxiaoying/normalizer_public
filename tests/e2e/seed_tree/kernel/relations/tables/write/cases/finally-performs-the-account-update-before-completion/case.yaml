@@ -1,7 +1,6 @@
 intent: "在收尾时根据条件写入数据库，然后才交付先前准备好的返回值 [ref:exp-02]。若这次写入失败，最终应传出写入异常。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/PayableService.java#PayableService.close
     returns: number

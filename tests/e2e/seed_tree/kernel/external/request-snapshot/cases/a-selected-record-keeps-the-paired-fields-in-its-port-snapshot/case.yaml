@@ -1,7 +1,6 @@
 intent: "按条件选定不可变请求后，端口快照中的货号与数量必须来自同一候选记录，入口返回的数量也须服从同一选择 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Dispatch.java#Beans.ENTRY.send
     returns: number

@@ -1,7 +1,6 @@
 intent: "记录解构将显式成员和剩余成员分别绑定。返回显式取得的字段时，其值不受剩余记录影响 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

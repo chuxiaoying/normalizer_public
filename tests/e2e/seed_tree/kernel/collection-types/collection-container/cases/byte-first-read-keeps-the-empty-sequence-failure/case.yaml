@@ -1,7 +1,6 @@
 intent: "字节数组的零号元素按有序首项读取，空数组发生越界异常，元素位宽不改变失败边界 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FirstValue.java#FirstValue.firstRequired
     returns: number

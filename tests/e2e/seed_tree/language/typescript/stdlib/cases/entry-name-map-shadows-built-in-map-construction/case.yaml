@@ -1,7 +1,6 @@
 intent: "形参与全局构造器按实际作用域分别绑定。构造的映射保留名为 Map 的文本实参作为值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ordered-map.ts#labels
     returns: tuple

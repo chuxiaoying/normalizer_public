@@ -1,7 +1,6 @@
 intent: "稠密数量在零与一之间存在取值；保持开闭边界和实际三档结果，不套整数相邻端点证明 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalQuantity.java#CanonicalQuantity.band
     returns: number

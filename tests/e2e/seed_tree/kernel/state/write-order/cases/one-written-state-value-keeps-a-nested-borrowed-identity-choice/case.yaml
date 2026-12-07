@@ -1,7 +1,6 @@
 intent: "分支汇合后只写一次状态。写入值保留启用条件，只有启用时才按两个入参的引用身份选值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Counter.java#Beans.ENTRY.incrementIfRequested, returns: number}
   types:
     Box:

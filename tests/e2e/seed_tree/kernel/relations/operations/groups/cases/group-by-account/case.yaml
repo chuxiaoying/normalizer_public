@@ -1,7 +1,6 @@
 intent: "更换分组所用的列，再统计实际组数 [ref:exp-01]。结果取决于新列有多少种值，不能直接用行数或旧分组的数量。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/GroupService.java#GroupService.statusGroupCount
     returns: number

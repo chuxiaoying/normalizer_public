@@ -1,7 +1,6 @@
 intent: "入口文本可作为映射载荷保留其输入依赖，条件写入成功时返回该文本，缺键时才采用独立的默认文本 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Caption.java#Caption.select
     returns: text?

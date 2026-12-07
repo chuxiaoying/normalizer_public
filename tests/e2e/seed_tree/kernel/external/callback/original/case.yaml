@@ -1,7 +1,6 @@
 intent: "登记监听器后，只有真正派发才会执行回调并产生通知。回调自己的返回值不改变外层入口的返回方式。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

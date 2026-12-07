@@ -1,7 +1,6 @@
 intent: "在停用路径上提前返回，在启用路径上用筛选后的行数作为空候选的备用值 [ref:exp-03]。只有启用时才应读表并计数。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:

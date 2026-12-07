@@ -1,7 +1,6 @@
 intent: "可由源码推断的返回类型保留数值合同，对形参加一产生数值结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

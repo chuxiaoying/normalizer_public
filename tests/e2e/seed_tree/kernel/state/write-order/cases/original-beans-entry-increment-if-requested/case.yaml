@@ -1,7 +1,6 @@
 intent: "未申请更新的路径通过提前 return 正常完成；只有申请路径写入旧快照加实参，输出 void 不代表写入无关紧要 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Counter.java#Beans.ENTRY.incrementIfRequested, returns: void}
   P:
     parameters:

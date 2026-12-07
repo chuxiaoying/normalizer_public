@@ -1,7 +1,6 @@
 intent: "资源获取前早返回的路径不产生关闭效果，也不能继承取得资源后才可能发生的重抛或关闭异常 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:

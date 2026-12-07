@@ -1,7 +1,6 @@
 intent: "方向相反的严格差值守卫遗漏相等端点，须保留该点的异常；两侧正常返回各自定形 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Adjustment.java#Adjustment.adjust
     returns: number

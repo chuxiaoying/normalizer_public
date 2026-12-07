@@ -1,7 +1,6 @@
 intent: "已知虚调用实现抛出的异常应结束所在路径；具体分派成功不等于存在可正常发布的结果值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Billing.java#Billing.chargeClosed
     returns: number

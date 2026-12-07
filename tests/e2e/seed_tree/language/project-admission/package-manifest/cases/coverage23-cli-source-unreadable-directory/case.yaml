@@ -1,8 +1,7 @@
 intent: "同一 Java 工程先在可读时返回入参加 310，再增加一个子目录并收回读取权限 [ref:exp-03]。当前账户确实无法列出该目录时，清单检查应指出受阻的目录并拒绝交付。"
 profile: cli-source-unreadable-directory
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/HelloWorld.java#HelloWorld.addOne, returns: number }
   P:
     parameters:

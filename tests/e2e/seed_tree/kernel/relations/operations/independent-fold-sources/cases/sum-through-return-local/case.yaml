@@ -1,7 +1,6 @@
 intent: "关系累加结果经局部别名返回仍是同一个过滤和值；不新增读取，也不改变空集合结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ArrearsService.java#ArrearsService.INSTANCE.positiveTotal
     returns: number

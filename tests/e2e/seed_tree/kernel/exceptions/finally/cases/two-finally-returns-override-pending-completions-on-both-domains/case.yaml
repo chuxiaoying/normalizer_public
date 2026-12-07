@@ -1,7 +1,6 @@
 intent: "finally 的条件两侧都显式 return 时，各自接管对应输入域，原有待定返回或异常都不能继续 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FinallyService.java#FinallyService.INSTANCE.read
     returns: number

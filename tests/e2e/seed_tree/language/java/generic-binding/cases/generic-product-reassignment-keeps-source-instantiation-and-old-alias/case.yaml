@@ -1,7 +1,6 @@
 intent: "以简单名和全限定名表示同一字符串类型时，泛型实例可重新赋给同一变量，旧别名仍须保留原实例的字段值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: text

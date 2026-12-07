@@ -1,7 +1,6 @@
 intent: "交换两条已取得的身份谓词及各自操作数仍应产生同一个合取代表；顺序变化不能删除任一原始对象比较 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Box:
       fields:

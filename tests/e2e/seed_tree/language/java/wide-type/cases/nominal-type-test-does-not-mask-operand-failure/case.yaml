@@ -1,7 +1,6 @@
 intent: "即使实例类型已知，instanceof 也必须先求出操作数；构造实参必然越界时，应保留越界异常这一唯一结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: bool

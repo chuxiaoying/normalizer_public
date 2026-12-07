@@ -1,7 +1,6 @@
 intent: "简单类名的解析须保留包身份，同名类各自的实现不能互换 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/example/billing/Add.java#example.billing.Add.run, returns: number}
   P:
     parameters:

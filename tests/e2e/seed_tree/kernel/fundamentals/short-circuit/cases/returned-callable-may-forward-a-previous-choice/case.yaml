@@ -1,7 +1,6 @@
 intent: 转发已有可空闭包不重建或抢跑该闭包；只在取得了真实 callable 的路径调用，另一支选后备 [ref:exp-03]。
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

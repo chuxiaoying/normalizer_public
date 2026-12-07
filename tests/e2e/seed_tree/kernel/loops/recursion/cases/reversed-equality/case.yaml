@@ -1,7 +1,6 @@
 intent: "整数的等值比较允许交换操作数 [ref:exp-02]。奇数链在一处结束，偶数链在零处结束，正数分支交付原值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Rec.java#Rec.count
     returns: number

@@ -1,7 +1,6 @@
 intent: "存在性取决于首次赋值取得的是可空文本入参还是确定的空引用，源码局部变量声明不先提供任何值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:

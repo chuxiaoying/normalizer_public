@@ -1,7 +1,6 @@
 intent: "同一已取得值的重复加数应按出现次数收为一个乘数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Adjustment.java#Adjustment.adjust
     returns: number

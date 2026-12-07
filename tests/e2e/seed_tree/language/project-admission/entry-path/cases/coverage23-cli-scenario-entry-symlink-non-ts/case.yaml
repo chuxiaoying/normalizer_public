@@ -2,8 +2,7 @@ runner: frontend-vo-production
 intent: "前端场景入口可接受合格的强类型分析副本；入口文件名仍为 .ts 但实际文件不是 TypeScript 时必须拒绝 [ref:exp-01]。"
 profile: cli-scenario-entry-symlink-non-ts
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/OrderPage.ts#addOne, returns: void}
   P:
     parameters: {}

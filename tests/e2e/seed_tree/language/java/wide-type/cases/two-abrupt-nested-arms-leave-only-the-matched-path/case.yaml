@@ -1,7 +1,6 @@
 intent: "未匹配分支中的两个嵌套分支若均抛错，汇合后的唯一正常路径必已匹配；两种异常分别保留各自条件与载荷 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.read, returns: text}
   P:
     parameters:

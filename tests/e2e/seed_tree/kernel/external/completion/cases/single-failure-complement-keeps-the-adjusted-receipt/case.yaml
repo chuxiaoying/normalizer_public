@@ -1,7 +1,6 @@
 intent: "单一已声明失败与正常完成恰好互补；只有成功时才对同一回执加三，失败保留固定后备 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/RiskService.java#Beans.ENTRY.riskScore
     returns: number

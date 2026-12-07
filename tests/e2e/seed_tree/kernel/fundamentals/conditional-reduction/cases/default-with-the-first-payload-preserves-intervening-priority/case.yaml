@@ -1,7 +1,6 @@
 intent: "早臂与末尾默认值相同可以合并，但位于中间的另一个优先结果仍要受首命中保护 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalChecks.java#CanonicalChecks.priority
     returns: number

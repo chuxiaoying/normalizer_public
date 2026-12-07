@@ -1,7 +1,6 @@
 intent: "把主例中的非正数判断改写为零大于或等于入参。交换比较的左右两项后，零仍落在返回零的一侧，规范 CASE 与主例相同 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalCount.java#CanonicalCount.clamp
     returns: number

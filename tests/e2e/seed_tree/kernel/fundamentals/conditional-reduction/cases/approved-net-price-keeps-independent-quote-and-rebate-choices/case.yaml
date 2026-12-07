@@ -1,7 +1,6 @@
 intent: "让两个数各自受不同条件控制，再在另一项条件成立时取它们的差 [ref:exp-01]。应分别选择两个操作数，不能将两次选择合成一次。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters:

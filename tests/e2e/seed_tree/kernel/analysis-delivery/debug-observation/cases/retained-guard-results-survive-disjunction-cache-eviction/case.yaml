@@ -1,8 +1,7 @@
 intent: "让有限循环反复判断一组整数条件，并开启缓存回收日志 [ref:exp-01]。日志应记录回收及条目数变化；开关日志的两次运行都应在 h 大于 12500 时返回 1，其余返回 2。"
 profile: math-cache-eviction
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/NestedLoop.java#NestedLoop.count, returns: number}
   P:
     parameters:

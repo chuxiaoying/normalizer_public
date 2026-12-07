@@ -1,7 +1,6 @@
 intent: "条件取反并同时交换有写入和无写入的分支，应保留同一个键存在条件和相同的可空结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Caption.java#Caption.select
     returns: text?

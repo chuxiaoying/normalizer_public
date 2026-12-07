@@ -1,7 +1,6 @@
 intent: "保留状态根身份，将入参的同一引用写入 state.inner 字段；不把字段引用赋值展开成复制数值，也不将它混同于替换状态根 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Click.ts#onClick
     returns: void

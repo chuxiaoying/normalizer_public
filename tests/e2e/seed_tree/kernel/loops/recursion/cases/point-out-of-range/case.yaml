@@ -1,7 +1,6 @@
 intent: "每次减二的整数递归按实际停止域计数。被非正出口覆盖的零点判断不改变结果，正奇数到达负一，贡献下一个偶数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Rec.java#Rec.count
     returns: number

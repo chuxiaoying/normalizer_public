@@ -1,7 +1,6 @@
 intent: "同名局部形参按布尔实参绑定。跟踪条数取决于返回记录是否存在及其剩余元素，与标准缺席值的拼写无关 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/receipt.ts#traceCount
     returns: number

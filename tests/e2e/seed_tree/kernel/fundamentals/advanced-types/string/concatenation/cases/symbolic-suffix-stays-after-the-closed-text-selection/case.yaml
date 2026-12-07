@@ -1,7 +1,6 @@
 intent: "只有符号后缀不受条件值影响，可保持在选择表达式之后；空值臂与实际文字臂的顺序拼接不能混淆 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
   P:
     parameters:

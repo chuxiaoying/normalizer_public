@@ -1,7 +1,6 @@
 intent: "从有序关系中约去负系数必须反转方向，并保留两个输入之间的顺序约束 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Adjustment.java#Adjustment.adjust
     returns: bool

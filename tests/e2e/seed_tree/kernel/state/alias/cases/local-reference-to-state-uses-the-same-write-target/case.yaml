@@ -1,7 +1,6 @@
 intent: "用局部变量保存入口状态引用后经它写入，写目标仍是同一个已声明状态字段；不能按变量改名制造新回执或另一个状态根 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Quota:
       fields:

@@ -1,7 +1,6 @@
 intent: "两种具体接收者身份不同，但若本次已知调用没有不同外部观察且纯返回相同，可以合并结果；不能执行未选类的分支 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Billing.java#Billing.chargeClosed
     returns: number

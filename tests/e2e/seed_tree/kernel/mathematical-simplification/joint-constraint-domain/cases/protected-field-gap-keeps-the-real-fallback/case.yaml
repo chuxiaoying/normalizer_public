@@ -1,7 +1,6 @@
 intent: "两个严格整数阈值之间存在可行值时，默认分支必须覆盖整个间隙 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}
   P: {parameters: {box: {position: 0, type: "Box?"}}}
   types:

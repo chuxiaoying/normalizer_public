@@ -1,7 +1,6 @@
 intent: "局部记录、投影槽和查询别名的重新命名不改变物理表列身份；等价并集定形不泄漏这些私有名字 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/BillReport.java#BillReport.countAccounts
     returns: number

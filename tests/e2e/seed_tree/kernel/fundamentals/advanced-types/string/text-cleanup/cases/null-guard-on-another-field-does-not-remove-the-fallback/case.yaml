@@ -1,7 +1,6 @@
 intent: "一个输入的判空无法证明另一个输入非空白；进入后续分支时仍须对实际操作数应用默认规则 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/LabelService.java#Beans.ENTRY.normalizeLabel
     returns: text

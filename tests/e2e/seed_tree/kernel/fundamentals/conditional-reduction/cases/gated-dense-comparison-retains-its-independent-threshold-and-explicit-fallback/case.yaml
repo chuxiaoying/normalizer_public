@@ -1,7 +1,6 @@
 intent: "让两个互补的小数比较只在开关打开时执行 [ref:exp-01]。在这条路径上仍须依据输入上限作选择；开关关闭时应取原定的备用值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
   P:
     parameters:

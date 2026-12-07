@@ -1,7 +1,6 @@
 intent: "投影出的常量文本是每条入选记录的业务值；选首条记录后可以读该槽，不新增物理列，无行仍采用文本缺省 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/DueDateService.java#DueDateService.firstDueDate
     returns: text

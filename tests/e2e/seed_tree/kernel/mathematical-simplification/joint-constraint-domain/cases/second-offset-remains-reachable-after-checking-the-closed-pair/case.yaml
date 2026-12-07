@@ -1,7 +1,6 @@
 intent: "闭区间含两个相邻整数差时，内层等式仍可选中上端点，最终守卫应精确保留该端点 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}
   P:
     parameters:

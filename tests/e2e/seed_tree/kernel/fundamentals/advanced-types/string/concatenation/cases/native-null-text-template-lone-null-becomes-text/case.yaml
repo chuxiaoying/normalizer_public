@@ -1,7 +1,6 @@
 intent: "即使模板只有一个插值，null 字面量也会转换成非空的文本值，而不会以空引用返回 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}
   P: {parameters: {}}
   R: '"null"'

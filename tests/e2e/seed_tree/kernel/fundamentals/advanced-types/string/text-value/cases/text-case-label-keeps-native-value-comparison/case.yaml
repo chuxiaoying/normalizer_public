@@ -1,7 +1,6 @@
 intent: 文本分支选择依据实际文本值而不是引用身份；其他输入走显式后备 [ref:exp-01]。
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

@@ -1,7 +1,6 @@
 intent: "零条匹配也只得零，过滤计数不可能等于负一；不等比较可折叠但不取消原表观察 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number

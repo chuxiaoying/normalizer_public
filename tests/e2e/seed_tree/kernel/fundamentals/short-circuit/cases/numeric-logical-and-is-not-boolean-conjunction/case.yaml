@@ -1,7 +1,6 @@
 intent: "数值短路与保留被选的操作数。零直接作为结果，非零路径取得右项常量 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

@@ -1,7 +1,6 @@
 intent: "辅助模块使用自己导入的官方命名空间裁剪文本时，跨模块组合应保留与直接裁剪后回退相同的结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/labels.ts#normalized
     returns: text

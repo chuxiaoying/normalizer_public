@@ -1,7 +1,6 @@
 intent: "同名构造器按实参的布尔或整数签名静态选择；各分支应保留实际选中构造体对字段的独立初始化 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

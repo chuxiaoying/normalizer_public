@@ -1,7 +1,6 @@
 intent: "初始索引已在排他范围之外，体内赋值一次也不能发生；离开循环后仍返回符号入参原值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ZeroTrip.java#ZeroTrip.run
     returns: number

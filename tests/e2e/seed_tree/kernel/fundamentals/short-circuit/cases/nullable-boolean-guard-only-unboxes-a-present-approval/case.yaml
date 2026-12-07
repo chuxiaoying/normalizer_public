@@ -1,7 +1,6 @@
 intent: "存在性检查保护可空布尔值的拆箱，缺失时短路为假，存在时才由实际审批值决定 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:

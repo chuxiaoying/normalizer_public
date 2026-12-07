@@ -1,7 +1,6 @@
 intent: "空的打包依赖列表没有引入外部包，封闭模块仍可按其源码归一化 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

@@ -1,7 +1,6 @@
 intent: "复合赋值必须先读取原数组元素，已知位置越界时只发生越界异常，右值中的异常不可达 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P: {parameters: {}}
   throws:

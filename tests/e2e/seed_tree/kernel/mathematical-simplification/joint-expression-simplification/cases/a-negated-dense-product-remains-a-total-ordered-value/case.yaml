@@ -1,7 +1,6 @@
 intent: "精确有限小数的乘积再取负仍是全序中的已取得值；同一值的非严格自比较成立，不引入宿主浮点的无序值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Bound.java#Bound.safe, returns: bool}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "记录数组与同名物理表即使具有相同记录结构，基数仍分别取自输入和表，两项判空都必须保留 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/RecordGuard.java#RecordGuard.run, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "同一数值同时受两个下界约束时，较强的下界涵盖较弱下界，并须保留较强端点自身的开闭性 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: bool}
   P:
     parameters:

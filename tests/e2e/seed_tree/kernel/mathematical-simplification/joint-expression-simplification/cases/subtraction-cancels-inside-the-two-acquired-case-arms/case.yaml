@@ -1,7 +1,6 @@
 intent: "先按同一输入守卫得到条件值，再在各自有效域扣除原余额；共同项可在每条结果路径化简，不能丢失分支偏移 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

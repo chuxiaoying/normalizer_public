@@ -1,7 +1,6 @@
 intent: "未经类型判断而原样返回宽参数时，入口结果保留同一个未收窄的值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.read, returns: unknown}
   P: {parameters: {value: {position: 0, type: unknown}}}
   R: 'value'

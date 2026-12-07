@@ -1,7 +1,6 @@
 intent: "进入即返回的循环仍须先求前测中的数组读取；前测越界是独立完成路径，不改成循环体或后续返回 [ref:exp-05]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P: {parameters: {}}
   throws:

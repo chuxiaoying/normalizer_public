@@ -1,7 +1,6 @@
 intent: "零有效数即使指数不能以普通机器整数展开也仍为零；可直接完成精确相等比较，不把零误判成超限非零值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

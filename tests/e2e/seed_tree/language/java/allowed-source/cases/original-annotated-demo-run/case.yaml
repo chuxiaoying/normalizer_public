@@ -1,7 +1,6 @@
 intent: "未加额外宿主标记的普通类声明不妨碍入口分析；没有实例化它时，正常返回只需保留原参数，不应生成该类状态 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/AnnotatedDemo.java#AnnotatedDemo.run
     returns: number

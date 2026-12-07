@@ -1,7 +1,6 @@
 intent: "在原有筛选之后，提高参与求和的数值门槛 [ref:exp-01]。应只累加严格超过新门槛的值，同时保留原来的筛选。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ArrearsService.java#ArrearsService.INSTANCE.positiveTotal
     returns: number

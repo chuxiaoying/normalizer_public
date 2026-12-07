@@ -1,8 +1,7 @@
 runner: frontend-vo-consumption
 intent: "在同一个已有状态声明上写两次相同标记 [ref:exp-01]。入口只返回常量 5，应当正常交付；它没有读写该状态，PERS 中也没有 E。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: "src/ArrearsPage.ts#amount", returns: number}
   P: {parameters: {}}
   R: "5"

@@ -1,7 +1,6 @@
 intent: "短路右侧方法对字段的写入属于整个非空调用域，不随该方法返回真假而收窄 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}
   P: {parameters: {box: {position: 0, type: "Box?"}}}
   types:

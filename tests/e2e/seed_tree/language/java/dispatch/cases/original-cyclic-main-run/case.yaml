@@ -1,7 +1,6 @@
 intent: "经子接口引用调用从父接口继承的方法 [ref:exp-02]。接收者只有一个源码实现，返回值应来自交给这次调用的原实参。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Cyclic.java#Main.INSTANCE.run
     returns: number

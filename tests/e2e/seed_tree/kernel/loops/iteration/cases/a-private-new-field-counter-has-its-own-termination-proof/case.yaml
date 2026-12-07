@@ -1,7 +1,6 @@
 intent: "私有对象及其局部别名指向同一计数器；通过别名步进仍可证明条件字段的有限变化，按实际位置累加 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

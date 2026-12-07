@@ -1,7 +1,6 @@
 intent: "本地记录的解构保留成员值来源，向状态写入该值时不增加入口输入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Click.ts#onClick
     returns: void

@@ -1,7 +1,6 @@
 intent: "可空数组的复合赋值先检查接收者，再检查下标，最后求右值；三类异常须分别受启用条件及对应前提约束 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:

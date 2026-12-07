@@ -1,7 +1,6 @@
 intent: "将新建对象与输入对象交换位置，再判断两者是否不同 [ref:exp-03]。新建对象仍有独立身份，所以不等比较应返回真。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Box:
       fields:

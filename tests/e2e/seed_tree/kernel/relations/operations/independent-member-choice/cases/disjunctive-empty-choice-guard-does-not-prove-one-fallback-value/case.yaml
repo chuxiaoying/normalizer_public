@@ -1,7 +1,6 @@
 intent: "已知为空直接读取真实后备；后备处于两个离散值的并集并不允许任挑一个常量代替它 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
   P:
     parameters:

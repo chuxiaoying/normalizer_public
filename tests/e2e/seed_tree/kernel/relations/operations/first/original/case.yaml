@@ -1,7 +1,6 @@
 intent: "按给定次序逐行查找，跳过未满足全部条件的记录。返回第一条合格记录的值，没有合格记录才取备用值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ArrearsService.java#ArrearsService.INSTANCE.firstPayableAmount
     returns: number

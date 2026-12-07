@@ -1,7 +1,6 @@
 intent: "增加数量的事件先根据既有状态递增数量，再标记就绪；该处理器只贡献这两笔有序写入 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/OrderPage.ts#addOne, returns: void}
   P:
     parameters: {}

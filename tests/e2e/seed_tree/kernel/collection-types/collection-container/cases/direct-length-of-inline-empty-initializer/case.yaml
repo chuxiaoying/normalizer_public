@@ -1,7 +1,6 @@
 intent: "内联空初始化可以正常取得一个零长度对象；访问长度不用构造任何元素，但不是在 null 上读取 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalArray.java#CanonicalArray.sized
     returns: number

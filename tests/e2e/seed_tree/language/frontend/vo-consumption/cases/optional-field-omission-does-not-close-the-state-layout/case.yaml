@@ -1,8 +1,7 @@
 runner: frontend-vo-consumption
 intent: "让页面状态缺少一个可选字段，同时让组件属性直接返回 5 [ref:exp-01]。属性没有访问该字段，返回常量也无需为它补值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ArrearsPage.ts#amount
     returns: number

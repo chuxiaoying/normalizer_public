@@ -1,7 +1,6 @@
 intent: "用文本复合赋值给本地对象的字段追加后缀，把操作放在条件分支里 [ref:exp-01]。只有进入分支才会写回；提前返回的路径仍保留原来的空值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: text?}
   P:
     parameters:

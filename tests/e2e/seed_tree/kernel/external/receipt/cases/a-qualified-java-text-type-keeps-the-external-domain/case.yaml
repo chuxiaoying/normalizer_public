@@ -1,7 +1,6 @@
 intent: "以全限定名声明的 Java 文本字段仍属于文本域；投影该字段时应保留外部查询回执的来源 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ExternalTypeDemo.java#Beans.ENTRY.label
     returns: text

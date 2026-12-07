@@ -1,7 +1,6 @@
 intent: "字符字面量精准匹配 char 重载时优先于可拓宽的 int；保留源码绑定所需的字符类型，而不是先按整数码值选方法 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: bool}
   P:
     parameters:

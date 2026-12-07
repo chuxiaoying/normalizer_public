@@ -1,7 +1,6 @@
 intent: "比较两个传入的对象引用。即使字段值相同，也只有两个引用指向同一对象时才应返回真。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Box:
       fields:

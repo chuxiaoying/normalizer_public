@@ -1,7 +1,6 @@
 intent: "相反的整数比较证明前测不会进入循环体，但该证明不能删掉取数组值时原有的访问和异常 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

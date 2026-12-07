@@ -1,7 +1,6 @@
 intent: "金额三区间定价与紧急标志分别控制不同元素，各自的分段条件及边界应独立保留 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters:

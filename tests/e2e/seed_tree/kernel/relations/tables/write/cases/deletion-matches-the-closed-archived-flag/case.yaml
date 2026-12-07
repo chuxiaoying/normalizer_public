@@ -1,7 +1,6 @@
 intent: "有明确布尔类型的归档列可直接同布尔入参比较以限定删除范围，不把它改写成固定状态；成功回执和声明异常分别沿各自路径发布 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CleanupService.java#CleanupService.removeClosed, returns: number}
   P:
     parameters:

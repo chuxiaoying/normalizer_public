@@ -1,7 +1,6 @@
 intent: "把入口记录的数值字段改为可缺席 [ref:exp-02]。即使函数只返回 7，字段合同仍须允许不传键，并在传入键时接受数值或 undefined。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: "src/total.ts#total", returns: number}
   P: {parameters: {data: {position: 0, type: Box}}}
   types: {Box: {fields: {units: {optional: true, type: "number | undefined"}}}}

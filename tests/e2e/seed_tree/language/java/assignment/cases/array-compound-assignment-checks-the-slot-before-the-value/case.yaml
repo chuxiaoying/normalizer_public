@@ -1,7 +1,6 @@
 intent: "复合数组赋值在取得右值前必须读原槽；超界直接进入捕获，不执行右侧时钟调用 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P: {parameters: {}}
   R: '9'

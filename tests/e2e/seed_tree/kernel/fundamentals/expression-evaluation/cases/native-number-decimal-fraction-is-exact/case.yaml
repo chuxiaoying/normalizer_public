@@ -1,7 +1,6 @@
 intent: "原生小数字面量直接作为业务数返回；小数部分是实际值，不因宿主载体而预先截断或格式化 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

@@ -1,7 +1,6 @@
 intent: "布尔与金额条件的互补路径提供同一个实际后备时，完成的选择可统一；只在金额为零的路径使用这个等式证据 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "三元条件失败时不会进入任一分支；不能在抛除零前凭某臂的标量状态访问增加入口观察 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Account.java#Beans.ENTRY.read, returns: number}
   P: {parameters: {x: {position: 0, type: number}}}
   throws:

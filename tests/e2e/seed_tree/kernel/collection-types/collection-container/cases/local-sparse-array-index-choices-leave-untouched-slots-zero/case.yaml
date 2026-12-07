@@ -1,7 +1,6 @@
 intent: "稀疏大数组只更新被选位置；另一候选地址上的写入不能改变尚未写到的槽的默认零 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:

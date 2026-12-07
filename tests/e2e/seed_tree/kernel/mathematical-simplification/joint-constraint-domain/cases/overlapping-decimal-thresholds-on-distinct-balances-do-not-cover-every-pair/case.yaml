@@ -1,7 +1,6 @@
 intent: "两个稠密半区间的阈值即使重叠，只要比较的是不同入参，就不覆盖它们的所有组合；保留两条独立约束 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Balance.java#Balance.addFee, returns: bool}
   P:
     parameters:

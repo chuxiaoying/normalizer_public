@@ -1,7 +1,6 @@
 intent: "归档路径才取得备忘快照并按实际 memo 分组；计数包括空值组，关闭路径既不取快照也不用该后备 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:

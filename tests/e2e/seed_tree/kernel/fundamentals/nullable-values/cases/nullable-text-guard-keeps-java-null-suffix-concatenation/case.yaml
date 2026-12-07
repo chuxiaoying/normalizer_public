@@ -1,7 +1,6 @@
 intent: "可空声明不改变已知非空局部值；消去空值分支后，字符串拼接须把右侧的 null 转换成文本后缀 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: text

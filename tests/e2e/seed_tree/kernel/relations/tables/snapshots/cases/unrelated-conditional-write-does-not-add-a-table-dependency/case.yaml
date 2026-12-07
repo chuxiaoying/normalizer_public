@@ -1,7 +1,6 @@
 intent: "条件删除可能以异常阻止读取到达，但它修改的是另一表，归档表取得不应记录对该写入的同表依赖 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Snapshot.java#Snapshot.delta, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "首项存在时才读取其金额并加一，选择须依照过滤后的金额顺序，无匹配行的默认零不参与加一 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/First.java#First.first
     returns: number

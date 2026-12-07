@@ -1,7 +1,6 @@
 intent: "给配对位置换一个局部名字 [ref:exp-01]。两个序列仍只在共同长度内比较，一边按正序、另一边按逆序取成员；长度不足与错配各保留原来的结果。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Task:
       fields:

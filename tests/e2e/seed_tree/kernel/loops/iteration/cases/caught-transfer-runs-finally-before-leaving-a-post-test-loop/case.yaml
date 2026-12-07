@@ -1,7 +1,6 @@
 intent: "后测循环内异常被捕获后仍须先执行 finally，再沿挂起的控制转移退出；返回值包含收尾对同一局部值的修改 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}
   P: {parameters: {}}
   R: '9'

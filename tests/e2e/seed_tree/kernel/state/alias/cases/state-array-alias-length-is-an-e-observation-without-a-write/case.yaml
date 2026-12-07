@@ -1,7 +1,6 @@
 intent: "通过局部别名读取状态数组的长度 [ref:exp-01]。长度仍取自原来的状态数组，动作记录里不应出现数组写入。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/StateList.java#Beans.ENTRY.update
     returns: number

@@ -1,7 +1,6 @@
 intent: "从已取得的整数向量迭代时，每项加长整数偏移后可形成精确关系和值；不丢掉偏移，空向量保持零 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

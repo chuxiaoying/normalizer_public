@@ -1,7 +1,6 @@
 intent: "同一路线的就绪条件与其否定不可能同时成立，依赖该分支的标签计算可消去，结果只取入口后备值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/labels.ts#normalized, returns: text}
   P:
     parameters:

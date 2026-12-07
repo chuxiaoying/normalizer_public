@@ -1,7 +1,6 @@
 intent: "让递归调用的实参必定在整数除法处抛错 [ref:exp-03]。应直接保留除法异常，即使目标函数自身可以证明终止也不会进入它。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Rec.java#Rec.count, returns: number}
   P:
     parameters:

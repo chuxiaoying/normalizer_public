@@ -1,7 +1,6 @@
 intent: "原子删除声明具体的宿主异常时，必须以其完整类型保留失败合同；只在删除正常完成后重新取得同表 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Snapshot.java#Snapshot.delta
     returns: number

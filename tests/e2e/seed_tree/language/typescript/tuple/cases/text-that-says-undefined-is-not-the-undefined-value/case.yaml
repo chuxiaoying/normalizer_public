@@ -1,7 +1,6 @@
 intent: "内容为 undefined 的文本仍是已提供的错误值，不能通过与真正 undefined 的严格相等检查 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/receipt.ts#traceCount
     returns: number

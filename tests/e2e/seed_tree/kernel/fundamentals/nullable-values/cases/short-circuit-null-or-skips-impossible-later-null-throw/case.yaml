@@ -1,7 +1,6 @@
 intent: "判空析取已在空路径提前返回，后续对同一引用的字段读取应只在非空路径求值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}
   P:
     parameters:

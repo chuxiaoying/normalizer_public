@@ -1,7 +1,6 @@
 intent: "增强遍历应先求数组表达式；分配长度调用抛错时，循环体没有执行，也没有该域的累加结果 [ref:exp-05]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.guarded, returns: number}
   P:
     parameters:

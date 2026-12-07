@@ -1,7 +1,6 @@
 intent: "先从可空引用读出字段并保存，再通过另一引用写入 [ref:exp-02]。若第一步遇到空值，写入不会发生；若两个对象不同，写入后返回的仍是先前保存的值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Quota:
       fields:

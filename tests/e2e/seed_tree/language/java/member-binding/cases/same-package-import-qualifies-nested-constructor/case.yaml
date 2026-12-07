@@ -1,7 +1,6 @@
 intent: "通过导入的同包外层类型限定静态嵌套类时，构造和后续实例调用应绑定到该嵌套类的源码声明 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/items/Catalog.java#items.Catalog.price
     returns: number

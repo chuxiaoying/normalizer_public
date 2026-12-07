@@ -1,7 +1,6 @@
 intent: "受 try 保护的有界循环先计算完整和值，再执行 finally。收尾只更新不影响该和值的另一局部槽，故保留此前已经取得的返回值 6 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters: {}

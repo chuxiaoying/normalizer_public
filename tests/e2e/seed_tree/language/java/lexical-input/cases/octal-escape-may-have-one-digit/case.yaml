@@ -1,7 +1,6 @@
 intent: "八进制字符转义允许一位合法数字；解码后按单字符的数值求加法 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalLabel.java#CanonicalLabel.charCode
     returns: number

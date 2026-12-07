@@ -1,7 +1,6 @@
 intent: "可空子对象非空后，先保存其字段旧值，再经别名改写并把旧值写到审计字段；最后从原路径取得新值，空分支不执行两次写入 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Alias.java#Beans.ENTRY.read, returns: number}
   types:
     Box:

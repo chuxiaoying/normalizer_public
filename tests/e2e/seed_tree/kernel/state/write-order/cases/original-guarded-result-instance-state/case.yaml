@@ -1,7 +1,6 @@
 intent: "符号条件选出完整值后写入入口状态；写入快照与随后读取的返回值共享同一规范形，仍保留可观察副作用 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/GuardedResult.java#GuardedResult.INSTANCE.state
     returns: number

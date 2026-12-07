@@ -1,7 +1,6 @@
 intent: "finally 抛出平台内置异常时应保留其公开类型标识，先前完成的状态写入仍须交付 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FinallyService.java#FinallyService.INSTANCE.read
     returns: number

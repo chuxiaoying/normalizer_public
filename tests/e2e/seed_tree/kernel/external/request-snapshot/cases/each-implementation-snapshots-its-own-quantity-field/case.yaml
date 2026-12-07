@@ -1,7 +1,6 @@
 intent: "同一端口数量可以由不同实现的私有字段提供。调用时按实际选中的对象取得数量，用接口公开的数量名称形成快照 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}
   P:
     parameters:

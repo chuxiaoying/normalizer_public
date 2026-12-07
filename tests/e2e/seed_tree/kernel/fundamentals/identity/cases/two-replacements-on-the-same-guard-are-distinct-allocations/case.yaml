@@ -1,7 +1,6 @@
 intent: "同一守卫内两次各自分配仍有不同身份；只有未进入替换路径时两个别名都保留原对象 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Box:
       fields:

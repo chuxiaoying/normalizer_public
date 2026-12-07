@@ -1,7 +1,6 @@
 intent: "仅当本地总额在当前路径被证明等于约定点时，空候选后备可用该常量；其他路径仍提前拒绝 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "统计全部投影位置可化为源行数，但不能因此消除建立投影时可能发生的空指针异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: 'Ticket?'}}

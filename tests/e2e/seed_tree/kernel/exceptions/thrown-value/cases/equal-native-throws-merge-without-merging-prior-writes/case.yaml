@@ -1,7 +1,6 @@
 intent: "让两处抛出同一文本 [ref:exp-01]。顶层可以合并相同载荷的触发条件，两次抛出前的状态写入仍保留各自的顺序和守卫。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Click.ts#onClick, returns: void}
   P:
     parameters:

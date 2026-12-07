@@ -1,7 +1,6 @@
 intent: "同一外层类中的兄弟嵌套类型可按词法作用域解析，跨嵌套方法的构造与字段读取须保留实参来源 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
   P:
     parameters:

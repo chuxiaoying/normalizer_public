@@ -1,7 +1,6 @@
 intent: "离开资源块后继续读取状态，结果须同时包含资源体、close 及 finally 按顺序完成的更新 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/FinallyService.java#FinallyService.INSTANCE.read
     returns: number

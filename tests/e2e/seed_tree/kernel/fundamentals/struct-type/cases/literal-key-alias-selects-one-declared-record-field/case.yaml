@@ -1,7 +1,6 @@
 intent: "已知字面量键经局部别名传递后，仍可精确投影入口记录中对应的声明字段 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quote.ts#total, returns: number}
   types:
     Quote: {fields: {amount: number, fee: number}}

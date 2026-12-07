@@ -1,7 +1,6 @@
 intent: "三次投影越出二次多项式闭式规则时，保留同一有限范围上的精确求和；不能套用低阶系数或枚举未知上界 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/RangeFold.java#RangeFold.total, returns: number}
   P:
     parameters:

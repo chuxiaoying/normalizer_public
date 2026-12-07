@@ -1,7 +1,6 @@
 intent: "从零到四之前，每个位置贡献索引加一。依次取得 1、2、3、4，合计 10；少算索引零或多算上界都会改变结果。 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

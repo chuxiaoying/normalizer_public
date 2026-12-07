@@ -1,7 +1,6 @@
 intent: "接口静态辅助方法将文本包装后再经记录访问器读出，应保留原输入的值与来源 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: text}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "把有序查询结果交给局部别名，再通过别名读取第二行 [ref:exp-01]。应沿用原查询的排序与投影，行数不足时仍应越界。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }
   P:
     parameters:

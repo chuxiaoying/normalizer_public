@@ -1,7 +1,6 @@
 intent: "上限改为带偏移的表达式时，越界判定和截顶结果须使用同一有效上限，下界早返回仍优先 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Branch.java#Branch.clamp
     returns: number

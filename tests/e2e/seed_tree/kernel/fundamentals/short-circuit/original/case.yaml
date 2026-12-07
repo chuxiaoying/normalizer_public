@@ -1,7 +1,6 @@
 intent: "让开关决定是否调用外部服务。开关关闭时直接返回假，打开时才发起调用并判断返回值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
     returns: bool

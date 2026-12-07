@@ -1,7 +1,6 @@
 intent: "返回同名状态的值加上表中符合条件的行数。普通表达式里的名字指向状态，查询来源里的同名指向表 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/BillEntry.java#Beans.ENTRY.run, returns: number}
   P:
     parameters:

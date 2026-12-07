@@ -1,7 +1,6 @@
 intent: "用包含等号的条件选择两个数中的较小值。规范结果即使改用严格比较，相等时也须得到相同的数。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalQuota.java#CanonicalQuota.smaller
     returns: number

@@ -25,7 +25,10 @@ fn predicate_text(expr: &Expr, ctx: &mut crate::FormatCtx) -> String {
             return format!("{} {test}", ctx.projected_column_label(row));
         }
     }
-    crate::format_expr_with_ctx(expr, ctx)
+    let prior = std::mem::replace(&mut ctx.relation_predicate, true);
+    let rendered = crate::format_expr_with_ctx(expr, ctx);
+    ctx.relation_predicate = prior;
+    rendered
 }
 
 fn sort_predicates(predicates: &mut Vec<&Expr>, ctx: &crate::FormatCtx) {
@@ -274,7 +277,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         }
         let empty = crate::format_expr_with_ctx(default, ctx);
         return Some(format!(
-            "CASE WHEN 0 == LENGTH({array}) THEN {empty} ELSE FIRST(value FROM {array}) END"
+            "CASE WHEN 0 == N.length({array}) THEN {empty} ELSE FIRST(value FROM {array}) END"
         ));
     }
     let record_array = matches!(input, RelationExpr::Base { name, origin: BaseOrigin::Sequence, .. } if ctx.record_arrays.contains(name));

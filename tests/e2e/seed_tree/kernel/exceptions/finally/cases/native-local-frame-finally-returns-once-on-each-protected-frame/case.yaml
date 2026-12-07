@@ -1,7 +1,6 @@
 intent: "finally 中的 return 可替代异常完成，并在正常和抛出路径上按各自的局部值计算结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:

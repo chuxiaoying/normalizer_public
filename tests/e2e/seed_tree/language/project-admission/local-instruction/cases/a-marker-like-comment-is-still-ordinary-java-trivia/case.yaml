@@ -1,7 +1,6 @@
 intent: "关系指令标记须完整匹配，带额外后缀的近似标记仍是普通注释，不改变入口语义 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

@@ -1,7 +1,6 @@
 intent: "局部计算得到的确定返回值不消除 finally 中可观察的审计写入 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P: {parameters: {}}
   E:

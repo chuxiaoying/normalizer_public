@@ -1,7 +1,6 @@
 intent: "在构造类型错误时同时传入固定消息和原入参作 cause [ref:exp-02]。文本照常返回；其他输入触发错误，载荷的原因保留原值，传进对象时仍引用同一个对象。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/value.ts#read, returns: text}
   P:
     parameters:

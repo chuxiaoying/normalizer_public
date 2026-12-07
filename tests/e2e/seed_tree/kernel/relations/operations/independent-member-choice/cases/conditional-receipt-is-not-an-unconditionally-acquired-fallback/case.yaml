@@ -1,7 +1,6 @@
 intent: "受保护调用只在对应执行域有回执；无条件选择只能引用确实在所有相关路径取得的那个默认值来源 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
     returns: number

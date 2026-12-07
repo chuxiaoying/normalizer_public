@@ -1,7 +1,6 @@
 intent: "派发与备用审计位于互斥分支。首次注册审计始终发生，额外审计只在未派发时发生，并有独立回执 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

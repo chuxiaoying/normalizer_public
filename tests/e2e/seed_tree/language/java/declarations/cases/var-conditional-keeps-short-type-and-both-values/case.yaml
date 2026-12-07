@@ -1,7 +1,6 @@
 intent: "让局部变量的值从 byte 和 short 两个分支中选取，并由 var 推断类型 [ref:exp-04]。应按 Java 规则推断为 short、选中相应重载，同时保留实际被选中的值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

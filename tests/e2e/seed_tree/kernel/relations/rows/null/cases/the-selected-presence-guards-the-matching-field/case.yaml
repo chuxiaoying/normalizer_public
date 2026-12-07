@@ -1,7 +1,6 @@
 intent: "先证明所选首行存在后再投影同一首行。正向的存在性守卫与反向判空保留相同的快照选择和无行缺省 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/OrderedMemo.java#OrderedMemo.atOffset
     returns: number

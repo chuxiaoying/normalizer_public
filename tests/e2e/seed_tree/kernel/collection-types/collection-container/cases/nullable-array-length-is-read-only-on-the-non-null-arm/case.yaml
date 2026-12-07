@@ -1,7 +1,6 @@
 intent: "允许数组参数为 null，并在读长度前先判空 [ref:exp-03]。数组存在时返回它的实际长度，引用为空时直接返回0。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:

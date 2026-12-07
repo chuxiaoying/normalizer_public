@@ -1,7 +1,6 @@
 intent: "从同名的入口参数和实例字段各取一个数再相减。结果应分别引用这两个来源。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Quota:
       fields:

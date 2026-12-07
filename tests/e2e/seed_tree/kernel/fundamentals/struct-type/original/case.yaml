@@ -1,7 +1,6 @@
 intent: "用一次计算的结果填写多个字段。其中一个字段在超过限额时取计算值，否则取备用值；求差时须使用真正选中的值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     SummaryRequest:
       fields:

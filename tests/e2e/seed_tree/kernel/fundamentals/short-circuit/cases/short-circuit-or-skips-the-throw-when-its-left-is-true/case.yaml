@@ -1,7 +1,6 @@
 intent: "短路或的左项为真时跳过会抛出的右项，为假时抛出并由处理器恢复，两条路径均须保留实际返回值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:

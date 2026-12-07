@@ -2,8 +2,7 @@ intent: "让每组条件都要求主备双方同时失败，再判断是否至�
 capacityDetail: normalization candidate_nodes budget exhausted
 candidateBudget: 128
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/BooleanBudget.java#BooleanBudget.classify
     returns: number

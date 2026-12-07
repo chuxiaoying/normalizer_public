@@ -1,7 +1,6 @@
 intent: "绑定方法引用持有的是接收者身份，而不是绑定时的字段快照；经另一别名写入后同一轮内调用应读到新值，continue 只跳过其后的加法 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P: {parameters: {}}
   R: '57'

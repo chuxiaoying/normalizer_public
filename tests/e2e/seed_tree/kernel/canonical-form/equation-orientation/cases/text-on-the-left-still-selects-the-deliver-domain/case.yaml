@@ -1,7 +1,6 @@
 intent: "将文本常量置于等号左侧，不改变匹配真分支的判定；通知仍只受原派发布尔值控制 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

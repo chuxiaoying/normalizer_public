@@ -1,7 +1,6 @@
 intent: "让减法左侧由条件选值，且左右没有可抵消的项 [ref:exp-02]。归一化后仍应以条件选中的值作被减数。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Order.java#Order.total
     returns: number

@@ -1,7 +1,6 @@
 intent: "让有序首项使用指定的备用值 [ref:exp-02]。仍应先按既定顺序筛选原数据，所有行都未命中时才返回该值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ArrearsService.java#ArrearsService.INSTANCE.firstPayableAmount
     returns: number

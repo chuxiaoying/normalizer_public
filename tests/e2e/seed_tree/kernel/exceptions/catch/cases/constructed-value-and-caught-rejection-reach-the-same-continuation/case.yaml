@@ -1,7 +1,6 @@
 intent: "让成功路径与异常处理路径共用最后的返回语句 [ref:exp-02]。应按实际经过的路径读取状态，失败路径上由处理器写入的备用值仍然有效。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P: {parameters: {accept: {position: 0, type: bool}, value: {position: 1, type: number}}}
   R: 'CASE WHEN accept THEN value ELSE 9 END'

@@ -1,7 +1,6 @@
 intent: "让不同条件分别选中三个文本常量，再与其中一个常量作比较 [ref:exp-01]。比较可以化成条件本身，但只有实际选中目标文本的路径才返回真。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/GuardedResult.java#GuardedResult.pure, returns: bool}
   P:
     parameters:

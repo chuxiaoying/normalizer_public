@@ -1,7 +1,6 @@
 intent: "交换加法中回执和成员的源码拼写仍得到同一规范纯值；两次先前端口动作的顺序保持不变 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
     returns: number

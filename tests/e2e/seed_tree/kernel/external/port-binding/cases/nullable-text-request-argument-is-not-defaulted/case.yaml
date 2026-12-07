@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "让端口接收可空文本，把原形参直接传给它 [ref:exp-03]。请求应保留实参本身的空值可能，状态写入使用这次调用的结果。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/View.ts#onLoad, returns: void}
   P:
     parameters:

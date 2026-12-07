@@ -1,7 +1,6 @@
 intent: "循环仅更新本地计数和临时值，退出后恒返回零。符号上界不妨碍证明这个完整结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Demo.java#Demo.run
     returns: number

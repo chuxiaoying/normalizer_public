@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "排序选择的过滤条件恒假时直接得到精确小数后备值；先前已经发生的库存读取仍保留，不能随空选择一起消除 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Inventory.ts#onLoad, returns: void}
   types:
     StockLine:

@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "同一端口方法重复声明同一种失败 [ref:exp-03]。入口没有调用这个方法，声明应通过准入，入口正常返回 void，PERS 中没有调用或异常。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/View.ts#onLoad, returns: void}
   P: {parameters: {}}
   R: void

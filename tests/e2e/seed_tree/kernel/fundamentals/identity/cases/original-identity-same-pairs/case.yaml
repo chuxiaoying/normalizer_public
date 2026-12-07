@@ -1,7 +1,6 @@
 intent: "相互独立的借入对象相等守卫可按确定次序定形；排序既不合并不同参数对，也不把身份比较当成结构比较 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Box:
       fields:

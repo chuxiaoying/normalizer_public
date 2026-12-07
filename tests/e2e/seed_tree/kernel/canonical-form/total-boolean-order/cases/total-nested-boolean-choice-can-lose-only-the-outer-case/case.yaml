@@ -1,7 +1,6 @@
 intent: "在一个含数值判断的分支选择外再加许可开关 [ref:exp-02]。外层可以化成开关与内层结果的合取，但内层仍要比较实际选中的数，才能决定取哪一臂。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}
   P:
     parameters:

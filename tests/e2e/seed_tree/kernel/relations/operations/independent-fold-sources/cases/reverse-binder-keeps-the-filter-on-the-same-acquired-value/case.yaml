@@ -1,7 +1,6 @@
 intent: "逆序筛选与投影使用同一镜像位置时，精确求和可还原为按源字段筛选正值并累加 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: Ticket}}

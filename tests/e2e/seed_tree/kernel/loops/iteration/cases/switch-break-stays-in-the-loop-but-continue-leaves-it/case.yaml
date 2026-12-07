@@ -1,7 +1,6 @@
 intent: "把多路分支放在先执行后判断的循环里，并分别使用 break 和 continue [ref:exp-02]。前者只退出分支结构，后者应转去判断循环条件。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}
   P: {parameters: {active: {position: 0, type: bool}}}
   R: CASE WHEN active THEN 2 ELSE 9 END

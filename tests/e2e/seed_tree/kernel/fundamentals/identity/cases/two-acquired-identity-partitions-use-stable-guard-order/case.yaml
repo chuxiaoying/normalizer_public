@@ -1,7 +1,6 @@
 intent: "独立守卫选择相同的原始引用对时，可稳定定形守卫等价与原对象相等的析取；不能按求值先后强行选其中一项 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Box:
       fields:

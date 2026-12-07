@@ -1,7 +1,6 @@
 intent: "两组布尔比较的结果是否相等决定是否采样时钟；正常返回与环境读取都须保留这层比较的分组关系 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

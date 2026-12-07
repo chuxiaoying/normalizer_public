@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "回执向量的非空文本字段可作去重键，聚合统计不同文本值，重复文本仅计一次 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   types:
     Line:

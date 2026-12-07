@@ -1,7 +1,6 @@
 intent: "对调输入的栈语义角色会反转超长错误方向；不能因正常完成仍比较相同的两个长度而将两种配对和错误混为一谈 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Task:
       fields:

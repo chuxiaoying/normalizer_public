@@ -1,7 +1,6 @@
 intent: "去重计数须追溯投影的物理列来源。局部字段名相同但改读审计备注时，表依赖和计数对象都应随之改变 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/DistinctMemo.java#DistinctMemo.count, returns: number }
   P:
     parameters:

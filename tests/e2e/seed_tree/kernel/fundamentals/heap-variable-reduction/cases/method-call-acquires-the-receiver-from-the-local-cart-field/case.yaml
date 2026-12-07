@@ -1,7 +1,6 @@
 intent: "从局部购物车字段取得的费率对象是实例调用的实际接收者；构造时选中的单位数再与调用偏移相加 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

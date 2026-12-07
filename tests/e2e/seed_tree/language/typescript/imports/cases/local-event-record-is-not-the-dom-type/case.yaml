@@ -1,7 +1,6 @@
 intent: "工程自行声明的记录即使与 DOM 事件同名，也应按其实际字段建模，使字段上的文本比较可分析 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     KeyboardEvent:
       fields: {key: text}

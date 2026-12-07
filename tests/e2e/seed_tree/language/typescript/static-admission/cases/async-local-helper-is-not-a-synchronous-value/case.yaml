@@ -1,7 +1,6 @@
 intent: "让同步入口调用一个本地异步函数，随后直接返回自己的入参 [ref:exp-03]。正常结果应来自这次传入的数，未被等待的任务值不会替代它。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

@@ -1,7 +1,6 @@
 intent: "同一源码类型的实例检查须区分实际分配的对象与空引用，两项已知结果共同决定的条件可直接消去 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

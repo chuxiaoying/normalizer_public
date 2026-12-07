@@ -1,7 +1,6 @@
 intent: "仅越过真实长度的下标候选进入捕获；另一合法候选实际写入目标槽，选择不依赖隐式截断 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:

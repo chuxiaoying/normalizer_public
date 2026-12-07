@@ -1,7 +1,6 @@
 intent: "连续八次平方后，同一个等式在分支内再测一次。无论等式成立与否都返回独立的审批值，完整返回式应只剩该入参 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/System.java#System.consistent, returns: bool }
   P:
     parameters:

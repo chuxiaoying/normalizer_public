@@ -1,7 +1,6 @@
 intent: "只读取条件选到的数组；空的另一条路径真实越界，不因有一个可读实例而生成该路径的元素 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:

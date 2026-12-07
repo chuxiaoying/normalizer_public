@@ -1,7 +1,6 @@
 intent: "大于一的正步长可能跨过上界；只能纳入确实访问的索引，既不填补间隔也不补算上界 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "短路越界检查的继续域同时保证页起点非负和两槽可用；只有该域可按对应的两个位置投影求和 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/RangePayload.java#RangePayload.total, returns: number}
   P:
     parameters:

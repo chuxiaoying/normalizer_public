@@ -1,7 +1,6 @@
 intent: "让精确小数直接返回，省去显式舍入步骤 [ref:exp-02]。结果应保留传入的原值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/DecimalPrice.java#DecimalPrice.roundPrice
     returns: number

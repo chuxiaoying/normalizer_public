@@ -1,7 +1,6 @@
 intent: "一个槽位中的分支算术不影响另一槽的精确乘积，两个表达式应保留各自的依赖 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/vector-construction.ts#pair
     returns: number[]

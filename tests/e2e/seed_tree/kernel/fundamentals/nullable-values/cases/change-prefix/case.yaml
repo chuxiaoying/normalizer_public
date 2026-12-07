@@ -1,7 +1,6 @@
 intent: "让两个文本形参均按默认的非空合同进入，只返回第二个。两者即使内容相同，返回式仍引用第二个输入的位置，两个入参都应保留 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     returns: text
   P:

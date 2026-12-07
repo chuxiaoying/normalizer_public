@@ -1,7 +1,6 @@
 intent: "把原值写回同一位置应保留写入效果及其长度前提，但随后符号索引的读值无需按是否命中该位置再分支 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:

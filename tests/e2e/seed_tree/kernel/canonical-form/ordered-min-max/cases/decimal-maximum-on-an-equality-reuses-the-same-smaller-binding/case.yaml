@@ -1,7 +1,6 @@
 intent: "在已经知道两个数相等的路径上再求较大值 [ref:exp-01]。无需重新判断大小；从两个等值候选中应按统一规则选一个来表示结果。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}
   P:
     parameters:

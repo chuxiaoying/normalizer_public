@@ -1,7 +1,6 @@
 intent: "将记录数组协变为 Object 数组视图不改变数组来源，长度应直接取自原记录数组 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Row:
       fields:

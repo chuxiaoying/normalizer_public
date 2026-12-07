@@ -1,7 +1,6 @@
 intent: "删除条件取自扩展语句实际给出的账单状态，不从入口名字推断；正常完成返回受影响行数的同一个回执，写入失败依照端口声明传播 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CleanupService.java#CleanupService.removeClosed
     returns: number

@@ -1,7 +1,6 @@
 intent: "同类的两次独立分配产生不同实例；即使两个对象具有相同定价行为，引用相等条件仍为假，入口应走后备分支 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Beans.java#Beans.ORDERS.quote, returns: number}
   P:
     parameters:

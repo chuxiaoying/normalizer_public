@@ -1,7 +1,6 @@
 intent: "抵消同值项只消去该项的贡献，另一独立输入仍决定返回值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Adjustment.java#Adjustment.adjust
     returns: number

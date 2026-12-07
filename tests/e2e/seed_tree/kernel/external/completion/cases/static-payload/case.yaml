@@ -1,7 +1,6 @@
 intent: "异常类的静态字段并非本次抛出实例的载荷。外部调用仍可按声明正常返回或传播 PortError [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/PayloadDemo.java#Service.INSTANCE.run
     returns: number

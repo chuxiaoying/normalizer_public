@@ -1,7 +1,6 @@
 intent: "已证明不可达的分支包含无源码 native 方法时，不应妨碍展开可达路径的定价规则 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote, returns: number}
   P:
     parameters:

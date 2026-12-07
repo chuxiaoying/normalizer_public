@@ -1,7 +1,6 @@
 intent: "对两个精确整数的非严格最小值写法，等值点切换到另一臂不影响最终值；选规范方向时保留相同大小关系 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalQuota.java#CanonicalQuota.smaller
     returns: number

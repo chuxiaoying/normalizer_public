@@ -1,7 +1,6 @@
 intent: "整数零取反为真，因此注册后的通知无需保留运行时守卫 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

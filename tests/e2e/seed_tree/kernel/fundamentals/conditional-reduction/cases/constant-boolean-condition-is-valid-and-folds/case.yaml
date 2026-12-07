@@ -1,7 +1,6 @@
 intent: "条件恒真且两臂类型合法时，应消去条件选择，保留被选中形参的值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Shape.java#Shape.read
     returns: number

@@ -1,7 +1,6 @@
 intent: "byte 到 short 的拓宽适用于可变局部变量，无须常量证明且应保留原数值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/AssignmentConversion.java#AssignmentConversion.read
     returns: number

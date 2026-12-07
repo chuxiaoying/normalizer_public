@@ -1,7 +1,6 @@
 intent: "显式返回 void 保留此前已完成的状态写入。求值无效果的返回操作数不增加动作 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Click.ts#onClick
     returns: void

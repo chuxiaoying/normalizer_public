@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "去重前加入两个文本排除条件 [ref:exp-04]。两个孤立 UTF-16 码元的值不同，必须分别排除，其他备注按不同文本值计数。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   types:
     Line:

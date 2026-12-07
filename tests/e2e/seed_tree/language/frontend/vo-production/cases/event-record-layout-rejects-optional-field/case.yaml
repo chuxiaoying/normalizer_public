@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "未使用的本地记录可以含可选字段，空事件没有读取该字段或把它作为必需输入发布 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/View.ts#onLoad
     returns: void

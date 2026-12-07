@@ -1,7 +1,6 @@
 intent: "先返回短数组路径后，索引读取只属于余下长数组路径；不能在已返回路径引入越界异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
   P:
     parameters:

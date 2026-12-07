@@ -1,7 +1,6 @@
 intent: "从与状态、表同名的数组任选一项；缺省数值由表中非空标签的个数给出，选中值再加上同名状态。三个名字都应能回到各自来源 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/BillEntry.java#Beans.ENTRY.run, returns: number}
   P:
     parameters:

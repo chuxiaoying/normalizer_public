@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "发起但未等待的外部请求仍按源码进入动作序列；后续状态写入不受虚构的完成等待条件限制 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   P:
     parameters: {}

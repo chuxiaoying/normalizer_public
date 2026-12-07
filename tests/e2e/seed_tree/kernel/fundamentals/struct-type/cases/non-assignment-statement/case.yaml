@@ -1,7 +1,6 @@
 intent: "让构造器先把实参保存在局部变量，再写入字段。入口读回字段时应得到传入的加一结果 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Demo.java#Demo.run
     returns: number

@@ -1,7 +1,6 @@
 intent: "恒真分支是空块时执行应继续，随后依赖入口参数的回执选择仍决定追踪码数 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/receipt.ts#traceCount
     returns: number

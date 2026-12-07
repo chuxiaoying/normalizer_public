@@ -1,7 +1,6 @@
 intent: "静态证明端口从未执行时，没有外部回执也没有基于回执的本地异常；只交付真实正常返回 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/GuardedCanonicalFailure.java#GuardedCanonicalFailure.INSTANCE.validate
     returns: number

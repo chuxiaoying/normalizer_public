@@ -1,7 +1,6 @@
 intent: "文本键即使看似整数，遍历也遵循实际插入顺序；两个候选都存在时须反映源码中对插入次序的交换 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ordered-map.ts#labels
     returns: tuple

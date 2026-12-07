@@ -1,7 +1,6 @@
 intent: "把上界写在比较符左边。与上界写在右边的主例一样，三轮依次贡献一、二、三，合计六。漏掉起点或把上界也算进去都会改变返回值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SmallLoop.java#SmallLoop.total
     returns: number

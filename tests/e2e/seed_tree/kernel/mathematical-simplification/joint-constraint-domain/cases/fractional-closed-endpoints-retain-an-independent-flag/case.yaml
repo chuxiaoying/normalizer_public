@@ -1,7 +1,6 @@
 intent: "闭区间收缩为单点时，只能合并针对同一数值的上下界；独立的启用条件仍须与单点判断同时成立 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: bool}
   P:
     parameters:

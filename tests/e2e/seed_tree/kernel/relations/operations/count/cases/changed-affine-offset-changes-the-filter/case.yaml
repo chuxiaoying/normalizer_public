@@ -1,7 +1,6 @@
 intent: "行值等式中的偏移改变时，移项后的目标应随之改变，布尔开关仍控制哪些行参与计数 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/Filter.java#Filter.run, returns: number }
   P:
     parameters:

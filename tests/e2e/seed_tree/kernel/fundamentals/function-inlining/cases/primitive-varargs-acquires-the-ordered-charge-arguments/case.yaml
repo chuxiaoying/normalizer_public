@@ -1,7 +1,6 @@
 intent: "原生变参按调用顺序建立有序数组；不同位置的电荷分别参与计算，条件选中的实参仍只影响第二项 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:

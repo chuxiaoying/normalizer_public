@@ -1,7 +1,6 @@
 intent: "对宽输入做文本类型判断只产生布尔判定，入口参数仍保留原类型和值 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.read, returns: bool}
   P:
     parameters:

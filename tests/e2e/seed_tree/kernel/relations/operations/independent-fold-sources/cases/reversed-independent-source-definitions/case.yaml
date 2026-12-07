@@ -1,7 +1,6 @@
 intent: "互无依赖且无动作的纯聚合交换源码定义先后，仍表示各自序列上的同一计算；最终减法操作数的业务角色不能交换 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalFolds.java#CanonicalFolds.difference
     returns: number

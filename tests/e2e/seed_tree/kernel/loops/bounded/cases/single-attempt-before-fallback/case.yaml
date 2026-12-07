@@ -1,7 +1,6 @@
 intent: "固定循环上限为一次时，不得因 catch 可继续而多发一次请求；一次尝试正常完成即使用其回执，捕获指定异常后直接进入积分后备分支 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ScoreService.java#ScoreService.INSTANCE.fetchScore
     returns: number

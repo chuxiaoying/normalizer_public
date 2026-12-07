@@ -1,7 +1,6 @@
 intent: "过滤行数不会为负，可删除负数早退分支，但正常返回仍是带账户和空备注谓词的计数 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: number

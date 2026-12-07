@@ -1,7 +1,6 @@
 intent: "当观察引用为空时匹配 catch 可返回明确后备值；状态写在 try 之前，不能因读取失败改变已发生的写入 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Quota:
       fields:

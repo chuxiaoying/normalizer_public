@@ -1,7 +1,6 @@
 intent: "精确小数的最小值可从另一侧的非严格比较重建同一个结果划分；相等点任取等值候选不改变计算 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalQuota.java#CanonicalQuota.smaller
     returns: number

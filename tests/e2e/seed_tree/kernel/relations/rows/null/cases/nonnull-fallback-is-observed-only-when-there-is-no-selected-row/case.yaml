@@ -1,7 +1,6 @@
 intent: "非空缺省使无行路径的非空判断恒真；有行路径仍需检查选中记录的可空备注，不能无条件判真 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
     returns: bool

@@ -1,7 +1,6 @@
 intent: "布尔立即求值操作的优先级应先结合与项，再与独立左项作或 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters:

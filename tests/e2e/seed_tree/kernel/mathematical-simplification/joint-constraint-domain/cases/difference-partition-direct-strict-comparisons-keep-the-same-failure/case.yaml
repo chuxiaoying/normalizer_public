@@ -1,7 +1,6 @@
 intent: "两个方向相反的严格比较均不包含相等端点；相等时的异常类型、条件和载荷应与缩放写法一致 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Adjustment.java#Adjustment.adjust
     returns: number

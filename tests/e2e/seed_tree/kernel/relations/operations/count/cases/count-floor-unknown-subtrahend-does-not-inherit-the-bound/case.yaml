@@ -1,7 +1,6 @@
 intent: "从计数减去符号输入时不能凭计数非负证明差值下界，严格比较保留账户输入和真实过滤计数 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/NullMemoService.java#NullMemoService.missingMemoCount
     returns: bool

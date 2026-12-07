@@ -1,7 +1,6 @@
 intent: "本地环内的有限字段读可以精确求值；此环与另一个借入对象无关，仍须保留借入对象字段的原始符号依赖 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Offset: {fields: {value: number}}
   entry: {function: src/LocalCycle.java#LocalCycle.readSelf, returns: number}

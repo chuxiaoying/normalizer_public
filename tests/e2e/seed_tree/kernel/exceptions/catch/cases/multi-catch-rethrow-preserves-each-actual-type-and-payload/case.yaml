@@ -1,7 +1,6 @@
 intent: "多类型 catch 重抛绑定对象时须保留本次实际异常的类型与载荷，并按各自发生域分别报告 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
   P:
     parameters:

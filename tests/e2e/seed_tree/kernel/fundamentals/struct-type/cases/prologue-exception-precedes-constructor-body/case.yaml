@@ -1,7 +1,6 @@
 intent: "构造前置计算可能抛出时，异常先于构造器主体；完整对象返回只适用于前置计算成功的路径 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Pair:
       fields:

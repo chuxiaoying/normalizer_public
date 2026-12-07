@@ -1,7 +1,6 @@
 intent: "让递归每次减三，并重复书写一个相同的停止条件 [ref:exp-02]。只应使用实际先命中的条件。减三跨过零时，也要按真正走过的轮数算回结果。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Rec.java#Rec.count
     returns: number

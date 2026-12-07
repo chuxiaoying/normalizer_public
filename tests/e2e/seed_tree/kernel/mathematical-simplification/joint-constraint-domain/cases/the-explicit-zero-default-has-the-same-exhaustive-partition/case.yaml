@@ -1,7 +1,6 @@
 intent: "显式零值默认可从整数正负两域的真实补集推得；与完整写出零分支有相同规范结果 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalQuantity.java#CanonicalQuantity.band
     returns: number

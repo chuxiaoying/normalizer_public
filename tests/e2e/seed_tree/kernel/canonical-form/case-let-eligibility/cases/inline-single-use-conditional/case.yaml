@@ -1,7 +1,6 @@
 intent: "仅使用一次的条件值直接保留为 CASE，局部变量本身不构成 LET 提取依据 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CaseReuse.java#CaseReuse.cap
     returns: number

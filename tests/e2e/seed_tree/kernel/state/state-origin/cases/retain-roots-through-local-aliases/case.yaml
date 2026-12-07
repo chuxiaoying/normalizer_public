@@ -1,7 +1,6 @@
 intent: "分别通过局部别名读取同名形参与实例状态时，两个字段仍须追溯到原有 P、E 根 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Quota:
       fields:

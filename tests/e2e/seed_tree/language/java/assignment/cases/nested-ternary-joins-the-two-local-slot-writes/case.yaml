@@ -1,7 +1,6 @@
 intent: "条件表达式的两臂分别更新同一局部，汇合后应按守卫保留所选臂的增减结果 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: number}
   P:
     parameters:

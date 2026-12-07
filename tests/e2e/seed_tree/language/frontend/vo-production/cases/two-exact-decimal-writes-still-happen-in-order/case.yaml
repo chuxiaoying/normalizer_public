@@ -1,7 +1,6 @@
 intent: "连续写入中的十进制常量可精确折叠，但两次写入均可观察，必须按先后顺序分别以 0.3 和 0.4记录 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Click.ts#onClick, returns: void}
   P:
     parameters: {}

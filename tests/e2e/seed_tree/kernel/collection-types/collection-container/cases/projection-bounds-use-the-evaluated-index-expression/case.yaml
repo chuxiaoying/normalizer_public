@@ -1,7 +1,6 @@
 intent: "投影的读取位置和越界条件必须来自同一折叠后的下标，索引三要求至少四行 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Ticket: {fields: {id: number}}
     Row: {fields: {ticket: Ticket}}

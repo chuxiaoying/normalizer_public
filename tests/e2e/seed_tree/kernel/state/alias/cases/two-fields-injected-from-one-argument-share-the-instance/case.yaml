@@ -1,7 +1,6 @@
 intent: "由同一构造实参初始化的两个依赖字段共享实例身份；通过引用相等检查后，应采用该实例的定价规则 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Beans.java#Beans.ORDERS.quote, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "已取得账单投影的首项须遵守明确排序，空结果用零；作为后备仍不能更换排序或来源字段 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:

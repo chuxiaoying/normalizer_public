@@ -1,7 +1,6 @@
 intent: "在两个位置均可读的条件下交换两项扣减的顺序，应得到同一规范总和，开关关闭或长度不足时仍保留基础总和 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:

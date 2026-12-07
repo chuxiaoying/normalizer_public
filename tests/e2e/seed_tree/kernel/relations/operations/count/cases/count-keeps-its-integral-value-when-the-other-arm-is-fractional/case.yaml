@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "给回执行加上恒假的筛选条件 [ref:exp-01]。计数支应得到整数零，另一支仍写入小数；取得这些行的外部调用已经发生。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   types:
     Line:

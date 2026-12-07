@@ -1,7 +1,6 @@
 intent: "取得本地函数引用并未调用它。未使用的引用不产生动作，后续计数写入保持一次 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Click.ts#onClick
     returns: void

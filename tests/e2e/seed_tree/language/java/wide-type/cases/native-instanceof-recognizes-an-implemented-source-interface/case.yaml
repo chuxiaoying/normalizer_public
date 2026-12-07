@@ -1,7 +1,6 @@
 intent: "对象对其已实现的源码接口做实例检查时，应依据声明的实现关系确定结果为真 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/TicketCode.java#TicketCode.readValid, returns: bool}
   P: {parameters: {value: {position: 0, type: number}}}
   R: "true"

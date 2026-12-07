@@ -1,7 +1,6 @@
 intent: "忽略辅助函数的返回值不会消除其异常；只有调用开关启用且输入为零时，异常才会传播 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: number}
   P:
     parameters:

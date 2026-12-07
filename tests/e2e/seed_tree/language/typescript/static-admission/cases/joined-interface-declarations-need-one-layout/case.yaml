@@ -1,7 +1,6 @@
 intent: "同一模块的接口声明合并为一份记录合同，保留两次声明的成员和各自类型 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/total.ts#total
     returns: number

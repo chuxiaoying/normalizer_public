@@ -1,7 +1,6 @@
 intent: "标准运行时异常的短名和全限定名绑定同一类型；显示定形不改变绑定或把不同源消息归并 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalFailure.java#CanonicalFailure.validate
     returns: number

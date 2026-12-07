@@ -1,7 +1,6 @@
 intent: "尺寸选择在纯面积乘积的两个因子中重复，可以在该子表达式内共用一个 CASE 定义；只有选择面板面积时该乘积参与最终比较，另一臂应保留真实后备面积 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Panel.java#Panel.fits, returns: bool}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "正值筛选后的整数总和是闭合后备；保留行谓词以及无匹配行时加法单位元 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:

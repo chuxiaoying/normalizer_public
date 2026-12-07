@@ -1,7 +1,6 @@
 intent: "只读向量的基数以 N.length 表达，操作数仍是入口取得的向量 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/vector-case.ts#choose
     returns: number

@@ -1,7 +1,6 @@
 intent: "嵌套分组与分隔注释均不改变已绑定值后加号的二元运算含义 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/SignedGrouping.java#SignedGrouping.read
     returns: number

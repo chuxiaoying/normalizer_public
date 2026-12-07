@@ -1,7 +1,6 @@
 intent: "让两个分支生成字段不完全相同的记录，再读取两者共有的字段 [ref:exp-01]。应从实际选中的记录取值，只向状态写入一次。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Click.ts#onClick
     returns: void

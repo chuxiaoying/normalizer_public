@@ -1,7 +1,6 @@
 intent: "比例系数向量对应的常量若未同比缩放，联合解集为空 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}
   P:
     parameters:

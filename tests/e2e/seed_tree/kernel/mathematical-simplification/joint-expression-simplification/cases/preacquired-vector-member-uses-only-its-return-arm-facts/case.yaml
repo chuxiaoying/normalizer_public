@@ -1,7 +1,6 @@
 intent: "返回路径已知的条件可化简先前构造的向量元素，这项路径事实仅对实际返回该向量的分支有效 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
   P:
     parameters:

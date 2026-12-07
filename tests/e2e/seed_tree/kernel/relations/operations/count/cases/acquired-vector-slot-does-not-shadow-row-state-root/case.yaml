@@ -1,8 +1,7 @@
 runner: frontend-vo-production
 intent: "统计回执行中非空的备注 [ref:exp-02]。页面状态本身名为 row，输出须给查询行另取绑定名，并把计数写回原来的状态字段。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   types:
     Line:

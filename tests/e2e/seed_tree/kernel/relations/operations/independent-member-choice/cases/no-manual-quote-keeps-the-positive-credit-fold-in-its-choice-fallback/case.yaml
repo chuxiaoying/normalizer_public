@@ -1,7 +1,6 @@
 intent: "让两条路径各自取得备用值，其中只有一条需要筛选并求和 [ref:exp-03]。应根据实际走到的路径选用相应的值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
   P:
     parameters:

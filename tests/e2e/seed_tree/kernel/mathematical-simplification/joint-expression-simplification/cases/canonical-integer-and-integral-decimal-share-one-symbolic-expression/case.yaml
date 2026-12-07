@@ -1,7 +1,6 @@
 intent: "精确动态余额与单位偏移的和不因偏移写作整数或等值小数而不同；统一其业务数值身份后，两边可以抵消 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Balance.java#Balance.addFee
     returns: number

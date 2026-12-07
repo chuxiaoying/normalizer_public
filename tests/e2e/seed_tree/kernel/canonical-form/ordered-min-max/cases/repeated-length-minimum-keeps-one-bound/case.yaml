@@ -1,7 +1,6 @@
 intent: "同一非空向量的两次相同长度读数组成最小值仍是原长度；null 路径的提前返回不因此删除 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/RangeLength.java#RangeLength.run, returns: number}
   P:
     parameters:

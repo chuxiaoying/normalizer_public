@@ -1,7 +1,6 @@
 intent: "派发条件恒真时，通知在注册审计之后无条件执行；保留两个外部效果的顺序 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/handler.ts#handle
     returns: void

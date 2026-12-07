@@ -1,7 +1,6 @@
 intent: "先替换再恢复同一位置可使最终总和等于入口总和，但两次实际写入仍须依次保留，空数组则在首次读取时越界 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "源码先处理非正数，规范结果先处理正数。两个分支应随条件一起交换，零仍返回零。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalCount.java#CanonicalCount.clamp
     returns: number

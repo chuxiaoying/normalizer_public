@@ -1,7 +1,6 @@
 intent: "Java 的 Unicode 转义先于行注释识别，转义产生的换行应结束注释，使随后的赋值参与结果计算 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

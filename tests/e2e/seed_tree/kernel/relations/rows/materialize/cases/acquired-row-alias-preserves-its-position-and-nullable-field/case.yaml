@@ -1,7 +1,6 @@
 intent: "已选行的局部别名保留原查询位置；第二行存在时其备注可以为空，第二行不存在时仍抛越界异常 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }
   P:
     parameters:

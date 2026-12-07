@@ -1,7 +1,6 @@
 intent: "逐项遍历三项数组，在循环内给元素变量加一并累加，再读取原数组首项。每轮必须取自己的元素，修改元素变量也不能写回数组 [ref:exp-04]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/Demo.java#Demo.run
     returns: number

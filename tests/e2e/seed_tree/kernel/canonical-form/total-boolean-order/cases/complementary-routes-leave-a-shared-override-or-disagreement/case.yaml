@@ -1,7 +1,6 @@
 intent: "从互补的纯布尔路径汇总得到真集时，相同覆盖域可共用同一个覆盖条件；仍要保留同意覆盖及其余两输入的分歧 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}
   P:
     parameters:

@@ -1,7 +1,6 @@
 intent: "条件两支构造的向量长度不同时，选择必须保留整支向量的形状，短支没有可供合并的尾槽 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/vector-construction.ts#pair
     returns: number[]

@@ -1,8 +1,7 @@
 intent: "显式的整数闭区间与其相邻严格边界应定形到同一有效分区；保持负值、中段、其余量的结果区分 [ref:exp-02]。"
 profile: math-candidate-exhaustion
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CanonicalQuantity.java#CanonicalQuantity.band
     returns: number

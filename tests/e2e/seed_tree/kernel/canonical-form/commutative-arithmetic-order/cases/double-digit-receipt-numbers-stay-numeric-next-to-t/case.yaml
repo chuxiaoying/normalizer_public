@@ -1,7 +1,6 @@
 intent: "让回执编号跨过一位数到两位数的边界，再对使用这些回执的项排序 [ref:exp-03]。顺序应按事件编号确定，不能按编号写成文本后的字典序排列。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
     returns: number

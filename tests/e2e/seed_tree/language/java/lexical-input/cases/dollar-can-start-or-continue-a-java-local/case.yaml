@@ -1,7 +1,6 @@
 intent: "美元符号可用于 Java 局部变量名的首字符或后续字符，两种写法都应绑定到各自的值 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/TicketCode.java#TicketCode.readValid
     returns: number

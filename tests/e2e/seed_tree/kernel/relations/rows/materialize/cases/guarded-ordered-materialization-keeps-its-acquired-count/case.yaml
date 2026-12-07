@@ -1,7 +1,6 @@
 intent: "条件执行的查询只在启用路径产生外部读取，其结果长度也只在该路径参与返回；禁用路径保留独立的缺省值 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: number }
   P:
     parameters:

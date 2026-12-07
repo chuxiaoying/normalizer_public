@@ -1,7 +1,6 @@
 intent: "条件 continue 保留本轮跳转前的赋值，跳过剩余循环体并仍进入后测；这里恒假的后测使下一轮不执行 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/PostTest.java#PostTest.run, returns: number}
   P: {parameters: {active: {position: 0, type: bool}}}
   R: CASE WHEN active THEN 2 ELSE 9 END

@@ -1,7 +1,6 @@
 intent: "让第一个条件决定是否还需要区分字段有值和缺失 [ref:exp-01]。第一个条件成立时，两种输入应得到相同结果；只有它不成立时，字段是否有值才影响结果。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/Pricing.java#Pricing.band, returns: number}
   P:
     parameters:

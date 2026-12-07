@@ -1,7 +1,6 @@
 intent: "从有源码的构造器归一化对象返回时，应逐字段保留构造实参到输出值的对应关系 [ref:exp-03]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   types:
     Pair:
       fields:

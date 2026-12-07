@@ -1,7 +1,6 @@
 intent: "同一样本减去在其基础上增加固定偏移的值，可化为偏移的相反数；原有一次环境读取仍须记录 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: {function: src/ClockRead.java#ClockRead.run, returns: number}
   P:
     parameters: {}

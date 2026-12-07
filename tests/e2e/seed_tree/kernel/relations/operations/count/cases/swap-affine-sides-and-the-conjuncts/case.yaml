@@ -1,7 +1,6 @@
 intent: "交换逐行等式的两边及合取项的顺序，不影响当前行和开关的身份；计数须得到与原种子相同的规范谓词 [ref:exp-01]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry: { function: src/Filter.java#Filter.run, returns: number }
   P:
     parameters:

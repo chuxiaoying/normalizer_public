@@ -1,8 +1,7 @@
 runner: frontend-vo-consumption
 intent: "用局部变量保存从状态中读到的文本，再根据长度选择分支 [ref:exp-04]。空串应返回 0，指定的补充平面字符占两个 UTF-16 码元、应返回 2，其余非空文本应返回 1。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/ArrearsPage.ts#amount
     returns: number

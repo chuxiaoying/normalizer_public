@@ -1,7 +1,6 @@
 intent: "查询成功时返回该次结果，捕获指定失败后返回零。失败路径不能读取成功时的值。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/RiskService.java#Beans.ENTRY.riskScore
     returns: number

@@ -1,7 +1,6 @@
 intent: "无条件的两次使用可以共享 LET，另一守卫下的第三次使用保留内联，区分不同取得域 [ref:exp-02]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/CaseReuse.java#CaseReuse.square
     returns: number

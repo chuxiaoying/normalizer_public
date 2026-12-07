@@ -1,7 +1,6 @@
 intent: "向量长度的非负下界使长度至多为零等价于向量为空 [ref:exp-06]。"
 expected:
-  schema: normalizer.pers/2
-  origin: normalizer/e2e
+  schema: normalizer.pers/1
   entry:
     function: src/vector-case.ts#choose
     returns: number
