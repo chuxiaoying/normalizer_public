@@ -250,12 +250,7 @@ pub(super) fn render(raw: &str, json: bool) -> String {
         rendered.push_str(&format!("panic_kind={}\n", kind.label()));
     }
     if let Some(location) = d.implementation_location.as_deref() {
-        raise(
-            Unexpected,
-            "coverage blind spot: pipeline/src/bin/input/diagnostics.rs:251:12",
-            None,
-            None,
-        )
+        rendered.push_str(&format!("implementation_location={location}\n"));
     }
     if let Some(cause) = d.cause_code {
         rendered.push_str(&format!("cause={cause}\n"));
