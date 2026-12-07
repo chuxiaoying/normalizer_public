@@ -258,6 +258,10 @@ pub(crate) fn zero_argument_super(child: &JavaClass, parent: &JavaClass) -> Opti
 }
 
 impl Product<'_> {
+    pub(super) fn constructor_arity(&self) -> usize {
+        self.argument_types.len()
+    }
+
     pub(super) fn needs_static_receiver(&self) -> bool {
         self.needs_static_receiver
     }

@@ -1218,6 +1218,13 @@ impl<'a> Lowering<'a> {
                     )
                 };
                 match (*op, lhs, rhs) {
+                    (B::Add, Domain::Decimal | Domain::NullableDecimal, Text | Domain::NullableText)
+                    | (B::Add, Text | Domain::NullableText, Domain::Decimal | Domain::NullableDecimal) => {
+                        return self.refuse(
+                            "NORM-PROJECT",
+                            "BigDecimal text concatenation requires an explicit display conversion in preprocessing",
+                        );
+                    }
                     (B::Add, Text | Domain::NullableText, Domain::NativeDecimal) => {
                         let right = Box::new(Node::TextFromDisplayedDecimal { value: right });
                         concat(left, right, lhs == Domain::NullableText)

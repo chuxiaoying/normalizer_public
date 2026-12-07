@@ -2096,6 +2096,27 @@ impl Admission<'_> {
                     }
                     if let Some(callee) = callee {
                         let expected_type = &callee.params()[i].0;
+                        if let JavaType::Generic(interface, expected_arguments) = expected_type {
+                            if super::specialized_interface(self.program, expected_type).is_some() {
+                                if let Some(JavaType::Class(actual_class)) =
+                                    self.declared_type(arg, scope)
+                                {
+                                    if let Some(actual_class) =
+                                        self.program.find_class(&actual_class)
+                                    {
+                                        if actual_class.interfaces().contains(interface)
+                                            && actual_class.interface_arguments(interface)
+                                                != expected_arguments
+                                        {
+                                            return Err(self.diagnostic(
+                                                "NORM-SOURCE-TYPE",
+                                                &format!("argument {} of {method} has different type arguments for {interface}", i + 1),
+                                            ));
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         let expected = Kind::declared(self.program, expected_type);
                         if computed.is_some()
                             || ({
@@ -2174,6 +2195,18 @@ impl Admission<'_> {
                     .program
                     .find_class(owner)
                     .and_then(super::generic_product::prove);
+                if let Some(proof) = &proof {
+                    if args.len() != proof.constructor_arity() {
+                        return Err(self.diagnostic(
+                            "NORM-SOURCE-TYPE",
+                            &format!(
+                                "generic constructor {owner} needs {} argument(s), got {}",
+                                proof.constructor_arity(),
+                                args.len()
+                            ),
+                        ));
+                    }
+                }
                 let mut reference_actuals = Vec::with_capacity(args.len());
                 for (index, arg) in args.iter().enumerate() {
                     let kind = self.expression(arg, scope)?;
