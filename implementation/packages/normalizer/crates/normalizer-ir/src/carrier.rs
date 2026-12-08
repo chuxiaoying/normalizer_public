@@ -202,6 +202,16 @@ fn read_action_return<'de, D: serde::Deserializer<'de>>(
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+pub enum DefinedScalar {
+    #[serde(rename = "decimal")]
+    Decimal,
+    #[serde(rename = "bool")]
+    Bool,
+    #[serde(rename = "text?")]
+    Text,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
 pub enum ExactDecimalOperator {
     Add,
     Sub,
@@ -579,8 +589,7 @@ pub enum Node {
     /// Use the remaining member after a proved undefined check.
     NarrowDefined {
         value: Box<Node>,
-        #[serde(deserialize_with = "read_action_return")]
-        returns: Ty,
+        returns: DefinedScalar,
     },
     WidenInteger {
         value: Box<Node>,

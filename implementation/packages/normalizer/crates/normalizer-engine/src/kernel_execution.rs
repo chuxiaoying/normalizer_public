@@ -1,7 +1,9 @@
 use super::*;
 use normalizer_feedback::Invariant as _;
 use normalizer_feedback::{raise, PanicKind::Unexpected};
-use normalizer_ir::carrier::{RecordSnapshot, RecurrenceBase, SignedShift, WordWidth};
+use normalizer_ir::carrier::{
+    DefinedScalar, RecordSnapshot, RecurrenceBase, SignedShift, WordWidth,
+};
 
 fn literal_word_operand(value: Value) -> Result<i128> {
     value
@@ -2723,15 +2725,20 @@ impl<'a> Engine<'a> {
                 Ok(Value::Term(Ty::Bool, self.condition_under_path(condition, &active)))
             }
             Node::NarrowDefined { value, returns } => {
+                let (returns, domain) = match returns {
+                    DefinedScalar::Decimal => (Ty::Decimal, ScalarSymbolType::ExactDecimal),
+                    DefinedScalar::Bool => (Ty::Bool, ScalarSymbolType::Boolean),
+                    DefinedScalar::Text => (Ty::Text, ScalarSymbolType::Text),
+                };
                 let Some((value, active)) = self.node_operand(value, env, path)? else {
-                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                    return Ok(Value::Term(returns, b::lit_null()));
                 };
                 let ty = value.ty();
                 let Ty::Union(types) = ty else {
                     return Err(fail("defined-member narrowing requires a checked union"));
                 };
                 need(types.len() == 2 && types.contains(&Ty::Undefined)
-                    && *returns != Ty::Undefined && types.contains(returns),
+                    && types.contains(&returns),
                     "defined-member narrowing must preserve the remaining declared type")?;
                 let term = value.scalar()?;
                 let undefined = self.undefined_guard(&term);
@@ -2741,13 +2748,6 @@ impl<'a> Engine<'a> {
                     .expect_invariant("the active domain proves a defined value");
                 // Retain the actual acquisition or parameter identity while
                 // granting the scalar solver the proved type on this arm.
-                let domain = match returns {
-                    Ty::Decimal => ScalarSymbolType::ExactDecimal,
-                    Ty::Integer => ScalarSymbolType::Integer,
-                    Ty::Bool => ScalarSymbolType::Boolean,
-                    Ty::Text => ScalarSymbolType::Text,
-                    _ => return Err(fail("undefined narrowing requires a supported scalar member")),
-                };
                 let term = match term.as_sym_var() {
                     Some(SymVarOrigin::Parameter { name, .. }) => b::param(name, domain),
                     Some(SymVarOrigin::External { binding_id, path, .. }) => {
@@ -2755,7 +2755,7 @@ impl<'a> Engine<'a> {
                     }
                     _ => term,
                 };
-                Ok(Value::Term(returns.clone(), term))
+                Ok(Value::Term(returns, term))
             }
             Node::DataRecord { parts, nominal } => {
                 use normalizer_ir::carrier::DataPart;
