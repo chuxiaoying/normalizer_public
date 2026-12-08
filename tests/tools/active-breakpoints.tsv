@@ -3073,3 +3073,14 @@ b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/f
 32ef4d1adfac82f93efef518d877a8174aa4d59a	Panic	UNEXPECTED	implementation/tools/frontend/standalone.mjs	654	5	governed
 32ef4d1adfac82f93efef518d877a8174aa4d59a	Panic	UNEXPECTED	implementation/tools/frontend/standalone.mjs	1460	7	governed
 32ef4d1adfac82f93efef518d877a8174aa4d59a	Panic	UNEXPECTED	implementation/tools/scenarios/module-project.mjs	164	7	governed
+697684ddc4b066612bdf702258a7beadabb2c76a	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	830	16	governed
+697684ddc4b066612bdf702258a7beadabb2c76a	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1119	35	governed
+697684ddc4b066612bdf702258a7beadabb2c76a	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1941	15	governed
+697684ddc4b066612bdf702258a7beadabb2c76a	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	314	23	governed
+697684ddc4b066612bdf702258a7beadabb2c76a	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	3635	9	governed
+697684ddc4b066612bdf702258a7beadabb2c76a	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1160	37	governed
+697684ddc4b066612bdf702258a7beadabb2c76a	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	733	252	governed
+697684ddc4b066612bdf702258a7beadabb2c76a	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	1263	41	governed
+697684ddc4b066612bdf702258a7beadabb2c76a	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	1284	33	governed
+697684ddc4b066612bdf702258a7beadabb2c76a	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	1336	29	governed
+697684ddc4b066612bdf702258a7beadabb2c76a	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	510	24	governed
