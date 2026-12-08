@@ -2776,9 +2776,26 @@ impl<'a> Engine<'a> {
                 let Ty::Union(types) = ty else {
                     normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] defined member narrowing has no admitted union", None, None);
                 };
-                need(({ if types.len() == 2 { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB kernel_execution:2727:22:2727:38:F", None, None) } }) && types.contains(&Ty::Undefined)
-                    && types.contains(&returns),
-                    "defined-member narrowing must preserve the remaining declared type")?;
+                if types.len() != 2 {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB kernel_execution:2727:22:2727:38:F",
+                        None,
+                        None,
+                    );
+                }
+                if !types.contains(&Ty::Undefined) {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "defined-member narrowing reached a union without undefined",
+                        None,
+                        None,
+                    );
+                }
+                need(
+                    types.contains(&returns),
+                    "defined-member narrowing must preserve the remaining declared type",
+                )?;
                 let term = value.scalar()?;
                 let undefined = self.undefined_guard(&term);
                 let defined = self.condition_under_path(b::not(undefined), &active);

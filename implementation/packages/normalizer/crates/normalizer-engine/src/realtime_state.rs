@@ -883,8 +883,13 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr> + Clone) ->
     // partition. Expand it exclusively for this coverage certificate,
     // never for execution, publication, or observation ordering.
     fn proof_guard(value: &Expr, budget: &mut usize) -> Expr {
-        if *budget == 0 || !value.has_case_when() {
+        if !value.has_case_when() {
             return value.clone();
+        }
+        if *budget == 0 {
+            normalizer_feedback::capacity(
+                "terminal domain proof exhausted its CASE expansion budget",
+            );
         }
         *budget -= 1;
         // Start at the true fallback and rebuild first-match semantics

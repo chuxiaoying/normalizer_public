@@ -1,0 +1,27 @@
+intent: "读取实际表，但只投影常量，不观察物理列；PERS 保留表来源和基数依赖，不推断不存在的列证据 [ref:exp-03]。"
+expected:
+  E:
+    tables:
+      bill:
+        source: bill
+  P:
+    parameters:
+      options:
+        position: 0
+        type: number[]
+      status:
+        position: 1
+        type: text
+  R: |-
+    CHOOSE(options DEFAULT COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE status == "OPEN"
+      ),
+      0
+    ) AS member0 YIELD member0)
+  entry:
+    function: src/MixedTemporal.java#MixedTemporal.settle
+    returns: number
+  schema: normalizer.pers/1

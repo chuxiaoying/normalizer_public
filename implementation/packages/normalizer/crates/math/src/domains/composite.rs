@@ -774,13 +774,26 @@ pub fn lifted_ordered_text_map(
                 }
                 // Move a replacement to the original slot only across
                 // entries that cannot write the same key.
-                let replaceable = ordered.iter()
+                let replaceable = ordered
+                    .iter()
                     .rposition(|(existing, _)| *existing == key)
                     .filter(|index| {
-                        ordered[index + 1..].iter().all(|(other, _)| matches!(
-                            (key.as_lit(), other.as_lit()),
-                            (Some(left), Some(right)) if ({ if !left.is_text() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN composite:762:58:762:72:F", None, None); } right.is_text() })
-                        ))
+                        ordered[index + 1..].iter().all(|(other, _)| {
+                            let (Some(left), Some(right)) = (key.as_lit(), other.as_lit()) else {
+                                return false;
+                            };
+                            // rposition found the last equal key. These later literal
+                            // keys are therefore distinct once both are proven text.
+                            if !(left.is_text() & right.is_text()) {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "ordered text Map contains a non-text literal key",
+                                    None,
+                                    None,
+                                );
+                            }
+                            true
+                        })
                     });
                 if let Some(index) = replaceable {
                     ordered[index].1 = value;

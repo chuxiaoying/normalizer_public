@@ -500,9 +500,10 @@ fn closed_startup_body<'a>(
             ({ if guard(cond, &locals, static_owner) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB entry_binding:465:13:465:47:F", None, None) } })
                 && super::native_throw_source(program, value).is_some_and(|(class, payload)| {
                     ({
-                        if normalizer_ir::exception_catalog::builtin_unchecked_exception(&class)
-                            || program.find_class(&class).and_then(JavaClass::supertype)
-                                .is_some_and(normalizer_ir::exception_catalog::builtin_unchecked_exception)
+                        if normalizer_ir::exception_catalog::builtin_unchecked_exception(&class) {
+                            true
+                        } else if program.find_class(&class).and_then(JavaClass::supertype)
+                            .is_some_and(normalizer_ir::exception_catalog::builtin_unchecked_exception)
                         {
                             true
                         } else {
