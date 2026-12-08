@@ -1,7 +1,7 @@
 //! Translate source statements into scoped IR actions.
 use super::*;
 use normalizer_feedback::{raise, PanicKind};
-use normalizer_ir::carrier::{ExactDecimalOperator, WordWidth};
+use normalizer_ir::carrier::{ExactDecimalOperator, NarrowIntegerStorage, WordWidth};
 
 fn loop_carrier_capacity<T>(value: i128, part: &str, key: &str) -> T
 where
@@ -31,6 +31,7 @@ fn compound_array_store(
     op: B,
     rhs: (Domain, Node),
     out_of_bounds: String,
+    narrow_storage: Option<NarrowIntegerStorage>,
 ) -> Option<Action> {
     // Acquire the array and index once, then read the old slot before the RHS.
     let array_name = fresh_assignment_slot(scope, "array")?;
@@ -57,6 +58,13 @@ fn compound_array_store(
             }
         }
         _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:55:14", None, None),
+    };
+    let value = match narrow_storage {
+        Some(storage) => Node::NarrowInteger {
+            storage,
+            value: Box::new(value),
+        },
+        None => value,
     };
     Some(Action::Scope {
         body: vec![
@@ -704,7 +712,7 @@ impl Lowering<'_> {
                         if *is_compound {
                             let (op, rhs) = crate::admission::array_compound_rhs(value)?;
                             let rhs = self.primitive_expression(rhs, scope)?;
-                            steps.push(compound_array_store(scope, array, index, op, rhs, out_of_bounds)?);
+                            steps.push(compound_array_store(scope, array, index, op, rhs, out_of_bounds, None)?);
                         } else {
                             let value = if reference_array {
                                 self.expression(value, scope)?.1
@@ -864,11 +872,19 @@ impl Lowering<'_> {
                 }
                 S::ExprStmt(expression) if crate::admission::source_array_update(expression).is_some() => {
                     let (target, index, delta) = crate::admission::source_array_update(expression)?;
-                    let (Domain::Array, array) = self.expression(target, scope)? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:976:87", None, None) };
+                    let (domain, array) = self.expression(target, scope)?;
+                    let component = domain.integral_array_component()
+                        .expect_invariant("admitted array update has an integer component");
+                    let storage = match component {
+                        PrimitiveArrayComponent::Byte => Some(NarrowIntegerStorage::SignedByte),
+                        PrimitiveArrayComponent::Short => Some(NarrowIntegerStorage::SignedShort),
+                        PrimitiveArrayComponent::Char => Some(NarrowIntegerStorage::UnsignedChar),
+                        PrimitiveArrayComponent::Int | PrimitiveArrayComponent::Long => None,
+                    };
                     let (Domain::Integer, index) = self.primitive_expression(index, scope)? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:979:98", None, None) };
                     let rhs = Self::constant(Domain::Integer, b::lit_int(delta));
                     let action = (compound_array_store(
-                        scope, array, index, B::Add, rhs, "java.lang.ArrayIndexOutOfBoundsException".into(),
+                        scope, array, index, B::Add, rhs, "java.lang.ArrayIndexOutOfBoundsException".into(), storage,
                     )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:930:34", None, None));
                     (action, false)
                 }

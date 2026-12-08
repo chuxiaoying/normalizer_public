@@ -1,0 +1,6 @@
+intent: "short 数组保存自减结果时要按有符号十六位元素类型写回，最小值减一后读到 32767，不按 byte 或 int 存储。 [ref:exp-02]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: "32767"

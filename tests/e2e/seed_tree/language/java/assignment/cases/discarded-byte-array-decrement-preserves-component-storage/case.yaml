@@ -1,0 +1,6 @@
+intent: "byte 数组保存自减结果时要按有符号八位元素类型写回，最小值减一后读到 127，而不是未转换的 -129。 [ref:exp-02]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: "127"
