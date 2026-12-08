@@ -1,0 +1,23 @@
+intent: "单次表读无条件发生且计数只用于一个状态写入。取负仍会求值计数，不像短路表达式那样跳过读取；可以把唯一读取直接表达在写入的值里，不额外创建取得编号 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.INSTANCE.run, returns: number}
+  P: {parameters: {accountId: {position: 0, type: number}}}
+  E:
+    states:
+      total: {source: src/Entry.java#Entry.INSTANCE.total, type: number}
+    tables:
+      bill: {source: bill, columns: {account_id: number}}
+  R: "1"
+  S:
+    - write:
+        target: total
+        value: |-
+          - (COALESCE(
+            SUM(
+              SELECT 1
+              FROM bill
+              WHERE bill.account_id == accountId
+            ),
+            0
+          ))
