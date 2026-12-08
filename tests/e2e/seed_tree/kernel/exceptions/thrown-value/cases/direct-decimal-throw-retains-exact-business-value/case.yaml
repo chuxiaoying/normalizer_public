@@ -1,0 +1,7 @@
+intent: "直接抛出的业务小数保留数值类型和精确载荷；字面量采用指数或带尾零的写法时，PERS 仍使用同一份定形结果，不把载荷转成文本 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Check.ts#check, returns: number}
+  P: {parameters: {}}
+  throws:
+    - {type: number, payload: "-0.25"}

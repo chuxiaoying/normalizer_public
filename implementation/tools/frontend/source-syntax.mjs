@@ -230,6 +230,8 @@ export function directThrowLiteral(expression, checker, sf) {
   }
   const integral = exactIntegerLiteral(node, sf);
   if (integral !== undefined) return {op: 'const', type: 'number', value: integral};
+  const decimal = exactDecimalToken(node, sf);
+  if (decimal) return {op: 'const', type: 'decimal', value: decimal};
 }
 
 // A quoted identifier declares the same slot as its unquoted spelling.

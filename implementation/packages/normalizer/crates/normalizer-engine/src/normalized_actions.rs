@@ -2797,7 +2797,11 @@ impl Engine<'_> {
                     );
                     let value = self.action_value(value, env)?.scalar()?;
                     normalizer_feedback::assert_invariant!(
-                        value.as_lit().is_some(),
+                        value.as_lit().is_some()
+                            || matches!(
+                                math::domains::decimal::view(&value),
+                                Some(math::domains::decimal::View::Literal(..))
+                            ),
                         "native throw requires an acquired literal"
                     );
                     self.realtime_throws.push(self.action_path.clone());

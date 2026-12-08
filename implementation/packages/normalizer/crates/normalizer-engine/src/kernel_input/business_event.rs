@@ -961,7 +961,12 @@ pub(super) fn observations(
             }
             TerminalOutcome::ThrowValue(value) => {
                 validate_ids(value, &issued, None)?;
-                if value.as_lit().is_none() {
+                if value.as_lit().is_none()
+                    && !matches!(
+                        math::domains::decimal::view(value),
+                        Some(math::domains::decimal::View::Literal(..))
+                    )
+                {
                     let Some(SymVarOrigin::Parameter { name, .. }) = value.as_sym_var() else {
                         raise(
                             Unexpected,
@@ -1114,6 +1119,13 @@ pub(super) fn observations(
             Some(math::Lit::Str(_) | math::Lit::StrUnits(_) | math::Lit::InternedText(_)) => "text",
             Some(math::Lit::Bool(_)) => "bool",
             Some(math::Lit::Int(_) | math::Lit::BigInt(_)) => "number",
+            None if matches!(
+                math::domains::decimal::view(value),
+                Some(math::domains::decimal::View::Literal(..))
+            ) =>
+            {
+                "number"
+            }
             None => "unknown",
         }
     }
