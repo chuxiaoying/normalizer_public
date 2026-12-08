@@ -1471,14 +1471,18 @@ pub fn assert_closed_expression(node: &Node) {
         Node::Const(_)
         | Node::Var { .. }
         | Node::ReadState { .. }
+        | Node::Undefined
         | Node::ExactNumericTruth { .. } => {}
         Node::Field { value, .. }
         | Node::ReferencePresent { value }
+        | Node::IsUndefined { value }
+        | Node::NarrowDefined { value, .. }
         | Node::Not { value }
         | Node::WidenUnion { value, .. }
         | Node::WidenInteger { value }
         | Node::ExactDecimalNegation { value } => assert_closed_expression(value),
-        Node::Or { left, right }
+        Node::HasDataField { value: left, key: right }
+        | Node::Or { left, right }
         | Node::Eq { left, right }
         | Node::TextEqual { left, right }
         | Node::ExactDecimalBinary { left, right, .. } => {

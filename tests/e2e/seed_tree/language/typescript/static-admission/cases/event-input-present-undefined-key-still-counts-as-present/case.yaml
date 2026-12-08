@@ -1,0 +1,22 @@
+runner: frontend-vo-production
+intent: "页面分支检查 bonus 键是否存在，不检查其值。键存在但值为 undefined 也写 2，只有缺席写 7；P 必须同时记录可选键和允许的值域 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  P:
+    parameters:
+      input:
+        position: 0
+        fields: {bonus: {optional: true, type: "number | undefined"}, total: number}
+  E:
+    states:
+      view: {source: "src/View.ts#view", fields: {total: number}}
+  R: void
+  S:
+    - write:
+        target: view.total
+        value: |-
+          CASE
+            WHEN "bonus" in input THEN 2
+            ELSE 7
+          END

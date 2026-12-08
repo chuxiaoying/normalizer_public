@@ -1,0 +1,8 @@
+runner: frontend-vo-production
+intent: "TypeScript 的空接口接受非空的非对象值。页面入口即使不读该形参，也不能将其缩窄发表成空记录后继续写页面状态 [ref:exp-02]。"
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - "entry interface requires closed data fields (Quote)"
+    - result=not-produced

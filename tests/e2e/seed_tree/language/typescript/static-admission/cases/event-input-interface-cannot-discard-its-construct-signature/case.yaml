@@ -1,0 +1,8 @@
+runner: frontend-vo-production
+intent: "事件入参的接口同时要求构造签名和字段 total。只保留 total 会把构造值的范围改成任意记录；场景入口须拒绝此非闭合数据合同，不得继续发表写入 [ref:exp-02]。"
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - "entry interface requires closed data fields (Quote)"
+    - result=not-produced

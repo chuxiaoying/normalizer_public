@@ -1,0 +1,25 @@
+runner: frontend-vo-production
+intent: "对可选字段先做不等于 undefined 的比较；缺席和键值为 undefined 都进入 total 后备路径。只有比较证明值已定义，才用收窄后的 bonus 写状态，不因编译器已收窄类型就提前读取缺席字段 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  P:
+    parameters:
+      input:
+        position: 0
+        fields: {bonus: {optional: true, type: "number | undefined"}, total: number}
+  E:
+    states:
+      view: {source: "src/View.ts#view", fields: {total: number}}
+  R: void
+  S:
+    - write:
+        target: view.total
+        value: |-
+          CASE
+            WHEN CASE
+              WHEN "bonus" in input THEN undefined == input.bonus
+              ELSE true
+            END THEN input.total
+            ELSE input.bonus
+          END

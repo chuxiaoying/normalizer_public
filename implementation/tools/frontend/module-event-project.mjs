@@ -13,7 +13,8 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
     const record = event.types[name];
     if (!record || seen.has(name)) throw new Error(`SCENARIO_MODULE_INPUT: unknown or recursive entry type ${domain}`);
     const next = new Set(seen).add(name);
-    const fields = Object.entries(record.fields).map(([key, type]) => key + ':' + kernelType(type, next));
+    const fields = Object.entries(record.fields).map(([key, type]) =>
+      key + (record.optional_fields?.includes(key) ? '?' : '') + ':' + kernelType(type, next));
     return `record<${fields.join(',')}>`;
   }
   const helperType = domain => domain === 'ref?' ? domain : kernelType(domain);

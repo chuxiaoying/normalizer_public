@@ -73,13 +73,15 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   function registerInputInterface(declared, name) {
     if (Object.hasOwn(types, name)) return;
-    if (checker.getIndexInfosOfType(declared).length || declared.getCallSignatures().length)
+    const members = checker.getPropertiesOfType(declared);
+    if (!members.length || checker.getIndexInfosOfType(declared).length
+        || declared.getCallSignatures().length || declared.getConstructSignatures().length)
       fail(`${modulePath}#${entryName}: entry interface requires closed data fields (${name})`);
     const fields = Object.create(null);
     // Register the declaration before its field edges, so recursive types
     // stay nominal instead of being eagerly expanded into infinite records.
     types[name] = {fields};
-    for (const member of checker.getPropertiesOfType(declared)) {
+    for (const member of members) {
       if (member.flags & ts.SymbolFlags.Optional
           || !member.declarations?.every(isNamedDataField))
         fail(`${modulePath}#${entryName}: entry interface requires named, required data fields (${name}.${member.name})`);
@@ -166,22 +168,24 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (declared?.isIntersection() && ts.isIntersectionTypeNode(parameter.type)
         && declared.types.every(type => type.flags & ts.TypeFlags.Object
           && type.objectFlags & ts.ObjectFlags.Anonymous)) {
-      const fields = Object.create(null);
+      const fields = Object.create(null), optional_fields = [];
       const members = checker.getPropertiesOfType(declared);
       if (!members.length || checker.getIndexInfosOfType(declared).length
-          || declared.getCallSignatures().length)
+          || declared.getCallSignatures().length || declared.getConstructSignatures().length)
         fail('anonymous record input requires closed declared fields');
       for (const member of members) {
-        if (member.flags & ts.SymbolFlags.Optional
-            || !member.declarations?.every(isNamedDataField))
-          fail('anonymous record input requires named, required data fields');
-        const domain = scalarDomain(checker.getTypeOfSymbolAtLocation(member, parameter.type));
+        if (!member.declarations?.every(isNamedDataField))
+          fail('anonymous record input requires named data fields');
+        const type = checker.getTypeOfSymbolAtLocation(member, parameter.type);
+        const defined = definedScalarDomain(type);
+        const domain = defined ? defined + ' | undefined' : scalarDomain(type);
         if (!domain) fail(`unsupported anonymous record field ${member.name}`);
         fields[member.name] = domain;
+        if (member.flags & ts.SymbolFlags.Optional) optional_fields.push(member.name);
       }
       // This identity is only a carrier lookup key, not a source/PERS type.
       const binding = `@anonymous:${parameter.name.text}`;
-      types[binding] = {fields};
+      types[binding] = {fields, optional_fields};
       anonymousParameters.add(parameter);
       return binding;
     }
@@ -360,6 +364,22 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     return ts.isIdentifier(value) && value.text === 'undefined'
       && nativeUndefined !== undefined && checker.getSymbolAtLocation(value) === nativeUndefined;
   };
+  function anonymousInputField(receiver, key) {
+    if (!ts.isIdentifier(receiver)) return;
+    const parameter = inputs.get(receiver.text);
+    if (!anonymousParameters.has(parameter) || symbol(receiver) !== parameter) return;
+    const shape = types[parameters[receiver.text].type];
+    if (!Object.hasOwn(shape.fields, key)) return;
+    const value = variable(receiver.text);
+    return {
+      domain: shape.fields[key],
+      optional: shape.optional_fields.includes(key),
+      read: {op: 'value.field', value, name: key},
+      present: {op: 'value.has_data_field', value,
+        key: {op: 'const', type: 'text?', value: textWireValue(key)}},
+    };
+  }
+  const undefinedSuffix = ' | undefined';
   // The only callback available in a value expression reads invariant P.
   // State, port and task effects are emitted by sequence at their own site.
   function lowerValue(n, scope) {
@@ -418,6 +438,15 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:307:7"); }
     const member = staticMemberName(n);
     if (member !== undefined) {
+      const field = anonymousInputField(unwrapParens(n.expression), member);
+      if (field?.domain.endsWith(undefinedSuffix)) {
+        const domain = field.domain.slice(0, -undefinedSuffix.length);
+        const returns = eventScalarTypes[domain];
+        const value = field.optional ? {op: 'if', cond: field.present, then: field.read,
+          else: {op: 'widen_union', value: {op: 'value.undefined'}, returns: `union<${returns}|undefined>`}} : field.read;
+        return scalarDomain(checker.getTypeAtLocation(n)) === domain
+          ? {op: 'narrow_defined', value, returns} : value;
+      }
       const objectField = object => objectFieldValue(object, member, checker.getTypeAtLocation(n));
       if (localObject(n.expression, scope)) return objectField(lowerValue(n.expression, scope));
       const fields = [];
@@ -447,6 +476,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     }
     if (ts.isBinaryExpression(n)) {
       const operator = n.operatorToken.kind;
+      if (operator === ts.SyntaxKind.InKeyword) {
+        const key = unwrapParens(n.left);
+        const field = ts.isStringLiteral(key) && anonymousInputField(unwrapParens(n.right), key.text);
+        if (field) return field.present;
+      }
       if (operator === ts.SyntaxKind.QuestionQuestionToken) {
         const selected = unwrapParens(n.left);
         if ((ts.isPropertyAccessExpression(selected) || ts.isElementAccessExpression(selected)) && selected.questionDotToken) {
@@ -485,6 +519,15 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         // A scalar with undefined as its only missing value keeps the
         // present input untouched, including zero and empty text.
         const domain = definedScalarDomain(checker.getTypeAtLocation(selected));
+        const key = staticMemberName(selected);
+        const field = key !== undefined && anonymousInputField(unwrapParens(selected.expression), key);
+        if (domain && field?.domain === domain + undefinedSuffix
+            && scalarDomain(checker.getTypeAtLocation(n.right)) === domain) {
+          const fallback = lowerValue(n.right, scope);
+          const defined = {op: 'if', cond: {op: 'value.is_undefined', value: field.read},
+            then: fallback, else: {op: 'narrow_defined', value: field.read, returns: eventScalarTypes[domain]}};
+          return field.optional ? {op: 'if', cond: field.present, then: defined, else: fallback} : defined;
+        }
         if (domain && scalarDomain(checker.getTypeAtLocation(n.right)) === domain && ts.isIdentifier(selected)) {
           const value = lowerValue(selected, scope);
           const cond = {op: 'value.is_undefined', value};

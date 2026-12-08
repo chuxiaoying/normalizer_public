@@ -4,5 +4,5 @@ entry: src/View.ts#onLoad
 reject:
   fragments:
     - "[NORM-SCENARIO-INPUT]"
-    - "anonymous record input requires named, required data fields"
+    - "anonymous record input requires named data fields"
     - result=not-produced

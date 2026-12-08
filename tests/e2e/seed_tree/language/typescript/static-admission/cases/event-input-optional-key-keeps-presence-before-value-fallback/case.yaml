@@ -1,0 +1,25 @@
+runner: frontend-vo-production
+intent: "匿名交叉类型的 bonus 可以缺席，也可存在但值为 undefined；两个情形才取零。先测原输入是否有键，再在存在的路径读取值；零和其他已有数值不触发回退。P 保留键的可选性 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  P:
+    parameters:
+      input:
+        position: 0
+        fields: {bonus: {optional: true, type: "number | undefined"}, total: number}
+  E:
+    states:
+      view: {source: "src/View.ts#view", fields: {total: number}}
+  R: void
+  S:
+    - write:
+        target: view.total
+        value: |-
+          input.total + CASE
+            WHEN "bonus" in input THEN CASE
+              WHEN undefined == input.bonus THEN 0
+              ELSE input.bonus
+            END
+            ELSE 0
+          END
