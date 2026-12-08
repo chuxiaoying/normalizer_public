@@ -1,0 +1,8 @@
+intent: "宿主 symbol 不属于当前公开的业务值合同；即使函数体不读它，也要指出入口形参和声明类型，不能把它视作记录触发 Panic [ref:exp-03]。"
+entry: src/shapes.ts#hostIdentity
+reject:
+  kind: ADAPTER
+  fragments:
+    - "[NORM-TS-MODULE]"
+    - stage=adapter
+    - "for tag (declared symbol)"

@@ -54,13 +54,15 @@ function resolvedParameter(type, checker) {
   if (type && (type.flags & ts.TypeFlags.Boolean)) return 'boolean';
 }
 
-function declaredRecord(node, checker) {
+function declaredRecord(node, checker, anonymousName) {
   if (!node || !checker) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:57:26"); }
   const declared = checker.getTypeAtLocation(node);
   const present = checker.getNonNullableType(declared);
   const nullable = declared.isUnion() && declared.types.some(part => part.flags & ts.TypeFlags.Null)
     && declared.types.every(part => part === present || part.flags & ts.TypeFlags.Null);
-  if (!ts.isTypeReferenceNode(node) && !nullable) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:62:51"); }
+  if (anonymousName && (ts.isTypeLiteralNode(node) || ts.isIntersectionTypeNode(node)))
+    return resolvedAnonymousRecord(declared, checker, node, anonymousName);
+  if (!ts.isTypeReferenceNode(node) && !nullable) return;
   let remaining = 4096;
   const visit = (type, active) => {
     if (active.has(type)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:56:27");
@@ -115,6 +117,35 @@ function scalarFieldUnion(type, checker) {
   const name = domains.map(domain => domain === 'undefined' ? domain : parameter(domain)).join(' | ');
   const wire = 'union<' + domains.map(domain => domain === 'undefined' ? domain : valueType(domain)).join('|') + '>';
   return {name, wire, scalarUnion: true};
+}
+
+function resolvedAnonymousRecord(type, checker, node, binding) {
+  const parts = type.isIntersection() ? type.types : [type];
+  if (!parts.every(part => part.flags & ts.TypeFlags.Object
+      && part.objectFlags & ts.ObjectFlags.Anonymous
+      && part.getSymbol()?.declarations?.every(ts.isTypeLiteralNode)))
+    return;
+  const members = checker.getPropertiesOfType(type);
+  if (!members.length || checker.getIndexInfosOfType(type).length
+      || type.getCallSignatures().length || type.getConstructSignatures().length)
+    return;
+  const fields = new Map();
+  for (const member of members) {
+    if (!member.declarations?.every(declaration =>
+      ts.isPropertySignature(declaration) && plainRecordFieldName(declaration.name) !== undefined))
+      return;
+    const actual = checker.getTypeOfSymbolAtLocation(member, node);
+    const domain = resolvedParameter(actual, checker);
+    const field = ['number', 'boolean', 'string', nullableText].includes(domain)
+      ? domain : scalarFieldUnion(actual, checker);
+    if (!field) return;
+    const optional = Boolean(member.flags & ts.SymbolFlags.Optional);
+    if (optional && !field.scalarUnion) return;
+    fields.set(member.name, optional ? {...field, optional} : field);
+  }
+  const wire = 'record<' + Array.from(fields, ([key, field]) =>
+    key + (field.optional ? '?' : '') + ':' + recordFieldWire(field)).sort().join(',') + '>';
+  return {name: '@anonymous:' + binding, declaration: node, fields, wire, inline: true};
 }
 
 function resolvedRecord(type, checker, node, nestedRecord) {
@@ -483,9 +514,12 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         && type.types.some(member => member.flags === ts.TypeFlags.Null)
         && type.types.some(member => resolvedParameter(member, bindings) === readonlyVector)
         && unreferencedName(param.name, sf)) domain = nullableVector;
-    const record = parameter(domain) ? undefined : declaredRecord(param.type, bindings);
-    if (!parameter(domain) && !record)
-      fail('expected declared business scalar or non-null readonly Vector for ' + param.name.text);
+    const record = parameter(domain) ? undefined : declaredRecord(param.type, bindings, param.name.text);
+    if (!parameter(domain) && !record) {
+      const declared = type && bindings.typeToString(type);
+      fail(file + '#' + entry + ': expected declared business scalar or non-null readonly Vector for ' + param.name.text
+        + (declared ? ' (declared ' + declared + ')' : ''));
+    }
     const binding = param.name.text;
     names.set(param.name.text, {name: binding, type: record ? record.name : parameter(domain), record});
     const initializer = param.initializer;
@@ -1973,6 +2007,7 @@ function projectInput(file, entry, params, returnDomain, orderedMap, returns, bo
       ...(typed.types && Object.keys(typed.types).length && {types: typed.types}),
       parameters: Object.fromEntries(params.map(param => [param.publicName, {
         position: param.position, type: param.entryType ?? (param.record ? param.record.name + (param.record.nullable ? '?' : '') : parameter(param.domain)),
+        ...(param.record?.inline && {inline_record: true}),
       }])),
     }},
     functions: {
