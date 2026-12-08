@@ -1,0 +1,7 @@
+intent: "已有的本地映射可以重新绑定，但右值必须是作用域中确有声明的值。重新赋值读到 missing 时，应在静态检查定位该名字，不得把它当空映射或匿名来源 [ref:exp-03]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-NAME]"
+    - "undeclared value missing"
+    - result=not-produced

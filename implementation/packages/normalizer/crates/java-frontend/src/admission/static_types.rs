@@ -3491,6 +3491,8 @@ impl Admission<'_> {
                         &format!("{name} is declared String, not {target:?}"),
                     );
                 }
+            } else if self.binding(name, scope).is_none() {
+                return self.diagnostic("NORM-SOURCE-NAME", &format!("undeclared value {name}"));
             }
         }
         if let (E::MethodCall { method, .. }, Some(ty)) =
