@@ -452,8 +452,18 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         if ((ts.isPropertyAccessExpression(selected) || ts.isElementAccessExpression(selected)) && selected.questionDotToken) {
           const source = unwrapParens(selected.expression);
           const index = ts.isElementAccessExpression(selected) && unwrapParens(selected.argumentExpression);
-          const key = ts.isPropertyAccessExpression(selected) ? selected.name.text
+          let key = ts.isPropertyAccessExpression(selected) ? selected.name.text
             : index && ts.isStringLiteral(index) ? index.text : undefined;
+          if (key === undefined && index && ts.isIdentifier(index)) {
+            const declaration = symbol(index);
+            const acquired = scope.get(index.text);
+            if (declaration && acquired?.declaration === declaration
+                && ts.isVariableDeclaration(declaration) && (declaration.parent.flags & ts.NodeFlags.Const)
+                && declaration.initializer) {
+              const literal = unwrapParens(declaration.initializer);
+              if (ts.isStringLiteral(literal)) key = literal.text;
+            }
+          }
           const owner = checker.getNonNullableType(checker.getTypeAtLocation(source));
           const field = key !== undefined && checker.getPropertyOfType(owner, key);
           const record = types[sourceRecord(owner) ?? inputInterfaceName(owner)];
