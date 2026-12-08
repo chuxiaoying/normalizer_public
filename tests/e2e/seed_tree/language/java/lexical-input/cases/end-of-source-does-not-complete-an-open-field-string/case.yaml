@@ -1,0 +1,9 @@
+intent: "普通字符串尚未闭合就到达文件末尾时，必须报出字段初始化字符串的起点；已声明合法入口也不能让未闭合的字面量通过准入 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - stage=admission
+    - "src/Entry.java:3:28:"
+    - unterminated string literal
+    - result=not-produced
