@@ -2359,7 +2359,9 @@ impl Admission<'_> {
                         .as_ref()
                         .and_then(|proof| proof.argument_type(args.len(), index, &[]))
                     {
-                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1911:108", None, None)
+                        self.check_product_integral_argument(&formal, arg, kind, scope)?;
+                        reference_actuals.push(None);
+                        continue;
                     }
                     reference_actuals.push(self.product_reference_actual(owner, arg, kind, scope)?);
                 }
@@ -2383,7 +2385,9 @@ impl Admission<'_> {
                     let formal = product
                         .argument_type(args.len(), index)
                         .expect_invariant("diamond inference retained constructor arity");
-                    self.check_product_reference_argument(actual.as_ref(), &formal)?;
+                    if !super::integral(&formal) {
+                        self.check_product_reference_argument(actual.as_ref(), &formal)?;
+                    }
                 }
                 self.check_constructor_visibility(&inferred, args.len())?;
                 self.product_constructors
