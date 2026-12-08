@@ -1,0 +1,9 @@
+intent: "舍入精度在所有路径都已赋值时允许读取该局部变量；保留实际路径的精度，而不是固定使用某一支的值 [ref:exp-02] [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DecimalRound.java#DecimalRound.run, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+      precise: {position: 1, type: bool}
+  R: N.round(value, CASE WHEN precise THEN 2 ELSE 1 END, N.HALF_EVEN)
