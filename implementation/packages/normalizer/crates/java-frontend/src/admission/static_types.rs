@@ -1751,6 +1751,17 @@ impl Admission<'_> {
         target: Option<&JavaType>,
     ) -> Result<Kind, String> {
         self.check_unbounded_parameter_use(expr)?;
+        if let E::New { java_type, .. } = expr {
+            if self
+                .source_class(java_type)
+                .is_some_and(|class| class.is_abstract() && !class.is_interface())
+            {
+                return Err(self.diagnostic(
+                    "NORM-SOURCE-TYPE",
+                    "an abstract class cannot be instantiated",
+                ));
+            }
+        }
         if let Some(field) = self.constant_field(expr, scope) {
             return Ok(Kind::declared(self.program, field.java_type()));
         }
@@ -2495,12 +2506,6 @@ impl Admission<'_> {
                     return Err(self.diagnostic(
                         "NORM-SOURCE-TYPE",
                         "a source interface cannot be instantiated",
-                    ));
-                }
-                if source.is_some_and(JavaClass::is_abstract) {
-                    return Err(self.diagnostic(
-                        "NORM-SOURCE-TYPE",
-                        "an abstract class cannot be instantiated",
                     ));
                 }
                 if let Some(class) = source.filter(|class| {

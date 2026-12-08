@@ -1,0 +1,7 @@
+intent: "菱形语法可从赋值目标推断类型参数，但不能因此实例化没有具体实现的抽象类；准入应指出抽象类限制，而不是误报无法推断 String [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "an abstract class cannot be instantiated"
+    - result=not-produced
