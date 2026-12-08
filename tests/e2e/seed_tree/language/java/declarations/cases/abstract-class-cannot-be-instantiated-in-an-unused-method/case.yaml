@@ -1,0 +1,8 @@
+intent: "抽象类声明本身合法，但未调用的方法也不能直接 new 抽象类；整个工程应在准入阶段报告静态类型错误 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "problem=an abstract class cannot be instantiated"
+    - result=not-produced

@@ -2448,7 +2448,10 @@ impl Admission<'_> {
                 };
                 let source = self.source_class(java_type);
                 if source.is_some_and(|class| class.enum_members().is_some()) {
-                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1991:79", None, None)
+                    return Err(self.diagnostic(
+                        "NORM-SOURCE-TYPE",
+                        "an enum cannot be explicitly instantiated",
+                    ));
                 }
                 if source.is_some_and(JavaClass::is_interface) {
                     return Err(self.diagnostic(
@@ -2457,7 +2460,10 @@ impl Admission<'_> {
                     ));
                 }
                 if source.is_some_and(JavaClass::is_abstract) {
-                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2000:63", None, None)
+                    return Err(self.diagnostic(
+                        "NORM-SOURCE-TYPE",
+                        "an abstract class cannot be instantiated",
+                    ));
                 }
                 if let Some(class) = source.filter(|class| {
                     let constructors = class
