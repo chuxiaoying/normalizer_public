@@ -4329,6 +4329,25 @@ impl Admission<'_> {
                                 .object_throws
                                 .insert(super::CallSiteBindings::site(statement));
                         } else if let Some(name) = super::type_only_throw_name(statement) {
+                            if let Some(class) = self.program.find_class(name) {
+                                let mut constructors = class
+                                    .methods()
+                                    .iter()
+                                    .filter(|method| method.is_constructor());
+                                if let Some(first) = constructors.next() {
+                                    if first.arity() != 0
+                                        && !constructors.any(|ctor| ctor.arity() == 0)
+                                    {
+                                        return Err(self.diagnostic(
+                                            "NORM-UNBOUND-CALL",
+                                            &format!(
+                                                "{} has no zero-argument constructor",
+                                                class.full_name()
+                                            ),
+                                        ));
+                                    }
+                                }
+                            }
                             if super::exception_name(self.program, name, self.exceptions).is_none()
                             {
                                 normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3460:101", None, None)
