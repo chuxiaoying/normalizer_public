@@ -1,0 +1,6 @@
+intent: "局部矩阵的两行分别是 [2, 3] 和 [4]。内层筛选在每行的元素上应用 N.min 的上界 3，只累加 2 和 3；不能忽略 WHERE 或把它用于整行 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: '5'

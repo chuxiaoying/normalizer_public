@@ -1,0 +1,13 @@
+intent: "两行分别只有 2 和 4，筛选阈值来自入口实参。各元素只在其阈值条件成立时贡献自身，不得按固定阈值折叠或忽略其中一行 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {threshold: {position: 0, type: number}}}
+  R: |-
+    CASE
+      WHEN threshold > 1 THEN 2
+      ELSE 0
+    END + CASE
+      WHEN threshold > 3 THEN 4
+      ELSE 0
+    END

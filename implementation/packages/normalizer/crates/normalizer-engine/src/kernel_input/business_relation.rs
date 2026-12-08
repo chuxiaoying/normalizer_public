@@ -667,10 +667,8 @@ impl<'a> Engine<'a> {
             .get(&identity)
             .ok_or_else(|| fail("unknown local integer matrix reference"))?
             .clone();
-        let whole_row = ({
-            normalizer_feedback::expect_condition(clauses.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:664:25");
-            true
-        }) && matches!(value, Scalar::Path(parts) if ({ normalizer_feedback::expect_condition(parts.as_slice() == [alias], true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:637:55"); true }));
+        let whole_row = clauses.is_empty()
+            && matches!(value, Scalar::Path(parts) if parts.as_slice() == [alias]);
         let mut total = b::lit_int(0);
         for row in rows {
             let active = self.normal_path(path.clone());
@@ -686,7 +684,7 @@ impl<'a> Engine<'a> {
                 self.sum_acquired_integer_array(row, b::lit_int(0), 0, active)?
                     .scalar()?
             } else {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:680:20", None, None)
+                self.sum_filtered_integer_array(row, alias, clauses, value, locals, active)?
             };
             total = b::add(total, sum);
         }
@@ -694,6 +692,55 @@ impl<'a> Engine<'a> {
             Ty::Integer,
             self.normalize_execution_value(total),
         ))
+    }
+
+    fn sum_filtered_integer_array(
+        &mut self,
+        row: Value,
+        alias: &str,
+        clauses: &[Clause],
+        value: &Scalar,
+        locals: &Env,
+        path: Expr,
+    ) -> Result<Expr> {
+        let length = row
+            .materialized_array_length()
+            .and_then(|length| length.as_lit()?.as_integer())
+            .and_then(|length| u64::try_from(length).ok())
+            .ok_or_else(|| fail("filtered nested sum needs a local row of known length"))?;
+        let mut total = b::lit_int(0);
+        for index in 0..length {
+            self.budget();
+            let index = Value::Term(Ty::Integer, b::lit_integer(index));
+            let item =
+                self.read_integer_array(row.clone(), index, path.clone(), "nested sum row")?;
+            let fields = BTreeMap::from([(String::new(), item)]);
+            let mut bindings = locals.clone();
+            let mut ordering = Vec::new();
+            let included = self
+                .row_filters(
+                    alias,
+                    clauses,
+                    &fields,
+                    &mut bindings,
+                    &mut ordering,
+                    "inner where requires bool",
+                    &path,
+                )?
+                .into_iter()
+                .reduce(b::and)
+                .unwrap_or_else(|| b::lit_bool(true));
+            let included = self.condition_under_path(included, &path);
+            if included.as_bool() == Some(false) {
+                continue;
+            }
+            let active = self.normal_path(b::and(path.clone(), included.clone()));
+            let projected = self.query_value(value, alias, &fields, &bindings, &active)?;
+            need(projected.ty() == Ty::Integer, "sum requires exact integers")?;
+            let sum = b::case_when(vec![(included, projected.scalar()?)], b::lit_int(0));
+            total = self.normalize_execution_value(b::add(total, sum));
+        }
+        Ok(total)
     }
 
     // Scalar relation expressions read already-bound values. The enclosing
