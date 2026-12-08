@@ -201,6 +201,17 @@ fn read_action_return<'de, D: serde::Deserializer<'de>>(
     parse_ir_type(&String::deserialize(reader)?).map_err(serde::de::Error::custom)
 }
 
+fn read_union_members<'de, D: serde::Deserializer<'de>>(
+    reader: D,
+) -> std::result::Result<Vec<Ty>, D::Error> {
+    match read_action_return(reader)? {
+        Ty::Union(members) => Ok(members),
+        _ => Err(serde::de::Error::custom(
+            "union widening requires a checked union range",
+        )),
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
 pub enum DefinedScalar {
     #[serde(rename = "decimal")]
@@ -583,8 +594,8 @@ pub enum Node {
     /// Preserve the selected value and its checked candidate range.
     WidenUnion {
         value: Box<Node>,
-        #[serde(deserialize_with = "read_action_return")]
-        returns: Ty,
+        #[serde(rename = "returns", deserialize_with = "read_union_members")]
+        alternatives: Vec<Ty>,
     },
     /// Use the remaining member after a proved undefined check.
     NarrowDefined {

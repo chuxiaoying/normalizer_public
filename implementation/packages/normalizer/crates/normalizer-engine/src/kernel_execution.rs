@@ -2888,12 +2888,9 @@ impl<'a> Engine<'a> {
             Node::Mul { left, right } => {
                 self.node_arithmetic(Arithmetic::Mul, left, right, env, path)
             }
-            Node::WidenUnion { value, returns } => {
+            Node::WidenUnion { value, alternatives } => {
                 let Some((value, _)) = self.node_operand(value, env, path)? else {
-                    return Ok(Value::Term(returns.clone(), b::lit_null()));
-                };
-                let Ty::Union(alternatives) = returns else {
-                    normalizer_feedback::unreachable!("union widening retains a checked range");
+                    return Ok(Value::Term(Ty::Union(alternatives.clone()), b::lit_null()));
                 };
                 let actual = value.ty();
                 let included = match &actual {
@@ -2901,7 +2898,7 @@ impl<'a> Engine<'a> {
                     _ => alternatives.contains(&actual),
                 };
                 need(included, "union widening does not admit this actual value type")?;
-                Ok(Value::Term(returns.clone(), value.scalar()?))
+                Ok(Value::Term(Ty::Union(alternatives.clone()), value.scalar()?))
             }
             Node::WidenInteger { value } => {
                 let Some((value, _)) = self.node_operand(value, env, path)? else {
