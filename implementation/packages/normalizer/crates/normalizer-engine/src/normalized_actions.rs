@@ -2754,12 +2754,14 @@ impl Engine<'_> {
                     let Some((value, live)) =
                         self.node_operand(value, env, self.action_path.clone())?
                     else {
-                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2456:26", None, None)
+                        // A failure while obtaining the reference is already
+                        // recorded. No reference reaches the outer throw.
+                        break;
                     };
                     let mut thrown = Vec::new();
                     for (guard, reference) in self.local_object_choices(value, b::lit_bool(true))? {
                         let class = if reference.is_null() {
-                            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2461:60", None, None)
+                            "java.lang.NullPointerException"
                         } else {
                             self.source_objects
                                 .allocation_owner(&reference)

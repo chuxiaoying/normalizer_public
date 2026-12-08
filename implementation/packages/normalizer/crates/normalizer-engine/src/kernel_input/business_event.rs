@@ -911,14 +911,8 @@ pub(super) fn observations(
                 if impossible_under_required_null(&alternative.guard) {
                     continue;
                 }
-                if object.is_some()
-                    && ({
-                        normalizer_feedback::expect_condition(payload.is_none(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:649:40");
-                        false
-                    })
-                {
-                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:649:58", None, None)
-                }
+                // A source exception object can carry its identity for catch
+                // and rethrow without requiring a published value payload.
                 if let Some(value) = payload {
                     let valid = if let Some(fields) = project.record_exception(class, entry) {
                         value
