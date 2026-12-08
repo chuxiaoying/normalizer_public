@@ -1,0 +1,10 @@
+intent: "对可空数值字段执行 ??，只有字段为 null 才取已声明后备，非空值仍来自原字段 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/input.ts#coalesce, returns: number}
+  P: {parameters: {input: {position: 0, fields: {amount: "number?", fallback: number}}}}
+  R: |-
+    CASE
+      WHEN null == input.amount THEN input.fallback
+      ELSE input.amount
+    END

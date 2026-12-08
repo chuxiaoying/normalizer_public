@@ -1055,6 +1055,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     return bound.node;
   }
   function narrowDefined(value, type) {
+    if (type === 'number' && value.type === 'number?')
+      return {type, node: internal('value.narrow_nullable_decimal', {value: value.node})};
     if (['text', 'bool', 'number'].includes(type) && value.type === type + ' | undefined')
       return {type, node: internal('narrow_defined', {value: value.node, returns: wire(type)})};
     return value;
@@ -1104,6 +1106,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const node = expr.name === undefined
         ? internal('value.field_at', {value: record.node, key: key.node})
         : internal('value.field', {value: record.node, name: expr.name});
+      if (declared === nullableNumber)
+        return narrowDefined({type: 'number?', node}, expr.type);
       // A bound vector length is an acquired integer proof. Widen the
       // value type to the TS number contract without changing that proof.
       return {type: expr.type, node: record.type === 'number[]' && expr.name === 'length'
@@ -1447,7 +1451,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         }
         return {
           type: recordFieldDomain(declared),
-          record: typeof declared === 'string' ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1246:50") : declared,
+          record: typeof declared === 'string' || declared.scalarUnion ? undefined : declared,
           node: value,
         };
       }

@@ -493,6 +493,10 @@ pub enum Node {
         value: Box<Node>,
         fallback: Box<Node>,
     },
+    #[serde(rename = "value.narrow_nullable_decimal")]
+    NarrowNullableDecimal {
+        value: Box<Node>,
+    },
     #[serde(rename = "value.decimal_null_fallback")]
     DecimalNullFallback {
         value: Box<Node>,

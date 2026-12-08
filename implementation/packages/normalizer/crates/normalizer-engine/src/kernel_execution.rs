@@ -1761,13 +1761,7 @@ impl<'a> Engine<'a> {
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1570:42", None, None)
         }
         let value = value.scalar()?;
-        let missing = Self::selected_value_condition(&value, &|value| {
-            if self.nullable_decimal_parameter(value).is_some() {
-                b::eq(value.clone(), b::lit_null())
-            } else {
-                b::lit_bool(value.is_null())
-            }
-        });
+        let missing = self.nullable_decimal_is_missing(&value);
         self.conditional_value(
             missing,
             env,
@@ -1780,6 +1774,16 @@ impl<'a> Engine<'a> {
                 ))
             },
         )
+    }
+
+    fn nullable_decimal_is_missing(&self, value: &Expr) -> Expr {
+        Self::selected_value_condition(value, &|value| {
+            if self.nullable_decimal_parameter(value).is_some() {
+                b::eq(value.clone(), b::lit_null())
+            } else {
+                b::lit_bool(value.is_null())
+            }
+        })
     }
 
     fn nullable_decimal_parameter<'p>(&self, value: &'p Expr) -> Option<&'p str> {
@@ -2385,6 +2389,22 @@ impl<'a> Engine<'a> {
                     |_, _, _| Ok(value),
                 )
             }
+            Node::NarrowNullableDecimal { value } => {
+                let Some((value, path)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Decimal, b::lit_null()));
+                };
+                need(
+                    matches!(value.ty(), Ty::NullableDecimal | Ty::UnknownInput),
+                    "narrowing requires an acquired nullable number",
+                )?;
+                let value = value.scalar()?;
+                let present = self.condition_under_path(
+                    b::not(self.nullable_decimal_is_missing(&value)),
+                    &path,
+                );
+                need(present.as_bool() == Some(true), "nullable number must first be proved present")?;
+                Ok(Value::Term(Ty::Decimal, self.unboxed_payload(&value, path)?))
+            }
             Node::DecimalNullFallback { value, fallback } => {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Decimal, b::lit_null()));
@@ -2518,6 +2538,7 @@ impl<'a> Engine<'a> {
                         self.source_reference_equality(scalar, b::lit_null(), true)?
                     }
                     Ty::Text | Ty::UnknownInput => b::ne(scalar, b::lit_null()),
+                    Ty::NullableDecimal => b::not(self.nullable_decimal_is_missing(&scalar)),
                     Ty::Ref => self.source_reference_equality(scalar, b::lit_null(), true)?,
                     Ty::Record(_) => self.record_presence(&scalar),
                     _ => normalizer_feedback::unreachable!(
