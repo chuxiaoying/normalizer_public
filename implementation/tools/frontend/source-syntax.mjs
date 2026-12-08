@@ -167,6 +167,12 @@ export function transparentNativeTextErrorClass(declaration, checker) {
     && nativeTextErrorNames.has(base.expression.text) && nativeCoreIdentifier(base.expression, checker);
 }
 
+function isNativeUndefined(node, checker) {
+  if (!checker || !ts.isIdentifier(node) || node.text !== 'undefined') return false;
+  const native = checker.resolveName('undefined', undefined, ts.SymbolFlags.Value, false);
+  return native !== undefined && checker.getSymbolAtLocation(node) === native;
+}
+
 export function nativeTextErrorConstructor(expression, checker) {
   if (!expression) panic.unexpected('a checked throw statement must contain an expression');
   const thrown = unwrapParens(expression);
@@ -189,7 +195,8 @@ export function nativeTextErrorConstructor(expression, checker) {
   if (thrown.arguments?.length === 2) {
     const [message, argument] = thrown.arguments;
     const options = unwrapParens(argument);
-    if (ts.isObjectLiteralExpression(options) && options.properties.length === 0) {
+    if (isNativeUndefined(options, checker)
+        || ts.isObjectLiteralExpression(options) && options.properties.length === 0) {
       return {name, message};
     }
     if (ts.isObjectLiteralExpression(options) && options.properties.length === 1) {
@@ -230,10 +237,7 @@ export function directThrowLiteral(expression, checker, sf) {
   if (node.kind === ts.SyntaxKind.NullKeyword) return {op: 'const', type: 'text?', value: null};
   if (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword)
     return {op: 'const', type: 'bool', value: node.kind === ts.SyntaxKind.TrueKeyword};
-  if (ts.isIdentifier(node) && node.text === 'undefined' && checker) {
-    const native = checker.resolveName('undefined', undefined, ts.SymbolFlags.Value, false);
-    if (native && checker.getSymbolAtLocation(node) === native) return {op: 'value.undefined'};
-  }
+  if (isNativeUndefined(node, checker)) return {op: 'value.undefined'};
   const integral = exactIntegerLiteral(node, sf);
   if (integral !== undefined) return {op: 'const', type: 'number', value: integral};
   const decimal = exactDecimalToken(node, sf);

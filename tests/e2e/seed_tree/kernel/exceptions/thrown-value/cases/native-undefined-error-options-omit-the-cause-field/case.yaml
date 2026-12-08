@@ -1,0 +1,8 @@
+intent: "Error 的整个选项实参为标准 undefined 时，没有原因字段，只发布原消息；这与选项对象显式含 cause: undefined 不同 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Check.ts#check, returns: number}
+  P: {parameters: {blocked: {position: 0, type: bool}}}
+  R: "1"
+  throws:
+    - {type: Error, when: blocked, payload: '"text required"', payload_type: text}
