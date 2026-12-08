@@ -1,0 +1,6 @@
+intent: "当入口形参显式声明为 undefined 时，保留它在 P 中的名称和位置；它的取值域只有一个值，可以把严格判定归约为真，不把形参删掉或放宽成 unknown [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/check.ts#exactlyUndefined, returns: bool}
+  P: {parameters: {missing: {position: 0, type: undefined}}}
+  R: "true"

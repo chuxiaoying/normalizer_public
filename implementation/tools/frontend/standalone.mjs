@@ -31,7 +31,7 @@ const isTextDomain = kind => kind === 'text' || kind === 'text?';
 const parameter = domain => scalar(domain) ?? (domain === readonlyVector ? 'number[]'
   : domain === nullableVector ? 'number[]?'
   : domain === nullableText ? 'text?' : domain === nullableNumber ? 'number?'
-  : domain === 'unknown' ? 'unknown' : null);
+  : domain === 'unknown' || domain === 'undefined' ? domain : null);
 const valueType = domain => domain === readonlyVector ? 'vector<decimal>'
   : domain === nullableVector ? 'seq<decimal>'
   : domain === 'number' ? 'decimal' : domain === nullableNumber ? 'decimal?'
@@ -50,6 +50,7 @@ function resolvedParameter(type, checker) {
   // the compiler resolved a different declaration.
   if (type?.flags === ts.TypeFlags.Number) return 'number';
   if (type?.flags === ts.TypeFlags.String) return 'string';
+  if (type?.flags === ts.TypeFlags.Undefined) return 'undefined';
   if (type && (type.flags & ts.TypeFlags.Boolean)) return 'boolean';
 }
 
@@ -1300,7 +1301,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           return {type: 'bool', node: negate ? internal('not', {value: equal}) : equal};
         }
         if (other && (
-          ['number', 'number?', 'bool', 'text', 'text?', 'unknown'].includes(other.type)
+          ['number', 'number?', 'bool', 'text', 'text?', 'unknown', 'undefined'].includes(other.type)
           || other.type.split(' | ').includes('undefined')
         )) {
           const equal = internal('value.is_undefined', {value: other.node});

@@ -596,6 +596,9 @@ fn symbolic(name: &str, t: &Ty) -> Result<Value> {
         Ty::Decimal => Value::Term(t.clone(), b::param(name, ScalarSymbolType::ExactDecimal)),
         Ty::CalendarDate => Value::Term(t.clone(), b::param(name, ScalarSymbolType::CalendarDate)),
         Ty::Text => Value::Term(t.clone(), b::param(name, ScalarSymbolType::Text)),
+        // The parameter is still published at its declared position, but
+        // this domain contains only one value.
+        Ty::Undefined => Value::Term(t.clone(), b::lit_undefined()),
         Ty::Ref
         | Ty::NullableDecimal
         | Ty::Unit
@@ -603,7 +606,6 @@ fn symbolic(name: &str, t: &Ty) -> Result<Value> {
         | Ty::Tuple(_)
         | Ty::OrderedTextMap
         | Ty::LocalTextMap
-        | Ty::Undefined
         | Ty::LocalRelation => return Err(fail("this value type has no input symbol contract")),
     })
 }
