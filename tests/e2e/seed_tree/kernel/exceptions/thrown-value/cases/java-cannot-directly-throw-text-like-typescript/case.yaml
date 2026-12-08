@@ -1,0 +1,9 @@
+intent: "Java 的 throw 操作数必须是源语言允许抛出的异常类型；不能把字符串当作 TypeScript 的直接抛出值，即使执行它的条件尚未知 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-EXPLICIT-THROW]"
+    - stage=admission
+    - location=Entry.run
+    - throw requires a value of a bound source exception type
+    - result=not-produced

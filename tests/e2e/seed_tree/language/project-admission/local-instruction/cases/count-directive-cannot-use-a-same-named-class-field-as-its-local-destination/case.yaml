@@ -1,0 +1,9 @@
+intent: "区间计数指令的输出绑定必须是声明过的局部目标；同名类字段不能代替局部槽位，准入要报告实际未绑定的名字 [ref:exp-02]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-NAME]"
+    - stage=admission
+    - location=Entry.run
+    - undeclared local total
+    - result=not-produced

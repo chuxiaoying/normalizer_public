@@ -1,0 +1,10 @@
+intent: "区间计数指令和后续读取共同绑定到已声明的局部变量；同名类字段不获写入，负区间长度也不产生负的计数 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {limit: {position: 0, type: number}}}
+  R: |-
+    CASE
+      WHEN limit > 0 THEN limit
+      ELSE 0
+    END
