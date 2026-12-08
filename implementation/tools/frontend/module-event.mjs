@@ -1097,19 +1097,24 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         steps.push(st.expression ? {op: 'return', value: lowerValue(st.expression, scope)} : voidReturn());
         continue;
       }
-      const literalThrow = statement => {
+      const directThrow = statement => {
         if (!ts.isThrowStatement(statement)) return;
-        const value = directThrowLiteral(statement.expression, checker, sf);
-        if (value) return {op: 'throw_value', value};
+        const literal = directThrowLiteral(statement.expression, checker, sf);
+        if (literal) return {op: 'throw_value', value: literal};
+        const operand = unwrapParens(statement.expression);
+        if (ts.isIdentifier(operand) && inputs.get(operand.text) === symbol(operand)
+            && ['number', 'bool', 'text'].includes(parameters[operand.text]?.type)) {
+          return {op: 'throw_value', value: variable(operand.text)};
+        }
       };
-      const raisedLiteral = action && literalThrow(st);
-      if (raisedLiteral) {
-        steps.push(raisedLiteral);
+      const raisedDirect = action && directThrow(st);
+      if (raisedDirect) {
+        steps.push(raisedDirect);
         continue;
       }
       if (action && ts.isIfStatement(st) && !st.elseStatement
           && checker.getTypeAtLocation(st.expression).flags & ts.TypeFlags.BooleanLike) {
-        const raised = literalThrow(st.thenStatement);
+        const raised = directThrow(st.thenStatement);
         if (raised) {
           steps.push({op: 'branch', condition: lowerValue(st.expression, scope), yes: [raised], no: []});
           continue;

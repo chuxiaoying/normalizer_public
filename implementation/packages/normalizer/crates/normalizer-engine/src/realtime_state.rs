@@ -17,6 +17,13 @@ use std::sync::Arc;
 
 pub(crate) use normalizer_ir::executable::RegionExit;
 
+/// A classless throw retains the type of the actual acquired value.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct DirectThrow {
+    pub(crate) value: Expr,
+    pub(crate) ty: super::Ty,
+}
+
 /// The completion channel carried by a real-time execution state.
 ///
 /// A completion is either one outcome or a guarded set of outcomes. The
@@ -34,7 +41,7 @@ pub(crate) enum Completion {
         payload: Option<Expr>,
         object: Option<Expr>,
     },
-    ThrowValue(Expr),
+    ThrowValue(DirectThrow),
     Guarded(Vec<CompletionAlternative>),
 }
 
@@ -54,7 +61,7 @@ pub(crate) enum CompletionOutcome {
         payload: Option<Expr>,
         object: Option<Expr>,
     },
-    ThrowValue(Expr),
+    ThrowValue(DirectThrow),
 }
 
 pub(crate) struct TerminalAlternative {
@@ -69,7 +76,7 @@ pub(crate) enum TerminalOutcome {
         payload: Option<Expr>,
         object: Option<Expr>,
     },
-    ThrowValue(Expr),
+    ThrowValue(DirectThrow),
 }
 
 pub(crate) struct TerminalAlternatives(Vec<TerminalAlternative>);

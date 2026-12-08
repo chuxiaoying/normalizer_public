@@ -2791,23 +2791,24 @@ impl Engine<'_> {
                     break;
                 }
                 Action::ThrowValue { value } => {
+                    let Value::Term(ty, value) = self.action_value(value, env)? else {
+                        normalizer_feedback::unreachable!(
+                            "direct scalar throw retains an acquired scalar"
+                        );
+                    };
                     normalizer_feedback::assert_invariant!(
-                        matches!(value, Node::Const(_) | Node::Undefined),
-                        "sync scope admits only literal throw operands"
-                    );
-                    let value = self.action_value(value, env)?.scalar()?;
-                    normalizer_feedback::assert_invariant!(
-                        value.as_lit().is_some()
-                            || matches!(
-                                math::domains::decimal::view(&value),
-                                Some(math::domains::decimal::View::Literal(..))
-                            ),
-                        "native throw requires an acquired literal"
+                        matches!(
+                            ty,
+                            Ty::Text | Ty::Integer | Ty::Decimal | Ty::Bool | Ty::Undefined
+                        ),
+                        "direct scalar throw retains its checked primitive domain"
                     );
                     self.realtime_throws.push(self.action_path.clone());
-                    self.realtime_completion = self
-                        .realtime_completion
-                        .replace_continue(Completion::ThrowValue(value));
+                    self.realtime_completion =
+                        self.realtime_completion
+                            .replace_continue(Completion::ThrowValue(
+                                realtime_state::DirectThrow { value, ty },
+                            ));
                     break;
                 }
                 Action::Rethrow { enclosing_handlers } => {

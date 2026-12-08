@@ -1793,6 +1793,15 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           steps.push({op: 'throw_value', value: literal});
           continue;
         }
+        const operand = unwrap(statement.expression);
+        if (ts.isIdentifier(operand) && scope.has(operand.text)) {
+          const checked = scalarAt(operand);
+          const binding = scope.get(operand.text);
+          if (['number', 'bool', 'text'].includes(checked) && binding.type === checked) {
+            steps.push({op: 'throw_value', value: expressionFor(operand).node});
+            continue;
+          }
+        }
         const record = localThrownRecord(statement.expression, ast);
         if (record) {
           steps.push(record);

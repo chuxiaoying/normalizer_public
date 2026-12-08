@@ -396,7 +396,7 @@ pub(super) fn observations(
         add_declared_paths(&alternative.guard);
         match &alternative.outcome {
             TerminalOutcome::Return(value)
-            | TerminalOutcome::ThrowValue(value)
+            | TerminalOutcome::ThrowValue(realtime_state::DirectThrow { value, .. })
             | TerminalOutcome::Throw {
                 payload: Some(value),
                 ..
@@ -886,6 +886,7 @@ pub(super) fn observations(
 
     struct ObservedThrow {
         class: Option<String>,
+        direct_type: Option<&'static str>,
         payload: Option<Expr>,
         object: Option<Expr>,
         guard: Expr,
@@ -953,49 +954,45 @@ pub(super) fn observations(
                 } else {
                     exceptions.push(ObservedThrow {
                         class: Some(class.clone()),
+                        direct_type: None,
                         payload: payload.clone(),
                         object: object.clone(),
                         guard: alternative.guard.clone(),
                     });
                 }
             }
-            TerminalOutcome::ThrowValue(value) => {
+            TerminalOutcome::ThrowValue(realtime_state::DirectThrow { value, ty }) => {
                 validate_ids(value, &issued, None)?;
-                if value.as_lit().is_none()
-                    && !matches!(
-                        math::domains::decimal::view(value),
-                        Some(math::domains::decimal::View::Literal(..))
-                    )
-                {
-                    let Some(SymVarOrigin::Parameter { name, .. }) = value.as_sym_var() else {
-                        raise(
-                            Unexpected,
-                            "a classless throw requires a literal or parameter",
-                            None,
-                            None,
-                        );
-                    };
-                    normalizer_feedback::expect_condition(
-                        entry.parameter_type(name) == Some("unknown"),
-                        true,
-                        "unobserved condition R363",
-                    );
-                }
-                if let Some(prior) = exceptions
-                    .iter_mut()
-                    .find(|prior| prior.class.is_none() && prior.payload.as_ref() == Some(value))
-                {
+                let inferred = direct_thrown_type(value);
+                let direct_type = if inferred != "unknown" {
+                    inferred
+                } else {
+                    match ty {
+                        Ty::Bool => "bool",
+                        Ty::Integer | Ty::Decimal => "number",
+                        Ty::Text => "text",
+                        Ty::UnknownInput => "unknown",
+                        _ => normalizer_feedback::unreachable!(
+                            "nonliteral classless throws retain an admitted primitive domain"
+                        ),
+                    }
+                };
+                if let Some(prior) = exceptions.iter_mut().find(|prior| {
+                    prior.direct_type == Some(direct_type) && prior.payload.as_ref() == Some(value)
+                }) {
                     prior.guard =
                         math::normalize(b::or(prior.guard.clone(), alternative.guard.clone()));
                 } else {
                     exceptions.push(ObservedThrow {
                         class: None,
+                        direct_type: Some(direct_type),
                         payload: Some(value.clone()),
                         object: None,
                         guard: alternative.guard.clone(),
                     });
                 }
             }
+
             TerminalOutcome::Return(value) => {
                 if projected_record.is_none() {
                     validate_ids(value, &issued, Some(temporal_names))?;
@@ -1068,14 +1065,11 @@ pub(super) fn observations(
         };
         exceptions.sort_by_cached_key(|throw| {
             (
-                throw.class.clone().unwrap_or_else(|| {
-                    throw
-                        .payload
-                        .as_ref()
-                        .map(direct_thrown_type)
-                        .unwrap_or("unknown")
-                        .into()
-                }),
+                throw
+                    .class
+                    .clone()
+                    .or_else(|| throw.direct_type.map(str::to_owned))
+                    .expect_invariant("every published throw has a nominal or direct type"),
                 throw.payload.as_ref().map(|value| {
                     if let Some((message, cause)) =
                         math::domains::completion::error_payload_parts(value)
@@ -1134,6 +1128,7 @@ pub(super) fn observations(
         .map(
             |ObservedThrow {
                  class: name,
+                 direct_type,
                  payload,
                  object,
                  guard: cond,
@@ -1154,6 +1149,9 @@ pub(super) fn observations(
                         })
                 }
                 let payload_type = payload.as_ref().map(|value| {
+                    if let Some(direct_type) = direct_type {
+                        return direct_type.into();
+                    }
                     if math::domains::completion::error_payload_parts(value).is_some() {
                         return "tuple".into();
                     }

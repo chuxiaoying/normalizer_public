@@ -2562,7 +2562,11 @@ impl<'a> Engine<'a> {
                         "the native throw carries the checked entry parameter"
                     );
                 };
-                self.realtime_completion = realtime_state::Completion::ThrowValue(value.clone());
+                self.realtime_completion =
+                    realtime_state::Completion::ThrowValue(realtime_state::DirectThrow {
+                        value: value.clone(),
+                        ty: Ty::UnknownInput,
+                    });
                 Ok(Value::Term(Ty::Unit, b::lit_null()))
             }
 

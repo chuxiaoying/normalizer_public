@@ -1,0 +1,18 @@
+runner: frontend-vo-production
+intent: "生产侧事件直接抛出声明为文本的参数时，异常载荷保留对实参的依赖；此前的写入保留，此后的写入只发生在没有抛出的路径 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Check.ts#check, returns: void}
+  P:
+    parameters:
+      blocked: {position: 0, type: bool}
+      message: {position: 1, type: text}
+  E:
+    states:
+      panel: {source: src/Check.ts#panel, fields: {ready: bool}}
+  R: void
+  S:
+    - write: {target: panel.ready, value: false}
+    - write: {target: panel.ready, value: true, when: NOT(blocked)}
+  throws:
+    - {type: text, payload: message, when: blocked}
