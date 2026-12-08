@@ -1757,10 +1757,9 @@ fn has_closed_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool
                     || ({ normalizer_feedback::expect_condition(generic_product::specialized_supertype(program, child).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1379:24"); true }))
                 && ({ normalizer_feedback::expect_condition(parent.static_initializers().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1380:20"); true })
                 && parent.fields().iter().all(|field| {
-                    ({ normalizer_feedback::expect_condition(!field.is_static(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1382:21"); true })
-                        && ({ normalizer_feedback::expect_condition(!field.has_initializer(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1383:28"); true })
+                    ({ normalizer_feedback::expect_condition(!field.has_initializer(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1383:28"); true })
                         && ({ normalizer_feedback::expect_condition(field.annotations().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1384:28"); true })
-                        && names.insert(field.name())
+                        && (field.is_static() || names.insert(field.name()))
                 })
         })
         .last()

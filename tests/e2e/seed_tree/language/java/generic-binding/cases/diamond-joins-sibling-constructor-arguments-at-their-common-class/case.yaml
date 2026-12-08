@@ -1,0 +1,6 @@
+intent: "菱形构造同时接收两个不同的源码子类时，由两者共同的父类绑定同一类型参数。读取各成员继承来的 score 仍指向各自原对象，不把同名字段合成一份存储 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {x: {position: 0, type: number}, y: {position: 1, type: number}}}
+  R: x + y
