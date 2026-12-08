@@ -247,9 +247,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (!marks.size) {
       if (ts.isFunctionDeclaration(st) || ts.isTypeAliasDeclaration(st) || ts.isInterfaceDeclaration(st)
           || isLocalExportList(st) || isOfficialNamespaceImport(st)
-          || closedErrorDeclaration(st, checker, sf)
-          || ts.isClassDeclaration(st) && !st.members.length
-            && !((st.heritageClauses) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/frontend/module-event.mjs:155:35")) && !((st.modifiers) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/frontend/module-event.mjs:155:60"))) continue;
+          || closedErrorDeclaration(st, checker, sf)) continue;
       if (synchronous && ts.isVariableStatement(st)) {
         fail('synchronous event module data requires a declared source role, such as @N entryState');
       }
