@@ -280,9 +280,20 @@ export function readModuleProjection(modulePath, source, entryName) {
   };
   function lowerLiteralKey(node, lower) {
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.InKeyword) {
-      const key = knownStateKey(node.left);
-      if (key === undefined) fail('projection key presence requires a statically bound state field');
-      return {op: 'has-state-field', key, record: lower(node.right)};
+      const record = lower(node.right);
+      const presence = source => {
+        const key = knownStateKey(source);
+        if (key !== undefined) return {op: 'has-state-field', key, record};
+        const selected = unwrapParens(source);
+        if (ts.isConditionalExpression(selected)) {
+          // The selected key is known in each branch; the same record is
+          // observed only in that branch, after selecting the key.
+          return {op: 'select', condition: lower(selected.condition),
+            whenTrue: presence(selected.whenTrue), whenFalse: presence(selected.whenFalse)};
+        }
+        fail(`${modulePath}#${entryName}: projection key presence requires a statically bound state field`);
+      };
+      return presence(node.left);
     }
     if (!ts.isElementAccessExpression(node) || node.questionDotToken) return;
     const binding = checker.getSymbolAtLocation(unwrapParens(node.argumentExpression))?.valueDeclaration;

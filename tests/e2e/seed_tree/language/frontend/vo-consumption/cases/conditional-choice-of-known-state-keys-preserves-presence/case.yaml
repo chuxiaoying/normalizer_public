@@ -1,0 +1,14 @@
+runner: frontend-vo-consumption
+intent: "条件选出的键在两支里都有确定的声明绑定；只检查所选字段，可选 units 的存在性与必填 ready 的恒真分开保留 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FiniteKeys.ts#present, returns: bool}
+  P: {parameters: {}}
+  E:
+    states:
+      draft:
+        source: src/FiniteKeys.ts#draft
+        fields:
+          ready: bool
+          units: {optional: true, type: "number | undefined"}
+  R: 'CASE WHEN draft.ready THEN "units" in draft ELSE true END'

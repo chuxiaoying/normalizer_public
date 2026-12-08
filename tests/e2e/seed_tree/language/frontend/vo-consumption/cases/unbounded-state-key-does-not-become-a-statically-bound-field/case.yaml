@@ -1,0 +1,9 @@
+runner: frontend-vo-consumption
+intent: "从当前 VO 的任意文本字段读取键，不能因初始文本恰为 units 就视为静态绑定；应定位投影入口并拒绝未限定的键域 [ref:exp-01]。"
+entry: src/UnboundKey.ts#present
+reject:
+  kind: ADAPTER
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - stage=adapter
+    - projection key presence requires a statically bound state field
