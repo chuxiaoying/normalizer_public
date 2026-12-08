@@ -44,7 +44,15 @@ for line in (out/'rust.lcov').read_text().splitlines():
 rt=defaultdict(Counter);blind=[];excluded=[];strict_extra=[];by_panic=defaultdict(Counter);obligations=[]
 directions={('let-false','false'),('if-true','true'),('if-false','false'),('match-guard','true'),('match-arm','true'),('checked-bool-true','true'),('checked-bool-false','false')}
 for path,f in sorted(rc.items()):
-    t=rt[path.removeprefix(rustprefix).split('/')[0]];fmarks=marks[path]
+    t=rt[path.removeprefix(rustprefix).split('/')[0]]
+    # The Rust scanner reports Unicode character columns; LLVM uses UTF-8
+    # byte columns. Keep scanner/registry coordinates unchanged and convert
+    # the spans only at the point where we join them to LLVM coverage.
+    fmarks = [
+        (how, tuple(byte_column(path, p) for p in loc),
+         tuple(byte_column(path, p) for p in span), kind, name)
+        for how, loc, span, kind, name in marks[path]
+    ]
     # An unguarded pattern in a proven direct-Panic arm does not execute
     # independent work. Guard and ordinary-arm coordinates are not included.
     terminals=[(span if how=='terminal' else loc,kind,name) for how,loc,span,kind,name in fmarks
