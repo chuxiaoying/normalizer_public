@@ -1,0 +1,7 @@
+intent: "静态字段已经装配出唯一实例，但实例只声明了有一个参数的 total。对该接收者的零参调用不能仅凭同名就绑定，也不能合成一个缺省实参；错误应同时指出静态字段、方法和实际调用元数 [ref:exp-02]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-UNBOUND-CALL]"
+    - "Entry.run -> Service.INSTANCE.total/0"
+    - result=not-produced
