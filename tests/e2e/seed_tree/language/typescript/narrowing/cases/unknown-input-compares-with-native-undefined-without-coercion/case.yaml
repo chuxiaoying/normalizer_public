@@ -1,0 +1,6 @@
+intent: "unknown 输入可以与标准 undefined 严格比较；保留未知类型和实际比较，只让 undefined 匹配，不把 null 或假值视作缺值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#read, returns: bool}
+  P: {parameters: {value: {position: 0, type: unknown}}}
+  R: value == undefined

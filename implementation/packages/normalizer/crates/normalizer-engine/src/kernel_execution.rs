@@ -2662,7 +2662,7 @@ impl<'a> Engine<'a> {
                     Ty::Union(types) if types.contains(&Ty::Undefined) => {
                         self.undefined_guard(&value.scalar()?)
                     }
-                    Ty::UnknownInput => return Err(fail("undefined check requires a declared value range")),
+                    Ty::UnknownInput => self.undefined_guard(&value.scalar()?),
                     _ => b::lit_bool(false),
                 };
                 Ok(Value::Term(Ty::Bool, self.condition_under_path(condition, &active)))
