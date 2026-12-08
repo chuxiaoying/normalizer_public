@@ -1,0 +1,6 @@
+intent: "独立模块入口的形参是行内记录时也必须逐字段核对业务值合同。把未完成的 Promise 放进字段且不读取它，不能避开入口拒绝 [ref:exp-03]。"
+entry: src/Input.ts#run
+reject:
+  fragments:
+    - "[NORM-TS-MODULE]"
+    - "declared { pending: Promise<number>; }"
