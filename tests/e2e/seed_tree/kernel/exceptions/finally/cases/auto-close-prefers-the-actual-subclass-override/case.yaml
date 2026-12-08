@@ -1,0 +1,6 @@
+intent: "子类继承关闭合同但覆盖 close。资源块必须选择子类方法，不得调用父类实现或把两种清理累加 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: "11"

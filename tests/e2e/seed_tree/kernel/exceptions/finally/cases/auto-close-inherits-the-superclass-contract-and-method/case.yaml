@@ -1,0 +1,6 @@
+intent: "子类不重复声明 AutoCloseable，也不声明 close。资源块结束时仍要在实际子类实例上执行源码父类的 close，一次且仅一次 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: "7"

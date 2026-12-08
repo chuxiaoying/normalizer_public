@@ -1110,8 +1110,10 @@ fn builtin_resource_interface(program: &JavaProgram, interface: &str) -> bool {
 }
 
 fn has_resource_contract(program: &JavaProgram, class: &JavaClass) -> bool {
-    has_interface_ancestor(program, class, |name| {
-        builtin_resource_interface(program, name)
+    source_class_chain(program, class).any(|owner| {
+        has_interface_ancestor(program, owner, |name| {
+            builtin_resource_interface(program, name)
+        })
     })
 }
 
@@ -1120,17 +1122,20 @@ fn closed_resource_close(program: &JavaProgram, class: &JavaClass) -> Option<Str
     if !has_resource_contract(program, class) {
         return None;
     }
-    if let Some((index, method)) = class
-        .methods()
-        .iter()
-        .enumerate()
-        .find(|(_, method)| is_close(method))
-    {
-        return (method.is_public()
-            && !method.is_static()
-            && *method.return_type() == JavaType::Void
-            && (method.body().is_some() || method.is_native()))
-        .then(|| method_key(class, index, method));
+    // Java selects the nearest class declaration before consulting defaults.
+    for owner in source_class_chain(program, class) {
+        if let Some((index, method)) = owner
+            .methods()
+            .iter()
+            .enumerate()
+            .find(|(_, method)| is_close(method))
+        {
+            return (method.is_public()
+                && !method.is_static()
+                && *method.return_type() == JavaType::Void
+                && (method.body().is_some() || method.is_native()))
+            .then(|| method_key(owner, index, method));
+        }
     }
     let roots = class
         .interfaces()
@@ -1765,7 +1770,16 @@ fn has_closed_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool
                         && delegates_explicitly(child))
                     || (({ normalizer_feedback::expect_condition(generic_product::prove(child).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1374:25"); true })
                         && ({ normalizer_feedback::expect_condition(generic_product::zero_argument_super(child, parent).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1375:28"); true })))
-                && ({ normalizer_feedback::expect_condition(parent.interfaces().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1376:20"); true })
+                && ({
+                    // The compiler adapter handles this language resource contract
+                    // without loading JDK implementation bodies.
+                    normalizer_feedback::expect_condition(
+                        parent.interfaces().iter().all(|name| builtin_resource_interface(program, name)),
+                        true,
+                        "only the native AutoCloseable contract is admitted on a source superclass",
+                    );
+                    true
+                })
                 && ({ normalizer_feedback::expect_condition(parent.annotations().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1377:20"); true })
                 && (parent.type_parameters().is_empty()
                     || ({ normalizer_feedback::expect_condition(generic_product::specialized_supertype(program, child).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1379:24"); true }))
