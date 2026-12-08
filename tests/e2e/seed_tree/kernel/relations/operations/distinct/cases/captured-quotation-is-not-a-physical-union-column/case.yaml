@@ -18,4 +18,4 @@ expected:
   R: |-
     COALESCE(SUM(SELECT 1 FROM (
       SELECT DISTINCT quote FROM invoice
-    ) AS accounts), 0)
+    ) AS u), 0)

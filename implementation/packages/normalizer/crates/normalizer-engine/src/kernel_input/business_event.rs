@@ -172,7 +172,10 @@ fn native_failure_display_names(
 }
 
 fn eager_table_aggregate(node: &Expr, binding: u64) -> bool {
-    if let Some((kind, relation, value, fallback)) = node.as_relation_aggregate() {
+    eagerly_evaluates(node, &|value| {
+        let Some((kind, relation, value, fallback)) = value.as_relation_aggregate() else {
+            return false;
+        };
         use math::RelationAggregateKind::{Count, Exists, FirstValue, NthValue, Sum};
         let one_table_reference = match kind {
             Count | Exists | NthValue | Sum => true,
@@ -190,23 +193,28 @@ fn eager_table_aggregate(node: &Expr, binding: u64) -> bool {
         let physical = r::order_components(input).map_or(input, |(input, _)| input);
         let mut matches = false;
         physical.visit_acquisitions(&mut |read| matches |= read == binding);
-        return one_table_reference && matches;
+        one_table_reference && matches
+    })
+}
+
+/// A dependency of a short-circuit operand or a conditional output arm
+/// is not evidence of unconditional evaluation.
+fn eagerly_evaluates(node: &Expr, matches: &impl Fn(&Expr) -> bool) -> bool {
+    if matches(node) {
+        return true;
     }
     if let Some((op, left, right)) = node.as_binop() {
         return !matches!(op, BinOpKind::And | BinOpKind::Or)
-            && (eager_table_aggregate(left, binding) || eager_table_aggregate(right, binding));
+            && (eagerly_evaluates(left, matches) || eagerly_evaluates(right, matches));
     }
     if let Some((_, operand)) = node.as_unary_op() {
-        return eager_table_aggregate(operand, binding);
+        return eagerly_evaluates(operand, matches);
     }
     if let Some((guard, _)) = node.as_case_when().and_then(|arms| arms.first()) {
-        return eager_table_aggregate(guard, binding);
+        return eagerly_evaluates(guard, matches);
     }
-    node.as_array_lit().is_some_and(|items| {
-        items
-            .iter()
-            .any(|item| eager_table_aggregate(item, binding))
-    })
+    node.as_array_lit()
+        .is_some_and(|items| items.iter().any(|item| eagerly_evaluates(item, matches)))
 }
 
 /// A sole unconditional read is also fully accounted for when it
@@ -326,13 +334,13 @@ fn inline_table_read(
     let [slot @ Slot::Choice { guard, .. }] = slots else {
         return None;
     };
-    let Some(SymVarOrigin::Temporal {
-        binding_id: choice, ..
-    }) = returned.as_sym_var()
-    else {
-        return None;
-    };
-    if guard.as_bool() != Some(true) || scope.aliases.get(choice) != Some(&0) {
+    if guard.as_bool() != Some(true)
+        || !eagerly_evaluates(returned, &|part| {
+            matches!(part.as_sym_var(),
+                Some(SymVarOrigin::Temporal { binding_id, .. })
+                    if scope.aliases.get(binding_id) == Some(&0))
+        })
+    {
         return None;
     }
     // Source and fallback are evaluated in the sole choice's outer domain.

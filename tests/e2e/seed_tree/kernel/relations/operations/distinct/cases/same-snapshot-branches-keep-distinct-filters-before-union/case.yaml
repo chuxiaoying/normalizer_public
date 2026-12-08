@@ -12,4 +12,4 @@ expected:
       SELECT account_id FROM bill WHERE status == "HOLD"
       UNION
       SELECT account_id FROM bill WHERE status == "OPEN" AND account_id > 0
-    ) AS accounts), 0)
+    ) AS u), 0)

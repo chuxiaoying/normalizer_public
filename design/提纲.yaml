@@ -1981,6 +1981,8 @@ chapters:
 
                 `choose` 是关系运算节点，计一次运算，再计其子式；依次为来源、缺省、`YIELD` 体。前两槽在外层求值，只有 `YIELD` 引入词法槽位。两个节点结构相同，不意味着它们执行时是同一次选择。
 
+                缺省值中的标量子查询用 `DEFAULT (SELECT …) AS member0`，括号只圈定缺省表达式，不引入成员作用域。已经发生的单次无条件读取，若保证成功且内联不会改变其次数、时点或用途，可以直接写原表；`CHOOSE(options DEFAULT (SELECT COUNT(bill.label) FROM bill) AS member0 YIELD member0)` 仍表示先取得计数，再做任选，无论候选是否为空。必须保留单独读取时，缺省表达式引用已登记的读取编号，不重新读取表。
+
                 交付一个结果值时，在该成员已取得的域内，用同一个 `CHOOSE` 的 `YIELD` 表达依赖该成员的完整值。比如选中成员的金额与已取得的独立入参金额相加，写作 `CHOOSE(items DEFAULT empty AS member0 YIELD member0.amount + independent.amount)`，其中 `independent.amount` 仍引用原入参。若成员只在某个分支取得，选择留在该分支的结果域。字段读取、动作顺序和异常沿源码执行，定形只表示已经取得的值。
         - question: "分组、连接与跨来源去重"
           intent: "分组计数、连接计数和跨来源去重各在数什么？三种操作对数据来源和结果各有什么限制？"
@@ -1990,6 +1992,7 @@ chapters:
             <span id="design-relation-groups-join">分组计数数的是实际形成的组，连接计数数的是符合条件的行对。两张表配出四对，连接计数交付数字 4。要返回配对数组的程序还会观察成员与顺序，不能交成一次计数。</span>
 
             分组计数从未筛选的已声明表取键。连接的两侧各自绑定行别名，连接条件在 `on`，后续筛选在 `where`。跨来源去重至少有两支。每支可以投影本次查询的物理列，也可以投影此前已取得的行字段。
+            <span id="design-relation-alias">**输出别名。** 别名只在声明它的查询作用域内绑定相应行源；先分清物理表、已取得的行和派生表，再选择名字。规范写法给外层计数中唯一的 `UNION` 派生表生成 `AS u`，不依据字段、业务名称或源码行别名命名。比如 `SELECT 1 FROM (SELECT id FROM A UNION SELECT id FROM B) AS u`；即使投影换成文本标签，仍是 `AS u`。各支的表名、读取编号和实际列绑定照旧，不受这个外层别名影响。任选的 `member0` 另按[任选](#design-ra-09)的词法范围绑定。</span>
           sections:
             - question: "<span id=\"design-ra-12\">去重以实际投影值为准</span>"
               intent: "跨来源的投影值怎样去重？直接读表时，列类型从哪里来？怎样保留取数的次数、时点和程序依赖的顺序？"

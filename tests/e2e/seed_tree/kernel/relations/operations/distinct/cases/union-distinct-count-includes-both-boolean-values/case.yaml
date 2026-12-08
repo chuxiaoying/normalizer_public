@@ -19,4 +19,4 @@ expected:
       SELECT is_urgent FROM $a_1 AS archived_notice
       UNION
       SELECT is_urgent FROM $a_0 AS live_notice
-    ) AS accounts), 0)
+    ) AS u), 0)

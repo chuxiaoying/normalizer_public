@@ -22,8 +22,8 @@ expected:
   R: |-
     CASE WHEN pickPosted THEN COALESCE(SUM(SELECT 1 FROM (
       SELECT DISTINCT account_id FROM $a_1 AS posted_bill
-    ) AS accounts), 0) ELSE COALESCE(SUM(SELECT 1 FROM (
+    ) AS u), 0) ELSE COALESCE(SUM(SELECT 1 FROM (
       SELECT account_id FROM $a_0 AS pending_bill
       UNION
       SELECT account_id FROM $a_1 AS posted_bill
-    ) AS accounts), 0) END
+    ) AS u), 0) END

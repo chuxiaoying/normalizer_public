@@ -14,4 +14,4 @@ expected:
       SELECT contact_code FROM $a_0 AS pending_bill WHERE contact_code IS NOT NULL
       UNION
       SELECT contact_code FROM $a_1 AS posted_bill
-    ) AS accounts), 0)
+    ) AS u), 0)

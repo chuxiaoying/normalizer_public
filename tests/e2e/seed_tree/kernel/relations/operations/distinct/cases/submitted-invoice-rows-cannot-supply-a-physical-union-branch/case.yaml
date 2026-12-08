@@ -24,4 +24,4 @@ expected:
       SELECT account FROM posted_invoice
       UNION
       SELECT account FROM submitted
-    ) AS accounts), 0)
+    ) AS u), 0)

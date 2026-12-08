@@ -67,13 +67,24 @@ fn table_reference(
     )
 }
 
-pub(super) fn render(expr: &Expr, ctx: &mut crate::FormatCtx) -> Option<String> {
-    render_aggregate(expr, ctx, false)
+#[derive(Clone, Copy)]
+pub(super) enum QueryPosition {
+    Root,
+    ScalarOperand,
+}
+
+pub(super) fn render(
+    expr: &Expr,
+    ctx: &mut crate::FormatCtx,
+    position: QueryPosition,
+) -> Option<String> {
+    render_aggregate(expr, ctx, false, position)
 }
 
 pub(super) fn render_empty_test(expr: &Expr, ctx: &mut crate::FormatCtx) -> Option<String> {
     let (kind, _, _, _) = expr.as_relation_aggregate()?;
-    (kind == math::RelationAggregateKind::Exists).then(|| render_aggregate(expr, ctx, true))?
+    (kind == math::RelationAggregateKind::Exists)
+        .then(|| render_aggregate(expr, ctx, true, QueryPosition::Root))?
 }
 
 // The PERS relation contract expresses presence by testing the exact
@@ -84,7 +95,12 @@ fn presence_test(clauses: &str, empty: bool) -> String {
     format!("0 {comparison} COALESCE(SUM(SELECT 1 {clauses}), 0)")
 }
 
-fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Option<String> {
+fn render_aggregate(
+    expr: &Expr,
+    ctx: &mut crate::FormatCtx,
+    empty: bool,
+    position: QueryPosition,
+) -> Option<String> {
     use math::domains::relation::BaseOrigin;
     let (kind, mut relation, mut value, default) = expr.as_relation_aggregate()?;
     let mut nth = None;
@@ -195,7 +211,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
             .join("\n  UNION\n");
         // The union has already removed duplicate projection values. Count
         // its surviving rows regardless of the projected value's type.
-        let count = format!("COALESCE(SUM(SELECT 1 FROM (\n{selection}\n) AS accounts), 0)");
+        let count = format!("COALESCE(SUM(SELECT 1 FROM (\n{selection}\n) AS u), 0)");
         return Some(if kind == math::RelationAggregateKind::Exists {
             let comparison = if empty { "==" } else { "<" };
             format!("0 {comparison} {count}")
@@ -391,10 +407,14 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         })
     {
         let prefix = if distinct { "DISTINCT " } else { "" };
-        return Some(format!(
+        let query = format!(
             "SELECT COUNT({prefix}{projection}) {}",
             inline_body(&clauses)
-        ));
+        );
+        return Some(match position {
+            QueryPosition::Root => query,
+            QueryPosition::ScalarOperand => format!("({query})"),
+        });
     }
     if kind == math::RelationAggregateKind::Exists {
         return Some(presence_test(&inline_body(&clauses), empty));

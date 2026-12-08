@@ -16,4 +16,4 @@ expected:
       SELECT account_id FROM submitted
       UNION
       SELECT accountId FROM P.submitted
-    ) AS accounts), 0)
+    ) AS u), 0)

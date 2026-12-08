@@ -16,4 +16,4 @@ expected:
       SELECT account_id FROM $a_0 AS pending_bill
       UNION
       SELECT account_id FROM $a_1 AS posted_bill WHERE account_id > 0
-    ) AS accounts), 0) AS member0 YIELD member0)
+    ) AS u), 0) AS member0 YIELD member0)

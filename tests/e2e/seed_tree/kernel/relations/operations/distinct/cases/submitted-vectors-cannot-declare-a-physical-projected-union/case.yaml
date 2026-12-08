@@ -31,5 +31,5 @@ expected:
             SELECT account FROM pending
             UNION
             SELECT account FROM posted
-          ) AS accounts), 0)
+          ) AS u), 0)
   R: void

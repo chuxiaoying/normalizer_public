@@ -29,4 +29,4 @@ expected:
       SELECT alternate_account_id FROM $a_2 AS pending_bill
       UNION
       SELECT account_id FROM $a_1 AS posted_bill
-    ) AS accounts), 0)
+    ) AS u), 0)

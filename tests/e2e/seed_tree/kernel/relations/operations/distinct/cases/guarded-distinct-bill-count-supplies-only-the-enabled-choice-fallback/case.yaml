@@ -17,4 +17,4 @@ expected:
       SELECT id FROM $a_0 AS open_bill
       UNION
       SELECT id FROM $a_1 AS paid_bill
-    ) AS accounts), 0) AS member0 YIELD member0) ELSE CHOOSE(options DEFAULT 3 AS member0 YIELD member0) END
+    ) AS u), 0) AS member0 YIELD member0) ELSE CHOOSE(options DEFAULT 3 AS member0 YIELD member0) END

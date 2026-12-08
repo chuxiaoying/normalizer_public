@@ -22,10 +22,10 @@ expected:
             SELECT account_id FROM $a_0 AS pending_bill
             UNION
             SELECT account_id FROM $a_1 AS posted_bill
-          ) AS accounts), 0)
+          ) AS u), 0)
   R: |-
     COALESCE(SUM(SELECT 1 FROM (
       SELECT account_id FROM $a_0 AS pending_bill
       UNION
       SELECT account_id FROM $a_1 AS posted_bill
-    ) AS accounts), 0)
+    ) AS u), 0)

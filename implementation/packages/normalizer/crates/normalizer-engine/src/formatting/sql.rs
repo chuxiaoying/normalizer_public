@@ -228,7 +228,9 @@ impl FormatCtx {
             Operand::Parameter(name) => self.uncaptured_name("P", name),
             Operand::Acquired(name) => self.uncaptured_name("E", name),
             Operand::Prior(slot) => self.relation_slot(*slot),
-            Operand::Computed { value, .. } => format_expr_with_ctx(value, self),
+            Operand::Computed { value, .. } => {
+                format_expr_at_position(value, self, relation_query::QueryPosition::ScalarOperand)
+            }
         }
     }
 
@@ -534,6 +536,14 @@ pub fn format_expr_sql(expr: &Expr) -> String {
 
 /// Expr → 类 SQL 字符串（带 ctx，外部复用编号/heap）
 pub fn format_expr_with_ctx(expr: &Expr, ctx: &mut FormatCtx) -> String {
+    format_expr_at_position(expr, ctx, relation_query::QueryPosition::Root)
+}
+
+fn format_expr_at_position(
+    expr: &Expr,
+    ctx: &mut FormatCtx,
+    position: relation_query::QueryPosition,
+) -> String {
     if let Some((_, label)) = ctx
         .business_projections
         .iter()
@@ -560,17 +570,21 @@ pub fn format_expr_with_ctx(expr: &Expr, ctx: &mut FormatCtx) -> String {
         return label.clone();
     }
     if ctx.business_projections.is_empty() || !math::let_eager_children(expr).is_empty() {
-        return format_expr_inner(expr, ctx);
+        return format_expr_inner(expr, ctx, position);
     }
     // The virtual LET key and rendering use the same occurrence scope.
     // A matching expression behind a guard or in a row is not a use here.
     let outer = std::mem::take(&mut ctx.business_projections);
-    let rendered = format_expr_inner(expr, ctx);
+    let rendered = format_expr_inner(expr, ctx, position);
     ctx.business_projections = outer;
     rendered
 }
 
-fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
+fn format_expr_inner(
+    expr: &Expr,
+    ctx: &mut FormatCtx,
+    position: relation_query::QueryPosition,
+) -> String {
     if ctx.business_inputs.is_some() {
         if let Some(entries) = math::domains::composite::ordered_text_map_entries(expr) {
             let members = entries
@@ -772,7 +786,7 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
     // shape must be rendered by the relation owner or rejected there.
     let Some((key, args)) = expr.as_call() else {
         return format_scalar_array_observation(expr, ctx)
-            .or_else(|| relation_query::render(expr, ctx))
+            .or_else(|| relation_query::render(expr, ctx, position))
             .expect_invariant(
                 "[NORM-BUSINESS-EXPRESSION] relation has no canonical PERS renderer",
             );

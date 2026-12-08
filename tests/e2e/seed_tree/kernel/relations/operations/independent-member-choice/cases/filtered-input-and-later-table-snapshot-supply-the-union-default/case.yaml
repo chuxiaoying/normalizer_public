@@ -20,4 +20,4 @@ expected:
       SELECT account FROM $a_1 AS posted_bill
       UNION
       SELECT account FROM submitted AS r WHERE account == r.account
-    ) AS accounts), 0) AS member0 YIELD member0)
+    ) AS u), 0) AS member0 YIELD member0)
