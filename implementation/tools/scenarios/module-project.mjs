@@ -106,12 +106,17 @@ function compileProjection(projection) {
       }
     }
     if (expr.op === 'binary' && expr.operator === '??') {
-      const lhs = compile(expr.left), rhs = compile(expr.right);
-      if (!lhs.optionalStatePath || !carriers[rhs.type]
-          || ![rhs.type, rhs.type + ' | undefined'].includes(lhs.type))
+      const lhs = compile(expr.left);
+      if (['bool', 'number', 'text'].includes(lhs.type)) return lhs;
+      const rhs = compile(expr.right);
+      if (lhs.type === 'text?' && rhs.type === 'text') {
+        return {type: 'text', body: {op: 'value.text_null_fallback', value: lhs.body, fallback: rhs.body}};
+      }
+      if (!lhs.optionalStatePath || !carriers[rhs.type] || lhs.type !== rhs.type + ' | undefined')
         unsupported('nullish default needs a compatible optional state field');
-      // The property access itself is valid only on the present-key path.
-      const useMember = lhs.type === rhs.type ? lhs.body : {
+      // A present optional field may still contain undefined. A missing
+      // key never performs this property access.
+      const useMember = {
         op: 'if', cond: {op: 'value.is_undefined', value: lhs.body},
         then: rhs.body, else: {op: 'narrow_defined', value: lhs.body, returns: carriers[rhs.type]},
       };
