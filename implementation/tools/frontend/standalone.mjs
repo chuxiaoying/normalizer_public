@@ -7,7 +7,7 @@ import ts from 'typescript';
 import { closedReceiver } from './module-receiver.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { checkedProjectModules, hasProjectImports } from './module-links.mjs';
-import { definedModuleExport, directThrowLiteral, isLocalExportList, lowerExpression, nativeTextErrorConstructor, plainRecordFieldName, staticMemberName, textWireValue, unreferencedName, unwrapParens as unwrap } from './source-syntax.mjs';
+import { definedModuleExport, directThrowLiteral, isLocalExportList, lowerExpression, nativeTextErrorConstructor, plainRecordFieldName, staticMemberName, textWireValue, transparentNativeTextErrorClass, unreferencedName, unwrapParens as unwrap } from './source-syntax.mjs';
 import { eventContract } from './module-event-project.mjs';
 import { normalizerMarkers } from './module-projection.mjs';
 import { compileTypedTuple } from './module-tuple.mjs';
@@ -475,7 +475,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
   // A module literal is safe to use at reads only if its binding has no later writes.
   if (!receiverFields && !linked && sf.statements.some(node => !ts.isFunctionDeclaration(node) &&
       !ts.isTypeAliasDeclaration(node) && !ts.isInterfaceDeclaration(node) && !isOfficialNamespaceImport(node)
-      && !isLocalExportList(node) && !inertSourceClass(node, bindings) && !addModuleLiterals(node, sf, moduleLiterals))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:395:122"); }
+      && !isLocalExportList(node) && !inertSourceClass(node, bindings)
+      && !transparentNativeTextErrorClass(node, bindings) && !addModuleLiterals(node, sf, moduleLiterals))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:395:122"); }
   function moduleLiteralWrite(node) {
     if (ts.isIdentifier(node) && boundModuleLiteral(node) && isWrittenBinding(node)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:399:86"); }
     return ts.forEachChild(node, moduleLiteralWrite);
