@@ -1,0 +1,9 @@
+intent: "菱形构造同时取得父类和子类实参时，不论实参先后都推断父类作为公共类型；读取第二个成员仍来自各次构造的实际对象，不混用两个引用 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters:
+      basePoints: {position: 0, type: number}
+      childPoints: {position: 1, type: number}
+  R: basePoints + childPoints

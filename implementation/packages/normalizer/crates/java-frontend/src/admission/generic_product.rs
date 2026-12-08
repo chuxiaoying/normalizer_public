@@ -278,7 +278,15 @@ pub(crate) fn zero_argument_super(child: &JavaClass, parent: &JavaClass) -> Opti
         .iter()
         .any(|method| method.is_constructor())
     {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:213:5", None, None)
+        // With no source ancestor or initializer there is no constructor
+        // body to invoke. The receiver still has all inherited default fields.
+        return (parent.supertype().is_none()
+            && parent.instance_initializers().is_empty()
+            && parent
+                .fields()
+                .iter()
+                .all(|field| field.is_static() || !field.has_initializer()))
+        .then_some(None);
     }
     let (key, constructor) = super::constructor_for_arity(parent, 0)?;
     (({ normalizer_feedback::expect_condition(super::instance_member_visible(child, parent, constructor), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:217:6"); true })
