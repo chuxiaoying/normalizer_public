@@ -997,10 +997,13 @@ impl EntryContext {
                             record_rows.entry(alias.into()).or_default().extend(fields.iter().cloned());
                         }
                     };
-                    // DISTINCT changes row multiplicity but preserves its binder.
-                    let binding = match relation {
-                        crate::kernel_input::RelationExpr::Distinct(input) => input.as_ref(),
-                        source => source,
+                    // DISTINCT preserves its row binder. A positional
+                    // projection also reads the fields of its input rows.
+                    let binding = match (kind, relation) {
+                        (_, crate::kernel_input::RelationExpr::Distinct(input))
+                        | (math::RelationAggregateKind::NthValue,
+                           crate::kernel_input::RelationExpr::Project { input, .. }) => input.as_ref(),
+                        (_, source) => source,
                     };
                     if let Some((name, alias, BaseOrigin::Sequence)) =
                         super::business_relation::relation_base(binding)
