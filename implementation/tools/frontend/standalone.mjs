@@ -1403,6 +1403,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (expr.op === 'same-number') {
       const left = lowerChild(expr.left), right = lowerChild(expr.right);
       if (left.type !== 'number' || right.type !== 'number') { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1261:62"); }
+      // One already acquired lexical value necessarily agrees with itself,
+      // even for signed zero. Do not compare erased numeric expressions here.
+      if (left.node.op === 'var' && right.node.op === 'var' && left.node.name === right.node.name)
+        return {type: 'bool', node: internal('const', {type: 'bool', value: true})};
       return {type: 'bool', node: internal('value.same_number', {left: left.node, right: right.node})};
     }
     if (expr.op === 'vector-every') {
