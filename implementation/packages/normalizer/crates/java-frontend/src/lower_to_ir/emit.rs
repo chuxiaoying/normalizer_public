@@ -808,16 +808,8 @@ impl<'a> Lowering<'a> {
         let key = match receiver {
             ReceiverLayout::Object(_) => format!("owned:{owner}:{source_key}"),
             ReceiverLayout::GenericProduct(layout) => {
-                let products = self.generic_products.borrow();
-                if products[layout.specialization]
-                    .arguments()
-                    .iter()
-                    .all(|ty| crate::admission::platform_string_type(self.program, ty))
-                {
-                    format!("owned:{owner}:{source_key}")
-                } else {
-                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:764:24", None, None)
-                }
+                // Lowered bodies use the domains of this specialization.
+                format!("generic:{owner}:{}:{source_key}", layout.specialization)
             }
             ReceiverLayout::Receipt(_) => format!("receipt:{owner}:{source_key}"),
             ReceiverLayout::LocalSam(_) => format!("closure:{owner}:{source_key}"),
