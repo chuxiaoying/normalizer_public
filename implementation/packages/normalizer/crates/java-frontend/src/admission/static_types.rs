@@ -1394,10 +1394,7 @@ impl Admission<'_> {
                 }
                 let target = self.declared_type(target, scope)?;
                 if let Some(product) = super::generic_product::instantiated(self.program, &target) {
-                    return product.field_type(field).or_else(|| {
-                        self.source_class(&target)?.supertype()?;
-                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1174:25", None, None)
-                    });
+                    return product.field_type_in(self.program, field);
                 }
                 let JavaType::Class(owner) = target else {
                     return None;

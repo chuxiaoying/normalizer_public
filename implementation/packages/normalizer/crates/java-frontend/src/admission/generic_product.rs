@@ -603,6 +603,22 @@ impl<'program> InstantiatedProduct<'program> {
         self.field_type(member)
     }
 
+    pub(crate) fn field_type_in(&self, program: &JavaProgram, field: &str) -> Option<JavaType> {
+        let (owner, member) = super::source_field(program, self.proof.class, field)?;
+        if member.is_static() {
+            return None;
+        }
+        if owner.full_name() == self.proof.class.full_name() {
+            self.field_type(field)
+        } else if owner.type_parameters().is_empty() {
+            // A non-generic ancestor's type belongs to that declaration.
+            // Never apply the receiver's type-argument names to its fields.
+            Some(member.java_type().clone())
+        } else {
+            None
+        }
+    }
+
     pub(crate) fn field_type(&self, field: &str) -> Option<JavaType> {
         let ty = self
             .proof

@@ -315,12 +315,9 @@ impl<'a> Lowering<'a> {
         layout: GenericLayout,
         field: &str,
     ) -> Option<Domain> {
-        let ty = self.generic_products.borrow()[layout.specialization].field_type(field);
-        if let Some(ty) = ty {
-            self.product_value_domain(&ty)
-        } else {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:212:16", None, None)
-        }
+        let ty = self.generic_products.borrow()[layout.specialization]
+            .field_type_in(self.program, field)?;
+        self.product_value_domain(&ty)
     }
 
     pub(super) fn product_value_domain(&self, ty: &JavaType) -> Option<Domain> {
