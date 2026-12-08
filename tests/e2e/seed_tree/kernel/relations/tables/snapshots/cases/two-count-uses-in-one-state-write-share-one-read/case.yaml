@@ -1,0 +1,31 @@
+intent: "同一次取得的计数在一个状态写入表达式里出现两次。两个引用必须指向同一次表快照，不能因两次文字出现而把表读两次 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.INSTANCE.run, returns: number}
+  P: {parameters: {accountId: {position: 0, type: number}}}
+  E:
+    states:
+      total: {source: src/Entry.java#Entry.INSTANCE.total, type: number}
+    tables:
+      bill: {source: bill, columns: {account_id: number}}
+    $a_0: {kind: acquisition, source: bill}
+  R: "1"
+  S:
+    - write:
+        target: total
+        value: |-
+          COALESCE(
+            SUM(
+              SELECT 1
+              FROM $a_0 AS bill
+              WHERE bill.account_id == accountId
+            ),
+            0
+          ) * (1 + COALESCE(
+            SUM(
+              SELECT 1
+              FROM $a_0 AS bill
+              WHERE bill.account_id == accountId
+            ),
+            0
+          ))
