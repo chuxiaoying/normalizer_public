@@ -1522,15 +1522,41 @@ impl<'a> Engine<'a> {
             certified_vector_length, vector_concat_operands, vector_number_at,
         };
         if let Some((left, right)) = vector_concat_operands(vector) {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1371:69", None, None)
+            let first =
+                self.vector_every(left, offset.clone(), slots, predicate, env, path.clone())?;
+            let remaining = math::normalize(b::and(path, first.clone()));
+            if remaining.as_bool() == Some(false) {
+                return Ok(first);
+            }
+            let right_offset =
+                math::normalize(b::add(offset, certified_vector_length(left.clone())));
+            let rest = self.vector_every(right, right_offset, slots, predicate, env, remaining)?;
+            return Ok(math::normalize(b::and(first, rest)));
         }
         if let Some(items) = vector.as_array_lit() {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1381:52", None, None)
+            let mut result = b::lit_bool(true);
+            for (index, element) in items.iter().enumerate() {
+                let active = math::normalize(b::and(path.clone(), result.clone()));
+                if active.as_bool() == Some(false) {
+                    break;
+                }
+                let position = math::normalize(b::add(offset.clone(), b::lit_integer(index)));
+                let value = self.vector_predicate_value(
+                    predicate,
+                    slots,
+                    element.clone(),
+                    position,
+                    env,
+                    active,
+                )?;
+                result = math::normalize(b::and(result, value));
+            }
+            return Ok(result);
         }
         let length = certified_vector_length(vector.clone());
         let empty = math::normalize(b::eq(length.clone(), b::lit_int(0)));
         if b::path_implies(&path, &empty) {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1398:43", None, None)
+            return Ok(b::lit_bool(true));
         }
         let index = b::acquired_integer_row(slots.1);
         let domain = math::normalize(b::and(
@@ -1543,18 +1569,17 @@ impl<'a> Engine<'a> {
         let element = vector_number_at(vector, &index, &domain)
             .ok_or_else(|| fail("vector every needs a symbolic element over its index domain"))?;
         let position = math::normalize(b::add(offset, index));
-        let value = (self.vector_predicate_value(
-            predicate, slots, element, position, env, domain.clone(),
-        )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1335:21", None, None));
-        if {
-            normalizer_feedback::expect_condition(b::path_implies(&domain, &value), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1411:12");
-            true
-        } {
-            return Ok(b::lit_bool(true));
+        let value =
+            self.vector_predicate_value(predicate, slots, element, position, env, domain.clone())?;
+        if b::path_implies(&domain, &value) {
+            Ok(b::lit_bool(true))
+        } else if b::path_implies(&domain, &math::normalize(b::not(value))) {
+            Ok(empty)
+        } else {
+            Err(fail(
+                "numeric vector every needs a proved uniform result over a symbolic segment",
+            ))
         }
-        {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:1414:9", None, None)
-        };
     }
 
     fn invoke_acquired_closure(
@@ -2605,9 +2630,9 @@ impl<'a> Engine<'a> {
                 need(({ normalizer_feedback::expect_condition(vector.ty() == Ty::Vector(Box::new(Ty::Decimal)), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2384:22"); true })
                         && normalizer_ir::carrier::numeric_vector_predicate(predicate),
                     "numeric vector every requires a pure predicate over acquired numbers")?;
-                let result = (self.vector_every(
+                let result = self.vector_every(
                     &vector.scalar()?, b::lit_int(0), (item, index), predicate, env, active,
-                )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:2217:30", None, None));
+                )?;
                 Ok(Value::Term(Ty::Bool, result))
             }
             Node::VectorConcat { parts } => {

@@ -1,0 +1,6 @@
+intent: "空密集向量没有需要求值的位置，即使谓词要求元素为正，逐项判断仍为真 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/every.ts#empty, returns: bool}
+  P: {parameters: {}}
+  R: "true"

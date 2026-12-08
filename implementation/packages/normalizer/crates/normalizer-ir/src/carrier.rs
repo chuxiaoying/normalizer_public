@@ -1440,16 +1440,25 @@ where
 pub fn numeric_vector_predicate(node: &Node) -> bool {
     match node {
         Node::Const(_) | Node::Var { .. } => true,
-        Node::WidenInteger { value } | Node::Not { value }
-        | Node::ExactDecimalNegation { value } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1376:51", None, None),
+        Node::WidenInteger { value }
+        | Node::Not { value }
+        | Node::ExactDecimalNegation { value } => numeric_vector_predicate(value),
         Node::VectorNumberAt { vector, index } => {
-            ({ normalizer_feedback::expect_condition(numeric_vector_predicate(vector), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1378:13"); true }) && numeric_vector_predicate(index)
+            numeric_vector_predicate(vector) && numeric_vector_predicate(index)
         }
         Node::SameNumber { left, right } | Node::ExactDecimalBinary { left, right, .. } => {
-            ({ normalizer_feedback::expect_condition(numeric_vector_predicate(left), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1381:13"); true }) && numeric_vector_predicate(right)
+            numeric_vector_predicate(left) && numeric_vector_predicate(right)
         }
-        Node::If { cond, then, otherwise } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1383:47", None, None) }
-        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1387:14", None, None),
+        Node::If {
+            cond,
+            then,
+            otherwise,
+        } => {
+            numeric_vector_predicate(cond)
+                && numeric_vector_predicate(then)
+                && numeric_vector_predicate(otherwise)
+        }
+        _ => false,
     }
 }
 /// Check the expression contract of TypeScript event and tuple observation producers.

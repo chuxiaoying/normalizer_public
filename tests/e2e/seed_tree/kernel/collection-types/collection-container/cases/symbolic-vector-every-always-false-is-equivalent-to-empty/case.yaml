@@ -1,0 +1,6 @@
+intent: "对每个有效位置均为假的纯谓词，未知长度的向量只在为空时使逐项判断为真 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/every.ts#alwaysFalse, returns: bool}
+  P: {parameters: {values: {position: 0, type: 'number[]'}}}
+  R: "0 == N.length(values)"
