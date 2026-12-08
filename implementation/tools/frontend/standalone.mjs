@@ -148,6 +148,26 @@ function resolvedAnonymousRecord(type, checker, node, binding) {
   return {name: '@anonymous:' + binding, declaration: node, fields, wire, inline: true};
 }
 
+function closedInterfaceMembers(type, checker) {
+  const visited = new Set(), pending = [type];
+  while (pending.length) {
+    const current = pending.pop();
+    if (visited.has(current)) continue;
+    visited.add(current);
+    if (visited.size > 4096) panic.capacity('interface hierarchy exceeds its analysis budget');
+    const declarations = current.getSymbol()?.declarations;
+    if (!declarations?.length || declarations.some(part =>
+      !ts.isInterfaceDeclaration(part) || part.getSourceFile().isDeclarationFile
+      || part.members.some(member =>
+        !ts.isPropertySignature(member) || plainRecordFieldName(member.name) === undefined)))
+      return;
+    pending.push(...(checker.getBaseTypes(current) ?? []));
+  }
+  // Use the compiler's effective members: a narrowed override replaces the
+  // inherited declaration, and merged declarations publish a field only once.
+  return checker.getPropertiesOfType(type).map(property => property.declarations?.[0]);
+}
+
 function resolvedRecord(type, checker, node, nestedRecord) {
   if (!(type.flags & ts.TypeFlags.Object)) return;
   const symbol = type.aliasSymbol ?? type.getSymbol();
@@ -157,10 +177,9 @@ function resolvedRecord(type, checker, node, nestedRecord) {
   const [declaration] = declarations;
   if (declarations.some(part => part.getSourceFile().isDeclarationFile))
     panic.unexpected("coverage blind spot: frontend/standalone.mjs:74:54");
-  if (isInterface) expectCondition(declarations.every(part => part.heritageClauses == null), 'unexpected interface heritage');
   const dataClass = inertSourceClass(declaration, checker);
   const members = isInterface
-    ? declarations.flatMap(part => [...part.members])
+    ? closedInterfaceMembers(type, checker)
     : dataClass ? checker.getPropertiesOfType(type).map(property => property.valueDeclaration)
       : ts.isTypeAliasDeclaration(declaration) && ts.isTypeLiteralNode(declaration.type)
         ? declaration.type.members : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:100:38");
@@ -174,9 +193,6 @@ function resolvedRecord(type, checker, node, nestedRecord) {
     if (key === undefined) return;
     const property = checker.getPropertyOfType(type, key);
     if (!property) panic.unexpected("coverage blind spot: frontend/standalone.mjs:88:20");
-    // Type checking already rejected conflicting declarations. All declarations
-    // of a merged interface slot share this one resolved property symbol.
-    if (isInterface && property.declarations[0] !== member) continue;
     const actual = checker.getTypeOfSymbolAtLocation(property, node);
     const domain = isNullableNumber(actual) && checker.getNonNullableType(actual).flags === ts.TypeFlags.Number
       ? nullableNumber : resolvedParameter(actual, checker);

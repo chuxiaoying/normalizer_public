@@ -1,0 +1,9 @@
+intent: "命名接口继承纯数据字段时，PERS 仍以实际入口类型命名，同时公布基接口字段与自有字段；读取继承字段仍指向同一个入口值 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/read.ts#amount, returns: number}
+  types:
+    Account:
+      fields: {amount: number, enabled: bool}
+  P: {parameters: {input: {position: 0, type: Account}}}
+  R: input.amount
