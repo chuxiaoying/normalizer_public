@@ -230,7 +230,12 @@ impl StartupType {
             "int" => Some(Self::Int),
             "long" => Some(Self::Long),
             "boolean" => Some(Self::Boolean),
-            _ => None,
+            _ => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] startup scalar type mapper reached an unhandled type",
+                None,
+                None,
+            ),
         }
     }
 
@@ -396,7 +401,12 @@ fn closed_startup_body<'a>(
                     ))
                 .then_some(StartupType::Int)
             }),
-            _ => None,
+            _ => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] startup expression has no supported operand type",
+                None,
+                None,
+            ),
         }
     }
 
@@ -415,7 +425,12 @@ fn closed_startup_body<'a>(
                 operand_type(left, locals, static_owner),
                 operand_type(right, locals, static_owner),
             ) else {
-                return false;
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] startup binary expression failed operand binding",
+                    None,
+                    None,
+                );
             };
             let integers = left.is_integer() && right.is_integer();
             return match op {
@@ -427,7 +442,12 @@ fn closed_startup_body<'a>(
                         )
                 }
                 Lt | Le | Gt | Ge => integers,
-                _ => false,
+                _ => normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] startup binary expression has no supported operator",
+                    None,
+                    None,
+                ),
             };
         }
         operand_type(value, locals, static_owner) == Some(StartupType::Boolean)
@@ -442,7 +462,7 @@ fn closed_startup_body<'a>(
             ..
         } => {
             let Some(to) = StartupType::scalar(java_type) else {
-                return false;
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] startup cast has no supported scalar destination", None, None);
             };
             // Only assignment-compatible scalar values enter the closed
             // startup scope; widening int to long preserves the value.
@@ -727,10 +747,20 @@ impl SourceReceiver {
             return false;
         }
         let Some((_, constructor)) = super::constructor_for_arity(class, arity) else {
-            return false;
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] startup allocation has no constructor at the selected arity",
+                None,
+                None,
+            );
         };
         let Some(body) = constructor.body() else {
-            return false;
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] startup allocation constructor has no body",
+                None,
+                None,
+            );
         };
         // Binding a parent's field cannot initialize an identically named
         // child field. Prove there is no delegation, call, or initializer
@@ -900,7 +930,12 @@ impl SourceReceiver {
                     {
                         field
                     }
-                    _ => return Err("ambiguous receiver field initialization".into()),
+                    _ => normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] startup receiver initialization is ambiguous",
+                        None,
+                        None,
+                    ),
                 };
                 let declaration = class
                     .fields()
@@ -2022,6 +2057,6 @@ fn java_type_spelling(ty: &JavaType) -> String {
                 .collect::<Vec<_>>()
                 .join(", ")
         ),
-        JavaType::Void => "void".into(),
+        JavaType::Void  => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] void reached startup value type rendering", None, None),
     }
 }

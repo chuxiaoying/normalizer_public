@@ -362,7 +362,12 @@ pub(crate) fn abstract_interface_declarations(program: &JavaProgram, root: &Java
         visited.insert(name.clone(), false);
         for parent in owner.interfaces() {
             if !owner.interface_arguments(parent).is_empty() {
-                return None;
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] interface closure encountered generic inherited arguments",
+                    None,
+                    None,
+                );
             }
             visit(program, program.find_class(parent)?, visited, signatures)?;
         }
@@ -819,7 +824,12 @@ fn known_default_conflict<'a>(program: &'a JavaProgram, root: &'a JavaClass) -> 
             continue;
         }
         if seen.len() >= 512 {
-            return None;
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] interface closure did not settle within its admitted size",
+                None,
+                None,
+            );
         }
         for parent in owner.interfaces() {
             if builtin_resource_interface(program, parent) {
@@ -1019,7 +1029,12 @@ pub(crate) fn selected_interface_method(
 ) -> Option<String> {
     if let Some((owner, matching)) = nearest_class_interface_members(program, class, signature) {
         let [(index, method)] = matching.as_slice() else {
-            return None;
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] interface method has several equally near Java implementations",
+                None,
+                None,
+            );
         };
         return source_override_matches(program, signature, method)
             .then(|| method_key(owner, *index, method));
@@ -3260,7 +3275,12 @@ pub(crate) fn transparent_text_failure(program: &JavaProgram, class: &JavaClass)
             || !ctor.type_parameters().is_empty()
             || !arities.insert(ctor.arity())
         {
-            return false;
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] exception constructors fall outside the admitted overload family",
+                None,
+                None,
+            );
         }
         match (ctor.params(), ctor.body()) {
             ([], Some([])) => true,
@@ -3270,7 +3290,12 @@ pub(crate) fn transparent_text_failure(program: &JavaProgram, class: &JavaClass)
                     && platform_string_type(program, ty)
                     && matches!(args.as_slice(), [E::Ident(name)] if name == parameter)
             }
-            _ => false,
+            _ => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] exception constructor cannot be recognized in the admitted shape",
+                None,
+                None,
+            ),
         }
     })
 }

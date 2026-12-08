@@ -3463,7 +3463,12 @@ impl Admission<'_> {
             E::New { .. } | E::Lit(JavaLit::Null) => true,
             E::Ident(source) => {
                 let Some(slot) = scope.get(source) else {
-                    return false;
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] Java map source has no checked local binding",
+                        None,
+                        None,
+                    );
                 };
                 matches!((&slot.ty, target), (JavaType::Generic(actual, _), JavaType::Generic(target, _))
                     if super::native_text_map_type(self.program, &slot.ty)
@@ -4874,7 +4879,12 @@ fn construction_expr(
             .into_iter()
             .all(checked),
         E::MethodCall { args, .. } => args.iter().all(checked) && static_call(value),
-        _ => false,
+        _ => normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] Java static initializer contains an unrecognized expression",
+            None,
+            None,
+        ),
     }
 }
 
@@ -5071,7 +5081,12 @@ fn check_canonical_record_body(
                             }
                         }
                         E::FieldAccess { target, .. } if available(target) => {}
-                        _ => return Err(unresolved()),
+                        _ => normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] Java static expression has an unbound reference",
+                            None,
+                            None,
+                        ),
                     }
                 }
                 S::If {
@@ -5134,7 +5149,12 @@ fn check_canonical_record_body(
                     }
                     return Ok(None);
                 }
-                _ => return Err(unresolved()),
+                _ => normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] Java static member has an unbound reference",
+                    None,
+                    None,
+                ),
             }
         }
         Ok(Some(assigned))
