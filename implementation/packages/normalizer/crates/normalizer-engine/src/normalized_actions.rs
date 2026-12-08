@@ -2791,11 +2791,10 @@ impl Engine<'_> {
                     break;
                 }
                 Action::ThrowValue { value } => {
-                    let Node::Const(_) = value else {
-                        normalizer_feedback::unreachable!(
-                            "sync scope admits only literal throw operands"
-                        );
-                    };
+                    normalizer_feedback::assert_invariant!(
+                        matches!(value, Node::Const(_) | Node::Undefined),
+                        "sync scope admits only literal throw operands"
+                    );
                     let value = self.action_value(value, env)?.scalar()?;
                     normalizer_feedback::assert_invariant!(
                         value.as_lit().is_some(),

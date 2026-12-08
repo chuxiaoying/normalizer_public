@@ -1555,7 +1555,7 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
             | Action::Return { .. }
             | Action::WriteState { .. }
             | Action::ThrowValue {
-                value: Node::Const(_),
+                value: Node::Const(_) | Node::Undefined,
             } => {}
             Action::Throw {
                 payload: Some(Node::ConstructRecord { nominal, .. }),

@@ -7,7 +7,7 @@ import ts from 'typescript';
 import { closedReceiver } from './module-receiver.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { checkedProjectModules, hasProjectImports } from './module-links.mjs';
-import { definedModuleExport, isLocalExportList, lowerExpression, nativeTextErrorConstructor, plainRecordFieldName, staticMemberName, textWireValue, unreferencedName, unwrapParens as unwrap } from './source-syntax.mjs';
+import { definedModuleExport, exactIntegerLiteral, isLocalExportList, lowerExpression, nativeTextErrorConstructor, plainRecordFieldName, staticMemberName, textWireValue, unreferencedName, unwrapParens as unwrap } from './source-syntax.mjs';
 import { eventContract } from './module-event-project.mjs';
 import { normalizerMarkers } from './module-projection.mjs';
 import { compileTypedTuple } from './module-tuple.mjs';
@@ -653,6 +653,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     }
     return !ts.forEachChild(declaration.getSourceFile(), escapes);
   }
+  const isNativeUndefined = node => ts.isIdentifier(node) && node.text === 'undefined'
+    && !bindings?.getSymbolAtLocation(node)?.declarations?.some(decl => !decl.getSourceFile().isDeclarationFile);
   const lowerCall = (node, lower) => {
     if (moduleLiterals.size && ts.isIdentifier(node)) {
       const literal = boundModuleLiteral(node);
@@ -662,9 +664,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       spans: node.templateSpans.map(({expression, literal}) => ({value: lower(expression), tail: literal.text}))};
     if (ts.isSatisfiesExpression(node) || ts.isAssertionExpression(node) && ts.isConstTypeReference(node.type))
       return lower(node.expression);
-    if (ts.isIdentifier(node) && node.text === 'undefined'
-        && !bindings?.getSymbolAtLocation(node)?.declarations?.some(decl => !decl.getSourceFile().isDeclarationFile))
-      return {op: 'undefined'};
+    if (isNativeUndefined(node)) return {op: 'undefined'};
     if (ts.isIdentifier(node)) {
       const narrowed = scalarAt(node);
       if (narrowed) return {op: 'var', name: node.text, narrowed};
@@ -1788,7 +1788,14 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       } else if (ts.isReturnStatement(statement) && statement.expression) {
         steps.push({op: 'return', value: returnValue(statement.expression, scope, target)});
       } else if (ts.isThrowStatement(statement)) {
-        if (ts.isStringLiteralLike(unwrap(statement.expression))) {
+        const operand = unwrap(statement.expression);
+        const integral = exactIntegerLiteral(operand, ast);
+        if (integral !== undefined) {
+          steps.push({op: 'throw_value', value: internal('const', {type: 'number', value: integral})});
+          continue;
+        }
+        if (ts.isStringLiteralLike(operand) || [ts.SyntaxKind.NullKeyword,
+          ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(operand.kind) || isNativeUndefined(operand)) {
           steps.push({op: 'throw_value', value: expressionFor(statement.expression).node});
           continue;
         }
