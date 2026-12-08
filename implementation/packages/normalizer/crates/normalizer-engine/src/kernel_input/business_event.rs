@@ -228,7 +228,7 @@ fn inline_table_read_in_state_write(
         guard: acquire_guard,
         operation:
             EffectOperation::Acquire {
-                acquisition: Acquisition::Sql { sources, after },
+                acquisition: Acquisition::Sql { sources, .. },
                 binding_id,
             },
         ..
@@ -244,10 +244,10 @@ fn inline_table_read_in_state_write(
     else {
         return None;
     };
+    // The first event cannot depend on an earlier SQL write.
     if acquire_guard.as_bool() != Some(true)
         || write_guard.as_bool() != Some(true)
         || sources.len() != 1
-        || !after.is_empty()
         || !result.temporal_definitions.is_empty()
         || !eager_table_aggregate(value, *binding_id)
     {

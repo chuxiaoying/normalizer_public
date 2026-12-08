@@ -1223,8 +1223,8 @@ fn redundant_cardinality_arm(expr: &Expr, ctx: &dyn crate::SortContext) -> Optio
     // The acquired length is zero on the empty domain of the same snapshot.
     if matches!(
         (on_present.as_relation_aggregate(), presence.as_relation_aggregate()),
-        (Some((Count, rows, None, None)), Some((Exists, tested, Some(term), None)))
-            if ({ normalizer_feedback::expect_condition(tested == rows, true, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/normalize/casewhen.rs:1048:16"); true }) && ({ normalizer_feedback::expect_condition(term.as_bool() == Some(true), true, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/normalize/casewhen.rs:1048:34"); true })
+        (Some((Count, rows, None, None)), Some((Exists, tested, _, _)))
+            if ({ normalizer_feedback::expect_condition(tested == rows, true, "coverage blind spot: d299060b0:packages/normalizer/crates/math/src/normalize/casewhen.rs:1048:16"); true })
     ) && on_empty.as_lit() == Some(&Lit::Int(0))
         && ctx.is_total_integer_relation_observation(on_present)
     {

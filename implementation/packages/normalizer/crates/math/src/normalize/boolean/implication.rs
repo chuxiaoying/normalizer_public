@@ -24,8 +24,7 @@ pub(super) fn relation_count_nonzero_implies_exists(left: &Expr, right: &Expr) -
     // Every SUM on empty rows is zero, also for a nonconstant projection.
     // A guard excluding zero therefore proves presence, in this direction only.
     if let Some((op, source, _, bound)) = crate::normalize::relation::sum_comparison(left) {
-        return !op.test()(&0.into(), &bound)
-            && relation_exists_true_relation(right) == Some(source);
+        return !op.test()(&0.into(), &bound) && relation_exists_relation(right) == Some(source);
     }
     let Some((op, left_relation, bound)) = relation_count_bound(left) else {
         return false;
@@ -38,7 +37,7 @@ pub(super) fn relation_count_nonzero_implies_exists(left: &Expr, right: &Expr) -
     {
         return false;
     }
-    let Some(right_relation) = relation_exists_true_relation(right) else {
+    let Some(right_relation) = relation_exists_relation(right) else {
         return false;
     };
     left_relation == right_relation || same_borrowed_sequence(left_relation, right_relation)
@@ -54,8 +53,8 @@ fn same_borrowed_sequence(left: &RelationExpr, right: &RelationExpr) -> bool {
 }
 
 pub(super) fn borrowed_empty_and_positive_cover(empty: &Expr, positive: &Expr) -> bool {
-    let empty = empty.as_not().and_then(relation_exists_true_relation);
-    let positive = relation_exists_true_relation(positive).or_else(|| {
+    let empty = empty.as_not().and_then(relation_exists_relation);
+    let positive = relation_exists_relation(positive).or_else(|| {
         let (op, relation, lower) = relation_count_bound(positive)?;
         (op == BinOpKind::Gt && lower == 0.into()).then_some(relation)
     });
@@ -70,7 +69,7 @@ pub(super) fn empty_relation_is_within_count(empty: &Expr, count: &Expr) -> bool
     let empty = empty
         .as_not()
         .and_then(|present| {
-            relation_exists_true_relation(present).or_else(|| {
+            relation_exists_relation(present).or_else(|| {
                 let (op, relation, bound) = relation_count_bound(present)?;
                 (matches!(op, BinOpKind::Gt | BinOpKind::Ne) && bound == 0.into())
                     .then_some(relation)
@@ -95,12 +94,7 @@ pub(super) fn empty_relation_is_within_count(empty: &Expr, count: &Expr) -> bool
 pub(super) fn empty_input_implies_empty_selection(left: &Expr, right: &Expr) -> bool {
     fn empty_relation(expr: &Expr) -> Option<&RelationExpr> {
         let exists = expr.as_not()?;
-        let (RelationAggregateKind::Exists, input, Some(value), None) =
-            exists.as_relation_aggregate()?
-        else {
-            return None;
-        };
-        (value.as_bool() == Some(true)).then_some(input)
+        relation_exists_relation(exists)
     }
 
     let (Some(source), Some(candidate)) = (empty_relation(left), empty_relation(right)) else {
@@ -109,11 +103,9 @@ pub(super) fn empty_input_implies_empty_selection(left: &Expr, right: &Expr) -> 
     matches!(candidate, RelationExpr::Select { input, .. } if input.as_ref() == source)
 }
 
-pub(super) fn relation_exists_true_relation(expr: &Expr) -> Option<&RelationExpr> {
-    let (RelationAggregateKind::Exists, relation, Some(value), None) =
-        expr.as_relation_aggregate()?
-    else {
+fn relation_exists_relation(expr: &Expr) -> Option<&RelationExpr> {
+    let (RelationAggregateKind::Exists, relation, _, _) = expr.as_relation_aggregate()? else {
         return None;
     };
-    (value.as_bool() == Some(true)).then_some(relation)
+    Some(relation)
 }

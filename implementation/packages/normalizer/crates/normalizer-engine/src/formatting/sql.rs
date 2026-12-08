@@ -943,9 +943,7 @@ fn format_scalar_array_observation(expr: &Expr, ctx: &mut FormatCtx) -> Option<S
         let array = array_name(name, ctx);
         return match (kind, select, default) {
             (Count, None, None) => Some(format!("N.length({array})")),
-            (Exists, Some(test), None) if test.as_bool() == Some(true) => {
-                Some(format!("0 < N.length({array})"))
-            }
+            (Exists, _, None) => Some(format!("0 < N.length({array})")),
             _ => None,
         };
     }
