@@ -362,7 +362,6 @@ impl<'a> FixedFor<'a> {
         self.counter_width
             .is_none_or(|width| width.contains(farthest + self.step))
     }
-
 }
 
 // A regular source call can observe or complete abruptly, but cannot
