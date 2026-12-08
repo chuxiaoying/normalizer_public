@@ -2786,3 +2786,17 @@ b28876b2f7d9e3144070f981ef783d2ab9102a6d	Panic	UNEXPECTED	implementation/package
 b28876b2f7d9e3144070f981ef783d2ab9102a6d	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	1183	21	governed
 b28876b2f7d9e3144070f981ef783d2ab9102a6d	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	1255	21	governed
 b28876b2f7d9e3144070f981ef783d2ab9102a6d	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	941	13	governed
+b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/frontend/local-directives.mjs	34	30	governed
+b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	650	32	governed
+b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	663	9	governed
+b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	680	41	governed
+b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	689	93	governed
+b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	702	65	governed
+b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	713	22	governed
+b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	722	41	governed
+b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	724	36	governed
+b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	730	55	governed
+b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/frontend/module-projection.mjs	106	19	governed
+b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/frontend/module-projection.mjs	123	30	governed
+b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/frontend/module-projection.mjs	181	20	governed
+b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/frontend/module-unknown-text.mjs	220	26	governed
