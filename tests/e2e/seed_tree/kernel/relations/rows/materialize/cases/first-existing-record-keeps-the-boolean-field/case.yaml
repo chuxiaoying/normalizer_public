@@ -1,0 +1,12 @@
+intent: "在第一条记录存在时才读取其布尔字段，直接保留 true 或 false；空序列返回备用的 false，不应尝试访问下标或产生越界完成 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: bool}
+  P: {parameters: {items: {position: 0, type: 'Item[]'}}}
+  types:
+    Item: {fields: {enabled: bool}}
+  R: |-
+    CASE
+      WHEN 0 == N.length(items) THEN false
+      ELSE items[0].enabled
+    END
