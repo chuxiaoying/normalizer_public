@@ -1,0 +1,6 @@
+intent: "数值键不是文本键。即使 Java 能用同一个整数键写入、查出文本值，也不能直接把这个宿主映射当作 Normalizer 的具名 tuple；准入应在构造处拒绝，不得把键偷偷转成文本 [ref:exp-04]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "generic constructor java.util.HashMap needs explicit supported type arguments"
