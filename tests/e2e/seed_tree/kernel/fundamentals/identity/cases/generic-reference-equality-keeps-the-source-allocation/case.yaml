@@ -1,0 +1,6 @@
+intent: "专门化的泛型局部值仍然持有原对象引用。把它赋给同类型的别名后，判等核对的是实际分配的身份，不需要把泛型当成另一个名义类别，也不比较内部字段 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: bool}
+  P: {parameters: {value: {position: 0, type: text}}}
+  R: 'true'
