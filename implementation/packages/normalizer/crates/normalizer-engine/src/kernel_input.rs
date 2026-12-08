@@ -78,11 +78,6 @@ enum Value {
         name: String,
         null: Expr,
     },
-    SelectedArray {
-        guard: Expr,
-        yes: Box<Value>,
-        no: Box<Value>,
-    },
 }
 
 #[derive(Clone, PartialEq)]
@@ -148,7 +143,6 @@ impl Value {
             Self::LocalTextMap(_) => Ty::LocalTextMap,
             Self::LocalIntArray(_) => Ty::Seq(Box::new(Ty::Integer)),
             Self::Sequence { item, .. } => Ty::Seq(Box::new(item.clone())),
-            Self::SelectedArray { yes, .. } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:153:48", None, None),
         }
     }
     fn certified_integer_floor(&self, path: &Expr) -> Option<math::Integer> {
@@ -651,8 +645,7 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
             ))
         }
         (yes, no)
-            if matches!(yes, Value::LocalIntArray(_) | Value::Sequence { item: Ty::Integer, .. }
-                    | Value::SelectedArray { .. })
+            if matches!(yes, Value::LocalIntArray(_) | Value::Sequence { item: Ty::Integer, .. })
                 && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:659:20", None, None) =>
         { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:661:9", None, None) }
         other => other,

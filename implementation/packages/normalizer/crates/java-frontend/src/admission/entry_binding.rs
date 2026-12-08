@@ -65,7 +65,7 @@ pub(crate) enum StartupCheckBody {
     StaticCall {
         target: String,
         primary: StartupReference,
-        arguments: Vec<StartupArgument>,
+        arguments: Vec<StartupReference>,
     },
     ScalarFieldWrite {
         receiver: StartupReference,
@@ -91,12 +91,6 @@ pub(crate) enum StartupScalarValue {
 pub(crate) struct StartupReference {
     pub(crate) field: String,
     pub(crate) nominal: String,
-}
-
-#[derive(Debug)]
-pub(crate) enum StartupArgument {
-    Reference(StartupReference),
-    Null,
 }
 
 #[derive(Clone, Debug)]
@@ -625,7 +619,7 @@ impl SourceReceiver {
                 if initialized.get(field.as_str()).copied() != Some(expected) {
                     normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:562:79", None, None)
                 }
-                StartupArgument::Reference(startup_reference(root, field).ok_or_else(invalid)?)
+                startup_reference(root, field).ok_or_else(invalid)?
             };
             locals.insert(parameter.as_str(), StartupType::Reference);
             arguments.push(argument);

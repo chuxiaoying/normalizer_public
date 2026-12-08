@@ -1538,9 +1538,7 @@ impl<'a> Lowering<'a> {
         check: &entry_binding::StartupCheck,
         key: &str,
     ) -> Option<Vec<Action>> {
-        use entry_binding::{
-            StartupArgument, StartupCheckBody, StartupReference, StartupScalarValue,
-        };
+        use entry_binding::{StartupCheckBody, StartupReference, StartupScalarValue};
         match &check.body {
             StartupCheckBody::Block(body) => {
                 let (steps, _) = self.statements(body, &mut Scope::new(), Domain::Unit, key)?;
@@ -1563,12 +1561,8 @@ impl<'a> Lowering<'a> {
                 let arguments = std::iter::once(CallPart::Discard {
                     value: reference(primary),
                 })
-                .chain(arguments.iter().map(|argument| {
-                    let value = match argument {
-                        StartupArgument::Reference(argument) => reference(argument),
-                        StartupArgument::Null => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1440:50", None, None) }
-                    };
-                    CallPart::Value { value }
+                .chain(arguments.iter().map(|argument| CallPart::Value {
+                    value: reference(argument),
                 }))
                 .collect();
                 Some(vec![Action::Discard {

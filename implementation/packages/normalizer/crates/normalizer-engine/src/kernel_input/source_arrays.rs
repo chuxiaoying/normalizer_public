@@ -236,7 +236,7 @@ impl Engine<'_> {
         let reference = match &value {
             Value::LocalIntArray(LocalIntArray::Concrete(array)) => array.reference(),
             Value::LocalIntArray(LocalIntArray::Selection { guard, yes, no }) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:237:82", None, None) }
-            Value::Sequence { item: Ty::Integer, .. } | Value::SelectedArray { .. } =>
+            Value::Sequence { item: Ty::Integer, .. } =>
                 normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:243:17", None, None),
             _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:244:18", None, None),
         };
@@ -440,7 +440,6 @@ impl Engine<'_> {
     pub(super) fn borrowed_array_reference_value(&mut self, value: &Value) -> Result<Expr> {
         match value {
             Value::Sequence { item: Ty::Integer, name, .. } => Ok(self.observed_array_reference(name)),
-            Value::SelectedArray { guard, yes, no } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:432:56", None, None),
             _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:436:18", None, None),
         }
     }
@@ -536,7 +535,6 @@ impl Engine<'_> {
                 self.source_nonnull_array_path(path, null);
                 Ok(length)
             }
-            Value::SelectedArray { guard, yes, no } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:520:56", None, None),
             _ => normalizer_feedback::unreachable!(
                 "the Java adapter emits length only for an acquired array or row relation"
             ),
@@ -547,7 +545,6 @@ impl Engine<'_> {
         match array {
             Value::Sequence { null, .. } => Ok(null.clone()),
             Value::LocalIntArray(_) => Ok(b::lit_bool(false)),
-            Value::SelectedArray { guard, yes, no } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:535:56", None, None),
             _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:539:18", None, None),
         }
     }
@@ -558,8 +555,6 @@ impl Engine<'_> {
         right: &Value,
     ) -> Result<Expr> {
         match (left, right) {
-            (Value::SelectedArray { guard, yes, no }, _) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:545:61", None, None),
-            (_, Value::SelectedArray { guard, yes, no }) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:549:61", None, None),
             (Value::LocalIntArray(left), Value::LocalIntArray(right)) => self.local_array_identity_eq(left, right),
             (Value::Sequence { item: Ty::Integer, name: left, .. },
                 Value::Sequence { item: Ty::Integer, name: right, .. }) =>
@@ -833,9 +828,7 @@ impl Engine<'_> {
                 None,
             )
         });
-        if let Value::SelectedArray { guard, yes, no } = array {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:785:64", None, None)
-        }
+
         if let Value::LocalIntArray(local) = array {
             return self.store_owned_integer_array(&local, index, rhs, path, bounds);
         }
@@ -1004,9 +997,6 @@ impl Engine<'_> {
         path: Expr,
         bounds: &str,
     ) -> Result<Value> {
-        if let Value::SelectedArray { guard, yes, no } = array {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:966:64", None, None)
-        }
         if let Value::LocalIntArray(local) = array {
             (need(
                 index.ty() == Ty::Integer,
@@ -1473,9 +1463,6 @@ impl Engine<'_> {
         offset: i64,
         path: Expr,
     ) -> Result<Value> {
-        if let Value::SelectedArray { guard, yes, no } = array {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs:1414:64", None, None)
-        }
         let path = self.normal_path(path);
         if let Value::LocalIntArray(local) = array {
             if let LocalIntArray::Selection { guard, yes, no } = local {
