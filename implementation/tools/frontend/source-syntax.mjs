@@ -158,12 +158,12 @@ const nativeTextErrorNames = new Set(['Error', 'TypeError']);
 export function transparentNativeTextErrorClass(declaration, checker) {
   if (!ts.isClassDeclaration(declaration) || !declaration.name
       || declaration.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.ExportKeyword)
-      || declaration.typeParameters?.length
+      || (declaration.typeParameters == null ? undefined : panic.unexpected("[盲点暴力改写] JSB source-syntax:161:remaining"))
       || declaration.members.length || declaration.heritageClauses?.length !== 1) return false;
   const [clause] = declaration.heritageClauses;
   if (clause.token !== ts.SyntaxKind.ExtendsKeyword || clause.types.length !== 1) panic.unexpected("[盲点暴力改写] JSB source-syntax:164:83:164:96");
   const [base] = clause.types;
-  return !base.typeArguments?.length && ts.isIdentifier(base.expression)
+  return !(base.typeArguments == null ? undefined : panic.unexpected("[盲点暴力改写] JSB source-syntax:166:remaining")) && ts.isIdentifier(base.expression)
     && nativeTextErrorNames.has(base.expression.text) && nativeCoreIdentifier(base.expression, checker);
 }
 
@@ -223,8 +223,7 @@ export function nativeTextErrorConstructor(expression, checker) {
       }
     }
   }
-  throw new DiagnosticFailure('NORM-TS-MODULE',
-    'native error needs a text message and, if present, a plain checked { cause: value } option');
+  panic.unexpected("[盲点暴力改写] JSB source-syntax:225:remaining");
 }
 
 // JSON text consumed by the Rust bridge must be Unicode scalar text.

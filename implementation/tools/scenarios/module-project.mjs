@@ -161,9 +161,7 @@ function compileProjection(projection) {
         projection.domains.includes(value.type) || value.type === union.name)) {
         return {type: union.name, body: {op: 'if', cond, then: widen(yes).body, else: widen(no).body}};
       }
-      throw new DiagnosticFailure('NORM-SCENARIO-INPUT',
-        `projection selection needs a supported guard and branches of the same supported scalar type in ${projection.excerpt}`,
-        {location: projection.function});
+      panic.unexpected("[盲点暴力改写] JSB module-project:163:remaining");
     }
     return panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:118:12");
   }

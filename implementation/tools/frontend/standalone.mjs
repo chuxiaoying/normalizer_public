@@ -651,7 +651,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (['unknown', 'number?', 'primitive-choice'].includes(value.type)) return value.node;
     if (['bool', 'number', 'text', 'text?', 'undefined'].includes(value.type))
       return internal('as_wide_value', {value: value.node});
-    fail('unknown result needs an already acquired value or a supported scalar');
+    panic.unexpected("[盲点暴力改写] JSB standalone:653:remaining");
   };
   const isRecordReference = value => value.record !== undefined
     || value.type === 'data-record' || value.type === 'data-record?';
@@ -1457,8 +1457,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           node: value,
         };
       }
-      expectCondition(expr.target.length !== 2 || field !== 'length', 'unexpected direct vector length');
-      fail('length requires a direct declared non-null readonly Vector');
+      panic.unexpected("[盲点暴力改写] JSB standalone:1459:remaining");
     }
     if (expr.op === 'vector-number-at') {
       const vector = lowerChild(expr.vector), index = lowerChild(expr.index);

@@ -275,7 +275,7 @@ fn inline_table_read_in_state_write(
     (count(value) == 1
         && returned.is_none_or(|value| count(value) == 0)
         && result.terminal.as_slice().iter().all(|alternative| {
-            matches!(&alternative.outcome, TerminalOutcome::Return(value) if count(value) == 0)
+            matches!(&alternative.outcome, TerminalOutcome::Return(value) if ({ if count(value) == 0 { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN business_event:278:78:278:95:F", None, None) } }))
                 && count(&alternative.guard) == 0
         }))
     .then_some(*binding_id)
@@ -343,7 +343,7 @@ fn inline_table_read(
         || !eagerly_evaluates(returned, &|part| {
             matches!(part.as_sym_var(),
                 Some(SymVarOrigin::Temporal { binding_id, .. })
-                    if scope.aliases.get(binding_id) == Some(&0))
+                    if ({ if scope.aliases.get(binding_id) == Some(&0) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN business_event:346:24:346:65:F", None, None) } }))
         })
     {
         return None;
@@ -353,7 +353,7 @@ fn inline_table_read(
         .into_iter()
         .any(|operand| {
             matches!(operand, Operand::Computed { value, dependencies }
-            if dependencies.is_empty() && eager_table_aggregate(value, *binding_id))
+            if ({ if dependencies.is_empty() { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN business_event:356:16:356:39:F", None, None) } }) && eager_table_aggregate(value, *binding_id))
         })
         .then_some(*binding_id)
 }

@@ -953,11 +953,22 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr> + Clone) ->
         .iter()
         .map(|guard| proof_guard(guard, &mut budget))
         .collect::<Vec<_>>();
-    proof
-        .iter()
-        .zip(guards)
-        .any(|(candidate, original)| candidate != original)
-        && (coverage(proof.iter()).as_bool() == Some(true) || b::conditions_cover_all(&proof))
+    ({
+        if proof
+            .iter()
+            .zip(guards)
+            .any(|(candidate, original)| candidate != original)
+        {
+            true
+        } else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN realtime_state:956:5:959:60:F",
+                None,
+                None,
+            )
+        }
+    }) && (coverage(proof.iter()).as_bool() == Some(true) || b::conditions_cover_all(&proof))
 }
 
 fn collapse_return_values<'a>(

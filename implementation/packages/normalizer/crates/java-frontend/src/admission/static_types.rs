@@ -2421,7 +2421,7 @@ impl Admission<'_> {
                 };
                 if let Some(target_ty) = target {
                     if !matches!(target_ty, JavaType::Generic(owner, _)
-                        if super::native_text_map_type(self.program, target_ty)
+                        if ({ if super::native_text_map_type(self.program, target_ty) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN static_types:2424:28:2424:80:F", None, None) } })
                             && super::native_text_map_owner_assignable(allocated, owner))
                     {
                         return Err(self.diagnostic(
@@ -3553,7 +3553,7 @@ impl Admission<'_> {
                     return false;
                 };
                 matches!((&slot.ty, target), (JavaType::Generic(actual, _), JavaType::Generic(target, _))
-                    if super::native_text_map_type(self.program, &slot.ty)
+                    if ({ if super::native_text_map_type(self.program, &slot.ty) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN static_types:3556:24:3556:75:F", None, None) } })
                         && super::native_text_map_owner_assignable(actual, target))
             }
             _ => false,
@@ -3668,7 +3668,8 @@ impl Admission<'_> {
                     ));
                 }
                 if ({
-                    if !matches!(target, E::Ident(name) if scope.contains_key(name)) {
+                    if !matches!(target, E::Ident(name) if ({ if scope.contains_key(name) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN static_types:3671:60:3671:84:F", None, None) } }))
+                    {
                         normalizer_feedback::raise(
                             normalizer_feedback::PanicKind::Unexpected,
                             "[盲点暴力改写] DFB static_types:3530:20:3530:81:T",
@@ -5084,7 +5085,7 @@ fn check_canonical_record_body(
             let find = |v| unassigned(v, fields, assigned);
             match value {
                 E::FieldAccess { target, field }
-                    if matches!(target.as_ref(), E::Ident(name) if name == "this")
+                    if matches!(target.as_ref(), E::Ident(name) if ({ if name == "this" { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN static_types:5087:68:5087:82:F", None, None) } }))
                         && ({
                             if fields.contains(field) {
                                 true
@@ -5202,7 +5203,7 @@ fn check_canonical_record_body(
                 &|name| bindings.contains(name),
                 &|read| {
                     matches!(read, E::FieldAccess { target, field }
-                    if matches!(target.as_ref(), E::Ident(name) if name == "this")
+                    if matches!(target.as_ref(), E::Ident(name) if ({ if name == "this" { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN static_types:5205:68:5205:82:F", None, None) } }))
                       && assigned.contains(field))
                 },
                 &call_receiver_available,

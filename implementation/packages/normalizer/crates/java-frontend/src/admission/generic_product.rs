@@ -103,7 +103,7 @@ pub(crate) fn blank_static_peer(class: &JavaClass, field: &JavaField) -> bool {
             normalizer_feedback::expect_condition(field.annotations().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:87:12");
             true
         })
-        && matches!(field.java_type(), JavaType::Class(name) if *name == class.full_name())
+        && matches!(field.java_type(), JavaType::Class(name) if ({ if *name == class.full_name() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN generic_product:106:65:106:91:T", None, None) } else { false } }))
 }
 
 pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
@@ -227,8 +227,8 @@ fn prove_constructor<'a>(
                 Some(ArgumentType::Integral(ty))
             }
             JavaType::Generic(owner, args) if ({ if *owner == class.full_name() { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB generic_product:193:47:193:74:F", None, None) } })
-                && args.iter().map(|ty| match ty { JavaType::Class(name) => Some(name), _ => None })
-                    .eq(parameters.iter().map(Some)) => Some(ArgumentType::Peer),
+                && ({ if args.iter().map(|ty| match ty { JavaType::Class(name) => Some(name), _ => None })
+                    .eq(parameters.iter().map(Some)) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN generic_product:230:20:231:53:F", None, None) } }) => Some(ArgumentType::Peer),
             _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:141:18", None, None),
         })
         .collect::<Option<Vec<_>>>()?;
@@ -327,7 +327,12 @@ fn prove_constructor<'a>(
             }) || ({
                 if ({
                     if is_static_peer {
-                        true
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFN generic_product:329:24:329:38:T",
+                            None,
+                            None,
+                        )
                     } else {
                         normalizer_feedback::raise(
                             normalizer_feedback::PanicKind::Unexpected,
@@ -634,7 +639,18 @@ fn closed_class_join(program: &JavaProgram, left: &JavaType, right: &JavaType) -
             )
         }
     }) && ({
-        if closed(right) {
+        if ({
+            if closed(right) {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFN generic_product:637:12:637:25:F",
+                    None,
+                    None,
+                )
+            }
+        }) {
             true
         } else {
             normalizer_feedback::raise(

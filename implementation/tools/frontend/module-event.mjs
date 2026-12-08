@@ -64,7 +64,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   function inputInterfaceName(declared) {
     const declaration = declared.getSymbol()?.declarations?.[0];
     return declaration?.getSourceFile() === sf && ts.isInterfaceDeclaration(declaration)
-      && !declaration.typeParameters?.length ? declaration.name.text : undefined;
+      && !(declaration.typeParameters == null ? undefined : panic.unexpected("[盲点暴力改写] JSB module-event:67:remaining")) ? declaration.name.text : undefined;
   }
   function isNamedDataField(declaration) {
     return ts.isPropertySignature(declaration) && plainRecordFieldName(declaration.name) !== undefined;
@@ -682,7 +682,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const isAbsent = value => ts.isIdentifier(value) && absent.has(symbol(value));
         if ((isAbsent(left) && sourceUndefined(right)) || (isAbsent(right) && sourceUndefined(left)))
           return op === ts.SyntaxKind.EqualsEqualsEqualsToken;
-        return;
+        panic.unexpected("[盲点暴力改写] JSB module-event:684:remaining");
       }
       if (op !== ts.SyntaxKind.AmpersandAmpersandToken && op !== ts.SyntaxKind.BarBarToken) panic.unexpected("[盲点暴力改写] omitted callback proof cannot classify the guard operator");
       const stop = op === ts.SyntaxKind.BarBarToken;

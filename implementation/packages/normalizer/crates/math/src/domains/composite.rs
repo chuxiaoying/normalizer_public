@@ -305,10 +305,21 @@ fn length_equality_satisfies(
 }
 
 pub fn vector_length_is(length: &Expr, active: &Expr, expected: i64) -> bool {
-    b::path_implies(
-        active,
-        &crate::normalize(b::eq(length.clone(), b::lit_int(expected))),
-    ) || length_equality_satisfies(active, length, &|size| size == expected.into())
+    ({
+        if b::path_implies(
+            active,
+            &crate::normalize(b::eq(length.clone(), b::lit_int(expected))),
+        ) {
+            true
+        } else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN composite:308:5:311:6:F",
+                None,
+                None,
+            )
+        }
+    }) || length_equality_satisfies(active, length, &|size| size == expected.into())
 }
 
 /// Project only an integer position proved available on this path. Split
@@ -759,7 +770,7 @@ pub fn lifted_ordered_text_map(
                     .filter(|index| {
                         ordered[index + 1..].iter().all(|(other, _)| matches!(
                             (key.as_lit(), other.as_lit()),
-                            (Some(left), Some(right)) if left.is_text() && right.is_text() && left != right
+                            (Some(left), Some(right)) if ({ if left.is_text() { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN composite:762:58:762:72:F", None, None) } }) && right.is_text() && left != right
                         ))
                     });
                 if let Some(index) = replaceable {

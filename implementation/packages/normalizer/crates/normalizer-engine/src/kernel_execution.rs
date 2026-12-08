@@ -4377,9 +4377,9 @@ impl<'a> Engine<'a> {
                 || math::domains::relation::positional::field_projection(value).is_some_and(
                     |(root, index, field, kind)| {
                         if ({ if kind != math::Primitive::Number { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB kernel_execution:4337:28:4337:59:T", None, None) } else { false } })
-                            || !self
+                            || ({ if !self
                                 .entry_context
-                                .has_record_array_field(root, field, "number")
+                                .has_record_array_field(root, field, "number") { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN kernel_execution:4380:32:4382:79:T", None, None) } else { false } })
                         {
                             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] record array binding has no numeric projection field", None, None);
                         }

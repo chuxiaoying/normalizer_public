@@ -199,7 +199,7 @@ pub(crate) fn platform_string_type(program: &JavaProgram, ty: &JavaType) -> bool
 pub(crate) fn native_text_map_type(program: &JavaProgram, ty: &JavaType) -> bool {
     matches!(ty, JavaType::Generic(owner, args) if simulator_parser::native_map_carrier(owner)
         && matches!(args.as_slice(), [key, value]
-            if platform_string_type(program, key) && platform_string_type(program, value)))
+            if platform_string_type(program, key) && ({ if platform_string_type(program, value) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN admission:202:54:202:90:F", None, None) } })))
 }
 
 pub(crate) fn native_text_map_owner_assignable(actual: &str, target: &str) -> bool {
@@ -1383,7 +1383,12 @@ fn resource_initializer_class(value: &E) -> Option<Option<&str>> {
                         }
                     }) =>
                 {
-                    None
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN admission:1385:17:1387:18:L",
+                        None,
+                        None,
+                    )
                 }
                 (yes, no) => Some(yes.or(no)),
             }
@@ -2654,9 +2659,9 @@ pub(crate) fn validate_with_receiver(
         let valid_interfaces = if c.is_interface() {
             !plain_interface && ({ if c.interfaces().is_empty() { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB admission:2428:33:2428:58:F", None, None) } })
                 || effective_interface_members(program, [c]).is_some_and(|members| {
-                    !members
+                    ({ if !members
                         .iter()
-                        .any(|(_, _, method)| conflicting_default(&members, method))
+                        .any(|(_, _, method)| conflicting_default(&members, method)) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN admission:2657:21:2659:85:F", None, None) } })
                         && !c
                             .methods()
                             .iter()
@@ -3643,7 +3648,7 @@ pub(crate) fn transparent_text_failure(program: &JavaProgram, class: &JavaClass)
                             None,
                         )
                     }
-                }) && matches!(args.as_slice(), [E::Ident(name)] if name == parameter)
+                }) && matches!(args.as_slice(), [E::Ident(name)] if ({ if name == parameter { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN admission:3646:69:3646:86:F", None, None) } }))
             }
             _ => normalizer_feedback::raise(
                 normalizer_feedback::PanicKind::Unexpected,

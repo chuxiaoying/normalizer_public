@@ -487,9 +487,9 @@ fn closed_startup_body<'a>(
             };
             // Only assignment-compatible scalar values enter the closed
             // startup scope; widening int to long preserves the value.
-            operand_type(value, &locals, static_owner).is_some_and(|from| {
+            ({ if operand_type(value, &locals, static_owner).is_some_and(|from| {
                 from == to || matches!((from, to), (StartupType::Int, StartupType::Long))
-            }) && locals.insert(name.as_str(), to).is_none()
+            }) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN entry_binding:490:13:492:15:F", None, None) } }) && locals.insert(name.as_str(), to).is_none()
         }
         JavaStatement::If {
             cond,
@@ -824,8 +824,8 @@ impl SourceReceiver {
                 JavaStatement::Assign {
                     target: JavaExpr::FieldAccess { target, .. },
                     value: JavaExpr::Ident(parameter), is_compound: false,
-                } if matches!(target.as_ref(), JavaExpr::Ident(name) if name == "super")
-                    && constructor.params().iter().any(|(_, name)| name == parameter))
+                } if matches!(target.as_ref(), JavaExpr::Ident(name) if ({ if name == "super" { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN entry_binding:827:73:827:88:F", None, None) } }))
+                    && ({ if constructor.params().iter().any(|(_, name)| name == parameter) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN entry_binding:828:24:828:86:F", None, None) } }))
         }) && super::source_class_chain(program, class)
             .skip(1)
             .all(|parent| {
@@ -986,7 +986,7 @@ impl SourceReceiver {
                 };
                 let field = match target {
                     JavaExpr::FieldAccess { target, field }
-                        if matches!(target.as_ref(), JavaExpr::Ident(name) if name == "this")
+                        if matches!(target.as_ref(), JavaExpr::Ident(name) if ({ if name == "this" { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN entry_binding:989:79:989:93:F", None, None) } }))
                             || ({
                                 if super::same_receiver_cast(class, target) {
                                     true

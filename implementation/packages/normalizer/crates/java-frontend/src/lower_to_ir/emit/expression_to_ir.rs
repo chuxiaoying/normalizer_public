@@ -1566,7 +1566,7 @@ impl<'a> Lowering<'a> {
                         || a == Domain::NullReference
                         || z == Domain::NullReference
                         || matches!((a, z), (Domain::Object(lhs), Domain::Object(rhs))
-                            if crate::admission::related_source_classes(self.program, &self.program.classes()[lhs], &self.program.classes()[rhs]))
+                            if ({ if crate::admission::related_source_classes(self.program, &self.program.classes()[lhs], &self.program.classes()[rhs]) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN expression_to_ir:1569:32:1569:146:F", None, None) } }))
                         || matches!((a, z), (Domain::Object(layout), interface @ (Domain::Interface(_) | Domain::SpecializedInterface(_, _)))
                             | (interface @ (Domain::Interface(_) | Domain::SpecializedInterface(_, _)), Domain::Object(layout))
                             if ({ normalizer_feedback::expect_condition(Self::object_implements_interface(self.program, layout, interface), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1267:32"); true })) =>

@@ -669,7 +669,7 @@ impl<'a> Engine<'a> {
             .ok_or_else(|| fail("unknown local integer matrix reference"))?
             .clone();
         let whole_row = clauses.is_empty()
-            && matches!(value, Scalar::Path(parts) if parts.as_slice() == [alias]);
+            && matches!(value, Scalar::Path(parts) if ({ if parts.as_slice() == [alias] { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN business_relation:672:55:672:82:F", None, None) } }));
         let mut total = b::lit_int(0);
         for row in rows {
             let active = self.normal_path(path.clone());
@@ -854,7 +854,8 @@ impl<'a> Engine<'a> {
                 for (domain, source) in
                     [(&lhs, left_source.as_ref()), (&rhs, right_source.as_ref())]
                 {
-                    if matches!(domain, Ty::Union(types) if types.contains(&Ty::Undefined)) {
+                    if matches!(domain, Ty::Union(types) if ({ if types.contains(&Ty::Undefined) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN business_relation:857:61:857:91:F", None, None) } }))
+                    {
                         if let Scalar::Path(path) = source {
                             return Err(fail(format!("query operand {} may be undefined; narrow its value before the relation operation", path.join("."))));
                         } else {
