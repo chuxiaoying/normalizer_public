@@ -117,7 +117,11 @@ coverage_status=0
 red_status=0
 bash "$script/summarize.sh" "$root" "$out" || coverage_status=$?
 wait "$red_report" || red_status=$?
-test "$coverage_status" = 0 && test "$red_status" = 0
+if (( coverage_status != 0 || red_status != 0 )); then
+  printf '测控证据生成失败（覆盖=%s，红例=%s），不出验收结论。证据目录 %s\n' \
+    "$coverage_status" "$red_status" "$out" >&2
+  exit 2
+fi
 test "$baseline" = "$(git rev-parse HEAD)"
 git diff --binary HEAD -- | cmp "$out/source.diff" -
 python3 - "$out" "${NORMALIZER_E2E_CASE:-}" <<'PYTHON'
