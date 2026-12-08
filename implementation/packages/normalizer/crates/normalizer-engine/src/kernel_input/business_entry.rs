@@ -1267,18 +1267,7 @@ impl EntryContext {
             .unwrap_or(&result.source_tables);
         for (table, columns) in tables {
             let mut declared = json!({"source":table});
-            if ({
-                if !columns.is_empty() {
-                    true
-                } else {
-                    normalizer_feedback::raise(
-                        normalizer_feedback::PanicKind::Unexpected,
-                        "[盲点暴力改写] DFN business_entry:1270:16:1270:35:F",
-                        None,
-                        None,
-                    )
-                }
-            }) {
+            if !columns.is_empty() {
                 declared["columns"] = json!(columns);
             }
             doc["E"]["tables"][table] = declared;
