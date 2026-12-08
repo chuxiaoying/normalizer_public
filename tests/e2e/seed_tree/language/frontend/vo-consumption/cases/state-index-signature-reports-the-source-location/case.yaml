@@ -1,0 +1,10 @@
+runner: frontend-vo-consumption
+intent: "带开放索引签名的状态不是闭合 VO 记录；即使投影只读取一个已声明字段，也要定位拒绝的状态源码 [ref:exp-01]。"
+entry: src/OrderView.ts#cardUnits
+reject:
+  kind: ADAPTER
+  location: src/OrderView.ts
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - stage=adapter
+    - "closed record type without alternate shapes or index signatures"

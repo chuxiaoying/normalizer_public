@@ -62,7 +62,7 @@ export function stateBinding(decl, name, originPath, checker) {
   return {source: `${originPath}#${name}`, fields};
 }
 
-function optionalScalarField(field, checker, site) {
+function optionalScalarField(field, checker, site, originPath) {
   if (!(field.flags & ts.SymbolFlags.Optional)) return;
   const value = checker.getTypeOfSymbolAtLocation(field, site);
   const present = checker.getNonNullableType(value);
@@ -71,7 +71,7 @@ function optionalScalarField(field, checker, site) {
     : present.flags & ts.TypeFlags.Boolean ? 'bool' : undefined;
   if (!domain || !value.isUnion() || value.types.some(type =>
     !(type === present || type.flags === ts.TypeFlags.Undefined || domain === 'bool' && type.flags & ts.TypeFlags.BooleanLiteral)))
-    fail('optional state field requires a checked scalar value for ' + field.name);
+    fail(`${originPath}: optional state field requires a checked scalar value for ${field.name} (${checker.typeToString(value)})`);
   // The admission compiler uses the fixed non-exact optional-property
   // contract. The checker includes undefined in each admitted optional field.
   return {optional: true, type: domain + ' | undefined'};
@@ -88,7 +88,7 @@ function numericInitializer(expression) {
 function literalShape(node, type, checker, originPath) {
   if (node && ts.isObjectLiteralExpression(node)) {
     if (type.isUnion() || checker.getIndexInfosOfType(type).length) {
-      fail('@entryState requires a closed record type without alternate shapes or index signatures');
+      fail(`${originPath}: @entryState requires a closed record type without alternate shapes or index signatures`);
     }
     const properties = new Map(type.getProperties().map(property => [property.getName(), property]));
     const fields = Object.create(null);
@@ -104,7 +104,7 @@ function literalShape(node, type, checker, originPath) {
       }
       const field = properties.get(name);
       if (!field) fail(`${originPath}: @entryState requires a declared state field for ${name}`);
-      const optional = optionalScalarField(field, checker, property.name);
+      const optional = optionalScalarField(field, checker, property.name, originPath);
       if (optional) {
         const value = unwrapParens(property.initializer);
         if (!inertStateInitializer(value) && !(ts.isIdentifier(value) && value.text === 'undefined' &&
@@ -119,7 +119,7 @@ function literalShape(node, type, checker, originPath) {
       for (const [name, field] of properties) {
         if (!Object.hasOwn(fields, name)) {
           if (name === '__proto__') fail('@entryState does not admit a prototype field');
-          fields[name] = optionalScalarField(field, checker, node);
+          fields[name] = optionalScalarField(field, checker, node, originPath);
           if (!fields[name]) fail('@entryState initializer lacks required field ' + name);
         }
       }
