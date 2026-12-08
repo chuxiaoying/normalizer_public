@@ -166,7 +166,7 @@ function closedInterfaceMembers(type, checker) {
       || part.members.some(member =>
         !ts.isPropertySignature(member) || plainRecordFieldName(member.name) === undefined)))
       return;
-    pending.push(...(checker.getBaseTypes(current) ?? []));
+    pending.push(...checker.getBaseTypes(current));
   }
   // Use the compiler's effective members: a narrowed override replaces the
   // inherited declaration, and merged declarations publish a field only once.
