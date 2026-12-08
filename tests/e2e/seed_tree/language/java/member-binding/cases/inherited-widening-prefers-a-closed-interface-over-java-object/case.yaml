@@ -1,0 +1,6 @@
+intent: "实参实现了源码接口，接口形参和 Object 形参都可接收该引用。重载选择应选更具体的接口签名，即使它声明在父类，而且实参的类继承链上没有该接口类名 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: '3'

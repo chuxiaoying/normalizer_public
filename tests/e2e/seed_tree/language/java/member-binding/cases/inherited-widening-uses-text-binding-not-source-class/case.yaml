@@ -1,0 +1,9 @@
+intent: "第二个实参要从 int 提升到 long 才适用。此时仍要把 String 与 java.lang.String 看作同一文本声明，不能选择第一个实参类型不兼容的同名子类方法 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters:
+      name: {position: 0, type: text}
+      units: {position: 1, type: number}
+  R: '3'
