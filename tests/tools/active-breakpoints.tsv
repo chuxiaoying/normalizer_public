@@ -3097,3 +3097,8 @@ b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/f
 57dcbc75c0fd56955ca5e99c00b19e59e8a004e2	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	1271	37	governed
 57dcbc75c0fd56955ca5e99c00b19e59e8a004e2	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	1279	33	governed
 57dcbc75c0fd56955ca5e99c00b19e59e8a004e2	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	738	33	governed
+142d8ab73d63c412725ce48b7f9bc58e2e894712	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	836	28	governed
+142d8ab73d63c412725ce48b7f9bc58e2e894712	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	602	25	governed
+142d8ab73d63c412725ce48b7f9bc58e2e894712	Panic	UNEXPECTED	implementation/packages/normalizer/crates/math/src/domains/composite.rs	262	17	governed
+142d8ab73d63c412725ce48b7f9bc58e2e894712	Panic	UNEXPECTED	implementation/packages/normalizer/crates/math/src/domains/composite.rs	782	82	governed
+142d8ab73d63c412725ce48b7f9bc58e2e894712	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	361	21	governed
