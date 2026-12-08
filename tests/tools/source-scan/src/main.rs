@@ -154,7 +154,11 @@ fn checked_bool(expr: &Expr) -> Option<(bool, Site)> {
             if let (Some(site), Some(value)) = (terminal(then_expr), bool_literal(other)) {
                 return (site.kind == "UNEXPECTED").then_some((value, site));
             }
-            None
+            // An else-if chain has the same forced Boolean outcome only
+            // when its ordinary arms return the exact same constant.
+            let value = bool_literal(then_expr)?;
+            let (nested_value, site) = checked_bool(other)?;
+            (value == nested_value).then_some((value, site))
         }
         Expr::Block(block) => {
             if let [Stmt::Expr(value, None)] = block.block.stmts.as_slice() {
