@@ -276,6 +276,16 @@ fn external_identity(ctx: &dyn SortContext, binding_id: u64, parts: &[String]) -
     }
 }
 
+fn physical_acquired(
+    table: &crate::domains::relation::AcquiredTable,
+    ctx: &dyn SortContext,
+) -> TableKey {
+    TableKey {
+        path: path(&table.name),
+        snapshot: Some(observation(ctx, table.snapshot)),
+    }
+}
+
 fn physical(table: &TableSource, ctx: &dyn SortContext) -> TableKey {
     TableKey {
         path: path(&table.name),
@@ -952,7 +962,7 @@ impl Keys<'_> {
             RelationExpr::Grouped(group) => (
                 "group",
                 vec![
-                    Payload::Table(physical(group.table(), self.context)),
+                    Payload::Table(physical_acquired(group.table(), self.context)),
                     Payload::Texts(group.columns().map(str::to_owned).collect()),
                 ],
                 vec![],
@@ -969,8 +979,8 @@ impl Keys<'_> {
                 filters,
             } => {
                 let sides = vec![
-                    (physical(&left.0, self.context), left.1.clone()),
-                    (physical(&right.0, self.context), right.1.clone()),
+                    (physical_acquired(&left.0, self.context), left.1.clone()),
+                    (physical_acquired(&right.0, self.context), right.1.clone()),
                 ];
                 let children = std::iter::once(on)
                     .chain(filters)

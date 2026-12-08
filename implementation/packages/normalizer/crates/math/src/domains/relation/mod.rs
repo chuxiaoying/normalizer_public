@@ -30,6 +30,13 @@ pub struct TableSource {
     pub snapshot: Option<u64>,
 }
 
+/// A relation reads one acquired table; a SQL write-column reference need not.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct AcquiredTable {
+    pub name: String,
+    pub snapshot: u64,
+}
+
 /// A projection preserves both its acquired source and the source's domain.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ProjectedColumn {
@@ -79,13 +86,13 @@ impl ProjectedColumns {
 /// An ordered, nonempty tuple of columns bound to one physical table.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct GroupedColumns {
-    table: TableSource,
+    table: AcquiredTable,
     first: String,
     remaining: Vec<String>,
 }
 
 impl GroupedColumns {
-    pub fn table(&self) -> &TableSource {
+    pub fn table(&self) -> &AcquiredTable {
         &self.table
     }
 
@@ -140,8 +147,8 @@ pub enum RelationExpr {
     /// Inner join of two bound table aliases. Predicates remain separate
     /// so a generic nested SUM cannot masquerade as an authored join.
     Join {
-        left: (TableSource, String),
-        right: (TableSource, String),
+        left: (AcquiredTable, String),
+        right: (AcquiredTable, String),
         on: Expr,
         filters: Vec<Expr>,
     },
@@ -215,7 +222,7 @@ impl RelationExpr {
         ))
     }
 
-    pub fn grouped(table: TableSource, first: String, remaining: Vec<String>) -> Self {
+    pub fn grouped(table: AcquiredTable, first: String, remaining: Vec<String>) -> Self {
         Self::Grouped(GroupedColumns {
             table,
             first,
@@ -239,16 +246,10 @@ impl RelationExpr {
                     visit(id);
                 }
             }),
-            Self::Grouped(group) => {
-                if let Some(id) = group.table().snapshot {
-                    visit(id);
-                }
-            }
+            Self::Grouped(group) => visit(group.table().snapshot),
             Self::Join { left, right, .. } => {
                 for (table, _) in [left, right] {
-                    if let Some(id) = table.snapshot {
-                        visit(id);
-                    }
+                    visit(table.snapshot);
                 }
             }
             _ => {}

@@ -38,33 +38,27 @@ fn sort_predicates(predicates: &mut Vec<&Expr>, ctx: &crate::FormatCtx) {
 
 fn relation_name<'a>(
     physical: &'a str,
-    snapshot: Option<u64>,
+    snapshot: u64,
     ctx: &'a crate::FormatCtx,
 ) -> Option<&'a str> {
-    match snapshot {
-        Some(id) if ctx.is_inline_table_acquisition(id) => Some(physical),
-        Some(id) => ctx.acquisition_name(id),
-        None => Some(physical),
+    if ctx.is_inline_table_acquisition(snapshot) {
+        Some(physical)
+    } else {
+        ctx.acquisition_name(snapshot)
     }
 }
 
-fn table_reference(
-    physical: &str,
-    snapshot: Option<u64>,
-    ctx: &crate::FormatCtx,
-) -> Option<String> {
+fn table_reference(physical: &str, snapshot: u64, ctx: &crate::FormatCtx) -> Option<String> {
     let relation = relation_name(physical, snapshot, ctx)?;
-    Some(
-        if snapshot.is_some_and(|id| !ctx.is_inline_table_acquisition(id)) {
-            if snapshot.is_some_and(|id| ctx.is_multi_table_acquisition(id)) {
-                format!("{relation}.{physical}")
-            } else {
-                format!("{relation} AS {physical}")
-            }
+    Some(if !ctx.is_inline_table_acquisition(snapshot) {
+        if ctx.is_multi_table_acquisition(snapshot) {
+            format!("{relation}.{physical}")
         } else {
-            physical.into()
-        },
-    )
+            format!("{relation} AS {physical}")
+        }
+    } else {
+        physical.into()
+    })
 }
 
 #[derive(Clone, Copy)]
@@ -149,9 +143,7 @@ fn render_aggregate(
             .iter()
             .map(|branch| {
                 let from = match branch.origin {
-                    BaseOrigin::Table(snapshot) => {
-                        table_reference(&branch.name, Some(snapshot), ctx)?
-                    }
+                    BaseOrigin::Table(snapshot) => table_reference(&branch.name, snapshot, ctx)?,
                     BaseOrigin::Sequence => {
                         let name = super::array_name(&branch.name, ctx);
                         if branches.iter().any(|peer| {
@@ -331,7 +323,7 @@ fn render_aggregate(
         RelationExpr::Base { name, .. } if scalar_array.is_some() => {
             super::array_name(name, ctx).to_owned()
         }
-        RelationExpr::Base { name, origin: BaseOrigin::Table(snapshot), .. } => table_reference(name, Some(*snapshot), ctx)?,
+        RelationExpr::Base { name, origin: BaseOrigin::Table(snapshot), .. } => table_reference(name, *snapshot, ctx)?,
         RelationExpr::Vector { value, alias } if scalar_vector && ({ normalizer_feedback::expect_condition(alias == "value", true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:284:67"); true }) => {
             crate::format_expr_with_ctx(value, ctx)
         }

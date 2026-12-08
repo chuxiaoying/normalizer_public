@@ -127,17 +127,15 @@ fn aggregate_row<'a>(
 }
 
 fn acquired_columns<'a>(
-    table: &math::domains::relation::TableSource,
+    name: &str,
+    snapshot: u64,
     tables: &'a TableColumns,
     acquired: &impl Fn(&str, u64) -> bool,
 ) -> Option<&'a BTreeMap<String, String>> {
-    if table
-        .snapshot
-        .is_some_and(|snapshot| !acquired(&table.name, snapshot))
-    {
+    if !acquired(name, snapshot) {
         normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:144:5", None, None)
     }
-    tables.get(&table.name)
+    tables.get(name)
 }
 
 fn closed_computed_value(
@@ -177,7 +175,7 @@ fn closed_computed_value(
             let counts_rows = kind == Sum && select == Some(&b::lit_int(1));
             match relation {
                 RelationExpr::Grouped(group) => {
-                    closed = { normalizer_feedback::expect_condition((counts_rows), true, "unobserved condition R405"); acquired_columns(group.table(), sources.tables, acquired_table)
+                    closed = { normalizer_feedback::expect_condition((counts_rows), true, "unobserved condition R405"); acquired_columns(&group.table().name, group.table().snapshot, sources.tables, acquired_table)
                             .is_some_and(|columns| {
                                 group.columns().all(|name| columns.contains_key(name))
                             }) };
@@ -191,7 +189,7 @@ fn closed_computed_value(
                 } => {
                     let mut scoped = rows.to_vec();
                     for (table, alias) in [left, right] {
-                        let Some(columns) = acquired_columns(table, sources.tables, acquired_table)
+                        let Some(columns) = acquired_columns(&table.name, table.snapshot, sources.tables, acquired_table)
                         else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:204:30", None, None) };
                         scoped.push(RowSlot::Table { alias, columns });
                     }
@@ -204,8 +202,7 @@ fn closed_computed_value(
                     closed = { normalizer_feedback::expect_condition(matches!(kind, Count | Exists), true, "projected union observes cardinality or presence"); branches.iter().all(|branch| {
                             let slot = match branch.origin {
                                 BaseOrigin::Table(snapshot) => {
-                                    let table = math::domains::relation::TableSource { name: branch.name.clone(), snapshot: Some(snapshot) };
-                                    acquired_columns(&table, sources.tables, acquired_table)
+                                    acquired_columns(&branch.name, snapshot, sources.tables, acquired_table)
                                         .map(|columns| RowSlot::Table { alias: &branch.alias, columns })
                                 }
                                 BaseOrigin::Sequence => sources.record_arrays.get(&branch.name)

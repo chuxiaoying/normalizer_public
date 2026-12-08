@@ -2,7 +2,7 @@
 //! A view binds projected row fields. Later clauses substitute those values
 //! into the shared relation algebra, preserving the original table source.
 use super::*;
-use math::domains::relation::{BaseOrigin, TableSource};
+use math::domains::relation::{AcquiredTable, BaseOrigin, TableSource};
 use normalizer_feedback::Invariant as _;
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_ir::local::relation::{
@@ -1418,7 +1418,7 @@ impl<'a> Engine<'a> {
                 let mut bind = |source: &str,
                                 alias: &str,
                                 row_slot|
-                 -> Result<(TableSource, String)> {
+                 -> Result<(AcquiredTable, String)> {
                     need(
                         !env.contains_key(alias),
                         "join alias would shadow a local value",
@@ -1508,9 +1508,9 @@ impl<'a> Engine<'a> {
                         );
                     }
                     Ok((
-                        TableSource {
+                        AcquiredTable {
                             name: name.clone(),
-                            snapshot: Some(*snapshot),
+                            snapshot: *snapshot,
                         },
                         alias.into(),
                     ))
@@ -1839,9 +1839,9 @@ impl<'a> Engine<'a> {
                     .map(physical_column)
                     .collect::<Result<Vec<_>>>()?;
                 let grouped = RelationExpr::grouped(
-                    TableSource {
+                    AcquiredTable {
                         name: name.clone(),
-                        snapshot: Some(*snapshot),
+                        snapshot: *snapshot,
                     },
                     first,
                     remaining,
