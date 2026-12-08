@@ -1237,7 +1237,7 @@ pub(super) fn observations(
                     record["when"] = json!(guard);
                 }
                 if let Some(value) = payload {
-                    record["payload"] = json!(ctx.with_business_evaluation_guard(&cond, |ctx| {
+                    let rendered_payload = ctx.with_business_evaluation_guard(&cond, |ctx| {
                         if let Some((message, cause)) =
                             math::domains::completion::error_payload_parts(&value)
                         {
@@ -1259,8 +1259,13 @@ pub(super) fn observations(
                         }) {
                             if let Some(reference) = object.as_ref() {
                                 if let Some(id) = reference.as_heap_ref() {
-                                    if let Some(published) = identities.get(&id) {
-                                        return published.clone();
+                                    if identities.contains_key(&id) {
+                                        normalizer_feedback::raise(
+                                            normalizer_feedback::PanicKind::Unexpected,
+                                            "[盲点暴力改写] DFE event-return-issued-reference",
+                                            None,
+                                            None,
+                                        );
                                     }
                                 }
                             }
@@ -1276,13 +1281,19 @@ pub(super) fn observations(
                                 .collect::<Vec<_>>();
                             let class = ctx.failure_display_name(class);
                             return if pairs.is_empty() {
-                                format!("NEW {class} {{}}")
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFE event-return-empty-record",
+                                    None,
+                                    None,
+                                )
                             } else {
                                 format!("NEW {class} {{ {} }}", pairs.join(", "))
                             };
                         }
                         crate::format_expr_with_ctx(&value, ctx)
-                    }));
+                    });
+                    record["payload"] = json!(rendered_payload);
                     if let Some(ty) = payload_type.filter(|ty| ty != &declared_type) {
                         record["payload_type"] = json!(ty);
                     }
@@ -1321,6 +1332,13 @@ pub(super) fn observations(
                             .is_some_and(|declared| declared.trim_end_matches('?') == nominal)
                         {
                             *references.entry(id).or_insert(0) += 1;
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFE event-scene-parameter-identity-mismatch",
+                                None,
+                                None,
+                            );
                         }
                     }
                 }

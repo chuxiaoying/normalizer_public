@@ -293,6 +293,15 @@ fn physical(table: &TableSource, ctx: &dyn SortContext) -> TableKey {
     }
 }
 
+fn utf16_code_points(units: &[u16]) -> Vec<u32> {
+    char::decode_utf16(units.iter().copied())
+        .map(|item| match item {
+            Ok(point) => u32::from(point),
+            Err(isolated) => u32::from(isolated.unpaired_surrogate()),
+        })
+        .collect()
+}
+
 fn literal(ty: &str, payload: Vec<Payload>) -> Rc<CanonicalKey> {
     node(
         Class::Literal,
@@ -430,29 +439,13 @@ impl Keys<'_> {
                     "text",
                     vec![Payload::CodePoints(value.chars().map(u32::from).collect())],
                 ),
-                crate::Lit::StrUnits(units) => literal(
-                    "text",
-                    vec![Payload::CodePoints(
-                        char::decode_utf16(units.iter().copied())
-                            .map(|item| match item {
-                                Ok(point) => u32::from(point),
-                                Err(isolated) => u32::from(isolated.unpaired_surrogate()),
-                            })
-                            .collect(),
-                    )],
-                ),
+                crate::Lit::StrUnits(units) => {
+                    literal("text", vec![Payload::CodePoints(utf16_code_points(units))])
+                }
                 crate::Lit::InternedText(units) => literal(
                     "text",
                     vec![
-                        Payload::CodePoints(
-                            char::decode_utf16(units.iter().copied())
-                                .map(|item| {
-                                    item.map(u32::from).unwrap_or_else(|isolated| {
-                                        u32::from(isolated.unpaired_surrogate())
-                                    })
-                                })
-                                .collect(),
-                        ),
+                        Payload::CodePoints(utf16_code_points(units)),
                         Payload::Bool(true),
                     ],
                 ),

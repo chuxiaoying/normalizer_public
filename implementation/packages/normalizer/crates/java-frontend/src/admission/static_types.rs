@@ -3632,9 +3632,11 @@ impl Admission<'_> {
                 None,
             )
         }
-        self.diagnostic(
-            "NORM-PROJECT",
-            "a native text map needs closed allocation, null, or a compatible local map reference",
+        normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFE java-native-map-declared-source",
+            None,
+            None,
         )
     }
 

@@ -1157,7 +1157,12 @@ impl<'a> Lowering<'a> {
                                     });
                                 }
                                 if matches!(statements.first(), Some(S::SuperConstructor(_))) {
-                                    remaining = &statements[1..];
+                                    normalizer_feedback::raise(
+                                        normalizer_feedback::PanicKind::Unexpected,
+                                        "[盲点暴力改写] DFE java-explicit-super-constructor-skip",
+                                        None,
+                                        None,
+                                    );
                                 }
                             }
                         } else if let Some(index) = statements.iter().position(|step| {

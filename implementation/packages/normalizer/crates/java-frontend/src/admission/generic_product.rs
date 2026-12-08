@@ -311,7 +311,12 @@ fn prove_constructor<'a>(
                     } else {
                         false
                     }
-                }) && blank_static_peer(class, decl)
+                }) && normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFE java-blank-static-peer",
+                    None,
+                    None,
+                )
             });
             if !(({
                 if is_parameter_peer {

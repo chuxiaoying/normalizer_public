@@ -507,7 +507,12 @@ fn declaration_host_annotation<'a>(
                             false
                         }
                     })
-                    && imported("java").is_none()
+                    && normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFE java-linked-fallback-import-check",
+                        None,
+                        None,
+                    )
             };
             if bound {
                 return Some(qualified);

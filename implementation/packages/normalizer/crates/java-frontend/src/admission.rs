@@ -827,7 +827,12 @@ fn conflicting_default(members: &[InterfaceMember<'_>], method: &JavaMethod) -> 
                     false
                 }
             })
-            && same_parameters(method, other)
+            && normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFE java-default-method-peer",
+                None,
+                None,
+            )
     })
 }
 
@@ -1111,7 +1116,12 @@ fn nearest_class_interface_members<'a>(
                                         None,
                                     )
                                 }
-                            }) || owner.package() == class.package()))
+                            }) || normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFE java-package-constructor-fallback",
+                                None,
+                                None,
+                            )))
                 })
                 .collect();
             (!matching.is_empty()).then_some((owner, matching))
@@ -1928,7 +1938,12 @@ pub(crate) fn related_source_classes(
                     None,
                 )
             }
-        }) || std::ptr::eq(owner, right)
+        }) || normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFE java-same-owner-inherited-field",
+            None,
+            None,
+        )
     })
 }
 
