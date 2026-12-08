@@ -730,7 +730,9 @@ impl Lowering<'_> {
                     ) = (self.receiver_layout, target)
                     {
                         let expected = match receiver {
-                            ReceiverLayout::GenericProduct(layout) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:814:71", None, None) }
+                            ReceiverLayout::GenericProduct(layout) => {
+                                self.generic_product_field_domain(layout, field)?
+                            }
                             _ => self.layout_field(receiver.layout(), field)?,
                         };
                         let value = (Self::assignment(
