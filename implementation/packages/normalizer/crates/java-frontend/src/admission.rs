@@ -1763,7 +1763,11 @@ fn has_closed_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool
                 })
         })
         .last()
-        .is_some_and(|(_, root)| root.supertype().is_none())
+        .is_some_and(|(_, root)| {
+            root.supertype().is_none_or(|name| {
+                root_object_type(program, &JavaType::Class(name.into()))
+            })
+        })
 }
 
 // A source parent constructor must execute. Implicit delegation to a
@@ -1796,7 +1800,10 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
     for class in program.classes() {
         let identity = class.full_name();
         if let Some(parent) = class.supertype() {
-            if !declared_throws.contains(&identity) && has_closed_source_ancestors(program, class) {
+            if !declared_throws.contains(&identity)
+                && (root_object_type(program, &JavaType::Class(parent.into()))
+                    || has_closed_source_ancestors(program, class))
+            {
                 continue;
             }
             if let Some(host) = class
