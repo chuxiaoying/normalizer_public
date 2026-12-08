@@ -137,7 +137,12 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
         }) {
             // This product family has a single source constructor for each
             // supported arity. Do not guess at same-arity overload resolution.
-            return None;
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "generic product has multiple source constructors for one arity",
+                None,
+                None,
+            );
         }
         constructors.push(next);
     }
@@ -169,7 +174,12 @@ fn prove_constructor<'a>(
         false
     }) || !constructor.annotations().is_empty()
     {
-        return None;
+        normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "generic product constructor uses unsupported annotations or modifiers",
+            None,
+            None,
+        );
     }
     // The Java parser has already bound distinct, non-reserved parameters.
     if !constructor
@@ -177,7 +187,12 @@ fn prove_constructor<'a>(
         .iter()
         .all(|(_, name)| constructor.param_annotations(name).is_empty())
     {
-        return None;
+        normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "generic product constructor has annotated parameters",
+            None,
+            None,
+        );
     }
     let argument_types = constructor
         .params()
@@ -223,7 +238,12 @@ fn prove_constructor<'a>(
         }
         if receiver != "this" {
             if field.is_final() {
-                return None;
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "generic product assignment writes a final field through a peer",
+                    None,
+                    None,
+                );
             }
             let is_parameter_peer =
                 constructor
@@ -238,7 +258,12 @@ fn prove_constructor<'a>(
                 .iter()
                 .any(|decl| decl.name() == receiver && blank_static_peer(class, decl));
             if !(is_parameter_peer || is_static_peer) {
-                return None;
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "generic product assignment receiver is not a known peer",
+                    None,
+                    None,
+                );
             }
             field_initializer(value, constructor.params(), field.java_type())?;
             // Foreign writes must execute with their actual receiver and
@@ -412,7 +437,12 @@ pub(crate) fn specialized_supertype<'program>(
 /// one closed source class (or Object); there is no intersection to erase.
 fn closed_class_join(program: &JavaProgram, left: &JavaType, right: &JavaType) -> Option<JavaType> {
     let (JavaType::Class(left), JavaType::Class(right)) = (left, right) else {
-        return None;
+        normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "generic product join lacks two class types",
+            None,
+            None,
+        );
     };
     let (left, right) = (program.find_class(left)?, program.find_class(right)?);
     let closed = |class| {
@@ -428,7 +458,12 @@ fn closed_class_join(program: &JavaProgram, left: &JavaType, right: &JavaType) -
         })
     };
     if !(closed(left) && closed(right)) {
-        return None;
+        normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "generic product join lacks two closed classes",
+            None,
+            None,
+        );
     }
     Some(JavaType::Class(
         super::common_source_class(program, left, right)
@@ -606,7 +641,12 @@ impl<'program> InstantiatedProduct<'program> {
     pub(crate) fn field_type_in(&self, program: &JavaProgram, field: &str) -> Option<JavaType> {
         let (owner, member) = super::source_field(program, self.proof.class, field)?;
         if member.is_static() {
-            return None;
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "generic product field lookup selected static storage",
+                None,
+                None,
+            );
         }
         if owner.full_name() == self.proof.class.full_name() {
             self.field_type(field)
