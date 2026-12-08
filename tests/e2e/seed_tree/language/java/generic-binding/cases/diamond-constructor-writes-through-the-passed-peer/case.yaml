@@ -1,0 +1,8 @@
+intent: "同一泛型声明的已实例化对象可以约束菱形构造的类型参数。构造器先写入实参对象，再初始化自己的字段；改写新对象后，旧别名仍应读到构造器写给旧对象的值，不能把两个接收者合成一个 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: text}
+  P:
+    parameters:
+      next: {position: 0, type: text}
+  R: 'next + "/" + "newest"'
