@@ -1,0 +1,12 @@
+intent: "入口同时保留可选键的缺席与键存在时的全部类型；声明顺序不改变 bool、number、text、undefined 的规范顺序，也不能因函数只读 amount 而删除 status [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/input.ts#run, returns: number}
+  P:
+    parameters:
+      x:
+        position: 0
+        fields:
+          amount: number
+          status: {optional: true, type: "bool | number | text | undefined"}
+  R: x.amount

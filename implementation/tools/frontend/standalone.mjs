@@ -111,10 +111,9 @@ function scalarFieldUnion(type, checker) {
       : resolvedParameter(member, checker));
   if (domains.length < 2 || domains.some(domain => !['number', 'string', 'boolean', 'undefined'].includes(domain)))
     return;
-  domains.sort((a, b) => {
-    const label = type => type === 'undefined' ? type : parameter(type);
-    return label(a) < label(b) ? -1 : label(a) > label(b) ? 1 : 0;
-  });
+  // On this closed domain, source and PERS labels have the same lexical
+  // order: boolean/bool, number, string/text, undefined.
+  domains.sort();
   const name = domains.map(domain => domain === 'undefined' ? domain : parameter(domain)).join(' | ');
   const wire = 'union<' + domains.map(domain => domain === 'undefined' ? domain : valueType(domain)).join('|') + '>';
   return {name, wire, scalarUnion: true};
