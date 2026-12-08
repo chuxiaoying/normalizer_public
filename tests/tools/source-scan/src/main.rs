@@ -125,10 +125,41 @@ fn checked_local(stmts: &[Stmt]) -> Option<(bool, Site)> {
     (site.kind == "UNEXPECTED").then_some((reaches_true, site))
 }
 
+fn bool_literal(expr: &Expr) -> Option<bool> {
+    match expr {
+        Expr::Lit(lit) => match &lit.lit {
+            syn::Lit::Bool(value) => Some(value.value),
+            _ => None,
+        },
+        Expr::Block(block) => match block.block.stmts.as_slice() {
+            [Stmt::Expr(result, None)] => bool_literal(result),
+            _ => None,
+        },
+        Expr::Paren(paren) => bool_literal(&paren.expr),
+        _ => None,
+    }
+}
+
 fn checked_bool(expr: &Expr) -> Option<(bool, Site)> {
     match expr {
         Expr::Paren(paren) => checked_bool(&paren.expr),
+        Expr::If(branch) => {
+            let (_, other) = branch.else_branch.as_ref()?;
+            let [Stmt::Expr(then_expr, None)] = branch.then_branch.stmts.as_slice() else {
+                return None;
+            };
+            if let (Some(value), Some(site)) = (bool_literal(then_expr), terminal(other)) {
+                return (site.kind == "UNEXPECTED").then_some((value, site));
+            }
+            if let (Some(site), Some(value)) = (terminal(then_expr), bool_literal(other)) {
+                return (site.kind == "UNEXPECTED").then_some((value, site));
+            }
+            None
+        }
         Expr::Block(block) => {
+            if let [Stmt::Expr(value, None)] = block.block.stmts.as_slice() {
+                return checked_bool(value);
+            }
             let [Stmt::Expr(Expr::Call(call), Some(_)), Stmt::Expr(Expr::Lit(result), None)] =
                 block.block.stmts.as_slice()
             else {
