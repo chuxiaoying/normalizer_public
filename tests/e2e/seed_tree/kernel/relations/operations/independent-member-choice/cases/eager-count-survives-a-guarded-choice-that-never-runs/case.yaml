@@ -1,0 +1,21 @@
+intent: "读表计数无条件求值，但只有 enabled 才做任选。预先取得的快照不能藏进任选的备用表达式而变成条件读取 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+      enabled: {position: 1, type: bool}
+  E:
+    tables:
+      bill: {source: bill, columns: {amount: number}}
+    $a_0: {kind: acquisition, source: bill}
+  R: |-
+    CASE WHEN enabled THEN CHOOSE(options DEFAULT COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS bill
+        WHERE bill.amount > 0
+      ),
+      0
+    ) AS member0 YIELD member0) ELSE 0 END
