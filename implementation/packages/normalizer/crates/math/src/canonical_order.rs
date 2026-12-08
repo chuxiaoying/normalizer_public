@@ -855,8 +855,7 @@ impl Keys<'_> {
     fn row_source(&self, name: &str, origin: BaseOrigin) -> Rc<CanonicalKey> {
         match origin {
             BaseOrigin::Sequence => named_parameter_key(name, "rows"),
-            BaseOrigin::Table(None) => named_entry_snapshot_key(name, "rows"),
-            BaseOrigin::Table(Some(id)) => binding(
+            BaseOrigin::Table(id) => binding(
                 Class::Reference,
                 "rows",
                 external_identity(self.context, id, &path(name)),

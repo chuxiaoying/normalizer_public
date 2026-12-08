@@ -95,7 +95,7 @@ fn aggregate_row<'a>(
         RelationExpr::Base {
             name,
             alias,
-            origin: BaseOrigin::Table(Some(snapshot)),
+            origin: BaseOrigin::Table(snapshot),
         } if ({ normalizer_feedback::expect_condition(acquired_table(name, *snapshot), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:96:14"); true }) => Some(RowSlot::Table {
             alias,
             columns: sources.tables.get(name)?,
@@ -122,16 +122,6 @@ fn aggregate_row<'a>(
                 .is_some_and(|slot| matches!(slot, RowSlot::NestedArray(_)))), true, "unobserved condition R394"); {
             Some(RowSlot::Scalar(alias))
         } },
-        // An initial unconditional table read has no event handle. The
-        // table/column declarations describe that entry snapshot directly.
-        RelationExpr::Base {
-            name,
-            alias,
-            origin: BaseOrigin::Table(None),
-        } if ({ normalizer_feedback::expect_condition(alias == name, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:128:14"); true }) => Some(RowSlot::Table {
-            alias,
-            columns: sources.tables.get(name)?,
-        }),
         _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:132:14", None, None),
     }
 }
@@ -214,7 +204,7 @@ fn closed_computed_value(
                     closed = { normalizer_feedback::expect_condition(matches!(kind, Count | Exists), true, "projected union observes cardinality or presence"); branches.iter().all(|branch| {
                             let slot = match branch.origin {
                                 BaseOrigin::Table(snapshot) => {
-                                    let table = math::domains::relation::TableSource { name: branch.name.clone(), snapshot };
+                                    let table = math::domains::relation::TableSource { name: branch.name.clone(), snapshot: Some(snapshot) };
                                     acquired_columns(&table, sources.tables, acquired_table)
                                         .map(|columns| RowSlot::Table { alias: &branch.alias, columns })
                                 }

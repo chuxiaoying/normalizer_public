@@ -406,14 +406,6 @@ impl<'a> Engine<'a> {
         self.entry_context.ir_relation_input(name, primitive_type)
     }
 
-    fn acquire_table_snapshot(&mut self, table: &str, path: &Expr) -> TableSource {
-        let snapshot = Some(self.acquire_sql_snapshot(BTreeSet::from([table.into()]), path));
-        TableSource {
-            name: table.into(),
-            snapshot,
-        }
-    }
-
     fn acquire_sql_snapshot(&mut self, sources: BTreeSet<String>, path: &Expr) -> u64 {
         use super::realtime_state::{Acquisition, EffectOperation};
         let guard = self.normal_path(path.clone());
@@ -526,11 +518,15 @@ impl<'a> Engine<'a> {
             )?;
             typed_columns.push((name, ty, business_type));
         }
-        let table = self.acquire_table_snapshot(&query.source, path);
+        let snapshot = self.acquire_sql_snapshot(BTreeSet::from([query.source.clone()]), path);
+        let table = TableSource {
+            name: query.source.clone(),
+            snapshot: Some(snapshot),
+        };
         let input = RelationExpr::Base {
             name: table.name.clone(),
             alias: table.name.clone(),
-            origin: BaseOrigin::Table(table.snapshot),
+            origin: BaseOrigin::Table(snapshot),
         };
         Ok(Rows {
             input,
@@ -1078,9 +1074,11 @@ impl<'a> Engine<'a> {
             } = column;
             if let Some(ty) = declared_type {
                 let domain = physical_union_type(*ty);
+                let snapshot = snapshot
+                    .expect_invariant("physical UNION branches share an acquired table snapshot");
                 let table = TableSource {
                     name: source.clone(),
-                    snapshot,
+                    snapshot: Some(snapshot),
                 };
                 return Ok((
                     r::ProjectedColumn {
@@ -1453,7 +1451,7 @@ impl<'a> Engine<'a> {
                     // Sorting the acquired inputs preserves the number of matched pairs.
                     let source_table = TableSource {
                         name: name.clone(),
-                        snapshot: *snapshot,
+                        snapshot: Some(*snapshot),
                     };
                     for filter in source_filters {
                         prefilters.push(r::rebind_join_predicate(filter, &source_table, row_slot, alias)
@@ -1499,7 +1497,7 @@ impl<'a> Engine<'a> {
                             });
                         let table = TableSource {
                             name: name.clone(),
-                            snapshot: *snapshot,
+                            snapshot: Some(*snapshot),
                         };
                         names.insert(
                             format!("{alias}.{field}"),
@@ -1512,7 +1510,7 @@ impl<'a> Engine<'a> {
                     Ok((
                         TableSource {
                             name: name.clone(),
-                            snapshot: *snapshot,
+                            snapshot: Some(*snapshot),
                         },
                         alias.into(),
                     ))
@@ -1843,7 +1841,7 @@ impl<'a> Engine<'a> {
                 let grouped = RelationExpr::grouped(
                     TableSource {
                         name: name.clone(),
-                        snapshot: *snapshot,
+                        snapshot: Some(*snapshot),
                     },
                     first,
                     remaining,

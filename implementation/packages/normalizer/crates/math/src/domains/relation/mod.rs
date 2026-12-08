@@ -95,10 +95,10 @@ impl GroupedColumns {
 }
 
 /// A base relation binds either positions in an acquired sequence or rows
-/// from one physical table read. An initial table read has no event handle.
+/// from one physical table read, whose identity exists even when rendered inline.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum BaseOrigin {
-    Table(Option<u64>),
+    Table(u64),
     Sequence,
 }
 
@@ -228,14 +228,14 @@ impl RelationExpr {
     pub fn visit_acquisitions(&self, visit: &mut impl FnMut(u64)) {
         match self {
             Self::Base {
-                origin: BaseOrigin::Table(Some(id)),
+                origin: BaseOrigin::Table(id),
                 ..
             } => visit(*id),
             Self::Select { input, .. } | Self::Project { input, .. } | Self::Distinct(input) => {
                 input.visit_acquisitions(visit)
             }
             Self::ProjectedUnion(columns) => columns.iter().for_each(|branch| {
-                if let BaseOrigin::Table(Some(id)) = branch.origin {
+                if let BaseOrigin::Table(id) = branch.origin {
                     visit(id);
                 }
             }),
@@ -395,7 +395,7 @@ fn closed_table_aggregate(value: &Expr) -> bool {
                 ExprKind::RowValue { alias: path, sql, .. } => {
                     closed &= sql.as_ref().is_some_and(|column| {
                         ({ normalizer_feedback::expect_condition(column.table.name == *name, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:391:25"); true })
-                            && ({ normalizer_feedback::expect_condition(column.table.snapshot == *snapshot, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:392:32"); true })
+                            && ({ normalizer_feedback::expect_condition(column.table.snapshot == Some(*snapshot), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:392:32"); true })
                             && ({ normalizer_feedback::expect_condition(column.row_slot == 0, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:393:32"); true })
                             && path.strip_prefix(alias)
                                 .and_then(|suffix| suffix.strip_prefix('.'))

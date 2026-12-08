@@ -149,12 +149,9 @@ fn render_aggregate(
             .iter()
             .map(|branch| {
                 let from = match branch.origin {
-                    BaseOrigin::Table(Some(snapshot)) => {
+                    BaseOrigin::Table(snapshot) => {
                         table_reference(&branch.name, Some(snapshot), ctx)?
                     }
-                    // A physical table belongs to the relation namespace,
-                    // not the E.states namespace used by E.foo expressions.
-                    BaseOrigin::Table(None) => branch.name.clone(),
                     BaseOrigin::Sequence => {
                         let name = super::array_name(&branch.name, ctx);
                         if branches.iter().any(|peer| {
@@ -334,7 +331,7 @@ fn render_aggregate(
         RelationExpr::Base { name, .. } if scalar_array.is_some() => {
             super::array_name(name, ctx).to_owned()
         }
-        RelationExpr::Base { name, origin: BaseOrigin::Table(snapshot), .. } => table_reference(name, *snapshot, ctx)?,
+        RelationExpr::Base { name, origin: BaseOrigin::Table(snapshot), .. } => table_reference(name, Some(*snapshot), ctx)?,
         RelationExpr::Vector { value, alias } if scalar_vector && ({ normalizer_feedback::expect_condition(alias == "value", true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:284:67"); true }) => {
             crate::format_expr_with_ctx(value, ctx)
         }
