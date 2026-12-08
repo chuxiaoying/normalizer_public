@@ -317,7 +317,12 @@ impl EntryContext {
         let mut fields = &self.environment.get(root)?.fields;
         for parent in parents {
             let Field::Record(nested) = fields.get(parent)? else {
-                return None;
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] nested state layout selected a non-record field",
+                    None,
+                    None,
+                );
             };
             fields = nested;
         }
@@ -336,14 +341,19 @@ impl EntryContext {
             return false;
         };
         let Some(math::Lit::Str(key)) = key.as_lit() else {
-            return false;
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] optional property presence has no literal key",
+                None,
+                None,
+            );
         };
         match record.as_sym_var() {
             Some(SymVarOrigin::External {
                 binding_id, path, ..
             }) => {
                 let Some(root) = state_bindings.get(binding_id) else {
-                    return false;
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] optional state field presence has no established state binding", None, None);
                 };
                 let mut selected = path.clone();
                 selected.push(key.clone());
@@ -353,7 +363,7 @@ impl EntryContext {
                 let mut owner = name.split('.');
                 let Some(mut domain) = owner.next().and_then(|root| self.parameter_type(root))
                 else {
-                    return false;
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] optional public field presence has no established parameter", None, None);
                 };
                 for segment in owner {
                     let Some(ty) = self
@@ -361,7 +371,7 @@ impl EntryContext {
                         .get(domain)
                         .and_then(|record| record.fields.get(segment))
                     else {
-                        return false;
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] optional public field presence descends into an unknown layout", None, None);
                     };
                     domain = ty;
                 }
@@ -369,7 +379,12 @@ impl EntryContext {
                     .get(domain)
                     .is_some_and(|shape| shape.optional_fields.contains(key))
             }
-            _ => false,
+            _ => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] optional field presence has an unknown symbolic origin",
+                None,
+                None,
+            ),
         }
     }
 
@@ -826,7 +841,7 @@ impl EntryContext {
                     binding_id,
                 } = &event.operation
                 else {
-                    return false;
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] published acquisition lookup reached a non-acquisition effect", None, None);
                 };
                 if *binding_id != snapshot {
                     return false;

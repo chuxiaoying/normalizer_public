@@ -1180,7 +1180,7 @@ pub(super) fn observations(
                             return ty.clone();
                         }
                     }
-                    direct_thrown_type(value).into()
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] thrown value lacks a published class layout", None, None)
                 });
                 let declared_type = name
                     .as_deref()
@@ -1252,7 +1252,12 @@ pub(super) fn observations(
         if let Some((fields, layout)) = projected_record.zip(layout) {
             for (field, value) in fields {
                 let Some(domain) = layout.get(field) else {
-                    continue;
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] published exception payload has no field layout",
+                        None,
+                        None,
+                    );
                 };
                 let nominal = domain.trim_end_matches('?');
                 if entry.nominal_fields(nominal).is_none() {

@@ -814,7 +814,12 @@ impl<'a> Engine<'a> {
             (Lit::Null, Lit::InternedText(_)) | (Lit::InternedText(_), Lit::Null) => {
                 Some(b::lit_bool(false))
             }
-            _ => None,
+            _ => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] literal identity comparison reached an unsupported pair",
+                None,
+                None,
+            ),
         }
     }
 
@@ -1353,7 +1358,12 @@ impl<'a> Engine<'a> {
     fn typed_record_field_presence(record: Expr, key: &str) -> Expr {
         let record = match math::domains::composite::input_name(&record) {
             Some(name) => b::param(name, ScalarSymbolType::OpaqueReference),
-            None => record,
+            None => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] typed record field presence has no named record source",
+                None,
+                None,
+            ),
         };
         math::domains::composite::field_presence(record, key)
     }
@@ -1800,7 +1810,12 @@ impl<'a> Engine<'a> {
             primitive_type,
         } = value.as_sym_var()?
         else {
-            return None;
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] scalar extraction did not bind an input",
+                None,
+                None,
+            );
         };
         (primitive_type == "opaque_reference"
             && self.entry_context.parameter_type(name) == Some("number?"))
@@ -2100,7 +2115,7 @@ impl<'a> Engine<'a> {
                 };
                 let stopped = || Ok(Value::Term(Ty::Text, b::lit_null()));
                 let Some((key, path)) = self.node_operand(key, env, path)? else {
-                    return stopped();
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] ordered map key evaluation did not complete", None, None);
                 };
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return stopped();
@@ -2399,7 +2414,7 @@ impl<'a> Engine<'a> {
             }
             Node::NarrowNullableDecimal { value } => {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
-                    return Ok(Value::Term(Ty::Decimal, b::lit_null()));
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] nullable decimal operand evaluation did not complete", None, None);
                 };
                 need(
                     matches!(value.ty(), Ty::NullableDecimal | Ty::UnknownInput),
@@ -2735,7 +2750,7 @@ impl<'a> Engine<'a> {
                 };
                 let ty = value.ty();
                 let Ty::Union(types) = ty else {
-                    return Err(fail("defined-member narrowing requires a checked union"));
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] defined member narrowing has no admitted union", None, None);
                 };
                 need(types.len() == 2 && types.contains(&Ty::Undefined)
                     && types.contains(&returns),
@@ -2894,7 +2909,7 @@ impl<'a> Engine<'a> {
                 };
                 let actual = value.ty();
                 let included = match &actual {
-                    Ty::Union(selected) => selected.iter().all(|ty| alternatives.contains(ty)),
+                    Ty::Union(selected)  => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] union widening reached a previously unobserved union operand", None, None),
                     _ => alternatives.contains(&actual),
                 };
                 need(included, "union widening does not admit this actual value type")?;
@@ -3790,7 +3805,7 @@ impl<'a> Engine<'a> {
                         self.condition_under_path(contents_match, &path).as_bool() == Some(false),
                         "matching text contents require a reference identity contract",
                     )?;
-                    b::lit_bool(*different)
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] text identity compares unequal contents in an unobserved path", None, None)
                 } else {
                     let a = if left_record { self.record_reference(&a)? } else { a };
                     let z = if right_record { self.record_reference(&z)? } else { z };
@@ -4342,7 +4357,7 @@ impl<'a> Engine<'a> {
                                 .entry_context
                                 .has_record_array_field(root, field, "number")
                         {
-                            return false;
+                            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] record array binding has no numeric projection field", None, None);
                         }
                         let length =
                             crate::kernel_input::source_arrays::borrowed_array_length(root);

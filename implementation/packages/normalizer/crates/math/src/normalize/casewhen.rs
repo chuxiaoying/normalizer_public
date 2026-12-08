@@ -536,7 +536,12 @@ fn protects_undefined_test(presence: &Expr, test: &Expr) -> bool {
         return false;
     };
     let Some(Lit::Str(key)) = key.as_lit() else {
-        return false;
+        normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] record presence proof has no literal field name",
+            None,
+            None,
+        );
     };
     let Some((Eq | Ne, left, right)) = test.as_binop() else {
         return false;

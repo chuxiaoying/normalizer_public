@@ -938,7 +938,12 @@ fn format_scalar_array_observation(expr: &Expr, ctx: &mut FormatCtx) -> Option<S
     };
     if !ctx.scalar_arrays.contains(name) {
         if !ctx.record_arrays.contains(name) && !ctx.nested_arrays.contains(name) {
-            return None;
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] array length formatting has no supported sequence layout",
+                None,
+                None,
+            );
         }
         let array = array_name(name, ctx);
         return match (kind, select, default) {
