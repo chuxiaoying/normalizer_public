@@ -2939,3 +2939,11 @@ b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/f
 919c51a698625236e32f9e4fda11a2294a02a775	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs	638	29	governed
 919c51a698625236e32f9e4fda11a2294a02a775	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs	664	29	governed
 919c51a698625236e32f9e4fda11a2294a02a775	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs	650	29	governed
+544b659ff0486e1e24a042424ffd5768cf6d9cfb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	517	13	governed
+544b659ff0486e1e24a042424ffd5768cf6d9cfb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1934	24	governed
+544b659ff0486e1e24a042424ffd5768cf6d9cfb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	182	9	governed
+544b659ff0486e1e24a042424ffd5768cf6d9cfb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1294	17	governed
+544b659ff0486e1e24a042424ffd5768cf6d9cfb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1253	19	governed
+544b659ff0486e1e24a042424ffd5768cf6d9cfb	Panic	UNREACHABLE	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	596	25	governed
+544b659ff0486e1e24a042424ffd5768cf6d9cfb	Panic	UNREACHABLE	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	977	30	governed
+544b659ff0486e1e24a042424ffd5768cf6d9cfb	Panic	UNREACHABLE	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	2846	29	governed
