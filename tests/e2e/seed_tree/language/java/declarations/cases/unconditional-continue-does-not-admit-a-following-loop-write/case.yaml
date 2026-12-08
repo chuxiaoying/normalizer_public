@@ -1,0 +1,9 @@
+intent: "循环能否进入取决于输入，但每次进入后 continue 后面的写入都不可达。必须定位循环体内的非法写入，而不是把它作为某次迭代的总和贡献 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "stage=admission"
+    - "Entry.java:6:13"
+    - "[JAVA-UNREACHABLE-STATEMENT] statement after unconditional continue"
+    - "result=not-produced"

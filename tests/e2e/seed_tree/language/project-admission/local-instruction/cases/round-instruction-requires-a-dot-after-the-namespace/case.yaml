@@ -1,0 +1,9 @@
+intent: "舍入指令的操作名必须完整绑定为 N.round，不能把只用空格分开的 N 和 round 当成同一个操作。静态检查应定位指令并拒绝未知操作，不得执行舍入或生成 PERS [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "stage=admission"
+    - "Entry.java:5:9"
+    - "[NORM-UNSUPPORTED-LOCAL-IR] unknown local operation: N"
+    - "result=not-produced"

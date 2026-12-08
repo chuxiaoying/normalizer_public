@@ -1,0 +1,9 @@
+intent: "同一方法块中抛出异常后紧接 return。后者在 Java 源码中不可达，入口必须在检查阶段定位这条语句，不能把它忽略后继续归一化 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "stage=admission"
+    - "Entry.java:4:9"
+    - "[JAVA-UNREACHABLE-STATEMENT] statement after unconditional throw"
+    - "result=not-produced"
