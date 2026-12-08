@@ -119,6 +119,8 @@ function scalarFieldUnion(type, checker) {
   return {name, wire, scalarUnion: true};
 }
 
+// Under the fixed strict checker an optional property's read type includes
+// undefined. Types that absorb it (e.g. unknown) are not scalar records.
 function recordScalarField(type, checker) {
   const domain = isNullableNumber(type) && checker.getNonNullableType(type).flags === ts.TypeFlags.Number
     ? nullableNumber : resolvedParameter(type, checker);
@@ -145,7 +147,6 @@ function resolvedAnonymousRecord(type, checker, node, binding) {
     const field = recordScalarField(actual, checker);
     if (!field) return;
     const optional = Boolean(member.flags & ts.SymbolFlags.Optional);
-    if (optional && !field.scalarUnion) return;
     fields.set(member.name, optional ? {...field, optional} : field);
   }
   const wire = 'record<' + Array.from(fields, ([key, field]) =>
@@ -201,7 +202,6 @@ function resolvedRecord(type, checker, node, nestedRecord) {
     const actual = checker.getTypeOfSymbolAtLocation(property, node);
     const field = recordScalarField(actual, checker) ?? nestedRecord(actual);
     if (!field) return;
-    if (member.questionToken && !field.scalarUnion) return;
     fields.set(key, member.questionToken ? {...field, optional: true} : field);
   }
   const wire = 'record<' + Array.from(fields, ([key, field]) =>
