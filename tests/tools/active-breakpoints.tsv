@@ -2738,3 +2738,13 @@ ba8713a943d19026881c9487a0bee7ba24a5dda8	Panic	UNREACHABLE	implementation/packag
 94c4ea28eae1873653dbfdab9c022f9b6a15c23f	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	440	9	governed
 94c4ea28eae1873653dbfdab9c022f9b6a15c23f	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	461	9	governed
 94c4ea28eae1873653dbfdab9c022f9b6a15c23f	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	644	13	governed
+0c3d12b2be02507228dd996189030e224ea5bfbf	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1169	29	governed
+0c3d12b2be02507228dd996189030e224ea5bfbf	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1266	13	governed
+0c3d12b2be02507228dd996189030e224ea5bfbf	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	55	13	governed
+0c3d12b2be02507228dd996189030e224ea5bfbf	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	63	13	governed
+0c3d12b2be02507228dd996189030e224ea5bfbf	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	78	17	governed
+0c3d12b2be02507228dd996189030e224ea5bfbf	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	86	17	governed
+0c3d12b2be02507228dd996189030e224ea5bfbf	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	97	13	governed
+0c3d12b2be02507228dd996189030e224ea5bfbf	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	179	17	governed
+0c3d12b2be02507228dd996189030e224ea5bfbf	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	382	25	governed
+0c3d12b2be02507228dd996189030e224ea5bfbf	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	723	29	governed
