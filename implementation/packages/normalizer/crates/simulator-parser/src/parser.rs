@@ -1181,8 +1181,7 @@ fn parse_class_body(
             break;
         }
 
-        let annotations = p.read_annotations()?;
-
+        let mut annotations = Vec::new();
         let mut is_static = false;
         let mut is_final = false;
         let mut is_native = false;
@@ -1194,7 +1193,9 @@ fn parse_class_body(
         let mut native_modifier_conflict = false;
         let mut synchronized_at = None;
         loop {
-            p.skip_ws();
+            // Java declaration annotations share the modifier list; a marker
+            // after static describes the same declaration as one before it.
+            annotations.extend(p.read_annotations()?);
             if p.eat_keyword("public") {
                 is_public = true;
                 continue;
