@@ -1,0 +1,9 @@
+intent: "返回合同虽为 unknown，已知的数字后备值仍保留原数值，不把已取得的另一支和已知数字混成无来源的未知值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/pick.ts#fallback, returns: unknown}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      value: {position: 1, type: unknown}
+  R: CASE WHEN enabled THEN value ELSE 3 END

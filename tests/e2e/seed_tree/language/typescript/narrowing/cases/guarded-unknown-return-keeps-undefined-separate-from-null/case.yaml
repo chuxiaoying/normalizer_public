@@ -1,0 +1,9 @@
+intent: "返回合同为 unknown 的独立控制流，在未选取入参的一支返回 undefined；PERS 保留 undefined，不偷换为 null [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/pick.ts#missing, returns: unknown}
+  P:
+    parameters:
+      accept: {position: 0, type: bool}
+      value: {position: 1, type: unknown}
+  R: CASE WHEN accept THEN value ELSE undefined END

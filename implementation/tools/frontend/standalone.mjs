@@ -51,6 +51,7 @@ function resolvedParameter(type, checker) {
   if (type?.flags === ts.TypeFlags.Number) return 'number';
   if (type?.flags === ts.TypeFlags.String) return 'string';
   if (type?.flags === ts.TypeFlags.Undefined) return 'undefined';
+  if (type?.flags === ts.TypeFlags.Unknown) return 'unknown';
   if (type && (type.flags & ts.TypeFlags.Boolean)) return 'boolean';
 }
 
@@ -490,7 +491,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
   const completionType = asynchronous && returnType ? bindings.getAwaitedType(returnType) : returnType;
   const returnDomain = orderedMap ? readonlyMap : completionType && isNullableNumber(completionType)
     ? nullableNumber : resolvedParameter(completionType, bindings);
-  if (!orderedMap && (!parameter(returnDomain) || returnDomain === 'unknown')) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:413:80"); }
+  if (!orderedMap && !parameter(returnDomain)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:413:80"); }
   const mapEntryArrays = new Map();
   const names = new Map();
   const boundRecords = new Map();
@@ -642,6 +643,12 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:544:8");
   const asPrimitiveChoice = value => value.type === 'primitive-choice' ? value.node
     : internal('as_wide_value', {value: value.node});
+  const asUnknownScalar = value => {
+    if (['unknown', 'number?', 'primitive-choice'].includes(value.type)) return value.node;
+    if (['bool', 'number', 'text', 'text?', 'undefined'].includes(value.type))
+      return internal('as_wide_value', {value: value.node});
+    fail('unknown result needs an already acquired value or a supported scalar');
+  };
   const isRecordReference = value => value.record !== undefined
     || value.type === 'data-record' || value.type === 'data-record?';
   const isNullReference = ({node}) => panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:549:39");
@@ -1508,6 +1515,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         }
       }
       const yes = emitOperand(expr.whenTrue, yesScope, entryScope), no = emitOperand(expr.whenFalse, noScope, entryScope);
+      if (test.type === 'bool' && (yes.type === 'unknown' || no.type === 'unknown')) {
+        return {type: 'unknown', node: internal('if', {cond: test.node,
+          then: asUnknownScalar(yes), else: asUnknownScalar(no)})};
+      }
       const isNull = operand => operand.op === 'literal' && operand.type === 'null';
       const numeric = type => type === 'number' || type === 'number?';
       if (test.type === 'bool' && yes.type !== no.type
@@ -1556,6 +1567,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (target.orderedMap) return internal('value.ordered_text_map', {entries: mapEntries(node, scope, mapEntryArrays, bindings)});
     const value = emitOperand(lowerExpression(node, target.ast, lowerCall), scope, target.entryScope);
     if (target.returns === 'number?') return asNullableNumber(value);
+    if (target.returns === 'unknown') return asUnknownScalar(value);
     if (value.type !== target.returns && !(isTextDomain(value.type) && isTextDomain(target.returns)))
       panic.unexpected("coverage blind spot: frontend/standalone.mjs:943:7");
     return value.node;

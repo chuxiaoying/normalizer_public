@@ -2427,6 +2427,9 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::UnknownInput, wide));
                 }
                 let ty = value.ty();
+                if ty == Ty::Undefined {
+                    return Ok(Value::Term(Ty::UnknownInput, scalar));
+                }
                 if matches!(ty, Ty::Integer | Ty::Decimal | Ty::Bool) {
                     let primitive = super::values::primitive_value(&ty)?;
                     let wide = math::domains::source_type_guard::box_primitive(scalar, primitive);
