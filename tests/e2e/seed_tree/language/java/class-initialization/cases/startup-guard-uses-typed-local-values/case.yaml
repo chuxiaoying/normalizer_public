@@ -1,0 +1,7 @@
+intent: "类初始化按局部变量的声明类型执行：允许 int 初值扩宽为 long，比较中的 long 不截断，boolean 局部值参与短路。条件成立时，初始化异常阻止实例构造和返回 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.run, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  throws:
+    - type: ExceptionInInitializerError

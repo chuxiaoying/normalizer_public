@@ -232,12 +232,12 @@ impl StartupType {
         let JavaType::Primitive(ty) = ty else {
             return None;
         };
-        Some(match ty.as_str() {
-            "int" => Self::Int,
-            "long" => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:228:23", None, None),
-            "boolean" => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:229:26", None, None),
-            _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:230:18", None, None),
-        })
+        match ty.as_str() {
+            "int" => Some(Self::Int),
+            "long" => Some(Self::Long),
+            "boolean" => Some(Self::Boolean),
+            _ => None,
+        }
     }
 
     fn is_integer(self) -> bool {
@@ -441,22 +441,20 @@ fn closed_startup_body<'a>(
 
     block.iter().all(|step| match step {
         JavaStatement::VarDecl {
-            java_type: JavaType::Primitive(ty),
+            java_type,
             name,
             initializer: Some(value),
             nullable: None,
             ..
         } => {
-            use StartupType::*;
-            let to = match ty.as_str() {
-                "int" => Int,
-                "long" => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:403:27", None, None),
-                "boolean" => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:404:30", None, None),
-                _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:405:22", None, None),
+            let Some(to) = StartupType::scalar(java_type) else {
+                return false;
             };
-            ({ normalizer_feedback::expect_condition(operand_type(value, &locals, static_owner)
-                .is_some_and(|from| ({ normalizer_feedback::expect_condition(({ normalizer_feedback::expect_condition(({ normalizer_feedback::expect_condition(from == to, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:408:37"); true }), true, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:386:37"); true }), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:386:37"); true }) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:408:51", None, None)), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:385:13"); true })
-                && locals.insert(name.as_str(), to).is_none()
+            // Only assignment-compatible scalar values enter the closed
+            // startup scope; widening int to long preserves the value.
+            operand_type(value, &locals, static_owner).is_some_and(|from| {
+                from == to || matches!((from, to), (StartupType::Int, StartupType::Long))
+            }) && locals.insert(name.as_str(), to).is_none()
         }
         JavaStatement::If {
             cond,

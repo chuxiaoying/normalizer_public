@@ -1,0 +1,7 @@
+intent: "类初始化按组合条件读取准确的 Java long 字面量，不能截断到 int。两项比较都成立时，初始化异常阻止实例构造和返回 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.run, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  throws:
+    - type: ExceptionInInitializerError
