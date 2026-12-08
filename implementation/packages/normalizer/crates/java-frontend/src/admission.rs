@@ -3861,7 +3861,7 @@ pub(crate) fn source_array_update(expression: &E) -> Option<(&E, &E, i64)> {
     };
     let delta = match op {
         U::PreInc | U::PostInc => 1,
-        U::PreDec | U::PostDec => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:3272:35", None, None),
+        U::PreDec | U::PostDec => -1,
         _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:3273:14", None, None),
     };
     Some((target, index, delta))
