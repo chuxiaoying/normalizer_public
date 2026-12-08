@@ -4673,6 +4673,20 @@ impl Engine<'_> {
             let fallback = self.undefined_guard(fallback);
             return b::case_when(arms, fallback);
         }
+        // Each acquired non-union scalar and every successful arithmetic
+        // or Boolean operation is defined. A widened typed-union symbol,
+        // unlike those leaves, still needs the actual undefined comparison.
+        if value.as_sym_var().is_some_and(|symbol| {
+            matches!(
+                symbol.primitive_type(),
+                "integer" | math::domains::decimal::VALUE_TAG | "boolean" | "text" | "text?"
+            )
+        }) || value.as_binop().is_some()
+            || value.as_unary_op().is_some()
+            || math::domains::decimal::is_decimal(value)
+        {
+            return b::lit_bool(false);
+        }
         b::eq(value.clone(), b::lit_undefined())
     }
 

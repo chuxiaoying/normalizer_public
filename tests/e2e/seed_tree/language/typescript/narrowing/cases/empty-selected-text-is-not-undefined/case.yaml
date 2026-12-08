@@ -1,0 +1,10 @@
+intent: "条件选中的文本保持原值，即使它是空串也不走替代分支；只有 undefined 才用备用文本。 [ref:exp-01]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Choice.ts#read, returns: text}
+  P:
+    parameters:
+      present: {position: 0, type: bool}
+      label: {position: 1, type: text}
+  R: |-
+    CASE WHEN present THEN label ELSE "none" END

@@ -1,0 +1,15 @@
+intent: "双层选择产出的数值或 undefined 在检查后分开执行；两个确定数值都保留原表达式，只有缺值才使用零。 [ref:exp-01]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Choice.ts#read, returns: number}
+  P:
+    parameters:
+      first: {position: 0, type: bool}
+      second: {position: 1, type: bool}
+      price: {position: 2, type: number}
+  R: |-
+    CASE
+      WHEN first THEN price
+      WHEN second THEN price + 2
+      ELSE 0
+    END

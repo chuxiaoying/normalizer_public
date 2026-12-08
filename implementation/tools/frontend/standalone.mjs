@@ -1464,6 +1464,22 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         return {type: 'data-record?', node: internal('if', {cond: test.node,
           then: isNull(expr.whenTrue) ? absent : yes.node, else: isNull(expr.whenFalse) ? absent : no.node})};
       }
+      // A missing alternative is part of the checked scalar range, not a
+      // wide primitive choice. Keep the tagged union for later narrowing.
+      if (test.type === 'bool' && yes.type !== no.type) {
+        const types = [yes.type, no.type];
+        const scalar = ['number', 'bool', 'text'].find(base => {
+          const optional = base + ' | undefined';
+          return types.every(type => type === base || type === 'undefined' || type === optional);
+        });
+        if (scalar) {
+          const type = scalar + ' | undefined';
+          const returns = 'union<' + wire(scalar) + '|undefined>';
+          const widen = arm => arm.type === type ? arm.node
+            : internal('widen_union', {value: arm.node, returns});
+          return {type, node: internal('if', {cond: test.node, then: widen(yes), else: widen(no)})};
+        }
+      }
       const joined = yes.type === no.type ? yes.type
         : [yes.type, no.type].every(isTextDomain) ? 'text?' : undefined;
       if (test.type === 'bool' && !joined && canComparePrimitive(yes) && canComparePrimitive(no)) {

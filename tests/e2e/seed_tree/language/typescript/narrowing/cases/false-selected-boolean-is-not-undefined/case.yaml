@@ -1,0 +1,11 @@
+intent: "布尔比较结果为 false 时仍属于已定义值；只有没执行比较的缺值路径才使用 true。 [ref:exp-01]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Choice.ts#read, returns: bool}
+  P:
+    parameters:
+      checked: {position: 0, type: bool}
+      left: {position: 1, type: number}
+      right: {position: 2, type: number}
+  R: |-
+    left == right OR NOT(checked)
