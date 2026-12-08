@@ -1,0 +1,12 @@
+profile: math-affine-budget
+intent: "四个整数的三条联立等式各自约束输入。证明预算允许建立矩阵、但可能在消元更新时用尽；此时可以放弃该项化简，不能发表只保留已处理几行的合取 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: bool}
+  P:
+    parameters:
+      a: {position: 0, type: number}
+      b: {position: 1, type: number}
+      c: {position: 2, type: number}
+      d: {position: 3, type: number}
+  R: "2 == c + (a - b) - d AND 10 == a + b + c + d AND 7 == d + (a + b * 2 - c)"
