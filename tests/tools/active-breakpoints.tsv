@@ -3084,3 +3084,9 @@ b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/f
 697684ddc4b066612bdf702258a7beadabb2c76a	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	1284	33	governed
 697684ddc4b066612bdf702258a7beadabb2c76a	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	1336	29	governed
 697684ddc4b066612bdf702258a7beadabb2c76a	Panic	UNEXPECTED	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	510	24	governed
+744124caff23704f72560d78946d6116775a9cdb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1382	55	governed
+744124caff23704f72560d78946d6116775a9cdb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	303	17	governed
+744124caff23704f72560d78946d6116775a9cdb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	311	17	governed
+744124caff23704f72560d78946d6116775a9cdb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	582	9	governed
+744124caff23704f72560d78946d6116775a9cdb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	590	9	governed
+744124caff23704f72560d78946d6116775a9cdb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	2697	25	governed
