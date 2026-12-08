@@ -1,0 +1,7 @@
+intent: "入口只读取派生接口声明的 total，但基接口还允许任意文本键；继承来的索引仍是入参合同的一部分。不能只发布 total，误将该参数描述成字段有限的闭合记录 [ref:exp-02]。"
+entry: src/input.ts#run
+reject:
+  fragments:
+    - "[NORM-TS-MODULE]"
+    - "for quote (declared Quote)"
+    - result=not-produced
