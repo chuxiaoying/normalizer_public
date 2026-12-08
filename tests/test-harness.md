@@ -1,4 +1,6 @@
-# 测控方法论
+# test-harness
+
+test-harness 检查实现是否满足正式 E2E 所验证的设计要求，并找出未被 E2E 触达的运行时代码。正式 E2E 本身是否对设计不多、不少、不违背，由 [design-harness](../design/design-harness.md) 核对。
 
 ## 为什么消除盲点
 

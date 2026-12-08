@@ -20,7 +20,7 @@ implementation/tools/normalizer test business-examples
 
 安装 Rust 1.90.0 及其 `llvm-tools-preview`、仓库固定版本的 rustfmt、Node.js 24 和 npm。脚本默认从当前 Rust 工具链寻找匹配的 `llvm-cov` 与 `llvm-profdata`，也可指定 `LLVM_TOOLS`。脚本准备前端锁定依赖，默认并行运行 10 片，可用 `NORMALIZER_REPLAY_SHARDS` 调整片数；设置 `NORMALIZER_REPLAY_TIMINGS` 为上一轮的 `e2e.tap` 路径可按历史耗时分配。
 
-统一全量入口在编译生产程序前检查 Rust 格式和禁止单测，分别保留 `rust-format.log` 和 `no-unit-tests.log`。两项通过后，在仓库外的临时目录输出 `标红账本.tsv`、`盲点账本.tsv`、TAP 和覆盖证据。也可通过 `NORMALIZER_E2E_OUTPUT` 指定仓库外的空目录。用 `--case` 定向复现时同样产出这两份账本。详细口径见[测控方法论](../../tests/测控方法论.md)。
+统一全量入口在编译生产程序前检查 Rust 格式和禁止单测，分别保留 `rust-format.log` 和 `no-unit-tests.log`。两项通过后，在仓库外的临时目录输出 `标红账本.tsv`、`盲点账本.tsv`、TAP 和覆盖证据。也可通过 `NORMALIZER_E2E_OUTPUT` 指定仓库外的空目录。用 `--case` 定向复现时同样产出这两份账本。详细口径见[test-harness](../../tests/test-harness.md)。
 
 ## 本地推送门禁
 
