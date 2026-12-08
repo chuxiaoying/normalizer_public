@@ -1,0 +1,16 @@
+runner: frontend-vo-consumption
+intent: "组件属性投影对声明的文本状态做严格不等比较时，应把它交给统一内核作相等判断的补集；空文本与非空文本选择不同属性值，且只登记实际读取的字段 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#noticeRole, returns: text}
+  P: {parameters: {}}
+  E:
+    states:
+      state:
+        source: src/Panel.ts#state
+        fields: {message: text}
+  R: |-
+    CASE
+      WHEN "" == state.message THEN "status"
+      ELSE "alert"
+    END

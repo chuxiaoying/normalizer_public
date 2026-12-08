@@ -1,0 +1,16 @@
+runner: frontend-vo-consumption
+intent: "文本字段允许 null 时，严格比较仍区分 null 与空文本；只有空文本选择普通状态，null 和其它文本都选择警报。 [ref:exp-02]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#noticeRole, returns: text}
+  P: {parameters: {}}
+  E:
+    states:
+      state:
+        source: src/Panel.ts#state
+        fields: {message: text?}
+  R: |-
+    CASE
+      WHEN "" == state.message THEN "status"
+      ELSE "alert"
+    END

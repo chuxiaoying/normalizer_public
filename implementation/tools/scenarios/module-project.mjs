@@ -131,10 +131,14 @@ function compileProjection(projection) {
     }
     if (expr.op === 'binary' && ['===', '!=='].includes(expr.operator)) {
       const lhs = compile(expr.left), rhs = compile(expr.right);
-      if (![lhs.type, rhs.type].every(type => type === 'text' || panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:97:66")))
-        { panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:98:9"); }
-      const equal = {op: 'value.text_equal', left: lhs.body, right: rhs.body};
-      return {type: 'bool', body: expr.operator === '===' ? equal : panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:100:69")};
+      const operands = {left: lhs.body, right: rhs.body};
+      const negate = expr.operator === '!==';
+      const equality = lhs.type === 'number' && rhs.type === 'number' ? {op: 'exact_decimal_binary', operator: 'Eq'}
+        : lhs.type === 'bool' && rhs.type === 'bool' ? {op: 'eq'}
+        : [lhs.type, rhs.type].every(type => type === 'text' || type === 'text?') ? {op: 'value.text_equal'}
+        : unsupported('strict comparison needs compatible scalar operands');
+      const equal = {...equality, ...operands};
+      return {type: 'bool', body: negate ? {op: 'not', value: equal} : equal};
     }
     if (expr.op === 'select') {
       const test = compile(expr.condition), yes = compile(expr.whenTrue), no = compile(expr.whenFalse);
