@@ -1,0 +1,10 @@
+intent: "只在输入向量非空的分支读取下标零，元素未知时保留符号取项；空向量直接返回缺省值，不求值越界读取 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/first.ts#first, returns: number}
+  P: {parameters: {values: {position: 0, type: 'number[]'}}}
+  R: |-
+    CASE
+      WHEN 0 == N.length(values) THEN -1
+      ELSE N.vectorAt(values, 0)
+    END

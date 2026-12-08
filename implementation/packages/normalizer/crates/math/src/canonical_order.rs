@@ -697,10 +697,8 @@ impl Keys<'_> {
                     );
                 }
                 let class = if crate::domains::composite::vector_length_input(expression).is_some()
-                    || ({
-                        normalizer_feedback::expect_condition(crate::domains::composite::vector_index_operands(expression).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:668:24");
-                        false
-                    }) {
+                    || crate::domains::composite::vector_index_operands(expression).is_some()
+                {
                     Class::Read
                 } else if crate::domains::completion::error_payload_parts(expression).is_some()
                     || crate::domains::composite::ordered_text_map_entries(expression).is_some()

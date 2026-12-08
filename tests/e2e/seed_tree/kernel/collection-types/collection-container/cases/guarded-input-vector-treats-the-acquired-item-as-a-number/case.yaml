@@ -1,0 +1,10 @@
+intent: "短路条件证明至少有两项后才取得下标一；取出的成员可参与数值比较，不足两项直接返回假 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/check.ts#check, returns: bool}
+  P: {parameters: {values: {position: 0, type: 'number[]'}}}
+  R: |-
+    CASE
+      WHEN 2 > N.length(values) THEN false
+      ELSE 10 < N.vectorAt(values, 1)
+    END
