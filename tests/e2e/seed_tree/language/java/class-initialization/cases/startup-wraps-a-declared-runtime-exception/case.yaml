@@ -1,0 +1,7 @@
+intent: "类初始化首次抛出项目中声明的 RuntimeException 子类时，也要按 Java 初始化语义报告 ExceptionInInitializerError，不能让原异常跳过初始化边界 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.run, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  throws:
+    - type: ExceptionInInitializerError

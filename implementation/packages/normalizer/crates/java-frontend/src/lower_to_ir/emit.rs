@@ -1457,11 +1457,16 @@ impl<'a> Lowering<'a> {
             self.initializing_static = previous_initializer;
             self.owner = prior_owner;
             self.source = prior_source;
-            let classes = normalizer_ir::exception_catalog::builtin_exception_names()
-                .filter(|class| {
-                    normalizer_ir::exception_catalog::builtin_unchecked_exception(class)
-                })
+            use normalizer_ir::exception_catalog::{
+                builtin_exception_names, subtype, RUNTIME_EXCEPTION,
+            };
+            let parents = self.evidence.exception_parents;
+            let classes = builtin_exception_names()
                 .map(str::to_owned)
+                .chain(parents.keys().cloned())
+                .filter(|class| subtype(class, RUNTIME_EXCEPTION, parents))
+                .collect::<BTreeSet<_>>()
+                .into_iter()
                 .collect();
             let steps = vec![
                 Action::Catch {
