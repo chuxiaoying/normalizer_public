@@ -3616,7 +3616,9 @@ fn statements(
                         .position(|bound| bound == name)
                     {
                         catch_admission.rethrow_depths.insert(CallSiteBindings::site(stmt), depth);
-                    } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission.rs:2889:21", None, None) }
+                    }
+                    // A non-handler identifier is an ordinary local read.
+                    // Static admission proves its declared exception type.
                 } else if let Some((class, message)) = native_throw_source(catch_admission.program, e) {
                     if let Some(message) = message {
                         if builtin_text_failure(catch_admission.program, &class).is_none()

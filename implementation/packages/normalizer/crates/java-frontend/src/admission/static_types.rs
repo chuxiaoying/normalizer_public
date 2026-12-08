@@ -4322,8 +4322,8 @@ impl Admission<'_> {
                             }
                         }
                     } else if !matches!(value, E::Lit(JavaLit::Null))
-                        && !matches!(value, E::Ident(name) if ({ normalizer_feedback::expect_condition(scope.get(name)
-                            .is_some_and(|binding| binding.caught_completion.is_some()), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3212:63"); true }))
+                        && !matches!(value, E::Ident(name) if scope.get(name)
+                            .is_some_and(|binding| binding.caught_completion.is_some()))
                     {
                         let declared = self.declared_type(value, scope);
                         let object = matches!(&declared, Some(JavaType::Class(name))

@@ -5,7 +5,8 @@ class Custom extends RuntimeException {
 class Entry {
     static int run(boolean known) {
         try {
-            throw known ? new Custom(7) : null;
+            Custom selected = known ? new Custom(7) : null;
+            throw selected;
         } catch (Custom failure) {
             return failure.code;
         } catch (NullPointerException empty) {
