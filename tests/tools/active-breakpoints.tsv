@@ -3035,3 +3035,7 @@ b3ad9462fdf1a8ba9c646a8799d82e32c8a48690	Panic	UNEXPECTED	implementation/tools/f
 5ec5b9683b099584506fc54258766f144ab64a57	Panic	UNEXPECTED	implementation/tools/frontend/standalone.mjs	114	5	governed
 5ec5b9683b099584506fc54258766f144ab64a57	Panic	UNEXPECTED	implementation/tools/scenarios/module-project.mjs	144	11	governed
 5ec5b9683b099584506fc54258766f144ab64a57	Panic	UNEXPECTED	implementation/tools/scenarios/module-project.mjs	116	9	governed
+269deeee9167d06c9714d6db2fffd6e5a85efe36	Panic	UNEXPECTED	implementation/tools/frontend/module-event.mjs	329	21	governed
+269deeee9167d06c9714d6db2fffd6e5a85efe36	Panic	UNEXPECTED	implementation/tools/frontend/standalone.mjs	481	111	governed
+269deeee9167d06c9714d6db2fffd6e5a85efe36	Panic	UNEXPECTED	implementation/tools/frontend/standalone.mjs	498	50	governed
+269deeee9167d06c9714d6db2fffd6e5a85efe36	Panic	UNEXPECTED	implementation/tools/scenarios/module-project.mjs	194	108	governed
