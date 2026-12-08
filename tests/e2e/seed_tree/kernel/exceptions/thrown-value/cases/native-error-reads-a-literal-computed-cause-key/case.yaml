@@ -1,0 +1,11 @@
+intent: "字面计算键 [\"cause\"] 指向同一个 Error 原因字段；应完整保留布尔 false，不因其是假值或使用方括号而删除原因 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Check.ts#check, returns: number}
+  P: {parameters: {blocked: {position: 0, type: bool}}}
+  R: "1"
+  throws:
+    - type: Error
+      when: blocked
+      payload: '{"message": "text required", "cause": false}'
+      payload_type: tuple

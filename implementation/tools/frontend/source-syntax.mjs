@@ -189,12 +189,17 @@ export function nativeTextErrorConstructor(expression, checker) {
   if (thrown.arguments?.length === 2) {
     const [message, argument] = thrown.arguments;
     const options = unwrapParens(argument);
+    if (ts.isObjectLiteralExpression(options) && options.properties.length === 0) {
+      return {name, message};
+    }
     if (ts.isObjectLiteralExpression(options) && options.properties.length === 1) {
       const property = options.properties[0];
-      if (ts.isPropertyAssignment(property)
-          && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
-          && property.name.text === 'cause') {
-        return {name, message, cause: property.initializer};
+      if (ts.isPropertyAssignment(property)) {
+        const computed = ts.isComputedPropertyName(property.name);
+        const key = computed ? unwrapParens(property.name.expression) : property.name;
+        if ((ts.isStringLiteralLike(key) || !computed && ts.isIdentifier(key)) && key.text === 'cause') {
+          return {name, message, cause: property.initializer};
+        }
       }
     }
   }
