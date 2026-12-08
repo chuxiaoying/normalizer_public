@@ -1969,14 +1969,11 @@ fn has_closed_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool
                     || (({ normalizer_feedback::expect_condition(generic_product::prove(child).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1374:25"); true })
                         && ({ normalizer_feedback::expect_condition(generic_product::zero_argument_super(child, parent).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1375:28"); true })))
                 && ({
-                    // The compiler adapter handles this language resource contract
-                    // without loading JDK implementation bodies.
-                    normalizer_feedback::expect_condition(
-                        parent.interfaces().iter().all(|name| builtin_resource_interface(program, name)),
-                        true,
-                        "only the native AutoCloseable contract is admitted on a source superclass",
-                    );
-                    true
+                    if parent.interfaces().iter().all(|name| builtin_resource_interface(program, name)) {
+                        true
+                    } else {
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "only the native AutoCloseable contract is admitted on a source superclass", None, None)
+                    }
                 })
                 && ({ normalizer_feedback::expect_condition(parent.annotations().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1377:20"); true })
                 && (parent.type_parameters().is_empty()

@@ -1267,7 +1267,21 @@ pub(super) fn observations(
                                             None,
                                         );
                                     }
+                                } else {
+                                    normalizer_feedback::raise(
+                                        normalizer_feedback::PanicKind::Unexpected,
+                                        "[盲点暴力改写] DFF exception-record-local-id",
+                                        None,
+                                        None,
+                                    );
                                 }
+                            } else {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFF exception-record-reference",
+                                    None,
+                                    None,
+                                );
                             }
                             let values = value
                                 .as_array_lit()

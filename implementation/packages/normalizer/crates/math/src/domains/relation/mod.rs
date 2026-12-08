@@ -396,7 +396,7 @@ fn closed_table_aggregate(value: &Expr) -> bool {
                 ExprKind::RowValue { alias: path, sql, .. } => {
                     closed &= sql.as_ref().is_some_and(|column| {
                         ({ normalizer_feedback::expect_condition(column.table.name == *name, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:391:25"); true })
-                            && ({ normalizer_feedback::expect_condition(column.table.snapshot == Some(*snapshot), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:392:32"); true })
+                            && ({ if column.table.snapshot == Some(*snapshot) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:392:32", None, None) } })
                             && ({ normalizer_feedback::expect_condition(column.row_slot == 0, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:393:32"); true })
                             && path.strip_prefix(alias)
                                 .and_then(|suffix| suffix.strip_prefix('.'))

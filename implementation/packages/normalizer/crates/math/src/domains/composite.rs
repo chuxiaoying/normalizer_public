@@ -305,21 +305,18 @@ fn length_equality_satisfies(
 }
 
 pub fn vector_length_is(length: &Expr, active: &Expr, expected: i64) -> bool {
-    ({
-        if b::path_implies(
-            active,
-            &crate::normalize(b::eq(length.clone(), b::lit_int(expected))),
-        ) {
-            true
-        } else {
-            normalizer_feedback::raise(
-                normalizer_feedback::PanicKind::Unexpected,
-                "[盲点暴力改写] DFN composite:308:5:311:6:F",
-                None,
-                None,
-            )
-        }
-    }) || length_equality_satisfies(active, length, &|size| size == expected.into())
+    if !b::path_implies(
+        active,
+        &crate::normalize(b::eq(length.clone(), b::lit_int(expected))),
+    ) {
+        normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN composite:308:5:311:6:F",
+            None,
+            None,
+        );
+    }
+    true
 }
 
 /// Project only an integer position proved available on this path. Split

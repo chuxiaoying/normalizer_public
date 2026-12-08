@@ -730,8 +730,13 @@ impl Lowering<'_> {
                         let reference_array =
                             matches!(domain, Domain::RecordArray(_) | Domain::ReferenceArrayView);
                         let component = domain.integral_array_component();
-                        if component.is_none() && (({ if *is_compound { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB statement_to_ir:717:52:717:64:T", None, None) } else { false } }) || ({ if !reference_array { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFE java-assignment-non-reference-array", None, None) } else { false } })) {
-                            raise(PanicKind::Unexpected, "admitted array assignment has no supported component", None, None);
+                        if component.is_none() {
+                            if *is_compound {
+                                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB statement_to_ir:717:52:717:64:T", None, None);
+                            }
+                            if !reference_array {
+                                raise(PanicKind::Unexpected, "admitted array assignment has no supported component", None, None);
+                            }
                         }
                         let (Domain::Integer, index) = self.primitive_expression(index, scope)? else { raise(PanicKind::Unexpected, "unobserved path R111", None, None) };
                         let out_of_bounds = "java.lang.ArrayIndexOutOfBoundsException".to_owned();
