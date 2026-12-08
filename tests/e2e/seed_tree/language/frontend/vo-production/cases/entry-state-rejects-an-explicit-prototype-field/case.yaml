@@ -1,0 +1,8 @@
+runner: frontend-vo-production
+intent: "入口状态必须是纯数据记录；对象字面量的 __proto__ 会设置原型，即使事件只写普通字段，也不能把该初始对象当成无原型操作的数据状态 [ref:exp-01]。"
+entry: src/Entry.ts#onClick
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - "@entryState requires a plain data record with distinct named properties"
+    - result=not-produced
