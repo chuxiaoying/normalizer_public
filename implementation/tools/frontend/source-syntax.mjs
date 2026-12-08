@@ -177,18 +177,31 @@ export function nativeTextErrorConstructor(expression, checker) {
   if (!expression) panic.unexpected('a checked throw statement must contain an expression');
   const thrown = unwrapParens(expression);
   if (!ts.isNewExpression(thrown)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/source-syntax.mjs:159:36"); }
-  let constructor = unwrapParens(thrown.expression);
-  if (ts.isPropertyAccessExpression(constructor) && ts.isIdentifier(constructor.expression)) {
+  const constructor = unwrapParens(thrown.expression);
+  let name;
+  if (ts.isPropertyAccessExpression(constructor) || ts.isElementAccessExpression(constructor)) {
+    const receiver = unwrapParens(constructor.expression);
     const globalObject = checker.resolveName('globalThis', undefined, ts.SymbolFlags.Value, false);
-    if (checker.getSymbolAtLocation(constructor.expression) === globalObject) constructor = constructor.name;
-  }
-  if (!ts.isIdentifier(constructor)) return;
-  const name = constructor.text;
-  if (nativeCoreIdentifier(constructor, checker)) {
+    if (!globalObject || !ts.isIdentifier(receiver) || checker.getSymbolAtLocation(receiver) !== globalObject) return;
+    if (ts.isPropertyAccessExpression(constructor)) {
+      name = constructor.name.text;
+    } else {
+      const key = unwrapParens(constructor.argumentExpression);
+      if (!ts.isStringLiteral(key)) return;
+      name = key.text;
+    }
     if (!nativeTextErrorNames.has(name)) return;
+    const declarations = checker.getPropertyOfType(checker.getTypeAtLocation(receiver), name)?.declarations;
+    if (!declarations?.length || !declarations.every(declaration => declaration.getSourceFile().hasNoDefaultLib)) return;
   } else {
-    const declarations = checker.getSymbolAtLocation(constructor)?.declarations;
-    if (declarations?.length !== 1 || !transparentNativeTextErrorClass(declarations[0], checker)) return;
+    if (!ts.isIdentifier(constructor)) return;
+    name = constructor.text;
+    if (nativeCoreIdentifier(constructor, checker)) {
+      if (!nativeTextErrorNames.has(name)) return;
+    } else {
+      const declarations = checker.getSymbolAtLocation(constructor)?.declarations;
+      if (declarations?.length !== 1 || !transparentNativeTextErrorClass(declarations[0], checker)) return;
+    }
   }
   expectCondition(thrown.typeArguments == null, 'unexpected constructor type arguments');
   if (thrown.arguments?.length === 1) return {name, message: thrown.arguments[0]};

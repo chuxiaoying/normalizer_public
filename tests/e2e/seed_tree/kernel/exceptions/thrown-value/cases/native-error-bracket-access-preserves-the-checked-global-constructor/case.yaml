@@ -1,0 +1,11 @@
+intent: "同一个全局内建 TypeError 可以用常量下标取得；当绑定确认是全局 TypeError 时，应保留异常类型、消息和非文本路径，而不是把下标写法当成另一个构造器 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#check, returns: text}
+  P: {parameters: {value: {position: 0, type: unknown}}}
+  R: value
+  throws:
+    - type: TypeError
+      when: "NOT(is_type(value, text))"
+      payload: '"text required"'
+      payload_type: text
