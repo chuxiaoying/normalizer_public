@@ -1,6 +1,7 @@
 """Run the unchanged registered E2E entry in disjoint subsets and retain each TAP."""
 import concurrent.futures
 import json
+import os
 import re
 import subprocess
 import sys
@@ -12,6 +13,8 @@ root,out,catalog=map(Path,sys.argv[1:4])
 count=int(sys.argv[4])
 titles=json.loads(catalog.read_text())['titles']
 assert 0 < count <= len(titles)
+workers=int(os.environ.get('NORMALIZER_REPLAY_WORKERS',count))
+assert 0 < workers <= count
 
 def past_durations(tap):
     durations={}
@@ -82,7 +85,7 @@ def run(index):
     return entries
 
 all_entries={}
-with concurrent.futures.ThreadPoolExecutor(max_workers=count) as pool:
+with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
     for entries in pool.map(run,range(count)):
         assert not (all_entries.keys()&entries.keys())
         all_entries.update(entries)

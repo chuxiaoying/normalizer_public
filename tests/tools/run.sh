@@ -72,6 +72,13 @@ if [[ ! "$shards" =~ ^[1-9][0-9]*$ ]]; then
   exit 2
 fi
 if [[ -n "${NORMALIZER_E2E_CASE:-}" ]]; then shards=1; fi
+workers="${NORMALIZER_REPLAY_WORKERS:-$shards}"
+if [[ -n "${NORMALIZER_E2E_CASE:-}" ]]; then workers=1; fi
+if [[ ! "$workers" =~ ^[1-9][0-9]*$ ]] || (( workers > shards )); then
+  printf '%s\n' 'NORMALIZER_REPLAY_WORKERS must be between 1 and the shard count' >&2
+  exit 2
+fi
+export NORMALIZER_REPLAY_WORKERS="$workers"
 node "$script/count-cases.mjs" "$root" > "$out/expected-cases.json"
 git ls-files -z 'implementation/packages/normalizer/crates/*/src/**/*.rs' \
   'implementation/packages/normalizer/crates/*/src/*.rs' |
@@ -95,6 +102,12 @@ LLVM_PROFILE_FILE="$out/rust/%16m.profraw" NODE_V8_COVERAGE="$out/v8" \
   > "$out/e2e.tap" 2> "$out/shards-summary.log" || rc=$?
 printf '%s\n' "$rc" > "$out/e2e.exit"
 wait "$collector"
+# The shard runner writes aggregate TAP only after it has verified every case.
+if [[ ! -s "$out/e2e.tap" ]]; then
+  cat "$out/shards-summary.log" >&2
+  printf '回归未生成完整结果，不生成测控账本。证据目录 %s\n' "$out" >&2
+  exit 2
+fi
 git ls-files -z 'implementation/tools/*.mjs' 'implementation/tools/**/*.mjs' |
   xargs -0 node "$script/js_panic.cjs" > "$out/js-panic-spans.tsv"
 
