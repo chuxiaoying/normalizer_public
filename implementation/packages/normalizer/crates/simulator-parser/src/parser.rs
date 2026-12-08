@@ -817,7 +817,7 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_class(&mut self, package: &str) -> Result<JavaClass, ParseError> {
-        let annotations = self.read_annotations()?;
+        let mut annotations = Vec::new();
         let modifiers = [
             "public",
             "private",
@@ -829,7 +829,11 @@ impl<'a> Parser<'a> {
             "strictfp",
         ];
         let mut seen = std::collections::BTreeSet::new();
-        while let Some(&keyword) = modifiers.iter().find(|keyword| self.eat_keyword(keyword)) {
+        loop {
+            annotations.extend(self.read_annotations()?);
+            let Some(&keyword) = modifiers.iter().find(|keyword| self.eat_keyword(keyword)) else {
+                break;
+            };
             if matches!(keyword, "private" | "protected" | "static") || !seen.insert(keyword) {
                 return Err(
                     self.err("[JAVA-TYPE-MODIFIER] invalid or repeated top-level type modifier")
@@ -845,19 +849,10 @@ impl<'a> Parser<'a> {
                 .ok_or_else(|| self.err("expected class or interface declaration"))?
         };
         let is_abstract = seen.contains("abstract");
-        if is_abstract
-            && (({
-                normalizer_feedback::expect_condition(is_record, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:776:28");
-                false
-            }) || ({
-                normalizer_feedback::expect_condition(is_enum, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:776:41");
-                false
-            }) || ({
-                normalizer_feedback::expect_condition(seen.contains("final"), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:776:52");
-                false
-            }))
-        {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:776:76", None, None)
+        if is_abstract && (is_record || is_enum || seen.contains("final")) {
+            return Err(self.err(
+                "[JAVA-TYPE-MODIFIER] abstract cannot be combined with final, record, or enum",
+            ));
         }
 
         let simple_name = self.parse_type_declaration_name(None)?;

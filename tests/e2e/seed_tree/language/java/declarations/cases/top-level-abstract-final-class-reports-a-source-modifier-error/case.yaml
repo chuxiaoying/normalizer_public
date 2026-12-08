@@ -1,0 +1,9 @@
+intent: "同一个顶层类不能既 abstract 又 final；准入应识别修饰符冲突，不能进入引擎或返回内部错误 [ref:exp-03]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - stage=admission
+    - "[JAVA-TYPE-MODIFIER]"
+    - "abstract cannot be combined"
+    - result=not-produced
