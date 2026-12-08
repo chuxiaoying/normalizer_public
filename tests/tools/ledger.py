@@ -115,7 +115,8 @@ for path,f in sorted(rc.items()):
             if form:
                 rust_pattern_residues.append([path,l,form,text])
                 continue
-        if not n and not taken_on_line[l] and macro_heads[l] and re.fullmatch(r'(?:(?:\|\||&&)\s*)?matches!\(',text):
+        if not n and not taken_on_line[l] and macro_heads[l] and re.fullmatch(
+                r'[)}]*\s*(?:(?:\|\||&&)\s*)?matches!\(', text):
             rust_pattern_residues.append([path,l,'rust-matches-head',text])
             continue
         runtime_heads=[]
