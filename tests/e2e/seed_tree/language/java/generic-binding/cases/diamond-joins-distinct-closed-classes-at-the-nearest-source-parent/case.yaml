@@ -1,0 +1,8 @@
+intent: "菱形构造从两个不同子类推断同一类型参数时，若两条继承链只有普通类，应选最近共同父类；经泛型字段读取时仍要读取实际传入的那个子类实例 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters:
+      points: {position: 0, type: number}
+  R: points + 4

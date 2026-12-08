@@ -399,6 +399,35 @@ pub(crate) fn specialized_supertype<'program>(
     instantiated(program, &ty)
 }
 
+/// Join unrelated source classes only when their hierarchies have no
+/// interfaces or generic supertypes. The Java least upper bound is then
+/// one closed source class (or Object); there is no intersection to erase.
+fn closed_class_join(program: &JavaProgram, left: &JavaType, right: &JavaType) -> Option<JavaType> {
+    let (JavaType::Class(left), JavaType::Class(right)) = (left, right) else {
+        return None;
+    };
+    let (left, right) = (program.find_class(left)?, program.find_class(right)?);
+    let closed = |class| {
+        super::source_class_chain(program, class).all(|owner| {
+            !owner.is_interface()
+                && owner.type_parameters().is_empty()
+                && owner.interfaces().is_empty()
+                && owner.supertype_arguments().is_empty()
+                && owner.supertype().is_none_or(|parent| {
+                    program.find_class(parent).is_some()
+                        || super::root_object_type(program, &JavaType::Class(parent.into()))
+                })
+        })
+    };
+    if !(closed(left) && closed(right)) {
+        return None;
+    }
+    Some(JavaType::Class(
+        super::common_source_class(program, left, right)
+            .map_or_else(|| "java.lang.Object".into(), JavaClass::full_name),
+    ))
+}
+
 /// A closed target constrains the parameters. Without one, compatible
 /// reference operands constrain a slot and an unconstrained slot uses Object.
 pub(super) fn infer_diamond(
@@ -425,7 +454,7 @@ pub(super) fn infer_diamond(
                 None => candidate.clone(),
                 Some(prior) if argument_assignable(program, candidate, prior) => prior.clone(),
                 Some(prior) if argument_assignable(program, prior, candidate) => candidate.clone(),
-                Some(_) => return None,
+                Some(prior) => closed_class_join(program, prior, candidate)?,
             });
             Some(())
         };
