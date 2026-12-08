@@ -793,7 +793,7 @@ impl JavaExpr {
     pub fn literal_word_is_long(&self) -> Option<bool> {
         match self {
             Self::Lit(JavaLit::Int(_) | JavaLit::Char(_)) => Some(false),
-            Self::Lit(JavaLit::Long(_)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/ast.rs:781:44", None, None),
+            Self::Lit(JavaLit::Long(_)) => Some(true),
             Self::UnaryOp { op: JavaUnaryOp::Neg | JavaUnaryOp::BitNot, operand } => {
                 operand.literal_word_is_long()
             }

@@ -6,7 +6,7 @@ use normalizer_ir::carrier::{NarrowIntegerStorage, SignedShift, WordWidth};
 
 fn literal_word_width(expression: &J) -> Option<WordWidth> {
     Some(if expression.literal_word_is_long()? {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:8:48", None, None)
+        WordWidth::Int64
     } else {
         WordWidth::Int32
     })

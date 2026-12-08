@@ -1317,12 +1317,17 @@ impl Admission<'_> {
             E::LinkedClosure { java_type, .. } => Some(java_type.clone()),
             E::LinkedClosureCall { name, member, args } => {
                 let interface = self.source_class(self.binding(name, scope)?)?;
-                if let Some(returns) = self.call_sites.borrow().selected(expr)
+                if let Some(returns) = self
+                    .call_sites
+                    .borrow()
+                    .selected(expr)
                     .and_then(|key| super::method_for_key(interface, key))
                     .map(|method| method.return_type().clone())
                 {
                     return Some(returns);
-                } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1024:17", None, None) }
+                } else {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1024:17", None, None)
+                }
             }
             E::ScopedLocalValue { declaration, value } => {
                 self.declared_type(value, &self.scoped_declaration(declaration, scope).ok()?)
@@ -1337,7 +1342,11 @@ impl Admission<'_> {
             E::ArrayInitializer { element_type, .. } | E::ArrayAllocation { element_type, .. } => {
                 Some(JavaType::Array(Box::new(element_type.clone())))
             }
-            E::Ternary { then_expr, else_expr, .. } => {
+            E::Ternary {
+                then_expr,
+                else_expr,
+                ..
+            } => {
                 if let (E::Lit(JavaLit::Null), other) | (other, E::Lit(JavaLit::Null)) =
                     (then_expr.as_ref(), else_expr.as_ref())
                 {
@@ -1349,33 +1358,56 @@ impl Admission<'_> {
                 }
                 let left = self.declared_type(then_expr, scope)?;
                 let right = self.declared_type(else_expr, scope)?;
-                if super::generic_product::assignable_to_specialization(self.program, &right, &left) {
+                if super::generic_product::assignable_to_specialization(self.program, &right, &left)
+                {
                     return Some(left);
                 }
-                if super::generic_product::assignable_to_specialization(self.program, &left, &right) {
+                if super::generic_product::assignable_to_specialization(self.program, &left, &right)
+                {
                     return Some(right);
                 }
                 if let (JavaType::Class(left_name), JavaType::Class(right_name)) = (&left, &right) {
-                    if let (Some(left), Some(right)) =
-                        (self.program.find_class(left_name), self.program.find_class(right_name))
-                    {
-                        if let Some(common) = super::common_source_class(self.program, left, right) {
+                    if let (Some(left), Some(right)) = (
+                        self.program.find_class(left_name),
+                        self.program.find_class(right_name),
+                    ) {
+                        if let Some(common) = super::common_source_class(self.program, left, right)
+                        {
                             return Some(JavaType::Class(common.full_name()));
                         }
                     }
                 }
                 (left == right
-                    && matches!(left, JavaType::Class(_) | JavaType::Platform(_) | JavaType::Array(_)))
-                    .then_some(left)
+                    && matches!(
+                        left,
+                        JavaType::Class(_) | JavaType::Platform(_) | JavaType::Array(_)
+                    ))
+                .then_some(left)
             }
-            E::BinOp { op: B::EagerAnd, left, right } if super::low_bit_mask(left, right).is_some() => {
-                let width = self.integer_width(left, scope)?.promote(self.integer_width(right, scope)?);
-                Some(JavaType::Primitive(if width == IntegerWidth::Long { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1146:73", None, None) } else { "int" }.into()))
+            E::BinOp {
+                op: B::EagerAnd,
+                left,
+                right,
+            } if super::low_bit_mask(left, right).is_some() => {
+                let width = self
+                    .integer_width(left, scope)?
+                    .promote(self.integer_width(right, scope)?);
+                Some(JavaType::Primitive(
+                    if width == IntegerWidth::Long {
+                        "long"
+                    } else {
+                        "int"
+                    }
+                    .into(),
+                ))
             }
-            E::BinOp { op: B::ShiftLeft | B::ShiftRight, .. }
-            | E::UnaryOp { op: U::BitNot, .. } => expr.literal_word_is_long().map(|long| {
-                JavaType::Primitive(if long { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1150:45", None, None) } else { "int" }.into())
-            }),
+            E::BinOp {
+                op: B::ShiftLeft | B::ShiftRight,
+                ..
+            }
+            | E::UnaryOp { op: U::BitNot, .. } => expr
+                .literal_word_is_long()
+                .map(|long| JavaType::Primitive(if long { "long" } else { "int" }.into())),
             E::Cast { target_type, .. } => Some(target_type.clone()),
             E::Assign { target, .. } => match target.as_ref() {
                 E::ArrayAccess { .. } => self.declared_type(target, scope).filter(super::integral),
@@ -1404,12 +1436,22 @@ impl Admission<'_> {
                     .map(|(_, member)| member.java_type().clone())
             }
             E::ArrayAccess { target, .. } => {
-                let JavaType::Array(element) = self.declared_type(target, scope)? else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:453:21", None, None) };
+                let JavaType::Array(element) = self.declared_type(target, scope)? else {
+                    raise(
+                        Unexpected,
+                        "coverage blind spot: java-frontend/src/admission/static_types.rs:453:21",
+                        None,
+                        None,
+                    )
+                };
                 Some(*element)
             }
-            E::MethodCall { target: Some(target), method, args }
-                if matches!((method.as_str(), args.len()), ("put" | "getOrDefault", 2))
-                    && matches!(target.as_ref(), E::Ident(name) if scope.get(name)
+            E::MethodCall {
+                target: Some(target),
+                method,
+                args,
+            } if matches!((method.as_str(), args.len()), ("put" | "getOrDefault", 2))
+                && matches!(target.as_ref(), E::Ident(name) if scope.get(name)
                     .is_some_and(|slot| super::native_text_map_type(self.program, &slot.ty))) =>
             {
                 Some(JavaType::Class("java.lang.String".into()))
@@ -1443,8 +1485,12 @@ impl Admission<'_> {
                     }
                 }
                 if let Some(target) = target.as_deref() {
-                    if let Some(port) = self.concrete_port_receiver(target, scope) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1212:84", None, None) }
-                    if let Some(component) = self.generic_component_type(target, method, args.len(), scope) {
+                    if let Some(port) = self.concrete_port_receiver(target, scope) {
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1212:84", None, None)
+                    }
+                    if let Some(component) =
+                        self.generic_component_type(target, method, args.len(), scope)
+                    {
                         return Some(component);
                     }
                     if let Some(JavaType::Class(owner)) = self.declared_type(target, scope) {

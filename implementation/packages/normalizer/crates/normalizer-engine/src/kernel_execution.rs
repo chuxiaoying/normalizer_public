@@ -15,7 +15,7 @@ fn literal_word_operand(value: Value) -> Result<i128> {
 fn signed_word(value: i128, width: WordWidth) -> i64 {
     match width {
         WordWidth::Int32 => i64::from(value as i32),
-        WordWidth::Int64 => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:15:29", None, None),
+        WordWidth::Int64 => value as i64,
     }
 }
 
@@ -4139,7 +4139,7 @@ impl<'a> Engine<'a> {
                 let Some((value, distance, _)) = self.node_pair(value, distance, env, path)? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3873:99", None, None) };
                 let count_mask = match width {
                     WordWidth::Int32 => 31,
-                    WordWidth::Int64 => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3878:41", None, None),
+                    WordWidth::Int64 => 63,
                 };
                 let count = (literal_word_operand(distance)? & count_mask) as u32;
                 let value = i128::from(signed_word(literal_word_operand(value)?, *width));

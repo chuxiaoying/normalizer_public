@@ -1,0 +1,6 @@
+intent: "低位掩码的 long 后缀使按位与结果具有 long 类型，整数 -1 的低 32 位全为 1，返回非负 4294967295 而不是回卷成 -1 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: "4294967295"
