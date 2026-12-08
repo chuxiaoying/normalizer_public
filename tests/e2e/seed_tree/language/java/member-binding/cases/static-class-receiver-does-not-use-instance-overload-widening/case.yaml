@@ -1,0 +1,6 @@
+intent: "带父类的限定类名调用仍是静态调用。用 int 实参时应按调用形态和源类型选择子类的精确签名，不会因为类有父类就套用实例分派 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  R: 'value + 1'

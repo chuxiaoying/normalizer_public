@@ -1,0 +1,6 @@
+intent: "实例方法中省略接收者调用 fee。父类的构造器、其他静态方法、参数个数不同的方法和不可见私有方法都不是候选；可见的 long 签名也不能抢在 int 精确签名前 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  R: 'value + 1'
