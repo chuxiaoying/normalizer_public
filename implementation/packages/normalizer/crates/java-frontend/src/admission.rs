@@ -1379,27 +1379,12 @@ fn resource_initializer_class(value: &E) -> Option<Option<&str>> {
             let yes = resource_initializer_class(then_expr)?;
             let no = resource_initializer_class(else_expr)?;
             match (yes, no) {
-                (Some(yes), Some(no))
-                    if ({
-                        if yes != no {
-                            normalizer_feedback::raise(
-                                normalizer_feedback::PanicKind::Unexpected,
-                                "[盲点暴力改写] DFN admission:1372:42:1372:51:T",
-                                None,
-                                None,
-                            )
-                        } else {
-                            false
-                        }
-                    }) =>
-                {
-                    normalizer_feedback::raise(
-                        normalizer_feedback::PanicKind::Unexpected,
-                        "[盲点暴力改写] DFN admission:1385:17:1387:18:L",
-                        None,
-                        None,
-                    )
-                }
+                (Some(yes), Some(no)) if yes != no => normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFN admission:1372:42:1372:51:T",
+                    None,
+                    None,
+                ),
                 (yes, no) => Some(yes.or(no)),
             }
         }

@@ -2693,28 +2693,13 @@ impl Engine<'_> {
                                 });
                         break;
                     }
-                    {
-                        {
-                            let condition = self.project.type_only_exception(class);
-                            if ({
-                                if !condition {
-                                    normalizer_feedback::raise(
-                                        normalizer_feedback::PanicKind::Unexpected,
-                                        "[盲点暴力改写] DFB normalized_actions:2687:32:2687:42:T",
-                                        None,
-                                        None,
-                                    )
-                                } else {
-                                    false
-                                }
-                            }) {
-                                normalizer_feedback::expect_condition(
-                                    (native_text),
-                                    true,
-                                    "unobserved condition R449",
-                                );
-                            }
-                        }
+                    if !self.project.type_only_exception(class) {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB normalized_actions:2687:32:2687:42:T",
+                            None,
+                            None,
+                        );
                     }
                     let payload = match payload {
                         None => None,

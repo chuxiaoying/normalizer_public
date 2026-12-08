@@ -1949,15 +1949,8 @@ impl SourceEntry {
                     .find_class(target)
                     .ok_or_else(|| fail("missing receiver field type"))?;
                 if published.is_interface() {
-                    if ({
-                        normalizer_feedback::expect_condition(!super::plain_source_interface(program, published), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1608:24");
-                        false
-                    }) || ({
-                        normalizer_feedback::expect_condition(!super::implements_specialization(program, declaration, field.java_type()), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1609:28");
-                        false
-                    }) {
-                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1610:21", None, None)
-                    }
+                    normalizer_feedback::expect_condition(!super::plain_source_interface(program, published), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1608:24");
+                    normalizer_feedback::expect_condition(!super::implements_specialization(program, declaration, field.java_type()), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1609:28");
                     let members = super::effective_interface_members(program, [published])
                         .ok_or_else(|| fail("receiver field interface members are not closed"))?;
                     (None, Some(members))

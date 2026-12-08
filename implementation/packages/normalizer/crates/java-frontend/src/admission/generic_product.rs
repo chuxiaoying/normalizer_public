@@ -299,72 +299,18 @@ fn prove_constructor<'a>(
                     .any(|(index, (_, name))| {
                         name == receiver && matches!(argument_types[index], ArgumentType::Peer)
                     });
-            let is_static_peer = class.fields().iter().any(|decl| {
-                ({
-                    if decl.name() == receiver {
-                        normalizer_feedback::raise(
-                            normalizer_feedback::PanicKind::Unexpected,
-                            "[盲点暴力改写] DFB generic_product:239:29:239:52:T",
-                            None,
-                            None,
-                        )
-                    } else {
-                        false
-                    }
-                }) && normalizer_feedback::raise(
-                    normalizer_feedback::PanicKind::Unexpected,
-                    "[盲点暴力改写] DFE java-blank-static-peer",
-                    None,
-                    None,
-                )
-            });
-            if !(({
-                if is_parameter_peer {
-                    true
-                } else {
-                    normalizer_feedback::raise(
-                        normalizer_feedback::PanicKind::Unexpected,
-                        "[盲点暴力改写] DFN generic_product:316:18:316:35:F",
-                        None,
-                        None,
-                    )
-                }
-            }) || ({
-                if ({
-                    if is_static_peer {
-                        normalizer_feedback::raise(
-                            normalizer_feedback::PanicKind::Unexpected,
-                            "[盲点暴力改写] DFN generic_product:329:24:329:38:T",
-                            None,
-                            None,
-                        )
-                    } else {
-                        normalizer_feedback::raise(
-                            normalizer_feedback::PanicKind::Unexpected,
-                            "[盲点暴力改写] DFN generic_product:318:24:318:38:F",
-                            None,
-                            None,
-                        )
-                    }
-                }) {
-                    normalizer_feedback::raise(
-                        normalizer_feedback::PanicKind::Unexpected,
-                        "[盲点暴力改写] DFB generic_product:240:39:240:53:T",
-                        None,
-                        None,
-                    )
-                } else {
-                    normalizer_feedback::raise(
-                        normalizer_feedback::PanicKind::Unexpected,
-                        "[盲点暴力改写] DFN generic_product:325:28:327:22:L",
-                        None,
-                        None,
-                    )
-                }
-            })) {
+            if class.fields().iter().any(|decl| decl.name() == receiver) {
                 normalizer_feedback::raise(
                     normalizer_feedback::PanicKind::Unexpected,
-                    "generic product assignment receiver is not a known peer",
+                    "[盲点暴力改写] DFB generic_product:239:29:239:52:T",
+                    None,
+                    None,
+                );
+            }
+            if !is_parameter_peer {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFN generic_product:316:18:316:35:F",
                     None,
                     None,
                 );
@@ -632,43 +578,18 @@ fn closed_class_join(program: &JavaProgram, left: &JavaType, right: &JavaType) -
             })
         })
     };
-    if !(({
-        if closed(left) {
-            true
-        } else {
-            normalizer_feedback::raise(
-                normalizer_feedback::PanicKind::Unexpected,
-                "[盲点暴力改写] DFN generic_product:600:10:600:22:F",
-                None,
-                None,
-            )
-        }
-    }) && ({
-        if ({
-            if closed(right) {
-                true
-            } else {
-                normalizer_feedback::raise(
-                    normalizer_feedback::PanicKind::Unexpected,
-                    "[盲点暴力改写] DFN generic_product:637:12:637:25:F",
-                    None,
-                    None,
-                )
-            }
-        }) {
-            true
-        } else {
-            normalizer_feedback::raise(
-                normalizer_feedback::PanicKind::Unexpected,
-                "[盲点暴力改写] DFB generic_product:430:26:430:39:F",
-                None,
-                None,
-            )
-        }
-    })) {
+    if !closed(left) {
         normalizer_feedback::raise(
             normalizer_feedback::PanicKind::Unexpected,
-            "generic product join lacks two closed classes",
+            "[盲点暴力改写] DFN generic_product:600:10:600:22:F",
+            None,
+            None,
+        );
+    }
+    if !closed(right) {
+        normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN generic_product:637:12:637:25:F",
             None,
             None,
         );

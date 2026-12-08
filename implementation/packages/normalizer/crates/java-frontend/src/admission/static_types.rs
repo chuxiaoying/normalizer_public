@@ -651,19 +651,8 @@ impl Admission<'_> {
                     })
                     .map(|(_, member)| member);
             }
-            if {
-                normalizer_feedback::expect_condition(super::plain_source_interface(self.program, owner), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:592:16");
-                true
-            } {
-                return self.bind_interface_member(owner, site, method, args, scope);
-            }
-            // The ordinary dispatch contract is narrower than Java source
-            // typing. A bodyless port member can still declare void or a
-            // checked exception. Resolve only that signature here; this is
-            // neither a callable body nor proof of an external receiver.
-            {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:599:13", None, None)
-            };
+            normalizer_feedback::expect_condition(super::plain_source_interface(self.program, owner), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:592:16");
+            return self.bind_interface_member(owner, site, method, args, scope);
         }
         super::named_method_for_arity(owner, method, arity)
             .map(|(_, member)| member)
