@@ -86,12 +86,13 @@ const reservedRecordNames = new Set(['void','unknown','number','money','date','i
 const admissibleRecordName = name => simpleRecordName(name) && !reservedRecordNames.has(name);
 
 function declaredRecordName(symbol, declaration) {
-  if (admissibleRecordName(symbol.name)) return symbol.name;
-  if (!reservedRecordNames.has(symbol.name)) return;
+  // The admitted named declaration already provides an identifier binding.
+  const name = symbol.name;
+  if (!reservedRecordNames.has(name)) return name;
   // The declaration, not a possibly shadowing alias at the use site, owns
   // the name. A module qualifier separates it from the PERS primitive.
   const module = basename(declaration.getSourceFile().fileName, '.ts');
-  if (simpleRecordName(module)) return module + '.' + symbol.name;
+  if (simpleRecordName(module)) return module + '.' + name;
 }
 const recordFieldWire = field => typeof field === 'string' ? valueType(field) : field.wire;
 const recordFieldDomain = field => typeof field === 'string' ? parameter(field) : field.name;
@@ -189,8 +190,9 @@ function resolvedRecord(type, checker, node, nestedRecord) {
     : dataClass ? checker.getPropertiesOfType(type).map(property => property.valueDeclaration)
       : ts.isTypeAliasDeclaration(declaration) && ts.isTypeLiteralNode(declaration.type)
         ? declaration.type.members : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:100:38");
+  if (!members?.length) return;
   const name = declaredRecordName(symbol, declaration);
-  if (!members?.length || !name) return;
+  if (!name) return;
   const fields = new Map();
   for (const member of members) {
     const plainField = member && (dataClass ? ts.isPropertyDeclaration(member) : ts.isPropertySignature(member));
