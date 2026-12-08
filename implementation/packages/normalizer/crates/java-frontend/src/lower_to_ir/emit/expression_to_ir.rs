@@ -52,10 +52,20 @@ impl<'a> Lowering<'a> {
             return None;
         }
         let J::Ident(array_name) = array.as_ref() else {
-            return None;
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] record-array projection has no named array receiver",
+                None,
+                None,
+            );
         };
         let Domain::RecordArray(mut layout) = *scope.get(array_name)? else {
-            return None;
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] record-array projection receiver has no record layout",
+                None,
+                None,
+            );
         };
         names.reverse();
         let (last, intermediate) = names.split_last()?;
@@ -65,16 +75,31 @@ impl<'a> Lowering<'a> {
             if field.is_static() || crate::admission::source_nullable_field(declaring, field) {
                 // An intermediate nullable reference would need its own
                 // conditional acquisition and null completion.
-                return None;
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] record-array projection crosses static or nullable storage",
+                    None,
+                    None,
+                );
             }
             let Domain::Object(next) = self.layout_field(layout, name)? else {
-                return None;
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] record-array projection crosses a non-object field",
+                    None,
+                    None,
+                );
             };
             layout = next;
         }
         let leaf = self.layout_field(layout, last)?;
         if !matches!(leaf, Domain::Integer | Domain::Bool) {
-            return None;
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] record-array projection has no supported scalar leaf",
+                None,
+                None,
+            );
         }
         let (_, array, index) = self.array_operands(array, index, scope)?;
         Some((

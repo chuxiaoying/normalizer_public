@@ -1166,7 +1166,7 @@ impl<'a> Lowering<'a> {
                     steps.extend(body);
                     if !exits {
                         if returns != Domain::Unit {
-                            return None;
+                            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] non-void Java body reaches the end without a return", None, None);
                         }
                         steps.push(unit_return());
                     }
@@ -1263,7 +1263,12 @@ impl<'a> Lowering<'a> {
                     false
                 })
         {
-            return None;
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] Java member write has no supported target binding",
+                None,
+                None,
+            );
         }
         let primary = match site {
             J::MethodCall {

@@ -176,7 +176,12 @@ impl Lowering<'_> {
         let mut exits = false;
         for (index, statement) in statements.iter().enumerate() {
             if exits {
-                return None;
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] Java statement remains after the block exits",
+                    None,
+                    None,
+                );
             }
             let (step, terminal) = match statement {
                 S::VarDecl {
@@ -374,7 +379,7 @@ impl Lowering<'_> {
                 }
                 S::LocalIr(normalizer_ir::local::LocalIr::Decimal(operation)) => {
                     if scope.get(&operation.binding) != Some(&Domain::Decimal) {
-                        return None;
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] Java decimal directive lacks a decimal destination", None, None);
                     }
                     (
                         Action::LocalDecimal {
