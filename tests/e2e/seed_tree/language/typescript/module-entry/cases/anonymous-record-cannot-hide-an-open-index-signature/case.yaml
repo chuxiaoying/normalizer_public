@@ -1,0 +1,7 @@
+intent: "匿名入口记录的固定字段不能掩盖开放索引签名。即使函数只读取其中一个命名字段，当前闭合记录合同也不能把其余可能的键静默丢弃 [ref:exp-03]。"
+entry: src/input.ts#run
+reject:
+  fragments:
+    - "[NORM-TS-MODULE]"
+    - "expected declared business scalar or non-null readonly Vector for input"
+    - result=not-produced

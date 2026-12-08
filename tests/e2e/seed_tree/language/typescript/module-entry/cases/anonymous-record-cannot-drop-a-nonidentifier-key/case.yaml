@@ -1,0 +1,7 @@
+intent: "匿名入口记录的声明包含空格键；PERS 的记录字段合同要求标识符。不能因函数没读取该键就丢掉它、把剩下的字段冒充整个入参合同 [ref:exp-03]。"
+entry: src/input.ts#run
+reject:
+  fragments:
+    - "[NORM-TS-MODULE]"
+    - "expected declared business scalar or non-null readonly Vector for input"
+    - result=not-produced
