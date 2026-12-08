@@ -1,0 +1,15 @@
+runner: frontend-vo-production
+intent: "生产侧事件直接抛出 undefined 时，应保留已发生的状态写入，并且只在未抛出的路径执行后续写入；异常载荷不是 null 或无载荷 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Check.ts#check, returns: void}
+  P: {parameters: {blocked: {position: 0, type: bool}}}
+  E:
+    states:
+      panel: {source: src/Check.ts#panel, fields: {ready: bool}}
+  R: void
+  S:
+    - write: {target: panel.ready, value: false}
+    - write: {target: panel.ready, value: true, when: NOT(blocked)}
+  throws:
+    - {type: undefined, payload: undefined, when: blocked}

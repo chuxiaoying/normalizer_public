@@ -7,7 +7,7 @@ import ts from 'typescript';
 import { closedReceiver } from './module-receiver.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { checkedProjectModules, hasProjectImports } from './module-links.mjs';
-import { definedModuleExport, exactIntegerLiteral, isLocalExportList, lowerExpression, nativeTextErrorConstructor, plainRecordFieldName, staticMemberName, textWireValue, unreferencedName, unwrapParens as unwrap } from './source-syntax.mjs';
+import { definedModuleExport, directThrowLiteral, isLocalExportList, lowerExpression, nativeTextErrorConstructor, plainRecordFieldName, staticMemberName, textWireValue, unreferencedName, unwrapParens as unwrap } from './source-syntax.mjs';
 import { eventContract } from './module-event-project.mjs';
 import { normalizerMarkers } from './module-projection.mjs';
 import { compileTypedTuple } from './module-tuple.mjs';
@@ -1788,15 +1788,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       } else if (ts.isReturnStatement(statement) && statement.expression) {
         steps.push({op: 'return', value: returnValue(statement.expression, scope, target)});
       } else if (ts.isThrowStatement(statement)) {
-        const operand = unwrap(statement.expression);
-        const integral = exactIntegerLiteral(operand, ast);
-        if (integral !== undefined) {
-          steps.push({op: 'throw_value', value: internal('const', {type: 'number', value: integral})});
-          continue;
-        }
-        if (ts.isStringLiteralLike(operand) || [ts.SyntaxKind.NullKeyword,
-          ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(operand.kind) || isNativeUndefined(operand)) {
-          steps.push({op: 'throw_value', value: expressionFor(statement.expression).node});
+        const literal = directThrowLiteral(statement.expression, bindings, ast);
+        if (literal) {
+          steps.push({op: 'throw_value', value: literal});
           continue;
         }
         const record = localThrownRecord(statement.expression, ast);

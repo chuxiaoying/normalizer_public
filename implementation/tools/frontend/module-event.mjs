@@ -3,7 +3,7 @@
 import ts from 'typescript';
 import { expectCondition, panic } from '../diagnostics/internal.mjs';
 import { closedErrorDeclaration, normalizerMarkers, rejectionNames, retainStateField, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
-import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, expandLiteralArguments, isLocalExportList, isNullableTextType, parseSourceModule, plainRecordFieldName, staticMemberName, textWireValue, unreferencedName, unwrapParens } from './source-syntax.mjs';
+import { definedModuleExport, directThrowLiteral, exactDecimalToken, exactIntegerLiteral, expandLiteralArguments, isLocalExportList, isNullableTextType, parseSourceModule, plainRecordFieldName, staticMemberName, textWireValue, unreferencedName, unwrapParens } from './source-syntax.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { assertTypeScript, callableInput, typeScriptProgram } from './typed-module.mjs';
 import { hasLocalDirectiveNamespace, isOfficialNamespaceImport, standardCalls } from './standard-library.mjs';
@@ -1097,16 +1097,23 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         steps.push(st.expression ? {op: 'return', value: lowerValue(st.expression, scope)} : voidReturn());
         continue;
       }
-      const throwsLiteral = statement => ts.isThrowStatement(statement) && ts.isStringLiteral(unwrapParens(statement.expression));
-      const literalThrow = statement => ({op: 'throw_value', value: lowerValue(statement.expression, scope)});
-      if (action && throwsLiteral(st)) {
-        steps.push(literalThrow(st));
+      const literalThrow = statement => {
+        if (!ts.isThrowStatement(statement)) return;
+        const value = directThrowLiteral(statement.expression, checker, sf);
+        if (value) return {op: 'throw_value', value};
+      };
+      const raisedLiteral = action && literalThrow(st);
+      if (raisedLiteral) {
+        steps.push(raisedLiteral);
         continue;
       }
-      if (action && ts.isIfStatement(st) && !st.elseStatement && throwsLiteral(st.thenStatement)
+      if (action && ts.isIfStatement(st) && !st.elseStatement
           && checker.getTypeAtLocation(st.expression).flags & ts.TypeFlags.BooleanLike) {
-        steps.push({op: 'branch', condition: lowerValue(st.expression, scope), yes: [literalThrow(st.thenStatement)], no: []});
-        continue;
+        const raised = literalThrow(st.thenStatement);
+        if (raised) {
+          steps.push({op: 'branch', condition: lowerValue(st.expression, scope), yes: [raised], no: []});
+          continue;
+        }
       }
       if (action && ts.isIfStatement(st) && !st.elseStatement
           && ts.isReturnStatement(st.thenStatement) && !st.thenStatement.expression

@@ -217,6 +217,21 @@ export function textWireValue(text) {
   return text;
 }
 
+// Module and event lowering share the same classless literal completion.
+export function directThrowLiteral(expression, checker, sf) {
+  const node = unwrapParens(expression);
+  if (ts.isStringLiteralLike(node)) return {op: 'const', type: 'text?', value: textWireValue(node.text)};
+  if (node.kind === ts.SyntaxKind.NullKeyword) return {op: 'const', type: 'text?', value: null};
+  if (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword)
+    return {op: 'const', type: 'bool', value: node.kind === ts.SyntaxKind.TrueKeyword};
+  if (ts.isIdentifier(node) && node.text === 'undefined' && checker) {
+    const native = checker.resolveName('undefined', undefined, ts.SymbolFlags.Value, false);
+    if (native && checker.getSymbolAtLocation(node) === native) return {op: 'value.undefined'};
+  }
+  const integral = exactIntegerLiteral(node, sf);
+  if (integral !== undefined) return {op: 'const', type: 'number', value: integral};
+}
+
 // A quoted identifier declares the same slot as its unquoted spelling.
 export function plainRecordFieldName(name) {
   return ts.isIdentifier(name) || (ts.isStringLiteral(name)
