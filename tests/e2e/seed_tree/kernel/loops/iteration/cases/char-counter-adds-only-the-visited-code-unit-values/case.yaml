@@ -1,0 +1,6 @@
+intent: "char 计数器在无符号字符范围内递增，整数累加读取实际经过的 65、66、67；上界 68 不执行，也不把 char 当成文本拼接。 [ref:exp-03]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: "198"

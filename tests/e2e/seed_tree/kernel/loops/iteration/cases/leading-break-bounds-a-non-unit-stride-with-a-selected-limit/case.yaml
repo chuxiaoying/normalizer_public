@@ -1,0 +1,6 @@
+intent: "非单位步长从零依次经过 0、2、4；即使入口路径给出更大的上界，循环体开头的独立检查也会在 6 提前退出。另一条路径只有第一轮。 [ref:exp-03]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {flag: {position: 0, type: bool}}}
+  R: "CASE WHEN flag THEN 3 ELSE 1 END"

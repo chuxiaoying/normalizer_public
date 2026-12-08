@@ -149,9 +149,9 @@ fn counter_type(ty: &JavaType, initial: &E) -> Option<CounterWidth> {
 fn declared_counter_width(ty: &JavaType) -> Option<CounterWidth> {
     use super::IntegralSource;
     Some(match super::integral_source(ty)? {
-        IntegralSource::Byte => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:131:33", None, None),
+        IntegralSource::Byte => CounterWidth::Narrow(NarrowIntegerStorage::SignedByte),
         IntegralSource::Short => CounterWidth::Narrow(NarrowIntegerStorage::SignedShort),
-        IntegralSource::Char => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:133:33", None, None),
+        IntegralSource::Char => CounterWidth::Narrow(NarrowIntegerStorage::UnsignedChar),
         IntegralSource::Int => CounterWidth::Int,
         IntegralSource::Long => CounterWidth::Long,
     })
@@ -324,14 +324,8 @@ impl<'a> FixedFor<'a> {
         if let Some(width @ CounterWidth::Narrow(_)) = counter_width {
             // Every header increment stays in range when both ends of the
             // monotone sequence fit, including the first failing test.
-            if ({
-                normalizer_feedback::expect_condition(!width.contains(start), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:293:16");
-                false
-            }) || ({
-                normalizer_feedback::expect_condition(!width.contains(start + count * step), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:293:42");
-                false
-            }) {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:293:80", None, None)
+            if !width.contains(start) || !width.contains(start + count * step) {
+                return None;
             }
         }
         Some(Self {

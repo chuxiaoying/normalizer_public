@@ -1,0 +1,7 @@
+intent: "byte 计数器到达 127 后回卷到 -128，永远不可能达到退出条件的 128；静态分析应拒绝这个未能证明有限的循环，不能按任意精度加法假造两轮结果 [ref:exp-03]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-LOOP]"
+    - "无法证明循环的有限执行"
+    - result=not-produced
