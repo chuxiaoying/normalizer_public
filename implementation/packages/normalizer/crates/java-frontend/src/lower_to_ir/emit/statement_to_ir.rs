@@ -175,7 +175,18 @@ impl Lowering<'_> {
         let mut steps = Vec::with_capacity(statements.len());
         let mut exits = false;
         for (index, statement) in statements.iter().enumerate() {
-            if exits {
+            if ({
+                if exits {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB statement_to_ir:178:16:178:21:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            }) {
                 normalizer_feedback::raise(
                     normalizer_feedback::PanicKind::Unexpected,
                     "[盲点暴力改写] Java statement remains after the block exits",
@@ -238,7 +249,7 @@ impl Lowering<'_> {
                         expected
                     };
                     let (destination, result_type) = match instruction {
-                        LocalIr::IntegerRange(range) if !range.accumulate => {
+                        LocalIr::IntegerRange(range) if ({ if !range.accumulate { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB statement_to_ir:236:57:236:74:F", None, None) } }) => {
                             (&range.binding, Domain::Integer)
                         }
                         LocalIr::Relation(query) => { normalizer_feedback::expect_condition((!query.accumulate), true, "unobserved condition R103"); {
@@ -378,7 +389,7 @@ impl Lowering<'_> {
                     )
                 }
                 S::LocalIr(normalizer_ir::local::LocalIr::Decimal(operation)) => {
-                    if scope.get(&operation.binding) != Some(&Domain::Decimal) {
+                    if ({ if scope.get(&operation.binding) != Some(&Domain::Decimal) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB statement_to_ir:376:24:376:79:T", None, None) } else { false } }) {
                         normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] Java decimal directive lacks a decimal destination", None, None);
                     }
                     (
@@ -719,7 +730,7 @@ impl Lowering<'_> {
                         let reference_array =
                             matches!(domain, Domain::RecordArray(_) | Domain::ReferenceArrayView);
                         let component = domain.integral_array_component();
-                        if component.is_none() && (*is_compound || !reference_array) {
+                        if component.is_none() && (({ if *is_compound { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB statement_to_ir:717:52:717:64:T", None, None) } else { false } }) || !reference_array) {
                             raise(PanicKind::Unexpected, "admitted array assignment has no supported component", None, None);
                         }
                         let (Domain::Integer, index) = self.primitive_expression(index, scope)? else { raise(PanicKind::Unexpected, "unobserved path R111", None, None) };

@@ -196,7 +196,20 @@ fn equality_excludes_strict_order(equal: &Expr, ordered: &Expr) -> bool {
     let Some((BinOpKind::Lt | BinOpKind::Gt, left, right)) = ordered.as_binop() else {
         return false;
     };
-    ((a == left && b == right) || (a == right && b == left))
+    ((a == left && b == right)
+        || (a == right
+            && ({
+                if b == left {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB boolean:199:50:199:59:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            })))
         && super::integer_ac::total_integer(a)
         && super::integer_ac::total_integer(b)
 }

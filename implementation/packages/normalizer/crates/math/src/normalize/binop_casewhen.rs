@@ -199,7 +199,18 @@ fn acquired_text(value: &Expr) -> bool {
         primitive_type,
     }) = value.as_sym_var()
     {
-        return primitive_type == "text" && acquired_parameter(name);
+        return ({
+            if primitive_type == "text" {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB binop_casewhen:202:16:202:40:F",
+                    None,
+                    None,
+                )
+            }
+        }) && acquired_parameter(name);
     }
     // Registered trim is total for acquired non-null text. Other calls
     // may depend on a completion guard and need separate evidence.

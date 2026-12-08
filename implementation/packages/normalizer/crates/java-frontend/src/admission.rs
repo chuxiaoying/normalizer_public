@@ -361,7 +361,18 @@ pub(crate) fn abstract_interface_declarations(program: &JavaProgram, root: &Java
         }
         visited.insert(name.clone(), false);
         for parent in owner.interfaces() {
-            if !owner.interface_arguments(parent).is_empty() {
+            if ({
+                if !owner.interface_arguments(parent).is_empty() {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB admission:364:16:364:61:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            }) {
                 normalizer_feedback::raise(
                     normalizer_feedback::PanicKind::Unexpected,
                     "[盲点暴力改写] interface closure encountered generic inherited arguments",
@@ -468,14 +479,44 @@ fn override_matches_return(
     concrete: &JavaMethod,
     compatible_return: bool,
 ) -> bool {
-    interface.name() == concrete.name()
-        && !concrete.is_static()
-        && concrete.is_public()
-        && (concrete.body().is_some()
-            || ({
-                normalizer_feedback::expect_condition(concrete.is_native(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:364:42");
-                true
-            }))
+    ({
+        if interface.name() == concrete.name() {
+            true
+        } else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFB admission:466:5:466:40:F",
+                None,
+                None,
+            )
+        }
+    }) && ({
+        if !concrete.is_static() {
+            true
+        } else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFB admission:467:12:467:33:F",
+                None,
+                None,
+            )
+        }
+    }) && ({
+        if concrete.is_public() {
+            true
+        } else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFB admission:468:12:468:32:F",
+                None,
+                None,
+            )
+        }
+    }) && (concrete.body().is_some()
+        || ({
+            normalizer_feedback::expect_condition(concrete.is_native(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:364:42");
+            true
+        }))
         && compatible_return
         && interface
             .params()
@@ -773,7 +814,20 @@ fn conflicting_default(members: &[InterfaceMember<'_>], method: &JavaMethod) -> 
         );
         matches.next().is_some()
     }) && members.iter().any(|(_, _, other)| {
-        other.is_default() && method.name() == other.name() && same_parameters(method, other)
+        other.is_default()
+            && ({
+                if method.name() == other.name() {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB admission:771:31:771:60:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            })
+            && same_parameters(method, other)
     })
 }
 
@@ -823,7 +877,18 @@ fn known_default_conflict<'a>(program: &'a JavaProgram, root: &'a JavaClass) -> 
         {
             continue;
         }
-        if seen.len() >= 512 {
+        if ({
+            if seen.len() >= 512 {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:821:12:821:29:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) {
             normalizer_feedback::raise(
                 normalizer_feedback::PanicKind::Unexpected,
                 "[盲点暴力改写] interface closure did not settle within its admitted size",
@@ -892,10 +957,20 @@ fn known_default_conflict<'a>(program: &'a JavaProgram, root: &'a JavaClass) -> 
             // A superclass declaration can resolve which implementation
             // is inherited. Leave those cases to the class-dispatch proof.
             let inherited = source_class_chain(program, root).skip(1).any(|parent| {
-                parent
-                    .methods()
-                    .iter()
-                    .any(|local| local.name() == method.name() && local.arity() == method.arity())
+                parent.methods().iter().any(|local| {
+                    ({
+                        if local.name() == method.name() {
+                            true
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB admission:888:34:888:63:F",
+                                None,
+                                None,
+                            )
+                        }
+                    }) && local.arity() == method.arity()
+                })
             });
             if local || inherited {
                 continue;
@@ -1014,8 +1089,29 @@ fn nearest_class_interface_members<'a>(
                         && method.name() == signature.name()
                         && same_parameters(signature, method)
                         && (depth == 0
-                            || !method.is_private()
-                                && (method.is_public() || owner.package() == class.package()))
+                            || ({
+                                if !method.is_private() {
+                                    true
+                                } else {
+                                    normalizer_feedback::raise(
+                                        normalizer_feedback::PanicKind::Unexpected,
+                                        "[盲点暴力改写] DFB admission:1007:32:1007:52:F",
+                                        None,
+                                        None,
+                                    )
+                                }
+                            }) && (({
+                                if method.is_public() {
+                                    true
+                                } else {
+                                    normalizer_feedback::raise(
+                                        normalizer_feedback::PanicKind::Unexpected,
+                                        "[盲点暴力改写] DFB admission:1008:37:1008:55:F",
+                                        None,
+                                        None,
+                                    )
+                                }
+                            }) || owner.package() == class.package()))
                 })
                 .collect();
             (!matching.is_empty()).then_some((owner, matching))
@@ -1102,7 +1198,19 @@ pub(crate) fn implements_specialization(
             None,
         ),
     };
-    class.interfaces().contains(name) && class.interface_arguments(name) == args
+    class.interfaces().contains(name)
+        && ({
+            if class.interface_arguments(name) == args {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:1090:42:1090:81:F",
+                    None,
+                    None,
+                )
+            }
+        })
         || args.is_empty()
             && program.find_class(name).is_some_and(|interface| {
                 interface.is_interface() && interface.type_parameters().is_empty()
@@ -1399,7 +1507,18 @@ pub(crate) fn source_layouts(
             }
             if uninitialized_static_integer(field)
                 || uninitialized_static_slot(field) && exact_decimal_type(field.java_type())
-                || generic_product::blank_static_peer(class, field)
+                || ({
+                    if generic_product::blank_static_peer(class, field) {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB admission:1368:20:1368:68:T",
+                            None,
+                            None,
+                        )
+                    } else {
+                        false
+                    }
+                })
             {
                 // Default initialization adds no observable action or instance storage.
                 // Source reads and writes still need an explicit state contract.
@@ -1745,8 +1864,20 @@ pub(crate) fn related_source_classes(
     left: &JavaClass,
     right: &JavaClass,
 ) -> bool {
-    common_source_class(program, left, right)
-        .is_some_and(|owner| std::ptr::eq(owner, left) || std::ptr::eq(owner, right))
+    common_source_class(program, left, right).is_some_and(|owner| {
+        ({
+            if std::ptr::eq(owner, left) {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:1715:30:1715:55:F",
+                    None,
+                    None,
+                )
+            }
+        }) || std::ptr::eq(owner, right)
+    })
 }
 
 pub(crate) fn source_fields<'a>(
@@ -1854,12 +1985,12 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
                 .iter()
                 .find_map(AnnotationRef::host_binding)
             {
-                return Err(crate::preprocess::required(
-                    "NORM-IMPORT",
-                    &identity,
-                    &format!("exception annotation @{host} is outside the source allowlist"),
-                    "核对异常注解的实际声明及准入合同。",
-                ));
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:1803:20:1803:30:T",
+                    None,
+                    None,
+                )
             }
             if ({
                 normalizer_feedback::expect_condition(class.methods().iter().any(|method| !method.is_constructor()), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1432:16");
@@ -2474,7 +2605,7 @@ pub(crate) fn validate_with_receiver(
         let generic_product = product.is_some();
         let plain_interface = plain_source_interface(program, c);
         let valid_interfaces = if c.is_interface() {
-            !plain_interface && c.interfaces().is_empty()
+            !plain_interface && ({ if c.interfaces().is_empty() { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB admission:2428:33:2428:58:F", None, None) } })
                 || effective_interface_members(program, [c]).is_some_and(|members| {
                     !members
                         .iter()
@@ -2539,7 +2670,18 @@ pub(crate) fn validate_with_receiver(
             || (!c.is_interface()
                 && !c.type_parameters().is_empty()
                 && !(c.fields().is_empty() && c.methods().is_empty())
-                && !generic_product)
+                && ({
+                    if !generic_product {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB admission:2493:20:2493:36:T",
+                            None,
+                            None,
+                        )
+                    } else {
+                        false
+                    }
+                }))
             || (c.is_interface()
                 && !plain_interface
                 && !declaration_only
@@ -2554,7 +2696,18 @@ pub(crate) fn validate_with_receiver(
         {
             if !c.is_interface()
                 && has_resource_contract(program, c)
-                && closed_resource_close(program, c).is_none()
+                && ({
+                    if closed_resource_close(program, c).is_none() {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB admission:2508:20:2508:63:F",
+                            None,
+                            None,
+                        )
+                    }
+                })
             {
                 return Err(source_error(
                     "NORM-CLASS-SHAPE",
@@ -2930,10 +3083,7 @@ pub(crate) fn validate_with_receiver(
                     if !m.is_static() {
                         if let Some((_, key, _)) =
                             inherited_instance_method(program, owner, owner, &member, arity)
-                        {
-                            targets.push(key);
-                            continue;
-                        }
+                        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB admission:2882:32:2882:49:T", None, None) }
                     }
                     (owner.full_name(), member)
                 }
@@ -3103,7 +3253,18 @@ pub(crate) fn validate_with_receiver(
                     arity,
                     None,
                 ) {
-                    if method.body().is_some() {
+                    if ({
+                        if method.body().is_some() {
+                            true
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB admission:3057:24:3057:47:F",
+                                None,
+                                None,
+                            )
+                        }
+                    }) {
                         targets.push(key);
                     }
                     continue;
@@ -3253,15 +3414,92 @@ pub(crate) fn transparent_text_failure(program: &JavaProgram, class: &JavaClass)
             && builtin_exception_name(parent).is_some_and(native_text_exception_type)
     });
     if !native_parent
-        || class.is_interface()
-        || class.is_record()
-        || !class.annotations().is_empty()
+        || ({
+            if class.is_interface() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3207:12:3207:32:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
+        || ({
+            if class.is_record() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3208:12:3208:29:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
+        || ({
+            if !class.annotations().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3209:12:3209:43:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
         || !class.interfaces().is_empty()
-        || !class.type_parameters().is_empty()
+        || ({
+            if !class.type_parameters().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3211:12:3211:47:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
         || !class.fields().is_empty()
-        || !class.record_static_fields().is_empty()
-        || !class.static_initializers().is_empty()
-        || !class.instance_initializers().is_empty()
+        || ({
+            if !class.record_static_fields().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3213:12:3213:52:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
+        || ({
+            if !class.static_initializers().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3214:12:3214:51:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
+        || ({
+            if !class.instance_initializers().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3215:12:3215:53:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
     {
         return false;
     }
@@ -3269,12 +3507,62 @@ pub(crate) fn transparent_text_failure(program: &JavaProgram, class: &JavaClass)
     // constructor forwards only to the admitted platform no-argument one.
     let mut arities = BTreeSet::new();
     class.methods().iter().all(|ctor| {
-        if !ctor.is_constructor()
-            || !ctor.annotations().is_empty()
-            || !ctor.throws().is_empty()
-            || !ctor.type_parameters().is_empty()
-            || !arities.insert(ctor.arity())
-        {
+        if ({
+            if !ctor.is_constructor() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3223:12:3223:34:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) || ({
+            if !ctor.annotations().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3224:16:3224:46:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) || ({
+            if !ctor.throws().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3225:16:3225:41:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) || ({
+            if !ctor.type_parameters().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3226:16:3226:50:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) || ({
+            if !arities.insert(ctor.arity()) {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3227:16:3227:45:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) {
             normalizer_feedback::raise(
                 normalizer_feedback::PanicKind::Unexpected,
                 "[盲点暴力改写] exception constructors fall outside the admitted overload family",
@@ -3286,9 +3574,29 @@ pub(crate) fn transparent_text_failure(program: &JavaProgram, class: &JavaClass)
             ([], Some([])) => true,
             ([], Some([S::SuperConstructor(args)])) => args.is_empty(),
             ([(ty, parameter)], Some([S::SuperConstructor(args)])) => {
-                ctor.param_annotations(parameter).is_empty()
-                    && platform_string_type(program, ty)
-                    && matches!(args.as_slice(), [E::Ident(name)] if name == parameter)
+                ({
+                    if ctor.param_annotations(parameter).is_empty() {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB admission:3235:17:3235:61:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) && ({
+                    if platform_string_type(program, ty) {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB admission:3236:24:3236:57:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) && matches!(args.as_slice(), [E::Ident(name)] if name == parameter)
             }
             _ => normalizer_feedback::raise(
                 normalizer_feedback::PanicKind::Unexpected,

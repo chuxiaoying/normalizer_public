@@ -476,7 +476,18 @@ pub(crate) fn format_guarded_boolean(
         // the stopping value in a nested ELSE for each prerequisite.
         let (prefix, tail) = protected_conjunction_prefix(&plan);
         let flat = b::case_when(prefix, tail.clone());
-        if math::canonical_order_compare(&flat, &plan, &ctx.bound_order()).is_lt() {
+        if ({
+            if math::canonical_order_compare(&flat, &plan, &ctx.bound_order()).is_lt() {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB business_value:479:12:479:83:F",
+                    None,
+                    None,
+                )
+            }
+        }) {
             let canonical = canonical_acquired_failure_tail(&flat, domain, ctx);
             return Some(super::format_expr_with_ctx(
                 canonical.as_ref().unwrap_or(&flat),

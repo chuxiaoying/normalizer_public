@@ -190,12 +190,22 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
         let fields = &fields_by_class[&class_name];
         for method in &mut class.methods {
             let class_binding = |name: &str| {
-                fields.contains(name)
-                    || class
-                        .type_parameters
-                        .iter()
-                        .chain(&method.type_parameters)
-                        .any(|ty| ty == name)
+                ({
+                    if fields.contains(name) {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB local_lambda:193:17:193:38:T",
+                            None,
+                            None,
+                        )
+                    } else {
+                        false
+                    }
+                }) || class
+                    .type_parameters
+                    .iter()
+                    .chain(&method.type_parameters)
+                    .any(|ty| ty == name)
             };
             if let Some(body) = &mut method.body {
                 lower(
@@ -621,12 +631,47 @@ fn link_block(
             let mut helper_params = Vec::new();
             for capture in &captured {
                 if !linker.declarations.contains_key(capture)
-                    && !(linker.class_binding)(capture)
-                    && !matches!(capture.as_str(), "this" | "super")
+                    && ({
+                        if !(linker.class_binding)(capture) {
+                            true
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB local_lambda:624:24:624:56:F",
+                                None,
+                                None,
+                            )
+                        }
+                    })
+                    && ({
+                        if !matches!(capture.as_str(), "this" | "super") {
+                            true
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB local_lambda:625:24:625:69:F",
+                                None,
+                                None,
+                            )
+                        }
+                    })
                 {
                     return Err(format!("[NORM-SOURCE-NAME] undeclared value {capture}"));
                 }
-                if linker.writes.contains(capture) || linker.declarations.get(capture) != Some(&1) {
+                if linker.writes.contains(capture)
+                    || ({
+                        if linker.declarations.get(capture) != Some(&1) {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB local_lambda:629:55:629:99:T",
+                                None,
+                                None,
+                            )
+                        } else {
+                            false
+                        }
+                    })
+                {
                     return Err(error("captured local is not effectively final"));
                 }
                 let ty = scope

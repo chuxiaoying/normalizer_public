@@ -345,7 +345,21 @@ pub(super) fn exact_difference_comparison(expr: &Expr) -> Option<ExactDifference
         .filter(|(_, value)| !value.is_zero());
     let (left, coefficient) = terms.next()?;
     let (right, opposite) = terms.next()?;
-    if terms.next().is_some() || coefficient != -opposite || !coefficient.abs().is_one() {
+    if terms.next().is_some()
+        || coefficient != -opposite
+        || ({
+            if !coefficient.abs().is_one() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB integer_equations:348:62:348:89:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
+    {
         return None;
     }
     let bound = if coefficient.is_negative() {
@@ -370,7 +384,19 @@ fn primitive(mut equation: Equation) -> Equation {
         .coefficients
         .values()
         .fold(equation.constant.abs(), coefficient_gcd);
-    if !factor.is_zero() && !factor.is_one() {
+    if ({
+        if !factor.is_zero() {
+            true
+        } else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFB integer_equations:373:8:373:25:F",
+                None,
+                None,
+            )
+        }
+    }) && !factor.is_one()
+    {
         equation.constant /= &factor;
         for coefficient in equation.coefficients.values_mut() {
             *coefficient /= &factor;

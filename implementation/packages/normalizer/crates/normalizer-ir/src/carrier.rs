@@ -1468,19 +1468,61 @@ pub fn numeric_vector_predicate(node: &Node) -> bool {
         | Node::Not { value }
         | Node::ExactDecimalNegation { value } => numeric_vector_predicate(value),
         Node::VectorNumberAt { vector, index } => {
-            numeric_vector_predicate(vector) && numeric_vector_predicate(index)
+            ({
+                if numeric_vector_predicate(vector) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB carrier:1451:13:1451:45:F",
+                        None,
+                        None,
+                    )
+                }
+            }) && numeric_vector_predicate(index)
         }
         Node::SameNumber { left, right } | Node::ExactDecimalBinary { left, right, .. } => {
-            numeric_vector_predicate(left) && numeric_vector_predicate(right)
+            ({
+                if numeric_vector_predicate(left) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB carrier:1454:13:1454:43:F",
+                        None,
+                        None,
+                    )
+                }
+            }) && numeric_vector_predicate(right)
         }
         Node::If {
             cond,
             then,
             otherwise,
         } => {
-            numeric_vector_predicate(cond)
-                && numeric_vector_predicate(then)
-                && numeric_vector_predicate(otherwise)
+            ({
+                if numeric_vector_predicate(cond) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB carrier:1461:13:1461:43:F",
+                        None,
+                        None,
+                    )
+                }
+            }) && ({
+                if numeric_vector_predicate(then) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB carrier:1462:20:1462:50:F",
+                        None,
+                        None,
+                    )
+                }
+            }) && numeric_vector_predicate(otherwise)
         }
         _ => false,
     }
@@ -1607,7 +1649,18 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
             Action::Throw {
                 payload: Some(payload),
                 ..
-            } if !matches!(payload, Node::ConstructRecord { .. }) => {}
+            } if ({
+                if !matches!(payload, Node::ConstructRecord { .. }) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB carrier:1586:18:1586:66:F",
+                        None,
+                        None,
+                    )
+                }
+            }) => {}
             Action::Guarded { body, .. } => validate_sync_scope(body)?,
             Action::Branch { yes, no, .. } => {
                 validate_sync_scope(yes)?;

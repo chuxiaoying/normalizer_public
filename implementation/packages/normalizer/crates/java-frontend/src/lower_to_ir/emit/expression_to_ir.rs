@@ -72,7 +72,29 @@ impl<'a> Lowering<'a> {
         for &name in intermediate {
             let class = self.program.classes().get(layout)?;
             let (declaring, field) = crate::admission::source_field(self.program, class, name)?;
-            if field.is_static() || crate::admission::source_nullable_field(declaring, field) {
+            if ({
+                if field.is_static() {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB expression_to_ir:65:16:65:33:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            }) || ({
+                if crate::admission::source_nullable_field(declaring, field) {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB expression_to_ir:65:37:65:94:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            }) {
                 // An intermediate nullable reference would need its own
                 // conditional acquisition and null completion.
                 normalizer_feedback::raise(
@@ -93,7 +115,18 @@ impl<'a> Lowering<'a> {
             layout = next;
         }
         let leaf = self.layout_field(layout, last)?;
-        if !matches!(leaf, Domain::Integer | Domain::Bool) {
+        if ({
+            if !matches!(leaf, Domain::Integer | Domain::Bool) {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB expression_to_ir:76:12:76:59:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) {
             normalizer_feedback::raise(
                 normalizer_feedback::PanicKind::Unexpected,
                 "[盲点暴力改写] record-array projection has no supported scalar leaf",
@@ -536,12 +569,32 @@ impl<'a> Lowering<'a> {
         if let (Some(owner), J::Ident(name)) = (self.initializing_static, expression) {
             if !scope.contains_key(name)
                 && owner.fields().iter().any(|field| {
-                    field.name() == name
-                        && crate::admission::uninitialized_static_integer(field)
-                        && matches!(
-                            crate::admission::integral_source(field.java_type()),
-                            Some(crate::admission::IntegralSource::Int)
-                        )
+                    ({
+                        if field.name() == name {
+                            true
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB expression_to_ir:514:21:514:41:F",
+                                None,
+                                None,
+                            )
+                        }
+                    }) && ({
+                        if crate::admission::uninitialized_static_integer(field) {
+                            true
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB expression_to_ir:515:28:515:81:F",
+                                None,
+                                None,
+                            )
+                        }
+                    }) && matches!(
+                        crate::admission::integral_source(field.java_type()),
+                        Some(crate::admission::IntegralSource::Int)
+                    )
                 })
             {
                 return Some((
@@ -1265,7 +1318,7 @@ impl<'a> Lowering<'a> {
                         let present = Node::ReferencePresent {
                             value: Box::new(Node::Var { name: name.clone() }),
                         };
-                        let test = if *op == B::Eq {
+                        let test = if ({ if *op == B::Eq { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB expression_to_ir:1243:39:1243:51:F", None, None) } }) {
                             Node::Not { value: Box::new(present) }
                         } else {
                             present
@@ -1569,7 +1622,7 @@ impl<'a> Lowering<'a> {
                     self.program, self.owner, &format!("N.{method}")
                 ) =>
             {
-                let [value] = args.as_slice() else { return None };
+                let [value] = args.as_slice() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB expression_to_ir:1547:21:1547:28:F", None, None) };
                 let (_, array) = self.expression(value, scope)?;
                 (Integer, Node::ArrayLength { array: Box::new(array) })
             }

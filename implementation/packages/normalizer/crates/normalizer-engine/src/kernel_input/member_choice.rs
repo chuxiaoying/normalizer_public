@@ -225,7 +225,18 @@ impl Engine<'_> {
             .borrowed_parameter(&reference)
             .ok_or_else(|| fail(missing_fallback))?;
         need(
-            owner == nominal && context.parameter_type(fallback) == Some(nominal),
+            ({
+                if owner == nominal {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB member_choice:228:13:228:29:F",
+                        None,
+                        None,
+                    )
+                }
+            }) && context.parameter_type(fallback) == Some(nominal),
             missing_fallback,
         )?;
         let empty_candidates = b::eq(b::lit_int(0), source_arrays::borrowed_array_length(name));

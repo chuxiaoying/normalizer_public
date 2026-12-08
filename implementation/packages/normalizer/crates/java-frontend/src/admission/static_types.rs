@@ -393,7 +393,18 @@ impl Admission<'_> {
             ((!self.method.is_static()
                 || super::uninitialized_static_integer(field)
                 || super::uninitialized_static_slot(field)
-                    && super::exact_decimal_type(field.java_type()))
+                    && ({
+                        if super::exact_decimal_type(field.java_type()) {
+                            true
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB static_types:396:24:396:68:F",
+                                None,
+                                None,
+                            )
+                        }
+                    }))
                 && super::source_member_visible(
                     self.class,
                     owner,
@@ -992,7 +1003,18 @@ impl Admission<'_> {
             && class.supertype().is_some()
             && (must_be_static == Some(false)
                 || must_be_static.is_none()
-                    && !self.method.is_static()
+                    && ({
+                        if !self.method.is_static() {
+                            true
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB static_types:995:24:995:48:F",
+                                None,
+                                None,
+                            )
+                        }
+                    })
                     && !super::source_class_chain(self.program, class).any(|owner| {
                         owner.methods().iter().any(|method| {
                             !method.is_constructor()
@@ -1014,7 +1036,7 @@ impl Admission<'_> {
                                 && (depth == 0
                                     || !method.is_private()
                                         && (method.is_public()
-                                            || owner.package() == class.package()))
+                                            || ({ if owner.package() == class.package() { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB static_types:1017:48:1017:82:F", None, None) } })))
                                 && super::instance_member_visible(self.class, owner, method))
                             .then_some((owner, index, method))
                         },
@@ -1027,12 +1049,22 @@ impl Admission<'_> {
                         let applicable: Vec<_> = candidates
                             .iter()
                             .filter(|(_, _, method)| {
-                                method.type_parameters().is_empty()
-                                    && method.params().iter().zip(&actual).all(
-                                        |((formal, _), actual)| {
-                                            self.strict_invocation_widening(actual, formal)
-                                        },
-                                    )
+                                ({
+                                    if method.type_parameters().is_empty() {
+                                        true
+                                    } else {
+                                        normalizer_feedback::raise(
+                                            normalizer_feedback::PanicKind::Unexpected,
+                                            "[盲点暴力改写] DFB static_types:1030:33:1030:68:F",
+                                            None,
+                                            None,
+                                        )
+                                    }
+                                }) && method.params().iter().zip(&actual).all(
+                                    |((formal, _), actual)| {
+                                        self.strict_invocation_widening(actual, formal)
+                                    },
+                                )
                             })
                             .collect();
                         // Specificity is a componentwise widening relation, not
@@ -1052,6 +1084,13 @@ impl Admission<'_> {
                 if let Some((owner, index, method)) = selected {
                     return Some((super::method_key(owner, *index, method), *method));
                 }
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB static_types:1005:20:1005:32:F",
+                    None,
+                    None,
+                )
             }
         }
         let candidates = class.methods().iter().enumerate().filter(|(_, method)| {
@@ -1473,7 +1512,7 @@ impl Admission<'_> {
                 }) {
                     let callee = format!("{receiver}.{method}");
                     if crate::sequence_bindings::length_intrinsic(self.program, self.class, &callee)
-                        && args.len() == 1
+                        && ({ if args.len() == 1 { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB static_types:1476:28:1476:43:F", None, None) } })
                     {
                         return Some(JavaType::Primitive("int".into()));
                     }
@@ -1928,6 +1967,13 @@ impl Admission<'_> {
                                 ));
                             }
                         }
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB static_types:1894:28:1894:45:F",
+                            None,
+                            None,
+                        )
                     }
                 } else {
                     normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1473:17", None, None)
@@ -2295,16 +2341,35 @@ impl Admission<'_> {
                                     if let Some(actual_class) =
                                         self.program.find_class(&actual_class)
                                     {
-                                        if actual_class.interfaces().contains(interface)
-                                            && actual_class.interface_arguments(interface)
-                                                != expected_arguments
+                                        if ({
+                                            if actual_class.interfaces().contains(interface) {
+                                                true
+                                            } else {
+                                                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB static_types:2287:44:2287:89:F", None, None)
+                                            }
+                                        }) && actual_class.interface_arguments(interface)
+                                            != expected_arguments
                                         {
                                             return Err(self.diagnostic(
                                                 "NORM-SOURCE-TYPE",
                                                 &format!("argument {} of {method} has different type arguments for {interface}", i + 1),
                                             ));
                                         }
+                                    } else {
+                                        normalizer_feedback::raise(
+                                            normalizer_feedback::PanicKind::Unexpected,
+                                            "[盲点暴力改写] DFB static_types:2284:44:2284:62:F",
+                                            None,
+                                            None,
+                                        )
                                     }
+                                } else {
+                                    normalizer_feedback::raise(
+                                        normalizer_feedback::PanicKind::Unexpected,
+                                        "[盲点暴力改写] DFB static_types:2281:40:2281:75:F",
+                                        None,
+                                        None,
+                                    )
                                 }
                             }
                         }
@@ -2365,10 +2430,12 @@ impl Admission<'_> {
                         ));
                     }
                 } else {
-                    return Err(self.diagnostic(
-                        "NORM-PROJECT",
-                        "a native text map allocation requires a typed local destination",
-                    ));
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB static_types:2346:24:2346:39:F",
+                        None,
+                        None,
+                    )
                 }
                 if !args.is_empty() {
                     return Err(self.diagnostic(
@@ -2400,6 +2467,13 @@ impl Admission<'_> {
                             ),
                         ));
                     }
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB static_types:2378:24:2378:35:F",
+                        None,
+                        None,
+                    )
                 }
                 let mut reference_actuals = Vec::with_capacity(args.len());
                 for (index, arg) in args.iter().enumerate() {
@@ -2742,10 +2816,12 @@ impl Admission<'_> {
                     .declared_type(expr, scope)
                     .ok_or_else(|| super::error("NORM-EXPRESSION", self.id))?;
                 if super::native_text_map_type(self.program, &ty) {
-                    return Err(self.diagnostic(
-                        "NORM-PROJECT",
-                        "a native text map can be rebound only in a separate statement",
-                    ));
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB static_types:2739:20:2739:66:T",
+                        None,
+                        None,
+                    )
                 }
                 self.assignment(target, value, *is_compound, scope)?;
                 Kind::declared(self.program, &ty)
@@ -3447,7 +3523,18 @@ impl Admission<'_> {
                 }
                 if let Some(id) = binding.reference_local {
                     let first_assignment = binding.blank_state().is_some_and(|blank| {
-                        !blank.assigned_on_some_path && !blank.first_write_needs_proof
+                        ({
+                            if !blank.assigned_on_some_path {
+                                true
+                            } else {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFB static_types:3445:25:3445:53:F",
+                                    None,
+                                    None,
+                                )
+                            }
+                        }) && !blank.first_write_needs_proof
                     });
                     if !first_assignment {
                         self.reassigned_reference_locals.borrow_mut().insert(id);
@@ -3463,12 +3550,7 @@ impl Admission<'_> {
             E::New { .. } | E::Lit(JavaLit::Null) => true,
             E::Ident(source) => {
                 let Some(slot) = scope.get(source) else {
-                    normalizer_feedback::raise(
-                        normalizer_feedback::PanicKind::Unexpected,
-                        "[盲点暴力改写] Java map source has no checked local binding",
-                        None,
-                        None,
-                    );
+                    return false;
                 };
                 matches!((&slot.ty, target), (JavaType::Generic(actual, _), JavaType::Generic(target, _))
                     if super::native_text_map_type(self.program, &slot.ty)
@@ -3503,12 +3585,30 @@ impl Admission<'_> {
         if let (E::MethodCall { method, .. }, Some(ty)) =
             (source, self.declared_type(source, scope))
         {
-            if super::platform_string_type(self.program, &ty) {
+            if ({
+                if super::platform_string_type(self.program, &ty) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB static_types:3488:16:3488:62:F",
+                        None,
+                        None,
+                    )
+                }
+            }) {
                 return self.diagnostic(
                     "NORM-SOURCE-TYPE",
                     &format!("{method} returns String, not {target:?}"),
                 );
             }
+        } else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFB static_types:3485:16:3485:56:F",
+                None,
+                None,
+            )
         }
         self.diagnostic(
             "NORM-PROJECT",
@@ -3545,8 +3645,18 @@ impl Admission<'_> {
                         &format!("compound assignment (such as +=) cannot update a {ty:?}"),
                     ));
                 }
-                if !matches!(target, E::Ident(name) if scope.contains_key(name))
-                    || !self.native_text_map_source(ty, value, scope)
+                if ({
+                    if !matches!(target, E::Ident(name) if scope.contains_key(name)) {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB static_types:3530:20:3530:81:T",
+                            None,
+                            None,
+                        )
+                    } else {
+                        false
+                    }
+                }) || !self.native_text_map_source(ty, value, scope)
                 {
                     return Err(self.text_map_binding_error(ty, value, scope));
                 }
@@ -3818,7 +3928,18 @@ impl Admission<'_> {
                     let explicit_map = match value {
                         E::New { java_type, .. }
                             if super::native_text_map_allocation(self.program, java_type)
-                                && super::native_text_map_type(self.program, java_type) =>
+                                && ({
+                                    if super::native_text_map_type(self.program, java_type) {
+                                        true
+                                    } else {
+                                        normalizer_feedback::raise(
+                                            normalizer_feedback::PanicKind::Unexpected,
+                                            "[盲点暴力改写] DFB static_types:3803:36:3803:88:F",
+                                            None,
+                                            None,
+                                        )
+                                    }
+                                }) =>
                         {
                             Some(java_type)
                         }
@@ -4917,8 +5038,30 @@ fn check_canonical_record_body(
             match value {
                 E::FieldAccess { target, field }
                     if matches!(target.as_ref(), E::Ident(name) if name == "this")
-                        && fields.contains(field)
-                        && !assigned.contains(field) =>
+                        && ({
+                            if fields.contains(field) {
+                                true
+                            } else {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFB static_types:4878:28:4878:50:F",
+                                    None,
+                                    None,
+                                )
+                            }
+                        })
+                        && ({
+                            if !assigned.contains(field) {
+                                true
+                            } else {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFB static_types:4879:28:4879:53:F",
+                                    None,
+                                    None,
+                                )
+                            }
+                        }) =>
                 {
                     Some(field)
                 }
@@ -5080,7 +5223,19 @@ fn check_canonical_record_body(
                                 ));
                             }
                         }
-                        E::FieldAccess { target, .. } if available(target) => {}
+                        E::FieldAccess { target, .. }
+                            if ({
+                                if available(target) {
+                                    true
+                                } else {
+                                    normalizer_feedback::raise(
+                                        normalizer_feedback::PanicKind::Unexpected,
+                                        "[盲点暴力改写] DFB static_types:5041:58:5041:75:F",
+                                        None,
+                                        None,
+                                    )
+                                }
+                            }) => {}
                         _ => normalizer_feedback::raise(
                             normalizer_feedback::PanicKind::Unexpected,
                             "[盲点暴力改写] Java static expression has an unbound reference",

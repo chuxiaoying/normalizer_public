@@ -1101,7 +1101,18 @@ pub(super) fn observations(
             ..
         }] = exceptions.as_slice()
         {
-            if condition.as_bool() == Some(true) {
+            if ({
+                if condition.as_bool() == Some(true) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB business_event:1110:16:1110:49:F",
+                        None,
+                        None,
+                    )
+                }
+            }) {
                 if let Some(id) = inline_table_read(result, payload, None) {
                     publish_inline_table_read(id, &mut acquisitions, &mut ctx);
                 }
@@ -1144,8 +1155,18 @@ pub(super) fn observations(
                     condition_text(&cond, &mut ctx)
                 };
                 fn allows_null_text(value: &Expr) -> bool {
-                    value.is_null()
-                        || value.text_value_nullable() == Some(true)
+                    ({
+                        if value.is_null() {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB business_event:1153:21:1153:36:T",
+                                None,
+                                None,
+                            )
+                        } else {
+                            false
+                        }
+                    }) || value.text_value_nullable() == Some(true)
                         || value.as_case_when().is_some_and(|branches| {
                             branches.iter().any(|(_, value)| allows_null_text(value))
                         })
@@ -1178,9 +1199,28 @@ pub(super) fn observations(
                             .filter(|ty| ty.as_str() != "unit")
                         {
                             return ty.clone();
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB business_event:1181:32:1181:40:F",
+                                None,
+                                None,
+                            )
                         }
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB business_event:1166:28:1166:38:F",
+                            None,
+                            None,
+                        )
                     }
-                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] thrown value lacks a published class layout", None, None)
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] thrown value lacks a published class layout",
+                        None,
+                        None,
+                    )
                 });
                 let declared_type = name
                     .as_deref()

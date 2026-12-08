@@ -916,6 +916,13 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr> + Clone) ->
         }
         if let Some((op @ (And | Or), left, right)) = value.as_binop() {
             return b::binop_public(op, proof_guard(left, budget), proof_guard(right, budget));
+        } else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFB realtime_state:917:16:917:52:F",
+                None,
+                None,
+            )
         }
         value.clone()
     }

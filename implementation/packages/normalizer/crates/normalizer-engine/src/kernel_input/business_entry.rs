@@ -294,7 +294,18 @@ impl EntryContext {
                 Field::Record(record) => members = record,
                 Field::Optional(field) => {
                     need(
-                        field.optional && i + 1 == fields.len(),
+                        ({
+                            if field.optional {
+                                true
+                            } else {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFB business_entry:297:25:297:39:F",
+                                    None,
+                                    None,
+                                )
+                            }
+                        }) && i + 1 == fields.len(),
                         "invalid optional state field path",
                     )?;
                     return Ok(Some(&field.ty));
@@ -327,7 +338,22 @@ impl EntryContext {
             fields = nested;
         }
         match fields.get(key)? {
-            Field::Optional(field) if field.optional => Some(&field.ty),
+            Field::Optional(field)
+                if ({
+                    if field.optional {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB business_entry:325:39:325:53:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) =>
+            {
+                Some(&field.ty)
+            }
             _ => None,
         }
     }
@@ -414,7 +440,20 @@ impl EntryContext {
         }
         let nullable_decimal =
             signature.returns == super::Ty::UnknownInput && self.returns == "number?";
-        if !nullable_decimal && !self.matches_adapter_domain(&signature.returns, &self.returns) {
+        if !nullable_decimal
+            && ({
+                if !self.matches_adapter_domain(&signature.returns, &self.returns) {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB business_entry:402:33:402:96:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            })
+        {
             raise(
                 Unexpected,
                 format_args!(
@@ -482,13 +521,13 @@ impl EntryContext {
                 !checked.insert((std::sync::Arc::as_ptr(fields), domain))
                     || (({ normalizer_feedback::expect_condition(record.fields.len() == fields.len(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:326:25"); true }) && fields.iter().all(|(name, ty)| {
                         record.fields.get(name)
-                            .is_some_and(|field_domain| record.optional_fields.contains(name) == fields.is_optional(name)
+                            .is_some_and(|field_domain| ({ if record.optional_fields.contains(name) == fields.is_optional(name) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB business_entry:470:57:470:122:F", None, None) } })
                                 && self.matches_adapter_domain_in(ty, field_domain, checked))
                     }))
             }),
             Ty::Union(alternatives) => {
                 let declared: Vec<_> = domain.split(" | ").collect();
-                alternatives.len() == declared.len()
+                ({ if alternatives.len() == declared.len() { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB business_entry:476:17:476:53:F", None, None) } })
                     && alternatives.iter().zip(declared).all(|(ty, domain)| {
                         self.matches_adapter_domain_in(ty, domain, checked)
                     })
@@ -862,9 +901,29 @@ impl EntryContext {
                 let EffectOperation::Sql { statement, receipt } = &event.operation else {
                     return false;
                 };
-                observed == receipt.response()
-                    && class == statement.exception()
-                    && math::builder::path_implies(active, &event.guard)
+                ({
+                    if observed == receipt.response() {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB business_entry:850:17:850:47:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) && ({
+                    if class == statement.exception() {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB business_entry:851:24:851:54:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) && math::builder::path_implies(active, &event.guard)
             })
         };
         super::temporal_graph::publish(

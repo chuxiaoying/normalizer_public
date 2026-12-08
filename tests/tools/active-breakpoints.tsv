@@ -2762,7 +2762,6 @@ ba8713a943d19026881c9487a0bee7ba24a5dda8	Panic	UNREACHABLE	implementation/packag
 766796355541355da53dd423065c8b218b10d244	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	758	13	governed
 766796355541355da53dd423065c8b218b10d244	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	933	26	governed
 766796355541355da53dd423065c8b218b10d244	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	2060	28	governed
-766796355541355da53dd423065c8b218b10d244	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	3466	21	governed
 766796355541355da53dd423065c8b218b10d244	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	4882	14	governed
 766796355541355da53dd423065c8b218b10d244	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	5084	30	governed
 766796355541355da53dd423065c8b218b10d244	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	5152	22	governed

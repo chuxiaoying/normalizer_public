@@ -394,11 +394,21 @@ fn closed_startup_body<'a>(
                     .fields()
                     .iter()
                     .find(|field| field.name() == name)?;
-                (super::uninitialized_static_integer(field)
-                    && matches!(
-                        super::integral_source(field.java_type()),
-                        Some(super::IntegralSource::Int)
-                    ))
+                (({
+                    if super::uninitialized_static_integer(field) {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB entry_binding:398:18:398:60:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) && matches!(
+                    super::integral_source(field.java_type()),
+                    Some(super::IntegralSource::Int)
+                ))
                 .then_some(StartupType::Int)
             }),
             _ => normalizer_feedback::raise(
@@ -419,7 +429,18 @@ fn closed_startup_body<'a>(
             use JavaBinOp::*;
             use StartupType::{Boolean, Null, Reference};
             if matches!(op, And | Or) {
-                return guard(left, locals, static_owner) && guard(right, locals, static_owner);
+                return ({
+                    if guard(left, locals, static_owner) {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB entry_binding:418:24:418:57:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) && guard(right, locals, static_owner);
             }
             let (Some(left), Some(right)) = (
                 operand_type(left, locals, static_owner),
@@ -476,7 +497,7 @@ fn closed_startup_body<'a>(
             else_block: None,
         } => {
             let [JavaStatement::Throw(value)] = then_block.as_slice() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:416:76", None, None) };
-            guard(cond, &locals, static_owner)
+            ({ if guard(cond, &locals, static_owner) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB entry_binding:465:13:465:47:F", None, None) } })
                 && super::native_throw_source(program, value).is_some_and(|(class, payload)| {
                     ({ normalizer_feedback::expect_condition(normalizer_ir::exception_catalog::builtin_unchecked_exception(&class)
                         || program.find_class(&class).and_then(JavaClass::supertype)
@@ -737,10 +758,32 @@ impl SourceReceiver {
         arity: usize,
     ) -> bool {
         if class.supertype().is_none()
-            || !class.instance_initializers().is_empty()
+            || ({
+                if !class.instance_initializers().is_empty() {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB entry_binding:726:16:726:57:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            })
             || !class.fields().iter().any(|field| {
                 !field.is_static()
-                    && !field.has_initializer()
+                    && ({
+                        if !field.has_initializer() {
+                            true
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB entry_binding:729:24:729:48:F",
+                                None,
+                                None,
+                            )
+                        }
+                    })
                     && super::source_ports::marked(class, field)
             })
         {
@@ -765,26 +808,55 @@ impl SourceReceiver {
         // Binding a parent's field cannot initialize an identically named
         // child field. Prove there is no delegation, call, or initializer
         // that could write the child's field by another path.
-        !body.is_empty()
-            && body.iter().all(|statement| {
-                matches!(statement,
+        ({
+            if !body.is_empty() {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB entry_binding:744:9:744:25:F",
+                    None,
+                    None,
+                )
+            }
+        }) && body.iter().all(|statement| {
+            matches!(statement,
                 JavaStatement::Assign {
                     target: JavaExpr::FieldAccess { target, .. },
                     value: JavaExpr::Ident(parameter), is_compound: false,
                 } if matches!(target.as_ref(), JavaExpr::Ident(name) if name == "super")
                     && constructor.params().iter().any(|(_, name)| name == parameter))
+        }) && super::source_class_chain(program, class)
+            .skip(1)
+            .all(|parent| {
+                ({
+                    if parent.instance_initializers().is_empty() {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB entry_binding:756:21:756:62:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) && ({
+                    if parent.fields().iter().all(|field| !field.has_initializer()) {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB entry_binding:757:28:757:88:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) && parent
+                    .methods()
+                    .iter()
+                    .filter(|method| method.is_constructor())
+                    .all(|method| method.body().is_some_and(<[JavaStatement]>::is_empty))
             })
-            && super::source_class_chain(program, class)
-                .skip(1)
-                .all(|parent| {
-                    parent.instance_initializers().is_empty()
-                        && parent.fields().iter().all(|field| !field.has_initializer())
-                        && parent
-                            .methods()
-                            .iter()
-                            .filter(|method| method.is_constructor())
-                            .all(|method| method.body().is_some_and(<[JavaStatement]>::is_empty))
-                })
     }
 
     /// Establish the identity of a pre-existing receiver, not a fresh Java
@@ -915,7 +987,18 @@ impl SourceReceiver {
                 let field = match target {
                     JavaExpr::FieldAccess { target, field }
                         if matches!(target.as_ref(), JavaExpr::Ident(name) if name == "this")
-                            || super::same_receiver_cast(class, target) =>
+                            || ({
+                                if super::same_receiver_cast(class, target) {
+                                    true
+                                } else {
+                                    normalizer_feedback::raise(
+                                        normalizer_feedback::PanicKind::Unexpected,
+                                        "[盲点暴力改写] DFB entry_binding:894:32:894:72:F",
+                                        None,
+                                        None,
+                                    )
+                                }
+                            }) =>
                     {
                         field
                     }
@@ -1626,7 +1709,7 @@ impl<'a> InertCallReceiver<'a> {
         let class = self.allocated;
         let (key, method) = super::method_for_call(class, name, arity, selected)?;
         (({ normalizer_feedback::expect_condition(!method.is_static(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1391:10"); true })
-            && (method.body().is_some() || method.is_native())
+            && (method.body().is_some() || ({ if method.is_native() { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB entry_binding:1600:44:1600:62:F", None, None) } }))
             && super::instance_member_visible(caller, class, method))
         .then_some((class, method, key))
     }

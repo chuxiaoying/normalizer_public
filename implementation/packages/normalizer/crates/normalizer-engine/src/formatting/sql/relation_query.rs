@@ -148,8 +148,18 @@ fn render_aggregate(
                         let name = super::array_name(&branch.name, ctx);
                         if branches.iter().any(|peer| {
                             peer.name == branch.name && peer.origin != BaseOrigin::Sequence
-                        }) && !name.starts_with("P.")
-                        {
+                        }) && ({
+                            if !name.starts_with("P.") {
+                                true
+                            } else {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFB relation_query:162:31:162:54:F",
+                                    None,
+                                    None,
+                                )
+                            }
+                        }) {
                             format!("P.{name}")
                         } else {
                             name

@@ -805,7 +805,12 @@ fn format_expr_inner(
     if ctx.business_inputs.is_some() {
         if let [value] = args {
             if registered_name == math::domains::source_type_guard::TYPEOF {
-                return format!("typeof({})", format_expr_with_ctx(value, ctx));
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB sql:807:16:807:75:T",
+                    None,
+                    None,
+                )
             }
             if registered_name == math::domains::source_type_guard::TEXT_PROJECTION {
                 return format_expr_with_ctx(value, ctx);
@@ -937,7 +942,20 @@ fn format_scalar_array_observation(expr: &Expr, ctx: &mut FormatCtx) -> Option<S
         return None;
     };
     if !ctx.scalar_arrays.contains(name) {
-        if !ctx.record_arrays.contains(name) && !ctx.nested_arrays.contains(name) {
+        if !ctx.record_arrays.contains(name)
+            && ({
+                if !ctx.nested_arrays.contains(name) {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB sql:940:49:940:82:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            })
+        {
             normalizer_feedback::raise(
                 normalizer_feedback::PanicKind::Unexpected,
                 "[盲点暴力改写] array length formatting has no supported sequence layout",

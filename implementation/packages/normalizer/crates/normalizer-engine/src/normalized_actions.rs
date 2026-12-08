@@ -621,7 +621,12 @@ impl Engine<'_> {
                     ScalarSymbolType::TypedUnion,
                 )
             } else {
-                adapter_state_domain(domain, numeric)
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB normalized_actions:617:39:617:49:F",
+                    None,
+                    None,
+                )
             };
             let binding = self.observe_declared_state_root(root);
             let initial = b::sym_e_path(binding, fields.to_vec(), scalar);
@@ -2053,6 +2058,13 @@ impl Engine<'_> {
                         let value =
                             math::normalize(b::case_when(vec![(guard, value.scalar()?)], prior));
                         self.initializing_static_integers.insert(key, value);
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB normalized_actions:2040:28:2040:48:F",
+                            None,
+                            None,
+                        )
                     }
                 }
                 Action::WriteState { target, value } => {
@@ -2684,7 +2696,18 @@ impl Engine<'_> {
                     {
                         {
                             let condition = self.project.type_only_exception(class);
-                            if !condition {
+                            if ({
+                                if !condition {
+                                    normalizer_feedback::raise(
+                                        normalizer_feedback::PanicKind::Unexpected,
+                                        "[盲点暴力改写] DFB normalized_actions:2687:32:2687:42:T",
+                                        None,
+                                        None,
+                                    )
+                                } else {
+                                    false
+                                }
+                            }) {
                                 normalizer_feedback::expect_condition(
                                     (native_text),
                                     true,

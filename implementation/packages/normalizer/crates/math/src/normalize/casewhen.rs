@@ -565,10 +565,31 @@ fn protects_undefined_test(presence: &Expr, test: &Expr) -> bool {
                 ..
             }),
         ) => {
-            outer == inner
-                && path
-                    .split_last()
-                    .is_some_and(|(name, prefix)| name == key && prefix == parent)
+            ({
+                if outer == inner {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB casewhen:563:13:563:27:F",
+                        None,
+                        None,
+                    )
+                }
+            }) && path.split_last().is_some_and(|(name, prefix)| {
+                ({
+                    if name == key {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB casewhen:566:51:566:62:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) && prefix == parent
+            })
         }
         (
             Some(SymVarOrigin::Parameter { name: parent, .. }),

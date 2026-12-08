@@ -1817,8 +1817,18 @@ impl<'a> Engine<'a> {
                 None,
             );
         };
-        (primitive_type == "opaque_reference"
-            && self.entry_context.parameter_type(name) == Some("number?"))
+        (({
+            if primitive_type == "opaque_reference" {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB kernel_execution:1797:10:1797:46:F",
+                    None,
+                    None,
+                )
+            }
+        }) && self.entry_context.parameter_type(name) == Some("number?"))
         .then_some(name)
     }
 
@@ -2731,7 +2741,7 @@ impl<'a> Engine<'a> {
                 };
                 let condition = match value.ty() {
                     Ty::Undefined => b::lit_bool(true),
-                    Ty::Union(types) if types.contains(&Ty::Undefined) => {
+                    Ty::Union(types) if ({ if types.contains(&Ty::Undefined) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB kernel_execution:2711:41:2711:71:F", None, None) } }) => {
                         self.undefined_guard(&value.scalar()?)
                     }
                     Ty::UnknownInput => self.undefined_guard(&value.scalar()?),
@@ -2752,7 +2762,7 @@ impl<'a> Engine<'a> {
                 let Ty::Union(types) = ty else {
                     normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] defined member narrowing has no admitted union", None, None);
                 };
-                need(types.len() == 2 && types.contains(&Ty::Undefined)
+                need(({ if types.len() == 2 { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB kernel_execution:2727:22:2727:38:F", None, None) } }) && types.contains(&Ty::Undefined)
                     && types.contains(&returns),
                     "defined-member narrowing must preserve the remaining declared type")?;
                 let term = value.scalar()?;
@@ -4352,7 +4362,7 @@ impl<'a> Engine<'a> {
                 || self.acquired_number_receipt(value, path)
                 || math::domains::relation::positional::field_projection(value).is_some_and(
                     |(root, index, field, kind)| {
-                        if kind != math::Primitive::Number
+                        if ({ if kind != math::Primitive::Number { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB kernel_execution:4337:28:4337:59:T", None, None) } else { false } })
                             || !self
                                 .entry_context
                                 .has_record_array_field(root, field, "number")
@@ -4749,8 +4759,30 @@ impl Engine<'_> {
                 "integer" | math::domains::decimal::VALUE_TAG | "boolean" | "text" | "text?"
             )
         }) || value.as_binop().is_some()
-            || value.as_unary_op().is_some()
-            || math::domains::decimal::is_decimal(value)
+            || ({
+                if value.as_unary_op().is_some() {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB kernel_execution:4734:16:4734:45:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            })
+            || ({
+                if math::domains::decimal::is_decimal(value) {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB kernel_execution:4735:16:4735:57:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            })
         {
             return b::lit_bool(false);
         }

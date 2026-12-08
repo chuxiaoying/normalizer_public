@@ -660,7 +660,18 @@ impl<'a> Lowering<'a> {
                     |(owner, field)| {
                         crate::admission::uninitialized_static_integer(field)
                             || crate::admission::uninitialized_static_slot(field)
-                                && crate::admission::exact_decimal_type(field.java_type())
+                                && ({
+                                    if crate::admission::exact_decimal_type(field.java_type()) {
+                                        true
+                                    } else {
+                                        normalizer_feedback::raise(
+                                            normalizer_feedback::PanicKind::Unexpected,
+                                            "[盲点暴力改写] DFB emit:663:36:663:91:F",
+                                            None,
+                                            None,
+                                        )
+                                    }
+                                })
                             || crate::admission::generic_product::blank_static_peer(owner, field)
                     },
                 )
@@ -1165,7 +1176,18 @@ impl<'a> Lowering<'a> {
                     let (body, exits) = self.statements(remaining, &mut lexical, returns, key)?;
                     steps.extend(body);
                     if !exits {
-                        if returns != Domain::Unit {
+                        if ({
+                            if returns != Domain::Unit {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFB emit:1168:28:1168:51:T",
+                                    None,
+                                    None,
+                                )
+                            } else {
+                                false
+                            }
+                        }) {
                             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] non-void Java body reaches the end without a return", None, None);
                         }
                         steps.push(unit_return());
@@ -1256,12 +1278,22 @@ impl<'a> Lowering<'a> {
     ) -> Option<(Domain, Node)> {
         let selected = self.evidence.call_site_bindings.selected(site);
         let (key, method) = crate::admission::method_for_call(owner, method, args.len(), selected)?;
-        if !method.is_static()
-            || owner.is_interface()
-                && ({
-                    normalizer_feedback::expect_condition(!crate::admission::instance_member_visible(self.owner, owner, method), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1164:20");
-                    false
-                })
+        if ({
+            if !method.is_static() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB emit:1259:12:1259:31:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) || owner.is_interface()
+            && ({
+                normalizer_feedback::expect_condition(!crate::admission::instance_member_visible(self.owner, owner, method), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:1164:20");
+                false
+            })
         {
             normalizer_feedback::raise(
                 normalizer_feedback::PanicKind::Unexpected,
@@ -2339,8 +2371,12 @@ impl<'a> Lowering<'a> {
             if let Some((key, _)) = crate::admission::constructor_for_arity(owner, args.len()) {
                 Some(self.lower_receiver_callable(receiver, &key)?)
             } else {
-                let parent = self.program.find_class(owner.supertype()?)?;
-                self.lower_generic_super(layout, parent)?
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB emit:2340:20:2340:34:F",
+                    None,
+                    None,
+                )
             };
         match constructor {
             Some((initializer, Domain::Unit)) => Some(Node::Construct {
@@ -3056,7 +3092,21 @@ impl<'a> Lowering<'a> {
             }
         }
         let integral_array = |domain| matches!(domain, Domain::Array | Domain::NonIntArray(_));
-        if acquired.0 != expected && integral_array(acquired.0) && integral_array(expected) {
+        if acquired.0 != expected
+            && integral_array(acquired.0)
+            && ({
+                if integral_array(expected) {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB emit:3060:68:3060:92:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            })
+        {
             return self.refuse(
                 "NORM-PROJECT",
                 "Java array element type differs from the declared array",

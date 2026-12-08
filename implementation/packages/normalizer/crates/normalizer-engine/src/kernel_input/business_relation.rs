@@ -852,6 +852,13 @@ impl<'a> Engine<'a> {
                     if matches!(domain, Ty::Union(types) if types.contains(&Ty::Undefined)) {
                         if let Scalar::Path(path) = source {
                             return Err(fail(format!("query operand {} may be undefined; narrow its value before the relation operation", path.join("."))));
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB business_relation:810:32:810:50:F",
+                                None,
+                                None,
+                            )
                         }
                     }
                 }

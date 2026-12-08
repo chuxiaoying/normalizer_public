@@ -126,7 +126,18 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
             None => None,
         };
         if let Some(candidate) = candidate {
-            return if crate::canonical_order_compare(&candidate, expr, ctx).is_lt() {
+            return if ({
+                if crate::canonical_order_compare(&candidate, expr, ctx).is_lt() {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB boolean_casewhen:129:23:129:84:F",
+                        None,
+                        None,
+                    )
+                }
+            }) {
                 candidate
             } else {
                 expr.clone()

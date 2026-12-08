@@ -117,7 +117,18 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
             .any(|name| !class.interface_arguments(name).is_empty()), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:95:12");
             false
         })
-        || !class.annotations().is_empty()
+        || ({
+            if !class.annotations().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB generic_product:120:12:120:43:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
         || ({
             normalizer_feedback::expect_condition(!class.instance_initializers().is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:100:12");
             false
@@ -172,8 +183,18 @@ fn prove_constructor<'a>(
         !constructor.throws().iter().all(|ty| builtin_unchecked_exception(ty)), false,
         "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:117:12");
         false
-    }) || !constructor.annotations().is_empty()
-    {
+    }) || ({
+        if !constructor.annotations().is_empty() {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFB generic_product:170:11:170:48:T",
+                None,
+                None,
+            )
+        } else {
+            false
+        }
+    }) {
         normalizer_feedback::raise(
             normalizer_feedback::PanicKind::Unexpected,
             "generic product constructor uses unsupported annotations or modifiers",
@@ -205,7 +226,7 @@ fn prove_constructor<'a>(
             JavaType::Primitive(name) if matches!(name.as_str(), "int" | "long") => {
                 Some(ArgumentType::Integral(ty))
             }
-            JavaType::Generic(owner, args) if *owner == class.full_name()
+            JavaType::Generic(owner, args) if ({ if *owner == class.full_name() { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB generic_product:193:47:193:74:F", None, None) } })
                 && args.iter().map(|ty| match ty { JavaType::Class(name) => Some(name), _ => None })
                     .eq(parameters.iter().map(Some)) => Some(ArgumentType::Peer),
             _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/generic_product.rs:141:18", None, None),
@@ -233,11 +254,36 @@ fn prove_constructor<'a>(
             .fields()
             .iter()
             .find(|declaration| declaration.name() == field)?;
-        if field.is_static() || field.has_initializer() || !field.annotations().is_empty() {
+        if field.is_static()
+            || field.has_initializer()
+            || ({
+                if !field.annotations().is_empty() {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB generic_product:221:60:221:91:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            })
+        {
             return None;
         }
         if receiver != "this" {
-            if field.is_final() {
+            if ({
+                if field.is_final() {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB generic_product:225:16:225:32:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            }) {
                 normalizer_feedback::raise(
                     normalizer_feedback::PanicKind::Unexpected,
                     "generic product assignment writes a final field through a peer",
@@ -253,11 +299,34 @@ fn prove_constructor<'a>(
                     .any(|(index, (_, name))| {
                         name == receiver && matches!(argument_types[index], ArgumentType::Peer)
                     });
-            let is_static_peer = class
-                .fields()
-                .iter()
-                .any(|decl| decl.name() == receiver && blank_static_peer(class, decl));
-            if !(is_parameter_peer || is_static_peer) {
+            let is_static_peer = class.fields().iter().any(|decl| {
+                ({
+                    if decl.name() == receiver {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB generic_product:239:29:239:52:T",
+                            None,
+                            None,
+                        )
+                    } else {
+                        false
+                    }
+                }) && blank_static_peer(class, decl)
+            });
+            if !(is_parameter_peer
+                || ({
+                    if is_static_peer {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB generic_product:240:39:240:53:T",
+                            None,
+                            None,
+                        )
+                    } else {
+                        false
+                    }
+                }))
+            {
                 normalizer_feedback::raise(
                     normalizer_feedback::PanicKind::Unexpected,
                     "generic product assignment receiver is not a known peer",
@@ -305,12 +374,32 @@ pub(crate) fn zero_argument_super(child: &JavaClass, parent: &JavaClass) -> Opti
     {
         // With no source ancestor or initializer there is no constructor
         // body to invoke. The receiver still has all inherited default fields.
-        return (parent.supertype().is_none()
-            && parent.instance_initializers().is_empty()
-            && parent
-                .fields()
-                .iter()
-                .all(|field| field.is_static() || !field.has_initializer()))
+        return (({
+            if parent.supertype().is_none() {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB generic_product:283:17:283:45:F",
+                    None,
+                    None,
+                )
+            }
+        }) && ({
+            if parent.instance_initializers().is_empty() {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB generic_product:284:16:284:57:F",
+                    None,
+                    None,
+                )
+            }
+        }) && parent
+            .fields()
+            .iter()
+            .all(|field| field.is_static() || !field.has_initializer()))
         .then_some(None);
     }
     let (key, constructor) = super::constructor_for_arity(parent, 0)?;
@@ -391,7 +480,18 @@ pub(super) fn argument_assignable(
 ) -> bool {
     actual == formal
         || matches!(formal, JavaType::Generic(..))
-            && assignable_to_specialization(program, actual, formal)
+            && ({
+                if assignable_to_specialization(program, actual, formal) {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB generic_product:369:16:369:69:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            })
         || super::root_object_type(program, formal)
         || matches!((actual, formal), (JavaType::Class(actual), JavaType::Class(formal))
         if program.find_class(actual).is_some_and(|class| {
@@ -447,17 +547,70 @@ fn closed_class_join(program: &JavaProgram, left: &JavaType, right: &JavaType) -
     let (left, right) = (program.find_class(left)?, program.find_class(right)?);
     let closed = |class| {
         super::source_class_chain(program, class).all(|owner| {
-            !owner.is_interface()
-                && owner.type_parameters().is_empty()
-                && owner.interfaces().is_empty()
-                && owner.supertype_arguments().is_empty()
-                && owner.supertype().is_none_or(|parent| {
-                    program.find_class(parent).is_some()
-                        || super::root_object_type(program, &JavaType::Class(parent.into()))
-                })
+            ({
+                if !owner.is_interface() {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB generic_product:420:13:420:34:F",
+                        None,
+                        None,
+                    )
+                }
+            }) && ({
+                if owner.type_parameters().is_empty() {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB generic_product:421:20:421:54:F",
+                        None,
+                        None,
+                    )
+                }
+            }) && ({
+                if owner.interfaces().is_empty() {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB generic_product:422:20:422:49:F",
+                        None,
+                        None,
+                    )
+                }
+            }) && ({
+                if owner.supertype_arguments().is_empty() {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB generic_product:423:20:423:58:F",
+                        None,
+                        None,
+                    )
+                }
+            }) && owner.supertype().is_none_or(|parent| {
+                program.find_class(parent).is_some()
+                    || super::root_object_type(program, &JavaType::Class(parent.into()))
+            })
         })
     };
-    if !(closed(left) && closed(right)) {
+    if !(closed(left)
+        && ({
+            if closed(right) {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB generic_product:430:26:430:39:F",
+                    None,
+                    None,
+                )
+            }
+        }))
+    {
         normalizer_feedback::raise(
             normalizer_feedback::PanicKind::Unexpected,
             "generic product join lacks two closed classes",
@@ -624,7 +777,12 @@ impl<'program> InstantiatedProduct<'program> {
                     changed = true;
                     bound
                 } else {
-                    arg.clone()
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB generic_product:588:24:588:35:F",
+                        None,
+                        None,
+                    )
                 }
             })
             .collect();
@@ -640,7 +798,18 @@ impl<'program> InstantiatedProduct<'program> {
 
     pub(crate) fn field_type_in(&self, program: &JavaProgram, field: &str) -> Option<JavaType> {
         let (owner, member) = super::source_field(program, self.proof.class, field)?;
-        if member.is_static() {
+        if ({
+            if member.is_static() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB generic_product:608:12:608:30:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) {
             normalizer_feedback::raise(
                 normalizer_feedback::PanicKind::Unexpected,
                 "generic product field lookup selected static storage",
@@ -650,7 +819,18 @@ impl<'program> InstantiatedProduct<'program> {
         }
         if owner.full_name() == self.proof.class.full_name() {
             self.field_type(field)
-        } else if owner.type_parameters().is_empty() {
+        } else if ({
+            if owner.type_parameters().is_empty() {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB generic_product:613:19:613:53:F",
+                    None,
+                    None,
+                )
+            }
+        }) {
             // A non-generic ancestor's type belongs to that declaration.
             // Never apply the receiver's type-argument names to its fields.
             Some(member.java_type().clone())
