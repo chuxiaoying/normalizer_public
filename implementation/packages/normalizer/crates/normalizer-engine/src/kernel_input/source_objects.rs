@@ -344,7 +344,12 @@ impl Engine<'_> {
                 }
                 // These leaves are acquired only by the guarded state-read
                 // operation, not installed as required object slots.
-                Field::Optional(_) => continue,
+                Field::Optional(_) => normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFN source_objects:347:39:347:47:L",
+                    None,
+                    None,
+                ),
                 Field::Leaf(domain) => {
                     let (ty, scalar) = super::actions::adapter_state_domain(domain, dense_numbers);
                     (ty, b::sym_e_path(binding, field_path, scalar))

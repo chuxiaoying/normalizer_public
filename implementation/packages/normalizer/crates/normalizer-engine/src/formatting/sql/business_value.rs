@@ -494,7 +494,14 @@ pub(crate) fn format_guarded_boolean(
                 ctx,
             ));
         }
-        return Some(super::format_expr_with_ctx(&plan, ctx));
+        {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN business_value:497:9:497:61:L",
+                None,
+                None,
+            )
+        };
     };
     let (yes, no) = match op {
         ShortCircuit::And => (value.clone(), b::lit_bool(false)),

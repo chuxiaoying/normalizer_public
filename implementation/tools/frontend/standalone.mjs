@@ -111,7 +111,7 @@ function scalarFieldUnion(type, checker) {
     .map(member => member.flags === ts.TypeFlags.Undefined ? 'undefined'
       : resolvedParameter(member, checker));
   if (domains.length < 2 || domains.some(domain => !['number', 'string', 'boolean', 'undefined'].includes(domain)))
-    return;
+    panic.unexpected("[盲点暴力改写] JSB standalone:114:5:114:12");
   // On this closed domain, source and PERS labels have the same lexical
   // order: boolean/bool, number, string/text, undefined.
   domains.sort();
@@ -134,7 +134,7 @@ function resolvedAnonymousRecord(type, checker, node, binding) {
   if (!parts.every(part => part.flags & ts.TypeFlags.Object
       && part.objectFlags & ts.ObjectFlags.Anonymous
       && part.getSymbol()?.declarations?.every(ts.isTypeLiteralNode)))
-    return;
+    panic.unexpected("[盲点暴力改写] JSB standalone:137:5:137:12");
   const members = checker.getPropertiesOfType(type);
   if (!members.length || checker.getIndexInfosOfType(type).length
       || type.getCallSignatures().length || type.getConstructSignatures().length)
@@ -176,7 +176,7 @@ function closedInterfaceMembers(type, checker) {
 }
 
 function resolvedRecord(type, checker, node, nestedRecord) {
-  if (!(type.flags & ts.TypeFlags.Object)) return;
+  if (!(type.flags & ts.TypeFlags.Object)) panic.unexpected("[盲点暴力改写] JSB standalone:179:44:179:51");
   const symbol = type.aliasSymbol ?? type.getSymbol();
   const declarations = symbol?.declarations ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:88:48");
   const isInterface = declarations.every(ts.isInterfaceDeclaration);
@@ -192,18 +192,18 @@ function resolvedRecord(type, checker, node, nestedRecord) {
         ? declaration.type.members : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:100:38");
   if (!members?.length) return;
   const name = declaredRecordName(symbol, declaration);
-  if (!name) return;
+  if (!name) panic.unexpected("[盲点暴力改写] JSB standalone:195:14:195:21");
   const fields = new Map();
   for (const member of members) {
     const plainField = member && (dataClass ? ts.isPropertyDeclaration(member) : ts.isPropertySignature(member));
-    if (!plainField) return;
+    if (!plainField) panic.unexpected("[盲点暴力改写] JSB standalone:199:22:199:29");
     const key = plainRecordFieldName(member.name);
-    if (key === undefined) return;
+    if (key === undefined) panic.unexpected("[盲点暴力改写] JSB standalone:201:28:201:35");
     const property = checker.getPropertyOfType(type, key);
     if (!property) panic.unexpected("coverage blind spot: frontend/standalone.mjs:88:20");
     const actual = checker.getTypeOfSymbolAtLocation(property, node);
     const field = recordScalarField(actual, checker) ?? nestedRecord(actual);
-    if (!field) return;
+    if (!field) panic.unexpected("[盲点暴力改写] JSB standalone:206:17:206:24");
     fields.set(key, member.questionToken ? {...field, optional: true} : field);
   }
   const wire = 'record<' + Array.from(fields, ([key, field]) =>
@@ -368,7 +368,7 @@ function compile(source, file, entry, physicalPath, linked) {
   }
   const {sf, fn} = typedModuleAst(source, physicalPath, entry);
   const formals = namedParameters(fn.parameters);
-  if (formals.error) fail(file + ': ' + formals.error);
+  if (formals.error) panic.unexpected("[盲点暴力改写] JSB standalone:371:22:371:56");
   if (fn.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)
       && sf.statements.some(statement => normalizerMarkers(statement, fail).has('external'))) {
     const project = eventContract(file, source, entry, physicalPath, {valueResult: true, parsed: sf});
@@ -530,7 +530,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       domain = resolvedParameter(type.types.find(part => part.flags !== ts.TypeFlags.Undefined), bindings);
     }
     if (param.initializer && !['number', 'boolean', 'string'].includes(domain))
-      fail('default initializer needs a declared scalar parameter: ' + param.name.text);
+      panic.unexpected("[盲点暴力改写] JSB standalone:533:7:533:89");
     if (!domain && type?.isUnion() && type.types.length === 2
         && type.types.some(member => member.flags === ts.TypeFlags.Null)
         && type.types.some(member => resolvedParameter(member, bindings) === readonlyVector)
@@ -539,7 +539,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (!parameter(domain) && !record) {
       const declared = type && bindings.typeToString(type);
       fail(file + '#' + entry + ': expected declared business scalar or non-null readonly Vector for ' + param.name.text
-        + (declared ? ' (declared ' + declared + ')' : ''));
+        + (declared ? ' (declared ' + declared + ')' : panic.unexpected("[盲点暴力改写] JSB standalone:542:54:542:58")));
     }
     const binding = param.name.text;
     names.set(param.name.text, {name: binding, type: record ? record.name : parameter(domain), record});
@@ -1798,7 +1798,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
             { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1567:13"); }
           const slots = Object.fromEntries(Array.from(scope, ([source, slot]) => [source, slot.name]));
           steps.push({op: 'local_ir', source: {text, location: `${file}:${line}`, range_slots: slots,
-            ...(hasLocalDirectiveNamespace(bindings, statement ?? block) && {official_n: true})}});
+            ...(hasLocalDirectiveNamespace(bindings, statement ?? panic.unexpected("[盲点暴力改写] JSB standalone:1801:64:1801:72")) && panic.unexpected("[盲点暴力改写] JSB standalone:1801:74:1801:95"))}});
         }
       }
       if (!statement) break;
@@ -1970,7 +1970,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     let bound = names.get(formal.publicName);
     if (formal.initializer) {
       const value = emitOperand(lowerExpression(formal.initializer, sf, lowerCall), initializedParameters, true);
-      if (value.type !== bound.type) fail('default initializer has a different value type: ' + formal.publicName);
+      if (value.type !== bound.type) panic.unexpected("[盲点暴力改写] JSB standalone:1973:38:1973:115");
       const incoming = variable(formal.name);
       const name = acquisitionName();
       startup.push({op: 'let', name, value: internal('if', {

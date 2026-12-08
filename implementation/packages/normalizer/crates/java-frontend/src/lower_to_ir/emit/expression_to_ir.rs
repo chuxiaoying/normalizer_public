@@ -944,7 +944,7 @@ impl<'a> Lowering<'a> {
                 }
                 let layout = match shape {
                     Domain::Object(layout) | Domain::OrderedRow(layout) => layout,
-                    _ => return None,
+                    _ => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN expression_to_ir:947:26:947:37:L", None, None) },
                 };
                 let domain = self.layout_field(layout, field)?;
                 if matches!(shape, Domain::OrderedRow(_)) {
@@ -1320,9 +1320,7 @@ impl<'a> Lowering<'a> {
                         };
                         let test = if ({ if *op == B::Eq { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB expression_to_ir:1243:39:1243:51:F", None, None) } }) {
                             Node::Not { value: Box::new(present) }
-                        } else {
-                            present
-                        };
+                        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN expression_to_ir:1323:32:1325:26:L", None, None) };
                         return Some((Bool, test));
                     }
                     _ => {}
@@ -1610,7 +1608,7 @@ impl<'a> Lowering<'a> {
                             otherwise: right,
                         },
                     ),
-                    _ => return None,
+                    _ => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN expression_to_ir:1613:26:1613:37:L", None, None) },
                 }
             }
             J::MethodCall {

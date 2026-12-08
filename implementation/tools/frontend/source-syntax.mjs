@@ -161,7 +161,7 @@ export function transparentNativeTextErrorClass(declaration, checker) {
       || declaration.typeParameters?.length
       || declaration.members.length || declaration.heritageClauses?.length !== 1) return false;
   const [clause] = declaration.heritageClauses;
-  if (clause.token !== ts.SyntaxKind.ExtendsKeyword || clause.types.length !== 1) return false;
+  if (clause.token !== ts.SyntaxKind.ExtendsKeyword || clause.types.length !== 1) panic.unexpected("[盲点暴力改写] JSB source-syntax:164:83:164:96");
   const [base] = clause.types;
   return !base.typeArguments?.length && ts.isIdentifier(base.expression)
     && nativeTextErrorNames.has(base.expression.text) && nativeCoreIdentifier(base.expression, checker);
@@ -182,25 +182,25 @@ export function nativeTextErrorConstructor(expression, checker) {
   if (ts.isPropertyAccessExpression(constructor) || ts.isElementAccessExpression(constructor)) {
     const receiver = unwrapParens(constructor.expression);
     const globalObject = checker.resolveName('globalThis', undefined, ts.SymbolFlags.Value, false);
-    if (!globalObject || !ts.isIdentifier(receiver) || checker.getSymbolAtLocation(receiver) !== globalObject) return;
+    if (!globalObject || !ts.isIdentifier(receiver) || checker.getSymbolAtLocation(receiver) !== globalObject) panic.unexpected("[盲点暴力改写] JSB source-syntax:185:112:185:119");
     if (ts.isPropertyAccessExpression(constructor)) {
       name = constructor.name.text;
     } else {
       const key = unwrapParens(constructor.argumentExpression);
-      if (!ts.isStringLiteral(key)) return;
+      if (!ts.isStringLiteral(key)) panic.unexpected("[盲点暴力改写] JSB source-syntax:190:37:190:44");
       name = key.text;
     }
-    if (!nativeTextErrorNames.has(name)) return;
+    if (!nativeTextErrorNames.has(name)) panic.unexpected("[盲点暴力改写] JSB source-syntax:193:42:193:49");
     const declarations = checker.getPropertyOfType(checker.getTypeAtLocation(receiver), name)?.declarations;
-    if (!declarations?.length || !declarations.every(declaration => declaration.getSourceFile().hasNoDefaultLib)) return;
+    if (!declarations?.length || !declarations.every(declaration => declaration.getSourceFile().hasNoDefaultLib)) panic.unexpected("[盲点暴力改写] JSB source-syntax:195:115:195:122");
   } else {
-    if (!ts.isIdentifier(constructor)) return;
+    if (!ts.isIdentifier(constructor)) panic.unexpected("[盲点暴力改写] JSB source-syntax:197:40:197:47");
     name = constructor.text;
     if (nativeCoreIdentifier(constructor, checker)) {
-      if (!nativeTextErrorNames.has(name)) return;
+      if (!nativeTextErrorNames.has(name)) panic.unexpected("[盲点暴力改写] JSB source-syntax:200:44:200:51");
     } else {
       const declarations = checker.getSymbolAtLocation(constructor)?.declarations;
-      if (declarations?.length !== 1 || !transparentNativeTextErrorClass(declarations[0], checker)) return;
+      if (declarations?.length !== 1 || !transparentNativeTextErrorClass(declarations[0], checker)) panic.unexpected("[盲点暴力改写] JSB source-syntax:203:101:203:108");
     }
   }
   expectCondition(thrown.typeArguments == null, 'unexpected constructor type arguments');

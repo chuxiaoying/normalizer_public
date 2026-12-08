@@ -597,7 +597,12 @@ fn protects_undefined_test(presence: &Expr, test: &Expr) -> bool {
         ) => name
             .rsplit_once('.')
             .is_some_and(|(scope, name)| scope == parent && name == key),
-        _ => false,
+        _ => normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN casewhen:600:14:600:19:L",
+            None,
+            None,
+        ),
     }
 }
 

@@ -24,15 +24,13 @@ function hostType(node, checker) {
   const written = ts.isTypeOperatorNode(node) && node.operator === ts.SyntaxKind.ReadonlyKeyword ? node.type : node;
   if (ts.isArrayTypeNode(written)) return hostType(written.elementType, checker) + '[]';
   const type = node.getText();
-  if (!/^[A-Za-z_$][\w$]*$/.test(type)) fail(`unsupported module type ${type}`);
+  if (!/^[A-Za-z_$][\w$]*$/.test(type)) panic.unexpected("[盲点暴力改写] JSB module-event:27:41:27:81");
   return parameterAliases.get(type) ?? type;
 }
 
 function closedFormals(formals, role, domain, optionalInputs = false) {
   return formals.filter(p => !(ts.isIdentifier(p.name) && p.name.text === 'this')).map((p, index) => {
-    if (!ts.isIdentifier(p.name) || p.dotDotDotToken || !optionalInputs && p.questionToken || p.initializer) {
-      fail(`${role} requires named required parameters, found ${p.getText()}`);
-    }
+    if (!ts.isIdentifier(p.name) || p.dotDotDotToken || !optionalInputs && p.questionToken || p.initializer) { panic.unexpected("[盲点暴力改写] JSB module-event:33:110:35:6"); }
     return {name: p.name.text, type: domain(p, index), declaration: p};
   });
 }
@@ -367,7 +365,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const parameter = inputs.get(receiver.text);
     if (!anonymousParameters.has(parameter) || symbol(receiver) !== parameter) return;
     const shape = types[parameters[receiver.text].type];
-    if (!Object.hasOwn(shape.fields, key)) return;
+    if (!Object.hasOwn(shape.fields, key)) panic.unexpected("[盲点暴力改写] JSB module-event:370:44:370:51");
     const value = variable(receiver.text);
     return {
       domain: shape.fields[key],
@@ -441,7 +439,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const domain = field.domain.slice(0, -undefinedSuffix.length);
         const returns = eventScalarTypes[domain];
         const value = field.optional ? {op: 'if', cond: field.present, then: field.read,
-          else: {op: 'widen_union', value: {op: 'value.undefined'}, returns: `union<${returns}|undefined>`}} : field.read;
+          else: {op: 'widen_union', value: {op: 'value.undefined'}, returns: `union<${returns}|undefined>`}} : panic.unexpected("[盲点暴力改写] JSB module-event:444:110:444:122");
         return scalarDomain(checker.getTypeAtLocation(n)) === domain
           ? {op: 'narrow_defined', value, returns} : value;
       }
@@ -956,7 +954,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           if (!writable || !dec.type) fail('uninitialized event local needs one writable, explicitly typed binding');
           const next = statements[index + 1]?.getStart(sf) ?? block.end - 1;
           if (directives.initializesAfter(st.end, next, name)) {
-            if (uninitialized || transport) fail('local IR initializer requires a fresh destination in this block');
+            if (uninitialized || transport) panic.unexpected("[盲点暴力改写] JSB module-event:959:45:959:117");
             track({assignedByDirective: false});
             uninitialized = name;
           } else {

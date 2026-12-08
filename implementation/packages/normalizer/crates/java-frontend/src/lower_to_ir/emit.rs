@@ -2385,12 +2385,18 @@ impl<'a> Lowering<'a> {
                 initializer,
                 args,
             }),
-            None => Some(Node::NewObject {
-                nominal: owner.full_name(),
-                fields,
-                initializers: Vec::new(),
-            }),
-            _ => None,
+            None => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN emit:2388:21:2392:15:L",
+                None,
+                None,
+            ),
+            _ => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN emit:2393:18:2393:22:L",
+                None,
+                None,
+            ),
         }
     }
 
@@ -3107,10 +3113,14 @@ impl<'a> Lowering<'a> {
                 }
             })
         {
-            return self.refuse(
-                "NORM-PROJECT",
-                "Java array element type differs from the declared array",
-            );
+            {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFN emit:3110:13:3113:14:L",
+                    None,
+                    None,
+                )
+            };
         }
         Self::assignment(self.program, acquired, expected)
     }

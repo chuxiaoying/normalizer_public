@@ -206,9 +206,12 @@ fn read_union_members<'de, D: serde::Deserializer<'de>>(
 ) -> std::result::Result<Vec<Ty>, D::Error> {
     match read_action_return(reader)? {
         Ty::Union(members) => Ok(members),
-        _ => Err(serde::de::Error::custom(
-            "union widening requires a checked union range",
-        )),
+        _ => normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN carrier:209:14:211:11:L",
+            None,
+            None,
+        ),
     }
 }
 
@@ -1524,7 +1527,12 @@ pub fn numeric_vector_predicate(node: &Node) -> bool {
                 }
             }) && numeric_vector_predicate(otherwise)
         }
-        _ => false,
+        _ => normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN carrier:1527:14:1527:19:L",
+            None,
+            None,
+        ),
     }
 }
 /// Check the expression contract of TypeScript event and tuple observation producers.

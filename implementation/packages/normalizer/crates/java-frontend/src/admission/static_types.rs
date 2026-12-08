@@ -3572,13 +3572,35 @@ impl Admission<'_> {
                         ),
                     );
                 }
-                if super::platform_string_type(self.program, &binding.ty) {
+                if ({
+                    if super::platform_string_type(self.program, &binding.ty) {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFN static_types:3575:20:3575:74:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) {
                     return self.diagnostic(
                         "NORM-SOURCE-TYPE",
                         &format!("{name} is declared String, not {target:?}"),
                     );
                 }
-            } else if self.binding(name, scope).is_none() {
+            } else if ({
+                if self.binding(name, scope).is_none() {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN static_types:3581:23:3581:58:F",
+                        None,
+                        None,
+                    )
+                }
+            }) {
                 return self.diagnostic("NORM-SOURCE-NAME", &format!("undeclared value {name}"));
             }
         }
@@ -4474,9 +4496,29 @@ impl Admission<'_> {
                                     .iter()
                                     .filter(|method| method.is_constructor());
                                 if let Some(first) = constructors.next() {
-                                    if first.arity() != 0
-                                        && !constructors.any(|ctor| ctor.arity() == 0)
-                                    {
+                                    if ({
+                                        if first.arity() != 0 {
+                                            true
+                                        } else {
+                                            normalizer_feedback::raise(
+                                                normalizer_feedback::PanicKind::Unexpected,
+                                                "[盲点暴力改写] DFN static_types:4477:40:4477:58:F",
+                                                None,
+                                                None,
+                                            )
+                                        }
+                                    }) && ({
+                                        if !constructors.any(|ctor| ctor.arity() == 0) {
+                                            true
+                                        } else {
+                                            normalizer_feedback::raise(
+                                                normalizer_feedback::PanicKind::Unexpected,
+                                                "[盲点暴力改写] DFN static_types:4478:44:4478:87:F",
+                                                None,
+                                                None,
+                                            )
+                                        }
+                                    }) {
                                         return Err(self.diagnostic(
                                             "NORM-UNBOUND-CALL",
                                             &format!(
@@ -5021,7 +5063,12 @@ fn check_canonical_record_body(
     type ProofError = (&'static str, String);
 
     fn unresolved() -> ProofError {
-        ("NORM-RECORD-CONSTRUCTOR", "canonical record construction needs exactly one component assignment on each normal path with no unproved receiver read".into())
+        normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN static_types:5023:35:5025:6:L",
+            None,
+            None,
+        )
     }
 
     fn unavailable(

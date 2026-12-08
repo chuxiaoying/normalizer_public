@@ -113,7 +113,7 @@ function compileProjection(projection) {
         return {type: 'text', body: {op: 'value.text_null_fallback', value: lhs.body, fallback: rhs.body}};
       }
       if (!lhs.optionalStatePath || !carriers[rhs.type] || lhs.type !== rhs.type + ' | undefined')
-        unsupported('nullish default needs a compatible optional state field');
+        panic.unexpected("[盲点暴力改写] JSB module-project:116:9:116:80");
       // A present optional field may still contain undefined. A missing
       // key never performs this property access.
       const useMember = {
@@ -141,7 +141,7 @@ function compileProjection(projection) {
       const equality = lhs.type === 'number' && rhs.type === 'number' ? {op: 'exact_decimal_binary', operator: 'Eq'}
         : lhs.type === 'bool' && rhs.type === 'bool' ? {op: 'eq'}
         : [lhs.type, rhs.type].every(type => type === 'text' || type === 'text?') ? {op: 'value.text_equal'}
-        : unsupported('strict comparison needs compatible scalar operands');
+        : panic.unexpected("[盲点暴力改写] JSB module-project:144:9:144:76");
       const equal = {...equality, ...operands};
       return {type: 'bool', body: negate ? {op: 'not', value: equal} : equal};
     }

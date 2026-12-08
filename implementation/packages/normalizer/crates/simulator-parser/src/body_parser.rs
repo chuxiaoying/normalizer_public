@@ -1849,7 +1849,12 @@ impl<'a> Parser<'a> {
             );
         };
         match value {
-            '\n' | '\r' => Err(self.err("line terminator in Java literal")),
+            '\n' | '\r' => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN body_parser:1852:28:1852:76:L",
+                None,
+                None,
+            ),
             '\\' => {
                 self.pos += 1;
                 self.read_literal_escape()

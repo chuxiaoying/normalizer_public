@@ -1369,11 +1369,31 @@ fn resource_initializer_class(value: &E) -> Option<Option<&str>> {
             let yes = resource_initializer_class(then_expr)?;
             let no = resource_initializer_class(else_expr)?;
             match (yes, no) {
-                (Some(yes), Some(no)) if yes != no => None,
+                (Some(yes), Some(no))
+                    if ({
+                        if yes != no {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFN admission:1372:42:1372:51:T",
+                                None,
+                                None,
+                            )
+                        } else {
+                            false
+                        }
+                    }) =>
+                {
+                    None
+                }
                 (yes, no) => Some(yes.or(no)),
             }
         }
-        _ => None,
+        _ => normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN admission:1376:14:1376:18:L",
+            None,
+            None,
+        ),
     }
 }
 
@@ -1388,13 +1408,40 @@ fn resource_binding_class<'a, 'p>(
         ..
     } = resource
     else {
-        return None;
+        {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN admission:1391:9:1391:20:L",
+                None,
+                None,
+            )
+        };
     };
     let concrete = resource_initializer_class(initializer)?;
     let owner = match java_type {
         JavaType::Class(owner) if concrete.is_none_or(|class| class == owner) => owner,
-        inferred if inferred.is_inferred_local() => concrete?,
-        _ => return None,
+        inferred
+            if ({
+                if inferred.is_inferred_local() {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN admission:1396:21:1396:49:F",
+                        None,
+                        None,
+                    )
+                }
+            }) =>
+        {
+            concrete?
+        }
+        _ => normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN admission:1397:14:1397:25:L",
+            None,
+            None,
+        ),
     };
     Some((name, program.find_class(owner)?))
 }
@@ -3838,19 +3885,17 @@ fn statements(
                                 }
                                 _ => {}
                             }
-                        }
+                        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN admission:3822:32:3822:60:F", None, None) }
                         let (_, class) = resource_binding_class(program, resource)
                             .ok_or_else(|| error("NORM-RESOURCE-CLOSURE", at))?;
                         let close = closed_resource_close(program, class).ok_or_else(|| {
-                            if !has_resource_contract(program, class) {
+                            if ({ if !has_resource_contract(program, class) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN admission:3845:32:3845:70:F", None, None) } }) {
                                 source_error(
                                     "NORM-SOURCE-TYPE",
                                     at,
                                     &format!("resource type {} does not implement AutoCloseable", class.full_name()),
                                 )
-                            } else {
-                                error("NORM-RESOURCE-CLOSURE", at)
-                            }
+                            } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN admission:3851:36:3853:30:L", None, None) }
                         })?;
                         statements(std::slice::from_ref(resource.as_ref()), at, calls, catch_admission)?;
                         calls.push((SourceCall::Resolved(close), 0));

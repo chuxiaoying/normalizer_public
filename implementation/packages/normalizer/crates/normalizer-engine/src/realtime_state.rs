@@ -891,7 +891,14 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr> + Clone) ->
         // from the last arm backwards. The input is a checked host Boolean.
         if let Some((arms, fallback)) = value.as_total_case_when() {
             if arms.len() > *budget {
-                return value.clone();
+                {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN realtime_state:894:17:894:37:L",
+                        None,
+                        None,
+                    )
+                };
             }
             *budget -= arms.len();
             let mut suffix = proof_guard(fallback, budget);

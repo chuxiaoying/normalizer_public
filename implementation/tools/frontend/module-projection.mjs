@@ -98,7 +98,7 @@ function literalShape(node, type, checker, originPath) {
       const name = ts.isPropertyAssignment(property)
         && (ts.isIdentifier(property.name)
           || (ts.isStringLiteral(property.name) && ts.isIdentifierText(property.name.text, ts.ScriptTarget.ES2022)))
-        ? property.name.text : undefined;
+        ? property.name.text : panic.unexpected("[盲点暴力改写] JSB module-projection:101:30:101:41");
       if (name === undefined || name === '__proto__' || Object.hasOwn(fields, name)) {
         fail('@entryState requires a plain data record with distinct named properties');
       }
@@ -338,7 +338,7 @@ export function readModuleProjection(modulePath, source, entryName) {
     if (type.flags & ts.TypeFlags.StringLike) return 'text';
     if (type.flags & ts.TypeFlags.BooleanLike) return 'bool';
   }) : [];
-  const domains = alternatives.every(Boolean) ? [...new Set(alternatives)].sort() : [];
+  const domains = alternatives.every(Boolean) ? [...new Set(alternatives)].sort() : panic.unexpected("[盲点暴力改写] JSB module-projection:341:83:341:87");
   return { function: `${modulePath}#${entryName}`, prop, states, locals, domains,
     excerpt: sf.text.slice(fn.getStart(sf), fn.body.getStart(sf)).trimEnd(),
     recordResult: () => projectionRecordResult(checker.getTypeAtLocation(fn.type ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:276:85")),

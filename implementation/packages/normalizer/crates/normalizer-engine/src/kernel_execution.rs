@@ -1587,16 +1587,30 @@ impl<'a> Engine<'a> {
             Ok(b::lit_bool(true))
         } else if b::path_implies(&domain, &math::normalize(b::not(value))) {
             Ok(empty)
-        } else if vector_length_is(&length, &path, 1) {
+        } else if ({
+            if vector_length_is(&length, &path, 1) {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFN kernel_execution:1590:19:1590:54:F",
+                    None,
+                    None,
+                )
+            }
+        }) {
             // Exactly one member is present, so no uniform symbolic result
             // is needed. The callback still sees the original segment offset.
             let item = vector_number_at(vector, &b::lit_int(0), &path)
                 .ok_or_else(|| fail("a singleton vector needs its only numeric position"))?;
             self.vector_predicate_value(predicate, slots, item, offset, env, path)
         } else {
-            Err(fail(
-                "numeric vector every needs a proved uniform result over a symbolic segment",
-            ))
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN kernel_execution:1596:16:1600:10:L",
+                None,
+                None,
+            )
         }
     }
 
@@ -2756,7 +2770,7 @@ impl<'a> Engine<'a> {
                     DefinedScalar::Text => (Ty::Text, ScalarSymbolType::Text),
                 };
                 let Some((value, active)) = self.node_operand(value, env, path)? else {
-                    return Ok(Value::Term(returns, b::lit_null()));
+                    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN kernel_execution:2759:21:2759:67:L", None, None) };
                 };
                 let ty = value.ty();
                 let Ty::Union(types) = ty else {
@@ -2915,7 +2929,7 @@ impl<'a> Engine<'a> {
             }
             Node::WidenUnion { value, alternatives } => {
                 let Some((value, _)) = self.node_operand(value, env, path)? else {
-                    return Ok(Value::Term(Ty::Union(alternatives.clone()), b::lit_null()));
+                    { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN kernel_execution:2918:21:2918:91:L", None, None) };
                 };
                 let actual = value.ty();
                 let included = match &actual {

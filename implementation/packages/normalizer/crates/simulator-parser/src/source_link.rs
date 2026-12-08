@@ -495,7 +495,18 @@ fn declaration_host_annotation<'a>(
                 name == qualified
                     && !nested("java")
                     && !type_parameter("java")
-                    && !in_package("java")
+                    && ({
+                        if !in_package("java") {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFN source_link:498:24:498:43:T",
+                                None,
+                                None,
+                            )
+                        } else {
+                            false
+                        }
+                    })
                     && imported("java").is_none()
             };
             if bound {
@@ -510,9 +521,42 @@ fn declaration_host_annotation<'a>(
         let name = annotation.name();
         let (qualifier, _) = name.split_once('.')?;
         (host_package(name)
-            && !nested(qualifier)
-            && !in_package(qualifier)
-            && imported(qualifier).is_none()
+            && ({
+                if !nested(qualifier) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN source_link:513:16:513:34:F",
+                        None,
+                        None,
+                    )
+                }
+            })
+            && ({
+                if !in_package(qualifier) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN source_link:514:16:514:38:F",
+                        None,
+                        None,
+                    )
+                }
+            })
+            && ({
+                if imported(qualifier).is_none() {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN source_link:515:16:515:45:F",
+                        None,
+                        None,
+                    )
+                }
+            })
             && !class.type_parameters.iter().any(|param| param == qualifier))
         .then_some(name)
     });
@@ -731,7 +775,20 @@ impl Names<'_> {
     }
 
     fn host_annotation_binding(&self, name: &str) -> Option<String> {
-        if self.declared_name(name).is_some() || host_package(name) {
+        if self.declared_name(name).is_some()
+            || ({
+                if host_package(name) {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN source_link:734:50:734:68:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            })
+        {
             // Qualified platform annotations are handled before source
             // linking; a local declaration never denotes a host annotation.
             return None;

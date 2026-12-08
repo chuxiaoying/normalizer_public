@@ -324,7 +324,19 @@ impl<'a> FixedFor<'a> {
         if let Some(width @ CounterWidth::Narrow(_)) = counter_width {
             // Every header increment stays in range when both ends of the
             // monotone sequence fit, including the first failing test.
-            if !width.contains(start) || !width.contains(start + count * step) {
+            if ({
+                if !width.contains(start) {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN fixed_for:327:16:327:38:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            }) || !width.contains(start + count * step)
+            {
                 return None;
             }
         }

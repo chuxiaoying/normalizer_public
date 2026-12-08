@@ -359,7 +359,12 @@ impl<'a> Engine<'a> {
                     | math::Lit::InternedText(_)
                     | math::Lit::Null => true,
                     // Undefined is not a relational literal and is not SQL NULL.
-                    math::Lit::Undefined => false,
+                    math::Lit::Undefined => normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN business_relation:362:45:362:50:L",
+                        None,
+                        None,
+                    ),
                     math::Lit::BigInt(_) | math::Lit::StrUnits(_) => {
                         raise(Unexpected, "unobserved path R530", None, None)
                     }
@@ -2240,8 +2245,18 @@ pub(super) fn is_input_relation_expression(
         if let RelationExpr::ProjectedUnion(branches) = relation {
             return matches!(kind, Count | Exists)
                 && branches.iter().all(|branch| {
-                    branch.origin == BaseOrigin::Sequence
-                        && record_inputs.contains_key(&branch.name)
+                    ({
+                        if branch.origin == BaseOrigin::Sequence {
+                            true
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFN business_relation:2243:21:2243:58:F",
+                                None,
+                                None,
+                            )
+                        }
+                    }) && record_inputs.contains_key(&branch.name)
                 });
         }
         return match kind {

@@ -313,20 +313,45 @@ fn prove_constructor<'a>(
                     }
                 }) && blank_static_peer(class, decl)
             });
-            if !(is_parameter_peer
-                || ({
+            if !(({
+                if is_parameter_peer {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN generic_product:316:18:316:35:F",
+                        None,
+                        None,
+                    )
+                }
+            }) || ({
+                if ({
                     if is_static_peer {
+                        true
+                    } else {
                         normalizer_feedback::raise(
                             normalizer_feedback::PanicKind::Unexpected,
-                            "[盲点暴力改写] DFB generic_product:240:39:240:53:T",
+                            "[盲点暴力改写] DFN generic_product:318:24:318:38:F",
                             None,
                             None,
                         )
-                    } else {
-                        false
                     }
-                }))
-            {
+                }) {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB generic_product:240:39:240:53:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN generic_product:325:28:327:22:L",
+                        None,
+                        None,
+                    )
+                }
+            })) {
                 normalizer_feedback::raise(
                     normalizer_feedback::PanicKind::Unexpected,
                     "generic product assignment receiver is not a known peer",
@@ -597,20 +622,29 @@ fn closed_class_join(program: &JavaProgram, left: &JavaType, right: &JavaType) -
             })
         })
     };
-    if !(closed(left)
-        && ({
-            if closed(right) {
-                true
-            } else {
-                normalizer_feedback::raise(
-                    normalizer_feedback::PanicKind::Unexpected,
-                    "[盲点暴力改写] DFB generic_product:430:26:430:39:F",
-                    None,
-                    None,
-                )
-            }
-        }))
-    {
+    if !(({
+        if closed(left) {
+            true
+        } else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN generic_product:600:10:600:22:F",
+                None,
+                None,
+            )
+        }
+    }) && ({
+        if closed(right) {
+            true
+        } else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFB generic_product:430:26:430:39:F",
+                None,
+                None,
+            )
+        }
+    })) {
         normalizer_feedback::raise(
             normalizer_feedback::PanicKind::Unexpected,
             "generic product join lacks two closed classes",
@@ -835,7 +869,12 @@ impl<'program> InstantiatedProduct<'program> {
             // Never apply the receiver's type-argument names to its fields.
             Some(member.java_type().clone())
         } else {
-            None
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN generic_product:837:16:839:10:L",
+                None,
+                None,
+            )
         }
     }
 

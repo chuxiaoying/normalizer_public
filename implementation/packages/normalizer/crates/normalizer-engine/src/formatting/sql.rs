@@ -1158,7 +1158,12 @@ fn format_runtime_type_test(
         "number" => "number",
         "boolean" => "bool",
         "undefined" => "undefined",
-        _ => return None,
+        _ => normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN sql:1161:14:1161:25:L",
+            None,
+            None,
+        ),
     };
     let positive = format!("is_type({}, {domain})", format_expr_with_ctx(value, ctx));
     Some(if op == BinOpKind::Eq {

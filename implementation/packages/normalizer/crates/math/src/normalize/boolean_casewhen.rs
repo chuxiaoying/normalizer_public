@@ -140,7 +140,12 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
             }) {
                 candidate
             } else {
-                expr.clone()
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFN boolean_casewhen:142:20:144:14:L",
+                    None,
+                    None,
+                )
             };
         }
     }

@@ -243,22 +243,57 @@ fn length_equality_satisfies(
     }
     if let Some((arms, fallback)) = active.as_total_case_when() {
         return arms.iter().all(|(guard, result)| {
-            length_equality_satisfies(guard, length, accept)
-                || length_equality_satisfies(result, length, accept)
+            ({
+                if length_equality_satisfies(guard, length, accept) {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN composite:246:13:246:61:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            }) || length_equality_satisfies(result, length, accept)
         }) && length_equality_satisfies(fallback, length, accept);
     }
     match active.as_binop() {
-        Some((BinOpKind::And, left, right)) => {
-            length_equality_satisfies(left, length, accept)
-                || length_equality_satisfies(right, length, accept)
-        }
+        Some((BinOpKind::And, left, right)) => normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN composite:251:48:254:10:L",
+            None,
+            None,
+        ),
         Some((BinOpKind::Eq, left, right)) => {
             let literal = if left == length {
-                right
-            } else if right == length {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFN composite:256:30:256:44:T",
+                    None,
+                    None,
+                )
+            } else if ({
+                if right == length {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN composite:258:23:258:38:F",
+                        None,
+                        None,
+                    )
+                }
+            }) {
                 left
             } else {
-                return false;
+                {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN composite:261:17:261:29:L",
+                        None,
+                        None,
+                    )
+                };
             };
             literal
                 .as_lit()
@@ -312,8 +347,18 @@ pub fn vector_number_at(vector: &Expr, index: &Expr, active: &Expr) -> Option<Ex
             .as_lit()
             .and_then(crate::Lit::as_integer)
             .is_some_and(|position| {
-                position >= 0.into()
-                    && length_equality_satisfies(active, &length, &|size| position < size)
+                ({
+                    if position >= 0.into() {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFN composite:315:17:315:37:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) && length_equality_satisfies(active, &length, &|size| position < size)
             })
     {
         normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:236:42", None, None)

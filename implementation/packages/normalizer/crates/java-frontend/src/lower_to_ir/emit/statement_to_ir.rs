@@ -295,7 +295,7 @@ impl Lowering<'_> {
                         ),
                         LocalIr::SqlWrite(statement) => (&statement.binding, Domain::Integer),
                         LocalIr::Decimal(operation) => (&operation.binding, Domain::Decimal),
-                        _ => return None,
+                        _ => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN statement_to_ir:298:30:298:41:L", None, None) },
                     };
                     let matches = expected == result_type
                         || matches!(
@@ -800,7 +800,7 @@ impl Lowering<'_> {
                             Domain::GenericProduct(layout) => {
                                 self.generic_product_field_domain(layout, field)?
                             }
-                            _ => return None,
+                            _ => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN statement_to_ir:803:34:803:45:L", None, None) },
                         };
                         if *is_compound && matches!(
                             expected, Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText

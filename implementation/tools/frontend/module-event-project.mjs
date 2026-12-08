@@ -1,3 +1,4 @@
+import { panic } from "../diagnostics/internal.mjs";
 // Keep a single source-linked event carrier, shared by scenario and module CLI paths.
 import { eventScalarTypes, readModuleEvent } from './module-event.mjs';
 
@@ -11,7 +12,7 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
     if (present) return `union<${kernelType(present, seen)}|undefined>`;
     const name = domain.endsWith('?') ? domain.slice(0, -1) : domain;
     const record = event.types[name];
-    if (!record || seen.has(name)) throw new Error(`SCENARIO_MODULE_INPUT: unknown or recursive entry type ${domain}`);
+    if (!record || seen.has(name)) panic.unexpected("[盲点暴力改写] JSB module-event-project:14:36:14:120");
     const next = new Set(seen).add(name);
     const fields = Object.entries(record.fields).map(([key, type]) =>
       key + (record.optional_fields?.includes(key) ? '?' : '') + ':' + kernelType(type, next));

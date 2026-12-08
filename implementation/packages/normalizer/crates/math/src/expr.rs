@@ -94,7 +94,12 @@ impl Lit {
         match self {
             Self::Str(text) => Some(text.encode_utf16().collect()),
             Self::StrUnits(units) | Self::InternedText(units) => Some(units.clone()),
-            _ => None,
+            _ => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN expr:97:18:97:22:L",
+                None,
+                None,
+            ),
         }
     }
 

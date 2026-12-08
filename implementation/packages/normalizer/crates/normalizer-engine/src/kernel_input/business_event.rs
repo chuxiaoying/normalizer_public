@@ -187,7 +187,12 @@ fn eager_table_aggregate(node: &Expr, binding: u64) -> bool {
             }
         };
         let input = match (kind, relation) {
-            (NthValue, RelationExpr::Project { input, .. }) => input,
+            (NthValue, RelationExpr::Project { input, .. }) => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN business_event:190:64:190:69:L",
+                None,
+                None,
+            ),
             _ => relation,
         };
         let physical = r::order_components(input).map_or(input, |(input, _)| input);

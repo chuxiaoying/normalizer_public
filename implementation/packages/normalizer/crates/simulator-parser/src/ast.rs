@@ -434,7 +434,12 @@ impl AnnotationRef {
     }
 
     pub fn host_binding(&self) -> Option<&str> {
-        self.host_binding.as_deref()
+        normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN ast:436:48:438:6:L",
+            None,
+            None,
+        )
     }
 }
 
