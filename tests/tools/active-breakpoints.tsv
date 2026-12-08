@@ -8,7 +8,7 @@ baseline	class	category	path	line	column	disposition
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	81	14	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	218	18	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	283	14	governed
-0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1284	90	governed
+9e505838cb624d510e27bbbe14464b9c7eaf0261	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1440	21	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1528	13	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	2151	26	governed
 0353f71b85831bc6e5bba1510011419a271fabeb	Panic	UNEXPECTED	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	2574	76	governed
