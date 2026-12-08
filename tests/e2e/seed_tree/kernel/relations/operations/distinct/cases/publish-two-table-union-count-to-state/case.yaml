@@ -1,0 +1,22 @@
+intent: "一次无条件查询合并两张物理表并按账户去重。当计数只用于写入一个状态字段时，仍应保留两表共享的取得编号，不能拆成两次独立读，也不能把它当作单表读取内联 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillReport.java#BillReport.INSTANCE.refreshTotal, returns: number}
+  P: {parameters: {}}
+  E:
+    states:
+      total: {source: src/BillReport.java#BillReport.INSTANCE.total, type: number}
+    tables:
+      pending_bill: {source: pending_bill, columns: {account_id: number}}
+      posted_bill: {source: posted_bill, columns: {account_id: number}}
+    $a_0: {kind: acquisition, source: [pending_bill, posted_bill]}
+  R: "1"
+  S:
+    - write:
+        target: total
+        value: |-
+          COALESCE(SUM(SELECT 1 FROM (
+            SELECT account_id FROM $a_0.pending_bill
+            UNION
+            SELECT account_id FROM $a_0.posted_bill
+          ) AS u), 0)
