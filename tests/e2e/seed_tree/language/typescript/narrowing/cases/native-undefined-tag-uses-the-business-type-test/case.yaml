@@ -1,0 +1,10 @@
+intent: "unknown 实参的 typeof undefined 匹配未定义值，不匹配 null 或其他已存在的值。PERS 应保留 undefined 的独立类型守卫，不能把它并入空文本或空引用 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/input.ts#read, returns: text}
+  P: {parameters: {value: {position: 0, type: unknown}}}
+  R: |-
+    CASE
+      WHEN is_type(value, undefined) THEN "chosen"
+      ELSE "other"
+    END
