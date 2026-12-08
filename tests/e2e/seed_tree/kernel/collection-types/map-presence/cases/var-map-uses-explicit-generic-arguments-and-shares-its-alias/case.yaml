@@ -1,0 +1,6 @@
+intent: "var 绑定显式 String、String 的本地映射时，构造类型已确定；另一个 var 绑定保留同一对象引用，别名写入后从原绑定查键应返回刚写入的文本 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: text}
+  P: {parameters: {key: {position: 0, type: text}, value: {position: 1, type: text}}}
+  R: value

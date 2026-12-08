@@ -3749,7 +3749,19 @@ impl Admission<'_> {
                     if uses_inferred_name(value, name) {
                         normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3099:56", None, None)
                     }
-                    let actual = self.expression(value, scope)?;
+                    // An allocation with explicit, admitted map type arguments
+                    // determines the type of this var slot without a target.
+                    // An untyped diamond does not establish the text contract.
+                    let explicit_map = match value {
+                        E::New { java_type, .. }
+                            if super::native_text_map_allocation(self.program, java_type)
+                                && super::native_text_map_type(self.program, java_type) =>
+                        {
+                            Some(java_type)
+                        }
+                        _ => None,
+                    };
+                    let actual = self.expression_in_context(value, scope, explicit_map)?;
                     let ty = self
                         .inferred_local_type(value, actual, scope)
                         .ok_or_else(|| {
