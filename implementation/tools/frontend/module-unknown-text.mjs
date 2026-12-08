@@ -217,7 +217,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
           cause = {op: 'const', type: 'bool', value: source.kind === ts.SyntaxKind.TrueKeyword};
         } else {
           const acquired = value(source, depth + 1);
-          if (!acquired) return;
+          if (!acquired) panic.unexpected("[盲点暴力改写] unknown-text assignment has no acquired source");
           cause = text(acquired, projections);
         }
       }

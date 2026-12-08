@@ -103,7 +103,7 @@ function literalShape(node, type, checker, originPath) {
         fail('@entryState requires a plain data record with distinct named properties');
       }
       const field = properties.get(name);
-      if (!field) fail(`${originPath}: @entryState requires a declared state field for ${name}`);
+      if (!field) panic.unexpected("[盲点暴力改写] state initializer field has no compiler declaration");
       const optional = optionalScalarField(field, checker, property.name, originPath);
       if (optional) {
         const value = unwrapParens(property.initializer);
@@ -120,7 +120,7 @@ function literalShape(node, type, checker, originPath) {
         if (!Object.hasOwn(fields, name)) {
           if (name === '__proto__') fail('@entryState does not admit a prototype field');
           fields[name] = optionalScalarField(field, checker, node, originPath);
-          if (!fields[name]) fail('@entryState initializer lacks required field ' + name);
+          if (!fields[name]) panic.unexpected("[盲点暴力改写] state initializer omits a required contract field");
         }
       }
     }
@@ -178,7 +178,7 @@ function unusedPrimitive(declaration, sf) {
 // nor an effect of the selected projection. Never discard a call, accessor,
 // spread, or computed key under this rule.
 function inertStateInitializer(expression) {
-  if (!expression) return false;
+  if (!expression) panic.unexpected("[盲点暴力改写] state declaration has no startup initializer");
   const value = unwrapParens(expression);
   return primitiveLiterals.has(value.kind) || numericInitializer(value)
     || ts.isObjectLiteralExpression(value) && value.properties.every(property =>

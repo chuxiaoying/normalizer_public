@@ -647,7 +647,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   // executed statement disappears under the actual binding and its tests
   // are pure. A wrapper proved silent has no await, throw or side effect.
   function quietOmittedCallback(call) {
-    if (call.questionDotToken) return false;
+    if (call.questionDotToken) panic.unexpected("[盲点暴力改写] omitted callback proof received an optional invocation");
     if (!call.arguments.every(sourceUndefined)) return false;
     const target = unwrapParens(call.expression);
     const helper = ts.isIdentifier(target) && symbol(target);
@@ -660,7 +660,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     for (const formal of helper.parameters) {
       if (!ts.isIdentifier(formal.name) || !formal.questionToken || formal.initializer
           || !checker.getNonNullableType(checker.getTypeAtLocation(formal)).getCallSignatures().length)
-        return false;
+        panic.unexpected("[盲点暴力改写] omitted callback proof received an incompatible formal parameter");
       absent.add(formal);
     }
 
@@ -677,7 +677,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       }
       if (ts.isIdentifier(node) && inputs.has(node.text) && inputs.get(node.text) === symbol(node)
           && (checker.getTypeAtLocation(node).flags & ts.TypeFlags.BooleanLike)) return null;
-      if (!ts.isBinaryExpression(node)) return;
+      if (!ts.isBinaryExpression(node)) panic.unexpected("[盲点暴力改写] omitted callback proof cannot classify the guard expression");
       const op = node.operatorToken.kind;
       if (op === ts.SyntaxKind.EqualsEqualsEqualsToken || op === ts.SyntaxKind.ExclamationEqualsEqualsToken) {
         const left = unwrapParens(node.left), right = unwrapParens(node.right);
@@ -686,7 +686,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           return op === ts.SyntaxKind.EqualsEqualsEqualsToken;
         return;
       }
-      if (op !== ts.SyntaxKind.AmpersandAmpersandToken && op !== ts.SyntaxKind.BarBarToken) return;
+      if (op !== ts.SyntaxKind.AmpersandAmpersandToken && op !== ts.SyntaxKind.BarBarToken) panic.unexpected("[盲点暴力改写] omitted callback proof cannot classify the guard operator");
       const stop = op === ts.SyntaxKind.BarBarToken;
       const left = predicate(node.left);
       if (left === undefined || left === stop) return left;
@@ -699,7 +699,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const continues = 1, returns = 2;
     function omittedOptionalCall(expression) {
       const call = unwrapParens(expression);
-      if (!ts.isCallExpression(call) || !call.questionDotToken) return false;
+      if (!ts.isCallExpression(call) || !call.questionDotToken) panic.unexpected("[盲点暴力改写] omitted callback statement is not an optional call");
       const receiver = unwrapParens(call.expression);
       // A definitely absent formal short-circuits before arguments.
       return ts.isIdentifier(receiver) && absent.has(symbol(receiver));
@@ -710,7 +710,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         for (const child of statement.statements) {
           if (!(exits & continues)) break;
           const next = quiet(child);
-          if (!next) return 0;
+          if (!next) panic.unexpected("[盲点暴力改写] omitted callback block still evaluates a statement");
           exits = (exits & returns) | next;
         }
         return exits;
@@ -719,15 +719,15 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (ts.isReturnStatement(statement)
           && (!statement.expression || omittedOptionalCall(statement.expression))) return returns;
       if (ts.isExpressionStatement(statement) && omittedOptionalCall(statement.expression)) return continues;
-      if (!ts.isIfStatement(statement)) return 0;
+      if (!ts.isIfStatement(statement)) panic.unexpected("[盲点暴力改写] omitted callback statement has an unproved effect");
       const condition = predicate(statement.expression);
-      if (condition === undefined) return 0;
+      if (condition === undefined) panic.unexpected("[盲点暴力改写] omitted callback guard has no pure Boolean proof");
       if (condition === true) return quiet(statement.thenStatement);
       const otherwise = statement.elseStatement ? quiet(statement.elseStatement) : continues;
       if (condition === false) return otherwise;
       // A pure symbolic Boolean may select either path.
       const taken = quiet(statement.thenStatement);
-      return taken && otherwise ? taken | otherwise : 0;
+      return taken && otherwise ? taken | otherwise : panic.unexpected("[盲点暴力改写] omitted callback branch has an unproved effect");
     }
     return quiet(helper.body) !== 0;
   }
