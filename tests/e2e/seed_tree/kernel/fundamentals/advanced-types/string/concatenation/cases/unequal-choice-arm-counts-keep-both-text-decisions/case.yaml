@@ -1,0 +1,11 @@
+intent: "前缀由两次条件判断选出，后缀独立由另一个条件选出。两个片段不能按分支位置配对，否则会漏掉可达组合；PERS 应独立保留两个选择，且前缀仍在后缀之前 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/input.ts#run, returns: text}
+  P: {parameters: {a: {position: 0, type: bool}, b: {position: 1, type: bool}, c: {position: 2, type: bool}}}
+  R: |-
+    CASE
+      WHEN a THEN "A"
+      WHEN b THEN "B"
+      ELSE "C"
+    END + CASE WHEN c THEN "1" ELSE "2" END
