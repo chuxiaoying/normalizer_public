@@ -3480,6 +3480,12 @@ impl Admission<'_> {
                         ),
                     );
                 }
+                if super::platform_string_type(self.program, &binding.ty) {
+                    return self.diagnostic(
+                        "NORM-SOURCE-TYPE",
+                        &format!("{name} is declared String, not {target:?}"),
+                    );
+                }
             }
         }
         if let (E::MethodCall { method, .. }, Some(ty)) =

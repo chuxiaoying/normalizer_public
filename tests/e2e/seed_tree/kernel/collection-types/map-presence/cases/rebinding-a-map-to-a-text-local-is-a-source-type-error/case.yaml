@@ -1,0 +1,7 @@
+intent: "String 即使符合映射的值类型，也不是映射引用。把声明为 String 的入口参数整个赋给 Map 局部变量时，准入必须指出两者的源码类型不匹配，不得把文本当成空映射或忽略这次赋值 [ref:exp-03]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "label is declared String"
+    - result=not-produced
