@@ -1,0 +1,8 @@
+intent: "同一文本入参与四个不同字面量比较，OR 换序不改变真假。统一定形按码点数值排 U+D800、U+D801、U+E000、U+10000，保留两个孤立代理码元，不把有效代理对拆开或按其首个码元排 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/input.ts#match, returns: bool}
+  P:
+    parameters:
+      code: {position: 0, type: text}
+  R: "code == \"\\uD800\" OR code == \"\\uD801\" OR code == \"\uE000\" OR code == \"\U00010000\""
