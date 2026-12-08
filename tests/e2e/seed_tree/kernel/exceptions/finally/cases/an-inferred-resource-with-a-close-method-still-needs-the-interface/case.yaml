@@ -1,0 +1,8 @@
+intent: "var 推断出具有 public void close() 的 Resource，但该类没有实现 AutoCloseable。只拼出同名方法不能建立自动关闭合同，必须在准入指出推断出的类型 [ref:exp-03]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "resource type Resource does not implement AutoCloseable"
+    - result=not-produced

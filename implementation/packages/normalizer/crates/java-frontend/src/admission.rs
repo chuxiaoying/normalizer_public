@@ -1228,24 +1228,31 @@ fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::J
 // allocate the same concrete resource so the implicit close is unambiguous.
 fn resource_initializer_class(value: &E) -> Option<Option<&str>> {
     match value {
-        E::New { java_type: JavaType::Class(owner), .. } => Some(Some(owner)),
+        E::New {
+            java_type: JavaType::Class(owner),
+            ..
+        } => Some(Some(owner)),
         E::Lit(JavaLit::Null) => Some(None),
-        E::Ternary { then_expr, else_expr, .. } => {
+        E::Ternary {
+            then_expr,
+            else_expr,
+            ..
+        } => {
             let yes = resource_initializer_class(then_expr)?;
             let no = resource_initializer_class(else_expr)?;
             match (yes, no) {
-                (Some(_), Some(_)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:944:49", None, None),
+                (Some(yes), Some(no)) if yes != no => None,
                 (yes, no) => Some(yes.or(no)),
             }
         }
-        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:948:14", None, None),
+        _ => None,
     }
 }
 
-pub(crate) fn closed_resource_binding<'a>(
-    program: &JavaProgram,
+fn resource_binding_class<'a, 'p>(
+    program: &'p JavaProgram,
     resource: &'a S,
-) -> Option<(&'a str, String)> {
+) -> Option<(&'a str, &'p JavaClass)> {
     let S::VarDecl {
         name,
         java_type,
@@ -1253,15 +1260,22 @@ pub(crate) fn closed_resource_binding<'a>(
         ..
     } = resource
     else {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:956:92", None, None)
+        return None;
     };
     let concrete = resource_initializer_class(initializer)?;
     let owner = match java_type {
         JavaType::Class(owner) if concrete.is_none_or(|class| class == owner) => owner,
-        inferred if ({ normalizer_feedback::expect_condition(inferred.is_inferred_local(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:962:21"); true }) => concrete?,
-        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:963:14", None, None),
+        inferred if inferred.is_inferred_local() => concrete?,
+        _ => return None,
     };
-    let class = program.find_class(owner)?;
+    Some((name, program.find_class(owner)?))
+}
+
+pub(crate) fn closed_resource_binding<'a>(
+    program: &JavaProgram,
+    resource: &'a S,
+) -> Option<(&'a str, String)> {
+    let (name, class) = resource_binding_class(program, resource)?;
     Some((name, closed_resource_close(program, class)?))
 }
 
@@ -3457,21 +3471,40 @@ fn statements(
             } => {
                 if let Some(resource) = resource {
                     if !matches!(resource.as_ref(), S::ExprStmt(E::Ident(_))) {
+                        let program = catch_admission.program;
                         if let S::VarDecl { java_type, .. } = resource.as_ref() {
-                            if let JavaType::Class(name) | JavaType::Generic(name, _) = java_type {
-                                if catch_admission.program.find_class(name).is_some_and(|class| {
-                                    !has_resource_contract(catch_admission.program, class)
-                                }) {
+                            match java_type {
+                                JavaType::Primitive(_) => return Err(source_error(
+                                    "NORM-SOURCE-TYPE",
+                                    at,
+                                    "an automatic resource must be an AutoCloseable reference, not a primitive",
+                                )),
+                                JavaType::Class(name) | JavaType::Generic(name, _) if program
+                                    .find_class(name)
+                                    .is_some_and(|class| !has_resource_contract(program, class)) =>
+                                {
                                     return Err(source_error(
                                         "NORM-SOURCE-TYPE",
                                         at,
                                         &format!("resource type {name} does not implement AutoCloseable"),
                                     ));
                                 }
+                                _ => {}
                             }
                         }
-                        let (_, close) = closed_resource_binding(catch_admission.program, resource)
+                        let (_, class) = resource_binding_class(program, resource)
                             .ok_or_else(|| error("NORM-RESOURCE-CLOSURE", at))?;
+                        let close = closed_resource_close(program, class).ok_or_else(|| {
+                            if !has_resource_contract(program, class) {
+                                source_error(
+                                    "NORM-SOURCE-TYPE",
+                                    at,
+                                    &format!("resource type {} does not implement AutoCloseable", class.full_name()),
+                                )
+                            } else {
+                                error("NORM-RESOURCE-CLOSURE", at)
+                            }
+                        })?;
                         statements(std::slice::from_ref(resource.as_ref()), at, calls, catch_admission)?;
                         calls.push((SourceCall::Resolved(close), 0));
                     }
