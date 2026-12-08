@@ -1,0 +1,14 @@
+intent: "先保护字段读取，再把 undefined 写在不等式左侧并交换有值和无值两臂 [ref:exp-02]。缺席、存在但为 undefined、存在且有数值必须分别落入 3、5、7；不能提前读取缺席的键。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P: {parameters: {data: {position: 0, type: Box}}}
+  types: {Box: {fields: {units: {optional: true, type: "number | undefined"}}}}
+  R: |-
+    CASE
+      WHEN "units" in data THEN CASE
+        WHEN undefined == data.units THEN 5
+        ELSE 7
+      END
+      ELSE 3
+    END

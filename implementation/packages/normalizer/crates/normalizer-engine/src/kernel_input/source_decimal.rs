@@ -1,7 +1,7 @@
 //! Typed lowering of explicitly declared exact decimal source operations.
 use super::*;
 use math::domains::decimal as number;
-use normalizer_ir::local::decimal::{Assignment, Decimal, Mode};
+use normalizer_ir::local::decimal::{Assignment, Decimal, Mode, Scale};
 
 fn decimal(expr: &Decimal, env: &Env) -> Result<Expr> {
     match expr {
@@ -48,7 +48,20 @@ impl Engine<'_> {
                     Mode::HalfUp => number::Mode::HalfUp,
                     Mode::HalfEven => number::Mode::HalfEven,
                 };
-                number::round_at(value, b::lit_integer(scale.clone()), mode)
+                let scale = match scale {
+                    Scale::Literal(number) => b::lit_integer(number.clone()),
+                    Scale::Local(name) => {
+                        let bound = env
+                            .get(name)
+                            .ok_or_else(|| fail("N.round scale has no acquired binding"))?;
+                        need(
+                            bound.ty() == Ty::Integer,
+                            "N.round scale requires an integer binding",
+                        )?;
+                        bound.scalar()?
+                    }
+                };
+                number::round_at(value, scale, mode)
             }
         };
         let value = Value::Term(Ty::Decimal, value);

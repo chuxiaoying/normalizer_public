@@ -6,15 +6,15 @@ expected:
   P:
     parameters: {}
   E:
+    states:
+      state:
+        source: src/View.ts#state
+        fields: {caption: text}
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
       afterS: 0
-    state:
-      kind: state
-      source: src/View.ts#state
-      fields: {caption: text}
   S:
     - write: {target: state.caption, value: '"backup"'}
   R: void

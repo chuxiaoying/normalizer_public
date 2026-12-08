@@ -1,0 +1,16 @@
+intent: "先把可选字段读成一个局部值，再按这次取得的值判断 undefined [ref:exp-02]。缺键时不得读取成员，缺键与已有 undefined 都走备用值；正常数值返回不能再携带 undefined 臂。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Input.ts#run, returns: number}
+  P: {parameters: {data: {position: 0, type: Box}}}
+  types:
+    Box: {fields: {quote: Quote}}
+    Quote: {fields: {units: {optional: true, type: "number | undefined"}}}
+  R: |-
+    CASE
+      WHEN CASE
+        WHEN "units" in data.quote THEN undefined == data.quote.units
+        ELSE true
+      END THEN 5
+      ELSE data.quote.units
+    END

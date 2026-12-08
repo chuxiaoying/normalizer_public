@@ -8,4 +8,4 @@ expected:
       approved: {position: 1, type: bool}
   R: approved
   throws:
-    - {type: java.lang.NullPointerException, when: 'NOT (supplied)'}
+    - {type: NullPointerException, when: 'NOT(supplied)'}

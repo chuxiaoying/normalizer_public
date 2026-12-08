@@ -2,7 +2,8 @@
   const home = 'design/README.md';
   const { pages, seedNodes, practiceSections, outlinePath } = JSON.parse(document.getElementById('reader-data').textContent);
   const byPath = new Map(pages.map(page => [page.path, page]));
-  const chapters = pages.filter(p => p.path.startsWith('design/chapters/')).sort((a,b) => a.path.localeCompare(b.path));
+  const chapters = pages.filter(page => page.sections);
+  const openChapters = new Map();
   const practiceHome = practiceSections[0].entries[0].path;
   const practiceEntries = practiceSections.flatMap(section => section.entries);
   const children = new Map();
@@ -34,6 +35,7 @@
   let listedSeed;
   let pagePath;
   let outline = [];
+  let currentOutline;
   let resultLimit = 60;
 
   function route(path, section) {
@@ -47,9 +49,9 @@
 
   function readLocation() {
     const hash = location.hash.slice(1);
-    if (!hash.startsWith('/')) return { path:chapters[0].path, section:'' };
-    const [path, section] = hash.slice(1).split('#');
-    return {path:decode(path), section:decode(section || '')};
+    if (!hash.startsWith('/')) return { path:outlinePath, section:'' };
+    const [rawPath, rawSection] = hash.slice(1).split('#');
+    return {path:decode(rawPath), section:decode(rawSection || '')};
   }
 
   function decode(value) {
@@ -363,6 +365,51 @@
   $('prev-seed').onclick = () => stepSeed(-1);
   $('next-seed').onclick = () => stepSeed(1);
 
+  function drawChapterTree(nav, anchor) {
+    const tree = document.createElement('ul');
+    tree.className = 'chapter-tree';
+    for (const page of chapters) {
+      const chapter = document.createElement('li');
+      const row = document.createElement('div');
+      row.className = 'chapter-row';
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'chapter-toggle';
+      const title = link(page.title, route(page.path));
+      if (page.path === pagePath && !anchor) title.setAttribute('aria-current', 'location');
+      row.append(toggle, title);
+      const children = document.createElement('ul');
+      const parents = [{level: 1, list: children}];
+      for (const [index, {id, text, level}] of page.sections.entries()) {
+        while (parents.at(-1).level >= level) parents.pop();
+        const entry = document.createElement('li');
+        const a = link(text, route(page.path, id));
+        if (page.path === pagePath && id === anchor) a.setAttribute('aria-current', 'location');
+        entry.append(a);
+        parents.at(-1).list.append(entry);
+        if (page.sections[index + 1]?.level > level) {
+          const list = document.createElement('ul');
+          entry.append(list);
+          parents.push({level, list});
+        }
+      }
+      function setOpen(open) {
+        children.hidden = !open;
+        toggle.setAttribute('aria-expanded', open);
+        toggle.setAttribute('aria-label', (open ? '收起' : '展开') + page.title);
+      }
+      setOpen(openChapters.get(page.path) ?? true);
+      toggle.onclick = () => {
+        const open = children.hidden;
+        openChapters.set(page.path, open);
+        setOpen(open);
+      };
+      chapter.append(row, children);
+      tree.append(chapter);
+    }
+    nav.append(tree);
+  }
+
   function drawDocuments() {
     const query = filter.value.toLocaleLowerCase().trim();
     const nav = $('documents');
@@ -380,9 +427,8 @@
     const seedView = isSeedPage(pagePath);
     const view = shelf(pagePath);
     const practiceView = view === 'practice';
-    const outlineView = view === 'outline';
     const selected = selectedNode();
-    $('nav-title').textContent = seedView ? '种子树' : practiceView ? '松果实战' : outlineView ? '提纲目录' : '章节目录';
+    $('nav-title').textContent = seedView ? '种子树' : practiceView ? '松果实战' : '章节目录';
     $('tree-keys').hidden = !seedView || !!query;
     $('seed-steps').hidden = !seedView;
     if (seedView) {
@@ -391,7 +437,7 @@
       $('prev-seed').disabled = !adjacentSeed(-1);
       $('next-seed').disabled = !adjacentSeed(1);
     }
-    filter.placeholder = seedView ? '查找种子或用例' : practiceView ? '查找实战材料' : outlineView ? '查找提纲' : '查找章节';
+    filter.placeholder = seedView ? '查找种子或用例' : practiceView ? '查找实战材料' : '查找章节';
     filter.setAttribute('aria-label', filter.placeholder);
 
     function item(container, title, path, section, current) {
@@ -415,13 +461,7 @@
       return;
     }
     if (!query) {
-      if (outlineView) {
-        for (const {id, text, level} of byPath.get(outlinePath).headings) {
-          if (level === 2) item(nav, text, outlinePath, id, anchor === id);
-        }
-      } else {
-        for (const page of chapters) item(nav, page.title, page.path, '', page.path === pagePath);
-      }
+      drawChapterTree(nav, anchor);
       return;
     }
     const results = [];
@@ -437,8 +477,7 @@
         results.push({title:page.title, path:page.path});
       }
     } else {
-      const entries = practiceView ? practiceEntries.map(({label, path}) => ({...byPath.get(path), title:label})) :
-        outlineView ? [byPath.get(outlinePath)] : chapters;
+      const entries = practiceView ? practiceEntries.map(({label, path}) => ({...byPath.get(path), title:label})) : chapters;
       for (const page of entries) {
         if ((page.title + page.path).toLocaleLowerCase().includes(query)) results.push(page);
         for (const h of page.headings) {
@@ -476,6 +515,19 @@
     } else if (focusButton) $('menu-button').focus();
   }
 
+  function revealOutlineLocation() {
+    if (pagePath !== outlinePath || !currentOutline) return;
+    for (const link of currentOutline.links) {
+      if (!link.getClientRects().length) continue;
+      const list = link.closest('.outline-index-list');
+      const viewport = list.getBoundingClientRect();
+      const row = link.getBoundingClientRect();
+      const inset = 8;
+      if (row.top < viewport.top + inset) list.scrollTop += row.top - viewport.top - inset;
+      else if (row.bottom > viewport.bottom - inset) list.scrollTop += row.bottom - viewport.bottom + inset;
+    }
+  }
+
   function setCurrentSection() {
     if (!outline.length) return;
     const top = $('main').getBoundingClientRect().top;
@@ -492,30 +544,91 @@
       const targetTop = target?.el.getBoundingClientRect().top;
       active = targetTop >= 0 && targetTop < window.innerHeight ? target : outline.at(-1);
     }
-    for (const item of outline) {
-      if (active === item) item.link.setAttribute('aria-current', 'location');
-      else item.link.removeAttribute('aria-current');
+    if (active === currentOutline) return;
+    for (const link of currentOutline?.links ?? []) link.removeAttribute('aria-current');
+    currentOutline = active;
+    for (const link of currentOutline?.links ?? []) link.setAttribute('aria-current', 'location');
+    revealOutlineLocation();
+  }
+
+  function drawOutlineIndex(nav, list) {
+    const tools = document.createElement('div');
+    tools.className = 'outline-index-tools';
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.className = 'outline-search';
+    search.placeholder = '查找标题';
+    search.setAttribute('aria-label', '查找提纲标题');
+    const empty = document.createElement('p');
+    empty.className = 'outline-empty';
+    empty.setAttribute('role', 'status');
+    empty.hidden = true;
+    empty.textContent = '没有匹配的标题';
+    tools.append(search);
+    const index = document.createElement('div');
+    index.className = 'outline-index-list';
+    nav.append(tools, index);
+    index.append(empty);
+
+    const groups = [];
+    for (const item of list) {
+      if (item.dataset.level === '2') {
+        const group = document.createElement('div');
+        group.className = 'outline-index-group';
+        groups.push(group);
+        index.append(group);
+      }
+      groups.at(-1).append(item);
     }
+    search.addEventListener('input', () => {
+      const query = search.value.trim().toLocaleLowerCase();
+      let found = false;
+      for (const group of groups) {
+        const [chapter, ...sections] = group.children;
+        const matchesChapter = chapter.textContent.toLocaleLowerCase().includes(query);
+        for (const section of sections) {
+          section.hidden = !matchesChapter && !section.textContent.toLocaleLowerCase().includes(query);
+        }
+        group.hidden = !matchesChapter && sections.every(section => section.hidden);
+        if (!group.hidden) found = true;
+      }
+      empty.hidden = found;
+      revealOutlineLocation();
+    });
   }
 
   function drawOutline(page) {
     const nav = $('sections');
+    const compact = $('compact-outline');
+    const compactNav = compact.querySelector('nav');
     nav.replaceChildren();
+    compactNav.replaceChildren();
     outline = [];
-    const headings = page?.path === outlinePath ? [] : page?.headings ?? [];
-    for (const {id, text, level} of headings) {
+    currentOutline = undefined;
+    const overview = page?.path === outlinePath;
+    const title = overview ? '提纲目录' : '本页章节';
+    $('outline-title').textContent = title;
+    compact.querySelector('summary').textContent = title;
+    for (const {id, text, level} of page?.headings ?? []) {
       const el = document.getElementById(id);
       if (level < 2 || !el || !article.contains(el)) continue;
       const a = link(text, route(page.path, id));
       a.dataset.level = level;
-      nav.append(a);
-      outline.push({el, link: a});
+      a.style.setProperty('--depth', level - 2);
+      outline.push({el, links: [a, a.cloneNode(true)]});
     }
     $('outline').hidden = !outline.length;
-    const compact = $('compact-outline');
     compact.hidden = !outline.length;
     compact.open = false;
-    compact.querySelector('nav').replaceChildren(...outline.map(record => record.link.cloneNode(true)));
+    const links = outline.map(record => record.links[0]);
+    const compactLinks = outline.map(record => record.links[1]);
+    if (overview) {
+      drawOutlineIndex(nav, links);
+      drawOutlineIndex(compactNav, compactLinks);
+    } else {
+      nav.append(...links);
+      compactNav.append(...compactLinks);
+    }
   }
 
   wide.addEventListener('change', () => { caseMenu.open = wide.matches; });
@@ -552,6 +665,68 @@
     }
   }
 
+  function wrapTables(container) {
+    for (const table of container.querySelectorAll('table')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      table.replaceWith(wrap);
+      wrap.append(table);
+    }
+  }
+
+  function mountOutlineReview() {
+    const bodies = new Map();
+    for (const chapter of chapters) {
+      const source = document.createElement('template');
+      source.innerHTML = chapter.html;
+      const sections = new Map(chapter.sections.map(({id, hasBody}) => [id, hasBody ? document.createDocumentFragment() : null]));
+      let body;
+      for (const node of [...source.content.childNodes]) {
+        if (/^H[2-6]$/.test(node.nodeName) && sections.has(node.id)) {
+          body = sections.get(node.id);
+        } else if (body) {
+          body.append(node);
+        }
+      }
+      bodies.set(chapter.path, sections);
+    }
+
+    const disclosures = [];
+    for (const heading of article.querySelectorAll('.outline-topic-title')) {
+      const [path, section] = heading.querySelector('a').hash.slice(2).split('#').map(decode);
+      const body = bodies.get(path)?.get(section);
+      if (!body?.childElementCount) continue;
+      const details = document.createElement('details');
+      details.className = 'outline-review';
+      const summary = document.createElement('summary');
+      summary.textContent = '审阅正文';
+      const content = document.createElement('div');
+      content.className = 'outline-review-body';
+      details.append(summary, content);
+      heading.parentElement.append(details);
+      disclosures.push(details);
+      details.addEventListener('toggle', () => {
+        if (details.open && body.childElementCount) {
+          content.append(body);
+          wrapTables(content);
+        }
+      });
+    }
+
+    const controls = document.createElement('div');
+    controls.className = 'outline-review-tools';
+    for (const [open, label] of [[true, '展开全部正文'], [false, '收起全部正文']]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.addEventListener('click', () => {
+        for (const details of disclosures) details.open = open;
+      });
+      controls.append(button);
+    }
+    article.querySelector('.outline-intro').append(controls);
+  }
+
   function render() {
     hideCitation();
     const {path, section} = readLocation();
@@ -561,12 +736,18 @@
       resultLimit = 60;
     }
     const changed = path !== pagePath;
+    const view = shelf(path);
+    const navFocus = document.activeElement.closest('#documents .chapter-tree a')?.hash;
     pagePath = path;
-    drawDocuments();
+    document.body.classList.toggle('outline-view', view === 'outline');
+    if (view !== 'outline') drawDocuments();
+    if (view === 'chapters' && navFocus) {
+      const next = [...$('documents').querySelectorAll('.chapter-tree a')].find(a => a.hash === navFocus);
+      next?.focus({preventScroll: true});
+    }
     if (changed) {
-      if (!seedTree.contains(document.activeElement)) setMenu(false);
+      if (!seedTree.contains(document.activeElement) && !navFocus) setMenu(false);
       const breadcrumb = $('breadcrumb');
-      const view = shelf(path);
       for (const tab of document.querySelectorAll('.shelves a')) {
         if (tab.id === view + '-tab') tab.setAttribute('aria-current', 'true');
         else tab.removeAttribute('aria-current');
@@ -574,7 +755,7 @@
       document.body.classList.toggle('seed-view', view === 'seeds');
       const owner = treeRows.get(page?.seedNode)?.node;
       const rootLink = view === 'seeds' ? link(owner?.title || '种子', route(owner?.path || seedHome)) :
-        view === 'practice' ? link('松果实战', route(practiceHome)) : link('设计九章', route(home, '设计章节'));
+        view === 'practice' ? link('松果实战', route(practiceHome)) : link('设计章节', route(home, '设计章节'));
       breadcrumb.replaceChildren(rootLink);
       const group = document.createElement('span');
       const section = view === 'practice' && practiceSections.find(s => s.entries.some(entry => entry.path === path));
@@ -591,12 +772,8 @@
           excerpt.setAttribute('aria-controls', preview.id);
           excerpt.setAttribute('aria-expanded', 'false');
         }
-        for (const table of article.querySelectorAll('table')) {
-          const wrap = document.createElement('div');
-          wrap.className = 'table-wrap';
-          table.replaceWith(wrap);
-          wrap.append(table);
-        }
+        wrapTables(article);
+        if (view === 'outline') mountOutlineReview();
       } else {
         const h1 = document.createElement('h1');
         h1.textContent = '未找到这篇文档';
@@ -621,6 +798,17 @@
   $('scrim').addEventListener('click', () => setMenu(false, true));
   mobile.addEventListener('change', () => setMenu(false));
   filter.addEventListener('input', () => { resultLimit = 60; drawDocuments(); });
+  $('documents').addEventListener('keydown', event => {
+    if (!['ArrowUp', 'ArrowDown'].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const current = event.target.closest('.chapter-tree a');
+    if (!current) return;
+    event.preventDefault();
+    const entries = [...$('documents').querySelectorAll('.chapter-tree a')].filter(a => !a.closest('[hidden]'));
+    const next = entries[entries.indexOf(current) + (event.key === 'ArrowDown' ? 1 : -1)];
+    if (!next) return;
+    next.focus();
+    location.hash = next.hash;
+  });
   $('documents').addEventListener('click', event => {
     if (event.target.closest('a') && filter.value && isSeedPage(pagePath) && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) filter.value = '';
     if (event.target.closest('a') && mobile.matches) {
@@ -630,6 +818,13 @@
   });
   $('compact-outline').addEventListener('click', event => {
     if (event.target.closest('a')) $('compact-outline').open = false;
+  });
+  $('compact-outline').addEventListener('toggle', revealOutlineLocation);
+  window.addEventListener('resize', revealOutlineLocation);
+  article.addEventListener('click', event => {
+    const heading = event.target.closest('a.outline-section')?.parentElement;
+    if (!heading?.id || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    history.replaceState(history.state, '', route(outlinePath, heading.id));
   });
   document.addEventListener('click', event => {
     const a = event.target.closest('a[href^="#/"]');
@@ -659,8 +854,15 @@
     if (event.key === '/' && !event.altKey && !event.ctrlKey && !event.metaKey &&
         !event.target.closest('input, textarea, [contenteditable="true"]')) {
       event.preventDefault();
-      if (mobile.matches) setMenu(true);
-      filter.focus();
+      if (pagePath === outlinePath) {
+        const compact = $('compact-outline');
+        if (mobile.matches) compact.open = true;
+        const nav = mobile.matches ? compact : $('outline');
+        nav.querySelector('.outline-search')?.focus();
+      } else {
+        if (mobile.matches) setMenu(true);
+        filter.focus();
+      }
     }
     if (event.key === 'Tab' && document.body.classList.contains('menu-open')) {
       const focusables = Array.from($('sidebar').querySelectorAll('button:not(:disabled), input, [tabindex="0"], a[href]:not([tabindex="-1"])'))

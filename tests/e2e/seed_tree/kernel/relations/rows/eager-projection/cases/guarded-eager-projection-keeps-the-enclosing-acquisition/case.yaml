@@ -1,0 +1,12 @@
+intent: "一对一投影的索引计数可化为源行数，但整个计算仍受入口开关控制，未启用时应保留提前返回值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket: {fields: {id: number}}
+    Row: {fields: {ticket: Ticket}}
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+      enabled: {position: 1, type: bool}
+  R: CASE WHEN enabled THEN N.length(rows) ELSE -1 END

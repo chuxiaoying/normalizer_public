@@ -276,11 +276,30 @@ fn external_identity(ctx: &dyn SortContext, binding_id: u64, parts: &[String]) -
     }
 }
 
+fn physical_acquired(
+    table: &crate::domains::relation::AcquiredTable,
+    ctx: &dyn SortContext,
+) -> TableKey {
+    TableKey {
+        path: path(&table.name),
+        snapshot: Some(observation(ctx, table.snapshot)),
+    }
+}
+
 fn physical(table: &TableSource, ctx: &dyn SortContext) -> TableKey {
     TableKey {
         path: path(&table.name),
         snapshot: table.snapshot.map(|id| observation(ctx, id)),
     }
+}
+
+fn utf16_code_points(units: &[u16]) -> Vec<u32> {
+    char::decode_utf16(units.iter().copied())
+        .map(|item| match item {
+            Ok(point) => u32::from(point),
+            Err(isolated) => u32::from(isolated.unpaired_surrogate()),
+        })
+        .collect()
 }
 
 fn literal(ty: &str, payload: Vec<Payload>) -> Rc<CanonicalKey> {
@@ -420,18 +439,18 @@ impl Keys<'_> {
                     "text",
                     vec![Payload::CodePoints(value.chars().map(u32::from).collect())],
                 ),
-                crate::Lit::StrUnits(units) => literal(
+                crate::Lit::StrUnits(units) => {
+                    literal("text", vec![Payload::CodePoints(utf16_code_points(units))])
+                }
+                crate::Lit::InternedText(units) => literal(
                     "text",
-                    vec![Payload::CodePoints(
-                        char::decode_utf16(units.iter().copied())
-                            .map(|item| match item {
-                                Ok(point) => u32::from(point),
-                                Err(isolated) => u32::from(isolated.unpaired_surrogate()),
-                            })
-                            .collect(),
-                    )],
+                    vec![
+                        Payload::CodePoints(utf16_code_points(units)),
+                        Payload::Bool(true),
+                    ],
                 ),
                 crate::Lit::Null => literal("null", vec![]),
+                crate::Lit::Undefined => literal("undefined", vec![]),
             },
             SymVar { origin } => {
                 let (class, id) = match origin {
@@ -681,16 +700,12 @@ impl Keys<'_> {
                     );
                 }
                 let class = if crate::domains::composite::vector_length_input(expression).is_some()
-                    || ({
-                        normalizer_feedback::expect_condition(crate::domains::composite::vector_index_operands(expression).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:668:24");
-                        false
-                    }) {
+                    || crate::domains::composite::vector_index_operands(expression).is_some()
+                {
                     Class::Read
-                } else if crate::domains::composite::ordered_text_map_entries(expression).is_some()
-                    || ({
-                        normalizer_feedback::expect_condition(crate::domains::composite::vector_concat_operands(expression).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:672:24");
-                        false
-                    })
+                } else if crate::domains::completion::error_payload_parts(expression).is_some()
+                    || crate::domains::composite::ordered_text_map_entries(expression).is_some()
+                    || crate::domains::composite::vector_concat_operands(expression).is_some()
                 {
                     Class::Construct
                 } else {
@@ -843,8 +858,7 @@ impl Keys<'_> {
     fn row_source(&self, name: &str, origin: BaseOrigin) -> Rc<CanonicalKey> {
         match origin {
             BaseOrigin::Sequence => named_parameter_key(name, "rows"),
-            BaseOrigin::Table(None) => named_entry_snapshot_key(name, "rows"),
-            BaseOrigin::Table(Some(id)) => binding(
+            BaseOrigin::Table(id) => binding(
                 Class::Reference,
                 "rows",
                 external_identity(self.context, id, &path(name)),
@@ -941,7 +955,7 @@ impl Keys<'_> {
             RelationExpr::Grouped(group) => (
                 "group",
                 vec![
-                    Payload::Table(physical(group.table(), self.context)),
+                    Payload::Table(physical_acquired(group.table(), self.context)),
                     Payload::Texts(group.columns().map(str::to_owned).collect()),
                 ],
                 vec![],
@@ -958,8 +972,8 @@ impl Keys<'_> {
                 filters,
             } => {
                 let sides = vec![
-                    (physical(&left.0, self.context), left.1.clone()),
-                    (physical(&right.0, self.context), right.1.clone()),
+                    (physical_acquired(&left.0, self.context), left.1.clone()),
+                    (physical_acquired(&right.0, self.context), right.1.clone()),
                 ];
                 let children = std::iter::once(on)
                     .chain(filters)

@@ -1,7 +1,9 @@
 intent: >-
-  模块入口应从实际导出的函数定位 [ref:design-entry-locator]。本例直接选取一个接收两个数的导出函数。分析结果应按声明顺序接收这两个数，再用它们求和。
+  模块入口应从实际导出的函数定位 [ref:design-entry-locator]。本例选取接收两个数的导出函数。P 应按形参位置分别绑定这两个输入 [ref:design-pers-namespaces]，R 应返回它们的和。
 expand:
   - id: exp-01
     rule: 导出方式、入口定位及形参顺序，包括同名函数位于不同模块。
   - id: exp-02
     rule: 从独立函数或导出对象的方法进入时，调用方传入的值与接收者已有的值各自来自哪里。
+  - id: exp-03
+    rule: 改变导出入口的形参类型、位置和默认值，核对[哪些值可作为入口参数](../../../../../../../design/提纲.yaml#design-language-promise-input)，以及[绑定实参时是否执行默认表达式](../../../../../../../design/提纲.yaml#design-language-desugaring)。

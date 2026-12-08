@@ -8,8 +8,8 @@ expected:
     parameters:
       add: {position: 0, type: number}
   E:
-    _x:
-      kind: state
-      source: src/UnderscoreState.java#UnderscoreState.INSTANCE._x
-      type: number
+    states:
+      _x:
+        source: src/UnderscoreState.java#UnderscoreState.INSTANCE._x
+        type: number
   R: _x + add

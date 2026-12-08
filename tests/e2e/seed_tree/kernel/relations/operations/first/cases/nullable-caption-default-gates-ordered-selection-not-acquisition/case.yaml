@@ -1,0 +1,22 @@
+intent: "可空缺省经早退证明非空后可用于首项返回，但已在守卫之前取得的通知表不应被改成条件取得 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FirstCaption.java#FirstCaption.earliest, returns: text}
+  P:
+    parameters:
+      fallback: {position: 0, type: 'text?'}
+  E:
+    tables:
+      notice: {"source":"notice","columns":{"caption":"text","id":"number","priority":"number"}}
+    $a_0: {kind: acquisition, source: notice}
+  R: |-
+    CASE
+      WHEN fallback == null THEN "unconfigured"
+      ELSE COALESCE(
+        FIRST(notice.caption
+          FROM $a_0 AS notice
+          ORDER BY notice.priority, notice.id
+        ),
+        fallback
+      )
+    END

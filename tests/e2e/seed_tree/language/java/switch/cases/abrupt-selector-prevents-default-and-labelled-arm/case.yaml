@@ -4,6 +4,6 @@ expected:
   entry: {function: src/Stage.java#Stage.read, returns: number}
   P: {parameters: {}}
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       payload: '"dispatch stopped"'
-      when: 'true'
+      payload_type: text

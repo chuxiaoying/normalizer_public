@@ -1,0 +1,39 @@
+intent: "用一个条件决定检查哪批行的存在性，再用独立条件选择另一个首行值。两次选择必须各守自己的绑定和缺省 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/OrderedMemo.java#OrderedMemo.atOffset
+    returns: number
+  P:
+    parameters:
+      pick: {position: 0, type: bool}
+      emptyPick: {position: 1, type: bool}
+  E:
+    tables:
+      bill:
+        source: bill
+        columns: {id: number}
+    $a_0: {kind: acquisition, source: bill}
+    $a_1:
+      kind: acquisition
+      source: bill
+  R: |-
+    CASE
+      WHEN CASE WHEN emptyPick THEN 0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS bill WHERE bill.id > 0), 0) ELSE 0 == COALESCE(SUM(SELECT 1 FROM $a_1 AS bill WHERE bill.id < 0), 0) END THEN 0
+      WHEN pick THEN COALESCE(
+        FIRST(bill.id
+          FROM $a_0 AS bill
+          WHERE bill.id > 0
+          ORDER BY bill.id
+        ),
+        -1
+      )
+      ELSE COALESCE(
+        FIRST(bill.id
+          FROM $a_1 AS bill
+          WHERE bill.id < 0
+          ORDER BY bill.id
+        ),
+        -2
+      )
+    END

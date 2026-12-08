@@ -7,10 +7,10 @@ expected:
     parameters:
       memo: {position: 0, type: 'text?'}
   E:
-    state:
-      kind: state
-      source: src/View.ts#state
-      fields: {size: number}
+    states:
+      state:
+        source: src/View.ts#state
+        fields: {size: number}
   S:
     - call:
         external: src/View.ts#receiver.receive

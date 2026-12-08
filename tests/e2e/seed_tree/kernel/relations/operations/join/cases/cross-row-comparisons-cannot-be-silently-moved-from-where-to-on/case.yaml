@@ -1,0 +1,25 @@
+intent: "内连接要求两键相等，WHERE 又要求同一对键不等，没有配对能通过。物理表读取保留，计数恒为零 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/JoinService.java#JoinService.openBillCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    tables:
+      account:
+        source: account
+        columns:
+          id: number
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          status: text
+    $a_0: {kind: acquisition, source: account}
+    $a_1: {kind: acquisition, source: bill}
+  R: "0"

@@ -9,5 +9,5 @@ expected:
       ELSE 17
     END
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: null == N.trim(code)

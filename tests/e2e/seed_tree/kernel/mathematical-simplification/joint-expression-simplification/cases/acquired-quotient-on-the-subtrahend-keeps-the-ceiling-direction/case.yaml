@@ -1,0 +1,9 @@
+intent: "把整数商放在减号右边，再判断差是否为负 [ref:exp-01]。化简后应保留上限小于商这一方向。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Ratio.java#Ratio.unchecked, returns: bool}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+      ceiling: {position: 1, type: number}
+  R: ceiling < N.quotient(units, 5)

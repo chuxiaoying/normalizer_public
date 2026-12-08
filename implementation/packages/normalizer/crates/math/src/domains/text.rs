@@ -28,13 +28,7 @@ pub fn concat_acquired(left: Expr, right: Expr) -> Expr {
         (left.as_total_case_when(), right.as_total_case_when())
     {
         let paired = left_arms.iter().zip(right_arms);
-        if ({
-            normalizer_feedback::expect_condition(left_arms.len() == right_arms.len(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:31:12");
-            true
-        }) && ({
-            normalizer_feedback::expect_condition(paired.clone().all(|(a, z)| a.0 == z.0), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:31:51");
-            true
-        }) {
+        if left_arms.len() == right_arms.len() && paired.clone().all(|(a, z)| a.0 == z.0) {
             let arms = paired
                 .map(|((guard, a), (_, z))| (guard.clone(), concat_acquired(a.clone(), z.clone())))
                 .collect();
@@ -76,14 +70,25 @@ static INTEGER_TEXT: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::
 /// until it reduces to text expressions supported by the publication contract.
 pub fn from_integer(value: Expr) -> Expr {
     if let Some((arms, fallback)) = value.as_total_case_when() {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:70:64", None, None)
+        let arms = arms
+            .iter()
+            .map(|(guard, value)| (guard.clone(), from_integer(value.clone())))
+            .collect();
+        return b::case_when(arms, from_integer(fallback.clone()));
     }
     let key = *INTEGER_TEXT.get_or_init(|| {
         crate::register_func(
             "normalized.text.integer_decimal",
             vec![Primitive::Number],
             Some(Primitive::String),
-            FuncSemantics::pure_function().with_evaluator(|args| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:81:66", None, None) }),
+            FuncSemantics::pure_function().with_evaluator(|args| {
+                let [value] = args else {
+                    normalizer_feedback::unreachable!(
+                        "integer text conversion is registered and constructed with one operand"
+                    );
+                };
+                Some(Lit::Str(value.as_integer()?.to_string()))
+            }),
         )
     });
     crate::normalize(b::call(key, vec![value]))
@@ -168,17 +173,28 @@ static UTF16_LENGTH: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::
 /// Native length of acquired non-null text, including isolated code units.
 pub fn utf16_length(value: Expr, path: &Expr) -> Expr {
     fn known_text(value: &Expr, path: &Expr) -> Option<Expr> {
-        let (op, left, right) = path.as_binop()?;
-        match op {
-            BinOpKind::And => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:169:31", None, None),
-            BinOpKind::Eq if left == value && ({ normalizer_feedback::expect_condition(right.as_lit().is_some_and(Lit::is_text), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:170:47"); true }) => {
-                Some(right.clone())
+        let mut required = vec![path];
+        while let Some(condition) = required.pop() {
+            match condition.as_binop() {
+                // Every conjunct holds here. A disjunct alone is not evidence.
+                Some((BinOpKind::And, left, right)) => {
+                    required.push(right);
+                    required.push(left);
+                }
+                Some((BinOpKind::Eq, left, right))
+                    if left == value && right.as_lit().is_some_and(Lit::is_text) =>
+                {
+                    return Some(right.clone());
+                }
+                Some((BinOpKind::Eq, left, right))
+                    if right == value && left.as_lit().is_some_and(Lit::is_text) =>
+                {
+                    return Some(left.clone());
+                }
+                _ => {}
             }
-            BinOpKind::Eq if ({ normalizer_feedback::expect_condition(right == value, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:173:30"); true }) && ({ normalizer_feedback::expect_condition(left.as_lit().is_some_and(Lit::is_text), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:173:48"); true }) => {
-                Some(left.clone())
-            }
-            _ => None,
         }
+        None
     }
     let key = *UTF16_LENGTH.get_or_init(|| {
         crate::register_func(
@@ -188,7 +204,7 @@ pub fn utf16_length(value: Expr, path: &Expr) -> Expr {
             FuncSemantics::pure_function().with_evaluator(|args| {
                 let length = match args {
                     [Lit::Str(text)] => text.encode_utf16().count(),
-                    [Lit::StrUnits(units)] => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:187:47", None, None),
+                    [Lit::InternedText(units) | Lit::StrUnits(units)] => units.len(),
                     _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/text.rs:188:26", None, None),
                 };
                 Some(Lit::Int(i64::try_from(length).ok()?))

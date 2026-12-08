@@ -8,9 +8,11 @@ expected:
       stop: {position: 1, type: bool}
   R: 'value'
   throws:
-    - type: java.lang.IllegalArgumentException
-      when: 'stop AND "string" != typeof(value)'
+    - type: IllegalArgumentException
+      when: 'stop AND NOT(is_type(value, text))'
       payload: '"first"'
-    - type: java.lang.IllegalArgumentException
-      when: 'NOT (stop) AND "string" != typeof(value)'
+      payload_type: text
+    - type: IllegalArgumentException
+      when: 'NOT(stop) AND NOT(is_type(value, text))'
       payload: '"second"'
+      payload_type: text

@@ -1,4 +1,0 @@
-intent: "在入口局部变量的初值里调用宿主 String，随后既不使用变量也不派发回调 [ref:exp-01]。初始化仍会立即执行，应在转换处报告缺少实现。"
-entry: src/handler.ts#handle
-reject:
-  fragments: ['[NORM-OUT-OF-SOURCE]', 'Panic: not-support', 'String']

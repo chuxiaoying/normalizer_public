@@ -1,0 +1,15 @@
+runner: frontend-vo-production
+intent: "类型别名分别指向数值与只读数值序列 [ref:exp-01]。入口应按实际声明发布两个独立的值合同，状态写入仍只使用本次输入数值和既有序列的长度。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P:
+    parameters:
+      base: {position: 0, type: number}
+      values: {position: 1, type: 'number[]'}
+  E:
+    states:
+      state: {source: src/Entry.ts#state, fields: {count: number}}
+  S:
+    - write: {target: state.count, value: base + N.length(values)}
+  R: void

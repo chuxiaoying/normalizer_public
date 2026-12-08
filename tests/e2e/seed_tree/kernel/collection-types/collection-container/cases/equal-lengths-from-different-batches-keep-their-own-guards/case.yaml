@@ -7,7 +7,7 @@ expected:
       active: {position: 0, type: 'number[]'}
       backup: {position: 1, type: 'number[]'}
       reserve: {position: 2, type: 'number[]'}
-  R: LENGTH(active)
+  R: N.length(active)
   throws:
-    - type: java.lang.IllegalArgumentException
-      when: LENGTH(active) == LENGTH(backup) OR LENGTH(active) == LENGTH(reserve)
+    - type: IllegalArgumentException
+      when: N.length(active) == N.length(backup) OR N.length(active) == N.length(reserve)

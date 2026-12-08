@@ -1,0 +1,6 @@
+intent: "byte 计数器从 -128 开始，按宿主有符号范围证明有限；不同路径的上界分别控制四轮和两轮，不能将初值当作无符号数或漏掉第一轮。 [ref:exp-03]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {flag: {position: 0, type: bool}}}
+  R: "CASE WHEN flag THEN 4 ELSE 2 END"

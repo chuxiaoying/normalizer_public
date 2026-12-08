@@ -1,7 +1,7 @@
 runner: frontend-vo-production
-intent: 每个外部异常名必须有唯一合同；同一名称重复标记应直接拒绝，不能用重复项扩大可抛出分支 [ref:exp-03]。
-entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - external method requires explicit, nonduplicate @N rejects ErrorType tags
+intent: "同一端口方法重复声明同一种失败 [ref:exp-03]。入口没有调用这个方法，声明应通过准入，入口正常返回 void，PERS 中没有调用或异常。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  R: void

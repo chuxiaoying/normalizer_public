@@ -1,0 +1,16 @@
+intent: "把 null 写在非空比较左侧仍然是同一个行存在性证明；有行才读布尔列，无行仍返回假缺省 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FirstFlag.java#FirstFlag.earliest, returns: bool}
+  P: {parameters: {}}
+  E:
+    tables:
+      bill: {"source":"bill","columns":{"enabled":"bool","id":"number","priority":"number"}}
+  R: |-
+    COALESCE(
+      FIRST(bill.enabled
+        FROM bill
+        ORDER BY bill.priority, bill.id
+      ),
+      false
+    )

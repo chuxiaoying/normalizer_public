@@ -1,0 +1,4 @@
+intent: "显式构造器的提前 return 是正常完成，不等同于抛异常 [ref:exp-03]。如果某条返回路径漏写 fee 分量，另一条路径完成了写入也不能使工程合法。"
+entry: src/Demo.java#Demo.run
+reject:
+  fragments: ["[NORM-FIELD-DECLARATION]", "record component fee is not initialized on every normal path"]

@@ -1,0 +1,7 @@
+intent: "表行谓词本身不提供序列的已证位置域，不能从关系行绑定推断 limits[0] 一定可读 [ref:exp-03]。"
+entry: src/JoinService.java#JoinService.openBillCount
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "indices require an integer range"

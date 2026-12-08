@@ -1,0 +1,21 @@
+intent: "选中记录的备注按合同非空，无行缺省也非空，因此覆盖赋值后的非空判断恒真，但仍保留已取得的关系 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
+    returns: bool
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          id: number
+          memo: text
+    $a_0: {kind: acquisition, source: bill}
+  R: "true"

@@ -1,0 +1,15 @@
+intent: "入口记录序列按字段排序后，只有在长度证明第二项存在时才读取该项的投影字段。纯返回式保留来源内的行绑定；短序列返回备用值，不应产生越界完成 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters:
+      requests: {position: 0, type: 'Item[]'}
+  types:
+    Item:
+      fields: {priority: number}
+  R: |-
+    CASE
+      WHEN 2 > N.length(requests) THEN 0
+      ELSE (SELECT r.priority FROM requests AS r ORDER BY r.priority)[1]
+    END

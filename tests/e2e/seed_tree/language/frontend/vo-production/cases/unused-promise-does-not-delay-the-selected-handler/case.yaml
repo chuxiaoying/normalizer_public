@@ -6,10 +6,10 @@ expected:
   P:
     parameters: {}
   E:
-    state:
-      kind: state
-      source: src/Amounts.ts#state
-      fields: {sent: bool}
+    states:
+      state:
+        source: src/Amounts.ts#state
+        fields: {sent: bool}
   S:
     - call:
         external: src/Amounts.ts#reader.request

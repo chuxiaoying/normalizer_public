@@ -1,0 +1,39 @@
+intent: "与行无关的布尔开关约束全部候选行对；为假时没有结果，为真时仍按原连接键和各侧筛选计数，不把开关绑定到某一侧的列 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/JoinService.java#JoinService.openBillCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+      enabled:
+        position: 1
+        type: bool
+  E:
+    tables:
+      account:
+        source: account
+        columns:
+          id: number
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          status: text
+    $a_0: {kind: acquisition, source: account}
+    $a_1: {kind: acquisition, source: bill}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS a
+        JOIN $a_1 AS b ON a.id == b.account_id
+        WHERE enabled
+          AND a.id == accountId
+          AND b.status == "OPEN"
+      ),
+      0
+    )

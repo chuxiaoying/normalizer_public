@@ -14,10 +14,10 @@ expected:
       fields:
         units: number
   E:
-    quota:
-      kind: state
-      source: src/Counter.java#Beans.ENTRY.quota
-      fields: {units: number}
+    states:
+      quota:
+        source: src/Counter.java#Beans.ENTRY.quota
+        fields: {units: number}
   S:
     - write:
         target: quota

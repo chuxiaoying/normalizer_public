@@ -9,4 +9,5 @@ expected:
   throws:
     - type: TypeError
       payload: '"source unavailable"'
+      payload_type: text
       when: failed

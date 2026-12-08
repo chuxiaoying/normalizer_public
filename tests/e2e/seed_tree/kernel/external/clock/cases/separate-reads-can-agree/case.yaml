@@ -1,4 +1,4 @@
-intent: "独立采样允许取得相同数值；比较结果应保留为两个样本的相等判断，不能预定真假 [ref:exp-02]。"
+intent: "独立采样允许取得相同数值；比较结果应保留为两个样本的相等判断，不能预定真假 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -9,10 +9,10 @@ expected:
   E:
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
     $a_1:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
   R: $a_0 == $a_1

@@ -1,2 +1,2 @@
 intent: "完整显式两臂的原生类型检查只在文本域读原值，另一臂保持原异常类型与载荷 [ref:exp-01]。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#read", "returns": "text"}, "P": {"parameters": {"value": {"position": 0, "type": "unknown"}}}, "R": "value", "throws": [{"type": "TypeError", "when": "\"string\" != typeof(value)", "payload": "\"Expected text\""}]}
+expected: {"schema":"normalizer.pers/1","entry":{"function":"src/value.ts#read","returns":"text"},"P":{"parameters":{"value":{"position":0,"type":"unknown"}}},"R":"value","throws":[{"type":"TypeError","when":"NOT(is_type(value, text))","payload":"\"Expected text\"","payload_type":"text"}]}

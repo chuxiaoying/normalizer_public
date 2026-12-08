@@ -11,5 +11,5 @@ expected:
         type: bool
   R: "7"
   throws:
-    - type: java.lang.NegativeArraySizeException
+    - type: NegativeArraySizeException
       when: fail

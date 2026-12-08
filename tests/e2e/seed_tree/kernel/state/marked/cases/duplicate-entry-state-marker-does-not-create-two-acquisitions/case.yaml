@@ -1,4 +1,7 @@
 runner: frontend-vo-consumption
-intent: "重复标记同一状态声明不能生成两次取得，也不能忽略重复的契约描述 [ref:exp-01]。"
-entry: "src/ArrearsPage.ts#amount"
-reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "duplicate @N marker: entryState"]}
+intent: "在同一个已有状态声明上写两次相同标记 [ref:exp-01]。入口只返回常量 5，应当正常交付；它没有读写该状态，PERS 中也没有 E。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/ArrearsPage.ts#amount", returns: number}
+  P: {parameters: {}}
+  R: "5"

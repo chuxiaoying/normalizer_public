@@ -1,0 +1,40 @@
+intent: "SQL 写入可取已完成求值的本地对象字段；应传入从该字段取得的标量，不把局部对象本身或其字段重新建模为外部来源 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/PayableService.java#PayableService.recordPayable
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+      amount:
+        position: 1
+        type: number
+  E:
+    tables:
+      payable_log:
+        source: payable_log
+        columns:
+          account_id: number
+          amount: number
+  S:
+    - sql: |-
+        INSERT INTO payable_log (account_id, amount)
+        VALUES (accountId, amount)
+      returns: number
+      result: $e_0
+      when: amount > 0
+  R: |-
+    CASE
+      WHEN amount > 0 THEN $e_0
+      ELSE 0
+    END
+  throws:
+    - type: DatabaseWriteError
+      when: |-
+        CASE
+          WHEN amount > 0 THEN completion.is_throw($e_0, DatabaseWriteError)
+          ELSE false
+        END

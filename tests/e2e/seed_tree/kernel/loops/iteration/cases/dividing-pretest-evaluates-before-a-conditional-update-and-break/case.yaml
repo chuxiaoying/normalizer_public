@@ -9,4 +9,4 @@ expected:
       previous: {position: 2, type: number}
   R: CASE WHEN upgrade THEN previous + 1 ELSE previous END
   throws:
-    - {type: java.lang.ArithmeticException, when: lotSize == 0}
+    - {type: ArithmeticException, when: lotSize == 0}

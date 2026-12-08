@@ -8,5 +8,5 @@ expected:
       values: {position: 1, type: "number[]"}
   R: "CASE WHEN stop THEN 7 ELSE 2 END"
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 'NOT (stop) AND 0 == LENGTH(values)'
+    - type: ArrayIndexOutOfBoundsException
+      when: 'NOT(stop) AND 0 == N.length(values)'

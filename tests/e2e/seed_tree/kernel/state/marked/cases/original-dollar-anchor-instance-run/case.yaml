@@ -8,8 +8,8 @@ expected:
     parameters:
       add: {position: 0, type: number}
   E:
-    $a:
-      kind: state
-      source: src/DollarAnchor.java#DollarAnchor.INSTANCE.$a
-      type: number
+    states:
+      $a:
+        source: src/DollarAnchor.java#DollarAnchor.INSTANCE.$a
+        type: number
   R: $a + add

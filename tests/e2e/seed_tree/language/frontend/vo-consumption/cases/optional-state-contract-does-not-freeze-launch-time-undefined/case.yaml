@@ -1,0 +1,19 @@
+runner: frontend-vo-consumption
+intent: "启动时给可选字段显式写入 undefined [ref:exp-01]。这是一个已有键，不是空记录；分析的入口仍读取本次 VO 快照，不能把启动值固定为本次属性结果。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/ArrearsPage.ts#amount", returns: number}
+  P: {parameters: {}}
+  E:
+    states:
+      arrears:
+        source: "src/ArrearsPage.ts#arrears"
+        fields: {payable: {optional: true, type: "number | undefined"}}
+  R: |-
+    CASE
+      WHEN "payable" in arrears THEN CASE
+        WHEN undefined == arrears.payable THEN 0
+        ELSE arrears.payable
+      END
+      ELSE 0
+    END

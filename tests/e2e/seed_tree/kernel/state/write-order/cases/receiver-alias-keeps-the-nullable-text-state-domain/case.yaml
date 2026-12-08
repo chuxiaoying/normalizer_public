@@ -4,7 +4,8 @@ expected:
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: 'text?'}
   P: {parameters: {input: {position: 0, type: 'text?'}}}
   E:
-    label: {kind: state, source: src/Counter.java#Beans.ENTRY.label, type: 'text?'}
+    states:
+      label: {"source":"src/Counter.java#Beans.ENTRY.label","type":"text?"}
   S:
     - write: {target: label, value: input}
   R: input

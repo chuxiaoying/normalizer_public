@@ -5,10 +5,10 @@ expected:
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   P: {parameters: {}}
   E:
-    panel:
-      kind: state
-      source: src/Amounts.ts#panel
-      fields: {total: number}
+    states:
+      panel:
+        source: src/Amounts.ts#panel
+        fields: {total: number}
   R: void
   S:
     - call:

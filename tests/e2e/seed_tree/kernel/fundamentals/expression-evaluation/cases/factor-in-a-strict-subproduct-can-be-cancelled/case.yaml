@@ -9,5 +9,5 @@ expected:
       d: {position: 2, type: number}
   R: "b * d"
   throws:
-    - type: java.lang.ArithmeticException
+    - type: ArithmeticException
       when: a == 0

@@ -1,0 +1,8 @@
+intent: "用本次调用中刚构造的记录作为空候选缺省 [ref:exp-04]。它的字段类型虽然匹配，却不是同类型的记录参数，指令应被拒绝。"
+entry: src/Offers.java#Offers.sample
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Offers.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - same-type record parameter fallback

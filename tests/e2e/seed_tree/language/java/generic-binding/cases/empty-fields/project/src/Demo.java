@@ -3,5 +3,5 @@ class Box<T> {
 }
 
 class Demo {
-    static int run(int x) { return x; }
+    static int run(int x) { Box<String> box = new Box<>(); return box == null ? 0 : x; }
 }

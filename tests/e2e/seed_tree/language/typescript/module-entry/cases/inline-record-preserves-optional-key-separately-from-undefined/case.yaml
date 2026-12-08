@@ -1,0 +1,6 @@
+intent: "匿名记录的可选键与键值可为 undefined 是两层约束；P 保留两者，存在性表达式仍检查原形参的键 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/shapes.ts#presence, returns: bool}
+  P: {parameters: {input: {position: 0, fields: {amount: {optional: true, type: "number | undefined"}}}}}
+  R: '"amount" in input'

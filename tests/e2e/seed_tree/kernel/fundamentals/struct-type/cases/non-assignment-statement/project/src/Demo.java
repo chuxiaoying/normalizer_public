@@ -8,5 +8,5 @@ class Item {
 }
 
 class Demo {
-    static int run(int x) { return x; }
+    static int run(int x) { return new Item(x + 1).value; }
 }

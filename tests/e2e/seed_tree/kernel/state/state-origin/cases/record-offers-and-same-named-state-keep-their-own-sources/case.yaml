@@ -9,5 +9,6 @@ expected:
       offers: {position: 0, type: 'Offer[]'}
       backup: {position: 1, type: Offer}
   E:
-    offers: {kind: state, source: src/Offers.java#Offers.INSTANCE.offers, type: number}
+    states:
+      offers: {"source":"src/Offers.java#Offers.INSTANCE.offers","type":"number"}
   R: CHOOSE(P.offers DEFAULT backup AS member0 YIELD E.offers + member0.fee)

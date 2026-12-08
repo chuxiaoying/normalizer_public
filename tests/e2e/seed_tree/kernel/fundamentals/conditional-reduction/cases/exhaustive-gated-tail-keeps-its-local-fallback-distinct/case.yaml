@@ -10,7 +10,7 @@ expected:
       y: {position: 2, type: number}
   R: |-
     CASE
-      WHEN NOT (gate) THEN 11
+      WHEN NOT(gate) THEN 11
       WHEN x == 0 THEN 5
       WHEN y == 0 THEN 9
       ELSE 7

@@ -1,0 +1,7 @@
+intent: "在静态装配中给入口实例的字段分配数组。装配值不能作为已核实的配置时 [ref:exp-02]，应在定位入口时拒绝，业务方法不会开始执行。"
+entry: src/StateList.java#Beans.ENTRY.update
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "static assembly value is not a checked literal or local declaration"
+    - "source locator: src/StateList.java#Beans.ENTRY.update"

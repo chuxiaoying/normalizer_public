@@ -1,0 +1,11 @@
+intent: "Error 的 cause 键明确存在但值为 undefined 时，异常仍按消息和原因两项发布，不能与省略 cause 合并 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Check.ts#check, returns: number}
+  P: {parameters: {blocked: {position: 0, type: bool}}}
+  R: "1"
+  throws:
+    - type: Error
+      when: blocked
+      payload: '{"message": "text required", "cause": undefined}'
+      payload_type: tuple

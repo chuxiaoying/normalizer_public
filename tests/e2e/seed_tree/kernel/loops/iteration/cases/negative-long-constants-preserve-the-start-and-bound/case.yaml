@@ -1,4 +1,4 @@
-intent: "长整数循环从负初值 −1 开始，以 2 为排他上界；统一的单位步长依次保留 −1、0、1 三项，不能跳过负项或纳入上界 [ref:exp-03]。"
+intent: "从长整数 −1 开始，到 2 之前停止。让每轮贡献索引加二，−1、0、1 三轮共得 6；漏掉任一轮都会改变答案。 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -6,4 +6,4 @@ expected:
     returns: number
   P:
     parameters: {}
-  R: "0"
+  R: "6"

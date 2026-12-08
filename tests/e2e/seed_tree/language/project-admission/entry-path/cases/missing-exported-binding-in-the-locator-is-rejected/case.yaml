@@ -1,0 +1,7 @@
+runner: module
+intent: "入口必须明确指定要分析的导出成员，仅提供源码路径时即使文件只有一个导出函数也应拒绝 [ref:exp-02]。"
+entry: 'src/main.ts'
+reject:
+  fragments:
+    - '[NORM-TS-MODULE]'
+    - 'expected a project-relative source path#exported entry'

@@ -8,4 +8,4 @@ expected:
       divisor: {position: 1, type: number}
   R: input * 6
   throws:
-    - {type: java.lang.ArithmeticException, when: divisor == 0}
+    - {type: ArithmeticException, when: divisor == 0}

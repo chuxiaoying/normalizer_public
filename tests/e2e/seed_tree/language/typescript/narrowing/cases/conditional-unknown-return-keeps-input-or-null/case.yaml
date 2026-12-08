@@ -1,0 +1,9 @@
+intent: "返回合同为 unknown 时，条件分支仍保留真实来源：一边是已取得入参，另一边是显式 null，不强转、不丢弃来源 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/pick.ts#pick, returns: unknown}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      value: {position: 1, type: unknown}
+  R: CASE WHEN enabled THEN value ELSE null END

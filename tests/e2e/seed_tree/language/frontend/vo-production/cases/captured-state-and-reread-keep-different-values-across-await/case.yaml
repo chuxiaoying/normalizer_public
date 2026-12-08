@@ -5,10 +5,10 @@ expected:
   entry: {function: src/ArrearsPage.ts#onLoad, returns: void}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/ArrearsPage.ts#state
-      fields: {current: number, before: number, after: number}
+    states:
+      state:
+        source: src/ArrearsPage.ts#state
+        fields: {current: number, before: number, after: number}
   S:
     - call: {external: src/ArrearsPage.ts#counter.read, args: [], returns: number, result: $e_0}
     - write: {target: state.current, value: $e_0}

@@ -8,10 +8,10 @@ expected:
   P:
     parameters: {}
   E:
-    arrears:
-      kind: state
-      source: src/ArrearsPage.ts#arrears
-      fields:
-        status:
-          loading: bool
+    states:
+      arrears:
+        source: src/ArrearsPage.ts#arrears
+        fields:
+          status:
+            loading: bool
   R: CASE WHEN arrears.status.loading THEN "加载中" ELSE "应付金额" END

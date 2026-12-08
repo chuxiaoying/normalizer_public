@@ -1,0 +1,29 @@
+intent: "可空序列已在查询前判空，只有存在时才取得两张表并读取同一序列的长度 [ref:exp-03]。null 分区返回 -1，不伪造查询或读取条件。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/JoinService.java#JoinService.openBillCount, returns: number}
+  P: {parameters: {limits: {position: 0, type: 'number[]?'}}}
+  E:
+    tables:
+      account:
+        source: account
+        columns: {id: number}
+      bill:
+        source: bill
+        columns: {account_id: number, status: text}
+    $a_0: {kind: acquisition, source: account, when: 'limits != null'}
+    $a_1: {kind: acquisition, source: bill, when: 'limits != null'}
+  R: |-
+    CASE
+      WHEN limits == null THEN -1
+      ELSE COALESCE(
+        SUM(
+          SELECT 1
+          FROM $a_0 AS a
+          JOIN $a_1 AS b ON a.id == b.account_id
+          WHERE b.status == "OPEN"
+            AND a.id <= N.length(limits)
+        ),
+        0
+      )
+    END

@@ -19,4 +19,4 @@ expected:
       replace:
         position: 2
         type: bool
-  R: left == null OR NOT (replace)
+  R: left == null OR NOT(replace)

@@ -1,0 +1,6 @@
+intent: "把 null 写在左侧仍核对同一个可空数字参数的存在性 [ref:exp-02]。包括 0 在内的所有数值都存在；不等比较不能退化成宿主真假性。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Input.ts#choose, returns: bool}
+  P: {parameters: {units: {position: 0, type: 'number?'}}}
+  R: units != null

@@ -1,0 +1,12 @@
+intent: "让扩展赋值把单项区间的计数写回当前形参 [ref:exp-02]。随后读取这个局部槽应得到一，加上接收者字段七后返回八。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#controller.read
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: "8"

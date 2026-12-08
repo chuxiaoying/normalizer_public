@@ -170,6 +170,85 @@ pub struct Query {
     pub operation: Operation,
 }
 
+impl Scalar {
+    fn uses_official_namespace(&self) -> bool {
+        match self {
+            Self::IntegerBound(..) => true,
+            Self::Indexed { index, .. } => index.uses_official_namespace(),
+            Self::Binary(_, left, right) => {
+                left.uses_official_namespace() || right.uses_official_namespace()
+            }
+            _ => false,
+        }
+    }
+}
+
+fn any_standard(terms: &[Scalar]) -> bool {
+    terms.iter().any(Scalar::uses_official_namespace)
+}
+
+impl IntegerRange {
+    pub(super) fn uses_official_namespace(&self) -> bool {
+        self.lower.uses_official_namespace()
+            || self.upper.uses_official_namespace()
+            || match &self.select {
+                RangeOperation::Count | RangeOperation::Sum => false,
+                RangeOperation::FilteredCount(scope) => any_standard(&scope.filters),
+                RangeOperation::ProjectedSum { scope, value } => {
+                    any_standard(&scope.filters) || value.uses_official_namespace()
+                }
+                RangeOperation::First {
+                    scope,
+                    value,
+                    fallback,
+                } => {
+                    any_standard(&scope.filters)
+                        || value.uses_official_namespace()
+                        || fallback.uses_official_namespace()
+                }
+            }
+    }
+}
+
+fn has_standard_clauses(clauses: &[Clause]) -> bool {
+    clauses.iter().any(|clause| match clause {
+        Clause::Where(term) | Clause::Let(_, term) => term.uses_official_namespace(),
+        Clause::Order(terms) => any_standard(terms),
+    })
+}
+
+impl Query {
+    pub(super) fn uses_official_namespace(&self) -> bool {
+        has_standard_clauses(&self.clauses)
+            || match &self.operation {
+                Operation::FirstArray { fallback, .. } => fallback.uses_official_namespace(),
+                Operation::NestedSum { clauses, value, .. } => {
+                    has_standard_clauses(clauses) || value.uses_official_namespace()
+                }
+                Operation::JoinCount { on, filters, .. } => {
+                    on.uses_official_namespace() || any_standard(filters)
+                }
+                Operation::OnRows(rows) => match rows {
+                    RowOperation::Project(fields) => fields
+                        .iter()
+                        .any(|(_, value)| value.uses_official_namespace()),
+                    RowOperation::Sum(value) | RowOperation::CountProjection { value, .. } => {
+                        value.uses_official_namespace()
+                    }
+                    RowOperation::GroupCount { first, remaining } => {
+                        first.uses_official_namespace() || any_standard(remaining)
+                    }
+                    RowOperation::FirstValue { value, fallback } => {
+                        value.uses_official_namespace() || fallback.uses_official_namespace()
+                    }
+                    RowOperation::EagerPath { .. }
+                    | RowOperation::Count { .. }
+                    | RowOperation::FirstRow => false,
+                },
+            }
+    }
+}
+
 fn reject_disjunction(t: &mut Tokens<'_>) -> Result<(), String> {
     if t.take("OR") || t.take("or") {
         return Err(
@@ -190,20 +269,39 @@ fn atom(t: &mut Tokens<'_>) -> Result<Scalar, String> {
     match t.value()? {
         ScalarOperand::Local(n) if n == "true" || n == "false" => Ok(Scalar::Bool(n == "true")),
         ScalarOperand::Local(n) => {
-            let call = match n.as_str() {
-                "min" => Some(IntegerBound::Min),
-                "max" => Some(IntegerBound::Max),
-                "length" => Some(IntegerBound::Length),
-                _ => None,
-            };
-            if let Some(call) = call.filter(|_| t.take("(")) {
-                let mut args = vec![sum(t)?];
-                if call != IntegerBound::Length {
-                    t.expect(",")?;
-                    args.push(sum(t)?);
+            if matches!(n.as_str(), "min" | "max" | "length") && t.rest().starts_with('(') {
+                return Err(format!(
+                    "unqualified {n}(: use the official N.{n} operation"
+                ));
+            }
+            let mut qualified = *t;
+            if n == "N" && qualified.take(".") {
+                let member = qualified.name()?;
+                if qualified.take("(") {
+                    if !t.official_n {
+                        return Err(format!(
+                            "N.{member} does not bind to the official N namespace"
+                        ));
+                    }
+                    let call = match member.as_str() {
+                        "min" => IntegerBound::Min,
+                        "max" => IntegerBound::Max,
+                        "length" => IntegerBound::Length,
+                        _ => {
+                            return Err(format!(
+                                "N.{member} is not supported in this relation expression"
+                            ))
+                        }
+                    };
+                    *t = qualified;
+                    let mut args = vec![sum(t)?];
+                    if call != IntegerBound::Length {
+                        t.expect(",")?;
+                        args.push(sum(t)?);
+                    }
+                    t.expect(")")?;
+                    return Ok(Scalar::IntegerBound(call, args));
                 }
-                t.expect(")")?;
-                return Ok(Scalar::IntegerBound(call, args));
             }
             if t.take("[") {
                 let index = Box::new(sum(t)?);
@@ -521,7 +619,7 @@ fn parse_query_tail(
         });
     }
     t.expect("yield")?;
-    let mut nested = Tokens { source: t.rest() };
+    let mut nested = *t;
     let has_nested_sum = kind == Kind::Sum && nested.take("sum") && nested.take("from");
     let projection = if t.take("{") {
         let mut fields = vec![];

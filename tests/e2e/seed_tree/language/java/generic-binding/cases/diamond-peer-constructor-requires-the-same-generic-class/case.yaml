@@ -1,0 +1,9 @@
+intent: "构造器要求写回已有的 Product<T> 时，仅有相同的字段和类型实参并不够；Other<String> 不是 Product<String>，菱形推断必须拒绝，不能把两者当成同一种对象写入 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "generic constructor Product needs a proved reference instantiation"
+    - result=not-produced

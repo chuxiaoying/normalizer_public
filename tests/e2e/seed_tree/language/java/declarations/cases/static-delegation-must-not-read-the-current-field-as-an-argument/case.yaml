@@ -1,0 +1,7 @@
+intent: "虽然静态方法由普通类名限定，它的实参读取的是尚未初始化的当前对象字段；这是非法源码而不是已取得字段值 [ref:exp-03]。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "explicit constructor delegation requires receiver-free arguments before initialization"

@@ -25,13 +25,26 @@ use std::{
 };
 
 fn error(code: &str, at: &str) -> String {
+    source_error(code, at, "输入不满足当前规范 Java 合同。")
+}
+
+fn unproved_loop(at: &str, header: &str) -> String {
+    let header = header.replace(['\r', '\n'], " ");
+    source_error(
+        "NORM-LOOP",
+        at,
+        &format!("无法证明循环的有限执行：for ({header})"),
+    )
+}
+
+fn source_error(code: &str, at: &str, problem: &str) -> String {
     let action = match code {
         "NORM-LOOP" => "先核实源码是否有可证明的循环边界。合规原生循环不应为绕过内核缺口而改写；其余仅在能证明等价时交付正式扩展语义，并保留状态、调用顺序和异常。",
         "NORM-RECURSION" => "按 Skill 消解递归调用环；无法用已有固定语义表达时报告能力缺口，不要截断递归深度。",
         "NORM-UNBOUND-CALL" | "NORM-MISSING-BODY" => "按 Skill 提供闭合函数体或真实外部交互依据；不得用空实现、默认值或伪造输入隐藏缺口。",
         _ => "按纯净工程规范交付源码；遇到内核尚不能分析的类型、状态或语义时报告缺口，不得删除业务行为。",
     };
-    crate::preprocess::required(code, at, "输入不满足当前规范 Java 合同。", action)
+    crate::preprocess::required(code, at, problem, action)
 }
 fn integral_literal(e: &E) -> Option<(i128, bool)> {
     match e {
@@ -137,10 +150,7 @@ pub(crate) fn initializer_directive<'a>(
             .find(|statement| matches!(statement, S::LocalIr(LocalIr::Decimal(op)) if op.binding == name))
     }).flatten();
     match decimal.or_else(|| following.first()) {
-        Some(S::LocalIr(LocalIr::LocalMapEmpty { .. })) => None,
-        Some(S::LocalIr(instruction)) if instruction.assigned_local() == Some(name) => {
-            Some(instruction)
-        }
+        Some(S::LocalIr(instruction)) if instruction.assigned_local() == name => Some(instruction),
         _ => None,
     }
 }
@@ -184,6 +194,24 @@ pub(crate) fn platform_string_type(program: &JavaProgram, ty: &JavaType) -> bool
                 .classes()
                 .iter()
                 .any(|class| class.full_name().rsplit('.').next() == Some("String")))
+}
+
+pub(crate) fn native_text_map_type(program: &JavaProgram, ty: &JavaType) -> bool {
+    matches!(ty, JavaType::Generic(owner, args) if simulator_parser::native_map_carrier(owner)
+        && matches!(args.as_slice(), [key, value]
+            if platform_string_type(program, key) && ({ if platform_string_type(program, value) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN admission:202:54:202:90:F", None, None) } })))
+}
+
+pub(crate) fn native_text_map_owner_assignable(actual: &str, target: &str) -> bool {
+    actual == target
+        || target == "java.util.Map"
+        || (actual == "java.util.LinkedHashMap" && target == "java.util.HashMap")
+}
+
+pub(crate) fn native_text_map_allocation(program: &JavaProgram, ty: &JavaType) -> bool {
+    matches!(ty, JavaType::Generic(owner, args)
+        if matches!(owner.as_str(), "java.util.HashMap" | "java.util.LinkedHashMap")
+            && (args.is_empty() || native_text_map_type(program, ty)))
 }
 
 pub(crate) fn text_array(program: &JavaProgram, ty: &JavaType) -> bool {
@@ -259,8 +287,13 @@ fn private_interface_type_parameter(class: &JavaClass, method: &JavaMethod, ty: 
         && matches!(ty, JavaType::Class(name) if ({ normalizer_feedback::expect_condition(method.type_parameters().contains(name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission.rs:240:50"); true }))
 }
 
-pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> bool {
+pub(crate) fn plain_source_interface(program: &JavaProgram, class: &JavaClass) -> bool {
     // Source layouts validate static fields independently of interface methods.
+    let closed_value = |ty: &JavaType| {
+        scalar(ty)
+            || matches!(ty, JavaType::Class(name)
+            if program.find_class(name).is_some_and(|result| !result.is_interface()))
+    };
     class.is_interface()
         && class.methods().iter().all(|method| {
             let has_correct_body = if method.is_static() || method.is_private() {
@@ -277,16 +310,16 @@ pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> boo
                         }), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:256:28"); true }))
                 && method.annotations().is_empty()
                 && (method.type_parameters().is_empty() || ({ normalizer_feedback::expect_condition(method.is_private(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:260:60"); true }))
-                && (matches!(method.return_type(), JavaType::Void) || scalar(method.return_type()))
+                && (matches!(method.return_type(), JavaType::Void) || closed_value(method.return_type()))
                 && method.params().iter().all(|(ty, _)| {
-                    scalar(ty) || private_interface_type_parameter(class, method, ty)
+                    closed_value(ty) || private_interface_type_parameter(class, method, ty)
                 })
         })
 }
 
 /// Check that an interface can remain a source declaration without a
 /// specialized calling contract. Its declarations never enter dispatch.
-fn abstract_interface_declarations(program: &JavaProgram, root: &JavaClass) -> bool {
+pub(crate) fn abstract_interface_declarations(program: &JavaProgram, root: &JavaClass) -> bool {
     fn erased_type(owner: &JavaClass, ty: &JavaType) -> String {
         match ty {
             JavaType::Primitive(name) => name.clone(),
@@ -328,8 +361,24 @@ fn abstract_interface_declarations(program: &JavaProgram, root: &JavaClass) -> b
         }
         visited.insert(name.clone(), false);
         for parent in owner.interfaces() {
-            if !owner.interface_arguments(parent).is_empty() {
-                return None;
+            if ({
+                if !owner.interface_arguments(parent).is_empty() {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB admission:364:16:364:61:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            }) {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] interface closure encountered generic inherited arguments",
+                    None,
+                    None,
+                );
             }
             visit(program, program.find_class(parent)?, visited, signatures)?;
         }
@@ -399,15 +448,76 @@ pub(crate) fn override_matches(
     interface: &simulator_parser::JavaMethod,
     concrete: &simulator_parser::JavaMethod,
 ) -> bool {
-    interface.name() == concrete.name()
-        && !concrete.is_static()
-        && concrete.is_public()
-        && (concrete.body().is_some()
-            || ({
-                normalizer_feedback::expect_condition(concrete.is_native(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:364:42");
-                true
-            }))
-        && interface.return_type() == concrete.return_type()
+    override_matches_return(
+        interface,
+        concrete,
+        interface.return_type() == concrete.return_type(),
+    )
+}
+
+fn source_override_matches(
+    program: &JavaProgram,
+    interface: &JavaMethod,
+    concrete: &JavaMethod,
+) -> bool {
+    let expected = interface.return_type();
+    let actual = concrete.return_type();
+    let same_or_subclass = expected == actual
+        || match (expected, actual) {
+            (JavaType::Class(base), JavaType::Class(derived)) => {
+                program.find_class(derived).is_some_and(|owner| {
+                    source_class_chain(program, owner).any(|parent| parent.full_name() == *base)
+                })
+            }
+            _ => false,
+        };
+    override_matches_return(interface, concrete, same_or_subclass)
+}
+
+fn override_matches_return(
+    interface: &JavaMethod,
+    concrete: &JavaMethod,
+    compatible_return: bool,
+) -> bool {
+    ({
+        if interface.name() == concrete.name() {
+            true
+        } else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFB admission:466:5:466:40:F",
+                None,
+                None,
+            )
+        }
+    }) && ({
+        if !concrete.is_static() {
+            true
+        } else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFB admission:467:12:467:33:F",
+                None,
+                None,
+            )
+        }
+    }) && ({
+        if concrete.is_public() {
+            true
+        } else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFB admission:468:12:468:32:F",
+                None,
+                None,
+            )
+        }
+    }) && (concrete.body().is_some()
+        || ({
+            normalizer_feedback::expect_condition(concrete.is_native(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:364:42");
+            true
+        }))
+        && compatible_return
         && interface
             .params()
             .iter()
@@ -621,7 +731,7 @@ pub(crate) fn effective_interface_members<'a>(
         active: &mut BTreeSet<String>,
         out: &mut Vec<InterfaceMember<'a>>,
     ) -> Option<()> {
-        if !plain_source_interface(interface) {
+        if !plain_source_interface(program, interface) {
             return None;
         }
         let name = interface.full_name();
@@ -704,8 +814,187 @@ fn conflicting_default(members: &[InterfaceMember<'_>], method: &JavaMethod) -> 
         );
         matches.next().is_some()
     }) && members.iter().any(|(_, _, other)| {
-        other.is_default() && method.name() == other.name() && same_parameters(method, other)
+        other.is_default()
+            && ({
+                if method.name() == other.name() {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB admission:771:31:771:60:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            })
+            && normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFE java-default-method-peer",
+                None,
+                None,
+            )
     })
+}
+
+/// Detect an unambiguous source error before dispatch-profile restrictions
+/// can obscure it. This proves collisions only for fully bound interface
+/// edges; raw or unresolved edges proceed to their ordinary admission.
+fn known_default_conflict<'a>(program: &'a JavaProgram, root: &'a JavaClass) -> Option<&'a str> {
+    fn bind(ty: &JavaType, names: &[String], args: &[JavaType]) -> JavaType {
+        match ty {
+            JavaType::Class(name) => names
+                .iter()
+                .position(|key| key == name)
+                .map_or_else(|| ty.clone(), |index| args[index].clone()),
+            JavaType::Array(item) => JavaType::Array(Box::new(bind(item, names, args))),
+            JavaType::Generic(name, params) => JavaType::Generic(
+                name.clone(),
+                params
+                    .iter()
+                    .map(|param| bind(param, names, args))
+                    .collect(),
+            ),
+            _ => ty.clone(),
+        }
+    }
+
+    let signature = |method: &JavaMethod, owner: &JavaClass, args: &[JavaType]| {
+        method
+            .params()
+            .iter()
+            .map(|(ty, _)| bind(ty, owner.type_parameters(), args))
+            .collect::<Vec<_>>()
+    };
+    let root_args: Vec<_> = root
+        .type_parameters()
+        .iter()
+        .cloned()
+        .map(JavaType::Class)
+        .collect();
+    let mut pending = vec![(root, root_args.clone())];
+    let mut seen = Vec::new();
+    let mut members = Vec::new();
+    while let Some((owner, args)) = pending.pop() {
+        let name = owner.full_name();
+        if seen
+            .iter()
+            .any(|(old, bound)| old == &name && bound == &args)
+        {
+            continue;
+        }
+        if ({
+            if seen.len() >= 512 {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:821:12:821:29:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] interface closure did not settle within its admitted size",
+                None,
+                None,
+            );
+        }
+        for parent in owner.interfaces() {
+            if builtin_resource_interface(program, parent) {
+                continue;
+            }
+            let declaration = program.find_class(parent)?;
+            let actual = owner.interface_arguments(parent);
+            if declaration.type_parameters().len() != actual.len() {
+                return None;
+            }
+            let arguments = actual
+                .iter()
+                .map(|ty| bind(ty, owner.type_parameters(), &args))
+                .collect();
+            pending.push((declaration, arguments));
+        }
+        if owner.is_interface() {
+            members.extend(
+                owner
+                    .methods()
+                    .iter()
+                    .filter(|method| {
+                        !method.is_static()
+                            && !method.is_private()
+                            && method.type_parameters().is_empty()
+                    })
+                    .map(|method| (owner, method, signature(method, owner, &args))),
+            );
+        }
+        seen.push((name, args));
+    }
+    let same = |left: &JavaMethod, right: &JavaMethod, a: &[JavaType], b: &[JavaType]| {
+        left.name() == right.name() && a == b
+    };
+    let maximal: Vec<_> = members
+        .iter()
+        .filter(|(owner, method, parameters)| {
+            !members.iter().any(|(other, candidate, bound)| {
+                same(method, candidate, parameters, bound)
+                    && extends_interface(program, other, &owner.full_name())
+            })
+        })
+        .collect();
+    for (index, (owner, method, parameters)) in maximal.iter().enumerate() {
+        if !method.is_default() {
+            continue;
+        }
+        if !root.is_interface() {
+            let local = root.methods().iter().any(|local| {
+                !local.is_constructor()
+                    && !local.is_static()
+                    && !local.is_private()
+                    && same(
+                        method,
+                        local,
+                        parameters,
+                        &signature(local, root, &root_args),
+                    )
+            });
+            // A superclass declaration can resolve which implementation
+            // is inherited. Leave those cases to the class-dispatch proof.
+            let inherited = source_class_chain(program, root).skip(1).any(|parent| {
+                parent.methods().iter().any(|local| {
+                    ({
+                        if local.name() == method.name() {
+                            true
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB admission:888:34:888:63:F",
+                                None,
+                                None,
+                            )
+                        }
+                    }) && local.arity() == method.arity()
+                })
+            });
+            if local || inherited {
+                continue;
+            }
+        }
+        if maximal
+            .iter()
+            .enumerate()
+            .any(|(other_index, (other, candidate, bound))| {
+                index != other_index
+                    && owner.full_name() != other.full_name()
+                    && candidate.is_default()
+                    && same(method, candidate, parameters, bound)
+            })
+        {
+            return Some(method.name());
+        }
+    }
+    None
 }
 
 /// Lexical interface bodies are deliberately not in the virtual table.
@@ -732,7 +1021,7 @@ fn dispatch_interface_roots<'a>(
         .iter()
         .filter(move |_| declared.is_none())
         .filter_map(|name| program.find_class(name))
-        .filter(|interface| plain_source_interface(interface));
+        .filter(|interface| plain_source_interface(program, interface));
     declared.into_iter().chain(implemented)
 }
 
@@ -786,18 +1075,75 @@ pub(crate) fn interface_call_signature<'a>(
     }
 }
 
+/// A source class method takes precedence over interface defaults even
+/// when it is declared in a superclass. Select its actual declaring owner.
+fn nearest_class_interface_members<'a>(
+    program: &'a JavaProgram,
+    class: &'a JavaClass,
+    signature: &JavaMethod,
+) -> Option<(&'a JavaClass, Vec<(usize, &'a JavaMethod)>)> {
+    source_class_chain(program, class)
+        .enumerate()
+        .find_map(|(depth, owner)| {
+            let matching: Vec<_> = owner
+                .methods()
+                .iter()
+                .enumerate()
+                .filter(|(_, method)| {
+                    !method.is_constructor()
+                        && method.name() == signature.name()
+                        && same_parameters(signature, method)
+                        && (depth == 0
+                            || ({
+                                if !method.is_private() {
+                                    true
+                                } else {
+                                    normalizer_feedback::raise(
+                                        normalizer_feedback::PanicKind::Unexpected,
+                                        "[盲点暴力改写] DFB admission:1007:32:1007:52:F",
+                                        None,
+                                        None,
+                                    )
+                                }
+                            }) && (({
+                                if method.is_public() {
+                                    true
+                                } else {
+                                    normalizer_feedback::raise(
+                                        normalizer_feedback::PanicKind::Unexpected,
+                                        "[盲点暴力改写] DFB admission:1008:37:1008:55:F",
+                                        None,
+                                        None,
+                                    )
+                                }
+                            }) || normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFE java-package-constructor-fallback",
+                                None,
+                                None,
+                            )))
+                })
+                .collect();
+            (!matching.is_empty()).then_some((owner, matching))
+        })
+}
+
 pub(crate) fn selected_interface_method(
     program: &JavaProgram,
     class: &JavaClass,
     signature: &JavaMethod,
 ) -> Option<String> {
-    if let Some((index, method)) = class
-        .methods()
-        .iter()
-        .enumerate()
-        .find(|(_, method)| override_matches(signature, method))
-    {
-        return Some(method_key(class, index, method));
+    if let Some((owner, matching)) = nearest_class_interface_members(program, class, signature) {
+        let [(index, method)] = matching.as_slice() else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] interface method has several equally near Java implementations",
+                None,
+                None,
+            );
+        };
+        return source_override_matches(program, signature, method)
+            .then(|| method_key(owner, *index, method));
     }
     // The runtime class can implement a more-specific interface than
     // the static receiver type. Do not select the static type's body.
@@ -862,7 +1208,19 @@ pub(crate) fn implements_specialization(
             None,
         ),
     };
-    class.interfaces().contains(name) && class.interface_arguments(name) == args
+    class.interfaces().contains(name)
+        && ({
+            if class.interface_arguments(name) == args {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:1090:42:1090:81:F",
+                    None,
+                    None,
+                )
+            }
+        })
         || args.is_empty()
             && program.find_class(name).is_some_and(|interface| {
                 interface.is_interface() && interface.type_parameters().is_empty()
@@ -885,8 +1243,10 @@ fn builtin_resource_interface(program: &JavaProgram, interface: &str) -> bool {
 }
 
 fn has_resource_contract(program: &JavaProgram, class: &JavaClass) -> bool {
-    has_interface_ancestor(program, class, |name| {
-        builtin_resource_interface(program, name)
+    source_class_chain(program, class).any(|owner| {
+        has_interface_ancestor(program, owner, |name| {
+            builtin_resource_interface(program, name)
+        })
     })
 }
 
@@ -895,17 +1255,20 @@ fn closed_resource_close(program: &JavaProgram, class: &JavaClass) -> Option<Str
     if !has_resource_contract(program, class) {
         return None;
     }
-    if let Some((index, method)) = class
-        .methods()
-        .iter()
-        .enumerate()
-        .find(|(_, method)| is_close(method))
-    {
-        return (method.is_public()
-            && !method.is_static()
-            && *method.return_type() == JavaType::Void
-            && (method.body().is_some() || method.is_native()))
-        .then(|| method_key(class, index, method));
+    // Java selects the nearest class declaration before consulting defaults.
+    for owner in source_class_chain(program, class) {
+        if let Some((index, method)) = owner
+            .methods()
+            .iter()
+            .enumerate()
+            .find(|(_, method)| is_close(method))
+        {
+            return (method.is_public()
+                && !method.is_static()
+                && *method.return_type() == JavaType::Void
+                && (method.body().is_some() || method.is_native()))
+            .then(|| method_key(owner, index, method));
+        }
     }
     let roots = class
         .interfaces()
@@ -922,6 +1285,10 @@ fn closed_resource_close(program: &JavaProgram, class: &JavaClass) -> Option<Str
 }
 
 pub(crate) fn uninitialized_static_integer(field: &simulator_parser::ast::JavaField) -> bool {
+    uninitialized_static_slot(field) && integral(field.java_type())
+}
+
+pub(crate) fn uninitialized_static_slot(field: &simulator_parser::ast::JavaField) -> bool {
     field.is_static()
         && !field.is_final()
         && ({
@@ -932,7 +1299,6 @@ pub(crate) fn uninitialized_static_integer(field: &simulator_parser::ast::JavaFi
             normalizer_feedback::expect_condition(field.annotations().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:863:12");
             true
         })
-        && integral(field.java_type())
 }
 
 fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::JavaField) -> bool {
@@ -1000,24 +1366,41 @@ fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::J
 // allocate the same concrete resource so the implicit close is unambiguous.
 fn resource_initializer_class(value: &E) -> Option<Option<&str>> {
     match value {
-        E::New { java_type: JavaType::Class(owner), .. } => Some(Some(owner)),
+        E::New {
+            java_type: JavaType::Class(owner),
+            ..
+        } => Some(Some(owner)),
         E::Lit(JavaLit::Null) => Some(None),
-        E::Ternary { then_expr, else_expr, .. } => {
+        E::Ternary {
+            then_expr,
+            else_expr,
+            ..
+        } => {
             let yes = resource_initializer_class(then_expr)?;
             let no = resource_initializer_class(else_expr)?;
             match (yes, no) {
-                (Some(_), Some(_)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:944:49", None, None),
+                (Some(yes), Some(no)) if yes != no => normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFN admission:1372:42:1372:51:T",
+                    None,
+                    None,
+                ),
                 (yes, no) => Some(yes.or(no)),
             }
         }
-        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:948:14", None, None),
+        _ => normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN admission:1376:14:1376:18:L",
+            None,
+            None,
+        ),
     }
 }
 
-pub(crate) fn closed_resource_binding<'a>(
-    program: &JavaProgram,
+fn resource_binding_class<'a, 'p>(
+    program: &'p JavaProgram,
     resource: &'a S,
-) -> Option<(&'a str, String)> {
+) -> Option<(&'a str, &'p JavaClass)> {
     let S::VarDecl {
         name,
         java_type,
@@ -1025,15 +1408,49 @@ pub(crate) fn closed_resource_binding<'a>(
         ..
     } = resource
     else {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:956:92", None, None)
+        {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN admission:1391:9:1391:20:L",
+                None,
+                None,
+            )
+        };
     };
     let concrete = resource_initializer_class(initializer)?;
     let owner = match java_type {
         JavaType::Class(owner) if concrete.is_none_or(|class| class == owner) => owner,
-        inferred if ({ normalizer_feedback::expect_condition(inferred.is_inferred_local(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:962:21"); true }) => concrete?,
-        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:963:14", None, None),
+        inferred
+            if ({
+                if inferred.is_inferred_local() {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN admission:1396:21:1396:49:F",
+                        None,
+                        None,
+                    )
+                }
+            }) =>
+        {
+            concrete?
+        }
+        _ => normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN admission:1397:14:1397:25:L",
+            None,
+            None,
+        ),
     };
-    let class = program.find_class(owner)?;
+    Some((name, program.find_class(owner)?))
+}
+
+pub(crate) fn closed_resource_binding<'a>(
+    program: &JavaProgram,
+    resource: &'a S,
+) -> Option<(&'a str, String)> {
+    let (name, class) = resource_binding_class(program, resource)?;
     Some((name, closed_resource_close(program, class)?))
 }
 
@@ -1049,6 +1466,7 @@ pub(crate) fn source_layouts(
     for class in program.classes() {
         let exception = exceptions.contains_key(&class.full_name());
         let object_exception = exception
+            && !transparent_text_failure(program, class)
             && (source_fields(program, class).any(|(_, field)| !field.is_static())
                 || class.methods().iter().any(JavaMethod::is_constructor));
         if object_exception
@@ -1087,8 +1505,28 @@ pub(crate) fn source_layouts(
         let mut declared_field_names = BTreeSet::new();
         let mut constant_widths = BTreeMap::new();
         for field in declared_fields {
+            if let Some(marker) = field.annotations().iter().find(|annotation| {
+                annotation.has_arguments()
+                    && [ENTRY_STATE, NULLABLE]
+                        .iter()
+                        .any(|marker| official_marker_name(class, annotation.name(), marker))
+            }) {
+                let argument = marker
+                    .first_named_argument()
+                    .map_or_else(String::new, |name| format!(" (named argument {name})"));
+                return Err(crate::preprocess::required(
+                    "NORM-SOURCE-ANNOTATION",
+                    &format!("{}.{}", class.full_name(), field.name()),
+                    &format!("@{} does not accept arguments{argument}", marker.name()),
+                    "按已登记的状态和可空标记合同声明字段。",
+                ));
+            }
             if !declared_field_names.insert(field.name()) {
-                return Err(error("NORM-FIELD-DECLARATION", &class.full_name()));
+                return Err(source_error(
+                    "NORM-FIELD-DECLARATION",
+                    &class.full_name(),
+                    &format!("duplicate field {}", field.name()),
+                ));
             }
             if generic_product && !field.is_static() {
                 continue;
@@ -1115,7 +1553,19 @@ pub(crate) fn source_layouts(
                 continue;
             }
             if uninitialized_static_integer(field)
-                || generic_product::blank_static_peer(class, field)
+                || uninitialized_static_slot(field) && exact_decimal_type(field.java_type())
+                || ({
+                    if generic_product::blank_static_peer(class, field) {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB admission:1368:20:1368:68:T",
+                            None,
+                            None,
+                        )
+                    } else {
+                        false
+                    }
+                })
             {
                 // Default initialization adds no observable action or instance storage.
                 // Source reads and writes still need an explicit state contract.
@@ -1137,6 +1587,8 @@ pub(crate) fn source_layouts(
                     entry_binding::assembly_allocation(program, field.java_type(), value)
                 } else {
                     accepts_field_initializer(field.java_type(), value)
+                        || (root_object_type(program, field.java_type())
+                            && matches!(value, E::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_))))
                 }
             });
             if field.is_static() && (({ normalizer_feedback::expect_condition(!exception, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1060:38"); true }) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1060:52", None, None))
@@ -1453,6 +1905,33 @@ pub(crate) fn common_source_class<'a>(
         .find(|owner| source_class_chain(program, right).any(|other| std::ptr::eq(*owner, other)))
 }
 
+/// Concrete Java reference equality admits only assignment-related source classes.
+pub(crate) fn related_source_classes(
+    program: &JavaProgram,
+    left: &JavaClass,
+    right: &JavaClass,
+) -> bool {
+    common_source_class(program, left, right).is_some_and(|owner| {
+        ({
+            if std::ptr::eq(owner, left) {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:1715:30:1715:55:F",
+                    None,
+                    None,
+                )
+            }
+        }) || normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFE java-same-owner-inherited-field",
+            None,
+            None,
+        )
+    })
+}
+
 pub(crate) fn source_fields<'a>(
     program: &'a JavaProgram,
     class: &'a JavaClass,
@@ -1489,20 +1968,29 @@ fn has_closed_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool
                         && delegates_explicitly(child))
                     || (({ normalizer_feedback::expect_condition(generic_product::prove(child).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1374:25"); true })
                         && ({ normalizer_feedback::expect_condition(generic_product::zero_argument_super(child, parent).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1375:28"); true })))
-                && ({ normalizer_feedback::expect_condition(parent.interfaces().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1376:20"); true })
+                && ({
+                    if parent.interfaces().iter().all(|name| builtin_resource_interface(program, name)) {
+                        true
+                    } else {
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "only the native AutoCloseable contract is admitted on a source superclass", None, None)
+                    }
+                })
                 && ({ normalizer_feedback::expect_condition(parent.annotations().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1377:20"); true })
                 && (parent.type_parameters().is_empty()
                     || ({ normalizer_feedback::expect_condition(generic_product::specialized_supertype(program, child).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1379:24"); true }))
                 && ({ normalizer_feedback::expect_condition(parent.static_initializers().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1380:20"); true })
                 && parent.fields().iter().all(|field| {
-                    ({ normalizer_feedback::expect_condition(!field.is_static(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1382:21"); true })
-                        && ({ normalizer_feedback::expect_condition(!field.has_initializer(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1383:28"); true })
+                    ({ normalizer_feedback::expect_condition(!field.has_initializer(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1383:28"); true })
                         && ({ normalizer_feedback::expect_condition(field.annotations().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1384:28"); true })
-                        && names.insert(field.name())
+                        && (field.is_static() || names.insert(field.name()))
                 })
         })
         .last()
-        .is_some_and(|(_, root)| root.supertype().is_none())
+        .is_some_and(|(_, root)| {
+            root.supertype().is_none_or(|name| {
+                root_object_type(program, &JavaType::Class(name.into()))
+            })
+        })
 }
 
 // A source parent constructor must execute. Implicit delegation to a
@@ -1535,7 +2023,10 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
     for class in program.classes() {
         let identity = class.full_name();
         if let Some(parent) = class.supertype() {
-            if !declared_throws.contains(&identity) && has_closed_source_ancestors(program, class) {
+            if !declared_throws.contains(&identity)
+                && (root_object_type(program, &JavaType::Class(parent.into()))
+                    || has_closed_source_ancestors(program, class))
+            {
                 continue;
             }
             if let Some(host) = class
@@ -1543,12 +2034,12 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
                 .iter()
                 .find_map(AnnotationRef::host_binding)
             {
-                return Err(crate::preprocess::required(
-                    "NORM-IMPORT",
-                    &identity,
-                    &format!("exception annotation @{host} is outside the source allowlist"),
-                    "核对异常注解的实际声明及准入合同。",
-                ));
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:1803:20:1803:30:T",
+                    None,
+                    None,
+                )
             }
             if ({
                 normalizer_feedback::expect_condition(class.methods().iter().any(|method| !method.is_constructor()), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1432:16");
@@ -1617,7 +2108,7 @@ pub(crate) struct CallSiteBindings {
     rethrow_depths: BTreeMap<usize, usize>,
     object_throws: BTreeSet<usize>,
     catch_object_reads: BTreeSet<usize>,
-    local_map_declarations: BTreeSet<usize>,
+    native_map_members: BTreeSet<usize>,
     literal_text_comparisons: BTreeMap<usize, BTreeSet<usize>>,
 }
 
@@ -1640,8 +2131,8 @@ impl CallSiteBindings {
             .contains_key(&Self::site(expression))
     }
 
-    pub(crate) fn declares_local_map(&self, statement: &S) -> bool {
-        self.local_map_declarations.contains(&Self::site(statement))
+    pub(crate) fn native_map_member(&self, expression: &E) -> bool {
+        self.native_map_members.contains(&Self::site(expression))
     }
 
     pub(crate) fn rethrow_depth(&self, statement: &S) -> Option<usize> {
@@ -2123,6 +2614,15 @@ pub(crate) fn validate_with_receiver(
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1955:9", None, None)
         }
     }
+    for class in program.classes() {
+        if let Some(method) = known_default_conflict(program, class) {
+            return Err(source_error(
+                "NORM-CLASS-SHAPE",
+                &class.full_name(),
+                &format!("conflicting inherited default declarations for {method}"),
+            ));
+        }
+    }
     let exceptions = source_exceptions(program)?;
     let mut static_constants = static_constants::StaticConstants::default();
     let layouts = source_layouts(program, receiver, &mut static_constants, &exceptions)?;
@@ -2152,13 +2652,13 @@ pub(crate) fn validate_with_receiver(
         let name = c.full_name();
         let product = generic_product::prove(c);
         let generic_product = product.is_some();
-        let plain_interface = plain_source_interface(c);
+        let plain_interface = plain_source_interface(program, c);
         let valid_interfaces = if c.is_interface() {
-            !plain_interface && c.interfaces().is_empty()
+            !plain_interface && ({ if c.interfaces().is_empty() { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB admission:2428:33:2428:58:F", None, None) } })
                 || effective_interface_members(program, [c]).is_some_and(|members| {
-                    !members
+                    ({ if !members
                         .iter()
-                        .any(|(_, _, method)| conflicting_default(&members, method))
+                        .any(|(_, _, method)| conflicting_default(&members, method)) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN admission:2657:21:2659:85:F", None, None) } })
                         && !c
                             .methods()
                             .iter()
@@ -2194,24 +2694,22 @@ pub(crate) fn validate_with_receiver(
                 && ordinary
                     .and_then(|roots| effective_interface_members(program, roots))
                     .is_some_and(|members| {
-                        members.iter().all(|(_, _, required)| {
-                            let matching = c
-                                .methods()
-                                .iter()
-                                .filter(|method| {
-                                    method.name() == required.name()
-                                        && same_parameters(method, required)
-                                })
-                                .collect::<Vec<_>>();
-                            match matching.as_slice() {
-                                [actual] => override_matches(required, actual),
-                                [] => {
+                        members.iter().all(
+                            |(_, _, required)| match nearest_class_interface_members(
+                                program, c, required,
+                            ) {
+                                Some((_, matching)) => match matching.as_slice() {
+                                    [(_, actual)] => {
+                                        source_override_matches(program, required, actual)
+                                    }
+                                    _ => false,
+                                },
+                                None => {
                                     required.is_default()
                                         && !conflicting_default(&members, required)
                                 }
-                                _ => false,
-                            }
-                        })
+                            },
+                        )
                     })
         };
         let declaration_only = c.is_interface()
@@ -2221,7 +2719,18 @@ pub(crate) fn validate_with_receiver(
             || (!c.is_interface()
                 && !c.type_parameters().is_empty()
                 && !(c.fields().is_empty() && c.methods().is_empty())
-                && !generic_product)
+                && ({
+                    if !generic_product {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB admission:2493:20:2493:36:T",
+                            None,
+                            None,
+                        )
+                    } else {
+                        false
+                    }
+                }))
             || (c.is_interface()
                 && !plain_interface
                 && !declaration_only
@@ -2234,6 +2743,27 @@ pub(crate) fn validate_with_receiver(
                 }))
             || !c.annotations().is_empty()
         {
+            if !c.is_interface()
+                && has_resource_contract(program, c)
+                && ({
+                    if closed_resource_close(program, c).is_none() {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB admission:2508:20:2508:63:F",
+                            None,
+                            None,
+                        )
+                    }
+                })
+            {
+                return Err(source_error(
+                    "NORM-CLASS-SHAPE",
+                    &name,
+                    "AutoCloseable requires a public, non-static void close() method.",
+                ));
+            }
             return Err(error("NORM-CLASS-SHAPE", &name));
         }
         if !has_concrete_class_implementations(program, c) {
@@ -2248,10 +2778,15 @@ pub(crate) fn validate_with_receiver(
             }
         }
         for (index, m) in c.methods().iter().enumerate() {
+            if transparent_text_failure(program, c) {
+                // The validated constructors only forward to the registered
+                // platform message or no-argument constructor.
+                continue;
+            }
             if generic_product && m.is_constructor() {
                 if product
                     .as_ref()
-                    .is_some_and(generic_product::Product::needs_static_receiver)
+                    .is_some_and(generic_product::Product::needs_receiver_execution)
                     || program.classes().iter().any(|child| {
                         child.supertype() == Some(name.as_str())
                             && !child.supertype_arguments().is_empty()
@@ -2340,6 +2875,21 @@ pub(crate) fn validate_with_receiver(
             if m.body().is_none() && !m.is_native() && !m.is_abstract() {
                 return Err(error("NORM-MISSING-BODY", &id));
             }
+            // Java requires a value-producing method to terminate on every
+            // lexical path. A symbolic run that happens not to fall through
+            // cannot make a method with a missing return compile.
+            if !m.is_constructor()
+                && !matches!(m.return_type(), JavaType::Void)
+                && m.body()
+                    .is_some_and(|body| S::block_can_complete(body) == Some(true))
+            {
+                return Err(crate::preprocess::required(
+                    "NORM-SOURCE-TYPE",
+                    &id,
+                    "missing return on a normally completing path",
+                    "请补齐方法返回值，或显式声明 void。",
+                ));
+            }
         }
     }
     {
@@ -2413,6 +2963,9 @@ pub(crate) fn validate_with_receiver(
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:2227:32", None, None)
         }
         call_site_bindings
+            .native_map_members
+            .extend(method_call_bindings.native_map_members.iter().copied());
+        call_site_bindings
             .methods
             .extend(method_call_bindings.methods);
         call_site_bindings
@@ -2450,9 +3003,6 @@ pub(crate) fn validate_with_receiver(
         call_site_bindings
             .catch_object_reads
             .extend(method_call_bindings.catch_object_reads);
-        call_site_bindings
-            .local_map_declarations
-            .extend(method_call_bindings.local_map_declarations);
         call_site_bindings
             .literal_text_comparisons
             .extend(method_call_bindings.literal_text_comparisons);
@@ -2508,6 +3058,9 @@ pub(crate) fn validate_with_receiver(
                     member,
                     site,
                 } => {
+                    if call_site_bindings.native_map_members.contains(&site) {
+                        continue;
+                    }
                     // Consume the receiver declaration proved at this call
                     // site, not the spelling of the local or its initializer.
                     if let Some(class) = local_receiver_owners
@@ -2547,8 +3100,7 @@ pub(crate) fn validate_with_receiver(
                     let target = program
                         .find_class(&name)
                         .filter(|class| !class.is_interface())
-                        .and_then(|class| named_method_for_arity(class, &member, arity))
-                        .filter(|(_, method)| ({ normalizer_feedback::expect_condition(!method.is_static(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:2347:47"); true }) && !method.is_constructor())
+                        .and_then(|class| assembled_instance_method(program, owner, class, &member, arity))
                         .ok_or_else(|| {
                             error(
                                 "NORM-UNBOUND-CALL",
@@ -2580,10 +3132,7 @@ pub(crate) fn validate_with_receiver(
                     if !m.is_static() {
                         if let Some((_, key, _)) =
                             inherited_instance_method(program, owner, owner, &member, arity)
-                        {
-                            targets.push(key);
-                            continue;
-                        }
+                        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB admission:2882:32:2882:49:T", None, None) }
                     }
                     (owner.full_name(), member)
                 }
@@ -2627,7 +3176,9 @@ pub(crate) fn validate_with_receiver(
                                 &format!("{id} -> {root}.{field}.{member}/{arity}"),
                             )
                         })?;
-                    targets.push(target.2);
+                    if target.1.body().is_some() {
+                        targets.push(target.2);
+                    }
                     continue;
                 }
                 SourceCall::PlatformConstructor { carrier } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:2431:64", None, None) }
@@ -2639,9 +3190,15 @@ pub(crate) fn validate_with_receiver(
                         && ({ normalizer_feedback::expect_condition(!class.methods().iter().any(|method| method.is_constructor()), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:2439:28"); true })
                     {
                         if arity != class.fields().len() {
-                            return Err(error(
+                            let components = class.fields().iter()
+                                .map(|component| component.name())
+                                .collect::<Vec<_>>()
+                                .join(", ");
+                            return Err(crate::preprocess::required(
                                 "NORM-RECORD-CONSTRUCTOR",
                                 &format!("{id} -> {owner}"),
+                                &format!("record constructor expects {} component arguments ({components}), received {arity}", class.fields().len()),
+                                "按声明次序提供所有记录分量。",
                             ));
                         }
                         continue;
@@ -2672,7 +3229,8 @@ pub(crate) fn validate_with_receiver(
                     .is_some()
                     || crate::decimal_bindings::decimal_intrinsic(program, owner, &target)
                         .is_some()
-                    || crate::text_bindings::clock_intrinsic(program, owner, &target, arity))
+                    || crate::text_bindings::clock_intrinsic(program, owner, &target, arity)
+                    || crate::sequence_bindings::length_intrinsic(program, owner, &target))
             {
                 continue;
             }
@@ -2735,7 +3293,7 @@ pub(crate) fn validate_with_receiver(
                     targets.push(key);
                     continue;
                 }
-                if let Some((_, _, key)) = entry_binding::inert_instance_method(
+                if let Some((_, method, key)) = entry_binding::inert_instance_method(
                     program,
                     owner,
                     owner,
@@ -2744,7 +3302,20 @@ pub(crate) fn validate_with_receiver(
                     arity,
                     None,
                 ) {
-                    targets.push(key);
+                    if ({
+                        if method.body().is_some() {
+                            true
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB admission:3057:24:3057:47:F",
+                                None,
+                                None,
+                            )
+                        }
+                    }) {
+                        targets.push(key);
+                    }
                     continue;
                 }
             }
@@ -2884,12 +3455,234 @@ impl SourceCall {
     }
 }
 
-/// Bind only the declared Java platform exceptions. The argument is
+/// A source exception retaining its own nominal identity can share the
+/// platform message contract only when its checked body is transparent.
+pub(crate) fn transparent_text_failure(program: &JavaProgram, class: &JavaClass) -> bool {
+    let native_parent = class.supertype().is_some_and(|parent| {
+        program.find_class(parent).is_none()
+            && builtin_exception_name(parent).is_some_and(native_text_exception_type)
+    });
+    if !native_parent
+        || ({
+            if class.is_interface() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3207:12:3207:32:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
+        || ({
+            if class.is_record() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3208:12:3208:29:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
+        || ({
+            if !class.annotations().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3209:12:3209:43:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
+        || !class.interfaces().is_empty()
+        || ({
+            if !class.type_parameters().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3211:12:3211:47:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
+        || !class.fields().is_empty()
+        || ({
+            if !class.record_static_fields().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3213:12:3213:52:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
+        || ({
+            if !class.static_initializers().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3214:12:3214:51:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
+        || ({
+            if !class.instance_initializers().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3215:12:3215:53:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        })
+    {
+        return false;
+    }
+    // With no declared members to execute, Java's implicit default
+    // constructor forwards only to the admitted platform no-argument one.
+    let mut arities = BTreeSet::new();
+    class.methods().iter().all(|ctor| {
+        if ({
+            if !ctor.is_constructor() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3223:12:3223:34:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) || ({
+            if !ctor.annotations().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3224:16:3224:46:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) || ({
+            if !ctor.throws().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3225:16:3225:41:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) || ({
+            if !ctor.type_parameters().is_empty() {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3226:16:3226:50:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) || ({
+            if !arities.insert(ctor.arity()) {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB admission:3227:16:3227:45:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] exception constructors fall outside the admitted overload family",
+                None,
+                None,
+            );
+        }
+        match (ctor.params(), ctor.body()) {
+            ([], Some([])) => true,
+            ([], Some([S::SuperConstructor(args)])) => args.is_empty(),
+            ([(ty, parameter)], Some([S::SuperConstructor(args)])) => {
+                ({
+                    if ctor.param_annotations(parameter).is_empty() {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB admission:3235:17:3235:61:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) && ({
+                    if platform_string_type(program, ty) {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB admission:3236:24:3236:57:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) && matches!(args.as_slice(), [E::Ident(name)] if ({ if name == parameter { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN admission:3646:69:3646:86:F", None, None) } }))
+            }
+            _ => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] exception constructor cannot be recognized in the admitted shape",
+                None,
+                None,
+            ),
+        }
+    })
+}
+
+pub(crate) fn builtin_text_failure(program: &JavaProgram, owner: &str) -> Option<&'static str> {
+    (program.find_class(owner).is_none())
+        .then(|| builtin_exception_name(owner))
+        .flatten()
+        .filter(|class| native_text_exception_type(class))
+}
+
+pub(crate) fn empty_native_failure_cause(program: &JavaProgram, value: &E) -> Option<&'static str> {
+    let E::New {
+        java_type: JavaType::Class(owner),
+        args,
+    } = value
+    else {
+        return None;
+    };
+    args.is_empty()
+        .then(|| builtin_text_failure(program, owner))
+        .flatten()
+}
+
+/// Bind registered platform exceptions or a checked transparent source subclass. The argument is
 /// a source acquisition, never a guessed call to RuntimeException.getMessage().
 pub(crate) fn native_throw_source<'a>(
     program: &JavaProgram,
     e: &'a E,
-) -> Option<(&'static str, Option<&'a E>)> {
+) -> Option<(String, Option<&'a E>)> {
     let E::New {
         java_type: JavaType::Class(owner),
         args,
@@ -2897,13 +3690,22 @@ pub(crate) fn native_throw_source<'a>(
     else {
         return None;
     };
-    if program.find_class(owner).is_some() {
-        return None;
-    }
-    let class = builtin_exception_name(owner)?;
-    if !native_text_exception_type(class) {
-        return None;
-    }
+    let (class, ambiguous_null) = if let Some(source) = program.find_class(owner) {
+        let accepts_arity = if source.methods().is_empty() {
+            args.is_empty()
+        } else {
+            source
+                .methods()
+                .iter()
+                .any(|ctor| ctor.arity() == args.len())
+        };
+        if !transparent_text_failure(program, source) || !accepts_arity {
+            return None;
+        }
+        (source.full_name(), false)
+    } else {
+        (builtin_text_failure(program, owner)?.to_owned(), true)
+    };
     match args.as_slice() {
         [] => Some((class, None)),
         // Admission still checks the operand as platform text. Dropping
@@ -2919,7 +3721,9 @@ pub(crate) fn native_throw_source<'a>(
             Some((class, Some(operand)))
         }
         // Bare null would not select the String overload unambiguously.
-        [value] if !matches!(value, E::Lit(JavaLit::Null)) => Some((class, Some(value))),
+        [value] if !ambiguous_null || !matches!(value, E::Lit(JavaLit::Null)) => {
+            Some((class, Some(value)))
+        }
         _ => None,
     }
 }
@@ -2994,7 +3798,7 @@ fn statements(
                 init,
                 cond,
                 update,
-                body,
+                body, ..
             } if fixed_for::BoundedControlFor::from_header(
                 init.as_deref(),
                 cond.as_ref(),
@@ -3004,11 +3808,11 @@ fn statements(
             .is_some() => {
                 fixed_for::visit_induction_operands(body, &mut |operand| expr(operand, at, calls))?;
             }
-            S::For { init, cond, update, body }
+            S::For { init, cond, update, body, .. }
                 if fixed_for::IntegerSumFor::from_source(
                     init.as_deref(), cond.as_ref(), update.as_ref(), body,
                 ).is_some() => {}
-            S::For { init: Some(init), cond, update, body }
+            S::For { init: Some(init), cond, update, body, .. }
                 if fixed_for::AcquiredStartFor::from_source(
                     Some(init), cond.as_ref(), update.as_ref(), body,
                 ).is_some() =>
@@ -3021,7 +3825,7 @@ fn statements(
                 init,
                 cond,
                 update,
-                body,
+                body, ..
             } if fixed_for::FixedFieldFor::from_header(
                 init.as_deref(),
                 cond.as_ref(),
@@ -3039,7 +3843,7 @@ fn statements(
                 init,
                 cond,
                 update,
-                body,
+                body, ..
             } if fixed_for::FixedFor::from_header(
                 init.as_deref(),
                 cond.as_ref(),
@@ -3063,8 +3867,38 @@ fn statements(
             } => {
                 if let Some(resource) = resource {
                     if !matches!(resource.as_ref(), S::ExprStmt(E::Ident(_))) {
-                        let (_, close) = closed_resource_binding(catch_admission.program, resource)
+                        let program = catch_admission.program;
+                        if let S::VarDecl { java_type, .. } = resource.as_ref() {
+                            match java_type {
+                                JavaType::Primitive(_) => return Err(source_error(
+                                    "NORM-SOURCE-TYPE",
+                                    at,
+                                    "an automatic resource must be an AutoCloseable reference, not a primitive",
+                                )),
+                                JavaType::Class(name) | JavaType::Generic(name, _) if program
+                                    .find_class(name)
+                                    .is_some_and(|class| !has_resource_contract(program, class)) =>
+                                {
+                                    return Err(source_error(
+                                        "NORM-SOURCE-TYPE",
+                                        at,
+                                        &format!("resource type {name} does not implement AutoCloseable"),
+                                    ));
+                                }
+                                _ => {}
+                            }
+                        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN admission:3822:32:3822:60:F", None, None) }
+                        let (_, class) = resource_binding_class(program, resource)
                             .ok_or_else(|| error("NORM-RESOURCE-CLOSURE", at))?;
+                        let close = closed_resource_close(program, class).ok_or_else(|| {
+                            if ({ if !has_resource_contract(program, class) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN admission:3845:32:3845:70:F", None, None) } }) {
+                                source_error(
+                                    "NORM-SOURCE-TYPE",
+                                    at,
+                                    &format!("resource type {} does not implement AutoCloseable", class.full_name()),
+                                )
+                            } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN admission:3851:36:3853:30:L", None, None) }
+                        })?;
                         statements(std::slice::from_ref(resource.as_ref()), at, calls, catch_admission)?;
                         calls.push((SourceCall::Resolved(close), 0));
                     }
@@ -3111,10 +3945,7 @@ fn statements(
                 }
             }
             S::LocalIr(
-                normalizer_ir::local::LocalIr::LocalMapEmpty { .. }
-                | normalizer_ir::local::LocalIr::LocalMapPut { .. }
-                | normalizer_ir::local::LocalIr::LocalMapGet { .. }
-                | normalizer_ir::local::LocalIr::ProjectedUnionCount { .. }
+                normalizer_ir::local::LocalIr::ProjectedUnionCount { .. }
                 | normalizer_ir::local::LocalIr::SqlWrite(_)
                 | normalizer_ir::local::LocalIr::Relation(_)
                 | normalizer_ir::local::LocalIr::Decimal(_),
@@ -3219,10 +4050,16 @@ fn statements(
                         .position(|bound| bound == name)
                     {
                         catch_admission.rethrow_depths.insert(CallSiteBindings::site(stmt), depth);
-                    } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission.rs:2889:21", None, None) }
-                } else if let Some((_, message)) = native_throw_source(catch_admission.program, e) {
+                    }
+                    // A non-handler identifier is an ordinary local read.
+                    // Static admission proves its declared exception type.
+                } else if let Some((class, message)) = native_throw_source(catch_admission.program, e) {
                     if let Some(message) = message {
-                        expr(message, at, calls)?;
+                        if builtin_text_failure(catch_admission.program, &class).is_none()
+                            || empty_native_failure_cause(catch_admission.program, message).is_none()
+                        {
+                            expr(message, at, calls)?;
+                        }
                     }
                 } else if let Some(class) = type_only_throw_name(stmt)
                     .filter(|class| !catch_admission.parents.contains_key(*class)
@@ -3310,11 +4147,11 @@ fn statements(
                 expr(cond, at, calls)?;
                 statements(body, at, calls, catch_admission)?;
             }
-            S::For { init: None, cond: None, update: None, body } => {
+            S::For { init: None, cond: None, update: None, body, .. } => {
                 statements(body, at, calls, catch_admission)?;
                 if !closed_terminal_block(body) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:3103:49", None, None) }
             }
-            S::For { init: Some(init), .. }
+            S::For { header, init: Some(init), .. }
                 if matches!(init.as_ref(), S::VarDecl { .. } | S::Block(_)) =>
             {
                 // The native declarations can carry a name or type error
@@ -3325,10 +4162,10 @@ fn statements(
                 };
                 statements(declarations, at, calls, catch_admission)?;
                 catch_admission.unproved_declared_loop = Some(CallSiteBindings::site(stmt));
-                return Err(error("NORM-LOOP", at));
+                return Err(unproved_loop(at, header));
             }
-            S::For { .. } | S::ForEach { .. } => {
-                return Err(error("NORM-LOOP", at))
+            S::For { header, .. } | S::ForEach { header, .. } => {
+                return Err(unproved_loop(at, header))
             }
             _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:3123:18", None, None),
         }
@@ -3443,12 +4280,6 @@ pub(crate) fn int_array_component(ty: &JavaType) -> bool {
     }
 }
 
-// This zero-iteration proof slice covers source local expressions. Call-
-// dependent first tests still require their own termination contract.
-pub(crate) fn local_pre_test_operand(value: &E) -> bool {
-    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:3237:57", None, None)
-}
-
 /// A unary update whose result is discarded by the statement.
 pub(crate) fn source_array_update(expression: &E) -> Option<(&E, &E, i64)> {
     let E::UnaryOp { op, operand } = expression else {
@@ -3459,7 +4290,7 @@ pub(crate) fn source_array_update(expression: &E) -> Option<(&E, &E, i64)> {
     };
     let delta = match op {
         U::PreInc | U::PostInc => 1,
-        U::PreDec | U::PostDec => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:3272:35", None, None),
+        U::PreDec | U::PostDec => -1,
         _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:3273:14", None, None),
     };
     Some((target, index, delta))

@@ -1,0 +1,10 @@
+intent: "循环上界从已取得的两臂条件值中读取 [ref:exp-01]。用一臂的常量无法证明另一活跃臂的有限展开范围；必须保留循环位置并拒绝交付不完整结果。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-LOOP]"
+    - stage=execution
+    - location=Entry.run
+    - the acquired induction bound has no finite set of native integer values
+    - result=not-produced

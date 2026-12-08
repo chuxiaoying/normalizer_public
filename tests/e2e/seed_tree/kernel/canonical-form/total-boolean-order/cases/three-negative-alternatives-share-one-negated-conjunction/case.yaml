@@ -7,4 +7,4 @@ expected:
       address: {position: 0, type: bool}
       balance: {position: 1, type: bool}
       consent: {position: 2, type: bool}
-  R: 'NOT (address AND balance AND consent)'
+  R: 'NOT(address AND balance AND consent)'

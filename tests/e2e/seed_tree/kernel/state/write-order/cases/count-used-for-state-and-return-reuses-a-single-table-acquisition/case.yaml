@@ -1,0 +1,14 @@
+intent: "一次读表的计数同时供应状态写入和最终返回 [ref:exp-02]。两处用途共享同一快照，不应把相同表达式内联成第二次实际读表。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Dashboard.java#Dashboard.INSTANCE.refresh, returns: number}
+  P: {parameters: {}}
+  E:
+    states:
+      displayed: {source: src/Dashboard.java#Dashboard.INSTANCE.displayed, type: number}
+    tables:
+      bill: {source: bill, columns: {label: 'text?'}}
+    $a_0: {kind: acquisition, source: bill}
+  S:
+    - write: {target: displayed, value: 'SELECT COUNT(bill.label) FROM $a_0 AS bill'}
+  R: SELECT COUNT(bill.label) FROM $a_0 AS bill

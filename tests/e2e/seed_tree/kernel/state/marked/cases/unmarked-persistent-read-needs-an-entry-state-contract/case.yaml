@@ -1,0 +1,8 @@
+intent: "让可变字段在一次调用中写入、另一入口读取，却不声明入场状态。读取不能拿已有装配或默认值替代所缺的进场值 [ref:exp-01]。"
+entry: src/Counter.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[NORM-ENTRY-STATE]"
+    - "receiver field value is used but has no entry-state or external binding"
+    - "entry=src/Counter.java#Beans.ENTRY.read"
+    - "result=not-produced"

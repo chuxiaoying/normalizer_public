@@ -11,5 +11,5 @@ expected:
         type: number[]
   R: values[1]
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 2 > LENGTH(values)
+    - type: ArrayIndexOutOfBoundsException
+      when: 2 > N.length(values)

@@ -1,0 +1,22 @@
+intent: "即使下标已知为负且越界会被捕获，仍须先完成全部投影，任意行的空成员都可阻止进入该处理器 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket:
+      fields:
+        id: number
+    Row:
+      fields:
+        ticket: Ticket?
+  entry:
+    function: src/Batch.java#Batch.firstId
+    returns: number
+  P:
+    parameters:
+      rows:
+        position: 0
+        type: Row[]
+  R: "-1"
+  throws:
+    - type: NullPointerException
+      when: 0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)

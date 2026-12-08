@@ -1,0 +1,26 @@
+intent: "在本地函数里先后从表中选择首行，让调用方另有同名数组 [ref:exp-03]。两次读取都应取自表的相应快照，返回的差值不能改用该数组。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillEntry.java#BillEntry.run, returns: number}
+  P:
+    parameters:
+      bills: {position: 0, type: "number[]"}
+  E:
+    tables:
+      bills: {"source":"bills","columns":{"id":"number","price":"number"}}
+    $a_0: {kind: acquisition, source: bills}
+    $a_1: {kind: acquisition, source: bills}
+  R: |-
+    COALESCE(
+      FIRST(bills.price
+        FROM $a_1 AS bills
+        ORDER BY bills.id
+      ),
+      0
+    ) - COALESCE(
+      FIRST(bills.price
+        FROM $a_0 AS bills
+        ORDER BY bills.id
+      ),
+      0
+    )

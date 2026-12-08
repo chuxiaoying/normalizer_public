@@ -1,0 +1,19 @@
+intent: "存在性判断只区分可选键在不在；后续独立数值入参等于 0 的比较不是对该键是否为 undefined 的判断。三条输出仍各自按原条件选择 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      data: {position: 0, type: Box}
+      count: {position: 1, type: number}
+  types:
+    Box: {fields: {units: {optional: true, type: "number | undefined"}}}
+  R: |-
+    CASE
+      WHEN CASE
+        WHEN "units" in data THEN count == 0
+        ELSE false
+      END THEN 5
+      WHEN "units" in data THEN 7
+      ELSE 3
+    END

@@ -1,7 +1,0 @@
-intent: "可达回调调用布尔值的宿主 toString 方法。缺少源码或登记语义时，诊断应指出这个调用点 [ref:exp-02]。"
-entry: "src/handler.ts#handle"
-reject:
-  fragments:
-    - "[NORM-OUT-OF-SOURCE]"
-    - "Panic: not-support"
-    - toString

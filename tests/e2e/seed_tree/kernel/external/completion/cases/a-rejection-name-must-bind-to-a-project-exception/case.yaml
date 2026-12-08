@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "端口拒绝合同中命名的异常必须解析到工程内的异常声明，未绑定的异常名无法建立失败路径 [ref:exp-03]。"
+intent: "端口声明可能抛出 MissingProfileError，交付工程里却只有别的类名。这个名称无法绑定，应在准入时指出缺少哪一项声明 [ref:exp-03]。"
 entry: src/ArrearsPage.ts#onLoad
 reject:
   fragments:

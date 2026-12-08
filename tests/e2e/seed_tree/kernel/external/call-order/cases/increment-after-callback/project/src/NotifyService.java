@@ -15,7 +15,7 @@ class NotifyService {
 }
 class Notifier {
     native void register(int value);
-    native void accept(int value);
+    native int accept(int value);
 }
 
 class Beans {

@@ -1,0 +1,6 @@
+intent: "已知为同一种整型数组的引用做 instanceof 时仍要区分引用是否存在：已构造的数组匹配，null 不匹配 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: bool}
+  P: {parameters: {}}
+  R: "true"

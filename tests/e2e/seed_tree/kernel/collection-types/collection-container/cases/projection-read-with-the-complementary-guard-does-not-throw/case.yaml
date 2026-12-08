@@ -11,6 +11,6 @@ expected:
       offset: {position: 1, type: number}
   R: |-
     CASE
-      WHEN offset > -1 AND offset < LENGTH(rows) THEN (SELECT r.ticket.id FROM rows AS r)[offset]
+      WHEN offset > -1 AND offset < N.length(rows) THEN (SELECT r.ticket.id FROM rows AS r)[offset]
       ELSE 25
     END

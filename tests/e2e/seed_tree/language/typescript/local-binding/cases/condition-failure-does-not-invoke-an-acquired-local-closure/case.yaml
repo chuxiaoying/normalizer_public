@@ -10,4 +10,4 @@ expected:
   throws:
     - type: Error
       payload: '"not available"'
-      when: 'true'
+      payload_type: text

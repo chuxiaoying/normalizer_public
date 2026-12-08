@@ -1,0 +1,11 @@
+intent: "固定非零除数产生的已取得整数商可作后备；不把它转成比例或在任选阶段重复除法 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/MixedTemporal.java#MixedTemporal.settle
+    returns: number
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+      amount: {position: 1, type: number}
+  R: CHOOSE(options DEFAULT N.quotient(amount, 3) AS member0 YIELD member0)

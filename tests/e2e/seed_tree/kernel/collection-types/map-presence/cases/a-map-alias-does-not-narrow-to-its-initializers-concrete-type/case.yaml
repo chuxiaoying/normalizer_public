@@ -1,0 +1,11 @@
+intent: "变量声明为 Map，即使它的初始对象是 HashMap，也不能把后续赋值当作发生了显式窄化 [ref:exp-03]。在源码准入拒绝，不进入内核。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - location=Entry.run
+    - declared map type
+    - java.util.HashMap
+    - result=not-produced

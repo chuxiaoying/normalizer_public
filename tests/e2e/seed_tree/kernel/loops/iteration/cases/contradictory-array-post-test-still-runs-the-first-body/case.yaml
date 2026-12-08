@@ -7,5 +7,5 @@ expected:
       values: {position: 0, type: "number[]"}
   R: "1"
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
-      when: '0 == LENGTH(values)'
+    - type: ArrayIndexOutOfBoundsException
+      when: '0 == N.length(values)'

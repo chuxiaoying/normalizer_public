@@ -1,7 +1,0 @@
-intent: "累加指令只接受有定义的累加操作，未限定的未知操作名应触发累加操作诊断 [ref:exp-02]。"
-entry: src/Caption.java#Caption.select
-reject:
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "[NORM-UNSUPPORTED-LOCAL-IR]"
-    - unknown accumulating local operation

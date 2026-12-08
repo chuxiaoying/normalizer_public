@@ -1,0 +1,28 @@
+intent: "有账户筛选时先限制候选行，再按到期日和唯一主键确定首项；取投影值，且只在无匹配行时返回零 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DueDateService.java#DueDateService.firstDueDate
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          due_date: number
+          id: number
+  R: |-
+    COALESCE(
+      FIRST(bill.due_date
+        FROM bill
+        WHERE bill.account_id == accountId
+        ORDER BY bill.due_date, bill.id
+      ),
+      0
+    )

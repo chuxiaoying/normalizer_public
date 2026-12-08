@@ -1,0 +1,9 @@
+intent: "通过本工程类型导入多级继承接口时，沿用编译器确认的有效字段：子接口收紧的 amount 为必填数值，未读取的继承字段仍须公布 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/linked.ts#read, returns: number}
+  types:
+    Request:
+      fields: {active: bool, amount: number, reference: text}
+  P: {parameters: {input: {position: 0, type: Request}}}
+  R: input.amount

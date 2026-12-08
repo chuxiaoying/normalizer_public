@@ -7,13 +7,15 @@ expected:
       review: {position: 0, type: bool}
       accepted: {position: 1, type: bool}
   E:
-    rejected: {kind: state, source: src/CanonicalArray.java#CanonicalArray.INSTANCE.rejected, type: number}
-    prepared: {kind: state, source: src/CanonicalArray.java#CanonicalArray.INSTANCE.prepared, type: number}
+    states:
+      rejected: {"source":"src/CanonicalArray.java#CanonicalArray.INSTANCE.rejected","type":"number"}
+      prepared: {"source":"src/CanonicalArray.java#CanonicalArray.INSTANCE.prepared","type":"number"}
   R: '2'
   S:
     - write: {target: rejected, value: '1', when: 'accepted != (accepted OR review)'}
     - write: {target: prepared, value: '1', when: 'accepted == (accepted OR review)'}
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       payload: '"Review was declined"'
+      payload_type: text
       when: accepted != (accepted OR review)

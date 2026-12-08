@@ -1,0 +1,14 @@
+runner: frontend-vo-production
+intent: "闭区间最后一次 -- 可离开安全整数范围，却不会再进入循环体；最小安全整数只写一次 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#onClick, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      panel:
+        source: src/Panel.ts#panel
+        fields: {current: number}
+  S:
+    - write: {target: panel.current, value: '-9007199254740991'}
+  R: void

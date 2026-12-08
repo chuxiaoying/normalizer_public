@@ -1,0 +1,6 @@
+intent: "同一资源类型的两个构造臂保存的增量分别为 7 和 3。先执行资源体把计数写成 2，再只关闭已取得的实例，结果分别是 9 和 5；不能预先选定一个构造臂，也不能关闭两次 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {priority: {position: 0, type: bool}}}
+  R: CASE WHEN priority THEN 9 ELSE 5 END

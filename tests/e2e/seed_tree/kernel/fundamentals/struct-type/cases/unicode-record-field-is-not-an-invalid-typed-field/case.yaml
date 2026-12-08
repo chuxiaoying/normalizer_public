@@ -10,10 +10,10 @@ expected:
     parameters:
       input: {position: 0, type: Input}
   E:
-    state:
-      kind: state
-      source: src/Entry.ts#state
-      fields: {count: number}
+    states:
+      state:
+        source: src/Entry.ts#state
+        fields: {count: number}
   S:
     - write:
         target: state.count

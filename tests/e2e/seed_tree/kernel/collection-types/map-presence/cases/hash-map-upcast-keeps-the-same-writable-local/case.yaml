@@ -1,0 +1,6 @@
+intent: "把已取得的 LinkedHashMap 赋给 HashMap 类型的别名 [ref:exp-03]。经别名写入后从原变量读到同一项的写入值；合法的静态上转型不能复制或替换容器。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/Entry.java#Entry.run", returns: text}
+  P: {parameters: {}}
+  R: '"new"'

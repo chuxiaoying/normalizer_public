@@ -79,9 +79,18 @@ fn fold_binop(op: BinOpKind, a: &Lit, b: &Lit) -> Option<Expr> {
             }
         }
         (Eq | Ne, _, _)
-            if text_pair || matches!((a, b), (Null, _) | (_, Null) | (Bool(_), Bool(_))) =>
+            if text_pair
+                || matches!(
+                    (a, b),
+                    (Null | Undefined, _) | (_, Null | Undefined) | (Bool(_), Bool(_))
+                ) =>
         {
-            Some(builder::lit_bool((a == b) == (op == Eq)))
+            let equal = if text_pair {
+                a.text_units() == b.text_units()
+            } else {
+                a == b
+            };
+            Some(builder::lit_bool(equal == (op == Eq)))
         }
         (And, Bool(x), Bool(y)) => Some(builder::lit_bool(*x && *y)),
         (Or, Bool(x), Bool(y)) => Some(builder::lit_bool(*x || *y)),

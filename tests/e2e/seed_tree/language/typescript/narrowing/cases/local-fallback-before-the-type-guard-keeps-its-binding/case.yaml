@@ -1,0 +1,10 @@
+intent: "先取得局部缺省文本，再收窄 unknown 入参 [ref:exp-01]。局部初始化不能阻断后续类型判断；非文本路径必须返回实际绑定的缺省值，文本路径返回原实参。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: text}
+  P: {parameters: {value: {position: 0, type: unknown}}}
+  R: |-
+    CASE
+      WHEN is_type(value, text) THEN value
+      ELSE "missing"
+    END

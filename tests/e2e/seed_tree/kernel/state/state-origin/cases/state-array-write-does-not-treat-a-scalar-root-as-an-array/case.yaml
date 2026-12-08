@@ -10,13 +10,13 @@ expected:
         position: 0
         type: number
   E:
-    baseline: {kind: state, source: src/StateList.java#Beans.ENTRY.baseline, type: number}
-    values:
-      kind: state
-      source: src/StateList.java#Beans.ENTRY.values
-      type: number[]
+    states:
+      baseline: {"source":"src/StateList.java#Beans.ENTRY.baseline","type":"number"}
+      values:
+        source: src/StateList.java#Beans.ENTRY.values
+        type: number[]
   S:
-    - write: { target: 'values[0]', value: next, when: '0 < LENGTH(values)' }
+    - write: { target: 'values[0]', value: next, when: '0 < N.length(values)' }
   R: next - baseline
   throws:
-    - { type: java.lang.ArrayIndexOutOfBoundsException, when: '0 == LENGTH(values)' }
+    - { type: ArrayIndexOutOfBoundsException, when: '0 == N.length(values)' }

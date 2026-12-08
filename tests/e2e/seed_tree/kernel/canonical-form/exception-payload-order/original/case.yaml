@@ -11,21 +11,28 @@ expected:
         type: number
   R: code
   throws:
-    - type: java.lang.RuntimeException
+    - type: Rejected
       when: code == 3
-    - type: java.lang.RuntimeException
+    - type: Rejected
       when: code == 1
       payload: '"alpha"'
-    - type: java.lang.RuntimeException
+      payload_type: text
+    - type: Rejected
       when: code == 2
       payload: '"zeta"'
+      payload_type: text
 source: |
   ```java
+  class Rejected extends RuntimeException {
+      Rejected() {}
+      Rejected(String message) { super(message); }
+  }
+
   class CanonicalFailure {
       static int validate(int code) {
-          if (code == 2) throw new RuntimeException("zeta");
-          if (code == 1) throw new RuntimeException("alpha");
-          if (code == 3) throw new RuntimeException();
+          if (code == 2) throw new Rejected("zeta");
+          if (code == 1) throw new Rejected("alpha");
+          if (code == 3) throw new Rejected();
           return code;
       }
   }

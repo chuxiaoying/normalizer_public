@@ -1,0 +1,10 @@
+intent: "字面量的转义目标不在语法允许的集合内。不能消去反斜线或擅自引入宿主 Java 转义规则。 [ref:exp-01]"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Entry.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - stage=admission
+    - "unsupported text escape"
+    - result=not-produced

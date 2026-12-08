@@ -122,14 +122,6 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
     for class in program.classes.iter().filter(|class| !class.is_interface) {
         for method in &class.methods {
             if method.is_private
-                || (method.is_static
-                    && (({
-                        normalizer_feedback::expect_condition(!class.type_parameters.is_empty(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:121:42");
-                        false
-                    }) || ({
-                        normalizer_feedback::expect_condition(class.supertype.is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:121:79");
-                        false
-                    })))
                 || method.is_native
                 || method.is_constructor
                 || (method.body.is_none() && !method.is_abstract)
@@ -164,15 +156,51 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
             }
         }
     }
+    let fields_by_class: BTreeMap<_, _> = program
+        .classes
+        .iter()
+        .map(|class| {
+            let mut fields = Names::new();
+            let mut seen = Names::new();
+            let mut remaining = vec![class.full_name()];
+            while let Some(name) = remaining.pop() {
+                if !seen.insert(name.clone()) {
+                    continue;
+                }
+                if let Some(owner) = program.find_class(&name) {
+                    fields.extend(
+                        owner
+                            .fields
+                            .iter()
+                            .chain(&owner.record_static_fields)
+                            .map(|field| field.name.clone()),
+                    );
+                    remaining.extend(owner.supertype.iter().chain(&owner.interfaces).cloned());
+                    if let Some((enclosing, _)) = name.rsplit_once('.') {
+                        remaining.push(enclosing.into());
+                    }
+                }
+            }
+            (class.full_name(), fields)
+        })
+        .collect();
     for class in &mut program.classes {
         let mut helpers = Vec::new();
+        let class_name = class.full_name();
+        let fields = &fields_by_class[&class_name];
         for method in &mut class.methods {
             let class_binding = |name: &str| {
                 ({
-                    normalizer_feedback::expect_condition(class.fields.iter()
-                    .chain(&class.record_static_fields)
-                    .any(|field| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:162:34", None, None)), false, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:160:17");
-                    false
+                    if fields.contains(name) {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB local_lambda:193:17:193:38:T",
+                            None,
+                            None,
+                        )
+                    } else {
+                        false
+                    }
                 }) || class
                     .type_parameters
                     .iter()
@@ -189,7 +217,15 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
                     &class.package,
                     class_binding,
                     &mut helpers,
-                )?;
+                )
+                .map_err(|error| {
+                    error.strip_prefix("[NORM-SOURCE-NAME] ").map_or_else(
+                        || error.clone(),
+                        |detail| {
+                            format!("[NORM-SOURCE-NAME] {class_name}.{}: {detail}", method.name)
+                        },
+                    )
+                })?;
             }
         }
         class.methods.extend(helpers);
@@ -367,6 +403,13 @@ fn link_block(
 ) -> Result<(), String> {
     let mut lowered = Vec::with_capacity(body.len());
     for mut stmt in std::mem::take(body) {
+        if let JavaStatement::VarDecl { name, .. } = &stmt {
+            if scope.local_names.contains(name) {
+                return Err(format!(
+                    "[NORM-SOURCE-NAME] duplicate local declaration {name}"
+                ));
+            }
+        }
         if let JavaStatement::VarDecl {
             java_type: JavaType::Class(target),
             name,
@@ -587,7 +630,48 @@ fn link_block(
             let captured = free.difference(&formals).cloned().collect::<Vec<_>>();
             let mut helper_params = Vec::new();
             for capture in &captured {
-                if linker.writes.contains(capture) || linker.declarations.get(capture) != Some(&1) {
+                if !linker.declarations.contains_key(capture)
+                    && ({
+                        if !(linker.class_binding)(capture) {
+                            true
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB local_lambda:624:24:624:56:F",
+                                None,
+                                None,
+                            )
+                        }
+                    })
+                    && ({
+                        if !matches!(capture.as_str(), "this" | "super") {
+                            true
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB local_lambda:625:24:625:69:F",
+                                None,
+                                None,
+                            )
+                        }
+                    })
+                {
+                    return Err(format!("[NORM-SOURCE-NAME] undeclared value {capture}"));
+                }
+                if linker.writes.contains(capture)
+                    || ({
+                        if linker.declarations.get(capture) != Some(&1) {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB local_lambda:629:55:629:99:T",
+                                None,
+                                None,
+                            )
+                        } else {
+                            false
+                        }
+                    })
+                {
                     return Err(error("captured local is not effectively final"));
                 }
                 let ty = scope
@@ -1195,6 +1279,7 @@ fn walk<E>(
                 cond,
                 update,
                 body,
+                ..
             } => {
                 if let Some(init) = init {
                     walk(std::slice::from_mut(init.as_mut()), visit, declare)?;

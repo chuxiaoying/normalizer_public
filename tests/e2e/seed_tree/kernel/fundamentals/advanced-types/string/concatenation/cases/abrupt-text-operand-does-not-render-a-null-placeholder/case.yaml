@@ -1,0 +1,12 @@
+intent: "在可空文本之后拼接一段需要先读数组位置的文本。数组下标恒为负，第二段求值必然越界，因此任何前缀都得不到拼接结果 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Greeting.java#Greeting.label
+    returns: text
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      prefix: {position: 1, type: text?}
+  throws:
+    - type: ArrayIndexOutOfBoundsException

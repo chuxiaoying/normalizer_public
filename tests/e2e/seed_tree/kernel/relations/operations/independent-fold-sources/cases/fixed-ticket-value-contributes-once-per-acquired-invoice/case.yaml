@@ -1,0 +1,25 @@
+intent: "让每个外层记录都取同一数组的第二项作为贡献 [ref:exp-04]。只有数组长度足够才可取值；数组过短或外层没有记录时总和为零。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket: {fields: {id: number}}
+    Row: {fields: {ticket: Ticket}}
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+  E:
+    tables:
+      invoice: {"source":"invoice","columns":{"id":"number"}}
+    $a_0: {kind: acquisition, source: invoice}
+  R: |-
+    CASE
+      WHEN 2 > N.length(rows) THEN 0
+      ELSE COALESCE(
+        SUM(
+          SELECT (SELECT r.ticket.id FROM rows AS r)[1]
+          FROM $a_0 AS invoice
+        ),
+        0
+      )
+    END

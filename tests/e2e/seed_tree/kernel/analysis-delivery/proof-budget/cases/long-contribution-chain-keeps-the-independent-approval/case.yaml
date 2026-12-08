@@ -1,0 +1,12 @@
+intent: "把一次算术计算换成长链递推，再用相同条件进入分支并复查。长链改变证明规模，两条路径仍返回同一个审批值，结果只应引用该入参 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/System.java#System.consistent, returns: bool }
+  P:
+    parameters:
+      opening: { position: 0, type: number }
+      multiplier: { position: 1, type: number }
+      contribution: { position: 2, type: number }
+      limit: { position: 3, type: number }
+      accepted: { position: 4, type: bool }
+  R: accepted

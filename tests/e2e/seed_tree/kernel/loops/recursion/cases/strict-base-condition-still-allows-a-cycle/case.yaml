@@ -3,5 +3,7 @@ entry: src/Recursive.java#Recursive.down
 reject:
   fragments:
     - "[NORM-RECURSION]"
-    - kind=PREPROCESS_REQUIRED
-    - Recursive.down
+    - stage=execution
+    - location=Recursive.down
+    - entry=src/Recursive.java#Recursive.down
+  kind: PREPROCESS_REQUIRED

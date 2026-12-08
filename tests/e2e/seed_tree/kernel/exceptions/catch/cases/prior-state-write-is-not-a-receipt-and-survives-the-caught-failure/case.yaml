@@ -4,7 +4,8 @@ expected:
   entry: {function: src/Pass.java#Beans.ENTRY.read, returns: number}
   P: {parameters: {}}
   E:
-    count: {kind: state, source: src/Pass.java#Beans.ENTRY.count, type: number}
+    states:
+      count: {"source":"src/Pass.java#Beans.ENTRY.count","type":"number"}
   R: |-
     CASE
       WHEN completion.is_return($e_0) THEN $e_0

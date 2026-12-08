@@ -12,6 +12,6 @@ expected:
   R: |-
     CASE
       WHEN n < 1 THEN 0
-      WHEN n == 2 + 3 * QUOTIENT(n, 3) THEN n + 1
+      WHEN n == 2 + 3 * N.quotient(n, 3) THEN n + 1
       ELSE n
     END

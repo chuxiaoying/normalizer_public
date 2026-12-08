@@ -1,2 +1,2 @@
-intent: "退出循环体里的 try 仍须执行 finally；其对外层已有局部的写入必须进入后续正常读取，不能只核对 protected [ref:exp-01]。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/PairFactory.java#PairFactory.make", "returns": "number"}, "P": {"parameters": {}}, "R": "5"}
+intent: "循环的每轮都先加上当前索引，再在 finally 中给同一个局部和值加二 [ref:exp-02]。两轮结束后应返回五，少执行一次清理就会少二。"
+expected: {"schema":"normalizer.pers/1","entry":{"function":"src/PairFactory.java#PairFactory.make","returns":"number"},"P":{"parameters":{}},"R":"5"}

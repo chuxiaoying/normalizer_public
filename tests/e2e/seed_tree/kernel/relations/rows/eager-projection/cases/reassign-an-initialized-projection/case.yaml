@@ -1,0 +1,22 @@
+intent: "将完整投影赋给已有初值的数组变量，应以新数组决定首项及越界条件，原初值也不能掩盖投影时的空成员异常 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket:
+      fields:
+        id: number
+    Row:
+      fields:
+        ticket: Ticket?
+  entry:
+    function: src/Batch.java#Batch.firstId
+    returns: number
+  P:
+    parameters:
+      rows:
+        position: 0
+        type: Row[]
+  R: FIRST(r.ticket.id FROM rows AS r)
+  throws:
+    - { type: ArrayIndexOutOfBoundsException, when: '0 == N.length(rows)' }
+    - { type: NullPointerException, when: '0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)' }

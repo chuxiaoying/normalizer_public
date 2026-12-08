@@ -1,0 +1,11 @@
+runner: frontend-vo-consumption
+intent: "让属性在页面就绪时返回数值，未就绪时返回文本 [ref:exp-02]。无参入口只读取就绪字段，返回声明和返回式都应保留这两种可能。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/ArrearsPage.ts#amount", returns: "number | text"}
+  P: {parameters: {}}
+  E:
+    states:
+      arrears: {source: "src/ArrearsPage.ts#arrears", fields: {status: {ready: bool}}}
+  R: |-
+    CASE WHEN arrears.status.ready THEN 3 ELSE "未知" END

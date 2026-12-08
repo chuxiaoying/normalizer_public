@@ -7,4 +7,4 @@ expected:
       shortSide: {position: 0, type: bool}
   R: '29'
   throws:
-    - {type: java.lang.ArrayIndexOutOfBoundsException, when: shortSide}
+    - {type: ArrayIndexOutOfBoundsException, when: shortSide}

@@ -1,0 +1,35 @@
+intent: "按整数键连接两份数据，再按可空字段筛选 [ref:exp-02]。比较为真时才计入匹配，字段为空而无法确定真假时不应计数。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/JoinService.java#JoinService.openBillCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    tables:
+      account:
+        source: account
+        columns:
+          id: number
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          status: text?
+    $a_0: {kind: acquisition, source: account}
+    $a_1: {kind: acquisition, source: bill}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS a
+        JOIN $a_1 AS b ON a.id == b.account_id
+        WHERE a.id == accountId
+          AND b.status == "OPEN"
+      ),
+      0
+    )

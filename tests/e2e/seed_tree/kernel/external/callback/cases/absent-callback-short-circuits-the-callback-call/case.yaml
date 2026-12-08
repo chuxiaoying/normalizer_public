@@ -1,0 +1,6 @@
+intent: "当本地调用省略可选回调时，存在性检查为假，右侧的回调调用不可达 [ref:exp-01]。不能为了分析短路表达式先执行回调。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/handler.ts#handle, returns: void}
+  P: {parameters: {}}
+  R: void

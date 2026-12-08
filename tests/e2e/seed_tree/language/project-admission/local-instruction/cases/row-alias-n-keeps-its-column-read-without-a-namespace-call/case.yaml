@@ -1,0 +1,17 @@
+intent: "查询别名 N 后只跟列名，没有操作调用。该条件从刚绑定的行读取 account_id，不得把 N.account_id 当作官方操作或额外外部读取 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  E:
+    tables:
+      demo: {source: demo, columns: {account_id: number}}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM demo
+        WHERE demo.account_id == 3
+      ),
+      0
+    )

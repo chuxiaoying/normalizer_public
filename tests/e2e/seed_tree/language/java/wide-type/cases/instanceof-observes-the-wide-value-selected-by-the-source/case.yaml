@@ -7,4 +7,4 @@ expected:
       fromPrimary: {position: 0, type: bool}
       primary: {position: 1, type: unknown}
       backup: {position: 2, type: unknown}
-  R: CASE WHEN fromPrimary THEN "string" == typeof(primary) ELSE "string" == typeof(backup) END
+  R: CASE WHEN fromPrimary THEN is_type(primary, text) ELSE is_type(backup, text) END

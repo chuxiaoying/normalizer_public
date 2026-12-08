@@ -1,12 +1,9 @@
 record Point(int x) {
     Point(int x) {
-        throw new RuntimeException(this.x);
+        throw new IllegalArgumentException(this.x > 0 ? "positive" : "other");
     }
 }
 
 class Demo {
-    static int run(int a) {
-        Point p = new Point(a);
-        return p.x();
-    }
+    static int run(int x) { return new Point(x).x(); }
 }

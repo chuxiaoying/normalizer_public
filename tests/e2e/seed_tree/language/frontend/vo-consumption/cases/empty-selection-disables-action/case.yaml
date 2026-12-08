@@ -5,8 +5,8 @@ expected:
   entry: {function: src/Panel.ts#read, returns: bool}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/Panel.ts#state
-      fields: {busy: bool, selection: text}
+    states:
+      state:
+        source: src/Panel.ts#state
+        fields: {busy: bool, selection: text}
   R: 'state.busy OR "" == state.selection'

@@ -7,13 +7,14 @@ expected:
       a: {position: 0, type: 'number[]'}
       b: {position: 1, type: 'number[]'}
   E:
-    observed: {kind: state, source: src/FirstValue.java#FirstValue.INSTANCE.observed, type: number}
+    states:
+      observed: {"source":"src/FirstValue.java#FirstValue.INSTANCE.observed","type":"number"}
   S:
     - write:
         target: observed
         value: FIRST(value FROM a)
-        when: 0 < LENGTH(a)
+        when: 0 < N.length(a)
   R: FIRST(value FROM b)
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 0 == LENGTH(a) OR 0 == LENGTH(b)
+    - type: ArrayIndexOutOfBoundsException
+      when: 0 == N.length(a) OR 0 == N.length(b)

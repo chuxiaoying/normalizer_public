@@ -9,8 +9,8 @@ expected:
   R: "1"
   throws:
     - type: RightFailed
-      when: 'attempt AND values != null AND 1 < LENGTH(values)'
-    - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 'attempt AND values != null AND 2 > LENGTH(values)'
-    - type: java.lang.NullPointerException
+      when: 'attempt AND values != null AND 1 < N.length(values)'
+    - type: ArrayIndexOutOfBoundsException
+      when: 'attempt AND values != null AND 2 > N.length(values)'
+    - type: NullPointerException
       when: 'attempt AND values == null'

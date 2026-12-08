@@ -1,0 +1,25 @@
+intent: "位置关系可分别读取不同记录类型上真实声明的匹配分量；同名字段不应让两个来源失去方向或混用其记录类型 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Task:
+      fields:
+        id: number
+    Completed:
+      fields:
+        id: number
+  entry:
+    function: src/TaskBatch.java#TaskBatch.complete
+    returns: bool
+  P:
+    parameters:
+      opened:
+        position: 0
+        type: Task[]
+      closed:
+        position: 1
+        type: Completed[]
+  R: N.length(closed) == N.length(opened)
+  throws:
+    - type: IllegalArgumentException
+      when: N.length(closed) > N.length(opened) OR 0 < COALESCE(SUM(SELECT 1 FROM indices(N.min(N.length(closed), N.length(opened))) AS i WHERE closed[i].id != opened[N.length(opened) - 1 - i].id), 0)

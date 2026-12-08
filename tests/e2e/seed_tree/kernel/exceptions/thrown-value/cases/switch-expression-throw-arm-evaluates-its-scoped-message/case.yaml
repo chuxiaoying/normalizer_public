@@ -5,4 +5,4 @@ expected:
   P: {parameters: {code: {position: 0, type: number}}}
   R: '5'
   throws:
-    - {type: java.lang.IllegalArgumentException, when: 'code == 0', payload: '"blocked zero"'}
+    - { type: IllegalArgumentException, when: 'code == 0', payload: '"blocked zero"', payload_type: text }

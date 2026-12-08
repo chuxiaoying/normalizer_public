@@ -68,7 +68,7 @@ impl PortRecords<'_> {
             }
             fields.insert(field.clone(), ty);
         }
-        let ty = Ty::Record(fields.into());
+        let ty = Ty::Record(normalizer_ir::executable::RecordFields::required(fields));
         self.resolving.remove(name);
         self.resolved.insert(name.into(), ty.clone());
         Ok(ty)
@@ -113,7 +113,7 @@ impl Project {
         }
         for (name, ty) in &self.exceptions {
             match (ty.as_str(), name.as_str()) {
-                ("unit", _) | ("text", "Error" | "TypeError") => {}
+                ("unit" | "text", _) => {}
                 _ if ({
                     normalizer_feedback::expect_condition(self.record_exception(name, context).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:113:22");
                     true
@@ -206,10 +206,15 @@ impl Project {
         }
         Ok(ports)
     }
+    pub(super) fn text_exception(&self, name: &str) -> bool {
+        self.exceptions.get(name).is_some_and(|ty| ty == "text")
+    }
+
     pub(super) fn type_only_exception(&self, name: &str) -> bool {
-        self.exceptions
-            .get(name)
-            .map_or_else(|| builtin_exception(name), |ty| ty == "unit")
+        self.exceptions.get(name).map_or_else(
+            || builtin_exception(name),
+            |ty| matches!(ty.as_str(), "unit" | "text"),
+        )
     }
 }
 pub fn builtin_exception(name: &str) -> bool {
@@ -569,9 +574,71 @@ impl Engine<'_> {
         Ok(receiver)
     }
 
+    pub(super) fn declared_state_presence(
+        &mut self,
+        target: &[String],
+        guard: &Expr,
+    ) -> Result<Value> {
+        let (root, fields) = split_declared_state_path(target, "empty state presence path")?;
+        let pred = self.optional_state_presence(root, fields)?;
+        Ok(Value::Term(
+            Ty::Bool,
+            self.condition_under_path(pred, guard),
+        ))
+    }
+
+    fn optional_state_presence(&mut self, root: &str, fields: &[String]) -> Result<Expr> {
+        need(
+            self.entry_context
+                .optional_state_domain(root, fields)
+                .is_some(),
+            "state presence requires a declared optional field",
+        )?;
+        let (key, parents) = fields
+            .split_last()
+            .expect_invariant("optional field has a key");
+        let binding = self.observe_declared_state_root(root);
+        Ok(math::domains::composite::field_presence(
+            b::sym_e_path(binding, parents.to_vec(), ScalarSymbolType::OpaqueReference),
+            key,
+        ))
+    }
+
     pub(super) fn read_declared_state(&mut self, target: &[String], guard: &Expr) -> Result<Value> {
         let (root, fields) = split_declared_state_path(target, "empty state read path")?;
         let context = self.entry_context;
+        if let Some(domain) = context.optional_state_domain(root, fields) {
+            let present = self.optional_state_presence(root, fields)?;
+            need(
+                self.condition_under_path(present, guard).as_bool() == Some(true),
+                "optional state key must be present before reading its value",
+            )?;
+            let numeric = context.dense_state_number(root);
+            let (ty, scalar) = if let Some(base) = domain.strip_suffix(" | undefined") {
+                let (base, _) = adapter_state_domain(base, numeric);
+                (
+                    Ty::Union(vec![base, Ty::Undefined]),
+                    ScalarSymbolType::TypedUnion,
+                )
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB normalized_actions:617:39:617:49:F",
+                    None,
+                    None,
+                )
+            };
+            let binding = self.observe_declared_state_root(root);
+            let initial = b::sym_e_path(binding, fields.to_vec(), scalar);
+            let reference = self.declared_state_reference(root);
+            let value = self.realtime_store.read_with_initial(
+                &reference,
+                &fields.join("."),
+                guard,
+                initial,
+            );
+            return Ok(Value::Term(ty, value));
+        }
         if context.nested_inline_state(root).is_some() {
             let shape = context.state_shape_at(root, fields)?;
             if guard.as_bool() == Some(false) {
@@ -1297,7 +1364,9 @@ impl Engine<'_> {
         while let Some((value, active)) = remaining.pop() {
             self.budget();
             if active.as_bool() == Some(false) {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1185:48", None, None)
+                // An already acquired choice can include values selected
+                // only on paths that exited before reaching this loop.
+                continue;
             }
             if let Some(end) = value
                 .as_lit()
@@ -1911,7 +1980,10 @@ impl Engine<'_> {
                     };
                     let path =
                         self.source_nonnull_array_path(self.action_path.clone(), null.clone());
-                    if { normalizer_feedback::expect_condition(path.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1769:24"); true } {
+                    if {
+                        normalizer_feedback::expect_condition(path.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1769:24");
+                        true
+                    } {
                         let value = self.eager_integer_field(name, link, leaf, *optional, path);
                         if env.contains_key(binding) {
                             self.assign_local_value(env, binding, value)?;
@@ -1926,65 +1998,30 @@ impl Engine<'_> {
                     remaining,
                 } => {
                     let count = self.projected_union_count(
-                        first, remaining, env, &self.action_path.clone(),
+                        first,
+                        remaining,
+                        env,
+                        &self.action_path.clone(),
                     )?;
                     env.insert(binding.clone(), count);
                 }
                 Action::LocalIr {
-                    operation: LocalAction::ProjectedUnionCount {
-                        binding,
-                        first,
-                        remaining,
-                    },
+                    operation:
+                        LocalAction::ProjectedUnionCount {
+                            binding,
+                            first,
+                            remaining,
+                        },
                 } => {
                     let count = (self.projected_union_count(
                         first, remaining, env, &self.action_path.clone(),
                     )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1680:33", None, None));
                     let count = Value::Term(Ty::Decimal, count.scalar()?);
-                    if env.contains_key(binding) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1799:50", None, None) } else {
+                    if env.contains_key(binding) {
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1799:50", None, None)
+                    } else {
                         env.insert(binding.clone(), count);
                     }
-                }
-                Action::LocalMapEmpty { binding } => {
-                    self.assign_local_value(env, binding, Value::LocalTextMap(Default::default()))?;
-                }
-                Action::LocalMapPut {
-                    binding,
-                    key,
-                    value,
-                } => {
-                    let value = source_map::text_operand(value, env)?;
-                    let Some(Value::LocalTextMap(map)) = env.get_mut(binding) else {
-                        normalizer_feedback::unreachable!(
-                            "map put uses the initialized local map binding"
-                        );
-                    };
-                    let previous = self
-                        .realtime_completion
-                        .has_pending_region_exit()
-                        .then(|| map.clone());
-                    map.put(key.clone(), value);
-                    if let Some(previous) = previous {
-                        *map = map
-                            .clone()
-                            .join(self.realtime_completion.continuing_guard(), previous);
-                    }
-                }
-                Action::LocalMapGet {
-                    binding,
-                    source,
-                    key,
-                    fallback,
-                } => {
-                    let fallback = source_map::text_operand(fallback, env)?;
-                    let Some(Value::LocalTextMap(map)) = env.get(source) else {
-                        normalizer_feedback::unreachable!(
-                            "map get reads the initialized local map binding"
-                        );
-                    };
-                    let value = map.get_or(key, fallback);
-
-                    Self::bind_local(env, binding, Value::Term(Ty::Text, value))?;
                 }
                 Action::LocalDecimal { operation }
                 | Action::LocalIr {
@@ -2004,28 +2041,67 @@ impl Engine<'_> {
                     owner,
                     field,
                     value,
-                } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1864:22", None, None) }
+                } => {
+                    if let Some((value, guard)) =
+                        self.node_operand(value, env, self.action_path.clone())?
+                    {
+                        need(
+                            value.ty() == Ty::Integer,
+                            "initializer write requires a checked integer",
+                        )?;
+                        let key = (owner.clone(), field.clone());
+                        let prior = self
+                            .initializing_static_integers
+                            .get(&key)
+                            .cloned()
+                            .unwrap_or_else(|| b::lit_int(0));
+                        let value =
+                            math::normalize(b::case_when(vec![(guard, value.scalar()?)], prior));
+                        self.initializing_static_integers.insert(key, value);
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB normalized_actions:2040:28:2040:48:F",
+                            None,
+                            None,
+                        )
+                    }
+                }
                 Action::WriteState { target, value } => {
                     let (root, fields) =
                         split_declared_state_path(target, "empty state write path")?;
                     let context = self.entry_context;
-                    if let Some(domain) = fields.is_empty().then(|| context.reference_state_root_domain(root)).flatten() {
-                        if let Some((value, guard)) = self.node_operand(value, env, self.action_path.clone())? {
+                    if let Some(domain) = fields
+                        .is_empty()
+                        .then(|| context.reference_state_root_domain(root))
+                        .flatten()
+                    {
+                        if let Some((value, guard)) =
+                            self.node_operand(value, env, self.action_path.clone())?
+                        {
                             self.replace_declared_reference(root, domain, &value, guard)?;
-                        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1780:25", None, None) }
+                        } else {
+                            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1780:25", None, None)
+                        }
                         continue;
                     }
-                    let malformed = |detail: String| -> String { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1785:37", None, None) };
+                    let malformed = |detail: String| -> String {
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1785:37", None, None)
+                    };
                     let receiver = if context.nested_inline_state(root).is_some() {
-                        let (field, parents) = fields.split_last()
+                        let (field, parents) = fields
+                            .split_last()
                             .ok_or_else(|| malformed("expected a declared state field".into()))?;
                         let shape = context.state_shape_at(root, fields).map_err(malformed)?;
-                        let object = self.read_inline_state(root, parents, &self.action_path.clone())?;
+                        let object =
+                            self.read_inline_state(root, parents, &self.action_path.clone())?;
                         Some((field, shape, object))
                     } else {
                         None
                     };
-                    let expected = if context.nominal_state_root(root, fields) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1909:80", None, None) } else {
+                    let expected = if context.nominal_state_root(root, fields) {
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1909:80", None, None)
+                    } else {
                         let domain = match &receiver {
                             Some((_, shape, _)) => *shape,
                             None => Some(context.state_field(root, fields).map_err(malformed)?),
@@ -2050,16 +2126,24 @@ impl Engine<'_> {
                             self.observe_stored_reference(&value)?;
                         }
                         if let Some((field, _, object)) = receiver {
-                            for (path, reference) in self.executable_object_accesses(object, guard.clone())? {
+                            for (path, reference) in
+                                self.executable_object_accesses(object, guard.clone())?
+                            {
                                 self.realtime_store.store_guarded(
-                                    path, reference, field.clone(), value.clone(),
+                                    path,
+                                    reference,
+                                    field.clone(),
+                                    value.clone(),
                                 );
                             }
                         } else {
                             self.observe_declared_state_root(root);
                             let reference = self.declared_state_reference(root);
                             self.realtime_store.store_guarded(
-                                guard.clone(), reference, fields.join("."), value.clone(),
+                                guard.clone(),
+                                reference,
+                                fields.join("."),
+                                value.clone(),
                             );
                         }
                         self.realtime_effects.write_state(guard, target, value);
@@ -2108,8 +2192,16 @@ impl Engine<'_> {
                     let runtime_type = value.ty();
                     for (guard, reference) in self.executable_object_accesses(object, path)? {
                         let id = reference.as_heap_ref().unwrap_invariant();
-                        { if !(self.source_objects.allows_scalar_write(id)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1878:25", "writing an assembled dependency during the entry requires a state contract"), None, None); } };
-                        { if !(!self.source_objects.parameter_record_was_written(id, &guard)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1882:25", "mutating a record already written to a parameter needs an alias observation contract"), None, None); } };
+                        {
+                            if !(self.source_objects.allows_scalar_write(id)) {
+                                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1878:25", "writing an assembled dependency during the entry requires a state contract"), None, None);
+                            }
+                        };
+                        {
+                            if !(!self.source_objects.parameter_record_was_written(id, &guard)) {
+                                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1882:25", "mutating a record already written to a parameter needs an alias observation contract"), None, None);
+                            }
+                        };
                         if self.source_objects.is_entry_receiver(&reference) {
                             let context = self.entry_context;
                             if let Some(domain) = context.reference_state_root_domain(field) {
@@ -2145,8 +2237,16 @@ impl Engine<'_> {
                         // changing a borrowed object's reference field requires
                         // a separate public observation contract.
                         if runtime_type == Ty::Ref {
-                            { if !(self.source_objects.allocation_owner(&reference).is_some()
-                                    || ({ normalizer_feedback::expect_condition(self.source_objects.borrowed_parameter(&reference).is_some(), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1889:40"); true })) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1921:29", "reference field writes require a local receiver or a declared parameter field"), None, None); } };
+                            {
+                                if !(self.source_objects.allocation_owner(&reference).is_some()
+                                    || ({
+                                        normalizer_feedback::expect_condition(self.source_objects.borrowed_parameter(&reference).is_some(), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1889:40");
+                                        true
+                                    }))
+                                {
+                                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1921:29", "reference field writes require a local receiver or a declared parameter field"), None, None);
+                                }
+                            };
                         }
                         let layout = self
                             .local_object_layouts
@@ -2192,7 +2292,12 @@ impl Engine<'_> {
                             .store_guarded(guard, reference, field, value.clone());
                     }
                 }
-                Action::CallSync { port, target, site, args } => {
+                Action::CallSync {
+                    port,
+                    target,
+                    site,
+                    args,
+                } => {
                     self.call_closed_sync(port.as_deref(), target, site, args, env)?;
                 }
                 Action::Guarded { condition, body } => {
@@ -2216,7 +2321,11 @@ impl Engine<'_> {
                         export.as_ref().map(|(name, when)| (name.as_str(), *when)),
                     )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1950:21", None, None));
                 }
-                Action::Dispatch { selector, groups, enum_selector } => {
+                Action::Dispatch {
+                    selector,
+                    groups,
+                    enum_selector,
+                } => {
                     (self.action_region(
                         realtime_state::RegionExit::Switch,
                         env,
@@ -2234,13 +2343,19 @@ impl Engine<'_> {
                     }
                 }
                 Action::ForEachIntegerArray { array, item, body } => {
-                    let Some((array, live)) = self.node_operand(array, env, self.action_path.clone())? else {
+                    let Some((array, live)) =
+                        self.node_operand(array, env, self.action_path.clone())?
+                    else {
                         continue;
                     };
                     self.action_path = live;
-                    self.action_region(realtime_state::RegionExit::LoopBreak, env, |engine, frame| {
-                        engine.iterate_integer_array(array, item, body, frame, returns)
-                    })?;
+                    self.action_region(
+                        realtime_state::RegionExit::LoopBreak,
+                        env,
+                        |engine, frame| {
+                            engine.iterate_integer_array(array, item, body, frame, returns)
+                        },
+                    )?;
                 }
                 Action::PostTestLoop { body, condition } => {
                     use realtime_state::RegionExit;
@@ -2290,8 +2405,10 @@ impl Engine<'_> {
                     let mut expected: Option<Expr> = None;
                     for reference in references {
                         let acquired = self.action_value(reference, env)?.scalar()?;
-                        if ({ normalizer_feedback::expect_condition(!self.source_objects.allocation_owner(&acquired).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2185:28"); false })
-                            || !expected.as_ref().is_none_or(|prior| prior == &acquired)
+                        if ({
+                            normalizer_feedback::expect_condition(!self.source_objects.allocation_owner(&acquired).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2185:28");
+                            false
+                        }) || !expected.as_ref().is_none_or(|prior| prior == &acquired)
                         {
                             return Err(crate::preprocess::required(
                                 "NORM-LOOP",self.selected_entry.id,
@@ -2374,7 +2491,9 @@ impl Engine<'_> {
                     if path.as_bool() != Some(false) {
                         self.realtime_store
                             .store_guarded(path, cell, "$value", value);
-                    } else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/normalized_actions.rs:1526:24", None, None) }
+                    } else {
+                        raise(Unexpected, "coverage blind spot: normalizer-engine/src/normalized_actions.rs:1526:24", None, None)
+                    }
                 }
                 Action::Discard { value } => {
                     self.action_value(value, env)?;
@@ -2394,7 +2513,10 @@ impl Engine<'_> {
                 Action::InvokeDetached { function, args } => {
                     let call = Node::Invoke {
                         function: function.clone(),
-                        args: args.iter().map(|name| Node::Var { name: name.clone() }).collect(),
+                        args: args
+                            .iter()
+                            .map(|name| Node::Var { name: name.clone() })
+                            .collect(),
                     };
                     self.run_detached_body(|engine| engine.action_value(&call, env))?;
                 }
@@ -2412,7 +2534,23 @@ impl Engine<'_> {
                         .get(port)
                         .expect_invariant("an invocation retains its checked port contract")
                         .clone();
-                    { normalizer_feedback::expect_condition((checked.declaration.effect != "async-barrier"), false, "unobserved condition R443"); normalizer_feedback::expect_condition((checked.completion.returns != Ty::Unit), false, "unobserved condition R445"); normalizer_feedback::expect_condition((checked.completion.throwing()), false, "unobserved condition R447");  }
+                    {
+                        normalizer_feedback::expect_condition(
+                            (checked.declaration.effect != "async-barrier"),
+                            false,
+                            "unobserved condition R443",
+                        );
+                        normalizer_feedback::expect_condition(
+                            (checked.completion.returns != Ty::Unit),
+                            false,
+                            "unobserved condition R445",
+                        );
+                        normalizer_feedback::expect_condition(
+                            (checked.completion.throwing()),
+                            false,
+                            "unobserved condition R447",
+                        );
+                    }
                     let args = self.normalize_acquired_port_arguments(args, &guard);
                     let binding = self.fresh_binding();
                     self.realtime_effects.record_port(
@@ -2449,7 +2587,15 @@ impl Engine<'_> {
                     release,
                     ignored_primary,
                 } => {
-                    self.action_resource(setup, body, present, release, ignored_primary, env, returns)?;
+                    self.action_resource(
+                        setup,
+                        body,
+                        present,
+                        release,
+                        ignored_primary,
+                        env,
+                        returns,
+                    )?;
                 }
                 Action::Unwind { protected, cleanup } => {
                     self.action_unwind(protected, cleanup, env, returns)?;
@@ -2459,19 +2605,25 @@ impl Engine<'_> {
                     body,
                     handler,
                 } => {
-                    (self.action_handlers(
+                    // Source-language catches handle modeled throws, not
+                    // validation failures from a bound operation.
+                    self.action_handlers(
                         body,
                         [(classes.as_slice(), None, handler.as_slice())],
                         env,
                         returns,
-                    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/normalized_actions.rs:1611:1", None, None));
+                    )?;
                 }
                 Action::Handle { body, handlers } => {
                     self.action_handlers(
                         body,
-                        handlers
-                            .iter()
-                            .map(|arm| (arm.classes.as_slice(), arm.binding.as_deref(), arm.body.as_slice())),
+                        handlers.iter().map(|arm| {
+                            (
+                                arm.classes.as_slice(),
+                                arm.binding.as_deref(),
+                                arm.body.as_slice(),
+                            )
+                        }),
                         env,
                         returns,
                     )?;
@@ -2479,7 +2631,14 @@ impl Engine<'_> {
                 Action::Return { value } => {
                     let array_return = matches!(returns, Ty::Seq(item) if ({ normalizer_feedback::expect_condition(**item == Ty::Integer, true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2263:75"); true }));
                     let v = self.action_value(value, env)?;
-                    if array_return && ({ normalizer_feedback::expect_condition(self.node_live_path(self.action_path.clone()).as_bool() == Some(false), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2374:40"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2374:111", None, None) }
+                    if array_return
+                        && ({
+                            normalizer_feedback::expect_condition(self.node_live_path(self.action_path.clone()).as_bool() == Some(false), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2374:40");
+                            false
+                        })
+                    {
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2374:111", None, None)
+                    }
                     need(v.ty() == *returns, "action return type mismatch")?;
                     let value = if array_return {
                         self.array_return_reference(v)?
@@ -2491,48 +2650,96 @@ impl Engine<'_> {
                         .replace_continue(realtime_state::Completion::Return(value));
                     break;
                 }
-                Action::Throw { class, payload } => {
+                Action::Throw {
+                    class,
+                    payload,
+                    cause,
+                } => {
+                    let native_text = self.project.text_exception(class) && payload.is_some();
+                    let host_message = payload.is_some()
+                        && crate::exception_catalog::native_text_exception_type(class);
+                    need(
+                        cause.is_none() || native_text || host_message,
+                        "an error cause requires a declared text error message",
+                    )?;
                     if let Some(fields) = self.project.record_exception(class, self.entry_context) {
                         let payload = payload
                             .as_ref()
                             .expect_invariant("a typed record throw carries its constructor");
                         let Some((observed, guard)) =
                             self.node_operand(payload, env, self.action_path.clone())?
-                        else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2395:30", None, None) };
+                        else {
+                            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2395:30", None, None)
+                        };
                         let reference = observed.scalar()?;
-                        { if !(self.source_objects.allocation_owner(&reference) == Some(class)) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2279:25", "throw payload must be an acquired object of its declared class"), None, None); } };
+                        {
+                            if !(self.source_objects.allocation_owner(&reference) == Some(class)) {
+                                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2279:25", "throw payload must be an acquired object of its declared class"), None, None);
+                            }
+                        };
                         let mut values = Vec::with_capacity(fields.len());
                         for field in fields.keys() {
-                            let observed = self.read_guarded_source_scalar(&reference, field, &guard)?;
+                            let observed =
+                                self.read_guarded_source_scalar(&reference, field, &guard)?;
                             values.push(self.normalize_execution_value(observed.scalar()?));
                         }
                         self.realtime_throws.push(guard);
                         self.realtime_completion =
-                            self.realtime_completion.replace_continue(Completion::Throw {
-                                class: class.clone(),
-                                payload: Some(b::array_lit(values)),
-                                object: Some(reference),
-                            });
+                            self.realtime_completion
+                                .replace_continue(Completion::Throw {
+                                    class: class.clone(),
+                                    payload: Some(b::array_lit(values)),
+                                    object: Some(reference),
+                                });
                         break;
                     }
-                    let native_text = matches!(class.as_str(), "Error" | "TypeError")
-                        && self
-                            .project
-                            .exceptions
-                            .get(class)
-                            .is_some_and(|ty| ty == "text")
-                        && payload.is_some();
-                    { { let condition = self.project.type_only_exception(class); if !condition { normalizer_feedback::expect_condition((native_text), true, "unobserved condition R449"); } }  }
+                    if !self.project.type_only_exception(class) {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB normalized_actions:2687:32:2687:42:T",
+                            None,
+                            None,
+                        );
+                    }
                     let payload = match payload {
                         None => None,
                         Some(payload) => {
-                            { { let condition = crate::exception_catalog::native_text_exception_type(class); if !condition { normalizer_feedback::expect_condition((native_text), true, "unobserved condition R451"); } }  }
+                            {
+                                {
+                                    let condition =
+                                        crate::exception_catalog::native_text_exception_type(class);
+                                    if !condition {
+                                        normalizer_feedback::expect_condition(
+                                            (native_text),
+                                            true,
+                                            "unobserved condition R451",
+                                        );
+                                    }
+                                }
+                            }
                             let observed = self.action_value(payload, env)?;
                             (need(
                                 observed.ty() == Ty::Text,
                                 "throw payload must be acquired text",
                             )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/normalized_actions.rs:1659:1", None, None));
-                            Some(observed.scalar()?)
+                            let message = observed.scalar()?;
+                            Some(if let Some(cause) = cause {
+                                let cause = self.action_value(cause, env)?.scalar()?;
+                                if host_message {
+                                    let owner = self.source_objects.allocation_owner(&cause);
+                                    let owner = owner.filter(|owner| {
+                                        crate::exception_catalog::native_text_exception_type(owner)
+                                    });
+                                    let identity = cause.as_heap_ref().zip(owner).expect_invariant(
+                                        "source inspection proved a fresh message-free platform failure cause",
+                                    );
+                                    self.native_failure_causes
+                                        .insert(identity.0, identity.1.to_owned());
+                                }
+                                math::domains::completion::error_payload(message, cause)
+                            } else {
+                                message
+                            })
                         }
                     };
                     let guard = self.normalize_execution_value(b::and(
@@ -2554,16 +2761,29 @@ impl Engine<'_> {
                 Action::ThrowObject { value } => {
                     let Some((value, live)) =
                         self.node_operand(value, env, self.action_path.clone())?
-                    else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2456:26", None, None) };
+                    else {
+                        // A failure while obtaining the reference is already
+                        // recorded. No reference reaches the outer throw.
+                        break;
+                    };
                     let mut thrown = Vec::new();
                     for (guard, reference) in self.local_object_choices(value, b::lit_bool(true))? {
-                        let class = if reference.is_null() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2461:60", None, None) } else {
-                            self.source_objects.allocation_owner(&reference)
+                        let class = if reference.is_null() {
+                            "java.lang.NullPointerException"
+                        } else {
+                            self.source_objects
+                                .allocation_owner(&reference)
                                 .expect_invariant("a source throw carries an allocated object")
                         };
-                        need(self.project.type_only_exception(class), "object is outside the declared exception hierarchy")?;
+                        need(
+                            self.project.type_only_exception(class),
+                            "object is outside the declared exception hierarchy",
+                        )?;
                         let active = math::normalize(b::and(live.clone(), guard.clone()));
-                        if { normalizer_feedback::expect_condition(active.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2469:28"); true } {
+                        if {
+                            normalizer_feedback::expect_condition(active.as_bool() != Some(false), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2469:28");
+                            true
+                        } {
                             self.realtime_throws.push(active);
                         }
                         thrown.push(realtime_state::CompletionAlternative {
@@ -2575,34 +2795,45 @@ impl Engine<'_> {
                             },
                         });
                     }
-                    self.realtime_completion = self.realtime_completion
+                    self.realtime_completion = self
+                        .realtime_completion
                         .replace_continue_with_alternatives(thrown);
                     break;
                 }
                 Action::ThrowValue { value } => {
-                    let Node::Const(_) = value else {
+                    let Value::Term(ty, value) = self.action_value(value, env)? else {
                         normalizer_feedback::unreachable!(
-                            "sync scope admits only literal throw operands"
+                            "direct scalar throw retains an acquired scalar"
                         );
                     };
-                    let value = self.action_value(value, env)?.scalar()?;
                     normalizer_feedback::assert_invariant!(
-                        value.as_lit().is_some(),
-                        "native throw requires an acquired literal"
+                        matches!(
+                            ty,
+                            Ty::Text | Ty::Integer | Ty::Decimal | Ty::Bool | Ty::Undefined
+                        ),
+                        "direct scalar throw retains its checked primitive domain"
                     );
                     self.realtime_throws.push(self.action_path.clone());
-                    self.realtime_completion = self
-                        .realtime_completion
-                        .replace_continue(Completion::ThrowValue(value));
+                    self.realtime_completion =
+                        self.realtime_completion
+                            .replace_continue(Completion::ThrowValue(
+                                realtime_state::DirectThrow { value, ty },
+                            ));
                     break;
                 }
                 Action::Rethrow { enclosing_handlers } => {
-                    let caught = self.caught_exceptions.iter().rev().nth(*enclosing_handlers).unwrap_or_else(|| {
-                        normalizer_feedback::unreachable!(
-                            "a source rethrow binds an active lexical handler"
-                        )
-                    });
-                    self.realtime_completion = self.realtime_completion
+                    let caught = self
+                        .caught_exceptions
+                        .iter()
+                        .rev()
+                        .nth(*enclosing_handlers)
+                        .unwrap_or_else(|| {
+                            normalizer_feedback::unreachable!(
+                                "a source rethrow binds an active lexical handler"
+                            )
+                        });
+                    self.realtime_completion = self
+                        .realtime_completion
                         .replace_continue_with_alternatives(caught.clone());
                     break;
                 }

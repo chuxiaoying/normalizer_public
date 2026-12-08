@@ -1,5 +1,5 @@
 //! Source-level entry identity and bindings for the business PERS document.
-use super::{ExecutionResult, Loaded, Result};
+use super::{need, ExecutionResult, Loaded, Result};
 use math::{domains::relation::BaseOrigin, Expr, SymVarOrigin};
 use normalizer_feedback::Invariant as _;
 use normalizer_feedback::{raise, PanicKind::Unexpected};
@@ -292,6 +292,24 @@ impl EntryContext {
         for (i, name) in fields.iter().enumerate() {
             match members.get(name).ok_or("undeclared state field")? {
                 Field::Record(record) => members = record,
+                Field::Optional(field) => {
+                    need(
+                        ({
+                            if field.optional {
+                                true
+                            } else {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFB business_entry:297:25:297:39:F",
+                                    None,
+                                    None,
+                                )
+                            }
+                        }) && i + 1 == fields.len(),
+                        "invalid optional state field path",
+                    )?;
+                    return Ok(Some(&field.ty));
+                }
                 Field::Leaf(ty) => {
                     normalizer_feedback::expect_condition(
                         (i + 1 == fields.len()),
@@ -303,6 +321,97 @@ impl EntryContext {
             }
         }
         Ok(None)
+    }
+
+    pub(super) fn optional_state_domain(&self, root: &str, path: &[String]) -> Option<&str> {
+        let (key, parents) = path.split_last()?;
+        let mut fields = &self.environment.get(root)?.fields;
+        for parent in parents {
+            let Field::Record(nested) = fields.get(parent)? else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] nested state layout selected a non-record field",
+                    None,
+                    None,
+                );
+            };
+            fields = nested;
+        }
+        match fields.get(key)? {
+            Field::Optional(field)
+                if ({
+                    if field.optional {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB business_entry:325:39:325:53:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) =>
+            {
+                Some(&field.ty)
+            }
+            _ => None,
+        }
+    }
+
+    fn published_field_presence(
+        &self,
+        expr: &Expr,
+        state_bindings: &BTreeMap<u64, String>,
+    ) -> bool {
+        let Some((record, key)) = math::domains::composite::field_presence_operands(expr) else {
+            return false;
+        };
+        let Some(math::Lit::Str(key)) = key.as_lit() else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] optional property presence has no literal key",
+                None,
+                None,
+            );
+        };
+        match record.as_sym_var() {
+            Some(SymVarOrigin::External {
+                binding_id, path, ..
+            }) => {
+                let Some(root) = state_bindings.get(binding_id) else {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] optional state field presence has no established state binding", None, None);
+                };
+                let mut selected = path.clone();
+                selected.push(key.clone());
+                self.optional_state_domain(root, &selected).is_some()
+            }
+            Some(SymVarOrigin::Parameter { name, .. }) => {
+                let mut owner = name.split('.');
+                let Some(mut domain) = owner.next().and_then(|root| self.parameter_type(root))
+                else {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] optional public field presence has no established parameter", None, None);
+                };
+                for segment in owner {
+                    let Some(ty) = self
+                        .types
+                        .get(domain)
+                        .and_then(|record| record.fields.get(segment))
+                    else {
+                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] optional public field presence descends into an unknown layout", None, None);
+                    };
+                    domain = ty;
+                }
+                self.types
+                    .get(domain)
+                    .is_some_and(|shape| shape.optional_fields.contains(key))
+            }
+            _ => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] optional field presence has an unknown symbolic origin",
+                None,
+                None,
+            ),
+        }
     }
 
     pub(super) fn validate_ir_signature(
@@ -329,7 +438,22 @@ impl EntryContext {
                 );
             }
         }
-        if !self.matches_adapter_domain(&signature.returns, &self.returns) {
+        let nullable_decimal =
+            signature.returns == super::Ty::UnknownInput && self.returns == "number?";
+        if !nullable_decimal
+            && ({
+                if !self.matches_adapter_domain(&signature.returns, &self.returns) {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB business_entry:402:33:402:96:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            })
+        {
             raise(
                 Unexpected,
                 format_args!(
@@ -381,6 +505,7 @@ impl EntryContext {
         use super::Ty;
         match ty {
             Ty::Unit => domain == "void",
+            Ty::Undefined => domain == "undefined",
             Ty::Integer | Ty::Decimal => domain == "number",
             Ty::NullableDecimal => domain == "number?",
             Ty::Bool => domain == "bool",
@@ -396,9 +521,17 @@ impl EntryContext {
                 !checked.insert((std::sync::Arc::as_ptr(fields), domain))
                     || (({ normalizer_feedback::expect_condition(record.fields.len() == fields.len(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:326:25"); true }) && fields.iter().all(|(name, ty)| {
                         record.fields.get(name)
-                            .is_some_and(|field_domain| self.matches_adapter_domain_in(ty, field_domain, checked))
+                            .is_some_and(|field_domain| ({ if record.optional_fields.contains(name) == fields.is_optional(name) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB business_entry:470:57:470:122:F", None, None) } })
+                                && self.matches_adapter_domain_in(ty, field_domain, checked))
                     }))
             }),
+            Ty::Union(alternatives) => {
+                let declared: Vec<_> = domain.split(" | ").collect();
+                ({ if alternatives.len() == declared.len() { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB business_entry:476:17:476:53:F", None, None) } })
+                    && alternatives.iter().zip(declared).all(|(ty, domain)| {
+                        self.matches_adapter_domain_in(ty, domain, checked)
+                    })
+            }
             Ty::Ref => self.types.contains_key(domain.trim_end_matches('?')),
             Ty::Tuple(_) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:332:29", None, None),
             Ty::Task(_) | Ty::LocalRelation | Ty::LocalTextMap => raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:273:1", None, None),
@@ -742,27 +875,55 @@ impl EntryContext {
                 let EffectOperation::Acquire {
                     acquisition:
                         Acquisition::Sql {
-                            source: acquired, ..
+                            sources: acquired, ..
                         },
                     binding_id,
                 } = &event.operation
                 else {
-                    raise(
-                        Unexpected,
-                        "a table snapshot requires an SQL acquisition",
-                        None,
-                        None,
-                    );
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] published acquisition lookup reached a non-acquisition effect", None, None);
                 };
                 if *binding_id != snapshot {
                     return false;
                 }
                 normalizer_feedback::expect_condition(
-                    acquired == source,
+                    acquired.contains(source),
                     true,
                     "unobserved condition R340",
                 );
                 math::builder::path_implies(active, &event.guard)
+            })
+        };
+        let completion_available = |test: &Expr, active: &Expr| {
+            let Some((observed, class)) = math::domains::completion::throw_tag(test) else {
+                return false;
+            };
+            result.realtime_effects.events().iter().any(|event| {
+                let EffectOperation::Sql { statement, receipt } = &event.operation else {
+                    return false;
+                };
+                ({
+                    if observed == receipt.response() {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB business_entry:850:17:850:47:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) && ({
+                    if class == statement.exception() {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB business_entry:851:24:851:54:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) && math::builder::path_implies(active, &event.guard)
             })
         };
         super::temporal_graph::publish(
@@ -775,6 +936,7 @@ impl EntryContext {
             acquired_path,
             &result.source_tables,
             table_available,
+            completion_available,
         )
     }
 
@@ -884,18 +1046,6 @@ impl EntryContext {
                     use super::business_relation::{correlated_array_relation, relation_base};
                     use math::RelationAggregateKind::Sum;
                     if kind == Sum {
-                        if let crate::kernel_input::RelationExpr::Join { left, right, .. } =
-                            relation
-                        {
-                            for (table, alias) in [left, right] {
-                                if let Some(columns) = result.source_tables.get(&table.name) {
-                                    record_rows
-                                        .entry(alias.clone())
-                                        .or_default()
-                                        .extend(columns.keys().cloned());
-                                } else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:670:40", None, None) }
-                            }
-                        }
                         if let (Some((source, group, BaseOrigin::Sequence)), Some((Sum, inner, _, _))) = (
                             relation_base(relation),
                             select.and_then(Expr::as_relation_aggregate),
@@ -921,10 +1071,13 @@ impl EntryContext {
                             record_rows.entry(alias.into()).or_default().extend(fields.iter().cloned());
                         }
                     };
-                    // DISTINCT changes row multiplicity but preserves its binder.
-                    let binding = match relation {
-                        crate::kernel_input::RelationExpr::Distinct(input) => input.as_ref(),
-                        source => source,
+                    // DISTINCT preserves its row binder. A positional
+                    // projection also reads the fields of its input rows.
+                    let binding = match (kind, relation) {
+                        (_, crate::kernel_input::RelationExpr::Distinct(input))
+                        | (math::RelationAggregateKind::NthValue,
+                           crate::kernel_input::RelationExpr::Project { input, .. }) => input.as_ref(),
+                        (_, source) => source,
                     };
                     if let Some((name, alias, BaseOrigin::Sequence)) =
                         super::business_relation::relation_base(binding)
@@ -933,9 +1086,7 @@ impl EntryContext {
                     }
                     if let crate::kernel_input::RelationExpr::ProjectedUnion(branches) = relation {
                         for branch in branches.iter() {
-                            if branch.origin == BaseOrigin::Sequence {
-                                bind_record(&branch.name, &branch.alias);
-                            }
+                            bind_record(&branch.name, &branch.alias);
                         }
                     }
                 }
@@ -955,7 +1106,7 @@ impl EntryContext {
                     }
                     Some(SymVarOrigin::Temporal { .. }) => super::temporal_definition_id(node)
                         .is_some_and(|id| definition_names.contains_key(&id)),
-                    None => super::business_relation::is_table_expression(node, &result.source_tables, &arrays, scalar_element, &nested_arrays, &correlated, &record_inputs, &record_rows)
+                    None => super::business_relation::is_input_relation_expression(node, &arrays, scalar_element, &nested_arrays, &correlated, &record_inputs, &record_rows)
                         || node.as_relation_aggregate().is_some_and(|(_, relation, _, _)|
                             math::domains::relation::positional::integer_domain(relation).is_some())
                         || node.as_row_value().is_some_and(|alias| index_bindings.contains(alias))
@@ -971,12 +1122,13 @@ impl EntryContext {
                         || node.as_heap_ref().is_some_and(|id| identities.contains_key(&id))
                         || node.as_lit().is_some() || node.as_binop().is_some() || node.as_unary_op().is_some()
                         || node.as_case_when().is_some() || math::domains::decimal::is_decimal(node)
+                        || self.published_field_presence(node, &result.source_state_bindings)
                         || math::domains::integer_quotient::is_quotient(node)
                         || (certified_composite_return && ({ normalizer_feedback::expect_condition(self.returns == "number[]", true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:873:59"); true })
                             && math::domains::composite::vector_concat_operands(node).is_some())
-                        || ({ normalizer_feedback::expect_condition(math::domains::composite::vector_index_operands(node)
-                            .and_then::<&str, _>(|(vector, _)| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:876:53", None, None))
-                            .is_some_and(|name| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:877:49", None, None)), false, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:869:28"); false })
+                        || math::domains::composite::vector_index_operands(node)
+                            .and_then(|(vector, _)| math::domains::composite::input_name(vector))
+                            .is_some_and(|name| arrays.contains(name))
                         || math::domains::composite::vector_length_input(node)
                             .and_then(math::domains::composite::input_name).is_some_and(|name| arrays.contains(name))
                         || math::domains::composite::input_name(node).is_some_and(|name| arrays.contains(name))
@@ -1066,33 +1218,59 @@ impl EntryContext {
             BusinessOutput::Observed(observations) => Some(observations),
             BusinessOutput::Pure(_) => None,
         };
-        let mut doc = json!({"schema": super::kernel_result::PERS_SCHEMA, "entry": {"function": self.function, "returns": self.returns},
-            "P": {"parameters": self.parameters}});
+        let public_returns = if self.returns == "map<text,text>" {
+            "tuple"
+        } else {
+            self.returns.as_str()
+        };
+        let parameters = self
+            .parameters
+            .iter()
+            .map(|(name, parameter)| {
+                let declaration = if parameter.inline_record {
+                    let record = self.types.get(&parameter.ty).expect_invariant(
+                        "an inline parameter retains a checked structural record",
+                    );
+                    json!({"position": parameter.position, "fields": record.public_fields()})
+                } else {
+                    json!({"position": parameter.position, "type": parameter.ty})
+                };
+                (name, declaration)
+            })
+            .collect::<BTreeMap<_, _>>();
+        let mut doc = json!({"schema": super::kernel_result::PERS_SCHEMA,
+            "entry": {"function": self.function, "returns": public_returns},
+            "P": {"parameters": parameters}});
         if let Some(value) = value {
             doc["R"] = json!(value);
         }
         if !self.environment.is_empty() {
-            let environment = self.environment.iter().map(|(name, state)| {
-                let rendered = match state.ty.as_ref().and_then(|ty| self.types.get(ty)) {
-                    // The public root is a record, not a second named value
-                    // declaration. Do not expand named nested/recursive leaves.
-                    Some(record) => { normalizer_feedback::expect_condition((state.fields.is_empty()), true, "unobserved condition R352"); json!({"kind": state.kind, "source": state.source, "fields": record.fields}) },
-                    _ => json!(state),
-                };
-                (name, rendered)
-            }).collect::<BTreeMap<_, _>>();
-            doc["E"] = json!(environment);
+            let states = self
+                .environment
+                .iter()
+                .map(|(name, state)| {
+                    let rendered =
+                        if let Some(record) = state.ty.as_ref().and_then(|ty| self.types.get(ty)) {
+                            json!({"source": state.source, "fields": record.public_fields()})
+                        } else if let Some(ty) = &state.ty {
+                            json!({"source": state.source, "type": ty})
+                        } else {
+                            json!({"source": state.source, "fields": state.fields})
+                        };
+                    (name, rendered)
+                })
+                .collect::<BTreeMap<_, _>>();
+            doc["E"]["states"] = json!(states);
         }
         let tables = observations
             .map(|o| &o.tables)
             .unwrap_or(&result.source_tables);
         for (table, columns) in tables {
-            if self.environment.contains_key(table) {
-                return Err(format!(
-                    "[NORM-BUSINESS-IDENTITY] state and table share the E name {table}"
-                ));
+            let mut declared = json!({"source":table});
+            if !columns.is_empty() {
+                declared["columns"] = json!(columns);
             }
-            doc["E"][table] = json!({"kind":"table", "source":table, "columns":columns});
+            doc["E"]["tables"][table] = declared;
         }
         if let Some(observations) = observations {
             for (identity, acquisition) in &observations.acquisitions {
@@ -1112,7 +1290,10 @@ impl EntryContext {
         // The internal root type stays available for typed lookup and identity.
         let definitions = self.published_types(&doc);
         if !definitions.is_empty() {
-            doc["types"] = json!(definitions);
+            doc["types"] = json!(definitions
+                .into_iter()
+                .map(|(name, shape)| (name, json!({"fields": shape.public_fields()})))
+                .collect::<BTreeMap<_, _>>());
         }
         serde_yaml::to_string(&doc).map_err(|e| e.to_string())
     }
@@ -1129,11 +1310,23 @@ impl EntryContext {
         }
 
         let mut pending = vec![self.returns.clone()];
-        pending.extend(self.parameters.values().map(|p| p.ty.clone()));
-        if let Some(environment) = doc["E"].as_object() {
-            for state in environment.values() {
-                for key in ["type", "fields", "columns"] {
-                    field_types(&state[key], &mut pending);
+        for parameter in self.parameters.values() {
+            if parameter.inline_record {
+                let record = self
+                    .types
+                    .get(&parameter.ty)
+                    .expect_invariant("an inline parameter retains a checked structural record");
+                pending.extend(record.fields.values().cloned());
+            } else {
+                pending.push(parameter.ty.clone());
+            }
+        }
+        for group in ["states", "tables"] {
+            if let Some(environment) = doc["E"][group].as_object() {
+                for state in environment.values() {
+                    for key in ["type", "fields", "columns"] {
+                        field_types(&state[key], &mut pending);
+                    }
                 }
             }
         }
@@ -1144,6 +1337,7 @@ impl EntryContext {
         }
         if let Some(throws) = doc["throws"].as_array() {
             for exception in throws {
+                field_types(&exception["type"], &mut pending);
                 field_types(&exception["payload_type"], &mut pending);
             }
         }

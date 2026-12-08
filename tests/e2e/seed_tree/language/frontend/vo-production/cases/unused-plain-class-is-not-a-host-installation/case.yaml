@@ -1,0 +1,12 @@
+runner: frontend-vo-production
+intent: "同模块中未实例化、无成员且不继承其他类的空声明不构成宿主安装，不增添环境读取或动作。对状态的唯一写入仍来自所选事件 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#handle, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      panel: {source: src/Click.ts#panel, fields: {ready: bool}}
+  S:
+    - write: {target: panel.ready, value: true}
+  R: void

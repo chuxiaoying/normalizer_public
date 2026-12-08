@@ -1,0 +1,6 @@
+intent: "目标可写且已有值，在累加右侧调用没有登记的限定操作 [ref:exp-01] [ref:exp-02]。应拒绝该操作。"
+entry: src/Caption.java#Caption.select
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "unknown accumulating local operation"

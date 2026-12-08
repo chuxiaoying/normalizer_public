@@ -6,5 +6,4 @@ expected:
     parameters:
       divisor: {position: 0, type: number}
   throws:
-    - type: java.lang.ArithmeticException
-      when: 'true'
+    - type: ArithmeticException

@@ -25,7 +25,10 @@ fn predicate_text(expr: &Expr, ctx: &mut crate::FormatCtx) -> String {
             return format!("{} {test}", ctx.projected_column_label(row));
         }
     }
-    crate::format_expr_with_ctx(expr, ctx)
+    let prior = std::mem::replace(&mut ctx.relation_predicate, true);
+    let rendered = crate::format_expr_with_ctx(expr, ctx);
+    ctx.relation_predicate = prior;
+    rendered
 }
 
 fn sort_predicates(predicates: &mut Vec<&Expr>, ctx: &crate::FormatCtx) {
@@ -35,35 +38,47 @@ fn sort_predicates(predicates: &mut Vec<&Expr>, ctx: &crate::FormatCtx) {
 
 fn relation_name<'a>(
     physical: &'a str,
-    snapshot: Option<u64>,
+    snapshot: u64,
     ctx: &'a crate::FormatCtx,
 ) -> Option<&'a str> {
-    match snapshot {
-        Some(id) => ctx.acquisition_name(id),
-        None => Some(physical),
+    if ctx.is_inline_table_acquisition(snapshot) {
+        Some(physical)
+    } else {
+        ctx.acquisition_name(snapshot)
     }
 }
 
-fn table_reference(
-    physical: &str,
-    snapshot: Option<u64>,
-    ctx: &crate::FormatCtx,
-) -> Option<String> {
+fn table_reference(physical: &str, snapshot: u64, ctx: &crate::FormatCtx) -> Option<String> {
     let relation = relation_name(physical, snapshot, ctx)?;
-    Some(if snapshot.is_some() {
-        format!("{relation} AS {physical}")
+    Some(if !ctx.is_inline_table_acquisition(snapshot) {
+        if ctx.is_multi_table_acquisition(snapshot) {
+            format!("{relation}.{physical}")
+        } else {
+            format!("{relation} AS {physical}")
+        }
     } else {
         physical.into()
     })
 }
 
-pub(super) fn render(expr: &Expr, ctx: &mut crate::FormatCtx) -> Option<String> {
-    render_aggregate(expr, ctx, false)
+#[derive(Clone, Copy)]
+pub(super) enum QueryPosition {
+    Root,
+    ScalarOperand,
+}
+
+pub(super) fn render(
+    expr: &Expr,
+    ctx: &mut crate::FormatCtx,
+    position: QueryPosition,
+) -> Option<String> {
+    render_aggregate(expr, ctx, false, position)
 }
 
 pub(super) fn render_empty_test(expr: &Expr, ctx: &mut crate::FormatCtx) -> Option<String> {
     let (kind, _, _, _) = expr.as_relation_aggregate()?;
-    (kind == math::RelationAggregateKind::Exists).then(|| render_aggregate(expr, ctx, true))?
+    (kind == math::RelationAggregateKind::Exists)
+        .then(|| render_aggregate(expr, ctx, true, QueryPosition::Root))?
 }
 
 // The PERS relation contract expresses presence by testing the exact
@@ -74,7 +89,12 @@ fn presence_test(clauses: &str, empty: bool) -> String {
     format!("0 {comparison} COALESCE(SUM(SELECT 1 {clauses}), 0)")
 }
 
-fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Option<String> {
+fn render_aggregate(
+    expr: &Expr,
+    ctx: &mut crate::FormatCtx,
+    empty: bool,
+    position: QueryPosition,
+) -> Option<String> {
     use math::domains::relation::BaseOrigin;
     let (kind, mut relation, mut value, default) = expr.as_relation_aggregate()?;
     let mut nth = None;
@@ -122,41 +142,57 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         let selection = branches
             .iter()
             .map(|branch| {
-                let namespace = |name: String, namespace: &str| {
-                    let collides = branches.iter().any(|peer| {
-                        peer.name == branch.name && (peer.origin == BaseOrigin::Sequence)
-                            != (branch.origin == BaseOrigin::Sequence)
-                    });
-                    if collides && ({ normalizer_feedback::expect_condition(!name.starts_with(&format!("{namespace}.")), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs:125:36"); true }) {
-                        format!("{namespace}.{name}")
-                    } else {
-                        name
-                    }
-                };
                 let from = match branch.origin {
-                    BaseOrigin::Table(Some(snapshot)) =>
-                        table_reference(&branch.name, Some(snapshot), ctx)?,
-                    BaseOrigin::Table(None) => namespace(branch.name.clone(), "E"),
-                    BaseOrigin::Sequence =>
-                        namespace(super::array_name(&branch.name, ctx), "P"),
+                    BaseOrigin::Table(snapshot) => table_reference(&branch.name, snapshot, ctx)?,
+                    BaseOrigin::Sequence => {
+                        let name = super::array_name(&branch.name, ctx);
+                        if branches.iter().any(|peer| {
+                            peer.name == branch.name && peer.origin != BaseOrigin::Sequence
+                        }) && ({
+                            if !name.starts_with("P.") {
+                                true
+                            } else {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFB relation_query:162:31:162:54:F",
+                                    None,
+                                    None,
+                                )
+                            }
+                        }) {
+                            format!("P.{name}")
+                        } else {
+                            name
+                        }
+                    }
                 };
                 let previous = ctx.projected_table.replace(branch.alias.clone());
                 let alias = format!("{}.", branch.alias);
-                let column = branch.value.as_row_value().and_then(|path| path.strip_prefix(&alias));
-                let projection = column.map(str::to_owned)
+                let column = branch
+                    .value
+                    .as_row_value()
+                    .and_then(|path| path.strip_prefix(&alias));
+                let projection = column
+                    .map(str::to_owned)
                     .unwrap_or_else(|| crate::format_expr_with_ctx(&branch.value, ctx));
                 let mut filters: Vec<_> = branch.filters.iter().collect();
                 sort_predicates(&mut filters, ctx);
                 let mut qualifier_needed = false;
-                for value in filters.iter().copied().chain(column.is_none().then_some(&branch.value)) {
+                for value in filters
+                    .iter()
+                    .copied()
+                    .chain(column.is_none().then_some(&branch.value))
+                {
                     value.walk(&mut |node| {
                         qualifier_needed |= node.as_row_value().is_some_and(|path| {
                             path.starts_with(&alias) && ctx.projected_column_label(path) == path
                         });
                     });
                 }
-                let predicates: Vec<_> =
-                    filters.into_iter().map(|filter| predicate_text(filter, ctx)).collect();
+                let predicates: Vec<_> = filters
+                    .into_iter()
+                    .map(|filter| predicate_text(filter, ctx))
+                    .collect();
                 ctx.projected_table = previous;
                 let from = if branch.origin == BaseOrigin::Sequence && qualifier_needed {
                     format!("{from} AS {}", branch.alias)
@@ -172,7 +208,9 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
             })
             .collect::<Option<Vec<_>>>()?
             .join("\n  UNION\n");
-        let count = format!("SELECT COUNT(*) FROM (\n{selection}\n) AS accounts");
+        // The union has already removed duplicate projection values. Count
+        // its surviving rows regardless of the projected value's type.
+        let count = format!("COALESCE(SUM(SELECT 1 FROM (\n{selection}\n) AS u), 0)");
         return Some(if kind == math::RelationAggregateKind::Exists {
             let comparison = if empty { "==" } else { "<" };
             format!("0 {comparison} {count}")
@@ -274,7 +312,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         }
         let empty = crate::format_expr_with_ctx(default, ctx);
         return Some(format!(
-            "CASE WHEN 0 == LENGTH({array}) THEN {empty} ELSE FIRST(value FROM {array}) END"
+            "CASE WHEN 0 == N.length({array}) THEN {empty} ELSE FIRST(value FROM {array}) END"
         ));
     }
     let record_array = matches!(input, RelationExpr::Base { name, origin: BaseOrigin::Sequence, .. } if ctx.record_arrays.contains(name));
@@ -368,10 +406,14 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         })
     {
         let prefix = if distinct { "DISTINCT " } else { "" };
-        return Some(format!(
+        let query = format!(
             "SELECT COUNT({prefix}{projection}) {}",
             inline_body(&clauses)
-        ));
+        );
+        return Some(match position {
+            QueryPosition::Root => query,
+            QueryPosition::ScalarOperand => format!("({query})"),
+        });
     }
     if kind == math::RelationAggregateKind::Exists {
         return Some(presence_test(&inline_body(&clauses), empty));

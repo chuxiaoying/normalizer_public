@@ -1,4 +1,4 @@
-intent: "两批有序记录各自决定基数。已证第一批非空时，第二批仍可能为空，其第零项读取仍可越界 [ref:exp-02]。"
+intent: "先检查第二批行有没有成员，再从另一批有序行读第一项。第二批为空时直接返回备用值；第二批非空仍不能保证第一批可读，两批的长度和首项各有自己的来源 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DueDateService.java#DueDateService.firstDueDate, returns: number}
@@ -11,9 +11,9 @@ expected:
       checked: {position: 2, type: 'PendingRow[]'}
   R: |-
     CASE
-      WHEN 0 == COALESCE(SUM(SELECT 1 FROM checked AS r), 0) THEN fallback
+      WHEN 0 == N.length(checked) THEN fallback
       ELSE FIRST(r.amount FROM pending AS r ORDER BY r.priority, r.id, r.amount)
     END
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 0 == LENGTH(pending) AND 0 != COALESCE(SUM(SELECT 1 FROM checked AS r), 0)
+    - type: ArrayIndexOutOfBoundsException
+      when: 0 == N.length(pending) AND 0 < N.length(checked)

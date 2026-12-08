@@ -8,7 +8,9 @@ expected:
   throws:
     - type: TypeError
       payload: '"argument"'
+      payload_type: text
       when: enabled
     - type: TypeError
       payload: '"fallback"'
-      when: NOT (enabled)
+      payload_type: text
+      when: NOT(enabled)

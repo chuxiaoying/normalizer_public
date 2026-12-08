@@ -1,0 +1,10 @@
+intent: "让两个已取得对象的引用身份决定空候选的后备值 [ref:exp-03]。同一对象取十，不同对象取二十。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
+  P:
+    parameters:
+      offers: {position: 0, type: 'number[]'}
+      current: {position: 1, type: unknown}
+      original: {position: 2, type: unknown}
+  R: CHOOSE(offers DEFAULT CASE WHEN current == original THEN 10 ELSE 20 END AS member0 YIELD member0)

@@ -5,8 +5,8 @@ expected:
   P:
     parameters: {}
   E:
-    units:
-      kind: state
-      source: src/app/Beans.java#app.Beans.ENTRY.units
-      type: number
+    states:
+      units:
+        source: src/app/Beans.java#app.Beans.ENTRY.units
+        type: number
   R: units

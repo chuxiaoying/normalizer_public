@@ -1,0 +1,6 @@
+intent: "把 null 写在条件真臂同样保留 number 与 null 两个实际可选值，不能靠臂的顺序推断返回类型 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Choice.ts#selected, returns: 'number?'}
+  P: {parameters: {available: {position: 0, type: bool}, units: {position: 1, type: number}}}
+  R: 'CASE WHEN available THEN null ELSE units END'

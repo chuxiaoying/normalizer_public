@@ -6,4 +6,4 @@ expected:
   throws:
     - type: Error
       payload: '"first"'
-      when: 'true'
+      payload_type: text

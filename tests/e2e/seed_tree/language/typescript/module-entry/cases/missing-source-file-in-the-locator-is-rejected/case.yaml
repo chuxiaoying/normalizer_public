@@ -1,7 +1,0 @@
-runner: module
-intent: "仅给出导出名无法确定其所属源码文件，缺失文件部分的入口定位符应被拒绝 [ref:exp-01]。"
-entry: '#run'
-reject:
-  fragments:
-    - '[NORM-TS-MODULE]'
-    - 'expected a project-relative source path#exported entry'

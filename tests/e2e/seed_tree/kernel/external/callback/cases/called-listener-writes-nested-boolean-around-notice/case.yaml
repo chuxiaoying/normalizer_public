@@ -6,10 +6,10 @@ expected:
     parameters:
       deliver: {position: 0, type: bool}
   E:
-    ledger:
-      kind: state
-      source: src/Dispatch.ts#ledger
-      fields: {status: {ready: bool}}
+    states:
+      ledger:
+        source: src/Dispatch.ts#ledger
+        fields: {status: {ready: bool}}
   S:
     - call: {external: src/Dispatch.ts#audit.registered, args: [], returns: void, result: $e_0}
     - write: {target: ledger.status.ready, value: true, when: deliver}

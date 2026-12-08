@@ -68,8 +68,11 @@ pub enum Lit {
     Str(String),
     /// Text containing an isolated UTF-16 code unit.
     StrUnits(Vec<u16>),
+    /// Source-proved interned text identity, distinct from computed contents.
+    InternedText(Vec<u16>),
     Bool(bool),
     Null,
+    Undefined,
 }
 
 impl Lit {
@@ -81,14 +84,22 @@ impl Lit {
     }
 
     pub fn is_text(&self) -> bool {
-        matches!(self, Self::Str(_) | Self::StrUnits(_))
+        matches!(
+            self,
+            Self::Str(_) | Self::StrUnits(_) | Self::InternedText(_)
+        )
     }
 
     pub fn text_units(&self) -> Option<Vec<u16>> {
         match self {
             Self::Str(text) => Some(text.encode_utf16().collect()),
-            Self::StrUnits(units) => Some(units.clone()),
-            _ => None,
+            Self::StrUnits(units) | Self::InternedText(units) => Some(units.clone()),
+            _ => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN expr:97:18:97:22:L",
+                None,
+                None,
+            ),
         }
     }
 
@@ -418,7 +429,7 @@ impl Expr {
 
     /// Nullability of a text literal, a bound input, or an acquired row slot.
     pub fn text_value_nullable(&self) -> Option<bool> {
-        if matches!(self.as_lit(), Some(Lit::Str(_) | Lit::StrUnits(_))) {
+        if self.as_lit().is_some_and(Lit::is_text) {
             return Some(false);
         }
         match self.as_sym_var().map(SymVarOrigin::primitive_type) {
@@ -650,9 +661,10 @@ RelationExpr::Select { input, .. } | RelationExpr::Distinct(input) => immutable_
                 None => {
                     crate::domains::integer_quotient::is_quotient(self)
                         || crate::domains::composite::vector_length_input(self).is_some()
-                        || ({ normalizer_feedback::expect_condition(crate::domains::composite::vector_index_operands(self).is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/expr.rs:651:28"); false })
+                        || crate::domains::composite::vector_index_operands(self).is_some()
                         || crate::domains::composite::is_decimal_field(self)
                         || crate::domains::completion::is_decimal_value(self)
+                        || crate::domains::completion::is_integer_value(self)
                 }
             },
             _ => false,

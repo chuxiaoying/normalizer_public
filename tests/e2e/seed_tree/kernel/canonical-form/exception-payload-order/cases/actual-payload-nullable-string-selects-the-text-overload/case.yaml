@@ -8,4 +8,4 @@ expected:
       message: {position: 1, type: 'text?'}
   R: code
   throws:
-    - {type: java.lang.RuntimeException, when: 'code == 0', payload: message}
+    - {type: RuntimeException, when: 'code == 0', payload: message, payload_type: 'text?'}

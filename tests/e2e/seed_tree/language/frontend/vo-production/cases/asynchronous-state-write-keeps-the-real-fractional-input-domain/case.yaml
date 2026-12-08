@@ -7,10 +7,10 @@ expected:
     parameters:
       amount: {position: 0, type: number}
   E:
-    state:
-      kind: state
-      source: src/Amounts.ts#state
-      fields: {total: number}
+    states:
+      state:
+        source: src/Amounts.ts#state
+        fields: {total: number}
   S:
     - write:
         target: state.total

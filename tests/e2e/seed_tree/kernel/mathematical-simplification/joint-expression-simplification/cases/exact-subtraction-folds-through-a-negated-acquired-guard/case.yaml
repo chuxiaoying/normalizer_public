@@ -9,6 +9,6 @@ expected:
       x: {position: 2, type: number}
   R: |-
     CASE
-      WHEN ready AND x > 1 AND NOT (busy) THEN 0
+      WHEN ready AND x > 1 AND NOT(busy) THEN 0
       ELSE 6
     END

@@ -1,6 +1,0 @@
-intent: "将输入记录的数值字段改为可选，入口直接返回常量 [ref:exp-02]。字段可能缺失，不能把它当作必有的数值槽，准入应指出这个记录声明不符合要求。"
-entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - expected declared business scalar or non-null readonly Vector for data

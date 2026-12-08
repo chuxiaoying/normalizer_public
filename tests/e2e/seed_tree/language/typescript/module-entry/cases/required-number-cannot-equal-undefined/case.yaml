@@ -1,0 +1,6 @@
+intent: "必填纯数值不包含 undefined。严格比较恒为假，但仍要公布原数值参数，不得把可为 undefined 的默认形参规则套用到它 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/check.ts#definedNumber, returns: bool}
+  P: {parameters: {amount: {position: 0, type: number}}}
+  R: "false"

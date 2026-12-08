@@ -1,4 +1,4 @@
-intent: "将泛型实例的类型确定为文本，并在构造时写入非空输入。读回该字段时应返回原输入，判空不再产生另一条路径。"
+intent: "让两个泛型容器保存同一个文本，用两个字段各选一次重载。String 字段应选返回一的方法，Object 字段应选返回二的方法，合起来得到十二。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -8,12 +8,23 @@ expected:
     parameters:
       value:
         position: 0
-        type: number
-  R: value
+        type: text
+  R: "12"
 source: |
   ```java
-  class Box<T> { final T x; Box(T x) { this.x = x; } } class TicketCode {
-      static int readValid(int value) { Box<String> x = new Box<String>("ok"); return x.x == null ? 0 : value; }
-      static native int booleanValue();
+  class Box<T> {
+      final T item;
+      Box(T item) { this.item = item; }
+  }
+
+  class TicketCode {
+      static int tag(String value) { return 1; }
+      static int tag(Object value) { return 2; }
+
+      static int readValid(String value) {
+          Box<String> text = new Box<String>(value);
+          Box<Object> object = new Box<Object>(value);
+          return 10 * tag(text.item) + tag(object.item);
+      }
   }
   ```

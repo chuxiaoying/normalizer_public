@@ -1,0 +1,20 @@
+intent: "减去固定的二后，非负计数仍有精确下界负二；严格小于该下界不成立 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.missingMemoCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          memo: text?
+    $a_0: {kind: acquisition, source: bill}
+  R: "11"

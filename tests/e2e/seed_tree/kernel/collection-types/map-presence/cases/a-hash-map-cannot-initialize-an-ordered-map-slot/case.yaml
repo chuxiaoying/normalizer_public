@@ -1,0 +1,11 @@
+intent: "键值类型都一样，但创建的是 HashMap，不能赋给要求 LinkedHashMap 的槽 [ref:exp-03]。静态检查要保留宿主容器的声明身份，不得按共同的本地映射载体抹掉类型差异。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - location=Entry.run
+    - java.util.HashMap cannot initialize
+    - java.util.LinkedHashMap
+    - result=not-produced

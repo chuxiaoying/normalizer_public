@@ -11,8 +11,9 @@ expected:
         type: number
   R: code
   throws:
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: code == 3
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: code > 0 AND code < 3
       payload: '"alpha"'
+      payload_type: text

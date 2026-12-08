@@ -1,0 +1,6 @@
+intent: "整数在文本左侧时须先按整数显示，再拼接右侧单位，不能颠倒片段 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Label.java#Label.make, returns: text}
+  P: {parameters: {}}
+  R: '"7 items"'

@@ -1,0 +1,14 @@
+intent: "核对可选字段的读取域 [ref:exp-02]。缺键时不读成员；已有键时才比较它与 undefined。前两种缺值都取 3，而已有的 0 仍返回 0。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/total.ts#total", returns: number}
+  P: {parameters: {data: {position: 0, type: Box}}}
+  types: {Box: {fields: {units: {optional: true, type: "number | undefined"}}}}
+  R: |-
+    CASE
+      WHEN "units" in data THEN CASE
+        WHEN undefined == data.units THEN 3
+        ELSE data.units
+      END
+      ELSE 3
+    END

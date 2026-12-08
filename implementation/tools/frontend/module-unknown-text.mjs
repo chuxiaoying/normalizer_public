@@ -2,14 +2,15 @@ import { panic } from '../diagnostics/internal.mjs';
 // A checked native TypeScript type-test boundary. A conversion is transparent
 // only when the branch already proves the same acquired native value.
 import ts from 'typescript';
-import {isLocalExportList, nativeCoreIdentifier, nativeTextErrorConstructor, textWireValue, unwrapParens} from './source-syntax.mjs';
+import {exactDecimalToken, exactIntegerLiteral, isLocalExportList, nativeCoreIdentifier, nativeTextErrorConstructor, transparentNativeTextErrorClass, textWireValue, unwrapParens} from './source-syntax.mjs';
 
 const nativeTypeTags = new Set(['undefined', 'object', 'boolean', 'number', 'bigint', 'string', 'symbol', 'function']);
 
-export function unknownValueModule(sf, fn, allowTypeImports) {
+export function unknownValueModule(sf, fn, checker, allowTypeImports) {
   return sf.statements.every(statement => statement === fn
     || ts.isTypeAliasDeclaration(statement) || ts.isInterfaceDeclaration(statement)
     || isLocalExportList(statement)
+    || transparentNativeTextErrorClass(statement, checker)
     || allowTypeImports && ts.isImportDeclaration(statement) && statement.importClause?.isTypeOnly);
 }
 
@@ -19,7 +20,7 @@ export function unknownValueModule(sf, fn, allowTypeImports) {
 export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = false) {
   const signature = checker.getSignatureFromDeclaration(fn);
   if (!signature || !(checker.getReturnTypeOfSignature(signature).flags & ts.TypeFlags.String)
-      || !unknownValueModule(sf, fn, allowTypeImports) || fn.asteriskToken
+      || !unknownValueModule(sf, fn, checker, allowTypeImports) || fn.asteriskToken
       || fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:23:74"); }
   const domains = fn.parameters.map(param => checker.getTypeAtLocation(param.name).flags);
   if (domains.some(flags => !(flags & (ts.TypeFlags.Unknown | ts.TypeFlags.String | ts.TypeFlags.Boolean)))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:25:110"); }
@@ -90,15 +91,30 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
   };
   const guard = expr => {
     expr = unwrapParens(expr);
+    const negatedBoolean = ts.isPrefixUnaryExpression(expr) && expr.operator === ts.SyntaxKind.ExclamationToken;
+    const boolean = bound(negatedBoolean ? unwrapParens(expr.operand) : expr);
+    if (boolean?.domain === 'boolean')
+      return {condition: {kind: 'boolean', name: boolean.name}, negate: negatedBoolean};
     if (!ts.isBinaryExpression(expr)) return;
     const operator = expr.operatorToken.kind;
     let expression = unwrapParens(expr.left), token = unwrapParens(expr.right);
+    const isBooleanLiteral = node => node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword;
+    if (operator === ts.SyntaxKind.EqualsEqualsEqualsToken || operator === ts.SyntaxKind.ExclamationEqualsEqualsToken) {
+      const [candidate, fixed] = isBooleanLiteral(expression) ? [token, expression] : [expression, token];
+      const input = bound(candidate);
+      if (input?.domain === 'boolean' && isBooleanLiteral(fixed)) {
+        const different = operator === ts.SyntaxKind.ExclamationEqualsEqualsToken;
+        return {condition: {kind: 'boolean', name: input.name}, negate: different !== (fixed.kind === ts.SyntaxKind.FalseKeyword)};
+      }
+    }
     if (literal(expression)) [expression, token] = [token, expression];
     if (!literal(token)) {
       const equal = operator === ts.SyntaxKind.EqualsEqualsEqualsToken;
       const different = operator === ts.SyntaxKind.ExclamationEqualsEqualsToken;
       const first = bound(expression), second = bound(token);
-      const [wide, text] = first?.domain === 'unknown' ? [first, second] : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:101:76");
+      // Both operands are bound formals and already acquired. Their spelling
+      // order does not change which value has an unknown or text domain.
+      const [wide, text] = first?.domain === 'unknown' ? [first, second] : [second, first];
       if ((equal || different) && wide?.domain === 'unknown' && text?.domain === 'string') {
         return {condition: {kind: 'equal-text', name: wide.name, text: text.name}, negate: different};
       }
@@ -140,7 +156,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
   // Only reads already proved to be text by value() reach these projections.
   const projections = new Map(params.filter(param => param.domain === 'unknown').map(param =>
     [param.name, {op: 'wide_text_projection', value: variable(param.name)}]));
-  const exceptions = {};
+  const exceptions = Object.create(null);
   const statements = node => ts.isBlock(node) ? node.statements : [node];
   const statement = (first, depth) => {
     if (ts.isIfStatement(first)) {
@@ -154,9 +170,10 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       const test = native
         ? node.condition.tag === 'string' ? {op: 'wide_text_test', value: input}
           : {op: 'native_type_tag_test', name: node.condition.name, tag: textWireValue(node.condition.tag)}
-        : node.condition.kind === 'equal-text'
-          ? {op: 'wide_text_equal', value: input, text: variable(node.condition.text)}
-          : {op: 'wide_text_literal_equal', value: input, literal: constant(node.condition.literal)};
+        : node.condition.kind === 'boolean' ? input
+          : node.condition.kind === 'equal-text'
+            ? {op: 'wide_text_equal', value: input, text: variable(node.condition.text)}
+            : {op: 'wide_text_literal_equal', value: input, literal: constant(node.condition.literal)};
       return {op: 'branch', condition: test, yes: node.negate ? other : taken, no: node.negate ? taken : other};
     }
     if (ts.isVariableStatement(first) && first.declarationList.flags & ts.NodeFlags.Const
@@ -181,7 +198,30 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       const message = value(thrown.message, depth + 1);
       if (!message) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-unknown-text.mjs:182:21"); }
       exceptions[thrown.name] = 'text';
-      return {op: 'throw', class: thrown.name, payload: text(message, projections)};
+      let cause;
+      if (thrown.cause) {
+        const source = unwrapParens(thrown.cause);
+        const observed = bound(source);
+        const integer = exactIntegerLiteral(source, sf);
+        const decimal = integer === undefined ? exactDecimalToken(source, sf) : undefined;
+        if (observed) {
+          // Retain the input itself, not its current text projection.
+          cause = variable(observed.name);
+        } else if (integer !== undefined) {
+          cause = {op: 'const', type: 'number', value: integer};
+        } else if (decimal) {
+          cause = {op: 'const', type: 'decimal', value: decimal};
+        } else if (source.kind === ts.SyntaxKind.NullKeyword) {
+          cause = constant(null);
+        } else if (source.kind === ts.SyntaxKind.TrueKeyword || source.kind === ts.SyntaxKind.FalseKeyword) {
+          cause = {op: 'const', type: 'bool', value: source.kind === ts.SyntaxKind.TrueKeyword};
+        } else {
+          const acquired = value(source, depth + 1);
+          if (!acquired) panic.unexpected("[盲点暴力改写] unknown-text assignment has no acquired source");
+          cause = text(acquired, projections);
+        }
+      }
+      return {op: 'throw', class: thrown.name, payload: text(message, projections), cause};
     }
   };
   const sequence = (nodes, depth) => {
@@ -194,7 +234,9 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
     }
     return steps;
   };
-  if (fn.body.statements.length && ts.isIfStatement(fn.body.statements[0])) {
+  if (fn.body.statements.some(ts.isIfStatement)) {
+    // An earlier closed local binding does not change the later branch's
+    // checked narrowing. sequence still proves every preceding statement.
     const steps = sequence(fn.body.statements, 0);
     if (steps) return {params, steps, exceptions, literalCallTargets: [...literalCalls.values()]};
   }

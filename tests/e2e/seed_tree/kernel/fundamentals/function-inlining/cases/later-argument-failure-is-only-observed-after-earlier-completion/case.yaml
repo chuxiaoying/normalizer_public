@@ -8,7 +8,9 @@ expected:
   throws:
     - type: Error
       payload: '"first"'
+      payload_type: text
       when: 'failed'
     - type: TypeError
       payload: '"later"'
-      when: 'NOT (failed)'
+      payload_type: text
+      when: 'NOT(failed)'

@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: 已认可的通用外部失败名只作用于实际发起的外部调用；未调用时不发布回执或异常 [ref:exp-03]。
+intent: "给端口声明内置的通用失败，再把实际调用放进恒假分支。整个入口正常结束，E、S 和 throws 中都不应出现这次未发起的读取 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:

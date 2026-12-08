@@ -3,7 +3,8 @@ AccountRow[] pending;
 /* @normalizer-ir pending = from pending_bill as p yield { accountId: p.account_id } */
 AccountRow[] posted;
 /* @normalizer-ir posted = from posted_bill as q yield { accountId: q.account_id } */
-try { long count;
+long count;
+try {
 /* @normalizer-ir count = count distinct union pending.accountId, posted.accountId */
-return count; } finally { int guard = 7; }
+return count; } finally { count = 7; }
 } }

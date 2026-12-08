@@ -1,0 +1,6 @@
+intent: "显式移位和按位取反以 long 字面量确立 64 位字宽，移位量 65 按 63 掩码变成 1，负数右移保留符号；后续普通加法仍是精确业务加法 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: "-51539607558"

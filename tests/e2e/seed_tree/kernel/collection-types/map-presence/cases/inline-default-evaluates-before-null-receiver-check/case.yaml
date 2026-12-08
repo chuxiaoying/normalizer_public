@@ -1,0 +1,19 @@
+intent: "条件分支让接收者可能是空引用；Java 仍先求出 getOrDefault 的外部后备参数。调用本身失败时保留原异常；只有调用成功且接收者为 null 时才抛空指针异常 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/FallbackCaption.java#FallbackCaption.INSTANCE.select, returns: 'text?' }
+  P:
+    parameters:
+      allocated: { position: 0, type: bool }
+  S:
+    - call:
+        args: []
+        external: src/FallbackCaption.java#FallbackCaption.INSTANCE.defaults.get
+        result: $e_0
+        returns: text
+  throws:
+    - type: CaptionUnavailable
+      when: completion.is_throw($e_0, CaptionUnavailable)
+    - type: NullPointerException
+      when: NOT(allocated) AND completion.is_return($e_0)
+  R: $e_0

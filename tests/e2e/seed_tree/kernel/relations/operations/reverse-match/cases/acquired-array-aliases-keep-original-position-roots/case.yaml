@@ -1,0 +1,22 @@
+intent: "借入有序数组的局部别名保留各自位置根；公共范围内逆序配对按原两数组取成员，长度错误与配对错误都保持真实路径 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Task:
+      fields:
+        id: number
+  entry:
+    function: src/TaskBatch.java#TaskBatch.complete
+    returns: bool
+  P:
+    parameters:
+      opened:
+        position: 0
+        type: Task[]
+      closed:
+        position: 1
+        type: Task[]
+  R: N.length(closed) == N.length(opened)
+  throws:
+    - type: IllegalArgumentException
+      when: N.length(closed) > N.length(opened) OR 0 < COALESCE(SUM(SELECT 1 FROM indices(N.min(N.length(closed), N.length(opened))) AS i WHERE closed[i].id != opened[N.length(opened) - 1 - i].id), 0)

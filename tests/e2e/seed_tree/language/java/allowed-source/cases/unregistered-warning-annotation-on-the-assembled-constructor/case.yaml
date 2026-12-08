@@ -1,0 +1,8 @@
+intent: "在由入口装配实际使用的构造器上增加宿主注解 SuppressWarnings [ref:exp-01]。注解没有登记，即使构造器为空，准入仍应指出这个名字。"
+entry: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote
+reject:
+  fragments:
+    - "[NORM-IMPORT]"
+    - SuppressWarnings
+    - stage=admission
+  kind: INPUT

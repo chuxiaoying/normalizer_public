@@ -1,0 +1,7 @@
+intent: "核对可选字段的存在性 [ref:exp-02]。空记录得到假；同名键存在但值是 undefined 或 0 时都为真，不能用值的比较代替查键。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/total.ts#total", returns: bool}
+  P: {parameters: {data: {position: 0, type: Box}}}
+  types: {Box: {fields: {units: {optional: true, type: "number | undefined"}}}}
+  R: '"units" in data'

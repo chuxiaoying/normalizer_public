@@ -20,4 +20,4 @@ expected:
       right: value + 1
     }
   throws:
-    - {type: java.lang.ArithmeticException, when: value == 0}
+    - {type: ArithmeticException, when: value == 0}

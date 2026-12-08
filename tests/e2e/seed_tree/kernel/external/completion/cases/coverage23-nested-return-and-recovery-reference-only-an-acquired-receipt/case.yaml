@@ -20,7 +20,7 @@ expected:
         args:
           - |-
             CASE
-              WHEN NOT (enabled) THEN 0
+              WHEN NOT(enabled) THEN 0
               WHEN completion.is_throw($e_0, Timeout) THEN -1
               WHEN bonus THEN $e_0 + 18
               ELSE $e_0

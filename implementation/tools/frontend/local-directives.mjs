@@ -1,3 +1,4 @@
+import { panic } from '../diagnostics/internal.mjs';
 // A reserved comment is executable IR. Each marker in a selected body must
 // be consumed at a statement boundary, including markers preceding a brace.
 import ts from 'typescript';
@@ -28,6 +29,14 @@ export function localDirectives(sourceFile, body) {
 
   return {
     hasPending: () => pending.size !== 0,
+    initializesAfter(position, end, name) {
+      return commentRanges(position).some(range => {
+        if (range.end > end) panic.unexpected("[盲点暴力改写] local directive scan passed its statement boundary");
+        const text = pending.get(range.pos);
+        const assignment = text && /^([A-Za-z_$][\w$]*)\s*=(?!=)/.exec(text);
+        return assignment?.[1] === name;
+      });
+    },
     after(position, end) {
       const directives = [];
       for (const range of commentRanges(position)) {

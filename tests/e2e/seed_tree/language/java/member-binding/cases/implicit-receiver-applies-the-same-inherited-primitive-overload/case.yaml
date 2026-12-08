@@ -1,0 +1,6 @@
+intent: "在子类实例方法里省略 this，short 实参仍应绑定继承的 int 重载 [ref:exp-01] [ref:exp-02]。局部源码调用必须使用词法接收者的可见方法，不因省略接收者而跳过父类。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {units: {position: 0, type: number}}}
+  R: units + 3

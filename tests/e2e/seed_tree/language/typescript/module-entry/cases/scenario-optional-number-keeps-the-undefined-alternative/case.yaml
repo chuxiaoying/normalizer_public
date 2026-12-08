@@ -1,0 +1,7 @@
+runner: frontend-vo-production
+intent: "可选数值形参允许缺省，P 同时保留数值和 undefined 两个候选；函数体不读参数也不能删去合同 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Valid.ts#onLoad, returns: void}
+  P: {parameters: {amount: {position: 0, type: "number | undefined"}}}
+  R: void

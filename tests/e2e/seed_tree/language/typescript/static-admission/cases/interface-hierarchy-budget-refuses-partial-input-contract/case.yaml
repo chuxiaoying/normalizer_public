@@ -1,0 +1,8 @@
+intent: "入口记录有 4096 个直接基接口，加上自身超过层次分析的默认容量。虽然只读取 total，也不能截断基接口遍历后把部分结构当完整合同；明确报告容量导致分析未完成，不交付 PERS [ref:exp-02]。"
+entry: src/input.ts#run
+reject:
+  fragments:
+    - "[NORM-ANALYSIS-INCOMPLETE]"
+    - "panic_kind=CAPACITY"
+    - "interface hierarchy exceeds its analysis budget"
+    - result=not-produced

@@ -25,7 +25,7 @@ expected:
         value: CASE WHEN active THEN $e_0 > 0 ELSE false END
   R: CASE WHEN active THEN $e_0 > 0 ELSE false END
   E:
-    stored:
-      kind: state
-      source: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.stored
-      type: bool
+    states:
+      stored:
+        source: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.stored
+        type: bool

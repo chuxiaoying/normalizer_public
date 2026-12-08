@@ -7,10 +7,10 @@ expected:
     parameters:
       units: {position: 0, type: number}
   E:
-    state:
-      kind: state
-      source: src/Entry.ts#state
-      fields: {count: number}
+    states:
+      state:
+        source: src/Entry.ts#state
+        fields: {count: number}
   S:
     - write:
         target: state.count

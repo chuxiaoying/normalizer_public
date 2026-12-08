@@ -1,0 +1,7 @@
+intent: "让整数成员选择的结果覆盖一个已初始化的文本变量 [ref:exp-04]。同一作用域内可以重新赋值，但该目标不能接收整数。"
+entry: src/ChoiceDemo.java#ChoiceDemo.run
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "could not build a checked executable"

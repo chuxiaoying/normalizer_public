@@ -1,0 +1,6 @@
+intent: "沿只读数组的 map 绑定取得标准方法，再读取该函数的形参数量 [ref:exp-03]。map.length 为 1，因此无论数组有多少项，入口都返回 7。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/vector-case.ts#choose", returns: number}
+  P: {parameters: {values: {position: 0, type: "number[]"}}}
+  R: "7"

@@ -1,0 +1,12 @@
+intent: "两个同名固定键中间出现符号键时，不能证明中间键与它不同；保留覆盖发生的原顺序，而不是直接改写第一个固定键 [ref:exp-01]。"
+expected:
+  P:
+    parameters:
+      middle:
+        position: 0
+        type: text
+  R: '{"a": "old", [middle]: "middle", "a": "new"}'
+  entry:
+    function: src/ordered-map.ts#labels
+    returns: tuple
+  schema: normalizer.pers/1

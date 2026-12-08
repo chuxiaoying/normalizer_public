@@ -7,8 +7,8 @@ expected:
   P:
     parameters: {}
   E:
-    value:
-      kind: state
-      source: src/Counter.java#Beans.ENTRY.value
-      type: number
+    states:
+      value:
+        source: src/Counter.java#Beans.ENTRY.value
+        type: number
   R: value + 2

@@ -1,0 +1,13 @@
+intent: "布尔入参先决定是否进入文本判断 [ref:exp-01]。开关关掉直接返回缺省；只有开关开启且 unknown 确为文本，才可返回原值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: text}
+  P:
+    parameters:
+      value: {position: 0, type: unknown}
+      enabled: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN enabled AND is_type(value, text) THEN value
+      ELSE "missing"
+    END

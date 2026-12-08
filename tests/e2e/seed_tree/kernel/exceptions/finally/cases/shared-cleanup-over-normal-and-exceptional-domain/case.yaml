@@ -9,15 +9,15 @@ expected:
       fail: { position: 0, type: bool }
       recover: { position: 1, type: bool }
   E:
-    attempts:
-      kind: state
-      source: src/FinallyService.java#Beans.INSTANCE.attempts
-      type: number
+    states:
+      attempts:
+        source: src/FinallyService.java#Beans.INSTANCE.attempts
+        type: number
   R: CASE WHEN recover THEN 9 ELSE 7 END
   S:
   - write:
       target: attempts
       value: '1'
   throws:
-  - type: java.lang.IllegalArgumentException
+  - type: IllegalArgumentException
     when: fail != (fail AND recover)

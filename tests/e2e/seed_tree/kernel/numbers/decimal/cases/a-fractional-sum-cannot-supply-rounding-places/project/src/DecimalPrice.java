@@ -3,7 +3,7 @@ import normalizer.intrinsics.N;
 
 class DecimalPrice {
     static BigDecimal roundPrice(int[] shares, BigDecimal weight, BigDecimal amount) {
-        int places;
+        BigDecimal places;
         /* @normalizer-ir
            places = sum from shares as share yield share * weight
         */

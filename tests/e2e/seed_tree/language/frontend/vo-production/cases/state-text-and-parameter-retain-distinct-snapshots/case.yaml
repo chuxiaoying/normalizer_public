@@ -6,10 +6,10 @@ expected:
   P:
     parameters: {next: {position: 0, type: text}}
   E:
-    arrears:
-      kind: state
-      source: src/ArrearsPage.ts#arrears
-      fields: {caption: text, previous: text}
+    states:
+      arrears:
+        source: src/ArrearsPage.ts#arrears
+        fields: {caption: text, previous: text}
   R: void
   S:
     - write: {target: arrears.caption, value: next}

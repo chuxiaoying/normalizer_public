@@ -1,4 +1,4 @@
-intent: "共享子节点本身不形成环；返回结构若另有真实回边，必须识别该回边并拒绝，不能因已访问共享节点而漏判 [ref:exp-02]。"
+intent: "让新建对象的两个字段指向同一个叶子，另一个字段指回对象自身 [ref:exp-01]。返回整个对象 [ref:exp-02] 时，共享叶子只用到一个节点，真正成环的是指回自身的字段。当前 PERS 无法表示这条回边，应在输出阶段报告该环，保留字段之间的连接。"
 entry: src/LocalCycle.java#LocalCycle.exportSelf
 reject:
   kind: ABORT

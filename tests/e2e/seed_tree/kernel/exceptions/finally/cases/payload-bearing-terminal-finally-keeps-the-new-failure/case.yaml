@@ -10,10 +10,10 @@ expected:
         position: 0
         type: number
   E:
-    attempts:
-      kind: state
-      source: src/FinallyService.java#FinallyService.INSTANCE.attempts
-      type: number
+    states:
+      attempts:
+        source: src/FinallyService.java#FinallyService.INSTANCE.attempts
+        type: number
   S:
     - call:
         external: src/FinallyService.java#FinallyService.INSTANCE.client.fetch
@@ -25,6 +25,6 @@ expected:
         target: attempts
         value: attempts + 1
   throws:
-    - type: java.lang.RuntimeException
-      when: "true"
+    - type: RuntimeException
       payload: '"message"'
+      payload_type: text

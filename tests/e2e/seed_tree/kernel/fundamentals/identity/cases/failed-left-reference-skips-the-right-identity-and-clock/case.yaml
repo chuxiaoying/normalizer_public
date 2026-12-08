@@ -7,5 +7,5 @@ expected:
       check: {position: 0, type: bool}
   R: 'false'
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       when: check

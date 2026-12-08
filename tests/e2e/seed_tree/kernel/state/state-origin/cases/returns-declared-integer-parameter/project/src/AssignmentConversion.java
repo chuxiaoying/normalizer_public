@@ -1,5 +1,6 @@
 class AssignmentConversion {
     static int read(int base) {
-        return base;
+        int source = base;
+        return source;
     }
 }

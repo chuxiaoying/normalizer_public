@@ -8,7 +8,7 @@ expected:
   E:
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
       when: sample
   R: 'CASE WHEN sample THEN $a_0 ELSE 7 END'

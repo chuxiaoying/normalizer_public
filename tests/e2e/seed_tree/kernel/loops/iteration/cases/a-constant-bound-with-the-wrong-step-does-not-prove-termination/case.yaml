@@ -3,4 +3,8 @@ entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:
     - "[NORM-LOOP]"
-    - SmallLoop.total
+    - stage=execution
+    - location=SmallLoop.total
+    - i--
+    - entry=src/SmallLoop.java#SmallLoop.total
+  kind: PREPROCESS_REQUIRED

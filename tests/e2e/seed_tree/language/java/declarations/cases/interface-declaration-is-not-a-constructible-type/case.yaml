@@ -5,3 +5,4 @@ reject:
   location: src/Billing.java
   fragments:
     - "[NORM-SOURCE-TYPE]"
+    - interface cannot be instantiated

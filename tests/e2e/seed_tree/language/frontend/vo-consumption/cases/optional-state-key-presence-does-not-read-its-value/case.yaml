@@ -1,0 +1,12 @@
+runner: frontend-vo-consumption
+intent: "组件属性只检查 VO 的可选键是否存在 [ref:exp-01]。区别缺键与已有键的 undefined，不读取字段值，也不把启动时的键当成本次快照。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/View.ts#read", returns: bool}
+  P: {parameters: {}}
+  E:
+    states:
+      view:
+        source: src/View.ts#view
+        fields: {note: {optional: true, type: "text | undefined"}}
+  R: '"note" in view'

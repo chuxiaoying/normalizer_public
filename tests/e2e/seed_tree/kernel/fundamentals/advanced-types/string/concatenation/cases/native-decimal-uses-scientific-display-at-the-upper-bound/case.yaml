@@ -1,0 +1,6 @@
+intent: "精确的小数字面量实际显示时越过 Java 的科学计数阈值，应保留 1.0E7 [ref:exp-02]，不能只按算术等值改写字符。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Label.java#Label.make, returns: text}
+  P: {parameters: {}}
+  R: '"1.0E7 kg"'

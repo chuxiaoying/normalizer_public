@@ -8,12 +8,12 @@ expected:
       base: {position: 0, type: number}
       values: {position: 1, type: 'number[]'}
   E:
-    state:
-      kind: state
-      source: src/Entry.ts#state
-      fields: {count: number}
+    states:
+      state:
+        source: src/Entry.ts#state
+        fields: {count: number}
   S:
     - write:
         target: state.count
-        value: base + LENGTH(values)
+        value: base + N.length(values)
   R: void

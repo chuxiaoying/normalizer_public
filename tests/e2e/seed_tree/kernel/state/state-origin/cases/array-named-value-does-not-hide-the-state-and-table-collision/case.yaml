@@ -1,8 +1,13 @@
-intent: "让数组、状态和表使用相同的普通名称 [ref:exp-01]。数组的存在不能掩盖状态与表争用同一个环境名称的冲突，诊断应指明冲突名。"
-entry: src/BillEntry.java#Beans.ENTRY.run
-reject:
-  fragments:
-    - "[NORM-BUSINESS-IDENTITY]"
-    - "kind=OUTPUT_UNSUPPORTED"
-    - "state and table share the E name value"
-    - "entry=src/BillEntry.java#Beans.ENTRY.run"
+intent: "把同名的参数、状态和表都改名为 value。数组从 P.value 取得，缺省数值按表中非空标签计数，最后加上 E.value；改名后仍能辨认三个来源 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillEntry.java#Beans.ENTRY.run, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: 'number[]'}
+  E:
+    states:
+      value: {source: src/BillEntry.java#Beans.ENTRY.value, type: number}
+    tables:
+      value: {source: value, columns: {label: 'text?'}}
+  R: CHOOSE(P.value DEFAULT (SELECT COUNT(value.label) FROM value) AS member0 YIELD E.value + member0)

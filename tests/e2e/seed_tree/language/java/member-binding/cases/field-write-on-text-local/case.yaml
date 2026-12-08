@@ -2,5 +2,7 @@ intent: "String 值不能被任意增添业务对象字段；对文本局部值�
 entry: src/Demo.java#Demo.run
 reject:
   fragments:
-    - "[NORM-PROJECT]"
-    - kind=PREPROCESS_REQUIRED
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - location=Demo.run
+    - field v

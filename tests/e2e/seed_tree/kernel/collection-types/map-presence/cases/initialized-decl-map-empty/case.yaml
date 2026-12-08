@@ -1,7 +1,8 @@
-intent: "空映射指令要求可由指令定义的载体，Java 声明已用 null 初始化时，即使结果未被读取也应拒绝构建 [ref:exp-03]。"
-entry: src/Caption.java#Caption.select
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "could not build a checked executable"
+intent: "让映射变量先为 null，再接收实际构造的空映射。随后查键应当在这个新映射上执行并返回缺省值 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Caption.java#Caption.select, returns: text?}
+  P:
+    parameters:
+      marker: {position: 0, type: number}
+  R: '"empty"'

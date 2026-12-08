@@ -1,0 +1,9 @@
+intent: "菱形构造的两个已声明重载分别接收一个和两个实参，第三个实参不能被推断过程吞掉；无匹配形参表时整体在准入拒绝 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "needs a declared number of argument(s), got 3"
+    - result=not-produced

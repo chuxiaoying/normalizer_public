@@ -1,0 +1,10 @@
+intent: "写了标准操作名但省去实参左括号；指令不能凭操作名前缀直接调用内置舍入。 [ref:exp-01] [ref:exp-03]"
+entry: src/Input.java#Input.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Input.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - stage=admission
+    - "unknown local operation: N.round"
+    - result=not-produced

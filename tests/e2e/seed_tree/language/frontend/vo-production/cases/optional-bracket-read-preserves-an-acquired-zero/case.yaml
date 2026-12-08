@@ -1,0 +1,22 @@
+runner: frontend-vo-production
+intent: "根据可空入口记录计算一次页面写入 [ref:exp-01]。带括号的静态字符串仍是实际字段键：仅记录为 null 时取 5，记录内的 0 是实值，不触发缺省。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P: {parameters: {input: {position: 0, type: 'Input?'}}}
+  types:
+    Input: {fields: {amount: number}}
+  E:
+    states:
+      invoice:
+        source: src/Click.ts#invoice
+        fields: {total: number}
+  S:
+    - write:
+        target: invoice.total
+        value: |-
+          CASE
+            WHEN input == null THEN 5
+            ELSE input.amount
+          END
+  R: void

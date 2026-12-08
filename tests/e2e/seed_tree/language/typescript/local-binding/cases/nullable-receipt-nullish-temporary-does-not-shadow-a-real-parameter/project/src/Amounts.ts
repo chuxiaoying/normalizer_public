@@ -8,5 +8,12 @@ declare const reader: Reader;
 
 export async function onLoad(observed_1: string): Promise<void> {
   const item = await reader.read();
-  state.caption = item.memo ?? observed_1;
+  let selected: string;
+  if (item.memo !== null) {
+    const observed_1 = item.memo;
+    selected = observed_1;
+  } else {
+    selected = observed_1;
+  }
+  state.caption = selected;
 }

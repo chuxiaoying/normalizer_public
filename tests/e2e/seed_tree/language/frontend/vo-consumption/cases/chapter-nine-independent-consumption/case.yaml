@@ -6,8 +6,8 @@ expected:
   P:
     parameters: {}
   E:
-    draft:
-      kind: state
-      source: src/OrderPage.ts#draft
-      fields: {ready: bool, units: number}
+    states:
+      draft:
+        source: src/OrderPage.ts#draft
+        fields: {ready: bool, units: number}
   R: CASE WHEN draft.ready THEN draft.units ELSE 0 END

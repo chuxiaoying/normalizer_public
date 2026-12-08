@@ -19,5 +19,5 @@ expected:
       replace: {position: 1, type: bool}
   R: 'CASE WHEN replace THEN 8 ELSE -1 END'
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: 0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)

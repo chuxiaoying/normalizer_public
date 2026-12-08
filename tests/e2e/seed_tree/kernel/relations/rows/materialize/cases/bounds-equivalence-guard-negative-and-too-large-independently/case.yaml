@@ -1,0 +1,26 @@
+intent: "分别提前返回的负下标与超长下标检查共同覆盖全部越界路径；余下路径可以安全读取 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }
+  P:
+    parameters:
+      accountId: { position: 0, type: number }
+      offset: {position: 1, type: number}
+  E:
+    tables:
+      bill:
+        source: bill
+        columns: { account_id: number, id: number, priority: number, memo: 'text?' }
+    $a_0: {kind: acquisition, source: bill}
+  R: |-
+    CASE
+      WHEN offset > -1 AND offset < COALESCE(
+        SUM(
+          SELECT 1
+          FROM $a_0 AS bill
+          WHERE bill.account_id == accountId
+        ),
+        0
+      ) THEN (SELECT bill.memo FROM $a_0 AS bill WHERE bill.account_id == accountId ORDER BY bill.priority, bill.id)[offset]
+      ELSE "missing"
+    END

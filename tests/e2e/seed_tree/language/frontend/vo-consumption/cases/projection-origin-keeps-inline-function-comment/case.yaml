@@ -8,9 +8,9 @@ expected:
   P:
     parameters: {}
   E:
-    draft:
-      kind: state
-      source: src/OrderView.ts#draft
-      fields: { units: number, ready: bool }
+    states:
+      draft:
+        source: src/OrderView.ts#draft
+        fields: { units: number, ready: bool }
   R: |-
     CASE WHEN draft.ready THEN draft.units ELSE 0 END

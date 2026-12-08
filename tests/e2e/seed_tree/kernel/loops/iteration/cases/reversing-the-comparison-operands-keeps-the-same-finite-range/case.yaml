@@ -1,4 +1,4 @@
-intent: "把递增判断写作 3 > i 与写作 i < 3 约束同一整数域；索引从零开始、按实际步进且不访问上界 [ref:exp-02]。"
+intent: "把上界写在比较符左边。与上界写在右边的主例一样，三轮依次贡献一、二、三，合计六。漏掉起点或把上界也算进去都会改变返回值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -6,4 +6,4 @@ expected:
     returns: number
   P:
     parameters: {}
-  R: "3"
+  R: "6"

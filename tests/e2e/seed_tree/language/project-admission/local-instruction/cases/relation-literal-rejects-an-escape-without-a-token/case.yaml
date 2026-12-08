@@ -1,0 +1,10 @@
+intent: "文本反斜线后缺少被转义的字符。解析必须在指令处拒绝，不得把上一段文本当作完整筛选值。 [ref:exp-01]"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Entry.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - stage=admission
+    - "unterminated escape"
+    - result=not-produced

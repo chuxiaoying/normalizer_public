@@ -1,0 +1,9 @@
+intent: "泛型类有一参和二参构造器，目标 Box<String> 已给足类型推断信息，却不能替缺失的值实参补默认值。零参调用必须按源码类型错误拒绝并指出实际传入零个参数 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "generic constructor Box"
+    - "got 0"
+    - result=not-produced

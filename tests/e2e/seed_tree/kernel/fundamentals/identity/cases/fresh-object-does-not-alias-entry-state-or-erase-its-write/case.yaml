@@ -14,11 +14,11 @@ expected:
         position: 0
         type: Quota?
   E:
-    quota:
-      kind: state
-      source: src/Account.java#Beans.ENTRY.quota
-      fields:
-        units: number
+    states:
+      quota:
+        source: src/Account.java#Beans.ENTRY.quota
+        fields:
+          units: number
   S:
     - write:
         target: quota.units

@@ -6,4 +6,4 @@ expected:
     parameters:
       stock: {position: 0, type: 'number[]'}
       reserved: {position: 1, type: number}
-  R: reserved < LENGTH(stock)
+  R: reserved < N.length(stock)

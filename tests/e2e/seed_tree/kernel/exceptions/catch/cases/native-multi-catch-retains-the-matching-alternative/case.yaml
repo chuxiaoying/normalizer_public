@@ -1,4 +1,4 @@
-intent: "多类型 catch 只要包含实际抛出类型即可恢复；其余候选不应改变正常回执或公共清理 [ref:exp-01]。"
+intent: "多类型 catch 只要包含实际抛出类型即可恢复；其余候选不应改变正常回执或公共清理 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -10,10 +10,10 @@ expected:
         position: 0
         type: number
   E:
-    attempts:
-      kind: state
-      source: src/FinallyService.java#FinallyService.INSTANCE.attempts
-      type: number
+    states:
+      attempts:
+        source: src/FinallyService.java#FinallyService.INSTANCE.attempts
+        type: number
   S:
     - call:
         external: src/FinallyService.java#FinallyService.INSTANCE.client.fetch

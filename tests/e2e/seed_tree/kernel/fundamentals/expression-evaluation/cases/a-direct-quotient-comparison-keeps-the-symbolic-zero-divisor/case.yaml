@@ -7,6 +7,6 @@ expected:
       units: {position: 0, type: number}
       target: {position: 1, type: number}
       divisor: {position: 2, type: number}
-  R: target > QUOTIENT(units, divisor)
+  R: target > N.quotient(units, divisor)
   throws:
-    - {type: java.lang.ArithmeticException, when: divisor == 0}
+    - {type: ArithmeticException, when: divisor == 0}

@@ -1,0 +1,16 @@
+runner: frontend-vo-production
+intent: "同步页面事件的普通 if/else 各自写入不同字段 [ref:exp-02]。PERS 只在对应守卫下记录该臂写入；后续无条件写入仍发生一次，并位于实际分支写入之后。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#onClick, returns: void}
+  P: {parameters: {ready: {position: 0, type: bool}}}
+  E:
+    states:
+      panel:
+        source: src/Panel.ts#panel
+        fields: {caption: text, pending: bool, finished: bool}
+  S:
+    - write: {target: panel.caption, value: '"ready"', when: ready}
+    - write: {target: panel.pending, value: true, when: NOT(ready)}
+    - write: {target: panel.finished, value: true}
+  R: void

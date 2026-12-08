@@ -1,0 +1,5 @@
+intent: "局部指令引用的 N 被可见的宿主字段遮蔽 [ref:exp-03]。即使声明了标准库导入，当前作用域里的字段也不能当成正式标准库；拒绝整次归一化，不生成 PERS。"
+entry: src/DecimalPrice.java#DecimalPrice.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments: ["[NORM-INTRINSIC-SHADOW]", "stage=admission", "location=DecimalPrice.run", "N in the local directive does not bind to the official namespace", "result=not-produced"]

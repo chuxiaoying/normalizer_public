@@ -1,0 +1,6 @@
+intent: "在局部变量上写出宿主注解的全限定名 [ref:exp-01]。即使注解只影响编译器警告，声明仍来自未登记的 JDK 类型，交付检查应指出这个名字。"
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-IMPORT]"
+    - SuppressWarnings

@@ -1,0 +1,7 @@
+intent: "构造源码异常对象前先求实参；实参的本地调用若已经抛错，只保留该异常和消息，不再向外报告尚未构造的 Custom，也不生成正常返回 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  throws:
+    - {type: IllegalArgumentException, payload: '"builder"', payload_type: text}

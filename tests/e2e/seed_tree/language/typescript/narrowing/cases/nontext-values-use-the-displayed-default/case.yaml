@@ -7,6 +7,6 @@ expected:
       value: {position: 0, type: unknown}
   R: |-
     CASE
-      WHEN "string" == typeof(value) THEN value
+      WHEN is_type(value, text) THEN value
       ELSE "pending"
     END

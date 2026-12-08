@@ -1,2 +1,3 @@
+import java.util.HashMap;
 interface CaptionMap { int marker(int x); }
-class Caption { static String select() { CaptionMap slots; /* @normalizer-ir slots = value.map_empty(text, text?) */ return "unchanged"; } }
+class Caption { static String select() { CaptionMap slots; slots = new HashMap<>(); return "unchanged"; } }

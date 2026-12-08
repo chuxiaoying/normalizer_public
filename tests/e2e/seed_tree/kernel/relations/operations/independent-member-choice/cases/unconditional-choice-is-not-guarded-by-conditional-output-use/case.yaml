@@ -1,0 +1,21 @@
+intent: "读表和任选先于返回条件。条件只有权决定是否使用选中的值，不能把实际发生的任选及其预先取得的备用值推迟到 enabled 路径 [ref:exp-02] [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+      enabled: {position: 1, type: bool}
+  E:
+    tables:
+      bill: {source: bill, columns: {amount: number}}
+    $a_0: {kind: acquisition, source: bill}
+  R: |-
+    CHOOSE(options DEFAULT COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS bill
+        WHERE bill.amount > 0
+      ),
+      0
+    ) AS member0 YIELD CASE WHEN enabled THEN member0 ELSE 0 END)

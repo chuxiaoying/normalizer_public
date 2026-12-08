@@ -1,0 +1,23 @@
+runner: frontend-vo-production
+intent: "显式比较 null 与可空链写法建立同一取得条件 [ref:exp-01]。把 null 写在比较左侧不改变结果；只有真正取得的记录才读取文本，空文本不是缺省。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P: {parameters: {input: {position: 0, type: 'Input?'}}}
+  types:
+    Input: {fields: {caption: 'text?'}}
+  E:
+    states:
+      panel:
+        source: src/Click.ts#panel
+        fields: {caption: text}
+  S:
+    - write:
+        target: panel.caption
+        value: |-
+          CASE
+            WHEN input != null AND null == input.caption THEN "未填"
+            WHEN input != null THEN input.caption
+            ELSE "未填"
+          END
+  R: void

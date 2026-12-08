@@ -1,0 +1,6 @@
+intent: "把文本候选放在条件真臂仍只在该臂进行文本内容判断；数字候选放在假臂也不会触发类型错误或字符转换 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Choice.ts#matches, returns: bool}
+  P: {parameters: {flag: {position: 0, type: bool}, label: {position: 1, type: text}, units: {position: 2, type: number}}}
+  R: 'flag AND label == "ok"'

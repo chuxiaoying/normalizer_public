@@ -16,8 +16,16 @@ pub enum ParseError {
         line: usize,
         col: usize,
         msg: String,
-        receiver_write: bool,
+        cause: ParseCause,
     },
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum ParseCause {
+    Grammar,
+    ReceiverWrite,
+    StandardDirectiveSignature,
+    UnapprovedLocalAnnotation,
 }
 
 impl std::fmt::Display for ParseError {
@@ -39,11 +47,31 @@ impl std::fmt::Display for ParseError {
 impl std::error::Error for ParseError {}
 
 impl ParseError {
+    pub fn is_standard_directive_signature(&self) -> bool {
+        matches!(
+            self,
+            Self::Syntax {
+                cause: ParseCause::StandardDirectiveSignature,
+                ..
+            }
+        )
+    }
+
+    pub fn is_unapproved_local_annotation(&self) -> bool {
+        matches!(
+            self,
+            Self::Syntax {
+                cause: ParseCause::UnapprovedLocalAnnotation,
+                ..
+            }
+        )
+    }
+
     pub fn is_receiver_write(&self) -> bool {
         matches!(
             self,
             Self::Syntax {
-                receiver_write: true,
+                cause: ParseCause::ReceiverWrite,
                 ..
             }
         )
@@ -70,10 +98,10 @@ pub fn parse(source: &str, file_hint: &str) -> Result<JavaProgram, ParseError> {
                 line,
                 col,
                 msg,
-                receiver_write,
+                cause,
                 ..
             } = error;
-            Parser::new(source, file_hint).error_at(t.raw_offset(line, col), &msg, receiver_write)
+            Parser::new(source, file_hint).error_at(t.raw_offset(line, col), &msg, cause)
         })?;
     flatten_inner_classes(&mut prog);
     Ok(prog)
@@ -222,25 +250,47 @@ impl<'a> Parser<'a> {
     }
 
     pub(crate) fn err_at(&self, offset: usize, msg: &str) -> ParseError {
-        self.error_at(offset, msg, false)
+        self.error_at(offset, msg, ParseCause::Grammar)
+    }
+
+    pub(crate) fn directive_error(
+        &self,
+        offset: usize,
+        error: normalizer_ir::local::DirectiveError,
+    ) -> ParseError {
+        let cause = match error {
+            normalizer_ir::local::DirectiveError::Syntax(_) => ParseCause::Grammar,
+            normalizer_ir::local::DirectiveError::StandardSignature(_) => {
+                ParseCause::StandardDirectiveSignature
+            }
+        };
+        self.error_at(offset, &format!("invalid @normalizer-ir: {error}"), cause)
+    }
+
+    pub(crate) fn unapproved_local_annotation(&self, offset: usize, name: &str) -> ParseError {
+        self.error_at(
+            offset,
+            &format!("local annotation @{name} is outside the source allowlist"),
+            ParseCause::UnapprovedLocalAnnotation,
+        )
     }
 
     pub(crate) fn receiver_write_error(&self, offset: usize) -> ParseError {
         self.error_at(
             offset,
             "this is a receiver value and cannot be assigned or updated",
-            true,
+            ParseCause::ReceiverWrite,
         )
     }
 
-    fn error_at(&self, offset: usize, msg: &str, receiver_write: bool) -> ParseError {
+    fn error_at(&self, offset: usize, msg: &str, cause: ParseCause) -> ParseError {
         let (line, col) = self.location(offset);
         ParseError::Syntax {
             file: self.file.clone(),
             line,
             col,
             msg: msg.to_string(),
-            receiver_write,
+            cause,
         }
     }
 
@@ -256,7 +306,7 @@ impl<'a> Parser<'a> {
             line,
             col,
             msg,
-            receiver_write,
+            cause,
         } = error;
         let (start_line, start_col) = self.location(offset);
         ParseError::Syntax {
@@ -264,7 +314,7 @@ impl<'a> Parser<'a> {
             line: start_line + line - 1,
             col: if line == 1 { start_col + col - 1 } else { col },
             msg,
-            receiver_write,
+            cause,
         }
     }
 
@@ -426,16 +476,38 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn skip_quoted(&mut self, delimiter: u8) {
+    fn skip_quoted(&mut self, delimiter: u8) -> Result<(), ParseError> {
+        let start = self.pos;
+        let unclosed = if delimiter == b'"' {
+            "unterminated string literal"
+        } else {
+            "unterminated character literal"
+        };
         self.pos += 1;
         while let Some(c) = self.peek() {
             self.pos += 1;
             match c {
-                b'\\' if self.peek().is_some() => self.pos += 1,
-                c if c == delimiter => break,
+                c if c == delimiter => return Ok(()),
+                b'\n' | b'\r' => {
+                    return Err(self.err_at(
+                        start,
+                        &format!("line terminator in Java literal: {unclosed}"),
+                    ))
+                }
+                b'\\' => match self.peek() {
+                    None => return Err(self.err_at(start, unclosed)),
+                    Some(b'\n' | b'\r') => {
+                        return Err(self.err_at(
+                            start,
+                            &format!("line terminator in Java literal: {unclosed}"),
+                        ))
+                    }
+                    Some(_) => self.pos += 1,
+                },
                 _ => {}
             }
         }
+        Err(self.err_at(start, unclosed))
     }
 
     pub(crate) fn skip_balanced_braces(&mut self) -> Result<&'a str, ParseError> {
@@ -468,7 +540,7 @@ impl<'a> Parser<'a> {
                     self.pos += 1;
                 }
                 b'"' if self.starts_with("\"\"\"") => self.scan_text_block(|_| {})?,
-                b'"' | b'\'' => self.skip_quoted(c),
+                b'"' | b'\'' => self.skip_quoted(c)?,
                 b'/' if self.peek_at(1) == Some(b'/') => self.skip_line_comment(),
                 b'/' if self.peek_at(1) == Some(b'*') => self.skip_block_comment()?,
                 _ => self.pos += 1,
@@ -578,43 +650,26 @@ impl<'a> Parser<'a> {
                 .read_qualified_ident()
                 .ok_or_else(|| self.err("expected annotation name"))?;
             self.skip_ws();
-            let (has_arguments, warning_literals) = if self.peek() == Some(b'(') {
+            let (has_arguments, first_named_argument) = if self.peek() == Some(b'(') {
                 self.pos += 1;
                 let inner = self.skip_balanced_body(b'(', b')', "unclosed '('")?;
                 let mut contents = Parser::new(inner, &self.file);
                 contents.skip_ws();
-                let present = contents.peek().is_some();
-                let warnings = matches!(
-                    name.as_str(),
-                    "SuppressWarnings" | "java.lang.SuppressWarnings"
-                ) && contents.warning_annotation_literals();
-                (present, warnings)
+                let has_arguments = contents.peek().is_some();
+                let first_named_argument =
+                    contents.read_ident().filter(|_| contents.eat_char(b'='));
+                (has_arguments, first_named_argument)
             } else {
-                (false, false)
+                (false, None)
             };
             out.push(AnnotationRef {
                 name,
                 has_arguments,
-                warning_literals,
+                first_named_argument,
                 host_binding: None,
             });
         }
         Ok(out)
-    }
-
-    fn warning_annotation_literals(&mut self) -> bool {
-        if ({ normalizer_feedback::expect_condition(self.eat_keyword("value"), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:580:12"); false }) && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:580:41", None, None) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:580:62", None, None) }
-        let array = self.eat_char(b'{');
-        while ({ normalizer_feedback::expect_condition(!array, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:584:15"); true }) || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:584:25", None, None) {
-            self.skip_ws();
-            if ({ normalizer_feedback::expect_condition(self.peek() != Some(b'"'), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:586:16"); false }) || ({ normalizer_feedback::expect_condition(self.read_string_literal().is_err(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:586:45"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:586:81", None, None) }
-            if { normalizer_feedback::expect_condition(!array, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:589:16"); true } {
-                break;
-            }
-            { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/parser.rs:586:13", None, None) }
-        }
-        self.skip_ws();
-        self.peek().is_none()
     }
 
     fn parse_program(&mut self) -> Result<JavaProgram, ParseError> {
@@ -762,7 +817,7 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_class(&mut self, package: &str) -> Result<JavaClass, ParseError> {
-        let annotations = self.read_annotations()?;
+        let mut annotations = Vec::new();
         let modifiers = [
             "public",
             "private",
@@ -774,7 +829,11 @@ impl<'a> Parser<'a> {
             "strictfp",
         ];
         let mut seen = std::collections::BTreeSet::new();
-        while let Some(&keyword) = modifiers.iter().find(|keyword| self.eat_keyword(keyword)) {
+        loop {
+            annotations.extend(self.read_annotations()?);
+            let Some(&keyword) = modifiers.iter().find(|keyword| self.eat_keyword(keyword)) else {
+                break;
+            };
             if matches!(keyword, "private" | "protected" | "static") || !seen.insert(keyword) {
                 return Err(
                     self.err("[JAVA-TYPE-MODIFIER] invalid or repeated top-level type modifier")
@@ -790,19 +849,10 @@ impl<'a> Parser<'a> {
                 .ok_or_else(|| self.err("expected class or interface declaration"))?
         };
         let is_abstract = seen.contains("abstract");
-        if is_abstract
-            && (({
-                normalizer_feedback::expect_condition(is_record, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:776:28");
-                false
-            }) || ({
-                normalizer_feedback::expect_condition(is_enum, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:776:41");
-                false
-            }) || ({
-                normalizer_feedback::expect_condition(seen.contains("final"), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:776:52");
-                false
-            }))
-        {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/parser.rs:776:76", None, None)
+        if is_abstract && (is_record || is_enum || seen.contains("final")) {
+            return Err(self.err(
+                "[JAVA-TYPE-MODIFIER] abstract cannot be combined with final, record, or enum",
+            ));
         }
 
         let simple_name = self.parse_type_declaration_name(None)?;
@@ -1126,8 +1176,7 @@ fn parse_class_body(
             break;
         }
 
-        let annotations = p.read_annotations()?;
-
+        let mut annotations = Vec::new();
         let mut is_static = false;
         let mut is_final = false;
         let mut is_native = false;
@@ -1139,7 +1188,9 @@ fn parse_class_body(
         let mut native_modifier_conflict = false;
         let mut synchronized_at = None;
         loop {
-            p.skip_ws();
+            // Java declaration annotations share the modifier list; a marker
+            // after static describes the same declaration as one before it.
+            annotations.extend(p.read_annotations()?);
             if p.eat_keyword("public") {
                 is_public = true;
                 continue;

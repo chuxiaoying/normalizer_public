@@ -1,0 +1,6 @@
+intent: "显式记录构造器可以在分量都写完的路径提前 return；另一条正常路径仍执行自己的赋值 [ref:exp-03]。提前退出不可带上后续路径的写入。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Demo.java#Demo.run, returns: number}
+  P: {parameters: {waive: {position: 0, type: bool}, fee: {position: 1, type: number}}}
+  R: CASE WHEN waive THEN 0 ELSE fee END

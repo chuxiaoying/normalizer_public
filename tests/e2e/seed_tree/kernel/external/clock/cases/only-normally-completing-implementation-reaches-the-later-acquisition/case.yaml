@@ -9,16 +9,17 @@ expected:
   E:
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
       when: stopped
     $a_1:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
-      when: NOT (stopped)
+      when: NOT(stopped)
   R: value * 2
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       payload: '"fee rejected"'
+      payload_type: text
       when: stopped

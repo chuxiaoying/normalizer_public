@@ -1,0 +1,21 @@
+intent: "局部变量保存的反向开关仍约束物化行数，暂停时所有行均被排除，结果长度为零 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: number }
+  P:
+    parameters:
+      paused: {position: 0, type: bool}
+  E:
+    tables:
+      bill:
+        source: bill
+        columns: { id: number, priority: number, memo: 'text?' }
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE NOT (paused)
+      ),
+      0
+    )

@@ -1,4 +1,4 @@
-intent: "跨文件使用同包 record 时，组件访问器须读取显式规范构造器实际写入的值，保留构造器对实参所作的变换 [ref:exp-01]。"
+intent: "跨文件使用同包 record 时，组件访问器须读取显式规范构造器实际写入的值，保留构造器对实参所作的变换 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

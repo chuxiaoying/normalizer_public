@@ -17,8 +17,5 @@ expected:
     - type: LocalFailure
       when: amount > 0
       payload: |-
-        {
-          reason: "stop"
-        }
-      payload_type: LocalFailure
+        NEW LocalFailure { reason: "stop" }
   R: amount

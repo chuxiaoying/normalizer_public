@@ -3,5 +3,8 @@ entry: src/Partition.java#Partition.choose
 reject:
   fragments:
     - "[NORM-LOOP]"
-    - "kind=PREPROCESS_REQUIRED"
+    - stage=execution
     - location=Partition.choose
+    - a loop body cannot modify the counter or the acquired bound used in its finite proof
+    - entry=src/Partition.java#Partition.choose
+  kind: PREPROCESS_REQUIRED

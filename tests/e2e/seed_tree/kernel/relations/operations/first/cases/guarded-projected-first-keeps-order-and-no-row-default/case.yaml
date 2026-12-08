@@ -1,0 +1,24 @@
+intent: "首项存在时才读取其金额并加一，选择须依照过滤后的金额顺序，无匹配行的默认零不参与加一 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/First.java#First.first
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    tables:
+      bill:
+        columns:
+          account_id: number
+          amount: number
+        source: bill
+    $a_0: {kind: acquisition, source: bill}
+  R: |-
+    CASE
+      WHEN 0 < COALESCE(SUM(SELECT 1 FROM $a_0 AS bill WHERE bill.account_id == accountId AND bill.amount > 0), 0) THEN 1 + FIRST(bill.amount FROM $a_0 AS bill WHERE bill.account_id == accountId AND bill.amount > 0 ORDER BY bill.amount)
+      ELSE 0
+    END

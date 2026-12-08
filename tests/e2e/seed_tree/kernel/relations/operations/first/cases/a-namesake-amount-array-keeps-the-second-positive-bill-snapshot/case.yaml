@@ -1,0 +1,28 @@
+intent: "从同一张表先后两次选取符合正数条件的首行 [ref:exp-03]。每次都应保留自己的快照和筛选条件，调用方的同名数组不参与。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillEntry.java#BillEntry.run, returns: number}
+  P:
+    parameters:
+      bills: {position: 0, type: "number[]"}
+  E:
+    tables:
+      bills: {"source":"bills","columns":{"id":"number","price":"number"}}
+    $a_0: {kind: acquisition, source: bills}
+    $a_1: {kind: acquisition, source: bills}
+  R: |-
+    COALESCE(
+      FIRST(bills.price
+        FROM $a_1 AS bills
+        WHERE bills.price > 0
+        ORDER BY bills.id
+      ),
+      0
+    ) - COALESCE(
+      FIRST(bills.price
+        FROM $a_0 AS bills
+        WHERE bills.price > 0
+        ORDER BY bills.id
+      ),
+      0
+    )

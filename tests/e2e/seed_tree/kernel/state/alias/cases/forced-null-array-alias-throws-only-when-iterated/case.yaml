@@ -8,5 +8,5 @@ expected:
       values: {position: 1, type: "number[]?"}
   R: CASE WHEN attempt THEN COALESCE(SUM(SELECT value FROM values), 0) ELSE 4 END
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: "attempt AND values == null"

@@ -7,4 +7,4 @@ expected:
   P:
     parameters:
       groups: {position: 0, type: "number[][]"}
-  R: LENGTH(groups)
+  R: N.length(groups)

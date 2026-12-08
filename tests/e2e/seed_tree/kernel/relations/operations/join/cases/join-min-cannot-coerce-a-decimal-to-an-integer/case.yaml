@@ -1,0 +1,7 @@
+intent: "连接谓词中的 N.min 仍要求两个精确整数 [ref:exp-03]。不能把可能含小数的入参按整数隐式截断，也不能换成连接来源之外的值。"
+entry: src/JoinService.java#JoinService.openBillCount
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "relation extrema require two exact integer operands"

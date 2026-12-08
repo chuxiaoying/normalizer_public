@@ -1,0 +1,37 @@
+intent: "两张表有相同的字段布局，各自还有一道筛选条件 [ref:exp-03]。同名字段应从各自的行读取；将两道条件放到同一边会改变匹配的行对。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/JoinService.java#JoinService.openBillCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    tables:
+      account:
+        source: account
+        columns:
+          id: number
+          status: text
+      old_account:
+        source: old_account
+        columns:
+          id: number
+          status: text
+    $a_0: {kind: acquisition, source: account}
+    $a_1: {kind: acquisition, source: old_account}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS a
+        JOIN $a_1 AS b ON a.id < b.id
+        WHERE a.id == accountId
+          AND a.status == "ACTIVE"
+          AND b.status == "OPEN"
+      ),
+      0
+    )

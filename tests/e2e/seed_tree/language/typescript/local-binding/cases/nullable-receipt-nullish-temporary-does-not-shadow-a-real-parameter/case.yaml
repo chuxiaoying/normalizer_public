@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "让空值合并产生的临时名与入口形参同名 [ref:exp-01]。回执字段为空时应取真实形参作为备用值，非空时仍应取原回执字段。"
+intent: "让回执非空分支中的同名局部变量遮住入口形参 [ref:exp-01]。这一支写回回执中的值，另一个分支仍写入实际传来的形参。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}
@@ -10,10 +10,10 @@ expected:
     parameters:
       observed_1: {position: 0, type: text}
   E:
-    state:
-      kind: state
-      source: src/Amounts.ts#state
-      fields: {caption: 'text?'}
+    states:
+      state:
+        source: src/Amounts.ts#state
+        fields: {caption: 'text?'}
   S:
     - call:
         external: src/Amounts.ts#reader.read

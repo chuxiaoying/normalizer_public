@@ -95,7 +95,7 @@ fn aggregate_row<'a>(
         RelationExpr::Base {
             name,
             alias,
-            origin: BaseOrigin::Table(Some(snapshot)),
+            origin: BaseOrigin::Table(snapshot),
         } if ({ normalizer_feedback::expect_condition(acquired_table(name, *snapshot), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:96:14"); true }) => Some(RowSlot::Table {
             alias,
             columns: sources.tables.get(name)?,
@@ -122,32 +122,20 @@ fn aggregate_row<'a>(
                 .is_some_and(|slot| matches!(slot, RowSlot::NestedArray(_)))), true, "unobserved condition R394"); {
             Some(RowSlot::Scalar(alias))
         } },
-        // An initial unconditional table read has no event handle. The
-        // table/column declarations describe that entry snapshot directly.
-        RelationExpr::Base {
-            name,
-            alias,
-            origin: BaseOrigin::Table(None),
-        } if ({ normalizer_feedback::expect_condition(alias == name, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:128:14"); true }) => Some(RowSlot::Table {
-            alias,
-            columns: sources.tables.get(name)?,
-        }),
         _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:132:14", None, None),
     }
 }
 
 fn acquired_columns<'a>(
-    table: &math::domains::relation::TableSource,
+    name: &str,
+    snapshot: u64,
     tables: &'a TableColumns,
     acquired: &impl Fn(&str, u64) -> bool,
 ) -> Option<&'a BTreeMap<String, String>> {
-    if table
-        .snapshot
-        .is_some_and(|snapshot| !acquired(&table.name, snapshot))
-    {
+    if !acquired(name, snapshot) {
         normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:144:5", None, None)
     }
-    tables.get(&table.name)
+    tables.get(name)
 }
 
 fn closed_computed_value(
@@ -187,7 +175,7 @@ fn closed_computed_value(
             let counts_rows = kind == Sum && select == Some(&b::lit_int(1));
             match relation {
                 RelationExpr::Grouped(group) => {
-                    closed = { normalizer_feedback::expect_condition((counts_rows), true, "unobserved condition R405"); acquired_columns(group.table(), sources.tables, acquired_table)
+                    closed = { normalizer_feedback::expect_condition((counts_rows), true, "unobserved condition R405"); acquired_columns(&group.table().name, group.table().snapshot, sources.tables, acquired_table)
                             .is_some_and(|columns| {
                                 group.columns().all(|name| columns.contains_key(name))
                             }) };
@@ -201,7 +189,7 @@ fn closed_computed_value(
                 } => {
                     let mut scoped = rows.to_vec();
                     for (table, alias) in [left, right] {
-                        let Some(columns) = acquired_columns(table, sources.tables, acquired_table)
+                        let Some(columns) = acquired_columns(&table.name, table.snapshot, sources.tables, acquired_table)
                         else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:204:30", None, None) };
                         scoped.push(RowSlot::Table { alias, columns });
                     }
@@ -214,8 +202,7 @@ fn closed_computed_value(
                     closed = { normalizer_feedback::expect_condition(matches!(kind, Count | Exists), true, "projected union observes cardinality or presence"); branches.iter().all(|branch| {
                             let slot = match branch.origin {
                                 BaseOrigin::Table(snapshot) => {
-                                    let table = math::domains::relation::TableSource { name: branch.name.clone(), snapshot };
-                                    acquired_columns(&table, sources.tables, acquired_table)
+                                    acquired_columns(&branch.name, snapshot, sources.tables, acquired_table)
                                         .map(|columns| RowSlot::Table { alias: &branch.alias, columns })
                                 }
                                 BaseOrigin::Sequence => sources.record_arrays.get(&branch.name)
@@ -314,6 +301,7 @@ pub(super) fn publish(
     acquired_path: impl Fn(u64, &[String]) -> Option<String>,
     tables: &TableColumns,
     acquired_table: impl Fn(&str, u64, &Expr) -> bool,
+    acquired_completion_test: impl Fn(&Expr, &Expr) -> bool,
 ) -> Result<Publication> {
     let sources = RelationSources {
         arrays,
@@ -485,12 +473,18 @@ pub(super) fn publish(
         let row = match &nodes[id as usize] {
             Definition::Choice(choice) => {
                 let mut entry_guard = true;
-                choice.guard.walk(&mut |node| {
+                choice.guard.walk_pruned(&mut |node| {
+                    // A declared throw test is one Boolean atom. Its typed
+                    // receipt is not a free scalar used by the guard.
+                    if acquired_completion_test(node, &choice.guard) {
+                        return false;
+                    }
                     entry_guard &= node.as_lit().is_some() || node.as_binop().is_some() || node.as_unary_op().is_some()
                         || matches!(node.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
                             if matches!(primitive_type.as_str(), "integer" | "boolean") && ({ normalizer_feedback::expect_condition(names.contains_key(name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:480:92"); true }))
                         || integer_definition_id(node).is_some_and(|dep|
                             nodes[dep as usize].is_total());
+                    entry_guard
                 });
                 need(entry_guard, "member choice guard requires acquired scalars or an earlier total lexical value")?;
                 let (fallback, element) = match &choice.empty {
@@ -660,6 +654,14 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
 
 /// Prove every partial reference is reached only after its occurrence.
 pub(super) fn validate_reads(expression: &Expr, nodes: &[Definition]) -> Result<()> {
+    validate_reads_in_domain(expression, &b::lit_bool(true), nodes)
+}
+
+pub(super) fn validate_reads_in_domain(
+    expression: &Expr,
+    domain: &Expr,
+    nodes: &[Definition],
+) -> Result<()> {
     fn check(expression: &Expr, active: &Expr, nodes: &[Definition]) -> Result<()> {
         if let Some(id) = temporal_definition_id(expression) {
             let def = nodes
@@ -713,5 +715,5 @@ pub(super) fn validate_reads(expression: &Expr, nodes: &[Definition]) -> Result<
         }
         Ok(())
     }
-    check(expression, &b::lit_bool(true), nodes)
+    check(expression, domain, nodes)
 }

@@ -1,0 +1,28 @@
+intent: "两份表在同一启用域分别取得，隔离各自总额后才组合默认值；不能把不同表的来源合并成同一观察 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+      enabled: {position: 1, type: bool}
+  E:
+    tables:
+      archived_bill: {"source":"archived_bill","columns":{"amount":"number"}}
+      bill: {"source":"bill","columns":{"amount":"number"}}
+    $a_0: {kind: acquisition, source: archived_bill, when: enabled}
+    $a_1: {kind: acquisition, source: bill, when: enabled}
+  R: |-
+    CASE WHEN enabled THEN CHOOSE(options DEFAULT COALESCE(
+      SUM(
+        SELECT archived_bill.amount
+        FROM $a_0 AS archived_bill
+      ),
+      0
+    ) - COALESCE(
+      SUM(
+        SELECT bill.amount
+        FROM $a_1 AS bill
+      ),
+      0
+    ) AS member0 YIELD member0) ELSE -1 END

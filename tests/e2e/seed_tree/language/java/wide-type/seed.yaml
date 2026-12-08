@@ -1,5 +1,5 @@
 intent: >-
-  宽类型输入只有通过运行时检查，才能在那条路径上按更具体的类型使用 [ref:design-se-03]。本例只允许文本正常返回。其他类型和空值都应走源码指定的异常路径，并保留异常消息。
+  Java 的 Object 形参经 instanceof 判断后，只在文本路径返回原值 [ref:design-runtime-type]。任何非文本值都走异常路径，PERS 应以同一类型判断的反面作为失败条件，保留 InvalidInput 和源码的消息 [ref:design-pers-operators] [ref:design-pers-03]。
 expand:
   - id: exp-01
     rule: 实际值的类型与空值，包括子类型、匹配和不匹配。

@@ -1,0 +1,9 @@
+intent: "局部变量的 Nullable 是无参标记，参数并不能为它增加策略或改变空值合同。应在标记处拒绝这种声明，不能忽略参数再把它当合法标记 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "stage=admission"
+    - "Entry.java:4:9"
+    - "[JAVA-LOCAL-ANNOTATION] unsupported local variable annotation"
+    - "result=not-produced"

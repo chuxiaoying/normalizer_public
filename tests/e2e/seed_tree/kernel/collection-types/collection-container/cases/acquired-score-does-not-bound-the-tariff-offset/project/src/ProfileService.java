@@ -16,7 +16,7 @@ class ProfileService {
         Profile reply = client.fetch(accountId);
         int total;
         /* @normalizer-ir
-           total = sum from [0, length(tariff)) as i yield tariff[i + reply.score]
+           total = sum from [0, N.length(tariff)) as i yield tariff[i + reply.score]
         */
         return total;
     }

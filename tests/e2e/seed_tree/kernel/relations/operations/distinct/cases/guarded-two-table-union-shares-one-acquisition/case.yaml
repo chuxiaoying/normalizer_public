@@ -1,0 +1,18 @@
+intent: "只有入口开关启用时才按两张物理表的账户投影做去重计数。两表共享同一次有条件的读取，查询各支通过同一个读取编号限定各自的表；关闭时不读取且返回零 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  E:
+    tables:
+      pending_bill: {source: pending_bill, columns: {account_id: number}}
+      posted_bill: {source: posted_bill, columns: {account_id: number}}
+    $a_0: {kind: acquisition, source: [pending_bill, posted_bill], when: enabled}
+  R: |-
+    CASE WHEN enabled THEN COALESCE(SUM(SELECT 1 FROM (
+      SELECT account_id FROM $a_0.pending_bill
+      UNION
+      SELECT account_id FROM $a_0.posted_bill
+    ) AS u), 0) ELSE 0 END

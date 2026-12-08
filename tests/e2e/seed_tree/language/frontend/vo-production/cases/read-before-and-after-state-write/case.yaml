@@ -7,10 +7,10 @@ expected:
     parameters:
       delta: {position: 0, type: number}
   E:
-    arrears:
-      kind: state
-      source: src/ArrearsPage.ts#arrears
-      fields: {total: number, previous: number, after: number}
+    states:
+      arrears:
+        source: src/ArrearsPage.ts#arrears
+        fields: {total: number, previous: number, after: number}
   R: void
   S:
     - write: {target: arrears.total, value: delta + arrears.total}

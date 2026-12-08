@@ -1,2 +1,2 @@
-intent: "由本地函数创建并返回数组，再由调用方读取其中的元素 [ref:exp-03]。应读到同一数组的实际元素，入口仍返回它声明的类型。"
+intent: "由本地函数创建并返回数组，再由调用方读取其中的元素 [ref:exp-02]。应读到同一数组的实际元素，入口仍返回它声明的类型。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/TicketCode.java#TicketCode.readValid", "returns": "number"}, "P": {"parameters": {"value": {"position": 0, "type": "number"}}}, "R": "value"}

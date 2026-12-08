@@ -1,0 +1,10 @@
+intent: "同一个可空字段在排除 null 后才能作为数值返回，空分支单独读取后备字段 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/input.ts#guarded, returns: number}
+  P: {parameters: {input: {position: 0, fields: {amount: "number?", fallback: number}}}}
+  R: |-
+    CASE
+      WHEN null == input.amount THEN input.fallback
+      ELSE input.amount
+    END

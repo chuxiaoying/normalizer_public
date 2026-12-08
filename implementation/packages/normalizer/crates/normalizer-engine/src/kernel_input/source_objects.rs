@@ -342,6 +342,14 @@ impl Engine<'_> {
                     );
                     (Ty::Ref, b::heap_ref(child))
                 }
+                // These leaves are acquired only by the guarded state-read
+                // operation, not installed as required object slots.
+                Field::Optional(_) => normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFN source_objects:347:39:347:47:L",
+                    None,
+                    None,
+                ),
                 Field::Leaf(domain) => {
                     let (ty, scalar) = super::actions::adapter_state_domain(domain, dense_numbers);
                     (ty, b::sym_e_path(binding, field_path, scalar))
@@ -565,16 +573,6 @@ impl Engine<'_> {
         self.source_objects
             .objects
             .insert(identity, (nominal.to_owned(), Origin::Allocation));
-    }
-
-    pub(super) fn register_borrowed_array(
-        &mut self,
-        identity: i64,
-        nominal: &str,
-        name: String,
-        nullable: bool,
-    ) {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:539:7", None, None)
     }
 
     pub(super) fn bind_executable_parameter(

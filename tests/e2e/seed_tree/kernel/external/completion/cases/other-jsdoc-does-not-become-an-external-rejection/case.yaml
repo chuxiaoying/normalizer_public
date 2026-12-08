@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: 端口的参数说明不是异常合同；未执行的真实边界不会因普通 JSDoc 产生虚假完成或动作 [ref:exp-03]。
+intent: "给端口的数值参数写普通 JSDoc，再实际调用该端口。输出应记录实参 1 和这次回执；参数说明没有声明任何外部异常，因此入口只有正常完成 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -7,4 +7,6 @@ expected:
     returns: void
   P:
     parameters: {}
+  S:
+    - call: {external: src/View.ts#service.read, args: ['1'], returns: number, result: $e_0}
   R: void

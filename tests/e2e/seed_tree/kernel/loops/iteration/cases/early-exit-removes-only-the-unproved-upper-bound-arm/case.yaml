@@ -1,0 +1,7 @@
+intent: "循环之前已返回的路径不能把它的未证明上界带进循环的分析范围 [ref:exp-01] [ref:exp-02]。早退仍返回原值；真实进入的路径使用已取得的有限常量展开。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters: {small: {position: 0, type: bool}, dynamic: {position: 1, type: number}, base: {position: 2, type: number}}
+  R: CASE WHEN small THEN 1 + base * 4 ELSE base END

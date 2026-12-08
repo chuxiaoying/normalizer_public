@@ -1,0 +1,3 @@
+intent: "让 var 的初值在类型判断中引用正在声明的变量 [ref:exp-04]。即使类型判断的结果一定是布尔值，自己的初值仍无法建立合法绑定。"
+entry: "src/TicketCode.java#TicketCode.readValid"
+reject: { "fragments": [ "[NORM-SOURCE-TYPE]", var initializer cannot use its own binding ] }

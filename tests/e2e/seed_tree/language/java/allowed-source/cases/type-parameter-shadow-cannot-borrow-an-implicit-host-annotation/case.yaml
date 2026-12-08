@@ -1,0 +1,8 @@
+intent: "方法的类型参数 Deprecated 遮蔽宿主同名类型，不能在形参上把 @Deprecated 偷换成隐式 java.lang 注解。应指出 number 上的标记不符合源码合同 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-ANNOTATION]"
+    - "location=Entry.run.number"
+    - stage=admission
+    - result=not-produced

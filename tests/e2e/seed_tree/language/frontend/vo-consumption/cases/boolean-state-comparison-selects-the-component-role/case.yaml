@@ -1,0 +1,13 @@
+runner: frontend-vo-consumption
+intent: "布尔 VO 字段与真做严格等值比较时，应直接按字段真假选择属性；入口不新增参数，也不把初始值当成本次渲染值。 [ref:exp-02]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#noticeRole, returns: text}
+  P: {parameters: {}}
+  E:
+    states:
+      state:
+        source: src/Panel.ts#state
+        fields: {ready: bool}
+  R: |-
+    CASE WHEN state.ready THEN "alert" ELSE "status" END

@@ -1,0 +1,8 @@
+runner: frontend-vo-production
+intent: "从正 2^53 开始的 ++ 不推进，不能以常量端点臆造一次有限循环 [ref:exp-02]。"
+entry: src/Panel.ts#onClick
+reject:
+  kind: ADAPTER
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - "event loop bounds must be exact safe integers"

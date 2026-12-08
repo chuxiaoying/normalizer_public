@@ -7,4 +7,4 @@ expected:
       values: {position: 0, type: 'number[]'}
       offset: {position: 1, type: number}
       lower: {position: 2, type: number}
-  R: offset + COALESCE(SUM(SELECT 1 FROM indices(LENGTH(values)) AS i WHERE lower < values[i]), 0)
+  R: offset + COALESCE(SUM(SELECT 1 FROM indices(N.length(values)) AS i WHERE lower < values[i]), 0)

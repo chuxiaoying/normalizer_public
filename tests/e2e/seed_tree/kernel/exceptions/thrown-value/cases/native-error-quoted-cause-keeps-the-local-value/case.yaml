@@ -1,0 +1,13 @@
+intent: "用带引号的 cause 键传入固定原因 [ref:exp-02]。该键仍绑定到原因字段；异常载荷保留具体文本，不误用入参，也不省略原因。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: text}
+  P:
+    parameters:
+      value: {position: 0, type: unknown}
+  R: value
+  throws:
+    - type: TypeError
+      when: 'NOT(is_type(value, text))'
+      payload: '{"message": "Expected text", "cause": "invalid input"}'
+      payload_type: tuple

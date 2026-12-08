@@ -15,13 +15,15 @@ export function closedErrorDeclaration(declared, checker, sf) {
   if (!declared || declared.getSourceFile() !== sf || !ts.isClassDeclaration(declared)
       || declared.members.length || declared.modifiers?.some(ts.isDecorator)) return false;
   const heritage = declared.heritageClauses?.flatMap(clause => clause.types) ?? [];
+  // A declared rejection may carry an ordinary project object, not only Error.
+  if (!heritage.length) return true;
   return heritage.length === 1 && heritage[0].expression.getText() === 'Error'
     && checker.getSymbolAtLocation(heritage[0].expression)?.declarations?.every(
       declaration => declaration.getSourceFile().isDeclarationFile);
 }
 
 export function rejectionNames(method, checker, sf, reject = fail) {
-  const names = [];
+  const names = new Set();
   const tags = [...ts.getJSDocTags(method)];
   // A JSDoc on the opening brace's line can qualify only the first member.
   if (method === method.parent.members[0]) {
@@ -33,18 +35,18 @@ export function rejectionNames(method, checker, sf, reject = fail) {
   for (const tag of tags) {
     if (tag.tagName.text !== 'N') continue;
     const name = typeof tag.comment === 'string' && /^rejects\s+([A-Za-z_$][\w$]*)$/.exec(tag.comment.trim())?.[1];
-    if (!name || names.includes(name)) reject('external method requires explicit, nonduplicate @N rejects ErrorType tags');
+    if (!name) reject('external method requires explicit @N rejects ErrorType tags');
     const declared = checker.resolveName(name, method, ts.SymbolFlags.Value, false)?.valueDeclaration;
     if (!declared && name === 'ExternalFailure') {
-      names.push(name);
+      names.add(name);
       continue;
     }
     if (!closedErrorDeclaration(declared, checker, sf)) {
       reject('unresolved project exception declaration ' + name);
     }
-    names.push(name);
+    names.add(name);
   }
-  return names;
+  return [...names];
 }
 
 export function singleAnnotatedBinding(statement, message, reject = fail) {
@@ -60,6 +62,21 @@ export function stateBinding(decl, name, originPath, checker) {
   return {source: `${originPath}#${name}`, fields};
 }
 
+function optionalScalarField(field, checker, site, originPath) {
+  if (!(field.flags & ts.SymbolFlags.Optional)) return;
+  const value = checker.getTypeOfSymbolAtLocation(field, site);
+  const present = checker.getNonNullableType(value);
+  const domain = present.flags === ts.TypeFlags.Number ? 'number'
+    : present.flags === ts.TypeFlags.String ? 'text'
+    : present.flags & ts.TypeFlags.Boolean ? 'bool' : undefined;
+  if (!domain || !value.isUnion() || value.types.some(type =>
+    !(type === present || type.flags === ts.TypeFlags.Undefined || domain === 'bool' && type.flags & ts.TypeFlags.BooleanLiteral)))
+    fail(`${originPath}: optional state field requires a checked scalar value for ${field.name} (${checker.typeToString(value)})`);
+  // The admission compiler uses the fixed non-exact optional-property
+  // contract. The checker includes undefined in each admitted optional field.
+  return {optional: true, type: domain + ' | undefined'};
+}
+
 // These primitive arithmetic expressions only establish a field's type.
 function numericInitializer(expression) {
   const node = unwrapParens(expression);
@@ -71,7 +88,7 @@ function numericInitializer(expression) {
 function literalShape(node, type, checker, originPath) {
   if (node && ts.isObjectLiteralExpression(node)) {
     if (type.isUnion() || checker.getIndexInfosOfType(type).length) {
-      fail('@entryState requires a closed record type without alternate shapes or index signatures');
+      fail(`${originPath}: @entryState requires a closed record type without alternate shapes or index signatures`);
     }
     const properties = new Map(type.getProperties().map(property => [property.getName(), property]));
     const fields = Object.create(null);
@@ -81,21 +98,31 @@ function literalShape(node, type, checker, originPath) {
       const name = ts.isPropertyAssignment(property)
         && (ts.isIdentifier(property.name)
           || (ts.isStringLiteral(property.name) && ts.isIdentifierText(property.name.text, ts.ScriptTarget.ES2022)))
-        ? property.name.text : undefined;
+        ? property.name.text : panic.unexpected("[盲点暴力改写] JSB module-projection:101:30:101:41");
       if (name === undefined || name === '__proto__' || Object.hasOwn(fields, name)) {
         fail('@entryState requires a plain data record with distinct named properties');
       }
       const field = properties.get(name);
-      if (!field || field.flags & ts.SymbolFlags.Optional) fail(`${originPath}: @entryState requires a declared, present state field for ${name}`);
-      fields[name] = literalShape(property.initializer,
+      if (!field) panic.unexpected("[盲点暴力改写] state initializer field has no compiler declaration");
+      const optional = optionalScalarField(field, checker, property.name, originPath);
+      if (optional) {
+        const value = unwrapParens(property.initializer);
+        if (!inertStateInitializer(value) && !(ts.isIdentifier(value) && value.text === 'undefined' &&
+          checker.getTypeAtLocation(value).flags === ts.TypeFlags.Undefined)) {
+          fail(`${originPath}: @entryState optional initializer must be inert for ${name}`);
+        }
+      }
+      fields[name] = optional ?? literalShape(property.initializer,
         checker.getTypeOfSymbolAtLocation(field, property.name), checker, originPath);
     }
     if (properties.size !== Object.keys(fields).length) {
-      const root = ts.findAncestor(node, ts.isVariableDeclaration);
-      const onlyOptional = [...properties].every(([key, field]) => Object.hasOwn(fields, key)
-        || field.flags & ts.SymbolFlags.Optional);
-      if (!onlyOptional || !unreferencedName(root.name, node.getSourceFile()))
-        { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:98:9"); }
+      for (const [name, field] of properties) {
+        if (!Object.hasOwn(fields, name)) {
+          if (name === '__proto__') fail('@entryState does not admit a prototype field');
+          fields[name] = optionalScalarField(field, checker, node, originPath);
+          if (!fields[name]) panic.unexpected("[盲点暴力改写] state initializer omits a required contract field");
+        }
+      }
     }
     return fields;
   }
@@ -120,7 +147,10 @@ export function normalizerMarkers(node, reject = fail) {
     if (!marker || (marker[1] === 'componentProp') !== Boolean(marker[2])) {
       reject('unknown or malformed @N marker: ' + raw);
     }
-    if (markers.has(marker[1])) reject('duplicate @N marker: ' + marker[1]);
+    if (markers.has(marker[1])) {
+      if (marker[1] === 'entryState') continue;
+      reject('duplicate @N marker: ' + marker[1]);
+    }
     markers.set(marker[1], marker[2] ?? true);
   }
   return markers;
@@ -142,6 +172,20 @@ const primitiveLiterals = new Set([ts.SyntaxKind.NumericLiteral, ts.SyntaxKind.S
 function unusedPrimitive(declaration, sf) {
   return ts.isIdentifier(declaration.name) && primitiveLiterals.has(declaration.initializer?.kind)
     && unreferencedName(declaration.name, sf);
+}
+
+// An unreferenced VO's inert launch-time initializer describes neither a read
+// nor an effect of the selected projection. Never discard a call, accessor,
+// spread, or computed key under this rule.
+function inertStateInitializer(expression) {
+  if (!expression) panic.unexpected("[盲点暴力改写] state declaration has no startup initializer");
+  const value = unwrapParens(expression);
+  return primitiveLiterals.has(value.kind) || numericInitializer(value)
+    || ts.isObjectLiteralExpression(value) && value.properties.every(property =>
+      ts.isPropertyAssignment(property)
+      && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)
+        || ts.isNumericLiteral(property.name))
+      && inertStateInitializer(property.initializer));
 }
 
 function projectionRecordResult(type, checker, location) {
@@ -210,7 +254,8 @@ export function readModuleProjection(modulePath, source, entryName) {
     }
     if (!ts.isVariableStatement(statement) || markers.size !== 1) fail('@N entryState only marks one state declaration');
     const decl = singleAnnotatedBinding(statement, '@N entryState must mark one named binding');
-    if (unusedPrimitive(decl, sf)) continue;
+    if (!(statement.declarationList.flags & ts.NodeFlags.Using)
+        && unreferencedName(decl.name, sf) && inertStateInitializer(decl.initializer)) continue;
     const name = decl.name.text;
     states.set(name, stateBinding(decl, name, modulePath, checker));
   }
@@ -226,14 +271,37 @@ export function readModuleProjection(modulePath, source, entryName) {
   localDirectives(sf, sf).requireConsumed();
   const locals = [];
   const literalKeys = new Map();
+  const knownStateKey = source => {
+    const value = unwrapParens(source);
+    if (ts.isStringLiteralLike(value)) return value.text;
+    if (ts.isIdentifier(value)) {
+      return literalKeys.get(checker.getSymbolAtLocation(value)?.valueDeclaration);
+    }
+  };
   function lowerLiteralKey(node, lower) {
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.InKeyword) {
+      const record = lower(node.right);
+      const presence = source => {
+        const key = knownStateKey(source);
+        if (key !== undefined) return {op: 'has-state-field', key, record};
+        const selected = unwrapParens(source);
+        if (ts.isConditionalExpression(selected)) {
+          // The selected key is known in each branch; the same record is
+          // observed only in that branch, after selecting the key.
+          return {op: 'select', condition: lower(selected.condition),
+            whenTrue: presence(selected.whenTrue), whenFalse: presence(selected.whenFalse)};
+        }
+        fail(`${modulePath}#${entryName}: projection key presence requires a statically bound state field`);
+      };
+      return presence(node.left);
+    }
     if (!ts.isElementAccessExpression(node) || node.questionDotToken) return;
     const binding = checker.getSymbolAtLocation(unwrapParens(node.argumentExpression))?.valueDeclaration;
     const key = literalKeys.get(binding);
     if (key === undefined) return;
     const base = lower(node.expression);
-    if (base.op === 'read' || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:242:31")) {
-      return {op: 'read', target: [...(base.target ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:243:55")), key]};
+    if (base.op === 'read' || base.op === 'var') {
+      return {op: 'read', target: [...(base.target ?? [base.name]), key]};
     }
   }
   for (const st of statements.slice(0, -1)) {
@@ -257,12 +325,21 @@ export function readModuleProjection(modulePath, source, entryName) {
         }
       }
       if (!ts.isIdentifier(declaration.name) || !declaration.initializer) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:268:75"); }
-      const initial = unwrapParens(declaration.initializer);
-      if (ts.isStringLiteral(initial)) literalKeys.set(declaration, initial.text);
+      // Only already acquired local values participate. A same-spelled
+      // identifier from another scope or a state-derived key is not a proof.
+      const key = knownStateKey(declaration.initializer);
+      if (key !== undefined) literalKeys.set(declaration, key);
       locals.push({name: declaration.name.text, value: lowerExpression(declaration.initializer, sf, lowerLiteralKey)});
     }
   }
-  return { function: `${modulePath}#${entryName}`, prop, states, locals,
+  const declared = fn.type && checker.getTypeAtLocation(fn.type);
+  const alternatives = declared?.isUnion() ? declared.types.map(type => {
+    if (type.flags & ts.TypeFlags.NumberLike) return 'number';
+    if (type.flags & ts.TypeFlags.StringLike) return 'text';
+    if (type.flags & ts.TypeFlags.BooleanLike) return 'bool';
+  }) : [];
+  const domains = alternatives.every(Boolean) ? [...new Set(alternatives)].sort() : panic.unexpected("[盲点暴力改写] JSB module-projection:341:83:341:87");
+  return { function: `${modulePath}#${entryName}`, prop, states, locals, domains,
     excerpt: sf.text.slice(fn.getStart(sf), fn.body.getStart(sf)).trimEnd(),
     recordResult: () => projectionRecordResult(checker.getTypeAtLocation(fn.type ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:276:85")),
       checker, returned.expression),

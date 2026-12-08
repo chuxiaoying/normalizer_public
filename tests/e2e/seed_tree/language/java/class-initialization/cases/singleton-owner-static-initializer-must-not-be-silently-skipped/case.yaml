@@ -7,5 +7,4 @@ expected:
   P:
     parameters: {}
   throws:
-    - type: java.lang.ExceptionInInitializerError
-      when: "true"
+    - type: ExceptionInInitializerError

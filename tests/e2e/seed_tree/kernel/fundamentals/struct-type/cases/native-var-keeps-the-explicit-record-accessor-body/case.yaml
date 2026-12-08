@@ -6,5 +6,5 @@ expected:
     parameters:
       amount: {position: 0, type: number}
   E:
-    $a_0: {kind: acquisition, operation: normalizer.intrinsics.N.currentTimeMillis, type: number}
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
   R: 'amount + $a_0'

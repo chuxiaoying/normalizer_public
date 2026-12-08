@@ -23,12 +23,12 @@ expected:
         position: 2
         type: bool
   E:
-    pair:
-      kind: state
-      source: src/SnapshotEntry.java#Beans.ENTRY.pair
-      fields:
-        left: number
-        right: number
+    states:
+      pair:
+        source: src/SnapshotEntry.java#Beans.ENTRY.pair
+        fields:
+          left: number
+          right: number
   S:
   - write:
       target: pair.left

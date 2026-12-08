@@ -1,0 +1,12 @@
+intent: "跳过序列的第一项，再取剩下的首项 [ref:exp-04]。原序列至少有两项时才读第二项；空序列和只有一项的序列都应取备用值。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/FirstValue.java#FirstValue.firstOrZero
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  R: CASE WHEN 2 > N.length(values) THEN 0 ELSE values[1] END

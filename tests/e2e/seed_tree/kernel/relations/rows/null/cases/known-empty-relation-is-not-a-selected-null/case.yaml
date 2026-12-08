@@ -1,0 +1,21 @@
+intent: "关系过滤已证明为空时，不进入首行字段读取；“首行的备注为 NULL”应为假，但账单表仍需留在环境观察中 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.firstRowHasNullMemo
+    returns: bool
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          id: number
+          memo: text?
+    $a_0: {kind: acquisition, source: bill}
+  R: "false"

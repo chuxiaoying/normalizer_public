@@ -1,0 +1,8 @@
+runner: frontend-vo-consumption
+intent: "属性检查的 note 从未出现在 VO 合同中；这和已声明为可选、只是本次缺席的键不同。不能发明 note 的状态字段，也不能把启动对象没写 note 当成本次快照的证据 [ref:exp-01]。"
+entry: src/View.ts#read
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - "projection key presence needs a member of the declared state record"
+    - result=not-produced

@@ -1,0 +1,6 @@
+intent: "泛型子类执行父构造器时，无同名局部变量的裸名称赋值应绑定到父类声明的实例字段，随后通过子类引用读到同一次写入 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {value: {position: 0, type: text}}}
+  R: "7"

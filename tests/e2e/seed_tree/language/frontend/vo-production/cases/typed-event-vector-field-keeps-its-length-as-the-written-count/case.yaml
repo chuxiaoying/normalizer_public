@@ -9,10 +9,10 @@ expected:
     ClickEvent:
       fields: {values: 'number[]'}
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields: {count: number}
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields: {count: number}
   S:
-    - write: {target: counter.count, value: 'LENGTH(event.values)'}
+    - write: {target: counter.count, value: 'N.length(event.values)'}
   R: void

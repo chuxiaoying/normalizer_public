@@ -10,10 +10,10 @@ expected:
         position: 0
         type: number[]
   E:
-    seed:
-      kind: state
-      source: src/CanonicalFolds.java#CanonicalFolds.INSTANCE.seed
-      fields:
-        value: number
+    states:
+      seed:
+        source: src/CanonicalFolds.java#CanonicalFolds.INSTANCE.seed
+        fields:
+          value: number
   R: |-
     COALESCE(SUM(SELECT value + seed.value FROM values), 0)

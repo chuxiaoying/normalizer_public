@@ -8,6 +8,7 @@ expected:
       skip: {position: 1, type: bool}
   R: '0'
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       payload: '"still active"'
+      payload_type: text
       when: enter != (enter AND skip)

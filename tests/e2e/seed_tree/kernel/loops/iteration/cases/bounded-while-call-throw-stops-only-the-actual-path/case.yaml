@@ -8,4 +8,4 @@ expected:
       stop: {position: 1, type: bool}
   R: 'value + 6'
   throws:
-    - {type: java.lang.IllegalArgumentException, when: stop}
+    - {type: IllegalArgumentException, when: stop}

@@ -1,0 +1,7 @@
+runner: frontend-vo-consumption
+intent: "把页面状态声明为文本键到数值的映射，取值函数直接返回五 [ref:exp-01]。不论当前状态有哪些键，本次都没有读取其中任何一项。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ArrearsPage.ts#amount, returns: number}
+  P: {parameters: {}}
+  R: "5"

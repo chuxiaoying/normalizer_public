@@ -1,0 +1,10 @@
+intent: "只有文本与指定字面量相等、且另一个布尔条件也成立时才求长度 [ref:exp-01]。等值发生在同一文本输入上，所以可确定一个普通字符和一个代理对共三个 UTF-16 单元。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Value.ts#count, returns: number}
+  P: {parameters: {label: {position: 0, type: text}, enabled: {position: 1, type: bool}}}
+  R: |-
+    CASE
+      WHEN enabled AND label == "A🙂" THEN 3
+      ELSE 0
+    END

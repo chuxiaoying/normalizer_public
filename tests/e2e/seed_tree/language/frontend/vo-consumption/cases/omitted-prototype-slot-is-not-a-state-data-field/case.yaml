@@ -1,0 +1,7 @@
+intent: "只从声明看到可选 __proto__、初始对象未创建该字段时，也不能替 VO 登记一个可读的业务状态字段 [ref:exp-01]。"
+runner: frontend-vo-consumption
+entry: src/View.ts#amount
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - "@entryState does not admit a prototype field"

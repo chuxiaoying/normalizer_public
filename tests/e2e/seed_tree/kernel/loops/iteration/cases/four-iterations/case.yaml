@@ -1,4 +1,4 @@
-intent: "已知从零起到四前的常量循环可按四个真实索引执行；不能漏掉零轮值或把上界本身计入 [ref:exp-02]。"
+intent: "从零到四之前，每个位置贡献索引加一。依次取得 1、2、3、4，合计 10；少算索引零或多算上界都会改变结果。 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -6,4 +6,4 @@ expected:
     returns: number
   P:
     parameters: {}
-  R: "6"
+  R: "10"

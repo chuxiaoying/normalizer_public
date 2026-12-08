@@ -12,5 +12,5 @@ expected:
       ELSE 7
     END
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: box == null

@@ -1,0 +1,7 @@
+intent: "数值极值的第一个操作数可能包含小数，不得把该值缩窄，再和另一张表的整数字段作匹配 [ref:exp-03]。"
+entry: src/JoinService.java#JoinService.openBillCount
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "relation extrema require two exact integer operands"

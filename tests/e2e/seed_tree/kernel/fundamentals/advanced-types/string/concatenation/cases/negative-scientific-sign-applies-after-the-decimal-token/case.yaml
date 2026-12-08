@@ -1,0 +1,6 @@
+intent: "科学计数的正数显示来自精确字面量，负号来自随后执行的取负 [ref:exp-02]。负号只出现在系数之前，不能改变 E 指数或小数位。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Label.java#Label.make, returns: text}
+  P: {parameters: {}}
+  R: '"-1.0E7 kg"'

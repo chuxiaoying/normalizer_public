@@ -1,4 +1,4 @@
-intent: "finally 中显式抛出的值仍须满足可抛出类型合同，非法类型应在源码检查阶段拒绝 [ref:exp-01]。"
+intent: "在 Java 的 finally 中构造一个普通类实例并抛出 [ref:exp-01]。这个类没有继承 Throwable，源码检查应在执行入口前拒绝这条 throw。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 reject:
   fragments:

@@ -1,0 +1,6 @@
+intent: "区分空引用与已分配但没有该键的映射 [ref:exp-02] [ref:exp-03]。后备文本取得成功也不改变空接收者的结果：只产生空指针异常，没有返回值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: 'text?'}
+  P: {parameters: {}}
+  throws: [{type: NullPointerException}]

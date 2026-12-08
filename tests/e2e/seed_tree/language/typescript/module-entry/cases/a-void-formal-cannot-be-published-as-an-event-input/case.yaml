@@ -7,3 +7,4 @@ reject:
     - "[NORM-PROJECT]"
     - stage=carrier
     - result=not-produced
+    - no input symbol contract

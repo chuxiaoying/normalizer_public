@@ -1,0 +1,7 @@
+intent: "局部形参 N 遮蔽官方命名空间。即使 N.min 写在取首行的投影、而不是过滤或备用值里，也不能解释成官方极值函数 [ref:exp-03]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-INTRINSIC-SHADOW]"
+    - "N in the local directive does not bind to the official namespace"
+    - result=not-produced

@@ -16,6 +16,7 @@ expected:
       ELSE 30
     END
   throws:
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: code > 3 OR code < 1
       payload: '"invalid"'
+      payload_type: text

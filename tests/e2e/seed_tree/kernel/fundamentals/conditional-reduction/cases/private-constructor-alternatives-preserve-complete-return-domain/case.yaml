@@ -21,4 +21,4 @@ expected:
     }
   throws:
     - type: Bad
-      when: b0 AND g0 OR NOT (g0) AND (b1 AND g1 OR NOT (g1) AND (b2 AND g2 OR b3 AND NOT (g2)))
+      when: b0 AND g0 OR NOT(g0) AND (b1 AND g1 OR NOT(g1) AND (b2 AND g2 OR b3 AND NOT(g2)))

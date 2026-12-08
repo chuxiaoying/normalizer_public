@@ -1,7 +1,0 @@
-intent: "整型异常载荷添加可空注解后超出可接纳的声明形式，应在异常类型处拒绝 [ref:exp-02]。"
-entry: src/PayloadDemo.java#Service.INSTANCE.run
-reject:
-  fragments:
-    - "[NORM-EXCEPTION-DECLARATION]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=PortError

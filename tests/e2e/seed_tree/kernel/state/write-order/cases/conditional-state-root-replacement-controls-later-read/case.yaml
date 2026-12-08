@@ -13,11 +13,11 @@ expected:
       fields:
         v: number
   E:
-    holder:
-      kind: state
-      source: src/Demo.java#Demo.INSTANCE.holder
-      fields:
-        v: number
+    states:
+      holder:
+        source: src/Demo.java#Demo.INSTANCE.holder
+        fields:
+          v: number
   S:
     - write:
         target: holder

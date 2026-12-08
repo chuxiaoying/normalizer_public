@@ -22,14 +22,14 @@ expected:
     - write:
         target: values[1]
         value: next
-        when: enabled AND 1 < LENGTH(values)
+        when: enabled AND 1 < N.length(values)
     - write:
         target: values[1]
         value: next + 1
-        when: override AND 1 < LENGTH(values)
+        when: override AND 1 < N.length(values)
   R: |-
     COALESCE(SUM(SELECT value FROM values), 0) + CASE
-      WHEN override AND 1 < LENGTH(values) THEN next + 1 - values[1]
-      WHEN enabled AND 1 < LENGTH(values) THEN next - values[1]
+      WHEN override AND 1 < N.length(values) THEN next + 1 - values[1]
+      WHEN enabled AND 1 < N.length(values) THEN next - values[1]
       ELSE 0
     END

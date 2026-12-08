@@ -1,0 +1,54 @@
+intent: "删除前后的状态组数分别使用各次取得的账单快照；只有写入成功才取得第二份，不能因分组键相同而抵消 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/GroupService.java#GroupService.statusGroupCount
+    returns: number
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  E:
+    tables:
+      bill:
+        source: bill
+        columns:
+          status: text
+          account_id: number
+    $a_0: {kind: acquisition, source: bill}
+    $a_1:
+      kind: acquisition
+      source: bill
+      when: completion.is_return($e_0)
+      after:
+        - result: $e_0
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM (
+          SELECT bill.status
+          FROM $a_0 AS bill
+          GROUP BY bill.status
+        ) AS groups
+      ),
+      0
+    ) - COALESCE(
+      SUM(
+        SELECT 1
+        FROM (
+          SELECT bill.status
+          FROM $a_1 AS bill
+          GROUP BY bill.status
+        ) AS groups
+      ),
+      0
+    )
+  S:
+    - sql: |-
+        DELETE FROM bill
+        WHERE bill.account_id = accountId
+      result: $e_0
+      returns: number
+  throws:
+    - type: DbFailure
+      when: completion.is_throw($e_0, DbFailure)

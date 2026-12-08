@@ -1,0 +1,7 @@
+intent: "TypeScript 的空接口不要求调用方传对象，数值也能满足。函数未读该入参不代表可以把它发表为一份空的具名记录；入口应拒绝这种无法按声明确定为业务记录的域 [ref:exp-02]。"
+entry: src/input.ts#run
+reject:
+  fragments:
+    - "[NORM-TS-MODULE]"
+    - "for quote (declared Quote)"
+    - result=not-produced

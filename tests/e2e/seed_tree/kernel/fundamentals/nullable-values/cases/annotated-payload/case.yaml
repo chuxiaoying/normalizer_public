@@ -1,0 +1,7 @@
+intent: "把外部失败的整型字段标成可空 [ref:exp-01]。Java 原生 int 不能容纳 null，应在该字段的声明处拒绝。"
+entry: src/PayloadDemo.java#Service.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-EXCEPTION-DECLARATION]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=PortError

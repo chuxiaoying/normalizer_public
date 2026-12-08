@@ -1,0 +1,6 @@
+intent: "long 数组元素的复合赋值接收小数时向零截断为长整数；结果大于 int 上限，不应先饱和成 32 位整数。 [ref:exp-02]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: "4294967299"

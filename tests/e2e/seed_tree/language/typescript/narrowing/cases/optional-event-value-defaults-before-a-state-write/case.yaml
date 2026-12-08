@@ -1,0 +1,22 @@
+runner: frontend-vo-production
+intent: "使用可省略的数值参数写入 VO [ref:exp-02]。入口仍接受 undefined，缺值时写入 7；传入 0 或其他数值时写入原值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/Click.ts#onClick", returns: void}
+  P:
+    parameters:
+      amount: {position: 0, type: "number | undefined"}
+  E:
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields: {count: number}
+  S:
+    - write:
+        target: counter.count
+        value: |-
+          CASE
+            WHEN amount == undefined THEN 7
+            ELSE amount
+          END
+  R: void

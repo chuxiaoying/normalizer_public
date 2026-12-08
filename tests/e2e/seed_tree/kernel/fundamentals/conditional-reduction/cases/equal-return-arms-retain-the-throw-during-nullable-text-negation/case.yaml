@@ -1,0 +1,8 @@
+intent: "两臂都返回 1，并不允许跳过条件中取得可空文本的调用 [ref:exp-02]。调用抛错仍应按原条件传播；正常路径只交付外层数值结果，不能把内部的布尔测试当成入口返回。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Value.ts#missing, returns: number}
+  P: {parameters: {ready: {position: 0, type: bool}, value: {position: 1, type: text}, include: {position: 2, type: bool}}}
+  R: '1'
+  throws:
+    - {type: text, payload: '"unavailable"', when: NOT(ready)}

@@ -1,9 +1,12 @@
 @Deprecated
-class Box<T> { String label; }
+class Box<T> {
+    final T value;
+    Box(T value) { this.value = value; }
+}
 
 class GenAnnotated {
     static int run(int x) {
-        Box<Integer> box = new Box<Integer>();
+        Box<String> box = new Box<String>("a");
         return x;
     }
 }

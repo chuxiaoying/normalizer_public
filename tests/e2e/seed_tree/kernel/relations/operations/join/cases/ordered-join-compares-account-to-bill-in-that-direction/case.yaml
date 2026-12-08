@@ -1,0 +1,35 @@
+intent: "用数值的小于关系连接两边的记录 [ref:exp-01]。交换操作数时也要交换比较方向，才能保留同一批匹配行对。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/JoinService.java#JoinService.openBillCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    tables:
+      account:
+        source: account
+        columns:
+          id: number
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          status: text
+    $a_0: {kind: acquisition, source: account}
+    $a_1: {kind: acquisition, source: bill}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS a
+        JOIN $a_1 AS b ON a.id < b.account_id
+        WHERE a.id == accountId
+          AND b.status == "OPEN"
+      ),
+      0
+    )

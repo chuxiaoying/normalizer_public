@@ -7,5 +7,5 @@ expected:
       chargeItems: {position: 0, type: bool}
   R: '9'
   throws:
-    - type: java.lang.ArithmeticException
+    - type: ArithmeticException
       when: chargeItems

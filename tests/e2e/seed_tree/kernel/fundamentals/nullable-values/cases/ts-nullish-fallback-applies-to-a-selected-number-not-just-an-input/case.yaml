@@ -1,0 +1,6 @@
+intent: "空值后备处理的是先从条件臂取得的结果，不限于直接入参 [ref:exp-02]。只有选到 null 才使用后备；选到的数字若是 0 也 原样保留。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Input.ts#choose, returns: number}
+  P: {parameters: {available: {position: 0, type: bool}, units: {position: 1, type: number}, fallback: {position: 2, type: number}}}
+  R: CASE WHEN available THEN units ELSE fallback END

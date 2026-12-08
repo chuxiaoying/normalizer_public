@@ -3,5 +3,9 @@ entry: src/LoopDemo.java#LoopDemo.INSTANCE.run
 reject:
   fragments:
     - "[NORM-LOOP]"
-    - "kind=PREPROCESS_REQUIRED"
+    - stage=execution
     - location=LoopDemo.run
+    - this.a
+    - this.b
+    - entry=src/LoopDemo.java#LoopDemo.INSTANCE.run
+  kind: PREPROCESS_REQUIRED

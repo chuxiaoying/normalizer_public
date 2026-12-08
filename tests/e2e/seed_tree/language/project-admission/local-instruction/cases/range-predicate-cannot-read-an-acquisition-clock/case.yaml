@@ -1,0 +1,7 @@
+intent: "即使已绑定官方命名空间，逐位置筛选也只能使用准入的纯值运算；不得在筛选器里读取未登记的时钟 [ref:exp-01]。"
+entry: src/Bound.java#Bound.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "N.currentTimeMillis is not supported in this relation expression"

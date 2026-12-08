@@ -1,0 +1,14 @@
+intent: "先无条件读表并计数，后按开关决定是否写入已有状态 [ref:exp-01]。关闭时跳过写入而不是跳过读表；开启时写入应引用同一次已取得的快照。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Dashboard.java#Dashboard.INSTANCE.refresh, returns: void}
+  P: {parameters: {publish: {position: 0, type: bool}}}
+  E:
+    states:
+      displayed: {source: src/Dashboard.java#Dashboard.INSTANCE.displayed, type: number}
+    tables:
+      bill: {source: bill, columns: {label: 'text?'}}
+    $a_0: {kind: acquisition, source: bill}
+  S:
+    - write: {target: displayed, value: 'SELECT COUNT(bill.label) FROM $a_0 AS bill', when: publish}
+  R: void

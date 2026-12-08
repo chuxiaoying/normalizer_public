@@ -1,0 +1,10 @@
+intent: "源码子类只声明一个 String 构造器时，未标注的 null 能唯一绑定这个消息构造器。仍保留源码异常类型和显式空载荷，不套用宿主类多个重载造成的歧义 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}
+  P:
+    parameters:
+      code: {position: 0, type: number}
+  R: code
+  throws:
+    - {type: ModelFailure, when: 'code == 0', payload: 'null', payload_type: 'null'}

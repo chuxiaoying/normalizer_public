@@ -50,6 +50,8 @@ expected:
 source: |
   ```java
   class ScoreService {
+      static final ScoreService INSTANCE = new ScoreService(new RemoteClient());
+
       private final ScoreClient scoreClient;
 
       ScoreService(ScoreClient scoreClient) {
@@ -77,6 +79,11 @@ source: |
   }
 
   class RetryableScoreError extends RuntimeException {}
+
+  // The deployed client sends each invocation to the remote service.
+  class RemoteClient implements ScoreClient {
+      public native int fetchScore(int accountId) throws RetryableScoreError;
+  }
   ```
 preprocessing: |
-  声明评分客户端的外部调用合同并装配服务。保留固定次数的重试，把按信用额度递增的循环改为区间计数。
+  沿用实际服务实例，把它持有的远程客户端及其失败类型声明为外部合同。保留固定次数的重试，把按信用额度递增的循环改为区间计数。

@@ -11,5 +11,5 @@ expected:
   R: |-
     (SELECT r.ticket.id FROM rows AS r)[3]
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 4 > LENGTH(rows)
+    - type: ArrayIndexOutOfBoundsException
+      when: 4 > N.length(rows)

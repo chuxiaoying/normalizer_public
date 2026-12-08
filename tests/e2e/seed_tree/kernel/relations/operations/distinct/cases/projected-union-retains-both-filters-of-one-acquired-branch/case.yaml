@@ -1,0 +1,27 @@
+intent: "同支由正账户号和已入账状态共同筛选，定形可重排合取但须保留两项且不得影响另一支 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/BillReport.java#BillReport.countAccounts
+    returns: number
+  P:
+    parameters: {}
+  E:
+    tables:
+      pending_bill:
+        source: pending_bill
+        columns:
+          account_id: number
+      posted_bill:
+        source: posted_bill
+        columns:
+          account_id: number
+          status: text
+    $a_0: {kind: acquisition, source: pending_bill}
+    $a_1: {kind: acquisition, source: posted_bill}
+  R: |-
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT account_id FROM $a_0 AS pending_bill
+      UNION
+      SELECT account_id FROM $a_1 AS posted_bill WHERE status == "POSTED" AND account_id > 0
+    ) AS u), 0)

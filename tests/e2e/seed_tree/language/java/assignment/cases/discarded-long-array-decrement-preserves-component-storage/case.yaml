@@ -1,0 +1,6 @@
+intent: "long 数组中的自减应更新实际元素，保留大于 int 最大值的结果，不引入 32 位回卷。 [ref:exp-02]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: "4294967295"

@@ -6,5 +6,4 @@ expected:
     parameters:
       delta: {position: 0, type: number}
   throws:
-    - type: java.lang.NullPointerException
-      when: 'true'
+    - type: NullPointerException

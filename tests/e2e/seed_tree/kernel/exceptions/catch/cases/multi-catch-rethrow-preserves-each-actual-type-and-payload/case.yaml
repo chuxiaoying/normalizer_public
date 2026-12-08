@@ -6,5 +6,5 @@ expected:
     parameters:
       first: {position: 0, type: bool}
   throws:
-    - {type: java.lang.ArrayIndexOutOfBoundsException, when: 'NOT (first)'}
-    - {type: java.lang.IllegalArgumentException, when: first, payload: '"alpha"'}
+    - {type: ArrayIndexOutOfBoundsException, when: 'NOT(first)'}
+    - { type: IllegalArgumentException, when: first, payload: '"alpha"', payload_type: text }

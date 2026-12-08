@@ -1,0 +1,10 @@
+intent: "unknown 实参的 typeof boolean 只匹配原生布尔值，真假都属于该类，不能按真值判断。PERS 应写统一的 bool 类型测试，并保留其他值的分支 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/input.ts#read, returns: text}
+  P: {parameters: {value: {position: 0, type: unknown}}}
+  R: |-
+    CASE
+      WHEN is_type(value, bool) THEN "chosen"
+      ELSE "other"
+    END

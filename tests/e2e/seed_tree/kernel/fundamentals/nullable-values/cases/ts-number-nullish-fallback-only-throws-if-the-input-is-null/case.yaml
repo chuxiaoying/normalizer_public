@@ -1,0 +1,14 @@
+intent: "可空数字先取得左值，只有 null 才执行可能抛错的后备函数 [ref:exp-02]。非空时即使后备未启用也直接返回数字；实际执行后备且失败时保留其异常，不产生正常值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Input.ts#amountFor, returns: number}
+  P: {parameters: {amount: {position: 0, type: 'number?'}, enabled: {position: 1, type: bool}}}
+  R: |-
+    CASE
+      WHEN amount == null THEN 7
+      ELSE amount
+    END
+  throws:
+    - type: text
+      payload: '"no fallback"'
+      when: amount == null AND NOT(enabled)

@@ -10,3 +10,4 @@ expected:
     - type: TypeError
       when: 'code == 1'
       payload: '"invalid"'
+      payload_type: text

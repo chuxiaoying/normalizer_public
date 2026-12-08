@@ -1,0 +1,4 @@
+intent: "记录的 final 分量不能用复合赋值建立首值 [ref:exp-03]。+= 先读取当前槽，不能把空白分量当作零再写回。"
+entry: src/Demo.java#Demo.run
+reject:
+  fragments: ["[NORM-SOURCE-TYPE]", "record component amount is read before assignment"]

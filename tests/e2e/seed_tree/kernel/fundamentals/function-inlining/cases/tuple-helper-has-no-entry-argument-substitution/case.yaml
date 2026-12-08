@@ -1,2 +1,2 @@
-intent: "通过无参辅助函数取得外部回执，并让入口还声明一个它没用到的形参 [ref:exp-01]。回执仍来自真实调用，未使用的形参仍属于入口。"
+intent: "让无参的本地函数返回两个跟踪元素。入口声明的两个形参均未传给它，返回值应为 2，两个形参仍分别保留在入口合同中 [ref:exp-01]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/receipt.ts#traceCount", "returns": "number"}, "P": {"parameters": {"failed": {"position": 0, "type": "bool"}, "detailed": {"position": 1, "type": "bool"}}}, "R": "2"}

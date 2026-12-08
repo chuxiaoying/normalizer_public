@@ -5,10 +5,10 @@ expected:
   entry: {function: src/Panel.ts#replaceNotice, returns: void}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/Panel.ts#state
-      fields: {message: 'text?', previous: text}
+    states:
+      state:
+        source: src/Panel.ts#state
+        fields: {message: 'text?', previous: text}
   S:
     - write: {target: state.message, value: 'null'}
     - write: {target: state.message, value: '"queued"'}

@@ -1,0 +1,7 @@
+intent: "抽象泛型类即使有可见构造器且具体类型和实参都匹配，也不能直接 new。声明类型的正确性不能替代检查类是否可实例化 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "an abstract class cannot be instantiated"
+    - result=not-produced

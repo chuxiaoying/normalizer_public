@@ -1,0 +1,6 @@
+intent: "实参 Box 可以提升到父类型 Base，也可以提升到 Object [ref:exp-01] [ref:exp-02]。两签名都能接收时选更具体的继承方法；归到同一种 IR 引用不能丢掉这一步。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: "3"

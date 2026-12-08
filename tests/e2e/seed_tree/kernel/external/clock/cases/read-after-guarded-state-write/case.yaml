@@ -13,18 +13,18 @@ expected:
         position: 1
         type: bool
   E:
-    count:
-      kind: state
-      source: src/ClockRead.java#Beans.ENTRY.count
-      type: number
+    states:
+      count:
+        source: src/ClockRead.java#Beans.ENTRY.count
+        type: number
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
       afterS: 1
   R: $a_0
   S:
-  - write:
-      target: count
-      value: next
-      when: enabled
+    - write:
+        target: count
+        value: next
+        when: enabled

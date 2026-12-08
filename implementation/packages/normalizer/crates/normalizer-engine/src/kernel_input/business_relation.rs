@@ -2,12 +2,21 @@
 //! A view binds projected row fields. Later clauses substitute those values
 //! into the shared relation algebra, preserving the original table source.
 use super::*;
-use math::domains::relation::{BaseOrigin, TableSource};
+use math::domains::relation::{AcquiredTable, BaseOrigin, TableSource};
 use normalizer_feedback::Invariant as _;
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_ir::local::relation::{
-    Clause, Op, Operation, Query, RowLayout, RowOperation, Scalar,
+    Clause, IntegerBound, Op, Operation, Query, RowLayout, RowOperation, Scalar,
 };
+use normalizer_ir::local::{UnionColumn, UnionColumnType};
+
+fn physical_union_type(ty: UnionColumnType) -> &'static str {
+    match ty {
+        UnionColumnType::Number => "number",
+        UnionColumnType::Text => "text",
+        UnionColumnType::Bool => "bool",
+    }
+}
 
 #[derive(Clone, PartialEq)]
 pub(super) struct Rows {
@@ -17,8 +26,21 @@ pub(super) struct Rows {
 }
 
 impl Rows {
+    fn dense_sequence_length(&self) -> Option<Expr> {
+        let RelationExpr::Base {
+            name,
+            origin: BaseOrigin::Sequence,
+            ..
+        } = &self.input
+        else {
+            return None;
+        };
+        Some(super::source_arrays::borrowed_array_length(name))
+    }
+
     pub(super) fn length_expr(&self) -> Expr {
-        r::relation_sum(self.input.clone(), b::lit_int(1))
+        self.dense_sequence_length()
+            .unwrap_or_else(|| r::relation_sum(self.input.clone(), b::lit_int(1)))
     }
 }
 
@@ -69,7 +91,6 @@ pub(super) struct OrderedRows {
 #[derive(Default)]
 pub(super) struct Relations {
     pub(super) tables: BTreeMap<String, BTreeMap<String, String>>,
-    physically_read: BTreeSet<String>,
     pub(super) first_rows: BTreeMap<i64, OrderedRows>,
     pub(super) acquired_lengths: std::collections::HashSet<Expr>,
 }
@@ -335,7 +356,15 @@ impl<'a> Engine<'a> {
                     math::Lit::Int(_)
                     | math::Lit::Bool(_)
                     | math::Lit::Str(_)
+                    | math::Lit::InternedText(_)
                     | math::Lit::Null => true,
+                    // Undefined is not a relational literal and is not SQL NULL.
+                    math::Lit::Undefined => normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN business_relation:362:45:362:50:L",
+                        None,
+                        None,
+                    ),
                     math::Lit::BigInt(_) | math::Lit::StrUnits(_) => {
                         raise(Unexpected, "unobserved path R530", None, None)
                     }
@@ -382,7 +411,7 @@ impl<'a> Engine<'a> {
         self.entry_context.ir_relation_input(name, primitive_type)
     }
 
-    fn acquire_table_snapshot(&mut self, table: &str, path: &Expr) -> TableSource {
+    fn acquire_sql_snapshot(&mut self, sources: BTreeSet<String>, path: &Expr) -> u64 {
         use super::realtime_state::{Acquisition, EffectOperation};
         let guard = self.normal_path(path.clone());
         let after: Vec<_> = self
@@ -390,66 +419,33 @@ impl<'a> Engine<'a> {
             .events()
             .iter()
             .filter_map(|event| {
-                let (receipt, success, mutated_table) = match &event.operation {
-                    EffectOperation::Sql { statement, receipt } => {
-                        let success = b::not(math::domains::completion::is_throw(
-                            receipt.response().clone(),
-                            statement.exception(),
-                        ));
-                        (receipt, success, Some(statement.table()))
-                    }
-                    EffectOperation::Port {
-                        receipt,
-                        completion,
-                        ..
-                    } if completion.throwing() => (
-                        receipt,
-                        completion.normal_condition(receipt.response()),
-                        None,
-                    ),
-                    _ => return None,
+                let EffectOperation::Sql { statement, receipt } = &event.operation else {
+                    return None;
                 };
+                // A prior failure can guard the read without modifying its view.
+                // Only writes to one of this snapshot's tables belong in after.
+                if !sources.contains(statement.table()) {
+                    return None;
+                }
+                let success = b::not(math::domains::completion::is_throw(
+                    receipt.response().clone(),
+                    statement.exception(),
+                ));
                 let when = math::normalize(b::and(event.guard.clone(), success));
                 if math::normalize(b::and(guard.clone(), when.clone())).as_bool() == Some(false) {
                     return None;
                 }
                 let dominant = b::path_implies(&guard, &when);
-                // Even an unrelated table can only be read after a failure-
-                // gating completion that dominates the read. A conditional
-                // data dependency is relevant only to the mutated table.
-                if mutated_table != Some(table) && !dominant {
-                    return None;
-                }
                 let relative = if dominant { b::lit_bool(true) } else { when };
                 Some((receipt.binding_id(), relative))
             })
             .collect();
-        let initial = || TableSource {
-            name: table.into(),
-            snapshot: None,
-        };
-        // Action dispatch has already excluded a false continuing path.
-        // A plain table binding can represent the unconditional initial
-        // snapshot. It has no occurrence condition: a guarded first read
-        // needs an acquisition even if no prior write could affect it.
-        // A later physical read is a separate observation in either case.
-        let first = self.source_relations.physically_read.insert(table.into());
-        if first && after.is_empty() && guard.as_bool() == Some(true) {
-            return initial();
-        }
+        // Every execution binds the observation before simplifying its
+        // result. Only the final publisher may elide a redundant label.
         let id = self.fresh_binding();
-        self.realtime_effects.acquire(
-            guard,
-            Acquisition::Sql {
-                source: table.into(),
-                after,
-            },
-            id,
-        );
-        TableSource {
-            name: table.into(),
-            snapshot: Some(id),
-        }
+        self.realtime_effects
+            .acquire(guard, Acquisition::Sql { sources, after }, id);
+        id
     }
 
     fn table_rows(
@@ -527,11 +523,15 @@ impl<'a> Engine<'a> {
             )?;
             typed_columns.push((name, ty, business_type));
         }
-        let table = self.acquire_table_snapshot(&query.source, path);
+        let snapshot = self.acquire_sql_snapshot(BTreeSet::from([query.source.clone()]), path);
+        let table = TableSource {
+            name: query.source.clone(),
+            snapshot: Some(snapshot),
+        };
         let input = RelationExpr::Base {
             name: table.name.clone(),
             alias: table.name.clone(),
-            origin: BaseOrigin::Table(table.snapshot),
+            origin: BaseOrigin::Table(snapshot),
         };
         Ok(Rows {
             input,
@@ -649,10 +649,6 @@ impl<'a> Engine<'a> {
         Ok(r::relation_sum(rows.input, value.scalar()?))
     }
 
-    pub(super) fn local_integer_matrix_length(&self, reference: &Expr) -> Result<Expr> {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:620:88", None, None)
-    }
-
     // Each slot holds the already evaluated row reference. Even two slots
     // containing the same reference each contribute a group to the sum.
     fn sum_local_integer_matrix(
@@ -672,10 +668,8 @@ impl<'a> Engine<'a> {
             .get(&identity)
             .ok_or_else(|| fail("unknown local integer matrix reference"))?
             .clone();
-        let whole_row = ({
-            normalizer_feedback::expect_condition(clauses.is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:664:25");
-            true
-        }) && matches!(value, Scalar::Path(parts) if ({ normalizer_feedback::expect_condition(parts.as_slice() == [alias], true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:637:55"); true }));
+        let whole_row = clauses.is_empty()
+            && matches!(value, Scalar::Path(parts) if ({ if parts.as_slice() == [alias] { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN business_relation:672:55:672:82:F", None, None) } }));
         let mut total = b::lit_int(0);
         for row in rows {
             let active = self.normal_path(path.clone());
@@ -691,7 +685,7 @@ impl<'a> Engine<'a> {
                 self.sum_acquired_integer_array(row, b::lit_int(0), 0, active)?
                     .scalar()?
             } else {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:680:20", None, None)
+                self.sum_filtered_integer_array(row, alias, clauses, value, locals, active)?
             };
             total = b::add(total, sum);
         }
@@ -699,6 +693,55 @@ impl<'a> Engine<'a> {
             Ty::Integer,
             self.normalize_execution_value(total),
         ))
+    }
+
+    fn sum_filtered_integer_array(
+        &mut self,
+        row: Value,
+        alias: &str,
+        clauses: &[Clause],
+        value: &Scalar,
+        locals: &Env,
+        path: Expr,
+    ) -> Result<Expr> {
+        let length = row
+            .materialized_array_length()
+            .and_then(|length| length.as_lit()?.as_integer())
+            .and_then(|length| u64::try_from(length).ok())
+            .ok_or_else(|| fail("filtered nested sum needs a local row of known length"))?;
+        let mut total = b::lit_int(0);
+        for index in 0..length {
+            self.budget();
+            let index = Value::Term(Ty::Integer, b::lit_integer(index));
+            let item =
+                self.read_integer_array(row.clone(), index, path.clone(), "nested sum row")?;
+            let fields = BTreeMap::from([(String::new(), item)]);
+            let mut bindings = locals.clone();
+            let mut ordering = Vec::new();
+            let included = self
+                .row_filters(
+                    alias,
+                    clauses,
+                    &fields,
+                    &mut bindings,
+                    &mut ordering,
+                    "inner where requires bool",
+                    &path,
+                )?
+                .into_iter()
+                .reduce(b::and)
+                .unwrap_or_else(|| b::lit_bool(true));
+            let included = self.condition_under_path(included, &path);
+            if included.as_bool() == Some(false) {
+                continue;
+            }
+            let active = self.normal_path(b::and(path.clone(), included.clone()));
+            let projected = self.query_value(value, alias, &fields, &bindings, &active)?;
+            need(projected.ty() == Ty::Integer, "sum requires exact integers")?;
+            let sum = b::case_when(vec![(included, projected.scalar()?)], b::lit_int(0));
+            total = self.normalize_execution_value(b::add(total, sum));
+        }
+        Ok(total)
     }
 
     // Scalar relation expressions read already-bound values. The enclosing
@@ -712,9 +755,36 @@ impl<'a> Engine<'a> {
         active: &Expr,
     ) -> Result<Value> {
         match scalar {
-            Scalar::IntegerBound(_, _) | Scalar::Indexed { .. } => {
-                Err(fail("integer bound operations require an integer range"))
+            Scalar::IntegerBound(bound @ (IntegerBound::Min | IntegerBound::Max), args) => {
+                let [left, right] = args.as_slice() else {
+                    normalizer_feedback::unreachable!("bound extrema have two parsed operands")
+                };
+                let left = self.query_value(left, alias, fields, locals, active)?;
+                let right = self.query_value(right, alias, fields, locals, active)?;
+                need(
+                    left.ty() == Ty::Integer && right.ty() == Ty::Integer,
+                    "relation extrema require two exact integer operands",
+                )?;
+                Ok(Value::Term(
+                    Ty::Integer,
+                    math::case_orientation::integer_extremum(
+                        left.scalar()?,
+                        right.scalar()?,
+                        *bound == IntegerBound::Min,
+                    ),
+                ))
             }
+            Scalar::IntegerBound(IntegerBound::Length, args) => {
+                let [sequence] = args.as_slice() else {
+                    normalizer_feedback::unreachable!("length has one parsed operand")
+                };
+                let value = self.query_value(sequence, alias, fields, locals, active)?;
+                Ok(Value::Term(
+                    Ty::Integer,
+                    super::source_arrays::proved_sequence_length(&value, active)?,
+                ))
+            }
+            Scalar::Indexed { .. } => Err(fail("indices require an integer range")),
             Scalar::Bool(value) => Ok(Value::Term(Ty::Bool, b::lit_bool(*value))),
             Scalar::Text(text) => Ok(Value::Term(Ty::Text, b::lit_str(text))),
             Scalar::Integer(n) => Ok(Value::Term(Ty::Integer, b::lit_integer(n.clone()))),
@@ -777,10 +847,27 @@ impl<'a> Engine<'a> {
                 let op = if *negated { b::ne } else { b::eq };
                 Ok(Value::Term(Ty::Bool, op(value, b::lit_null())))
             }
-            Scalar::Binary(op, left, right) => {
-                let left = self.query_value(left, alias, fields, locals, active)?;
-                let right = self.query_value(right, alias, fields, locals, active)?;
+            Scalar::Binary(op, left_source, right_source) => {
+                let left = self.query_value(left_source, alias, fields, locals, active)?;
+                let right = self.query_value(right_source, alias, fields, locals, active)?;
                 let (lhs, rhs) = (left.ty(), right.ty());
+                for (domain, source) in
+                    [(&lhs, left_source.as_ref()), (&rhs, right_source.as_ref())]
+                {
+                    if matches!(domain, Ty::Union(types) if ({ if types.contains(&Ty::Undefined) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN business_relation:857:61:857:91:F", None, None) } }))
+                    {
+                        if let Scalar::Path(path) = source {
+                            return Err(fail(format!("query operand {} may be undefined; narrow its value before the relation operation", path.join("."))));
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB business_relation:810:32:810:50:F",
+                                None,
+                                None,
+                            )
+                        }
+                    }
+                }
                 let numeric = |ty: &Ty| matches!(ty, Ty::Integer | Ty::Decimal);
                 let both_numeric = numeric(&lhs) && numeric(&rhs);
                 need(lhs == rhs || both_numeric, "incompatible query operands")?;
@@ -911,17 +998,37 @@ impl<'a> Engine<'a> {
 
     pub(super) fn projected_union_count(
         &mut self,
-        first: &(String, String),
-        remaining: &[(String, String)],
+        first: &UnionColumn,
+        remaining: &[UnionColumn],
         env: &Env,
         path: &Expr,
     ) -> Result<Value> {
-        let sources: Vec<_> = std::iter::once(first)
-            .chain(remaining)
-            .map(|(source, _)| source.as_str())
-            .collect();
+        let mut physical = BTreeSet::new();
+        let mut sources = Vec::new();
+        for column in std::iter::once(first).chain(remaining) {
+            if let Some(ty) = column.declared_type {
+                let table = self
+                    .source_relations
+                    .tables
+                    .entry(column.source.clone())
+                    .or_default();
+                super::business_sql::register_column(
+                    table,
+                    &column.source,
+                    &column.field,
+                    physical_union_type(ty),
+                    super::business_sql::ColumnEvidence::Declaration,
+                )?;
+                physical.insert(column.source.clone());
+            } else {
+                sources.push(column.source.as_str());
+            }
+        }
+        // Physical branches in this directive share a single read. Resolving
+        // an already acquired local choice must not repeat that observation.
+        let snapshot = (!physical.is_empty()).then(|| self.acquire_sql_snapshot(physical, path));
         self.with_acquired_row_inputs(&sources, env, path, &|engine, local, _| {
-            engine.projected_union_value(first, remaining, local)
+            engine.projected_union_value(first, remaining, local, snapshot)
         })
     }
 
@@ -967,78 +1074,102 @@ impl<'a> Engine<'a> {
 
     fn projected_union_value(
         &self,
-        first: &(String, String),
-        remaining: &[(String, String)],
+        first: &UnionColumn,
+        remaining: &[UnionColumn],
         env: &Env,
+        snapshot: Option<u64>,
     ) -> Result<Value> {
-        let projection =
-            |(source, field): &(String, String)| -> Result<(r::ProjectedColumn, &str)> {
-                let acquired = env.get(source);
-                if let Some(Value::Term(Ty::Vector(item), value)) = acquired {
-                    return self.projected_record_input(item, value, field);
-                }
-                let Some(Value::Rows(AcquiredRows::Bound(rows))) = acquired else {
-                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:979:82", None, None)
+        let projection = |column: &UnionColumn| -> Result<(r::ProjectedColumn, &str)> {
+            let UnionColumn {
+                source,
+                field,
+                declared_type,
+            } = column;
+            if let Some(ty) = declared_type {
+                let domain = physical_union_type(*ty);
+                let snapshot = snapshot
+                    .expect_invariant("physical UNION branches share an acquired table snapshot");
+                let table = TableSource {
+                    name: source.clone(),
+                    snapshot: Some(snapshot),
                 };
-                let mut input = &rows.input;
-                let mut filters = Vec::new();
-                while let RelationExpr::Select {
-                    predicate,
-                    input: inner,
-                } = input
-                {
-                    filters.push(predicate.clone());
-                    input = inner;
-                }
-                let RelationExpr::Base {
-                    name,
-                    alias,
-                    origin,
-                } = input
-                else {
-                    normalizer_feedback::unreachable!("projected union needs bound table rows")
-                };
-                let Some(Value::Term(ty, expression)) = rows.fields.get(field) else {
-                    return Err(fail(format!(
-                        "projected union requires a declared scalar field: {source}.{field}"
-                    )));
-                };
-                let domain = super::business_sql::column_type(ty, false)
-                    .ok_or_else(|| fail("projected union requires a business scalar projection"))?;
-                let requires_presence = expression.may_observe_sql_unknown()
-                    || ({
-                        normalizer_feedback::expect_condition(expression.text_row_nullable() == Some(true), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1003:24");
-                        false
-                    })
-                    || expression
-                        .as_sym_var()
-                        .is_some_and(|input| input.primitive_type() == "text?");
-                let present = !requires_presence
-                    || filters
-                        .iter()
-                        .any(|filter| filter_proves_nonnull(filter, expression));
-                {
-                    if !(({
-                        normalizer_feedback::expect_condition(present, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1008:21");
-                        true
-                    }) && ({
-                        normalizer_feedback::expect_condition(!expression.is_null(), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:945:217");
-                        true
-                    })) {
-                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:948:17", "projected union requires a nonnull scalar projection"), None, None);
-                    }
-                };
-                Ok((
+                return Ok((
                     r::ProjectedColumn {
-                        name: name.clone(),
-                        alias: alias.clone(),
-                        origin: *origin,
-                        value: expression.clone(),
-                        filters,
+                        name: source.clone(),
+                        alias: source.clone(),
+                        origin: BaseOrigin::Table(snapshot),
+                        value: b::sql_column(source, table, 0, field, domain),
+                        filters: Vec::new(),
                     },
                     domain,
-                ))
+                ));
+            }
+            let acquired = env.get(source);
+            if let Some(Value::Term(Ty::Vector(item), value)) = acquired {
+                return self.projected_record_input(item, value, field);
+            }
+            let Some(Value::Rows(AcquiredRows::Bound(rows))) = acquired else {
+                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:979:82", None, None)
             };
+            let mut input = &rows.input;
+            let mut filters = Vec::new();
+            while let RelationExpr::Select {
+                predicate,
+                input: inner,
+            } = input
+            {
+                filters.push(predicate.clone());
+                input = inner;
+            }
+            let RelationExpr::Base {
+                name,
+                alias,
+                origin,
+            } = input
+            else {
+                normalizer_feedback::unreachable!("projected union needs bound table rows")
+            };
+            let Some(Value::Term(ty, expression)) = rows.fields.get(field) else {
+                return Err(fail(format!(
+                    "projected union requires a declared scalar field: {source}.{field}"
+                )));
+            };
+            let domain = super::business_sql::column_type(ty, false)
+                .ok_or_else(|| fail("projected union requires a business scalar projection"))?;
+            let requires_presence = expression.may_observe_sql_unknown()
+                || ({
+                    normalizer_feedback::expect_condition(expression.text_row_nullable() == Some(true), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1003:24");
+                    false
+                })
+                || expression
+                    .as_sym_var()
+                    .is_some_and(|input| input.primitive_type() == "text?");
+            let present = !requires_presence
+                || filters
+                    .iter()
+                    .any(|filter| filter_proves_nonnull(filter, expression));
+            {
+                if !(({
+                    normalizer_feedback::expect_condition(present, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1008:21");
+                    true
+                }) && ({
+                    normalizer_feedback::expect_condition(!expression.is_null(), true, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:945:217");
+                    true
+                })) {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:948:17", "projected union requires a nonnull scalar projection"), None, None);
+                }
+            };
+            Ok((
+                r::ProjectedColumn {
+                    name: name.clone(),
+                    alias: alias.clone(),
+                    origin: *origin,
+                    value: expression.clone(),
+                    filters,
+                },
+                domain,
+            ))
+        };
         let (first, ty) = projection(first)?;
         let remaining = remaining
             .iter()
@@ -1300,7 +1431,7 @@ impl<'a> Engine<'a> {
                 let mut bind = |source: &str,
                                 alias: &str,
                                 row_slot|
-                 -> Result<(TableSource, String)> {
+                 -> Result<(AcquiredTable, String)> {
                     need(
                         !env.contains_key(alias),
                         "join alias would shadow a local value",
@@ -1333,7 +1464,7 @@ impl<'a> Engine<'a> {
                     // Sorting the acquired inputs preserves the number of matched pairs.
                     let source_table = TableSource {
                         name: name.clone(),
-                        snapshot: *snapshot,
+                        snapshot: Some(*snapshot),
                     };
                     for filter in source_filters {
                         prefilters.push(r::rebind_join_predicate(filter, &source_table, row_slot, alias)
@@ -1379,7 +1510,7 @@ impl<'a> Engine<'a> {
                             });
                         let table = TableSource {
                             name: name.clone(),
-                            snapshot: *snapshot,
+                            snapshot: Some(*snapshot),
                         };
                         names.insert(
                             format!("{alias}.{field}"),
@@ -1390,7 +1521,7 @@ impl<'a> Engine<'a> {
                         );
                     }
                     Ok((
-                        TableSource {
+                        AcquiredTable {
                             name: name.clone(),
                             snapshot: *snapshot,
                         },
@@ -1572,7 +1703,19 @@ impl<'a> Engine<'a> {
             "where requires bool",
             guard,
         )?;
+        let sequence_length = rows.dense_sequence_length();
         let result = match operation {
+            RowOperation::Count { distinct: false } if sequence_length.is_some() => {
+                // A direct dense sequence has one element for each acquired
+                // position. Counting its raw rows equals its native length.
+                Value::IntegerFloor {
+                    value: sequence_length.expect_invariant("direct sequence length"),
+                    evidence: IntegerFloor::Lower {
+                        lower: 0.into(),
+                        domain: self.normal_path(guard.clone()),
+                    },
+                }
+            }
             RowOperation::Project(fields) => {
                 rows.fields = fields
                     .iter()
@@ -1709,7 +1852,7 @@ impl<'a> Engine<'a> {
                     .map(physical_column)
                     .collect::<Result<Vec<_>>>()?;
                 let grouped = RelationExpr::grouped(
-                    TableSource {
+                    AcquiredTable {
                         name: name.clone(),
                         snapshot: *snapshot,
                     },
@@ -1822,7 +1965,7 @@ impl<'a> Engine<'a> {
         else {
             return None;
         };
-        if !matches!(fallback.as_lit(), Some(math::Lit::Str(_))) {
+        if !fallback.as_lit().is_some_and(math::Lit::is_text) {
             return None;
         }
         let (rows, _) = r::order_components(ordered)?;
@@ -2068,9 +2211,10 @@ pub(super) fn correlated_array_relation(relation: &RelationExpr) -> Option<(&str
     }
 }
 
-pub(super) fn is_table_expression(
+/// Pure results may refer to input rows and ranges. Physical sources have
+/// an acquisition event even when their final display label is inlined.
+pub(super) fn is_input_relation_expression(
     expr: &Expr,
-    tables: &BTreeMap<String, BTreeMap<String, String>>,
     arrays: &std::collections::BTreeSet<String>,
     scalar_element: bool,
     nested_arrays: &std::collections::BTreeSet<String>,
@@ -2087,39 +2231,39 @@ pub(super) fn is_table_expression(
             return true;
         }
         return path.split_once('.').is_some_and(|(table, name)| {
-            tables
+            record_rows
                 .get(table)
-                .is_some_and(|columns| columns.contains_key(name))
-                || record_rows
-                    .get(table)
-                    .is_some_and(|fields| fields.contains(name))
+                .is_some_and(|fields| fields.contains(name))
         });
     }
-    let table_source = |relation: &RelationExpr| {
-        relation_base(relation).is_some_and(|(name, alias, origin)| match origin {
-            BaseOrigin::Table(_) => tables.contains_key(name),
-            BaseOrigin::Sequence => {
-                (alias == "value" && arrays.contains(name)) || record_inputs.contains_key(name)
-            }
-        })
+    let input_source = |relation: &RelationExpr| {
+        matches!(relation_base(relation), Some((name, alias, BaseOrigin::Sequence))
+            if (alias == "value" && arrays.contains(name)) || record_inputs.contains_key(name))
     };
     if let Some((kind, relation, value, _)) = expr.as_relation_aggregate() {
         use math::RelationAggregateKind::*;
         // Scalar projections and filters are checked by the outer walker.
         if let RelationExpr::ProjectedUnion(branches) = relation {
             return matches!(kind, Count | Exists)
-                && branches.iter().all(|branch| match branch.origin {
-                    BaseOrigin::Table(_) => tables.contains_key(&branch.name),
-                    BaseOrigin::Sequence => record_inputs.contains_key(&branch.name),
+                && branches.iter().all(|branch| {
+                    ({
+                        if branch.origin == BaseOrigin::Sequence {
+                            true
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFN business_relation:2243:21:2243:58:F",
+                                None,
+                                None,
+                            )
+                        }
+                    }) && record_inputs.contains_key(&branch.name)
                 });
         }
         return match kind {
             // The aggregate constructors require a projection for these kinds.
             Sum => {
-                table_source(relation)
-                    // Group and join construction resolve every physical table and key.
-                    || (value == Some(&b::lit_int(1))
-                        && matches!(relation, RelationExpr::Grouped(_) | RelationExpr::Join { .. }))
+                input_source(relation)
                     || matches!(relation_base(relation), Some((name, _, BaseOrigin::Sequence))
                         if ({ normalizer_feedback::expect_condition(nested_arrays.contains(name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1965:28"); true }))
                     || correlated_array_relation(relation).is_some_and(|pair| {
@@ -2128,15 +2272,14 @@ pub(super) fn is_table_expression(
                             .any(|(group, element)| pair == (group.as_str(), element.as_str()))
                     })
             }
-            FirstValue => table_source(relation),
-            Exists => table_source(relation),
+            FirstValue | Exists => input_source(relation),
             Count => {
                 ({ let condition = value.is_some(); if condition { normalizer_feedback::expect_condition((if {
                         let source = match relation {
                             RelationExpr::Distinct(input) => input,
                             other => other,
                         };
-                        if !table_source(source) {
+                        if !input_source(source) {
                             normalizer_feedback::unreachable!("a projected count keeps its admitted row source");
                         }
                         true
@@ -2154,7 +2297,7 @@ pub(super) fn is_table_expression(
                         "unobserved condition R374",
                     );
                     normalizer_feedback::expect_condition(
-                        table_source(input),
+                        input_source(input),
                         true,
                         "unobserved condition R376",
                     );
@@ -2181,7 +2324,7 @@ pub(super) fn is_table_expression(
         };
     }
     if let Some(relation) = expr.as_relation() {
-        return table_source(relation);
+        return input_source(relation);
     }
-    r::order_value_components(expr).is_some_and(|(source, _)| table_source(source))
+    r::order_value_components(expr).is_some_and(|(source, _)| input_source(source))
 }

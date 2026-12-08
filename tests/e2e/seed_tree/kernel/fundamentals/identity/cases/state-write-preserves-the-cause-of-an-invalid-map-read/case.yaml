@@ -1,0 +1,18 @@
+intent: "将刚构造的本地对象与 null 比较。引用确定非空，这次比较决定的数值应写入已有状态一次，并由入口读回 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Counter.java#Beans.ENTRY.read
+    returns: number
+  P:
+    parameters: {}
+  E:
+    states:
+      value:
+        source: src/Counter.java#Beans.ENTRY.value
+        type: number
+  S:
+    - write:
+        target: value
+        value: "1"
+  R: "1"

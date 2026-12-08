@@ -16,7 +16,7 @@ expected:
     - write:
         target: 'values[0]'
         value: next
-        when: 0 < LENGTH(values)
+        when: 0 < N.length(values)
   R: next + (COALESCE(SUM(SELECT value FROM values), 0) - FIRST(value FROM values))
   throws:
-    - { type: java.lang.ArrayIndexOutOfBoundsException, when: '0 == LENGTH(values)' }
+    - { type: ArrayIndexOutOfBoundsException, when: '0 == N.length(values)' }

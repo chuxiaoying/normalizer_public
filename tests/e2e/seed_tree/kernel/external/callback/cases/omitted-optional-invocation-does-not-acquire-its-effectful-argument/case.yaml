@@ -1,0 +1,12 @@
+runner: frontend-vo-production
+intent: "回调未传时，对它做可选调用会在求值参数之前短路 [ref:exp-03]。即使参数位置写着实际外部调用，本次也没有那次观察，外层仍继续写页面状态。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#handle, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      panel: {source: src/Click.ts#panel, fields: {ready: bool}}
+  S:
+    - write: {target: panel.ready, value: true}
+  R: void

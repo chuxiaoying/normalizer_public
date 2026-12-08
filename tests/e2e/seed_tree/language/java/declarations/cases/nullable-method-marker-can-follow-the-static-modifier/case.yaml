@@ -1,0 +1,6 @@
+intent: "方法修饰符列表中的可空标记放在 static 后面时，仍标记同一个返回声明；入口对帮助方法的结果判空时，要保留返回 null 的条件 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: bool}
+  P: {parameters: {present: {position: 0, type: bool}}}
+  R: NOT(present)

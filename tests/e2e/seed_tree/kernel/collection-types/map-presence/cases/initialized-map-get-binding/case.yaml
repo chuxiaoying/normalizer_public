@@ -1,7 +1,8 @@
-intent: "局部文本已有空串初值时，随后的映射读取不能按未初始化目标绑定，即使缺键后备值也是文本常量 [ref:exp-03]。"
-entry: src/Caption.java#Caption.select
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "could not build a checked executable"
+intent: "把缺键结果赋给已有空串初值的非空文本变量。映射为空且备用文本非空，赋值后应返回这个备用文本 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Caption.java#Caption.select, returns: text?}
+  P:
+    parameters:
+      marker: {position: 0, type: number}
+  R: '"none"'

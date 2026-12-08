@@ -1,0 +1,8 @@
+intent: "交付带原生容量参数的映射构造。未完成容量语义的预处理时，不可将此构造冒充已准入的零参空容器。 [ref:exp-03]"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Entry.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "a native text map allocation needs the closed empty constructor"

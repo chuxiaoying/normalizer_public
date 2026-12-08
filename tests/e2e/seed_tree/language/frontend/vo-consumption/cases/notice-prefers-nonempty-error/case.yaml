@@ -5,10 +5,10 @@ expected:
   entry: {function: src/Panel.ts#read, returns: text}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/Panel.ts#state
-      fields: {error: text, notice: text}
+    states:
+      state:
+        source: src/Panel.ts#state
+        fields: {error: text, notice: text}
   R: |-
     CASE
       WHEN "" == state.error THEN state.notice

@@ -1,0 +1,8 @@
+intent: "交付源码在当前类声明名为 java 的嵌套类型 [ref:exp-01]。该作用域里同样拼写的限定名不能凭前缀自动绑定到 JDK 注解；未获准的注解必须拒绝。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-METHOD-SHAPE]"
+    - stage=admission
+    - "location=Entry.run"
+    - result=not-produced

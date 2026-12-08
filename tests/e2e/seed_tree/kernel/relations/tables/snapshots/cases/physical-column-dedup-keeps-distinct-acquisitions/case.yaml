@@ -1,0 +1,36 @@
+intent: "按账户列做去重并集时，写前和写后的同名物理列仍来自两次取得；只能按投影值去重，不能按列名合并分支 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Snapshot.java#Snapshot.delta
+    returns: number
+  P:
+    parameters:
+      accountId: { position: 0, type: number }
+  E:
+    tables:
+      bill:
+        source: bill
+        columns: { account_id: number }
+    $a_0: {kind: acquisition, source: bill}
+    $a_1:
+      kind: acquisition
+      source: bill
+      when: completion.is_return($e_0)
+      after:
+        - result: $e_0
+  R: |-
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT account_id FROM $a_0 AS bill
+      UNION
+      SELECT account_id FROM $a_1 AS bill
+    ) AS u), 0)
+  S:
+    - sql: |-
+        DELETE FROM bill
+        WHERE bill.account_id = accountId
+      result: $e_0
+      returns: number
+  throws:
+    - type: DbFailure
+      when: completion.is_throw($e_0, DbFailure)

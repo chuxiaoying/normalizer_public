@@ -1,0 +1,16 @@
+runner: frontend-vo-production
+intent: "事件入参的本地接口把合法字段名写在引号里 [ref:exp-01]。括号取键和记录合同都应使用同一个实际字段名；状态写入取自该入参，不把引号变成键名的一部分。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P: {parameters: {request: {position: 0, type: Request}}}
+  types:
+    Request: {fields: {quantity: number}}
+  E:
+    states:
+      panel:
+        source: src/Click.ts#panel
+        fields: {count: number}
+  S:
+    - write: {target: panel.count, value: request.quantity}
+  R: void

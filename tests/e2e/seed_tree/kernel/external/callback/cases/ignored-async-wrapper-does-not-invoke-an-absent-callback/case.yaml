@@ -1,0 +1,6 @@
+intent: "忽略本地异步包装器的结果，且实际未给回调 [ref:exp-01]。嵌套存在性检查令回调不可达，可达路径不等待、不抛错、不写入，因此不能凭 async 补一项外部动作。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/handler.ts#handle", returns: void}
+  P: {parameters: {}}
+  R: void

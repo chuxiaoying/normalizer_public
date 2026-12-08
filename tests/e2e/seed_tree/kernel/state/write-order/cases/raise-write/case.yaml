@@ -10,10 +10,10 @@ expected:
         position: 0
         type: number
   E:
-    balance:
-      kind: state
-      source: src/Ledger.java#Beans.ENTRY.balance
-      type: number
+    states:
+      balance:
+        source: src/Ledger.java#Beans.ENTRY.balance
+        type: number
   S:
     - write:
         target: balance

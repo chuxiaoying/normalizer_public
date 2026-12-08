@@ -1,0 +1,8 @@
+intent: "符号化小数已给出数值域但没有宿主显示合同。确实拼接为文本时要求预处理补足，不从数值表达式猜显示，也不返回部分 PERS [ref:exp-02]。"
+entry: src/Label.java#Label.make
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "display"
+    - "src/Label.java#Label.make"

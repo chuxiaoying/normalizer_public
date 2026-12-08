@@ -2,6 +2,7 @@ intent: "显式规范构造器在字段写入前不能通过三元式选中的�
 entry: src/Demo.java#Demo.run
 reject:
   fragments:
-    - "[NORM-RECORD-CONSTRUCTOR]"
-    - "kind=PREPROCESS_REQUIRED"
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
     - location=Point.Point
+    - read before assignment

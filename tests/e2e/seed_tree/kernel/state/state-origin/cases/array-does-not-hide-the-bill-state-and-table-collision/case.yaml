@@ -1,8 +1,13 @@
-intent: "工程同时观察同名状态与表时，数组处理不会解除 E 中的业务身份冲突，应按具体入口拒绝输出 [ref:exp-01]。"
-entry: src/BillEntry.java#Beans.ENTRY.run
-reject:
-  fragments:
-    - "[NORM-BUSINESS-IDENTITY]"
-    - "kind=OUTPUT_UNSUPPORTED"
-    - "state and table share the E name bill"
-    - "entry=src/BillEntry.java#Beans.ENTRY.run"
+intent: "从与状态、表同名的数组任选一项；缺省数值由表中非空标签的个数给出，选中值再加上同名状态。三个名字都应能回到各自来源 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillEntry.java#Beans.ENTRY.run, returns: number}
+  P:
+    parameters:
+      bill: {position: 0, type: 'number[]'}
+  E:
+    states:
+      bill: {source: src/BillEntry.java#Beans.ENTRY.bill, type: number}
+    tables:
+      bill: {source: bill, columns: {label: 'text?'}}
+  R: CHOOSE(P.bill DEFAULT (SELECT COUNT(bill.label) FROM bill) AS member0 YIELD E.bill + member0)

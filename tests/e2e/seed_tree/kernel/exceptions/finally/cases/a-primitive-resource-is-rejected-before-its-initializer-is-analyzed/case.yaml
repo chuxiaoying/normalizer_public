@@ -1,0 +1,8 @@
+intent: "资源槽声明为 int，虽然它的初值是一个类型正确的局部参数，数值仍不能建立自动关闭合同。应报源类型错误而不是进入资源分析后发生内部错误 [ref:exp-03]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "an automatic resource must be an AutoCloseable reference, not a primitive"
+    - result=not-produced

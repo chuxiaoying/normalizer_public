@@ -1,0 +1,11 @@
+intent: "在实际取得的记录数组已证明为空的路径才任选 [ref:exp-04]。与本次临时构造的对象不同，同类型记录入参是合法缺省；应直接读这份入参的字段，不虚构候选或增加取得。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Offers.java#Offers.sample, returns: number}
+  P: {parameters: {offers: {position: 0, type: 'Offer[]'}, backup: {position: 1, type: Offer}}}
+  types: {Offer: {fields: {fee: number}}}
+  R: |-
+    CASE
+      WHEN 0 == N.length(offers) THEN backup.fee
+      ELSE 0
+    END

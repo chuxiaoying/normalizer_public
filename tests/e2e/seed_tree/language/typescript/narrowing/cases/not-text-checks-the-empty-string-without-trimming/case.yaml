@@ -1,0 +1,6 @@
+intent: "原生逻辑否定检查空串，不裁剪文本，所以只有空串为假，一格空格不是空串 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Value.ts#missing, returns: bool}
+  P: {parameters: {label: {position: 0, type: 'text'}}}
+  R: 'label == ""'

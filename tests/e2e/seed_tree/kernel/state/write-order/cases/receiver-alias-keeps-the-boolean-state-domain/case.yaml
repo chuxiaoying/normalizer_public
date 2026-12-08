@@ -4,7 +4,8 @@ expected:
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: bool}
   P: {parameters: {input: {position: 0, type: bool}}}
   E:
-    ready: {kind: state, source: src/Counter.java#Beans.ENTRY.ready, type: bool}
+    states:
+      ready: {"source":"src/Counter.java#Beans.ENTRY.ready","type":"bool"}
   S:
     - write: {target: ready, value: input}
   R: input

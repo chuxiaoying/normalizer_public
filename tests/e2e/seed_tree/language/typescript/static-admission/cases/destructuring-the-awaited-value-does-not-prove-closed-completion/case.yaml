@@ -1,0 +1,6 @@
+intent: "让函数等待一个声明为 Promise<number> 的调用，再从结果中解构字段 [ref:exp-03]。静态检查就应指出数值没有这个字段。"
+entry: src/total.ts#total
+reject:
+  fragments:
+    - "[NORM-TS-TYPECHECK]"
+    - "Property 'value' does not exist on type"

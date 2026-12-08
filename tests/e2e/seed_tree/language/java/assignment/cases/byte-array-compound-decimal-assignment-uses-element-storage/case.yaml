@@ -1,0 +1,6 @@
+intent: "byte 数组元素的复合赋值先按数值相加，再把小数结果向零截断并写为有符号八位值，125 + 3.9 写回后读到 -128。 [ref:exp-02]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: "-128"

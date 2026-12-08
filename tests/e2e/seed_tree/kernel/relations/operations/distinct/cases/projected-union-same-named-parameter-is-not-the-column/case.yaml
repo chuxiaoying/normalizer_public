@@ -1,0 +1,27 @@
+intent: "筛选中物理账户列与同名形参是两个来源，去重投影仍读列，并保留列与真实入参的等值条件 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/BillReport.java#BillReport.countAccounts
+    returns: number
+  P:
+    parameters:
+      account_id: { position: 0, type: number }
+  E:
+    tables:
+      pending_bill:
+        source: pending_bill
+        columns:
+          account_id: number
+      posted_bill:
+        source: posted_bill
+        columns:
+          account_id: number
+    $a_0: {kind: acquisition, source: pending_bill}
+    $a_1: {kind: acquisition, source: posted_bill}
+  R: |-
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT account_id FROM $a_0 AS pending_bill
+      UNION
+      SELECT account_id FROM $a_1 AS posted_bill WHERE posted_bill.account_id == account_id
+    ) AS u), 0)

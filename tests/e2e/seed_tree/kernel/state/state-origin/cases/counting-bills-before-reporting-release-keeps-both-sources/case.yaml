@@ -1,9 +1,27 @@
-intent: "表计数后产生布尔放行结果时，布尔化简不能消除已经观察的同名状态与表，须拒绝冲突输出 [ref:exp-01]。"
-entry: src/BillEntry.java#Beans.ENTRY.run
-reject:
-  kind: OUTPUT_UNSUPPORTED
-  location: src/BillEntry.java
-  fragments:
-    - "[NORM-BUSINESS-IDENTITY]"
-    - state and table share the E name bill
-    - entry=src/BillEntry.java#Beans.ENTRY.run
+intent: "把符合条件的行数写进同名状态。两个布尔输入都为假时返回真，无论返回真假都保留这次状态写入 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillEntry.java#Beans.ENTRY.run, returns: bool}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+      $held: {position: 1, type: bool}
+      flagged: {position: 2, type: bool}
+  E:
+    states:
+      bill: {source: src/BillEntry.java#Beans.ENTRY.bill, type: number}
+    tables:
+      bill: {source: bill, columns: {account_id: number, id: number}}
+  S:
+    - write:
+        target: bill
+        value: |-
+          COALESCE(
+            SUM(
+              SELECT 1
+              FROM bill
+              WHERE bill.account_id == accountId
+            ),
+            0
+          )
+  R: NOT($held OR flagged)

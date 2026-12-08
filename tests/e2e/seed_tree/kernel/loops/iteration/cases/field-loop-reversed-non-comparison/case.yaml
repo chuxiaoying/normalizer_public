@@ -10,10 +10,10 @@ expected:
         position: 0
         type: number
   E:
-    a:
-      kind: state
-      source: src/LoopDemo.java#LoopDemo.INSTANCE.a
-      type: number
+    states:
+      a:
+        source: src/LoopDemo.java#LoopDemo.INSTANCE.a
+        type: number
   S:
     - write:
         target: a

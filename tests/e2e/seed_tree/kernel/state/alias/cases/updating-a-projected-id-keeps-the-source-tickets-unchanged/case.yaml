@@ -1,4 +1,4 @@
-intent: "由记录字段投影出的整数数组拥有独立存储，修改局部投影元素应影响后续局部读取，不产生对源记录的写入 [ref:exp-02]。"
+intent: "把记录中的整数投影到新数组，保存原记录首项后修改新数组首项。再次读取原记录，前后差应为零，因此非空时返回新值 7；空数组返回 −1，不写入源记录 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Batch.java#Batch.firstId, returns: number}
@@ -10,4 +10,8 @@ expected:
   P:
     parameters:
       rows: {position: 0, type: 'Row[]'}
-  R: "7"
+  R: |-
+    CASE
+      WHEN 0 == N.length(rows) THEN -1
+      ELSE 7
+    END

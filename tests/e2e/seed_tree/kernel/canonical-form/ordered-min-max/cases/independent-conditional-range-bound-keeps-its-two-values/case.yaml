@@ -1,0 +1,6 @@
+intent: "先按布尔条件取得区间上界，再应用上限 3；已有的条件选择不是拿相同界限做的极值，必须分别保留两条路径的结果 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Bound.java#Bound.run, returns: number}
+  P: {parameters: {preferred: {position: 0, type: bool}}}
+  R: 'CASE WHEN preferred THEN 2 ELSE 3 END'

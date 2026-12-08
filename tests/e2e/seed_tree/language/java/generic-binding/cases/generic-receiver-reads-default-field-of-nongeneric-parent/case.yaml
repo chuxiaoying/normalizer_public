@@ -1,0 +1,6 @@
+intent: "泛型子类实例读取非泛型父类字段，要沿真实声明与对象存储读取；隐式父构造器没有赋值时保留 Java 的 int 默认零值 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {value: {position: 0, type: text}}}
+  R: "0"

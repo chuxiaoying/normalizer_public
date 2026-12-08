@@ -1,4 +1,4 @@
-intent: "改动即将返回的循环对象中的标量并不切断回边；完整内容仍不可有限发布，需要拒绝而不是输出截断对象 [ref:exp-02]。"
+intent: "把局部新建节点的数值改为 8，仍让 next 指回它自己 [ref:exp-01]。返回整个节点时 [ref:exp-02]，即使数值已知，当前 PERS 仍无法给这条回边命名。应在输出阶段报告无法表示该环，保留原有连接。"
 entry: src/LocalCycle.java#LocalCycle.exportSelf
 reject:
   fragments:

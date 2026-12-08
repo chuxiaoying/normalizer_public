@@ -1,0 +1,6 @@
+intent: "区间筛选右侧是名为 N 的数值参数，不是对官方操作的调用。只按实际参数筛选，P 和 R 应保留其名称与含义，不能仅凭拼写判为命名空间遮蔽 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {N: {position: 0, type: number}}}
+  R: COALESCE(SUM(SELECT 1 FROM indices(4) AS i WHERE N > i), 0)

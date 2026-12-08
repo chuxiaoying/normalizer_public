@@ -1,0 +1,8 @@
+intent: "条件选出的小数在 ready 为真时已知如何显示，为假时仍是符号值。两路都会转为文本，故证据必须覆盖两路；不能用已知分支的显示替代另一分支，也不应输出部分 PERS [ref:exp-02]。"
+entry: src/Label.java#Label.make
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "native decimal display is not established on each live text conversion path"
+    - result=not-produced

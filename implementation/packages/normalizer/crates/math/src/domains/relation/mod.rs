@@ -30,6 +30,13 @@ pub struct TableSource {
     pub snapshot: Option<u64>,
 }
 
+/// A relation reads one acquired table; a SQL write-column reference need not.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct AcquiredTable {
+    pub name: String,
+    pub snapshot: u64,
+}
+
 /// A projection preserves both its acquired source and the source's domain.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ProjectedColumn {
@@ -79,13 +86,13 @@ impl ProjectedColumns {
 /// An ordered, nonempty tuple of columns bound to one physical table.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct GroupedColumns {
-    table: TableSource,
+    table: AcquiredTable,
     first: String,
     remaining: Vec<String>,
 }
 
 impl GroupedColumns {
-    pub fn table(&self) -> &TableSource {
+    pub fn table(&self) -> &AcquiredTable {
         &self.table
     }
 
@@ -95,10 +102,10 @@ impl GroupedColumns {
 }
 
 /// A base relation binds either positions in an acquired sequence or rows
-/// from one physical table read. An initial table read has no event handle.
+/// from one physical table read, whose identity exists even when rendered inline.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum BaseOrigin {
-    Table(Option<u64>),
+    Table(u64),
     Sequence,
 }
 
@@ -140,8 +147,8 @@ pub enum RelationExpr {
     /// Inner join of two bound table aliases. Predicates remain separate
     /// so a generic nested SUM cannot masquerade as an authored join.
     Join {
-        left: (TableSource, String),
-        right: (TableSource, String),
+        left: (AcquiredTable, String),
+        right: (AcquiredTable, String),
         on: Expr,
         filters: Vec<Expr>,
     },
@@ -215,7 +222,7 @@ impl RelationExpr {
         ))
     }
 
-    pub fn grouped(table: TableSource, first: String, remaining: Vec<String>) -> Self {
+    pub fn grouped(table: AcquiredTable, first: String, remaining: Vec<String>) -> Self {
         Self::Grouped(GroupedColumns {
             table,
             first,
@@ -228,27 +235,21 @@ impl RelationExpr {
     pub fn visit_acquisitions(&self, visit: &mut impl FnMut(u64)) {
         match self {
             Self::Base {
-                origin: BaseOrigin::Table(Some(id)),
+                origin: BaseOrigin::Table(id),
                 ..
             } => visit(*id),
             Self::Select { input, .. } | Self::Project { input, .. } | Self::Distinct(input) => {
                 input.visit_acquisitions(visit)
             }
             Self::ProjectedUnion(columns) => columns.iter().for_each(|branch| {
-                if let BaseOrigin::Table(Some(id)) = branch.origin {
+                if let BaseOrigin::Table(id) = branch.origin {
                     visit(id);
                 }
             }),
-            Self::Grouped(group) => {
-                if let Some(id) = group.table().snapshot {
-                    visit(id);
-                }
-            }
+            Self::Grouped(group) => visit(group.table().snapshot),
             Self::Join { left, right, .. } => {
                 for (table, _) in [left, right] {
-                    if let Some(id) = table.snapshot {
-                        visit(id);
-                    }
+                    visit(table.snapshot);
                 }
             }
             _ => {}
@@ -395,7 +396,7 @@ fn closed_table_aggregate(value: &Expr) -> bool {
                 ExprKind::RowValue { alias: path, sql, .. } => {
                     closed &= sql.as_ref().is_some_and(|column| {
                         ({ normalizer_feedback::expect_condition(column.table.name == *name, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:391:25"); true })
-                            && ({ normalizer_feedback::expect_condition(column.table.snapshot == *snapshot, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:392:32"); true })
+                            && ({ if column.table.snapshot == Some(*snapshot) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:392:32", None, None) } })
                             && ({ normalizer_feedback::expect_condition(column.row_slot == 0, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:393:32"); true })
                             && path.strip_prefix(alias)
                                 .and_then(|suffix| suffix.strip_prefix('.'))

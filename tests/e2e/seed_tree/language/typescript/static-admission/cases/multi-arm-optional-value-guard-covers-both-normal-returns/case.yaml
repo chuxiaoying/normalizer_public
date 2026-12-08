@@ -1,0 +1,19 @@
+intent: "先依开关取得两个可选字段之一，再分别判断取得的值已定义或未定义 [ref:exp-02]。两条路径都正常返回；证明完整完成时必须保留多臂守卫的首命中顺序，不能读取未选择或缺席字段。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Input.ts#run, returns: number}
+  P: {parameters: {data: {position: 0, type: Quote}, preferFirst: {position: 1, type: bool}}}
+  types:
+    Quote:
+      fields:
+        first: {optional: true, type: "number | undefined"}
+        second: {optional: true, type: "number | undefined"}
+  R: |-
+    CASE
+      WHEN CASE
+        WHEN preferFirst AND "first" in data THEN undefined == data.first
+        WHEN NOT(preferFirst) AND "second" in data THEN undefined == data.second
+        ELSE true
+      END THEN 17
+      ELSE 1
+    END

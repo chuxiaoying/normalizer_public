@@ -1,0 +1,6 @@
+intent: "数组元素的前置和后置自减作为语句执行时，都只对选中的元素减一并写回。带自增的下标必须只求值一次，由下一条语句观察其更新后的值 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  R: value + 38

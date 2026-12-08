@@ -1,0 +1,27 @@
+intent: "更换分组所用的列，再统计实际组数 [ref:exp-01]。结果取决于新列有多少种值，不能直接用行数或旧分组的数量。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/GroupService.java#GroupService.statusGroupCount
+    returns: number
+  P:
+    parameters: {}
+  E:
+    tables:
+      bill:
+        source: bill
+        columns:
+          status: text
+          account_id: number
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM (
+          SELECT bill.account_id
+          FROM bill
+          GROUP BY bill.account_id
+        ) AS groups
+      ),
+      0
+    )

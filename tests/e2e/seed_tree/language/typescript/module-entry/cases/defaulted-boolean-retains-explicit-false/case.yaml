@@ -1,0 +1,12 @@
+intent: "布尔默认参数只用 undefined 启用默认值 [ref:exp-03]。显式 false 是允许的布尔值，不能因假值判定被替换为 true。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/total.ts#total", returns: bool}
+  P:
+    parameters:
+      enabled: {position: 0, type: "bool | undefined"}
+  R: |-
+    CASE
+      WHEN enabled == undefined THEN true
+      ELSE enabled
+    END

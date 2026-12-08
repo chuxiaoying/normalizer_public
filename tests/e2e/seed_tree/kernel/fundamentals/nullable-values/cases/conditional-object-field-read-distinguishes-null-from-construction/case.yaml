@@ -5,4 +5,4 @@ expected:
   P: {parameters: {value: {position: 0, type: number}}}
   R: 'value + 2'
   throws:
-    - {type: java.lang.NullPointerException, when: 'value == 0'}
+    - {type: NullPointerException, when: 'value == 0'}

@@ -1,0 +1,7 @@
+intent: "静态目标有源码也不允许用尚未初始化的 this 当限定表达式，须在源码准入拒绝 [ref:exp-03]。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "explicit constructor delegation requires receiver-free arguments before initialization"

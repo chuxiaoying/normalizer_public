@@ -1,0 +1,7 @@
+intent: "比较两份互不相容的具体 Java 引用类型 [ref:exp-01]。这种比较在编译阶段不合法；不能等到符号执行再用不同分配对象推导 false。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "reference comparison has unrelated source classes"

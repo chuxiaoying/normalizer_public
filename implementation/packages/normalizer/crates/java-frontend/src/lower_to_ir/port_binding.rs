@@ -62,7 +62,7 @@ fn domain(
             if let Some(ancestors) = receipt_ancestors {
                 ancestors.remove(name);
             }
-            Ok(Ty::Record(fields.into()))
+            Ok(Ty::Record(normalizer_ir::executable::RecordFields::required(fields)))
         }
         _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs:67:14", None, None),
     }
@@ -111,7 +111,7 @@ fn interface_request(
         }
     }
     Ok((
-        Ty::Record(fields.into()),
+        Ty::Record(normalizer_ir::executable::RecordFields::required(fields)),
         RecordSnapshot::Projected(projections),
     ))
 }

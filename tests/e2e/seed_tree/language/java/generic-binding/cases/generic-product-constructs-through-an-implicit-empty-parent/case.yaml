@@ -1,0 +1,9 @@
+intent: "泛型子类构造时调用源码根父类的隐式无参构造器。父类无初始化行为时不应要求伪造显式构造器，入口仍保留构造实参和原返回值 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: text}
+      score: {position: 1, type: number}
+  R: score

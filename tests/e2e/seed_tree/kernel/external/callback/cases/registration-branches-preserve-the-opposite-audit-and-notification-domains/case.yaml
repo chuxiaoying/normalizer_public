@@ -11,7 +11,7 @@ expected:
         args: []
         returns: void
         result: $e_0
-        when: NOT (deliver)
+        when: NOT(deliver)
     - call:
         external: src/handler.ts#notices.notify
         args: []

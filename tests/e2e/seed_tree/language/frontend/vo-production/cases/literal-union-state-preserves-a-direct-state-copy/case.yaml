@@ -5,10 +5,10 @@ expected:
   entry: {function: src/Panel.ts#openSettings, returns: void}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/Panel.ts#state
-      fields: {tab: text, saved: text}
+    states:
+      state:
+        source: src/Panel.ts#state
+        fields: {tab: text, saved: text}
   S:
     - write: {target: state.tab, value: state.saved}
   R: void

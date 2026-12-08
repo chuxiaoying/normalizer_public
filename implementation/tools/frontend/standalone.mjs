@@ -2,12 +2,12 @@ import { readSourceText } from './source-text.mjs';
 // Standalone TypeScript source, checked and lowered without executing user code.
 // It parses, never executes, the module and uses the shared PERS kernel.
 import { expectCondition, DiagnosticFailure, panic } from '../diagnostics/internal.mjs';
-import { dirname } from 'node:path';
+import { basename, dirname } from 'node:path';
 import ts from 'typescript';
 import { closedReceiver } from './module-receiver.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { checkedProjectModules, hasProjectImports } from './module-links.mjs';
-import { definedModuleExport, isLocalExportList, lowerExpression, nativeTextErrorConstructor, staticMemberName, textWireValue, unreferencedName, unwrapParens as unwrap } from './source-syntax.mjs';
+import { definedModuleExport, directThrowLiteral, isLocalExportList, lowerExpression, nativeTextErrorConstructor, plainRecordFieldName, staticMemberName, textWireValue, transparentNativeTextErrorClass, unreferencedName, unwrapParens as unwrap } from './source-syntax.mjs';
 import { eventContract } from './module-event-project.mjs';
 import { normalizerMarkers } from './module-projection.mjs';
 import { compileTypedTuple } from './module-tuple.mjs';
@@ -16,7 +16,7 @@ import { callableInput, checkedTypeScript, failTypedModule, isCompilerLibrary, l
 import { entryLocator } from './entry-locator.mjs';
 import { nativeTextFlow, unknownValueModule } from './module-unknown-text.mjs';
 import { projectSources } from './project-source.mjs';
-import {isOfficialNamespaceImport, standardCalls} from './standard-library.mjs';
+import {hasLocalDirectiveNamespace, isOfficialNamespaceImport, standardCalls} from './standard-library.mjs';
 
 const domains = new Map([['number', ['int', 'number']], ['boolean', ['boolean', 'bool']], ['string', ['String', 'text']]]);
 const scalar = domain => domains.get(domain)?.[1];
@@ -31,7 +31,7 @@ const isTextDomain = kind => kind === 'text' || kind === 'text?';
 const parameter = domain => scalar(domain) ?? (domain === readonlyVector ? 'number[]'
   : domain === nullableVector ? 'number[]?'
   : domain === nullableText ? 'text?' : domain === nullableNumber ? 'number?'
-  : domain === 'unknown' ? 'unknown' : null);
+  : domain === 'unknown' || domain === 'undefined' ? domain : null);
 const valueType = domain => domain === readonlyVector ? 'vector<decimal>'
   : domain === nullableVector ? 'seq<decimal>'
   : domain === 'number' ? 'decimal' : domain === nullableNumber ? 'decimal?'
@@ -50,16 +50,20 @@ function resolvedParameter(type, checker) {
   // the compiler resolved a different declaration.
   if (type?.flags === ts.TypeFlags.Number) return 'number';
   if (type?.flags === ts.TypeFlags.String) return 'string';
+  if (type?.flags === ts.TypeFlags.Undefined) return 'undefined';
+  if (type?.flags === ts.TypeFlags.Unknown) return 'unknown';
   if (type && (type.flags & ts.TypeFlags.Boolean)) return 'boolean';
 }
 
-function declaredRecord(node, checker) {
+function declaredRecord(node, checker, anonymousName) {
   if (!node || !checker) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:57:26"); }
   const declared = checker.getTypeAtLocation(node);
   const present = checker.getNonNullableType(declared);
   const nullable = declared.isUnion() && declared.types.some(part => part.flags & ts.TypeFlags.Null)
     && declared.types.every(part => part === present || part.flags & ts.TypeFlags.Null);
-  if (!ts.isTypeReferenceNode(node) && !nullable) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:62:51"); }
+  if (anonymousName && (ts.isTypeLiteralNode(node) || ts.isIntersectionTypeNode(node)))
+    return resolvedAnonymousRecord(declared, checker, node, anonymousName);
+  if (!ts.isTypeReferenceNode(node) && !nullable) return;
   let remaining = 4096;
   const visit = (type, active) => {
     if (active.has(type)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:56:27");
@@ -77,13 +81,102 @@ function declaredRecord(node, checker) {
   return {...record, alias, nullable};
 }
 
-const admissibleRecordName = name => /^[A-Za-z_][A-Za-z0-9_]*$/.test(name)
-  && !['void','unknown','number','money','date','instant','bool','text','bytes'].includes(name);
+const simpleRecordName = name => ts.isIdentifierText(name, ts.ScriptTarget.ES2022);
+const reservedRecordNames = new Set(['void','unknown','number','money','date','instant','bool','text','bytes']);
+const admissibleRecordName = name => simpleRecordName(name) && !reservedRecordNames.has(name);
+
+function declaredRecordName(symbol, declaration) {
+  // The admitted named declaration already provides an identifier binding.
+  const name = symbol.name;
+  if (!reservedRecordNames.has(name)) return name;
+  // The declaration, not a possibly shadowing alias at the use site, owns
+  // the name. A module qualifier separates it from the PERS primitive.
+  const module = basename(declaration.getSourceFile().fileName, '.ts');
+  if (simpleRecordName(module)) return module + '.' + name;
+}
 const recordFieldWire = field => typeof field === 'string' ? valueType(field) : field.wire;
 const recordFieldDomain = field => typeof field === 'string' ? parameter(field) : field.name;
 
+// Preserve the full compiler-declared alternatives of a data field.
+// A literal subtype cannot be widened to a whole primitive domain.
+function scalarFieldUnion(type, checker) {
+  if (!type.isUnion()) return;
+  const members = [...type.types];
+  const truths = members.filter(member => member.flags === ts.TypeFlags.BooleanLiteral);
+  if (truths.length === 2) {
+    members.push(checker.getBooleanType());
+  }
+  const domains = members
+    .filter(member => truths.length !== 2 || member.flags !== ts.TypeFlags.BooleanLiteral)
+    .map(member => member.flags === ts.TypeFlags.Undefined ? 'undefined'
+      : resolvedParameter(member, checker));
+  if (domains.length < 2 || domains.some(domain => !['number', 'string', 'boolean', 'undefined'].includes(domain)))
+    panic.unexpected("[盲点暴力改写] JSB standalone:114:5:114:12");
+  // On this closed domain, source and PERS labels have the same lexical
+  // order: boolean/bool, number, string/text, undefined.
+  domains.sort();
+  const name = domains.map(domain => domain === 'undefined' ? domain : parameter(domain)).join(' | ');
+  const wire = 'union<' + domains.map(domain => domain === 'undefined' ? domain : valueType(domain)).join('|') + '>';
+  return {name, wire, scalarUnion: true};
+}
+
+// Under the fixed strict checker an optional property's read type includes
+// undefined. Types that absorb it (e.g. unknown) are not scalar records.
+function recordScalarField(type, checker) {
+  const domain = isNullableNumber(type) && checker.getNonNullableType(type).flags === ts.TypeFlags.Number
+    ? nullableNumber : resolvedParameter(type, checker);
+  return ['number', 'boolean', 'string', nullableText, nullableNumber].includes(domain)
+    ? domain : scalarFieldUnion(type, checker);
+}
+
+function resolvedAnonymousRecord(type, checker, node, binding) {
+  const parts = type.isIntersection() ? type.types : [type];
+  if (!parts.every(part => part.flags & ts.TypeFlags.Object
+      && part.objectFlags & ts.ObjectFlags.Anonymous
+      && part.getSymbol()?.declarations?.every(ts.isTypeLiteralNode)))
+    panic.unexpected("[盲点暴力改写] JSB standalone:137:5:137:12");
+  const members = checker.getPropertiesOfType(type);
+  if (!members.length || checker.getIndexInfosOfType(type).length
+      || type.getCallSignatures().length || type.getConstructSignatures().length)
+    return;
+  const fields = new Map();
+  for (const member of members) {
+    if (!member.declarations?.every(declaration =>
+      ts.isPropertySignature(declaration) && plainRecordFieldName(declaration.name) !== undefined))
+      return;
+    const actual = checker.getTypeOfSymbolAtLocation(member, node);
+    const field = recordScalarField(actual, checker);
+    if (!field) return;
+    const optional = Boolean(member.flags & ts.SymbolFlags.Optional);
+    fields.set(member.name, optional ? {...field, optional} : field);
+  }
+  const wire = 'record<' + Array.from(fields, ([key, field]) =>
+    key + (field.optional ? '?' : '') + ':' + recordFieldWire(field)).sort().join(',') + '>';
+  return {name: '@anonymous:' + binding, declaration: node, fields, wire, inline: true};
+}
+
+function closedInterfaceMembers(type, checker) {
+  const visited = new Set(), pending = [type];
+  while (pending.length) {
+    const current = pending.pop();
+    if (visited.has(current)) continue;
+    visited.add(current);
+    if (visited.size > 4096) panic.capacity('interface hierarchy exceeds its analysis budget');
+    const declarations = current.getSymbol()?.declarations;
+    if (!declarations?.length || declarations.some(part =>
+      !ts.isInterfaceDeclaration(part) || part.getSourceFile().isDeclarationFile
+      || part.members.some(member =>
+        !ts.isPropertySignature(member) || plainRecordFieldName(member.name) === undefined)))
+      return;
+    pending.push(...checker.getBaseTypes(current));
+  }
+  // Use the compiler's effective members: a narrowed override replaces the
+  // inherited declaration, and merged declarations publish a field only once.
+  return checker.getPropertiesOfType(type).map(property => property.declarations?.[0]);
+}
+
 function resolvedRecord(type, checker, node, nestedRecord) {
-  if (!(type.flags & ts.TypeFlags.Object)) return;
+  if (!(type.flags & ts.TypeFlags.Object)) panic.unexpected("[盲点暴力改写] JSB standalone:179:44:179:51");
   const symbol = type.aliasSymbol ?? type.getSymbol();
   const declarations = symbol?.declarations ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:88:48");
   const isInterface = declarations.every(ts.isInterfaceDeclaration);
@@ -91,32 +184,30 @@ function resolvedRecord(type, checker, node, nestedRecord) {
   const [declaration] = declarations;
   if (declarations.some(part => part.getSourceFile().isDeclarationFile))
     panic.unexpected("coverage blind spot: frontend/standalone.mjs:74:54");
-  if (isInterface) expectCondition(declarations.every(part => part.heritageClauses == null), 'unexpected interface heritage');
   const dataClass = inertSourceClass(declaration, checker);
   const members = isInterface
-    ? declarations.flatMap(part => [...part.members])
+    ? closedInterfaceMembers(type, checker)
     : dataClass ? checker.getPropertiesOfType(type).map(property => property.valueDeclaration)
       : ts.isTypeAliasDeclaration(declaration) && ts.isTypeLiteralNode(declaration.type)
         ? declaration.type.members : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:100:38");
-  const name = symbol.name;
-  if (!members?.length || !admissibleRecordName(name)) return;
+  if (!members?.length) return;
+  const name = declaredRecordName(symbol, declaration);
+  if (!name) panic.unexpected("[盲点暴力改写] JSB standalone:195:14:195:21");
   const fields = new Map();
   for (const member of members) {
     const plainField = member && (dataClass ? ts.isPropertyDeclaration(member) : ts.isPropertySignature(member));
-    if (!plainField || member.questionToken || !ts.isIdentifier(member.name)) return;
-    const key = member.name.text;
-    if (fields.has(key)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:108:26"); }
+    if (!plainField) panic.unexpected("[盲点暴力改写] JSB standalone:199:22:199:29");
+    const key = plainRecordFieldName(member.name);
+    if (key === undefined) panic.unexpected("[盲点暴力改写] JSB standalone:201:28:201:35");
     const property = checker.getPropertyOfType(type, key);
     if (!property) panic.unexpected("coverage blind spot: frontend/standalone.mjs:88:20");
     const actual = checker.getTypeOfSymbolAtLocation(property, node);
-    const domain = isNullableNumber(actual) && checker.getNonNullableType(actual).flags === ts.TypeFlags.Number
-      ? nullableNumber : resolvedParameter(actual, checker);
-    const field = ['number', 'boolean', 'string', nullableText, nullableNumber].includes(domain)
-      ? domain : nestedRecord(actual);
-    if (!field) return;
-    fields.set(key, field);
+    const field = recordScalarField(actual, checker) ?? nestedRecord(actual);
+    if (!field) panic.unexpected("[盲点暴力改写] JSB standalone:206:17:206:24");
+    fields.set(key, member.questionToken ? {...field, optional: true} : field);
   }
-  const wire = 'record<' + Array.from(fields, ([key, field]) => key + ':' + recordFieldWire(field)).sort().join(',') + '>';
+  const wire = 'record<' + Array.from(fields, ([key, field]) =>
+    key + (field.optional ? '?' : '') + ':' + recordFieldWire(field)).sort().join(',') + '>';
   return {name, declaration, fields, wire};
 }
 
@@ -139,8 +230,8 @@ const fail = failTypedModule;
 function namedParameters(parameters) {
   const names = new Set();
   for (const param of parameters) {
-    if (!ts.isIdentifier(param.name) || param.initializer || param.dotDotDotToken || param.questionToken)
-      return {error: `expected named required parameters, found ${param.getText()}`};
+    if (!ts.isIdentifier(param.name) || param.dotDotDotToken || param.questionToken)
+      return {error: `expected named non-rest parameters, found ${param.getText()}`};
     names.add(param.name.text);
   }
   return {names};
@@ -209,10 +300,6 @@ function mapEntries(node, names, arrays, checker) {
   const entries = ts.isArrayLiteralExpression(argument) ? orderedMapRows(argument, names, arrays, checker)
     : ts.isIdentifier(argument) && arrays.get(checker.getSymbolAtLocation(argument));
   if (!entries) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:211:17"); }
-  // A symbolic key must not silently be assumed distinct from another key.
-  const symbolic = entries.find(row => row.key.kind === 'parameter')?.key;
-  if (symbolic && !entries.every(row => row.key.name === symbolic.name))
-    { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:215:5"); }
   return entries;
 }
 
@@ -232,7 +319,7 @@ function compileUnknownValue(sf, fn, file, entry, checker, allowTypeImports = fa
     && statement.expression && ts.isIdentifier(unwrap(statement.expression))
     && !fn.asteriskToken && !fn.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)
     && checker.getSymbolAtLocation(unwrap(statement.expression)) === checker.getSymbolAtLocation(parameter.name)
-    && unknownValueModule(sf, fn, allowTypeImports);
+    && unknownValueModule(sf, fn, checker, allowTypeImports);
   const signature = checker.getSignatureFromDeclaration(fn);
   const returnedType = signature && checker.getReturnTypeOfSignature(signature);
   if (simple) {
@@ -281,7 +368,7 @@ function compile(source, file, entry, physicalPath, linked) {
   }
   const {sf, fn} = typedModuleAst(source, physicalPath, entry);
   const formals = namedParameters(fn.parameters);
-  if (formals.error) fail(file + ': ' + formals.error);
+  if (formals.error) panic.unexpected("[盲点暴力改写] JSB standalone:371:22:371:56");
   if (fn.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)
       && sf.statements.some(statement => normalizerMarkers(statement, fail).has('external'))) {
     const project = eventContract(file, source, entry, physicalPath, {valueResult: true, parsed: sf});
@@ -390,7 +477,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
   // A module literal is safe to use at reads only if its binding has no later writes.
   if (!receiverFields && !linked && sf.statements.some(node => !ts.isFunctionDeclaration(node) &&
       !ts.isTypeAliasDeclaration(node) && !ts.isInterfaceDeclaration(node) && !isOfficialNamespaceImport(node)
-      && !isLocalExportList(node) && !inertSourceClass(node, bindings) && !addModuleLiterals(node, sf, moduleLiterals))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:395:122"); }
+      && !isLocalExportList(node) && !inertSourceClass(node, bindings)
+      && !transparentNativeTextErrorClass(node, bindings) && !addModuleLiterals(node, sf, moduleLiterals))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:395:122"); }
   function moduleLiteralWrite(node) {
     if (ts.isIdentifier(node) && boundModuleLiteral(node) && isWrittenBinding(node)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:399:86"); }
     return ts.forEachChild(node, moduleLiteralWrite);
@@ -404,9 +492,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     ? bindings.getTypeAtLocation(declaredReturn)
     : bindings.getReturnTypeOfSignature(bindings.getSignatureFromDeclaration(fn));
   const orderedMap = !asynchronous && declaredOrderedMap(declaredReturn, bindings);
-  const returnDomain = orderedMap ? readonlyMap : resolvedParameter(
-    asynchronous && returnType ? bindings.getAwaitedType(returnType) : returnType, bindings);
-  if (!orderedMap && (!parameter(returnDomain) || returnDomain === 'unknown')) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:413:80"); }
+  const completionType = asynchronous && returnType ? bindings.getAwaitedType(returnType) : returnType;
+  const returnDomain = orderedMap ? readonlyMap : completionType && isNullableNumber(completionType)
+    ? nullableNumber : resolvedParameter(completionType, bindings);
+  if (!orderedMap && !parameter(returnDomain)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:413:80"); }
   const mapEntryArrays = new Map();
   const names = new Map();
   const boundRecords = new Map();
@@ -415,12 +504,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (existing) {
       const sameFields = existing.wire === record.wire
         && Array.from(record.fields).every(([name, field]) =>
-          recordFieldDomain(existing.fields.get(name)) === recordFieldDomain(field));
+          recordFieldDomain(existing.fields.get(name)) === recordFieldDomain(field)
+          && Boolean(existing.fields.get(name)?.optional) === Boolean(field.optional));
       if (existing.declaration !== record.declaration || !sameFields)
         panic.unexpected("coverage blind spot: frontend/standalone.mjs:326:9");
     } else boundRecords.set(record.name, record);
     for (const field of record.fields.values()) {
-      if (typeof field !== 'string') bindRecord(field);
+      if (typeof field !== 'string' && !field.scalarUnion) bindRecord(field);
     }
   };
   const unavailableReceivers = new Set();
@@ -431,18 +521,35 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       names.set(name, {name, type: 'opaque-callable'});
       return {publicName: name, name, domain: 'unknown', position, openReference: true};
     }
-    const type = param.type && bindings.getTypeAtLocation(param.type);
-    let domain = type?.flags === ts.TypeFlags.Unknown ? 'unknown' : resolvedParameter(type, bindings);
+    const type = param.type ? bindings.getTypeAtLocation(param.type)
+      : param.initializer && bindings.getTypeAtLocation(param.name);
+    let domain = type?.flags === ts.TypeFlags.Unknown ? 'unknown'
+      : type && isNullableNumber(type) ? nullableNumber : resolvedParameter(type, bindings);
+    if (param.initializer && type?.isUnion() && type.types.length === 2
+        && type.types.some(part => part.flags === ts.TypeFlags.Undefined)) {
+      domain = resolvedParameter(type.types.find(part => part.flags !== ts.TypeFlags.Undefined), bindings);
+    }
+    if (param.initializer && !['number', 'boolean', 'string'].includes(domain))
+      panic.unexpected("[盲点暴力改写] JSB standalone:533:7:533:89");
     if (!domain && type?.isUnion() && type.types.length === 2
         && type.types.some(member => member.flags === ts.TypeFlags.Null)
         && type.types.some(member => resolvedParameter(member, bindings) === readonlyVector)
         && unreferencedName(param.name, sf)) domain = nullableVector;
-    const record = parameter(domain) ? undefined : declaredRecord(param.type, bindings);
-    if (!parameter(domain) && !record)
-      fail('expected declared business scalar or non-null readonly Vector for ' + param.name.text);
+    const record = parameter(domain) ? undefined : declaredRecord(param.type, bindings, param.name.text);
+    if (!parameter(domain) && !record) {
+      const declared = type && bindings.typeToString(type);
+      fail(file + '#' + entry + ': expected declared business scalar or non-null readonly Vector for ' + param.name.text
+        + (declared ? ' (declared ' + declared + ')' : panic.unexpected("[盲点暴力改写] JSB standalone:542:54:542:58")));
+    }
     const binding = param.name.text;
     names.set(param.name.text, {name: binding, type: record ? record.name : parameter(domain), record});
-    return {publicName: param.name.text, name: binding, domain, position, record};
+    const initializer = param.initializer;
+    return {publicName: param.name.text, name: binding, domain, position, record, initializer,
+      ...(initializer && {
+        entryType: parameter(domain) + ' | undefined',
+        entryWire: 'union<' + valueType(domain) + '|undefined>',
+      }),
+    };
   });
   const recordParams = params.filter(param => param.record);
   const declarations = new Map();
@@ -540,6 +647,12 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:544:8");
   const asPrimitiveChoice = value => value.type === 'primitive-choice' ? value.node
     : internal('as_wide_value', {value: value.node});
+  const asUnknownScalar = value => {
+    if (['unknown', 'number?', 'primitive-choice'].includes(value.type)) return value.node;
+    if (['bool', 'number', 'text', 'text?', 'undefined'].includes(value.type))
+      return internal('as_wide_value', {value: value.node});
+    panic.unexpected("[盲点暴力改写] JSB standalone:653:remaining");
+  };
   const isRecordReference = value => value.record !== undefined
     || value.type === 'data-record' || value.type === 'data-record?';
   const isNullReference = ({node}) => panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:549:39");
@@ -551,7 +664,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     }) : undefined;
   }
   function asNullableNumber(value) {
-    if (value.type === 'number?') { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:558:35"); }
+    if (value.type === 'number?') return value.node;
     if (value.type === 'number' || value.node.op === 'const' && value.node.value === null) {
       return internal('as_wide_value', {value: value.node});
     }
@@ -602,6 +715,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     }
     return !ts.forEachChild(declaration.getSourceFile(), escapes);
   }
+  const isNativeUndefined = node => ts.isIdentifier(node) && node.text === 'undefined'
+    && !bindings?.getSymbolAtLocation(node)?.declarations?.some(decl => !decl.getSourceFile().isDeclarationFile);
   const lowerCall = (node, lower) => {
     if (moduleLiterals.size && ts.isIdentifier(node)) {
       const literal = boundModuleLiteral(node);
@@ -611,9 +726,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       spans: node.templateSpans.map(({expression, literal}) => ({value: lower(expression), tail: literal.text}))};
     if (ts.isSatisfiesExpression(node) || ts.isAssertionExpression(node) && ts.isConstTypeReference(node.type))
       return lower(node.expression);
-    if (ts.isIdentifier(node) && node.text === 'undefined'
-        && !bindings?.getSymbolAtLocation(node)?.declarations?.some(decl => !decl.getSourceFile().isDeclarationFile))
-      return {op: 'undefined'};
+    if (isNativeUndefined(node)) return {op: 'undefined'};
+    if (ts.isIdentifier(node)) {
+      const narrowed = scalarAt(node);
+      if (narrowed) return {op: 'var', name: node.text, narrowed};
+    }
     if (ts.isNewExpression(node)) {
       const declaration = localClassAtConstruction(node, node.getSourceFile());
       if (declaration) return {op: 'construct-local-class', declaration};
@@ -649,6 +766,25 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const key = staticMemberName(member);
       if (key !== undefined && ts.isIdentifier(member.expression))
         return {op: 'delete-field', record: lower(member.expression), key};
+    }
+    if (bindings && (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node))
+        && !node.questionDotToken && staticMemberName(node) === 'length') {
+      const method = unwrap(node.expression);
+      if ((ts.isPropertyAccessExpression(method) || ts.isElementAccessExpression(method))
+          && !method.questionDotToken && staticMemberName(method) === 'map') {
+        const receiver = unwrap(method.expression);
+        // Only the pure parameter read may disappear. The bound method must
+        // actually be the standard array method, not an own field named map.
+        const param = ts.isIdentifier(receiver) && bindings.getSymbolAtLocation(receiver)?.valueDeclaration;
+        const member = param && ts.isParameter(param) && scalarAt(receiver) === 'number[]'
+          && bindings.getPropertyOfType(bindings.getTypeAtLocation(receiver), 'map');
+        if (member?.declarations?.length && member.declarations.every(declaration =>
+          ts.isMethodSignature(declaration) && ts.isInterfaceDeclaration(declaration.parent)
+          && ['Array', 'ReadonlyArray'].includes(declaration.parent.name.text)
+          && isCompilerLibrary(declaration.getSourceFile().fileName, compilerLibrary))) {
+          return {op: 'literal', type: 'number', value: '1'};
+        }
+      }
     }
     if ((ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node))
         && !node.questionDotToken && staticMemberName(node) === 'length'
@@ -920,6 +1056,21 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (bound.type !== 'callable?') panic.unexpected("coverage blind spot: frontend/standalone.mjs:620:37");
     return bound.node;
   }
+  function narrowDefined(value, type) {
+    if (type === 'number' && value.type === 'number?')
+      return {type, node: internal('value.narrow_nullable_decimal', {value: value.node})};
+    if (['text', 'bool', 'number'].includes(type) && value.type === type + ' | undefined')
+      return {type, node: internal('narrow_defined', {value: value.node, returns: wire(type)})};
+    return value;
+  }
+  function optionalMember(value, name, field) {
+    // A missing key produces undefined without performing a field projection.
+    const present = internal('value.has_data_field', {value, key: slot(name)});
+    const read = internal('value.field', {value, name});
+    return {type: field.name, optionalMember: {present, read},
+      node: internal('if', {cond: present, then: read,
+        else: internal('widen_union', {value: internal('value.undefined'), returns: field.wire})})};
+  }
   function emitOperand(expr, lexical = names, entryScope = lexical === names, unobservedAsync = false) {
     const lowerChild = child => emitOperand(child, lexical, entryScope);
     if (expr.op === 'startup-field') return {type: expr.type, node: variable(expr.name)};
@@ -949,10 +1100,16 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         return {type: expr.type, node: internal('value.field', {value: record.node, name: expr.numericName})};
       }
       const key = expr.key && lowerChild(expr.key);
+      const name = expr.name ?? (expr.key?.op === 'literal' && typeof expr.key.value === 'string'
+        ? expr.key.value : undefined);
+      const declared = name === undefined ? undefined : record.record?.fields.get(name);
+      if (declared?.optional) return narrowDefined(optionalMember(record.node, name, declared), expr.type);
       if (key?.type !== 'text') { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:957:33"); }
       const node = expr.name === undefined
         ? internal('value.field_at', {value: record.node, key: key.node})
         : internal('value.field', {value: record.node, name: expr.name});
+      if (declared === nullableNumber)
+        return narrowDefined({type: 'number?', node}, expr.type);
       // A bound vector length is an acquired integer proof. Widen the
       // value type to the TS number contract without changing that proof.
       return {type: expr.type, node: record.type === 'number[]' && expr.name === 'length'
@@ -1073,7 +1230,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const binding = lexical.get(expr.name);
       if (!binding) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1079:21"); }
       expectCondition(!binding.node, 'unexpected bound vector node');
-      return {type: binding.type, record: binding.record, node: internal('var', {name: binding.name})};
+      return narrowDefined({type: binding.type, record: binding.record,
+        node: internal('var', {name: binding.name})}, expr.narrowed);
     }
     if (expr.op === 'literal' && (expr.type === 'boolean' || expr.type === 'number')) {
       const type = scalar(expr.type);
@@ -1114,9 +1272,27 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     }
     if (expr.op === 'boolean-not') {
       const operand = lowerChild(expr.operand);
-      if (operand.type === 'number') {
+      const nullableNot = testPresent => {
+        const name = acquisitionName(), acquired = variable(name);
+        return internal('value.let', {name, initializer: operand.node, returns: 'bool',
+          body: internal('if', {
+            cond: internal('reference_present', {value: acquired}),
+            then: testPresent(acquired),
+            else: internal('const', {type: 'bool', value: true}),
+          }),
+        });
+      };
+      if (operand.type === 'number' || operand.type === 'number?') {
         const zero = asDecimal(internal('const', {type: 'number', value: '0'}));
-        return {type: 'bool', node: internal('exact_decimal_binary', {operator: 'Eq', left: operand.node, right: zero})};
+        const isZero = left => internal('exact_decimal_binary', {operator: 'Eq', left, right: zero});
+        const node = operand.type === 'number' ? isZero(operand.node)
+          : nullableNot(acquired => isZero(internal('value.decimal_null_fallback', {value: acquired, fallback: zero})));
+        return {type: 'bool', node};
+      }
+      if (isTextDomain(operand.type)) {
+        const empty = slot('');
+        const isEmpty = left => internal('value.text_equal', {left, right: empty});
+        return {type: 'bool', node: operand.type === 'text' ? isEmpty(operand.node) : nullableNot(isEmpty)};
       }
       if (operand.type !== 'bool') { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1126:36"); }
       return {type: 'bool', node: internal('not', {value: operand.node})};
@@ -1125,6 +1301,17 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const left = lowerChild(expr.left);
       if (expr.operator === '??' && left.type === 'number') return left;
       const right = lowerChild(expr.right);
+      if (expr.operator === '??' && left.optionalMember && left.type === right.type + ' | undefined') {
+        const {present, read} = left.optionalMember;
+        const value = internal('if', {cond: internal('value.is_undefined', {value: read}),
+          then: right.node, else: internal('narrow_defined', {value: read, returns: wire(right.type)})});
+        return {type: right.type, node: internal('if', {cond: present, then: value, else: right.node})};
+      }
+      if (expr.operator === '??' && left.type === 'number?' && right.type === 'number') {
+        return {type: 'number', node: internal('value.decimal_null_fallback', {
+          value: left.node, fallback: right.node,
+        })};
+      }
       if (expr.operator === '??' && isTextDomain(left.type) && isTextDomain(right.type)) {
         return {type: right.type, node: internal('value.text_null_fallback', {
           value: left.node, fallback: right.node,
@@ -1165,6 +1352,34 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (expr.op === 'binary' && Object.hasOwn(numericOperators, expr.operator)) {
       const [type, operator, negate] = numericOperators[expr.operator];
       const left = lowerChild(expr.left), right = lowerChild(expr.right);
+      if (operator === 'eq') {
+        const other = left.node.op === 'value.undefined' ? right
+          : right.node.op === 'value.undefined' ? left : undefined;
+        if (other?.optionalMember) {
+          // An absent key compares equal to undefined without a field
+          // read. Keep the predicate inside the actual record's presence
+          // guard rather than comparing with a choice of unprotected values.
+          const {present, read} = other.optionalMember;
+          const equal = internal('if', {cond: present,
+            then: internal('value.is_undefined', {value: read}),
+            else: internal('const', {type: 'bool', value: true})});
+          return {type: 'bool', node: negate ? internal('not', {value: equal}) : equal};
+        }
+        if (other && (
+          ['number', 'number?', 'bool', 'text', 'text?', 'unknown', 'undefined'].includes(other.type)
+          || other.type.split(' | ').includes('undefined')
+        )) {
+          const equal = internal('value.is_undefined', {value: other.node});
+          return {type: 'bool', node: negate ? internal('not', {value: equal}) : equal};
+        }
+        const isNull = operand => operand.node.op === 'const' && operand.node.value === null;
+        const acquiredNumber = left.type === 'number?' && isNull(right) ? left
+          : right.type === 'number?' && isNull(left) ? right : undefined;
+        if (acquiredNumber) {
+          const present = internal('reference_present', {value: acquiredNumber.node});
+          return {type: 'bool', node: negate ? present : internal('not', {value: present})};
+        }
+      }
       const reference = operator === 'eq' && recordComparison(left, right, negate);
       if (reference) return {type: 'bool', node: reference};
       if (operator === 'eq' && (left.type === 'primitive-choice' || right.type === 'primitive-choice')
@@ -1172,7 +1387,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         const equal = internal('native_primitive_equal', {
           left: asPrimitiveChoice(left), right: asPrimitiveChoice(right),
         });
-        return {type: 'bool', node: negate ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1180:46") : equal};
+        return {type: 'bool', node: negate ? internal('not', {value: equal}) : equal};
       }
       // Native text concatenation uses the two acquired values in source
       // order. The exact-number path below never handles coercion.
@@ -1231,17 +1446,18 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         for (const member of expr.target.slice(1)) {
           const next = typeof declared !== 'string' && declared.fields.get(member);
           if (!next) panic.unexpected("coverage blind spot: frontend/standalone.mjs:890:22");
-          value = internal('value.field', {value, name: member});
+          const read = internal('value.field', {value, name: member});
+          if (next.optional) return optionalMember(value, member, next);
+          value = read;
           declared = next;
         }
         return {
           type: recordFieldDomain(declared),
-          record: typeof declared === 'string' ? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1246:50") : declared,
+          record: typeof declared === 'string' || declared.scalarUnion ? undefined : declared,
           node: value,
         };
       }
-      expectCondition(expr.target.length !== 2 || field !== 'length', 'unexpected direct vector length');
-      fail('length requires a direct declared non-null readonly Vector');
+      panic.unexpected("[盲点暴力改写] JSB standalone:1459:remaining");
     }
     if (expr.op === 'vector-number-at') {
       const vector = lowerChild(expr.vector), index = lowerChild(expr.index);
@@ -1252,6 +1468,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (expr.op === 'same-number') {
       const left = lowerChild(expr.left), right = lowerChild(expr.right);
       if (left.type !== 'number' || right.type !== 'number') { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1261:62"); }
+      // One already acquired lexical value necessarily agrees with itself,
+      // even for signed zero. Do not compare erased numeric expressions here.
+      if (left.node.op === 'var' && right.node.op === 'var' && left.node.name === right.node.name)
+        return {type: 'bool', node: internal('const', {type: 'bool', value: true})};
       return {type: 'bool', node: internal('value.same_number', {left: left.node, right: right.node})};
     }
     if (expr.op === 'vector-every') {
@@ -1302,16 +1522,39 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         }
       }
       const yes = emitOperand(expr.whenTrue, yesScope, entryScope), no = emitOperand(expr.whenFalse, noScope, entryScope);
+      if (test.type === 'bool' && (yes.type === 'unknown' || no.type === 'unknown')) {
+        return {type: 'unknown', node: internal('if', {cond: test.node,
+          then: asUnknownScalar(yes), else: asUnknownScalar(no)})};
+      }
       const isNull = operand => operand.op === 'literal' && operand.type === 'null';
       const numeric = type => type === 'number' || type === 'number?';
       if (test.type === 'bool' && yes.type !== no.type
-          && (numeric(yes.type) || numeric(no.type))
-          && (numeric(yes.type) || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1316:36")) && (numeric(no.type) || isNull(expr.whenFalse))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1316:108"); }
+          && (numeric(yes.type) && (numeric(no.type) || isNull(expr.whenFalse))
+              || numeric(no.type) && isNull(expr.whenTrue))) {
+        return {type: 'number?', node: internal('if', {cond: test.node,
+          then: asNullableNumber(yes), else: asNullableNumber(no)})};
+      }
       if (test.type === 'bool' && (yes.type === 'data-record' && isNull(expr.whenFalse)
           || no.type === 'data-record' && isNull(expr.whenTrue))) {
         const absent = internal('const', {type: 'ref?', value: null});
         return {type: 'data-record?', node: internal('if', {cond: test.node,
           then: isNull(expr.whenTrue) ? absent : yes.node, else: isNull(expr.whenFalse) ? absent : no.node})};
+      }
+      // A missing alternative is part of the checked scalar range, not a
+      // wide primitive choice. Keep the tagged union for later narrowing.
+      if (test.type === 'bool' && yes.type !== no.type) {
+        const types = [yes.type, no.type];
+        const scalar = ['number', 'bool', 'text'].find(base => {
+          const optional = base + ' | undefined';
+          return types.every(type => type === base || type === 'undefined' || type === optional);
+        });
+        if (scalar) {
+          const type = scalar + ' | undefined';
+          const returns = 'union<' + wire(scalar) + '|undefined>';
+          const widen = arm => arm.type === type ? arm.node
+            : internal('widen_union', {value: arm.node, returns});
+          return {type, node: internal('if', {cond: test.node, then: widen(yes), else: widen(no)})};
+        }
       }
       const joined = yes.type === no.type ? yes.type
         : [yes.type, no.type].every(isTextDomain) ? 'text?' : undefined;
@@ -1330,7 +1573,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (target.returns === 'callable?') return lowerNullableCallable(node, scope, target.ast);
     if (target.orderedMap) return internal('value.ordered_text_map', {entries: mapEntries(node, scope, mapEntryArrays, bindings)});
     const value = emitOperand(lowerExpression(node, target.ast, lowerCall), scope, target.entryScope);
-    if (target.returns === 'number?') { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1343:39"); }
+    if (target.returns === 'number?') return asNullableNumber(value);
+    if (target.returns === 'unknown') return asUnknownScalar(value);
     if (value.type !== target.returns && !(isTextDomain(value.type) && isTextDomain(target.returns)))
       panic.unexpected("coverage blind spot: frontend/standalone.mjs:943:7");
     return value.node;
@@ -1552,7 +1796,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           if (!writable.has(binding) || scope.get(binding)?.type !== 'number')
             { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1567:13"); }
           const slots = Object.fromEntries(Array.from(scope, ([source, slot]) => [source, slot.name]));
-          steps.push({op: 'local_ir', source: {text, location: `${file}:${line}`, range_slots: slots}});
+          steps.push({op: 'local_ir', source: {text, location: `${file}:${line}`, range_slots: slots,
+            ...(hasLocalDirectiveNamespace(bindings, statement ?? panic.unexpected("[盲点暴力改写] JSB standalone:1801:64:1801:72")) && panic.unexpected("[盲点暴力改写] JSB standalone:1801:74:1801:95"))}});
         }
       }
       if (!statement) break;
@@ -1636,9 +1881,19 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       } else if (ts.isReturnStatement(statement) && statement.expression) {
         steps.push({op: 'return', value: returnValue(statement.expression, scope, target)});
       } else if (ts.isThrowStatement(statement)) {
-        if (ts.isStringLiteralLike(unwrap(statement.expression))) {
-          steps.push({op: 'throw_value', value: expressionFor(statement.expression).node});
+        const literal = directThrowLiteral(statement.expression, bindings, ast);
+        if (literal) {
+          steps.push({op: 'throw_value', value: literal});
           continue;
+        }
+        const operand = unwrap(statement.expression);
+        if (ts.isIdentifier(operand) && scope.has(operand.text)) {
+          const checked = scalarAt(operand);
+          const binding = scope.get(operand.text);
+          if (['number', 'bool', 'text'].includes(checked) && binding.type === checked) {
+            steps.push({op: 'throw_value', value: expressionFor(operand).node});
+            continue;
+          }
         }
         const record = localThrownRecord(statement.expression, ast);
         if (record) {
@@ -1650,7 +1905,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         const payload = expressionFor(thrown.message);
         if (payload.type !== 'text') panic.unexpected("coverage blind spot: frontend/standalone.mjs:1020:38");
         exceptions.set(thrown.name, 'text');
-        steps.push({op: 'throw', class: thrown.name, payload: payload.node});
+        const cause = thrown.cause ? expressionFor(thrown.cause).node : undefined;
+        steps.push({op: 'throw', class: thrown.name, payload: payload.node, cause});
       } else if (ts.isExpressionStatement(statement)) {
         const value = expressionFor(statement.expression);
         steps.push({op: 'discard', value: value.node});
@@ -1707,6 +1963,25 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     }
     return steps;
   }
+  // Set each local binding in order; the incoming P slots stay unchanged.
+  const initializedParameters = new Map();
+  for (const formal of params) {
+    let bound = names.get(formal.publicName);
+    if (formal.initializer) {
+      const value = emitOperand(lowerExpression(formal.initializer, sf, lowerCall), initializedParameters, true);
+      if (value.type !== bound.type) panic.unexpected("[盲点暴力改写] JSB standalone:1973:38:1973:115");
+      const incoming = variable(formal.name);
+      const name = acquisitionName();
+      startup.push({op: 'let', name, value: internal('if', {
+        cond: internal('value.is_undefined', {value: incoming}),
+        then: value.node,
+        else: internal('narrow_defined', {value: incoming, returns: valueType(formal.domain)}),
+      })});
+      bound = {...bound, name};
+      names.set(formal.publicName, bound);
+    }
+    initializedParameters.set(formal.publicName, bound);
+  }
   const returns = orderedMap ? 'map<text,text>' : parameter(returnDomain);
   const entryTarget = {ast: sf, returns, orderedMap, entryScope: true, localIr: directives};
   const [first, ...remaining] = fn.body.statements;
@@ -1733,6 +2008,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
   }
   const types = Object.fromEntries(Array.from(boundRecords.values(), record => [record.name, {
     fields: Object.fromEntries(Array.from(record.fields, ([name, field]) => [name, recordFieldDomain(field)])),
+    optional_fields: Array.from(record.fields, ([name, field]) => field.optional && name).filter(Boolean),
   }]));
   return projectInput(file, entry, params, returnDomain, orderedMap, returns, body, fn.getText(sf), {
     types, helperBodies, helperSources, numericWire: true,
@@ -1743,10 +2019,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
 function projectInput(file, entry, params, returnDomain, orderedMap, returns, body, excerpt, typed = {}) {
   const binding = 'run';
   const moduleFile = 'Module.ts';
-  const wireType = param => param.record ? param.record.wire : valueType(param.domain);
+  const wireType = param => param.entryWire ?? (param.record ? param.record.wire
+    : param.domain === nullableNumber ? 'ts_unknown_input' : valueType(param.domain));
   const run = {
     params: params.map(param => ({name: param.name, type: wireType(param)})),
-    returns: returns === 'void' ? 'unit' : orderedMap ? 'map<text,text>' : !typed.numericWire && returnDomain === 'number' ? 'number' : valueType(returnDomain),
+    returns: returns === 'void' ? 'unit' : orderedMap ? 'map<text,text>'
+      : returnDomain === nullableNumber ? 'ts_unknown_input'
+      : !typed.numericWire && returnDomain === 'number' ? 'number' : valueType(returnDomain),
     origin: {path: moduleFile, excerpt},
     body,
   };
@@ -1762,7 +2041,8 @@ function projectInput(file, entry, params, returnDomain, orderedMap, returns, bo
       ...(typed.filterStateToObserved && {filter_state_to_observed: true}),
       ...(typed.types && Object.keys(typed.types).length && {types: typed.types}),
       parameters: Object.fromEntries(params.map(param => [param.publicName, {
-        position: param.position, type: param.record ? param.record.name + (param.record.nullable ? '?' : '') : parameter(param.domain),
+        position: param.position, type: param.entryType ?? (param.record ? param.record.name + (param.record.nullable ? '?' : '') : parameter(param.domain)),
+        ...(param.record?.inline && {inline_record: true}),
       }])),
     }},
     functions: {

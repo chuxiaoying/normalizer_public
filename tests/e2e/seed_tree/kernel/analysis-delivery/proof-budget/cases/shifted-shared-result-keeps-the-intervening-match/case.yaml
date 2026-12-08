@@ -1,0 +1,16 @@
+intent: "改变证明预算，核对同值分支的合并仍服从首个命中：前两次检查都未命中时，才由第三个条件决定能否返回第一种结果 [ref:exp-01]。"
+profile: math-proof-budget
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+      y: {position: 1, type: number}
+      z: {position: 2, type: number}
+  R: |-
+    CASE
+      WHEN x == 2 OR z == 2 AND y != 2 THEN 11
+      WHEN y == 2 THEN 29
+      ELSE 53
+    END

@@ -2,5 +2,6 @@ intent: "构造器声明不得保留不在允许列表的宿主注解；字段�
 entry: src/Demo.java#Demo.INSTANCE.run
 reject:
   fragments:
-    - "[NORM-METHOD-SHAPE]"
-    - "kind=PREPROCESS_REQUIRED"
+    - "[NORM-IMPORT]"
+    - stage=admission
+    - Deprecated

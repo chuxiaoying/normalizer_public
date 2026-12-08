@@ -1,0 +1,9 @@
+intent: "把赋值表达式用在减法左侧。右侧读取同一个局部形参时要看到刚刚写回的值，因此两个操作数相同，返回零 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}
+  P:
+    parameters:
+      previous: {position: 0, type: number}
+      replacement: {position: 1, type: number}
+  R: "0"

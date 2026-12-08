@@ -1,0 +1,9 @@
+intent: "普通 Java 字符串不允许反斜线接物理换行来续行；即使无效字面量在未调用方法里，准入也必须拒绝并指向字符串起点 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - stage=admission
+    - "src/Entry.java:3:37:"
+    - "line terminator in Java literal: unterminated string literal"
+    - result=not-produced

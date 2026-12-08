@@ -4,10 +4,11 @@ expected:
   entry: {function: src/Beans.java#Beans.ENTRY.read, returns: text}
   P: {parameters: {value: {position: 0, type: unknown}}}
   E:
-    seen: {kind: state, source: src/Beans.java#Beans.ENTRY.seen, type: number}
+    states:
+      seen: {"source":"src/Beans.java#Beans.ENTRY.seen","type":"number"}
   R: |-
     CASE
-      WHEN "string" == typeof(value) THEN value
+      WHEN is_type(value, text) THEN value
       ELSE "fallback"
     END
   S:

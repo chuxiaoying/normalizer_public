@@ -1,0 +1,7 @@
+intent: "在静态装配的 setter 调用中，把入口实例包进强制转换表达式 [ref:exp-01]。装配要求已定位的接收者，拒绝应落在入口准入。"
+entry: src/Counter.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "stage=admission"
+    - "static assembly setter needs a named receiver and one argument"

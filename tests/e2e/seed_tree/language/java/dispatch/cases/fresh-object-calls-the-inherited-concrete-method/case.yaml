@@ -1,0 +1,6 @@
+intent: "由 new 表达式直接取得接收者 [ref:exp-01] [ref:exp-03]。具体类未覆写此方法时，调用应执行父类源码；不需要先把对象存入局部变量，也不能当作无源码的方法。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {items: {position: 0, type: number}}}
+  R: items + 3

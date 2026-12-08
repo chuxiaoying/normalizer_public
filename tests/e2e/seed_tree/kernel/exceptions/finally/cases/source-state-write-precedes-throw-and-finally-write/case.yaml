@@ -6,10 +6,11 @@ expected:
     parameters:
       fail: {position: 0, type: bool}
   E:
-    attempts: {kind: state, source: src/FinallyService.java#FinallyService.INSTANCE.attempts, type: number}
+    states:
+      attempts: {"source":"src/FinallyService.java#FinallyService.INSTANCE.attempts","type":"number"}
   S:
     - write: {target: attempts, value: '2'}
     - write: {target: attempts, value: '9'}
   R: '7'
   throws:
-    - {type: java.lang.IllegalArgumentException, when: fail, payload: '"original"'}
+    - { type: IllegalArgumentException, when: fail, payload: '"original"', payload_type: text }

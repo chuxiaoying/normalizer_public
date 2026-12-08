@@ -6,10 +6,10 @@ expected:
   types:
     Box: {fields: {value: number}}
   E:
-    outer:
-      kind: state
-      source: src/Alias.java#Beans.ENTRY.outer
-      fields: {box: 'Box?'}
+    states:
+      outer:
+        source: src/Alias.java#Beans.ENTRY.outer
+        fields: {box: 'Box?'}
   R: "0"
   throws:
-    - {type: java.lang.NullPointerException, when: outer.box == null}
+    - {type: NullPointerException, when: outer.box == null}

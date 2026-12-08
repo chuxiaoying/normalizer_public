@@ -3,3 +3,8 @@ entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:
     - "[NORM-LOOP]"
+    - stage=execution
+    - location=SmallLoop.total
+    - the native pre-test may enter the loop without a proved finite bound
+    - entry=src/SmallLoop.java#SmallLoop.total
+  kind: PREPROCESS_REQUIRED

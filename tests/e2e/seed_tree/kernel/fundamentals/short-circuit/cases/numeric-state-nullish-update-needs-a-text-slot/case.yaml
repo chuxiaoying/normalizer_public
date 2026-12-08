@@ -7,9 +7,9 @@ expected:
   P:
     parameters: {}
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields:
-        count: number
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields:
+          count: number
   R: void

@@ -3,7 +3,7 @@ expected:
   schema: normalizer.pers/1
   entry:
     function: src/ordered-map.ts#labels
-    returns: map<text,text>
+    returns: tuple
   P:
     parameters:
       a:
@@ -17,12 +17,12 @@ expected:
         type: text?
   R: |-
     CASE
-      WHEN a == null AND b == null AND c == null THEN MAP([])
-      WHEN a == null AND c == null THEN MAP([["b", b]])
-      WHEN a == null AND b == null THEN MAP([["c", c]])
-      WHEN a == null THEN MAP([["b", b], ["c", c]])
-      WHEN b == null AND c == null THEN MAP([["a", a], ["tail", a]])
-      WHEN c == null THEN MAP([["a", a], ["b", b], ["tail", a]])
-      WHEN b == null THEN MAP([["a", a], ["c", c], ["tail", a]])
-      ELSE MAP([["a", a], ["b", b], ["c", c], ["tail", a]])
+      WHEN a == null AND b == null AND c == null THEN {}
+      WHEN a == null AND c == null THEN {"b": b}
+      WHEN a == null AND b == null THEN {"c": c}
+      WHEN a == null THEN {"b": b, "c": c}
+      WHEN b == null AND c == null THEN {"a": a, "tail": a}
+      WHEN c == null THEN {"a": a, "b": b, "tail": a}
+      WHEN b == null THEN {"a": a, "c": c, "tail": a}
+      ELSE {"a": a, "b": b, "c": c, "tail": a}
     END

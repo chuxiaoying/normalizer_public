@@ -1,0 +1,49 @@
+intent: "终态异常可按类型作统一展示，但展示顺序不改变动作因果；首次插入仍在更新之前，第二个异常只能从已执行的更新传播 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/PayableAudit.java#PayableAudit.closeWithAudit
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+      amount:
+        position: 1
+        type: number
+  E:
+    tables:
+      payable_log:
+        source: payable_log
+        columns:
+          account_id: number
+          amount: number
+      payable:
+        source: payable
+        columns:
+          account_id: number
+          status: text
+  S:
+    - sql: |-
+        INSERT INTO payable_log (account_id, amount)
+        VALUES (accountId, amount)
+      returns: number
+      result: $e_0
+    - sql: |-
+        UPDATE payable
+        SET status = 'CLOSED'
+        WHERE payable.account_id = accountId
+      returns: number
+      result: $e_1
+      when: completion.is_return($e_0)
+  R: $e_1
+  throws:
+    - type: AaaUpdateError
+      when: |-
+        CASE
+          WHEN completion.is_return($e_0) THEN completion.is_throw($e_1, AaaUpdateError)
+          ELSE false
+        END
+    - type: ZzzInsertError
+      when: completion.is_throw($e_0, ZzzInsertError)

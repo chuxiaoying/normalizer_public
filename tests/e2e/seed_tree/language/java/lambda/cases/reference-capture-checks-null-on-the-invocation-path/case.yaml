@@ -5,4 +5,4 @@ expected:
   P: {parameters: {active: {position: 0, type: bool}}}
   R: "7"
   throws:
-    - {type: java.lang.NullPointerException, when: active}
+    - {type: NullPointerException, when: active}

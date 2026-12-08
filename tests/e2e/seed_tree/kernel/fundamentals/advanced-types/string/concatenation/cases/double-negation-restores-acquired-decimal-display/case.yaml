@@ -1,0 +1,6 @@
+intent: "两次精确小数取负恢复取得时的正数显示，不产生重复负号 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Label.java#Label.make, returns: text}
+  P: {parameters: {}}
+  R: '"1.25 kg"'

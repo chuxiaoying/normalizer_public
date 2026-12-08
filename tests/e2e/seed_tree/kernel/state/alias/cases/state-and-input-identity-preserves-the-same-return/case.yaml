@@ -6,5 +6,6 @@ expected:
     parameters:
       input: {position: 0, type: 'number[]'}
   E:
-    values: {kind: state, source: src/StateList.java#Beans.ENTRY.values, type: 'number[]'}
-  R: LENGTH(input)
+    states:
+      values: {"source":"src/StateList.java#Beans.ENTRY.values","type":"number[]"}
+  R: N.length(input)

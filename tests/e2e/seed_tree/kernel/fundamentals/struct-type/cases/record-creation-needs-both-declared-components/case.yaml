@@ -3,6 +3,8 @@ entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:
     - "[NORM-RECORD-CONSTRUCTOR]"
-    - kind=PREPROCESS_REQUIRED
-    - "location=TicketCode.readValid -> Receipt"
-    - result=not-produced
+    - stage=execution
+    - location=TicketCode.readValid -> Receipt
+    - tax
+    - entry=src/TicketCode.java#TicketCode.readValid
+  kind: PREPROCESS_REQUIRED

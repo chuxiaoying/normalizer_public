@@ -1,0 +1,9 @@
+intent: "同一泛型类在一次执行中分别以 String 和工程内的 Quote 实例化时，构造器按各自绑定执行，两个实例都应看到父构造器的字段写入；Quote 实例还应保留其源内字段对入口值的依赖 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters:
+      label: {position: 0, type: text}
+      points: {position: 1, type: number}
+  R: points + 14

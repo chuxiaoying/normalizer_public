@@ -5,10 +5,10 @@ expected:
   entry: {function: src/Panel.ts#select, returns: void}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/Panel.ts#state
-      fields: {page: text}
+    states:
+      state:
+        source: src/Panel.ts#state
+        fields: {page: text}
   S:
     - write: {target: state.page, value: '"contacts"'}
   R: void

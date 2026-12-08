@@ -7,9 +7,9 @@ expected:
       divisor: {position: 0, type: number}
   R: |-
     CASE
-      WHEN 0 > QUOTIENT(6, divisor) THEN 0
-      ELSE QUOTIENT(6, divisor)
+      WHEN 0 > N.quotient(6, divisor) THEN 0
+      ELSE N.quotient(6, divisor)
     END
   throws:
-    - type: java.lang.ArithmeticException
+    - type: ArithmeticException
       when: divisor == 0

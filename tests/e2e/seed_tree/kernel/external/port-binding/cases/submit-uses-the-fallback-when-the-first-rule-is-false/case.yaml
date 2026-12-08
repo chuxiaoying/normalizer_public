@@ -23,12 +23,12 @@ expected:
         args: ['22']
         result: $e_1
         returns: number
-        when: receipt == null AND code != 0 AND 0 >= QUOTIENT($e_0, code)
+        when: receipt == null AND code != 0 AND 0 >= N.quotient($e_0, code)
   R: |-
     CASE
-      WHEN receipt == null AND code != 0 AND 0 >= QUOTIENT($e_0, code) THEN $e_1
+      WHEN receipt == null AND code != 0 AND 0 >= N.quotient($e_0, code) THEN $e_1
       ELSE 0
     END
   throws:
-    - type: java.lang.ArithmeticException
+    - type: ArithmeticException
       when: code == 0

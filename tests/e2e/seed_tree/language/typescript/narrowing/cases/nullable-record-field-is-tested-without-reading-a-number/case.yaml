@@ -1,0 +1,6 @@
+intent: "可空数值字段可先比较 null，不因此投影数值；入口仍要求 amount 字段存在 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/input.ts#nullCheck, returns: bool}
+  P: {parameters: {input: {position: 0, fields: {amount: "number?"}}}}
+  R: null == input.amount

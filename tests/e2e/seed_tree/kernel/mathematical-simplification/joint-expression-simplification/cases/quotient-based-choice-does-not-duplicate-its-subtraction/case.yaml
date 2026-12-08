@@ -10,6 +10,6 @@ expected:
       adjustment: {position: 3, type: number}
   R: |-
     CASE
-      WHEN value == 1 + 3 * QUOTIENT(value, 3) THEN a
+      WHEN value == 1 + 3 * N.quotient(value, 3) THEN a
       ELSE b
     END - adjustment

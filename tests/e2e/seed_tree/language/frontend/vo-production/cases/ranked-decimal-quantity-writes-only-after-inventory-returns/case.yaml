@@ -10,10 +10,10 @@ expected:
     parameters:
       fallback: {position: 0, type: number}
   E:
-    inventory:
-      kind: state
-      source: src/Inventory.ts#inventory
-      fields: {firstQuantity: number}
+    states:
+      inventory:
+        source: src/Inventory.ts#inventory
+        fields: {firstQuantity: number}
   S:
     - call:
         external: src/Inventory.ts#reader.read

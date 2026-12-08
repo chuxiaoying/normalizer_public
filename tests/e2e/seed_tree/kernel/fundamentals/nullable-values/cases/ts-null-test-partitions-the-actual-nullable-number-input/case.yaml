@@ -1,0 +1,10 @@
+intent: "对一个已取得的可空数值严格判空 [ref:exp-02]。只有 null 选择 4；0 与其他数字都选择 7，不借宿主真假值作判空。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Input.ts#amountFor, returns: number}
+  P: {parameters: {amount: {position: 0, type: 'number?'}}}
+  R: |-
+    CASE
+      WHEN amount == null THEN 4
+      ELSE 7
+    END

@@ -1,0 +1,22 @@
+runner: frontend-vo-production
+intent: "把 bonus 改成必填键，但值仍可为 undefined。P 不标 optional，写入只根据已有字段的值决定是否回退，不能仿照可选键再添加一个键缺席分支 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  P:
+    parameters:
+      input:
+        position: 0
+        fields: {bonus: "number | undefined", total: number}
+  E:
+    states:
+      view: {source: "src/View.ts#view", fields: {total: number}}
+  R: void
+  S:
+    - write:
+        target: view.total
+        value: |-
+          input.total + CASE
+            WHEN undefined == input.bonus THEN 0
+            ELSE input.bonus
+          END

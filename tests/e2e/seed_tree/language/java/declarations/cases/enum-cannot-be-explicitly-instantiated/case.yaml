@@ -1,0 +1,8 @@
+intent: "枚举声明本身合法，但枚举实例来源限于已声明的枚举常量；入口显式 new 枚举应在静态准入被拒绝 [ref:exp-02]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "problem=an enum cannot be explicitly instantiated"
+    - result=not-produced

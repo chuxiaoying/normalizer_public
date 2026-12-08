@@ -1,0 +1,6 @@
+intent: "源值按原路径选中 ready、null 或 waiting，再与固定文本 ready 严格判等。null 和其他文本都为假，可以将结果化简为 ready 守卫，不得把 null 当作文本 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/input.ts#run, returns: bool}
+  P: {parameters: {ready: {position: 0, type: bool}, empty: {position: 1, type: bool}}}
+  R: ready

@@ -10,10 +10,10 @@ expected:
       units: { position: 0, type: number }
 
   E:
-    remaining:
-      kind: state
-      source: src/Dispatch.java#Beans.DISPATCH.remaining
-      type: number
+    states:
+      remaining:
+        source: src/Dispatch.java#Beans.DISPATCH.remaining
+        type: number
 
   S:
     - write:

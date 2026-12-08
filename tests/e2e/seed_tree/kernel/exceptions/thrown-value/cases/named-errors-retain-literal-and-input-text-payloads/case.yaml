@@ -1,0 +1,18 @@
+intent: "在两个互斥分支中分别抛出带固定文本和带输入文本的具名异常 [ref:exp-01]。核对各自的失败类型、文本载荷及其触发条件。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      code: {position: 0, type: number}
+      reason: {position: 1, type: text}
+  R: code
+  throws:
+    - type: Error
+      when: 'code == 1'
+      payload: '"closed"'
+      payload_type: text
+    - type: TypeError
+      when: 'code == 2'
+      payload: reason
+      payload_type: text

@@ -74,8 +74,17 @@ fn admit_source(
     // what an external transport supplies on this particular call.
     let exceptions = source_exception_parents
         .keys()
-        .cloned()
-        .map(|name| (name, "unit".into()))
+        .map(|name| {
+            let contract = if program
+                .find_class(name)
+                .is_some_and(|class| crate::admission::transparent_text_failure(program, class))
+            {
+                "text"
+            } else {
+                "unit"
+            };
+            (name.clone(), contract.into())
+        })
         .collect();
     let heap_fields = source_layouts
         .values()

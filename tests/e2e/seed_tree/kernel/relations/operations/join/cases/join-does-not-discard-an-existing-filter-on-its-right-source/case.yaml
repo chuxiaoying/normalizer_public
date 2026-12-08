@@ -1,0 +1,36 @@
+intent: "展开连接来源必须保留右表在连接前已有的账户下界；后续状态筛选和连接不能覆盖这个此前限定的候选域 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/JoinService.java#JoinService.openBillCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    tables:
+      account:
+        source: account
+        columns:
+          id: number
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          status: text
+    $a_0: {kind: acquisition, source: account}
+    $a_1: {kind: acquisition, source: bill}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS a
+        JOIN $a_1 AS b ON a.id == b.account_id
+        WHERE a.id == accountId
+          AND b.status == "OPEN"
+          AND b.account_id > 0
+      ),
+      0
+    )

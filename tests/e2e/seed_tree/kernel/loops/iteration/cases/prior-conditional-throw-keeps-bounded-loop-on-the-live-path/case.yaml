@@ -12,6 +12,7 @@ expected:
       ELSE 0
     END
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       payload: '"rejected"'
+      payload_type: text
       when: reject

@@ -1,7 +1,0 @@
-intent: "选择首成员前必须取得非空集合；调用守卫与数组存在性无关时，不能把 null 当作空集合并使用后备值 [ref:exp-02]。"
-entry: src/CanonicalPick.java#CanonicalPick.total
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - "member choice needs an acquired non-null source array"

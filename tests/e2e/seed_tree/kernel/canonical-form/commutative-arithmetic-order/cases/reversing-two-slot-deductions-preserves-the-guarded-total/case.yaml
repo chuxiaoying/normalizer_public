@@ -8,6 +8,6 @@ expected:
       adjust: {position: 1, type: bool}
   R: |-
     COALESCE(SUM(SELECT value FROM values), 0) + CASE
-      WHEN adjust AND 1 < LENGTH(values) THEN COALESCE(SUM(SELECT value FROM values), 0) - (FIRST(value FROM values) + values[1])
+      WHEN adjust AND 1 < N.length(values) THEN COALESCE(SUM(SELECT value FROM values), 0) - (FIRST(value FROM values) + values[1])
       ELSE 0
     END

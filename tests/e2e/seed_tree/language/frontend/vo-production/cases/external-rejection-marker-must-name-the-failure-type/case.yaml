@@ -1,0 +1,9 @@
+intent: "端口方法显式写了 rejects 却没有给失败类型 [ref:exp-03]。准入须指出有问题的方法声明，不能把格式错误当成未声明失败的合同。"
+entry: src/View.ts#onLoad
+reject:
+  kind: ADAPTER
+  location: src/View.ts
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - "external method requires explicit @N rejects ErrorType tags"
+    - "src/View.ts#count"

@@ -3,6 +3,7 @@ mod admission;
 mod decimal_bindings;
 mod error;
 mod lower_to_ir;
+mod sequence_bindings;
 mod text_bindings;
 pub use normalizer_ir::diagnostic as preprocess;
 mod stages;

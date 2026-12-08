@@ -1,4 +1,4 @@
-intent: "让两个名字指向同一个计数器，用一个名字检查它是否大于零，用另一个名字把它减一 [ref:exp-03]。从 2 开始应只累加 2 和 1，到零就退出。"
+intent: "用一个名字检查计数器字段是否大于零，用别名递减。2 和 1 两轮各贡献 3 和 2，结果应为 5；误把零也计入会多 1。 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -6,4 +6,4 @@ expected:
     returns: number
   P:
     parameters: {}
-  R: "3"
+  R: "5"

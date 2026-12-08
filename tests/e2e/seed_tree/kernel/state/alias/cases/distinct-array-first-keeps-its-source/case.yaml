@@ -9,13 +9,13 @@ expected:
   R: |-
     CASE
       WHEN a == b THEN 0
-      ELSE CASE WHEN 0 == LENGTH(a) THEN 0 ELSE FIRST(value FROM a) END
+      ELSE CASE WHEN 0 == N.length(a) THEN 0 ELSE FIRST(value FROM a) END
     END
   S:
     - write:
         target: b[0]
         value: '12'
-        when: a != b AND 0 < LENGTH(b)
+        when: a != b AND 0 < N.length(b)
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
-      when: a != b AND 0 == LENGTH(b)
+    - type: ArrayIndexOutOfBoundsException
+      when: a != b AND 0 == N.length(b)

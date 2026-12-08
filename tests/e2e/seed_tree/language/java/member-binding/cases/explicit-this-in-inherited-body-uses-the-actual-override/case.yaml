@@ -1,0 +1,6 @@
+intent: "实际对象执行继承来的方法体；体内显式 this 调用仍须在实际对象上选中子类重写 [ref:exp-01] [ref:exp-02]。父类声明决定可见签名，但不把接收者换成父类对象。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {quantity: {position: 0, type: number}}}
+  R: quantity + 20

@@ -1,0 +1,8 @@
+intent: "嵌套普通类 Deprecated 在本地作用域内遮蔽同名宿主注解。声明 Quote 上的注解不能绑定到 java.lang.Deprecated，准入应拒绝 Quote 上的无效标记 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-CLASS-SHAPE]"
+    - "location=Entry.Quote"
+    - stage=admission
+    - result=not-produced

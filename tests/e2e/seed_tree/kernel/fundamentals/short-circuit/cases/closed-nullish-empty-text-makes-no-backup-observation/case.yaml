@@ -6,10 +6,10 @@ expected:
   P:
     parameters: {}
   E:
-    state:
-      kind: state
-      source: src/View.ts#state
-      fields: {caption: text}
+    states:
+      state:
+        source: src/View.ts#state
+        fields: {caption: text}
   S:
     - write: {target: state.caption, value: '""'}
   R: void

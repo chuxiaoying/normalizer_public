@@ -1,0 +1,32 @@
+intent: "一次表读取的计数先写入已有状态，随后也作为返回值。两处必须引用同一个取得编号，不能分别内联成读表，也不能把返回值当作另一次查询 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.INSTANCE.run, returns: number}
+  P: {parameters: {accountId: {position: 0, type: number}}}
+  E:
+    states:
+      total: {source: src/Entry.java#Entry.INSTANCE.total, type: number}
+    tables:
+      bill: {source: bill, columns: {account_id: number}}
+    $a_0: {kind: acquisition, source: bill}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS bill
+        WHERE bill.account_id == accountId
+      ),
+      0
+    )
+  S:
+    - write:
+        target: total
+        value: |-
+          COALESCE(
+            SUM(
+              SELECT 1
+              FROM $a_0 AS bill
+              WHERE bill.account_id == accountId
+            ),
+            0
+          )

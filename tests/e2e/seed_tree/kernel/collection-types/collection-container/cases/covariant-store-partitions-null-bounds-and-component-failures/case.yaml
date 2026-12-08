@@ -12,9 +12,9 @@ expected:
       rows: {position: 1, type: 'Row[]?'}
   R: '7'
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 'attempt AND rows != null AND 0 == LENGTH(rows)'
-    - type: java.lang.ArrayStoreException
-      when: 'attempt AND rows != null AND 0 < COALESCE(SUM(SELECT 1 FROM rows AS value), 0)'
-    - type: java.lang.NullPointerException
+    - type: ArrayIndexOutOfBoundsException
+      when: 'attempt AND rows != null AND 0 == N.length(rows)'
+    - type: ArrayStoreException
+      when: 'attempt AND rows != null AND 0 < N.length(rows)'
+    - type: NullPointerException
       when: 'attempt AND rows == null'

@@ -9,4 +9,4 @@ expected:
       ELSE 0
     END
   throws:
-    - {type: java.lang.IllegalArgumentException, when: code == 2}
+    - {type: IllegalArgumentException, when: code == 2}

@@ -1,0 +1,7 @@
+intent: "记录接口把字段声明为带引号的标识符 [ref:exp-02]。合法的点号读取和同名字符串下标仍解析到这一字段；PERS 只声明一次，比较同一个值恒为真。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Input.ts#run, returns: bool}
+  P: {parameters: {quote: {position: 0, type: Quote}}}
+  types: {Quote: {fields: {amount: number}}}
+  R: "true"

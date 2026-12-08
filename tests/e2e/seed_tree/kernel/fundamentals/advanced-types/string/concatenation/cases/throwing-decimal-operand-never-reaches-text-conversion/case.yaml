@@ -1,0 +1,7 @@
+intent: "小数操作数先求值，取得它的本地调用若必然抛异常，就不进入数字转文本。保留原异常和文本载荷，不要求小数显示证明，也不能生成字符串返回值 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Label.java#Label.make, returns: text}
+  P: {parameters: {}}
+  throws:
+    - {type: IllegalArgumentException, payload: '"no amount"', payload_type: text}

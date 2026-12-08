@@ -6,10 +6,10 @@ expected:
     parameters:
       enabled: {position: 0, type: bool}
   E:
-    seed:
-      kind: state
-      source: src/StatePick.java#StatePick.INSTANCE.seed
-      fields: {value: number}
+    states:
+      seed:
+        source: src/StatePick.java#StatePick.INSTANCE.seed
+        fields: {value: number}
   S:
     - call:
         external: src/StatePick.java#StatePick.INSTANCE.audit.send

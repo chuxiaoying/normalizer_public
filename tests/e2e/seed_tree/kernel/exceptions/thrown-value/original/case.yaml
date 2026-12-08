@@ -7,12 +7,13 @@ expected:
       blocked: {position: 0, type: bool}
       reason: {position: 1, type: text}
   throws:
-    - when: blocked
-      payload: '"blocked"'
     - type: Error
-      when: 'NOT (blocked)'
+      when: NOT(blocked)
       payload: reason
       payload_type: text
+    - type: text
+      when: blocked
+      payload: '"blocked"'
 source: |
   ```typescript
   export function total(blocked: boolean, reason: string): number {

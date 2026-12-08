@@ -1,0 +1,6 @@
+intent: "泛型子类实例通过继承读取父类字段时，要观察父构造器对同一对象的写入，不能继续读构造前的默认值 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {value: {position: 0, type: text}}}
+  R: "7"

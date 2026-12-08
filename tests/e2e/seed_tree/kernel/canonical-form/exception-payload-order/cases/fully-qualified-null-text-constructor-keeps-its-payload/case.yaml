@@ -11,11 +11,13 @@ expected:
         type: number
   R: code
   throws:
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: code == 3
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: code == 1
       payload: "null"
-    - type: java.lang.RuntimeException
+      payload_type: 'null'
+    - type: RuntimeException
       when: code == 2
       payload: '"zeta"'
+      payload_type: text

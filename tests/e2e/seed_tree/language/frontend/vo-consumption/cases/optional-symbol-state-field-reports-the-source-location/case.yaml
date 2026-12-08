@@ -1,0 +1,10 @@
+runner: frontend-vo-consumption
+intent: "可选状态字段的缺席不允许使用宿主 symbol 作为业务值；诊断定位状态源码和字段，而不是省略这个字段 [ref:exp-01]。"
+entry: src/Optional.ts#cardUnits
+reject:
+  kind: ADAPTER
+  location: src/Optional.ts
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - stage=adapter
+    - "optional state field requires a checked scalar value for internal (symbol | undefined)"

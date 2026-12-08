@@ -1,0 +1,8 @@
+intent: "类的宿主注解即使放在 public 后面，也按实际声明检查准入；写法合法不能放行未登记的注解，也不能误报成 Java 语法错误 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-IMPORT]"
+    - stage=admission
+    - "@java.lang.Deprecated is outside the source allowlist"
+    - result=not-produced

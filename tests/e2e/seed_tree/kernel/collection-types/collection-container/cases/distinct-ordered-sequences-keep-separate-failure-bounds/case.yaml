@@ -8,5 +8,5 @@ expected:
       b: {position: 1, type: 'number[]'}
   R: FIRST(value FROM a) - b[1]
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 0 == LENGTH(a) OR 2 > LENGTH(b)
+    - type: ArrayIndexOutOfBoundsException
+      when: 0 == N.length(a) OR 2 > N.length(b)

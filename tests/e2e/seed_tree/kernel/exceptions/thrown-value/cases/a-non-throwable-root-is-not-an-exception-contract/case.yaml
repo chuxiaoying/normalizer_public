@@ -1,4 +1,4 @@
-intent: "源码异常继承链若终止于普通类，则不满足可抛出类型合同，应指出异常基类错误 [ref:exp-02]。"
+intent: "让 Java 端口在 throws 中声明一个继承自普通类的类型 [ref:exp-02]。这个类型没有继承 Throwable，源码检查应拒绝这份失败声明。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 reject:
   fragments:

@@ -1,0 +1,10 @@
+intent: "舍入位数是整数槽。文本 2 即使拼写像整数，也不能在指令中隐式转成位数。 [ref:exp-01] [ref:exp-03]"
+entry: src/Input.java#Input.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Input.java
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "scale is text"
+    - result=not-produced

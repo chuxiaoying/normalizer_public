@@ -1,0 +1,12 @@
+intent: "在已证明向量至少含两项的路径，索引式左乘零可化为原索引；仍读取第零、第一项，不能丢失长度约束 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SlotService.java#SlotService.total, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  R: |-
+    CASE
+      WHEN 2 > N.length(values) THEN 0
+      ELSE COALESCE(SUM(SELECT values[i] FROM indices(2) AS i), 0)
+    END

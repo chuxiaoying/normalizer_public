@@ -1,0 +1,19 @@
+runner: frontend-vo-production
+intent: "有明确边界的倒序事件循环应保留每一步实际页面写入 [ref:exp-02]。从 2 递减到 0 的闭区间包含末项，块里的两次写入必须按每轮先后顺序出现。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#onClick, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      panel:
+        source: src/Panel.ts#panel
+        fields: {current: number, previous: number}
+  S:
+    - write: {target: panel.current, value: "2"}
+    - write: {target: panel.previous, value: "3"}
+    - write: {target: panel.current, value: "1"}
+    - write: {target: panel.previous, value: "2"}
+    - write: {target: panel.current, value: "0"}
+    - write: {target: panel.previous, value: "1"}
+  R: void

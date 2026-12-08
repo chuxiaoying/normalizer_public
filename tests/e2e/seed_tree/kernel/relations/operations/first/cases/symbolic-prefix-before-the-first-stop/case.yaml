@@ -1,0 +1,10 @@
+intent: "用第一个终止标记的位置限制搜索范围 [ref:exp-04]。无标记时搜索到数组末尾，在可达前缀里才可选第一个达标值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PrefixSelection.java#PrefixSelection.firstAbove, returns: number}
+  P:
+    parameters:
+      tariff: {position: 0, type: 'number[]'}
+      cutoff: {position: 1, type: number}
+      fallback: {position: 2, type: number}
+  R: COALESCE(FIRST(tariff[i] FROM indices(COALESCE(FIRST(i FROM indices(N.length(tariff)) AS i WHERE 0 == tariff[i] ORDER BY i), N.length(tariff))) AS i WHERE cutoff < tariff[i] ORDER BY i), fallback)

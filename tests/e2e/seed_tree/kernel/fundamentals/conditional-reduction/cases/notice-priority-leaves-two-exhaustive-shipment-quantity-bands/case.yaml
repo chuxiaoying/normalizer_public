@@ -7,10 +7,10 @@ expected:
       units: {position: 0, type: number}
       urgent: {position: 1, type: bool}
   E:
-    account:
-      kind: state
-      source: src/Shipping.java#Beans.ENTRY.account
-      fields: {notice: "Notice?"}
+    states:
+      account:
+        source: src/Shipping.java#Beans.ENTRY.account
+        fields: {notice: "Notice?"}
   types:
     Notice: {fields: {code: number}}
   R: |-

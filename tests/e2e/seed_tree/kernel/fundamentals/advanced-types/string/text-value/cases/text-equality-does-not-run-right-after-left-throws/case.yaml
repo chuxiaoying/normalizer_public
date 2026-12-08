@@ -6,10 +6,10 @@ expected:
   P:
     parameters: {}
   E:
-    state:
-      kind: state
-      source: src/View.ts#state
-      fields: {matches: bool}
+    states:
+      state:
+        source: src/View.ts#state
+        fields: {matches: bool}
   throws:
-    - payload: '"left failed"'
-      when: 'true'
+    - type: text
+      payload: '"left failed"'

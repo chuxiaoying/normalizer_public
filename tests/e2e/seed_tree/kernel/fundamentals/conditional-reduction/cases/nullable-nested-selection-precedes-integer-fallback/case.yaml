@@ -8,10 +8,10 @@ expected:
       fallback: {position: 1, type: bool}
       x: {position: 2, type: number}
   E:
-    pair:
-      kind: state
-      source: src/D.java#Beans.ENTRY.pair
-      fields: {inner: "Box?", other: "Box?"}
+    states:
+      pair:
+        source: src/D.java#Beans.ENTRY.pair
+        fields: {inner: "Box?", other: "Box?"}
   types:
     Box: {fields: {value: number}}
   R: |-

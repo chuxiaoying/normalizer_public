@@ -1,4 +1,1 @@
-export function total(value: string | null): string {
-    `[${value}]`;
-    return "ok";
-}
+export function total(value: string | null): string { return `[${value}]`; }

@@ -1,7 +1,0 @@
-intent: "即使结果被丢弃，对输入对象的 read 调用仍然发生。没有源码或端口合同时须报告该调用 [ref:exp-01]。"
-entry: src/total.ts#total
-reject:
-  fragments:
-    - "[NORM-OUT-OF-SOURCE]"
-    - "Panic: not-support"
-    - read

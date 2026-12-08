@@ -1,0 +1,12 @@
+runner: frontend-vo-production
+intent: "否定未知布尔值不会凭空让缺席的回调可达；辅助方法在可选调用处返回时，既不求值会写状态的实参，也不截断外层事件随后的写入 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#handle, returns: void}
+  P: {parameters: {flag: {position: 0, type: bool}}}
+  E:
+    states:
+      panel: {source: src/Click.ts#panel, fields: {ready: bool}}
+  S:
+    - write: {target: panel.ready, value: true}
+  R: void

@@ -22,9 +22,11 @@ expected:
         result: $e_0
         when: enabled
   throws:
-    - type: java.lang.RuntimeException
+    - type: RuntimeException
       when: CASE WHEN enabled THEN $e_0 == 1 ELSE false END
       payload: '"alpha"'
-    - type: java.lang.RuntimeException
+      payload_type: text
+    - type: RuntimeException
       when: CASE WHEN enabled THEN $e_0 == 2 ELSE false END
       payload: '"zeta"'
+      payload_type: text

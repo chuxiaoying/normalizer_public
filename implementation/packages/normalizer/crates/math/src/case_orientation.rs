@@ -8,7 +8,7 @@ use normalizer_feedback::{raise, PanicKind::Unexpected};
 fn direct_exact_number(value: &Expr) -> bool {
     matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
         if matches!(primitive_type.as_str(), "integer" | crate::domains::decimal::VALUE_TAG)
-            && !name.starts_with('$') && !name.contains(['.', '[', ']']))
+            && !name.contains(['.', '[', ']']))
 }
 
 /// Equality of already-acquired input numbers can establish an effective
@@ -44,22 +44,19 @@ pub fn integer_extremum(left: Expr, right: Expr, minimum: bool) -> Expr {
         let Some(([(guard, selected)], fallback)) = value.as_total_case_when() else {
             continue;
         };
-        if ({
-            normalizer_feedback::expect_condition(bound != selected, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:47:12");
-            true
-        }) && ({
-            normalizer_feedback::expect_condition(bound != fallback, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:47:33");
-            false
-        }) {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:47:51", None, None)
+        if bound != selected && bound != fallback {
+            continue;
         }
         if let Some(op) = selection_comparison(guard, selected, fallback) {
-            // Selecting the same bound twice preserves the inner extremum.
-            // Selecting in the other direction yields the shared bound.
+            // Repeating a proved bound preserves the extremum. Switching
+            // directions selects the shared bound on both partitions.
             let nested_is_minimum = matches!(op, Le | Lt);
-            return if minimum == nested_is_minimum { value } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/case_orientation.rs:54:67", None, None) }.clone();
-        } else {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/math/src/case_orientation.rs:48:9", None, None)
+            return if minimum == nested_is_minimum {
+                value
+            } else {
+                bound
+            }
+            .clone();
         }
     }
     let compare = if minimum { b::lt } else { b::gt };
@@ -83,19 +80,7 @@ pub fn equal_input_extremum_binding(
     let (BinOpKind::Eq, left, right) = parent.as_binop()? else {
         return None;
     };
-    if !((left == yes && right == no)
-        || ({
-            let condition = left == no;
-            if condition {
-                normalizer_feedback::expect_condition(
-                    (right == yes),
-                    true,
-                    "unobserved condition R152",
-                );
-            }
-            condition
-        }))
-    {
+    if !((left == yes && right == no) || (left == no && right == yes)) {
         return None;
     }
     Some(

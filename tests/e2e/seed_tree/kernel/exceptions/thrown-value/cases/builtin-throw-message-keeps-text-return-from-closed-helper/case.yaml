@@ -1,2 +1,2 @@
-intent: "内建异常的消息来自真实发生的源码求值；闭合文本 helper 是正常求值而不是默认空消息，外围根据异常类型匹配 [ref:exp-01]。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/TicketCode.java#TicketCode.readValid", "returns": "number"}, "P": {"parameters": {"value": {"position": 0, "type": "number"}}}, "R": "value"}
+intent: "从本地方法取得文本，再用它构造异常 [ref:exp-01]。入口只以异常结束，载荷应是该方法返回的文本。"
+expected: {"schema":"normalizer.pers/1","entry":{"function":"src/TicketCode.java#TicketCode.readValid","returns":"number"},"P":{"parameters":{"value":{"position":0,"type":"number"}}},"throws":[{"type":"IllegalArgumentException","payload":"\"selection unavailable\"","payload_type":"text"}]}

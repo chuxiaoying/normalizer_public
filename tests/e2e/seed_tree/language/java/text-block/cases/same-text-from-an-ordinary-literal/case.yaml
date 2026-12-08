@@ -1,4 +1,4 @@
-intent: "普通字符串与文本块只要表示相同字符序列，就应得到相同的规范字面量 [ref:exp-01]。"
+intent: "把主例的文本块换成普通字符串，直接写出共同缩进裁去后留下的两个行首空格 [ref:exp-01]，并显式写出换行与续行拼接后的字符 [ref:exp-02]。两个入口应返回相同文本。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/TextBlock.java#TextBlock.read, returns: text}

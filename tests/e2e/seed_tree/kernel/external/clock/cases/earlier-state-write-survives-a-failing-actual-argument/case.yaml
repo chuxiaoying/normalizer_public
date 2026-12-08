@@ -10,25 +10,25 @@ expected:
         position: 0
         type: bool
   E:
-    count:
-      kind: state
-      source: src/ClockRead.java#Beans.ENTRY.count
-      type: number
+    states:
+      count:
+        source: src/ClockRead.java#Beans.ENTRY.count
+        type: number
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
       afterS: 2
-      when: NOT (fail)
+      when: NOT(fail)
   R: '4'
   S:
-  - write:
-      target: count
-      value: '1'
-  - write:
-      target: count
-      value: '2'
-      when: NOT (fail)
+    - write:
+        target: count
+        value: '1'
+    - write:
+        target: count
+        value: '2'
+        when: NOT(fail)
   throws:
-  - type: java.lang.IllegalArgumentException
-    when: fail
+    - type: IllegalArgumentException
+      when: fail

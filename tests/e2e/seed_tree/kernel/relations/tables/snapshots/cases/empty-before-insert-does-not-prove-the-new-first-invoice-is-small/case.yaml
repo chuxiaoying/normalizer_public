@@ -1,0 +1,36 @@
+intent: "先确认表中没有匹配行，再插入一行并重新查询首项 [ref:exp-01]。先前的空结果不能决定新快照的首项，插入成功后应按当时的数据重新筛选。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Snapshot.java#Snapshot.delta, returns: bool}
+  P:
+    parameters:
+      invoiceId: {position: 0, type: number}
+      amount: {position: 1, type: number}
+  E:
+    tables:
+      invoice: {"source":"invoice","columns":{"id":"number","amount":"number"}}
+    $a_0: {kind: acquisition, source: invoice}
+    $a_1:
+      kind: acquisition
+      source: invoice
+      when: completion.is_return($e_0)
+      after:
+        - result: $e_0
+  S:
+    - sql: |-
+        INSERT INTO invoice (id, amount)
+        VALUES (invoiceId, amount)
+      returns: number
+      result: $e_0
+  R: |-
+    0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS invoice), 0) AND NOT(COALESCE(
+      FIRST(invoice.amount > 10
+        FROM $a_1 AS invoice
+        WHERE invoice.amount > 0
+        ORDER BY invoice.id
+      ),
+      false
+    ))
+  throws:
+    - type: DbFailure
+      when: completion.is_throw($e_0, DbFailure)

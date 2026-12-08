@@ -1,0 +1,20 @@
+intent: "取得的计数先减二，最低为负二；左乘正整数三后最低为负六，因此能排除小于或等于负七的分支，不要求实际查询至少命中一行 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.missingMemoCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          memo: text?
+    $a_0: {kind: acquisition, source: bill}
+  R: "7"

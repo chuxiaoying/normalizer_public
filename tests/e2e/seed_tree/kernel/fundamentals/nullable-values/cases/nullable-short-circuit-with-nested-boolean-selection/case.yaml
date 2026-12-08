@@ -7,10 +7,10 @@ expected:
       flag: {position: 0, type: bool}
       fallback: {position: 1, type: bool}
   E:
-    pair:
-      kind: state
-      source: src/D.java#Beans.ENTRY.pair
-      fields: {inner: "Box?"}
+    states:
+      pair:
+        source: src/D.java#Beans.ENTRY.pair
+        fields: {inner: "Box?"}
   types:
     Box: {fields: {value: number}}
   R: |-

@@ -2,6 +2,10 @@ intent: "文本映射的后备值须与查键结果类型相容，缺键时不�
 entry: src/Caption.java#Caption.select
 reject:
   fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "could not build a checked executable"
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - getOrDefault
+    - int
+    - String
+    - entry=src/Caption.java#Caption.select
+  kind: PREPROCESS_REQUIRED

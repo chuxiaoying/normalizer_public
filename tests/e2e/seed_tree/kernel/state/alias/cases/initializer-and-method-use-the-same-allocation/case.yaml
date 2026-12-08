@@ -8,5 +8,5 @@ expected:
       fail: { position: 1, type: bool }
   R: amount + 7
   throws:
-  - type: java.lang.IllegalArgumentException
+  - type: IllegalArgumentException
     when: fail

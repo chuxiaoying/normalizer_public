@@ -1,0 +1,6 @@
+intent: "局部变量仍指向原字面量对象，另一字面量的内容不同足以证明不是同一引用 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Ref.java#Ref.run, returns: bool}
+  P: {parameters: {}}
+  R: 'true'

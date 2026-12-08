@@ -1,0 +1,6 @@
+intent: "增强 for 每轮取得的是独立的原生整数槽 [ref:exp-04]。循环体只有对当前项的赋值时，既不能误判成累加到外层变量，也不能写回原数组；循环后仍读到实际传入的首项。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Parcel.java#Parcel.run, returns: number}
+  P: {parameters: {original: {position: 0, type: number}}}
+  R: original

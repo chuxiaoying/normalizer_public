@@ -1,4 +1,4 @@
-intent: "不带额外标记的普通数据类可显式构造；构造完成后入口仍只返回输入，不额外发布局部对象 [ref:exp-03]。"
+intent: "直接构造普通数据类，让构造器给传入的数加一。入口只读取该字段，结果应为入参加一 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -7,4 +7,4 @@ expected:
   P:
     parameters:
       x: {position: 0, type: number}
-  R: x
+  R: x + 1

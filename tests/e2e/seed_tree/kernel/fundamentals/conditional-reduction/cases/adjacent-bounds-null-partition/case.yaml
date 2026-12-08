@@ -6,10 +6,10 @@ expected:
     parameters:
       flag: {position: 0, type: bool}
   E:
-    pair:
-      kind: state
-      source: src/Partition.java#Beans.ENTRY.pair
-      fields: {inner: "Box?", other: "Box?"}
+    states:
+      pair:
+        source: src/Partition.java#Beans.ENTRY.pair
+        fields: {inner: "Box?", other: "Box?"}
   types:
     Box: {fields: {value: number}}
   R: |-

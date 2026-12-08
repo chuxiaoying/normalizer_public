@@ -1,0 +1,11 @@
+intent: "直接抛出的 null、undefined、布尔值和整数各自保留实际类型、载荷与控制流条件；null 与 undefined 不合并，其它输入仍正常返回原值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Check.ts#check, returns: number}
+  P: {parameters: {stage: {position: 0, type: number}}}
+  R: stage
+  throws:
+    - {type: bool, payload: "false", when: "stage == 3"}
+    - {type: "null", payload: "null", when: "stage == 1"}
+    - {type: number, payload: "-7", when: "stage == 4"}
+    - {type: undefined, payload: undefined, when: "stage == 2"}

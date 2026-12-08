@@ -1,0 +1,12 @@
+intent: "显式声明数值与 undefined 联合类型，并设置数值默认值 [ref:exp-03]。入口保留声明的两个候选；默认值只缩窄进入函数体后的局部值域。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/total.ts#total", returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: "number | undefined"}
+  R: |-
+    CASE
+      WHEN value == undefined THEN 7
+      ELSE value
+    END

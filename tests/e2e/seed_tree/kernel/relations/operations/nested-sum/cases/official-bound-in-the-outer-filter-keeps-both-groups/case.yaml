@@ -1,0 +1,6 @@
+intent: "在外层 WHERE 中调用官方 N.min，条件恒真；两个已取得的子数组都参加内层求和，合计 9，外层筛选不能误绑定为内层值条件 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: '9'

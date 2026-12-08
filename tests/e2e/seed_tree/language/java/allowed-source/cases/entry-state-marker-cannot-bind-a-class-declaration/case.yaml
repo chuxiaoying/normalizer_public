@@ -1,0 +1,8 @@
+intent: "N.EntryState 要标实际持有状态的字段，不能把整个类当成一次调用的状态绑定。入口即使只返回常量也须拒绝标记位置 [ref:exp-02]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-CLASS-SHAPE]"
+    - "location=Entry"
+    - "stage=admission"
+    - "result=not-produced"

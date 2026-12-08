@@ -1,0 +1,19 @@
+runner: frontend-vo-consumption
+intent: "VO 可选文本字段只有缺键或值为 undefined 才使用默认文本；已有空串是有效标签 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/View.ts#read", returns: text}
+  P: {parameters: {}}
+  E:
+    states:
+      view:
+        source: "src/View.ts#view"
+        fields: {label: {optional: true, type: "text | undefined"}}
+  R: |-
+    CASE
+      WHEN "label" in view THEN CASE
+        WHEN undefined == view.label THEN "missing"
+        ELSE view.label
+      END
+      ELSE "missing"
+    END

@@ -1,0 +1,36 @@
+intent: "在逐行读取全部嵌套字段后取首项。任意一行遇到空引用都会先失败；输入为空时才在取首项处越界。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket:
+      fields:
+        id: number
+    Row:
+      fields:
+        ticket: Ticket?
+  entry:
+    function: src/Batch.java#Batch.firstId
+    returns: number
+  P:
+    parameters:
+      rows:
+        position: 0
+        type: Row[]
+  R: FIRST(r.ticket.id FROM rows AS r)
+  throws:
+    - { type: ArrayIndexOutOfBoundsException, when: '0 == N.length(rows)' }
+    - { type: NullPointerException, when: '0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)' }
+source: |
+  ```java
+  class Ticket { int id; }
+  class Row { Ticket ticket; }
+  class Batch {
+      static int firstId(Row[] rows) {
+          int[] ids = new int[rows.length];
+          for (int i = 0; i < rows.length; i++) ids[i] = rows[i].ticket.id;
+          return ids[0];
+      }
+  }
+  ```
+preprocessing: |
+  声明票据字段可空，把构建 ID 数组的循环改为完整投影，保留先投影、再读首项的顺序。

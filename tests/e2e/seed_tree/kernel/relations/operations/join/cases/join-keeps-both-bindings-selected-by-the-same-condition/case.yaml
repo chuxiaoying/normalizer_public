@@ -1,0 +1,51 @@
+intent: "两侧的已取得关系由同一个条件选择。连接只数该条件下同时选中的两支匹配行对，保留各自的关联列和筛选 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/JoinService.java#JoinService.openBillCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+      useArchive: {position: 1, type: bool}
+  E:
+    tables:
+      archive:
+        source: archive
+        columns: {account_id: number, status: text}
+      account:
+        source: account
+        columns:
+          id: number
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          status: text
+      former_account: {"source":"former_account","columns":{"id":"number"}}
+    $a_0: {kind: acquisition, source: account}
+    $a_1: {kind: acquisition, source: former_account}
+    $a_2: {kind: acquisition, source: bill}
+    $a_3: {kind: acquisition, source: archive}
+  R: |-
+    CASE WHEN useArchive THEN COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_1 AS a
+        JOIN $a_3 AS b ON b.account_id == a.id
+        WHERE a.id == accountId
+          AND b.status == "OPEN"
+      ),
+      0
+    ) ELSE COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS a
+        JOIN $a_2 AS b ON a.id == b.account_id
+        WHERE a.id == accountId
+          AND b.status == "OPEN"
+      ),
+      0
+    ) END

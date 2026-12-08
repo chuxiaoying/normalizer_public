@@ -11,5 +11,5 @@ expected:
       ELSE 0
     END
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: mode == null

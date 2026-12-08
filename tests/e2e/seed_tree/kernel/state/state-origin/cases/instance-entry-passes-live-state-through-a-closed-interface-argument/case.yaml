@@ -4,5 +4,6 @@ expected:
   entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}
   P: {parameters: {value: {position: 0, type: number}}}
   E:
-    adjustment: {kind: state, source: src/Counter.java#Beans.ENTRY.adjustment, type: number}
+    states:
+      adjustment: {"source":"src/Counter.java#Beans.ENTRY.adjustment","type":"number"}
   R: 'adjustment + value + 4'

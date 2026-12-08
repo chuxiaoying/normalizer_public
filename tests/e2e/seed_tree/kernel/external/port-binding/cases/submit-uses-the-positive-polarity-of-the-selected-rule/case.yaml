@@ -21,12 +21,12 @@ expected:
         args: ['CASE WHEN selected THEN 11 ELSE 22 END']
         result: $e_1
         returns: number
-        when: note == null AND code != 0 AND 0 < QUOTIENT($e_0, code)
+        when: note == null AND code != 0 AND 0 < N.quotient($e_0, code)
   R: |-
     CASE
-      WHEN note == null AND code != 0 AND 0 < QUOTIENT($e_0, code) THEN $e_1
+      WHEN note == null AND code != 0 AND 0 < N.quotient($e_0, code) THEN $e_1
       ELSE 0
     END
   throws:
-    - type: java.lang.ArithmeticException
+    - type: ArithmeticException
       when: code == 0

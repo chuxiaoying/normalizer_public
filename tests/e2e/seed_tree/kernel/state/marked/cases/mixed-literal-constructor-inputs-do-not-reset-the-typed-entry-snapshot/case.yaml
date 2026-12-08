@@ -12,9 +12,10 @@ expected:
     returns: Readout
   P: {parameters: {}}
   E:
-    active: {kind: state, source: src/Counter.java#Beans.ENTRY.active, type: bool}
-    remaining: {kind: state, source: src/Counter.java#Beans.ENTRY.remaining, type: number}
-    label: {kind: state, source: src/Counter.java#Beans.ENTRY.label, type: text}
+    states:
+      active: {"source":"src/Counter.java#Beans.ENTRY.active","type":"bool"}
+      remaining: {"source":"src/Counter.java#Beans.ENTRY.remaining","type":"number"}
+      label: {"source":"src/Counter.java#Beans.ENTRY.label","type":"text"}
   R: |-
     {
       active: active,

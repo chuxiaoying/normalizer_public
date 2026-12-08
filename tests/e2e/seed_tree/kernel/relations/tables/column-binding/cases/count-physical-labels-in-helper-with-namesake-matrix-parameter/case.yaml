@@ -1,0 +1,18 @@
+intent: "让调用方的矩阵参数与本地函数读取的表同名 [ref:exp-02]。本地函数仍应按表中投影的字段统计非空值，不应改从矩阵取数。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Inventory.java#Inventory.countTagged
+    returns: number
+  P:
+    parameters:
+      orders:
+        position: 0
+        type: number[][]
+  E:
+    tables:
+      orders:
+        source: orders
+        columns:
+          label: text?
+  R: SELECT COUNT(orders.label) FROM orders

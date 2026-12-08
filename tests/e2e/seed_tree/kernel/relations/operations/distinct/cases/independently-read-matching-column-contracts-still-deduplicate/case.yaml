@@ -1,0 +1,31 @@
+intent: "两次独立取得的同表同类型列仍须分别保留快照身份；结果合并时按账户值而非取得次数去重 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/BillReport.java#BillReport.countAccounts
+    returns: number
+  P:
+    parameters: {}
+  E:
+    tables:
+      pending_bill:
+        source: pending_bill
+        columns:
+          account_id: number
+      posted_bill:
+        source: posted_bill
+        columns:
+          account_id: number
+    $a_0: {kind: acquisition, source: pending_bill}
+    $a_1: {kind: acquisition, source: posted_bill}
+    $a_2:
+      kind: acquisition
+      source: pending_bill
+  R: |-
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT account_id FROM $a_0 AS pending_bill
+      UNION
+      SELECT account_id FROM $a_2 AS pending_bill
+      UNION
+      SELECT account_id FROM $a_1 AS posted_bill
+    ) AS u), 0)

@@ -1,16 +1,20 @@
-intent: "把入口文本作为键，给它写入一个固定值。返回的映射应保留这个键来自输入。"
+intent: "按 z、a 的次序插入，再覆盖 z，最后用入口文本写一项。返回式应让 z 留在首位，并保留末次写入的动态键。"
 expected:
   schema: normalizer.pers/1
   entry:
     function: src/ordered-map.ts#labels
-    returns: map<text,text>
+    returns: tuple
   P:
     parameters:
       label:
         position: 0
         type: text
-  R: MAP([[label, "ready"]])
+  R: '{"z": "new", "a": "kept", [label]: "ready"}'
 source: |
   ```typescript
-  export function labels(label:string):ReadonlyMap<string,string> { return new Map([[label,"ready"]]); }
+  export function labels(label: string): ReadonlyMap<string, string> {
+      return new Map([
+          ["z", "old"], ["a", "kept"], ["z", "new"], [label, "ready"]
+      ]);
+  }
   ```

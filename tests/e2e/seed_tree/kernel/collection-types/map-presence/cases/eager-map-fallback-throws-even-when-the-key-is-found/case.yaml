@@ -1,0 +1,6 @@
+intent: "查询命中已有文本也要先取得 Java 方法的后备实参 [ref:exp-02]。本地实参计算总抛出时，不读取已命中的文本；交付只有原异常且没有返回值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: 'text?'}
+  P: {parameters: {}}
+  throws: [{type: MissingCaption}]

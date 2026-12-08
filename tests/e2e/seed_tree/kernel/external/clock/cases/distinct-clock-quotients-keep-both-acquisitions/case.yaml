@@ -7,10 +7,10 @@ expected:
   E:
     $a_0:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
     $a_1:
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
-  R: QUOTIENT($a_0, 5) >= QUOTIENT($a_1, 5)
+  R: N.quotient($a_0, 5) >= N.quotient($a_1, 5)

@@ -1,0 +1,11 @@
+intent: "同一接口的同名必填字段声明为数值和文本 [ref:exp-02]。编译器拒绝这份冲突合同；归一化不能选择一项声明或合成联合类型继续。"
+entry: src/Input.ts#run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Input.ts
+  fragments:
+    - "[NORM-TS-TYPECHECK]"
+    - tool_code=TS2717
+    - src/Input.ts:2:19
+    - Subsequent property declarations must have the same type.
+    - result=not-produced

@@ -9,10 +9,10 @@ expected:
   P:
     parameters: {}
   E:
-    state:
-      kind: state
-      source: src/Amounts.ts#state
-      fields: {total: number, ready: bool}
+    states:
+      state:
+        source: src/Amounts.ts#state
+        fields: {total: number, ready: bool}
   S:
     - call:
         external: src/Amounts.ts#reader.read

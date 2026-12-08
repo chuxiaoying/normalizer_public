@@ -556,6 +556,34 @@ pub fn specialize_case_guards_in_path(path: Expr, selected: &Expr, taken: bool) 
 }
 
 /// 归一化 / 化简（便捷版，使用 DefaultSortContext）。
+/// Drop a source-only identity after observing text as a business value.
+pub fn text_content(expr: &Expr) -> Expr {
+    fn content(expr: &Expr) -> Expr {
+        if let Some(crate::Lit::InternedText(units)) = expr.as_lit() {
+            return crate::builder::lit(crate::Lit::from_text_units(units.clone()));
+        }
+        if let Some(branches) = expr.as_case_when() {
+            return Expr::new(ExprKind::CaseWhen {
+                branches: branches
+                    .iter()
+                    .map(|(guard, value)| (content(guard), content(value)))
+                    .collect(),
+            });
+        }
+        rebuild::rebuild_with_children_simplified(expr, &content)
+    }
+    let mut carries_identity = false;
+    expr.walk_pruned(&mut |node| {
+        carries_identity |= matches!(node.as_lit(), Some(crate::Lit::InternedText(_)));
+        !carries_identity
+    });
+    if carries_identity {
+        content(expr)
+    } else {
+        expr.clone()
+    }
+}
+
 pub fn normalize(expr: Expr) -> Expr {
     if ACTIVE_BUDGET.with(|slot| {
         slot.borrow()

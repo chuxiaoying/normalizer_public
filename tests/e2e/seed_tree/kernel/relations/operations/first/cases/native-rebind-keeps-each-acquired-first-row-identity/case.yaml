@@ -1,0 +1,20 @@
+intent: "在同一已取得的 review 关系上，按主键选首行与按优先级再按主键选首行可能得到不同记录；用分支决定取哪个金额，空关系仍走共同的显式缺省 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DueDateService.java#DueDateService.firstDueDate, returns: number}
+  P:
+    parameters:
+      byId: {position: 0, type: bool}
+      fallback: {position: 1, type: number}
+  E:
+    tables:
+      review:
+        source: review
+        columns: {id: number, priority: number, amount: number}
+    $a_0: {kind: acquisition, source: review}
+  R: |-
+    CASE
+      WHEN 0 == COALESCE(SUM(SELECT 1 FROM $a_0 AS review), 0) THEN fallback
+      WHEN byId THEN FIRST(review.amount FROM $a_0 AS review ORDER BY review.id)
+      ELSE FIRST(review.amount FROM $a_0 AS review ORDER BY review.priority, review.id)
+    END

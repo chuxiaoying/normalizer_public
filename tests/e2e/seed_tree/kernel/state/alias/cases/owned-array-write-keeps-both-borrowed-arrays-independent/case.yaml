@@ -6,9 +6,10 @@ expected:
     parameters:
       input: {position: 0, type: 'number[]'}
   E:
-    values: {kind: state, source: src/StateList.java#Beans.ENTRY.values, type: 'number[]'}
+    states:
+      values: {"source":"src/StateList.java#Beans.ENTRY.values","type":"number[]"}
   R: |-
     CASE
-      WHEN 0 == LENGTH(values) THEN LENGTH(input)
-      ELSE LENGTH(values)
+      WHEN 0 == N.length(values) THEN N.length(input)
+      ELSE N.length(values)
     END

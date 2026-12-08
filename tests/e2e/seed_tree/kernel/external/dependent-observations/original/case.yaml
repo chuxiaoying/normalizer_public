@@ -19,23 +19,20 @@ expected:
         position: 1
         type: number
   E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        due_date: number
-        amount: number
-        waived_amount: number
-        priority: number
-        status: text
-
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          due_date: number
+          amount: number
+          waived_amount: number
+          priority: number
+          status: text
     $a_0:
       kind: acquisition
       source: bill
       when: completion.is_return($e_0)
-      after:
-        - result: $e_0
   S:
     - call:
         external: src/ArrearsService.java#ArrearsBeans.SERVICE.profileClient.fetchProfile
@@ -112,6 +109,7 @@ source: |
   }
 
   interface ProfileClient {
+      // Reads the profile without modifying the bill table.
       Profile fetchProfile(int accountId) throws ProfileFetchError;
   }
 

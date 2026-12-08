@@ -7,12 +7,12 @@ expected:
     parameters:
       values: {position: 0, type: 'bool[]'}
   E:
-    state:
-      kind: state
-      source: src/Entry.ts#state
-      fields: {count: number}
+    states:
+      state:
+        source: src/Entry.ts#state
+        fields: {count: number}
   S:
     - write:
         target: state.count
-        value: LENGTH(values)
+        value: N.length(values)
   R: void

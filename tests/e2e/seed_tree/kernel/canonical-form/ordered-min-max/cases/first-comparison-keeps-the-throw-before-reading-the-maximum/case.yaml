@@ -18,5 +18,5 @@ expected:
       ELSE FIRST(value FROM values)
     END
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 0 == LENGTH(values)
+    - type: ArrayIndexOutOfBoundsException
+      when: 0 == N.length(values)

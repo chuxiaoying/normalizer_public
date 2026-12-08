@@ -1,0 +1,5 @@
+runner: frontend-vo-production
+intent: "块尾的扩展指令也必须校验标准操作的参数 [ref:exp-02]。拼错的舍入方式不能因结果未被读取而跳过，也不能默认改成另一种方式。"
+entry: src/Event.ts#onLoad
+reject:
+  fragments: ["[NORM-PROJECT]", "unsupported mode N.HALF_EVENN at src/Event.ts"]

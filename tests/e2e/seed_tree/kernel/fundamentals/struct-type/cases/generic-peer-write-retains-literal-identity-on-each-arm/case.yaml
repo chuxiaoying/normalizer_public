@@ -1,0 +1,9 @@
+intent: "用两个真实的 Java 字面量引用作为对同一个旧对象的条件写入 [ref:exp-03]。写入后只有选择 new 的路径和同一个字面量引用相等；另一条路径返回未加一的入参。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/TicketCode.java#TicketCode.readValid", returns: number}
+  P:
+    parameters:
+      use: {position: 0, type: bool}
+      value: {position: 1, type: number}
+  R: CASE WHEN use THEN value + 1 ELSE value END

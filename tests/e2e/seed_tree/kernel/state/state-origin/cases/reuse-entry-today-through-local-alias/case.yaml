@@ -27,17 +27,17 @@ expected:
         position: 1
         type: number
   E:
-    arrears:
-      kind: state
-      source: src/ArrearsPage.ts#arrears
-      fields:
-        loadedAccountId: number
-        status:
-          loading: bool
-          ready: bool
-          failed: bool
-        summary:
-          payable: number
+    states:
+      arrears:
+        source: src/ArrearsPage.ts#arrears
+        fields:
+          loadedAccountId: number
+          status:
+            loading: bool
+            ready: bool
+            failed: bool
+          summary:
+            payable: number
   S:
     - write:
         target: arrears.loadedAccountId

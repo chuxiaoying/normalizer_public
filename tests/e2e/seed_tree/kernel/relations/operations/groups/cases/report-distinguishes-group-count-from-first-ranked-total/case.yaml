@@ -1,0 +1,34 @@
+intent: "让两个分支分别使用分组计数和排序后首行的值 [ref:exp-02]。返回记录应保留条件与这两种结果的对应关系，包括未命中时用哪个备用值。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Report:
+      fields: {value: number}
+  entry: {function: src/InvoiceReport.java#InvoiceReport.summarize, returns: Report}
+  P:
+    parameters:
+      byStatus: {position: 0, type: bool}
+  E:
+    tables:
+      invoice: {"source":"invoice","columns":{"amount":"number","id":"number","priority":"number","status":"text"}}
+    $a_0: {kind: acquisition, source: invoice}
+  R: |-
+    {
+      value: CASE WHEN byStatus THEN COALESCE(
+        SUM(
+          SELECT 1
+          FROM (
+            SELECT invoice.status
+            FROM $a_0 AS invoice
+            GROUP BY invoice.status
+          ) AS groups
+        ),
+        0
+      ) ELSE COALESCE(
+        FIRST(invoice.amount
+          FROM $a_0 AS invoice
+          ORDER BY invoice.priority, invoice.id
+        ),
+        0
+      ) END
+    }

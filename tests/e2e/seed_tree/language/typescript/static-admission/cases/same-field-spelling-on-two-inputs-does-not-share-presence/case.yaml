@@ -1,0 +1,19 @@
+intent: "两份独立入口记录都有同名可选字段 [ref:exp-02]。第一份有键只允许进入后续判断，不能证明第二份也有键；第二份缺席或值为 undefined 才选中 5。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      first: {position: 0, type: Box}
+      second: {position: 1, type: Box}
+  types: {Box: {fields: {units: {optional: true, type: "number | undefined"}}}}
+  R: |-
+    CASE
+      WHEN CASE
+        WHEN "units" in first AND "units" in second THEN undefined == second.units
+        WHEN "units" in first THEN true
+        ELSE false
+      END THEN 5
+      WHEN "units" in first THEN 7
+      ELSE 3
+    END

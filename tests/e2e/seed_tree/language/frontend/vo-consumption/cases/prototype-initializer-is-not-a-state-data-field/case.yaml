@@ -1,0 +1,7 @@
+intent: "对象字面量里的 __proto__ 设置原型，不是 VO 自有数据字段。即使投影只读取普通字段，也不能把这个原型装配伪装成已交付的纯数据形状 [ref:exp-01]。"
+runner: frontend-vo-consumption
+entry: src/View.ts#amount
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - "@entryState requires a plain data record with distinct named properties"

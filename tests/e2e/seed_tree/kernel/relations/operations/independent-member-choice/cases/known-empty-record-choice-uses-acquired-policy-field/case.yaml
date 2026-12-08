@@ -1,0 +1,8 @@
+intent: "把记录选择的缺省改成入口对象的一个嵌套成员 [ref:exp-04]。它并非与候选元素同一声明类型的记录参数，即使可证明候选为空，交付的指令也应被拒绝。"
+entry: src/Offers.java#Offers.sample
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Offers.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - same-type record parameter fallback

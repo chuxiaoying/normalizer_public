@@ -1,7 +1,7 @@
-intent: "产品类型实参只能采用已定义的载体合同；当前不接纳 Integer 装箱专门化，不能按字面量是否可算自行扩展 [ref:exp-01]。"
+intent: "将宿主包装类型 Integer 显式用作泛型实参并传入一个整数。准入须检查构造所依赖的包装类型是否已有载体合同 [ref:exp-01]。"
 entry: src/ProductDemo.java#ProductDemo.run
 reject:
   fragments:
     - "[NORM-SOURCE-TYPE]"
     - "kind=PREPROCESS_REQUIRED"
-    - "generic constructor Product needs explicit s"
+    - "Product"

@@ -1,0 +1,21 @@
+intent: "让入口整数与已取得的精确舍入值比较，再与本行的空备注条件共同筛选 [ref:exp-01]。应保留舍入模式、严格不等式和按行计数。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}
+  P:
+    parameters:
+      net: {position: 0, type: number}
+      itemCount: {position: 1, type: number}
+  E:
+    tables:
+      bill: {"source":"bill","columns":{"memo":"text?"}}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.memo IS NULL
+          AND itemCount < N.round(net, 2, N.HALF_EVEN)
+      ),
+      0
+    )

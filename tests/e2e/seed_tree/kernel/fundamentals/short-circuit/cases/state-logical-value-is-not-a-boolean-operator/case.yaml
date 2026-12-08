@@ -8,12 +8,12 @@ expected:
   P:
     parameters: {}
   E:
-    arrears:
-      kind: state
-      source: src/ArrearsPage.ts#arrears
-      fields:
-        summary:
-          payable: number
+    states:
+      arrears:
+        source: src/ArrearsPage.ts#arrears
+        fields:
+          summary:
+            payable: number
   R: |-
     CASE
       WHEN 0 == arrears.summary.payable THEN 2

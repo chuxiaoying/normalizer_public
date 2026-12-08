@@ -6,4 +6,4 @@ expected:
   throws:
     - type: TypeError
       payload: '"unavailable"'
-      when: 'true'
+      payload_type: text

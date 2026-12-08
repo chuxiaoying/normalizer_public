@@ -1,0 +1,6 @@
+intent: "条件决定局部变量取得的是源码对象还是 null；随后抛出该局部变量。对应 catch 应分别观察对象原有的构造字段和 Java 产生的空指针异常，不可为了只发布外部异常类型而丢掉 catch 可读的对象 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {known: {position: 0, type: bool}}}
+  R: CASE WHEN known THEN 7 ELSE 0 END

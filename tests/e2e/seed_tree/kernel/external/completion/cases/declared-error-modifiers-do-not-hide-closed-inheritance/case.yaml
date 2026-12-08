@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: 导出的源码错误类如果明确继承官方 Error，仍是闭合的异常声明；未执行的外部调用不产生事件动作 [ref:exp-03]。
+intent: "让外部端口声明模块导出的 Error 子类，并实际等待一次读取。成功时入口返回 void，失败时传播同一回执的 SourceError；导出修饰不改变异常身份 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -7,4 +7,8 @@ expected:
     returns: void
   P:
     parameters: {}
+  S:
+    - call: {external: src/View.ts#service.read, args: [], returns: number, result: $e_0}
   R: void
+  throws:
+    - {type: SourceError, when: "completion.is_throw($e_0, SourceError)"}

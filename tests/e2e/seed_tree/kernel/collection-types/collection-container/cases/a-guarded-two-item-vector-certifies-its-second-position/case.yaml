@@ -1,0 +1,13 @@
+intent: "短路分支只有在 ready 为真且已取得的数组恰有两个成员时才读位置 1。长度证据必须用于同一个数组，不能把未进入分支或长度不匹配的输入也定形为取项 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/at.ts#check, returns: bool}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      ready: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN CASE WHEN ready THEN 2 == N.length(values) ELSE false END THEN 0 < N.vectorAt(values, 1)
+      ELSE false
+    END

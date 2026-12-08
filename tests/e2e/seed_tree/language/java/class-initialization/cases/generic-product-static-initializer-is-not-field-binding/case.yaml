@@ -1,4 +1,4 @@
-intent: "只有实际使用才触发类初始化 [ref:exp-01]。未使用类型上的静态初始赋值不形成入口的写入动作。"
+intent: "让未被入口使用的类在初始化时必定抛错 [ref:exp-01]。调用入口应原样返回形参，证明这段静态初始化没有运行。"
 expected:
   schema: normalizer.pers/1
   entry:

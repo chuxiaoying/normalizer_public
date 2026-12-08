@@ -7,7 +7,8 @@ expected:
       values: {position: 0, type: 'number[]'}
       backup: {position: 1, type: number}
   E:
-    retained: {kind: state, source: src/ReceiptPick.java#ReceiptPick.INSTANCE.retained, type: number}
+    states:
+      retained: {"source":"src/ReceiptPick.java#ReceiptPick.INSTANCE.retained","type":"number"}
   S:
     - call:
         external: src/ReceiptPick.java#ReceiptPick.INSTANCE.checkpoints.read
@@ -15,4 +16,4 @@ expected:
         result: $e_0
         returns: number
   throws:
-    - {type: RemoteFailure, when: 'true'}
+    - { type: RemoteFailure }

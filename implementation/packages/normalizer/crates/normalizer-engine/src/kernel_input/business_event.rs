@@ -145,6 +145,246 @@ fn impossible_under_required_null(guard: &Expr) -> bool {
     false_arm_nulls.iter().any(|id| required_nulls.contains(id))
 }
 
+fn native_failure_display_names(
+    project: &Project,
+    entry: &EntryContext,
+) -> BTreeMap<String, String> {
+    // Only shorten an established builtin failure identity, and only when
+    // a competing nominal/exception declaration cannot resolve that suffix.
+    let builtin = crate::exception_catalog::builtin_exception_names().collect::<BTreeSet<_>>();
+    let scope = project
+        .exceptions
+        .keys()
+        .chain(entry.types.keys())
+        .map(String::as_str)
+        .chain(builtin.iter().copied())
+        .collect::<BTreeSet<_>>();
+    builtin
+        .into_iter()
+        .filter_map(|identity| {
+            let suffix = identity.rsplit('.').next()?;
+            let unique = !scope
+                .iter()
+                .any(|other| *other != identity && other.rsplit('.').next() == Some(suffix));
+            unique.then(|| (identity.into(), suffix.into()))
+        })
+        .collect()
+}
+
+fn eager_table_aggregate(node: &Expr, binding: u64) -> bool {
+    eagerly_evaluates(node, &|value| {
+        let Some((kind, relation, value, fallback)) = value.as_relation_aggregate() else {
+            return false;
+        };
+        use math::RelationAggregateKind::{Count, Exists, FirstValue, NthValue, Sum};
+        let one_table_reference = match kind {
+            Count | Exists | NthValue | Sum => true,
+            // A nullable selected value with a non-null fallback is
+            // printed as both presence and FIRST over the same rows.
+            FirstValue => {
+                !value.is_some_and(|v| v.text_value_nullable() == Some(true))
+                    || fallback.is_some_and(Expr::is_null)
+            }
+        };
+        let input = match (kind, relation) {
+            (NthValue, RelationExpr::Project { input, .. }) => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN business_event:190:64:190:69:L",
+                None,
+                None,
+            ),
+            _ => relation,
+        };
+        let physical = r::order_components(input).map_or(input, |(input, _)| input);
+        let mut matches = false;
+        physical.visit_acquisitions(&mut |read| matches |= read == binding);
+        one_table_reference && matches
+    })
+}
+
+/// A dependency of a short-circuit operand or a conditional output arm
+/// is not evidence of unconditional evaluation.
+fn eagerly_evaluates(node: &Expr, matches: &impl Fn(&Expr) -> bool) -> bool {
+    if matches(node) {
+        return true;
+    }
+    if let Some((op, left, right)) = node.as_binop() {
+        return !matches!(op, BinOpKind::And | BinOpKind::Or)
+            && (eagerly_evaluates(left, matches) || eagerly_evaluates(right, matches));
+    }
+    if let Some((_, operand)) = node.as_unary_op() {
+        return eagerly_evaluates(operand, matches);
+    }
+    if let Some((guard, _)) = node.as_case_when().and_then(|arms| arms.first()) {
+        return eagerly_evaluates(guard, matches);
+    }
+    node.as_array_lit()
+        .is_some_and(|items| items.iter().any(|item| eagerly_evaluates(item, matches)))
+}
+
+/// A sole unconditional read is also fully accounted for when it
+/// supplies one unconditional state's write value and nothing else.
+fn inline_table_read_in_state_write(
+    result: &ExecutionResult,
+    returned: Option<&Expr>,
+) -> Option<u64> {
+    use super::realtime_state::{Acquisition, EffectEvent};
+    let [EffectEvent {
+        guard: acquire_guard,
+        operation:
+            EffectOperation::Acquire {
+                acquisition: Acquisition::Sql { sources, .. },
+                binding_id,
+            },
+        ..
+    }, EffectEvent {
+        guard: write_guard,
+        operation:
+            EffectOperation::StateWrite {
+                target: FieldWriteTarget::EntryState(_),
+                value,
+            },
+        ..
+    }] = result.realtime_effects.events()
+    else {
+        return None;
+    };
+    // The first event cannot depend on an earlier SQL write.
+    if acquire_guard.as_bool() != Some(true)
+        || write_guard.as_bool() != Some(true)
+        || sources.len() != 1
+        || !result.temporal_definitions.is_empty()
+        || !eager_table_aggregate(value, *binding_id)
+    {
+        return None;
+    }
+
+    let count = |expression: &Expr| {
+        let mut count = 0;
+        expression.walk(&mut |node| {
+            let relation = node.as_relation().or_else(|| {
+                node.as_relation_aggregate()
+                    .map(|(_, relation, _, _)| relation)
+            });
+            if let Some(relation) = relation {
+                relation.visit_acquisitions(&mut |id| count += usize::from(id == *binding_id));
+            }
+        });
+        count
+    };
+    (count(value) == 1
+        && returned.is_none_or(|value| count(value) == 0)
+        && result.terminal.as_slice().iter().all(|alternative| {
+            matches!(&alternative.outcome, TerminalOutcome::Return(value) if ({ if count(value) == 0 { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN business_event:278:78:278:95:F", None, None) } }))
+                && count(&alternative.guard) == 0
+        }))
+    .then_some(*binding_id)
+}
+
+/// The inline expression must itself account for the one actual SQL read.
+/// Do not use a conditional result, a repeated use, or a dropped result as
+/// evidence that the read can be moved to the return expression.
+fn inline_table_read(
+    result: &ExecutionResult,
+    returned: &Expr,
+    publication: Option<&super::temporal_graph::Publication>,
+) -> Option<u64> {
+    use super::realtime_state::{Acquisition, EffectEvent};
+    let [EffectEvent {
+        guard,
+        operation:
+            EffectOperation::Acquire {
+                acquisition: Acquisition::Sql { .. },
+                binding_id,
+            },
+        ..
+    }] = result.realtime_effects.events()
+    else {
+        return None;
+    };
+    // The sole event has no earlier write to depend on.
+    if guard.as_bool() != Some(true) {
+        return None;
+    }
+    let matches_snapshot = |node: &Expr| {
+        let mut matches = false;
+        if let Some(relation) = node.as_relation().or_else(|| {
+            node.as_relation_aggregate()
+                .map(|(_, relation, _, _)| relation)
+        }) {
+            relation.visit_acquisitions(&mut |id| matches |= id == *binding_id);
+        }
+        matches
+    };
+    use crate::formatting::sql::scoped_relation::{Operand, Slot};
+    fn operands(slot: &Slot) -> [&Operand; 2] {
+        let Slot::Choice { members, empty, .. } = slot;
+        [members, empty]
+    }
+    let slots = publication.map_or(&[][..], |scope| scope.slots.as_slice());
+    let mut total = 0;
+    returned.walk(&mut |node| total += usize::from(matches_snapshot(node)));
+    for operand in slots.iter().flat_map(operands) {
+        if let Operand::Computed { value, .. } = operand {
+            value.walk(&mut |node| total += usize::from(matches_snapshot(node)));
+        }
+    }
+    if total != 1 {
+        return None;
+    }
+    if eager_table_aggregate(returned, *binding_id) {
+        return Some(*binding_id);
+    }
+    let scope = publication?;
+    let [slot @ Slot::Choice { guard, .. }] = slots else {
+        return None;
+    };
+    if guard.as_bool() != Some(true)
+        || !eagerly_evaluates(returned, &|part| {
+            matches!(part.as_sym_var(),
+                Some(SymVarOrigin::Temporal { binding_id, .. })
+                    if ({ if scope.aliases.get(binding_id) == Some(&0) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN business_event:346:24:346:65:F", None, None) } }))
+        })
+    {
+        return None;
+    }
+    // Source and fallback are evaluated in the sole choice's outer domain.
+    operands(slot)
+        .into_iter()
+        .any(|operand| {
+            if let Operand::Computed {
+                value,
+                dependencies,
+            } = operand
+            {
+                if !dependencies.is_empty() {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN business_event:356:16:356:39:F",
+                        None,
+                        None,
+                    );
+                }
+                eager_table_aggregate(value, *binding_id)
+            } else {
+                false
+            }
+        })
+        .then_some(*binding_id)
+}
+
+fn publish_inline_table_read(
+    id: u64,
+    acquisitions: &mut BTreeMap<String, serde_json::Value>,
+    ctx: &mut crate::FormatCtx,
+) {
+    let label = ctx
+        .acquisition_name(id)
+        .expect_invariant("published SQL acquisition");
+    acquisitions.remove(label);
+    ctx.inline_table_acquisition(id);
+}
+
 pub(super) fn observations(
     project: &Project,
     entry: &EntryContext,
@@ -184,7 +424,7 @@ pub(super) fn observations(
         add_declared_paths(&alternative.guard);
         match &alternative.outcome {
             TerminalOutcome::Return(value)
-            | TerminalOutcome::ThrowValue(value)
+            | TerminalOutcome::ThrowValue(realtime_state::DirectThrow { value, .. })
             | TerminalOutcome::Throw {
                 payload: Some(value),
                 ..
@@ -201,12 +441,14 @@ pub(super) fn observations(
     let mut ctx =
         crate::FormatCtx::for_business(names.clone(), states, &result.source_state_bindings);
     ctx.set_business_identities(identities.clone(), heap_keys.clone());
+    ctx.set_failure_display_names(native_failure_display_names(project, entry));
     ctx.set_scalar_arrays(arrays.clone());
     ctx.set_record_arrays(entry.record_array_symbols());
     ctx.set_nested_arrays(entry.nested_array_symbols());
     let mut issued = BTreeSet::new();
     let mut effects = Vec::new();
     let mut acquisitions = BTreeMap::new();
+    let inline_write_read = inline_table_read_in_state_write(result, returned.as_ref());
     let mut acquisition_names = (0..).filter_map(|index| {
         let label = format!("$a_{index}");
         (!entry.environment.contains_key(&label)).then_some(label)
@@ -225,10 +467,14 @@ pub(super) fn observations(
                                issued: &BTreeSet<u64>,
                                temporals: Option<&BTreeMap<u64, usize>>,
                                reference_assignment: Option<&str>,
-                               nested_reference_write: bool|
+                               nested_reference_write: bool,
+                               returned_references: &BTreeMap<i64, usize>|
      -> Result<()> {
         let mut closed = true;
-        let mut heap_operands = BTreeMap::<i64, (usize, usize)>::new();
+        let mut heap_operands: BTreeMap<i64, (usize, usize)> = returned_references
+            .iter()
+            .map(|(&id, &count)| (id, (0, count)))
+            .collect();
         if let Some(domain) = reference_assignment {
             let mut pending = vec![expr];
             while let Some(value) = pending.pop() {
@@ -284,7 +530,7 @@ pub(super) fn observations(
                                 if primitive_type == "opaque_reference" {
                                     let nullable_input = other.is_null()
                                         && entry.source_parameter_domain(name).is_some_and(|domain| {
-                                            ({ normalizer_feedback::expect_condition(domain == "number?", false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:278:45"); false })
+                                            domain == "number?"
                                                 || domain.strip_suffix('?')
                                                     .is_some_and(|nominal| entry.nominal_fields(nominal).is_some())
                                         });
@@ -328,8 +574,8 @@ pub(super) fn observations(
                 }
             }
         }
-        // Bare source identities are public only as reference-valued writes.
-        // In other expressions they can only participate in identity tests.
+        // Bare source identities are public at checked reference-valued
+        // fields and in identity tests, not as arbitrary heap handles.
         need(
             ({
                 normalizer_feedback::expect_condition(closed, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:328:13");
@@ -342,7 +588,7 @@ pub(super) fn observations(
     };
     let validate_ids =
         |expr: &Expr, issued: &BTreeSet<u64>, temporals: Option<&BTreeMap<u64, usize>>| {
-            validate_output_ids(expr, issued, temporals, None, false)
+            validate_output_ids(expr, issued, temporals, None, false, &BTreeMap::new())
         };
     let event_identities = result
         .realtime_effects
@@ -368,6 +614,7 @@ pub(super) fn observations(
                 None,
                 reference_assignment,
                 nested_reference_write,
+                &BTreeMap::new(),
             )?;
         }
         // Port/state guard text is rendered before registering any receipt.
@@ -404,14 +651,14 @@ pub(super) fn observations(
                 let mut item = match acquisition {
                     Acquisition::Clock => {
                         let mut read = json!({
-                            "kind": "acquisition", "operation": "normalizer.intrinsics.N.currentTimeMillis", "type": "number"
+                            "kind": "acquisition", "operation": "N.currentTimeMillis", "type": "number"
                         });
                         if has_effects {
                             read["afterS"] = json!(effects.len());
                         }
                         read
                     }
-                    Acquisition::Sql { source, after } => {
+                    Acquisition::Sql { sources, after } => {
                         let after = after
                             .iter()
                             .map(|(receipt, guard)| {
@@ -428,6 +675,11 @@ pub(super) fn observations(
                                 Ok(dependency)
                             })
                             .collect::<Result<Vec<_>>>()?;
+                        let source = if sources.len() == 1 {
+                            json!(sources.first().expect_invariant("single SQL source"))
+                        } else {
+                            json!(sources)
+                        };
                         let mut acquisition = json!({"kind": "acquisition", "source": source});
                         if !after.is_empty() {
                             acquisition["after"] = json!(after);
@@ -451,8 +703,13 @@ pub(super) fn observations(
                         .expect_invariant("an issued receipt retains its acquired identity")
                         .clone(),
                     event.guard.clone(),
+                    matches!(acquisition, Acquisition::Sql { sources, .. } if sources.len() > 1),
                 );
-                acquisitions.insert(label, item);
+                if inline_write_read == Some(*binding_id) {
+                    ctx.inline_table_acquisition(*binding_id);
+                } else {
+                    acquisitions.insert(label, item);
+                }
                 continue;
             }
             EffectOperation::Sql {
@@ -655,7 +912,14 @@ pub(super) fn observations(
     };
     let temporal_names = &publication.aliases;
 
-    let mut exceptions: Vec<(Option<String>, Option<Expr>, Expr)> = Vec::new();
+    struct ObservedThrow {
+        class: Option<String>,
+        direct_type: Option<&'static str>,
+        payload: Option<Expr>,
+        object: Option<Expr>,
+        guard: Expr,
+    }
+    let mut exceptions: Vec<ObservedThrow> = Vec::new();
     for alternative in alternatives.as_slice() {
         validate_ids(&alternative.guard, &issued, None)?;
         match &alternative.outcome {
@@ -667,14 +931,8 @@ pub(super) fn observations(
                 if impossible_under_required_null(&alternative.guard) {
                     continue;
                 }
-                if object.is_some()
-                    && ({
-                        normalizer_feedback::expect_condition(payload.is_none(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:649:40");
-                        false
-                    })
-                {
-                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs:649:58", None, None)
-                }
+                // A source exception object can carry its identity for catch
+                // and rethrow without requiring a published value payload.
                 if let Some(value) = payload {
                     let valid = if let Some(fields) = project.record_exception(class, entry) {
                         value
@@ -682,11 +940,25 @@ pub(super) fn observations(
                             .is_some_and(|values| values.len() == fields.len())
                     } else {
                         crate::exception_catalog::native_text_exception_type(class)
-                            || (matches!(class.as_str(), "Error" | "TypeError")
-                                && project.exceptions.get(class).is_some_and(|ty| ty == "text"))
+                            || project.text_exception(class)
                     };
                     need(valid, "exception payload outside closed typed entry")?;
-                    validate_ids(value, &issued, None)?;
+                    if let Some((message, cause)) =
+                        math::domains::completion::error_payload_parts(value)
+                    {
+                        if cause
+                            .as_heap_ref()
+                            .is_some_and(|id| result.native_failure_causes.contains_key(&id))
+                        {
+                            // A certified freshly allocated cause is published
+                            // as a constructor, never as a bare heap identity.
+                            validate_ids(message, &issued, None)?;
+                        } else {
+                            validate_ids(value, &issued, None)?;
+                        }
+                    } else {
+                        validate_ids(value, &issued, None)?;
+                    }
                 } else {
                     normalizer_feedback::expect_condition(
                         project.type_only_exception(class),
@@ -694,48 +966,55 @@ pub(super) fn observations(
                         "unobserved condition R361",
                     );
                 }
-                if let Some((_, _, guard)) = exceptions.iter_mut().find(|(name, existing, _)| {
-                    name.as_deref() == Some(class) && existing == payload
+                if let Some(prior) = exceptions.iter_mut().find(|prior| {
+                    prior.class.as_deref() == Some(class)
+                        && &prior.payload == payload
+                        && &prior.object == object
                 }) {
-                    *guard = math::normalize(b::or(guard.clone(), alternative.guard.clone()));
+                    prior.guard =
+                        math::normalize(b::or(prior.guard.clone(), alternative.guard.clone()));
                 } else {
-                    exceptions.push((
-                        Some(class.clone()),
-                        payload.clone(),
-                        alternative.guard.clone(),
-                    ));
+                    exceptions.push(ObservedThrow {
+                        class: Some(class.clone()),
+                        direct_type: None,
+                        payload: payload.clone(),
+                        object: object.clone(),
+                        guard: alternative.guard.clone(),
+                    });
                 }
             }
-            TerminalOutcome::ThrowValue(value) => {
+            TerminalOutcome::ThrowValue(realtime_state::DirectThrow { value, ty }) => {
                 validate_ids(value, &issued, None)?;
-                if value.as_lit().is_none() {
-                    let Some(SymVarOrigin::Parameter { name, .. }) = value.as_sym_var() else {
-                        raise(
-                            Unexpected,
-                            "a classless throw requires a literal or parameter",
-                            None,
-                            None,
-                        );
-                    };
-                    normalizer_feedback::expect_condition(
-                        entry.parameter_type(name) == Some("unknown"),
-                        true,
-                        "unobserved condition R363",
-                    );
-                }
-                if let Some((_, _, guard)) = exceptions.iter_mut().find(|(class, payload, _)| {
-                    normalizer_feedback::expect_condition(
-                        (class.is_none()),
-                        true,
-                        "unobserved condition R364",
-                    );
-                    payload.as_ref() == Some(value)
-                }) {
-                    *guard = math::normalize(b::or(guard.clone(), alternative.guard.clone()));
+                let inferred = direct_thrown_type(value);
+                let direct_type = if inferred != "unknown" {
+                    inferred
                 } else {
-                    exceptions.push((None, Some(value.clone()), alternative.guard.clone()));
+                    match ty {
+                        Ty::Bool => "bool",
+                        Ty::Integer | Ty::Decimal => "number",
+                        Ty::Text => "text",
+                        Ty::UnknownInput => "unknown",
+                        _ => normalizer_feedback::unreachable!(
+                            "nonliteral classless throws retain an admitted primitive domain"
+                        ),
+                    }
+                };
+                if let Some(prior) = exceptions.iter_mut().find(|prior| {
+                    prior.direct_type == Some(direct_type) && prior.payload.as_ref() == Some(value)
+                }) {
+                    prior.guard =
+                        math::normalize(b::or(prior.guard.clone(), alternative.guard.clone()));
+                } else {
+                    exceptions.push(ObservedThrow {
+                        class: None,
+                        direct_type: Some(direct_type),
+                        payload: Some(value.clone()),
+                        object: None,
+                        guard: alternative.guard.clone(),
+                    });
                 }
             }
+
             TerminalOutcome::Return(value) => {
                 if projected_record.is_none() {
                     validate_ids(value, &issued, Some(temporal_names))?;
@@ -755,7 +1034,7 @@ pub(super) fn observations(
         acquired_lengths: Some(&result.acquired_lengths),
         temporals: None,
     };
-    for (_, _, guard) in &mut exceptions {
+    for ObservedThrow { guard, .. } in &mut exceptions {
         let stable_guard = math::normalize_with(guard.clone(), &public_guards);
         let stable_guard =
             if stable_guard.has_case_when() && entry.uses_total_boolean_projection(&stable_guard) {
@@ -765,28 +1044,37 @@ pub(super) fn observations(
             };
         *guard = math::normalize::canonical_terminal_guard(stable_guard);
     }
-    exceptions.retain(|(_, _, guard)| guard.as_bool() != Some(false));
+    exceptions.retain(|throw| throw.guard.as_bool() != Some(false));
     // PERS-05 applies equally to typed payloads and to type-only exits.
     // A proof about two tags concerns the same acquired receipt only.
-    let reorderable = exceptions
-        .iter()
-        .enumerate()
-        .all(|(i, (_, _, left_guard))| {
-            exceptions[i + 1..].iter().all(|(_, _, right_guard)| {
-                let tagged_disjoint = receipt_throw_partitions.iter().any(|tags| {
-                    tags.iter().any(|left| {
-                        requires_completion_tag(left_guard, left)
-                            && tags.iter().any(|right| {
-                                left != right && requires_completion_tag(right_guard, right)
-                            })
-                    })
-                });
-                tagged_disjoint
-                    || math::normalize(b::and(left_guard.clone(), right_guard.clone())).as_bool()
-                        == Some(false)
-                    || b::total_boolean_inputs_imply(left_guard, &b::not(right_guard.clone()))
-            })
-        });
+    let reorderable = exceptions.iter().enumerate().all(
+        |(
+            i,
+            ObservedThrow {
+                guard: left_guard, ..
+            },
+        )| {
+            exceptions[i + 1..].iter().all(
+                |ObservedThrow {
+                     guard: right_guard, ..
+                 }| {
+                    let tagged_disjoint = receipt_throw_partitions.iter().any(|tags| {
+                        tags.iter().any(|left| {
+                            requires_completion_tag(left_guard, left)
+                                && tags.iter().any(|right| {
+                                    left != right && requires_completion_tag(right_guard, right)
+                                })
+                        })
+                    });
+                    tagged_disjoint
+                        || math::normalize(b::and(left_guard.clone(), right_guard.clone()))
+                            .as_bool()
+                            == Some(false)
+                        || b::total_boolean_inputs_imply(left_guard, &b::not(right_guard.clone()))
+                },
+            )
+        },
+    );
     if reorderable {
         let identities = ctx.observation_identities();
         let public = crate::canonical_names::CanonicalNames {
@@ -797,75 +1085,302 @@ pub(super) fn observations(
             acquired_lengths: Some(&result.acquired_lengths),
             temporals: None,
         };
-        exceptions.sort_by_cached_key(|(name, payload, cond)| {
+        exceptions.sort_by_cached_key(|throw| {
             (
-                name.clone(),
-                payload
-                    .as_ref()
-                    .map(|value| math::canonical_order_key(value, &public)),
-                math::canonical_order_key(cond, &public),
+                throw
+                    .class
+                    .clone()
+                    .or_else(|| throw.direct_type.map(str::to_owned))
+                    .expect_invariant("every published throw has a nominal or direct type"),
+                throw.payload.as_ref().map(|value| {
+                    if let Some((message, cause)) =
+                        math::domains::completion::error_payload_parts(value)
+                    {
+                        if let Some(nominal) = cause
+                            .as_heap_ref()
+                            .and_then(|id| result.native_failure_causes.get(&id))
+                        {
+                            let public_construction = b::array_lit(vec![b::lit_str(nominal)]);
+                            let public_payload = math::domains::completion::error_payload(
+                                message.clone(),
+                                public_construction,
+                            );
+                            return math::canonical_order_key(&public_payload, &public);
+                        }
+                    }
+                    math::canonical_order_key(value, &public)
+                }),
+                math::canonical_order_key(&throw.guard, &public),
             )
         });
     }
-    let throws = exceptions
-        .into_iter()
-        .map(|(name, payload, cond)| {
-            let guard = if name
-                .as_ref()
-                .is_some_and(|name| sql_exceptions.contains(&name.as_str()))
-            {
-                crate::format_expr_with_ctx(&cond, &mut ctx)
-            } else {
-                condition_text(&cond, &mut ctx)
-            };
-            let mut record = json!({"when":guard});
-            if let Some(name) = &name {
-                record["type"] = json!(name);
-            }
-            if let Some(value) = payload {
-                record["payload"] = json!(ctx.with_business_evaluation_guard(&cond, |ctx| {
-                    if let Some(fields) = name
-                        .as_ref()
-                        .and_then(|class| project.record_exception(class, entry))
-                    {
-                        let values = value
-                            .as_array_lit()
-                            .expect_invariant("checked exception record");
-                        let fields = fields
-                            .keys()
-                            .cloned()
-                            .zip(values.iter().cloned())
-                            .collect::<Vec<_>>();
-                        return crate::formatting::sql::business_value::format_record(
-                            &value, &fields, ctx,
-                        );
-                    }
-                    crate::format_expr_with_ctx(&value, ctx)
-                }));
-                // A literal already carries its value type. The extra
-                // field is only needed for a dynamically acquired payload.
-                if let Some(ty) = name
-                    .as_ref()
-                    .and_then(|name| project.exceptions.get(name))
-                    .filter(|ty| {
-                        normalizer_feedback::expect_condition(
-                            (ty.as_str() != "unit"),
-                            true,
-                            "unobserved condition R366",
-                        );
-                        value.as_lit().is_none()
-                    })
-                {
-                    record["payload_type"] = json!(ty);
-                } else if name.is_none() && value.as_lit().is_none() {
-                    record["payload_type"] = json!("unknown");
+    if returned.is_none() {
+        if let [ObservedThrow {
+            payload: Some(payload),
+            guard: condition,
+            ..
+        }] = exceptions.as_slice()
+        {
+            if ({
+                if condition.as_bool() == Some(true) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB business_event:1110:16:1110:49:F",
+                        None,
+                        None,
+                    )
+                }
+            }) {
+                if let Some(id) = inline_table_read(result, payload, None) {
+                    publish_inline_table_read(id, &mut acquisitions, &mut ctx);
                 }
             }
-            record
-        })
+        }
+    }
+    fn direct_thrown_type(value: &Expr) -> &'static str {
+        match value.as_lit() {
+            Some(math::Lit::Null) => "null",
+            Some(math::Lit::Undefined) => "undefined",
+            Some(math::Lit::Str(_) | math::Lit::StrUnits(_) | math::Lit::InternedText(_)) => "text",
+            Some(math::Lit::Bool(_)) => "bool",
+            Some(math::Lit::Int(_) | math::Lit::BigInt(_)) => "number",
+            None if matches!(
+                math::domains::decimal::view(value),
+                Some(math::domains::decimal::View::Literal(..))
+            ) =>
+            {
+                "number"
+            }
+            None => "unknown",
+        }
+    }
+    let throws: Vec<_> = exceptions
+        .into_iter()
+        .map(
+            |ObservedThrow {
+                 class: name,
+                 direct_type,
+                 payload,
+                 object,
+                 guard: cond,
+             }| {
+                let guard = if name
+                    .as_ref()
+                    .is_some_and(|name| sql_exceptions.contains(&name.as_str()))
+                {
+                    crate::format_expr_with_ctx(&cond, &mut ctx)
+                } else {
+                    condition_text(&cond, &mut ctx)
+                };
+                fn allows_null_text(value: &Expr) -> bool {
+                    ({
+                        if value.is_null() {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB business_event:1153:21:1153:36:T",
+                                None,
+                                None,
+                            )
+                        } else {
+                            false
+                        }
+                    }) || value.text_value_nullable() == Some(true)
+                        || value.as_case_when().is_some_and(|branches| {
+                            branches.iter().any(|(_, value)| allows_null_text(value))
+                        })
+                }
+                let payload_type = payload.as_ref().map(|value| {
+                    if let Some(direct_type) = direct_type {
+                        return direct_type.into();
+                    }
+                    if math::domains::completion::error_payload_parts(value).is_some() {
+                        return "tuple".into();
+                    }
+                    if let Some(name) = name.as_ref() {
+                        let text = project.text_exception(name)
+                            || crate::exception_catalog::native_text_exception_type(name);
+                        if text {
+                            // Choose the acquired payload's IR type, not the
+                            // constructor's registered message carrier.
+                            return if value.is_null() {
+                                "null"
+                            } else if allows_null_text(value) {
+                                "text?"
+                            } else {
+                                "text"
+                            }
+                            .into();
+                        }
+                        if let Some(ty) = project
+                            .exceptions
+                            .get(name)
+                            .filter(|ty| ty.as_str() != "unit")
+                        {
+                            return ty.clone();
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFB business_event:1181:32:1181:40:F",
+                                None,
+                                None,
+                            )
+                        }
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFB business_event:1166:28:1166:38:F",
+                            None,
+                            None,
+                        )
+                    }
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] thrown value lacks a published class layout",
+                        None,
+                        None,
+                    )
+                });
+                let declared_type = name
+                    .as_deref()
+                    .map(|identity| ctx.failure_display_name(identity).to_owned())
+                    .or_else(|| payload_type.clone())
+                    .unwrap_or_else(|| "unknown".into());
+                let mut record = json!({"type":declared_type});
+                if guard != "true" {
+                    record["when"] = json!(guard);
+                }
+                if let Some(value) = payload {
+                    let rendered_payload = ctx.with_business_evaluation_guard(&cond, |ctx| {
+                        if let Some((message, cause)) =
+                            math::domains::completion::error_payload_parts(&value)
+                        {
+                            let message = crate::format_expr_with_ctx(message, ctx);
+                            let cause = if let Some(nominal) = cause
+                                .as_heap_ref()
+                                .and_then(|id| result.native_failure_causes.get(&id))
+                            {
+                                format!("NEW {} {{}}", ctx.failure_display_name(nominal))
+                            } else {
+                                crate::format_expr_with_ctx(cause, ctx)
+                            };
+                            return format!(r#"{{"message": {message}, "cause": {cause}}}"#);
+                        }
+                        if let Some((class, fields)) = name.as_ref().and_then(|class| {
+                            project
+                                .record_exception(class, entry)
+                                .map(|fields| (class, fields))
+                        }) {
+                            if let Some(reference) = object.as_ref() {
+                                if let Some(id) = reference.as_heap_ref() {
+                                    if identities.contains_key(&id) {
+                                        normalizer_feedback::raise(
+                                            normalizer_feedback::PanicKind::Unexpected,
+                                            "[盲点暴力改写] DFE event-return-issued-reference",
+                                            None,
+                                            None,
+                                        );
+                                    }
+                                } else {
+                                    normalizer_feedback::raise(
+                                        normalizer_feedback::PanicKind::Unexpected,
+                                        "[盲点暴力改写] DFF exception-record-local-id",
+                                        None,
+                                        None,
+                                    );
+                                }
+                            } else {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFF exception-record-reference",
+                                    None,
+                                    None,
+                                );
+                            }
+                            let values = value
+                                .as_array_lit()
+                                .expect_invariant("checked exception record");
+                            let pairs = fields
+                                .keys()
+                                .zip(values)
+                                .map(|(field, value)| {
+                                    format!("{field}: {}", crate::format_expr_with_ctx(value, ctx))
+                                })
+                                .collect::<Vec<_>>();
+                            let class = ctx.failure_display_name(class);
+                            return if pairs.is_empty() {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFE event-return-empty-record",
+                                    None,
+                                    None,
+                                )
+                            } else {
+                                format!("NEW {class} {{ {} }}", pairs.join(", "))
+                            };
+                        }
+                        crate::format_expr_with_ctx(&value, ctx)
+                    });
+                    record["payload"] = json!(rendered_payload);
+                    if let Some(ty) = payload_type.filter(|ty| ty != &declared_type) {
+                        record["payload_type"] = json!(ty);
+                    }
+                }
+                record
+            },
+        )
         .collect();
     let returned = if let Some(returned) = returned {
-        validate_ids(&returned, &issued, Some(temporal_names))?;
+        let mut references = BTreeMap::new();
+        let layout = entry.nominal_fields(entry.return_type().trim_end_matches('?'));
+        if let Some((fields, layout)) = projected_record.zip(layout) {
+            for (field, value) in fields {
+                let Some(domain) = layout.get(field) else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] published exception payload has no field layout",
+                        None,
+                        None,
+                    );
+                };
+                let nominal = domain.trim_end_matches('?');
+                if entry.nominal_fields(nominal).is_none() {
+                    continue;
+                }
+                let mut leaves = vec![value];
+                while let Some(value) = leaves.pop() {
+                    if let Some((arms, fallback)) = value.as_total_case_when() {
+                        leaves.extend(arms.iter().map(|(_, value)| value));
+                        leaves.push(fallback);
+                    } else if let Some(id) = value.as_heap_ref() {
+                        if result
+                            .source_identity_parameters
+                            .get(&id)
+                            .and_then(|name| entry.parameter_type(name))
+                            .is_some_and(|declared| declared.trim_end_matches('?') == nominal)
+                        {
+                            *references.entry(id).or_insert(0) += 1;
+                        } else {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFE event-scene-parameter-identity-mismatch",
+                                None,
+                                None,
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        validate_output_ids(
+            &returned,
+            &issued,
+            Some(temporal_names),
+            None,
+            false,
+            &references,
+        )?;
         // Supply settled observation identities to normalization, without
         // using the renderer's receipt ordinals as ordering keys.
         let mut reads_total_integer_field = false;
@@ -883,6 +1398,15 @@ pub(super) fn observations(
                 }
             });
         }
+        let normal_domain = math::normalize(
+            alternatives
+                .as_slice()
+                .iter()
+                .filter(|alternative| matches!(&alternative.outcome, TerminalOutcome::Return(_)))
+                .fold(b::lit_bool(false), |domain, alternative| {
+                    b::or(domain, alternative.guard.clone())
+                }),
+        );
         let returned = if completion_classes.is_empty()
             && temporal_names.is_empty()
             && !reads_total_integer_field
@@ -892,7 +1416,11 @@ pub(super) fn observations(
             returned
         } else {
             let observation_identities = ctx.observation_identities();
-            super::temporal_graph::validate_reads(&returned, &result.temporal_definitions)?;
+            super::temporal_graph::validate_reads_in_domain(
+                &returned,
+                &normal_domain,
+                &result.temporal_definitions,
+            )?;
             let normalized = math::normalize_with(
                 returned,
                 &crate::canonical_names::CanonicalNames {
@@ -904,7 +1432,11 @@ pub(super) fn observations(
                     temporals: Some(temporal_names),
                 },
             );
-            super::temporal_graph::validate_reads(&normalized, &result.temporal_definitions)?;
+            super::temporal_graph::validate_reads_in_domain(
+                &normalized,
+                &normal_domain,
+                &result.temporal_definitions,
+            )?;
             normalized
         };
         let returned = if entry.return_type() == "bool" {
@@ -912,17 +1444,6 @@ pub(super) fn observations(
         } else {
             returned
         };
-        ctx.set_temporal_names(publication.aliases);
-        ctx.set_relation_slots(publication.slots);
-        let normal_domain = math::normalize(
-            alternatives
-                .as_slice()
-                .iter()
-                .filter(|alternative| matches!(&alternative.outcome, TerminalOutcome::Return(_)))
-                .fold(b::lit_bool(false), |domain, alternative| {
-                    b::or(domain, alternative.guard.clone())
-                }),
-        );
         let projected_inputs = (entry.uses_total_boolean_projection(&returned)
             || entry.uses_total_boolean_projection(&normal_domain))
         .then_some(entry as &dyn math::SortContext);
@@ -931,6 +1452,13 @@ pub(super) fn observations(
             &normal_domain,
             projected_inputs,
         );
+        if throws.is_empty() {
+            if let Some(id) = inline_table_read(result, &returned, Some(&publication)) {
+                publish_inline_table_read(id, &mut acquisitions, &mut ctx);
+            }
+        }
+        ctx.set_temporal_names(publication.aliases);
+        ctx.set_relation_slots(publication.slots);
         Some(
             ctx.with_business_evaluation_guard(&normal_domain, |ctx| -> Result<_> {
                 Ok(if let Some(fields) = projected_record {

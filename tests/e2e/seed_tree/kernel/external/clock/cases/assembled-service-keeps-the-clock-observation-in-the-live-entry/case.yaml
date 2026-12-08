@@ -4,5 +4,5 @@ expected:
   entry: {function: src/Beans.java#Beans.QUOTE_CONTROLLER.quote, returns: number}
   P: {parameters: {units: {position: 0, type: number}}}
   E:
-    $a_0: {kind: acquisition, operation: normalizer.intrinsics.N.currentTimeMillis, type: number}
+    $a_0: { kind: acquisition, operation: N.currentTimeMillis, type: number }
   R: units + $a_0

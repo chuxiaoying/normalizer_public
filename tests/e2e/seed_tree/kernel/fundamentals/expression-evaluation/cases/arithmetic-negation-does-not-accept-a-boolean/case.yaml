@@ -1,7 +1,11 @@
 intent: "算术取负只接收数值，不能把业务布尔值隐式转换为整数或将其误解成逻辑非；应在准入时拒绝 [ref:exp-04]。"
 entry: src/Balance.java#Balance.addFee
 reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/Balance.java
   fragments:
     - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - location=Balance.addFee
+    - arithmetic negation requires a numeric operand
+    - entry=src/Balance.java#Balance.addFee
+  kind: PREPROCESS_REQUIRED
+  location: src/Balance.java

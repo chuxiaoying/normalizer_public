@@ -1,0 +1,6 @@
+intent: "泛型字段声明为父类型，构造时传入已取得的子类对象 [ref:exp-02]。合法上转型不复制对象，读字段与原子类引用比较应同一，因此返回 9。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/Entry.java#Entry.run", returns: number}
+  P: {parameters: {}}
+  R: "9"

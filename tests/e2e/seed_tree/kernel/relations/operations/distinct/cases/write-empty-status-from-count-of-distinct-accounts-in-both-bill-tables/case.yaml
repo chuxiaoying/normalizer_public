@@ -1,0 +1,31 @@
+intent: "把两张表里的同一类字段合并后去重计数，再用这个计数决定是否写状态 [ref:exp-01]。返回值和写入条件应共享合并后的计数，即使条件可以化简也要保留实际写入。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}
+  types:
+    AccountStatus:
+      fields: {empty: bool}
+  P:
+    parameters:
+      status: {position: 0, type: AccountStatus}
+  E:
+    tables:
+      pending_bill: {"source":"pending_bill","columns":{"account_id":"number"}}
+      posted_bill: {"source":"posted_bill","columns":{"account_id":"number"}}
+    $a_0: {kind: acquisition, source: pending_bill}
+    $a_1: {kind: acquisition, source: posted_bill}
+  S:
+    - write:
+        target: status.empty
+        value: |-
+          0 == COALESCE(SUM(SELECT 1 FROM (
+            SELECT account_id FROM $a_0 AS pending_bill
+            UNION
+            SELECT account_id FROM $a_1 AS posted_bill
+          ) AS u), 0)
+  R: |-
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT account_id FROM $a_0 AS pending_bill
+      UNION
+      SELECT account_id FROM $a_1 AS posted_bill
+    ) AS u), 0)

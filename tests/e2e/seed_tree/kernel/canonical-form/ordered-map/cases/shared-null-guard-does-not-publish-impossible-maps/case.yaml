@@ -3,7 +3,7 @@ expected:
   schema: normalizer.pers/1
   entry:
     function: src/ordered-map.ts#labels
-    returns: map<text,text>
+    returns: tuple
   P:
     parameters:
       a:
@@ -17,6 +17,6 @@ expected:
         type: text?
   R: |-
     CASE
-      WHEN a == null THEN MAP([])
-      ELSE MAP([["a", a], ["b", a], ["c", a]])
+      WHEN a == null THEN {}
+      ELSE {"a": a, "b": a, "c": a}
     END

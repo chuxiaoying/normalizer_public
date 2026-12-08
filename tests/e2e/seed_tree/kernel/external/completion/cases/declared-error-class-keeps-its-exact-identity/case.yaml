@@ -7,10 +7,10 @@ expected:
     parameters:
       accountId: {position: 0, type: number}
   E:
-    page:
-      kind: state
-      source: src/Account.ts#page
-      fields: {score: number}
+    states:
+      page:
+        source: src/Account.ts#page
+        fields: {score: number}
   S:
     - call:
         external: src/Account.ts#profileClient.refresh

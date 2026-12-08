@@ -7,12 +7,13 @@ expected:
       values: {position: 0, type: 'number[]'}
       next: {position: 1, type: number}
   E:
-    attempts: {kind: state, source: src/FinallyService.java#FinallyService.INSTANCE.attempts, type: number}
+    states:
+      attempts: {"source":"src/FinallyService.java#FinallyService.INSTANCE.attempts","type":"number"}
   S:
-    - write: {target: 'values[0]', value: next, when: '0 < LENGTH(values)'}
+    - write: { target: 'values[0]', value: next, when: '0 < N.length(values)' }
     - write: {target: attempts, value: '10'}
   R: |-
     CASE
-      WHEN 0 == LENGTH(values) THEN 9
+      WHEN 0 == N.length(values) THEN 9
       ELSE 7
     END

@@ -17,5 +17,5 @@ expected:
         when: observer != null
   R: '7'
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: observer == null

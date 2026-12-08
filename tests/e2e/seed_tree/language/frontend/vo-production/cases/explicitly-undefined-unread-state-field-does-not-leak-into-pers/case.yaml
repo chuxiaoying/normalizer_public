@@ -1,0 +1,14 @@
+runner: frontend-vo-production
+intent: "允许用显式 undefined 初始化可选状态字段；如果本次事件不读取该字段，PERS 状态声明只列真正写入的 count，不把初始化值当成一次运行时读取 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onClick, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      view:
+        source: src/Entry.ts#view
+        fields: {count: number}
+  R: void
+  S:
+    - write: {target: view.count, value: "1"}

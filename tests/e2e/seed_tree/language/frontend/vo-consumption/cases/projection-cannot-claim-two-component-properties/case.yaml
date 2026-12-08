@@ -1,0 +1,7 @@
+intent: "同一个无参函数被标为两个不同的组件属性投影。所选投影必须唯一绑定一个属性，不能按注释顺序任选一个 [ref:exp-03]。"
+runner: frontend-vo-consumption
+entry: src/View.ts#amount
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - "duplicate @N marker: componentProp"

@@ -1,0 +1,7 @@
+runner: frontend-vo-production
+intent: "端口声明它可能用一个普通项目类的实例拒绝请求 [ref:exp-03]。这份声明应通过准入；本例没有发起调用，入口正常返回 void。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  R: void

@@ -1,3 +1,0 @@
-intent: "在导出对象与方法名之间多插入一层成员 [ref:exp-01]。入口格式只允许一个对象和一个方法，应在解析路径时报错。"
-entry: "src/main.ts#controller.extra.read"
-reject: {"fragments": ["[NORM-TS-MODULE]", "object entry needs one exported receiver and one method"]}

@@ -1,0 +1,6 @@
+intent: "父构造器实参使用局部变量限定静态方法 [ref:exp-03]。求值取得的限定值可以是 null，但调用目标由声明类型静态决定，不发生实例解引用或空引用异常，父字段仍来自该次方法的结果。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {units: {position: 0, type: number}}}
+  R: units + 2

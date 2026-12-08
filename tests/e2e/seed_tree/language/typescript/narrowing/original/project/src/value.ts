@@ -1,4 +1,7 @@
+// 接口接收类型待定的值。调用方区分 InvalidInput，并读取其消息。
+class InvalidInput extends TypeError {}
+
 export function read(value: unknown): string {
-    if (typeof value !== "string") throw new TypeError("Expected text");
+    if (typeof value !== "string") throw new InvalidInput("Expected text");
     return value;
 }

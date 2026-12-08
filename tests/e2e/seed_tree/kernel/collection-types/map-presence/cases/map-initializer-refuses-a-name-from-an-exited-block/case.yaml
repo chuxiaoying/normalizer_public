@@ -1,0 +1,7 @@
+intent: "内层块声明的文本映射在离开块后不可见。初始化另一个局部映射时，不能误用已经退出的绑定；静态检查应指出实际读到的未声明名字，而不应归因于映射适配方式 [ref:exp-03]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-NAME]"
+    - "undeclared value missing"
+    - result=not-produced

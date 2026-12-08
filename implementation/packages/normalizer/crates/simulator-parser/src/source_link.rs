@@ -22,6 +22,18 @@ fn implicit_java_type(raw: &str) -> bool {
 }
 
 impl JavaProgram {
+    pub fn unapproved_declaration_annotation(&self) -> Option<(&str, &str)> {
+        let declared = self
+            .classes
+            .iter()
+            .map(JavaClass::full_name)
+            .collect::<BTreeSet<_>>();
+        self.classes.iter().find_map(|class| {
+            declaration_host_annotation(class, &declared)
+                .map(|annotation| (class.source_file(), annotation))
+        })
+    }
+
     /// Bind the closed source tree after its compilation units are known.
     /// Adapters that only parse a signature carrier do not use this linker.
     pub fn bind_source_names(&mut self) -> Result<(), String> {
@@ -87,6 +99,7 @@ impl JavaProgram {
                         false
                     })
                     || PlatformCarrier::from_qualified_name(name).is_some()
+                    || crate::native_map_carrier(name)
                     || visible.get(name).is_some_and(|public| {
                         *public
                             || packages
@@ -100,9 +113,6 @@ impl JavaProgram {
                     ));
                 }
             }
-        }
-        for class in &mut self.classes {
-            strip_constructor_warning_metadata(class, &packages);
         }
         // Static interface methods are never inherited. A class qualifier
         // needs a closed inheritance shape to rule out other overloads.
@@ -436,11 +446,10 @@ impl JavaProgram {
     }
 }
 
-fn strip_constructor_warning_metadata(class: &mut JavaClass, packages: &BTreeMap<String, String>) {
-    const WARNING: &str = "java.lang.SuppressWarnings";
-    if packages.contains_key(WARNING) {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:407:39", None, None)
-    }
+fn declaration_host_annotation<'a>(
+    class: &'a JavaClass,
+    declared: &BTreeSet<String>,
+) -> Option<&'a str> {
     let owner = class.full_name();
     let package = class.package.as_str();
     let nested = |name: &str| {
@@ -448,7 +457,7 @@ fn strip_constructor_warning_metadata(class: &mut JavaClass, packages: &BTreeMap
             scope.rsplit_once('.').map(|(outer, _)| outer)
         })
         .take_while(|scope| *scope != package)
-        .any(|scope| packages.contains_key(&format!("{scope}.{name}")))
+        .any(|scope| declared.contains(&format!("{scope}.{name}")))
     };
     let in_package = |name: &str| {
         let qualified = if package.is_empty() {
@@ -456,7 +465,7 @@ fn strip_constructor_warning_metadata(class: &mut JavaClass, packages: &BTreeMap
         } else {
             format!("{package}.{name}")
         };
-        packages.contains_key(&qualified)
+        declared.contains(&qualified)
     };
     let imported = |name: &str| {
         class.imports.iter().find(|path| {
@@ -464,45 +473,121 @@ fn strip_constructor_warning_metadata(class: &mut JavaClass, packages: &BTreeMap
                 .is_some_and(|(_, short)| short == name)
         })
     };
-    let type_parameter = |name: &str| class.type_parameters.iter().any(|ty| ty == name);
-    let implicit = ({
-        normalizer_feedback::expect_condition(!nested("SuppressWarnings"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:434:20");
-        true
-    }) && ({
-        normalizer_feedback::expect_condition(!type_parameter("SuppressWarnings"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:435:12");
-        true
-    }) && imported("SuppressWarnings")
-        .map_or_else(|| !in_package("SuppressWarnings"), |path| path == WARNING);
-    let qualified = ({
-        normalizer_feedback::expect_condition(!nested("java"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:438:21");
-        true
-    }) && ({
-        normalizer_feedback::expect_condition(!type_parameter("java"), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:439:12");
-        true
-    }) && !in_package("java")
-        && imported("java").is_none();
-    for method in class
-        .methods
-        .iter_mut()
-        .filter(|method| method.is_constructor)
-    {
-        let [annotation] = method.annotations.as_slice() else {
-            continue;
+    let bound_host = |annotation: &AnnotationRef, method_types: &[String]| {
+        let type_parameter = |name: &str| {
+            class
+                .type_parameters
+                .iter()
+                .chain(method_types)
+                .any(|ty| ty == name)
         };
-        let matched = match annotation.name.as_str() {
-            "SuppressWarnings" => implicit,
-            WARNING => qualified,
-            _ => false,
-        };
-        if matched
-            && ({
-                normalizer_feedback::expect_condition(annotation.warning_literals, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:455:23");
-                true
-            })
-        {
-            method.annotations.clear();
+        for (short, qualified) in [
+            ("Deprecated", "java.lang.Deprecated"),
+            ("FunctionalInterface", "java.lang.FunctionalInterface"),
+            ("SuppressWarnings", "java.lang.SuppressWarnings"),
+        ] {
+            let name = annotation.name();
+            let bound = if name == short {
+                !nested(short)
+                    && !type_parameter(short)
+                    && imported(short).map_or_else(|| !in_package(short), |path| path == qualified)
+            } else {
+                name == qualified
+                    && !nested("java")
+                    && !type_parameter("java")
+                    && ({
+                        if !in_package("java") {
+                            normalizer_feedback::raise(
+                                normalizer_feedback::PanicKind::Unexpected,
+                                "[盲点暴力改写] DFN source_link:498:24:498:43:T",
+                                None,
+                                None,
+                            )
+                        } else {
+                            false
+                        }
+                    })
+                    && normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFE java-linked-fallback-import-check",
+                        None,
+                        None,
+                    )
+            };
+            if bound {
+                return Some(qualified);
+            }
         }
+        None
+    };
+    // The class declaration has no admitted platform annotations. Bind
+    // the package qualifier before treating one as a host dependency.
+    let qualified_class_annotation = class.annotations.iter().find_map(|annotation| {
+        let name = annotation.name();
+        let (qualifier, _) = name.split_once('.')?;
+        (host_package(name)
+            && ({
+                if !nested(qualifier) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN source_link:513:16:513:34:F",
+                        None,
+                        None,
+                    )
+                }
+            })
+            && ({
+                if !in_package(qualifier) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN source_link:514:16:514:38:F",
+                        None,
+                        None,
+                    )
+                }
+            })
+            && ({
+                if imported(qualifier).is_none() {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN source_link:515:16:515:45:F",
+                        None,
+                        None,
+                    )
+                }
+            })
+            && !class.type_parameters.iter().any(|param| param == qualifier))
+        .then_some(name)
+    });
+    if let Some(name) = qualified_class_annotation {
+        return Some(name);
     }
+    class
+        .annotations
+        .iter()
+        .chain(
+            class
+                .fields
+                .iter()
+                .chain(&class.record_static_fields)
+                .flat_map(|field| &field.annotations),
+        )
+        .find_map(|annotation| bound_host(annotation, &[]))
+        .or_else(|| {
+            class.methods.iter().find_map(|method| {
+                method
+                    .annotations
+                    .iter()
+                    .chain(method.param_annotations.values().flatten())
+                    .find_map(|annotation| bound_host(annotation, &method.type_parameters))
+            })
+        })
 }
 
 struct ClassFields {
@@ -600,6 +685,7 @@ impl Names<'_> {
         if let Some(import) = self.imports.get(short) {
             if import == NORMALIZER_INTRINSICS_IMPORT
                 || PlatformCarrier::from_qualified_name(import).is_some()
+                || crate::native_map_carrier(import)
             {
                 return None;
             }
@@ -694,11 +780,23 @@ impl Names<'_> {
     }
 
     fn host_annotation_binding(&self, name: &str) -> Option<String> {
-        if self.declared_name(name).is_some() {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:624:47", None, None)
-        }
-        if host_package(name) {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:627:31", None, None)
+        if self.declared_name(name).is_some()
+            || ({
+                if host_package(name) {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN source_link:734:50:734:68:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            })
+        {
+            // Qualified platform annotations are handled before source
+            // linking; a local declaration never denotes a host annotation.
+            return None;
         }
         matches!(
             name,
@@ -718,7 +816,14 @@ impl Names<'_> {
                 self.require_member_access(&bound, None);
                 *name = bound;
             }
+        } else if let Some(qualified) = self
+            .imports
+            .get(name)
+            .filter(|name| crate::native_map_carrier(name))
+        {
+            *name = qualified.clone();
         } else if host_package(name)
+            && !crate::native_map_carrier(name)
             && ({
                 normalizer_feedback::expect_condition(PlatformCarrier::from_qualified_name(name).is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:646:16");
                 true
@@ -1150,6 +1255,7 @@ impl Names<'_> {
                     cond,
                     update,
                     body,
+                    ..
                 } => {
                     let mut for_locals = locals.clone();
                     if let Some(init) = init {
@@ -1170,6 +1276,7 @@ impl Names<'_> {
                     var_name,
                     iterable,
                     body,
+                    ..
                 } => {
                     self.ty(var_type, types);
                     self.expr(iterable, types, locals);

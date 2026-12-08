@@ -1,0 +1,10 @@
+intent: "条件分支各自按源码顺序拼接数值向量；在统一定形时，不能把交换了两段位置的结果当作等价 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/choose.ts#choose, returns: 'number[]'}
+  P:
+    parameters:
+      prefix: {position: 0, type: bool}
+      values: {position: 1, type: 'number[]'}
+      more: {position: 2, type: 'number[]'}
+  R: CASE WHEN prefix THEN N.vectorConcat(values, more) ELSE N.vectorConcat(more, values) END

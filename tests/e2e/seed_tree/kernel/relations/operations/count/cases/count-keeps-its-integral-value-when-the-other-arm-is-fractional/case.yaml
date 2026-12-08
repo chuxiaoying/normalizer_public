@@ -1,0 +1,26 @@
+runner: frontend-vo-production
+intent: "给回执行加上恒假的筛选条件 [ref:exp-01]。计数支应得到整数零，另一支仍写入小数；取得这些行的外部调用已经发生。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  types:
+    Line:
+      fields: {amount: number}
+  P:
+    parameters:
+      useCount: {position: 0, type: bool}
+  E:
+    states:
+      state:
+        source: src/Amounts.ts#state
+        fields: {total: number}
+  S:
+    - call:
+        external: src/Amounts.ts#reader.read
+        args: []
+        returns: 'Line[]'
+        result: $e_0
+    - write:
+        target: state.total
+        value: CASE WHEN useCount THEN 0 ELSE 0.5 END
+  R: void

@@ -5,10 +5,10 @@ expected:
   entry: {function: src/Panel.ts#noticeRole, returns: text}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/Panel.ts#state
-      fields: {message: text}
+    states:
+      state:
+        source: src/Panel.ts#state
+        fields: {message: text}
   R: |-
     CASE
       WHEN "" == state.message THEN "status"

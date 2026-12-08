@@ -1,0 +1,8 @@
+intent: "Error 接收空选项对象时仍只携带文本消息；选项里没有 cause 键，就不能虚构一个值为 undefined 的原因字段 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Check.ts#check, returns: number}
+  P: {parameters: {blocked: {position: 0, type: bool}}}
+  R: "1"
+  throws:
+    - {type: Error, when: blocked, payload: '"text required"', payload_type: text}

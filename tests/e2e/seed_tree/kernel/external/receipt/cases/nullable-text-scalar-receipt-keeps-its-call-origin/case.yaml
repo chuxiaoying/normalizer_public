@@ -6,10 +6,10 @@ expected:
   P:
     parameters: {}
   E:
-    state:
-      kind: state
-      source: src/View.ts#state
-      fields: {caption: text}
+    states:
+      state:
+        source: src/View.ts#state
+        fields: {caption: text}
   S:
     - call:
         external: src/View.ts#reader.read

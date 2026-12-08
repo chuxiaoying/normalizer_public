@@ -13,11 +13,11 @@ expected:
         position: 1
         type: bool
   E:
-    quota:
-      kind: state
-      source: src/StoreRoute.java#Beans.ENTRY.quota
-      fields:
-        units: number
+    states:
+      quota:
+        source: src/StoreRoute.java#Beans.ENTRY.quota
+        fields:
+          units: number
   S:
     - write:
         target: quota.units
@@ -26,10 +26,10 @@ expected:
     - write:
         target: quota.units
         value: "2"
-        when: NOT (replace)
+        when: NOT(replace)
   R: |-
     CASE
-      WHEN NOT (replace) THEN 2
+      WHEN NOT(replace) THEN 2
       WHEN units > 0 THEN units
       ELSE quota.units
     END

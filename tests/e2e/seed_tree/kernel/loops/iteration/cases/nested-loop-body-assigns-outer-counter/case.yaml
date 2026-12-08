@@ -3,5 +3,8 @@ entry: src/Demo.java#Demo.run
 reject:
   fragments:
     - "[NORM-LOOP]"
-    - "kind=PREPROCESS_REQUIRED"
+    - stage=execution
     - location=Demo.run
+    - a loop body cannot modify the counter or the acquired bound used in its finite proof
+    - entry=src/Demo.java#Demo.run
+  kind: PREPROCESS_REQUIRED

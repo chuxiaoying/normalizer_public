@@ -201,6 +201,30 @@ fn read_action_return<'de, D: serde::Deserializer<'de>>(
     parse_ir_type(&String::deserialize(reader)?).map_err(serde::de::Error::custom)
 }
 
+fn read_union_members<'de, D: serde::Deserializer<'de>>(
+    reader: D,
+) -> std::result::Result<Vec<Ty>, D::Error> {
+    match read_action_return(reader)? {
+        Ty::Union(members) => Ok(members),
+        _ => normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN carrier:209:14:211:11:L",
+            None,
+            None,
+        ),
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+pub enum DefinedScalar {
+    #[serde(rename = "decimal")]
+    Decimal,
+    #[serde(rename = "bool")]
+    Bool,
+    #[serde(rename = "text?")]
+    Text,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
 pub enum ExactDecimalOperator {
     Add,
@@ -318,6 +342,17 @@ pub enum SignedShift {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Node {
+    #[serde(skip_deserializing)]
+    TextMapEmpty,
+    #[serde(skip_deserializing)]
+    TextMapNull,
+    #[serde(skip_deserializing)]
+    TextMapAccess {
+        binding: String,
+        key: Box<Node>,
+        value: Box<Node>,
+        store: bool,
+    },
     AsWideValue {
         value: Box<Node>,
     },
@@ -378,6 +413,11 @@ pub enum Node {
         #[serde(default)]
         check_object_receiver: bool,
     },
+    #[serde(skip_deserializing)]
+    ReadInitializingStaticInteger {
+        owner: String,
+        field: String,
+    },
     #[serde(rename = "source.clock")]
     ReadClock,
     #[serde(rename = "value.exact_numeric_truth")]
@@ -387,6 +427,10 @@ pub enum Node {
     },
     #[serde(rename = "source.state_value")]
     ReadState {
+        path: Vec<String>,
+    },
+    #[serde(rename = "source.state_has_field")]
+    StateHasField {
         path: Vec<String>,
     },
     #[serde(rename = "value.observe_tuple")]
@@ -473,6 +517,10 @@ pub enum Node {
         value: Box<Node>,
         fallback: Box<Node>,
     },
+    #[serde(rename = "value.narrow_nullable_decimal")]
+    NarrowNullableDecimal {
+        value: Box<Node>,
+    },
     #[serde(rename = "value.decimal_null_fallback")]
     DecimalNullFallback {
         value: Box<Node>,
@@ -545,6 +593,17 @@ pub enum Node {
     Mul {
         left: Box<Node>,
         right: Box<Node>,
+    },
+    /// Preserve the selected value and its checked candidate range.
+    WidenUnion {
+        value: Box<Node>,
+        #[serde(rename = "returns", deserialize_with = "read_union_members")]
+        alternatives: Vec<Ty>,
+    },
+    /// Use the remaining member after a proved undefined check.
+    NarrowDefined {
+        value: Box<Node>,
+        returns: DefinedScalar,
     },
     WidenInteger {
         value: Box<Node>,
@@ -619,11 +678,13 @@ pub enum Node {
         exact: AdmittedConstant,
         display: String,
     },
-    #[serde(skip_deserializing)]
+    /// Acquire once in the surrounding expression without ending its frame.
+    #[serde(rename = "value.let")]
     LetValue {
         name: String,
         initializer: Box<Node>,
         body: Box<Node>,
+        #[serde(deserialize_with = "read_action_return")]
         returns: Ty,
     },
     If {
@@ -1069,8 +1130,8 @@ pub enum LocalAction {
     Decimal(Box<crate::local::decimal::Assignment>),
     ProjectedUnionCount {
         binding: String,
-        first: (String, String),
-        remaining: Vec<(String, String)>,
+        first: crate::local::UnionColumn,
+        remaining: Vec<crate::local::UnionColumn>,
     },
     NumericRange {
         range: Box<crate::local::relation::IntegerRange>,
@@ -1082,7 +1143,6 @@ pub enum LocalAction {
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Action {
     /// A lexical slot exists before the source has provided its first value.
-    #[serde(skip_deserializing)]
     DeclareLocal {
         name: String,
     },
@@ -1126,25 +1186,8 @@ pub enum Action {
     #[serde(skip_deserializing)]
     ProjectedUnionCount {
         binding: String,
-        first: (String, String),
-        remaining: Vec<(String, String)>,
-    },
-    #[serde(skip_deserializing)]
-    LocalMapEmpty {
-        binding: String,
-    },
-    #[serde(skip_deserializing)]
-    LocalMapPut {
-        binding: String,
-        key: String,
-        value: crate::local::MapText,
-    },
-    #[serde(skip_deserializing)]
-    LocalMapGet {
-        binding: String,
-        source: String,
-        key: String,
-        fallback: crate::local::MapText,
+        first: crate::local::UnionColumn,
+        remaining: Vec<crate::local::UnionColumn>,
     },
     #[serde(skip_deserializing)]
     LocalDecimal {
@@ -1322,6 +1365,8 @@ pub enum Action {
     Throw {
         class: String,
         payload: Option<Node>,
+        #[serde(default)]
+        cause: Option<Node>,
     },
     ThrowValue {
         value: Node,
@@ -1372,16 +1417,20 @@ where
         location: String,
         #[serde(default)]
         numeric_destination: bool,
+        #[serde(default)]
+        official_n: bool,
         range_slots: Option<BTreeMap<String, String>>,
     }
     let LocatedSource {
         text,
         location,
         numeric_destination,
+        official_n,
         range_slots,
     } = LocatedSource::deserialize(decoder)?;
     let error = |detail: &str| serde::de::Error::custom(format!("{detail} at {location}"));
-    let operation = crate::local::parse(&text).map_err(|detail| error(&detail))?;
+    let operation =
+        crate::local::parse(&text, official_n).map_err(|detail| error(&detail.to_string()))?;
     if let Some(slots) = range_slots {
         let LocalIr::IntegerRange(range) = operation else {
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1337:59", None, None)
@@ -1418,16 +1467,72 @@ where
 pub fn numeric_vector_predicate(node: &Node) -> bool {
     match node {
         Node::Const(_) | Node::Var { .. } => true,
-        Node::WidenInteger { value } | Node::Not { value }
-        | Node::ExactDecimalNegation { value } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1376:51", None, None),
+        Node::WidenInteger { value }
+        | Node::Not { value }
+        | Node::ExactDecimalNegation { value } => numeric_vector_predicate(value),
         Node::VectorNumberAt { vector, index } => {
-            ({ normalizer_feedback::expect_condition(numeric_vector_predicate(vector), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1378:13"); true }) && numeric_vector_predicate(index)
+            ({
+                if numeric_vector_predicate(vector) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB carrier:1451:13:1451:45:F",
+                        None,
+                        None,
+                    )
+                }
+            }) && numeric_vector_predicate(index)
         }
         Node::SameNumber { left, right } | Node::ExactDecimalBinary { left, right, .. } => {
-            ({ normalizer_feedback::expect_condition(numeric_vector_predicate(left), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1381:13"); true }) && numeric_vector_predicate(right)
+            ({
+                if numeric_vector_predicate(left) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB carrier:1454:13:1454:43:F",
+                        None,
+                        None,
+                    )
+                }
+            }) && numeric_vector_predicate(right)
         }
-        Node::If { cond, then, otherwise } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1383:47", None, None) }
-        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1387:14", None, None),
+        Node::If {
+            cond,
+            then,
+            otherwise,
+        } => {
+            ({
+                if numeric_vector_predicate(cond) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB carrier:1461:13:1461:43:F",
+                        None,
+                        None,
+                    )
+                }
+            }) && ({
+                if numeric_vector_predicate(then) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB carrier:1462:20:1462:50:F",
+                        None,
+                        None,
+                    )
+                }
+            }) && numeric_vector_predicate(otherwise)
+        }
+        _ => normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN carrier:1527:14:1527:19:L",
+            None,
+            None,
+        ),
     }
 }
 /// Check the expression contract of TypeScript event and tuple observation producers.
@@ -1436,13 +1541,18 @@ pub fn assert_closed_expression(node: &Node) {
         Node::Const(_)
         | Node::Var { .. }
         | Node::ReadState { .. }
+        | Node::Undefined
         | Node::ExactNumericTruth { .. } => {}
         Node::Field { value, .. }
         | Node::ReferencePresent { value }
+        | Node::IsUndefined { value }
+        | Node::NarrowDefined { value, .. }
         | Node::Not { value }
+        | Node::WidenUnion { value, .. }
         | Node::WidenInteger { value }
         | Node::ExactDecimalNegation { value } => assert_closed_expression(value),
-        Node::Or { left, right }
+        Node::HasDataField { value: left, key: right }
+        | Node::Or { left, right }
         | Node::Eq { left, right }
         | Node::TextEqual { left, right }
         | Node::ExactDecimalBinary { left, right, .. } => {
@@ -1468,6 +1578,7 @@ pub fn assert_closed_expression(node: &Node) {
             assert_closed_expression(value);
             assert_closed_expression(fallback);
         }
+        Node::ObjectField { object, .. } => assert_closed_expression(object),
         _ => normalizer_feedback::unreachable!(
             "the TypeScript adapters emit closed observation expressions"
         ),
@@ -1525,23 +1636,38 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
             | Action::Discard { .. }
             | Action::StartDetached { .. }
             | Action::Let { .. }
+            | Action::DeclareLocal { .. }
             | Action::AssignLocal { .. }
             | Action::UnitDecimalWhile { .. }
             | Action::Return { .. }
             | Action::WriteState { .. }
             | Action::ThrowValue {
-                value: Node::Const(_),
+                value: Node::Const(_) | Node::Undefined | Node::Var { .. },
             } => {}
-            Action::Throw {
-                payload: Some(_),
-                class,
-            } if matches!(class.as_str(), "Error" | "TypeError") => {}
             Action::Throw {
                 payload: Some(Node::ConstructRecord { nominal, .. }),
                 class,
+                cause: None,
             } if ({
                 normalizer_feedback::expect_condition(nominal == class, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1508:18");
                 true
+            }) => {}
+            // A declared scalar error payload is checked against the closed
+            // exception table on entry; its class is not a fixed host name.
+            Action::Throw {
+                payload: Some(payload),
+                ..
+            } if ({
+                if !matches!(payload, Node::ConstructRecord { .. }) {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB carrier:1586:18:1586:66:F",
+                        None,
+                        None,
+                    )
+                }
             }) => {}
             Action::Guarded { body, .. } => validate_sync_scope(body)?,
             Action::Branch { yes, no, .. } => {
@@ -1576,7 +1702,7 @@ fn validate_settled_scope<'a>(
     let mut tasks = enclosing_tasks.clone();
     for action in steps {
         match action {
-            Action::Rethrow { .. } | Action::LocalIr { .. } => {}
+            Action::Rethrow { .. } | Action::LocalIr { .. } | Action::DeclareLocal { .. } => {}
             Action::Let {
                 value: Node::Invoke { args, .. },
                 ..
@@ -1585,6 +1711,7 @@ fn validate_settled_scope<'a>(
             }
             Action::WriteState { value, .. }
             | Action::Let { value, .. }
+            | Action::AssignLocal { value, .. }
             | Action::Return { value } => assert_closed_expression(value),
             Action::Guarded { condition, body } => {
                 assert_closed_expression(condition);
@@ -1753,6 +1880,9 @@ pub struct PublicParameter {
     pub position: usize,
     #[serde(rename = "type")]
     pub ty: String,
+    /// This type provides a structural field contract, not a public type name.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub inline_record: bool,
 }
 
 #[derive(Clone, Copy, Deserialize, Serialize)]
@@ -1779,13 +1909,39 @@ pub struct State {
 #[serde(deny_unknown_fields)]
 pub struct Record {
     pub fields: BTreeMap<String, String>,
+    #[serde(default, skip_serializing)]
+    pub optional_fields: BTreeSet<String>,
+}
+impl Record {
+    pub fn public_fields(&self) -> BTreeMap<&str, serde_json::Value> {
+        self.fields
+            .iter()
+            .map(|(name, value)| {
+                let field = if self.optional_fields.contains(name) {
+                    serde_json::json!({"optional": true, "type": value})
+                } else {
+                    serde_json::json!(value)
+                };
+                (name.as_str(), field)
+            })
+            .collect()
+    }
 }
 
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(untagged)]
 pub enum Field {
     Leaf(String),
+    Optional(OptionalField),
     Record(BTreeMap<String, Field>),
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct OptionalField {
+    pub optional: bool,
+    #[serde(rename = "type")]
+    pub ty: String,
 }
 
 impl EntryContext {
@@ -1806,6 +1962,7 @@ impl EntryContext {
                         PublicParameter {
                             position,
                             ty: parameter.ty,
+                            inline_record: false,
                         },
                     )
                 })
@@ -1836,6 +1993,7 @@ impl EntryContext {
             nominal,
             Record {
                 fields: fields.into_iter().collect(),
+                optional_fields: BTreeSet::new(),
             },
         );
     }

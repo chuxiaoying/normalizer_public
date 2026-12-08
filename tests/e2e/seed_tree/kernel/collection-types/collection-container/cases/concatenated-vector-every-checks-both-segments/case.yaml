@@ -1,0 +1,6 @@
+intent: "符号向量拼接字面段后，逐项谓词在两段的位置域都成立，结果与符号段长度无关 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/every.ts#concatenated, returns: bool}
+  P: {parameters: {values: {position: 0, type: 'number[]'}}}
+  R: "true"

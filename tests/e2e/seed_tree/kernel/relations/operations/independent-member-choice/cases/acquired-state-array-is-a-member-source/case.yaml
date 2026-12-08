@@ -1,0 +1,13 @@
+intent: "从入口状态取得的数组别名沿用原环境来源；任选可以从该实际序列读候选，不能变成新的入口参数 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/StatePick.java#Beans.ENTRY.select, returns: number}
+  P:
+    parameters:
+      backup: {position: 0, type: number}
+  E:
+    states:
+      values:
+        source: src/StatePick.java#Beans.ENTRY.values
+        type: number[]
+  R: CHOOSE(values DEFAULT backup AS member0 YIELD member0)

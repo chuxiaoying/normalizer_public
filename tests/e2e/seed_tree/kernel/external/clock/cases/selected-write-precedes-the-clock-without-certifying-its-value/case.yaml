@@ -8,15 +8,15 @@ expected:
     parameters:
       persistent: {position: 0, type: bool}
   E:
-    box:
-      kind: state
-      source: src/ClockRead.java#Beans.ENTRY.box
-      fields:
-        value: number
+    states:
+      box:
+        source: src/ClockRead.java#Beans.ENTRY.box
+        fields:
+          value: number
     $a_0:
       afterS: 1
       kind: acquisition
-      operation: normalizer.intrinsics.N.currentTimeMillis
+      operation: N.currentTimeMillis
       type: number
   S:
     - write:

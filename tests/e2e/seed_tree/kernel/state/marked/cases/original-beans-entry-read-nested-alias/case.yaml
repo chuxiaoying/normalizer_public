@@ -7,9 +7,9 @@ expected:
   P:
     parameters: {}
   E:
-    box:
-      kind: state
-      source: src/Alias.java#Beans.ENTRY.box
-      fields:
-        value: number
+    states:
+      box:
+        source: src/Alias.java#Beans.ENTRY.box
+        fields:
+          value: number
   R: box.value

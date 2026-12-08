@@ -9,7 +9,7 @@ expected:
       values: {position: 0, type: 'number[]'}
       limit: {position: 1, type: number}
       fallback: {position: 2, type: bool}
-  R: LENGTH(values)
+  R: N.length(values)
   throws:
-    - type: java.lang.IllegalArgumentException
-      when: fallback OR limit >= LENGTH(values)
+    - type: IllegalArgumentException
+      when: fallback OR limit >= N.length(values)

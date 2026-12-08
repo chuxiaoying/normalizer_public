@@ -1,0 +1,6 @@
+intent: "同一局部接收者按 long 与 int 分别调用继承和本类的同名签名 [ref:exp-01] [ref:exp-02]。返回差值保留两份实际方法体的偏移；不能按同一个接收者、方法名和参数个数合并这两次绑定。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {wholesale: {position: 0, type: number}, retail: {position: 1, type: number}}}
+  R: wholesale - retail - 17

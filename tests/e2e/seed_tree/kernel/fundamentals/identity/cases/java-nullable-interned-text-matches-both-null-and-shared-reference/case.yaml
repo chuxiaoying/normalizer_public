@@ -1,0 +1,9 @@
+intent: "两个帮助方法调用各自返回 null 或同一个驻留文本引用时，Java 引用相等同时包括两个 null 和共享同一引用；一空一非空时不相等 [ref:exp-02] [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: bool}
+  P:
+    parameters:
+      left: {position: 0, type: bool}
+      right: {position: 1, type: bool}
+  R: left == right

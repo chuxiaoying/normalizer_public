@@ -5,4 +5,4 @@ expected:
   P: {parameters: {rejectCapacity: {position: 0, type: bool}}}
   R: '3'
   throws:
-    - {type: java.lang.NegativeArraySizeException, when: rejectCapacity}
+    - {type: NegativeArraySizeException, when: rejectCapacity}

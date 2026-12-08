@@ -6,10 +6,10 @@ expected:
     parameters:
       value: {position: 0, type: number}
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields: {count: number}
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields: {count: number}
   S:
     - write:
         target: counter.count

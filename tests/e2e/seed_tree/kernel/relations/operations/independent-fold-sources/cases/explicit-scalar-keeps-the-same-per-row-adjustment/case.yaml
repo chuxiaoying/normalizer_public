@@ -1,0 +1,23 @@
+intent: "记录投影可以把已取得的入口标量放进每行；正金额求和时，该标量要对每条通过筛选的记录各加一次 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ArrearsService.java#ArrearsService.INSTANCE.positiveTotal, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  E:
+    tables:
+      bill:
+        source: bill
+        columns: {account_id: number, amount: number, status: text}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT bill.amount + accountId
+        FROM bill
+        WHERE bill.account_id == accountId
+          AND bill.status == "OPEN"
+          AND bill.amount > 0
+      ),
+      0
+    )

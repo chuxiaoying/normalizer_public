@@ -6,8 +6,8 @@ expected:
     returns: number
   P: {parameters: {}}
   E:
-    raw:
-      kind: state
-      source: src/ByteState.java#ByteState.INSTANCE.raw
-      type: number[]
-  R: LENGTH(raw)
+    states:
+      raw:
+        source: src/ByteState.java#ByteState.INSTANCE.raw
+        type: number[]
+  R: N.length(raw)

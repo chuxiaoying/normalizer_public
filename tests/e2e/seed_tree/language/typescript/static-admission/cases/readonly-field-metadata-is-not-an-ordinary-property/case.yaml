@@ -1,0 +1,12 @@
+intent: "让一个从未构造的本地类在字段初始化时抛错 [ref:exp-03]。仅加载类声明不会执行实例的字段初始化，入口仍返回原参数。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

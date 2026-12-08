@@ -1,0 +1,6 @@
+intent: "已经取得的局部值就是 undefined 时，与标准 undefined 严格比较为真，无须制造未知输入或运行时条件 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#read, returns: bool}
+  P: {parameters: {}}
+  R: "true"

@@ -1,8 +1,8 @@
-intent: "箭头分支抛出的异常只属于命中该标签的输入，其余分支仍可正常返回 [ref:exp-02]。"
+intent: "箭头分支抛出的异常只属于命中该标签的输入，其余分支仍可正常返回 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
   P: {parameters: {code: {position: 0, type: number}}}
   R: "0"
   throws:
-    - {type: java.lang.IllegalArgumentException, when: code == 1}
+    - {type: IllegalArgumentException, when: code == 1}

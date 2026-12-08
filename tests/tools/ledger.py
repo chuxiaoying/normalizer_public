@@ -44,7 +44,15 @@ for line in (out/'rust.lcov').read_text().splitlines():
 rt=defaultdict(Counter);blind=[];excluded=[];strict_extra=[];by_panic=defaultdict(Counter);obligations=[]
 directions={('let-false','false'),('if-true','true'),('if-false','false'),('match-guard','true'),('match-arm','true'),('checked-bool-true','true'),('checked-bool-false','false')}
 for path,f in sorted(rc.items()):
-    t=rt[path.removeprefix(rustprefix).split('/')[0]];fmarks=marks[path]
+    t=rt[path.removeprefix(rustprefix).split('/')[0]]
+    # The Rust scanner reports Unicode character columns; LLVM uses UTF-8
+    # byte columns. Keep scanner/registry coordinates unchanged and convert
+    # the spans only at the point where we join them to LLVM coverage.
+    fmarks = [
+        (how, tuple(byte_column(path, p) for p in loc),
+         tuple(byte_column(path, p) for p in span), kind, name)
+        for how, loc, span, kind, name in marks[path]
+    ]
     # An unguarded pattern in a proven direct-Panic arm does not execute
     # independent work. Guard and ordinary-arm coordinates are not included.
     terminals=[(span if how=='terminal' else loc,kind,name) for how,loc,span,kind,name in fmarks
@@ -107,7 +115,8 @@ for path,f in sorted(rc.items()):
             if form:
                 rust_pattern_residues.append([path,l,form,text])
                 continue
-        if not n and not taken_on_line[l] and macro_heads[l] and re.fullmatch(r'(?:(?:\|\||&&)\s*)?matches!\(',text):
+        if not n and not taken_on_line[l] and macro_heads[l] and re.fullmatch(
+                r'[)}]*\s*(?:(?:\|\||&&)\s*)?matches!\(', text):
             rust_pattern_residues.append([path,l,'rust-matches-head',text])
             continue
         runtime_heads=[]
@@ -287,7 +296,7 @@ for path in sorted(tracked):
     if ownrust(path) and path not in rc:
         kind='rust-runtime-not-mapped' if any(row[1]=='rust-runtime-body' for row in sites[path]) else 'rust-declarations-not-mapped'
         unmeasured.append((kind,path))
-    elif path.startswith(('implementation/tools/frontend/','implementation/tools/cli/','implementation/tools/scenarios/')) and path.endswith(('.mjs','.js','.cjs')) and path not in seen:
+    elif path.startswith('implementation/tools/') and path.endswith(('.mjs','.js','.cjs')) and path not in seen:
         unmeasured.append(('node-not-loaded',path))
 writer('not-in-measurement.tsv',['scope','path'],unmeasured)
 tap=(out/'e2e.tap').read_text(errors='replace')

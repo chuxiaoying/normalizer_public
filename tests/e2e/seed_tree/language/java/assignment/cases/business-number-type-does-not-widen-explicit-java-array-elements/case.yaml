@@ -2,5 +2,6 @@ intent: "对业务 number 的统一不放宽 Java 具体数组元素类型的约
 entry: src/CanonicalArray.java#CanonicalArray.digits
 reject:
   fragments:
-    - "[NORM-PROJECT]"
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
     - Java array element type differs from the declared array

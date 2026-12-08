@@ -1,0 +1,6 @@
+intent: "精确可表示的小数被拼接进文本时，负指数的显示仍是程序可观察到的内容 [ref:exp-02]，不能只按算术等值改写字符。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Label.java#Label.make, returns: text}
+  P: {parameters: {}}
+  R: '"9.765625E-4 kg"'

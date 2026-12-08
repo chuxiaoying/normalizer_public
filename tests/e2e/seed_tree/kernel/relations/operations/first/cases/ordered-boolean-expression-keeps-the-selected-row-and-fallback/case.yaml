@@ -1,0 +1,11 @@
+intent: "按优先级和编号选定一行，再把该行优先级与入口阈值作严格比较 [ref:exp-02]。有行返回这个布尔结果，空时取真。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FirstFlag.java#FirstFlag.earliest, returns: bool}
+  P:
+    parameters:
+      rows: {position: 0, type: "FlagRow[]"}
+      threshold: {position: 1, type: "number"}
+  types:
+    FlagRow: {fields: {enabled: bool, id: number, priority: number}}
+  R: COALESCE(FIRST(threshold < r.priority FROM rows AS r ORDER BY r.priority, r.id), true)

@@ -9,6 +9,6 @@ expected:
   R: value
   throws:
     - type: TypeError
-      when: '"string" != typeof(value)'
+      when: 'NOT(is_type(value, text))'
       payload: 'reason + "!"'
       payload_type: text

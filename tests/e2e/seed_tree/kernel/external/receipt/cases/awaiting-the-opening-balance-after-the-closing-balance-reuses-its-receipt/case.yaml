@@ -5,10 +5,10 @@ expected:
   entry: {function: src/Amounts.ts#onLoad, returns: void}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/Amounts.ts#state
-      fields: {total: number}
+    states:
+      state:
+        source: src/Amounts.ts#state
+        fields: {total: number}
   S:
     - call: {external: src/Amounts.ts#reader.read, args: ['3'], returns: number, result: $e_0}
     - call: {external: src/Amounts.ts#reader.read, args: ['4'], returns: number, result: $e_1}

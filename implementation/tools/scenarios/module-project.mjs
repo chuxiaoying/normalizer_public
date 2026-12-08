@@ -17,6 +17,14 @@ function compileProjection(projection) {
   const bindings = new Map();
   const environment = Object.create(null);
 
+  const union = projection.domains.length > 1
+    ? {name: projection.domains.join(' | '), returns: 'union<' + projection.domains.map(domain => carriers[domain]).join('|') + '>'}
+    : undefined;
+  function widen(value) {
+    if (value.type === union.name) return value;
+    return { type: union.name, body: {op: 'widen_union', value: value.body, returns: union.returns} };
+  }
+
   function textLength(value) {
     return {type: 'number', body: {
       op: 'widen_integer', value: {op: 'value.text_utf16_length', value},
@@ -41,10 +49,14 @@ function compileProjection(projection) {
       }
       type = type[name];
     }
-    if (typeof type === 'object') return { statePath, fields: type };
+    if (type && typeof type === 'object' && type.optional !== true) return { statePath, fields: type };
     if (!reads.has(key)) {
       reads.add(key);
       retainStateField(environment, root, path, state.source, type);
+    }
+    if (type?.optional === true) {
+      return {type: type.type, optionalStatePath: statePath,
+        body: {op: 'source.state_value', path: statePath}};
     }
     return { type, body: { op: 'source.state_value', path: statePath } };
   }
@@ -56,6 +68,21 @@ function compileProjection(projection) {
   }
 
   function compile(expr) {
+    if (expr.op === 'has-state-field') {
+      const record = compile(expr.record);
+      if (!record.statePath || !Object.hasOwn(record.fields, expr.key)) {
+        throw new DiagnosticFailure('NORM-SCENARIO-INPUT',
+          'projection key presence needs a member of the declared state record',
+          {location: projection.function});
+      }
+      const field = record.fields[expr.key];
+      if (field?.optional !== true) {
+        return {type: 'bool', body: {op: 'const', type: 'bool', value: true}};
+      }
+      const [root, ...path] = record.statePath;
+      retainStateField(environment, root, [...path, expr.key], projection.states.get(root).source, field);
+      return {type: 'bool', body: {op: 'source.state_has_field', path: [...record.statePath, expr.key]}};
+    }
     if (expr.op === 'read') {
       const [name, member] = expr.target;
       const binding = bindings.get(name);
@@ -87,6 +114,25 @@ function compileProjection(projection) {
         whenTrue: {op: 'literal', type: 'boolean', value: false},
         whenFalse: {op: 'literal', type: 'boolean', value: true}});
     }
+    if (expr.op === 'binary' && expr.operator === '??') {
+      const lhs = compile(expr.left);
+      if (['bool', 'number', 'text'].includes(lhs.type)) return lhs;
+      const rhs = compile(expr.right);
+      if (lhs.type === 'text?' && rhs.type === 'text') {
+        return {type: 'text', body: {op: 'value.text_null_fallback', value: lhs.body, fallback: rhs.body}};
+      }
+      if (!lhs.optionalStatePath || !carriers[rhs.type] || lhs.type !== rhs.type + ' | undefined')
+        panic.unexpected("[盲点暴力改写] JSB module-project:116:9:116:80");
+      // A present optional field may still contain undefined. A missing
+      // key never performs this property access.
+      const useMember = {
+        op: 'if', cond: {op: 'value.is_undefined', value: lhs.body},
+        then: rhs.body, else: {op: 'narrow_defined', value: lhs.body, returns: carriers[rhs.type]},
+      };
+      return {type: rhs.type, body: {op: 'if',
+        cond: {op: 'source.state_has_field', path: lhs.optionalStatePath},
+        then: useMember, else: rhs.body}};
+    }
     if (expr.op === 'binary' && ['&&', '||'].includes(expr.operator)) {
       const lhs = compile(expr.left), rhs = compile(expr.right);
       if (expr.operator === '||' && lhs.type === 'number' && rhs.type === 'number') {
@@ -102,10 +148,14 @@ function compileProjection(projection) {
     }
     if (expr.op === 'binary' && ['===', '!=='].includes(expr.operator)) {
       const lhs = compile(expr.left), rhs = compile(expr.right);
-      if (![lhs.type, rhs.type].every(type => type === 'text' || panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:97:66")))
-        { panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:98:9"); }
-      const equal = {op: 'value.text_equal', left: lhs.body, right: rhs.body};
-      return {type: 'bool', body: expr.operator === '===' ? equal : panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:100:69")};
+      const operands = {left: lhs.body, right: rhs.body};
+      const negate = expr.operator === '!==';
+      const equality = lhs.type === 'number' && rhs.type === 'number' ? {op: 'exact_decimal_binary', operator: 'Eq'}
+        : lhs.type === 'bool' && rhs.type === 'bool' ? {op: 'eq'}
+        : [lhs.type, rhs.type].every(type => type === 'text' || type === 'text?') ? {op: 'value.text_equal'}
+        : panic.unexpected("[盲点暴力改写] JSB module-project:144:9:144:76");
+      const equal = {...equality, ...operands};
+      return {type: 'bool', body: negate ? {op: 'not', value: equal} : equal};
     }
     if (expr.op === 'select') {
       const test = compile(expr.condition), yes = compile(expr.whenTrue), no = compile(expr.whenFalse);
@@ -119,9 +169,11 @@ function compileProjection(projection) {
       if (cond && yes.type && yes.type === no.type) {
         return { type: yes.type, body: { op: 'if', cond, then: yes.body, else: no.body } };
       }
-      throw new DiagnosticFailure('NORM-SCENARIO-INPUT',
-        `projection selection needs a supported guard and branches of the same supported scalar type in ${projection.excerpt}`,
-        {location: projection.function});
+      if (cond && union && [yes, no].every(value =>
+        projection.domains.includes(value.type) || value.type === union.name)) {
+        return {type: union.name, body: {op: 'if', cond, then: widen(yes).body, else: widen(no).body}};
+      }
+      panic.unexpected("[盲点暴力改写] JSB module-project:163:remaining");
     }
     return panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:118:12");
   }
@@ -140,7 +192,8 @@ function compileProjection(projection) {
     steps.push({ op: 'let', name, value: body });
     bindings.set(local.name, { type, name, body });
   }
-  const returned = compile(projection.expression);
+  let returned = compile(projection.expression);
+  if (union && projection.domains.includes(returned.type)) returned = widen(returned);
   let record;
   let value = returned.body;
   if (returned.statePath) {
@@ -148,8 +201,8 @@ function compileProjection(projection) {
     const [root, ...path] = returned.statePath;
     retainStateField(environment, root, path, projection.states.get(root).source, returned.fields);
     value = {op: 'source.state_value', path: returned.statePath};
-  } else if (!returned.type || !Object.hasOwn(carriers, returned.type)) { panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:143:73"); }
-  const returns = record ? 'ref?' : carriers[returned.type];
+  } else if (!returned.type || !Object.hasOwn(carriers, returned.type) && returned.type !== union?.name) { panic.unexpected("coverage blind spot: 76f87b862:tools/scenarios/module-project.mjs:143:73"); }
+  const returns = record ? 'ref?' : returned.type === union?.name ? union.returns : carriers[returned.type];
   const body = steps.length
     ? { op: 'action', returns, steps: [...steps, { op: 'return', value }] }
     : value;

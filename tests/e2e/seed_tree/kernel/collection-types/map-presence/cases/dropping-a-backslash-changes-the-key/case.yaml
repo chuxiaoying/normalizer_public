@@ -1,4 +1,4 @@
-intent: "文本键中的反斜线是实际内容，查询键少一个反斜线即为不同键，应走缺键后备路径 [ref:exp-01]。"
+intent: "写入的键含反斜线，查询时少写这个字符。两者解码后仍是不同键，查询应返回备用值 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -10,8 +10,8 @@ expected:
     - write:
         target: left[0]
         value: '7'
-        when: left != right AND 0 < LENGTH(left)
+        when: left != right AND 0 < N.length(left)
   R: FIRST(value FROM right)
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 0 == LENGTH(right)
+    - type: ArrayIndexOutOfBoundsException
+      when: 0 == N.length(right)

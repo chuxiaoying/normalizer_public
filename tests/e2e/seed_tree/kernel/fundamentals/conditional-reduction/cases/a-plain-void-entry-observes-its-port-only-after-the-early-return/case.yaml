@@ -1,0 +1,15 @@
+intent: "令同步入口在开关为真时提前返回。发出审计的路径只剩开关为假这一侧，因此两边都正常结束，只有继续执行的路径具有外部动作 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/handler.ts#handle, returns: void}
+  P:
+    parameters:
+      stop: {position: 0, type: bool}
+  S:
+    - call:
+        external: src/handler.ts#audit.record
+        args: []
+        returns: void
+        result: $e_0
+        when: NOT(stop)
+  R: void

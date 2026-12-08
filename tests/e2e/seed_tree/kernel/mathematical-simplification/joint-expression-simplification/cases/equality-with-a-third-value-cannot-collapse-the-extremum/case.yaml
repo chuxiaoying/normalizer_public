@@ -1,0 +1,11 @@
+intent: "外层只证明 a 等于 c，不能把等式移用到 a 与 b 的大小选择。匹配外层时，如果 b 更小仍应返回 b；否则返回 a，两种结果都必须保留 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {a: {position: 0, type: number}, b: {position: 1, type: number}, c: {position: 2, type: number}}}
+  R: |-
+    CASE
+      WHEN a == c AND a > b THEN b
+      WHEN a == c THEN a
+      ELSE 0
+    END

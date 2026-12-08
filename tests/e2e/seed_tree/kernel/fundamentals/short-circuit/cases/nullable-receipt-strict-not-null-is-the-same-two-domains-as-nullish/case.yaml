@@ -9,10 +9,10 @@ expected:
   P:
     parameters: {}
   E:
-    state:
-      kind: state
-      source: src/Amounts.ts#state
-      fields: {caption: 'text?'}
+    states:
+      state:
+        source: src/Amounts.ts#state
+        fields: {caption: 'text?'}
   S:
     - call:
         external: src/Amounts.ts#reader.read

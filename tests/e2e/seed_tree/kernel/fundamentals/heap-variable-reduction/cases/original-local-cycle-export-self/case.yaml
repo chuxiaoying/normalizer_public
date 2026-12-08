@@ -1,4 +1,4 @@
-intent: "让局部对象指向自己，再要求入口返回整个对象 [ref:exp-02]。完整返回需要展开这条环，因此应在出口报告循环引用。"
+intent: "让局部新建节点的 next 指向自己 [ref:exp-01]，再返回整个节点 [ref:exp-02]。这个节点没有可沿用的输入或回执引用。当前 PERS 无法交付带回边的结果，应在输出阶段报告这一点，保留自环。"
 entry: src/LocalCycle.java#LocalCycle.exportSelf
 reject:
   fragments:

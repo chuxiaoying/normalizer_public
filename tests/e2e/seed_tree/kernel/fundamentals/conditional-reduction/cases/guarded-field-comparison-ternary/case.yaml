@@ -8,10 +8,10 @@ expected:
       b: {position: 1, type: bool}
       flag: {position: 2, type: bool}
   E:
-    pair:
-      kind: state
-      source: src/Partition.java#Beans.ENTRY.pair
-      fields: {inner: "Box?"}
+    states:
+      pair:
+        source: src/Partition.java#Beans.ENTRY.pair
+        fields: {inner: "Box?"}
   types:
     Box: {fields: {value: number}}
   R: |-

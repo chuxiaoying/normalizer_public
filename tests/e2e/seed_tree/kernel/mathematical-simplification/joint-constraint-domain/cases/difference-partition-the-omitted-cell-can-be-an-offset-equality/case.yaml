@@ -24,4 +24,4 @@ expected:
       ELSE 9
     END
   throws:
-    - {type: java.lang.IllegalArgumentException, when: 'x == y + 3', payload: '"gap"'}
+    - {type: IllegalArgumentException, when: 'x == y + 3', payload: '"gap"', payload_type: text}

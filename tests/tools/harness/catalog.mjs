@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { createRequire } from 'node:module';
-import { designReference, loadDesignAnchors } from './design-anchors.mjs';
+import { collectDesignAnchors, designReference, outlinePath, parseOutline } from '../../../design/outline.mjs';
 
 const require = createRequire(import.meta.url);
 export function parseFixtureYaml(source) {
@@ -20,7 +20,11 @@ export const expansionReference = /\[ref:(exp-\d+)\]/g;
 export const seedDirectory = 'tests/e2e/seed_tree';
 export const seedTreePath = 'tests/e2e/seed-tree.yaml';
 
-export function loadSeeds(root, parseYaml = parseFixtureYaml, anchors = loadDesignAnchors(root)) {
+export function loadSeeds(root, parseYaml = parseFixtureYaml, anchors, {
+  onMissingDesignReference,
+  onInvalidDesignReference,
+} = {}) {
+  anchors ??= collectDesignAnchors(parseOutline(readFileSync(join(root, outlinePath), 'utf8'), parseYaml));
   const tree = parseYaml(readFileSync(join(root, seedTreePath), 'utf8'));
   assert.equal(tree.version, 1, 'Unsupported seed tree version');
   const seeds = new Map();
@@ -48,12 +52,18 @@ export function loadSeeds(root, parseYaml = parseFixtureYaml, anchors = loadDesi
           'Seed documents contain intent and expansion rules: ' + document);
         assert.match(data.intent, /\S/, 'Missing seed intent: ' + document);
         const references = [...data.intent.matchAll(designReference)];
-        assert.ok(references.length, 'Missing inline design reference: ' + document);
         const statement = data.intent.replace(designReference, '');
         assert.ok(!referencePrefix.test(statement), 'Malformed design reference: ' + document);
         assert.match(statement, /[\p{L}\p{N}]/u, 'Design citation needs a proof statement: ' + document);
+        if (!references.length) {
+          if (onMissingDesignReference) onMissingDesignReference(document);
+          else assert.fail('Missing inline design reference: ' + document);
+        }
         for (const [, id] of references) {
-          assert.ok(anchors.has(id), 'Unknown design anchor ' + id + ' in ' + document);
+          if (anchors.has(id)) continue;
+          const issue = 'Unknown design anchor ' + id + ' in ' + document;
+          if (onInvalidDesignReference) onInvalidDesignReference(issue);
+          else assert.fail(issue);
         }
         assert.ok(Array.isArray(data.expand) && data.expand.length,
           'Missing seed expansion rules: ' + document);

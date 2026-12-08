@@ -1,0 +1,6 @@
+intent: "先以 1 为下界取大，再以同一 1 为上界取小；两个方向的共同界限保证最终区间只含位置 0 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Bound.java#Bound.run, returns: number}
+  P: {parameters: {demand: {position: 0, type: number}}}
+  R: '1'

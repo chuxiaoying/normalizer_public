@@ -1,8 +1,12 @@
-intent: "可空文本可作为原生模板插值的操作数；模板结果被丢弃时，入口保留参数的可空类型并返回既定文本 [ref:exp-02]。"
+intent: "直接将可空文本插入两侧分隔符之间。空串应只留下括号，null 应产生带括号的文本 null，其他输入原样出现在中间 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: text}
   P:
     parameters:
       value: {position: 0, type: "text?"}
-  R: '"ok"'
+  R: |-
+    "[" + CASE
+      WHEN value == null THEN "null"
+      ELSE value
+    END + "]"

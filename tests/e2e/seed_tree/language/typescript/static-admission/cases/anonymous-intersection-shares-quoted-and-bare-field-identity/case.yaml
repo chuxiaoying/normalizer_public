@@ -1,0 +1,16 @@
+runner: frontend-vo-production
+intent: "同一字段既在匿名交叉类型中以字符串字面量声明，也在另一侧以标识符声明时，只形成一项必填合同 [ref:exp-02]。方括号取值和点号取值绑定到同一个输入。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  P:
+    parameters:
+      value: {position: 0, fields: {qty: number, surcharge: number}}
+  E:
+    states:
+      view:
+        source: src/View.ts#view
+        fields: {total: number}
+  S:
+    - write: {target: view.total, value: value.qty + value.surcharge}
+  R: void

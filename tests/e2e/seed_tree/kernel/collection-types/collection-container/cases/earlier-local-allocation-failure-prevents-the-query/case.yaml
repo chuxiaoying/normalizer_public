@@ -6,6 +6,6 @@ expected:
     parameters:
       values: {position: 0, type: 'number[]'}
       fail: {position: 1, type: bool}
-  R: CASE WHEN 0 == LENGTH(values) THEN 0 ELSE FIRST(value FROM values) END
+  R: CASE WHEN 0 == N.length(values) THEN 0 ELSE FIRST(value FROM values) END
   throws:
-    - {type: java.lang.NegativeArraySizeException, when: fail}
+    - {type: NegativeArraySizeException, when: fail}

@@ -1,0 +1,8 @@
+runner: frontend-vo-production
+intent: "预处理后的入口状态初始值只交代类型，不能藏一次实际函数调用；即使可选字段没有被事件读取，准入也不能把调用静默丢掉 [ref:exp-01]。"
+entry: src/Entry.ts#onClick
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - "@entryState optional initializer must be inert for label"
+    - result=not-produced

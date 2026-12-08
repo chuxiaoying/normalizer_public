@@ -2,6 +2,6 @@ intent: "给未被入口调用的普通类加上未获准的宿主注解 [ref:ex
 entry: src/AnnotatedDemo.java#AnnotatedDemo.run
 reject:
   fragments:
-    - "[NORM-CLASS-SHAPE]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Annotated
+    - "[NORM-IMPORT]"
+    - stage=admission
+    - Deprecated

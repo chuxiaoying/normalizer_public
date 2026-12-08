@@ -1,4 +1,4 @@
-intent: "整数的正、负、零三组覆盖全部输入；只有它们确实都写成正常返回时，后面的抛出才可判为不可达 [ref:exp-01]。"
+intent: "整数的正、负、零三组覆盖全部输入；只有它们确实都写成正常返回时，后面的抛出才可判为不可达 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

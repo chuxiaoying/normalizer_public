@@ -43,7 +43,7 @@ pub(crate) fn parse_constructor_body_text(
         let superclass = !same_class && p.eat_keyword("super");
         p.skip_ws();
         if (same_class || superclass) && p.peek() == Some(b'(') {
-            p.reject_after_direct_return(&body)?;
+            p.reject_after_direct_transfer(&body)?;
             if seen_invocation {
                 return Err(p.err_at(
                     at,
@@ -109,13 +109,18 @@ impl<'a> Parser<'a> {
         result
     }
 
-    fn reject_after_direct_return(&self, earlier: &[JavaStatement]) -> Result<(), ParseError> {
-        if matches!(earlier.last(), Some(JavaStatement::Return(_))) {
-            return Err(
-                self.err("[JAVA-UNREACHABLE-STATEMENT] statement after unconditional return")
-            );
-        }
-        Ok(())
+    fn reject_after_direct_transfer(&self, earlier: &[JavaStatement]) -> Result<(), ParseError> {
+        use JavaStatement::*;
+        let transfer = match earlier.last() {
+            Some(Return(_)) => "return",
+            Some(Throw(_)) => "throw",
+            Some(LoopBreak | ScopedLoopBreak | SwitchBreak) => "break",
+            Some(LoopContinue | ScopedLoopContinue) => "continue",
+            _ => return Ok(()),
+        };
+        Err(self.err(&format!(
+            "[JAVA-UNREACHABLE-STATEMENT] statement after unconditional {transfer}"
+        )))
     }
 
     /// Return the last statement from this source position. A local declaration
@@ -125,15 +130,14 @@ impl<'a> Parser<'a> {
         earlier: &mut Vec<JavaStatement>,
     ) -> Result<JavaStatement, ParseError> {
         self.skip_ws();
-        self.reject_after_direct_return(earlier)?;
+        self.reject_after_direct_transfer(earlier)?;
 
         if let Some(start) = self.local_ir_start() {
             let opener = self.pos;
             self.skip_block_comment()?;
             let source = &self.source[start..self.pos - 2];
-            let directive = normalizer_ir::local::parse(source).map_err(|error| {
-                self.err_at(opener, &format!("invalid @normalizer-ir: {error}"))
-            })?;
+            let directive = normalizer_ir::local::parse(source, self.official_n)
+                .map_err(|error| self.directive_error(opener, error))?;
             return Ok(JavaStatement::LocalIr(directive));
         }
 
@@ -566,7 +570,7 @@ impl<'a> Parser<'a> {
                 break;
             }
             if self.eat_keyword("break") {
-                self.reject_after_direct_return(&body)?;
+                self.reject_after_direct_transfer(&body)?;
                 self.require_semicolon("switch break")?;
                 breaks = true;
                 break;
@@ -620,12 +624,15 @@ impl<'a> Parser<'a> {
 
     fn parse_for_or_foreach(&mut self) -> Result<JavaStatement, ParseError> {
         self.require_delimiter(b'(', "expected '(' after 'for'")?;
+        let head_start = self.pos;
         // 尝试识别 for-each: Type name : expr
         if let Some(fe) = self.try_parse_foreach_head()? {
+            let header = self.source[head_start..self.pos - 1].into();
             let mut body =
                 self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
             bind_loop_exits(&mut body);
             return Ok(JavaStatement::ForEach {
+                header,
                 var_type: fe.0,
                 var_name: fe.1,
                 iterable: fe.2,
@@ -671,10 +678,12 @@ impl<'a> Parser<'a> {
             Some(self.parse_expression()?)
         };
         self.require_delimiter(b')', "expected ')' after for clauses")?;
+        let header = self.source[head_start..self.pos - 1].into();
         let mut body =
             self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
         bind_loop_exits(&mut body);
         Ok(JavaStatement::For {
+            header,
             init,
             cond: condition,
             update,
@@ -1001,14 +1010,20 @@ impl<'a> Parser<'a> {
                 && (annotation.name() == "normalizer.intrinsics.N.Nullable"
                     || (self.official_n && annotation.name() == "N.Nullable"))
         };
+        if let Some(annotation) = annotations
+            .iter()
+            .find(|annotation| annotation.name() == "java.lang.SuppressWarnings")
+        {
+            return Err(self.unapproved_local_annotation(annotation_at, annotation.name()));
+        }
         let mut markers = annotations
             .iter()
             .filter(|annotation| nullable_marker(annotation));
         let nullable = markers.next().cloned();
         if markers.next().is_some()
-            || annotations.iter().any(|annotation| {
-                annotation.name() != "java.lang.SuppressWarnings" && !nullable_marker(annotation)
-            })
+            || annotations
+                .iter()
+                .any(|annotation| !nullable_marker(annotation))
         {
             return Err(self.err_at(
                 annotation_at,
@@ -1278,10 +1293,6 @@ impl<'a> Parser<'a> {
             Some(b'%') => Some((JavaBinOp::Mod, 12, 1)),
             _ => None,
         }
-    }
-
-    fn raw_bitwise_error(&self) -> ParseError {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1252:47", None, None)
     }
 
     /// 一元运算 + cast。
@@ -1838,7 +1849,12 @@ impl<'a> Parser<'a> {
             );
         };
         match value {
-            '\n' | '\r' => Err(self.err("line terminator in Java literal")),
+            '\n' | '\r' => normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN body_parser:1852:28:1852:76:L",
+                None,
+                None,
+            ),
             '\\' => {
                 self.pos += 1;
                 self.read_literal_escape()

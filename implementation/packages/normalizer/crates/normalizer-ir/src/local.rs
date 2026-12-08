@@ -5,26 +5,27 @@ pub mod decimal;
 pub mod relation;
 
 #[derive(Clone, Debug, PartialEq)]
+pub struct UnionColumn {
+    pub source: String,
+    pub field: String,
+    /// A declared physical column contract. No type means an acquired row field.
+    pub declared_type: Option<UnionColumnType>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UnionColumnType {
+    Number,
+    Text,
+    Bool,
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub enum LocalIr {
     SqlWrite(SqlWrite),
-    LocalMapEmpty {
-        binding: String,
-    },
-    LocalMapPut {
-        binding: String,
-        key: String,
-        value: MapText,
-    },
-    LocalMapGet {
-        binding: String,
-        source: String,
-        key: String,
-        fallback: MapText,
-    },
     ProjectedUnionCount {
         binding: String,
-        first: (String, String),
-        remaining: Vec<(String, String)>,
+        first: UnionColumn,
+        remaining: Vec<UnionColumn>,
     },
     MemberChoice {
         binding: String,
@@ -37,19 +38,25 @@ pub enum LocalIr {
 }
 
 impl LocalIr {
-    /// A map put mutates the existing map. Other directives assign a local.
-    pub fn assigned_local(&self) -> Option<&str> {
-        Some(match self {
-            Self::LocalMapEmpty { binding }
-            | Self::LocalMapGet { binding, .. }
-            | Self::ProjectedUnionCount { binding, .. }
-            | Self::MemberChoice { binding, .. } => binding,
+    pub fn uses_official_namespace(&self) -> bool {
+        match self {
+            Self::Decimal(value) => value.round.is_some(),
+            Self::IntegerRange(range) => range.uses_official_namespace(),
+            Self::Relation(query) => query.uses_official_namespace(),
+            _ => false,
+        }
+    }
+
+    pub fn assigned_local(&self) -> &str {
+        match self {
+            Self::ProjectedUnionCount { binding, .. } | Self::MemberChoice { binding, .. } => {
+                binding
+            }
             Self::SqlWrite(write) => &write.binding,
             Self::IntegerRange(range) => &range.binding,
             Self::Relation(query) => &query.binding,
             Self::Decimal(assignment) => &assignment.binding,
-            Self::LocalMapPut { .. } => return None,
-        })
+        }
     }
 }
 
@@ -80,13 +87,6 @@ pub enum MemberChoiceFallback {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub enum MapText {
-    Null,
-    Literal(String),
-    Local(String),
-}
-
-#[derive(Clone, Debug, PartialEq)]
 pub enum ScalarOperand {
     Local(String),
     Text(String),
@@ -103,8 +103,10 @@ impl SqlWrite {
     }
 }
 
+#[derive(Clone, Copy)]
 struct Tokens<'a> {
     source: &'a str,
+    official_n: bool,
 }
 
 impl<'a> Tokens<'a> {
@@ -196,8 +198,37 @@ impl<'a> Tokens<'a> {
     }
 }
 
-pub fn parse(input: &str) -> Result<LocalIr, String> {
-    let mut tokens = Tokens { source: input };
+#[derive(Debug)]
+pub enum DirectiveError {
+    Syntax(String),
+    StandardSignature(String),
+}
+
+impl std::fmt::Display for DirectiveError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Syntax(message) | Self::StandardSignature(message) => f.write_str(message),
+        }
+    }
+}
+
+impl From<String> for DirectiveError {
+    fn from(message: String) -> Self {
+        Self::Syntax(message)
+    }
+}
+
+impl From<&str> for DirectiveError {
+    fn from(message: &str) -> Self {
+        Self::Syntax(message.into())
+    }
+}
+
+pub fn parse(input: &str, official_n: bool) -> Result<LocalIr, DirectiveError> {
+    let mut tokens = Tokens {
+        source: input,
+        official_n,
+    };
     let binding = tokens.name()?;
     // Destination bindings name Java locals, never the instance receiver.
     // SQL aliases and operand names are parsed separately.
@@ -209,90 +240,43 @@ pub fn parse(input: &str) -> Result<LocalIr, String> {
         return Err("[NORM-UNSUPPORTED-LOCAL-IR] a local definition requires = or +=".into());
     }
     if !accumulate {
-        let mut exact = Tokens {
-            source: tokens.source,
-        };
+        let mut exact = tokens;
         if let Some(assignment) = decimal::parse(&binding, &mut exact)? {
             return Ok(LocalIr::Decimal(assignment));
         }
     }
-    if let Some(source) = tokens
-        .rest()
-        .strip_prefix("value")
-        .and_then(|tail| tail.trim_start().strip_prefix('.'))
-    {
-        let mut map = Tokens { source };
-        let key = |t: &mut Tokens<'_>| match t.value()? {
-            ScalarOperand::Text(text) => Ok(text),
-            _ => Err("local map key must be a text literal".to_owned()),
-        };
-        let value = |t: &mut Tokens<'_>| match t.value()? {
-            ScalarOperand::Local(name) if name == "null" => Ok(MapText::Null),
-            ScalarOperand::Local(name) => Ok(MapText::Local(name)),
-            ScalarOperand::Text(text) => Ok(MapText::Literal(text)),
-            _ => Err("local map requires a nullable text value".to_owned()),
-        };
-        let operation = match map.name().ok().as_deref() {
-            Some("map_empty") => {
-                map.expect("(")?;
-                map.expect("text")?;
-                map.expect(",")?;
-                map.expect("text")?;
-                map.expect("?")?;
-                LocalIr::LocalMapEmpty { binding }
-            }
-            Some("map_put") => {
-                map.expect("(")?;
-                let target = map.name()?;
-                if target != binding {
-                    return Err("local map update cannot alias to another binding".into());
-                }
-                map.expect(",")?;
-                let key = key(&mut map)?;
-                map.expect(",")?;
-                LocalIr::LocalMapPut {
-                    binding,
-                    key,
-                    value: value(&mut map)?,
-                }
-            }
-            Some("map_get_or") => {
-                map.expect("(")?;
-                let source = map.name()?;
-                map.expect(",")?;
-                let key = key(&mut map)?;
-                map.expect(",")?;
-                LocalIr::LocalMapGet {
-                    binding,
-                    source,
-                    key,
-                    fallback: value(&mut map)?,
-                }
-            }
-            _ if accumulate => {
-                return Err(
-                    "[NORM-UNSUPPORTED-LOCAL-IR] unknown accumulating local operation".into(),
-                )
-            }
-            _ => return Err("[NORM-UNSUPPORTED-LOCAL-IR] unknown local operation".into()),
-        };
-        map.expect(")")?;
-        if accumulate || !map.rest().is_empty() {
-            return Err("local map requires a closed = definition".into());
-        }
-        return Ok(operation);
-    }
-    let mut union = Tokens {
-        source: tokens.source,
-    };
+    parse_operation(binding, accumulate, tokens).map_err(DirectiveError::from)
+}
+
+fn parse_operation(
+    binding: String,
+    accumulate: bool,
+    mut tokens: Tokens<'_>,
+) -> Result<LocalIr, String> {
+    let mut union = tokens;
     if union.take("count") && union.take("distinct") && union.take("union") {
         if accumulate {
             return Err("projected union initializes its count with =".into());
         }
-        let projection = |tokens: &mut Tokens<'_>| -> Result<(String, String), String> {
+        let projection = |tokens: &mut Tokens<'_>| -> Result<UnionColumn, String> {
             let source = tokens.name()?;
             tokens.expect(".")?;
-            Ok((source, tokens.name()?))
+            let field = tokens.name()?;
+            let declared_type = if tokens.take(":") {
+                Some(match tokens.name()?.as_str() {
+                    "number" => UnionColumnType::Number,
+                    "text" => UnionColumnType::Text,
+                    "bool" => UnionColumnType::Bool,
+                    _ => return Err("physical union column needs number, text or bool".into()),
+                })
+            } else {
+                None
+            };
+            Ok(UnionColumn {
+                source,
+                field,
+                declared_type,
+            })
         };
         let first = projection(&mut union)?;
         if !union.take(",") {
@@ -314,9 +298,7 @@ pub fn parse(input: &str) -> Result<LocalIr, String> {
             remaining,
         });
     }
-    let mut range = Tokens {
-        source: tokens.source,
-    };
+    let mut range = tokens;
     if let Some(query) = relation::parse_range(&binding, accumulate, &mut range)? {
         return Ok(LocalIr::IntegerRange(query));
     }
@@ -350,10 +332,25 @@ pub fn parse(input: &str) -> Result<LocalIr, String> {
     let insert = tokens.take("insert");
     let delete = !insert && tokens.take("delete");
     if !insert && !delete && !tokens.take("update") {
-        let operation = tokens
-            .name()
-            .map(|name| format!(": {name}"))
-            .unwrap_or_default();
+        let raw = tokens.rest();
+        let operation = raw
+            .split_whitespace()
+            .next()
+            .filter(|word| {
+                word.bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+            })
+            // A malformed call or qualified operation still needs the raw
+            // fragment so the diagnostic retains its bad syntax.
+            .unwrap_or(raw)
+            .chars()
+            .take(120)
+            .collect::<String>();
+        let operation = if operation.is_empty() {
+            String::new()
+        } else {
+            format!(": {operation}")
+        };
         return Err(format!(
             "[NORM-UNSUPPORTED-LOCAL-IR] unknown local operation{operation}"
         ));

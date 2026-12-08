@@ -1,0 +1,7 @@
+intent: "循环读取只有两个确定上界的条件值 [ref:exp-01] [ref:exp-04]。较大上界可用来证明最多三轮，不能让较短路径也多执行一轮；每轮读取上轮的累加值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters: {small: {position: 0, type: bool}, base: {position: 1, type: number}}
+  R: CASE WHEN small THEN 1 + base * 4 ELSE 2 + 2 * (1 + base * 4) END

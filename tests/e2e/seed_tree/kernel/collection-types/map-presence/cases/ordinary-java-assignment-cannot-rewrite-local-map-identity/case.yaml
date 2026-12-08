@@ -1,4 +1,4 @@
-intent: "局部映射自赋值保持同一绑定。后续查键仍区分键不存在与键存在但值为 null [ref:exp-01]。"
+intent: "先按条件写入空值，再把容器变量赋给自身。查同一个键时，写过应返回 null，没写过才返回备用文本 [ref:exp-01]。若赋值丢了原成员，写入分支就会错用备用文本。"
 expected:
   schema: normalizer.pers/1
   entry:

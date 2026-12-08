@@ -10,11 +10,11 @@ expected:
         position: 0
         type: text
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields:
-        label: text
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields:
+          label: text
   S:
     - write:
         target: counter.label

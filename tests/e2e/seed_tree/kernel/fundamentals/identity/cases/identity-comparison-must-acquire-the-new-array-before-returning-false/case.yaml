@@ -6,4 +6,4 @@ expected:
     parameters:
       values: {position: 0, type: 'number[]'}
   throws:
-    - {type: java.lang.NegativeArraySizeException, when: 'true'}
+    - type: NegativeArraySizeException

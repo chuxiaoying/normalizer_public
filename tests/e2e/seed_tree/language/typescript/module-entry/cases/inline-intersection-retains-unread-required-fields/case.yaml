@@ -1,0 +1,6 @@
+intent: "匿名交叉类型要求同一形参同时具有两组字段，即使只读取其中一项，另一项也必须保留为必填 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/shapes.ts#intersection, returns: number}
+  P: {parameters: {input: {position: 0, fields: {amount: number, enabled: bool}}}}
+  R: input.amount

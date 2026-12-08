@@ -9,5 +9,5 @@ expected:
       amount: {position: 0, type: 'Amount?'}
   R: "31"
   throws:
-    - type: java.lang.NullPointerException
+    - type: NullPointerException
       when: 'amount == null'

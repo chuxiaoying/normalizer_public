@@ -9,6 +9,7 @@ expected:
       reserved: {position: 2, type: number}
   R: CASE WHEN authorized THEN 20 ELSE 10 END
   throws:
-    - type: java.lang.RuntimeException
-      when: offered <= reserved AND NOT (authorized)
+    - type: RuntimeException
+      when: offered <= reserved AND NOT(authorized)
       payload: '"insufficient"'
+      payload_type: text

@@ -1,0 +1,7 @@
+runner: frontend-vo-consumption
+intent: "组件只返回常量时，不读取未被引用的 VO；该 VO 即使有静态数字键和纯算术初始值，也不能变成这次投影的状态观察 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#amount, returns: number}
+  P: {parameters: {}}
+  R: "5"

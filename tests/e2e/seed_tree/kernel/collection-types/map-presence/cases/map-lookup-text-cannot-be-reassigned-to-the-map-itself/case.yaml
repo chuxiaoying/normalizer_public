@@ -1,0 +1,9 @@
+intent: "本地文本映射的 getOrDefault 返回的是值而不是映射本身；把结果回写到映射变量是静态类型错误，不能因为调用接收者是映射就接受 [ref:exp-03]。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "getOrDefault returns String"
+    - result=not-produced

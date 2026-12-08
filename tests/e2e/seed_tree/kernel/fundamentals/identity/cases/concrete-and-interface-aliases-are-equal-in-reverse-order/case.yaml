@@ -1,0 +1,6 @@
+intent: "把具体类引用放在左边、同一实例的接口视图放在右边。交换接口向上转型比较的操作数不能改变准入或身份结果 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: bool}
+  P: {parameters: {}}
+  R: 'true'

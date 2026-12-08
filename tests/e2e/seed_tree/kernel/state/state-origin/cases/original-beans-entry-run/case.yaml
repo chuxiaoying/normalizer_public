@@ -1,6 +1,21 @@
-intent: "入口同时依赖同名状态和表时，二者争用 E 中同一业务名称，应明确诊断两种来源 [ref:exp-01]。"
-entry: src/BillEntry.java#Beans.ENTRY.run
-reject:
-  fragments:
-    - "[NORM-BUSINESS-IDENTITY]"
-    - "state and table share the E name bill"
+intent: "返回同名状态的值加上表中符合条件的行数。普通表达式里的名字指向状态，查询来源里的同名指向表 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillEntry.java#Beans.ENTRY.run, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  E:
+    states:
+      bill: {source: src/BillEntry.java#Beans.ENTRY.bill, type: number}
+    tables:
+      bill: {source: bill, columns: {account_id: number, id: number}}
+  R: |-
+    bill + COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.account_id == accountId
+      ),
+      0
+    )

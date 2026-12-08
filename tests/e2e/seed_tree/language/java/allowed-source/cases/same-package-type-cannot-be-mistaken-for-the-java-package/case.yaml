@@ -1,0 +1,9 @@
+intent: "同一包存在名为 java 的源码类型 [ref:exp-01]。不得把当前类型作用域里的前缀按字符串还原成宿主包；指令也不授权使用该未登记注解。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-METHOD-SHAPE]"
+    - stage=admission
+    - "location=Entry.run"
+    - result=not-produced

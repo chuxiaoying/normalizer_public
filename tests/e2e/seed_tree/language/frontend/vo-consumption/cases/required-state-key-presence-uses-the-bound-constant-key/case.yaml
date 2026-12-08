@@ -1,0 +1,7 @@
+runner: frontend-vo-consumption
+intent: "用本地常量作为判断键，核对绑定到 VO 的必填字段 [ref:exp-01]。只检查形状且合同保证该键存在，不读取字段值，也不把空串视作缺失。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/View.ts#read", returns: bool}
+  P: {parameters: {}}
+  R: "true"

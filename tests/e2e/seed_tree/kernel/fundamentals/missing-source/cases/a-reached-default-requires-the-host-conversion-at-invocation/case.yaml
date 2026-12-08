@@ -1,0 +1,9 @@
+intent: "无参派发执行到默认形参的宿主转换时，缺少源码语义的诊断应指向该转换 [ref:exp-02]。"
+entry: src/handler.ts#handle
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - kind=ABORT
+    - stage=execution
+    - target=String
+    - location=src/handler.ts:12:23

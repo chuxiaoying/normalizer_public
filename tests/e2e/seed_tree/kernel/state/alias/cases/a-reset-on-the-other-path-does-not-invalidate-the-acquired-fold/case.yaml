@@ -8,9 +8,9 @@ expected:
       resetFirst: {position: 1, type: bool}
   R: |-
     CASE
-      WHEN 0 == LENGTH(values) THEN 0
+      WHEN 0 == N.length(values) THEN 0
       WHEN resetFirst THEN 4
-      ELSE COALESCE(SUM(SELECT values[i] FROM indices(LENGTH(values)) AS i), 0)
+      ELSE COALESCE(SUM(SELECT values[i] FROM indices(N.length(values)) AS i), 0)
     END
   S:
-    - write: {target: 'values[0]', value: '4', when: 'resetFirst AND 0 < LENGTH(values)'}
+    - write: {target: 'values[0]', value: '4', when: 'resetFirst AND 0 < N.length(values)'}

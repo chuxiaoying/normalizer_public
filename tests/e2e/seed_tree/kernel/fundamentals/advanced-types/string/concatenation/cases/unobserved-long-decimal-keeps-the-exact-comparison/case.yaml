@@ -1,0 +1,6 @@
+intent: "精确小数超过宿主显示的已证候选宽度时，仍可按精确值比较；只有后备文本会实际显示 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Label.java#Label.make, returns: text}
+  P: {parameters: {}}
+  R: '"exact"'

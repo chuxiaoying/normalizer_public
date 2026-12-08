@@ -1,0 +1,7 @@
+intent: "局部形参 N 遮蔽官方命名空间。扩展指令把 N.max 放在首个分组键里也必须核对绑定，不能继续把它解释为官方极值函数 [ref:exp-03]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-INTRINSIC-SHADOW]"
+    - "N in the local directive does not bind to the official namespace"
+    - result=not-produced

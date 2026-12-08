@@ -78,11 +78,6 @@ enum Value {
         name: String,
         null: Expr,
     },
-    SelectedArray {
-        guard: Expr,
-        yes: Box<Value>,
-        no: Box<Value>,
-    },
 }
 
 #[derive(Clone, PartialEq)]
@@ -95,15 +90,19 @@ struct DecimalDisplay {
 impl DecimalDisplay {
     fn select(guard: Expr, yes: Option<Self>, no: Option<Self>) -> Self {
         let join = realtime_state::join_value;
-        match (yes, no) {
-            (Some(yes), Some(no)) => Self {
-                text: join(guard.clone(), yes.text, no.text),
-                negated: join(guard.clone(), yes.negated, no.negated),
-                acquired_on: join(guard, yes.acquired_on, no.acquired_on),
-            },
-            (Some(yes), None) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:104:34", None, None),
-            (None, Some(no)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:108:33", None, None),
-            (None, None) => normalizer_feedback::unreachable!("a decimal join has display evidence"),
+        let unavailable = || Self {
+            text: b::lit_null(),
+            negated: b::lit_null(),
+            acquired_on: b::lit_bool(false),
+        };
+        // The numeric value is available throughout the join; display text
+        // is meaningful only in the separately retained acquisition domain.
+        let yes = yes.unwrap_or_else(unavailable);
+        let no = no.unwrap_or_else(unavailable);
+        Self {
+            text: join(guard.clone(), yes.text, no.text),
+            negated: join(guard.clone(), yes.negated, no.negated),
+            acquired_on: join(guard, yes.acquired_on, no.acquired_on),
         }
     }
 }
@@ -144,7 +143,6 @@ impl Value {
             Self::LocalTextMap(_) => Ty::LocalTextMap,
             Self::LocalIntArray(_) => Ty::Seq(Box::new(Ty::Integer)),
             Self::Sequence { item, .. } => Ty::Seq(Box::new(item.clone())),
-            Self::SelectedArray { yes, .. } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:153:48", None, None),
         }
     }
     fn certified_integer_floor(&self, path: &Expr) -> Option<math::Integer> {
@@ -309,6 +307,9 @@ impl Loaded {
             node_depth: 0,
             max_node_depth: 0,
             source_objects: source_objects::SourceObjects::default(),
+            native_failure_causes: Default::default(),
+            initializing_static_integers: Default::default(),
+            source_text_maps: Default::default(),
             source_relations: Default::default(),
             temporal_definitions: Vec::new(),
             source_array_writes: Default::default(),
@@ -464,6 +465,7 @@ impl Loaded {
         Ok(ExecutionResult {
             temporal_definitions: e.temporal_definitions,
             source_state_bindings: e.source_objects.state_bindings,
+            native_failure_causes: e.native_failure_causes,
             source_identity_parameters: e.source_objects.compared_parameters,
             source_identity_states: e.source_objects.compared_states,
             source_record_return,
@@ -582,11 +584,15 @@ fn symbolic(name: &str, t: &Ty) -> Result<Value> {
             t.clone(),
             b::param(name, ScalarSymbolType::UntrustedSourceValue),
         ),
+        Ty::Union(_) => Value::Term(t.clone(), b::param(name, ScalarSymbolType::TypedUnion)),
         Ty::Bool => Value::Term(t.clone(), b::param(name, ScalarSymbolType::Boolean)),
         Ty::Integer => Value::Term(t.clone(), b::param(name, ScalarSymbolType::Integer)),
         Ty::Decimal => Value::Term(t.clone(), b::param(name, ScalarSymbolType::ExactDecimal)),
         Ty::CalendarDate => Value::Term(t.clone(), b::param(name, ScalarSymbolType::CalendarDate)),
         Ty::Text => Value::Term(t.clone(), b::param(name, ScalarSymbolType::Text)),
+        // The parameter is still published at its declared position, but
+        // this domain contains only one value.
+        Ty::Undefined => Value::Term(t.clone(), b::lit_undefined()),
         Ty::Ref
         | Ty::NullableDecimal
         | Ty::Unit
@@ -620,7 +626,7 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
             let value = realtime_state::join_value(c.clone(), yes.scalar()?, no.scalar()?);
             let evidence = |value| match value {
                 Value::DisplayedDecimal { display, .. } => Some(display),
-                _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:638:22", None, None),
+                _ => None,
             };
             return Ok(Value::DisplayedDecimal {
                 value,
@@ -639,8 +645,7 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
             ))
         }
         (yes, no)
-            if matches!(yes, Value::LocalIntArray(_) | Value::Sequence { item: Ty::Integer, .. }
-                    | Value::SelectedArray { .. })
+            if matches!(yes, Value::LocalIntArray(_) | Value::Sequence { item: Ty::Integer, .. })
                 && normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:659:20", None, None) =>
         { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input.rs:661:9", None, None) }
         other => other,

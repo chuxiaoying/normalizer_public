@@ -153,22 +153,77 @@ export function nativeCoreIdentifier(node, checker) {
   return declarations?.length > 0 && declarations.every(declaration => declaration.getSourceFile().hasNoDefaultLib);
 }
 
+const nativeTextErrorNames = new Set(['Error', 'TypeError']);
+
+export function transparentNativeTextErrorClass(declaration, checker) {
+  if (!ts.isClassDeclaration(declaration) || !declaration.name
+      || declaration.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.ExportKeyword)
+      || (declaration.typeParameters == null ? undefined : panic.unexpected("[盲点暴力改写] JSB source-syntax:161:remaining"))
+      || declaration.members.length || declaration.heritageClauses?.length !== 1) return false;
+  const [clause] = declaration.heritageClauses;
+  if (clause.token !== ts.SyntaxKind.ExtendsKeyword || clause.types.length !== 1) panic.unexpected("[盲点暴力改写] JSB source-syntax:164:83:164:96");
+  const [base] = clause.types;
+  return !(base.typeArguments == null ? undefined : panic.unexpected("[盲点暴力改写] JSB source-syntax:166:remaining")) && ts.isIdentifier(base.expression)
+    && nativeTextErrorNames.has(base.expression.text) && nativeCoreIdentifier(base.expression, checker);
+}
+
+function isNativeUndefined(node, checker) {
+  if (!checker || !ts.isIdentifier(node) || node.text !== 'undefined') return false;
+  const native = checker.resolveName('undefined', undefined, ts.SymbolFlags.Value, false);
+  return native !== undefined && checker.getSymbolAtLocation(node) === native;
+}
+
 export function nativeTextErrorConstructor(expression, checker) {
   if (!expression) panic.unexpected('a checked throw statement must contain an expression');
   const thrown = unwrapParens(expression);
   if (!ts.isNewExpression(thrown)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/source-syntax.mjs:159:36"); }
-  let constructor = unwrapParens(thrown.expression);
-  if (ts.isPropertyAccessExpression(constructor) && ts.isIdentifier(constructor.expression)) {
+  const constructor = unwrapParens(thrown.expression);
+  let name;
+  if (ts.isPropertyAccessExpression(constructor) || ts.isElementAccessExpression(constructor)) {
+    const receiver = unwrapParens(constructor.expression);
     const globalObject = checker.resolveName('globalThis', undefined, ts.SymbolFlags.Value, false);
-    if (checker.getSymbolAtLocation(constructor.expression) === globalObject) constructor = constructor.name;
+    if (!globalObject || !ts.isIdentifier(receiver) || checker.getSymbolAtLocation(receiver) !== globalObject) panic.unexpected("[盲点暴力改写] JSB source-syntax:185:112:185:119");
+    if (ts.isPropertyAccessExpression(constructor)) {
+      name = constructor.name.text;
+    } else {
+      const key = unwrapParens(constructor.argumentExpression);
+      if (!ts.isStringLiteral(key)) panic.unexpected("[盲点暴力改写] JSB source-syntax:190:37:190:44");
+      name = key.text;
+    }
+    if (!nativeTextErrorNames.has(name)) panic.unexpected("[盲点暴力改写] JSB source-syntax:193:42:193:49");
+    const declarations = checker.getPropertyOfType(checker.getTypeAtLocation(receiver), name)?.declarations;
+    if (!declarations?.length || !declarations.every(declaration => declaration.getSourceFile().hasNoDefaultLib)) panic.unexpected("[盲点暴力改写] JSB source-syntax:195:115:195:122");
+  } else {
+    if (!ts.isIdentifier(constructor)) panic.unexpected("[盲点暴力改写] JSB source-syntax:197:40:197:47");
+    name = constructor.text;
+    if (nativeCoreIdentifier(constructor, checker)) {
+      if (!nativeTextErrorNames.has(name)) panic.unexpected("[盲点暴力改写] JSB source-syntax:200:44:200:51");
+    } else {
+      const declarations = checker.getSymbolAtLocation(constructor)?.declarations;
+      if (declarations?.length !== 1 || !transparentNativeTextErrorClass(declarations[0], checker)) panic.unexpected("[盲点暴力改写] JSB source-syntax:203:101:203:108");
+    }
   }
-  if (!nativeCoreIdentifier(constructor, checker)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/source-syntax.mjs:165:52"); }
   expectCondition(thrown.typeArguments == null, 'unexpected constructor type arguments');
-  if (thrown.arguments?.length !== 1)
-    throw new DiagnosticFailure('NORM-TS-MODULE',
-      'native error needs its checked platform constructor and a text argument (exactly one argument)');
-  const name = constructor.text;
-  if (name === 'Error' || name === 'TypeError') return {name, message: thrown.arguments[0]};
+  if (thrown.arguments?.length === 1) return {name, message: thrown.arguments[0]};
+  if (thrown.arguments?.length === 2) {
+    const [message, argument] = thrown.arguments;
+    const options = unwrapParens(argument);
+    if (isNativeUndefined(options, checker)
+        || ts.isObjectLiteralExpression(options) && options.properties.length === 0) {
+      return {name, message};
+    }
+    if (ts.isObjectLiteralExpression(options) && options.properties.length === 1) {
+      const property = options.properties[0];
+      if (ts.isPropertyAssignment(property)) {
+        const computed = ts.isComputedPropertyName(property.name);
+        const key = computed ? unwrapParens(property.name.expression) : property.name;
+        if ((ts.isStringLiteralLike(key) || !computed && ts.isIdentifier(key)) && key.text === 'cause') {
+          return {name, message, cause: property.initializer};
+        }
+      }
+    }
+  }
+  panic.unexpected("[盲点暴力改写] JSB source-syntax:225:remaining");
 }
 
 // JSON text consumed by the Rust bridge must be Unicode scalar text.
@@ -185,6 +240,26 @@ export function textWireValue(text) {
     return Array.from({length: text.length}, (_, offset) => text.charCodeAt(offset));
   }
   return text;
+}
+
+// Module and event lowering share the same classless literal completion.
+export function directThrowLiteral(expression, checker, sf) {
+  const node = unwrapParens(expression);
+  if (ts.isStringLiteralLike(node)) return {op: 'const', type: 'text?', value: textWireValue(node.text)};
+  if (node.kind === ts.SyntaxKind.NullKeyword) return {op: 'const', type: 'text?', value: null};
+  if (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword)
+    return {op: 'const', type: 'bool', value: node.kind === ts.SyntaxKind.TrueKeyword};
+  if (isNativeUndefined(node, checker)) return {op: 'value.undefined'};
+  const integral = exactIntegerLiteral(node, sf);
+  if (integral !== undefined) return {op: 'const', type: 'number', value: integral};
+  const decimal = exactDecimalToken(node, sf);
+  if (decimal) return {op: 'const', type: 'decimal', value: decimal};
+}
+
+// A quoted identifier declares the same slot as its unquoted spelling.
+export function plainRecordFieldName(name) {
+  return ts.isIdentifier(name) || (ts.isStringLiteral(name)
+    && ts.isIdentifierText(name.text, ts.ScriptTarget.ES2022)) ? name.text : undefined;
 }
 
 export function staticMemberName(node) {

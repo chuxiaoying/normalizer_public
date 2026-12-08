@@ -1,0 +1,53 @@
+intent: "检查第一条合格记录的字段是否为空。行存在性是查询后的单次布尔观察；只有有行的一臂读取该行字段，无行返回假。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.firstRowHasNullMemo
+    returns: bool
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    tables:
+      bill:
+        source: bill
+        columns:
+          account_id: number
+          id: number
+          memo: text?
+    $a_0:
+      kind: acquisition
+      source: bill
+  R: |-
+    CASE
+      WHEN 0 < COALESCE(SUM(SELECT 1 FROM $a_0 AS bill WHERE bill.account_id == accountId), 0) THEN null == FIRST(bill.memo FROM $a_0 AS bill WHERE bill.account_id == accountId ORDER BY bill.id)
+      ELSE false
+    END
+source: |
+  ```java
+  import normalizer.intrinsics.N;
+  class BillMemoRow {
+      int id;
+      @N.Nullable String memo;
+  }
+  class NullMemoService {
+      static boolean firstRowHasNullMemo(int accountId) {
+          BillMemoRow[] bills;
+          /* @normalizer-ir
+             bills = from bill as b
+                 where b.account_id == accountId
+                 yield { id: b.id, memo: b.memo }
+          */
+          @N.Nullable BillMemoRow match;
+          /* @normalizer-ir
+             match = first from bills as row
+                 order by row.id
+                 yield row else null
+          */
+          if (match != null) return match.memo == null;
+          return false;
+      }
+  }
+  ```

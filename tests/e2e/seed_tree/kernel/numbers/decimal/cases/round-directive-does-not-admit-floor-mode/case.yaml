@@ -2,8 +2,8 @@ intent: "局部舍入的固定语法只接受已定义的中点模式；FLOOR �
 entry: src/DecimalRound.java#DecimalRound.run
 reject:
   fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "src/DecimalRound.java:6:9"
-    - "unknown decimal rounding mode"
-    - "entry=src/DecimalRound.java#DecimalRound.run"
-    - "result=not-produced"
+    - "[NORM-SOURCE-TYPE]"
+    - N.FLOOR
+    - an integer scale and an explicit N midpoint mode
+  kind: PREPROCESS_REQUIRED
+  location: src/DecimalRound.java

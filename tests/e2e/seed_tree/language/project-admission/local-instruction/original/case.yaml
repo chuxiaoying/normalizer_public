@@ -1,0 +1,17 @@
+intent: "在指令中写出目标变量和计算式，省略中间的赋值符号。解析应指出缺少赋值方式。"
+entry: src/Caption.java#Caption.select
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "[NORM-UNSUPPORTED-LOCAL-IR]"
+    - requires = or +=
+source: |
+  ```java
+  class Caption {
+      static int select(int bound) {
+          int n;
+          /* @normalizer-ir n count from [0, bound) as i */
+          return n;
+      }
+  }
+  ```

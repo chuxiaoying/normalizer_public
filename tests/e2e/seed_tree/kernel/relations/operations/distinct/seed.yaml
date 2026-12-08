@@ -1,0 +1,11 @@
+intent: >-
+  用一次 SQL 查询统计两张表一共有多少个不同的账户号。R 应在同一查询视图中合并两列 [ref:design-query-view]，重复账户只计一次，两表都空时计零 [ref:design-ra-12]。预处理把原表已声明的数值类型写在各自的列上 [ref:design-union-column-type]，据此核对 E 中两张表的 account_id 都登记为 number [ref:design-pers-used-columns]。
+expand:
+  - id: exp-01
+    rule: 去重的对象与发生位置，包括整行、投影字段、合并前后以及跨来源重复。
+  - id: exp-02
+    rule: 重复值、空值和空文本参与计数的条件，以及输入为空时的结果。
+  - id: exp-03
+    rule: 改变并集中各支的来源、投影类型和接收结果的变量，核对能否对同一种值去重并交付整数基数。
+  - id: exp-04
+    rule: 改变各支在合并之前的筛选条件，核对哪些成员实际参与同一次去重。

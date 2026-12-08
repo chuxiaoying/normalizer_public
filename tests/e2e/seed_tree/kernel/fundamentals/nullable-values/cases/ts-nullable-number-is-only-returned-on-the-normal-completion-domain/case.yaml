@@ -1,0 +1,12 @@
+intent: "异常结束不是 null 返回 [ref:exp-02]。入口不可用时抛原文本；正常返回域仍区分零转成 null 和非零原值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Choice.ts#selected, returns: 'number?'}
+  P: {parameters: {available: {position: 0, type: bool}, units: {position: 1, type: number}}}
+  R: |-
+    CASE
+      WHEN units == 0 THEN null
+      ELSE units
+    END
+  throws:
+    - {type: text, payload: '"unavailable"', when: NOT(available)}

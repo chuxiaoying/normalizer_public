@@ -1,0 +1,15 @@
+intent: "直接抛出已取得的布尔、文本或数值时，各分支保留检查后的实际标量类型和载荷；从局部读取的数值保留相对于入口参数的计算结果 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Run.ts#run, returns: number}
+  P:
+    parameters:
+      stage: {position: 0, type: number}
+      code: {position: 1, type: number}
+      reason: {position: 2, type: text}
+      retry: {position: 3, type: bool}
+  R: "1"
+  throws:
+    - {type: bool, payload: retry, when: "stage == 3"}
+    - {type: number, payload: "code + 1", when: "stage == 1"}
+    - {type: text, payload: reason, when: "stage == 2"}

@@ -1,0 +1,7 @@
+intent: "筛选谓词若拿到可空序列却没有先证明存在，就不能读长度 [ref:exp-03]。不能凭表关联假定序列非空，也不能把 null 当成长度为零。"
+entry: src/JoinService.java#JoinService.openBillCount
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "length requires an acquired non-null sequence"

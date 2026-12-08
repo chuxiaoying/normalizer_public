@@ -1,0 +1,22 @@
+intent: "位置匹配可以检查实际声明的布尔成员相等；不能因栈式配对通常比较数字而将布尔状态转换成其他字段 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Task:
+      fields:
+        id: bool
+  entry:
+    function: src/TaskBatch.java#TaskBatch.complete
+    returns: bool
+  P:
+    parameters:
+      opened:
+        position: 0
+        type: Task[]
+      closed:
+        position: 1
+        type: Task[]
+  R: N.length(closed) == N.length(opened)
+  throws:
+    - type: IllegalArgumentException
+      when: N.length(closed) > N.length(opened) OR 0 < COALESCE(SUM(SELECT 1 FROM indices(N.min(N.length(closed), N.length(opened))) AS i WHERE closed[i].id != opened[N.length(opened) - 1 - i].id), 0)

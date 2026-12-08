@@ -3,5 +3,8 @@ entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
 reject:
   fragments:
     - "[NORM-LOOP]"
-    - kind=PREPROCESS_REQUIRED
-    - ReadinessService.readWhenReady
+    - stage=execution
+    - location=ReadinessService.readWhenReady
+    - the native pre-test may enter the loop without a proved finite bound
+    - entry=src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
+  kind: PREPROCESS_REQUIRED

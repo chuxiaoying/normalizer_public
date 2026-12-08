@@ -1,0 +1,6 @@
+intent: "经接口把调用方已经分配的对象传给本地实现 [ref:exp-02]。实现更新传入对象，返回后调用方读到同一次写入；不能复制成一个独立值，也不能把它算作外部输入或副作用。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {quantity: {position: 0, type: number}}}
+  R: quantity + 5

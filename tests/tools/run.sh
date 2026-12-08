@@ -5,6 +5,7 @@ export PYTHONDONTWRITEBYTECODE=1
 script=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$script/../.." && pwd -P)
 baseline=$(git -C "$root" rev-parse HEAD)
+python3 "$script/breakpoint_match.py" "$root" "$script/active-breakpoints.tsv"
 timings="${NORMALIZER_REPLAY_TIMINGS:-}"
 if [[ -n "$timings" && "$timings" != /* ]]; then timings="$PWD/$timings"; fi
 if [[ -n "${NORMALIZER_E2E_OUTPUT:-}" ]]; then
@@ -71,6 +72,13 @@ if [[ ! "$shards" =~ ^[1-9][0-9]*$ ]]; then
   exit 2
 fi
 if [[ -n "${NORMALIZER_E2E_CASE:-}" ]]; then shards=1; fi
+workers="${NORMALIZER_REPLAY_WORKERS:-$shards}"
+if [[ -n "${NORMALIZER_E2E_CASE:-}" ]]; then workers=1; fi
+if [[ ! "$workers" =~ ^[1-9][0-9]*$ ]] || (( workers > shards )); then
+  printf '%s\n' 'NORMALIZER_REPLAY_WORKERS must be between 1 and the shard count' >&2
+  exit 2
+fi
+export NORMALIZER_REPLAY_WORKERS="$workers"
 node "$script/count-cases.mjs" "$root" > "$out/expected-cases.json"
 git ls-files -z 'implementation/packages/normalizer/crates/*/src/**/*.rs' \
   'implementation/packages/normalizer/crates/*/src/*.rs' |
@@ -94,6 +102,12 @@ LLVM_PROFILE_FILE="$out/rust/%16m.profraw" NODE_V8_COVERAGE="$out/v8" \
   > "$out/e2e.tap" 2> "$out/shards-summary.log" || rc=$?
 printf '%s\n' "$rc" > "$out/e2e.exit"
 wait "$collector"
+# The shard runner writes aggregate TAP only after it has verified every case.
+if [[ ! -s "$out/e2e.tap" ]]; then
+  cat "$out/shards-summary.log" >&2
+  printf '回归未生成完整结果，不生成测控账本。证据目录 %s\n' "$out" >&2
+  exit 2
+fi
 git ls-files -z 'implementation/tools/*.mjs' 'implementation/tools/**/*.mjs' |
   xargs -0 node "$script/js_panic.cjs" > "$out/js-panic-spans.tsv"
 
@@ -103,7 +117,11 @@ coverage_status=0
 red_status=0
 bash "$script/summarize.sh" "$root" "$out" || coverage_status=$?
 wait "$red_report" || red_status=$?
-test "$coverage_status" = 0 && test "$red_status" = 0
+if (( coverage_status != 0 || red_status != 0 )); then
+  printf '测控证据生成失败（覆盖=%s，红例=%s），不出验收结论。证据目录 %s\n' \
+    "$coverage_status" "$red_status" "$out" >&2
+  exit 2
+fi
 test "$baseline" = "$(git rev-parse HEAD)"
 git diff --binary HEAD -- | cmp "$out/source.diff" -
 python3 - "$out" "${NORMALIZER_E2E_CASE:-}" <<'PYTHON'

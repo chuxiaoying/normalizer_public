@@ -9,4 +9,5 @@ expected:
   throws:
     - type: TypeError
       payload: '"argument"'
+      payload_type: text
       when: enabled

@@ -3,6 +3,7 @@ entry: src/Quote.java#Quote.select
 reject:
   fragments:
     - "[NORM-SOURCE-TYPE]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "stage=admission"
-    - "location=Offer.read"
+    - kind=PREPROCESS_REQUIRED
+    - stage=admission
+    - location=Offer.read
+    - declares no field code

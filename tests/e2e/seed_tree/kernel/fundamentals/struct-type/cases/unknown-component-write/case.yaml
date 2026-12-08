@@ -3,5 +3,8 @@ entry: src/Demo.java#Demo.run
 reject:
   fragments:
     - "[NORM-RECORD-CONSTRUCTOR]"
-    - "kind=PREPROCESS_REQUIRED"
+    - stage=execution
     - location=Point.Point
+    - zz
+    - entry=src/Demo.java#Demo.run
+  kind: PREPROCESS_REQUIRED

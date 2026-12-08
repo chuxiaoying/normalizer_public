@@ -3,5 +3,7 @@ entry: src/handler.ts#handle
 reject:
   fragments:
     - "[NORM-OUT-OF-SOURCE]"
-    - "Panic: not-support"
-    - String
+    - kind=ABORT
+    - stage=execution
+    - target=String
+    - location=src/handler.ts:12:45

@@ -5,8 +5,8 @@ expected:
   entry: {function: src/Panel.ts#saveDisabled, returns: bool}
   P: {parameters: {}}
   E:
-    state:
-      kind: state
-      source: src/Panel.ts#state
-      fields: {saving: bool, loading: bool}
+    states:
+      state:
+        source: src/Panel.ts#state
+        fields: {saving: bool, loading: bool}
   R: state.loading AND state.saving

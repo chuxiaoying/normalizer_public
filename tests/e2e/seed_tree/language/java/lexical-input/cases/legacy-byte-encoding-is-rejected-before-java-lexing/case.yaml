@@ -4,5 +4,6 @@ profile: diagnostic-debug
 reject:
   fragments:
     - "[SOURCE-DECODE-FAILED]"
-    - "kind=INPUT"
-    - "src/CanonicalLabel.java"
+    - kind=INPUT
+    - src/CanonicalLabel.java
+    - as UTF-8

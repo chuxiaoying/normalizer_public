@@ -7,17 +7,19 @@ expected:
       first: {position: 0, type: bool}
       second: {position: 1, type: bool}
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields: {count: number}
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields: {count: number}
   R: void
   S:
     - write: {target: counter.count, value: '1'}
-    - write: {target: counter.count, value: '2', when: NOT (first)}
-    - write: {target: counter.count, value: '3', when: NOT (first) AND NOT (second)}
+    - write: {target: counter.count, value: '2', when: NOT(first)}
+    - write: {target: counter.count, value: '3', when: NOT(first) AND NOT(second)}
   throws:
     - when: first != (first OR second)
       payload: '"pause"'
+      type: text
     - when: first
       payload: '"stop"'
+      type: text

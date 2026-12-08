@@ -9,10 +9,10 @@ expected:
       active: {position: 0, type: bool}
       value: {position: 1, type: number}
   E:
-    stored:
-      kind: state
-      source: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.stored
-      type: bool
+    states:
+      stored:
+        source: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.stored
+        type: bool
   R: |-
     CASE
       WHEN CASE WHEN active THEN $e_0 > 0 ELSE false END THEN 1

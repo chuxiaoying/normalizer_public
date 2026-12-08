@@ -1,0 +1,10 @@
+intent: "没有闭引号的文本不能作为查询操作数。即使宿主注释已经结束/Java 本身可解析，也不生成 PERS。 [ref:exp-01]"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Entry.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - stage=admission
+    - "unterminated string"
+    - result=not-produced

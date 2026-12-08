@@ -1,0 +1,8 @@
+intent: "JDK 的 Generated 可写在类声明上，但它不是纯净交付工程允许的标记。应定位这份实际绑定到宿主的注解，不能忽略它或当作求值错误 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-IMPORT]"
+    - "source annotation @javax.annotation.processing.Generated is outside the source allowlist"
+    - "stage=admission"
+    - "result=not-produced"

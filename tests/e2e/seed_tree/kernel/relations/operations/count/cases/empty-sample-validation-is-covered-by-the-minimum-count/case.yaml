@@ -1,0 +1,8 @@
+intent: "已取得完整样本的长度非负且计数为整数；低于最低样本数已覆盖空集合，额外的无样本判断可消去 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/VariableLoop.java#VariableLoop.count, returns: bool}
+  P:
+    parameters:
+      samples: {position: 0, type: 'number[]'}
+  R: 3 > N.length(samples)

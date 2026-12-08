@@ -1,1 +1,5 @@
-import {read} from "./helper"; export function run(x:number):number{return read({units:x});}
+import {read, type Row} from "./helper";
+export function run(x: number): number {
+    const row: Row = {units: x};
+    return read(row);
+}

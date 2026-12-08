@@ -6,7 +6,8 @@ expected:
     parameters:
       next: {position: 0, type: number}
   E:
-    value: {kind: state, source: src/Counter.java#Beans.ENTRY.value, type: number}
+    states:
+      value: {"source":"src/Counter.java#Beans.ENTRY.value","type":"number"}
   R: next
   S:
     - write: {target: value, value: next}

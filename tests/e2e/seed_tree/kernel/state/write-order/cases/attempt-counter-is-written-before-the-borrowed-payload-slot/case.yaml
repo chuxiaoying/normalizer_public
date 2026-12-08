@@ -11,10 +11,11 @@ expected:
       next: {position: 1, type: number}
       values: {position: 2, type: 'number[]'}
   E:
-    attempts: {kind: state, source: src/AliasCollection.java#AliasCollection.INSTANCE.attempts, type: number}
+    states:
+      attempts: {"source":"src/AliasCollection.java#AliasCollection.INSTANCE.attempts","type":"number"}
   S:
-    - write: {target: attempts, value: attempts + LENGTH(reviews)}
-    - write: {target: 'values[1]', value: next, when: '1 < LENGTH(values)'}
+    - write: {target: attempts, value: attempts + N.length(reviews)}
+    - write: {target: 'values[1]', value: next, when: '1 < N.length(values)'}
   R: FIRST(value FROM values)
   throws:
-    - {type: java.lang.ArrayIndexOutOfBoundsException, when: '2 > LENGTH(values)'}
+    - {type: ArrayIndexOutOfBoundsException, when: '2 > N.length(values)'}

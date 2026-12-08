@@ -1,0 +1,26 @@
+intent: "账户号可以按真实列合同为非空文本参加去重；投影类型保留为文本，而最终基数才是整数 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/BillReport.java#BillReport.countAccounts
+    returns: number
+  P:
+    parameters: {}
+  E:
+    tables:
+      pending_bill:
+        source: pending_bill
+        columns:
+          account_id: text
+      posted_bill:
+        source: posted_bill
+        columns:
+          account_id: text
+    $a_0: {kind: acquisition, source: pending_bill}
+    $a_1: {kind: acquisition, source: posted_bill}
+  R: |-
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT account_id FROM $a_0 AS pending_bill
+      UNION
+      SELECT account_id FROM $a_1 AS posted_bill
+    ) AS u), 0)

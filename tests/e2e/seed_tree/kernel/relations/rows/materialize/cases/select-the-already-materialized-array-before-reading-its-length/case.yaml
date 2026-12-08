@@ -1,0 +1,34 @@
+intent: "条件选择两个已取得的数组后取长度，计数应跟随选中的来源及其行谓词，两次取得的数据须保持可区分 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/OrderedMemo.java#OrderedMemo.atOffset
+    returns: number
+  P:
+    parameters:
+      pick: {position: 0, type: bool}
+  E:
+    tables:
+      bill:
+        source: bill
+        columns: {id: number}
+    $a_0: {kind: acquisition, source: bill}
+    $a_1:
+      kind: acquisition
+      source: bill
+  R: |-
+    CASE WHEN pick THEN COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS bill
+        WHERE bill.id > 0
+      ),
+      0
+    ) ELSE COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_1 AS bill
+        WHERE bill.id < 0
+      ),
+      0
+    ) END

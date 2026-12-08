@@ -1,0 +1,9 @@
+intent: "局部别名保留输入对象的身份。对它调用 read 时，所缺的是方法体或外部合同 [ref:exp-02]。"
+entry: src/total.ts#total
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - kind=ABORT
+    - stage=execution
+    - target=alias.read
+    - location=src/total.ts#total:call:1:85

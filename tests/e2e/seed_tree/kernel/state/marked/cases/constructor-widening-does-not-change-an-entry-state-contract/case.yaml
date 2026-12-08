@@ -6,8 +6,8 @@ expected:
     parameters:
       offset: {position: 0, type: number}
   E:
-    value:
-      kind: state
-      source: src/Counter.java#Beans.ENTRY.value
-      type: number
+    states:
+      value:
+        source: src/Counter.java#Beans.ENTRY.value
+        type: number
   R: value + offset

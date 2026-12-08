@@ -1,0 +1,14 @@
+intent: "写状态使用常量、没有再读计数局部量时，先前实际读表仍然发生 [ref:exp-01]。不应把这次观察省略，也不能误挂到常量写入的值表达式里。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Dashboard.java#Dashboard.INSTANCE.refresh, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      displayed: {source: src/Dashboard.java#Dashboard.INSTANCE.displayed, type: number}
+    tables:
+      bill: {source: bill, columns: {label: 'text?'}}
+    $a_0: {kind: acquisition, source: bill}
+  S:
+    - write: {target: displayed, value: "3"}
+  R: void

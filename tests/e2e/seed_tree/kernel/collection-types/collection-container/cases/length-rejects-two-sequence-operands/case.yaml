@@ -1,0 +1,8 @@
+intent: "入口把两份序列传给只接受一份序列的 N.length。准入须拒绝多余实参，不丢弃第二个实参继续计算。 [ref:exp-03]"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Entry.java
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "N.length requires one array argument"

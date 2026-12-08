@@ -12,10 +12,10 @@ expected:
   P:
     parameters: {}
   E:
-    root:
-      kind: state
-      source: src/CycleState.java#Beans.ENTRY.root
-      fields:
-        next: Node
-        value: number
+    states:
+      root:
+        source: src/CycleState.java#Beans.ENTRY.root
+        fields:
+          next: Node
+          value: number
   R: root.value

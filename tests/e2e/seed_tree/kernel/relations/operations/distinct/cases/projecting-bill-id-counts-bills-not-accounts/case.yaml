@@ -1,0 +1,26 @@
+intent: "改变用于去重的投影列，保留接收结果的字段名 [ref:exp-01]。相等与否应看新选中的列值，不能由结果字段的名字决定。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/BillReport.java#BillReport.countAccounts
+    returns: number
+  P:
+    parameters: {}
+  E:
+    tables:
+      pending_bill:
+        source: pending_bill
+        columns:
+          bill_id: number
+      posted_bill:
+        source: posted_bill
+        columns:
+          bill_id: number
+    $a_0: {kind: acquisition, source: pending_bill}
+    $a_1: {kind: acquisition, source: posted_bill}
+  R: |-
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT bill_id FROM $a_0 AS pending_bill
+      UNION
+      SELECT bill_id FROM $a_1 AS posted_bill
+    ) AS u), 0)

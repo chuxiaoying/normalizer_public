@@ -75,8 +75,10 @@ export function assertCliCoverageProfile(mode, input, baseEnv) {
       if (result.error) throw result.error;
       assert.equal(result.signal, null);
       assertRejection(result, file, ['[NORM-ENGINE-FAILURE]', 'kind=ENGINE_FAILURE', 'stage=internal']);
-      if (debug) assert.match(result.stderr, /thread '.+' panicked at /);
-      else assert.doesNotMatch(result.stderr, /thread '.+' panicked at /);
+      const implementationLocation = /^implementation_location=.+:[0-9]+:[0-9]+$/m;
+      if (debug) assert.match(result.stderr, implementationLocation);
+      else assert.doesNotMatch(result.stderr, implementationLocation);
+      assert.doesNotMatch(result.stderr, /^thread '.+'(?: \(\d+\))? panicked at /m);
     }
     return true;
   }

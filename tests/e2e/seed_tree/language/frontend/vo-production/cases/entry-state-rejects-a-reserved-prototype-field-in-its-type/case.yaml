@@ -1,0 +1,8 @@
+runner: frontend-vo-production
+intent: "纯数据状态的字段约束同时检查声明和初始值；把 __proto__ 只放在可选字段声明里、初始对象中省略，也不能让它进入可发布的状态形状 [ref:exp-01]。"
+entry: src/Entry.ts#onClick
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - "@entryState does not admit a prototype field"
+    - result=not-produced

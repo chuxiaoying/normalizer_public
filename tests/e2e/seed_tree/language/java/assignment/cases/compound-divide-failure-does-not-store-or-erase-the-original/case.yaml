@@ -9,5 +9,5 @@ expected:
   R: |-
     CASE
       WHEN divisor == 0 THEN before
-      ELSE QUOTIENT(before, divisor)
+      ELSE N.quotient(before, divisor)
     END

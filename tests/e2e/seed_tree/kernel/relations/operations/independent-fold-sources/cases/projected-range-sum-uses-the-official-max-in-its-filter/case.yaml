@@ -1,0 +1,6 @@
+intent: "只把通过已绑定 N.max 阈值的整数位置纳入投影求和，不能把筛选当成新上界或忘记投影 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Bound.java#Bound.run, returns: number}
+  P: {parameters: {}}
+  R: 'COALESCE(SUM(SELECT i * 2 FROM indices(5) AS i WHERE i < 3), 0)'

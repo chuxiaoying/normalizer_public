@@ -12,9 +12,17 @@ use super::{
 use math::{builder as b, Expr};
 use normalizer_feedback::Invariant as _;
 use normalizer_feedback::{raise, PanicKind::Unexpected};
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 pub(crate) use normalizer_ir::executable::RegionExit;
+
+/// A classless throw retains the type of the actual acquired value.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct DirectThrow {
+    pub(crate) value: Expr,
+    pub(crate) ty: super::Ty,
+}
 
 /// The completion channel carried by a real-time execution state.
 ///
@@ -33,7 +41,7 @@ pub(crate) enum Completion {
         payload: Option<Expr>,
         object: Option<Expr>,
     },
-    ThrowValue(Expr),
+    ThrowValue(DirectThrow),
     Guarded(Vec<CompletionAlternative>),
 }
 
@@ -53,7 +61,7 @@ pub(crate) enum CompletionOutcome {
         payload: Option<Expr>,
         object: Option<Expr>,
     },
-    ThrowValue(Expr),
+    ThrowValue(DirectThrow),
 }
 
 pub(crate) struct TerminalAlternative {
@@ -68,7 +76,7 @@ pub(crate) enum TerminalOutcome {
         payload: Option<Expr>,
         object: Option<Expr>,
     },
-    ThrowValue(Expr),
+    ThrowValue(DirectThrow),
 }
 
 pub(crate) struct TerminalAlternatives(Vec<TerminalAlternative>);
@@ -109,7 +117,11 @@ impl TerminalAlternatives {
                 return content.clone();
             }
             if let Some((arms, fallback)) = value.as_total_case_when() {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:110:72", None, None)
+                let arms = arms
+                    .iter()
+                    .map(|(guard, selected)| (guard.clone(), project(selected)))
+                    .collect();
+                return b::case_when(arms, project(fallback));
             }
             value.clone()
         }
@@ -117,8 +129,6 @@ impl TerminalAlternatives {
         for alternative in &mut self.0 {
             if let TerminalOutcome::Return(value) = &mut alternative.outcome {
                 *value = project(value);
-            } else {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:115:13", None, None)
             }
         }
     }
@@ -872,63 +882,59 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr> + Clone) ->
     // A short-circuit Boolean CASE is an acquired predicate's truth
     // partition. Expand it exclusively for this coverage certificate,
     // never for execution, publication, or observation ordering.
-    fn proof_boolean(value: &Expr) -> bool {
-        value.as_bool().is_some()
-            || matches!(value.as_unary_op(), Some((math::UnaryOpKind::Not, _)))
-            || ({ normalizer_feedback::expect_condition(value.as_binop().is_some_and(|(op, _, _)| {
-                matches!(op, And | Or) || op.swapped_comparison().is_some()
-            }), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:890:16"); true })
-            || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:893:16", None, None)
-    }
     fn proof_guard(value: &Expr, budget: &mut usize) -> Expr {
-        if ({
-            normalizer_feedback::expect_condition(*budget == 0, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:896:12");
-            false
-        }) || !value.has_case_when()
-        {
+        if !value.has_case_when() {
             return value.clone();
         }
+        if *budget == 0 {
+            normalizer_feedback::capacity(
+                "terminal domain proof exhausted its CASE expansion budget",
+            );
+        }
         *budget -= 1;
-        if let Some(([(condition, yes)], no)) = value.as_total_case_when() {
-            if ({
-                normalizer_feedback::expect_condition(proof_boolean(yes), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:901:16");
-                true
-            }) && ({
-                normalizer_feedback::expect_condition(proof_boolean(no), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:901:38");
-                true
-            }) {
-                if let Some(bit) = yes.as_bool() {
-                    let condition = proof_guard(condition, budget);
-                    let no = proof_guard(no, budget);
-                    return if bit {
-                        b::or(condition, no)
-                    } else {
-                        b::and(b::not(condition), no)
-                    };
-                }
-                if let Some(bit) = no.as_bool() {
-                    let condition = proof_guard(condition, budget);
-                    let yes = proof_guard(yes, budget);
-                    return if bit {
-                        b::or(b::not(condition), yes)
-                    } else {
-                        b::and(condition, yes)
-                    };
-                }
-                let condition = proof_guard(condition, budget);
-                let yes = proof_guard(yes, budget);
-                let no = proof_guard(no, budget);
-                return b::or(
-                    b::and(condition.clone(), yes),
-                    b::and(b::not(condition), no),
-                );
+        // Start at the true fallback and rebuild first-match semantics
+        // from the last arm backwards. The input is a checked host Boolean.
+        if let Some((arms, fallback)) = value.as_total_case_when() {
+            if arms.len() > *budget {
+                {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN realtime_state:894:17:894:37:L",
+                        None,
+                        None,
+                    )
+                };
             }
+            *budget -= arms.len();
+            let mut suffix = proof_guard(fallback, budget);
+            for (condition, selected) in arms.iter().rev() {
+                let condition = proof_guard(condition, budget);
+                let selected = proof_guard(selected, budget);
+                suffix = match (selected.as_bool(), suffix.as_bool()) {
+                    (Some(true), _) => b::or(condition, suffix),
+                    (Some(false), _) => b::and(b::not(condition), suffix),
+                    (_, Some(true)) => b::or(b::not(condition), selected),
+                    (_, Some(false)) => b::and(condition, selected),
+                    _ => b::or(
+                        b::and(condition.clone(), selected),
+                        b::and(b::not(condition), suffix),
+                    ),
+                };
+            }
+            return suffix;
         }
         if let Some((math::UnaryOpKind::Not, operand)) = value.as_unary_op() {
             return b::not(proof_guard(operand, budget));
         }
         if let Some((op @ (And | Or), left, right)) = value.as_binop() {
             return b::binop_public(op, proof_guard(left, budget), proof_guard(right, budget));
+        } else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFB realtime_state:917:16:917:52:F",
+                None,
+                None,
+            )
         }
         value.clone()
     }
@@ -953,12 +959,21 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr> + Clone) ->
         .map(|guard| proof_guard(guard, &mut budget))
         .collect::<Vec<_>>();
     ({
-        normalizer_feedback::expect_condition(proof
-        .iter()
-        .zip(guards)
-        .any(|(candidate, original)| candidate != original), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:957:5");
-        true
-    }) && coverage(proof.iter()).as_bool() == Some(true)
+        if proof
+            .iter()
+            .zip(guards)
+            .any(|(candidate, original)| candidate != original)
+        {
+            true
+        } else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] DFN realtime_state:956:5:959:60:F",
+                None,
+                None,
+            )
+        }
+    }) && (coverage(proof.iter()).as_bool() == Some(true) || b::conditions_cover_all(&proof))
 }
 
 fn collapse_return_values<'a>(
@@ -1059,7 +1074,7 @@ impl EffectReceipt {
 pub(crate) enum Acquisition {
     Clock,
     Sql {
-        source: String,
+        sources: BTreeSet<String>,
         after: Vec<(u64, Expr)>,
     },
 }
@@ -1575,7 +1590,7 @@ fn split_selected_text_return(expression: &Expr) -> Option<Expr> {
         return None;
     };
     let ([(selector, yes)], no) = guard.as_total_case_when()? else {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:1564:68", None, None)
+        return None;
     };
     let text_gate = |guard: &Expr| {
         let Some((math::BinOpKind::Eq, a, z)) = guard.as_binop() else {

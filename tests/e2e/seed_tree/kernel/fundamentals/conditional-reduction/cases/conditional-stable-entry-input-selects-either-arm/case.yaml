@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "同为稳定入口参数并不意味着取值相同；两臂分别引用日期与账户标识时，状态赋值须保留选择条件 [ref:exp-03]。"
+intent: "同为稳定入口参数并不意味着取值相同；两臂分别引用日期与账户标识时，状态赋值须保留选择条件 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   types:
@@ -27,17 +27,17 @@ expected:
         position: 1
         type: number
   E:
-    arrears:
-      kind: state
-      source: src/ArrearsPage.ts#arrears
-      fields:
-        loadedAccountId: number
-        status:
-          loading: bool
-          ready: bool
-          failed: bool
-        summary:
-          payable: number
+    states:
+      arrears:
+        source: src/ArrearsPage.ts#arrears
+        fields:
+          loadedAccountId: number
+          status:
+            loading: bool
+            ready: bool
+            failed: bool
+          summary:
+            payable: number
   S:
     - write:
         target: arrears.loadedAccountId

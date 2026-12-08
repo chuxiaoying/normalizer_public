@@ -1,0 +1,10 @@
+intent: "舍入模式需按 N.成员 绑定；写出 N 却没有成员分隔符不能当成已取得的官方模式。 [ref:exp-01] [ref:exp-03]"
+entry: src/Input.java#Input.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Input.java
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "mode must be qualified by N"
+    - result=not-produced

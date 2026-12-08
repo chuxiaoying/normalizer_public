@@ -11,4 +11,4 @@ expected:
         type: number
       scales: {position: 1, type: 'number[]'}
   throws:
-    - {type: java.lang.ArrayIndexOutOfBoundsException, when: 'true'}
+    - type: ArrayIndexOutOfBoundsException

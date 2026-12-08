@@ -1,0 +1,8 @@
+intent: "两个无其他共同父类型的源码类共同约束一个菱形构造类型参数时，得到 Object；后续重载按泛型字段的声明类型而不是该字段里实际存的 Left 对象选择 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters:
+      points: {position: 0, type: number}
+  R: points + 2

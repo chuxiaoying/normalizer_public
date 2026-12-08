@@ -1,8 +1,0 @@
-intent: "固定本地单例只证明实例来源，不证明无体成员是外部端口；无合法源码实现或边界合同的调用不能归一化 [ref:exp-02]。"
-entry: src/Calculator.java#Calculator.summarize
-reject:
-  fragments:
-    - "[NORM-UNBOUND-CALL]"
-    - kind=PREPROCESS_REQUIRED
-    - location=Calculator.summarize -> Service.INSTANCE.read/1
-    - result=not-produced

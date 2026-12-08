@@ -1,4 +1,4 @@
-intent: "finally 的 return 若在当前路径不可达，不应掩盖 try 或 catch 已确定的返回结果 [ref:exp-01]。"
+intent: "finally 的 return 若在当前路径不可达，不应掩盖 try 或 catch 已确定的返回结果 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -10,10 +10,10 @@ expected:
         position: 0
         type: number
   E:
-    attempts:
-      kind: state
-      source: src/FinallyService.java#FinallyService.INSTANCE.attempts
-      type: number
+    states:
+      attempts:
+        source: src/FinallyService.java#FinallyService.INSTANCE.attempts
+        type: number
   S:
     - call:
         external: src/FinallyService.java#FinallyService.INSTANCE.client.fetch

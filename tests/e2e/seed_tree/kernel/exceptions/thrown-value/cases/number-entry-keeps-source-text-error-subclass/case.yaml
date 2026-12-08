@@ -1,0 +1,8 @@
+intent: "入口的正常完成返回数值，不改变异常路径上继承原生 Error 构造行为的源码子类身份。开关打开时应保留 BillingError 和消息，关闭时正常返回零 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Check.ts#run, returns: number}
+  P: {parameters: {enabled: {position: 0, type: bool}}}
+  R: '0'
+  throws:
+    - {type: BillingError, when: enabled, payload: '"payment unavailable"', payload_type: text}

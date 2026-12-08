@@ -7,6 +7,6 @@ expected:
       values: {position: 0, type: "number[]"}
   throws:
     - type: RightFailed
-      when: '1 < LENGTH(values)'
-    - type: java.lang.ArrayIndexOutOfBoundsException
-      when: '2 > LENGTH(values)'
+      when: '1 < N.length(values)'
+    - type: ArrayIndexOutOfBoundsException
+      when: '2 > N.length(values)'

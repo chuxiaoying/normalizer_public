@@ -1,0 +1,10 @@
+intent: "局部变量只转交原可空字段，不新增输入。判空后读取数值仍指向原字段，空分支保留后备 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/input.ts#guardedLocal, returns: number}
+  P: {parameters: {input: {position: 0, fields: {amount: "number?", fallback: number}}}}
+  R: |-
+    CASE
+      WHEN null == input.amount THEN input.fallback
+      ELSE input.amount
+    END

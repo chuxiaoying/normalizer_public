@@ -1,0 +1,6 @@
+intent: "不同整型数组即使元素的数值一致，赋给 Object 后仍维持各自的运行时元素类型；instanceof 必须区分 byte、short、char、long 和 int 数组 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: "1"

@@ -1,0 +1,38 @@
+intent: "UPDATE 省略别名时可以用真实表名解析限定列；别名语法可省略，账户筛选、写入值和回执合同不可丢失 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/PayableService.java#PayableService.close
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+      amount:
+        position: 1
+        type: number
+  E:
+    tables:
+      payable:
+        source: payable
+        columns:
+          account_id: number
+          closed_amount: number
+          status: text
+  S:
+    - sql: |-
+        UPDATE payable
+        SET closed_amount = amount, status = 'CLOSED'
+        WHERE payable.account_id = accountId
+      returns: number
+      result: $e_0
+      when: amount > 0
+  R: amount
+  throws:
+    - type: DatabaseWriteError
+      when: |-
+        CASE
+          WHEN amount > 0 THEN completion.is_throw($e_0, DatabaseWriteError)
+          ELSE false
+        END

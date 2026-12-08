@@ -1,0 +1,9 @@
+intent: "让被减数取整数输入加三，减数取小数输入加一 [ref:exp-02]。相减时两个来源和偏移各在自己的运算位置，小数仍按实际取值参与计算。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Order.java#Order.total, returns: number}
+  P:
+    parameters:
+      credits: {position: 0, type: number}
+      fees: {position: 1, type: number}
+  R: credits + 3 - (fees + 1)

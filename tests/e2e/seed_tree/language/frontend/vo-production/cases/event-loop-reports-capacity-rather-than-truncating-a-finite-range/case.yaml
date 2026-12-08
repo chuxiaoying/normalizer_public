@@ -1,0 +1,8 @@
+runner: frontend-vo-production
+intent: "起止都可确定，但总次数超过能精确交付的回放上限；应报告未完成，不得截短后发布 [ref:exp-02]。"
+entry: src/Panel.ts#onClick
+reject:
+  kind: ANALYSIS_INCOMPLETE
+  fragments:
+    - "[NORM-ANALYSIS-INCOMPLETE]"
+    - "event loop iteration count exceeds the exact replay limit"

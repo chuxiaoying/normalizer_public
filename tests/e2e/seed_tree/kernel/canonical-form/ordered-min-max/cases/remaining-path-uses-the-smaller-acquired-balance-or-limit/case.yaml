@@ -7,10 +7,10 @@ expected:
       limit: {position: 0, type: number}
       disabled: {position: 1, type: bool}
   E:
-    balance:
-      kind: state
-      source: src/StatePick.java#StatePick.INSTANCE.balance
-      type: number
+    states:
+      balance:
+        source: src/StatePick.java#StatePick.INSTANCE.balance
+        type: number
   R: |-
     CASE
       WHEN disabled THEN 7

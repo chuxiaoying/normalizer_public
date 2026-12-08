@@ -1,0 +1,6 @@
+intent: "同一已取区间在逐项过滤时使用已绑定的 N.min；上界仍是 5，只有 0、1、2 满足筛选 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Bound.java#Bound.run, returns: number}
+  P: {parameters: {}}
+  R: 'COALESCE(SUM(SELECT 1 FROM indices(5) AS i WHERE i < 3), 0)'

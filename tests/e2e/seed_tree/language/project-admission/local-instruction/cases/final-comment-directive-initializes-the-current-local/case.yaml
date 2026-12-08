@@ -1,0 +1,7 @@
+runner: frontend-vo-production
+intent: "保留位于块末的本地指令 [ref:exp-02]。它只初始化该块的局部数值，没有宿主写入或请求；块后没有普通语句也不能让指令失去作用域。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Event.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  R: void

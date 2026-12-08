@@ -1,4 +1,15 @@
-class Box<T> { final T x; Box(T x) { this.x = x; } } class TicketCode {
-    static int readValid(int value) { Box<String> x = new Box<String>("ok"); return x.x == null ? 0 : value; }
-    static native int booleanValue();
+class Box<T> {
+    final T item;
+    Box(T item) { this.item = item; }
+}
+
+class TicketCode {
+    static int tag(String value) { return 1; }
+    static int tag(Object value) { return 2; }
+
+    static int readValid(String value) {
+        Box<String> text = new Box<String>(value);
+        Box<Object> object = new Box<Object>(value);
+        return 10 * tag(text.item) + tag(object.item);
+    }
 }

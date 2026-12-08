@@ -1,0 +1,10 @@
+runner: frontend-vo-production
+intent: "让事件入口声明一个 Promise 形参，函数体留空 [ref:exp-03]。即使从未读取该参数，入口绑定也应指出 pending 的任务类型不能作为 P 输入。"
+entry: src/View.ts#onLoad
+reject:
+  kind: ADAPTER
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - stage=adapter
+    - pending
+    - Promise

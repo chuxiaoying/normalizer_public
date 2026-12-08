@@ -5,4 +5,4 @@ expected:
   P:
     parameters:
       remove: {position: 0, type: bool}
-  R: "NOT (remove)"
+  R: "NOT(remove)"

@@ -1,0 +1,9 @@
+intent: "两参构造器要求已有对象与受建对象使用同一具体类型参数 [ref:exp-01]。Product<String> 不能充当 Product<Object>；入口应指出实参合同不符，不执行任何字段写入。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "generic constructor reference argument"
+    - "java.lang.String"
+    - "java.lang.Object"

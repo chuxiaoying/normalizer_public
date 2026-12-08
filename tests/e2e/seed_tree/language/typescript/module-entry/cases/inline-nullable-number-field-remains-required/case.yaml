@@ -1,0 +1,6 @@
+intent: "匿名入参里的可空数值字段仍是必填字段。即使函数只读取 count，PERS 也要保留 amount 的 number? 合同，不得把它变成可缺席或丢弃该字段 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/input.ts#read, returns: number}
+  P: {parameters: {input: {position: 0, fields: {amount: "number?", count: number}}}}
+  R: input.count

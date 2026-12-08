@@ -1,0 +1,12 @@
+runner: frontend-vo-production
+intent: "未传回调时，辅助方法的两个可达分支都在派发前提前返回 [ref:exp-03]。这只退出辅助方法，调用方仍应继续写入页面状态。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#handle, returns: void}
+  P: {parameters: {flag: {position: 0, type: bool}}}
+  E:
+    states:
+      panel: {source: src/Click.ts#panel, fields: {ready: bool}}
+  S:
+    - write: {target: panel.ready, value: true}
+  R: void

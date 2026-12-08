@@ -12,10 +12,10 @@ expected:
       fields:
         payable: number
   E:
-    arrears:
-      kind: state
-      source: src/ArrearsPage.ts#arrears
-      fields:
-        summary:
-          payable: number
+    states:
+      arrears:
+        source: src/ArrearsPage.ts#arrears
+        fields:
+          summary:
+            payable: number
   R: arrears.summary

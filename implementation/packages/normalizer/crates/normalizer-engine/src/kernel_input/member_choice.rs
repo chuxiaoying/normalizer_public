@@ -217,42 +217,41 @@ impl Engine<'_> {
                 && !self.source_array_may_have_writes(name, &path),
             "choice requires its unchanged non-null typed array",
         )?;
-        let fallback = env
-            .get(empty)
-            .ok_or_else(|| fail("unbound record fallback"))?;
+        let missing_fallback = "record choice needs a same-type record parameter fallback";
+        let fallback = env.get(empty).ok_or_else(|| fail(missing_fallback))?;
         let reference = fallback.scalar()?;
-        let empty_candidates = b::eq(b::lit_int(0), source_arrays::borrowed_array_length(name));
-        if b::path_implies(&path, &empty_candidates) {
-            let references = self.local_object_choices(fallback.clone(), path)?;
-            {
-                if !(references.iter().all(|(_, reference)| {
-                    self.source_objects.nominal_owner(reference) == Some(nominal)
-                })) {
-                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:219:13", "choice fallback does not match the non-null declared element type"), None, None);
-                }
-            };
-            env.insert(
-                binding.into(),
-                Value::Term(Ty::Record(layout.clone().into()), reference),
-            );
-            return Ok(());
-        }
         let (owner, fallback) = self
             .source_objects
             .borrowed_parameter(&reference)
-            .ok_or_else(|| fail("choice requires its acquired record fallback"))?;
-        {
-            if !({
-                normalizer_feedback::expect_condition(
-                    (owner == nominal),
-                    true,
-                    "unobserved condition R386",
-                );
-                context.parameter_type(fallback) == Some(nominal)
-            }) {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, format_args!("{} | {}", "coverage blind spot: eb29e503a:packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs:235:9", "choice fallback does not match the non-null declared element type"), None, None);
-            }
-        };
+            .ok_or_else(|| fail(missing_fallback))?;
+        need(
+            ({
+                if owner == nominal {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB member_choice:228:13:228:29:F",
+                        None,
+                        None,
+                    )
+                }
+            }) && context.parameter_type(fallback) == Some(nominal),
+            missing_fallback,
+        )?;
+        let empty_candidates = b::eq(b::lit_int(0), source_arrays::borrowed_array_length(name));
+        if b::path_implies(&path, &empty_candidates) {
+            env.insert(
+                binding.into(),
+                Value::Term(
+                    Ty::Record(normalizer_ir::executable::RecordFields::required(
+                        layout.clone(),
+                    )),
+                    reference,
+                ),
+            );
+            return Ok(());
+        }
         let occurrence = Occurrence {
             members: Candidates::Input(name.clone()),
             empty: Fallback::RecordParameter {
@@ -267,7 +266,9 @@ impl Engine<'_> {
         env.insert(
             binding.into(),
             Value::Term(
-                Ty::Record(layout.clone().into()),
+                Ty::Record(normalizer_ir::executable::RecordFields::required(
+                    layout.clone(),
+                )),
                 b::record_temporal_result(id as u64),
             ),
         );

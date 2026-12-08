@@ -9,5 +9,5 @@ expected:
       d: {position: 2, type: number}
   R: "0"
   throws:
-    - type: java.lang.ArithmeticException
+    - type: ArithmeticException
       when: d == 0

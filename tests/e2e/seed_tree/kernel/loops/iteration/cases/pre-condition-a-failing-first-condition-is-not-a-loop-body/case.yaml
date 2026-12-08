@@ -1,4 +1,4 @@
-intent: "前测数组访问失败时循环体从未开始；异常完成不能合并成循环体更新或正常路径返回 [ref:exp-01]。"
+intent: "前测数组访问失败时循环体从未开始；异常完成不能合并成循环体更新或正常路径返回 [ref:exp-05]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
@@ -6,4 +6,4 @@ expected:
     parameters:
       value: {position: 0, type: number}
   throws:
-    - {type: java.lang.ArrayIndexOutOfBoundsException, when: 'true'}
+    - type: ArrayIndexOutOfBoundsException

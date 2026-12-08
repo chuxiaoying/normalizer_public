@@ -1,0 +1,28 @@
+runner: frontend-vo-production
+intent: "先按可用数量为正筛选，再将入选行的编号去重 [ref:exp-04]。只有端口调用成功才取得行并写入计数，失败时传播声明的异常。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Inventory.ts#onLoad, returns: void}
+  types:
+    StockLine:
+      fields: {binCode: text, available: number}
+  P: {parameters: {}}
+  E:
+    states:
+      inventory:
+        source: src/Inventory.ts#inventory
+        fields: {activeBinCount: number}
+  S:
+    - call:
+        external: src/Inventory.ts#reader.read
+        args: []
+        returns: 'StockLine[]'
+        result: $e_0
+    - write:
+        target: inventory.activeBinCount
+        when: completion.is_return($e_0)
+        value: COUNT(DISTINCT row.binCode FROM $e_0 AS row WHERE 0 < row.available)
+  R: void
+  throws:
+    - type: InventoryUnavailable
+      when: completion.is_throw($e_0, InventoryUnavailable)

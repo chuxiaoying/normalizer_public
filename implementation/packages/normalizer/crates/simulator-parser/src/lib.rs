@@ -35,3 +35,11 @@ pub use ast::{
 };
 pub use parser::{parse, ParseError};
 pub(crate) mod body_parser;
+
+/// An exact whitelisted tuple carrier; this does not open the java.util package.
+pub fn native_map_carrier(name: &str) -> bool {
+    matches!(
+        name,
+        "java.util.Map" | "java.util.HashMap" | "java.util.LinkedHashMap"
+    )
+}

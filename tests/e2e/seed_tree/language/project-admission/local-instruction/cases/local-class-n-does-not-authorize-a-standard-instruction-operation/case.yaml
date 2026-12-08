@@ -1,0 +1,7 @@
+intent: "相同拼写的项目类 N 不等于官方命名空间；扩展指令不得把本地 min 偷当备选标准操作 [ref:exp-01]。"
+entry: src/Bound.java#Bound.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "N.min does not bind to the official N namespace"

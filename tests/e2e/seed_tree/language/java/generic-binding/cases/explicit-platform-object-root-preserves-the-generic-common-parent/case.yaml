@@ -1,0 +1,8 @@
+intent: "显式写出 java.lang.Object 与隐式继承平台根类等价。源码另有一个同名 Object 时，不应把它接入继承链；两个子类仍推断到实际共同父类，字段读取来自被选子类 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters:
+      points: {position: 0, type: number}
+  R: points + 4

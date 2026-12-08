@@ -15,5 +15,5 @@ expected:
       ELSE 1
     END
   throws:
-    - type: java.lang.ArithmeticException
+    - type: ArithmeticException
       when: divisor == 0

@@ -1,0 +1,8 @@
+intent: "同一条 Java throw 先求值取到异常对象或 null。异常对象保留实际源码类；选到 null 时才产生 NullPointerException。两个终态各有自己的守卫，而不是都落成表达式的静态类型 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {known: {position: 0, type: bool}}}
+  throws:
+    - {type: Custom, when: known}
+    - {type: NullPointerException, when: NOT(known)}

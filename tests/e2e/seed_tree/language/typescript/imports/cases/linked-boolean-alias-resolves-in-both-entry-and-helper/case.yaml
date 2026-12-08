@@ -3,4 +3,4 @@ expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: bool}
   P: {parameters: {value: {position: 0, type: bool}}}
-  R: 'NOT (value)'
+  R: 'NOT(value)'

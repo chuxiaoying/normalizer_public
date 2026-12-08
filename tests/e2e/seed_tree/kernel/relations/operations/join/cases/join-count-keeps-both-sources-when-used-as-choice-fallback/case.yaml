@@ -1,0 +1,25 @@
+intent: "把连接计数用作候选为空时的备用值 [ref:exp-02]。用法变了，计数仍须按原筛选和连接键读取两份数据。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/JoinService.java#JoinService.openBillCount, returns: number}
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+      accountId: {position: 1, type: number}
+  E:
+    tables:
+      account: {"source":"account","columns":{"id":"number"}}
+      bill: {"source":"bill","columns":{"account_id":"number","status":"text"}}
+    $a_0: {kind: acquisition, source: account}
+    $a_1: {kind: acquisition, source: bill}
+  R: |-
+    CHOOSE(options DEFAULT COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS a
+        JOIN $a_1 AS b ON a.id == b.account_id
+        WHERE a.id == accountId
+          AND b.status == "OPEN"
+      ),
+      0
+    ) AS member0 YIELD member0)

@@ -6,7 +6,7 @@ use normalizer_ir::carrier::{NarrowIntegerStorage, SignedShift, WordWidth};
 
 fn literal_word_width(expression: &J) -> Option<WordWidth> {
     Some(if expression.literal_word_is_long()? {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:8:48", None, None)
+        WordWidth::Int64
     } else {
         WordWidth::Int32
     })
@@ -24,6 +24,126 @@ impl<'a> Lowering<'a> {
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:18:86", None, None)
         };
         Some((domain, array, index))
+    }
+
+    fn nested_borrowed_record_field(
+        &mut self,
+        source: &J,
+        scope: &Scope,
+    ) -> Option<(Domain, Node)> {
+        let mut names = Vec::new();
+        let mut target = source;
+        while let J::FieldAccess {
+            target: receiver,
+            field,
+        } = target
+        {
+            names.push(field.as_str());
+            target = receiver;
+        }
+        let J::ArrayAccess {
+            target: array,
+            index,
+        } = target
+        else {
+            return None;
+        };
+        if names.len() < 2 {
+            return None;
+        }
+        let J::Ident(array_name) = array.as_ref() else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] record-array projection has no named array receiver",
+                None,
+                None,
+            );
+        };
+        let Domain::RecordArray(mut layout) = *scope.get(array_name)? else {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] record-array projection receiver has no record layout",
+                None,
+                None,
+            );
+        };
+        names.reverse();
+        let (last, intermediate) = names.split_last()?;
+        for &name in intermediate {
+            let class = self.program.classes().get(layout)?;
+            let (declaring, field) = crate::admission::source_field(self.program, class, name)?;
+            if ({
+                if field.is_static() {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB expression_to_ir:65:16:65:33:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            }) || ({
+                if crate::admission::source_nullable_field(declaring, field) {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFB expression_to_ir:65:37:65:94:T",
+                        None,
+                        None,
+                    )
+                } else {
+                    false
+                }
+            }) {
+                // An intermediate nullable reference would need its own
+                // conditional acquisition and null completion.
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] record-array projection crosses static or nullable storage",
+                    None,
+                    None,
+                );
+            }
+            let Domain::Object(next) = self.layout_field(layout, name)? else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] record-array projection crosses a non-object field",
+                    None,
+                    None,
+                );
+            };
+            layout = next;
+        }
+        let leaf = self.layout_field(layout, last)?;
+        if ({
+            if !matches!(leaf, Domain::Integer | Domain::Bool) {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFB expression_to_ir:76:12:76:59:T",
+                    None,
+                    None,
+                )
+            } else {
+                false
+            }
+        }) {
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Unexpected,
+                "[盲点暴力改写] record-array projection has no supported scalar leaf",
+                None,
+                None,
+            );
+        }
+        let (_, array, index) = self.array_operands(array, index, scope)?;
+        Some((
+            leaf,
+            Node::RecordArrayField {
+                array: Box::new(array),
+                index: Box::new(index),
+                field: names.join("."),
+                returns: leaf.ty(),
+            },
+        ))
     }
 
     fn array_element(domain: Domain, array: Node, index: Node) -> Option<(Domain, Node)> {
@@ -253,12 +373,9 @@ impl<'a> Lowering<'a> {
         layout: GenericLayout,
         field: &str,
     ) -> Option<Domain> {
-        let ty = self.generic_products.borrow()[layout.specialization].field_type(field);
-        if let Some(ty) = ty {
-            self.product_value_domain(&ty)
-        } else {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:212:16", None, None)
-        }
+        let ty = self.generic_products.borrow()[layout.specialization]
+            .field_type_in(self.program, field)?;
+        self.product_value_domain(&ty)
     }
 
     pub(super) fn product_value_domain(&self, ty: &JavaType) -> Option<Domain> {
@@ -272,10 +389,11 @@ impl<'a> Lowering<'a> {
         &mut self,
         proof: &crate::admission::generic_product::InstantiatedProduct<'_>,
         arguments: Vec<Node>,
-    ) -> Node {
+    ) -> Option<Node> {
         use crate::admission::generic_product::FieldInitializer;
-        let direct = proof
-            .fields()
+        let arity = arguments.len();
+        let fields = proof.fields(arity)?;
+        let direct = fields
             .iter()
             .map(|(field, initializer)| match initializer {
                 FieldInitializer::Argument(index) => Some(((*field).to_owned(), *index)),
@@ -283,11 +401,11 @@ impl<'a> Lowering<'a> {
             })
             .collect::<Option<Vec<_>>>();
         if let Some(field_arguments) = direct {
-            return Node::ConstructRecord {
+            return Some(Node::ConstructRecord {
                 nominal: proof.name(),
                 arguments,
                 field_arguments,
-            };
+            });
         }
         // Evaluate all actuals in source order before using any of them in a field.
         let names = arguments
@@ -300,9 +418,7 @@ impl<'a> Lowering<'a> {
         let argument = |index: usize| Node::Var {
             name: names[index].clone(),
         };
-        let values = proof
-            .fields()
-            .iter()
+        let values = fields.iter()
             .map(|(_, initializer)| match *initializer {
                 FieldInitializer::Argument(index) => argument(index),
                 FieldInitializer::IfNull {
@@ -311,9 +427,9 @@ impl<'a> Lowering<'a> {
                     otherwise,
                 } => {
                     let ty = proof
-                        .argument_type(tested)
+                        .argument_type(arity, tested)
                         .expect_invariant("the null guard reads its checked reference argument");
-                    let cond = if crate::admission::platform_string_type(self.program, ty) {
+                    let cond = if crate::admission::platform_string_type(self.program, &ty) {
                         Node::TextNullTest {
                             value: Box::new(argument(tested)),
                             different: false,
@@ -330,23 +446,24 @@ impl<'a> Lowering<'a> {
         let product = Node::ConstructRecord {
             nominal: proof.name(),
             arguments: values,
-            field_arguments: proof
-                .fields()
+            field_arguments: fields
                 .iter()
                 .enumerate()
                 .map(|(index, (field, _))| ((*field).to_owned(), index))
                 .collect(),
         };
-        names
-            .into_iter()
-            .zip(arguments)
-            .rev()
-            .fold(product, |body, (name, initializer)| Node::LetValue {
-                name,
-                initializer: Box::new(initializer),
-                body: Box::new(body),
-                returns: Ty::Ref,
-            })
+        Some(
+            names
+                .into_iter()
+                .zip(arguments)
+                .rev()
+                .fold(product, |body, (name, initializer)| Node::LetValue {
+                    name,
+                    initializer: Box::new(initializer),
+                    body: Box::new(body),
+                    returns: Ty::Ref,
+                }),
+        )
     }
 
     pub(super) fn boolean_as_text(cond: Box<Node>) -> Box<Node> {
@@ -448,8 +565,59 @@ impl<'a> Lowering<'a> {
     }
 
     pub(super) fn expression(&mut self, expression: &J, scope: &Scope) -> Option<(Domain, Node)> {
-        self.require_static_slot_contract(expression, scope)?;
         use Domain::{Bool, Integer, Text};
+        if let (Some(owner), J::Ident(name)) = (self.initializing_static, expression) {
+            if !scope.contains_key(name)
+                && ({
+                    if owner.fields().iter().any(|field| {
+                        ({
+                            if field.name() == name {
+                                true
+                            } else {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFB expression_to_ir:514:21:514:41:F",
+                                    None,
+                                    None,
+                                )
+                            }
+                        }) && ({
+                            if crate::admission::uninitialized_static_integer(field) {
+                                true
+                            } else {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFB expression_to_ir:515:28:515:81:F",
+                                    None,
+                                    None,
+                                )
+                            }
+                        }) && matches!(
+                            crate::admission::integral_source(field.java_type()),
+                            Some(crate::admission::IntegralSource::Int)
+                        )
+                    }) {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFG read-initializing-static-int-field",
+                            None,
+                            None,
+                        )
+                    }
+                })
+            {
+                return Some((
+                    Integer,
+                    Node::ReadInitializingStaticInteger {
+                        owner: owner.full_name(),
+                        field: name.clone(),
+                    },
+                ));
+            }
+        }
+        self.require_static_slot_contract(expression, scope)?;
         let constant =
             self.evidence
                 .static_constants
@@ -465,6 +633,27 @@ impl<'a> Lowering<'a> {
             target,
         } = expression
         {
+            if self
+                .evidence
+                .call_site_bindings
+                .native_map_member(expression)
+            {
+                let J::Ident(binding) = target.as_deref()? else {
+                    normalizer_feedback::unreachable!("admission binds the native text map local")
+                };
+                let [key, value] = args.as_slice() else {
+                    normalizer_feedback::unreachable!("admission checks the native text map arity")
+                };
+                return Some((
+                    Domain::NullableText,
+                    Node::TextMapAccess {
+                        binding: binding.clone(),
+                        key: Box::new(self.expression(key, scope)?.1),
+                        value: Box::new(self.expression(value, scope)?.1),
+                        store: method == "put",
+                    },
+                ));
+            }
             if let Some(shape @ ReceiverLayout::LocalSam(layout)) = self.receiver_layout {
                 normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:394:90", None, None)
             }
@@ -545,7 +734,6 @@ impl<'a> Lowering<'a> {
                 )
             }
             J::Ident(name) if scope.contains_key(name) => {
-                if scope[name] == Domain::LocalTextMap { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:481:56", None, None) }
                 (scope[name], Node::Var { name: name.clone() })
             }
             J::Ident(_) | J::FieldAccess { .. }
@@ -699,6 +887,9 @@ impl<'a> Lowering<'a> {
                 (Integer, Node::InlineMatrixLength { rows })
             }
             J::FieldAccess { target, field } => {
+                if let Some(derived) = self.nested_borrowed_record_field(expression, scope) {
+                    return Some(derived);
+                }
                 if let Some(owner) = self.evidence.call_site_bindings.enum_member_owner(expression) {
                     let domain = self.local_domain(&JavaType::Class(owner.into()))?;
                     return Some((domain, enum_member_reference(owner, field)));
@@ -764,7 +955,7 @@ impl<'a> Lowering<'a> {
                 }
                 let layout = match shape {
                     Domain::Object(layout) | Domain::OrderedRow(layout) => layout,
-                    _ => return None,
+                    _ => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN expression_to_ir:947:26:947:37:L", None, None) },
                 };
                 let domain = self.layout_field(layout, field)?;
                 if matches!(shape, Domain::OrderedRow(_)) {
@@ -792,6 +983,11 @@ impl<'a> Lowering<'a> {
                     },
                 )
             }
+            J::New { java_type, args }
+                if args.is_empty() && crate::admission::native_text_map_allocation(self.program, java_type) =>
+            {
+                (Domain::LocalTextMap, Node::TextMapEmpty)
+            }
             J::New {
                 java_type: java_type @ JavaType::Generic(..),
                 args,
@@ -804,7 +1000,7 @@ impl<'a> Lowering<'a> {
                 let domain @ Domain::GenericProduct(layout) = self.local_domain(java_type)? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:750:98", None, None) };
                 let proof =
                     crate::admission::generic_product::instantiated(self.program, java_type)?;
-                if proof.arity() != args.len() {
+                if !proof.has_constructor(args.len()) {
                     normalizer_feedback::unreachable!(
                         "source admission checked the generic product constructor arity"
                     );
@@ -813,13 +1009,17 @@ impl<'a> Lowering<'a> {
                     .iter()
                     .enumerate()
                     .map(|(index, arg)| {
-                        let expected = self.product_value_domain(proof.argument_type(index)?)?;
+                        let expected = self.product_value_domain(&proof.argument_type(args.len(), index)?)?;
                         self.destination_expression(arg, scope, expected)
                     })
                     .collect::<Option<Vec<_>>>()?;
                 let owner = self.program.classes().get(layout.class)?;
-                let body = if ({ normalizer_feedback::expect_condition(owner.supertype().is_some(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:769:31"); false }) || ({ normalizer_feedback::expect_condition(proof.needs_static_receiver(), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:769:62"); false }) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:769:92", None, None) } else {
-                    self.construct_generic_product(&proof, arguments)
+                let body = if owner.supertype().is_some() || proof.needs_receiver_execution(args.len()) {
+                    // Storage mapping alone cannot execute a superclass body
+                    // or a write to a distinct acquired receiver.
+                    self.construct_product_object(layout, arguments)?
+                } else {
+                    self.construct_generic_product(&proof, arguments)?
                 };
                 (domain, self.with_class_startup(owner, body, domain.ty())?)
             }
@@ -847,8 +1047,8 @@ impl<'a> Lowering<'a> {
             J::Lit(JavaLit::Long(value)) => Self::constant(Integer, b::lit_int(*value)),
             J::Lit(JavaLit::Char(value)) => Self::constant(Integer, b::lit_int(i64::from(*value))),
             J::Lit(JavaLit::Bool(value)) => Self::constant(Bool, b::lit_bool(*value)),
-            J::Lit(JavaLit::Str(value)) => Self::constant(Text, b::lit_str(value)),
-            J::Lit(JavaLit::StrUnits(units)) => Self::constant(Text, b::text_units(units.to_vec())),
+            J::Lit(JavaLit::Str(value)) => Self::constant(Text, b::interned_text(value.encode_utf16().collect())),
+            J::Lit(JavaLit::StrUnits(units)) => Self::constant(Text, b::interned_text(units.to_vec())),
 
             J::Assign { target, value, is_compound } => {
                 if let (false, J::ArrayAccess { target: array, index }) =
@@ -963,7 +1163,9 @@ impl<'a> Lowering<'a> {
                     .local_domain(target)
                     .and_then(Domain::integral_array_nominal)
                 {
-                    let test = if domain.integral_array_nominal() == Some(nominal) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:924:84", None, None) } else {
+                    let test = if domain.integral_array_nominal() == Some(nominal) {
+                        Node::ArrayNullTest { array: value, present: true }
+                    } else {
                         Node::NominalTypeTest {
                             value,
                             accepted: BTreeSet::from([nominal.into()]),
@@ -1027,10 +1229,12 @@ impl<'a> Lowering<'a> {
                                     yes: vec![Action::Throw {
                                         class: "java.lang.ClassCastException".into(),
                                         payload: None,
+                                        cause: None,
                                     }],
                                     no: vec![Action::Throw {
                                         class: "java.lang.NullPointerException".into(),
                                         payload: None,
+                                        cause: None,
                                     }],
                                 }],
                         }
@@ -1125,9 +1329,9 @@ impl<'a> Lowering<'a> {
                         let present = Node::ReferencePresent {
                             value: Box::new(Node::Var { name: name.clone() }),
                         };
-                        let test = if *op == B::Eq {
+                        let test = if ({ if *op == B::Eq { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB expression_to_ir:1243:39:1243:51:F", None, None) } }) {
                             Node::Not { value: Box::new(present) }
-                        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1103:32", None, None) };
+                        } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN expression_to_ir:1323:32:1325:26:L", None, None) };
                         return Some((Bool, test));
                     }
                     _ => {}
@@ -1169,11 +1373,21 @@ impl<'a> Lowering<'a> {
                     )
                 };
                 match (*op, lhs, rhs) {
+                    (B::Add, Domain::Decimal | Domain::NullableDecimal, Text | Domain::NullableText)
+                    | (B::Add, Text | Domain::NullableText, Domain::Decimal | Domain::NullableDecimal) => {
+                        return self.refuse(
+                            "NORM-PROJECT",
+                            "BigDecimal text concatenation requires an explicit display conversion in preprocessing",
+                        );
+                    }
                     (B::Add, Text | Domain::NullableText, Domain::NativeDecimal) => {
                         let right = Box::new(Node::TextFromDisplayedDecimal { value: right });
                         concat(left, right, lhs == Domain::NullableText)
                     }
-                    (B::Add, Domain::NativeDecimal, Text | Domain::NullableText) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1151:85", None, None) }
+                    (B::Add, Domain::NativeDecimal, Text | Domain::NullableText) => {
+                        let left = Box::new(Node::TextFromDisplayedDecimal { value: left });
+                        concat(left, right, rhs == Domain::NullableText)
+                    }
                     (B::Add, Text | Domain::NullableText, Bool) => {
                         concat(left, Self::boolean_as_text(right), lhs == Domain::NullableText)
                     }
@@ -1287,7 +1501,9 @@ impl<'a> Lowering<'a> {
                             Bool,
                             if *op == B::Eq {
                                 test
-                            } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1268:36", None, None) },
+                            } else {
+                                Node::Not { value: Box::new(test) }
+                            },
                         )
                     }
                     (B::Eq | B::Ne, Domain::NullableDecimal, Domain::NullReference)
@@ -1360,8 +1576,10 @@ impl<'a> Lowering<'a> {
                     ) if a == z
                         || a == Domain::NullReference
                         || z == Domain::NullReference
-                        || matches!((a, z), (Domain::Object(layout), interface)
-                            | (interface, Domain::Object(layout))
+                        || matches!((a, z), (Domain::Object(lhs), Domain::Object(rhs))
+                            if ({ if crate::admission::related_source_classes(self.program, &self.program.classes()[lhs], &self.program.classes()[rhs]) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN expression_to_ir:1569:32:1569:146:F", None, None) } }))
+                        || matches!((a, z), (Domain::Object(layout), interface @ (Domain::Interface(_) | Domain::SpecializedInterface(_, _)))
+                            | (interface @ (Domain::Interface(_) | Domain::SpecializedInterface(_, _)), Domain::Object(layout))
                             if ({ normalizer_feedback::expect_condition(Self::object_implements_interface(self.program, layout, interface), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1267:32"); true })) =>
                     {
                         (
@@ -1401,8 +1619,21 @@ impl<'a> Lowering<'a> {
                             otherwise: right,
                         },
                     ),
-                    _ => return None,
+                    _ => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN expression_to_ir:1613:26:1613:37:L", None, None) },
                 }
+            }
+            J::MethodCall {
+                target: Some(target),
+                method,
+                args,
+            } if matches!(target.as_ref(), J::Ident(name) if name == "N" && !scope.contains_key(name))
+                && crate::sequence_bindings::length_intrinsic(
+                    self.program, self.owner, &format!("N.{method}")
+                ) =>
+            {
+                let [value] = args.as_slice() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB expression_to_ir:1547:21:1547:28:F", None, None) };
+                let (_, array) = self.expression(value, scope)?;
+                (Integer, Node::ArrayLength { array: Box::new(array) })
             }
             J::MethodCall {
                 target: Some(target),
@@ -1837,7 +2068,7 @@ impl<'a> Lowering<'a> {
                     }
                 ) =>
             {
-                let local = matches!(receiver.as_ref(), J::Ident(name) if ({ normalizer_feedback::expect_condition(name != "this", true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1742:75"); true }));
+                let local = matches!(receiver.as_ref(), J::Ident(name) if name != "this");
                 let (Domain::Object(layout), receiver) = self.expression(receiver, scope)? else {
                     normalizer_feedback::unreachable!(
                         "an object slot or a successful class construction has an object domain"

@@ -1,0 +1,12 @@
+intent: "已证只有一个成员的符号段不必证明谓词对未知多项一致；拼接到已通过的首项后，回调使用整段拼接中的位置 1，而序列访问仍使用该来源自己的位置 0 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/every.ts#check, returns: bool}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  R: |-
+    CASE
+      WHEN 1 == N.length(values) THEN 1 < N.vectorAt(values, 0) + 1
+      ELSE false
+    END

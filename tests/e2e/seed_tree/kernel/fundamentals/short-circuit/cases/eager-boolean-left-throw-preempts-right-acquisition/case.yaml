@@ -1,10 +1,10 @@
-intent: "立即求值仍遵循从左到右的异常顺序，左项必然抛出时右侧时钟不可被读取 [ref:exp-02]。"
+intent: "立即求值仍遵循从左到右的异常顺序，左项必然抛出时右侧时钟不可被读取 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}
   P:
     parameters: {}
   throws:
-    - type: java.lang.IllegalArgumentException
-      when: 'true'
+    - type: IllegalArgumentException
       payload: '"left"'
+      payload_type: text

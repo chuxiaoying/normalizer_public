@@ -1,4 +1,4 @@
-intent: "本地函数构造的记录未逃逸且未被读取。记录的分配不改变对原参数的返回 [ref:exp-02]。"
+intent: "让本地函数把加一后的值放入记录。输入为零时忽略记录并返回原入参，其余路径取记录的字段；只读取实际用到的结果 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -9,4 +9,8 @@ expected:
       n:
         position: 0
         type: number
-  R: n
+  R: |-
+    CASE
+      WHEN n == 0 THEN n
+      ELSE n + 1
+    END

@@ -1,0 +1,47 @@
+intent: "先调用端口取得目标账户编号，再把这个数写入新行 [ref:exp-02]。金额为正时应先记录端口调用，再记录以其回执作为列值的插入；返回值取插入实际影响的行数。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/PayableService.java#PayableService.INSTANCE.recordPayable
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+      amount:
+        position: 1
+        type: number
+  E:
+    tables:
+      payable_log:
+        source: payable_log
+        columns:
+          account_id: number
+          amount: number
+  S:
+    - call:
+        external: src/PayableService.java#PayableService.INSTANCE.directory.lookup
+        args:
+          - accountId
+        returns: number
+        result: $e_0
+        when: amount > 0
+    - sql: |-
+        INSERT INTO payable_log (account_id, amount)
+        VALUES ($e_0, amount)
+      returns: number
+      result: $e_1
+      when: amount > 0
+  R: |-
+    CASE
+      WHEN amount > 0 THEN $e_1
+      ELSE 0
+    END
+  throws:
+    - type: DatabaseWriteError
+      when: |-
+        CASE
+          WHEN amount > 0 THEN completion.is_throw($e_1, DatabaseWriteError)
+          ELSE false
+        END

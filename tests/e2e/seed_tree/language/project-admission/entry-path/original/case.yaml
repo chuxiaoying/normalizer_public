@@ -1,0 +1,13 @@
+intent: "在入口路径中加入跳向父目录的分段。应在解析方法之前拒绝这条路径。"
+entry: 'src/../src/InstanceEntry.java#InstanceEntry.INSTANCE.add'
+reject:
+  fragments:
+    - '[NORM-ENTRY]'
+    - 'expected a project-relative .java file'
+source: |
+  ```java
+  class InstanceEntry {
+      static final InstanceEntry INSTANCE = new InstanceEntry();
+      int add(int value) { return value; }
+  }
+  ```

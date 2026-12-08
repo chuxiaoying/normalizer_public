@@ -1,0 +1,6 @@
+intent: "引用比较的右操作数是刚调用的帮助方法返回的驻留文本 [ref:exp-02] [ref:exp-03]。只有返回同一个驻留字面量的路径相等；帮助方法内部的分支不能被常量化成固定结果。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: bool}
+  P: {parameters: {useEast: {position: 0, type: bool}}}
+  R: useEast

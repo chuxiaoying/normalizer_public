@@ -1,0 +1,12 @@
+intent: "当筛选读取当前位置、求和却读取镜像位置时，化简须保留两种索引的对应关系，不能按同一元素既筛选又求和 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket: {fields: {id: number}}
+    Row: {fields: {ticket: Ticket}}
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+  R: |-
+    COALESCE(SUM(SELECT (SELECT r.ticket.id FROM rows AS r)[N.length(rows) - 1 - i] FROM indices(N.length(rows)) AS i WHERE 0 < (SELECT r.ticket.id FROM rows AS r)[i]), 0)

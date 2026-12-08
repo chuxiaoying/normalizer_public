@@ -2,6 +2,7 @@ intent: "构造器抛出异常前仍须合法求值异常实参；未初始化�
 entry: src/Demo.java#Demo.run
 reject:
   fragments:
-    - "[NORM-RECORD-CONSTRUCTOR]"
-    - "kind=PREPROCESS_REQUIRED"
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
     - location=Point.Point
+    - read before assignment

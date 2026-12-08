@@ -10,20 +10,20 @@ expected:
         position: 0
         type: number
   E:
-    values:
-      kind: state
-      source: src/StateList.java#Beans.ENTRY.values
-      type: number[]
+    states:
+      values:
+        source: src/StateList.java#Beans.ENTRY.values
+        type: number[]
   S:
     - write:
         target: values[0]
         value: next
-        when: 0 < LENGTH(values)
+        when: 0 < N.length(values)
     - write:
         target: values[1]
         value: next + 1
-        when: 1 < LENGTH(values)
+        when: 1 < N.length(values)
   R: next + 1
   throws:
-    - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 2 > LENGTH(values)
+    - type: ArrayIndexOutOfBoundsException
+      when: 2 > N.length(values)

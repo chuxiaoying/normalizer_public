@@ -1,0 +1,6 @@
+intent: "去掉共享页面数据的来源标记。事件处理器虽然有可执行的字段赋值，也不能把未声明的模块对象直接当作进场状态 [ref:exp-01]。"
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - "[NORM-SCENARIO-INPUT]"
+  - "synchronous event module data requires a declared source role, such as @N entryState"

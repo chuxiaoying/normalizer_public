@@ -23,4 +23,4 @@ expected:
           - "30"
         returns: number
         result: $e_1
-        when: NOT (fail)
+        when: NOT(fail)

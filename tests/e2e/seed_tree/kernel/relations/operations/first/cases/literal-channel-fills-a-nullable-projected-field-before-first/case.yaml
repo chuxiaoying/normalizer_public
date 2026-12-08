@@ -1,0 +1,18 @@
+intent: "记录投影将渠道槽填为非空常量后，首行选择使用该投影合同；只有有序来源无行时采用取得的缺省值 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull, returns: text}
+  P:
+    parameters:
+      fallback: {position: 0, type: text}
+  E:
+    tables:
+      delivery: {"source":"delivery","columns":{"id":"number"}}
+  R: |-
+    COALESCE(
+      FIRST("sms"
+        FROM delivery
+        ORDER BY delivery.id
+      ),
+      fallback
+    )

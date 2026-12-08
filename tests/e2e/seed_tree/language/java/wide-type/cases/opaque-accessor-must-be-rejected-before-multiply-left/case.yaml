@@ -5,4 +5,5 @@ reject:
   location: src/Quote.java
   fragments:
     - "[NORM-SOURCE-TYPE]"
-    - "location=Offer.read"
+    - location=Offer.read
+    - cannot implicitly narrow Object

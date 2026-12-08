@@ -1,0 +1,15 @@
+runner: frontend-vo-consumption
+intent: "内层选择已有数值和文本两个候选，外层再加一个数值分支。属性必须保留同一份数值或文本合同，不得重复包裹联合或把内层文本分支丢掉；延迟状态只控制就绪路径 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#read, returns: "number | text"}
+  P: {parameters: {}}
+  E:
+    states:
+      view: {source: "src/View.ts#view", fields: {delayed: bool, ready: bool}}
+  R: |-
+    CASE
+      WHEN view.delayed AND view.ready THEN "delayed"
+      WHEN view.ready THEN 9
+      ELSE 0
+    END

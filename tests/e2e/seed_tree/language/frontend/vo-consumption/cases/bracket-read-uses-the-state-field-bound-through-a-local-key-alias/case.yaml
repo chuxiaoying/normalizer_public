@@ -1,0 +1,10 @@
+runner: frontend-vo-consumption
+intent: "组件属性用局部键的别名下标读取实际 VO [ref:exp-01]。只观察绑定的 note 字段，不把初始化文本写死，也不把未读取的 title 加进状态结果。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#read, returns: text}
+  P: {parameters: {}}
+  E:
+    states:
+      view: {source: src/View.ts#view, fields: {note: text}}
+  R: view.note

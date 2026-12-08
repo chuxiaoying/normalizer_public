@@ -1,0 +1,16 @@
+intent: "事件的写入值来自函数里的常量，与入口请求无关 [ref:exp-01]。即使未读请求，P 仍声明原形参；其中的嵌套记录可以为 null，非空时仍按正式字段类型记录。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/Click.ts#onClick", returns: void}
+  P: {parameters: {request: {position: 0, type: Request}}}
+  types:
+    Detail: {fields: {quantity: number}}
+    Request: {fields: {detail: "Detail?"}}
+  E:
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields: {count: number}
+  S:
+    - write: {target: counter.count, value: "5"}
+  R: void

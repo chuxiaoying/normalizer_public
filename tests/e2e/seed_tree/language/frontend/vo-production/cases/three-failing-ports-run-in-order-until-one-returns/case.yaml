@@ -5,7 +5,8 @@ expected:
   entry: {function: src/Fail.ts#onLoad, returns: void}
   P: {parameters: {}}
   E:
-    state: {kind: state, source: 'src/Fail.ts#state', fields: {accepted: bool}}
+    states:
+      state: {"source":"src/Fail.ts#state","fields":{"accepted":"bool"}}
   S:
     - call: {external: 'src/Fail.ts#ports.first', args: [], returns: bool, result: '$e_0'}
     - write: {target: state.accepted, value: '$e_0', when: 'completion.is_return($e_0)'}

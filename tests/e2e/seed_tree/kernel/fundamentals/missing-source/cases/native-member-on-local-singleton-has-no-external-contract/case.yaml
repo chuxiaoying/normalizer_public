@@ -1,0 +1,8 @@
+intent: "接收对象虽是固定本地单例，所调用的方法却只有合法的 native 声明。静态检查能绑定到该方法，实际执行到调用处才因缺少实现而中止 [ref:exp-02]。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - kind=ABORT
+    - target=Service.read
+    - result=not-produced

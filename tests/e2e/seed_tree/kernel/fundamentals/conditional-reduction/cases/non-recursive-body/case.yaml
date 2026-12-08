@@ -1,0 +1,14 @@
+intent: "让非正数直接返回零，正数继续执行末尾的加一。两个输出域应恰好覆盖整数输入 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Rec.java#Rec.count
+    returns: number
+  P:
+    parameters:
+      n: {position: 0, type: number}
+  R: |-
+    CASE
+      WHEN n > 0 THEN n + 1
+      ELSE 0
+    END

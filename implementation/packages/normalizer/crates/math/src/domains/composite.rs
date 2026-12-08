@@ -89,6 +89,29 @@ pub(crate) fn is_decimal_field(value: &Expr) -> bool {
         .is_some_and(|(key, _)| DECIMAL_FIELD.get() == Some(&key))
 }
 
+static FIELD_PRESENCE: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
+
+/// Presence of a declared key in the same acquired record, independent of its value.
+pub fn field_presence(record: Expr, key: &str) -> Expr {
+    let op = *FIELD_PRESENCE.get_or_init(|| {
+        crate::register_func(
+            "value.has_field",
+            vec![Primitive::Composite, Primitive::String],
+            Some(Primitive::Boolean),
+            FuncSemantics::pure_function(),
+        )
+    });
+    b::call(op, vec![record, b::lit_str(key)])
+}
+
+pub fn field_presence_operands(value: &Expr) -> Option<(&Expr, &Expr)> {
+    let (op, arguments) = value.as_call()?;
+    let [record, key] = arguments else {
+        return None;
+    };
+    (FIELD_PRESENCE.get() == Some(&op)).then_some((record, key))
+}
+
 static VALUE_INPUT: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
 
 pub fn input(name: &str) -> Expr {
@@ -208,6 +231,105 @@ fn integer_index(index: &Expr) -> bool {
         || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:201:12", None, None)
 }
 
+// Only an equality for this exact acquired vector can certify its length.
+// For ordered boolean CASE, every potentially true arm needs such evidence.
+fn length_equality_satisfies(
+    active: &Expr,
+    length: &Expr,
+    accept: &impl Fn(crate::Integer) -> bool,
+) -> bool {
+    if active.as_bool() == Some(false) {
+        return true;
+    }
+    if let Some((arms, fallback)) = active.as_total_case_when() {
+        return ({
+            if arms.iter().all(|(guard, result)| {
+                ({
+                    if length_equality_satisfies(guard, length, accept) {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFN composite:246:13:246:61:T",
+                            None,
+                            None,
+                        )
+                    } else {
+                        false
+                    }
+                }) || length_equality_satisfies(result, length, accept)
+            }) {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFG active-case-arm-without-length-proof",
+                    None,
+                    None,
+                )
+            }
+        }) && length_equality_satisfies(fallback, length, accept);
+    }
+    match active.as_binop() {
+        Some((BinOpKind::And, left, right)) => normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN composite:251:48:254:10:L",
+            None,
+            None,
+        ),
+        Some((BinOpKind::Eq, left, right)) => {
+            let literal = if left == length {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFN composite:256:30:256:44:T",
+                    None,
+                    None,
+                )
+            } else if ({
+                if right == length {
+                    true
+                } else {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN composite:258:23:258:38:F",
+                        None,
+                        None,
+                    )
+                }
+            }) {
+                left
+            } else {
+                {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN composite:261:17:261:29:L",
+                        None,
+                        None,
+                    )
+                };
+            };
+            literal
+                .as_lit()
+                .and_then(crate::Lit::as_integer)
+                .is_some_and(accept)
+        }
+        _ => false,
+    }
+}
+
+pub fn vector_length_is(length: &Expr, active: &Expr, expected: i64) -> bool {
+    if !b::path_implies(
+        active,
+        &crate::normalize(b::eq(length.clone(), b::lit_int(expected))),
+    ) {
+        normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN composite:308:5:311:6:F",
+            None,
+            None,
+        );
+    }
+    true
+}
+
 /// Project only an integer position proved available on this path. Split
 /// at the concatenation boundary before projecting an underlying vector.
 pub fn vector_number_at(vector: &Expr, index: &Expr, active: &Expr) -> Option<Expr> {
@@ -237,10 +359,29 @@ pub fn vector_number_at(vector: &Expr, index: &Expr, active: &Expr) -> Option<Ex
     let length = certified_vector_length(vector.clone());
     let bounds = crate::normalize(b::and(
         b::ge(index.clone(), b::lit_int(0)),
-        b::lt(index.clone(), length),
+        b::lt(index.clone(), length.clone()),
     ));
     if !b::path_implies(active, &bounds) {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:236:42", None, None)
+        if !index
+            .as_lit()
+            .and_then(crate::Lit::as_integer)
+            .is_some_and(|position| {
+                ({
+                    if position >= 0.into() {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFN composite:315:17:315:37:F",
+                            None,
+                            None,
+                        )
+                    }
+                }) && length_equality_satisfies(active, &length, &|size| position < size)
+            })
+        {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:236:42", None, None)
+        }
     }
     let key = *VECTOR_NUMBER_AT.get_or_init(|| {
         crate::register_func(
@@ -631,11 +772,31 @@ pub fn lifted_ordered_text_map(
                 if !include {
                     continue;
                 }
-                // Map.set replaces a value without moving the original key slot.
-                if let Some((_, acquired)) =
-                    ordered.iter_mut().find(|(existing, _)| *existing == key)
-                {
-                    *acquired = value;
+                // Move a replacement to the original slot only across
+                // entries that cannot write the same key.
+                let replaceable = ordered
+                    .iter()
+                    .rposition(|(existing, _)| *existing == key)
+                    .filter(|index| {
+                        ordered[index + 1..].iter().all(|(other, _)| {
+                            let (Some(left), Some(right)) = (key.as_lit(), other.as_lit()) else {
+                                return false;
+                            };
+                            // rposition found the last equal key. These later literal
+                            // keys are therefore distinct once both are proven text.
+                            if !(left.is_text() & right.is_text()) {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "ordered text Map contains a non-text literal key",
+                                    None,
+                                    None,
+                                );
+                            }
+                            true
+                        })
+                    });
+                if let Some(index) = replaceable {
+                    ordered[index].1 = value;
                 } else {
                     ordered.push((key, value));
                 }

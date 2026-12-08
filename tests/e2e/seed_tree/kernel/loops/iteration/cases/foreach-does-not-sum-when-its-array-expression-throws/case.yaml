@@ -8,5 +8,5 @@ expected:
       initial: {position: 1, type: number}
   R: initial + 2
   throws:
-    - type: java.lang.IllegalArgumentException
+    - type: IllegalArgumentException
       when: unavailable

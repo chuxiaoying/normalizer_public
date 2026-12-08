@@ -1,16 +1,14 @@
+import java.util.HashMap;
 import normalizer.intrinsics.N;
 
-class CaptionMap {}
 class Caption {
     @N.Nullable
     static String select(boolean cleared, String fallback) {
-        CaptionMap captions;
-        /* @normalizer-ir captions = value.map_empty(text, text?) */
+        HashMap<String, String> captions = new HashMap<>();
         if (cleared) {
-            /* @normalizer-ir captions = value.map_put(captions, "team\\West\"A", null) */
+            captions.put("team\\West\"A", null);
         }
-        @N.Nullable String selected;
-        /* @normalizer-ir selected = value.map_get_or(captions, "team\\West\"A", fallback) */
+        @N.Nullable String selected = captions.getOrDefault("team\\West\"A", fallback);
         return selected;
     }
 }

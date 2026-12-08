@@ -1,0 +1,6 @@
+intent: "可空文本的逻辑否定覆盖确实取得的 null 和空串；任何非空文本均不通过 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Value.ts#missing, returns: bool}
+  P: {parameters: {label: {position: 0, type: 'text?'}}}
+  R: 'label == null OR label == ""'

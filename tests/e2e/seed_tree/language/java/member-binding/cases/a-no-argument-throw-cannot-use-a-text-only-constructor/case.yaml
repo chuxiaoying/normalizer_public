@@ -1,0 +1,8 @@
+intent: "throw 中的 new 也必须绑定到源码构造器。只声明一个文本参数构造器后，Java 不再生成默认无参构造器；调用点受符号守卫保护也不能让不满足签名的工程通过准入，更不能仅凭异常类名构造 PERS [ref:exp-02]。"
+entry: src/Entry.java#Entry.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-UNBOUND-CALL]"
+    - "Rejected has no zero-argument constructor"
+    - result=not-produced

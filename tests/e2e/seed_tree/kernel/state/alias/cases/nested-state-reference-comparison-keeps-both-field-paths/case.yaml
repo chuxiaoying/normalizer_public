@@ -11,10 +11,10 @@ expected:
   P:
     parameters: {}
   E:
-    pair:
-      kind: state
-      source: src/Alias.java#Beans.ENTRY.pair
-      fields:
-        left: Box
-        right: Box
+    states:
+      pair:
+        source: src/Alias.java#Beans.ENTRY.pair
+        fields:
+          left: Box
+          right: Box
   R: pair.left == pair.right

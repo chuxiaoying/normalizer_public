@@ -1,0 +1,21 @@
+intent: "只读取查询结果的数组长度，让部分行的投影字段为空 [ref:exp-03]。有行就占一个位置，长度应等于行数。"
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: number }
+  P:
+    parameters:
+      accountId: { position: 0, type: number }
+  E:
+    tables:
+      bill:
+        source: bill
+        columns: { account_id: number, id: number, priority: number, memo: 'text?' }
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.account_id == accountId
+      ),
+      0
+    )

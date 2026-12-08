@@ -1,3 +1,7 @@
-intent: "void 不能用作泛型实际类型；选择带签名的入口时仍要按声明核对，不能因格式化出名字就把非法入口交给执行 [ref:exp-01]。"
-entry: "src/TicketCode.java#TicketCode.readValid(int, int)"
-reject: {"fragments": ["[NORM-ENTRY]"]}
+intent: "从合法的整数入口开始检查工程，另一个方法把 void 用成泛型实参 [ref:exp-01]。检查应指向使用这个非法类型实参的方法。"
+entry: "src/TicketCode.java#TicketCode.readValid"
+reject:
+  fragments:
+    - "[NORM-METHOD-SHAPE]"
+    - stage=admission
+    - location=TicketCode.unused

@@ -1,0 +1,22 @@
+intent: "给配对位置换一个局部名字 [ref:exp-01]。两个序列仍只在共同长度内比较，一边按正序、另一边按逆序取成员；长度不足与错配各保留原来的结果。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Task:
+      fields:
+        id: number
+  entry:
+    function: src/TaskBatch.java#TaskBatch.complete
+    returns: bool
+  P:
+    parameters:
+      opened:
+        position: 0
+        type: Task[]
+      closed:
+        position: 1
+        type: Task[]
+  R: N.length(closed) == N.length(opened)
+  throws:
+    - type: IllegalArgumentException
+      when: N.length(closed) > N.length(opened) OR 0 < COALESCE(SUM(SELECT 1 FROM indices(N.min(N.length(closed), N.length(opened))) AS i WHERE closed[i].id != opened[N.length(opened) - 1 - i].id), 0)

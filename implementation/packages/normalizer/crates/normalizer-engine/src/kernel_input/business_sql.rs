@@ -128,16 +128,9 @@ impl Engine<'_> {
         self.realtime_completion = self
             .realtime_completion
             .replace_continue_with_throw(failure_guard, &write.exception);
-        // The admitted single-row INSERT directive carries the seed's
-        // contract of exactly one committed row on success. Preprocessing
-        // must establish that contract, not merely recognize the SQL token.
-        // UPDATE and DELETE expose their actual affected-row receipts.
-        let affected = match write.operation {
-            SqlOperation::Insert => b::lit_int(1),
-            SqlOperation::Update { .. } | SqlOperation::Delete { .. } => {
-                completion::value(response, math::Primitive::Number)
-            }
-        };
+        // Each write returns its own actual affected-row count. The SQL
+        // syntax describes the intended write, not a constant receipt.
+        let affected = completion::value(response, math::Primitive::Number);
         env.insert(write.binding.clone(), Value::Term(Ty::Integer, affected));
         Ok(())
     }

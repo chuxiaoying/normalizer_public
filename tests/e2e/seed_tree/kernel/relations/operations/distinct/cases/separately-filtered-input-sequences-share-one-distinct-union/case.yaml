@@ -1,0 +1,17 @@
+intent: "两支都来自入口记录序列，各自在合并前用自己的条件过滤；投影后的相同 id 跨两支只计一次。纯入参计算不能制造物理表读取或把两支过滤条件混用 [ref:exp-03] [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters:
+      requests: {position: 0, type: 'AccountRow[]'}
+      pending: {position: 1, type: 'AccountRow[]'}
+  types:
+    AccountRow:
+      fields: {id: number}
+  R: |-
+    COALESCE(SUM(SELECT 1 FROM (
+      SELECT id FROM pending WHERE 10 > id
+      UNION
+      SELECT id FROM requests WHERE 0 < id
+    ) AS u), 0)

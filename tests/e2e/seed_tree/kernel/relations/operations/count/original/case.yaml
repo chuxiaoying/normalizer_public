@@ -1,0 +1,66 @@
+intent: "在第一轮筛选得到的行中，再数满足另一项条件的行。每个匹配行计一次，没有匹配时计零。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/PositiveCount.java#PositiveCount.count
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    tables:
+      bill:
+        columns:
+          account_id: number
+          amount: number
+        source: bill
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.account_id == accountId
+          AND bill.amount > 0
+      ),
+      0
+    )
+source: |
+  ```java
+  import java.util.List;
+  import org.apache.ibatis.annotations.Select;
+
+  class PositiveCount {
+      private final BillMapper billMapper;
+
+      PositiveCount(BillMapper billMapper) {
+          this.billMapper = billMapper;
+      }
+
+      int count(int accountId) {
+          int count = 0;
+          for (BillRow row : billMapper.selectRows(accountId)) {
+              if (row.amount > 0) {
+                  count++;
+              }
+          }
+          return count;
+      }
+  }
+
+  interface BillMapper {
+      @Select("""
+          SELECT amount
+          FROM bill
+          WHERE account_id = #{accountId}
+      """)
+      List<BillRow> selectRows(int accountId);
+  }
+
+  class BillRow {
+      int amount;
+  }
+  ```
+preprocessing: |
+  把 Mapper 查询改写为关系读取，把逐行累计正金额记录改为满足同一条件的逐行求和。

@@ -1,4 +1,4 @@
-intent: "一旦首项实际进入循环便命中第一个 break；不执行后续位置或另一个退出守卫，零轮时也保留初始累计值 [ref:exp-02]。"
+intent: "上界为正时，首轮先加一，再由第一个 break 退出。上界非正时一次也不加。比较两条路径的返回值，就能检验首轮是否执行、退出后是否还在累加 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -9,4 +9,8 @@ expected:
       limit:
         position: 0
         type: number
-  R: "0"
+  R: |-
+    CASE
+      WHEN limit > 0 THEN 1
+      ELSE 0
+    END

@@ -1,0 +1,6 @@
+intent: "两个文本入参相等，只说明它们的内容一致，不证明任何固定长度 [ref:exp-01]。判断左侧是否为空时，仍保留实际读取的空串条件。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Value.ts#isEmpty, returns: bool}
+  P: {parameters: {left: {position: 0, type: text}, right: {position: 1, type: text}}}
+  R: 'left == right AND left == ""'

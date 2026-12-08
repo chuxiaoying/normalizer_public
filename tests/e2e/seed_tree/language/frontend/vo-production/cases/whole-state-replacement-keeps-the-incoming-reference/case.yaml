@@ -11,10 +11,10 @@ expected:
     parameters:
       input: {position: 0, type: Input}
   E:
-    state:
-      kind: state
-      source: src/Click.ts#state
-      fields: {inner: {units: number}}
+    states:
+      state:
+        source: src/Click.ts#state
+        fields: {inner: {units: number}}
   S:
     - write: {target: state.inner, value: input}
   R: void

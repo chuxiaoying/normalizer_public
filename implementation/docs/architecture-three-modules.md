@@ -1,6 +1,6 @@
 # 三模块开发规范
 
-[AI救赎](../../design/chapters/04-AI救赎.md)定义 AI 预处理的职责。它在 CLI 之前交付纯净 Java 或 TypeScript 工程，不是分析运行时的一部分。[符号执行](../../design/chapters/01-符号执行.md)与[PERS登场](../../design/chapters/07-PERS登场.md)定义执行与观察结果。
+[AI救赎](../../design/提纲.yaml#AI救赎)定义 AI 预处理的职责。它在 CLI 之前交付纯净 Java 或 TypeScript 工程，不是分析运行时的一部分。[符号执行](../../design/提纲.yaml#符号执行)与[PERS登场](../../design/提纲.yaml#PERS登场)定义执行与观察结果。
 
 | 模块 | 责任 |
 |---|---|

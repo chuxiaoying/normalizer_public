@@ -13,11 +13,11 @@ expected:
         position: 1
         type: bool
   E:
-    counter:
-      kind: state
-      source: src/Click.ts#counter
-      fields:
-        ready: bool
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields:
+          ready: bool
   S:
   - write:
       target: counter.ready

@@ -1,7 +1,8 @@
-intent: "基本类型值不能作为实例字段访问的接收者，此类源码应在构建可执行表示时被拒绝 [ref:exp-02]。"
+intent: "对整数形参读取实例字段 [ref:exp-02]。应在该方法的静态类型检查中指出整数没有这个字段。"
 entry: src/FieldDemo.java#FieldDemo.run
 reject:
   fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "could not build a checked executable"
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - location=FieldDemo.run
+    - field value

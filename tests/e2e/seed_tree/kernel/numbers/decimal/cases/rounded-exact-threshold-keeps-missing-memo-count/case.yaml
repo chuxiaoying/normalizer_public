@@ -7,7 +7,8 @@ expected:
       net: {position: 0, type: number}
       minimum: {position: 1, type: number}
   E:
-    bill: {kind: table, source: bill, columns: {memo: 'text?'}}
+    tables:
+      bill: {"source":"bill","columns":{"memo":"text?"}}
   R: |-
     COALESCE(
       SUM(

@@ -1,0 +1,7 @@
+runner: frontend-vo-production
+intent: "把同一个事件实参的两个必填数值字段分开写在匿名交叉类型中 [ref:exp-02]。空函数正常完成，P 直接列出 n 和 m，两者都必须存在。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/View.ts#onLoad", returns: void}
+  P: {parameters: {value: {position: 0, fields: {n: number, m: number}}}}
+  R: void

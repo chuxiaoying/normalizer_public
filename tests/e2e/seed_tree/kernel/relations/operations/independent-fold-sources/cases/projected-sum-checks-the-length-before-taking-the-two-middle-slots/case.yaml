@@ -1,0 +1,15 @@
+intent: "已验证至少有三项时，可安全读取半开区间中的第二、第三项求和，较短输入沿提前返回路径取零 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket: {fields: {id: number}}
+    Row: {fields: {ticket: Ticket}}
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+  R: |-
+    CASE
+      WHEN 3 > N.length(rows) THEN 0
+      ELSE COALESCE(SUM(SELECT (SELECT r.ticket.id FROM rows AS r)[i] FROM range(1, 3) AS i), 0)
+    END

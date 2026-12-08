@@ -1,4 +1,4 @@
-intent: "空字符串可作为合法键，向该键显式写入 null 后再读取应保留 null，只有未写入时才返回后备值 [ref:exp-01]。"
+intent: "改用空字符串作键，检查它能区分「写入了 null」与「没有写入」 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,0 +1,8 @@
+intent: "舍入指令读取同一局部整数时，只有部分路径赋值还不足以通过准入；诊断必须指明未在全部路径取得的精度变量 [ref:exp-02] [ref:exp-03]。"
+entry: src/DecimalRound.java#DecimalRound.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "N.round scale places needs a declared and initialized integer local or parameter"
+    - result=not-produced

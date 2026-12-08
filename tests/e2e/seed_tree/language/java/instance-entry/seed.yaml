@@ -1,5 +1,5 @@
 intent: >-
-  实例入口要先定位到已经装配的接收者 [ref:design-entry-locator]，才能确定执行哪个方法 [ref:design-java-receiver]。本例的方法只把两个传入的数相加。返回式应只依赖这两个数，无需为接收者额外引入一个业务参数。
+  实例入口从源码定位到实际接收者，再调用指定方法 [ref:design-entry-locator]。本例由静态字段找到已装配实例。方法只计算两项业务实参，因此 P 只记录这两项输入 [ref:design-pers-01]，R 也只依赖它们。
 expand:
   - id: exp-01
     rule: 入口接收者的来源，包括静态装配、构造注入及不同实例。

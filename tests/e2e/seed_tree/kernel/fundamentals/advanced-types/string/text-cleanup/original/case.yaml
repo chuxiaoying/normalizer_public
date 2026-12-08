@@ -18,6 +18,7 @@ source: |
   import org.apache.commons.lang3.StringUtils;
 
   class LabelService {
+      // raw may be null; fallback is a non-null label.
       String normalizeLabel(String raw, String fallback) {
           return StringUtils.defaultIfBlank(
               StringUtils.trim(raw),
@@ -25,6 +26,10 @@ source: |
           );
       }
   }
+
+  class Beans {
+      static final LabelService ENTRY = new LabelService();
+  }
   ```
 preprocessing: |
-  将 Commons Lang 的去空白和默认值调用换为对应的内置操作，补上可空入参声明与服务入口装配。
+  将 Commons Lang 的去空白和默认值调用换为对应的内置操作，按原合同标出 raw 可空，沿用原有的服务实例。

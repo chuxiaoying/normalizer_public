@@ -1,0 +1,21 @@
+intent: "由数组别名长度界定的位置范围，仍按原先物化结果的行数计数，保留该次读取的来源和筛选条件 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: number }
+  P:
+    parameters:
+      accountId: { position: 0, type: number }
+  E:
+    tables:
+      bill:
+        source: bill
+        columns: { account_id: number, id: number, priority: number, memo: 'text?' }
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.account_id == accountId
+      ),
+      0
+    )

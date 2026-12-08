@@ -1,0 +1,7 @@
+intent: "把必填字段的允许类型限定为数值或文本 [ref:exp-02]。即使入口只返回 7，参数记录也应保留这两个候选，从声明就能排除布尔值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/total.ts#total", returns: number}
+  P: {parameters: {data: {position: 0, type: Box}}}
+  types: {Box: {fields: {units: "number | text"}}}
+  R: "7"

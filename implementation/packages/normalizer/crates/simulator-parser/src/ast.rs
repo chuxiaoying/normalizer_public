@@ -412,12 +412,12 @@ impl JavaType {
     }
 }
 
-/// A source annotation with linked host identity and literal warning metadata proof.
+/// A source annotation with its linked host identity, when applicable.
 #[derive(Debug, Clone)]
 pub struct AnnotationRef {
     pub(crate) name: String,
     pub(crate) has_arguments: bool,
-    pub(crate) warning_literals: bool,
+    pub(crate) first_named_argument: Option<String>,
     pub(crate) host_binding: Option<String>,
 }
 
@@ -429,8 +429,17 @@ impl AnnotationRef {
         self.has_arguments
     }
 
+    pub fn first_named_argument(&self) -> Option<&str> {
+        self.first_named_argument.as_deref()
+    }
+
     pub fn host_binding(&self) -> Option<&str> {
-        self.host_binding.as_deref()
+        normalizer_feedback::raise(
+            normalizer_feedback::PanicKind::Unexpected,
+            "[盲点暴力改写] DFN ast:436:48:438:6:L",
+            None,
+            None,
+        )
     }
 }
 
@@ -503,6 +512,7 @@ pub enum JavaStatement {
 
     /// for 循环（3 段式）
     For {
+        header: String,
         init: Option<Box<JavaStatement>>,
         cond: Option<JavaExpr>,
         update: Option<JavaExpr>,
@@ -511,6 +521,7 @@ pub enum JavaStatement {
 
     /// for-each: `for (T x : iterable) body`
     ForEach {
+        header: String,
         var_type: JavaType,
         var_name: String,
         iterable: JavaExpr,
@@ -787,7 +798,7 @@ impl JavaExpr {
     pub fn literal_word_is_long(&self) -> Option<bool> {
         match self {
             Self::Lit(JavaLit::Int(_) | JavaLit::Char(_)) => Some(false),
-            Self::Lit(JavaLit::Long(_)) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/ast.rs:781:44", None, None),
+            Self::Lit(JavaLit::Long(_)) => Some(true),
             Self::UnaryOp { op: JavaUnaryOp::Neg | JavaUnaryOp::BitNot, operand } => {
                 operand.literal_word_is_long()
             }

@@ -1,0 +1,6 @@
+intent: "普通父类仅声明一个无初始化器的静态字段时，泛型子类构造不应把它当成待初始化的实例字段，也不因此拒绝构造；构造后的实例仍持有传入的值 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: text}
+  P: {parameters: {value: {position: 0, type: text}}}
+  R: value

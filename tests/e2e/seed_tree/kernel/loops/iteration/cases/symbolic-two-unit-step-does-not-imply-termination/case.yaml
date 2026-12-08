@@ -1,3 +1,11 @@
-intent: "从零以二步进的 int 在上界为最大正数、退出值为奇数时会回卷 [ref:exp-03]。循环头与 break 均无法停止该路径，不能发布覆盖所有输入的有限总和。"
+intent: "让偶数计数器在 2147483646 处显式回到最小偶数。上界为 2147483647 且退出值取奇数时，前测始终为真、break 始终不命中，无法交付覆盖所有输入的有限结果 [ref:exp-03]。"
 entry: "src/SmallLoop.java#SmallLoop.total"
-reject: {"fragments": ["[NORM-LOOP]"]}
+reject:
+  fragments:
+    - "[NORM-LOOP]"
+    - stage=execution
+    - location=SmallLoop.total
+    - "2147483646"
+    - "-2147483648"
+    - entry=src/SmallLoop.java#SmallLoop.total
+  kind: PREPROCESS_REQUIRED

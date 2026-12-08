@@ -1,4 +1,4 @@
-intent: "严格降序条件 0 < i 从实际起点 2 执行 i=2 和 i=1；零只用于停止，不作为累计项 [ref:exp-02]。"
+intent: "把严格下降条件反写为 0 < i，每轮贡献 i + 1。从 2 开始应得 3 + 2，等于零的边界不贡献最后一个 1。 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -6,4 +6,4 @@ expected:
     returns: number
   P:
     parameters: {}
-  R: "3"
+  R: "5"

@@ -5,7 +5,32 @@ use std::{
     sync::Arc,
 };
 
-pub type RecordFields = BTreeMap<String, ValueType>;
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RecordFields {
+    fields: BTreeMap<String, ValueType>,
+    optional: std::collections::BTreeSet<String>,
+}
+
+impl RecordFields {
+    pub fn required(fields: BTreeMap<String, ValueType>) -> Arc<Self> {
+        Arc::new(Self {
+            fields,
+            optional: Default::default(),
+        })
+    }
+
+    pub fn is_optional(&self, name: &str) -> bool {
+        self.optional.contains(name)
+    }
+}
+
+impl std::ops::Deref for RecordFields {
+    type Target = BTreeMap<String, ValueType>;
+
+    fn deref(&self) -> &Self::Target {
+        &self.fields
+    }
+}
 /// An admitted invocation's positional signature. A front end supplies the
 /// evaluated type contract; source-language type syntax does not cross here.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -77,6 +102,7 @@ pub fn valid_record_field(name: &str, typ: &ValueType) -> bool {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ValueType {
     Unit,
+    Undefined,
     Task(Box<ValueType>),
     Bool,
     Integer,
@@ -90,6 +116,7 @@ pub enum ValueType {
     Record(Arc<RecordFields>),
     Vector(Box<ValueType>),
     Tuple(Vec<ValueType>),
+    Union(Vec<ValueType>),
     OrderedTextMap,
     LocalTextMap,
     LocalRelation,
@@ -105,6 +132,7 @@ impl ValueType {
         }
         Ok(match s {
             "unit" => Self::Unit,
+            "undefined" => Self::Undefined,
             "bool" => Self::Bool,
             "number" => Self::Integer,
             "decimal" => Self::Decimal,
@@ -144,11 +172,12 @@ impl ValueType {
     ) -> bool {
         let state = boundary == ValueBoundary::State;
         match self {
-            Self::Bool | Self::Integer | Self::Decimal | Self::Text => true,
+            Self::Bool | Self::Integer | Self::Decimal | Self::Text | Self::Undefined => true,
             Self::NullableDecimal => state,
             Self::CalendarDate => boundary == ValueBoundary::ImmutablePort,
             Self::OrderedTextMap | Self::Ref => state,
             Self::Vector(t) => t.value_allowed(boundary, checked),
+            Self::Union(alternatives) => alternatives.iter().all(|ty| ty.value_allowed(boundary, checked)),
             Self::Record(fields) => !checked.insert(Arc::as_ptr(fields))
                 || fields.values().all(|field| field.value_allowed(boundary, checked)),
             Self::Unit
@@ -174,6 +203,30 @@ impl ValueType {
 
 // Structural types are declarations, never external classes or executable code.
 fn structural_type(s: &str) -> Result<Option<ValueType>> {
+    if let Some(domains) = s.strip_prefix("union<").and_then(|s| s.strip_suffix('>')) {
+        let mut alternatives = Vec::new();
+        for name in domains.split('|') {
+            let ty = ValueType::parse_wire(name)?;
+            need(
+                matches!(
+                    ty,
+                    ValueType::Bool
+                        | ValueType::Integer
+                        | ValueType::Decimal
+                        | ValueType::Text
+                        | ValueType::Undefined
+                ) && !alternatives.contains(&ty),
+                "union needs distinct checked scalar alternatives",
+            )?;
+            alternatives.push(ty);
+        }
+        need(
+            alternatives.len() >= 2,
+            "union needs at least two scalar alternatives",
+        )?;
+        return Ok(Some(ValueType::Union(alternatives)));
+    }
+
     if let Some(t) = s.strip_prefix("vector<").and_then(|s| s.strip_suffix('>')) {
         let t = ValueType::parse_wire(t)?;
         need(t.state_value(), "vector element must be a state value")?;
@@ -181,6 +234,7 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
     }
     if let Some(t) = s.strip_prefix("record<").and_then(|s| s.strip_suffix('>')) {
         let mut fields = BTreeMap::new();
+        let mut optional = std::collections::BTreeSet::new();
         let mut start = 0;
         // parse_wire bounds the number of opening delimiters.
         let mut depth = 0i32;
@@ -217,6 +271,12 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
             let (name, typ) = p
                 .split_once(':')
                 .ok_or_else(|| "record field needs name:type".to_owned())?;
+            let name = if let Some(name) = name.strip_suffix('?') {
+                optional.insert(name.to_owned());
+                name
+            } else {
+                name
+            };
             let typ = ValueType::parse_wire(typ)?;
             need(typ != ValueType::Unit, "record field cannot have type void")?;
             (need(
@@ -224,7 +284,10 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
                 "invalid/duplicate record field",
             )).unwrap_or_else(|_| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/normalizer-ir/src/executable.rs:199:13", None, None));
         }
-        return Ok(Some(ValueType::Record(fields.into())));
+        return Ok(Some(ValueType::Record(Arc::new(RecordFields {
+            fields,
+            optional,
+        }))));
     }
     Ok(None)
 }

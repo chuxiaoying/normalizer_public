@@ -1,0 +1,29 @@
+intent: "用官方 N.min 计算连接谓词右侧的精确整数 [ref:exp-03]。比较必须保留当前右行的 account_id 与本次入参，并在 ON 内按实际两数取小，不移动到 WHERE 或替换行来源。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/JoinService.java#JoinService.openBillCount, returns: number}
+  P: {parameters: {accountId: {position: 0, type: number}}}
+  E:
+    tables:
+      account:
+        source: account
+        columns: {id: number}
+      bill:
+        source: bill
+        columns: {account_id: number, status: text}
+    $a_0: {kind: acquisition, source: account}
+    $a_1: {kind: acquisition, source: bill}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS a
+        JOIN $a_1 AS b ON a.id == CASE
+      WHEN b.account_id < accountId THEN b.account_id
+      ELSE accountId
+    END
+        WHERE a.id == accountId
+          AND b.status == "OPEN"
+      ),
+      0
+    )

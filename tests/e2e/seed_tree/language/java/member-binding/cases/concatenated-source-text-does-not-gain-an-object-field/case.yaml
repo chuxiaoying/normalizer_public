@@ -1,0 +1,4 @@
+intent: "接收者是拼接后得到的 String 表达式，而不是命名对象 [ref:exp-01]。查找成员仍按表达式的实际声明类型，不得从同工程其他对象借用同名业务字段。"
+entry: src/Quote.java#Quote.run
+reject:
+  fragments: ["[NORM-SOURCE-TYPE]", "scalar receiver has no field units"]

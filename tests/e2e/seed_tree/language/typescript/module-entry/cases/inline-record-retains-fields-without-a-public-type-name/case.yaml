@@ -1,0 +1,6 @@
+intent: "匿名记录形参不需要捏造公开类型名；P 直接列出原字段，读取表达式仍指向该形参 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/shapes.ts#recordValue, returns: number}
+  P: {parameters: {input: {position: 0, fields: {amount: number}}}}
+  R: input.amount

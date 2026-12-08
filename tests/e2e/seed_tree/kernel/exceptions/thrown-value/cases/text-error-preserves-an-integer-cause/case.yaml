@@ -1,0 +1,11 @@
+intent: "十六进制整数原因原样保留为数值，不得转成消息或字符串 [ref:exp-02]。类型检查失败才会产生这份异常载荷。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: text}
+  P: {parameters: {value: {position: 0, type: unknown}}}
+  R: value
+  throws:
+    - type: TypeError
+      when: 'NOT(is_type(value, text))'
+      payload: '{"message": "Expected text", "cause": 17}'
+      payload_type: tuple

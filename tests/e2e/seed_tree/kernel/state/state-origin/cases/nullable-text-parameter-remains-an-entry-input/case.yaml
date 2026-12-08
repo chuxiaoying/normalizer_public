@@ -7,10 +7,10 @@ expected:
     parameters:
       memo: {position: 0, type: 'text?'}
   E:
-    state:
-      kind: state
-      source: src/View.ts#state
-      fields: {caption: text}
+    states:
+      state:
+        source: src/View.ts#state
+        fields: {caption: text}
   S:
     - write:
         target: state.caption

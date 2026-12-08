@@ -1,0 +1,6 @@
+intent: "char 数组的自减写回应保留无符号十六位元素合同，零减一后读到 65535，而不是有符号的 -1。 [ref:exp-02]"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: "65535"

@@ -4,7 +4,7 @@ use crate::{builder as b, BinOpKind, Expr, Lit, Primitive};
 use num_bigint::Sign;
 use std::sync::OnceLock;
 
-pub const OUTPUT_NAME: &str = "QUOTIENT";
+pub const OUTPUT_NAME: &str = "N.quotient";
 
 fn key() -> FuncKey {
     static KEY: OnceLock<FuncKey> = OnceLock::new();

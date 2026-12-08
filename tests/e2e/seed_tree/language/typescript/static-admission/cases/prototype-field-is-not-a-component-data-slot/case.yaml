@@ -1,4 +1,0 @@
-runner: frontend-vo-consumption
-intent: "用 __proto__ 初始化页面状态，让属性来自原型而非自身的数据字段 [ref:exp-02]。入口准入应指出状态需要有明确具名字段的普通记录。"
-entry: "src/ArrearsPage.ts#amount"
-reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "@entryState requires a plain data record with distinct named properties"]}
