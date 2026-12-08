@@ -120,6 +120,13 @@ function scalarFieldUnion(type, checker) {
   return {name, wire, scalarUnion: true};
 }
 
+function recordScalarField(type, checker) {
+  const domain = isNullableNumber(type) && checker.getNonNullableType(type).flags === ts.TypeFlags.Number
+    ? nullableNumber : resolvedParameter(type, checker);
+  return ['number', 'boolean', 'string', nullableText, nullableNumber].includes(domain)
+    ? domain : scalarFieldUnion(type, checker);
+}
+
 function resolvedAnonymousRecord(type, checker, node, binding) {
   const parts = type.isIntersection() ? type.types : [type];
   if (!parts.every(part => part.flags & ts.TypeFlags.Object
@@ -136,9 +143,7 @@ function resolvedAnonymousRecord(type, checker, node, binding) {
       ts.isPropertySignature(declaration) && plainRecordFieldName(declaration.name) !== undefined))
       return;
     const actual = checker.getTypeOfSymbolAtLocation(member, node);
-    const domain = resolvedParameter(actual, checker);
-    const field = ['number', 'boolean', 'string', nullableText].includes(domain)
-      ? domain : scalarFieldUnion(actual, checker);
+    const field = recordScalarField(actual, checker);
     if (!field) return;
     const optional = Boolean(member.flags & ts.SymbolFlags.Optional);
     if (optional && !field.scalarUnion) return;
@@ -195,10 +200,7 @@ function resolvedRecord(type, checker, node, nestedRecord) {
     const property = checker.getPropertyOfType(type, key);
     if (!property) panic.unexpected("coverage blind spot: frontend/standalone.mjs:88:20");
     const actual = checker.getTypeOfSymbolAtLocation(property, node);
-    const domain = isNullableNumber(actual) && checker.getNonNullableType(actual).flags === ts.TypeFlags.Number
-      ? nullableNumber : resolvedParameter(actual, checker);
-    const field = ['number', 'boolean', 'string', nullableText, nullableNumber].includes(domain)
-      ? domain : scalarFieldUnion(actual, checker) ?? nestedRecord(actual);
+    const field = recordScalarField(actual, checker) ?? nestedRecord(actual);
     if (!field) return;
     if (member.questionToken && !field.scalarUnion) return;
     fields.set(key, member.questionToken ? {...field, optional: true} : field);
