@@ -352,8 +352,23 @@ fn inline_table_read(
     operands(slot)
         .into_iter()
         .any(|operand| {
-            matches!(operand, Operand::Computed { value, dependencies }
-            if ({ if dependencies.is_empty() { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN business_event:356:16:356:39:F", None, None) } }) && eager_table_aggregate(value, *binding_id))
+            if let Operand::Computed {
+                value,
+                dependencies,
+            } = operand
+            {
+                if !dependencies.is_empty() {
+                    normalizer_feedback::raise(
+                        normalizer_feedback::PanicKind::Unexpected,
+                        "[盲点暴力改写] DFN business_event:356:16:356:39:F",
+                        None,
+                        None,
+                    );
+                }
+                eager_table_aggregate(value, *binding_id)
+            } else {
+                false
+            }
         })
         .then_some(*binding_id)
 }

@@ -568,33 +568,44 @@ impl<'a> Lowering<'a> {
         use Domain::{Bool, Integer, Text};
         if let (Some(owner), J::Ident(name)) = (self.initializing_static, expression) {
             if !scope.contains_key(name)
-                && owner.fields().iter().any(|field| {
-                    ({
-                        if field.name() == name {
-                            true
-                        } else {
-                            normalizer_feedback::raise(
-                                normalizer_feedback::PanicKind::Unexpected,
-                                "[盲点暴力改写] DFB expression_to_ir:514:21:514:41:F",
-                                None,
-                                None,
-                            )
-                        }
-                    }) && ({
-                        if crate::admission::uninitialized_static_integer(field) {
-                            true
-                        } else {
-                            normalizer_feedback::raise(
-                                normalizer_feedback::PanicKind::Unexpected,
-                                "[盲点暴力改写] DFB expression_to_ir:515:28:515:81:F",
-                                None,
-                                None,
-                            )
-                        }
-                    }) && matches!(
-                        crate::admission::integral_source(field.java_type()),
-                        Some(crate::admission::IntegralSource::Int)
-                    )
+                && ({
+                    if owner.fields().iter().any(|field| {
+                        ({
+                            if field.name() == name {
+                                true
+                            } else {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFB expression_to_ir:514:21:514:41:F",
+                                    None,
+                                    None,
+                                )
+                            }
+                        }) && ({
+                            if crate::admission::uninitialized_static_integer(field) {
+                                true
+                            } else {
+                                normalizer_feedback::raise(
+                                    normalizer_feedback::PanicKind::Unexpected,
+                                    "[盲点暴力改写] DFB expression_to_ir:515:28:515:81:F",
+                                    None,
+                                    None,
+                                )
+                            }
+                        }) && matches!(
+                            crate::admission::integral_source(field.java_type()),
+                            Some(crate::admission::IntegralSource::Int)
+                        )
+                    }) {
+                        true
+                    } else {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFG read-initializing-static-int-field",
+                            None,
+                            None,
+                        )
+                    }
                 })
             {
                 return Some((

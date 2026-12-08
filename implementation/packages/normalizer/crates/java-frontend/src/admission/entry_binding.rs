@@ -825,13 +825,15 @@ impl SourceReceiver {
                     None,
                 )
             }
-        }) && body.iter().all(|statement| {
+        }) && ({
+            if body.iter().all(|statement| {
             matches!(statement,
                 JavaStatement::Assign {
                     target: JavaExpr::FieldAccess { target, .. },
                     value: JavaExpr::Ident(parameter), is_compound: false,
                 } if matches!(target.as_ref(), JavaExpr::Ident(name) if ({ if name == "super" { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN entry_binding:827:73:827:88:F", None, None) } }))
                     && ({ if constructor.params().iter().any(|(_, name)| name == parameter) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN entry_binding:828:24:828:86:F", None, None) } }))
+        }) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFG constructor-direct-super-stores", None, None) }
         }) && super::source_class_chain(program, class)
             .skip(1)
             .all(|parent| {

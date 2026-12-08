@@ -242,19 +242,30 @@ fn length_equality_satisfies(
         return true;
     }
     if let Some((arms, fallback)) = active.as_total_case_when() {
-        return arms.iter().all(|(guard, result)| {
-            ({
-                if length_equality_satisfies(guard, length, accept) {
-                    normalizer_feedback::raise(
-                        normalizer_feedback::PanicKind::Unexpected,
-                        "[盲点暴力改写] DFN composite:246:13:246:61:T",
-                        None,
-                        None,
-                    )
-                } else {
-                    false
-                }
-            }) || length_equality_satisfies(result, length, accept)
+        return ({
+            if arms.iter().all(|(guard, result)| {
+                ({
+                    if length_equality_satisfies(guard, length, accept) {
+                        normalizer_feedback::raise(
+                            normalizer_feedback::PanicKind::Unexpected,
+                            "[盲点暴力改写] DFN composite:246:13:246:61:T",
+                            None,
+                            None,
+                        )
+                    } else {
+                        false
+                    }
+                }) || length_equality_satisfies(result, length, accept)
+            }) {
+                true
+            } else {
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Unexpected,
+                    "[盲点暴力改写] DFG active-case-arm-without-length-proof",
+                    None,
+                    None,
+                )
+            }
         }) && length_equality_satisfies(fallback, length, accept);
     }
     match active.as_binop() {
@@ -350,8 +361,8 @@ pub fn vector_number_at(vector: &Expr, index: &Expr, active: &Expr) -> Option<Ex
         b::ge(index.clone(), b::lit_int(0)),
         b::lt(index.clone(), length.clone()),
     ));
-    if !b::path_implies(active, &bounds)
-        && !index
+    if !b::path_implies(active, &bounds) {
+        if !index
             .as_lit()
             .and_then(crate::Lit::as_integer)
             .is_some_and(|position| {
@@ -368,8 +379,9 @@ pub fn vector_number_at(vector: &Expr, index: &Expr, active: &Expr) -> Option<Ex
                     }
                 }) && length_equality_satisfies(active, &length, &|size| position < size)
             })
-    {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:236:42", None, None)
+        {
+            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:236:42", None, None)
+        }
     }
     let key = *VECTOR_NUMBER_AT.get_or_init(|| {
         crate::register_func(
@@ -767,7 +779,7 @@ pub fn lifted_ordered_text_map(
                     .filter(|index| {
                         ordered[index + 1..].iter().all(|(other, _)| matches!(
                             (key.as_lit(), other.as_lit()),
-                            (Some(left), Some(right)) if ({ if left.is_text() { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN composite:762:58:762:72:F", None, None) } }) && right.is_text() && left != right
+                            (Some(left), Some(right)) if ({ if !left.is_text() { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN composite:762:58:762:72:F", None, None); } right.is_text() })
                         ))
                     });
                 if let Some(index) = replaceable {
