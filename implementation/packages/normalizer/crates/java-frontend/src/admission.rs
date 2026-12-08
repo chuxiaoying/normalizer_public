@@ -3213,10 +3213,11 @@ pub(crate) fn transparent_text_failure(program: &JavaProgram, class: &JavaClass)
         || !class.record_static_fields().is_empty()
         || !class.static_initializers().is_empty()
         || !class.instance_initializers().is_empty()
-        || class.methods().is_empty()
     {
         return false;
     }
+    // With no declared members to execute, Java's implicit default
+    // constructor forwards only to the admitted platform no-argument one.
     let mut arities = BTreeSet::new();
     class.methods().iter().all(|ctor| {
         if !ctor.is_constructor()
@@ -3274,12 +3275,15 @@ pub(crate) fn native_throw_source<'a>(
         return None;
     };
     let (class, ambiguous_null) = if let Some(source) = program.find_class(owner) {
-        if !transparent_text_failure(program, source)
-            || !source
+        let accepts_arity = if source.methods().is_empty() {
+            args.is_empty()
+        } else {
+            source
                 .methods()
                 .iter()
                 .any(|ctor| ctor.arity() == args.len())
-        {
+        };
+        if !transparent_text_failure(program, source) || !accepts_arity {
             return None;
         }
         (source.full_name(), false)

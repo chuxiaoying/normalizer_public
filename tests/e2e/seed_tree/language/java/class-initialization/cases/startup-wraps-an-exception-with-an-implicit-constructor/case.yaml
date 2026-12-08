@@ -1,0 +1,7 @@
+intent: "源码异常子类仅使用 Java 隐式无参构造器时，类初始化能确定其实际失败，按首次初始化失败规则报告包装异常 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.run, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  throws:
+    - type: ExceptionInInitializerError
