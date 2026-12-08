@@ -1,0 +1,9 @@
+runner: frontend-vo-production
+intent: "接口声明的方法不是只读数据字段；不能把可调用成员列为 P 字段，诊断需指出原声明 [ref:exp-03]。"
+entry: src/Method.ts#onLoad
+reject:
+  kind: ADAPTER
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - stage=adapter
+    - "entry interface requires named, required data fields (Input.read)"

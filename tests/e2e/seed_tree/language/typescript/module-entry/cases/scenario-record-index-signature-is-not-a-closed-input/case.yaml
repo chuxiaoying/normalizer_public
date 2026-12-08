@@ -1,0 +1,9 @@
+runner: frontend-vo-production
+intent: "输入接口带开放索引签名时不能伪装成只有已列字段的闭合记录，诊断应定位入口和接口 [ref:exp-03]。"
+entry: src/Open.ts#onLoad
+reject:
+  kind: ADAPTER
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - stage=adapter
+    - "entry interface requires closed data fields (Input)"

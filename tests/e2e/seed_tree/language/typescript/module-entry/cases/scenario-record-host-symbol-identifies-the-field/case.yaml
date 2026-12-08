@@ -1,0 +1,9 @@
+runner: frontend-vo-production
+intent: "闭合接口的字段也必须在可交付业务类型范围内，symbol 字段应被明确拒绝而不是宽化为 unknown [ref:exp-03]。"
+entry: src/Symbol.ts#onLoad
+reject:
+  kind: ADAPTER
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - stage=adapter
+    - "unsupported entry interface field tag (Input: symbol)"

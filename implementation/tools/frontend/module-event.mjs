@@ -74,7 +74,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   function registerInputInterface(declared, name) {
     if (Object.hasOwn(types, name)) return;
     if (checker.getIndexInfosOfType(declared).length || declared.getCallSignatures().length)
-      fail('entry interface requires closed data fields');
+      fail(`${modulePath}#${entryName}: entry interface requires closed data fields (${name})`);
     const fields = Object.create(null);
     // Register the declaration before its field edges, so recursive types
     // stay nominal instead of being eagerly expanded into infinite records.
@@ -82,7 +82,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     for (const member of checker.getPropertiesOfType(declared)) {
       if (member.flags & ts.SymbolFlags.Optional
           || !member.declarations?.every(isNamedDataField))
-        fail('entry interface requires named, required data fields');
+        fail(`${modulePath}#${entryName}: entry interface requires named, required data fields (${name}.${member.name})`);
       const value = checker.getTypeOfSymbolAtLocation(member, member.declarations[0]);
       const scalar = isNullableTextType(value) ? 'text?' : scalarDomain(value);
       if (scalar) {
@@ -93,7 +93,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       const nested = inputInterfaceName(present);
       if (!nested || (present !== value && !value.types?.every(
         part => part === present || part.flags === ts.TypeFlags.Null)))
-        fail(`unsupported entry interface field ${member.name}`);
+        fail(`${modulePath}#${entryName}: unsupported entry interface field ${member.name} (${name}: ${checker.typeToString(value)})`);
       registerInputInterface(present, nested);
       fields[member.name] = nested + (present !== value ? '?' : '');
     }
@@ -140,7 +140,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const declared = parameter.type && checker.getTypeAtLocation(parameter.type);
     if (parameter.questionToken) {
       const present = definedScalarDomain(checker.getTypeAtLocation(parameter.name));
-      if (!present) fail(`unsupported optional entry parameter ${parameter.name.getText()}`);
+      if (!present) fail(`${modulePath}#${entryName}: unsupported optional entry parameter ${parameter.name.getText()} (${checker.typeToString(declared)})`);
       return present + ' | undefined';
     }
     if (declared && checker.getPromisedTypeOfPromise(declared)) {

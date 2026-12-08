@@ -1,0 +1,9 @@
+runner: frontend-vo-production
+intent: "场景拒绝业务值范围外的可选 symbol 入参；不能因可省略而放行，诊断需指出入口、参数和声明类型 [ref:exp-03]。"
+entry: src/View.ts#onLoad
+reject:
+  kind: ADAPTER
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - stage=adapter
+    - "unsupported optional entry parameter tag (symbol)"
