@@ -1,0 +1,8 @@
+intent: "直接用 byte[] 引用做 short[] 类型判断不是 Java 合法写法；不同于对 Object 的运行时判断，这里应在准入阶段报告类型错误 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "primitive array instanceof requires Object or a compatible array"
+    - result=not-produced

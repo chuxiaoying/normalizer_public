@@ -1610,29 +1610,21 @@ impl Admission<'_> {
                 normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1323:13", None, None)
             };
         }
-        if kind == Kind::Sequence
-            && ({
-                normalizer_feedback::expect_condition(self.root_object_target(target), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1328:38");
-                true
-            })
-        {
+        if kind == Kind::Sequence && self.root_object_target(target) {
             return Ok(Kind::Bool);
         }
         if super::numeric_array(target) {
-            if ({
-                normalizer_feedback::expect_condition(kind == Kind::Null, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1332:16");
-                false
-            }) || ({
-                normalizer_feedback::expect_condition(self
+            if kind == Kind::Null
+                || self
                     .declared_type(value, scope)
-                    .is_some_and(|source| ({ normalizer_feedback::expect_condition(({ normalizer_feedback::expect_condition(({ normalizer_feedback::expect_condition(&source == target, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1335:43"); false }), false, "coverage blind spot: eb29e503a:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1259:43"); false }), false, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1259:43"); false }) || self.root_object_target(&source)), true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1267:20");
-                true
-            }) {
+                    .is_some_and(|source| &source == target || self.root_object_target(&source))
+            {
                 return Ok(Kind::Bool);
             }
-            {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1339:13", None, None)
-            };
+            return Err(self.diagnostic(
+                "NORM-SOURCE-TYPE",
+                "primitive array instanceof requires Object or a compatible array",
+            ));
         }
         if super::platform_string_type(self.program, target) {
             if kind == Kind::Null

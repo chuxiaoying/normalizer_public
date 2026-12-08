@@ -45,11 +45,11 @@ enum Domain {
 impl Domain {
     fn integral_array_nominal(self) -> Option<&'static str> {
         Some(match self.integral_array_component()? {
-            PrimitiveArrayComponent::Byte => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:48:46", None, None),
-            PrimitiveArrayComponent::Short => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:49:47", None, None),
-            PrimitiveArrayComponent::Char => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:50:46", None, None),
+            PrimitiveArrayComponent::Byte => "byte[]",
+            PrimitiveArrayComponent::Short => "short[]",
+            PrimitiveArrayComponent::Char => "char[]",
             PrimitiveArrayComponent::Int => "int[]",
-            PrimitiveArrayComponent::Long => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:52:46", None, None),
+            PrimitiveArrayComponent::Long => "long[]",
         })
     }
 

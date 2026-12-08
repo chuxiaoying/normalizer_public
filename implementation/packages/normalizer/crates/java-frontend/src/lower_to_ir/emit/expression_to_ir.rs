@@ -1074,7 +1074,9 @@ impl<'a> Lowering<'a> {
                     .local_domain(target)
                     .and_then(Domain::integral_array_nominal)
                 {
-                    let test = if domain.integral_array_nominal() == Some(nominal) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:924:84", None, None) } else {
+                    let test = if domain.integral_array_nominal() == Some(nominal) {
+                        Node::ArrayNullTest { array: value, present: true }
+                    } else {
                         Node::NominalTypeTest {
                             value,
                             accepted: BTreeSet::from([nominal.into()]),
