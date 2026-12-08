@@ -3561,13 +3561,13 @@ impl Admission<'_> {
             }
         }
         if is_compound && expected == Kind::Number && actual.is_native_decimal() {
-            let signed_int_array_slot = matches!(target, E::ArrayAccess { .. })
-                && matches!(target_type.as_ref(), Some(JavaType::Primitive(name)) if ({ normalizer_feedback::expect_condition(name == "int", true, "coverage blind spot: d299060b0:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2707:86"); true }));
+            let integral_array_slot = matches!(target, E::ArrayAccess { .. })
+                && target_type.as_ref().is_some_and(super::integral);
             let integral_decimal_field = matches!(target, E::FieldAccess { .. })
                 && super::field_compound_rhs(value)
                     .and_then(|(op, rhs)| super::integral_decimal_compound_operand(op, rhs))
                     .is_some();
-            if signed_int_array_slot
+            if integral_array_slot
                 || ({
                     normalizer_feedback::expect_condition(integral_decimal_field, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:2899:41");
                     true

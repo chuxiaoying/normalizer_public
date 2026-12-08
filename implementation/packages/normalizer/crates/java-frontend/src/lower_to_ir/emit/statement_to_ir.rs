@@ -31,7 +31,7 @@ fn compound_array_store(
     op: B,
     rhs: (Domain, Node),
     out_of_bounds: String,
-    narrow_storage: Option<NarrowIntegerStorage>,
+    component: PrimitiveArrayComponent,
 ) -> Option<Action> {
     // Acquire the array and index once, then read the old slot before the RHS.
     let array_name = fresh_assignment_slot(scope, "array")?;
@@ -54,10 +54,20 @@ fn compound_array_store(
             let (_, result) = exact_decimal_operation(op, old, Box::new(rhs));
             Node::DecimalToSignedInteger {
                 value: Box::new(result),
-                width: WordWidth::Int32,
+                width: if component == PrimitiveArrayComponent::Long {
+                    WordWidth::Int64
+                } else {
+                    WordWidth::Int32
+                },
             }
         }
         _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:55:14", None, None),
+    };
+    let narrow_storage = match component {
+        PrimitiveArrayComponent::Byte => Some(NarrowIntegerStorage::SignedByte),
+        PrimitiveArrayComponent::Short => Some(NarrowIntegerStorage::SignedShort),
+        PrimitiveArrayComponent::Char => Some(NarrowIntegerStorage::UnsignedChar),
+        PrimitiveArrayComponent::Int | PrimitiveArrayComponent::Long => None,
     };
     let value = match narrow_storage {
         Some(storage) => Node::NarrowInteger {
@@ -703,16 +713,17 @@ impl Lowering<'_> {
                         // store to a narrow component also needs its implicit conversion.
                         let reference_array =
                             matches!(domain, Domain::RecordArray(_) | Domain::ReferenceArrayView);
-                        if domain != Domain::Array
-                            && (({ normalizer_feedback::expect_condition(*is_compound, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:778:33"); false })
-                                || !(matches!(domain, Domain::NonIntArray(_)) || ({ normalizer_feedback::expect_condition(reference_array, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:779:82"); true })))
-                        { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:780:25", None, None) }
+                        let component = domain.integral_array_component();
+                        if component.is_none() && (*is_compound || !reference_array) {
+                            raise(PanicKind::Unexpected, "admitted array assignment has no supported component", None, None);
+                        }
                         let (Domain::Integer, index) = self.primitive_expression(index, scope)? else { raise(PanicKind::Unexpected, "unobserved path R111", None, None) };
                         let out_of_bounds = "java.lang.ArrayIndexOutOfBoundsException".to_owned();
                         if *is_compound {
                             let (op, rhs) = crate::admission::array_compound_rhs(value)?;
                             let rhs = self.primitive_expression(rhs, scope)?;
-                            steps.push(compound_array_store(scope, array, index, op, rhs, out_of_bounds, None)?);
+                            let component = component.expect_invariant("admitted numeric compound array assignment has an integer component");
+                            steps.push(compound_array_store(scope, array, index, op, rhs, out_of_bounds, component)?);
                         } else {
                             let value = if reference_array {
                                 self.expression(value, scope)?.1
@@ -875,16 +886,10 @@ impl Lowering<'_> {
                     let (domain, array) = self.expression(target, scope)?;
                     let component = domain.integral_array_component()
                         .expect_invariant("admitted array update has an integer component");
-                    let storage = match component {
-                        PrimitiveArrayComponent::Byte => Some(NarrowIntegerStorage::SignedByte),
-                        PrimitiveArrayComponent::Short => Some(NarrowIntegerStorage::SignedShort),
-                        PrimitiveArrayComponent::Char => Some(NarrowIntegerStorage::UnsignedChar),
-                        PrimitiveArrayComponent::Int | PrimitiveArrayComponent::Long => None,
-                    };
                     let (Domain::Integer, index) = self.primitive_expression(index, scope)? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:979:98", None, None) };
                     let rhs = Self::constant(Domain::Integer, b::lit_int(delta));
                     let action = (compound_array_store(
-                        scope, array, index, B::Add, rhs, "java.lang.ArrayIndexOutOfBoundsException".into(), storage,
+                        scope, array, index, B::Add, rhs, "java.lang.ArrayIndexOutOfBoundsException".into(), component,
                     )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:930:34", None, None));
                     (action, false)
                 }
