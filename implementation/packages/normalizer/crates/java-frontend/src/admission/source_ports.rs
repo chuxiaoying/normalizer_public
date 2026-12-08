@@ -19,10 +19,6 @@ pub(crate) fn receiver(expr: &E) -> Option<&str> {
     }
 }
 
-pub(crate) fn declares_bodyless_member(class: &JavaClass, member: &str, arity: usize) -> bool {
-    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/source_ports.rs:22:95", None, None)
-}
-
 fn external_member(class: &JavaClass, method: &simulator_parser::JavaMethod) -> bool {
     method.body().is_none() && !method.is_static() && (class.is_interface() || method.is_native())
 }

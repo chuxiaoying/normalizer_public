@@ -3845,12 +3845,6 @@ pub(crate) fn int_array_component(ty: &JavaType) -> bool {
     }
 }
 
-// This zero-iteration proof slice covers source local expressions. Call-
-// dependent first tests still require their own termination contract.
-pub(crate) fn local_pre_test_operand(value: &E) -> bool {
-    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:3237:57", None, None)
-}
-
 /// A unary update whose result is discarded by the statement.
 pub(crate) fn source_array_update(expression: &E) -> Option<(&E, &E, i64)> {
     let E::UnaryOp { op, operand } = expression else {

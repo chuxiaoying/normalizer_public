@@ -1295,10 +1295,6 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn raw_bitwise_error(&self) -> ParseError {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:1252:47", None, None)
-    }
-
     /// 一元运算 + cast。
     fn parse_unary(&mut self) -> Result<JavaExpr, ParseError> {
         self.skip_ws();

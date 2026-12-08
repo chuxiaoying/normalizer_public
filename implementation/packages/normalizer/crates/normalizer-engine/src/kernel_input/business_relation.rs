@@ -648,10 +648,6 @@ impl<'a> Engine<'a> {
         Ok(r::relation_sum(rows.input, value.scalar()?))
     }
 
-    pub(super) fn local_integer_matrix_length(&self, reference: &Expr) -> Result<Expr> {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:620:88", None, None)
-    }
-
     // Each slot holds the already evaluated row reference. Even two slots
     // containing the same reference each contribute a group to the sum.
     fn sum_local_integer_matrix(

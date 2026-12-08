@@ -363,9 +363,6 @@ impl<'a> FixedFor<'a> {
             .is_none_or(|width| width.contains(farthest + self.step))
     }
 
-    pub fn constant_stride_fits(&self, selector_step: i64) -> bool {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:320:68", None, None)
-    }
 }
 
 // A regular source call can observe or complete abruptly, but cannot
