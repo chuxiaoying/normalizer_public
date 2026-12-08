@@ -1,0 +1,8 @@
+runner: frontend-vo-production
+intent: "页面事件输入的匿名记录若声明了字符串索引，就不能只把有限的 total 字段发布为完整 P，即使事件只读 total。场景入口必须拒绝这个不能用有限字段描述的输入合同 [ref:exp-02]。"
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - "anonymous record input requires closed declared fields"
+    - result=not-produced

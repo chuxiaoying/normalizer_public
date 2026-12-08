@@ -1,0 +1,8 @@
+runner: frontend-vo-production
+intent: "事件读取含空格的键和另一个合法名字的字段。当前 PERS 记录字段只接受标识符；场景入口不能丢掉或改名后继续生成状态写入，须拒绝这份输入合同 [ref:exp-02]。"
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - "anonymous record input requires named, required data fields"
+    - result=not-produced
