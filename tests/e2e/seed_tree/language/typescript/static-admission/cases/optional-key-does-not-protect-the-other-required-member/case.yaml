@@ -1,0 +1,20 @@
+intent: "左侧检查第一份记录是否有可选键，右侧比较第二份记录的同名必填键的值是否为 undefined。两者是不同来源；不能把第二份记录的检验定形为第一份记录的读取 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      first: {position: 0, type: Box}
+      second: {position: 1, type: Maybe}
+  types:
+    Box: {fields: {units: {optional: true, type: "number | undefined"}}}
+    Maybe: {fields: {units: "number | undefined"}}
+  R: |-
+    CASE
+      WHEN CASE
+        WHEN "units" in first THEN undefined == second.units
+        ELSE false
+      END THEN 5
+      WHEN "units" in first THEN 7
+      ELSE 3
+    END
