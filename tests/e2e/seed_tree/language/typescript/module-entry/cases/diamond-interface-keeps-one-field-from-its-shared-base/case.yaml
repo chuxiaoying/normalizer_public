@@ -1,0 +1,9 @@
+intent: "入口接口经两条继承路径得到同一个公共字段时，入口仍只声明同一份字段；其值和两边新增的字段均来自同一个实际形参 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#price, returns: number}
+  types:
+    Invoice:
+      fields: {discount: number, surcharge: number, units: number}
+  P: {parameters: {invoice: {position: 0, type: Invoice}}}
+  R: invoice.surcharge + invoice.units - invoice.discount
