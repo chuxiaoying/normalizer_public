@@ -1,0 +1,8 @@
+intent: "导出一个未覆盖构造器的 Error 子类不会改写继承来的文本构造行为；非文本路径应保留该源码失败类型及消息，文本路径则返回原值 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Check.ts#check, returns: text}
+  P: {parameters: {value: {position: 0, type: unknown}}}
+  R: value
+  throws:
+    - {type: InputFailure, when: "NOT(is_type(value, text))", payload: '"text required"', payload_type: text}

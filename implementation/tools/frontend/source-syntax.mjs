@@ -157,7 +157,8 @@ const nativeTextErrorNames = new Set(['Error', 'TypeError']);
 
 export function transparentNativeTextErrorClass(declaration, checker) {
   if (!ts.isClassDeclaration(declaration) || !declaration.name
-      || declaration.modifiers?.length || declaration.typeParameters?.length
+      || declaration.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.ExportKeyword)
+      || declaration.typeParameters?.length
       || declaration.members.length || declaration.heritageClauses?.length !== 1) return false;
   const [clause] = declaration.heritageClauses;
   if (clause.token !== ts.SyntaxKind.ExtendsKeyword || clause.types.length !== 1) return false;
