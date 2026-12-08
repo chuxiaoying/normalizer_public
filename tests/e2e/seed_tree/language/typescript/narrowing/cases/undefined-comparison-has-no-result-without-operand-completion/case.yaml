@@ -1,0 +1,7 @@
+intent: "比较的左操作数调用在全部路径抛出时，没有机会比较返回值是否为 undefined；PERS 只有调用的异常，不凭声明返回类型产生布尔值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#read, returns: bool}
+  P: {parameters: {}}
+  throws:
+    - {type: Error, payload: '"not acquired"', payload_type: text}

@@ -1,0 +1,8 @@
+intent: "非可缺数值与 undefined 的严格比较恒假，但比较前仍须求值；若取得数值的调用先抛出异常，保留原来的失败条件与消息 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#read, returns: bool}
+  P: {parameters: {value: {position: 0, type: number}}}
+  R: "false"
+  throws:
+    - {type: Error, payload: '"negative"', payload_type: text, when: "value < 0"}

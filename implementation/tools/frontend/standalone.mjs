@@ -1299,7 +1299,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
             else: internal('const', {type: 'bool', value: true})});
           return {type: 'bool', node: negate ? internal('not', {value: equal}) : equal};
         }
-        if (other?.type.split(' | ').includes('undefined')) {
+        if (other && (
+          ['number', 'number?', 'bool', 'text', 'text?'].includes(other.type)
+          || other.type.split(' | ').includes('undefined')
+        )) {
           const equal = internal('value.is_undefined', {value: other.node});
           return {type: 'bool', node: negate ? internal('not', {value: equal}) : equal};
         }
