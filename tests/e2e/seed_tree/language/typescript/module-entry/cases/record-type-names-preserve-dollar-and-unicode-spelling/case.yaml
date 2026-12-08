@@ -1,0 +1,12 @@
+intent: "入口的两个记录类型用合法的美元符号和中文名称区分。同名空间中保留源码实际声明与中文字段；不得把有效的标识符按 ASCII 筛掉或改写其业务身份 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/input.ts#run, returns: number}
+  P:
+    parameters:
+      dollar: {position: 0, type: '$Invoice'}
+      chinese: {position: 1, type: 发票}
+  types:
+    '$Invoice': {fields: {amount: number}}
+    发票: {fields: {金额: number}}
+  R: chinese.金额 + dollar.amount

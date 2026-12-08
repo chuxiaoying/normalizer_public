@@ -81,7 +81,7 @@ function declaredRecord(node, checker, anonymousName) {
   return {...record, alias, nullable};
 }
 
-const simpleRecordName = name => /^[A-Za-z_][A-Za-z0-9_]*$/.test(name);
+const simpleRecordName = name => ts.isIdentifierText(name, ts.ScriptTarget.ES2022);
 const reservedRecordNames = new Set(['void','unknown','number','money','date','instant','bool','text','bytes']);
 const admissibleRecordName = name => simpleRecordName(name) && !reservedRecordNames.has(name);
 
