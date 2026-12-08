@@ -1,0 +1,19 @@
+intent: "删除表中记录正常返回后，任选才发生；缺省计数仍读写入前已经取得的行，而删除失败只发布对应回执的异常，不发布返回值 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillReport.java#BillReport.settle, returns: number}
+  P: {parameters: {options: {position: 0, type: 'number[]'}}}
+  E:
+    tables:
+      bill: {source: bill, columns: {label: "text?"}}
+    $a_0: {kind: acquisition, source: bill}
+  R: CHOOSE(options DEFAULT (SELECT COUNT(bill.label) FROM $a_0 AS bill) AS member0 YIELD member0)
+  S:
+    - result: $e_0
+      returns: number
+      sql: |-
+        DELETE FROM bill
+        WHERE bill.label = 'obsolete'
+  throws:
+    - type: DbFailure
+      when: completion.is_throw($e_0, DbFailure)

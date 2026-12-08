@@ -426,7 +426,9 @@ impl FormatCtx {
     fn active_relation_domain(&self) -> Expr {
         self.relation_scope
             .active
-            .clone()
+            .as_ref()
+            .or(self.business_evaluation_guard.as_ref())
+            .cloned()
             .unwrap_or_else(|| math::builder::lit_bool(true))
     }
 

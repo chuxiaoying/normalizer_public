@@ -839,6 +839,19 @@ impl EntryContext {
                 math::builder::path_implies(active, &event.guard)
             })
         };
+        let completion_available = |test: &Expr, active: &Expr| {
+            let Some((observed, class)) = math::domains::completion::throw_tag(test) else {
+                return false;
+            };
+            result.realtime_effects.events().iter().any(|event| {
+                let EffectOperation::Sql { statement, receipt } = &event.operation else {
+                    return false;
+                };
+                observed == receipt.response()
+                    && class == statement.exception()
+                    && math::builder::path_implies(active, &event.guard)
+            })
+        };
         super::temporal_graph::publish(
             &result.temporal_definitions,
             returned,
@@ -849,6 +862,7 @@ impl EntryContext {
             acquired_path,
             &result.source_tables,
             table_available,
+            completion_available,
         )
     }
 

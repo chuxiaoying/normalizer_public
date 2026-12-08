@@ -1307,6 +1307,15 @@ pub(super) fn observations(
                 }
             });
         }
+        let normal_domain = math::normalize(
+            alternatives
+                .as_slice()
+                .iter()
+                .filter(|alternative| matches!(&alternative.outcome, TerminalOutcome::Return(_)))
+                .fold(b::lit_bool(false), |domain, alternative| {
+                    b::or(domain, alternative.guard.clone())
+                }),
+        );
         let returned = if completion_classes.is_empty()
             && temporal_names.is_empty()
             && !reads_total_integer_field
@@ -1316,7 +1325,11 @@ pub(super) fn observations(
             returned
         } else {
             let observation_identities = ctx.observation_identities();
-            super::temporal_graph::validate_reads(&returned, &result.temporal_definitions)?;
+            super::temporal_graph::validate_reads_in_domain(
+                &returned,
+                &normal_domain,
+                &result.temporal_definitions,
+            )?;
             let normalized = math::normalize_with(
                 returned,
                 &crate::canonical_names::CanonicalNames {
@@ -1328,7 +1341,11 @@ pub(super) fn observations(
                     temporals: Some(temporal_names),
                 },
             );
-            super::temporal_graph::validate_reads(&normalized, &result.temporal_definitions)?;
+            super::temporal_graph::validate_reads_in_domain(
+                &normalized,
+                &normal_domain,
+                &result.temporal_definitions,
+            )?;
             normalized
         };
         let returned = if entry.return_type() == "bool" {
@@ -1336,15 +1353,6 @@ pub(super) fn observations(
         } else {
             returned
         };
-        let normal_domain = math::normalize(
-            alternatives
-                .as_slice()
-                .iter()
-                .filter(|alternative| matches!(&alternative.outcome, TerminalOutcome::Return(_)))
-                .fold(b::lit_bool(false), |domain, alternative| {
-                    b::or(domain, alternative.guard.clone())
-                }),
-        );
         let projected_inputs = (entry.uses_total_boolean_projection(&returned)
             || entry.uses_total_boolean_projection(&normal_domain))
         .then_some(entry as &dyn math::SortContext);

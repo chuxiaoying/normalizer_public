@@ -314,6 +314,7 @@ pub(super) fn publish(
     acquired_path: impl Fn(u64, &[String]) -> Option<String>,
     tables: &TableColumns,
     acquired_table: impl Fn(&str, u64, &Expr) -> bool,
+    acquired_completion_test: impl Fn(&Expr, &Expr) -> bool,
 ) -> Result<Publication> {
     let sources = RelationSources {
         arrays,
@@ -485,12 +486,18 @@ pub(super) fn publish(
         let row = match &nodes[id as usize] {
             Definition::Choice(choice) => {
                 let mut entry_guard = true;
-                choice.guard.walk(&mut |node| {
+                choice.guard.walk_pruned(&mut |node| {
+                    // A declared throw test is one Boolean atom. Its typed
+                    // receipt is not a free scalar used by the guard.
+                    if acquired_completion_test(node, &choice.guard) {
+                        return false;
+                    }
                     entry_guard &= node.as_lit().is_some() || node.as_binop().is_some() || node.as_unary_op().is_some()
                         || matches!(node.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
                             if matches!(primitive_type.as_str(), "integer" | "boolean") && ({ normalizer_feedback::expect_condition(names.contains_key(name), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:480:92"); true }))
                         || integer_definition_id(node).is_some_and(|dep|
                             nodes[dep as usize].is_total());
+                    entry_guard
                 });
                 need(entry_guard, "member choice guard requires acquired scalars or an earlier total lexical value")?;
                 let (fallback, element) = match &choice.empty {
@@ -660,6 +667,14 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
 
 /// Prove every partial reference is reached only after its occurrence.
 pub(super) fn validate_reads(expression: &Expr, nodes: &[Definition]) -> Result<()> {
+    validate_reads_in_domain(expression, &b::lit_bool(true), nodes)
+}
+
+pub(super) fn validate_reads_in_domain(
+    expression: &Expr,
+    domain: &Expr,
+    nodes: &[Definition],
+) -> Result<()> {
     fn check(expression: &Expr, active: &Expr, nodes: &[Definition]) -> Result<()> {
         if let Some(id) = temporal_definition_id(expression) {
             let def = nodes
@@ -713,5 +728,5 @@ pub(super) fn validate_reads(expression: &Expr, nodes: &[Definition]) -> Result<
         }
         Ok(())
     }
-    check(expression, &b::lit_bool(true), nodes)
+    check(expression, domain, nodes)
 }
