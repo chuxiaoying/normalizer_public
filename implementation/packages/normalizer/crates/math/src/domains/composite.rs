@@ -231,6 +231,51 @@ fn integer_index(index: &Expr) -> bool {
         || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:201:12", None, None)
 }
 
+// Only an equality for this exact acquired vector can certify its length.
+// For ordered boolean CASE, every potentially true arm needs such evidence.
+fn length_equality_satisfies(
+    active: &Expr,
+    length: &Expr,
+    accept: &impl Fn(crate::Integer) -> bool,
+) -> bool {
+    if active.as_bool() == Some(false) {
+        return true;
+    }
+    if let Some((arms, fallback)) = active.as_total_case_when() {
+        return arms.iter().all(|(guard, result)| {
+            length_equality_satisfies(guard, length, accept)
+                || length_equality_satisfies(result, length, accept)
+        }) && length_equality_satisfies(fallback, length, accept);
+    }
+    match active.as_binop() {
+        Some((BinOpKind::And, left, right)) => {
+            length_equality_satisfies(left, length, accept)
+                || length_equality_satisfies(right, length, accept)
+        }
+        Some((BinOpKind::Eq, left, right)) => {
+            let literal = if left == length {
+                right
+            } else if right == length {
+                left
+            } else {
+                return false;
+            };
+            literal
+                .as_lit()
+                .and_then(crate::Lit::as_integer)
+                .is_some_and(accept)
+        }
+        _ => false,
+    }
+}
+
+pub fn vector_length_is(length: &Expr, active: &Expr, expected: i64) -> bool {
+    b::path_implies(
+        active,
+        &crate::normalize(b::eq(length.clone(), b::lit_int(expected))),
+    ) || length_equality_satisfies(active, length, &|size| size == expected.into())
+}
+
 /// Project only an integer position proved available on this path. Split
 /// at the concatenation boundary before projecting an underlying vector.
 pub fn vector_number_at(vector: &Expr, index: &Expr, active: &Expr) -> Option<Expr> {
@@ -260,9 +305,17 @@ pub fn vector_number_at(vector: &Expr, index: &Expr, active: &Expr) -> Option<Ex
     let length = certified_vector_length(vector.clone());
     let bounds = crate::normalize(b::and(
         b::ge(index.clone(), b::lit_int(0)),
-        b::lt(index.clone(), length),
+        b::lt(index.clone(), length.clone()),
     ));
-    if !b::path_implies(active, &bounds) {
+    if !b::path_implies(active, &bounds)
+        && !index
+            .as_lit()
+            .and_then(crate::Lit::as_integer)
+            .is_some_and(|position| {
+                position >= 0.into()
+                    && length_equality_satisfies(active, &length, &|size| position < size)
+            })
+    {
         normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/composite.rs:236:42", None, None)
     }
     let key = *VECTOR_NUMBER_AT.get_or_init(|| {

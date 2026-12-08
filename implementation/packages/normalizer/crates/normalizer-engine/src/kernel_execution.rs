@@ -1519,7 +1519,7 @@ impl<'a> Engine<'a> {
         path: Expr,
     ) -> Result<Expr> {
         use math::domains::composite::{
-            certified_vector_length, vector_concat_operands, vector_number_at,
+            certified_vector_length, vector_concat_operands, vector_length_is, vector_number_at,
         };
         if let Some((left, right)) = vector_concat_operands(vector) {
             let first =
@@ -1560,21 +1560,27 @@ impl<'a> Engine<'a> {
         }
         let index = b::acquired_integer_row(slots.1);
         let domain = math::normalize(b::and(
-            path,
+            path.clone(),
             b::and(
                 b::ge(index.clone(), b::lit_int(0)),
-                b::lt(index.clone(), length),
+                b::lt(index.clone(), length.clone()),
             ),
         ));
         let element = vector_number_at(vector, &index, &domain)
             .ok_or_else(|| fail("vector every needs a symbolic element over its index domain"))?;
-        let position = math::normalize(b::add(offset, index));
+        let position = math::normalize(b::add(offset.clone(), index));
         let value =
             self.vector_predicate_value(predicate, slots, element, position, env, domain.clone())?;
         if b::path_implies(&domain, &value) {
             Ok(b::lit_bool(true))
         } else if b::path_implies(&domain, &math::normalize(b::not(value))) {
             Ok(empty)
+        } else if vector_length_is(&length, &path, 1) {
+            // Exactly one member is present, so no uniform symbolic result
+            // is needed. The callback still sees the original segment offset.
+            let item = vector_number_at(vector, &b::lit_int(0), &path)
+                .ok_or_else(|| fail("a singleton vector needs its only numeric position"))?;
+            self.vector_predicate_value(predicate, slots, item, offset, env, path)
         } else {
             Err(fail(
                 "numeric vector every needs a proved uniform result over a symbolic segment",
