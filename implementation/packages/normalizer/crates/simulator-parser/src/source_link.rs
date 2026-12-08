@@ -22,7 +22,7 @@ fn implicit_java_type(raw: &str) -> bool {
 }
 
 impl JavaProgram {
-    pub fn unapproved_declaration_annotation(&self) -> Option<(&str, &'static str)> {
+    pub fn unapproved_declaration_annotation(&self) -> Option<(&str, &str)> {
         let declared = self
             .classes
             .iter()
@@ -446,10 +446,10 @@ impl JavaProgram {
     }
 }
 
-fn declaration_host_annotation(
-    class: &JavaClass,
+fn declaration_host_annotation<'a>(
+    class: &'a JavaClass,
     declared: &BTreeSet<String>,
-) -> Option<&'static str> {
+) -> Option<&'a str> {
     let owner = class.full_name();
     let package = class.package.as_str();
     let nested = |name: &str| {
@@ -504,6 +504,21 @@ fn declaration_host_annotation(
         }
         None
     };
+    // The class declaration has no admitted platform annotations. Bind
+    // the package qualifier before treating one as a host dependency.
+    let qualified_class_annotation = class.annotations.iter().find_map(|annotation| {
+        let name = annotation.name();
+        let (qualifier, _) = name.split_once('.')?;
+        (host_package(name)
+            && !nested(qualifier)
+            && !in_package(qualifier)
+            && imported(qualifier).is_none()
+            && !class.type_parameters.iter().any(|param| param == qualifier))
+        .then_some(name)
+    });
+    if let Some(name) = qualified_class_annotation {
+        return Some(name);
+    }
     class
         .annotations
         .iter()
@@ -716,11 +731,10 @@ impl Names<'_> {
     }
 
     fn host_annotation_binding(&self, name: &str) -> Option<String> {
-        if self.declared_name(name).is_some() {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:624:47", None, None)
-        }
-        if host_package(name) {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:627:31", None, None)
+        if self.declared_name(name).is_some() || host_package(name) {
+            // Qualified platform annotations are handled before source
+            // linking; a local declaration never denotes a host annotation.
+            return None;
         }
         matches!(
             name,

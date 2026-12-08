@@ -1,0 +1,8 @@
+intent: "普通类 Deprecated 在本工程中遮蔽同名宿主注解，使用 @Deprecated 时不能借用 java.lang 的声明。该普通类不是获准的注解，须在准入拒绝而不是报宿主依赖或内部错误 [ref:exp-01]。"
+entry: src/Entry.java#Entry.run
+reject:
+  fragments:
+    - "[NORM-CLASS-SHAPE]"
+    - "location=Entry"
+    - "stage=admission"
+    - "result=not-produced"
