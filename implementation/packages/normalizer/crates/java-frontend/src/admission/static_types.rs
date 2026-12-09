@@ -2108,6 +2108,17 @@ impl Admission<'_> {
                     self.expression(receiver, scope)?;
                 }
                 if let Some(E::Ident(receiver)) = target.as_deref() {
+                    if let Some(JavaType::Primitive(primitive)) =
+                        scope.get(receiver).map(|binding| &binding.ty)
+                    {
+                        let call = format!("{receiver}.{method}/{}", args.len());
+                        return Err(crate::preprocess::required(
+                            "NORM-UNBOUND-CALL",
+                            &format!("{} -> {call}", self.id),
+                            &format!("receiver {receiver} is bound to the primitive {primitive}"),
+                            "修正调用的接收者；不能用同名类型代替已绑定的局部变量。",
+                        ));
+                    }
                     if !scope.contains_key(receiver) {
                         self.check_receiver_use(receiver)?;
                     }

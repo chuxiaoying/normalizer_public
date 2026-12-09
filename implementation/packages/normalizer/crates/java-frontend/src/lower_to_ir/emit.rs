@@ -541,7 +541,7 @@ fn lower_graph<'a>(
                 {
                     lowering.public_specialization(ty)?
                 } else {
-                    lowering.public_domain(domain)?
+                    lowering.public_entry_type(domain)?
                 };
                 // Java Object already includes null in the open value domain.
                 if evidence.nullable_parameters.contains(name) && domain != Domain::WideValue {
@@ -553,7 +553,7 @@ fn lower_graph<'a>(
                 })
             })
             .collect::<Option<Vec<_>>>()?,
-        returns: lowering.public_domain(domain)?,
+        returns: lowering.public_entry_type(domain)?,
     };
     let mut context = normalizer_ir::carrier::EntryContext::from_scalar_signature(
         entry.canonical_function.clone(),
@@ -581,8 +581,12 @@ fn lower_graph<'a>(
         .chain(std::iter::once(
             lowering.local_domain(entry_method.return_type()),
         ));
+    let mut visited_products = BTreeSet::new();
     for shape in public_shapes {
         match shape? {
+            Domain::GenericProduct(layout) => {
+                lowering.register_public_product(layout, &mut context, &mut visited_products)?;
+            }
             Domain::Object(layout) => lowering.register_public_layout(layout, &mut context)?,
             Domain::RecordArray(layout) => {
                 lowering.register_record_tree(layout, &mut context, &mut BTreeSet::new())?;
@@ -820,6 +824,12 @@ impl<'a> Lowering<'a> {
                 .into(),
             );
         }
+        if let JavaType::Generic(_, _) = ty {
+            return match self.local_domain(ty)? {
+                Domain::GenericProduct(layout) => self.public_product_name(layout),
+                _ => self.public_specialization(ty),
+            };
+        }
         let JavaType::Class(name) = ty else {
             return None;
         };
@@ -875,6 +885,91 @@ impl<'a> Lowering<'a> {
             }
         }
         Some(())
+    }
+
+    fn public_product_name(&self, layout: GenericLayout) -> Option<String> {
+        let JavaType::Generic(owner, arguments) =
+            self.generic_products.borrow().get(layout.specialization)?.source_type()
+        else {
+            return None;
+        };
+        let arguments = arguments
+            .iter()
+            .map(|argument| self.public_specialization_argument(argument))
+            .collect::<Option<Vec<_>>>()?;
+        Some(format!("{owner}<{}>", arguments.join(", ")))
+    }
+
+    fn register_public_product(
+        &self,
+        layout: GenericLayout,
+        context: &mut normalizer_ir::carrier::EntryContext,
+        visited: &mut BTreeSet<String>,
+    ) -> Option<()> {
+        let name = self.public_product_name(layout)?;
+        if !visited.insert(name.clone()) {
+            return Some(());
+        }
+        let owner = self.program.classes().get(layout.class)?;
+        let arguments = self
+            .generic_products
+            .borrow()
+            .get(layout.specialization)?
+            .arguments()
+            .to_vec();
+        for argument in &arguments {
+            self.register_public_product_dependency(argument, context, visited)?;
+        }
+        let fields = crate::admission::source_fields(self.program, owner)
+            .filter(|(_, field)| !field.is_static())
+            .map(|(declaration, field)| {
+                let receiver = ReceiverLayout::GenericProduct(layout);
+                let bound = self
+                    .receiver_type_argument(receiver, declaration, field.java_type())
+                    .unwrap_or_else(|| field.java_type().clone());
+                let mut ty = self.public_specialization_argument(&bound)?;
+                if crate::admission::source_nullable_field(declaration, field)
+                    && !ty.ends_with('?')
+                {
+                    ty.push('?');
+                }
+                self.register_public_product_dependency(&bound, context, visited)?;
+                Some((field.name().into(), ty))
+            })
+            .collect::<Option<Vec<_>>>()?;
+        context.declare_nominal_type(name, fields);
+        Some(())
+    }
+
+    fn register_public_product_dependency(
+        &self,
+        ty: &JavaType,
+        context: &mut normalizer_ir::carrier::EntryContext,
+        visited: &mut BTreeSet<String>,
+    ) -> Option<()> {
+        if Domain::declared(ty, self.program).is_some() {
+            return Some(());
+        }
+        if crate::admission::specialized_interface(self.program, ty).is_some()
+            && matches!(ty, JavaType::Generic(_, _))
+        {
+            return self.register_public_interface_specialization(ty, context);
+        }
+        match self.local_domain(ty) {
+            Some(Domain::GenericProduct(layout)) => {
+                self.register_public_product(layout, context, visited)
+            }
+            Some(Domain::Object(layout)) => self.register_public_layout(layout, context),
+            _ if matches!(ty, JavaType::Class(name) if name == "Long" || name == "java.lang.Long") => Some(()),
+            _ => None,
+        }
+    }
+
+    fn public_entry_type(&self, domain: Domain) -> Option<String> {
+        match domain {
+            Domain::GenericProduct(layout) => self.public_product_name(layout),
+            _ => self.public_domain(domain),
+        }
     }
 
     fn public_domain(&self, domain: Domain) -> Option<String> {

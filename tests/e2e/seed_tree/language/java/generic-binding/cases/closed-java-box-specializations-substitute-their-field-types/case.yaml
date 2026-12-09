@@ -1,0 +1,13 @@
+intent: "同一 Java 类的两个闭合实参分别代入字段声明 T item：textBox 的 item 必须是 text，ticketBox 的 item 必须是 Ticket，且 Ticket 的 points 仍为 number。即使入口只读取 ticketBox，也须在 P 和 types 保留两份不同的专化；R 沿实际字段路径返回 ticketBox.item.points [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.read, returns: number}
+  types:
+    Box<text>: {fields: {item: text}}
+    Box<Ticket>: {fields: {item: Ticket}}
+    Ticket: {fields: {points: number}}
+  P:
+    parameters:
+      textBox: {position: 0, type: Box<text>}
+      ticketBox: {position: 1, type: Box<Ticket>}
+  R: ticketBox.item.points

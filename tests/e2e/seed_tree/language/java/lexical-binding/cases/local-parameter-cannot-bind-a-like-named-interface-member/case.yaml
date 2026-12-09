@@ -5,4 +5,5 @@ reject:
     - "[NORM-UNBOUND-CALL]"
     - kind=PREPROCESS_REQUIRED
     - location=TicketCode.readValid -> Format.score/0
+    - receiver Format is bound to the primitive int
     - result=not-produced

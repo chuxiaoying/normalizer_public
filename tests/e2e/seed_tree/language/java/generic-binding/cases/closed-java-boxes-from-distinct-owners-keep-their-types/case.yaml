@@ -1,0 +1,12 @@
+intent: "East 和 West 各自声明嵌套 Box<T>，入口同时接受两者的 String 专化；types 与 P 必须用最短可区分的 East.Box<text> 和 West.Box<text>，R 从实际的 eastBox 读取文本字段 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.read, returns: text}
+  types:
+    East.Box<text>: {fields: {item: text}}
+    West.Box<text>: {fields: {item: text}}
+  P:
+    parameters:
+      eastBox: {position: 0, type: East.Box<text>}
+      westBox: {position: 1, type: West.Box<text>}
+  R: eastBox.item
