@@ -1,0 +1,38 @@
+intent: "短路左侧的探测发生在检查剩余次数之前 [ref:exp-02]。首次正常返回未就绪时计数降为零，但下次仍先探测；这次的 Offline 仍要传播，不能让后续必然不成立的计数条件吞掉。首次探测抛错则不再探测。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  S:
+    - call:
+        external: src/ReadinessService.java#ReadinessService.INSTANCE.readinessClient.isReady
+        args: [accountId]
+        returns: bool
+        result: $e_0
+    - call:
+        external: src/ReadinessService.java#ReadinessService.INSTANCE.readinessClient.isReady
+        args: [accountId]
+        returns: bool
+        result: $e_1
+        when: |-
+          CASE
+            WHEN completion.is_return($e_0) THEN NOT($e_0)
+            ELSE false
+          END
+  R: |-
+    CASE
+      WHEN $e_0 THEN 1
+      ELSE 0
+    END
+  throws:
+    - type: Offline
+      when: |-
+        CASE
+          WHEN completion.is_return($e_0) THEN CASE
+            WHEN $e_0 THEN false
+            ELSE completion.is_throw($e_1, Offline)
+          END
+          ELSE true
+        END
