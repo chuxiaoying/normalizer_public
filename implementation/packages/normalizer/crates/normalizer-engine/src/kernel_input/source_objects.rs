@@ -743,8 +743,8 @@ impl Engine<'_> {
             let mut identities = BTreeMap::new();
             for candidate_id in candidates {
                 let candidate = b::heap_ref(candidate_id);
-                let same = self.source_reference_equality(reference.clone(), candidate, false)?;
-                match self.condition_under_path(same, path).as_bool() {
+                let same = self.source_reference_equality(reference.clone(), candidate.clone(), false)?;
+                match self.condition_under_path(same.clone(), path).as_bool() {
                     Some(true) => {
                         need(
                             self.source_objects.objects[&candidate_id].0 == source_owner,
@@ -753,7 +753,19 @@ impl Engine<'_> {
                         identities.insert(candidate_id, b::lit_bool(true));
                     }
                     Some(false) => {}
-                    None => return Err(fail("optional borrowed field needs a cross-root alias contract")),
+                    None => {
+                        // An unresolved identity between two top-level P
+                        // bindings sharing this exact field contract is a
+                        // conditional write, not evidence of disjointness.
+                        let matches_entry_root = |object: &Expr| {
+                            self.source_objects.borrowed_parameter(object)
+                                .is_some_and(|(owner, parameter)| owner == source_owner
+                                    && self.entry_context.parameters.contains_key(parameter))
+                        };
+                        need(matches_entry_root(reference) && matches_entry_root(&candidate),
+                            "optional borrowed field needs a cross-root alias contract")?;
+                        identities.insert(candidate_id, same);
+                    }
                 }
             }
             return Ok(identities);

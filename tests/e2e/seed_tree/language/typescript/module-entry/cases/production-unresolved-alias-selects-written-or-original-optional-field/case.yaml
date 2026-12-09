@@ -1,0 +1,35 @@
+runner: frontend-vo-production
+intent: "不预设两个同型入参是否指向同一对象。右侧赋值只登记一次；左侧在同一对象时观察到存在的金额 3，在不同对象时保留原来的查键、读值和回退 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P:
+    parameters:
+      left: {position: 0, type: Input}
+      right: {position: 1, type: Input}
+  types:
+    Input:
+      fields:
+        amount: {optional: true, type: "number | undefined"}
+  E:
+    states:
+      state:
+        source: src/Entry.ts#state
+        fields: {present: bool, total: number}
+  R: void
+  S:
+    - write: {target: right.amount, value: "3"}
+    - write:
+        target: state.present
+        value: 'left == right OR "amount" in left'
+    - write:
+        target: state.total
+        value: |-
+          CASE
+            WHEN left == right THEN 3
+            WHEN "amount" in left THEN CASE
+              WHEN undefined == left.amount THEN 7
+              ELSE left.amount
+            END
+            ELSE 7
+          END

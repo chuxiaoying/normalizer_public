@@ -1,8 +1,8 @@
-intent: "条件选择的别名只写入实际取得的对象；随后观察首对象时，写入是否可见恰由选中守卫决定 [ref:exp-01]。"
+intent: "条件选择的别名只写入实际取得的对象。分别观察两份对象的字段：写入首对象得到 10，写入次对象得到 1，遗漏任一写入或同时修改两个对象都不能通过 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
-  entry: { function: src/Identity.java#Identity.sameIdentity, returns: bool }
+  entry: { function: src/Identity.java#Identity.sameIdentity, returns: number }
   P:
     parameters:
       chooseFirst: { position: 0, type: bool }
-  R: chooseFirst
+  R: 'CASE WHEN chooseFirst THEN 10 ELSE 1 END'
