@@ -223,10 +223,69 @@ impl TerminalAlternatives {
             }
         }
         Self::strip_redundant_normal_guards(&mut returns, &last_guard);
+        self.strip_null_partitions_from_normal_result(&mut returns, &last_guard);
         let selected = canonicalize_realtime_case(math::normalize(b::case_when(returns, fallback)));
         let selected = simplify_escaping_completions_in_return(&self.0, effects, selected);
         // Use the original facts before stripping any shared normal guard.
         Some(normal_boolean_parameter_partition(self.as_slice(), &selected).unwrap_or(selected))
+    }
+
+    /// R is never evaluated on a separately published null-pointer exit.
+    /// A non-null test common to every normal result is redundant only
+    /// when its complete opposite partition is one such exit.
+    fn strip_null_partitions_from_normal_result(
+        &self,
+        returns: &mut [(Expr, Expr)],
+        last_guard: &Expr,
+    ) {
+        use math::BinOpKind::{Eq, Ne};
+
+        let mut redundant = Vec::new();
+        for alternative in &self.0 {
+            let TerminalOutcome::Throw { class, .. } = &alternative.outcome else {
+                continue;
+            };
+            if class != "java.lang.NullPointerException" {
+                continue;
+            }
+            let Some((Eq, left, right)) = alternative.guard.as_binop() else {
+                continue;
+            };
+            if !left.is_null() && !right.is_null() {
+                continue;
+            }
+            let opposite_in = |guard: &Expr| {
+                let mut found = None;
+                guard.for_each_conjunct(|term| {
+                    if matches!(term.as_binop(), Some((Ne, a, b))
+                        if (a == left && b == right) || (a == right && b == left))
+                    {
+                        found = Some(term.clone());
+                    }
+                });
+                found
+            };
+            if let Some(term) = opposite_in(last_guard) {
+                if returns
+                    .iter()
+                    .all(|(guard, _)| opposite_in(guard).as_ref() == Some(&term))
+                {
+                    redundant.push(term);
+                }
+            }
+        }
+        if redundant.is_empty() {
+            return;
+        }
+        for (guard, _) in returns {
+            let mut remaining = Vec::new();
+            guard.for_each_conjunct(|term| {
+                if !redundant.contains(term) {
+                    remaining.push(term.clone());
+                }
+            });
+            *guard = remaining.into_iter().fold(b::lit_bool(true), b::and);
+        }
     }
 
     fn strip_redundant_normal_guards(returns: &mut [(Expr, Expr)], last_guard: &Expr) {
