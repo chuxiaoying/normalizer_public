@@ -23,6 +23,7 @@
 //! - 不读文件（由 pipeline 读取后送入字符串）
 
 pub mod ast;
+mod java_identifier;
 pub mod java_unicode;
 mod local_lambda;
 mod parser;

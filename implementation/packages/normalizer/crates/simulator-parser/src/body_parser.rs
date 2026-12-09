@@ -6,6 +6,7 @@
 //! - 复用 parser.rs 的 Parser struct 和 helper（通过 pub(crate)）
 
 use crate::ast::*;
+use crate::java_identifier;
 use crate::parser::{
     parse_array_type_suffix, parse_creation_type, parse_type, ParseError, Parser, TransferTargets,
 };
@@ -1410,9 +1411,8 @@ impl<'a> Parser<'a> {
             let digits = &self.source.as_bytes()[start..self.pos];
             if digits.last().is_some_and(u8::is_ascii_digit) {
                 let long = matches!(self.peek(), Some(b'L' | b'l'));
-                let next = if long { self.peek_at(1) } else { self.peek() };
-                if !next
-                    .is_some_and(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'$' | b'.'))
+                let next = self.char_at(usize::from(long));
+                if !next.is_some_and(|c| java_identifier::is_part(c) || c == '.')
                 {
                     let magnitude = if long {
                         b"9223372036854775808".as_slice()
@@ -1450,13 +1450,7 @@ impl<'a> Parser<'a> {
             "boolean", "byte", "short", "int", "long", "float", "double", "char",
         ]
         .iter()
-        .any(|&kw| {
-            if !self.starts_with(kw) {
-                return false;
-            }
-            let after = self.source.as_bytes().get(self.pos + kw.len()).copied();
-            !matches!(after, Some(c) if c.is_ascii_alphanumeric() || c == b'_' || c == b'$')
-        });
+        .any(|&kw| self.keyword_len(kw).is_some());
         if is_primitive {
             let ty = parse_type(self).ok_or_else(|| self.err("expected primitive type in cast"))?;
             self.require_delimiter(b')', "expected ')' after cast type")?;
@@ -1492,15 +1486,11 @@ impl<'a> Parser<'a> {
         // A reference cast takes UnaryExpressionNotPlusMinus. When a
         // parenthesized name precedes '+' or '-', let binary/postfix parsing
         // continue instead of consuming the operator as a cast operand.
-        let is_expr_start = match self.peek() {
-            Some(c)
-                if c.is_ascii_alphanumeric()
-                    || matches!(c, b'_' | b'$' | b'(' | b'"' | b'\'' | b'!' | b'~') =>
-            {
-                true
-            }
-            Some(b'.') => self.peek_at(1).is_some_and(|digit| digit.is_ascii_digit()),
-            _ => false,
+        let is_expr_start = match self.char_at(0) {
+            Some('.') => self.peek_at(1).is_some_and(|digit| digit.is_ascii_digit()),
+            Some(c) => java_identifier::is_start(c) || c.is_ascii_digit()
+                || matches!(c, '(' | '"' | '\'' | '!' | '~'),
+            None => false,
         };
         if !is_expr_start {
             self.pos = save;
@@ -1980,9 +1970,7 @@ impl<'a> Parser<'a> {
     // Neither may leave an adjacent identifier character after the number.
     fn check_numeric_suffix(&self, trailing_separator: bool) -> Result<(), ParseError> {
         if trailing_separator
-            || self
-                .peek()
-                .is_some_and(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'$')
+            || self.char_at(0).is_some_and(java_identifier::is_part)
         {
             return Err(self.err("invalid numeric literal suffix"));
         }

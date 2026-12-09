@@ -1,0 +1,8 @@
+intent: "用原始 Unicode 字母声明并读取局部金额 [ref:exp-02]。完整结果保留局部初始化对输入的依赖，局部名称不成为公开变量。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 2 * (value + 4)

@@ -1,0 +1,8 @@
+intent: "用 Unicode 源码转义声明金额，再用原始字符读取 [ref:exp-02]。两种拼写指向同一个局部绑定，完整 PERS 与原始拼写对照相同。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 2 * (value + 4)

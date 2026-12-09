@@ -1,0 +1,6 @@
+intent: "Java 关键字前缀后跟合法 Unicode 字符时，完整词元仍是标识符；括号中的 int金额 也不是 int 强转。声明的 am\\u200count 则与实际读取的 amount 是同一绑定，三个值都应参与结果 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {}}
+  R: "19"

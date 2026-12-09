@@ -5,6 +5,7 @@
 //! - 手写递归下降 parser，零外部依赖
 
 use crate::ast::*;
+use crate::java_identifier;
 use crate::java_unicode::{self, Surrogates};
 use normalizer_feedback::Invariant as _;
 use std::{cell::RefCell, collections::BTreeMap, rc::Rc};
@@ -396,23 +397,19 @@ impl<'a> Parser<'a> {
         }
     }
 
+    pub(crate) fn char_at(&self, byte_offset: usize) -> Option<char> {
+        self.source.get(self.pos + byte_offset..)?.chars().next()
+    }
+
     pub(crate) fn read_ident(&mut self) -> Option<String> {
         self.skip_ws();
-        let start = self.pos;
-        match self.peek() {
-            Some(c) if c.is_ascii_alphabetic() || c == b'_' || c == b'$' => {
-                self.pos += 1;
-            }
-            _ => return None,
-        }
-        while let Some(c) = self.peek() {
-            if c.is_ascii_alphanumeric() || c == b'_' || c == b'$' {
-                self.pos += 1;
-            } else {
-                break;
-            }
-        }
-        Some(self.source[start..self.pos].to_owned())
+        let (word, ignorable) = java_identifier::scan(self.source.get(self.pos..)?)?;
+        self.pos += word.len();
+        Some(if ignorable {
+            word.chars().filter(|&c| !java_identifier::is_ignorable(c)).collect()
+        } else {
+            word.to_owned()
+        })
     }
 
     pub(crate) fn read_qualified_ident(&mut self) -> Option<String> {
@@ -460,20 +457,29 @@ impl<'a> Parser<'a> {
         Err(self.err(&format!("[JAVA-SEMICOLON] expected ';' after {position}")))
     }
 
-    pub(crate) fn eat_keyword(&mut self, kw: &str) -> bool {
-        self.skip_ws();
-        if !self.starts_with(kw) {
-            return false;
+    pub(crate) fn keyword_len(&self, keyword: &str) -> Option<usize> {
+        let rest = self.source.get(self.pos..)?;
+        if rest.as_bytes().first() != keyword.as_bytes().first() {
+            return None;
         }
-        let next_pos = self.pos + kw.len();
-        let after = self.source.as_bytes().get(next_pos).copied();
-        match after {
-            Some(c) if c.is_ascii_alphanumeric() || c == b'_' || c == b'$' => false,
-            _ => {
-                self.pos = next_pos;
-                true
+        if let Some(tail) = rest.strip_prefix(keyword) {
+            if !tail.chars().next().is_some_and(java_identifier::is_part) {
+                return Some(keyword.len());
             }
         }
+        let (word, ignorable) = java_identifier::scan(rest)?;
+        (ignorable
+            && word.chars().filter(|&c| !java_identifier::is_ignorable(c)).eq(keyword.chars()))
+        .then_some(word.len())
+    }
+
+    pub(crate) fn eat_keyword(&mut self, kw: &str) -> bool {
+        self.skip_ws();
+        let Some(len) = self.keyword_len(kw) else {
+            return false;
+        };
+        self.pos += len;
+        true
     }
 
     fn skip_quoted(&mut self, delimiter: u8) -> Result<(), ParseError> {
