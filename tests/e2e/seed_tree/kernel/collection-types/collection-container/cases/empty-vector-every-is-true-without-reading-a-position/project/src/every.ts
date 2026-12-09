@@ -1,4 +1,6 @@
+import * as N from "@normalizer/stdlib";
+
 export function empty(): boolean {
   const values: readonly number[] = [];
-  return values.every(value => value > 0);
+  return N.vectorEvery(values, value => value > 0);
 }

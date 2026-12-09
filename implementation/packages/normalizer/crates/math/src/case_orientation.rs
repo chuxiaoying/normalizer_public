@@ -398,10 +398,53 @@ fn orient_binary_arms_against(
             return (candidate.case_expression() != *expression).then_some(candidate);
         }
     }
+    if let Some(parent) = parent {
+        if literal_point(yes).is_some() && literal_point(no).is_some() {
+            if let Some(candidate) =
+                orient_integer_literal_arms_in_domain(condition, yes, no, parent, context)
+            {
+                return (candidate.case_expression() != *expression).then_some(candidate);
+            }
+        }
+    }
     let complement = preferred_complement_for_case(condition, yes, no, context)?;
     Some(OrderedSelection {
         guard: complement,
         selected: no.clone(),
         fallback: yes.clone(),
+    })
+}
+
+/// The same acquired integer partition can have different guard spellings
+/// inside a parent domain. Resolve both directions there before comparing
+/// their complete CASEs. No partition proof is used outside that parent.
+fn orient_integer_literal_arms_in_domain(
+    condition: &Expr,
+    yes: &Expr,
+    no: &Expr,
+    parent: &Expr,
+    context: &dyn SortContext,
+) -> Option<OrderedSelection> {
+    use crate::{builder as b, normalize::integer_ranges::canonical_guard};
+    let forward = OrderedSelection {
+        guard: canonical_guard(condition, Some(parent), context)?,
+        selected: yes.clone(),
+        fallback: no.clone(),
+    };
+    let reverse = OrderedSelection {
+        guard: canonical_guard(&b::not(condition.clone()), Some(parent), context)?,
+        selected: no.clone(),
+        fallback: yes.clone(),
+    };
+    Some(if crate::canonical_order_compare(
+        &reverse.case_expression(),
+        &forward.case_expression(),
+        context,
+    )
+    .is_lt()
+    {
+        reverse
+    } else {
+        forward
     })
 }

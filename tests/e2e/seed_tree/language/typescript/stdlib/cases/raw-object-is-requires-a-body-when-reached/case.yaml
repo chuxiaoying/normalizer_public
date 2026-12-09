@@ -1,0 +1,7 @@
+intent: "Object.is 是可静态绑定的宿主方法，但不是官方 N.sameNumber [ref:exp-02]。入口实际调用它时按缺少可执行源码拒绝，不借同名用途返回布尔结果。"
+entry: src/Identity.ts#compare
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - "Panic: not-support"
+    - "Object.is"

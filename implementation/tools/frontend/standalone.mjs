@@ -620,6 +620,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     };
   });
   const recordParams = params.filter(param => param.record);
+  const inputVectors = new Set(params.filter(param => param.domain === readonlyVector).map(param => param.name));
   qualifyRecords(recordParams.map(param => param.record), source =>
     linked ? linked.sourceLabel(source) ?? fail('lost project type declaration: ' + source.fileName) : file);
   for (const {name, record} of recordParams) {
@@ -929,6 +930,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       if (!lowered) fail('vectorEvery requires a closed Boolean expression callback');
       return lowered;
     });
+    if (official?.name === 'sameNumber') {
+      const [left, right] = official.args;
+      return {op: 'same-number', left, right};
+    }
     if (official !== undefined) return official;
     const awaited = ts.isAwaitExpression(node);
     const call = awaited ? unwrap(node.expression) : node;
@@ -940,12 +945,6 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       if (name.text === 'every' && scalarAt(owner) === 'number[]' && call.arguments.length === 1) {
         const every = lowerVectorEvery(owner, call.arguments[0], lower);
         if (every) return every;
-      }
-      const globalObject = ts.isIdentifier(owner) && owner.text === 'Object'
-        && bindings.getSymbolAtLocation(owner)?.declarations?.every(libraryDeclaration);
-      if (globalObject && name.text === 'is' && call.arguments.length === 2
-          && call.arguments.every(argument => !ts.isSpreadElement(argument) && scalarAt(argument) === 'number')) {
-        return {op: 'same-number', left: lower(call.arguments[0]), right: lower(call.arguments[1])};
       }
     }
     if (bindings && !call.arguments.some(ts.isSpreadElement)) {
@@ -1552,6 +1551,20 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       // even for signed zero. Do not compare erased numeric expressions here.
       if (left.node.op === 'var' && right.node.op === 'var' && left.node.name === right.node.name)
         return {type: 'bool', node: internal('const', {type: 'bool', value: true})};
+      const binding = node => {
+        if (node.op === 'var') {
+          for (const candidate of lexical.values()) if (candidate.name === node.name) return candidate;
+        }
+      };
+      const sameAcquiredSlot = (read, item) => {
+        const slot = binding(item)?.vectorSlot;
+        return slot && read.op === 'value.vector_number_at'
+          && read.vector.op === 'var' && read.index.op === 'var' && read.index.name === slot.index
+          && (read.vector.name === slot.vector || binding(read.vector)?.vectorPrefix === slot.vector);
+      };
+      if (!sameAcquiredSlot(left.node, right.node) && !sameAcquiredSlot(right.node, left.node)) {
+        fail('N.sameNumber requires proved identity of an acquired number; comparison of distinct operands is not yet supported');
+      }
       return {type: 'bool', node: internal('value.same_number', {left: left.node, right: right.node})};
     }
     if (expr.op === 'vector-every') {
@@ -1559,7 +1572,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       if (vector.type !== 'number[]') { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1266:39"); }
       const callback = new Map(lexical);
       const item = acquisitionName(), index = acquisitionName();
-      if (expr.item !== undefined) callback.set(expr.item, {type: 'number', name: item});
+      if (expr.item !== undefined) callback.set(expr.item, {type: 'number', name: item,
+        ...(vector.node.op === 'var' && inputVectors.has(vector.node.name)
+          && {vectorSlot: {vector: vector.node.name, index}})});
       if (expr.index !== undefined) callback.set(expr.index, {type: 'number', name: index});
       const predicate = emitOperand(expr.predicate, callback, entryScope);
       if (predicate.type !== 'bool') { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1272:38"); }
@@ -1955,7 +1970,12 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           if (value.type === 'opaque-callable') unavailableReceivers.add(bindings.getSymbolAtLocation(local.name));
           const name = acquisitionName();
           steps.push({op: 'let', name, value: value.node});
-          scope.set(local.name.text, {name, type: value.type, record: value.record});
+          // The first segment of this immutable concatenation is the
+          // already acquired input vector; indexing its prefix preserves identity.
+          const prefix = kind === ts.NodeFlags.Const && value.node.op === 'value.vector_concat'
+            && value.node.parts[0];
+          scope.set(local.name.text, {name, type: value.type, record: value.record,
+            ...(prefix?.op === 'var' && inputVectors.has(prefix.name) && {vectorPrefix: prefix.name})});
           if (kind !== ts.NodeFlags.Const) writable.add(local.name.text);
         }
       } else if (ts.isReturnStatement(statement) && statement.expression) {

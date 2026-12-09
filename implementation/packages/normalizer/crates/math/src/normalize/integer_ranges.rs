@@ -434,7 +434,7 @@ pub(super) fn exhaustive_acquired_suffix(branches: &[(Expr, Expr)]) -> bool {
 }
 
 /// CF-07 on the domain of one already acquired integer parameter.
-pub(super) fn canonical_guard(
+pub(crate) fn canonical_guard(
     expr: &Expr,
     parent: Option<&Expr>,
     ctx: &dyn crate::SortContext,

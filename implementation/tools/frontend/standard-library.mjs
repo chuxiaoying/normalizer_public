@@ -12,6 +12,7 @@ export function trim(value: string | null): string | null;
 export function defaultIfBlank(value: string | null, fallback: string): string;
 export function currentTimeMillis(): number;
 export function vectorEvery(vector: readonly number[], predicate: (value: number, index: number) => boolean): boolean;
+export function sameNumber(left: number, right: number): boolean;
 export const HALF_UP: "HALF_UP";
 export const HALF_EVEN: "HALF_EVEN";
 export function round(value: number, scale: number, mode: typeof HALF_UP | typeof HALF_EVEN): number;

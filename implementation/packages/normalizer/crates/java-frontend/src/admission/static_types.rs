@@ -4121,6 +4121,7 @@ impl Admission<'_> {
                                         LocalIr::Relation(_)
                                             | LocalIr::IntegerRange(_)
                                             | LocalIr::MemberChoice { .. }
+                                            | LocalIr::SqlWrite(_)
                                     )
                                 }))
                             .then_some(Cell::new(BlankLocal {
@@ -5007,6 +5008,16 @@ impl Admission<'_> {
                             "a projected union count needs an integer destination local",
                         ));
                     }
+                    if matches!(directive, LocalIr::SqlWrite(_))
+                        && !scope
+                            .get(name)
+                            .is_some_and(|binding| super::integral(&binding.ty))
+                    {
+                        return Err(self.diagnostic(
+                            "NORM-PROJECT",
+                            &format!("SQL affected_rows needs an integer destination local: {name}"),
+                        ));
+                    }
                     match directive {
                         LocalIr::Decimal(value) => {
                             use normalizer_ir::local::decimal::Scale;
@@ -5024,7 +5035,8 @@ impl Admission<'_> {
                         LocalIr::Relation(_)
                         | LocalIr::ProjectedUnionCount { .. }
                         | LocalIr::IntegerRange(_)
-                        | LocalIr::MemberChoice { .. } => {
+                        | LocalIr::MemberChoice { .. }
+                        | LocalIr::SqlWrite(_) => {
                             let local = scope.get_mut(name).ok_or_else(|| {
                                 self.diagnostic(
                                     "NORM-SOURCE-NAME",

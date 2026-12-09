@@ -1,4 +1,4 @@
-intent: "逐项谓词的两个实参读取同一个已经取得的数，不需要把数值相等当作 SameValue；即使拼接向量的两段来源不同，同一个成员仍与自身一致 [ref:exp-02]。"
+intent: "逐项谓词的两个实参读取同一个已经取得的数，不需要把数值相等当作 SameValue；即使拼接向量的两段来源不同，同一个成员仍与自身一致 [ref:exp-02] [ref:exp-07]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/every.ts#check, returns: bool}

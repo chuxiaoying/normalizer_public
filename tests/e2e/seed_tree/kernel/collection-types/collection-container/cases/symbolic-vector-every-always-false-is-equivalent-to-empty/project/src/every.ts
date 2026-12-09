@@ -1,3 +1,5 @@
+import * as N from "@normalizer/stdlib";
+
 export function alwaysFalse(values: readonly number[]): boolean {
-  return values.every(_value => false);
+  return N.vectorEvery(values, _value => false);
 }

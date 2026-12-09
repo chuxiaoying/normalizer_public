@@ -1,4 +1,4 @@
-intent: "由分支条件得知符号数组为空时，没有任何有效位置需要调用 every 的谓词，哪怕谓词对所有有效下标都为假，空分支也返回真；非空分支直接返回假 [ref:exp-02]。"
+intent: "由分支条件得知符号数组为空时，没有任何有效位置需要调用 N.vectorEvery 的谓词，哪怕谓词对所有有效下标都为假，空分支也返回真；非空分支直接返回假 [ref:exp-02] [ref:exp-07]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/every.ts#check, returns: bool}

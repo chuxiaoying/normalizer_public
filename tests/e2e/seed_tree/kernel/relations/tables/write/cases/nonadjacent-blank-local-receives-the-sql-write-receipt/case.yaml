@@ -1,0 +1,18 @@
+intent: "在声明整数回执变量和执行删除之间先绑定筛选值 [ref:exp-04]。删除可以为先前声明的变量完成首次赋值；成功返回实际受影响行数，失败仍传播 DbError。未把局部筛选别名当作新来源。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/WriteDemo.java#WriteDemo.run, returns: number}
+  P: {parameters: {accountId: {position: 0, type: number}}}
+  E:
+    tables:
+      bill: {source: bill, columns: {account_id: number}}
+  S:
+    - sql: |-
+        DELETE FROM bill
+        WHERE bill.account_id = accountId
+      result: $e_0
+      returns: number
+  R: $e_0
+  throws:
+    - type: DbError
+      when: completion.is_throw($e_0, DbError)

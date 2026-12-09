@@ -1,0 +1,8 @@
+intent: "在短路且为假的守卫后使用可静态绑定的宿主 Object.is [ref:exp-02]。右侧不会调用，入口正常返回假，不要求构造该方法的执行语义。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Identity.ts#compare, returns: bool}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: "false"

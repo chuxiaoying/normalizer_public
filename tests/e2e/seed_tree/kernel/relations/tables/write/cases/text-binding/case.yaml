@@ -4,4 +4,4 @@ reject:
   fragments:
     - "[NORM-PROJECT]"
     - "kind=PREPROCESS_REQUIRED"
-    - "could not build a checked executable"
+    - "SQL affected_rows needs an integer destination local: affected"

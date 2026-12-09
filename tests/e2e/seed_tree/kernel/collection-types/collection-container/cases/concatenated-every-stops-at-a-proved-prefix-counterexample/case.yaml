@@ -1,4 +1,4 @@
-intent: "符号值的大小可由当前路径证明。已知首项 limit 为负时，every 必须在第一段返回假，不能继续要求后续未知数组上的谓词也有统一答案；未进入该分支时方法直接返回真 [ref:exp-02]。"
+intent: "符号值的大小可由当前路径证明。已知首项 limit 为负时，N.vectorEvery 必须在第一段返回假，不能继续要求后续未知数组上的谓词也有统一答案；未进入该分支时方法直接返回真 [ref:exp-02] [ref:exp-07]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/every.ts#check, returns: bool}
