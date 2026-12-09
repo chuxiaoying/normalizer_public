@@ -1533,6 +1533,17 @@ impl Admission<'_> {
                     matches!(receiver, E::Ident(name) if self.binding(name, scope).is_none())
                 }) {
                     let callee = format!("{receiver}.{method}");
+                    if crate::decimal_bindings::quotient_intrinsic(self.program, self.class, &callee) {
+                        let [left, right] = args.as_slice() else {
+                            return None;
+                        };
+                        let width = self.integer_width(left, scope)?
+                            .promote(self.integer_width(right, scope)?);
+                        return Some(JavaType::Primitive(match width {
+                            IntegerWidth::IntFamily => "int".into(),
+                            IntegerWidth::Long => "long".into(),
+                        }));
+                    }
                     if crate::sequence_bindings::length_intrinsic(self.program, self.class, &callee)
                         && ({ if args.len() == 1 { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB static_types:1476:28:1476:43:F", None, None) } })
                     {
@@ -2142,6 +2153,25 @@ impl Admission<'_> {
                                     "{callee} qualifies the call with an unbounded type parameter"
                                 ),
                             ));
+                        }
+                        if crate::decimal_bindings::quotient_intrinsic(
+                            self.program, self.class, &callee,
+                        ) {
+                            let bad = || self.diagnostic(
+                                "NORM-SOURCE-TYPE",
+                                "N.quotient requires two primitive integer operands",
+                            );
+                            let [left, right] = args.as_slice() else {
+                                return Err(bad());
+                            };
+                            if self.expression(left, scope)? != Kind::Number
+                                || self.expression(right, scope)? != Kind::Number
+                                || self.integer_width(left, scope).is_none()
+                                || self.integer_width(right, scope).is_none()
+                            {
+                                return Err(bad());
+                            }
+                            return Ok(Kind::Number);
                         }
                         if crate::sequence_bindings::length_intrinsic(
                             self.program,

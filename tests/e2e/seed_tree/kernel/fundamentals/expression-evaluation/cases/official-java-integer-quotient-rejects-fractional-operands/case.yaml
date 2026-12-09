@@ -1,0 +1,7 @@
+intent: "把官方整数商的被除数换成 double；即使除数是非零整数，也须在源类型检查拒绝，不能先把被除数截断 [ref:exp-04]。"
+entry: src/Quotient.java#Quotient.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=Quotient.run"
+    - "N.quotient requires two primitive integer operands"

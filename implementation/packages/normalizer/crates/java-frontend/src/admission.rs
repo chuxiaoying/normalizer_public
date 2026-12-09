@@ -3319,6 +3319,7 @@ pub(crate) fn validate_with_receiver(
                     .is_some()
                     || crate::decimal_bindings::decimal_intrinsic(program, owner, &target)
                         .is_some()
+                    || crate::decimal_bindings::quotient_intrinsic(program, owner, &target)
                     || crate::text_bindings::clock_intrinsic(program, owner, &target, arity)
                     || crate::sequence_bindings::length_intrinsic(program, owner, &target))
             {

@@ -1,4 +1,13 @@
-//! Binding and checked rules for standard exact decimal operations.
+//! Binding and checked rules for standard exact number operations.
+
+pub(crate) fn quotient_intrinsic(
+    program: &simulator_parser::JavaProgram,
+    class: &simulator_parser::JavaClass,
+    target: &str,
+) -> bool {
+    target == "N.quotient" && crate::text_bindings::bound_receiver(program, class, "N")
+}
+
 #[derive(Clone, Copy)]
 pub(crate) enum DecimalIntrinsic {
     Multiply,

@@ -1,0 +1,8 @@
+intent: "把入口的 Java 整数除法换成官方标准操作：固定非零除数时保留符号被除数与向零截断的整数商，不额外产生异常 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quotient.java#Quotient.run, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: "N.quotient(units, 5)"

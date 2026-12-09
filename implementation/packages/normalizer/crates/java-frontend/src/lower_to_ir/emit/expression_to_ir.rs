@@ -1775,6 +1775,29 @@ impl<'a> Lowering<'a> {
                 method,
                 args,
             } if matches!(target.as_ref(), J::Ident(name) if name == "N" && !scope.contains_key(name))
+                && crate::decimal_bindings::quotient_intrinsic(
+                    self.program, self.owner, &format!("N.{method}")
+                ) =>
+            {
+                let [left, right] = args.as_slice() else {
+                    normalizer_feedback::unreachable!("admitted N.quotient has two operands");
+                };
+                let (Integer, left) = self.expression(left, scope)? else {
+                    normalizer_feedback::unreachable!("admitted N.quotient dividend has integer domain");
+                };
+                let (Integer, right) = self.expression(right, scope)? else {
+                    normalizer_feedback::unreachable!("admitted N.quotient divisor has integer domain");
+                };
+                (
+                    Integer,
+                    exact_integer_arithmetic(B::Div, Box::new(left), Box::new(right))?,
+                )
+            }
+            J::MethodCall {
+                target: Some(target),
+                method,
+                args,
+            } if matches!(target.as_ref(), J::Ident(name) if name == "N" && !scope.contains_key(name))
                 && crate::sequence_bindings::length_intrinsic(
                     self.program, self.owner, &format!("N.{method}")
                 ) =>
