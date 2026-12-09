@@ -1,0 +1,19 @@
+intent: "时钟采样与状态写入处于互斥路径，不存在共同执行的先后顺序。只在 enabled 为真时取得并返回样本；否则只写入 next 并返回零，时钟记录不应携带相对该写入的 afterS [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ClockRead.java#Beans.ENTRY.run, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      next: {position: 1, type: number}
+  E:
+    states:
+      count: {source: src/ClockRead.java#Beans.ENTRY.count, type: number}
+    $a_0:
+      kind: acquisition
+      operation: N.currentTimeMillis
+      type: number
+      when: enabled
+  S:
+    - write: {target: count, value: next, when: NOT(enabled)}
+  R: CASE WHEN enabled THEN $a_0 ELSE 0 END

@@ -244,20 +244,13 @@ export function assertPers(document, label) {
     }
   }
   const previousAcquisitions = new Set();
-  let previousClockPrefix = 0;
   for (const [name, source] of acquisitions) {
-    if (source.operation) {
-      assert.equal(Object.hasOwn(source, 'afterS'), Object.hasOwn(document, 'S'),
-        label + ': clock position must identify an existing S prefix');
-      if (source.afterS !== undefined) {
-        assert.ok(source.afterS >= previousClockPrefix && source.afterS <= document.S.length,
-          label + ': invalid clock position in S');
-        previousClockPrefix = source.afterS;
-      }
-    }
-    if (source.source && source.afterS !== undefined) {
+    // The presence of S alone cannot imply that an acquisition and an
+    // action co-occur. The complete PERS assertion checks the guard-specific
+    // cut; here only validate that a supplied cut is in the published S.
+    if (source.afterS !== undefined) {
       assert.ok(document.S && source.afterS <= document.S.length,
-        label + ': invalid table acquisition position in S');
+        label + ': invalid acquisition position in S');
     }
     checkReferences(source.when, 'E.' + name + '.when', previousAcquisitions, null, source.afterS ?? null);
     if (source.source) {

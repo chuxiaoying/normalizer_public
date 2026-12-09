@@ -460,7 +460,6 @@ pub(super) fn observations(
         .filter(|event| !matches!(event.operation, EffectOperation::Acquire { .. }))
         .map(|event| &event.guard)
         .collect::<Vec<_>>();
-    let has_effects = !effect_guards.is_empty();
     let mut tables = result.source_tables.clone();
     let mut sql_exceptions = BTreeSet::new();
     let mut temporal_receipts = BTreeMap::new();
@@ -651,13 +650,26 @@ pub(super) fn observations(
                 let label = acquisition_names
                     .next()
                     .expect_invariant("finite source names leave an acquisition label available");
+                // A cut in the published S sequence orders only events
+                // that can actually occur with this observation. Keep the
+                // absolute index of the last co-occurring earlier action;
+                // an earlier disjoint action does not advance this cut.
+                let action_position = || {
+                    let co_occurs = |guard: &&Expr| {
+                        math::normalize(b::and(event.guard.clone(), (**guard).clone())).as_bool()
+                            != Some(false)
+                    };
+                    let earlier = effect_guards[..effects.len()].iter().rposition(co_occurs);
+                    let later = effect_guards[effects.len()..].iter().any(co_occurs);
+                    (earlier.is_some() || later).then(|| earlier.map_or(0, |i| i + 1))
+                };
                 let mut item = match acquisition {
                     Acquisition::Clock => {
                         let mut read = json!({
                             "kind": "acquisition", "operation": "N.currentTimeMillis", "type": "number"
                         });
-                        if has_effects {
-                            read["afterS"] = json!(effects.len());
+                        if let Some(position) = action_position() {
+                            read["afterS"] = json!(position);
                         }
                         read
                     }
@@ -685,18 +697,8 @@ pub(super) fn observations(
                         };
                         let mut acquisition = json!({"kind": "acquisition", "source": source});
                         if inline_write_read != Some(*binding_id) {
-                            // A cut in the published S sequence orders only events
-                            // that can actually occur with this read.
-                            let co_occurs = |guard: &&Expr| {
-                                math::normalize(b::and(event.guard.clone(), (**guard).clone()))
-                                    .as_bool()
-                                    != Some(false)
-                            };
-                            let earlier =
-                                effect_guards[..effects.len()].iter().rposition(co_occurs);
-                            let later = effect_guards[effects.len()..].iter().any(co_occurs);
-                            if earlier.is_some() || later {
-                                acquisition["afterS"] = json!(earlier.map_or(0, |i| i + 1));
+                            if let Some(position) = action_position() {
+                                acquisition["afterS"] = json!(position);
                             }
                         }
                         if !after.is_empty() {
