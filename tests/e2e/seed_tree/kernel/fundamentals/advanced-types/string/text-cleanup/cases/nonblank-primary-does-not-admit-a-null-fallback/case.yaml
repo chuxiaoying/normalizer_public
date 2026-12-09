@@ -1,0 +1,9 @@
+intent: "标准空白回退的第二个参数必须是非空文本；即使主文本确定非空白，null 后备仍须在准入阶段拒绝，不能因运行时不会选中它而放宽调用合同 [ref:exp-03]。"
+entry: src/LabelService.java#LabelService.normalized
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "stage=admission"
+    - "location=LabelService.normalized"
+    - "standard text intrinsic has an argument outside its declared text domain"

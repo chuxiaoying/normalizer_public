@@ -10,4 +10,4 @@ expected:
     END
   throws:
     - type: NullPointerException
-      when: null == N.trim(code)
+      when: code == null

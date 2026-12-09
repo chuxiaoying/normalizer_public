@@ -939,7 +939,7 @@ impl Engine<'_> {
                     | SymVarOrigin::Temporal {primitive_type,..}) if primitive_type=="text");
             if !nonnull {
                 self.throw_source_on_path(
-                    b::and(live.clone(), b::eq(selector.clone(), b::lit_null())),
+                    b::and(live.clone(), self.widened_text_null(&selector)),
                     "java.lang.NullPointerException",
                 );
             }
@@ -985,7 +985,12 @@ impl Engine<'_> {
                 .chain(group.text_labels.iter().map(|label| label.value.clone()))
             {
                 need(!labels.contains(&label), "dispatch label must be unique")?;
-                guard = b::or(guard, b::eq(selector.clone(), label.clone()));
+                let matched = if label.is_null() {
+                    self.widened_text_null(&selector)
+                } else {
+                    b::eq(selector.clone(), label.clone())
+                };
+                guard = b::or(guard, matched);
                 labels.push(label);
             }
             for label in &group.reference_labels {
