@@ -1,4 +1,4 @@
-intent: "用两参构造器将已有 `Product<String>` 的字段设为 null [ref:exp-03]。新实例的初始化与实参对象的写入各用实际接收者，同时仍可用一参构造器建立第一个对象。"
+intent: "用两参构造器将已有 `Product<String>` 的字段设为 null [ref:exp-03]。丢弃新实例后，原对象的字段仍应读到 null；若只给新实例写入，返回值就不会加一。"
 expected:
   schema: normalizer.pers/1
   entry:

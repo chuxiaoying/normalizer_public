@@ -1,2 +1,8 @@
-intent: "记录构造器的条件分支完成后，合并的是两条都已赋值的同一组件；字段声明不能用来省略构造中的真实选择 [ref:exp-03]。"
-expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Calculator.java#Calculator.summarize", "returns": "number"}, "P": {"parameters": {}}, "R": "0"}
+intent: "符号开关决定记录构造器的委托实参。传入 1 时分量保存 1，传入 -1 时分量截断为 0；访问器须读取实际构造路径写入的值 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      bumped: {position: 0, type: bool}
+  R: "CASE WHEN bumped THEN 1 ELSE 0 END"
