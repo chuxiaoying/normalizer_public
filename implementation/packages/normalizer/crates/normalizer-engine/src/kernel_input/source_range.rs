@@ -326,7 +326,7 @@ fn indexed_domain<'a, 'program>(
     let mut local = env.clone();
     local.insert(
         alias.clone(),
-        Value::Term(Ty::Integer, b::row_value(&index)),
+        Value::Term(Ty::Integer, b::acquired_integer_row(&index)),
     );
     let mut domain = if math::normalize(b::ge(lower.clone(), upper.clone())).as_bool() == Some(true)
     {

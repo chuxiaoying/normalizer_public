@@ -1,0 +1,11 @@
+intent: "两条独立的计数赋值都符合各自语法，但铺在同一个 @normalizer-ir 块注释里时不合法；准入应定位该块并拒绝，不能只执行第一条或者把该块拆成两条 [ref:exp-01]。"
+entry: src/Caption.java#Caption.select
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Caption.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "stage=admission"
+    - "src/Caption.java:5:9"
+    - "invalid @normalizer-ir: trailing integer range input"
+    - "result=not-produced"

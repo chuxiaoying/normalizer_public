@@ -7,4 +7,4 @@ expected:
       hi: {position: 0, type: number}
       floor: {position: 1, type: number}
       ceiling: {position: 2, type: number}
-  R: COALESCE(SUM(SELECT i FROM range(1, hi) AS i WHERE ceiling > i AND floor < i), 0)
+  R: COALESCE(SUM(SELECT i FROM range(1, hi) AS i WHERE i > floor AND i < ceiling), 0)

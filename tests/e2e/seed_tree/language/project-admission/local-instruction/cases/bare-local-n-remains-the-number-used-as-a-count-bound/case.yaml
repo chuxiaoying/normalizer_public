@@ -3,4 +3,4 @@ expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.run, returns: number}
   P: {parameters: {N: {position: 0, type: number}}}
-  R: COALESCE(SUM(SELECT 1 FROM indices(4) AS i WHERE N > i), 0)
+  R: COALESCE(SUM(SELECT 1 FROM indices(4) AS i WHERE i < N), 0)

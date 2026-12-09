@@ -3,4 +3,4 @@ expected:
   schema: normalizer.pers/1
   entry: {function: src/Bound.java#Bound.run, returns: number}
   P: {parameters: {}}
-  R: 'COALESCE(FIRST(i FROM indices(5) AS i WHERE i >= 2 ORDER BY i), -1)'
+  R: 'COALESCE(FIRST(i FROM indices(5) AS i WHERE i > 1 ORDER BY i), -1)'
