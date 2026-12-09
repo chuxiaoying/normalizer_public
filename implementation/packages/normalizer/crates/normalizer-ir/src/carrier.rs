@@ -1850,6 +1850,11 @@ pub enum TupleBinding {
         name: String,
         index: usize,
     },
+    SlotIsBoolean {
+        name: String,
+        index: usize,
+        value: bool,
+    },
     OptionalFlag {
         name: String,
         index: usize,

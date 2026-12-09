@@ -44,17 +44,19 @@ declare const profileClient: ProfileClient
 declare const arrearsClient: ArrearsClient
 
 export async function onLoad(accountId: number, today: number): Promise<void> {
+  const todayAtEntry = today
   arrears.loadedAccountId = accountId
   arrears.status.loading = true
 
   try {
     const profile = await profileClient.fetchProfile(accountId)
+    const dueDateLimit = todayAtEntry
     const rows = await arrearsClient.queryOpenBills(profile.accountId)
 
     let total: number
     /* @normalizer-ir
        total = sum from rows as row
-         where row.dueDate <= today
+         where row.dueDate <= dueDateLimit
            and row.priority >= profile.minPriority
          let netAmount = row.amount - row.waivedAmount
          where netAmount > 0

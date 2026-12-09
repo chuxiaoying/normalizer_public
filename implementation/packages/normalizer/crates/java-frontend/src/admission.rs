@@ -2089,6 +2089,7 @@ pub(crate) struct CallSiteBindings {
     compound_local_storage: BTreeMap<usize, normalizer_ir::carrier::NarrowIntegerStorage>,
     enum_member_owners: BTreeMap<usize, String>,
     acquired_loop_bounds: BTreeMap<usize, normalizer_ir::carrier::AcquiredLoopBound>,
+    strided_local_counts: BTreeSet<usize>,
     field_progress_limits: BTreeMap<usize, (usize, usize)>,
     resource_references: BTreeMap<usize, String>,
     rethrow_depths: BTreeMap<usize, usize>,
@@ -2184,6 +2185,10 @@ impl CallSiteBindings {
         self.enum_member_owners
             .get(&Self::site(expression))
             .map(String::as_str)
+    }
+
+    pub(crate) fn uses_strided_local_count(&self, statement: &S) -> bool {
+        self.strided_local_counts.contains(&Self::site(statement))
     }
 
     pub(crate) fn acquired_loop_bound(
@@ -2985,6 +2990,9 @@ pub(crate) fn validate_with_receiver(
             .enum_member_owners
             .extend(method_call_bindings.enum_member_owners);
         call_site_bindings
+            .strided_local_counts
+            .extend(method_call_bindings.strided_local_counts);
+        call_site_bindings
             .acquired_loop_bounds
             .extend(method_call_bindings.acquired_loop_bounds);
         call_site_bindings
@@ -3784,6 +3792,7 @@ fn statements(
                 normalizer_ir::local::LocalIr::IntegerRange(_)
                 | normalizer_ir::local::LocalIr::MemberChoice { .. },
             ) => {}
+            S::For { .. } if fixed_for::StridedLocalCount::from_for(stmt).is_some() => {}
             S::For { .. } if fixed_for::RectangularCounter::from_for(stmt).is_some() => {}
             S::For { .. } if fixed_for::RepeatedLocalWrite::from_for(stmt).is_some() => {}
             S::For {

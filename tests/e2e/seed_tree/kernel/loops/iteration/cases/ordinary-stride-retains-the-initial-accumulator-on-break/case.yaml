@@ -1,0 +1,6 @@
+intent: "先前已有累计值 5；不停止时仅对 0、3、6、9 四个下标各加一次，停止时保留旧值而不是清零 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {stop: {position: 0, type: bool}}}
+  R: CASE WHEN stop THEN 5 ELSE 9 END

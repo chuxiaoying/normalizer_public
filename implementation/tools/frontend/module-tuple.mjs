@@ -185,7 +185,16 @@ export function compileTypedTuple(checker, sf, fn) {
         const undefinedPosition = sides.findIndex(builtinUndefined);
         let tested;
         if (undefinedPosition < 0) {
-          tested = n('eq', {left: simpleBool(expr.left, inputScope), right: simpleBool(expr.right, inputScope)});
+          const booleanPosition = sides.findIndex(side =>
+            side.kind === ts.SyntaxKind.TrueKeyword || side.kind === ts.SyntaxKind.FalseKeyword);
+          const item = booleanPosition < 0 ? undefined : position(sides[1 - booleanPosition]);
+          if (item && !item.rest) {
+            tested = observe('slot_is_boolean', {
+              index: item.index, value: sides[booleanPosition].kind === ts.SyntaxKind.TrueKeyword,
+            });
+          } else {
+            tested = n('eq', {left: simpleBool(expr.left, inputScope), right: simpleBool(expr.right, inputScope)});
+          }
         } else {
           const item = position(sides[1 - undefinedPosition]);
           if (!item || item.rest) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-tuple.mjs:193:35"); }

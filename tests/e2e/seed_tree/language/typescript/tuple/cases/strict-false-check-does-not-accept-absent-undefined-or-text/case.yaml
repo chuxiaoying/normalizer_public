@@ -1,0 +1,14 @@
+intent: "直接用严格不等检查首槽是否不是 Boolean false。实际绑定到 false 时才得 7；缺席、显式 undefined 和非空文本都不是 false，三种分支均得 0，不得借真值转换合并值域 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/receipt.ts#traceCount, returns: number}
+  P:
+    parameters:
+      asText: {position: 0, type: bool}
+      missing: {position: 1, type: bool}
+      explicit: {position: 2, type: bool}
+  R: |-
+    CASE
+      WHEN asText OR explicit OR missing THEN 0
+      ELSE 7
+    END

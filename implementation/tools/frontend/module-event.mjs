@@ -1046,9 +1046,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             || uninitialized && (binding[1] !== uninitialized || binding[2] !== '='))
           fail('local IR requires a writable local assignment in this block and must initialize any pending binding');
         const slot = scope.get(binding[1]);
-        const destination = scalarDomain(checker.getTypeAtLocation(slot.declaration.name));
+        const type = checker.getTypeAtLocation(slot.declaration.name);
+        // A literal or a literal union is not a writable general number slot.
+        const destination = type.flags === ts.TypeFlags.String ? 'text' : checker.typeToString(type);
         steps.push({op: 'local_ir', source: {
-          text, location: modulePath + ':' + line, ...(destination && {destination_type: destination}),
+          text, location: modulePath + ':' + line, destination_type: destination,
           ...(hasLocalDirectiveNamespace(checker, st ?? block) && {official_n: true}),
         }});
         if (uninitialized === binding[1]) slot.assignedByDirective = true;

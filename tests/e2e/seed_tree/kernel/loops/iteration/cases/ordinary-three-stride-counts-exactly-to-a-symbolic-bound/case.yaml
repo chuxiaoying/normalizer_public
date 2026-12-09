@@ -1,0 +1,13 @@
+intent: "步长取实际更新里的 3 而不是写死为 2 [ref:exp-03]。非正上界或进入即停止返回零；正上界前每个 3 的倍数增加一次，整除向上取对应的迭代次数。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters:
+      upper: {position: 0, type: number}
+      stop: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN stop OR upper < 1 THEN 0
+      ELSE N.quotient(upper + 2, 3)
+    END

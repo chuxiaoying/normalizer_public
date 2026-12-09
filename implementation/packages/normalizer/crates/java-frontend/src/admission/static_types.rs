@@ -1772,6 +1772,25 @@ impl Admission<'_> {
         Ok(())
     }
 
+    fn admits_strided_local_count(&self, statement: &S, scope: &Scope) -> bool {
+        let Some(proof) = super::fixed_for::StridedLocalCount::from_for(statement) else {
+            return false;
+        };
+        let is_exact_local = |name: &str| {
+            scope.get(name).is_some_and(|slot| {
+                slot.initialized()
+                    && matches!(
+                        &slot.ty,
+                        JavaType::Primitive(ty) if matches!(ty.as_str(), "int" | "long")
+                    )
+            })
+        };
+        let has_stop = scope.get(proof.stop).is_some_and(|slot| {
+            slot.initialized() && matches!(&slot.ty, JavaType::Primitive(ty) if ty == "boolean")
+        });
+        is_exact_local(proof.upper) && is_exact_local(proof.target) && has_stop
+    }
+
     fn check_sized_array_dimensions(&self, dimensions: &[E], scope: &Scope) -> Result<(), String> {
         for length in dimensions {
             if self.expression(length, scope)?.primitive_operand() != Kind::Number
@@ -4702,6 +4721,23 @@ impl Admission<'_> {
                     if proof.assigns_outer {
                         self.prove_initialized_counter(&proof, body, scope)?;
                     }
+                }
+                S::For { init: Some(init), cond: Some(cond), update, body, .. }
+                    if self.admits_strided_local_count(statement, scope) =>
+                {
+                    let mut lexical = with_unproved_first_writes(scope);
+                    self.block(std::slice::from_ref(init.as_ref()), &mut lexical)?;
+                    self.condition(self.expression(cond, &lexical)?, "for condition")?;
+                    self.expression(
+                        super::fixed_for::single_update(update)
+                            .expect_invariant("a pure strided count has one update"),
+                        &lexical.clone(),
+                    )?;
+                    self.block(body, &mut lexical)?;
+                    self.call_sites
+                        .borrow_mut()
+                        .strided_local_counts
+                        .insert(super::CallSiteBindings::site(statement));
                 }
                 // Structural admission already required both components of
                 // each fixed or rectangular loop. Only check their bindings here.

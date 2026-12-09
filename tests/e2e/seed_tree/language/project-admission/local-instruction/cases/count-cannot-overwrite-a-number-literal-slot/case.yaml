@@ -1,0 +1,9 @@
+intent: "关系计数不是已知常量。目标虽是数值类型，但只接收字面值 0 时，不能把它当成通用 number 槽写入计数结果 [ref:exp-02]。"
+runner: frontend-vo-production
+entry: src/Event.ts#onLoad
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "produces number"
+    - "destination total has type 0"

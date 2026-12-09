@@ -1603,6 +1603,79 @@ impl<'a> RepeatedLocalWrite<'a> {
     }
 }
 
+/// A private exact counter walks 0, step, 2*step... before a strict bound.
+/// The only possible transfer checks a fixed Boolean before the only store.
+pub(crate) struct StridedLocalCount<'a> {
+    pub upper: &'a str,
+    pub stop: &'a str,
+    pub target: &'a str,
+    pub step: i64,
+}
+
+impl<'a> StridedLocalCount<'a> {
+    pub fn from_for(statement: &'a S) -> Option<Self> {
+        use simulator_parser::JavaLit;
+        let S::For { init, cond, update, body, .. } = statement else {
+            return None;
+        };
+        let [S::If {
+            cond: E::Ident(stop),
+            then_block,
+            else_block: None,
+        }, S::Assign {
+            target: E::Ident(target),
+            value: E::BinOp { op: B::Add, left: count, right: one },
+            ..
+        }] = body.as_slice() else {
+            return None;
+        };
+        if !matches!(then_block.as_slice(), [S::ScopedLoopBreak])
+            || !is_counter(count, target)
+            || !matches!(one.as_ref(), E::Lit(JavaLit::Int(1)))
+        {
+            return None;
+        }
+        let (counter, ty, start) = declares_counter(init.as_deref()?)?;
+        let JavaType::Primitive(width) = ty else {
+            return None;
+        };
+        if !matches!(width.as_str(), "int" | "long") || literal(start)? != 0 {
+            return None;
+        }
+        let E::BinOp { op: B::Lt, left: tested, right: upper } = cond.as_ref()? else {
+            return None;
+        };
+        let E::Ident(upper) = upper.as_ref() else {
+            return None;
+        };
+        if !is_counter(tested, counter)
+            || [upper.as_str(), stop.as_str(), target.as_str()].contains(&counter)
+            || upper == target || stop == target || upper == stop
+        {
+            return None;
+        }
+        let E::Assign {
+            target: updated,
+            value: step,
+            ..
+        } = single_update(update)? else {
+            return None;
+        };
+        let E::BinOp { op: B::Add, left: previous, right: amount } = step.as_ref() else {
+            return None;
+        };
+        if !is_counter(updated, counter) || !is_counter(previous, counter) {
+            return None;
+        }
+        let step = match amount.as_ref() {
+            E::Lit(JavaLit::Int(step)) => i64::from(*step),
+            E::Lit(JavaLit::Long(step)) if width == "long" => *step,
+            _ => return None,
+        };
+        (step > 0).then_some(Self { upper, stop, target, step })
+    }
+}
+
 /// A rectangular nest of unit-increment loops with independent exact
 /// integer bounds and one constant update to a separate local accumulator.
 pub(crate) struct RectangularCounter<'a> {

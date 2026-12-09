@@ -144,6 +144,24 @@ fn bind_observation<'a>(
             };
             (name, Value::Term(Ty::Bool, b::lit_bool(flag)))
         }
+        TupleBinding::SlotIsBoolean { name, index, value } => {
+            let flag = match slot(*index) {
+                Some(Slot::BoundBoolean { name: source }) => {
+                    let acquired = env
+                        .get(source)
+                        .expect_invariant("a tuple slot retains its acquired Boolean binding")
+                        .scalar()
+                        .expect_invariant("an acquired Boolean has a scalar value");
+                    if *value {
+                        acquired
+                    } else {
+                        b::not(acquired)
+                    }
+                }
+                _ => b::lit_bool(false),
+            };
+            (name, Value::Term(Ty::Bool, flag))
+        }
         TupleBinding::OptionalFlag { name, index, field } => (
             name,
             Value::TupleFlag(FieldRead {

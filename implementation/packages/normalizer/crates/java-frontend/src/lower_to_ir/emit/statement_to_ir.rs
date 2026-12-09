@@ -1434,6 +1434,46 @@ impl Lowering<'_> {
                         false,
                     )
                 }
+                S::For { .. }
+                    if self.evidence.call_site_bindings.uses_strided_local_count(statement) =>
+                {
+                    let proof = crate::admission::fixed_for::StridedLocalCount::from_for(statement)
+                        .expect_invariant("the arm recognizes a pure strided local count");
+                    let variable = |name: &str| Box::new(Node::Var { name: name.into() });
+                    let integer = |value| {
+                        Box::new(Self::constant(Domain::Integer, b::lit_int(value)).1)
+                    };
+                    let stop_or_empty = Node::Or {
+                        left: variable(proof.stop),
+                        right: Box::new(Node::Le {
+                            left: variable(proof.upper),
+                            right: integer(0),
+                        }),
+                    };
+                    let trips = Node::IntegerQuotient {
+                        left: Box::new(Node::Add {
+                            left: variable(proof.upper),
+                            right: integer(proof.step - 1),
+                        }),
+                        right: integer(proof.step),
+                        remainder: false,
+                        zero_exception: "java.lang.ArithmeticException".into(),
+                    };
+                    (
+                        Action::AssignLocal {
+                            name: proof.target.into(),
+                            value: Node::If {
+                                cond: Box::new(stop_or_empty),
+                                then: variable(proof.target),
+                                otherwise: Box::new(Node::Add {
+                                    left: variable(proof.target),
+                                    right: Box::new(trips),
+                                }),
+                            },
+                        },
+                        false,
+                    )
+                }
                 S::For { init: Some(init), cond: Some(cond), body, .. }
                     if self.evidence.call_site_bindings.acquired_loop_bound(statement).is_some() =>
                 {
