@@ -333,15 +333,19 @@ impl Lowering<'_> {
                                 "record choice needs a same-type record parameter fallback",
                             );
                         };
-                        if scope.get(members) != Some(&Domain::RecordArray(layout))
-                            || scope.get(empty) != Some(&Domain::Object(layout))
-                        {
+                        let owner = self.program.classes().get(layout)?;
+                        if scope.get(members) != Some(&Domain::RecordArray(layout)) {
+                            return self.refuse(
+                                "NORM-PROJECT",
+                                format!("record choice candidates {members} must be a sequence of {}", owner.full_name()),
+                            );
+                        }
+                        if scope.get(empty) != Some(&Domain::Object(layout)) {
                             return self.refuse(
                                 "NORM-PROJECT",
                                 "record choice needs a same-type record parameter fallback",
                             );
                         }
-                        let owner = self.program.classes().get(layout)?;
                         steps.push(Action::ChooseRecordMember {
                             binding: binding.clone(),
                             members: members.clone(),
@@ -357,11 +361,19 @@ impl Lowering<'_> {
                             "member choice requires a direct integer source array",
                         );
                     }
-                    if scope.get(binding) != Some(&Domain::Integer)
-                        || matches!(empty, MemberChoiceFallback::Local(name) if scope.get(name)!=Some(&Domain::Integer))
-
-                    {
-                        return None;
+                    if scope.get(binding) != Some(&Domain::Integer) {
+                        return self.refuse(
+                            "NORM-PROJECT",
+                            format!("integer member choice needs an integer destination: {binding}"),
+                        );
+                    }
+                    if let MemberChoiceFallback::Local(name) = empty {
+                        if scope.get(name) != Some(&Domain::Integer) {
+                            return self.refuse(
+                                "NORM-PROJECT",
+                                format!("integer member choice needs an integer fallback: {name}"),
+                            );
+                        }
                     }
                     (
                         Action::ChooseIntegerMember {

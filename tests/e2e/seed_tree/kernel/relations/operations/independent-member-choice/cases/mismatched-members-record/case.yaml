@@ -4,4 +4,4 @@ reject:
   fragments:
     - "[NORM-PROJECT]"
     - "kind=PREPROCESS_REQUIRED"
-    - "same-type record parameter fallback"
+    - "record choice candidates others must be a sequence of Item"
