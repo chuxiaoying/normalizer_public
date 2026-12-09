@@ -1,0 +1,25 @@
+intent: "拼接两段都需要先求值的文本时，先取得左段的样本，再取得右段的样本。[ref:exp-03] 两次读取都正常完成，各只发生一次；即使样本值碰巧相同，左段只根据第一次读取选择，右段只根据第二次读取选择。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Caption.java#Caption.make
+    returns: text
+  P:
+    parameters: {}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: N.currentTimeMillis
+      type: number
+    $a_1:
+      kind: acquisition
+      operation: N.currentTimeMillis
+      type: number
+  R: |-
+    CASE
+      WHEN $a_0 == 0 THEN "left-zero:"
+      ELSE "left-other:"
+    END + CASE
+      WHEN $a_1 == 1 THEN "right-one"
+      ELSE "right-other"
+    END
