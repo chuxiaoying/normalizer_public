@@ -62,6 +62,49 @@ pub(super) fn strict_endpoint(expr: &Expr) -> Option<Expr> {
     }
 }
 
+/// A published result can express one closed, protected exact-integer
+/// choice with strict endpoints without changing its acquisition domain.
+/// Keep the original conjunction order and never rewrite execution facts.
+pub(super) fn strict_protected_return_choice(expr: &Expr) -> Option<Expr> {
+    let ([(guard, selected)], fallback) = expr.as_total_case_when()? else {
+        return None;
+    };
+    selected.as_lit()?;
+    fallback.as_lit()?;
+    let (B::And, protection, comparison) = guard.as_binop()? else {
+        return None;
+    };
+    let (B::Ne, a, z) = protection.as_binop()? else {
+        return None;
+    };
+    if !((a.is_null() && z.as_heap_ref().is_some()) || (z.is_null() && a.as_heap_ref().is_some())) {
+        return None;
+    }
+    let (op, subject, endpoint) = super::constraint::comparison_literal_rhs(
+        comparison.as_binop()?,
+        super::constraint::integer_literal,
+    )?;
+    let exact_field = matches!(subject.as_sym_var(),
+        Some(crate::SymVarOrigin::External { primitive_type, path, .. })
+            if primitive_type == "integer" && !path.is_empty());
+    if !exact_field {
+        return None;
+    }
+    let strict = match op {
+        B::Ge => b::gt(subject.clone(), b::lit_integer(endpoint - 1)),
+        B::Le => b::lt(subject.clone(), b::lit_integer(endpoint + 1)),
+        _ => return None,
+    };
+    let strict = crate::canonical_order::orient_ordered_expression(
+        &strict,
+        &crate::DefaultSortContext,
+    );
+    Some(b::case_when(
+        vec![(b::binop_public(B::And, protection.clone(), strict), selected.clone())],
+        fallback.clone(),
+    ))
+}
+
 // Only a directly bound integer P has this source lattice proof. A general
 // number, a SQL column, or a guarded result does not acquire it from the
 // type or spelling of its comparison literal.

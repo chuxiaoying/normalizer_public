@@ -1,4 +1,4 @@
-intent: "让程序在取得待写对象时读取时钟，再让待写的值因除零而算不出来 [ref:exp-04]。字段写入应当取消，已经发生的那次时钟读取仍应保留。"
+intent: "字段赋值先求接收对象，再求右值。接收对象求值时已读取一次时钟；右值随后除零并由 catch 返回 7，PERS 必须保留这一次先前的读取 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

@@ -1485,6 +1485,7 @@ pub(super) fn observations(
             &normal_domain,
             projected_inputs,
         );
+        let returned = math::normalize::normalize_protected_return_choice(returned);
         if throws.is_empty() {
             if let Some(id) = inline_table_read(result, &returned, Some(&publication)) {
                 publish_inline_table_read(id, &mut acquisitions, &mut ctx);

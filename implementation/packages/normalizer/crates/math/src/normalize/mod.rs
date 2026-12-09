@@ -427,6 +427,10 @@ pub fn normalize_with(expr: Expr, ctx: &dyn crate::sort_context::SortContext) ->
     try_normalize_with(expr, ctx).unwrap_or_else(|error| normalizer_feedback::capacity(error))
 }
 
+pub fn normalize_protected_return_choice(expr: Expr) -> Expr {
+    integer_ranges::strict_protected_return_choice(&expr).unwrap_or(expr)
+}
+
 /// Strict dense arithmetic must preserve SQL UNKNOWN observation.
 fn admits_strict_dense_arithmetic(value: &Expr) -> bool {
     value.has_dense_number_type()

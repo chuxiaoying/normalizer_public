@@ -1209,6 +1209,7 @@ impl EntryContext {
             } else {
                 expression
             };
+            let expression = math::normalize::normalize_protected_return_choice(expression);
             if !result.temporal_definitions.is_empty() {
                 super::temporal_graph::validate_reads(&expression, &result.temporal_definitions)?;
             }

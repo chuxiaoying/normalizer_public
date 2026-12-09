@@ -1,4 +1,4 @@
-intent: "空白变量的两臂必须分别建立确定赋值；另一臂只把变量当作右侧读取，即使给其他局部变量赋了值也无济于事 [ref:exp-03]。"
+intent: "空白局部变量只在一个条件分支赋值，汇合后的 lambda 不能捕获它 [ref:exp-03]。另一分支没有提前读取该变量，第一次使用就是闭包捕获。"
 entry: src/Quote.java#Quote.run
 reject:
-  fragments: ["[SOURCE-LINK-FAILED]", "captured blank local is not definitely assigned in both if arms"]
+  fragments: ["[SOURCE-LINK-FAILED]", "captured blank local is not definitely assigned"]
