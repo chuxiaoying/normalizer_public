@@ -1,0 +1,8 @@
+intent: "同一个已取得的整数时钟值作为最大值运算的两个实参，结果仍是原值；证明局部绑定为整数不能重放其初始化 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Extrema.ts#compute, returns: number}
+  P: {parameters: {}}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  R: '$a_0'

@@ -1,0 +1,16 @@
+intent: "取条件产生的整数与定长元组的最小值。首参仅在 observe 时取一次时钟；次参的值虽恒为 2，仍必须在首参之后取得元组中的时钟，不能跳过或重复任何取值 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Extrema.ts#compute, returns: number}
+  P:
+    parameters:
+      observe: {position: 0, type: bool}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number, when: observe}
+    $a_1: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  R: |-
+    CASE
+      WHEN observe AND 2 > CASE WHEN observe THEN $a_0 ELSE -4 END THEN $a_0
+      WHEN 2 > CASE WHEN observe THEN $a_0 ELSE -4 END THEN -4
+      ELSE 2
+    END

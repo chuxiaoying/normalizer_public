@@ -1,0 +1,8 @@
+intent: "以条件产生的精确整数和 -4 调用最小、最大值操作。两个分支把较小值放在不同实参位置，结果必须按数值选择而非按位置固定选择 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Extrema.ts#compute, returns: number}
+  P:
+    parameters:
+      negative: {position: 0, type: bool}
+  R: 'CASE WHEN negative THEN -5 ELSE -11 END'

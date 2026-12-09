@@ -950,7 +950,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const lowered = lowerVectorEvery(vector, predicate, lower);
       if (!lowered) fail('vectorEvery requires a closed Boolean expression callback');
       return lowered;
-    });
+    }, {standaloneExtrema: true});
     if (official?.name === 'sameNumber') {
       const [left, right] = official.args;
       return {op: 'same-number', left, right};
@@ -1351,6 +1351,22 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         })};
       }
       const args = expr.args.map(lowerChild);
+      if (expr.name === 'min' || expr.name === 'max') {
+        const [left, right] = args;
+        const leftName = acquisitionName(), rightName = acquisitionName();
+        const lhs = variable(leftName), rhs = variable(rightName);
+        const selected = internal('if', {
+          cond: internal('exact_decimal_binary', {operator: expr.name === 'min' ? 'Lt' : 'Gt',
+            left: lhs, right: rhs}),
+          then: lhs, else: rhs,
+        });
+        return {type: 'number', node: internal('value.let', {
+          name: leftName, initializer: left.node, returns: 'decimal',
+          body: internal('value.let', {
+            name: rightName, initializer: right.node, returns: 'decimal', body: selected,
+          }),
+        })};
+      }
       if (expr.name === 'length') {
         const [sequence] = args;
         if (sequence.type === 'number[]') {

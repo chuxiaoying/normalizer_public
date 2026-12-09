@@ -1,0 +1,6 @@
+intent: "普通 TypeScript number 形参可能是小数；与精确整数 0 同用也不能证明其满足整数最大值合同 [ref:exp-02]。"
+entry: src/Extrema.ts#compute
+reject:
+  fragments:
+    - '[NORM-TS-MODULE]'
+    - 'N.max requires two operands proved to be exact integers'

@@ -1,4 +1,4 @@
-intent: "主动调用带静态初始化的类时，初始化先向本类整数槽位写入 5，再由比较读取该值并抛错，入口方法体不会执行；对应未使用类时不得执行初始化 [ref:exp-01]。"
+intent: "主动调用先触发入口类初始化：静态块先把 5 写入整数槽位，再读回 5 并抛错，所以 PERS 只记录 ExceptionInInitializerError，不得到方法体的返回值 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/TicketCode.java#TicketCode.readValid, returns: number}

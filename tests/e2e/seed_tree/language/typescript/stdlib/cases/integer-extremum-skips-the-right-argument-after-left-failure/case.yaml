@@ -1,0 +1,16 @@
+intent: "整数最大值必须按源码先取得左实参。若左实参求值抛错，保留原异常及载荷且不取右侧时钟；成功路径才读取时钟并与 3 比较 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Extrema.ts#compute, returns: number}
+  P:
+    parameters:
+      stop: {position: 0, type: bool}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number, when: 'NOT(stop)'}
+  R: |-
+    CASE
+      WHEN $a_0 > 3 THEN $a_0
+      ELSE 3
+    END
+  throws:
+    - {type: Error, payload: '"blocked"', payload_type: text, when: stop}

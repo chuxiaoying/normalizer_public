@@ -1,4 +1,4 @@
-intent: "接收者类的静态初始化若可在启动阶段确定完成，不应妨碍实例入口展开，也不应被重复计为本次调用的效果 [ref:exp-01]。"
+intent: "接收者类的启动校验确定正常完成，实例入口仍返回实参加 1，不产生异常或外部动作 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}

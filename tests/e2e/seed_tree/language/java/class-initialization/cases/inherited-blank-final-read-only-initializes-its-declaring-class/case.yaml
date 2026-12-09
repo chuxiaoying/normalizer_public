@@ -1,0 +1,6 @@
+intent: "用子类名读取父类声明、由初始化块赋值的静态 final 字段 [ref:exp-01]。字段不是编译期常量，必须取得声明类建立的 19；子类自己的初始化若被误触发会抛错，不能进入这次结果。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P: {parameters: {}}
+  R: "19"

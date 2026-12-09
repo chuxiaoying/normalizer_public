@@ -67,12 +67,21 @@ impl StaticConstants {
                 {
                     return None;
                 }
-                let owner = program.find_class(qualifier)?;
-                let declaration = self.field(owner, field)?;
-                (({ normalizer_feedback::expect_condition(std::ptr::eq(owner, caller), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:70:18"); false })
-                    || ({ normalizer_feedback::expect_condition(!declaration.is_private(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:71:24"); true }) && ({ normalizer_feedback::expect_condition(owner.package() == caller.package(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:71:53"); true })
-                    || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_constants.rs:72:24", None, None))
-                .then_some((owner, declaration))
+                let qualifier = program.find_class(qualifier)?;
+                // Resolve hiding before consulting the proof table. A nearer
+                // unproved declaration cannot expose an ancestor constant.
+                let (owner, declaration) = super::source_class_chain(program, qualifier)
+                    .find_map(|owner| {
+                        owner.fields().iter().chain(owner.record_static_fields())
+                            .find(|declaration| declaration.name() == field)
+                            .map(|declaration| (owner, declaration))
+                    })?;
+                let proven = self.field(owner, field)?;
+                (std::ptr::eq(declaration, proven)
+                    && super::source_member_visible(
+                        caller, owner, declaration.is_public(), declaration.is_private(),
+                    ))
+                    .then_some((owner, declaration))
             }
             _ => None,
         }

@@ -1,4 +1,4 @@
-intent: "辅助类的静态校验若能在启动时确定正常完成，仍可沿既有装配展开实例方法，校验无需在入口调用时重做 [ref:exp-01]。"
+intent: "辅助类的启动校验在本例确定正常通过，入口仍能沿已装好的 Step 调用其方法并保留对输入的依赖 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}

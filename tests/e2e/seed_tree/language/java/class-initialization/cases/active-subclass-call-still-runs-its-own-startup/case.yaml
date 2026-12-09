@@ -1,0 +1,7 @@
+intent: "相同的父类空白 final 配置下，改为主动调用子类声明的静态方法 [ref:exp-01] [ref:exp-02]。即使父类初始化已经证明只建立常量值，也不能跳过子类的初始化失败，更不能执行目标方法体。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P: {parameters: {}}
+  throws:
+    - type: ExceptionInInitializerError

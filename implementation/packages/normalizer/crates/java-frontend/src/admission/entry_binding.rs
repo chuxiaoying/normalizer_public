@@ -247,10 +247,13 @@ impl StartupType {
 /// Class startup may initialize its own closed integer slots and run local
 /// checks. The engine performs these operations at the first active use.
 pub(crate) fn closed_class_startup(program: &JavaProgram, class: &JavaClass) -> bool {
-    ({
-        normalizer_feedback::expect_condition(class.supertype().is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:242:5");
-        true
-    }) && ({
+    // A derived class can execute its own startup only when its source
+    // ancestor startup is proved to establish immutable scalars and nothing
+    // else. Mutable inherited startup keeps its existing assembly-only proof.
+    (class.supertype().is_none()
+        || (super::source_class_chain(program, class).skip(1).all(|owner| {
+            owner.fields().iter().filter(|field| field.is_static()).all(JavaField::is_final)
+        }) && proven_inherited_integer_startup(program, class).is_some())) && ({
         normalizer_feedback::expect_condition(class.interfaces().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:243:12");
         true
     }) && ({
@@ -1587,14 +1590,19 @@ pub(super) fn proven_inherited_integer_startup(
             return None;
         }
         let identity = owner.full_name();
+        let mut blank_finals = BTreeSet::new();
+        let mut assigned_finals = BTreeSet::new();
         for field in owner.fields().iter().filter(|field| field.is_static()) {
-            if field.is_final() || field.has_initializer() || !field.annotations().is_empty()
+            if field.has_initializer() || !field.annotations().is_empty()
                 || !matches!(
                     super::integral_source(field.java_type()),
                     Some(super::IntegralSource::Int)
                 )
             {
                 return None;
+            }
+            if field.is_final() {
+                blank_finals.insert(field.name());
             }
             values.insert((identity.clone(), field.name().to_owned()), 0);
         }
@@ -1608,10 +1616,17 @@ pub(super) fn proven_inherited_integer_startup(
                 else {
                     return None;
                 };
-                // The executable root startup already has this typed write
-                // subset. Keep its own interpretation and this proof aligned.
+                // Mutable slots can be updated more than once. Blank finals
+                // have to be definitely assigned exactly once; their default
+                // zero is not a successfully initialized value.
+                if blank_finals.contains(field.as_str()) && !assigned_finals.insert(field.as_str()) {
+                    return None;
+                }
                 *values.get_mut(&(identity.clone(), field.clone()))? = closed_startup_int(value)?;
             }
+        }
+        if assigned_finals != blank_finals {
+            return None;
         }
     }
     Some(values)

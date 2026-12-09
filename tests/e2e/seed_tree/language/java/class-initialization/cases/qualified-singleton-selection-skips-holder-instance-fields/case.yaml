@@ -1,4 +1,4 @@
-intent: "从类型访问静态装配字段不分配持有者实例；选定真正辅助对象后，两种重载分别执行，持有者无关实例字段不能进入结果 [ref:exp-01]。"
+intent: "类型限定的静态装配字段应选中已经装好的 Offset 对象。两个重载分别贡献入口实参加 3 和固定的 4，Holder 的实例字段不参与这两个调用的结果 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

@@ -1,0 +1,6 @@
+intent: "同名的子类静态字段遮蔽了父类的空白 final 字段 [ref:exp-01]。类型限定读取应依最近声明取得编译期常量 7，既不能读到父类的 19，也不能为编译期常量触发子类初始化失败。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P: {parameters: {}}
+  R: "7"

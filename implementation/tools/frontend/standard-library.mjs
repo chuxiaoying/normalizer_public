@@ -12,6 +12,8 @@ export function trim(value: string | null): string | null;
 export function defaultIfBlank(value: string | null, fallback: string): string;
 export function currentTimeMillis(): number;
 export function multiply(left: number, right: number): number;
+export function min(left: number, right: number): number;
+export function max(left: number, right: number): number;
 export function length(sequence: readonly unknown[]): number;
 export function vectorEvery(vector: readonly number[], predicate: (value: number, index: number) => boolean): boolean;
 export function sameNumber(left: number, right: number): boolean;
@@ -45,7 +47,7 @@ export function hasLocalDirectiveNamespace(checker, location) {
 }
 
 export function standardCalls(checker, fail) {
-  return (node, lower, lowerVectorEvery) => {
+  return (node, lower, lowerVectorEvery, {standaloneExtrema = false} = {}) => {
     if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return;
     const callee = node.expression;
     if (!ts.isIdentifier(callee.expression)) return;
@@ -78,6 +80,12 @@ export function standardCalls(checker, fail) {
         fail('N.length is not yet supported for sequences without a proved fixed tuple shape or numeric vector domain');
       return {op: 'official-call', name: 'length', args: [lower(args[0])], fixedLength};
     }
+    if (callee.name.text === 'min' || callee.name.text === 'max') {
+      if (!standaloneExtrema) fail('integer extrema require a standalone expression producer');
+      if (!args.every(argument => provesExactInteger(argument, checker)))
+        fail('N.' + callee.name.text + ' requires two operands proved to be exact integers');
+      return {op: 'official-call', name: callee.name.text, args: args.map(lower)};
+    }
     if (callee.name.text === 'round') {
       const mode = unwrapParens(args[2]);
       const name = ts.isPropertyAccessExpression(mode) && !mode.questionDotToken && mode.name.text;
@@ -104,6 +112,33 @@ function isOfficialReceiver(checker, node) {
   const declaration = symbol?.valueDeclaration ?? symbol?.declarations?.[0];
   return !!declaration && ts.isNamespaceImport(declaration)
     && isOfficialNamespaceImport(declaration.parent.parent);
+}
+
+// This checks provenance only; evaluation still lowers the original
+// expression. In particular, a const reference must not repeat an acquisition.
+function provesExactInteger(expression, checker, bindings = new Set()) {
+  const node = unwrapParens(expression);
+  if (exactIntegerLiteral(node, node.getSourceFile()) !== undefined) return true;
+  if (ts.isIdentifier(node)) {
+    const declaration = checker.getSymbolAtLocation(node)?.valueDeclaration;
+    if (!declaration || !ts.isVariableDeclaration(declaration) || !declaration.initializer
+        || !(declaration.parent.flags & ts.NodeFlags.Const) || bindings.has(declaration)) return false;
+    return provesExactInteger(declaration.initializer, checker, new Set([...bindings, declaration]));
+  }
+  if (ts.isConditionalExpression(node)) {
+    return Boolean(checker.getTypeAtLocation(node.condition).flags & ts.TypeFlags.BooleanLike)
+      && provesExactInteger(node.whenTrue, checker, bindings)
+      && provesExactInteger(node.whenFalse, checker, bindings);
+  }
+  if (ts.isCallExpression(node) && !node.questionDotToken && ts.isPropertyAccessExpression(node.expression)
+      && !node.expression.questionDotToken && isOfficialReceiver(checker, node.expression.expression)
+      && checker.getResolvedSignature(node)?.getDeclaration()?.getSourceFile().fileName === officialModulePath) {
+    const name = node.expression.name.text;
+    return name === 'currentTimeMillis' || name === 'length'
+      || (name === 'min' || name === 'max')
+        && expandLiteralArguments(node.arguments).every(argument => provesExactInteger(argument, checker, bindings));
+  }
+  return false;
 }
 
 // TS number alone does not prove an integer. Use the exact source token,
