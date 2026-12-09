@@ -1,4 +1,4 @@
-intent: "接收对象按源码先构造位置序列和数值字段。getter 经另一个 getter 和辅助函数取得数值，不能捕获未引用的序列，也不能丢掉嵌套调用用于传参的数值；PERS 只保留入口实参及对应偏移 [ref:exp-02]。"
+intent: "接收对象同时含位置序列和数值字段。入口经两层 getter 把实际接收者的 rate = 3 交给辅助函数，翻倍后与入口实参相加；结果必须是 value + 6，不能用同一对象的序列代替数值字段 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#controller.read, returns: number}

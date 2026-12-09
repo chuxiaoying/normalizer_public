@@ -1,4 +1,4 @@
-intent: "全限定的 Object 类型仍指向同一个字段槽。局部对象接收空引用后，入口的数值返回保持原值 [ref:exp-01]。"
+intent: "全限定的 java.lang.Object 字段在两次写入后都要读到同一个槽：先观察到存入的真实对象，再观察到 null。漏掉其中任一写入都会返回 0 而不是 x [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:
