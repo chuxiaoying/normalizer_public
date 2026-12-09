@@ -1,4 +1,4 @@
-intent: "精确整数折叠不得因机器位宽改变负数立方的符号，所得负索引对任何数组都必然越界 [ref:exp-02]。"
+intent: "用 -4194304 的立方作下标 [ref:exp-02]。精确结果是 -2 的 66 次方，对任何数组都越界；若按 32 或 64 位回卷，错误的下标 0 则可能读取非空数组。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FirstValue.java#FirstValue.firstRequired, returns: number}

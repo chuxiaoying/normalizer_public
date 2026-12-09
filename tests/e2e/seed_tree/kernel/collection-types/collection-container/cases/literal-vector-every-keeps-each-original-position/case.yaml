@@ -1,4 +1,4 @@
-intent: "对字面向量逐项求值，谓词收到从零开始的原位置；两项按各自的位置通过比较 [ref:exp-02] [ref:exp-07]。"
+intent: "用数值是否等于原位置加一来检查字面向量 [ref:exp-02] [ref:exp-07]。两项应分别用位置 0 和 1 通过；若两次都给位置 0，第二项会失败。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/every.ts#sequence, returns: bool}

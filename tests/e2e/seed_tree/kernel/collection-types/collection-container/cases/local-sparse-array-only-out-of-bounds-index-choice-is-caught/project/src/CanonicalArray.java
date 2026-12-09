@@ -5,7 +5,7 @@ class CanonicalArray {
         try {
             values[address] = next;
         } catch (ArrayIndexOutOfBoundsException failure) {
-            return values[1];
+            return -1;
         }
         return values[1];
     }

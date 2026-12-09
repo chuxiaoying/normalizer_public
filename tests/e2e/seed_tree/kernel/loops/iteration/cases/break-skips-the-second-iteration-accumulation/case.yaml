@@ -1,0 +1,6 @@
+intent: "第一轮按先递增 i、后累加 offset 的顺序得到 1 [ref:exp-02]。第二轮 break 时不得再累加，入口返回已有的 1 [ref:exp-03]。本例只观察累加值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P: {parameters: {}}
+  R: '1'

@@ -1,6 +1,6 @@
-intent: "首项取得后立即跳出时，增强循环只读取首个零初始化槽；剩余槽数不应影响完成或返回 [ref:exp-02]。"
+intent: "首项是 3、后面的槽仍为 0。增强循环读取首项后立即跳出，返回应是 3；若错误地继续读后面的槽，就会把结果覆盖为 0 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
   P: {parameters: {}}
-  R: '0'
+  R: '3'
