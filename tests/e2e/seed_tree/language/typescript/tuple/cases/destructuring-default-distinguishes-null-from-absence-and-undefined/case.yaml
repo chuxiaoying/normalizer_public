@@ -1,0 +1,13 @@
+intent: "位置解构的默认值只替换缺位或显式 undefined。给定非空文本默认值，这两条路径返回 8；显式 null 保留为假值并返回 2 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/receipt.ts#traceCount, returns: number}
+  P:
+    parameters:
+      provided: {position: 0, type: bool}
+      undefinedSlot: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN provided == (provided AND undefinedSlot) THEN 8
+      ELSE 2
+    END

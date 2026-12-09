@@ -99,7 +99,7 @@ pub(super) struct FieldRead {
 impl FieldRead {
     pub(super) fn evaluate(&self) -> Result<Expr> {
         let flag = match self.receiver.as_deref() {
-            None | Some(Slot::Undefined) => false,
+            None | Some(Slot::Undefined | Slot::Null) => false,
             Some(Slot::Record { fields }) => match fields.get(&self.field) {
                 None => false,
                 Some(ScalarField::Flag(value)) => *value,
@@ -129,7 +129,7 @@ fn bind_observation<'a>(
         }
         TupleBinding::SlotTruth { name, index } => {
             let flag = match slot(*index) {
-                None | Some(Slot::Undefined) => false,
+                None | Some(Slot::Undefined | Slot::Null) => false,
                 Some(Slot::Text { value }) => !value.is_empty(),
                 Some(Slot::Record { .. }) => true,
                 Some(Slot::Number { value }) => {

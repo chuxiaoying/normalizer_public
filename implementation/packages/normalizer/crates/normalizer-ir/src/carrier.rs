@@ -1822,6 +1822,7 @@ pub enum Plan {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Slot {
     Undefined,
+    Null,
     BoundBoolean {
         name: String,
     },

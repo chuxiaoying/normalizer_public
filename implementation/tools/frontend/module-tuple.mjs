@@ -79,6 +79,7 @@ export function compileTypedTuple(checker, sf, fn) {
   function slot(expr, locals) {
     expr = unwrap(expr);
     if (builtinUndefined(expr)) return {kind: 'undefined'};
+    if (expr.kind === ts.SyntaxKind.NullKeyword) return {kind: 'null'};
     if (ts.isIdentifier(expr) && locals.has(expr.text)) {
       return {kind: 'bound_boolean', name: locals.get(expr.text).name};
     }
