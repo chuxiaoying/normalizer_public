@@ -1,4 +1,4 @@
-intent: "可空记录引用可按原身份直接返回，未访问的成员不会触发解引用或方法执行 [ref:exp-02]。"
+intent: "入口参数和返回合同均明确可空；直接返回原引用时保留同一来源，null 也属于正常完成，不读取记录成员 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   types:
@@ -6,7 +6,7 @@ expected:
       fields: {f: number}
   entry:
     function: src/NullableData.java#NullableData.run
-    returns: Data
+    returns: Data?
   P:
     parameters:
       d: {position: 0, type: Data?}

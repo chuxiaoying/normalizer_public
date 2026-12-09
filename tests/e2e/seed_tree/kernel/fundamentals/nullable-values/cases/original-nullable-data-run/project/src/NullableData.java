@@ -7,6 +7,7 @@ class Data {
 }
 
 class NullableData {
+    @N.Nullable
     static Data run(@N.Nullable Data d) {
         return d;
     }
