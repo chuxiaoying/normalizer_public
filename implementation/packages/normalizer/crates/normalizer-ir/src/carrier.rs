@@ -1893,6 +1893,8 @@ pub struct EntryContext {
     pub types: BTreeMap<String, Record>,
     #[serde(default)]
     pub environment: BTreeMap<String, State>,
+    #[serde(skip)]
+    pub static_state_roots: BTreeSet<String>,
     #[serde(default)]
     pub filter_state_to_observed: bool,
     // Compiler-proved numeric domain for declared state leaves; not a PERS key.
@@ -2024,6 +2026,7 @@ impl EntryContext {
             external_results: BTreeMap::new(),
             types: BTreeMap::new(),
             environment: BTreeMap::new(),
+            static_state_roots: BTreeSet::new(),
             filter_state_to_observed: false,
             dense_state_numbers: false,
             executable_layouts: BTreeMap::new(),
@@ -2057,6 +2060,11 @@ impl EntryContext {
     pub fn declare_external_result(&mut self, contract: String, ty: String) {
         self.external_results.insert(contract, ty);
     }
+    pub fn declare_static_state(&mut self, root: String, source: String, ty: String) {
+        self.static_state_roots.insert(root.clone());
+        self.declare_state(root, source, ty, false);
+    }
+
     pub fn declare_state(&mut self, name: String, source: String, ty: String, exact_decimal: bool) {
         self.environment.insert(
             name,

@@ -639,6 +639,15 @@ fn lower_graph<'a>(
             }
         }
     }
+    for owner in program.classes() {
+        for field in owner.fields().iter().chain(owner.record_static_fields())
+            .filter(|field| crate::admission::static_integer_entry_state(owner, field))
+        {
+            let root = format!("{}.{}", owner.full_name(), field.name());
+            let file = Path::new(owner.source_file()).strip_prefix(lowering.root).ok()?.to_str()?;
+            context.declare_static_state(root.clone(), format!("{file}#{root}"), "number".into());
+        }
+    }
     let mut ports = BTreeMap::new();
     for (id, used) in std::mem::take(&mut lowering.used_ports) {
         let PortUse {
@@ -662,6 +671,14 @@ fn lower_graph<'a>(
 }
 
 impl<'a> Lowering<'a> {
+    fn static_state_root(&self, expression: &J, scope: &Scope) -> Option<String> {
+        let (owner, field) =
+            crate::admission::static_state_declaration(self.program, self.owner, expression, |name| {
+                scope.contains_key(name)
+            })?;
+        Some(format!("{}.{}", owner.full_name(), field.name()))
+    }
+
     fn require_static_slot_contract(&self, source: &J, scope: &Scope) -> Option<()> {
         if let J::Ident(name) = source {
             if !scope.contains_key(name)

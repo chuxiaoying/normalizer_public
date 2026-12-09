@@ -1,0 +1,11 @@
+intent: "前缀递增读已声明静态进场状态一次，写回增加后的值，并在正常路径返回新值而不是旧值 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: number}
+  P: {parameters: {}}
+  E:
+    states:
+      counter: {source: src/Guard.java#Guard.counter, type: number}
+  S:
+    - write: {target: counter, value: 'counter + 1'}
+  R: counter + 1

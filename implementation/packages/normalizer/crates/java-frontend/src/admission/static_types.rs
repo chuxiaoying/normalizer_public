@@ -391,6 +391,7 @@ impl Admission<'_> {
         scope.get(name).map(|binding| &binding.ty).or_else(|| {
             let (owner, field) = super::source_field(self.program, self.class, name)?;
             ((!self.method.is_static()
+                || super::static_integer_entry_state(owner, field)
                 || super::uninitialized_static_integer(field)
                 || super::uninitialized_static_slot(field)
                     && ({
@@ -1353,6 +1354,11 @@ impl Admission<'_> {
     }
 
     fn declared_type(&self, expr: &E, scope: &Scope) -> Option<JavaType> {
+        if let Some((_, field)) =
+            super::static_state_declaration(self.program, self.class, expr, |name| scope.contains_key(name))
+        {
+            return Some(field.java_type().clone());
+        }
         if let Some(field) = self.constant_field(expr, scope) {
             return Some(field.java_type().clone());
         }
@@ -1850,6 +1856,11 @@ impl Admission<'_> {
                     "an abstract class cannot be instantiated",
                 ));
             }
+        }
+        if let Some((_, field)) =
+            super::static_state_declaration(self.program, self.class, expr, |name| scope.contains_key(name))
+        {
+            return Ok(Kind::declared(self.program, field.java_type()));
         }
         if let Some(field) = self.constant_field(expr, scope) {
             return Ok(Kind::declared(self.program, field.java_type()));

@@ -1448,6 +1448,17 @@ pub(crate) fn source_layouts(
 ) -> Result<BTreeMap<String, BTreeMap<String, String>>, String> {
     let mut layouts = BTreeMap::new();
     for class in program.classes() {
+        for field in class.fields().iter().chain(class.record_static_fields()) {
+            if field.is_static() && entry_state(class, field)
+                && !static_integer_entry_state(class, field)
+            {
+                return Err(source_error(
+                    "NORM-ENTRY-STATE",
+                    &format!("{}.{}", class.full_name(), field.name()),
+                    "static entry state currently requires mutable int storage without class startup",
+                ));
+            }
+        }
         let exception = exceptions.contains_key(&class.full_name());
         let object_exception = exception
             && !transparent_text_failure(program, class)
@@ -1534,6 +1545,9 @@ pub(crate) fn source_layouts(
                 continue;
             }
             if startup_assignments.contains_key(field.name()) {
+                continue;
+            }
+            if static_integer_entry_state(class, field) {
                 continue;
             }
             if uninitialized_static_integer(field)
@@ -1803,6 +1817,47 @@ pub(crate) fn entry_state(
     official_marker(class, field.annotations(), ENTRY_STATE)
         || nullable_state_text_markers(class, field)
 }
+/// Closed static storage whose pre-entry value is supplied by E.
+pub(crate) fn static_integer_entry_state(class: &JavaClass, field: &simulator_parser::JavaField) -> bool {
+    field.is_static()
+        && !field.is_final()
+        && !field.has_initializer()
+        && matches!(integral_source(field.java_type()), Some(IntegralSource::Int))
+        && entry_state(class, field)
+        && !class.is_record()
+        && !class.is_interface()
+        && class.supertype().is_none()
+        && class.interfaces().is_empty()
+        && class.static_initializers().is_empty()
+        && !class
+            .fields()
+            .iter()
+            .any(|peer| peer.is_static() && peer.has_initializer())
+        && class.enum_members().is_none()
+}
+
+pub(crate) fn static_state_declaration<'a>(
+    program: &'a JavaProgram,
+    caller: &'a JavaClass,
+    expr: &E,
+    local: impl Fn(&str) -> bool,
+) -> Option<(&'a JavaClass, &'a simulator_parser::JavaField)> {
+    let (owner, field) = match expr {
+        E::Ident(name) if !local(name) => source_field(program, caller, name)?,
+        E::FieldAccess { target, field } => {
+            let E::Ident(class) = target.as_ref() else { return None };
+            if local(class) || source_field(program, caller, class).is_some() {
+                return None;
+            }
+            source_field(program, program.find_class(class)?, field)?
+        }
+        _ => return None,
+    };
+    (static_integer_entry_state(owner, field)
+        && source_member_visible(caller, owner, field.is_public(), field.is_private()))
+        .then_some((owner, field))
+}
+
 pub(crate) fn source_nullable_parameter(
     class: &simulator_parser::JavaClass,
     method: &simulator_parser::JavaMethod,

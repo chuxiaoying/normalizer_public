@@ -568,7 +568,28 @@ impl EntryContext {
         self.declared_field_type(ty, path).is_some()
     }
 
+    fn state_public_root<'a>(&'a self, root: &'a str) -> &'a str {
+        if !self.static_state_roots.contains(root) {
+            return root;
+        }
+        // Static roots are internal declaration identities, not public names.
+        // The observed context is already filtered before publication.
+        root.rmatch_indices('.')
+            .map(|(index, _)| &root[index + 1..])
+            .chain(std::iter::once(root))
+            .find(|&candidate| {
+                !self.environment.keys().any(|other| {
+                    other != root
+                        && (other == candidate
+                            || self.static_state_roots.contains(other)
+                                && other.strip_suffix(candidate).is_some_and(|prefix| prefix.ends_with('.')))
+                })
+            })
+            .expect_invariant("distinct static declarations have unique full identities")
+    }
+
     pub(super) fn qualified(&self, kind: &str, name: &str) -> String {
+        let name = if kind == "E" { self.state_public_root(name) } else { name };
         // Public bindings retain their names. Qualification keeps a source
         // reference distinct from a generated receipt, acquisition or LET.
         let generated_spelling = ["$e_", "$a_", "$l_"].iter().any(|prefix| {
@@ -577,7 +598,11 @@ impl EntryContext {
         if ({
             normalizer_feedback::expect_condition(generated_spelling, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:368:12");
             false
-        }) || (self.parameters.contains_key(name) && self.environment.contains_key(name))
+        }) || (self.parameters.contains_key(name)
+            && (self.environment.contains_key(name)
+                || self.static_state_roots.iter().any(|root| {
+                    self.environment.contains_key(root) && self.state_public_root(root) == name
+                })))
         {
             format!("{kind}.{name}")
         } else {
@@ -1264,7 +1289,7 @@ impl EntryContext {
                         } else {
                             json!({"source": state.source, "fields": state.fields})
                         };
-                    (name, rendered)
+                    (self.state_public_root(name), rendered)
                 })
                 .collect::<BTreeMap<_, _>>();
             doc["E"]["states"] = json!(states);

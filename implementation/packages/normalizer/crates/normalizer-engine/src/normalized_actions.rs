@@ -250,8 +250,12 @@ pub(super) fn adapter_state_domain(domain: &str, dense_numbers: bool) -> (Ty, Sc
 fn split_declared_state_path<'a>(
     target: &'a [String],
     empty_path_error: &str,
+    static_roots: &std::collections::BTreeSet<String>,
 ) -> Result<(&'a str, &'a [String])> {
     let (root, fields) = target.split_first().ok_or_else(|| fail(empty_path_error))?;
+    if fields.is_empty() && static_roots.contains(root) {
+        return Ok((root, fields));
+    }
     {
         if !(target
             .iter()
@@ -592,7 +596,11 @@ impl Engine<'_> {
         target: &[String],
         guard: &Expr,
     ) -> Result<Value> {
-        let (root, fields) = split_declared_state_path(target, "empty state presence path")?;
+        let (root, fields) = split_declared_state_path(
+            target,
+            "empty state presence path",
+            &self.entry_context.static_state_roots,
+        )?;
         let pred = self.optional_state_presence(root, fields)?;
         Ok(Value::Term(
             Ty::Bool,
@@ -618,7 +626,11 @@ impl Engine<'_> {
     }
 
     pub(super) fn read_declared_state(&mut self, target: &[String], guard: &Expr) -> Result<Value> {
-        let (root, fields) = split_declared_state_path(target, "empty state read path")?;
+        let (root, fields) = split_declared_state_path(
+            target,
+            "empty state read path",
+            &self.entry_context.static_state_roots,
+        )?;
         let context = self.entry_context;
         if let Some(domain) = context.optional_state_domain(root, fields) {
             let present = self.optional_state_presence(root, fields)?;
@@ -2102,8 +2114,11 @@ impl Engine<'_> {
                     }
                 }
                 Action::WriteState { target, value } => {
-                    let (root, fields) =
-                        split_declared_state_path(target, "empty state write path")?;
+                    let (root, fields) = split_declared_state_path(
+                        target,
+                        "empty state write path",
+                        &self.entry_context.static_state_roots,
+                    )?;
                     let context = self.entry_context;
                     if let Some(domain) = fields
                         .is_empty()

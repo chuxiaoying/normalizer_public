@@ -1,0 +1,13 @@
+intent: "两个局部调用使用不同声明类的同名静态进场字段，各写自己的绑定并按调用顺序保留写入；两个读取不能互相覆盖 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: number}
+  P: {parameters: {}}
+  E:
+    states:
+      Left.counter: {source: src/Guard.java#Left.counter, type: number}
+      Right.counter: {source: src/Guard.java#Right.counter, type: number}
+  S:
+    - write: {target: Left.counter, value: 'Left.counter + 1'}
+    - write: {target: Right.counter, value: 'Right.counter + 1'}
+  R: Left.counter + Right.counter + 2

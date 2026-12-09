@@ -614,6 +614,39 @@ impl<'a> Lowering<'a> {
         )
     }
 
+    fn update_static_state(&mut self, root: String, op: U) -> Node {
+        // Invoke establishes a value-producing frame. It will not enter the
+        // helper after an abrupt condition, and a local return resumes its caller.
+        let (delta, yields_new) = match op {
+            U::PreInc => (1, true),
+            U::PostInc => (1, false),
+            U::PreDec => (-1, true),
+            U::PostDec => (-1, false),
+            _ => normalizer_feedback::unreachable!("only unary updates reach static state lowering"),
+        };
+        let function = format!("{root}#state-update:{delta}:{yields_new}");
+        self.functions.entry(function.clone()).or_insert_with(|| {
+            let slot = |name: &str| Node::Var { name: name.into() };
+            let target = vec![root];
+            let steps = vec![
+                Action::Let { name: "prior".into(), value: Node::ReadState { path: target.clone() } },
+                Action::Let { name: "updated".into(), value: Node::Add {
+                    left: Box::new(slot("prior")),
+                    right: Box::new(Self::constant(Domain::Integer, b::lit_int(delta)).1),
+                }},
+                Action::WriteState { target, value: slot("updated") },
+                Action::Return { value: slot(if yields_new { "updated" } else { "prior" }) },
+            ];
+            Function {
+                params: Vec::new(),
+                returns: Domain::Integer.wire().into(),
+                origin: Origin { path: self.source.into(), excerpt: "static entry state update".into() },
+                body: Node::Action { returns: Ty::Integer, steps },
+            }
+        });
+        Node::Invoke { function, args: Vec::new() }
+    }
+
     pub(super) fn expression(&mut self, expression: &J, scope: &Scope) -> Option<(Domain, Node)> {
         use Domain::{Bool, Integer, Text};
         if let (Some(owner), J::Ident(name)) = (self.initializing_static, expression) {
@@ -666,6 +699,9 @@ impl<'a> Lowering<'a> {
                     },
                 ));
             }
+        }
+        if let Some(root) = self.static_state_root(expression, scope) {
+            return Some((Integer, Node::ReadState { path: vec![root] }));
         }
         self.require_static_slot_contract(expression, scope)?;
         let constant =
@@ -1153,6 +1189,9 @@ impl<'a> Lowering<'a> {
 
             update if crate::admission::source_local_update(update).is_some() => {
                 let (name, op) = crate::admission::source_local_update(update)?;
+                if let Some(root) = self.static_state_root(&J::Ident(name.into()), scope) {
+                    return Some((Integer, self.update_static_state(root, op)));
+                }
                 (Integer, (Self::update_integer_slot(
                     scope, name, op, self.evidence.call_site_bindings.switch_update_storage(update),
                 )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:796:27", None, None)))

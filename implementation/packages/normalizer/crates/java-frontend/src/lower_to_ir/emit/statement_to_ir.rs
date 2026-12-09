@@ -697,6 +697,11 @@ impl Lowering<'_> {
                     value,
                     is_compound,
                 } => {
+                    if let Some(root) = self.static_state_root(target, scope) {
+                        let value = self.destination_expression(value, scope, Domain::Integer)?;
+                        steps.push(Action::WriteState { target: vec![root], value });
+                        continue;
+                    }
                     let foreign_receiver = match target {
                         J::FieldAccess { target: receiver, .. } => match receiver.as_ref() {
                             J::Ident(name) if !scope.contains_key(name) => {
