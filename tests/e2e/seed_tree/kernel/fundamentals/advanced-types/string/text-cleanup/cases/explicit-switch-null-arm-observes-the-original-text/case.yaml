@@ -1,0 +1,10 @@
+intent: "裁剪后的文本进入带显式 null 臂的 switch：[ref:exp-01] 原输入为 null 才命中该臂，非空引用即使裁剪成空串仍走 default；显式 null 臂不能产生空指针异常。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/TrimmedChoice.java#TrimmedChoice.classify, returns: number}
+  P: {parameters: {code: {position: 0, type: "text?"}}}
+  R: |-
+    CASE
+      WHEN code == null THEN 3
+      ELSE 5
+    END
