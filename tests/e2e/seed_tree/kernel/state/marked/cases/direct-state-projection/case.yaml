@@ -1,4 +1,4 @@
-intent: "读取状态根后建立局部别名，再与 this 指定的字段比较身份 [ref:exp-02]。两者同一时直接投影原字段；分裂出新来源会错误地走 -1 分支。"
+intent: "读取状态根后建立局部别名，再与 this 指定的字段比较身份 [ref:exp-02]。两者同一时直接投影原字段；未读取、写入或交付的 unused 不属于本次状态字段。"
 expected:
   schema: normalizer.pers/1
   entry:

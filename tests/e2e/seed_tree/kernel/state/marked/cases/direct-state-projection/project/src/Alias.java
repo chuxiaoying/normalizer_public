@@ -2,6 +2,7 @@ import normalizer.intrinsics.N;
 
 class Box {
     int value;
+    int unused;
 }
 
 class Alias {

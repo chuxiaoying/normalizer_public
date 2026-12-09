@@ -1,0 +1,15 @@
+runner: frontend-vo-production
+intent: "异步入口只写既有状态的嵌套路径 draft.summary.units [ref:exp-02]。状态声明保留 summary.units，不扩大成 summary 的全部字段，也不列根下无关的 memo。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      draft:
+        source: src/View.ts#draft
+        fields:
+          summary: {units: number}
+  S:
+    - write: {target: draft.summary.units, value: '7'}
+  R: void

@@ -1,0 +1,14 @@
+runner: frontend-vo-production
+intent: "异步入口只写既有状态的 units [ref:exp-02]。即使没有返回值读取该字段，写入本身也使 units 可观察；没有读取、写入或交付的 memo 不进入 E.states。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      draft:
+        source: src/View.ts#draft
+        fields: {units: number}
+  S:
+    - write: {target: draft.units, value: '7'}
+  R: void
