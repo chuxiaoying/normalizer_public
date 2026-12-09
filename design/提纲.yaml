@@ -904,7 +904,9 @@ chapters:
 
                 **文本。** 用 `N.trim` 替换原调用前，核对字符、空值和失败行为。例如 `N.trim(null)` 返回 null；如果原调用对 null 抛异常，就要保留原来的检查。[跨宿主的裁剪与缺省示例](#design-bf-05)展示了业务允许统一字符规则时的改写。
 
-                **日期。** 这里 `Period` 只携带天数，直接换成 `N.plusDays`。2024-02-28 加一天是 2024-02-29。这不是给时间戳加固定毫秒数。日历日已经给出时可以算；向系统问「今天几号」才需要外部观察。[日历加日的参考合同](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html#plusDays(long))。
+                **日期。** 下例的输入合同保证日期非空，且加完天数后仍在 `LocalDate` 的可表示范围内。`Period` 只携带天数，因此可以改用 `N.plusDays`。例如，2024-02-28 加一天是 2024-02-29。
+
+                没有这个前提就不能直接替换。例如，`LocalDate.MAX`（`+999999999-12-31`）加一天，原 Java 调用抛出 `DateTimeException`；不带范围限制的[业务日期运算](#design-business-calendar-date)则得到 `+1000000000-01-01`。如果原异常可被业务观察，须在改写中显式保留，不能给所有业务日期加上宿主上限。[Java 加日合同](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html#plusDays(long))。
 
                 ```diff
                 diff --git a/NextDate.java b/NextDate.java
