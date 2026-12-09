@@ -1,0 +1,28 @@
+runner: frontend-vo-production
+intent: "给具名可选字段直接赋值零会让原本可能缺席的键变成存在；后续查键及回退读取都观察当前入参，而不是进场快照 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P:
+    parameters:
+      input: {position: 0, type: Input}
+  types:
+    Input:
+      fields:
+        amount: {optional: true, type: "number | undefined"}
+  E:
+    states:
+      state:
+        source: src/Entry.ts#state
+        fields: {present: bool, total: number}
+  R: void
+  S:
+    - write:
+        target: input.amount
+        value: '0'
+    - write:
+        target: state.present
+        value: true
+    - write:
+        target: state.total
+        value: '0'

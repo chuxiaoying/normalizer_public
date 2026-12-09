@@ -1,0 +1,29 @@
+runner: frontend-vo-production
+intent: "开启精确可选字段约束，具名数值键存在时不能是 undefined；写入公式只在键缺席时回退，保留给定的零 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P:
+    parameters:
+      input: {position: 0, type: Input}
+  types:
+    Input:
+      fields:
+        amount: {optional: true, type: "number"}
+  E:
+    states:
+      state:
+        source: src/Entry.ts#state
+        fields: {present: bool, total: number}
+  R: void
+  S:
+    - write:
+        target: state.present
+        value: '"amount" in input'
+    - write:
+        target: state.total
+        value: |-
+          CASE
+            WHEN "amount" in input THEN input.amount
+            ELSE 7
+          END

@@ -231,7 +231,13 @@ impl Engine<'_> {
         let context = self.entry_context;
         let mut installed = BTreeMap::new();
         for (field, domain) in fields {
-            let scalar = match domain.as_str() {
+            let optional_parameter = matches!(&origin, BorrowedRoot::Parameter(_))
+                && context.types.get(nominal)
+                    .is_some_and(|record| record.optional_fields.contains(field));
+            let optional_union = optional_parameter
+                .then(|| domain.strip_suffix(" | undefined"))
+                .flatten();
+            let scalar = match optional_union.unwrap_or(domain) {
                 "number" if context.dense_state_numbers => {
                     Some((Ty::Decimal, ScalarSymbolType::ExactDecimal))
                 }
@@ -243,6 +249,11 @@ impl Engine<'_> {
                 _ => None,
             };
             let constant = if let Some((ty, kind)) = scalar {
+                let (ty, kind) = if optional_union.is_some() {
+                    (Ty::Union(vec![ty, Ty::Undefined]), ScalarSymbolType::TypedUnion)
+                } else {
+                    (ty, kind)
+                };
                 let value = match &origin {
                     BorrowedRoot::Parameter(path) => b::param(format!("{path}.{field}"), kind),
                     BorrowedRoot::State(binding, path) => b::sym_e_path(
@@ -690,36 +701,7 @@ impl Engine<'_> {
         self.acquire_declared_child(id, field)?;
         let initial = self.read_source_field_on_path(reference, field, path)?;
         let path = self.normal_path(path.clone());
-        let mut identities = BTreeMap::new();
-        let candidates = self
-            .realtime_store
-            .entries()
-            .iter()
-            .filter(|entry| entry.has_field(field) && entry.reference != *reference)
-            .filter(|entry| !b::path_implies(&path, &b::not(entry.guard.clone())))
-            .filter_map(|entry| entry.reference.as_heap_ref())
-            .filter(|other| {
-                self.source_objects
-                    .objects
-                    .get(other)
-                    .is_some_and(|(owner, origin)| {
-                        if !matches!(origin, Origin::State { .. } | Origin::Parameter { .. }) {
-                            return false;
-                        }
-                        normalizer_feedback::expect_condition(
-                            !self.entry_context.dense_state_numbers,
-                            true,
-                            "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:669:28",
-                        );
-                        owner == &source_owner
-                    })
-            })
-            .collect::<BTreeSet<_>>();
-        for other in candidates {
-            let candidate = b::heap_ref(other);
-            self.check_borrowed_identity(reference, &candidate)?;
-            identities.insert(other, b::eq(reference.clone(), candidate));
-        }
+        let identities = self.matching_source_write_aliases(reference, field, &path, &source_owner)?;
         let value = self.realtime_store.read_matching_with_initial(
             field,
             &path,
@@ -735,6 +717,98 @@ impl Engine<'_> {
             },
         );
         Ok(Value::Term(initial.ty(), value))
+    }
+
+    fn matching_source_write_aliases(
+        &mut self,
+        reference: &Expr,
+        field: &str,
+        path: &Expr,
+        source_owner: &str,
+    ) -> Result<BTreeMap<i64, Expr>> {
+        let optional_parameter = self.source_objects.borrowed_parameter(reference).is_some()
+            && self.entry_context.types.get(source_owner)
+                .is_some_and(|record| record.optional_fields.contains(field));
+        if optional_parameter {
+            // A local alias retains the same reference ID. Distinct borrowed
+            // roots can alias even when their TypeScript declarations differ;
+            // this carrier does not yet settle their optional-field overlap.
+            let unresolved = self.realtime_store.entries().iter()
+                .filter(|entry| entry.has_field(field) && entry.reference != *reference)
+                .filter(|entry| !b::path_implies(path, &b::not(entry.guard.clone())))
+                .filter_map(|entry| entry.reference.as_heap_ref())
+                .any(|id| self.source_objects.objects.get(&id).is_some_and(|(_, origin)|
+                    matches!(origin, Origin::Parameter { .. } | Origin::State { .. })));
+            need(!unresolved, "optional borrowed field needs a cross-root alias contract")?;
+            return Ok(BTreeMap::new());
+        }
+        let mut identities = BTreeMap::new();
+        let candidates = self
+            .realtime_store
+            .entries()
+            .iter()
+            .filter(|entry| entry.has_field(field) && entry.reference != *reference)
+            .filter(|entry| !b::path_implies(path, &b::not(entry.guard.clone())))
+            .filter_map(|entry| entry.reference.as_heap_ref())
+            .filter(|other| {
+                self.source_objects
+                    .objects
+                    .get(other)
+                    .is_some_and(|(owner, origin)| {
+                        if !matches!(origin, Origin::State { .. } | Origin::Parameter { .. }) {
+                            return false;
+                        }
+                        normalizer_feedback::expect_condition(
+                            !self.entry_context.dense_state_numbers,
+                            true,
+                            "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs:669:28",
+                        );
+                        owner == source_owner
+                    })
+            })
+            .collect::<BTreeSet<_>>();
+        for other in candidates {
+            let candidate = b::heap_ref(other);
+            self.check_borrowed_identity(reference, &candidate)?;
+            identities.insert(other, b::eq(reference.clone(), candidate));
+        }
+        Ok(identities)
+    }
+
+    pub(super) fn borrowed_optional_field_presence(
+        &mut self,
+        reference: &Expr,
+        field: &str,
+        path: &Expr,
+    ) -> Result<Option<Expr>> {
+        let Some((nominal, parameter)) = self.source_objects.borrowed_parameter(reference) else {
+            return Ok(None);
+        };
+        if !self.entry_context.types.get(nominal)
+            .is_some_and(|record| record.optional_fields.contains(field))
+        {
+            return Ok(None);
+        }
+        let (nominal, parameter) = (nominal.to_owned(), parameter.to_owned());
+        let initial = math::domains::composite::field_presence(
+            b::param(parameter, ScalarSymbolType::OpaqueReference),
+            field,
+        );
+        let identities = self.matching_source_write_aliases(reference, field, path, &nominal)?;
+        // In this carrier every recorded object field assignment makes its
+        // key present. In particular an explicit undefined is not deletion.
+        let present = self.realtime_store.entries().iter()
+            .filter(|entry| entry.has_field(field))
+            .filter_map(|entry| {
+                let identity = if entry.reference == *reference {
+                    b::lit_bool(true)
+                } else {
+                    identities.get(&entry.reference.as_heap_ref()?)?.clone()
+                };
+                Some(b::and(entry.guard.clone(), identity))
+            })
+            .fold(initial, b::or);
+        Ok(Some(present))
     }
 
     pub(super) fn read_query_field(

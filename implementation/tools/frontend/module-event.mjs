@@ -83,12 +83,20 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const fields = Object.create(null);
     // Register the declaration before its field edges, so recursive types
     // stay nominal instead of being eagerly expanded into infinite records.
-    types[name] = {fields};
+    const optional_fields = [];
+    types[name] = {fields, optional_fields};
     for (const member of members) {
-      if (member.flags & ts.SymbolFlags.Optional
-          || !member.declarations?.every(isNamedDataField))
+      if (!member.declarations?.every(isNamedDataField))
         fail(`${modulePath}#${entryName}: entry interface requires named, required data fields (${name}.${member.name})`);
       const value = checker.getTypeOfSymbolAtLocation(member, member.declarations[0]);
+      if (member.flags & ts.SymbolFlags.Optional) {
+        const defined = definedScalarDomain(value);
+        const domain = defined ? defined + ' | undefined' : scalarDomain(value);
+        if (!domain) fail(`${modulePath}#${entryName}: unsupported optional entry interface field ${name}.${member.name}`);
+        optional_fields.push(member.name);
+        fields[member.name] = domain;
+        continue;
+      }
       const scalar = isNullableTextType(value) ? 'text?' : scalarDomain(value);
       if (scalar) {
         fields[member.name] = scalar;
@@ -383,9 +391,22 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         key: {op: 'const', type: 'text?', value: textWireValue(key)}},
     };
   }
-  function sourceDataField(receiver, key) {
+  function sourceDataField(receiver, key, scope) {
     const input = anonymousInputField(receiver, key);
     if (input) return input;
+    if (localObject(receiver, scope)) {
+      const nominal = inputInterfaceName(checker.getTypeAtLocation(receiver));
+      const shape = types[nominal];
+      if (shape?.optional_fields?.includes(key)) {
+        const value = lowerValue(receiver, scope);
+        return {
+          domain: shape.fields[key], optional: true, borrowed: true,
+          read: {op: 'value.field', value, name: key},
+          present: {op: 'value.has_data_field', value,
+            key: {op: 'const', type: 'text?', value: textWireValue(key)}},
+        };
+      }
+    }
     const fields = [key];
     let root = receiver, member;
     while ((member = staticMemberName(root)) !== undefined) {
@@ -463,7 +484,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:307:7"); }
     const member = staticMemberName(n);
     if (member !== undefined) {
-      const field = sourceDataField(unwrapParens(n.expression), member);
+      const field = sourceDataField(unwrapParens(n.expression), member, scope);
       if (field?.optional) {
         const permitsUndefined = field.domain.endsWith(undefinedSuffix);
         const domain = permitsUndefined ? field.domain.slice(0, -undefinedSuffix.length) : field.domain;
@@ -509,7 +530,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       const operator = n.operatorToken.kind;
       if (operator === ts.SyntaxKind.InKeyword) {
         const key = unwrapParens(n.left);
-        const field = ts.isStringLiteral(key) && sourceDataField(unwrapParens(n.right), key.text);
+        const field = ts.isStringLiteral(key) && sourceDataField(unwrapParens(n.right), key.text, scope);
         if (field) return field.present;
       }
       if (operator === ts.SyntaxKind.QuestionQuestionToken) {
@@ -549,15 +570,25 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         }
         // A scalar with undefined as its only missing value keeps the
         // present input untouched, including zero and empty text.
-        const domain = definedScalarDomain(checker.getTypeAtLocation(selected));
         const key = staticMemberName(selected);
-        const field = key !== undefined && sourceDataField(unwrapParens(selected.expression), key);
+        const field = key !== undefined && sourceDataField(unwrapParens(selected.expression), key, scope);
+        const type = checker.getTypeAtLocation(selected);
+        const domain = definedScalarDomain(type) ?? (field?.borrowed && scalarDomain(type));
         if (domain && field && [domain, domain + undefinedSuffix].includes(field.domain)
             && scalarDomain(checker.getTypeAtLocation(n.right)) === domain) {
           const fallback = lowerValue(n.right, scope);
-          const defined = field.domain === domain ? field.read
-            : {op: 'if', cond: {op: 'value.is_undefined', value: field.read},
-              then: fallback, else: {op: 'narrow_defined', value: field.read, returns: eventScalarTypes[domain]}};
+          let defined = field.read;
+          if (field.domain !== domain) {
+            const read = value => ({op: 'if', cond: {op: 'value.is_undefined', value},
+              then: fallback, else: {op: 'narrow_defined', value, returns: eventScalarTypes[domain]}});
+            if (field.borrowed) {
+              const name = local();
+              defined = {op: 'value.let', name, initializer: field.read,
+                body: read(variable(name)), returns: eventScalarTypes[domain]};
+            } else {
+              defined = read(field.read);
+            }
+          }
           return field.optional ? {op: 'if', cond: field.present, then: defined, else: fallback} : defined;
         }
         if (domain && scalarDomain(checker.getTypeAtLocation(n.right)) === domain && ts.isIdentifier(selected)) {
@@ -579,7 +610,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const possiblyUndefined = sourceUndefined(left) ? right
           : sourceUndefined(right) ? left : undefined;
         const key = possiblyUndefined && staticMemberName(possiblyUndefined);
-        const field = key !== undefined && sourceDataField(unwrapParens(possiblyUndefined.expression), key);
+        const field = key !== undefined && sourceDataField(unwrapParens(possiblyUndefined.expression), key, scope);
         const exact = field?.optional && !field.domain.endsWith(undefinedSuffix);
         if (possiblyUndefined && (exact || definedScalarDomain(checker.getTypeAtLocation(possiblyUndefined)))) {
           const absent = exact ? {op: 'not', value: field.present}
@@ -1016,8 +1047,23 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           return {op: 'exact_decimal_binary', operator: 'Add', ...operands};
         };
         if (localObject(root, scope)) {
-          if (target.length !== 1 || !localFieldDomain(left)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:766:63"); }
-          const write = {op: 'store_object_field', object: lowerValue(root, scope), field: target[0], value: assignedValue()};
+          const selectedField = target.length === 1 && sourceDataField(root, target[0], scope);
+          const optional = selectedField?.borrowed ? selectedField : undefined;
+          if (!optional && (target.length !== 1 || !localFieldDomain(left))) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:766:63"); }
+          let value;
+          if (optional && operator === ts.SyntaxKind.EqualsToken) {
+            const undefinedValue = sourceUndefined(right);
+            value = undefinedValue ? {op: 'value.undefined'} : assignedValue();
+            if (optional.domain.endsWith(undefinedSuffix)
+                && (undefinedValue || scalarDomain(checker.getTypeAtLocation(right)))) {
+              const base = optional.domain.slice(0, -undefinedSuffix.length);
+              value = {op: 'widen_union', value, returns: `union<${eventScalarTypes[base]}|undefined>`};
+            }
+          } else {
+            if (optional) fail('optional parameter fields currently require a simple assignment');
+            value = assignedValue();
+          }
+          const write = {op: 'store_object_field', object: lowerValue(root, scope), field: target[0], value};
           if (logical) {
             const previous = lowerValue(left, scope);
             steps.push({op: 'guarded', condition: logicalGuard(left, previous, operator), body: [write]});

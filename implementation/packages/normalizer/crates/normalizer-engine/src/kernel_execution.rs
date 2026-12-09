@@ -2962,11 +2962,20 @@ impl<'a> Engine<'a> {
                     };
                     return Ok(Value::Term(Ty::Bool, self.condition_under_path(present, &path)));
                 }
-                let present = self
-                    .data_record_choices(record, path.clone())?
-                    .into_iter()
-                    .filter_map(|(guard, fields)| fields.contains_key(&key).then_some(guard))
-                    .fold(b::lit_bool(false), b::or);
+                let mut present = b::lit_bool(false);
+                for (selected, reference) in self.local_object_choices(record, path.clone())? {
+                    if let Some(field) =
+                        self.borrowed_optional_field_presence(&reference, &key, &selected)?
+                    {
+                        present = b::or(present, b::and(selected, field));
+                        continue;
+                    }
+                    for (guard, fields) in self.active_data_record_fields(&reference, selected)? {
+                        if fields.contains_key(&key) {
+                            present = b::or(present, guard);
+                        }
+                    }
+                }
                 Ok(Value::Term(
                     Ty::Bool,
                     self.condition_under_path(present, &path),

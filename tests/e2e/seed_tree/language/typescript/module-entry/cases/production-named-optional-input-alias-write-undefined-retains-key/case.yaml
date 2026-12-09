@@ -1,0 +1,28 @@
+runner: frontend-vo-production
+intent: "通过指向同一入参的局部别名写入 undefined 会创建或保留键；原引用能查到键，但读取仍取后备值，且副作用落在原入参 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P:
+    parameters:
+      input: {position: 0, type: Input}
+  types:
+    Input:
+      fields:
+        amount: {optional: true, type: "number | undefined"}
+  E:
+    states:
+      state:
+        source: src/Entry.ts#state
+        fields: {present: bool, total: number}
+  R: void
+  S:
+    - write:
+        target: input.amount
+        value: 'undefined'
+    - write:
+        target: state.present
+        value: true
+    - write:
+        target: state.total
+        value: '7'

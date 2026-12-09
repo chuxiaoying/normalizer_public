@@ -1,0 +1,32 @@
+runner: frontend-vo-production
+intent: "前端事件的具名可选字段允许缺席或存在但为 undefined；查键区分两者，数值回退在两种情况都执行，显式零则原样写入 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P:
+    parameters:
+      input: {position: 0, type: Input}
+  types:
+    Input:
+      fields:
+        amount: {optional: true, type: "number | undefined"}
+  E:
+    states:
+      state:
+        source: src/Entry.ts#state
+        fields: {present: bool, total: number}
+  R: void
+  S:
+    - write:
+        target: state.present
+        value: '"amount" in input'
+    - write:
+        target: state.total
+        value: |-
+          CASE
+            WHEN "amount" in input THEN CASE
+              WHEN undefined == input.amount THEN 7
+              ELSE input.amount
+            END
+            ELSE 7
+          END
