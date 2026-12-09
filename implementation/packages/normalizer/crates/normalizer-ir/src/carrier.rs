@@ -1587,6 +1587,7 @@ pub fn assert_closed_expression(node: &Node) {
         Node::Const(_)
         | Node::Var { .. }
         | Node::ReadState { .. }
+        | Node::StateHasField { .. }
         | Node::Undefined
         | Node::ExactNumericTruth { .. } => {}
         Node::Field { value, .. }

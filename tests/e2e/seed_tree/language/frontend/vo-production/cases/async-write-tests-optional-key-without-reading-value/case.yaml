@@ -1,0 +1,20 @@
+intent: "异步事件仅根据可选键是否存在选择写入的常量 [ref:exp-01]。存在时写 1，否则写 7；不读取 x 的值，即使 x 为 0 也要走存在分支。"
+runner: frontend-vo-production
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      state:
+        source: src/main.ts#state
+        fields: {total: number, x: {optional: true, type: number}}
+  R: void
+  S:
+    - write:
+        target: state.total
+        value: |-
+          CASE
+            WHEN "x" in state THEN 1
+            ELSE 7
+          END
