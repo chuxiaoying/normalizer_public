@@ -101,11 +101,6 @@ enum OperandKind {
 
 impl CanonicalKey {
     fn operand_kind(&self) -> OperandKind {
-        if self.types.is_empty() {
-            if self.operation == Operation::Not {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/canonical_order.rs:101:21", None, None);
-            }
-        }
         match self.types.first().map(String::as_str) {
             Some("bool" | "boolean") => OperandKind::Boolean,
             Some("reference" | "opaque_reference") => OperandKind::Reference,
@@ -762,14 +757,14 @@ impl Keys<'_> {
                 )
             }
             UnaryOp { op, operand } => {
-                let name = match op {
-                    UnaryOpKind::Not => Operation::Not,
-                    UnaryOpKind::Neg => named("neg"),
+                let (name, types) = match op {
+                    UnaryOpKind::Not => (Operation::Not, vec!["bool".into()]),
+                    UnaryOpKind::Neg => (named("neg"), vec![]),
                 };
                 node(
                     Class::Scalar,
                     name,
-                    vec![],
+                    types,
                     vec![],
                     vec![],
                     vec![Some(self.expr(operand))],
