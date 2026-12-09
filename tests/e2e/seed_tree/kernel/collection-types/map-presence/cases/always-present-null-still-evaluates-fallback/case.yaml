@@ -1,4 +1,4 @@
-intent: "让已经存在的键存着空值，同时用一次外部调用计算备用参数 [ref:exp-02]。正常时读回空值，但调用仍须先执行一次；若它失败，就没有正常返回。"
+intent: "让已经存在的键存着空值，把外部调用直接写在 getOrDefault 的备用实参处 [ref:exp-02]。正常完成时返回已有的空值，但实参仍须求值一次；若实参抛出异常，就没有正常返回。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/FallbackCaption.java#FallbackCaption.INSTANCE.select, returns: 'text?' }

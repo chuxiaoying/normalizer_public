@@ -1629,11 +1629,34 @@ impl<'a> Parser<'a> {
                 }
                 return self.parse_array_initializer(&element_type);
             }
-            let length = Box::new(self.parse_expression()?);
+            let length = self.parse_expression()?;
             self.require_delimiter(b']', "expected ']' in new array")?;
-            return Ok(JavaExpr::ArrayAllocation {
+            if !self.eat_char(b'[') {
+                return Ok(JavaExpr::ArrayAllocation {
+                    element_type: ty,
+                    length: Box::new(length),
+                });
+            }
+            let mut dimensions = vec![length];
+            let mut trailing_rank = 0;
+            loop {
+                if self.eat_char(b']') {
+                    trailing_rank += 1;
+                } else {
+                    if trailing_rank != 0 {
+                        return Err(self.err("a sized array dimension cannot follow an empty dimension"));
+                    }
+                    dimensions.push(self.parse_expression()?);
+                    self.require_delimiter(b']', "expected ']' in new array")?;
+                }
+                if !self.eat_char(b'[') {
+                    break;
+                }
+            }
+            return Ok(JavaExpr::SizedArrayAllocation {
                 element_type: ty,
-                length,
+                dimensions,
+                trailing_rank,
             });
         }
 

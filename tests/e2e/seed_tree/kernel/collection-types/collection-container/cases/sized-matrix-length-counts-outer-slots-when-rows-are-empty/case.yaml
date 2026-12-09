@@ -1,0 +1,6 @@
+intent: "多维数组外层长度只统计第一维；第二维为零表示每一行为空，不表示外层没有三行 [ref:exp-04] [ref:exp-05]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Matrix.java#Matrix.size, returns: number}
+  P: {parameters: {}}
+  R: "3"

@@ -1,4 +1,4 @@
-intent: "有限次数只约束成功继续的探测；探测异常应保持原完成类别，不触发递减或第二次探测 [ref:exp-02]。"
+intent: "有限次数只约束能够继续的探测 [ref:exp-02]。唯一一次调用抛出 Offline 时应原样传播，不能把异常改成正常返回，也不能再发起一次探测。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady, returns: number}

@@ -16,8 +16,7 @@ class FallbackCaption {
         if (true) {
             captions.put("main", null);
         }
-        String fallback = defaults.get();
-        @N.Nullable String selected = captions.getOrDefault("main", fallback);
+        @N.Nullable String selected = captions.getOrDefault("main", defaults.get());
         return selected;
     }
 }

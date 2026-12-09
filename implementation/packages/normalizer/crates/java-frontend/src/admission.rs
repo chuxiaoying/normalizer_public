@@ -4398,6 +4398,11 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
         } if ({ normalizer_feedback::expect_condition(integral(element_type), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:3398:14"); true }) => {
             expr(length, at, calls)?;
         }
+        E::SizedArrayAllocation { dimensions, .. } => {
+            for dimension in dimensions {
+                expr(dimension, at, calls)?;
+            }
+        }
         E::FieldAccess { target, .. } => expr(target, at, calls)?,
         E::ArrayAccess { target, index } => {
             expr(target, at, calls)?;

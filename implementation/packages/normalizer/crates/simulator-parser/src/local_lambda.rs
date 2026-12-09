@@ -1363,6 +1363,11 @@ fn walk_expr<E>(
         | InstanceOf { value, .. }
         | Cast { operand: value, .. }
         | ArrayAllocation { length: value, .. } => walk_expr(value, visit)?,
+        SizedArrayAllocation { dimensions, .. } => {
+            for dimension in dimensions {
+                walk_expr(dimension, visit)?;
+            }
+        }
         MethodCall { target, args, .. } => {
             if let Some(receiver) = target {
                 walk_expr(receiver, visit)?;

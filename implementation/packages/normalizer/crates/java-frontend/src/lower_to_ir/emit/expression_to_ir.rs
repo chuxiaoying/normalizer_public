@@ -26,6 +26,56 @@ impl<'a> Lowering<'a> {
         Some((domain, array, index))
     }
 
+    fn sized_array_length(&mut self, dimensions: &[J], scope: &Scope) -> Option<(Domain, Node)> {
+        let args = dimensions
+            .iter()
+            .map(|length| {
+                let (Domain::Integer, value) = self.primitive_expression(length, scope)? else {
+                    return None;
+                };
+                Some(value)
+            })
+            .collect::<Option<Vec<_>>>()?;
+        let function = format!("{}#array-length:{}", self.owner.full_name(), args.len());
+        if !self.functions.contains_key(&function) {
+            let params = (0..args.len())
+                .map(|index| Parameter {
+                    name: format!("dimension_{index}"),
+                    typ: Domain::Integer.wire().into(),
+                })
+                .collect::<Vec<_>>();
+            let operand = |param: &Parameter| Node::Var { name: param.name.clone() };
+            let mut steps = params
+                .iter()
+                .map(|param| Action::Guarded {
+                    condition: Node::Lt {
+                        left: Box::new(operand(param)),
+                        right: Box::new(Self::constant(Domain::Integer, b::lit_int(0)).1),
+                    },
+                    body: vec![Action::Throw {
+                        class: "java.lang.NegativeArraySizeException".into(),
+                        payload: None,
+                        cause: None,
+                    }],
+                })
+                .collect::<Vec<_>>();
+            steps.push(Action::Return { value: operand(params.first()?) });
+            self.functions.insert(function.clone(), Function {
+                params,
+                returns: Domain::Integer.wire().into(),
+                origin: Origin {
+                    path: self.source.into(),
+                    excerpt: "sized array length".into(),
+                },
+                body: Node::Action { returns: Ty::Integer, steps },
+            });
+        }
+        // Arguments acquire every specified dimension in source order before
+        // the helper may check any value for negativity. The length is the
+        // only array observation, so no storage identity escapes this lowering.
+        Some((Domain::Integer, Node::Invoke { function, args }))
+    }
+
     fn nested_borrowed_record_field(
         &mut self,
         source: &J,
@@ -887,6 +937,14 @@ impl<'a> Lowering<'a> {
                 (Integer, Node::InlineMatrixLength { rows })
             }
             J::FieldAccess { target, field } => {
+                if let J::SizedArrayAllocation { element_type, dimensions, .. } = target.as_ref() {
+                    if field == "length" && crate::admission::integral(element_type) {
+                        return self.sized_array_length(dimensions, scope);
+                    }
+                    normalizer_feedback::unreachable!(
+                        "source admission permits only a checked integral outer length observation"
+                    );
+                }
                 if let Some(derived) = self.nested_borrowed_record_field(expression, scope) {
                     return Some(derived);
                 }

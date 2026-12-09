@@ -1370,6 +1370,11 @@ impl Admission<'_> {
             E::ArrayInitializer { element_type, .. } | E::ArrayAllocation { element_type, .. } => {
                 Some(JavaType::Array(Box::new(element_type.clone())))
             }
+            E::SizedArrayAllocation { element_type, dimensions, trailing_rank } => {
+                Some((0..dimensions.len() + trailing_rank).fold(element_type.clone(), |item, _| {
+                    JavaType::Array(Box::new(item))
+                }))
+            }
             E::Ternary {
                 then_expr,
                 else_expr,
@@ -1747,6 +1752,20 @@ impl Admission<'_> {
         Ok(())
     }
 
+    fn check_sized_array_dimensions(&self, dimensions: &[E], scope: &Scope) -> Result<(), String> {
+        for length in dimensions {
+            if self.expression(length, scope)?.primitive_operand() != Kind::Number
+                || self.integer_width(length, scope) == Some(IntegerWidth::Long)
+            {
+                return Err(self.diagnostic(
+                    "NORM-SOURCE-TYPE",
+                    "array dimension must have an int-compatible type",
+                ));
+            }
+        }
+        Ok(())
+    }
+
     fn expression(&self, expr: &E, scope: &Scope) -> Result<Kind, String> {
         self.expression_in_context(expr, scope, None)
     }
@@ -1894,6 +1913,21 @@ impl Admission<'_> {
             E::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_)) => Kind::Text,
             E::Lit(JavaLit::Null) => Kind::Null,
             E::FieldAccess { target, field } => {
+                if let E::SizedArrayAllocation {
+                    element_type,
+                    dimensions,
+                    ..
+                } = target.as_ref()
+                {
+                    self.check_sized_array_dimensions(dimensions, scope)?;
+                    if field == "length" && super::integral(element_type) {
+                        return Ok(Kind::Number);
+                    }
+                    return Err(self.diagnostic(
+                        "NORM-EXPRESSION",
+                        "sized multidimensional array member is not implemented for this observation",
+                    ));
+                }
                 if let Some(owner) = self.enum_member(target, field, scope) {
                     self.call_sites
                         .borrow_mut()
@@ -2643,6 +2677,13 @@ impl Admission<'_> {
                     ));
                 }
                 Kind::Sequence
+            }
+            E::SizedArrayAllocation { dimensions, .. } => {
+                self.check_sized_array_dimensions(dimensions, scope)?;
+                return Err(self.diagnostic(
+                    "NORM-EXPRESSION",
+                    "sized multidimensional array storage is not implemented; only direct outer length is observable",
+                ));
             }
             E::BinOp { op, left, right } => {
                 let (left_source, right_source) = (left.as_ref(), right.as_ref());
@@ -5040,7 +5081,9 @@ pub(super) fn uses_inferred_name(expr: &E, name: &str) -> bool {
         E::MethodCall { target, args, .. } => {
             target.as_deref().is_some_and(used) || args.iter().any(used)
         }
-        E::New { args, .. } | E::ArrayInitializer { elements: args, .. } => args.iter().any(used),
+        E::New { args, .. }
+        | E::ArrayInitializer { elements: args, .. }
+        | E::SizedArrayAllocation { dimensions: args, .. } => args.iter().any(used),
         E::LinkedClosure { captures, .. } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3798:46", None, None),
         E::LinkedClosureCall { name: receiver, args, .. } => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3799:62", None, None),
         E::Ternary {

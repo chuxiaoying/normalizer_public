@@ -704,6 +704,14 @@ pub enum JavaExpr {
         length: Box<JavaExpr>,
     },
 
+    /// Sized dimensions are source expressions; trailing empty dimensions
+    /// add to the rank but do not allocate or evaluate anything.
+    SizedArrayAllocation {
+        element_type: JavaType,
+        dimensions: Vec<JavaExpr>,
+        trailing_rank: usize,
+    },
+
     /// 二元运算
     BinOp {
         op: JavaBinOp,

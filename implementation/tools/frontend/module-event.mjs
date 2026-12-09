@@ -213,6 +213,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   } else if (fn.asteriskToken) {
     fail('entry needs an exported async function');
   }
+  // The entry is a valid invocation shape; check resolved types before
+  // lowering its event steps, including declarations that will never be read.
+  assertTypeScript(sf, checker, [], fail);
   function promiseValue(type, allowed = undefined) {
     if (!type || !ts.isTypeReferenceNode(type) || type.typeName.getText() !== 'Promise' ||
         type.typeArguments?.length !== 1 ||
@@ -1417,7 +1420,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   // their same bound declaration after a recognized assignment in its
   // actual lexical scope may bypass this one TS diagnostic. All other
   // failures, including those on unreachable source branches, still reject.
-  assertTypeScript(sf, checker, errors.filter(d => d.code !== 2454 || d.file !== sf || !typedIRReads.has(d.start)), fail);
+  const unprovedAssignments = errors.filter(d => d.code === 2454
+    && (d.file !== sf || !typedIRReads.has(d.start)));
+  if (unprovedAssignments.length) assertTypeScript(sf, checker, unprovedAssignments, fail);
   if (result === 'void' && steps.at(-1)?.op !== 'return') steps.push(voidReturn());
   let environment = states;
   if (synchronous) {
