@@ -1412,7 +1412,7 @@ chapters:
         | 数值 | `N.min(left: integer, right: integer) → integer` | 取两个精确整数中较小的值。 |
         | 数值 | `N.max(left: integer, right: integer) → integer` | 取两个精确整数中较大的值。 |
         | 数值 | `N.sameNumber(left: number, right: number) → bool` | 按业务数值合同判断同一值。若合同保留正负零或 NaN，按相应的 SameValue 规则比较。 |
-        | 日期 | `N.plusDays(value: date, days: integer) → date` | 在已取得的 ISO 日历日上加有符号天数，越界按日期合同失败。 |
+        | 日期 | `N.plusDays(value: date, days: integer) → date` | 在已取得的 ISO 日历日上加有符号天数；仅按[明确的业务日期范围](#design-business-calendar-date)判断越界。 |
         | 序列 | `N.length(sequence: Sequence<T>) → integer` | 取得密集序列或位置 tuple 的项数，结果为自然数。各项可以有不同类型。 |
         | 序列 | `N.vectorConcat(left: Vector, right: Vector) → Vector` | 按先左后右的顺序拼接密集数值向量，保留元素和重复项。 |
         | 序列 | `N.vectorAt(vector: Vector, index: integer) → number` | 读取密集数值向量的一个有效位置。 |
@@ -2297,7 +2297,9 @@ chapters:
     - question: "<span id=\"design-bf-03\">统一原生类型与宿主适配</span>"
       intent: "哪些值和运算由内核直接表达？宿主使用不同的载体时，哪些成员、类型信息和业务行为必须保留？"
       body: |-
-        日历日期在宿主语言里可能是一整个对象，但在归一化时，一个日期就是一个 `date` 值。比如把 Java 的 `LocalDate` 适配到 `date`，把已核实的日历日加法适配到 `N.plusDays`。内核直接处理统一的日期值和运算，库的内部字段及实现细节停留在适配边界。[日历日加法的适配例子](#AI救赎/换成原生标准操作)展示了宿主调用怎样换成统一运算。时区换算、精度和失败方式依照各自的业务合同表达。
+        <span id="design-business-calendar-date">日历日期在归一化时是一个 `date` 值。日期默认不继承宿主的年份范围；只有业务合同明确限定日期范围，才按该合同判断越界并保留相应失败。</span> 例如，把 Java 的 `LocalDate` 适配到 `date`、把已核实的日历日加法适配到 `N.plusDays` 后，`2024-02-28` 加一天得到 `2024-02-29`，`9999-12-31` 加一天得到 `+10000-01-01`。如果业务合同明确只允许四位的公元年份，后一个例子才按该合同失败。
+
+        库的内部字段及实现细节停留在适配边界；使用宿主类型承载日期，不等于授权直接调用宿主日期库。[日历日加法的适配例子](#AI救赎/换成原生标准操作)展示了怎样换成统一运算。时区换算、精度和失败方式依照各自的业务合同表达。
 
         **规则：**
 
