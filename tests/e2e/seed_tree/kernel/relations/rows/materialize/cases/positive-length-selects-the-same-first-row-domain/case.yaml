@@ -1,0 +1,12 @@
+intent: "已取得密集序列的长度非负；用正长度进入取首行的分支，与用零长度提前返回的实体输入域一致 [ref:exp-02]。两种写法须选同一完整 CASE，空序列仍不访问首行。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: bool}
+  P: {parameters: {items: {position: 0, type: 'Item[]'}}}
+  types:
+    Item: {fields: {enabled: bool}}
+  R: |-
+    CASE
+      WHEN 0 == N.length(items) THEN false
+      ELSE items[0].enabled
+    END

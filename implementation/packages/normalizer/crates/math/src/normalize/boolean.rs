@@ -1490,10 +1490,8 @@ fn tighter_bound(
 
 // This proof is shared by an explicit OR and a short-circuit CASE.
 pub(super) fn absorbed_cardinality_disjunction(left: &Expr, right: &Expr) -> Option<Expr> {
-    if ({
-        normalizer_feedback::expect_condition(borrowed_empty_and_positive_cover(left, right), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/boolean.rs:1399:8");
-        false
-    }) || borrowed_empty_and_positive_cover(right, left)
+    if borrowed_empty_and_positive_cover(left, right)
+        || borrowed_empty_and_positive_cover(right, left)
     {
         return Some(builder::lit_bool(true));
     }

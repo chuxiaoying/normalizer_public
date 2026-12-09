@@ -53,7 +53,7 @@ fn same_borrowed_sequence(left: &RelationExpr, right: &RelationExpr) -> bool {
 }
 
 pub(super) fn borrowed_empty_and_positive_cover(empty: &Expr, positive: &Expr) -> bool {
-    let empty = empty.as_not().and_then(relation_exists_relation);
+    let empty = empty_relation(empty);
     let positive = relation_exists_relation(positive).or_else(|| {
         let (op, relation, lower) = relation_count_bound(positive)?;
         (op == BinOpKind::Gt && lower == 0.into()).then_some(relation)
@@ -66,20 +66,9 @@ pub(super) fn borrowed_empty_and_positive_cover(empty: &Expr, positive: &Expr) -
 /// The empty member of an exact cardinality interval is the length-zero
 /// observation of the same acquired relation, not an independent failure.
 pub(super) fn empty_relation_is_within_count(empty: &Expr, count: &Expr) -> bool {
-    let empty = empty
-        .as_not()
-        .and_then(|present| {
-            relation_exists_relation(present).or_else(|| {
-                let (op, relation, bound) = relation_count_bound(present)?;
-                (matches!(op, BinOpKind::Gt | BinOpKind::Ne) && bound == 0.into())
-                    .then_some(relation)
-            })
-        })
-        .or_else(|| {
-            let (op, relation, bound) = relation_count_bound(empty)?;
-            (matches!(op, BinOpKind::Eq | BinOpKind::Le) && bound == 0.into()).then_some(relation)
-        });
-    let (Some(empty), Some((op, relation, bound))) = (empty, relation_count_bound(count)) else {
+    let (Some(empty), Some((op, relation, bound))) =
+        (empty_relation(empty), relation_count_bound(count))
+    else {
         return false;
     };
     empty == relation
@@ -92,15 +81,25 @@ pub(super) fn empty_relation_is_within_count(empty: &Expr, count: &Expr) -> bool
 
 /// A selection of an empty input is empty.
 pub(super) fn empty_input_implies_empty_selection(left: &Expr, right: &Expr) -> bool {
-    fn empty_relation(expr: &Expr) -> Option<&RelationExpr> {
-        let exists = expr.as_not()?;
-        relation_exists_relation(exists)
-    }
-
     let (Some(source), Some(candidate)) = (empty_relation(left), empty_relation(right)) else {
         return false;
     };
     matches!(candidate, RelationExpr::Select { input, .. } if input.as_ref() == source)
+}
+
+fn empty_relation(expr: &Expr) -> Option<&RelationExpr> {
+    expr.as_not()
+        .and_then(|present| {
+            relation_exists_relation(present).or_else(|| {
+                let (op, relation, bound) = relation_count_bound(present)?;
+                (matches!(op, BinOpKind::Gt | BinOpKind::Ne) && bound == 0.into())
+                    .then_some(relation)
+            })
+        })
+        .or_else(|| {
+            let (op, relation, bound) = relation_count_bound(expr)?;
+            (matches!(op, BinOpKind::Eq | BinOpKind::Le) && bound == 0.into()).then_some(relation)
+        })
 }
 
 fn relation_exists_relation(expr: &Expr) -> Option<&RelationExpr> {

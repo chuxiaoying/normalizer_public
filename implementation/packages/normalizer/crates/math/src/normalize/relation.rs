@@ -65,10 +65,54 @@ fn rewrite_count_zero_comparison(expr: &Expr) -> Option<Expr> {
     if bound != 0.into() {
         return None;
     }
+    if matches!(
+        relation,
+        RelationExpr::Base {
+            origin: crate::domains::relation::BaseOrigin::Sequence,
+            ..
+        }
+    ) {
+        let count = crate::domains::relation::relation_count(relation.clone());
+        let zero = builder::lit_int(0);
+        let canonical = match op {
+            Eq | Le => builder::eq(zero, count),
+            Ne | Gt => builder::lt(zero, count),
+            _ => return None,
+        };
+        return (canonical != *expr).then_some(canonical);
+    }
     let exists = || crate::domains::relation::relation_exists(relation.clone());
     Some(match op {
         Eq | Le => builder::not(exists()),
         _ => return None,
+    })
+}
+
+/// A bare acquired sequence needs no predicate to establish its length.
+/// Make existence use the same actual IR as its explicit length comparison
+/// before selecting a CASE form, never while building a comparison key.
+fn rewrite_bare_sequence_existence(expr: &Expr) -> Option<Expr> {
+    let negated = expr.as_not();
+    let (RelationAggregateKind::Exists, relation, _, _) =
+        negated.unwrap_or(expr).as_relation_aggregate()?
+    else {
+        return None;
+    };
+    if !matches!(
+        relation,
+        RelationExpr::Base {
+            origin: crate::domains::relation::BaseOrigin::Sequence,
+            ..
+        }
+    ) {
+        return None;
+    }
+    let count = crate::domains::relation::relation_count(relation.clone());
+    let zero = builder::lit_int(0);
+    Some(if negated.is_some() {
+        builder::eq(zero, count)
+    } else {
+        builder::lt(zero, count)
     })
 }
 
@@ -229,7 +273,8 @@ pub(crate) fn simplify(expr: &Expr) -> Expr {
     } else {
         None
     };
-    let output = rewrite_count_zero_comparison(expr)
+    let output = rewrite_bare_sequence_existence(expr)
+        .or_else(|| rewrite_count_zero_comparison(expr))
         .or_else(|| rewrite_empty_aggregate(expr))
         .or_else(|| rewrite_zero_sum(expr))
         .or_else(|| rewrite_invariant_first(expr))
