@@ -1,4 +1,4 @@
-intent: "普通小数即使超出宿主显示精度可证明范围，也保留精确业务值；独立后备文本不改变这条比较的准入 [ref:exp-02]。"
+intent: "未转成文本的宽整数仍按精确业务值比较。1e27 比另一个常量恰好多 1，转成 Java double 会重合；精确比较应为真，直接返回标签，不进入后备拼接 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Label.java#Label.make, returns: text}

@@ -1,4 +1,4 @@
-intent: "精确小数超过宿主显示的已证候选宽度时，仍可按精确值比较；本次比较为真，应直接返回固定标签，不得执行后备臂的数值拼接 [ref:exp-02]。"
+intent: "未转成文本的小数仍按精确业务值比较。两个常量只在最后一位不同，转成 Java double 会重合；精确比较应为真，直接返回标签，不进入后备拼接 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Label.java#Label.make, returns: text}

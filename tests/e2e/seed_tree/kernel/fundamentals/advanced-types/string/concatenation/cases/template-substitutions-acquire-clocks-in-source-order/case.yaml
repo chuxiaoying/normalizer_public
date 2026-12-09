@@ -1,0 +1,16 @@
+intent: "模板插值需要计算时，先取得左插值的时钟，再取得右插值的时钟。两个读数分别与 0 和 1 比较并选择文本；完整结果用不同回执绑定对应插值，不能交换或合并两次观察 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Caption.ts#caption, returns: text}
+  P: {parameters: {}}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+    $a_1: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  R: |-
+    CASE
+      WHEN $a_0 == 0 THEN "left-zero:"
+      ELSE "left-other:"
+    END + CASE
+      WHEN $a_1 == 1 THEN "right-one"
+      ELSE "right-other"
+    END
