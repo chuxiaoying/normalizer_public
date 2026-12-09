@@ -6,7 +6,8 @@ class AssignmentConversion {
     }
     static int read(boolean failed, int previous, int replacement) {
         int current = previous;
-        try { return (current = settle(failed, replacement)); }
-        catch (Stop ignored) { return current; }
+        try { current = settle(failed, replacement); }
+        catch (Stop ignored) {}
+        return current;
     }
 }

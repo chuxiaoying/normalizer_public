@@ -5,4 +5,4 @@ expected:
   P:
     parameters:
       value: {position: 0, type: number}
-  R: 'value + 3'
+  R: 'value - 3'

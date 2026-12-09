@@ -1,4 +1,4 @@
-intent: "把赋值表达式用在减法左侧。右侧读取同一个局部形参时要看到刚刚写回的值，因此两个操作数相同，返回零 [ref:exp-01]。"
+intent: "赋值表达式先产生替换值，等号右侧重新读取局部形参也应得到替换值，因而选择真臂。若只返回右值却漏写，两个不同的入参会错误地选中 0。P 仍声明两个原始形参 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}
@@ -6,4 +6,4 @@ expected:
     parameters:
       previous: {position: 0, type: number}
       replacement: {position: 1, type: number}
-  R: "0"
+  R: replacement

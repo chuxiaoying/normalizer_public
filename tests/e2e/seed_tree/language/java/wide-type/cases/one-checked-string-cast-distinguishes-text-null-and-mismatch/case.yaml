@@ -1,0 +1,11 @@
+intent: "同一次 Java 受检强转覆盖三个可达域：原输入是文本就返回原文本，输入为空就保留 null，只有其他运行时类型进入 catch 返回备用文本 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.read, returns: text?}
+  P: {parameters: {input: {position: 0, type: unknown}}}
+  R: |-
+    CASE
+      WHEN is_type(input, text) THEN input
+      WHEN input == null THEN null
+      ELSE "mismatch"
+    END
