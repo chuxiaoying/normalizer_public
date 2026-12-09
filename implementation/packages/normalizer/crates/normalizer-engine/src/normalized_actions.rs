@@ -2661,13 +2661,10 @@ impl Engine<'_> {
                 Action::Return { value } => {
                     let array_return = matches!(returns, Ty::Seq(item) if ({ normalizer_feedback::expect_condition(**item == Ty::Integer, true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2263:75"); true }));
                     let v = self.action_value(value, env)?;
-                    if array_return
-                        && ({
-                            normalizer_feedback::expect_condition(self.node_live_path(self.action_path.clone()).as_bool() == Some(false), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2374:40");
-                            false
-                        })
-                    {
-                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:2374:111", None, None)
+                    // An abrupt return operand never reaches the method's
+                    // return conversion (or an array reference projection).
+                    if self.node_live_path(self.action_path.clone()).as_bool() == Some(false) {
+                        break;
                     }
                     need(v.ty() == *returns, "action return type mismatch")?;
                     let value = if array_return {

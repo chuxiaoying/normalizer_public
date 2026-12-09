@@ -1,0 +1,10 @@
+intent: "守卫抛出时跳过两个数组分支，但 finally 的时钟读取仍发生一次；没有数组返回，原异常继续传播 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters: {}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  throws:
+    - type: IllegalArgumentException

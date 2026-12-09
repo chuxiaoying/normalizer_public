@@ -1,0 +1,10 @@
+intent: "本地守卫调用成功后，只按取得的布尔值选择一个结果；留下一次时钟观察，不能在两个分支各调用一次守卫 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: 'number'}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  R: 'CASE WHEN enabled THEN 3 ELSE 4 END'

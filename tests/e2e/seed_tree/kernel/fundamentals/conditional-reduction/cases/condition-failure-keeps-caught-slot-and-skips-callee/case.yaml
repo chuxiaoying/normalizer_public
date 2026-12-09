@@ -1,0 +1,7 @@
+intent: "实参中的条件守卫失败后不调用目标方法，也不更新外层局部量。捕获异常后仍应读到原值，目标方法中的时钟读取不能出现 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: 'number'}
+  P:
+    parameters: {}
+  R: '7'

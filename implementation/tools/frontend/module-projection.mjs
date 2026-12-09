@@ -5,7 +5,7 @@ import ts from 'typescript';
 import { definedModuleExport, isLocalExportList, isNullableTextType, lowerExpression, parseSourceModule, unreferencedName, unwrapParens } from './source-syntax.mjs';
 import { checkedTypeScript } from './typed-module.mjs';
 import { localDirectives } from './local-directives.mjs';
-import { isOfficialNamespaceImport } from './standard-library.mjs';
+import { isOfficialNamespaceImport, standardCalls } from './standard-library.mjs';
 
 function fail(detail) {
   throw new Error(`SCENARIO_MODULE_INPUT: ${detail}`);
@@ -235,6 +235,7 @@ export function readModuleProjection(modulePath, source, entryName, compilerOpti
   const fn = definedModuleExport(sf, entryName, fail);
   const usesStandard = sf.statements.some(isOfficialNamespaceImport);
   const checker = checkedTypeScript(modulePath, sf, fail, {allowOfficial: usesStandard, ...compilerOptions});
+  const lowerOfficial = usesStandard && standardCalls(checker, fail);
   for (const statement of sf.statements) {
     const markers = normalizerMarkers(statement);
     if (!markers.has('entryState')) {
@@ -304,12 +305,20 @@ export function readModuleProjection(modulePath, source, entryName, compilerOpti
       return {op: 'read', target: [...(base.target ?? [base.name]), key]};
     }
   }
+  function lowerProjectionExtension(node, lower) {
+    if (lowerOfficial && ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)
+        && node.expression.name.text === 'round') {
+      const official = lowerOfficial(node, lower);
+      if (official !== undefined) return official;
+    }
+    return lowerLiteralKey(node, lower);
+  }
   for (const st of statements.slice(0, -1)) {
     if (!ts.isVariableStatement(st)
         || ![ts.NodeFlags.Const, ts.NodeFlags.Let].includes(st.declarationList.flags & ts.NodeFlags.BlockScoped)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:248:115"); }
     for (const declaration of st.declarationList.declarations) {
       if (ts.isObjectBindingPattern(declaration.name) && declaration.initializer) {
-        const base = lowerExpression(declaration.initializer, sf, lowerLiteralKey);
+        const base = lowerExpression(declaration.initializer, sf, lowerProjectionExtension);
         const members = declaration.name.elements;
         if (members.length && (base.op === 'read' || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:255:54")) && members.every(member => {
           const field = member.propertyName ?? member.name;
@@ -329,7 +338,7 @@ export function readModuleProjection(modulePath, source, entryName, compilerOpti
       // identifier from another scope or a state-derived key is not a proof.
       const key = knownStateKey(declaration.initializer);
       if (key !== undefined) literalKeys.set(declaration, key);
-      locals.push({name: declaration.name.text, value: lowerExpression(declaration.initializer, sf, lowerLiteralKey)});
+      locals.push({name: declaration.name.text, value: lowerExpression(declaration.initializer, sf, lowerProjectionExtension)});
     }
   }
   const declared = fn.type && checker.getTypeAtLocation(fn.type);
@@ -343,5 +352,5 @@ export function readModuleProjection(modulePath, source, entryName, compilerOpti
     excerpt: sf.text.slice(fn.getStart(sf), fn.body.getStart(sf)).trimEnd(),
     recordResult: () => projectionRecordResult(checker.getTypeAtLocation(fn.type ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-projection.mjs:276:85")),
       checker, returned.expression),
-    expression: lowerExpression(returned.expression, sf, lowerLiteralKey) };
+    expression: lowerExpression(returned.expression, sf, lowerProjectionExtension) };
 }

@@ -1,0 +1,8 @@
+intent: "守卫抛出时不能求值任一数组分支，更不能把不可观察的中间槽误作数组结果；只保留原异常 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters: {}
+  throws:
+    - type: IllegalArgumentException

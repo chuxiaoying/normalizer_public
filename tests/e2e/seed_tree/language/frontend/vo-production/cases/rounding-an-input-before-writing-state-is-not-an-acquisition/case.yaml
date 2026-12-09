@@ -16,3 +16,4 @@ expected:
         target: counter.amount
         value: N.round(price, CASE WHEN whole THEN 0 ELSE 2 END, N.HALF_UP)
   R: void
+runner: frontend-vo-production

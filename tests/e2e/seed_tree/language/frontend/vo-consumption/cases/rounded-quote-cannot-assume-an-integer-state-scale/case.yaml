@@ -1,0 +1,7 @@
+intent: "改用报价状态里的 number 字段提供舍入位数。字段声明的初始值是 2，但本次读取来自当前实例，不能拿初值证明当前位数一定是整数；不生成属性 PERS [ref:exp-01]。"
+runner: frontend-vo-consumption
+entry: src/Quote.ts#amount
+reject:
+  fragments:
+    - '[NORM-SCENARIO-INPUT]'
+    - 'N.round requires a scale proved to be an exact integer'

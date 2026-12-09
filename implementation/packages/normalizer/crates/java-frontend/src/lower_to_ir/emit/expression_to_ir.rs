@@ -1280,14 +1280,29 @@ impl<'a> Lowering<'a> {
                 } else {
                     Self::native_number_join(yes_type, no_type)?
                 };
-                (
-                    domain,
-                    Node::If {
-                        cond: Box::new(cond),
-                        then: Box::new(Self::assignment(self.program, (yes_type, yes), domain)?),
-                        otherwise: Box::new(Self::assignment(self.program, (no_type, no), domain)?),
-                    },
-                )
+                let then = Box::new(Self::assignment(self.program, (yes_type, yes), domain)?);
+                let otherwise = Box::new(Self::assignment(self.program, (no_type, no), domain)?);
+                let value = if matches!(cond, Node::Var { .. } | Node::Const(_))
+                    || matches!(domain, Domain::ProjectedRecord(_))
+                {
+                    Node::If { cond: Box::new(cond), then, otherwise }
+                } else {
+                    // Acquire the guard before choosing either arm. The
+                    // checked result type remains available even if that
+                    // acquisition ends the frame without a value.
+                    let name = self.fresh_scoped_slot("conditional-guard");
+                    Node::LetValue {
+                        initializer: Box::new(cond),
+                        body: Box::new(Node::If {
+                            cond: Box::new(Node::Var { name: name.clone() }),
+                            then,
+                            otherwise,
+                        }),
+                        name,
+                        returns: domain.ty(),
+                    }
+                };
+                (domain, value)
             }
             J::BinOp { op, left, right } => {
                 if *op == B::EagerAnd {

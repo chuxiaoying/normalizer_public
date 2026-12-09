@@ -4057,7 +4057,11 @@ impl<'a> Engine<'a> {
                 body,
                 returns,
             } => {
-                let Some((value, live)) = self.node_operand(initializer, env, path)? else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:3729:91", None, None) };
+                let Some((value, live)) = self.node_operand(initializer, env, path)? else {
+                    // No outcome can observe the lexical slot or evaluate
+                    // the body. The recorded abrupt completion is untouched.
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                };
                 let previous = env.insert(name.clone(), value);
                 normalizer_feedback::assert_invariant!(
                     previous.is_none(),

@@ -6,6 +6,7 @@ import { extname } from 'node:path';
 import { eventContract } from '../frontend/module-event-project.mjs';
 import { readModuleProjection, retainStateField } from '../frontend/module-projection.mjs';
 import { projectSources } from '../frontend/project-source.mjs';
+import { lowerRoundScale } from '../frontend/standard-library.mjs';
 import { projectTypeScriptOptions } from '../frontend/typed-module.mjs';
 import { frontendScenario } from './registry.mjs';
 
@@ -69,6 +70,10 @@ function compileProjection(projection) {
   }
 
   function compile(expr) {
+    if (expr.op === 'official-call' && expr.name === 'round') {
+      return {type: 'number', body: {op: 'decimal_round', value: compile(expr.args[0]).body,
+        scale: lowerRoundScale(expr.scale, condition => compile(condition).body), mode: expr.mode}};
+    }
     if (expr.op === 'has-state-field') {
       const record = compile(expr.record);
       if (!record.statePath || !Object.hasOwn(record.fields, expr.key)) {
