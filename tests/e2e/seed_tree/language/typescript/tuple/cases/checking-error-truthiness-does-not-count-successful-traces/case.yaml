@@ -1,4 +1,4 @@
-intent: "条件表达式按已取得的错误槽取真值，不作额外的宿主函数调用。有错误的回执没有追踪码，有追踪码的回执错误槽为空，因此所有路径的计数均为零 [ref:exp-02]。"
+intent: "三类回执都携带追踪码，但只有已取得的错误槽为非空文本时才统计。空文本和缺失值都应走零分支，不能只按元素是否存在判断 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -12,4 +12,4 @@ expected:
       detailed:
         position: 1
         type: bool
-  R: "0"
+  R: 'CASE WHEN failed THEN 2 ELSE 0 END'

@@ -1168,6 +1168,16 @@ impl EntryContext {
                             math::domains::text::DEFAULT_IF_BLANK_KEY
                             | math::domains::text::TRIM_KEY
                             | math::domains::text::UTF16_LENGTH_KEY => true,
+                            math::domains::source_type_guard::TYPEOF
+                                if matches!(
+                                    args,
+                                    [value] if matches!(
+                                        value.as_sym_var(),
+                                        Some(SymVarOrigin::Parameter { name, primitive_type })
+                                            if primitive_type == "text?"
+                                                && self.source_parameter_domain(name) == Some("text?")
+                                    )
+                                ) => true,
                             math::domains::source_type_guard::TYPEOF | math::domains::source_type_guard::TEXT_PROJECTION =>
                                 (match args { [value] => match value.as_sym_var() { Some(SymVarOrigin::Parameter { name, primitive_type }) => { if !(primitive_type == "opaque_reference") { normalizer_feedback::expect_condition((math::domains::source_type_guard::is_native_unknown_parameter(value)), true, "unobserved condition R348"); } normalizer_feedback::expect_condition((self.source_parameter_domain(name) == Some("unknown")), true, "unobserved condition R350"); true }, _ => false }, _ => false }),
                             _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:887:34", None, None),

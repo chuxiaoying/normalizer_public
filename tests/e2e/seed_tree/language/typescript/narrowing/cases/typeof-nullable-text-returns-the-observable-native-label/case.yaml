@@ -1,0 +1,10 @@
+intent: "入口只接收文本或 null，业务直接返回原生类型标签：文本返回 string，null 返回 object，PERS 不能只交付类型判断布尔值 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: text}
+  P: {parameters: {value: {position: 0, type: "text?"}}}
+  R: |-
+    CASE
+      WHEN is_type(value, text) THEN "string"
+      ELSE "object"
+    END

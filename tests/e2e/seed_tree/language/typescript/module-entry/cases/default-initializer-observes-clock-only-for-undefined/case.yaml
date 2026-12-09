@@ -1,0 +1,18 @@
+intent: "把常量默认值换成读取时钟：实参为 undefined 时才取得一次时钟并返回该值，显式传入 0 等数值时不读时钟并返回原值 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/clock.ts#run, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: "number | undefined"}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: N.currentTimeMillis
+      type: number
+      when: value == undefined
+  R: |-
+    CASE
+      WHEN value == undefined THEN $a_0
+      ELSE value
+    END

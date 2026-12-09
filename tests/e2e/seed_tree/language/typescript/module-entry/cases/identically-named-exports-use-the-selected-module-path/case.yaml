@@ -1,0 +1,8 @@
+intent: "两个模块的文件名和导出名都相同，只靠入口的工程相对路径选中西区函数；保留该函数的参数和 19 的增量，不能取东区的 7 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/west/quote.ts#quote, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: units + 19

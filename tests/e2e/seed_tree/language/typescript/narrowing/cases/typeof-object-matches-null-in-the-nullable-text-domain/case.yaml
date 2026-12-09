@@ -1,0 +1,6 @@
+intent: "将已取得的可空文本与原生 object 类型标签比较，null 匹配、包括空串在内的所有文本均不匹配，不能把 object 判作非空对象 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: bool}
+  P: {parameters: {value: {position: 0, type: "text?"}}}
+  R: 'NOT(is_type(value, text))'

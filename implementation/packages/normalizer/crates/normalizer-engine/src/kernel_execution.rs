@@ -2645,8 +2645,20 @@ impl<'a> Engine<'a> {
             }
             Node::NativeTypeTagTest { name, tag } => {
                 let value = env.get(name).ok_or_else(|| fail("unbound native type-test input"))?;
-                need(value.ty() == Ty::UnknownInput, "native type tag requires an acquired unknown input")?;
-                let guard = math::domains::source_type_guard::has_native_type(value.scalar()?, tag.to_expression());
+                let tag = tag.to_expression();
+                let scalar = value.scalar()?;
+                let guard = if value.ty() == Ty::Text && tag == b::lit_str("string") {
+                    if scalar.is_null() {
+                        b::lit_bool(false)
+                    } else if intrinsically_present_text(&scalar) {
+                        b::lit_bool(true)
+                    } else {
+                        math::domains::source_type_guard::is_native_text(scalar)
+                    }
+                } else {
+                    need(value.ty() == Ty::UnknownInput, "native type tag requires an acquired unknown input")?;
+                    math::domains::source_type_guard::has_native_type(scalar, tag)
+                };
                 Ok(Value::Term(Ty::Bool, self.condition_under_path(guard, &path)))
             }
             Node::CheckedWideTextCast { value } => {

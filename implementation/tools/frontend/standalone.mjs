@@ -790,7 +790,25 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     return {op: 'vector-every', vector: lower(vector), item: item?.name.text,
       index: index?.name.text, predicate: lower(callback.body)};
   }
+  const nullableTypeof = candidate => {
+    const tested = unwrap(candidate);
+    return ts.isTypeOfExpression(tested) && scalarAt(tested.expression) === 'text?'
+      ? tested.expression : undefined;
+  };
   const lowerCall = (node, lower) => {
+    if (ts.isBinaryExpression(node)
+        && [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(node.operatorToken.kind)) {
+      const left = nullableTypeof(node.left), right = nullableTypeof(node.right);
+      const operand = left ?? right;
+      const tag = unwrap(left ? node.right : node.left);
+      if (operand && ts.isStringLiteralLike(tag) && ['string', 'object'].includes(tag.text)) {
+        // Only in the checked text-or-null domain are the two labels complementary.
+        const checksText = (tag.text === 'string') === (node.operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken);
+        return {op: 'nullable-text-typeof', value: lower(operand), checksText};
+      }
+    }
+    const typeofOperand = nullableTypeof(node);
+    if (typeofOperand) return {op: 'nullable-text-typeof', value: lower(typeofOperand)};
     if (moduleLiterals.size && ts.isIdentifier(node)) {
       const literal = boundModuleLiteral(node);
       if (literal) return literal;
@@ -1181,6 +1199,16 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         nominal: name,
         parts: [...values].map(([field, value]) => ({kind: 'field', name: field, value})),
       })};
+    }
+    if (expr.op === 'nullable-text-typeof') {
+      const operand = lowerChild(expr.value);
+      expectCondition(operand.type === 'text?', 'nullable text typeof requires checked nullable text');
+      const name = acquisitionName();
+      const text = internal('native_type_tag_test', {name, tag: 'string'});
+      const type = expr.checksText === undefined ? 'text' : 'bool';
+      const body = type === 'text' ? internal('if', {cond: text, then: slot('string'), else: slot('object')})
+        : expr.checksText ? text : internal('not', {value: text});
+      return {type, node: internal('value.let', {name, initializer: operand.node, returns: wire(type), body})};
     }
     if (expr.op === 'text-length') {
       return {type: 'number', node: asDecimal(internal('value.text_utf16_length', {
