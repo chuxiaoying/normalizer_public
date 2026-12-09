@@ -407,7 +407,10 @@ impl Lowering<'_> {
                 }
                 S::LocalIr(normalizer_ir::local::LocalIr::IntegerRange(range)) => {
                     if scope.get(&range.binding) != Some(&Domain::Integer) {
-                        return None;
+                        return self.refuse(
+                            "NORM-PROJECT",
+                            format!("integer range result needs an integer local destination: {}", range.binding),
+                        );
                     }
                     let fresh = matches!(index.checked_sub(1).and_then(|i| statements.get(i)),
                         Some(S::VarDecl {name, initializer: None,..}) if *name==range.binding);

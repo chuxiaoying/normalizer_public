@@ -1,4 +1,4 @@
-intent: "只知道数组至少有一项时，首尾下标同为零不能证明整个区间安全。中间位置访问第二项，关系投影缺少这项读取的范围依据 [ref:exp-04]。"
+intent: "投影使用非仿射下标 i * (2 - i)，仅凭首尾都访问第零项不能推出它是可验证的仿射下标；准入应明确指出缺少该类下标证明 [ref:exp-04]。"
 entry: src/SlotService.java#SlotService.total
 reject:
   fragments:

@@ -1,0 +1,8 @@
+intent: "官方向量拼接把固定片段与已取得的输入向量按源码顺序连接。定形应消去空段并左结合，但不能删除左段中的重复项 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Vector.ts#join, returns: 'number[]'}
+  P:
+    parameters:
+      middle: {position: 0, type: 'number[]'}
+  R: 'N.vectorConcat(N.vectorConcat([1, 1], middle), [3])'

@@ -950,7 +950,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const lowered = lowerVectorEvery(vector, predicate, lower);
       if (!lowered) fail('vectorEvery requires a closed Boolean expression callback');
       return lowered;
-    }, {standaloneExtrema: true});
+    }, {standaloneValues: true});
     if (official?.name === 'sameNumber') {
       const [left, right] = official.args;
       return {op: 'same-number', left, right};
@@ -1364,6 +1364,30 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           name: leftName, initializer: left.node, returns: 'decimal',
           body: internal('value.let', {
             name: rightName, initializer: right.node, returns: 'decimal', body: selected,
+          }),
+        })};
+      }
+      if (expr.name === 'vectorConcat') {
+        const [left, right] = args.map((operand, index) => {
+          if (operand.type === 'number[]') return operand.node;
+          const tupleLength = expr.tupleLengths[index];
+          if (operand.type !== 'fixed-tuple' || tupleLength === undefined)
+            fail('N.vectorConcat requires two acquired dense numeric vectors');
+          const name = acquisitionName();
+          // The checker proved that every position is present and numeric.
+          // Acquire the whole source tuple before projecting the positions.
+          return internal('value.let', {name, initializer: operand.node, returns: wire('number[]'),
+            body: internal('value.number_vector', {items: Array.from({length: tupleLength}, (_, index) =>
+              internal('value.tuple_at', {value: variable(name), index}))})});
+        });
+        const leftName = acquisitionName(), rightName = acquisitionName();
+        // Stop on an abrupt operand before entering the concat operation,
+        // which consumes only already acquired vectors.
+        return {type: 'number[]', node: internal('value.let', {
+          name: leftName, initializer: left, returns: wire('number[]'),
+          body: internal('value.let', {
+            name: rightName, initializer: right, returns: wire('number[]'),
+            body: internal('value.vector_concat', {parts: [variable(leftName), variable(rightName)]}),
           }),
         })};
       }

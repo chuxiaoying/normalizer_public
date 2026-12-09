@@ -1,0 +1,9 @@
+intent: "必有且均为数值的定长 tuple 可按位置交给向量拼接。拼接必须使用先前取得的左值，并且只求值一次右段的 tuple 构造，保留两个原时钟值的位置 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Vector.ts#join, returns: 'number[]'}
+  P: {parameters: {}}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+    $a_1: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  R: '[$a_0, 2, $a_1, 2]'

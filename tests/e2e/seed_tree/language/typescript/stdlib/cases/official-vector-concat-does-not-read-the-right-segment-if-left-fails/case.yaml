@@ -1,0 +1,13 @@
+intent: "先取得左向量再取得右向量。左侧失败应保留异常及载荷，右段时钟只能在左侧成功后读取；成功路径按取得次序保留两个时钟值及重复的字面元素 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Vector.ts#join, returns: 'number[]'}
+  P:
+    parameters:
+      stop: {position: 0, type: bool}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number, when: 'NOT(stop)'}
+    $a_1: {kind: acquisition, operation: N.currentTimeMillis, type: number, when: 'NOT(stop)'}
+  R: '[1, $a_0, $a_1, 1]'
+  throws:
+    - {type: Error, payload: '"blocked"', payload_type: text, when: stop}
