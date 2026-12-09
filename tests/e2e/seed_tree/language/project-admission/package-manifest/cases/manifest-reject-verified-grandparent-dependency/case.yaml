@@ -1,0 +1,8 @@
+intent: "子清单和直接父清单没有依赖；两级父引用均在交付目录内且坐标匹配。祖父清单单独声明 example:grandparent-only 时，零包依赖检查必须沿第二级父引用找到并拒绝这个包 [ref:exp-02]。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  fragments:
+    - '[NORM-INPUT-MANIFEST]'
+    - 'stage=manifest'
+    - 'pom.xml: Maven dependency example:grandparent-only'
+    - 'result=not-produced'
