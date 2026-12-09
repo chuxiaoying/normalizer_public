@@ -1449,7 +1449,7 @@ impl<'a> Engine<'a> {
                         let outer = filters.into_iter().fold(RelationExpr::base(name, &group), |rows, predicate| { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1190:114", None, None) });
                         let inner = self.nested_row_sum(
                             RelationExpr::vector(b::row_value(&group), &item),
-                            b::row_value(&item),
+                            b::acquired_integer_row(&item),
                             alias,
                             clauses,
                             value,
