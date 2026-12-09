@@ -1,4 +1,4 @@
-intent: "去掉开关后，整数和布尔守卫不会覆盖全部输入；默认值也会在开关为真时命中，不能把它提成只在开关为假时发生 [ref:exp-02]。"
+intent: "前两条返回仍受开关约束，但最后一条是无条件后备；即使开关为真，前两条守卫也可能都不命中，仍须返回后备值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}

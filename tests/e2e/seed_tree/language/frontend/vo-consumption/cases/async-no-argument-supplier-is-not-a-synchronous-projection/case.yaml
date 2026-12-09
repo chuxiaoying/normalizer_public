@@ -1,4 +1,4 @@
-intent: "有效的组件属性标记和空形参列表还不够：async 提供函数返回的是待完成的 Promise，即使没有 await，也不是同步属性取值入口。应在场景准入时拒绝，不交付属性 PERS [ref:exp-03]。"
+intent: "有效的组件属性标记和空形参列表还不够：async 提供函数返回的是 Promise 而不是属性值，即使没有 await，也不是同步属性取值入口。应在场景准入时拒绝，不交付属性 PERS [ref:exp-03]。"
 runner: frontend-vo-consumption
 entry: src/View.ts#amount
 reject:

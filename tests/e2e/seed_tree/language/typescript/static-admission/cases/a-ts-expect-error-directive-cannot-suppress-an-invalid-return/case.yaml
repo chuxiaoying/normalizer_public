@@ -1,4 +1,4 @@
 intent: "源码中的 @ts-expect-error 即使恰好遮住错误的返回类型，也不能让无效工程进入符号执行；准入应报出抑制指令所在位置 [ref:exp-01]。"
 entry: src/main.ts#run
 reject:
-  fragments: ['[NORM-TS-CHECK-DIRECTIVE]', 'cannot disable or suppress the strict preflight']
+  fragments: ['[NORM-TS-CHECK-DIRECTIVE]', 'src/main.ts:2:5', 'cannot disable or suppress the strict preflight']

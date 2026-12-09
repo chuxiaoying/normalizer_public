@@ -1,4 +1,4 @@
-intent: "按照扩展指令执行 N.round 时，动态精度必须是已取得的整型值 [ref:exp-03]。即使局部文本绑定恰好保存 \"2\"，也不能把它当作整数 2 继续计算。"
+intent: "按照扩展指令执行 N.round 时，动态精度必须是已取得的整型值 [ref:exp-03]。即使入口文本入参传入 \"2\"，也不能把它当作整数 2 继续计算。"
 entry: src/DecimalPrice.java#DecimalPrice.run
 reject:
   fragments: ["[NORM-SOURCE-TYPE]", "N.round scale scale needs a declared and initialized integer"]
