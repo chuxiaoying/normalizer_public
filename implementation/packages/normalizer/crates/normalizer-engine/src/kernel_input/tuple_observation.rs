@@ -169,6 +169,21 @@ fn bind_observation<'a>(
                 field: field.clone(),
             }),
         ),
+        TupleBinding::OptionalTextUtf16Length { name, index } => {
+            let value = match slot(*index) {
+                None | Some(Slot::Undefined | Slot::Null) => {
+                    Value::Term(Ty::Undefined, b::lit_undefined())
+                }
+                Some(Slot::Text { value }) => Value::Term(
+                    Ty::Integer,
+                    math::domains::text::utf16_length(b::lit_str(value.as_str()), &b::lit_bool(true)),
+                ),
+                _ => normalizer_feedback::unreachable!(
+                    "a checked optional text length observes only text or a nullish tuple slot"
+                ),
+            };
+            (name, value)
+        }
         TupleBinding::RestLength { name, from } => {
             let count = items.len().saturating_sub(*from);
             (name, Value::Term(Ty::Integer, b::lit_integer(count)))

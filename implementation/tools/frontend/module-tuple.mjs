@@ -167,11 +167,24 @@ export function compileTypedTuple(checker, sf, fn) {
       if (item?.rest) return observe('rest_length', {from: item.index});
     }
   }
+  function optionalTextLength(expr) {
+    expr = unwrap(expr);
+    if (!ts.isPropertyAccessExpression(expr) || !expr.questionDotToken || expr.name.text !== 'length') return;
+    const item = position(expr.expression);
+    if (!item || item.rest) return;
+    const receiver = checker.getNonNullableType(checker.getTypeAtLocation(expr.expression));
+    if (!(receiver.types ?? [receiver]).every(part => part.flags & ts.TypeFlags.StringLike)) return;
+    return observe('optional_text_utf16_length', {index: item.index});
+  }
+  const isUndefined = value => n('value.is_undefined', {value});
   function truth(expr) {
     expr = unwrap(expr);
     if (builtinBoolean(expr)) return truth(expr.arguments[0]);
     const directSlot = position(expr);
     if (directSlot && !directSlot.rest) return observe('slot_truth', {index: directSlot.index});
+    const textLength = optionalTextLength(expr);
+    if (textLength) return choose(isUndefined(textLength), literal('bool', false),
+      n('exact_decimal_binary', {operator: 'Gt', left: textLength, right: literal('number', '0')}));
     const length = restLength(expr);
     if (length) return n('exact_decimal_binary', {operator: 'Gt', left: length, right: literal('number', '0')});
     if (ts.isBinaryExpression(expr)) {
@@ -210,7 +223,7 @@ export function compileTypedTuple(checker, sf, fn) {
       const type = checker.getTypeAtLocation(expr);
       if (!item || item.rest) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-tuple.mjs:203:31"); }
       const receiver = checker.getNonNullableType(checker.getTypeAtLocation(expr.expression));
-      if (expr.name.text === 'length'
+      if (!expr.questionDotToken && expr.name.text === 'length'
           && (receiver.types ?? [receiver]).every(part => part.flags & ts.TypeFlags.StringLike)) {
         return observe('slot_truth', {index: item.index});
       }
@@ -225,6 +238,11 @@ export function compileTypedTuple(checker, sf, fn) {
   function numeric(expr) {
     expr = unwrap(expr);
     if (ts.isConditionalExpression(expr)) return choose(truth(expr.condition), numeric(expr.whenTrue), numeric(expr.whenFalse));
+    if (ts.isBinaryExpression(expr) && expr.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken) {
+      const length = optionalTextLength(expr.left);
+      if (length) return choose(isUndefined(length), numeric(expr.right), length);
+    }
+
     if (ts.isBinaryExpression(expr) && expr.operatorToken.kind === ts.SyntaxKind.PlusToken) {
       // Both operands must independently lower to integer-valued tuple
       // observations or literals. Do not coerce text, missing slots or flags.

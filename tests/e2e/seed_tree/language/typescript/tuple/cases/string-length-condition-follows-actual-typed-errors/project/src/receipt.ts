@@ -1,13 +1,15 @@
-type Reply = { ok: boolean }
-type Receipt = [error: string | undefined, result?: Reply, ...trace: string[]]
+type Receipt = [error: string | null | undefined, ...trace: string[]]
 
-function receipt(failed: boolean, detailed: boolean): Receipt {
-    if (failed) return ["offline"]
-    if (detailed) return [undefined, { ok: true }, "sent", "ack"]
-    return [undefined, { ok: true }]
+function receipt(missing: boolean, detailed: boolean): Receipt {
+    if (missing) {
+        if (detailed) return [null, "sent", "ack", "settled"]
+        return [undefined, "sent", "ack", "settled"]
+    }
+    if (detailed) return ["😀", "sent", "ack"]
+    return ["x", "sent"]
 }
 
-export function traceCount(failed: boolean, detailed: boolean): number {
-    const [error, result, ...trace] = receipt(failed, detailed)
-    return error?.length ? trace.length : 0
+export function traceCount(missing: boolean, detailed: boolean): number {
+    const [error, ...trace] = receipt(missing, detailed)
+    return (error?.length ?? 3) > 1 ? trace.length : 0
 }

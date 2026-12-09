@@ -1,15 +1,14 @@
-intent: "按错误文本的可选长度判断时，非空错误只出现在无追踪码的路径，错误缺失的成功路径也不会计数 [ref:exp-02]。"
+intent: "回执的错误槽必须按 TypeScript 文本长度度量。'x' 只有一个 UTF-16 码元，因此不计追踪码；单个非 BMP 字符 '😀' 有两个码元，因此计 2。null 或 undefined 时可选取长度产生 undefined，显式 ?? 3 使两条路径都计 3 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
-  entry:
-    function: src/receipt.ts#traceCount
-    returns: number
+  entry: {function: src/receipt.ts#traceCount, returns: number}
   P:
     parameters:
-      failed:
-        position: 0
-        type: bool
-      detailed:
-        position: 1
-        type: bool
-  R: "0"
+      missing: {position: 0, type: bool}
+      detailed: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN missing THEN 3
+      WHEN detailed THEN 2
+      ELSE 0
+    END

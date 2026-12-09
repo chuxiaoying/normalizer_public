@@ -1866,6 +1866,10 @@ pub enum TupleBinding {
         index: usize,
         field: String,
     },
+    OptionalTextUtf16Length {
+        name: String,
+        index: usize,
+    },
     RestLength {
         name: String,
         from: usize,
