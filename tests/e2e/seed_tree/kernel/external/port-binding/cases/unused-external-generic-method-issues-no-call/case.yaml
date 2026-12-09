@@ -1,0 +1,7 @@
+runner: frontend-vo-production
+intent: 端口上的泛型方法未被调用；既不替它猜具体类型，也不把声明写成已经发生的动作 [ref:exp-02]。
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  R: void

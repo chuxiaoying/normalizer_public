@@ -236,6 +236,30 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     }
     return type.typeArguments[0];
   }
+  function registerPort(contract, signature, specialized = false) {
+    const {method, root, synchronousPort, writtenResult, throws, receiver} = contract;
+    const domain = (written, type) => {
+      if (!specialized || written && checker.getTypeAtLocation(written) === type)
+        return portDomain(written, type);
+      const known = type && (scalarDomain(type) ?? builtinEntryDomain(type));
+      if (known) return known;
+      if (type && isNullableTextType(type)) return 'text?';
+      if (type?.flags === ts.TypeFlags.Void) return 'void';
+      fail(`${modulePath}#${method.name.text}: unsupported concrete external port type ${type ? checker.typeToString(type) : '(unresolved)'}`);
+    };
+    const resultType = checker.getReturnTypeOfSignature(signature);
+    const returns = synchronousPort ? 'void'
+      : domain(writtenResult, checker.getAwaitedType(resultType));
+    const params = closedFormals(method.parameters, 'external port', (parameter, index) =>
+      domain(parameter.type, checker.getTypeOfSymbolAtLocation(signature.parameters[index], receiver.name)));
+    const port = {
+      id: 'port_' + ports.length, endpoint: modulePath + '#' + root + '.' + method.name.text,
+      excerpt: method.getText(sf), params: params.map(({name, type}) => ({name, type})),
+      returns, effect: synchronousPort ? 'sync' : 'async-barrier', throws,
+    };
+    ports.push(port);
+    return port;
+  }
   const result = synchronous ? 'void'
     : hostType(promiseValue(fn.type, options.valueResult ? undefined : ts.SyntaxKind.VoidKeyword), checker);
   for (const [position, p] of closedFormals(fn.parameters, modulePath + '#' + entryName, entryDomain, true).entries()) {
@@ -294,24 +318,21 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       for (const signature of signatures) {
         const method = signature.getDeclaration();
         if (!method || method.getSourceFile() !== sf || !ts.isMethodSignature(method)
-            || !ts.isIdentifier(method.name) || method.questionToken || method.typeParameters?.length) {
+            || !ts.isIdentifier(method.name) || method.questionToken) {
           fail('@N external interface requires named, required methods');
         }
         const synchronousPort = method.type?.kind === ts.SyntaxKind.VoidKeyword;
-        const resultType = checker.getReturnTypeOfSignature(signature);
-        const returns = synchronousPort ? 'void'
-          : portDomain(promiseValue(method.type), checker.getAwaitedType(resultType));
-        const params = closedFormals(method.parameters, 'external port', (parameter, index) =>
-          portDomain(parameter.type, checker.getTypeOfSymbolAtLocation(signature.parameters[index], declaration.name)));
-        const port = {
-          id: 'port_' + ports.length, endpoint: modulePath + '#' + root + '.' + method.name.text,
-          excerpt: method.getText(sf), params: params.map(({name, type}) => ({name, type})),
-          returns, effect: synchronousPort ? 'sync' : 'async-barrier',
+        const contract = {
+          method, root, synchronousPort, receiver: declaration,
+          writtenResult: synchronousPort ? undefined : promiseValue(method.type),
           throws: rejectionNames(method, checker, sf, detail =>
             fail(`${modulePath}#${method.name.text}: ${detail}`)),
         };
-        methods.set(method, port);
-        ports.push(port);
+        // A generic declaration carries no concrete argument or receipt domain
+        // until TypeScript has selected and instantiated it at a call.
+        methods.set(method, method.typeParameters?.length
+          ? {...contract, specializations: new Map()}
+          : registerPort(contract, signature));
       }
     }
   }
@@ -684,12 +705,19 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   let nextHelper = 0;
   const voidReturn = () => ({op: 'return', value: {op: 'const', type: 'unit', value: null}});
   function externalCall(call) {
-    if (!ts.isCallExpression(call) || call.typeArguments?.length) return;
+    if (!ts.isCallExpression(call)) return;
     const callee = unwrapParens(call.expression);
     if (!ts.isPropertyAccessExpression(callee) || callee.questionDotToken || !ts.isIdentifier(callee.expression)) return;
     // The bound port has a required method, so optional invocation still calls it.
     const methods = externalReceivers.get(symbol(callee.expression));
-    return methods?.get(checker.getResolvedSignature(call)?.getDeclaration());
+    const signature = checker.getResolvedSignature(call);
+    const contract = methods?.get(signature?.getDeclaration());
+    if (!contract?.specializations) return contract;
+    if (signature.typeParameters?.length)
+      fail(`${contract.method.name.text}: external generic signature must be closed at the call`);
+    if (!contract.specializations.has(signature))
+      contract.specializations.set(signature, registerPort(contract, signature, true));
+    return contract.specializations.get(signature);
   }
   function lowerPortArguments(call, scope) {
     return expandLiteralArguments(call.arguments).map(arg => lowerValue(arg, scope));

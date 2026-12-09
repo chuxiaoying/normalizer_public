@@ -1,0 +1,13 @@
+runner: frontend-vo-production
+intent: 同一外部泛型方法在两个调用点分别闭合为数值和文本；S 要保留每次调用的实参和回执类型，不能复用第一次的签名 [ref:exp-02]。
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/View.ts#onLoad
+    returns: void
+  P:
+    parameters: {}
+  S:
+    - call: {external: src/View.ts#service.read, args: ['3'], returns: number, result: $e_0}
+    - call: {external: src/View.ts#service.read, args: ['"label"'], returns: text, result: $e_1}
+  R: void
