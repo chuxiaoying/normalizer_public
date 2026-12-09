@@ -1,0 +1,6 @@
+intent: "没有提供尾部实参时，可变参数绑定到新建的空数组，而不是 null；被调函数直接读长度得到 0 [ref:exp-01] [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Charge.java#Charge.quote, returns: number}
+  P: {parameters: {}}
+  R: "0"

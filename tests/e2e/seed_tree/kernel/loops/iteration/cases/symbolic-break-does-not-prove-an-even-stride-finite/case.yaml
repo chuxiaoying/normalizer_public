@@ -1,9 +1,0 @@
-intent: "首轮的符号布尔条件可以触发 break，但不能证明每条路径都退出；当 stop 为假且 upper 为 int 最大值时，从零开始每次加二的计数器会回卷。因此应请求补齐有限边界证明，不得输出截断循环的 PERS [ref:exp-03]。"
-entry: src/Entry.java#Entry.run
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-LOOP]"
-    - stage=execution
-    - design=AI-05
-    - result=not-produced

@@ -14,15 +14,18 @@ function fail(message) {
 
 const parameterAliases = new Map([['boolean', 'bool'], ['string', 'text']]);
 export const eventScalarTypes = {bool: 'bool', text: 'text?', 'text?': 'text?', number: 'decimal', void: 'unit'};
-function hostType(node, checker) {
+function hostType(node, checker, binding) {
   if (!node) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:18:14"); }
   const declared = checker.getTypeAtLocation(node);
   if (isNullableTextType(declared)) return 'text?';
   const completion = checker.getAwaitedType(declared);
-  if (completion && completion !== declared)
-    fail(`await requires a bound external task to supply the completion value of ${node.getText()}`);
+  if (completion && completion !== declared) {
+    const type = node.getText();
+    if (binding) fail(`event input field ${binding} requires a delivered value, not ${type}`);
+    fail(`await requires a bound external task to supply the completion value of ${type}`);
+  }
   const written = ts.isTypeOperatorNode(node) && node.operator === ts.SyntaxKind.ReadonlyKeyword ? node.type : node;
-  if (ts.isArrayTypeNode(written)) return hostType(written.elementType, checker) + '[]';
+  if (ts.isArrayTypeNode(written)) return hostType(written.elementType, checker, binding) + '[]';
   const type = node.getText();
   if (!/^[A-Za-z_$][\w$]*$/.test(type)) panic.unexpected("[盲点暴力改写] JSB module-event:27:41:27:81");
   return parameterAliases.get(type) ?? type;
@@ -243,7 +246,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         if (!ts.isPropertySignature(field) || !ts.isIdentifier(field.name) || field.questionToken ||
             Object.hasOwn(fields, field.name.text)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:144:53"); }
         if (!field.type) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:145:26"); }
-        fields[field.name.text] = hostType(field.type, checker);
+        fields[field.name.text] = hostType(field.type, checker, `${st.name.text}.${field.name.text}`);
       }
       types[st.name.text] = {fields};
     }
@@ -1043,9 +1046,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             || uninitialized && (binding[1] !== uninitialized || binding[2] !== '='))
           fail('local IR requires a writable local assignment in this block and must initialize any pending binding');
         const slot = scope.get(binding[1]);
-        const numeric = checker.getTypeAtLocation(slot.declaration.name).flags === ts.TypeFlags.Number;
+        const destination = scalarDomain(checker.getTypeAtLocation(slot.declaration.name));
         steps.push({op: 'local_ir', source: {
-          text, location: modulePath + ':' + line, ...(numeric && {numeric_destination: true}),
+          text, location: modulePath + ':' + line, ...(destination && {destination_type: destination}),
           ...(hasLocalDirectiveNamespace(checker, st ?? block) && {official_n: true}),
         }});
         if (uninitialized === binding[1]) slot.assignedByDirective = true;

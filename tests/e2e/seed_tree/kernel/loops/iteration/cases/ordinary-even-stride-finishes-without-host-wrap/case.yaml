@@ -1,0 +1,13 @@
+intent: "从 0 开始按精确整数步长 2 计数 [ref:exp-03]。stop 为真或上界不大于零时返回 0；否则数出上界前的非负偶数。源码中的 int 没有声明回卷合同，不能凭宿主字宽拒绝分析。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters:
+      upper: {position: 0, type: number}
+      stop: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN stop OR upper < 1 THEN 0
+      ELSE N.quotient(upper + 1, 2)
+    END

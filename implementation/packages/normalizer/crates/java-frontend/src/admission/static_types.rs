@@ -1217,7 +1217,15 @@ impl Admission<'_> {
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:958:31", None, None)
         }
         if let [last] = &args[fixed..] {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:961:40", None, None)
+            // The fixed-arity phase sees the complete final array type.
+            // Keep the original array binding. Null also belongs to that
+            // phase: it must never be packed as a primitive element.
+            let (array, _) = method.params().last()?;
+            if matches!(last, E::Lit(JavaLit::Null))
+                || self.declared_type(last, scope).as_ref() == Some(array)
+            {
+                return None;
+            }
         }
         Some((super::method_key(class, index, method), method, element))
     }

@@ -1432,13 +1432,15 @@ fn read_local_action<'de, D>(decoder: D) -> std::result::Result<LocalAction, D::
 where
     D: serde::Deserializer<'de>,
 {
-    use crate::local::LocalIr;
+    use crate::local::{
+        relation::{Operation, RowOperation},
+        LocalIr,
+    };
     #[derive(Deserialize)]
     struct LocatedSource {
         text: String,
         location: String,
-        #[serde(default)]
-        numeric_destination: bool,
+        destination_type: Option<String>,
         #[serde(default)]
         official_n: bool,
         range_slots: Option<BTreeMap<String, String>>,
@@ -1446,7 +1448,7 @@ where
     let LocatedSource {
         text,
         location,
-        numeric_destination,
+        destination_type,
         official_n,
         range_slots,
     } = LocatedSource::deserialize(decoder)?;
@@ -1465,22 +1467,39 @@ where
             slots,
         });
     }
+    let numeric_destination = destination_type.as_deref() == Some("number");
+    let numeric_assignment = |binding: &str| {
+        error(&format!(
+            "local instruction produces number but destination {binding} has type {}",
+            destination_type.as_deref().unwrap_or("non-numeric")
+        ))
+    };
     match operation {
-        LocalIr::Relation(query) => Ok(LocalAction::Relation(Box::new(query))),
-        LocalIr::Decimal(operation) if ({ normalizer_feedback::expect_condition(numeric_destination, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1350:40"); true }) => {
+        LocalIr::Relation(query) => {
+            if matches!(
+                query.operation,
+                Operation::OnRows(RowOperation::Count { .. } | RowOperation::CountProjection { .. })
+                    | Operation::JoinCount { .. }
+            ) && !numeric_destination
+            {
+                return Err(numeric_assignment(&query.binding));
+            }
+            Ok(LocalAction::Relation(Box::new(query)))
+        }
+        LocalIr::Decimal(operation) if numeric_destination => {
             Ok(LocalAction::Decimal(Box::new(operation)))
         }
-        LocalIr::Decimal(_) => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1353:32", None, None),
+        LocalIr::Decimal(operation) => Err(numeric_assignment(&operation.binding)),
         LocalIr::ProjectedUnionCount {
             binding,
             first,
             remaining,
-        } if ({ normalizer_feedback::expect_condition(numeric_destination, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1358:14"); true }) => Ok(LocalAction::ProjectedUnionCount {
+        } if numeric_destination => Ok(LocalAction::ProjectedUnionCount {
             binding,
             first,
             remaining,
         }),
-        LocalIr::ProjectedUnionCount { .. } => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1363:48", None, None) }
+        LocalIr::ProjectedUnionCount { binding, .. } => Err(numeric_assignment(&binding)),
         _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-ir/src/carrier.rs:1366:14", None, None),
     }
 }
