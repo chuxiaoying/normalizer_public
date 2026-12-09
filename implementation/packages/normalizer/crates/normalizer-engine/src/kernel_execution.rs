@@ -2123,7 +2123,17 @@ impl<'a> Engine<'a> {
                     active = continuing;
                 }
                 if let Some(receiver) = receiver {
-                    if self.source_call_receiver_domain(receiver, active)?.as_bool() == Some(false) {
+                    let enters_body = if receiver.ty() == Ty::Text {
+                        let null = self.text_null_condition(receiver.scalar()?, false);
+                        self.throw_source_on_path(
+                            b::and(active.clone(), null.clone()),
+                            "java.lang.NullPointerException",
+                        );
+                        self.node_live_path(b::and(active, b::not(null)))
+                    } else {
+                        self.source_call_receiver_domain(receiver, active)?
+                    };
+                    if enters_body.as_bool() == Some(false) {
                         return unreachable();
                     }
                 }

@@ -1,0 +1,7 @@
+intent: "短路不豁免 Java 源码的签名检查；没有实参不能绑定 String.equals(Object) [ref:exp-02]。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[NORM-UNBOUND-CALL]"
+    - stage=admission
+    - "java.lang.String.equals(java.lang.Object) requires one argument"

@@ -1335,6 +1335,12 @@ impl Admission<'_> {
             || normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:1072:16", None, None)
     }
 
+    fn platform_string_equals(&self, target: &E, method: &str, scope: &Scope) -> bool {
+        method == "equals"
+            && self.declared_type(target, scope)
+                .is_some_and(|ty| super::platform_string_type(self.program, &ty))
+    }
+
     fn declared_type(&self, expr: &E, scope: &Scope) -> Option<JavaType> {
         if let Some(field) = self.constant_field(expr, scope) {
             return Some(field.java_type().clone());
@@ -1494,6 +1500,11 @@ impl Admission<'_> {
                 method,
                 args,
             } => {
+                if args.len() == 1 && target.as_deref().is_some_and(|receiver| {
+                    self.platform_string_equals(receiver, method, scope)
+                }) {
+                    return Some(JavaType::Primitive("boolean".into()));
+                }
                 let selected = self.call_sites.borrow().selected(expr).and_then(|key| {
                     let (owner, _) = key.rsplit_once('.')?;
                     super::method_for_key(self.program.find_class(owner)?, key)
@@ -2160,6 +2171,28 @@ impl Admission<'_> {
                             return Ok(Kind::Text);
                         }
                     }
+                }
+                if let Some(receiver) = target.as_deref().filter(|receiver| {
+                    self.platform_string_equals(receiver, method, scope)
+                }) {
+                    self.expression(receiver, scope)?;
+                    let [argument] = args.as_slice() else {
+                        return Err(self.diagnostic(
+                            "NORM-UNBOUND-CALL",
+                            "java.lang.String.equals(java.lang.Object) requires one argument",
+                        ));
+                    };
+                    // Object accepts any reference/null or a boxable
+                    // primitive, but never an expression with no value.
+                    if self.expression(argument, scope)? == Kind::Unresolved {
+                        return Err(self.diagnostic(
+                            "NORM-SOURCE-TYPE",
+                            "String.equals argument must produce a Java value assignable to Object",
+                        ));
+                    }
+                    self.call_sites.borrow_mut().platform_string_equals
+                        .insert(super::CallSiteBindings::site(expr));
+                    return Ok(Kind::Bool);
                 }
                 if let Some(receiver) = target.as_deref() {
                     if self

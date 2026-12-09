@@ -1,0 +1,9 @@
+intent: "左侧 String 已确定为空，调用仍先求值实参。时钟必须读取一次，之后抛空引用异常，不会进入 equals 方法体 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: bool}
+  P: {parameters: {}}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  throws:
+    - type: NullPointerException

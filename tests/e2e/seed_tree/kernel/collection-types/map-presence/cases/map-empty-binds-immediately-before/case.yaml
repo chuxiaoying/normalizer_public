@@ -1,4 +1,4 @@
-intent: "对空映射的首次查键取得缺省值。之后重新建立空映射不改变先前已经取得的结果 [ref:exp-01]。"
+intent: "先对空映射查键取得缺省值，再把同名局部量绑定到写有同一键的新映射 [ref:exp-01]。返回先前取得的 none，而不是新映射中的 new。"
 expected:
   schema: normalizer.pers/1
   entry:

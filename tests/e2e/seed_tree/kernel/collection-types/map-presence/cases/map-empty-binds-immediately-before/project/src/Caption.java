@@ -7,6 +7,7 @@ class Caption {
         HashMap<String, String> captions = new HashMap<>();
         @N.Nullable String selected = captions.getOrDefault("main", "none");
         captions = new HashMap<>();
+        captions.put("main", "new");
         return selected;
     }
 }

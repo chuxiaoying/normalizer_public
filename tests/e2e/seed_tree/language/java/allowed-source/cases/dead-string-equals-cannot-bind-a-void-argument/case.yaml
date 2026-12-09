@@ -1,0 +1,7 @@
+intent: "短路右侧即使不会运行，也不能把 void 方法当作 Object 实参；类型检查仍应在准入阶段拒绝 [ref:exp-02]。"
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "String.equals argument must produce a Java value assignable to Object"

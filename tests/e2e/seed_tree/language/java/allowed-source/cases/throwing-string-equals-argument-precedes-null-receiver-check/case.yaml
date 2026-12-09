@@ -1,0 +1,9 @@
+intent: "实参抛出的异常发生在空接收者检查之前。只有实参的时钟和 IllegalArgumentException，不可另造空引用异常或宿主调用结果 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: bool}
+  P: {parameters: {}}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  throws:
+    - type: IllegalArgumentException

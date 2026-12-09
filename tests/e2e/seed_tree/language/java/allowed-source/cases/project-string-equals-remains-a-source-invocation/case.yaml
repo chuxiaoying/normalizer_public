@@ -1,0 +1,6 @@
+intent: "工程自己的 String 与宿主 String 同名，但其 equals 调用必须绑定工程的方法并执行，不能被当成无源码宿主调用 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: bool}
+  P: {parameters: {}}
+  R: "true"

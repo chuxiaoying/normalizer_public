@@ -1,4 +1,4 @@
-intent: "未知下标只更新其对应的那个合法局部槽；其他槽不变，越界按本地捕获的实际结果完成 [ref:exp-02]。"
+intent: "对未知下标做原地加法，再按位置观察两个槽 [ref:exp-02]。更新第 0 槽得 57，更新第 1 槽得 30，越界只能返回捕获分支的 -1；三个结果分别验证两个槽的更新和越界完成。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
@@ -7,6 +7,7 @@ expected:
       index: {position: 0, type: number}
   R: |-
     CASE
-      WHEN index == 0 THEN 5
-      ELSE 2
+      WHEN index == 0 THEN 57
+      WHEN index == 1 THEN 30
+      ELSE -1
     END

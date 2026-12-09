@@ -184,6 +184,10 @@ pub(crate) fn root_object_type(program: &JavaProgram, ty: &JavaType) -> bool {
                 .any(|class| class.full_name().rsplit('.').next() == Some("Object")))
 }
 
+// Java SE 21 java.base declaration, verified against the JDK descriptor
+// (Ljava/lang/Object;)Z. Binding the declaration does not supply a body.
+pub(crate) const PLATFORM_STRING_EQUALS: &str = "java.lang.String.equals(java.lang.Object)";
+
 pub(crate) fn platform_string_type(program: &JavaProgram, ty: &JavaType) -> bool {
     let JavaType::Class(name) = ty else {
         return false;
@@ -2075,6 +2079,7 @@ pub(crate) fn type_only_throw_name<'a>(statement: &'a S) -> Option<&'a str> {
 #[derive(Default)]
 pub(crate) struct CallSiteBindings {
     methods: BTreeMap<usize, CallSiteBinding>,
+    platform_string_equals: BTreeSet<usize>,
     expanded_varargs: BTreeSet<usize>,
     narrowing_int_casts: BTreeSet<usize>,
     computed_receivers: BTreeMap<usize, ComputedReceiver>,
@@ -2107,6 +2112,10 @@ struct CallSiteBinding {
 }
 
 impl CallSiteBindings {
+    pub(crate) fn unavailable_string_equals(&self, expression: &E) -> bool {
+        self.platform_string_equals.contains(&Self::site(expression))
+    }
+
     pub(crate) fn compares_interned_text(&self, expression: &E) -> bool {
         self.literal_text_comparisons
             .contains_key(&Self::site(expression))
@@ -2947,6 +2956,9 @@ pub(crate) fn validate_with_receiver(
             .native_map_members
             .extend(method_call_bindings.native_map_members.iter().copied());
         call_site_bindings
+            .platform_string_equals
+            .extend(method_call_bindings.platform_string_equals);
+        call_site_bindings
             .methods
             .extend(method_call_bindings.methods);
         call_site_bindings
@@ -3005,6 +3017,9 @@ pub(crate) fn validate_with_receiver(
         let mut targets = Vec::new();
         for (call, arity) in calls {
             if let Some(site) = call.site() {
+                if call_site_bindings.platform_string_equals.contains(&site) {
+                    continue; // The checked platform declaration has no delivered body.
+                }
                 if let Some(binding) = call_site_bindings.methods.get(&site) {
                     if binding.has_body {
                         targets.push(binding.key.clone());

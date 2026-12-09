@@ -16,8 +16,8 @@ class CanonicalArray {
         try {
             data[index] += 3;
         } catch (ArrayIndexOutOfBoundsException failure) {
-            return data[0];
+            return -1;
         }
-        return data[0];
+        return data[0] * 10 + data[1];
     }
 }

@@ -1696,6 +1696,29 @@ impl<'a> Lowering<'a> {
                 }
             }
             J::MethodCall {
+                target: Some(receiver),
+                args,
+                ..
+            } if self.evidence.call_site_bindings.unavailable_string_equals(expression) => {
+                let [argument] = args.as_slice() else {
+                    normalizer_feedback::unreachable!("checked String.equals has one argument");
+                };
+                let receiver = self.expression(receiver, scope)?.1;
+                let argument = self.expression(argument, scope)?.1;
+                // Operands are acquired in source order. Their values do
+                // not implement or model the unavailable method's body.
+                (
+                    Domain::Bool,
+                    Node::UnavailableCall {
+                        location: self.entry_locator.into(),
+                        target: crate::admission::PLATFORM_STRING_EQUALS.into(),
+                        returns: Ty::Bool,
+                        operands: vec![receiver, argument],
+                        check_object_receiver: true,
+                    },
+                )
+            }
+            J::MethodCall {
                 target: Some(target),
                 method,
                 args,

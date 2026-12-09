@@ -1,0 +1,8 @@
+intent: "宿主签名的实参是 Object，不是 String；Java 的整数可装箱传入，但不可达调用不会执行或变成内置比较 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: bool}
+  P:
+    parameters:
+      left: {position: 0, type: text}
+  R: "false"
