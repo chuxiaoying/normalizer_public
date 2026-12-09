@@ -215,6 +215,11 @@ export function compileTypedTuple(checker, sf, fn) {
   function numeric(expr) {
     expr = unwrap(expr);
     if (ts.isConditionalExpression(expr)) return choose(truth(expr.condition), numeric(expr.whenTrue), numeric(expr.whenFalse));
+    if (ts.isBinaryExpression(expr) && expr.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+      // Both operands must independently lower to integer-valued tuple
+      // observations or literals. Do not coerce text, missing slots or flags.
+      return n('add', {left: numeric(expr.left), right: numeric(expr.right)});
+    }
     const number = exactIntegerLiteral(expr, sf);
     if (number !== undefined) return literal('number', number);
     return restLength(expr) ?? panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-tuple.mjs:224:32");

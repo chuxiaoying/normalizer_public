@@ -1456,9 +1456,9 @@ impl Admission<'_> {
                 .literal_word_is_long()
                 .map(|long| JavaType::Primitive(if long { "long" } else { "int" }.into())),
             E::Cast { target_type, .. } => Some(target_type.clone()),
-            E::Assign { target, .. } => match target.as_ref() {
+            E::Assign { target, is_compound, .. } => match target.as_ref() {
                 E::ArrayAccess { .. } => self.declared_type(target, scope).filter(super::integral),
-                _ => self.assigned_expression_local(target, scope).cloned(),
+                _ => self.assigned_expression_local(target, scope, *is_compound).cloned(),
             },
             E::FieldAccess { target, field } => {
                 if let Some(owner) = self.enum_member(target, field, scope) {
@@ -1746,9 +1746,8 @@ impl Admission<'_> {
         super::root_object_type(self.program, ty)
     }
 
-    /// The expression has the declared primitive type of its destination
-    /// slot, including when this write initializes the slot.
-    fn assigned_expression_local<'b>(&self, target: &E, scope: &'b Scope) -> Option<&'b JavaType> {
+    /// The expression has the declared type of its destination slot.
+    fn assigned_expression_local<'b>(&self, target: &E, scope: &'b Scope, compound: bool) -> Option<&'b JavaType> {
         let E::Ident(name) = target else {
             raise(
                 Unexpected,
@@ -1758,7 +1757,9 @@ impl Admission<'_> {
             )
         };
         let binding = scope.get(name)?;
-        (super::integral(&binding.ty) || Kind::declared(self.program, &binding.ty) == Kind::Bool)
+        (super::integral(&binding.ty)
+            || Kind::declared(self.program, &binding.ty) == Kind::Bool
+            || (!compound && super::numeric_array(&binding.ty)))
             .then_some(&binding.ty)
     }
 

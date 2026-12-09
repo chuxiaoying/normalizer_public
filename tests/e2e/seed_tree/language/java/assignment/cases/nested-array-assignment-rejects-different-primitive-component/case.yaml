@@ -1,0 +1,6 @@
+intent: "数组改绑作为有值表达式时仍保留目标的 Java 声明类型，不能把 long[] 赋给 int[] [ref:exp-02]。即使表达式位于永不执行的分支，编译前的源码准入也必须拒绝，而不是按数值序列的共同表示放行。"
+entry: src/Slots.java#Slots.transfer
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "Java array element type differs from the declared array"

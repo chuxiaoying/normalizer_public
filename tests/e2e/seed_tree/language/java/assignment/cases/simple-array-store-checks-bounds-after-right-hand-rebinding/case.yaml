@@ -1,0 +1,6 @@
+intent: "简单数组存储保留旧地址；即使旧下标越界，也先完成下标递增和右侧的数组改绑，再由旧地址触发异常且不写回 [ref:exp-04]。捕获后同时读取旧数组、新绑定和下标，区分提前检查与实际执行顺序。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Slots.java#Slots.transfer, returns: number}
+  P: {parameters: {}}
+  R: '133'

@@ -1133,7 +1133,11 @@ impl<'a> Lowering<'a> {
                     );
                 };
                 let domain = *scope.get(name)?;
-                if !matches!(domain, Integer | Bool) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:832:54", None, None) }
+                if !(matches!(domain, Integer | Bool)
+                    || (!is_compound && matches!(domain, Domain::Array | Domain::NonIntArray(_))))
+                {
+                    normalizer_feedback::unreachable!("the assignment expression has a checked local slot domain");
+                }
                 // A compound assignment's RHS already contains the reference
                 // to this same slot as its left operand. The kernel reads
                 // the old value before evaluating the right operand.

@@ -1594,6 +1594,7 @@ pub fn assert_closed_expression(node: &Node) {
         | Node::ExactDecimalNegation { value } => assert_closed_expression(value),
         Node::HasDataField { value: left, key: right }
         | Node::Or { left, right }
+        | Node::Add { left, right }
         | Node::Eq { left, right }
         | Node::TextEqual { left, right }
         | Node::DecimalRound { value: left, scale: right, .. }
