@@ -1107,10 +1107,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         scoped.set(name, binding);
       }
     }
-    if (entryScope) {
+    if (entryScope && !getter) {
       for (const binding of initializerValues.values()) captures.set(binding.node.name, wire(binding.type));
     }
-    const params = [...captures].map(([name, type]) => ({name, type}));
+    const supplied = [];
     for (const formal of callable.parameters) {
       const scalar = scalarAt(formal.name);
       const type = scalarDomains.includes(scalar) ? scalar : privateRecordFormal(formal.name);
@@ -1119,7 +1119,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           || !type)
         { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:881:9"); }
       const name = acquisitionName();
-      params.push({name, type: wire(type)});
+      supplied.push({name, type: wire(type)});
       scoped.set(formal.name.text, {name, type});
     }
     let body;
@@ -1129,6 +1129,26 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const value = emitOperand(lowerExpression(callable.body, ast, lowerCall), scoped, entryScope);
       body = returned === 'number?' ? asNullableNumber(value) : value.node;
     }
+    if (entryScope && getter) {
+      // Receiver startup slots are referred to only by generated var nodes.
+      // Inspect expression children too: invoke arguments and closure captures
+      // can carry the actual outer slot into a nested call.
+      const used = new Set(), visited = new WeakSet();
+      const collect = node => {
+        if (!node || typeof node !== 'object' || visited.has(node)) return;
+        visited.add(node);
+        if (node.op === 'var') used.add(node.name);
+        else Object.values(node).forEach(collect);
+      };
+      collect(body);
+      for (const binding of initializerValues.values()) {
+        if (!used.has(binding.node.name)) continue;
+        if (binding.type === 'fixed-tuple')
+          fail('receiver getter capture of a fixed tuple is not yet supported');
+        captures.set(binding.node.name, wire(binding.type));
+      }
+    }
+    const params = [...Array.from(captures, ([name, type]) => ({name, type})), ...supplied];
     const key = (method ? 'method_' : 'arrow_') + helperBodies.size;
     const sourceFile = key + '.ts';
     helperSources.set(sourceFile, ast.text);

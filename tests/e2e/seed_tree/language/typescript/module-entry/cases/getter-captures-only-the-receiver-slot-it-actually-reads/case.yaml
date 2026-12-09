@@ -1,0 +1,6 @@
+intent: "接收对象按源码先构造位置序列和数值字段。getter 经另一个 getter 和辅助函数取得数值，不能捕获未引用的序列，也不能丢掉嵌套调用用于传参的数值；PERS 只保留入口实参及对应偏移 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#controller.read, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  R: value + 6
