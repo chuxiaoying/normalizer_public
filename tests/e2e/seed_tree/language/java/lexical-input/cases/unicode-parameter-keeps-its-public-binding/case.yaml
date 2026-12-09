@@ -1,0 +1,8 @@
+intent: "源码中的 Unicode 形参名不仅通过词法解析，还须在 PERS 的 P 中保留其实际名称；返回表达式继续引用这同一绑定，而不是创建另一个符号 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P:
+    parameters:
+      金额: {position: 0, type: number}
+  R: 金额 + 4
