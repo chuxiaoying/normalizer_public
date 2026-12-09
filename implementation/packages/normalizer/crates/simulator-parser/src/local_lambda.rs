@@ -12,10 +12,40 @@ type LocalInterfaces = BTreeMap<String, LocalInterface>;
 
 struct InstanceMembers {
     declared: SourceMembers,
+    bound_overloads: BTreeMap<(String, String, usize), Vec<SourceSignature>>,
     parents: BTreeMap<String, String>,
 }
 
 impl InstanceMembers {
+    fn bound_member(
+        &self,
+        owner: &str,
+        name: &str,
+        sam: &JavaMethod,
+    ) -> Option<(&SourceSignature, bool)> {
+        let key = (owner.to_owned(), name.to_owned(), sam.params.len());
+        let Some(members) = self.bound_overloads.get(&key) else {
+            return self.member(owner, name, sam.params.len()).map(|member| (member, false));
+        };
+        let applicable: Vec<_> = members
+            .iter()
+            .filter(|member| {
+                sam.params.iter().zip(&member.parameters)
+                    .all(|((from, _), to)| scalar_assignable(from, to))
+            })
+            .collect();
+        // Java compares applicable candidates componentwise, not by number
+        // of conversions or source declaration order.
+        let mut most_specific = applicable.iter().copied().filter(|candidate| {
+            applicable.iter().all(|other| {
+                candidate.parameters.iter().zip(&other.parameters)
+                    .all(|(from, to)| scalar_assignable(from, to))
+            })
+        });
+        let selected = most_specific.next()?;
+        most_specific.next().is_none().then_some((selected, true))
+    }
+
     fn member(&self, owner: &str, name: &str, arity: usize) -> Option<&SourceSignature> {
         std::iter::successors(Some(owner), |owner| {
             self.parents.get(*owner).map(String::as_str)
@@ -59,7 +89,25 @@ fn capturable_value(ty: &JavaType) -> bool {
 fn scalar_assignable(source: &JavaType, target: &JavaType) -> bool {
     source == target
         || matches!((source, target), (JavaType::Primitive(from), JavaType::Primitive(to))
-            if ({ normalizer_feedback::expect_condition(from == "int", true, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:60:16"); true }) && ({ normalizer_feedback::expect_condition(to == "long", true, "coverage blind spot: d299060b0:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:60:33"); true }))
+            if from == "int" && to == "long")
+}
+
+fn scalar_member(method: &JavaMethod) -> bool {
+    !method.is_private
+        && !method.is_native
+        && !method.is_constructor
+        && (method.body.is_some() || method.is_abstract)
+        && method.throws.is_empty()
+        && scalar(&method.return_type)
+        && method.params.iter().all(|(ty, _)| scalar(ty))
+}
+
+fn source_signature(class: &JavaClass, method: &JavaMethod) -> SourceSignature {
+    SourceSignature {
+        package: class.package.clone(),
+        parameters: method.params.iter().map(|(ty, _)| ty.clone()).collect(),
+        returns: method.return_type.clone(),
+    }
 }
 
 pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
@@ -112,6 +160,7 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
         .collect();
     let mut source_members = InstanceMembers {
         declared: SourceMembers::new(),
+        bound_overloads: BTreeMap::new(),
         parents: program
             .classes
             .iter()
@@ -121,38 +170,37 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
     let mut static_members = SourceMembers::new();
     for class in program.classes.iter().filter(|class| !class.is_interface) {
         for method in &class.methods {
-            if method.is_private
-                || method.is_native
-                || method.is_constructor
-                || (method.body.is_none() && !method.is_abstract)
-                || !method.throws.is_empty()
-                || !scalar(&method.return_type)
-                || !method.params.iter().all(|(ty, _)| scalar(ty))
-            {
+            if !scalar_member(method) {
                 continue;
             }
-            if class
-                .methods
-                .iter()
-                .filter(|candidate| {
-                    candidate.name == method.name && candidate.params.len() == method.params.len()
-                })
-                .count()
-                == 1
-            {
+            let same_arity = class.methods.iter().filter(|candidate| {
+                candidate.name == method.name && candidate.params.len() == method.params.len()
+            });
+            let key = (class.full_name(), method.name.clone(), method.params.len());
+            if same_arity.clone().count() == 1 {
                 let members = if method.is_static {
                     &mut static_members
                 } else {
                     &mut source_members.declared
                 };
-                members.insert(
-                    (class.full_name(), method.name.clone(), method.params.len()),
-                    SourceSignature {
-                        package: class.package.clone(),
-                        parameters: method.params.iter().map(|(ty, _)| ty.clone()).collect(),
-                        returns: method.return_type.clone(),
-                    },
-                );
+                members.insert(key, source_signature(class, method));
+            } else if class.supertype.is_none()
+                && class.interfaces.is_empty()
+                && !class.methods.iter().any(|candidate| {
+                    candidate.name == method.name && candidate.variable_arity
+                })
+                && same_arity.clone().all(|candidate| {
+                    scalar_member(candidate)
+                        && !candidate.is_static
+                        && candidate.type_parameters.is_empty()
+                })
+            {
+                // Keep this closed set separate from ordinary lambda-body
+                // lookup. A SAM signature supplies source argument types;
+                // finding a name and arity alone does not resolve overloads.
+                source_members.bound_overloads.entry(key).or_insert_with(|| {
+                    same_arity.map(|candidate| source_signature(class, candidate)).collect()
+                });
             }
         }
     }
@@ -451,25 +499,16 @@ fn link_block(
             else {
                 normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:369:127", None, None)
             };
-            let member_signature = linker
+            let (member_signature, overloaded) = linker
                 .source_members
-                .member(owner, member, sam.params.len())
+                .bound_member(owner, member, sam)
                 .ok_or_else(|| {
                     error("method reference needs a unique closed instance declaration")
                 })?;
             if member_signature.package != linker.caller_package
-                || ({
-                    normalizer_feedback::expect_condition(!scalar_assignable(&member_signature.returns, &sam.return_type), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:381:20");
-                    false
-                })
-                || ({
-                    normalizer_feedback::expect_condition(!member_signature
-                    .parameters
-                    .iter()
-                    .zip(&sam.params)
-                    .all(|(parameter, (argument, _))| scalar_assignable(argument, parameter)), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/local_lambda.rs:382:20");
-                    false
-                })
+                || !scalar_assignable(&member_signature.returns, &sam.return_type)
+                || !member_signature.parameters.iter().zip(&sam.params)
+                    .all(|(parameter, (argument, _))| scalar_assignable(argument, parameter))
             {
                 return Err(error(
                     "method reference needs a visible exact scalar signature",
@@ -500,9 +539,21 @@ fn link_block(
             });
             let helper = format!("<lambda:{}>", linker.helpers.len());
             let mut parameters = sam.params.clone();
-            let args = parameters
-                .iter()
-                .map(|(_, name)| JavaExpr::Ident(name.clone()))
+            let args = parameters.iter().zip(&member_signature.parameters)
+                .map(|((source, name), selected)| {
+                    let value = JavaExpr::Ident(name.clone());
+                    // Keep the selected declaration for the existing Java
+                    // overload resolver. Any conversion inserted here was
+                    // proved to be strict widening by bound_member.
+                    if overloaded && source != selected {
+                        JavaExpr::Cast {
+                            target_type: selected.clone(),
+                            operand: Box::new(value),
+                        }
+                    } else {
+                        value
+                    }
+                })
                 .collect();
             let capture = (receiver_type.clone(), snapshot.clone());
             if linker.runtime_closures {

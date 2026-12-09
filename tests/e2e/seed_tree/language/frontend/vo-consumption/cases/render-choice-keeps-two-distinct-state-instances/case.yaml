@@ -1,0 +1,12 @@
+intent: "同一个同步无参属性由路由状态决定读取哪份报价 VO。两份实例的初值与形状都相同，但 PERS 仍须保留两条独立来源，真臂读主实例、假臂读备用实例，且不发生写入 [ref:exp-02]。"
+runner: frontend-vo-consumption
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#amount, returns: number}
+  P: {parameters: {}}
+  E:
+    states:
+      routing: {source: "src/View.ts#routing", fields: {usePrimary: bool}}
+      primary: {source: "src/View.ts#primary", fields: {amount: number}}
+      secondary: {source: "src/View.ts#secondary", fields: {amount: number}}
+  R: CASE WHEN routing.usePrimary THEN primary.amount ELSE secondary.amount END

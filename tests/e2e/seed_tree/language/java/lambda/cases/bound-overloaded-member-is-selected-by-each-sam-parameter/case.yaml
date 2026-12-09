@@ -1,0 +1,8 @@
+intent: "把同一个接收者的同名重载绑定到两个函数式接口 [ref:exp-03]。两个调用都传入 int 类型的 units，但接口形参分别是 int 和 long，因此绑定阶段必须分别选择 read(int) 和 read(long)；组合结果应为 27，不能按调用处实参或同名方法任选一个重载。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: "27"
