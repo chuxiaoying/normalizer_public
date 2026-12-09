@@ -639,6 +639,59 @@ fn factor_optional_field_guard(expr: &Expr) -> Option<Expr> {
     ))
 }
 
+// The same protected predicate was copied into two value arms when
+// flattening a completed union assignment. The outer selector is an
+// acquired total Boolean, so its matched first arm need not inspect the
+// other arm's field. Under its failed prefix, the next guard can inspect
+// the original field only after proving the exact matching key present.
+fn factor_guarded_optional_partition(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> {
+    use crate::{builder as b, BinOpKind, SymVarOrigin};
+
+    let ([(first, selected), (second, defined)], fallback) = expr.as_total_case_when()? else {
+        return None;
+    };
+    let (BinOpKind::And, selector, protected) = first.as_binop()? else {
+        return None;
+    };
+    let (BinOpKind::And, presence, same_protected) = second.as_binop()? else {
+        return None;
+    };
+    if protected != same_protected
+        || !matches!(selector.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
+            if primitive_type == "boolean" && !name.starts_with('$')
+                && !name.contains(['.', '[', ']']))
+    {
+        return None;
+    }
+    let ([(partition, known_defined)], test) = protected.as_total_case_when()? else {
+        return None;
+    };
+    if partition != selector || known_defined.as_bool() != Some(true) {
+        return None;
+    }
+    let (BinOpKind::Ne, left, right) = test.as_binop()? else {
+        return None;
+    };
+    let (record, _) = crate::domains::composite::field_presence_operands(presence)?;
+    let parent_origin = |term: &Expr| matches!(term.as_sym_var(), Some(SymVarOrigin::Parameter { .. }));
+    if !parent_origin(record)
+        || !(parent_origin(left) || parent_origin(right))
+        || !protects_undefined_test(presence, test)
+    {
+        return None;
+    }
+
+    let present_value = b::case_when(
+        vec![(b::eq(left.clone(), right.clone()), fallback.clone())],
+        defined.clone(),
+    );
+    let candidate = b::case_when(
+        vec![(selector.clone(), selected.clone()), (presence.clone(), present_value)],
+        fallback.clone(),
+    );
+    crate::canonical_order_compare(&candidate, expr, ctx).is_lt().then_some(candidate)
+}
+
 fn simplify_impl(
     expr: &Expr,
     branches: &[(Expr, Expr)],
@@ -665,6 +718,9 @@ fn simplify_impl(
     }
 
     if let Some(candidate) = factor_optional_field_guard(expr) {
+        return candidate;
+    }
+    if let Some(candidate) = factor_guarded_optional_partition(expr, ctx) {
         return candidate;
     }
     if let Some(candidate) = flatten_guarded_fallback(expr, ctx) {

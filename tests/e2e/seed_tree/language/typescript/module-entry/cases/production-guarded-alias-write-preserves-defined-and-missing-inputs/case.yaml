@@ -1,0 +1,35 @@
+runner: frontend-vo-production
+intent: "通过局部别名只在指定路径把可选金额写成零；写入路径查得到键且保留零，其他路径仍区分原入参的已有值、存在但为 undefined 与缺席 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P:
+    parameters:
+      input: {position: 0, type: Input}
+      set: {position: 1, type: bool}
+  types:
+    Input:
+      fields:
+        amount: {optional: true, type: "number | undefined"}
+  E:
+    states:
+      state:
+        source: src/Entry.ts#state
+        fields: {present: bool, total: number}
+  R: void
+  S:
+    - write: {target: input.amount, value: "0", when: set}
+    - write:
+        target: state.present
+        value: 'set OR "amount" in input'
+    - write:
+        target: state.total
+        value: |-
+          CASE
+            WHEN set THEN 0
+            WHEN "amount" in input THEN CASE
+              WHEN undefined == input.amount THEN 7
+              ELSE input.amount
+            END
+            ELSE 7
+          END

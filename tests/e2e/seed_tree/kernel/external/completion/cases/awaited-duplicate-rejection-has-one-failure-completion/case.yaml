@@ -1,0 +1,11 @@
+runner: frontend-vo-production
+intent: "同一个端口方法重复声明同一种拒绝，实际发起并等待该调用后仍只有一次 S 和一个失败完成。成功时入口正常返回 void，拒绝时只传播一次同一回执的 ReadUnavailable [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  S:
+    - call: {external: src/View.ts#service.read, args: [], returns: number, result: $e_0}
+  R: void
+  throws:
+    - {type: ReadUnavailable, when: 'completion.is_throw($e_0, ReadUnavailable)'}

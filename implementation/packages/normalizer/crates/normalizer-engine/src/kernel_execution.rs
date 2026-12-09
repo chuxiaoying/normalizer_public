@@ -2832,6 +2832,17 @@ impl<'a> Engine<'a> {
                     DefinedScalar::Bool => (Ty::Bool, ScalarSymbolType::Boolean),
                     DefinedScalar::Text => (Ty::Text, ScalarSymbolType::Text),
                 };
+                // IsUndefined tests the captured value before splitting. A
+                // subsequent Var read may project that value using the live
+                // path; keep the original partition as proof evidence.
+                let captured = match value.as_ref() {
+                    Node::Var { name } => match env.get(name) {
+                        Some(Value::Term(Ty::Union(_), term))
+                            if term.as_total_case_when().is_some() => Some(term.clone()),
+                        _ => None,
+                    },
+                    _ => None,
+                };
                 let Some((value, active)) = self.node_operand(value, env, path)? else {
                     { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFN kernel_execution:2759:21:2759:67:L", None, None) };
                 };
@@ -2862,7 +2873,12 @@ impl<'a> Engine<'a> {
                 let term = value.scalar()?;
                 let undefined = self.undefined_guard(&term);
                 let defined = self.condition_under_path(b::not(undefined), &active);
-                need(defined.as_bool() == Some(true), "defined-member narrowing requires an active proof")?;
+                let proved = defined.as_bool() == Some(true) || captured.as_ref().is_some_and(|original| {
+                    let undefined = self.undefined_guard(original);
+                    self.condition_under_path(b::not(undefined), &active).as_bool() == Some(true)
+                        || self.prove_defined_partition(original, &active, b::lit_bool(true))
+                });
+                need(proved, "defined-member narrowing requires an active proof")?;
                 let term = self.defined_value(&term)
                     .expect_invariant("the active domain proves a defined value");
                 // Retain the actual acquisition or parameter identity while
@@ -4938,6 +4954,60 @@ impl Engine<'_> {
             return b::lit_bool(false);
         }
         b::eq(value.clone(), b::lit_undefined())
+    }
+
+    /// Prove every reachable leaf of the once-acquired first-match value.
+    fn prove_defined_partition(&mut self, value: &Expr, active: &Expr, domain: Expr) -> bool {
+        self.budget();
+        if domain.as_bool() == Some(false) {
+            return true;
+        }
+        if let Some((arms, fallback)) = value.as_total_case_when() {
+            let mut remaining = domain;
+            for (test, arm) in arms {
+                let (selected, rest) = b::first_match_domains(remaining, test);
+                if !self.prove_defined_partition(arm, active, selected) {
+                    return false;
+                }
+                remaining = rest;
+            }
+            return self.prove_defined_partition(fallback, active, remaining);
+        }
+        // An already tested Boolean CASE may be an opaque fact to the
+        // implication engine. Select its arm only when the independent
+        // value partition proves it; this is not a published rewrite.
+        let restricted = self.project_partition_guard(active, &domain);
+        let restricted = self.normalize_execution_value(b::and(domain, restricted));
+        let undefined = self.undefined_guard(value);
+        self.condition_under_path(b::not(undefined), &restricted).as_bool() == Some(true)
+    }
+
+    fn project_partition_guard(&mut self, condition: &Expr, domain: &Expr) -> Expr {
+        self.budget();
+        if let Some((arms, fallback)) = condition.as_total_case_when() {
+            for (test, arm) in arms {
+                match self.condition_under_path(test.clone(), domain).as_bool() {
+                    Some(true) => return self.project_partition_guard(arm, domain),
+                    Some(false) => continue,
+                    None => return condition.clone(),
+                }
+            }
+            return self.project_partition_guard(fallback, domain);
+        }
+        if let Some((math::UnaryOpKind::Not, operand)) = condition.as_unary_op() {
+            return b::not(self.project_partition_guard(operand, domain));
+        }
+        match condition.as_binop() {
+            Some((math::BinOpKind::And, left, right)) => b::and(
+                self.project_partition_guard(left, domain),
+                self.project_partition_guard(right, domain),
+            ),
+            Some((math::BinOpKind::Or, left, right)) => b::or(
+                self.project_partition_guard(left, domain),
+                self.project_partition_guard(right, domain),
+            ),
+            _ => condition.clone(),
+        }
     }
 
     /// This runs only after the active domain proved the original result
