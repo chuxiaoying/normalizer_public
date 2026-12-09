@@ -1022,20 +1022,12 @@ pub fn canonical_order_key(expr: &Expr, ctx: &dyn SortContext) -> Rc<CanonicalKe
         context: ctx,
         memo: HashMap::new(),
     };
-    if {
-        let condition = expr.has_heap_ref()
-            || ctx.temporal_aliases().is_some()
-            || ctx.observation_identities().is_some()
-            || ctx.has_case_arm_keys();
-        if !condition {
-            normalizer_feedback::expect_condition(
-                (ctx.choice_slots().is_some()),
-                false,
-                "unobserved condition R150",
-            );
-        }
-        condition
-    } {
+    if expr.has_heap_ref()
+        || ctx.temporal_aliases().is_some()
+        || ctx.observation_identities().is_some()
+        || ctx.choice_slots().is_some()
+        || ctx.has_case_arm_keys()
+    {
         return keys.expr(expr);
     }
     if let Some(key) = CACHE.with(|cache| cache.borrow().get(expr).cloned()) {
