@@ -607,6 +607,18 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       const textOrNull = ts.TypeFlags.StringLike | ts.TypeFlags.Null;
       if (compare) {
         const [left, right] = [n.left, n.right].map(unwrapParens);
+        const borrowedEntryType = operand => {
+          if (!ts.isIdentifier(operand)) return;
+          const formal = inputs.get(operand.text);
+          if (!borrowedInterfaceInputs.has(formal) || symbol(operand) !== formal) return;
+          const domain = parameters[operand.text].type;
+          if (!domain.endsWith('?')) return domain;
+        };
+        const leftBorrowed = borrowedEntryType(left);
+        if (leftBorrowed && leftBorrowed === borrowedEntryType(right)) {
+          return {op: 'local_reference_equal', left: lowerValue(left, scope), right: lowerValue(right, scope),
+            different: operator === ts.SyntaxKind.ExclamationEqualsEqualsToken};
+        }
         const possiblyUndefined = sourceUndefined(left) ? right
           : sourceUndefined(right) ? left : undefined;
         const key = possiblyUndefined && staticMemberName(possiblyUndefined);

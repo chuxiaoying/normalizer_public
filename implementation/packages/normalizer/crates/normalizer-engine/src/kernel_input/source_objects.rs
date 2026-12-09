@@ -730,17 +730,33 @@ impl Engine<'_> {
             && self.entry_context.types.get(source_owner)
                 .is_some_and(|record| record.optional_fields.contains(field));
         if optional_parameter {
-            // A local alias retains the same reference ID. Distinct borrowed
-            // roots can alias even when their TypeScript declarations differ;
-            // this carrier does not yet settle their optional-field overlap.
-            let unresolved = self.realtime_store.entries().iter()
+            // Both value and presence use the same store and identity test.
+            // Distinct heap IDs alone do not prove that two borrowed roots
+            // are disjoint; an unresolved live write remains unsupported.
+            let candidates: BTreeSet<_> = self.realtime_store.entries().iter()
                 .filter(|entry| entry.has_field(field) && entry.reference != *reference)
                 .filter(|entry| !b::path_implies(path, &b::not(entry.guard.clone())))
                 .filter_map(|entry| entry.reference.as_heap_ref())
-                .any(|id| self.source_objects.objects.get(&id).is_some_and(|(_, origin)|
-                    matches!(origin, Origin::Parameter { .. } | Origin::State { .. })));
-            need(!unresolved, "optional borrowed field needs a cross-root alias contract")?;
-            return Ok(BTreeMap::new());
+                .filter(|id| self.source_objects.objects.get(id).is_some_and(|(_, origin)|
+                    matches!(origin, Origin::Parameter { .. } | Origin::State { .. })))
+                .collect();
+            let mut identities = BTreeMap::new();
+            for candidate_id in candidates {
+                let candidate = b::heap_ref(candidate_id);
+                let same = self.source_reference_equality(reference.clone(), candidate, false)?;
+                match self.condition_under_path(same, path).as_bool() {
+                    Some(true) => {
+                        need(
+                            self.source_objects.objects[&candidate_id].0 == source_owner,
+                            "optional borrowed field needs a compatible cross-root field contract",
+                        )?;
+                        identities.insert(candidate_id, b::lit_bool(true));
+                    }
+                    Some(false) => {}
+                    None => return Err(fail("optional borrowed field needs a cross-root alias contract")),
+                }
+            }
+            return Ok(identities);
         }
         let mut identities = BTreeMap::new();
         let candidates = self

@@ -1,0 +1,36 @@
+runner: frontend-vo-production
+intent: "入口先确认两个借用参数不是同一对象，再经右参数写入可选字段；左参数仍按原有键的存在性和数值选择结果，不能误读右参数的写入 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P:
+    parameters:
+      left: {position: 0, type: Input}
+      right: {position: 1, type: Input}
+  types:
+    Input:
+      fields:
+        amount: {optional: true, type: "number | undefined"}
+  E:
+    states:
+      state:
+        source: src/Entry.ts#state
+        fields: {present: bool, total: number}
+  R: void
+  S:
+    - write: {target: right.amount, value: "3", when: "left != right"}
+    - write:
+        target: state.present
+        value: '"amount" in left'
+        when: left != right
+    - write:
+        target: state.total
+        value: |-
+          CASE
+            WHEN "amount" in left THEN CASE
+              WHEN undefined == left.amount THEN 7
+              ELSE left.amount
+            END
+            ELSE 7
+          END
+        when: left != right

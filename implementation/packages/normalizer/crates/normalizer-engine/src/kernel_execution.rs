@@ -2997,7 +2997,17 @@ impl<'a> Engine<'a> {
                     if let Some(field) =
                         self.borrowed_optional_field_presence(&reference, &key, &selected)?
                     {
-                        present = b::or(present, b::and(selected, field));
+                        // An ordinary borrowed root is already selected across
+                        // the caller's live path. Only retain a selector that
+                        // actually distinguishes it from other live choices.
+                        let field = if self.condition_under_path(selected.clone(), &path).as_bool()
+                            == Some(true)
+                        {
+                            field
+                        } else {
+                            b::and(selected, field)
+                        };
+                        present = b::or(present, field);
                         continue;
                     }
                     for (guard, fields) in self.active_data_record_fields(&reference, selected)? {

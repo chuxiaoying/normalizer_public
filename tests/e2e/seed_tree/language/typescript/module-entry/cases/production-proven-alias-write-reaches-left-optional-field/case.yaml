@@ -1,0 +1,29 @@
+runner: frontend-vo-production
+intent: "入口先确认两个借用参数是同一个对象，再经右参数写入可选字段；左参数查得到键并读到写入值，但副作用只登记右参数上的一次实际写入 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P:
+    parameters:
+      left: {position: 0, type: Input}
+      right: {position: 1, type: Input}
+  types:
+    Input:
+      fields:
+        amount: {optional: true, type: "number | undefined"}
+  E:
+    states:
+      state:
+        source: src/Entry.ts#state
+        fields: {present: bool, total: number}
+  R: void
+  S:
+    - write: {target: right.amount, value: "3", when: "left == right"}
+    - write:
+        target: state.present
+        value: true
+        when: left == right
+    - write:
+        target: state.total
+        value: '3'
+        when: left == right
