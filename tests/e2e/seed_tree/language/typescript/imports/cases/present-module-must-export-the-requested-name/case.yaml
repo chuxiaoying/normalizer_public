@@ -1,0 +1,8 @@
+intent: "相对模块存在，却没有导出请求的 adjust。工程里另一个文件有同名函数也不能替代目标模块的绑定；在入口的导入位置报告 TS2305 [ref:exp-02]。"
+entry: src/Quote.ts#quote
+reject:
+  fragments:
+    - '[NORM-TS-TYPECHECK]'
+    - tool_code=TS2305
+    - 'location=src/Quote.ts:1:10'
+    - "has no exported member 'adjust'"

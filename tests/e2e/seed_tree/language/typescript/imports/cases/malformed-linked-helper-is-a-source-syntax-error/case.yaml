@@ -1,2 +1,6 @@
 intent: "主模块合法不代表被导入文件合法，坏掉的助手源码必须以语法诊断拒绝，不把它当未绑定方法 [ref:exp-02]。"
-reject: {"fragments": ["[NORM-TS-SYNTAX]", "TS1109"]}
+reject:
+  fragments:
+    - '[NORM-TS-SYNTAX]'
+    - tool_code=TS1109
+    - 'location=src/helper.ts:1:63'
