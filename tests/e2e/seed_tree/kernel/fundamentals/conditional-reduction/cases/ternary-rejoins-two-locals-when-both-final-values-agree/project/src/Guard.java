@@ -3,6 +3,6 @@ class Guard {
         int left = next;
         int right = next;
         int ignored = choose ? (++left + right++) : (++right + left++);
-        return left + right;
+        return left + left + right;
     }
 }

@@ -1,0 +1,12 @@
+intent: "把两项资源的取得与关闭展开为嵌套的显式收尾。第二项资源的构造实参先越界，因此不进入资源体，也不关闭第二项；已取得的第一项恰好关闭一次，然后外层 finally 基于关闭后的状态再写一次，最终交付处理器的返回值 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.INSTANCE.run, returns: number}
+  P: {parameters: {}}
+  E:
+    states:
+      attempts: {source: src/Entry.java#Entry.INSTANCE.attempts, type: number}
+  S:
+    - write: {target: attempts, value: attempts + 10}
+    - write: {target: attempts, value: attempts + 11}
+  R: '7'

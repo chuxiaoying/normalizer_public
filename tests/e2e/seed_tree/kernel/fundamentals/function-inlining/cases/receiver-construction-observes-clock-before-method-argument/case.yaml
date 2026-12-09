@@ -1,0 +1,10 @@
+intent: "普通方法调用先完成接收者构造，再取得方法实参 [ref:exp-03]。构造函数先读一次时钟，即使结果未使用也要保留；方法返回实参中的第二次读数，不能错绑到构造时的读数。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Timing.java#Timing.run, returns: number}
+  P:
+    parameters: {}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+    $a_1: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  R: $a_1
