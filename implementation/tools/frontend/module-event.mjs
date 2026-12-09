@@ -245,6 +245,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (known) return known;
       if (type && isNullableTextType(type)) return 'text?';
       if (type?.flags === ts.TypeFlags.Void) return 'void';
+      // Reuse the admitted nominal layout only when substitution resolves
+      // to that exact declaration, not to a shape or a generic instantiation.
+      const nominal = type && sourceRecord(type);
+      if (nominal && Object.hasOwn(types, nominal)
+          && checker.getDeclaredTypeOfSymbol(type.aliasSymbol) === type) return nominal;
       fail(`${modulePath}#${method.name.text}: unsupported concrete external port type ${type ? checker.typeToString(type) : '(unresolved)'}`);
     };
     const resultType = checker.getReturnTypeOfSignature(signature);
