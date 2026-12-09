@@ -1,0 +1,19 @@
+runner: frontend-vo-production
+intent: "外部端口声明直接返回普通记录时，await 仍接收这一次调用返回的记录，不需要把端口签名改成 Promise。[ref:exp-01] 成功后按该记录的字段合同写入状态，只记录一次调用，不新增回执或入口参数。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  types:
+    Receipt:
+      fields: {count: number}
+  P:
+    parameters: {}
+  E:
+    states:
+      state:
+        source: src/View.ts#state
+        fields: {count: number}
+  S:
+    - call: {external: src/View.ts#port.read, args: [], returns: Receipt, result: $e_0}
+    - write: {target: state.count, value: $e_0.count}
+  R: void
