@@ -1,0 +1,9 @@
+intent: "两个分支构造同一种异构位置类型。应先取得本次实际选择的 tuple，再读取其文本槽判断是否取同一 tuple 的数值槽。未就绪时应返回 91，不能误用另一分支的数值 12，也不能丢掉就绪路径的原入参 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      ready: {position: 0, type: bool}
+      code: {position: 1, type: number}
+  R: CASE WHEN ready THEN code ELSE 91 END

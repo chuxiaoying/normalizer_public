@@ -1,0 +1,13 @@
+intent: "解构后从位置 1 读文本来选择路径，再从位置 0 读原样的数值入参。文本不匹配时独立返回 91，既不能把两个槽换位，也不能把任何槽折成常数 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      code: {position: 0, type: number}
+      label: {position: 1, type: text}
+  R: |-
+    CASE
+      WHEN label == "ok" THEN code
+      ELSE 91
+    END

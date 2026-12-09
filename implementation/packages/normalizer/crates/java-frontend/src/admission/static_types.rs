@@ -800,6 +800,9 @@ impl Admission<'_> {
             target @ E::Ident(name) if scope.contains_key(name) => {
                 self.source_class(&self.declared_type(target, scope)?)?
             }
+            target @ E::MethodCall { .. } => {
+                self.source_class(&self.declared_type(target, scope)?)?
+            }
             E::New {
                 java_type: JavaType::Class(name),
                 ..
@@ -2309,6 +2312,17 @@ impl Admission<'_> {
                     })
                     .transpose()?;
                 let has_primary = checked_port.is_none() && static_primary.is_some();
+                if let Some(primary @ E::MethodCall { .. }) = target.as_deref() {
+                    if !has_primary {
+                        return Err(self.diagnostic(
+                            "NORM-CALL-TARGET",
+                            "a method-valued qualifier requires a uniquely bound source static member",
+                        ));
+                    }
+                    // Analyze the real source qualifier before the static call's
+                    // arguments. The result determines the owner, not a receiver test.
+                    self.expression(primary, scope)?;
+                }
                 let expanded = self.expanded_static_varargs(target.as_deref(), method, args, scope);
                 let variadic = expanded
                     .as_ref()

@@ -2835,6 +2835,13 @@ pub(crate) fn validate_with_receiver(
                 }))
                 || (!m.annotations().is_empty()
                     && !nullable_text_return(c, m)
+                    // A local nullable source reference already has the ordinary
+                    // reference carrier; this does not register an entry/port type.
+                    && !(id != entry
+                        && m.is_static()
+                        && m.body().is_some()
+                        && matches!(m.return_type(), JavaType::Class(owner) if layouts.contains_key(owner))
+                        && official_marker(c, m.annotations(), NULLABLE))
                     && !source_class_override(program, c, m))
                 || !identity
                     && ((!m.is_constructor()
@@ -4498,7 +4505,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
                             _ => SourceCall::Computed { site },
                         }
                     }
-                    E::Ternary { .. } => {
+                    E::Ternary { .. } | E::MethodCall { .. } => {
                         expr(t, at, calls)?;
                         SourceCall::Computed { site: CallSiteBindings::site(e) }
                     }

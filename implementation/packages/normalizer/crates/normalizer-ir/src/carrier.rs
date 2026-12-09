@@ -576,6 +576,11 @@ pub enum Node {
     FixedTuple {
         items: Vec<Node>,
     },
+    #[serde(rename = "value.tuple_at")]
+    TupleAt {
+        value: Box<Node>,
+        index: usize,
+    },
     #[serde(rename = "value.ordered_text_map")]
     OrderedTextMap {
         entries: Vec<OrderedMapEntry>,

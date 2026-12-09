@@ -1951,6 +1951,22 @@ impl<'a> Engine<'a> {
             .collect())
     }
 
+    fn acquired_tuple_position(&mut self, tuple: &Expr, index: usize) -> Result<Expr> {
+        self.budget();
+        if let Some((arms, fallback)) = tuple.as_total_case_when() {
+            let projected = arms
+                .iter()
+                .map(|(guard, value)| Ok((guard.clone(), self.acquired_tuple_position(value, index)?)))
+                .collect::<Result<_>>()?;
+            return Ok(b::case_when(projected, self.acquired_tuple_position(fallback, index)?));
+        }
+        tuple
+            .as_array_lit()
+            .and_then(|items| items.get(index))
+            .cloned()
+            .ok_or_else(|| fail("fixed tuple access requires an acquired position that is present"))
+    }
+
     fn call_arguments(
         &mut self,
         parts: &[normalizer_ir::carrier::CallPart],
@@ -2768,6 +2784,20 @@ impl<'a> Engine<'a> {
                 } else {
                     Ok(Value::Term(Ty::Tuple(types), b::array_lit(values)))
                 }
+            }
+            Node::TupleAt { value, index } => {
+                let Some((tuple, _)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Unit, b::lit_null()));
+                };
+                let Ty::Tuple(types) = tuple.ty() else {
+                    return Err(fail("fixed tuple access requires an acquired positional tuple"));
+                };
+                let member_type = types
+                    .get(*index)
+                    .ok_or_else(|| fail("fixed tuple index exceeds its acquired type shape"))?
+                    .clone();
+                let member = self.acquired_tuple_position(&tuple.scalar()?, *index)?;
+                Ok(Value::Term(member_type, self.normalize_execution_value(member)))
             }
             Node::Undefined => Ok(Value::Term(Ty::Undefined, b::lit_undefined())),
             Node::IsUndefined { value } => {

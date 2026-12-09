@@ -7,7 +7,7 @@ import ts from 'typescript';
 import { closedReceiver } from './module-receiver.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { checkedProjectModules, hasProjectImports } from './module-links.mjs';
-import { definedModuleExport, directThrowLiteral, isLocalExportList, lowerExpression, nativeTextErrorConstructor, plainRecordFieldName, staticMemberName, textWireValue, transparentNativeTextErrorClass, unreferencedName, unwrapParens as unwrap } from './source-syntax.mjs';
+import { definedModuleExport, directThrowLiteral, exactIntegerLiteral, isLocalExportList, lowerExpression, nativeTextErrorConstructor, plainRecordFieldName, staticMemberName, textWireValue, transparentNativeTextErrorClass, unreferencedName, unwrapParens as unwrap } from './source-syntax.mjs';
 import { eventContract } from './module-event-project.mjs';
 import { normalizerMarkers } from './module-projection.mjs';
 import { compileTypedTuple } from './module-tuple.mjs';
@@ -808,6 +808,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const declaration = localClassAtConstruction(node, node.getSourceFile());
       if (declaration) return {op: 'construct-local-class', declaration};
     }
+    if (ts.isArrayLiteralExpression(node) && bindings.isTupleType(bindings.getTypeAtLocation(node))
+        && !node.elements.some(ts.isSpreadElement)) {
+      if (node.elements.some(ts.isOmittedExpression)) fail('fixed tuple construction cannot omit a literal position');
+      return {op: 'array', fixed: true, items: node.elements.map(lower)};
+    }
     if (ts.isArrayLiteralExpression(node) && node.elements.some(ts.isSpreadElement)
         && scalarAt(node) === 'number[]') {
       return {op: 'vector-spread', parts: node.elements.map(part => ts.isSpreadElement(part)
@@ -869,6 +874,22 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const type = fieldDomain(node, node.name.text);
       if (type) return {op: 'typed-field', record: lower(node.expression),
         key: {op: 'literal', type: 'string', value: textWireValue(node.name.text)}, type, name: node.name.text};
+    }
+    if (ts.isElementAccessExpression(node) && !node.questionDotToken
+        && bindings.isTupleType(bindings.getTypeAtLocation(node.expression))) {
+      const member = unwrap(node.argumentExpression);
+      const literal = ts.isStringLiteral(member) && /^(0|[1-9][0-9]*)$/.test(member.text)
+        ? member.text : exactIntegerLiteral(member, node.getSourceFile());
+      const index = literal === undefined ? -1 : Number(literal);
+      const tuple = bindings.getTypeAtLocation(node.expression);
+      if (!Number.isSafeInteger(index) || index < 0
+          || !(tuple.target.elementFlags[index] & ts.ElementFlags.Required)) {
+        fail('fixed tuple access requires a literal index of a required position');
+      }
+      const result = bindings.getTypeAtLocation(node);
+      const type = scalarType(result) ?? (bindings.isTupleType(result) ? 'fixed-tuple' : undefined);
+      if (!type) fail('fixed tuple position requires a supported checked member type');
+      return {op: 'fixed-tuple-at', tuple: lower(node.expression), index, type};
     }
     if (ts.isElementAccessExpression(node) && !node.questionDotToken
         && scalarAt(node.expression) === 'number[]' && scalarAt(node.argumentExpression) === 'number') {
@@ -1538,6 +1559,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       }
       panic.unexpected("[盲点暴力改写] JSB standalone:1459:remaining");
     }
+    if (expr.op === 'fixed-tuple-at') {
+      const tuple = lowerChild(expr.tuple);
+      if (tuple.type !== 'fixed-tuple') fail('fixed tuple access requires an acquired positional tuple');
+      return {type: expr.type, node: internal('value.tuple_at', {value: tuple.node, index: expr.index})};
+    }
     if (expr.op === 'vector-number-at') {
       const vector = lowerChild(expr.vector), index = lowerChild(expr.index);
       if (vector.type !== 'number[]' || index.type !== 'number')
@@ -1595,7 +1621,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       if (expr.items.some(item => item.op === 'opaque')) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1287:58"); }
       const items = expr.items.map(lowerChild);
       const values = items.map(item => item.node);
-      if (items.every(item => item.type === 'number'))
+      if (!expr.fixed && items.every(item => item.type === 'number'))
         return {type: 'number[]', node: internal('value.number_vector', {items: values})};
       return {type: 'fixed-tuple', node: internal('value.fixed_tuple', {items: values})};
     }
@@ -1779,7 +1805,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       }
       const checked = bindings.getTypeAtLocation(member.name);
       let type = scalarType(checked);
-      if (!type && (bindings.isArrayType(checked) || panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1457:54"))) type = 'fixed-tuple';
+      if (!type && (bindings.isTupleType(checked) || bindings.isArrayType(checked))) type = 'fixed-tuple';
       if (!type) panic.unexpected("coverage blind spot: frontend/standalone.mjs:981:26");
       const field = (member.propertyName ?? member.name).text;
       excluded.push(field);

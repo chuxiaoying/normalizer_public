@@ -1,0 +1,9 @@
+intent: "静态调用的表达式限定值求取失败时即离开当前调用 [ref:exp-01]。这一分支保留限定方法中抛出前已取得的时钟及原异常，不读取实参时钟、不执行静态方法，也不产生返回值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P: {parameters: {}}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  throws:
+    - type: IllegalArgumentException

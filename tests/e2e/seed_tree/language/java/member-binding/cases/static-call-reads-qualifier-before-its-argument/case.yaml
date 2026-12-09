@@ -1,0 +1,9 @@
+intent: "静态调用先取得表达式限定值再取得实参 [ref:exp-01]。限定方法和实参各读一次时钟；限定值虽为空也不解引用，且返回值必须依赖第二次时钟读取而不是第一次。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P: {parameters: {}}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+    $a_1: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  R: $a_1 + 1
