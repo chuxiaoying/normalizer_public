@@ -120,11 +120,18 @@ impl CanonicalKey {
                     .next()
                     .expect_invariant("a CASE key has at least one result slot")
                     .operand_kind();
-                if values.all(|value| value.operand_kind() == first) {
-                    first
-                } else {
-                    OperandKind::Other
-                }
+                values
+                    .try_fold(first, |kind, value| match (kind, value.operand_kind()) {
+                        (left, right) if left == right => Some(left),
+                        // Null is the absent member of the same reference
+                        // domain. This does not retype an unknown value.
+                        (OperandKind::Reference, OperandKind::Null)
+                        | (OperandKind::Null, OperandKind::Reference) => {
+                            Some(OperandKind::Reference)
+                        }
+                        _ => None,
+                    })
+                    .unwrap_or(OperandKind::Other)
             }
             _ => OperandKind::Other,
         }
