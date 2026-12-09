@@ -87,6 +87,7 @@ export function typeScriptProgram(physicalPath, sf, fail = failTypedModule, {
 } = {}) {
   checkTypeScriptDirectives(sf);
   checkExplicitAny(sf);
+  checkNoRuntimeModuleLoading(sf, sourceLabel);
   let hasImport = false, hasOfficial = false;
   const inspect = node => {
     if (isOfficialModuleImport(node) && !isOfficialNamespaceImport(node)) {
@@ -140,17 +141,19 @@ export function checkTypeScriptDirectives(sf, label) {
   }
 }
 
-export function assertTypeScript(sf, checker, errors, fail = failTypedModule, label) {
+export function assertTypeScript(sf, checker, errors, label) {
   if (errors.length) rejectCompilerDiagnostic(errors[0], {label});
   assertNoResolvedAny(sf, checker, label);
-  assertClosedImports(sf, fail);
 }
 
-// The compiler has checked type references against the closed module graph.
-// A dynamic import would execute module loading at runtime.
-function assertClosedImports(sf, fail) {
+// Both the entry file and each linked dependency are checked before building
+// the closed compiler graph. Even a literal import() invokes runtime loading.
+export function checkNoRuntimeModuleLoading(sf, label) {
   const visit = node => {
-    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/typed-module.mjs:117:92"); }
+    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+      rejectImport('runtime module loading through import() is outside closed TypeScript source admission',
+        sf, node.getStart(sf), label);
+    }
     ts.forEachChild(node, visit);
   };
   visit(sf);
@@ -200,6 +203,6 @@ function assertNoResolvedAny(sf, checker, label) {
 
 export function checkedTypeScript(physicalPath, sf, fail = failTypedModule, options) {
   const { checker, errors } = typeScriptProgram(physicalPath, sf, fail, options);
-  assertTypeScript(sf, checker, errors, fail);
+  assertTypeScript(sf, checker, errors);
   return checker;
 }

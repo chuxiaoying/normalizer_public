@@ -1,0 +1,4 @@
+intent: "静态导入的相对模块也要独立满足闭合准入；该模块内未调用的函数含运行时 import() 时，不能因为入口只使用其另一个函数就忽略这次非法加载声明 [ref:exp-02]。"
+entry: src/Quote.ts#quote
+reject:
+  fragments: ['[NORM-IMPORT]', 'runtime module loading through import()', 'src/lazy.ts:5']

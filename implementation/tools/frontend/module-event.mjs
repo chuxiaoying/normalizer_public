@@ -205,7 +205,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   // A local directive can prove definite assignment later in this pass.
   // It cannot make another source type or syntax error valid.
   const earlyErrors = errors.filter(d => d.code !== 2454);
-  if (earlyErrors.length) assertTypeScript(sf, checker, earlyErrors, fail);
+  if (earlyErrors.length) assertTypeScript(sf, checker, earlyErrors);
   // Module dispatch can require a synchronous entry; scenario dispatch
   // otherwise follows the source declaration.
   const synchronous = options.synchronous === true || !async;
@@ -218,7 +218,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   // The entry is a valid invocation shape; check resolved types before
   // lowering its event steps, including declarations that will never be read.
-  assertTypeScript(sf, checker, [], fail);
+  assertTypeScript(sf, checker, []);
   function promiseValue(type, allowed = undefined) {
     if (!type || !ts.isTypeReferenceNode(type) || type.typeName.getText() !== 'Promise' ||
         type.typeArguments?.length !== 1 ||
@@ -1449,7 +1449,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   // failures, including those on unreachable source branches, still reject.
   const unprovedAssignments = errors.filter(d => d.code === 2454
     && (d.file !== sf || !typedIRReads.has(d.start)));
-  if (unprovedAssignments.length) assertTypeScript(sf, checker, unprovedAssignments, fail);
+  if (unprovedAssignments.length) assertTypeScript(sf, checker, unprovedAssignments);
   if (result === 'void' && steps.at(-1)?.op !== 'return') steps.push(voidReturn());
   let environment = states;
   if (synchronous) {

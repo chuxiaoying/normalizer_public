@@ -6,7 +6,7 @@ import { readSourceText } from './source-text.mjs';
 import { dirname, posix } from 'node:path';
 import ts from 'typescript';
 import { isLocalExportList, parseSourceModule, unwrapParens } from './source-syntax.mjs';
-import { analysisCompilerOptions, assertTypeScript, checkExplicitAny, checkTypeScriptDirectives, isCompilerLibrary } from './typed-module.mjs';
+import { analysisCompilerOptions, assertTypeScript, checkExplicitAny, checkNoRuntimeModuleLoading, checkTypeScriptDirectives, isCompilerLibrary } from './typed-module.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { rejectCompilerDiagnostic, rejectImport } from './ts-diagnostics.mjs';
 import {isOfficialModuleImport, isOfficialNamespaceImport, invalidOfficialImport, officialModulePath, officialDeclaration} from './standard-library.mjs';
@@ -50,6 +50,7 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
     modules.set(input.declared, record);
     checkTypeScriptDirectives(ast, input.name);
     checkExplicitAny(ast, input.name);
+    checkNoRuntimeModuleLoading(ast, input.name);
     for (const st of ast.statements) {
       if (!ordinaryDeclaration(st) && !(rootReceiver && input.declared === entry.declared && ts.isVariableStatement(st))) diagnostic(record, st, 'linked modules require closed declarations without executable initialization');
       if (!ts.isImportDeclaration(st)) continue;
@@ -130,7 +131,7 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
     const [error] = errors;
     rejectCompilerDiagnostic(error, {label: modules.get(error.file?.fileName)?.name});
   }
-  for (const record of modules.values()) assertTypeScript(record.ast, checker, [], reason => panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-links.mjs:133:94"), record.name);
+  for (const record of modules.values()) assertTypeScript(record.ast, checker, [], record.name);
 
   // The only caller narrows to a plain identifier before trying linked lookup.
   function helper(node) {
