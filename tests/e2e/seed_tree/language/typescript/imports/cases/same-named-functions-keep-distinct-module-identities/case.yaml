@@ -1,8 +1,8 @@
-intent: "不同模块导出的同名函数须按各自绑定执行，串联调用应保留两份实现各自贡献的偏移 [ref:exp-02]。"
+intent: "两个模块导出同名函数，入口先调用加一的实现，再调用乘三的实现；交换绑定会改变结果 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#run, returns: number}
   P:
     parameters:
       value: {position: 0, type: number}
-  R: 'value + 13'
+  R: '3 * (value + 1)'

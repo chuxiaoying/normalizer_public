@@ -1,1 +1,1 @@
-export function plusOne(value: number): number { return value + 1; }
+export function adjust(value: number): number { return value + 1; }

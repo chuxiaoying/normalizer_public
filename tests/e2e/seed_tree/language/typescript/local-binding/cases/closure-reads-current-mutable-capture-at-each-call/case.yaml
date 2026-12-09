@@ -1,0 +1,6 @@
+intent: "同一个闭包分别在局部变量重新赋值前后调用；每次调用读取同一个捕获绑定的当时值，而不是冻结创建时的值 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P: {parameters: {}}
+  R: "14"
