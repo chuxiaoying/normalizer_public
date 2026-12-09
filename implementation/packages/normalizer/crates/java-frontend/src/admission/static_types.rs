@@ -5300,7 +5300,7 @@ fn check_canonical_record_body(
                         {
                             if !fields.contains(field) {
                                 return Err((
-                                    "NORM-RECORD-CONSTRUCTOR",
+                                    "NORM-SOURCE-TYPE",
                                     format!("unknown record component {field}"),
                                 ));
                             }

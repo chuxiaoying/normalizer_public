@@ -201,6 +201,17 @@ fn read_action_return<'de, D: serde::Deserializer<'de>>(
     parse_ir_type(&String::deserialize(reader)?).map_err(serde::de::Error::custom)
 }
 
+fn read_round_mode<'de, D: serde::Deserializer<'de>>(
+    reader: D,
+) -> std::result::Result<math::domains::decimal::Mode, D::Error> {
+    use math::domains::decimal::Mode;
+    match String::deserialize(reader)?.as_str() {
+        "HALF_UP" => Ok(Mode::HalfUp),
+        "HALF_EVEN" => Ok(Mode::HalfEven),
+        mode => Err(serde::de::Error::unknown_variant(mode, &["HALF_UP", "HALF_EVEN"])),
+    }
+}
+
 fn read_union_members<'de, D: serde::Deserializer<'de>>(
     reader: D,
 ) -> std::result::Result<Vec<Ty>, D::Error> {
@@ -632,10 +643,10 @@ pub enum Node {
         left: Box<Node>,
         right: Box<Node>,
     },
-    #[serde(skip_deserializing)]
     DecimalRound {
         value: Box<Node>,
         scale: Box<Node>,
+        #[serde(deserialize_with = "read_round_mode")]
         mode: math::domains::decimal::Mode,
     },
     AffineRecurrence {
@@ -1561,6 +1572,7 @@ pub fn assert_closed_expression(node: &Node) {
         | Node::Or { left, right }
         | Node::Eq { left, right }
         | Node::TextEqual { left, right }
+        | Node::DecimalRound { value: left, scale: right, .. }
         | Node::ExactDecimalBinary { left, right, .. } => {
             assert_closed_expression(left);
             assert_closed_expression(right);

@@ -2,7 +2,7 @@ import { panic } from "../diagnostics/internal.mjs";
 // The adapter owns this declaration. Source and dependencies cannot impersonate it.
 import ts from 'typescript';
 import { expectCondition } from '../diagnostics/internal.mjs';
-import { expandLiteralArguments } from './source-syntax.mjs';
+import { exactIntegerLiteral, expandLiteralArguments, unwrapParens } from './source-syntax.mjs';
 
 const specifier = '@normalizer/stdlib';
 export const officialModulePath = '/__normalizer_builtin__/stdlib.d.ts';
@@ -12,6 +12,9 @@ export function trim(value: string | null): string | null;
 export function defaultIfBlank(value: string | null, fallback: string): string;
 export function currentTimeMillis(): number;
 export function vectorEvery(vector: readonly number[], predicate: (value: number, index: number) => boolean): boolean;
+export const HALF_UP: "HALF_UP";
+export const HALF_EVEN: "HALF_EVEN";
+export function round(value: number, scale: number, mode: typeof HALF_UP | typeof HALF_EVEN): number;
 `;
 export function officialDeclaration() {
   return ts.createSourceFile(officialModulePath, declarations, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -43,20 +46,65 @@ export function standardCalls(checker, fail) {
     if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return;
     const callee = node.expression;
     if (!ts.isIdentifier(callee.expression)) return;
-    const symbol = checker.getSymbolAtLocation(callee.expression);
-    const declaration = symbol?.valueDeclaration ?? symbol?.declarations?.[0];
-    if (!declaration || !ts.isNamespaceImport(declaration)
-        || !isOfficialNamespaceImport(declaration.parent.parent)) return;
+    if (!isOfficialReceiver(checker, callee.expression)) return;
     const signature = checker.getResolvedSignature(node)?.getDeclaration();
     expectCondition(node.typeArguments == null, 'unexpected type arguments on official namespace call');
     const args = expandLiteralArguments(node.arguments);
     if (signature?.getSourceFile().fileName !== officialModulePath
         || node.questionDotToken || callee.questionDotToken
         || args.some(ts.isSpreadElement) || args.length !== signature.parameters.length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standard-library.mjs:49:90"); }
+    if (callee.name.text === 'round') {
+      const mode = unwrapParens(args[2]);
+      const name = ts.isPropertyAccessExpression(mode) && !mode.questionDotToken && mode.name.text;
+      if (!['HALF_UP', 'HALF_EVEN'].includes(name)
+          || !checker.getSymbolAtLocation(mode.name)?.declarations?.some(
+            member => member.getSourceFile().fileName === officialModulePath)
+          || !isOfficialReceiver(checker, mode.expression)) {
+        fail('N.round requires an explicit official N.HALF_UP or N.HALF_EVEN mode');
+      }
+      return {op: 'official-call', name: 'round', args: [lower(args[0])],
+        scale: roundScale(args[1], checker, lower, fail), mode: name};
+    }
     if (callee.name.text === 'vectorEvery') {
       if (!lowerVectorEvery) fail('vectorEvery requires a numeric vector expression producer');
       return lowerVectorEvery(args[0], args[1], lower);
     }
     return {op: 'official-call', name: callee.name.text, args: args.map(lower)};
   };
+}
+
+function isOfficialReceiver(checker, node) {
+  if (!ts.isIdentifier(node)) return false;
+  const symbol = checker.getSymbolAtLocation(node);
+  const declaration = symbol?.valueDeclaration ?? symbol?.declarations?.[0];
+  return !!declaration && ts.isNamespaceImport(declaration)
+    && isOfficialNamespaceImport(declaration.parent.parent);
+}
+
+// TS number alone does not prove an integer. Use the exact source token,
+// a const bound to such a token, or a conditional whose two values qualify.
+function roundScale(expression, checker, lower, fail) {
+  const node = unwrapParens(expression);
+  const integer = exactIntegerLiteral(node, node.getSourceFile());
+  if (integer !== undefined) return {integer};
+  if (ts.isIdentifier(node)) {
+    const declaration = checker.getSymbolAtLocation(node)?.valueDeclaration;
+    if (declaration && ts.isVariableDeclaration(declaration)
+        && (declaration.parent.flags & ts.NodeFlags.Const) && declaration.initializer) {
+      const token = exactIntegerLiteral(declaration.initializer, declaration.getSourceFile());
+      if (token !== undefined) return {integer: token};
+    }
+  }
+  if (ts.isConditionalExpression(node) && (checker.getTypeAtLocation(node.condition).flags & ts.TypeFlags.BooleanLike)) {
+    return {condition: lower(node.condition),
+      yes: roundScale(node.whenTrue, checker, lower, fail),
+      no: roundScale(node.whenFalse, checker, lower, fail)};
+  }
+  fail('N.round requires a scale proved to be an exact integer');
+}
+
+export function lowerRoundScale(scale, lower) {
+  if (scale.integer !== undefined) return {op: 'const', type: 'number', value: scale.integer};
+  return {op: 'if', cond: lower(scale.condition),
+    then: lowerRoundScale(scale.yes, lower), else: lowerRoundScale(scale.no, lower)};
 }

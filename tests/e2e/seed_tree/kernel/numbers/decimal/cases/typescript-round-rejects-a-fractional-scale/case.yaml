@@ -1,0 +1,6 @@
+intent: "TypeScript 的 number 同时承载整数和小数；标准舍入的位数只接受整数。位数写 1.25 即超出合同，不能偷偷取整后返回金额 [ref:exp-03]。"
+entry: src/price.ts#roundPrice
+reject:
+  fragments:
+    - '[NORM-TS-MODULE]'
+    - 'N.round requires a scale proved to be an exact integer'

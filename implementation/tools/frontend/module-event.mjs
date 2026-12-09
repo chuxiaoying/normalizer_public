@@ -6,7 +6,7 @@ import { closedErrorDeclaration, normalizerMarkers, rejectionNames, retainStateF
 import { definedModuleExport, directThrowLiteral, exactDecimalToken, exactIntegerLiteral, expandLiteralArguments, isLocalExportList, isNullableTextType, parseSourceModule, plainRecordFieldName, staticMemberName, textWireValue, unreferencedName, unwrapParens } from './source-syntax.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { assertTypeScript, callableInput, typeScriptProgram } from './typed-module.mjs';
-import { hasLocalDirectiveNamespace, isOfficialNamespaceImport, standardCalls } from './standard-library.mjs';
+import { hasLocalDirectiveNamespace, isOfficialNamespaceImport, lowerRoundScale, standardCalls } from './standard-library.mjs';
 
 function fail(message) {
   throw new Error(`SCENARIO_MODULE_INPUT: ${message}`);
@@ -425,6 +425,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (official?.name === 'currentTimeMillis' && !official.args.length)
         return {op: 'widen_integer', value: {op: 'source.clock'}};
       if (official?.name === 'trim') return {op: 'value.text_trim', value: official.args[0]};
+      if (official?.name === 'round') return {op: 'decimal_round', value: official.args[0],
+        scale: lowerRoundScale(official.scale, condition => condition), mode: official.mode};
       const unavailable = unavailableSourceCall(n, scope);
       if (unavailable) return unavailable;
       const resolved = localHelperCall(n, scope);

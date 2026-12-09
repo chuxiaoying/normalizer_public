@@ -1,0 +1,6 @@
+intent: "源码局部的 HALF_UP 不是官方标准库具名常量。即使名称和文本值相同，也不能借用同名的标准舍入模式 [ref:exp-04]。"
+entry: src/price.ts#roundPrice
+reject:
+  fragments:
+    - '[NORM-TS-MODULE]'
+    - 'N.round requires an explicit official N.HALF_UP or N.HALF_EVEN mode'

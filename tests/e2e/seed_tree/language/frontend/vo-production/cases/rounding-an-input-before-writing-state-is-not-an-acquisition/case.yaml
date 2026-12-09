@@ -1,0 +1,18 @@
+intent: "事件把实参金额先按布尔实参选择的整数位数舍入，再写同一页面实例的金额字段。S 只应有这次写入，写入值保留标准舍入调用和位数选择，不把纯计算当作外部读取或请求 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P:
+    parameters:
+      price: {position: 0, type: number}
+      whole: {position: 1, type: bool}
+  E:
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields: {amount: number}
+  S:
+    - write:
+        target: counter.amount
+        value: N.round(price, CASE WHEN whole THEN 0 ELSE 2 END, N.HALF_UP)
+  R: void

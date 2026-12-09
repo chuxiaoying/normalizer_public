@@ -16,7 +16,7 @@ import { callableInput, checkedTypeScript, failTypedModule, isCompilerLibrary, l
 import { entryLocator } from './entry-locator.mjs';
 import { nativeTextFlow, unknownValueModule } from './module-unknown-text.mjs';
 import { projectSources } from './project-source.mjs';
-import {hasLocalDirectiveNamespace, isOfficialNamespaceImport, standardCalls} from './standard-library.mjs';
+import {hasLocalDirectiveNamespace, isOfficialNamespaceImport, lowerRoundScale, standardCalls} from './standard-library.mjs';
 
 const domains = new Map([['number', ['int', 'number']], ['boolean', ['boolean', 'bool']], ['string', ['String', 'text']]]);
 const scalar = domain => domains.get(domain)?.[1];
@@ -1341,6 +1341,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         // Link-time expression substitution can duplicate or erase a helper
         // argument. Don't lower observations through that pure path.
         return {type: 'number', node: asDecimal(internal('source.clock'))};
+      }
+      if (expr.name === 'round') {
+        return {type: 'number', node: internal('decimal_round', {
+          value: lowerChild(expr.args[0]).node,
+          scale: lowerRoundScale(expr.scale, condition => lowerChild(condition).node),
+          mode: expr.mode,
+        })};
       }
       const args = expr.args.map(lowerChild);
       if (expr.name === 'trim' && args.length === 1 && ['text', 'text?'].includes(args[0].type))

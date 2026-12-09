@@ -63,7 +63,6 @@
 | `NORM-EXPRESSION` | PREPROCESS_REQUIRED | execution | 表达式未得到完整的源码执行解释 | 保留输入并明确指出不支持的操作或实现缺口 | SE-02 |
 | `NORM-STATEMENT` | PREPROCESS_REQUIRED | execution | 语句未得到完整的源码执行解释 | 保留该语句及其实际效果，报告实现缺口 | SE-02 |
 | `NORM-RECORD-ACCESS` | PREPROCESS_REQUIRED | execution | 记录字段取值来源或有效域无法证明 | 核对实际字段及其访问守卫 | PERS-01 |
-| `NORM-RECORD-CONSTRUCTOR` | PREPROCESS_REQUIRED | execution | 记录构造无法保持实际字段与求值 | 核对真实构造和字段绑定 | SE-01 |
 | `NORM-UNSUPPORTED-LOCAL-IR` | PREPROCESS_REQUIRED | adapter | 扩展语句未获得已定义的解释 | 核对扩展语法、位置和绑定；不得把指令当普通注释 | RA-02 |
 | `NORM-OUT-OF-SOURCE` | ABORT | execution | 走到的调用无源码、内置定义或合法外部合同 | 查真实绑定和执行路径；补实证、合法合同或保留缺口，不交部分 PERS | AI-01,AI-05,SE-02 |
 | `NORM-ANALYSIS-INCOMPLETE` | ANALYSIS_INCOMPLETE | analysis | 分析或证明在预算内未完成 | 记录预算、入口和最小复现；不要截断输入或发布候选结果 | SE-02,CF-03 |

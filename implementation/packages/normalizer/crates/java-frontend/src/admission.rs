@@ -3176,7 +3176,7 @@ pub(crate) fn validate_with_receiver(
                                 .collect::<Vec<_>>()
                                 .join(", ");
                             return Err(crate::preprocess::required(
-                                "NORM-RECORD-CONSTRUCTOR",
+                                "NORM-SOURCE-TYPE",
                                 &format!("{id} -> {owner}"),
                                 &format!("record constructor expects {} component arguments ({components}), received {arity}", class.fields().len()),
                                 "按声明次序提供所有记录分量。",

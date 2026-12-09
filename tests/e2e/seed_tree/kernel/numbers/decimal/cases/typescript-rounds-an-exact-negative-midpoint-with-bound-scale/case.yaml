@@ -1,0 +1,6 @@
+intent: "TypeScript 从不可变的局部绑定读到负整数位数，再对负的精确中点执行 HALF_EVEN。取十位为偶数的 -20，与 HALF_UP 会得到的 -30 区分 [ref:exp-01] [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/price.ts#roundPrice, returns: number}
+  P: {parameters: {}}
+  R: '-20'

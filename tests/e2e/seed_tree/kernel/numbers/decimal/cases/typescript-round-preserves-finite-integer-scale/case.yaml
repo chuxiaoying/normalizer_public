@@ -1,0 +1,6 @@
+intent: "TypeScript 根据已取得的布尔值选整数位数，两臂分别舍入到整数或保留两位。金额与位数都不能预判；保留同一次标准舍入及其位数的条件选择 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/price.ts#roundPrice, returns: number}
+  P: {parameters: {price: {position: 0, type: number}, whole: {position: 1, type: bool}}}
+  R: N.round(price, CASE WHEN whole THEN 0 ELSE 2 END, N.HALF_UP)
