@@ -1,0 +1,15 @@
+intent: "两个输出字段都指向同一个已取得的 Leaf 入参 [ref:exp-01]。返回整个父记录时，两处都应保留该原引用，不复制子字段，也不应把重复引用误判为回边 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/LocalShare.java#LocalShare.exportPair, returns: Statement}
+  types:
+    Leaf: {fields: {fee: number}}
+    Statement: {fields: {first: Leaf, second: Leaf}}
+  P:
+    parameters:
+      source: {position: 0, type: Leaf}
+  R: |-
+    {
+      first: source,
+      second: source
+    }
