@@ -1,0 +1,6 @@
+intent: "子类沿整条继承链完成父类的静态初始化后才构造单例 [ref:exp-01]。跨过没有初始化动作的中间类，构造参数绑定到 Basis 的 base 和 fee；必须取后一个块写入的 19 和前一个块写入的 3，再得到 (19 - 3) × 2 = 32，而不是停在 base 的第一次赋值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P: {parameters: {}}
+  R: "32"

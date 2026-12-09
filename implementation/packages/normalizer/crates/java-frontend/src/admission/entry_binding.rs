@@ -1561,6 +1561,105 @@ fn singleton_factory_allocation<'a>(
     Some(allocation)
 }
 
+/// Prove the final values of superclass startup that has no failure,
+/// observations, or effects outside its own plain integer static slots.
+/// The proof cannot stand in for executing an arbitrary initializer.
+pub(super) fn proven_inherited_integer_startup(
+    program: &JavaProgram,
+    class: &JavaClass,
+) -> Option<BTreeMap<(String, String), i32>> {
+    let ancestors = super::source_class_chain(program, class)
+        .skip(1)
+        .collect::<Vec<_>>();
+    if ancestors.last()?.supertype().is_some()
+        || !ancestors.iter().any(|owner| !owner.static_initializers().is_empty())
+    {
+        return None;
+    }
+    let mut values = BTreeMap::new();
+    for owner in ancestors.into_iter().rev() {
+        if !owner.interfaces().is_empty() || owner.is_record() || owner.enum_members().is_some() {
+            return None;
+        }
+        // Leave executable startup in derived classes to the general class
+        // initialization machinery. Only the ancestor root can run blocks here.
+        if owner.supertype().is_some() && !owner.static_initializers().is_empty() {
+            return None;
+        }
+        let identity = owner.full_name();
+        for field in owner.fields().iter().filter(|field| field.is_static()) {
+            if field.is_final() || field.has_initializer() || !field.annotations().is_empty()
+                || !matches!(
+                    super::integral_source(field.java_type()),
+                    Some(super::IntegralSource::Int)
+                )
+            {
+                return None;
+            }
+            values.insert((identity.clone(), field.name().to_owned()), 0);
+        }
+        for (_, block) in owner.static_initializers() {
+            for statement in block {
+                let JavaStatement::Assign {
+                    target: JavaExpr::Ident(field),
+                    value,
+                    is_compound: false,
+                } = statement
+                else {
+                    return None;
+                };
+                // The executable root startup already has this typed write
+                // subset. Keep its own interpretation and this proof aligned.
+                *values.get_mut(&(identity.clone(), field.clone()))? = closed_startup_int(value)?;
+            }
+        }
+    }
+    Some(values)
+}
+
+fn closed_startup_int(value: &JavaExpr) -> Option<i32> {
+    match value {
+        JavaExpr::Lit(JavaLit::Int(value)) => Some(*value),
+        JavaExpr::BinOp {
+            op: JavaBinOp::Add,
+            left,
+            right,
+        } => {
+            closed_startup_int(left)?.checked_add(closed_startup_int(right)?)
+        }
+        _ => None,
+    }
+}
+
+fn inherited_startup_argument(
+    program: &JavaProgram,
+    holder: &JavaClass,
+    values: &BTreeMap<(String, String), i32>,
+    expression: &JavaExpr,
+) -> Option<i32> {
+    match expression {
+        JavaExpr::Ident(name) => {
+            let (owner, field) = super::source_field(program, holder, name)?;
+            if !super::source_member_visible(holder, owner, field.is_public(), field.is_private()) {
+                return None;
+            }
+            values.get(&(owner.full_name(), name.clone())).copied()
+        }
+        JavaExpr::Lit(JavaLit::Int(value)) => Some(*value),
+        JavaExpr::BinOp { op, left, right } => {
+            let left = inherited_startup_argument(program, holder, values, left)?;
+            let right = inherited_startup_argument(program, holder, values, right)?;
+            match op {
+                JavaBinOp::Add => left.checked_add(right),
+                JavaBinOp::Sub => left.checked_sub(right),
+                JavaBinOp::Mul => left.checked_mul(right),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
 pub(super) fn inert_superclass_startup(program: &JavaProgram, owner: &JavaClass) -> bool {
     if owner.supertype().is_none() {
         return true;
@@ -1618,11 +1717,11 @@ fn inert_singleton_assembly<'a>(
             false
         })
         || (!owner.static_initializers().is_empty() && !closed_class_startup(program, owner))
-        || ({
-            normalizer_feedback::expect_condition(!inert_superclass_startup(program, owner), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1283:12");
-            false
-        })
     {
+        return None;
+    }
+    let inherited = proven_inherited_integer_startup(program, owner);
+    if inherited.is_none() && !inert_superclass_startup(program, owner) {
         return None;
     }
     let JavaType::Class(_) = field.java_type() else {
@@ -1644,6 +1743,20 @@ fn inert_singleton_assembly<'a>(
     if !assembly_dependency_assignable(program, field.java_type(), actual, class) {
         normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1303:83", None, None)
     }
+    let proven_args;
+    let args = if let Some(values) = inherited.as_ref() {
+        proven_args = args
+            .iter()
+            .map(|arg| match arg {
+                JavaExpr::Lit(_) | JavaExpr::New { .. } => Some(arg.clone()),
+                _ => inherited_startup_argument(program, owner, values, arg)
+                    .map(|value| JavaExpr::Lit(JavaLit::Int(value))),
+            })
+            .collect::<Option<Vec<_>>>()?;
+        proven_args.as_slice()
+    } else {
+        args.as_slice()
+    };
     let mut fields = SourceReceiver::certify(program, owner, class, args, false).ok()?;
     fields.validate_assembled_ports(program, class, args).ok()?;
     for field in class.fields() {

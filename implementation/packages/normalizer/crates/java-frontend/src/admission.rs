@@ -1937,6 +1937,7 @@ fn has_closed_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool
         .map(simulator_parser::JavaField::name)
         .collect::<BTreeSet<_>>();
     let chain = source_class_chain(program, class);
+    let inherited_integer_startup = entry_binding::proven_inherited_integer_startup(program, class).is_some();
     chain
         .clone()
         .zip(chain.skip(1))
@@ -1958,7 +1959,7 @@ fn has_closed_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool
                 && ({ normalizer_feedback::expect_condition(parent.annotations().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1377:20"); true })
                 && (parent.type_parameters().is_empty()
                     || ({ normalizer_feedback::expect_condition(generic_product::specialized_supertype(program, child).is_some(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1379:24"); true }))
-                && ({ normalizer_feedback::expect_condition(parent.static_initializers().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1380:20"); true })
+                && (inherited_integer_startup || ({ normalizer_feedback::expect_condition(parent.static_initializers().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1380:20"); true }))
                 && parent.fields().iter().all(|field| {
                     ({ normalizer_feedback::expect_condition(!field.has_initializer(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1383:28"); true })
                         && ({ normalizer_feedback::expect_condition(field.annotations().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:1384:28"); true })
