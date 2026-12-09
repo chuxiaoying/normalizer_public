@@ -1,5 +1,15 @@
 use std::collections::BTreeMap;
 pub const RUNTIME_EXCEPTION: &str = "java.lang.RuntimeException";
+// Internal completion spelling carries cast provenance without registering another Java class.
+pub const JAVA_CAST_TYPE_MISMATCH: &str = "source.java.checked_cast_type_mismatch";
+
+pub fn java_completion_class(class: &str) -> &str {
+    if class == JAVA_CAST_TYPE_MISMATCH {
+        "java.lang.ClassCastException"
+    } else {
+        class
+    }
+}
 // The direct source profile models only this closed subset of the Java
 // exception hierarchy. Qualified names are also the published identities.
 const SOURCE_BUILTIN_EXCEPTIONS: &[(&str, Option<&str>)] = &[

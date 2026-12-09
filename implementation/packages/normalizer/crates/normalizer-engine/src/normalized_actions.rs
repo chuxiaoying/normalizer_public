@@ -1092,7 +1092,7 @@ impl Engine<'_> {
                         CompletionOutcome::Throw { .. } | CompletionOutcome::ThrowValue(_),
                     ) => {
                         (need(
-                            ignored_primary.contains(class),
+                            ignored_primary.iter().any(|ignored| ignored == crate::exception_catalog::java_completion_class(class)),
                             "escaping resource failure requires suppressed-exception semantics",
                         )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/normalized_actions.rs:627:1", None, None));
                         primary.outcome.clone()
@@ -1239,7 +1239,8 @@ impl Engine<'_> {
                 );
             }
             let (caught, rest): (Vec<_>, Vec<_>) = pending.into_iter().partition(|alt| {
-                matches!(&alt.outcome, CompletionOutcome::Throw {class,..} if classes.contains(class))
+                matches!(&alt.outcome, CompletionOutcome::Throw {class,..}
+                    if classes.iter().any(|caught| caught == crate::exception_catalog::java_completion_class(class)))
             });
             pending = rest;
             if caught.is_empty() {
@@ -2744,7 +2745,13 @@ impl Engine<'_> {
                                     }
                                 }
                             }
-                            let observed = self.action_value(payload, env)?;
+                            let Some((observed, _)) =
+                                self.node_operand(payload, env, self.action_path.clone())?
+                            else {
+                                // A failed constructor argument is already a completion;
+                                // the outer exception was not constructed.
+                                break;
+                            };
                             (need(
                                 observed.ty() == Ty::Text,
                                 "throw payload must be acquired text",

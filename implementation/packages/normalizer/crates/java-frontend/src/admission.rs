@@ -3704,15 +3704,11 @@ pub(crate) fn native_throw_source<'a>(
     };
     match args.as_slice() {
         [] => Some((class, None)),
-        // Admission still checks the operand as platform text. Dropping
-        // this overload-selection cast never skips its source acquisition.
-        [E::Cast {
-            target_type,
-            operand,
-        }] if ({
-            normalizer_feedback::expect_condition(platform_string_type(program, target_type), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:2706:47");
-            true
-        }) =>
+        // The literal null selects the String overload without a runtime check.
+        // Other explicit casts keep their own evaluation and possible failure.
+        [E::Cast { target_type, operand }]
+            if platform_string_type(program, target_type)
+                && matches!(operand.as_ref(), E::Lit(JavaLit::Null)) =>
         {
             Some((class, Some(operand)))
         }
@@ -4336,7 +4332,9 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
         E::Cast {
             target_type,
             operand,
-        } if matches!(target_type, JavaType::Primitive(n) if matches!(n.as_str(), "int" | "long")) => {
+        } if matches!(target_type, JavaType::Primitive(n) if matches!(n.as_str(), "int" | "long"))
+            || matches!(target_type, JavaType::Class(n) if matches!(n.as_str(), "String" | "java.lang.String")) =>
+        {
             expr(operand, at, calls)?
         }
         E::BinOp {

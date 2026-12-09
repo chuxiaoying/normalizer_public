@@ -986,7 +986,7 @@ pub(super) fn observations(
                     }
                 } else {
                     normalizer_feedback::expect_condition(
-                        project.type_only_exception(class),
+                        project.type_only_exception(crate::exception_catalog::java_completion_class(class)),
                         true,
                         "unobserved condition R361",
                     );
@@ -1272,7 +1272,13 @@ pub(super) fn observations(
                 });
                 let declared_type = name
                     .as_deref()
-                    .map(|identity| ctx.failure_display_name(identity).to_owned())
+                    .map(|identity| {
+                        if identity == crate::exception_catalog::JAVA_CAST_TYPE_MISMATCH {
+                            "TypeMismatch".to_owned()
+                        } else {
+                            ctx.failure_display_name(identity).to_owned()
+                        }
+                    })
                     .or_else(|| payload_type.clone())
                     .unwrap_or_else(|| "unknown".into());
                 let mut record = json!({"type":declared_type});

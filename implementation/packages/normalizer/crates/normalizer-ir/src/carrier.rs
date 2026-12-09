@@ -396,6 +396,11 @@ pub enum Node {
     WideTextProjection {
         value: Box<Node>,
     },
+    /// Java reference conversion: retain null or the original text, or throw at this check.
+    #[serde(skip_deserializing)]
+    CheckedWideTextCast {
+        value: Box<Node>,
+    },
     NominalTypeTest {
         value: Box<Node>,
         accepted: BTreeSet<String>,

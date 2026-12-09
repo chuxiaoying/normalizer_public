@@ -1,0 +1,6 @@
+intent: "已取得的非空文本通过 Object 局部引用再强转回 String [ref:exp-02]；运行时检查保留同一个参数值，不引入第二次读取或失败分支。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.read, returns: text}
+  P: {parameters: {label: {position: 0, type: text}}}
+  R: "label"

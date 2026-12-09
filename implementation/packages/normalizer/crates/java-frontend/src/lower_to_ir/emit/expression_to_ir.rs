@@ -1257,6 +1257,15 @@ impl<'a> Lowering<'a> {
                     (Bool, Node::NominalTypeTest { value, accepted })
                 } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:961:24", None, None) }
             }
+            J::Cast { target_type, operand }
+                if crate::admission::platform_string_type(self.program, target_type) =>
+            {
+                let (domain, value) = self.expression(operand, scope)?;
+                match domain {
+                    Domain::Text | Domain::NullableText => (domain, value),
+                    _ => (Domain::NullableText, Node::CheckedWideTextCast { value: Box::new(value) }),
+                }
+            }
             J::Cast {
                 target_type: JavaType::Primitive(target),
                 operand,

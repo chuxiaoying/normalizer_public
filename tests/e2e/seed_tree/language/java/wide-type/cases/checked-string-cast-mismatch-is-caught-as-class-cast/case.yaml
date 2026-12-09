@@ -1,0 +1,6 @@
+intent: "Java 强转在实际类型不匹配时进入 ClassCastException 处理器 [ref:exp-02]；业务显式返回备用文案，不能把已捕获的异常作为 PERS 的失败完成。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.read, returns: text}
+  P: {parameters: {}}
+  R: '"mismatch"'

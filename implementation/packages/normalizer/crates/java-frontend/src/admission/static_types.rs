@@ -3028,6 +3028,20 @@ impl Admission<'_> {
             } => {
                 let source = self.expression(operand, scope)?.primitive_operand();
                 let JavaType::Primitive(target) = target_type else {
+                    if matches!(target_type, JavaType::Class(name) if matches!(name.as_str(), "String" | "java.lang.String")) {
+                        if !super::platform_string_type(self.program, target_type)
+                            || !(source == Kind::Null
+                                || self.declared_type(operand, scope).map_or(source == Kind::Text, |ty| {
+                                    self.root_object_target(&ty)
+                                        || super::platform_string_type(self.program, &ty)
+                                }))
+                        {
+                            return Err(self.diagnostic(
+                                "NORM-SOURCE-TYPE",
+                                "String cast requires a compatible reference value and the platform String target",
+                            ));
+                        }
+                    }
                     return Ok(declared());
                 };
                 match (target.as_str(), source) {

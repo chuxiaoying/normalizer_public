@@ -2633,6 +2633,17 @@ impl<'a> Engine<'a> {
                 let guard = math::domains::source_type_guard::has_native_type(value.scalar()?, tag.to_expression());
                 Ok(Value::Term(Ty::Bool, self.condition_under_path(guard, &path)))
             }
+            Node::CheckedWideTextCast { value } => {
+                let Some((value, path)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Text, b::lit_null()));
+                };
+                let (mismatch, text) = self.checked_wide_text_cast(value.scalar()?)?;
+                self.throw_source_on_path(
+                    b::and(path, mismatch),
+                    crate::exception_catalog::JAVA_CAST_TYPE_MISMATCH,
+                );
+                Ok(Value::Term(Ty::Text, text))
+            }
             Node::WideTextTest { value } | Node::WideTextProjection { value } => {
                 let projection = matches!(n, Node::WideTextProjection { .. });
                 let returns = if projection { Ty::Text } else { Ty::Bool };
@@ -4554,6 +4565,50 @@ impl<'a> Engine<'a> {
             }
             _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:4199:18", None, None),
         }
+    }
+
+    fn checked_wide_text_cast(&mut self, value: Expr) -> Result<(Expr, Expr)> {
+        use math::domains::source_type_guard::{
+            boxed_primitive_content, certified_text, is_native_text, widened_text_content,
+        };
+        if let Some((arms, fallback)) = value.as_total_case_when() {
+            let mut failures = Vec::with_capacity(arms.len());
+            let mut texts = Vec::with_capacity(arms.len());
+            for (guard, arm) in arms {
+                self.budget();
+                let (failure, text) = self.checked_wide_text_cast(arm.clone())?;
+                failures.push((guard.clone(), failure));
+                texts.push((guard.clone(), text));
+            }
+            let (failure, text) = self.checked_wide_text_cast(fallback.clone())?;
+            return Ok((
+                self.normalize_execution_value(b::case_when(failures, failure)),
+                self.normalize_execution_value(b::case_when(texts, text)),
+            ));
+        }
+        if value.is_null() {
+            return Ok((b::lit_bool(false), value));
+        }
+        if let Some(text) = widened_text_content(&value) {
+            return Ok((b::lit_bool(false), text.clone()));
+        }
+        if matches!(value.as_sym_var(), Some(math::SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "opaque_reference")
+            || math::domains::source_type_guard::is_native_unknown_parameter(&value)
+        {
+            let is_text = is_native_text(value.clone());
+            let is_null = b::eq(value.clone(), b::lit_null());
+            return Ok((
+                b::and(b::not(is_null), b::not(is_text.clone())),
+                b::case_when(vec![(is_text, certified_text(value))], b::lit_null()),
+            ));
+        }
+        if self.source_objects.nominal_owner(&value).is_some() {
+            return Ok((b::not(self.source_object_null(&value)), b::lit_null()));
+        }
+        if boxed_primitive_content(&value).is_some() {
+            return Ok((b::lit_bool(true), b::lit_null()));
+        }
+        Err(fail("checked Java String cast requires an acquired reference value"))
     }
 
     fn acquired_text_pattern(&self, value: Value) -> Result<(Expr, Value)> {
