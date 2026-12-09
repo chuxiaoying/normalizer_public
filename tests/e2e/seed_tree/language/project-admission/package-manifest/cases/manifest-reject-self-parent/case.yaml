@@ -3,5 +3,6 @@ entry: src/HelloWorld.java#HelloWorld.addOne
 reject:
   fragments:
     - "[NORM-INPUT-MANIFEST]"
-    - "pom.xml"
-    - "parent"
+    - "stage=manifest"
+    - "pom.xml: Maven parent cycle"
+    - "result=not-produced"
