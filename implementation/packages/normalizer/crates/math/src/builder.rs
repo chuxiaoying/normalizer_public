@@ -493,9 +493,7 @@ pub fn conditions_cover_all(conds: &[Expr]) -> bool {
                 crate::profile::count(
                     &CONDITIONS_COVER_TRUTH_TABLE_PRECHECKS,
                     "math.proof.conditions_cover_all.truth_table_precheck",
-                    |_| {
-                        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/builder.rs:492:25", None, None)
-                    },
+                    |_| format!("conds={} result=false", relevant.len()),
                 );
                 false
             }

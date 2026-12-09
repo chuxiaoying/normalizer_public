@@ -1449,31 +1449,47 @@ fn flatten_selected_case(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Ex
         .then_some(candidate)
 }
 
-/// Execution can produce a flat list of guarded returns instead of a
-/// nested CASE. Recover the same partition only if the inner outcomes
-/// cover the selected domain; a partial expression never gains an ELSE.
-fn factor_exhaustive_selector_tail(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> {
-    let (last, earlier) = expr.as_case_when()?.split_last()?;
+/// Recover the common selector before dropping the last proved guard.
+/// The caller must already have proved these original outcome domains
+/// collectively exhaustive. The candidate evaluates the inner guards
+/// only after the original complementary selector missed.
+pub fn covered_return_selector_candidate(
+    earlier: &[(Expr, Expr)],
+    last: &(Expr, Expr),
+) -> Option<Expr> {
+    let (guard, value) = last;
+    let inner = selector_tail_parts(earlier, guard, true)?;
+    Some(selector_tail_value(inner, guard, value))
+}
+
+fn selector_tail_parts(
+    earlier: &[(Expr, Expr)],
+    outside: &Expr,
+    covered: bool,
+) -> Option<Vec<(Expr, Expr)>> {
+    fn closed_guard(guard: &Expr, covered: bool) -> bool {
+        guard.as_bool().is_some()
+            || super::boolean_domains::is_closed_boolean(guard)
+            || super::integer_ranges::is_closed_integer_guard(guard)
+            || (covered
+                && match guard.as_binop() {
+                    Some((crate::BinOpKind::And | crate::BinOpKind::Or, left, right)) => {
+                        closed_guard(left, true) && closed_guard(right, true)
+                    }
+                    _ => guard
+                        .as_not()
+                        .is_some_and(|value| closed_guard(value, true)),
+                })
+    }
     if earlier.len() < 2 {
         return None;
     }
-    let selector = last.0.as_not()?;
-    if !(match selector.as_sym_var() {
-        Some(crate::SymVarOrigin::Parameter {
-            name,
-            primitive_type,
-        }) => {
-            ({
-                normalizer_feedback::expect_condition(
-                    (primitive_type == "boolean"),
-                    true,
-                    "unobserved condition R209",
-                );
-                !name.starts_with('$')
-            }) && (!name.contains(['.', '[', ']']))
-        }
-        _ => false,
-    }) {
+    let selector = outside.as_not()?;
+    if !matches!(selector.as_sym_var(),
+        Some(crate::SymVarOrigin::Parameter { name, primitive_type })
+            if primitive_type == "boolean" && !name.starts_with('$')
+                && !name.contains(['.', '[', ']']))
+    {
         return None;
     }
     let mut inner = Vec::with_capacity(earlier.len());
@@ -1484,22 +1500,32 @@ fn factor_exhaustive_selector_tail(expr: &Expr, ctx: &dyn crate::SortContext) ->
         }
         let terms: Vec<_> = terms.into_iter().filter(|test| test != selector).collect();
         let remaining = rebuild_and(&terms);
-        if remaining.as_bool().is_none()
-            && !super::boolean_domains::is_closed_boolean(&remaining)
-            && !super::integer_ranges::is_closed_integer_guard(&remaining)
-        {
+        if !closed_guard(&remaining, covered) {
             return None;
         }
         inner.push((remaining, value.clone()));
     }
+    Some(inner)
+}
+
+fn selector_tail_value(mut inner: Vec<(Expr, Expr)>, outside: &Expr, outside_value: &Expr) -> Expr {
+    use normalizer_feedback::Invariant as _;
+    let (_, fallback) = inner.pop().expect_invariant("selector tail has prior arms");
+    let mut parts = vec![(outside.clone(), outside_value.clone())];
+    parts.extend(inner);
+    crate::builder::case_when(parts, fallback)
+}
+
+/// An unproved guarded value cannot borrow the complete-return witness.
+/// Its own residual guards have to cover the selected domain.
+fn factor_exhaustive_selector_tail(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> {
+    let ((outside, outside_value), earlier) = expr.as_case_when()?.split_last()?;
+    let inner = selector_tail_parts(earlier, outside, false)?;
     let guards: Vec<_> = inner.iter().map(|(guard, _)| guard.clone()).collect();
     if !crate::builder::conditions_cover_all(&guards) {
-        normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/normalize/casewhen.rs:1282:55", None, None)
+        return None;
     }
-    let (_, fallback) = inner.pop()?;
-    let mut parts = vec![last.clone()];
-    parts.extend(inner);
-    let candidate = crate::builder::case_when(parts, fallback);
+    let candidate = selector_tail_value(inner, outside, outside_value);
     crate::canonical_order_compare(&candidate, expr, ctx)
         .is_lt()
         .then_some(candidate)

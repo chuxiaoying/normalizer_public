@@ -1,0 +1,16 @@
+intent: "去掉开关后，整数和布尔守卫不会覆盖全部输入；默认值也会在开关为真时命中，不能把它提成只在开关为假时发生 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
+  P:
+    parameters:
+      gate: {position: 0, type: bool}
+      x: {position: 1, type: number}
+      approved: {position: 2, type: bool}
+      owner: {position: 3, type: bool}
+  R: |-
+    CASE
+      WHEN gate AND x == 0 THEN 5
+      WHEN approved AND gate AND owner THEN 9
+      ELSE 11
+    END

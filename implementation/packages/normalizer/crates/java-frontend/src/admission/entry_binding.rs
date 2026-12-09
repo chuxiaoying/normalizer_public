@@ -389,6 +389,22 @@ fn closed_startup_body<'a>(
             JavaExpr::Lit(JavaLit::Long(_)) => Some(StartupType::Long),
             JavaExpr::Lit(JavaLit::Bool(_)) => Some(StartupType::Boolean),
             JavaExpr::Lit(JavaLit::Null) => Some(StartupType::Null),
+            JavaExpr::BinOp {
+                op: JavaBinOp::Add | JavaBinOp::Sub | JavaBinOp::Mul,
+                left,
+                right,
+            } => {
+                let left = operand_type(left, locals, static_owner)?;
+                let right = operand_type(right, locals, static_owner)?;
+                if !left.is_integer() || !right.is_integer() {
+                    return None;
+                }
+                Some(if left == StartupType::Long || right == StartupType::Long {
+                    StartupType::Long
+                } else {
+                    StartupType::Int
+                })
+            }
             JavaExpr::Ident(name) => locals.get(name.as_str()).copied().or_else(|| {
                 let field = static_owner?
                     .fields()

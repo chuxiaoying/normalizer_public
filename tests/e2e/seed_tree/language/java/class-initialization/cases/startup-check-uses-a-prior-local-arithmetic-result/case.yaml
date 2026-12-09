@@ -1,0 +1,6 @@
+intent: "类初始化先从已绑定的整数局部量计算阈值，再读该阈值决定能否完成 [ref:exp-02]。阈值 3 大于 2，首次调用静态方法进入初始化异常的处理器，不能执行方法体并返回 0。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P: {parameters: {}}
+  R: "7"

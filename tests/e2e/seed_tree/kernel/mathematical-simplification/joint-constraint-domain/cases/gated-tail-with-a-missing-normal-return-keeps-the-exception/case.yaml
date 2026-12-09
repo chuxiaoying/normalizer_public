@@ -1,0 +1,19 @@
+intent: "开关打开但整数和布尔条件均未命中时，源码抛出异常；R 的默认结果只解释正常完成域，完整 PERS 必须另保留该异常的精确触发条件 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
+  P:
+    parameters:
+      gate: {position: 0, type: bool}
+      x: {position: 1, type: number}
+      approved: {position: 2, type: bool}
+      owner: {position: 3, type: bool}
+  R: |-
+    CASE
+      WHEN gate AND x == 0 THEN 5
+      WHEN approved AND gate AND owner THEN 9
+      ELSE 11
+    END
+  throws:
+    - type: Unmatched
+      when: gate AND x != 0 AND (NOT(approved) OR NOT(owner))

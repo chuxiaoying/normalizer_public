@@ -982,7 +982,7 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr> + Clone) ->
 fn collapse_return_values<'a>(
     mut returns: impl DoubleEndedIterator<Item = (&'a Expr, &'a Expr)>,
 ) -> Option<Expr> {
-    let (_, last_value) = returns.next_back()?;
+    let (last_guard, last_value) = returns.next_back()?;
     // Coverage was proved for the whole ordered set. Normalize one CASE
     // in that scope, not a right-fold of artificial binary domains whose
     // fallback would also run on a previously matched path.
@@ -999,7 +999,19 @@ fn collapse_return_values<'a>(
     // All covered outcomes are returns. After the preceding arms miss,
     // their complement is exactly the last outcome's first-match domain.
     // Do not recheck its guard or move any earlier receipt observation.
-    Some(math::normalize(b::case_when(branches, last_value.clone())))
+    let factored = math::normalize::covered_return_selector_candidate(
+        &branches,
+        &(last_guard.clone(), last_value.clone()),
+    );
+    let complete = math::normalize(b::case_when(branches, last_value.clone()));
+    let Some(factored) = factored.map(math::normalize) else {
+        return Some(complete);
+    };
+    Some(if math::canonical_order_compare(&factored, &complete, &math::DefaultSortContext).is_lt() {
+        factored
+    } else {
+        complete
+    })
 }
 
 #[derive(Clone, Debug, PartialEq)]
