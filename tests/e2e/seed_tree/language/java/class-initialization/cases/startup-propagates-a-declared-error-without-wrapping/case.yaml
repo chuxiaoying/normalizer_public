@@ -1,0 +1,7 @@
+intent: "首次主动调用触发类初始化，初始化抛出使用隐式无参构造器的项目 Error 子类 [ref:exp-02]。与 RuntimeException 对照，原 BadStartup 必须直接传出，不包装成 ExceptionInInitializerError，也不进入目标方法。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P: {parameters: {}}
+  throws:
+    - type: BadStartup

@@ -376,6 +376,36 @@ fn startup_scalar_value(
     })
 }
 
+/// Implicit construction of an empty source Error has no source work or
+/// business payload to drop. Leave every other Error constructor to the
+/// ordinary executable-object pipeline.
+pub(super) fn closed_startup_source_error<'a>(
+    program: &JavaProgram,
+    owner: &JavaClass,
+    statement: &'a JavaStatement,
+) -> Option<&'a str> {
+    let raw = super::type_only_throw_name(statement)?;
+    let source = program.find_class(raw)?;
+    let parent = source.supertype()?;
+    (program.find_class(parent).is_none()
+        && normalizer_ir::exception_catalog::builtin_exception_name(parent)
+            == Some("java.lang.Error")
+        && !source.is_abstract()
+        && !source.is_interface()
+        && !source.is_record()
+        && source.enum_members().is_none()
+        && source.annotations().is_empty()
+        && source.interfaces().is_empty()
+        && source.type_parameters().is_empty()
+        && source.fields().is_empty()
+        && source.record_static_fields().is_empty()
+        && source.methods().is_empty()
+        && source.static_initializers().is_empty()
+        && source.instance_initializers().is_empty()
+        && super::source_member_visible(owner, source, source.is_public_top_level(), false))
+        .then_some(raw)
+}
+
 fn closed_startup_body<'a>(
     program: &JavaProgram,
     block: &'a [JavaStatement],
@@ -515,9 +545,12 @@ fn closed_startup_body<'a>(
             then_block,
             else_block: None,
         } => {
-            let [JavaStatement::Throw(value)] = then_block.as_slice() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:416:76", None, None) };
+            let [statement @ JavaStatement::Throw(value)] = then_block.as_slice() else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:416:76", None, None) };
             ({ if guard(cond, &locals, static_owner) { true } else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "[盲点暴力改写] DFB entry_binding:465:13:465:47:F", None, None) } })
-                && super::native_throw_source(program, value).is_some_and(|(class, payload)| {
+                && (static_owner.is_some_and(|owner| {
+                        closed_startup_source_error(program, owner, statement).is_some()
+                    })
+                    || super::native_throw_source(program, value).is_some_and(|(class, payload)| {
                     ({
                         if normalizer_ir::exception_catalog::builtin_unchecked_exception(&class) {
                             true
@@ -532,7 +565,7 @@ fn closed_startup_body<'a>(
                         && payload.is_none_or(|value| {
                             matches!(value, JavaExpr::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_)))
                         })
-                })
+                }))
         }
         JavaStatement::Assign { .. } => static_owner.is_some_and(|owner| {
             closed_static_write(owner, step, |name| locals.contains_key(name)).is_some()

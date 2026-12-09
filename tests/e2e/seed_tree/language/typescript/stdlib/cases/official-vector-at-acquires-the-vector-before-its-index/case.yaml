@@ -1,0 +1,9 @@
+intent: "先取得三项数值向量，再计算索引。长度提供合法索引 2，右侧时钟即使不影响长度也必须取得；最终读取的是先取得的向量内时钟而不是索引计算中的时钟 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Vector.ts#read, returns: number}
+  P: {parameters: {}}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+    $a_1: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  R: '$a_0'

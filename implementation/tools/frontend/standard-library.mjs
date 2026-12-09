@@ -16,6 +16,7 @@ export function min(left: number, right: number): number;
 export function max(left: number, right: number): number;
 export function length(sequence: readonly unknown[]): number;
 export function vectorConcat(left: readonly number[], right: readonly number[]): readonly number[];
+export function vectorAt(vector: readonly number[], index: number): number;
 export function vectorEvery(vector: readonly number[], predicate: (value: number, index: number) => boolean): boolean;
 export function sameNumber(left: number, right: number): boolean;
 export const HALF_UP: "HALF_UP";
@@ -99,23 +100,27 @@ export function standardCalls(checker, fail) {
       return {op: 'official-call', name: 'round', args: [lower(args[0])],
         scale: roundScale(args[1], checker, lower, fail), mode: name};
     }
-    if (callee.name.text === 'vectorConcat') {
-      if (!standaloneValues) fail('vectorConcat requires a standalone numeric vector expression producer');
-      const tupleLengths = args.map(argument => {
+    if (callee.name.text === 'vectorConcat' || callee.name.text === 'vectorAt') {
+      const operation = callee.name.text;
+      if (!standaloneValues) fail(operation + ' requires a standalone numeric vector expression producer');
+      if (operation === 'vectorAt' && !provesExactInteger(args[1], checker))
+        fail('N.vectorAt requires an index proved to be an exact integer');
+      const vectorArgs = operation === 'vectorAt' ? args.slice(0, 1) : args;
+      const tupleLengths = vectorArgs.map(argument => {
         const node = unwrapParens(argument);
         const source = ts.isAssertionExpression(node) && ts.isConstTypeReference(node.type)
           ? unwrapParens(node.expression) : node;
         if (ts.isArrayLiteralExpression(source) && source.elements.some(ts.isOmittedExpression))
-          fail('N.vectorConcat requires dense vectors, not sparse arrays');
+          fail('N.' + operation + ' requires dense vectors, not sparse arrays');
         const type = checker.getTypeAtLocation(node);
         if (!checker.isTupleType(type)) return undefined;
         const elements = checker.getTypeArguments(type);
         if (!type.target.elementFlags.every(flags => flags === ts.ElementFlags.Required)
             || !elements.every(element => element.flags & ts.TypeFlags.NumberLike))
-          fail('N.vectorConcat requires a fixed tuple of present numeric elements or a dense numeric vector');
+          fail('N.' + operation + ' requires a fixed tuple of present numeric elements or a dense numeric vector');
         return elements.length;
       });
-      return {op: 'official-call', name: 'vectorConcat', args: args.map(lower), tupleLengths};
+      return {op: 'official-call', name: operation, args: args.map(lower), tupleLengths};
     }
     if (callee.name.text === 'vectorEvery') {
       if (!lowerVectorEvery) fail('vectorEvery requires a numeric vector expression producer');

@@ -1,0 +1,7 @@
+intent: "精确整数也必须落在已有槽位内；两项向量的索引 2 不合法，不能按 1 起算、返回空值或生成业务异常 [ref:exp-02]。"
+entry: src/Vector.ts#read
+reject:
+  fragments:
+    - '[NORM-PROJECT]'
+    - 'numeric vector position needs an acquired, in-bounds integer index'
+    - 'result=not-produced'

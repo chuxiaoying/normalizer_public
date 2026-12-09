@@ -1367,28 +1367,31 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           }),
         })};
       }
-      if (expr.name === 'vectorConcat') {
-        const [left, right] = args.map((operand, index) => {
+      if (expr.name === 'vectorConcat' || expr.name === 'vectorAt') {
+        const vectorAt = expr.name === 'vectorAt';
+        const vectorOperand = (operand, tupleLength) => {
           if (operand.type === 'number[]') return operand.node;
-          const tupleLength = expr.tupleLengths[index];
           if (operand.type !== 'fixed-tuple' || tupleLength === undefined)
-            fail('N.vectorConcat requires two acquired dense numeric vectors');
+            fail('N.' + expr.name + ' requires an acquired dense numeric vector');
           const name = acquisitionName();
           // The checker proved that every position is present and numeric.
           // Acquire the whole source tuple before projecting the positions.
           return internal('value.let', {name, initializer: operand.node, returns: wire('number[]'),
             body: internal('value.number_vector', {items: Array.from({length: tupleLength}, (_, index) =>
               internal('value.tuple_at', {value: variable(name), index}))})});
-        });
+        };
+        const left = vectorOperand(args[0], expr.tupleLengths[0]);
+        const right = vectorAt ? args[1].node : vectorOperand(args[1], expr.tupleLengths[1]);
         const leftName = acquisitionName(), rightName = acquisitionName();
-        // Stop on an abrupt operand before entering the concat operation,
-        // which consumes only already acquired vectors.
-        return {type: 'number[]', node: internal('value.let', {
-          name: leftName, initializer: left, returns: wire('number[]'),
-          body: internal('value.let', {
-            name: rightName, initializer: right, returns: wire('number[]'),
-            body: internal('value.vector_concat', {parts: [variable(leftName), variable(rightName)]}),
-          }),
+        const type = vectorAt ? 'number' : 'number[]';
+        // Stop on an abrupt operand before entering the vector operation,
+        // which consumes only already acquired values.
+        const body = vectorAt ? internal('value.vector_number_at', {
+          vector: variable(leftName), index: variable(rightName),
+        }) : internal('value.vector_concat', {parts: [variable(leftName), variable(rightName)]});
+        return {type, node: internal('value.let', {
+          name: leftName, initializer: left, returns: wire(type),
+          body: internal('value.let', {name: rightName, initializer: right, returns: wire(type), body}),
         })};
       }
       if (expr.name === 'length') {

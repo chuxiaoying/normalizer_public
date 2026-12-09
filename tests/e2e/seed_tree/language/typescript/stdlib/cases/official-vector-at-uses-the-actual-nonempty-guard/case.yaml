@@ -1,0 +1,12 @@
+intent: "只有已取得向量非空的执行路径才允许读第 0 项。空向量返回备用值，非空向量保留对同一输入位置的读取 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Vector.ts#read, returns: number}
+  P:
+    parameters:
+      input: {position: 0, type: 'number[]'}
+  R: |-
+    CASE
+      WHEN 0 == N.length(input) THEN -1
+      ELSE N.vectorAt(input, 0)
+    END

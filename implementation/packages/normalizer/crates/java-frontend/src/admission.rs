@@ -2960,6 +2960,30 @@ pub(crate) fn validate_with_receiver(
     let mut exception_bindings = ExceptionBindings::new();
     let mut call_site_bindings = CallSiteBindings::default();
     let mut product_constructor_bindings = ProductConstructorBindings::default();
+    // Checked class startup emits an ordinary bound type-only throw. Supply
+    // that binding for its synthetic method key just as for a source method.
+    for owner in program.classes() {
+        for (_, block) in owner.static_initializers() {
+            for statement in block {
+                let S::If { then_block, else_block: None, .. } = statement else { continue };
+                let [throw] = then_block.as_slice() else { continue };
+                let Some(raw) = entry_binding::closed_startup_source_error(program, owner, throw)
+                else { continue };
+                let id = format!("{}:<class-initializer>", owner.full_name());
+                CatchAdmission {
+                    program,
+                    parents: &exceptions,
+                    assembled_constructor: None,
+                    resolved: exception_bindings.entry(id.clone()).or_default(),
+                    unproved_declared_loop: None,
+                    active_handlers: Vec::new(),
+                    rethrow_depths: &mut call_site_bindings.rethrow_depths,
+                    layouts: &layouts,
+                }
+                .bind_type_only_throw(&id, raw)?;
+            }
+        }
+    }
     for (id, &(owner, m, shadows_source_type)) in &methods {
         let mut calls = Vec::new();
         let Some(body) = m.body() else {

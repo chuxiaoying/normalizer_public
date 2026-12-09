@@ -1,4 +1,4 @@
-intent: "按权重汇总的载荷可能含小数，不能用作整数 switch 的分组选择值，应报告项目构建错误 [ref:exp-03]。"
+intent: "按精确小数权重汇总后，其结果不能写入整数局部变量。拒绝发生在写入，不到达后面的 switch [ref:exp-03]。"
 entry: src/RowArithmetic.java#RowArithmetic.sum
 reject:
   kind: PREPROCESS_REQUIRED
@@ -6,3 +6,4 @@ reject:
   fragments:
     - "[NORM-PROJECT]"
     - location=src/RowArithmetic.java
+    - an integer destination cannot hold a decimal sum

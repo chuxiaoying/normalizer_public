@@ -1,4 +1,4 @@
-intent: "逐行乘以小数率的合计缺少整数保证，用该合计作为整数取余的除数时应拒绝构建 [ref:exp-03]。"
+intent: "带精确小数率的逐行合计不能绑定到整数局部变量。这里在合计的写入处拒绝；后面的取余不会执行，不把它作为除数规则的验收 [ref:exp-03]。"
 entry: src/RowArithmetic.java#RowArithmetic.sum
 reject:
   kind: PREPROCESS_REQUIRED
@@ -6,3 +6,4 @@ reject:
   fragments:
     - "[NORM-PROJECT]"
     - location=src/RowArithmetic.java
+    - an integer destination cannot hold a decimal sum

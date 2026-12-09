@@ -6,3 +6,4 @@ reject:
   fragments:
     - "[NORM-PROJECT]"
     - location=src/RowArithmetic.java
+    - an integer destination cannot hold a decimal sum

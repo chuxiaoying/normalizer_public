@@ -1,0 +1,6 @@
+intent: "0.5 虽在两项向量的数值范围内却不是整数位置，不能截断成 0 或取得元素 [ref:exp-02]。"
+entry: src/Vector.ts#read
+reject:
+  fragments:
+    - '[NORM-TS-MODULE]'
+    - 'N.vectorAt requires an index proved to be an exact integer'
