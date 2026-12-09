@@ -1,0 +1,22 @@
+intent: "把两份同名记录的调用端别名互换 [ref:exp-02]。原模块、字段与读取保持不变，完整 PERS 也不变；不能按别名为类型重新定名。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#run
+    returns: number
+  P:
+    parameters:
+      left:
+        position: 0
+        type: left.Item
+      right:
+        position: 1
+        type: right.Item
+  types:
+    left.Item:
+      fields:
+        count: number
+    right.Item:
+      fields:
+        label: text
+  R: left.count

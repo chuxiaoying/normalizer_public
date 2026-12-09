@@ -1,0 +1,22 @@
+intent: "两份同名记录不仅名字相同，声明文件也都叫 rows.ts [ref:exp-02]。单写 Item 或 rows.Item 均不能确定来源；类型名要继续向上补到能区分的父目录，而不是用调用端别名。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#run
+    returns: number
+  P:
+    parameters:
+      left:
+        position: 0
+        type: east.rows.Item
+      right:
+        position: 1
+        type: west.rows.Item
+  types:
+    east.rows.Item:
+      fields:
+        count: number
+    west.rows.Item:
+      fields:
+        label: text
+  R: left.count

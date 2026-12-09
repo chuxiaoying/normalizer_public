@@ -2,7 +2,7 @@ import { readSourceText } from './source-text.mjs';
 // Standalone TypeScript source, checked and lowered without executing user code.
 // It parses, never executes, the module and uses the shared PERS kernel.
 import { expectCondition, DiagnosticFailure, panic } from '../diagnostics/internal.mjs';
-import { basename, dirname } from 'node:path';
+import { dirname } from 'node:path';
 import ts from 'typescript';
 import { closedReceiver } from './module-receiver.mjs';
 import { localDirectives } from './local-directives.mjs';
@@ -75,26 +75,13 @@ function declaredRecord(node, checker, anonymousName) {
   };
   const record = visit(nullable ? present : declared, new Set());
   if (!record) return;
-  const sourceName = ts.isTypeReferenceNode(node) && checker.getSymbolAtLocation(node.typeName);
-  const alias = !record.specialization
-    && sourceName?.flags & ts.SymbolFlags.Alias && admissibleRecordName(sourceName.name)
-    ? sourceName.name : undefined;
-  return {...record, alias, nullable};
+  return {...record, nullable};
 }
 
 const simpleRecordName = name => ts.isIdentifierText(name, ts.ScriptTarget.ES2022);
 const reservedRecordNames = new Set(['void','unknown','number','money','date','instant','bool','text','bytes']);
 const admissibleRecordName = name => simpleRecordName(name) && !reservedRecordNames.has(name);
 
-function declaredRecordName(symbol, declaration) {
-  // The admitted named declaration already provides an identifier binding.
-  const name = symbol.name;
-  if (!reservedRecordNames.has(name)) return name;
-  // The declaration, not a possibly shadowing alias at the use site, owns
-  // the name. A module qualifier separates it from the PERS primitive.
-  const module = basename(declaration.getSourceFile().fileName, '.ts');
-  if (simpleRecordName(module)) return module + '.' + name;
-}
 const recordFieldWire = field => typeof field === 'string' ? valueType(field) : field.wire;
 const recordFieldDomain = field => typeof field === 'string' ? parameter(field) : field.name;
 const optionalRecordField = field => typeof field === 'string'
@@ -195,7 +182,7 @@ function resolvedRecord(type, checker, node, nestedRecord) {
       : ts.isTypeAliasDeclaration(declaration) && ts.isTypeLiteralNode(declaration.type)
         ? declaration.type.members : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:100:38");
   if (!members?.length) return;
-  const baseName = declaredRecordName(symbol, declaration);
+  const baseName = symbol.name;
   if (!baseName) panic.unexpected("[盲点暴力改写] JSB standalone:195:14:195:21");
   const arity = declaration.typeParameters?.length ?? 0;
   let specialization;
@@ -215,7 +202,7 @@ function resolvedRecord(type, checker, node, nestedRecord) {
       }
       fail('unsupported closed type argument in ' + baseName + ': ' + checker.typeToString(argument));
     });
-    specialization = {baseName, arguments: arguments_};
+    specialization = {arguments: arguments_};
   }
   const name = specialization ? specializedRecordName(baseName, specialization.arguments) : baseName;
   const fields = new Map();
@@ -233,7 +220,7 @@ function resolvedRecord(type, checker, node, nestedRecord) {
   }
   const wire = 'record<' + Array.from(fields, ([key, field]) =>
     key + (field.optional ? '?' : '') + ':' + recordFieldWire(field)).sort().join(',') + '>';
-  return {name, declaration, fields, wire, specialization};
+  return {name, baseName, declaration, fields, wire, specialization};
 }
 
 function specializedRecordName(base, arguments_) {
@@ -241,15 +228,16 @@ function specializedRecordName(base, arguments_) {
 }
 
 // Pick names by resolved declaration, not by the source's import aliases.
-function qualifyGenericRecords(roots) {
+function qualifyRecords(roots, moduleLabel) {
   const all = new Set();
   const declarations = new Map();
   function collect(record) {
     if (all.has(record)) return;
     all.add(record);
-    const base = record.specialization?.baseName ?? record.name;
-    if (!declarations.has(base)) declarations.set(base, new Set());
-    declarations.get(base).add(record.declaration);
+    if (!record.inline) {
+      if (!declarations.has(record.baseName)) declarations.set(record.baseName, new Set());
+      declarations.get(record.baseName).add(record.declaration);
+    }
     for (const argument of record.specialization?.arguments ?? []) {
       if (typeof argument !== 'string') collect(argument);
     }
@@ -258,12 +246,12 @@ function qualifyGenericRecords(roots) {
     }
   }
   roots.forEach(collect);
-  const modulePath = declaration => declaration.getSourceFile().fileName
+  const modulePath = declaration => moduleLabel(declaration.getSourceFile())
     .replace(/\.tsx?$/, '').split(/[\\/]/);
   function qualifiedBase(record) {
-    const base = record.specialization.baseName;
+    const base = record.baseName;
     const competing = declarations.get(base);
-    if (competing.size === 1) return base;
+    if (competing.size === 1 && !reservedRecordNames.has(base)) return base;
     const path = modulePath(record.declaration);
     for (let count = 1; count <= path.length; count++) {
       const suffix = path.slice(-count);
@@ -273,16 +261,17 @@ function qualifyGenericRecords(roots) {
         return suffix.join('.') + '.' + base;
       }
     }
-    fail('generic data type lacks a unique declaration name: ' + base);
+    fail('data type lacks a unique declaration name: ' + base);
   }
   const done = new Set();
   function qualify(record) {
     if (done.has(record)) return;
     done.add(record);
-    if (!record.specialization) return;
-    const arguments_ = record.specialization.arguments;
+    if (record.inline) return;
+    const arguments_ = record.specialization?.arguments ?? [];
     arguments_.filter(argument => typeof argument !== 'string').forEach(qualify);
-    record.name = specializedRecordName(qualifiedBase(record), arguments_);
+    const base = qualifiedBase(record);
+    record.name = record.specialization ? specializedRecordName(base, arguments_) : base;
   }
   all.forEach(qualify);
 }
@@ -631,18 +620,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     };
   });
   const recordParams = params.filter(param => param.record);
-  qualifyGenericRecords(recordParams.map(param => param.record));
-  for (const {name, record} of recordParams) names.get(name).type = record.name;
-  const declarations = new Map();
-  for (const {record} of recordParams) {
-    if (!declarations.has(record.name)) declarations.set(record.name, new Set());
-    declarations.get(record.name).add(record.declaration);
-  }
+  qualifyRecords(recordParams.map(param => param.record), source =>
+    linked ? linked.sourceLabel(source) ?? fail('lost project type declaration: ' + source.fileName) : file);
   for (const {name, record} of recordParams) {
-    if (declarations.get(record.name).size > 1 && record.alias) {
-      record.name = record.alias;
-      names.get(name).type = record.name;
-    }
+    names.get(name).type = record.name;
     bindRecord(record);
   }
   const active = new Set([fn]);
