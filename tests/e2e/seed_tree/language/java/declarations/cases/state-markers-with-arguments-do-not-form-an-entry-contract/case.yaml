@@ -1,8 +1,9 @@
-intent: "可空标记的元数据须遵循无参合同；未经支持的 reason 参数不能作为可空声明证据，也不能放行后续清空动作 [ref:exp-03]。"
+intent: "字段 label 上的 @N.EntryState 合法，但旁边的 @N.Nullable 不接受 reason 参数 [ref:exp-03]。准入须将拒绝定位到 label 的这个可空标记，不能把带参标记当成允许清空状态的合同。"
 entry: src/Account.java#Beans.ENTRY.read
 reject:
   fragments:
     - "[NORM-SOURCE-ANNOTATION]"
     - stage=admission
-    - Nullable
-    - reason
+    - location=Account.label
+    - "@N.Nullable does not accept arguments (named argument reason)"
+    - result=not-produced

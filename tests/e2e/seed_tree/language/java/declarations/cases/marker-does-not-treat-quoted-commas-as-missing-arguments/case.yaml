@@ -1,6 +1,9 @@
-intent: "为本应无参的 N.Nullable 提供一个具名字符串参数 [ref:exp-03]。逗号和括号只出现在该合法字符串里；准入仍应指出 Nullable 标记不接受这个参数，而不是放行为无参标记。"
+intent: "给入口引用形参 observer 的 @N.Nullable 增加具名字符串参数 [ref:exp-03]。这个标记只接受无参声明；准入须在 observer 的标记处拒绝，不生成 PERS。"
 entry: src/Account.java#Beans.ENTRY.reset
 reject:
   fragments:
     - "[NORM-SOURCE-ANNOTATION]"
+    - stage=admission
+    - location=Account.reset.observer
     - unsupported source parameter annotation N.Nullable
+    - result=not-produced

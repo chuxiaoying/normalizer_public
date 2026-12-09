@@ -1,4 +1,4 @@
-intent: "右侧求值在外层商成立之前抛出异常时，保留实际内层失败；不得构造外层除法正常值 [ref:exp-03]。"
+intent: "右操作数抛出不同于除零的异常时，应原样保留其类型与消息；不能把异常变成零除数再求商，未进入除法时仍返回七 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -11,5 +11,7 @@ expected:
         type: bool
   R: "7"
   throws:
-    - type: ArithmeticException
+    - type: IllegalStateException
+      payload: '"right operand failed"'
+      payload_type: text
       when: fail

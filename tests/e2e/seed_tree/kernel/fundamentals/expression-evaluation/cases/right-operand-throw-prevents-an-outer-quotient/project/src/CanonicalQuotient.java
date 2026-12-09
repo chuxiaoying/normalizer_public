@@ -1,6 +1,10 @@
 class CanonicalQuotient {
     static int guarded(boolean fail) {
-        if (fail) return 5 / (7 / 0);
+        if (fail) return 5 / rejectOnRight();
         return 7;
+    }
+
+    private static int rejectOnRight() {
+        throw new IllegalStateException("right operand failed");
     }
 }

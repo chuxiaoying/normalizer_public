@@ -3,8 +3,12 @@ import normalizer.intrinsics.N;
 
 class DecimalPrice {
     static BigDecimal roundPrice(BigDecimal amount) {
+        return N.multiply(observe(amount), stop());
+    }
+
+    private static BigDecimal observe(BigDecimal amount) {
         N.currentTimeMillis();
-        return N.multiply(amount, stop());
+        return amount;
     }
 
     private static BigDecimal stop() {

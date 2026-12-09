@@ -1,6 +1,9 @@
-intent: "显式声明为 int 的局部变量不能标记为可空，因为原生整数不属于引用类型；应在局部注解处报告错误 [ref:exp-03]。"
+intent: "把允许标记引用局部变量的 @N.Nullable 加到原生 int 局部变量上 [ref:exp-03]。准入须在该声明处指出可空局部变量需要引用类型，而不是一概拒绝局部标记。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:
     - "[SOURCE-PARSE-FAILED]"
-    - "[JAVA-LOCAL-ANNOTATION]"
+    - stage=admission
+    - "src/TicketCode.java:2:39:"
+    - "[JAVA-LOCAL-ANNOTATION] nullable local requires a reference type"
+    - result=not-produced
