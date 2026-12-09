@@ -1,0 +1,10 @@
+runner: frontend-vo-production
+intent: "同步入口先求值异步调用本身的实参 [ref:exp-03]。实参抛出的文本异常仍在调用方传播，连异步函数体都没有进入，不能发出端口请求或把异常当作无人等待的 Promise 拒绝。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ArrearsPage.ts#onLoad, returns: void}
+  P:
+    parameters: {}
+  throws:
+    - type: text
+      payload: '"blocked"'
