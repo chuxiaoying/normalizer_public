@@ -1,4 +1,4 @@
-intent: "switch 内部临时变量离开语句块时不逃逸，但赋给外层变量的值仍只作用在选中分支，break 不结束入口 [ref:exp-01]。"
+intent: "switch 选中分组内的局部变量可用于更新外层变量；break 之后仍读取外层变量，未命中时保留旧值 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Decision.java#Decision.choose, returns: number}

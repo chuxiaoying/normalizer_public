@@ -3867,7 +3867,7 @@ impl Admission<'_> {
             {
                 return Err(self.diagnostic(
                     "NORM-SOURCE-TYPE",
-                    "generic product assignment has different type arguments",
+                    "generic product assignment does not match the declared nominal specialization",
                 ));
             }
         }

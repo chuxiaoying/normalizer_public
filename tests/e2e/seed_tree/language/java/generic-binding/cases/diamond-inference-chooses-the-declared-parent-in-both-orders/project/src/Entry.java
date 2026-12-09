@@ -13,6 +13,6 @@ class Entry {
         child.points = childPoints;
         var parentLast = new Pair<>(child, base);
         var parentFirst = new Pair<>(base, child);
-        return parentLast.second.points + parentFirst.second.points;
+        return parentLast.second.points - parentFirst.second.points;
     }
 }

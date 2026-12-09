@@ -6,4 +6,4 @@ expected:
     parameters:
       basePoints: {position: 0, type: number}
       childPoints: {position: 1, type: number}
-  R: basePoints + childPoints
+  R: basePoints - childPoints

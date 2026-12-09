@@ -1,4 +1,4 @@
-intent: "菱形构造由文本实参推断类型参数；独立声明为 int 的实参只按整数参数校验并传入构造器，不参与泛型推断，也不能丢失依赖于入口的值 [ref:exp-01]。"
+intent: "菱形构造由文本实参推断类型参数；独立声明为 int 的实参只按整数参数校验并传入构造器，不参与泛型推断，最终读取字段时必须选 String 重载并保留独立的整数入参 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.run, returns: number}
@@ -6,4 +6,4 @@ expected:
     parameters:
       value: {position: 0, type: text}
       points: {position: 1, type: number}
-  R: points + 1
+  R: points + 12
