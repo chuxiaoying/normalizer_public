@@ -1,4 +1,4 @@
-intent: "局部闭包变量允许在条件分支中重绑；调用应该随该条件选择当时实际指向的函数体，而非总执行初始化时的闭包 [ref:exp-02]。"
+intent: "先创建两个不同的局部闭包，再按条件选择其中一个调用 [ref:exp-01]。同一个实参 4 在重绑路径返回 9，未重绑时返回 6；不能总执行最初绑定的函数体。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

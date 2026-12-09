@@ -1,8 +1,8 @@
-intent: "闭合 Lambda 可按静态绑定调用工程内有实现的类方法；静态调用不需捕获接收者，但要保留本次传入的形参值 [ref:exp-02]。"
+intent: "Lambda 不捕获接收者，而是把本次调用的实参交给源码静态方法；返回值必须保留实参和该方法加上的 3，不能只把实参原样返回 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P:
     parameters:
       units: {position: 0, type: number}
-  R: units
+  R: units + 3
