@@ -1,4 +1,4 @@
 intent: "即使目标是已交付且能解析的相对源码，运行时 import() 也不是静态导入，闭合工程在准入阶段拒绝动态加载 [ref:exp-02]。"
 entry: src/Quote.ts#quote
 reject:
-  fragments: ['[NORM-IMPORT]', 'runtime module loading through import()']
+  fragments: ['[NORM-IMPORT]', 'dynamic module loading is outside closed TypeScript source admission']

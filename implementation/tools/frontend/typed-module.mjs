@@ -147,11 +147,11 @@ export function assertTypeScript(sf, checker, errors, label) {
 }
 
 // Both the entry file and each linked dependency are checked before building
-// the closed compiler graph. Even a literal import() invokes runtime loading.
+// the closed compiler graph. A literal module specifier does not make dynamic loading static.
 export function checkNoRuntimeModuleLoading(sf, label) {
   const visit = node => {
     if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
-      rejectImport('runtime module loading through import() is outside closed TypeScript source admission',
+      rejectImport('dynamic module loading is outside closed TypeScript source admission',
         sf, node.getStart(sf), label);
     }
     ts.forEachChild(node, visit);
