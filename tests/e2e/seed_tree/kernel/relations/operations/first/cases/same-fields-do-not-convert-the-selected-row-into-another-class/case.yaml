@@ -1,3 +1,6 @@
 intent: "将 first 取得的整行赋给另一个同名同型字段的记录类 [ref:exp-03]。投影结果仍属于原声明的类型，给另一种记录赋值应报类型错误。"
 entry: "src/NullMemoService.java#NullMemoService.firstRowHasNullMemo"
-reject: {"fragments": ["[NORM-SOURCE-TYPE]"]}
+reject:
+  fragments:
+    - '[NORM-SOURCE-TYPE]'
+    - initializer for changed requires DifferentBill, got BillMemoRow

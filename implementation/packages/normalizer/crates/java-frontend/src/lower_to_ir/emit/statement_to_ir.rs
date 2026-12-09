@@ -272,6 +272,14 @@ impl Lowering<'_> {
                                 {
                                     expected
                                 }
+                                Operation::OnRows(RowOperation::FirstValue { .. })
+                                    if matches!(expected, Domain::Object(_)) =>
+                                {
+                                    return self.refuse(
+                                        "NORM-PROJECT",
+                                        "ordered scalar first requires a scalar destination, not a declared record",
+                                    );
+                                }
                                 Operation::OnRows(RowOperation::FirstRow) => match expected {
                                     Domain::Object(layout) => Domain::OrderedRow(layout),
                                     // The enclosing guard derives `expected` from
