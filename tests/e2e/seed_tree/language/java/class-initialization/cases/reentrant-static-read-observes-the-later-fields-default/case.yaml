@@ -1,0 +1,6 @@
+intent: "初始化进行到 first 时调用本类静态方法，读取尚未运行初始化式的 later，得到缺省值 0；不重新启动本类初始化。初始化完成后再读取 later 时应取得 5，组合结果是 5 而非 55 或 0 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P: {parameters: {}}
+  R: '5'
