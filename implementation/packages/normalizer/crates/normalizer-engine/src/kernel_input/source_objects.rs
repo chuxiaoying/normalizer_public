@@ -1062,6 +1062,35 @@ impl Engine<'_> {
         Ok(())
     }
 
+    fn publish_returned_parameter_child(
+        &mut self,
+        reference: &Expr,
+        field: &str,
+        value: &Expr,
+        declared: &str,
+    ) {
+        let (Some(parent), Some(child)) = (reference.as_heap_ref(), value.as_heap_ref()) else {
+            return;
+        };
+        // A projected field that still denotes this acquired input slot can
+        // retain its reference. Do not read its contents, or derive a path
+        // for a replacement value merely because the field name matches.
+        if self.source_objects.borrowed_fields.get(&(parent, field.to_owned())) != Some(&child) {
+            return;
+        }
+        let Some((nominal, path)) = self.source_objects.borrowed_parameter(value) else {
+            return;
+        };
+        if self.entry_context.source_parameter_domain(path) != Some(declared)
+            || nominal != declared.trim_end_matches('?')
+        {
+            return;
+        }
+        self.source_objects
+            .compared_parameters
+            .insert(child, path.to_owned());
+    }
+
     pub(super) fn snapshot_executable_result(
         &mut self,
         value: &Value,
@@ -1150,6 +1179,11 @@ impl Engine<'_> {
                     .map(|(guard, reference)| {
                         let observed = self.read_guarded_source_scalar(reference, field, guard)?;
                         let value = observed.scalar()?;
+                        if observed.ty() == Ty::Ref {
+                            if let Some(declared) = metadata.get(field) {
+                                self.publish_returned_parameter_child(reference, field, &value, declared);
+                            }
+                        }
                         if metadata.get(field).is_some_and(|kind| kind == "text") {
                             need(
                                 !value.is_null(),

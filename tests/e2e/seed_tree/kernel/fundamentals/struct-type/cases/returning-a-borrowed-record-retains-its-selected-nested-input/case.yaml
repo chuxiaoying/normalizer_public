@@ -1,0 +1,16 @@
+intent: "入口在两个同类型入参记录之间选择。外层返回投影的 item 必须引用命中那一侧已经取得的嵌套对象；两个同名字段不能都绑定到一个入参，也不应通过复制 Ticket 字段改变其引用 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.read, returns: Holder}
+  types:
+    Holder: {fields: {item: Ticket}}
+    Ticket: {fields: {points: number}}
+  P:
+    parameters:
+      left: {position: 0, type: Holder}
+      right: {position: 1, type: Holder}
+      choose: {position: 2, type: bool}
+  R: |-
+    {
+      item: CASE WHEN choose THEN left.item ELSE right.item END
+    }

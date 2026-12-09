@@ -1,0 +1,16 @@
+intent: "返回带闭合实参 Ticket 的 Java Box 时，入口返回类型保留 Box<Ticket>，返回的 item 引用取自 ticketBox，而不是未读取的文本专化。交付仍须代入两份字段类型且保留具名 Ticket 声明 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.read, returns: Box<Ticket>}
+  types:
+    Box<text>: {fields: {item: text}}
+    Box<Ticket>: {fields: {item: Ticket}}
+    Ticket: {fields: {points: number}}
+  P:
+    parameters:
+      textBox: {position: 0, type: Box<text>}
+      ticketBox: {position: 1, type: Box<Ticket>}
+  R: |-
+    {
+      item: ticketBox.item
+    }
