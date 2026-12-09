@@ -1,5 +1,5 @@
 runner: source
-intent: "Java 入口定位只接纳项目相对的 Java 源文件；其他文件类型即使带有合法调用名也应拒绝 [ref:exp-01]。"
+intent: "工程同时交付同名的 .java 和 .ts 文件，且两者都有 InstanceEntry.INSTANCE.add；Java 的 source 入口指定 .ts 时必须按扩展名拒绝，不能回退到 .java [ref:exp-01]。"
 entry: 'src/InstanceEntry.ts#InstanceEntry.INSTANCE.add'
 reject:
   fragments:

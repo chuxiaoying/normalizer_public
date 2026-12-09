@@ -47,6 +47,26 @@ fn intrinsically_present_text(value: &Expr) -> bool {
         if ({ normalizer_feedback::expect_condition(intrinsically_present_text(&left), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:37:12"); true }) && ({ normalizer_feedback::expect_condition(intrinsically_present_text(&right), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs:37:49"); true }))
 }
 
+fn acquired_nullable_text_tag(value: &Expr) -> Expr {
+    // Only observe the already acquired result. Reusing the original CASE
+    // guards preserves its selection without evaluating either source again.
+    if let Some((arms, fallback)) = value.as_total_case_when() {
+        return b::case_when(
+            arms.iter()
+                .map(|(guard, selected)| (guard.clone(), acquired_nullable_text_tag(selected)))
+                .collect(),
+            acquired_nullable_text_tag(fallback),
+        );
+    }
+    if value.is_null() {
+        b::lit_bool(false)
+    } else if intrinsically_present_text(value) {
+        b::lit_bool(true)
+    } else {
+        math::domains::source_type_guard::is_native_text(value.clone())
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Arithmetic {
     Add,
@@ -2648,13 +2668,7 @@ impl<'a> Engine<'a> {
                 let tag = tag.to_expression();
                 let scalar = value.scalar()?;
                 let guard = if value.ty() == Ty::Text && tag == b::lit_str("string") {
-                    if scalar.is_null() {
-                        b::lit_bool(false)
-                    } else if intrinsically_present_text(&scalar) {
-                        b::lit_bool(true)
-                    } else {
-                        math::domains::source_type_guard::is_native_text(scalar)
-                    }
+                    acquired_nullable_text_tag(&scalar)
                 } else {
                     need(value.ty() == Ty::UnknownInput, "native type tag requires an acquired unknown input")?;
                     math::domains::source_type_guard::has_native_type(scalar, tag)

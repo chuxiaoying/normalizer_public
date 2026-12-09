@@ -1,4 +1,4 @@
-intent: "入口源码路径的组成部分不允许冒号，即使该字符位于普通文件名中也应拒绝 [ref:exp-01]。"
+intent: "把有效定位符 src/main.ts#run 的文件部分改成带冒号的 src/ma:in.ts [ref:exp-01]。预期报告定位符格式错误，只检验这一拼写在文件查找前被拒绝。"
 entry: 'src/ma:in.ts#run'
 reject:
   fragments:

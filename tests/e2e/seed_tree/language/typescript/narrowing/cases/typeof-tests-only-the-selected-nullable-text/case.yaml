@@ -1,0 +1,10 @@
+intent: "布尔实参确定在两份独立的可空文本中选哪一份。只对所选值做文本类型检查：未选实参即使是文本，也不能使所选 null 匹配；两份实参的可空合同仍保留 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: bool}
+  P:
+    parameters:
+      first: {position: 0, type: bool}
+      left: {position: 1, type: "text?"}
+      right: {position: 2, type: "text?"}
+  R: CASE WHEN first THEN is_type(left, text) ELSE is_type(right, text) END
