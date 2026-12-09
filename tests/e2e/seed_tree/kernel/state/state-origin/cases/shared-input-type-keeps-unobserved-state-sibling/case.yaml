@@ -1,0 +1,26 @@
+intent: "同一具名记录用作入口参数和进场状态，通过两个局部别名分别读 units [ref:exp-01]。参数类型仍声明 revision，只有 E.states 下的进场状态省略未观察的 revision。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Quota:
+      fields:
+        units: number
+        revision: number
+  entry:
+    function: src/QuotaService.java#QuotaService.INSTANCE.difference
+    returns: number
+  P:
+    parameters:
+      quota:
+        position: 0
+        type: Quota
+      adjustment:
+        position: 1
+        type: number
+  E:
+    states:
+      quota:
+        source: src/QuotaService.java#QuotaService.INSTANCE.quota
+        fields:
+          units: number
+  R: adjustment + (P.quota.units - E.quota.units)

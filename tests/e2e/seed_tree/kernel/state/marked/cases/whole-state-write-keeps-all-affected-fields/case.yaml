@@ -1,0 +1,28 @@
+intent: "把入口对象写回整个进场状态根 [ref:exp-02]。虽然只返回 v，这次写入也替换 revision，因此状态声明保留两个字段。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      h:
+        position: 0
+        type: Holder
+  types:
+    Holder:
+      fields:
+        v: number
+        revision: number
+  E:
+    states:
+      holder:
+        source: src/Demo.java#Demo.INSTANCE.holder
+        fields:
+          v: number
+          revision: number
+  S:
+    - write:
+        target: holder
+        value: h
+  R: h.v
