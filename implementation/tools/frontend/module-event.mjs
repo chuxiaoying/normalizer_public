@@ -431,6 +431,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (official?.name === 'currentTimeMillis' && !official.args.length)
         return {op: 'widen_integer', value: {op: 'source.clock'}};
       if (official?.name === 'trim') return {op: 'value.text_trim', value: official.args[0]};
+      if (official?.name === 'multiply') return {op: 'exact_decimal_binary', operator: 'Mul',
+        left: official.args[0], right: official.args[1]};
       if (official?.name === 'round') return {op: 'decimal_round', value: official.args[0],
         scale: lowerRoundScale(official.scale, condition => condition), mode: official.mode};
       const unavailable = unavailableSourceCall(n, scope);

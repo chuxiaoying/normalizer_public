@@ -1,0 +1,12 @@
+intent: "同步无参的组件属性用有别名的原生标准库计算报价状态的两成。R 保留对声明状态的依赖，不把初始值当成当前值，也没有 S 或外部回执 [ref:exp-01] [ref:exp-02]。"
+runner: frontend-vo-consumption
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#amount, returns: number}
+  P: {parameters: {}}
+  E:
+    states:
+      quote:
+        source: src/Quote.ts#quote
+        fields: {amount: number}
+  R: 0.2 * quote.amount

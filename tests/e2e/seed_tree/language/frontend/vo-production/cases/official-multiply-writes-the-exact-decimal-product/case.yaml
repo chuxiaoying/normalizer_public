@@ -1,0 +1,14 @@
+intent: "事件用有别名的原生标准库作精确十进制乘法，再把 0.02 写入页面状态。PERS 只有这一笔写入，不把纯乘法当成额外的环境获取 [ref:exp-01]。"
+runner: frontend-vo-production
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields: {amount: number}
+  S:
+    - write: {target: counter.amount, value: '0.02'}
+  R: void

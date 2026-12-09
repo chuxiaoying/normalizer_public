@@ -70,6 +70,11 @@ function compileProjection(projection) {
   }
 
   function compile(expr) {
+    if (expr.op === 'official-call' && expr.name === 'multiply') {
+      const [left, right] = expr.args.map(compile);
+      return {type: 'number', body: {op: 'exact_decimal_binary', operator: 'Mul',
+        left: left.body, right: right.body}};
+    }
     if (expr.op === 'official-call' && expr.name === 'round') {
       return {type: 'number', body: {op: 'decimal_round', value: compile(expr.args[0]).body,
         scale: lowerRoundScale(expr.scale, condition => compile(condition).body), mode: expr.mode}};

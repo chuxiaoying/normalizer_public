@@ -307,7 +307,7 @@ export function readModuleProjection(modulePath, source, entryName, compilerOpti
   }
   function lowerProjectionExtension(node, lower) {
     if (lowerOfficial && ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)
-        && node.expression.name.text === 'round') {
+        && ['round', 'multiply'].includes(node.expression.name.text)) {
       const official = lowerOfficial(node, lower);
       if (official !== undefined) return official;
     }
