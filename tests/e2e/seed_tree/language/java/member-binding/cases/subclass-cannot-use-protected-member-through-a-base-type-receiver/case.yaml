@@ -1,0 +1,8 @@
+intent: "跨包子类使用同一个实际接收对象，但把局部接收变量声明为父类。protected 实例访问按调用点的静态接收类型检查，不能靠实际对象恰好是子类通过准入 [ref:exp-01]。"
+entry: src/child/Entry.java#child.Entry.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - "price"
+    - result=not-produced

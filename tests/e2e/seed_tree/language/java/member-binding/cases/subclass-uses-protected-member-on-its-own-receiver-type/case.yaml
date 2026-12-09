@@ -1,0 +1,6 @@
+intent: "不同包的子类可通过静态类型为该子类的接收表达式调用继承的 protected 实例方法，正常结果应使用父类源码中的加一逻辑 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/child/Entry.java#child.Entry.run, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  R: value + 1
