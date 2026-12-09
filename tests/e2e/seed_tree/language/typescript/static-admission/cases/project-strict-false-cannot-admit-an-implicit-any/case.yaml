@@ -1,0 +1,4 @@
+intent: "交付项目的 tsconfig 尝试关闭 strict，入口弱类型形参即使未使用仍不得被接纳：必须报告隐式 any [ref:exp-04]。"
+entry: src/main.ts#run
+reject:
+  fragments: ['[NORM-TS-ANY]', 'tool_code=TS7006', "Parameter 'value' implicitly has an 'any' type."]

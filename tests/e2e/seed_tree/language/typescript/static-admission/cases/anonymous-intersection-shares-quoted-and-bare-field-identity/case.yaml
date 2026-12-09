@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "同一字段既在匿名交叉类型中以字符串字面量声明，也在另一侧以标识符声明时，只形成一项必填合同 [ref:exp-02]。方括号取值和点号取值绑定到同一个输入。"
+intent: "匿名交叉类型的同一字段分别以引号和标识符声明时，合并为一个必填输入槽；方括号读取该槽，与用点号读取的另一字段共同参与写入 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/View.ts#onLoad, returns: void}

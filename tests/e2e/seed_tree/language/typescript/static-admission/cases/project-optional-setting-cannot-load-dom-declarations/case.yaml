@@ -1,4 +1,4 @@
-intent: "交付工程只允许设置可选字段语义；配置中的宿主库或继承文件不得进入准入编译，未使用的 KeyboardEvent 形参也必须按闭合声明检查 [ref:exp-04]。"
+intent: "交付项目的 tsconfig 要求加载 DOM，但纯净入口不会引入宿主声明：未使用的 KeyboardEvent 形参也必须因缺少类型声明被拒绝 [ref:exp-04]。"
 entry: src/main.ts#run
 reject:
   fragments:
