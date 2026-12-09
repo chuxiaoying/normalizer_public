@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "让事件等待一个可见的本地异步函数，随后丢弃结果并结束 [ref:exp-03]。入口应正常完成，返回 void，效果序列为空。"
+intent: "直接等待有源码的本地异步函数并将结果写入页面状态。函数中的 hits 先更新且只更新一次，取得返回值 3 后才写 total；await 不额外创建外部调用或回执 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -7,4 +7,12 @@ expected:
     returns: void
   P:
     parameters: {}
+  E:
+    states:
+      view:
+        source: src/View.ts#view
+        fields: {hits: number, total: number}
+  S:
+    - write: {target: view.hits, value: '1 + view.hits'}
+    - write: {target: view.total, value: '3'}
   R: void

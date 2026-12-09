@@ -956,6 +956,23 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const scope = new Map(enclosing);
     const steps = [];
     const locals = new Map();
+    function assignmentValue(expression, prelude) {
+      const value = unwrapParens(expression);
+      if (!action && !caught && ts.isAwaitExpression(value)) {
+        const call = unwrapParens(value.expression);
+        if (ts.isCallExpression(call) && !externalCall(call)) {
+          const awaited = localHelperCall(call, scope, {asyncBody: true});
+          // A closed local await obtains the helper's completion once. No
+          // external task or receipt is introduced at this assignment site.
+          if (awaited) {
+            const completion = local();
+            prelude.push({op: 'let', name: completion, value: awaited});
+            return variable(completion);
+          }
+        }
+      }
+      return lowerValue(expression, scope);
+    }
     // A discarded assignment evaluates its RHS and writes exactly as a
     // statement would, whether it stands alone or is the operand of return void.
     function discardAssignment(expression) {
@@ -1024,8 +1041,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
               symbol(receiver) !== stateDeclarations.get(receiver.text)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:801:74"); }
           const path = [receiver.text, ...target];
           const previous = {op: 'source.state_value', path};
-          const write = {op: 'write_state', target: path, value: assignedValue(previous)};
-          if (!logical) return [write];
+          const prelude = [];
+          const value = operator === ts.SyntaxKind.EqualsToken
+            ? assignmentValue(right, prelude) : assignedValue(previous);
+          const write = {op: 'write_state', target: path, value};
+          if (!logical) return [...prelude, write];
           const key = local(), acquired = variable(key);
           const condition = logicalGuard(left, acquired, operator);
           return [{op: 'let', name: key, value: previous}, {op: 'guarded', condition, body: [write]}];
