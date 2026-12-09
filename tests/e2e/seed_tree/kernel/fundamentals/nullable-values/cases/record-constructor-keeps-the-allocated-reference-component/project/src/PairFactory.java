@@ -1,13 +1,13 @@
 record Part(int units) {}
 
 record Pair(Part part) {
-    boolean present() {
-        return part != null;
+    int unitsOrDefault() {
+        return part != null ? part.units() : 22;
     }
 }
 
 class PairFactory {
     static int make(int units) {
-        return new Pair(new Part(units)).present() ? 11 : 22;
+        return new Pair(new Part(units)).unitsOrDefault();
     }
 }

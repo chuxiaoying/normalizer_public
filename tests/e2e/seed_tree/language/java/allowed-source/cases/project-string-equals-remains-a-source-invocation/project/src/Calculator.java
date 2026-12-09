@@ -1,5 +1,5 @@
 class String {
-    boolean equals(String sameNamed) { return true; }
+    boolean equals(String sameNamed) { return false; }
 }
 
 class Calculator {

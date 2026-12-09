@@ -1,8 +1,8 @@
-intent: "记录分量保存新建对象引用时，后续存在性判断可证明引用非空，不能以默认空值替代实参 [ref:exp-02]。"
+intent: "记录分量保存新建对象的引用；判明非空后，必须读回实际存入的入参值，不能用空引用或默认数据替代 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/PairFactory.java#PairFactory.make, returns: number}
   P:
     parameters:
       units: {position: 0, type: number}
-  R: '11'
+  R: units

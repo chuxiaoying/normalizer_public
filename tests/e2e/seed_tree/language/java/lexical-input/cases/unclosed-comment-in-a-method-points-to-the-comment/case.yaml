@@ -1,7 +1,7 @@
-intent: "方法体内开始的块注释必须闭合，吞入后续源码直至文件末尾时，应给出未闭合注释的词法诊断 [ref:exp-02]。"
+intent: "方法体内开始的块注释必须闭合，吞入后续源码直至文件末尾时，应给出未闭合注释的词法诊断并定位到原文中的注释起点 [ref:exp-02]。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:
     - "[SOURCE-PARSE-FAILED]"
-    - "[JAVA-COMMENT]"
+    - "src/TicketCode.java:2:39: [JAVA-COMMENT]"
     - unclosed block comment

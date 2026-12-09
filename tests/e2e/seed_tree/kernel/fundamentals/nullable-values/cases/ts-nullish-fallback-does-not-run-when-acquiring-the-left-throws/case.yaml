@@ -1,4 +1,4 @@
-intent: "左值获取直接抛出，意味着没有取得值，并不等于取得 null [ref:exp-02]。不执行右侧后备，不发布正常返回，保留实际异常文本。"
+intent: "左值获取直接抛出，意味着没有取得值，并不等于取得 null [ref:exp-02]。因此没有右侧的时钟读取，也没有正常返回；只保留左侧抛出的原文本。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Input.ts#choose, returns: number}
