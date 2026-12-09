@@ -1,0 +1,6 @@
+intent: "字面量有一个空槽。宿主数组的 length 会数到该位置，却不能证明那里有业务成员；标准长度只处理密集序列，不能交付虚构的 3 项结果 [ref:exp-02]。"
+entry: src/Quote.ts#size
+reject:
+  fragments:
+    - '[NORM-TS-MODULE]'
+    - 'N.length requires a dense sequence, not a sparse array'

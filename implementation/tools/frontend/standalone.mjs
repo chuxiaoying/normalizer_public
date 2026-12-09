@@ -1351,6 +1351,23 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         })};
       }
       const args = expr.args.map(lowerChild);
+      if (expr.name === 'length') {
+        const [sequence] = args;
+        if (sequence.type === 'number[]') {
+          return {type: 'number', node: asDecimal(internal('value.field', {
+            value: sequence.node, name: 'length',
+          }))};
+        }
+        if (sequence.type === 'fixed-tuple' && expr.fixedLength !== undefined) {
+          // The tuple's required shape proves the count, but the actual
+          // argument (including effectful members) must still be acquired.
+          return {type: 'number', node: internal('value.let', {
+            name: acquisitionName(), initializer: sequence.node, returns: 'decimal',
+            body: asDecimal(internal('const', {type: 'number', value: String(expr.fixedLength)})),
+          })};
+        }
+        fail('N.length requires an acquired dense numeric vector or a proved fixed tuple');
+      }
       if (expr.name === 'multiply') {
         return {type: 'number', node: internal('exact_decimal_binary', {
           operator: 'Mul', left: args[0].node, right: args[1].node,

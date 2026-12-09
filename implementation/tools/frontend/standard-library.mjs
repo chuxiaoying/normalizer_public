@@ -12,6 +12,7 @@ export function trim(value: string | null): string | null;
 export function defaultIfBlank(value: string | null, fallback: string): string;
 export function currentTimeMillis(): number;
 export function multiply(left: number, right: number): number;
+export function length(sequence: readonly unknown[]): number;
 export function vectorEvery(vector: readonly number[], predicate: (value: number, index: number) => boolean): boolean;
 export function sameNumber(left: number, right: number): boolean;
 export const HALF_UP: "HALF_UP";
@@ -55,6 +56,28 @@ export function standardCalls(checker, fail) {
     if (signature?.getSourceFile().fileName !== officialModulePath
         || node.questionDotToken || callee.questionDotToken
         || args.some(ts.isSpreadElement) || args.length !== signature.parameters.length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standard-library.mjs:49:90"); }
+    if (callee.name.text === 'length') {
+      const sequence = unwrapParens(args[0]);
+      const source = ts.isAssertionExpression(sequence) && ts.isConstTypeReference(sequence.type)
+        ? unwrapParens(sequence.expression) : sequence;
+      const type = checker.getTypeAtLocation(sequence);
+      const numericVector = checker.isArrayType(type)
+        && checker.getTypeArguments(type)[0]?.flags === ts.TypeFlags.Number;
+      let fixedLength;
+      if (ts.isArrayLiteralExpression(source)) {
+        if (source.elements.some(ts.isOmittedExpression))
+          fail('N.length requires a dense sequence, not a sparse array');
+        if (!source.elements.some(ts.isSpreadElement)) fixedLength = source.elements.length;
+        else if (!numericVector) fail('N.length of a non-numeric tuple spread is not yet supported');
+      }
+      if (fixedLength === undefined && checker.isTupleType(type)
+          && type.target.elementFlags.every(flags => flags === ts.ElementFlags.Required)) {
+        fixedLength = type.target.fixedLength;
+      }
+      if (fixedLength === undefined && !numericVector)
+        fail('N.length is not yet supported for sequences without a proved fixed tuple shape or numeric vector domain');
+      return {op: 'official-call', name: 'length', args: [lower(args[0])], fixedLength};
+    }
     if (callee.name.text === 'round') {
       const mode = unwrapParens(args[2]);
       const name = ts.isPropertyAccessExpression(mode) && !mode.questionDotToken && mode.name.text;

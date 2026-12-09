@@ -1,0 +1,9 @@
+intent: "异构位置 tuple 有三个确定的槽，因此标准长度返回 3，但仍须按源码取得实参：两次时钟读取都应保留，夹在中间的文本也占一个位置 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#size, returns: number}
+  P: {parameters: {}}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+    $a_1: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  R: '3'

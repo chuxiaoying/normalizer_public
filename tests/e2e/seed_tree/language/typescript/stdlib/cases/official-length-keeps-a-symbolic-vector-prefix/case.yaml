@@ -1,0 +1,6 @@
+intent: "用实际绑定到标准库的别名获取密集数值向量的项数。原输入长度未知，追加一个成员后结果仍须依赖原向量，再加一；不能只数已知的尾项 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#size, returns: number}
+  P: {parameters: {values: {position: 0, type: 'number[]'}}}
+  R: N.length(values) + 1

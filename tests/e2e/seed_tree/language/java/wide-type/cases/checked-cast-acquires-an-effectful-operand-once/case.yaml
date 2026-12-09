@@ -1,0 +1,13 @@
+intent: "受检强转的操作数来自有源码的本地调用，该调用先读取一次时钟。文本、null 和类型不匹配三条强转路径共用这次取得的值，PERS 既不能省掉时钟，也不能因类型分支重复读取 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.read, returns: text?}
+  P: {parameters: {input: {position: 0, type: unknown}}}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  R: |-
+    CASE
+      WHEN is_type(input, text) THEN input
+      WHEN input == null THEN null
+      ELSE "mismatch"
+    END
