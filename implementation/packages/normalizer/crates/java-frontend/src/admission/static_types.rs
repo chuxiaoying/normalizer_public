@@ -4551,15 +4551,70 @@ impl Admission<'_> {
                     self.block(declarations, &mut with_unproved_first_writes(scope))?;
                     return Err(super::unproved_loop(self.id, header));
                 }
+                S::For {
+                    init: Some(init),
+                    cond,
+                    update,
+                    body,
+                    ..
+                } if update.len() > 1 => {
+                    let proof =
+                        super::fixed_for::FixedFor::from_updates(Some(init), cond.as_ref(), update)
+                            .expect_invariant("structural admission proved the ordered header");
+                    let mut loop_scope = with_unproved_first_writes(scope);
+                    if let Some((_, target, value)) = super::fixed_for::assignment_init(init) {
+                        self.assignment(target, value, false, &loop_scope)?;
+                    } else {
+                        let declarations = match init.as_ref() {
+                            S::Block(declarations) => declarations.as_slice(),
+                            declaration => std::slice::from_ref(declaration),
+                        };
+                        self.block(declarations, &mut loop_scope)?;
+                    }
+                    self.condition(
+                        self.expression(
+                            cond.as_ref().expect_invariant("ordered header condition"),
+                            &loop_scope,
+                        )?,
+                        "for condition",
+                    )?;
+                    loop_scope
+                        .get_mut(proof.counter)
+                        .expect_invariant("ordered loop setup establishes its counter")
+                        .fixed_counter = false;
+                    for expression in update {
+                        match expression {
+                            E::Assign {
+                                target,
+                                value,
+                                is_compound,
+                            } => {
+                                self.assignment(target, value, *is_compound, &loop_scope)?;
+                            }
+                            expression => {
+                                self.expression(expression, &loop_scope)?;
+                            }
+                        }
+                    }
+                    loop_scope
+                        .get_mut(proof.counter)
+                        .expect_invariant("ordered loop setup establishes its counter")
+                        .fixed_counter = true;
+                    self.block(body, &mut loop_scope)?;
+                    if proof.assigns_outer {
+                        self.prove_initialized_counter(&proof, body, scope)?;
+                    }
+                }
                 // Structural admission already required both components of
                 // each fixed or rectangular loop. Only check their bindings here.
                 S::For {
                     init: Some(init),
                     cond,
-                    update: Some(update),
+                    update,
                     body,
                     ..
-                } => {
+                } if update.len() == 1 => {
+                    let update = &update[0];
                     let mut loop_scope = with_unproved_first_writes(scope);
                     let assignment = super::fixed_for::assignment_init(init.as_ref());
                     let field_counter = super::fixed_for::FixedFieldFor::from_header(
@@ -4789,10 +4844,10 @@ impl Admission<'_> {
                 S::For {
                     init: None,
                     cond: None,
-                    update: None,
+                    update,
                     body,
                     ..
-                } => {
+                } if update.is_empty() => {
                     self.block(body, &mut with_unproved_first_writes(scope))?;
                 }
                 S::ForEach {

@@ -85,6 +85,9 @@ impl TerminalAlternatives {
     pub(crate) fn as_slice(&self) -> &[TerminalAlternative] {
         &self.0
     }
+    pub(super) fn as_mut_slice(&mut self) -> &mut [TerminalAlternative] {
+        &mut self.0
+    }
     pub(crate) fn total_return_value(&self) -> Option<&Expr> {
         // Construction certifies that the alternatives cover the entire domain.
         match self.as_slice() {
@@ -979,7 +982,7 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr> + Clone) ->
 fn collapse_return_values<'a>(
     mut returns: impl DoubleEndedIterator<Item = (&'a Expr, &'a Expr)>,
 ) -> Option<Expr> {
-    let (last_guard, last_value) = returns.next_back()?;
+    let (_, last_value) = returns.next_back()?;
     // Coverage was proved for the whole ordered set. Normalize one CASE
     // in that scope, not a right-fold of artificial binary domains whose
     // fallback would also run on a previously matched path.
@@ -993,20 +996,10 @@ fn collapse_return_values<'a>(
         let value = split_selected_text_return(&joined).unwrap_or(joined);
         return Some(math::normalize::factor_acquired_array_total(&value).unwrap_or(value));
     }
-    // Reference acquisition needs a total choice. The caller has already
-    // proved that the original guards cover the whole domain.
-    if last_value.has_heap_ref()
-        || ({
-            normalizer_feedback::expect_condition(branches.iter().any(|(_, value)| value.has_heap_ref()), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/realtime_state.rs:983:37");
-            false
-        })
-    {
-        return Some(math::normalize(b::case_when(branches, last_value.clone())));
-    }
-    Some(math::normalize(b::normal_return_case_when(
-        branches,
-        (last_guard.clone(), last_value.clone()),
-    )))
+    // All covered outcomes are returns. After the preceding arms miss,
+    // their complement is exactly the last outcome's first-match domain.
+    // Do not recheck its guard or move any earlier receipt observation.
+    Some(math::normalize(b::case_when(branches, last_value.clone())))
 }
 
 #[derive(Clone, Debug, PartialEq)]

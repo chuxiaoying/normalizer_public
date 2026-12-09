@@ -1,6 +1,6 @@
-record Counter(int ignored) {
+record Counter(int configured) {
     int add(int value) {
-        return value + 1;
+        return value + configured;
     }
 }
 

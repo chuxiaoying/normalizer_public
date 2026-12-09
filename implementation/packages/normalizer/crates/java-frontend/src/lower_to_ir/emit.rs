@@ -536,7 +536,13 @@ fn lower_graph<'a>(
                     shape @ Domain::OpenInterface(_) => shape,
                     _ => lowering.local_domain(ty)?,
                 };
-                let mut public = lowering.public_domain(domain)?;
+                let mut public = if matches!(domain, Domain::OpenInterface(_))
+                    && matches!(ty, JavaType::Generic(_, _))
+                {
+                    lowering.public_specialization(ty)?
+                } else {
+                    lowering.public_domain(domain)?
+                };
                 // Java Object already includes null in the open value domain.
                 if evidence.nullable_parameters.contains(name) && domain != Domain::WideValue {
                     public.push('?');
@@ -557,6 +563,9 @@ fn lower_graph<'a>(
         let domain = lowering.formal_domain(owner, entry_method, ty, name)?;
         if matches!(domain, Domain::WideValue | Domain::OpenInterface(_)) {
             context.declare_open_reference(name.clone());
+        }
+        if matches!(domain, Domain::OpenInterface(_)) && matches!(ty, JavaType::Generic(_, _)) {
+            lowering.register_public_interface_specialization(ty, &mut context)?;
         }
         if let Some(component) = domain.integral_array_component() {
             context
@@ -780,6 +789,74 @@ impl<'a> Lowering<'a> {
             })
             .collect::<Option<Vec<_>>>()?;
         context.declare_nominal_type(declaration.full_name(), fields);
+        Some(())
+    }
+
+    fn public_specialization_argument(&self, ty: &JavaType) -> Option<String> {
+        if let Some(domain) = Domain::declared(ty, self.program) {
+            return Some(
+                match domain {
+                    Domain::Boxed(BoxedScalar::Integer) => "number",
+                    Domain::Boxed(BoxedScalar::Boolean) => "bool",
+                    _ => domain.public(),
+                }
+                .into(),
+            );
+        }
+        let JavaType::Class(name) = ty else {
+            return None;
+        };
+        if let Some(class) = self.program.find_class(name) {
+            return Some(class.full_name());
+        }
+        // Long is an admitted generic argument even though the general Java
+        // expression evaluator does not admit it as a boxed scalar operand.
+        matches!(name.as_str(), "Long" | "java.lang.Long").then(|| "number".into())
+    }
+
+    fn public_specialization(&self, ty: &JavaType) -> Option<String> {
+        let JavaType::Generic(_, arguments) = ty else {
+            return None;
+        };
+        let interface = crate::admission::specialized_interface(self.program, ty)?;
+        let arguments = arguments
+            .iter()
+            .map(|argument| self.public_specialization_argument(argument))
+            .collect::<Option<Vec<_>>>()?;
+        Some(format!(
+            "{}<{}>",
+            interface.full_name(),
+            arguments.join(", ")
+        ))
+    }
+
+    fn register_public_interface_specialization(
+        &self,
+        ty: &JavaType,
+        context: &mut normalizer_ir::carrier::EntryContext,
+    ) -> Option<()> {
+        let JavaType::Generic(_, arguments) = ty else {
+            return None;
+        };
+        let name = self.public_specialization(ty)?;
+        // This is the declaration of a caller-supplied interface, not the
+        // layout of one implementation selected from this project.
+        context.declare_nominal_type(name, Vec::new());
+        for argument in arguments {
+            if Domain::declared(argument, self.program).is_some() {
+                continue;
+            }
+            if let JavaType::Class(name) = argument {
+                if let Some(index) = self
+                    .program
+                    .classes()
+                    .iter()
+                    .position(|declaration| declaration.full_name() == *name)
+                {
+                    self.register_public_layout(index, context)?;
+                }
+            }
+        }
         Some(())
     }
 
@@ -2648,8 +2725,8 @@ impl<'a> Lowering<'a> {
                 )
             }
             S::For { init, cond, update, .. } => {
-                let header = (crate::admission::fixed_for::FixedFor::from_header(
-                    init.as_deref(), cond.as_ref(), update.as_ref(),
+                let header = (crate::admission::fixed_for::FixedFor::from_updates(
+                    init.as_deref(), cond.as_ref(), update,
                 )).unwrap_or_else(|| normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2266:30", None, None));
                 // A zero-trip loop still executes its initialization.
                 (header.count == 0 && header.assigns_outer && ({ normalizer_feedback::expect_condition(header.counter == name, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs:2386:63"); true })

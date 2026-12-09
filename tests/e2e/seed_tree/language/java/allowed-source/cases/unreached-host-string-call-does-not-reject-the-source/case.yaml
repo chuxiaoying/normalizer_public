@@ -1,0 +1,9 @@
+intent: "把同一未登记宿主方法放到短路表达式的不可达右侧 [ref:exp-02]。源码仍可通过静态准入；这次执行不调用 equals，返回 false，不增加异常或外部动作。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: bool}
+  P:
+    parameters:
+      left: {position: 0, type: text}
+      right: {position: 1, type: text}
+  R: "false"

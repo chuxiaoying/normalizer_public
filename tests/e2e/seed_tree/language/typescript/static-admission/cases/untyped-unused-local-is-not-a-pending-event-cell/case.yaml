@@ -1,6 +1,6 @@
-intent: 没有初始化的事件局部必须交付已知类型与后续赋值合同；即使没读取也不能接受隐含未知槽 [ref:exp-03]。
+intent: 没有声明类型且没有初值的局部变量被编译器解析为 any。即使入口不使用这个局部，也应在强类型预检拒绝 [ref:exp-03]。
 entry: src/Click.ts#onClick
 reject:
   fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - uninitialized event local needs one writable, explicitly typed binding
+  - '[NORM-TS-ANY]'
+  - resolved any is not an admitted analysis type

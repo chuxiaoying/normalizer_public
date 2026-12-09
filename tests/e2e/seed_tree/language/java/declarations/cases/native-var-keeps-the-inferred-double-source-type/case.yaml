@@ -1,4 +1,4 @@
-intent: "无后缀小数字面量可确定局部 double 类型，可精确表示的小数加法保留其结果 [ref:exp-04]。"
+intent: "从无后缀小数字面量推断 var [ref:exp-04]。必须用推断出的 double 选择重载并得到 1.75；若误推成 float，则会返回 9。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}

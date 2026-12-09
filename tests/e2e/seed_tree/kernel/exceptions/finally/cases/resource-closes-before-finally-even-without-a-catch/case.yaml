@@ -1,4 +1,4 @@
-intent: "没有 catch 的资源语句同样须先 close 再执行 finally，正常回执与未捕获异常各自继续 [ref:exp-03]。"
+intent: "将原来依赖 JDK AutoCloseable 的资源块变为显式收尾；没有 catch 的显式收尾同样须先 close 再执行 finally，正常回执与未捕获异常各自继续 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

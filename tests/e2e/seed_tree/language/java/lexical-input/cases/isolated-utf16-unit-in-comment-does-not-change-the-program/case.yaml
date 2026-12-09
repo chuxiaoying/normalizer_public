@@ -1,4 +1,4 @@
-intent: "合法 Unicode 翻译得到的单个代理码元处于注释里，不构成业务文本或字符操作；不得改变后续可达程序 [ref:exp-01]。"
+intent: "在行注释内用 Unicode 转义生成一个孤立代理码元 [ref:exp-02]。它既不是行结束符，也不进入业务字符串；后续源码照常返回 zone-42。"
 expected:
   schema: normalizer.pers/1
   entry:

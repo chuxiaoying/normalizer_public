@@ -1,4 +1,4 @@
-intent: "无状态入口以费用抵减输入值时，差值保留两个参数各自的角色与方向；实例身份不增加数值输入 [ref:exp-02]。"
+intent: "接收者持有不可变的费率校正额 2 [ref:exp-02]。入口从 value 扣除本次 fee 和该配置，保留两个形参的角色与减法方向，不将常量发布成状态。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -12,4 +12,4 @@ expected:
       fee:
         position: 1
         type: number
-  R: value - fee
+  R: value - fee - 2

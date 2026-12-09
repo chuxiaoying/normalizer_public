@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "计数的对象是已取得向量中投影出的数值而非数值之和；字段本身可以是小数，计数仍是整数并引用原回执 [ref:exp-02]。"
+intent: "已取得的向量可对小数能力的字段作普通投影计数：0.5、0、0 会计为 3，零和重复值各按一次出现计入；结果是整数，计数沿用一次外部读取的回执 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

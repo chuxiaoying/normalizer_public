@@ -1,0 +1,6 @@
+intent: "同样两笔 0.005，逐笔按两位 HALF_UP 舍入再合计得到 0.02，先合计再舍入得到 0.01；舍入不能跨过改变结果的计算，PERS 应保留原选择 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Price.java#Price.total, returns: number}
+  P: {parameters: {individual: {position: 0, type: bool}}}
+  R: CASE WHEN individual THEN 0.02 ELSE 0.01 END

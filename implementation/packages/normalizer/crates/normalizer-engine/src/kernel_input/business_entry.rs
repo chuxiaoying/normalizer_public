@@ -421,7 +421,14 @@ impl EntryContext {
         for parameter in &signature.parameters {
             let (_, domain) = self.parameter_binding(&parameter.name)?;
             let nullable_decimal = parameter.ty == super::Ty::UnknownInput && domain == "number?";
+            // A closed interface's public type arguments are known without
+            // closing over the caller's implementation or exposing its fields.
+            let typed_open_reference = parameter.ty == super::Ty::UnknownInput
+                && self.is_open_reference(&parameter.name)
+                && domain.contains('<')
+                && self.types.contains_key(domain.trim_end_matches('?'));
             if !nullable_decimal
+                && !typed_open_reference
                 && ({
                     normalizer_feedback::expect_condition(!self.matches_adapter_domain(&parameter.ty, domain), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs:269:37");
                     false
@@ -1337,20 +1344,58 @@ impl EntryContext {
         }
         if let Some(throws) = doc["throws"].as_array() {
             for exception in throws {
-                field_types(&exception["type"], &mut pending);
+                if exception.get("payload").is_some() && exception.get("payload_type").is_none() {
+                    field_types(&exception["type"], &mut pending);
+                }
                 field_types(&exception["payload_type"], &mut pending);
             }
         }
         let mut published = BTreeMap::new();
         while let Some(domain) = pending.pop() {
-            let ty = domain.trim_end_matches('?').trim_end_matches("[]");
+            // Separate only top-level union members; a union argument is
+            // part of the enclosing specialization's declaration key.
+            let members = Self::split_public_type(&domain, '|');
+            if members.len() > 1 {
+                pending.extend(members.into_iter().map(str::to_owned));
+                continue;
+            }
+            let ty = domain.trim_end_matches(['?', '[', ']']);
             if let Some(record) = self.types.get(ty) {
                 if !published.contains_key(ty) {
                     published.insert(ty.to_owned(), record);
                     pending.extend(record.fields.values().cloned());
+                    if let Some(arguments) = ty
+                        .split_once('<')
+                        .and_then(|(_, arguments)| arguments.strip_suffix('>'))
+                    {
+                        pending.extend(
+                            Self::split_public_type(arguments, ',')
+                                .into_iter()
+                                .map(str::to_owned),
+                        );
+                    }
                 }
             }
         }
         published
+    }
+
+    fn split_public_type(input: &str, separator: char) -> Vec<&str> {
+        let mut depth = 0usize;
+        let mut start = 0;
+        let mut parts = Vec::new();
+        for (index, token) in input.char_indices() {
+            match token {
+                '<' => depth += 1,
+                '>' => depth = depth.saturating_sub(1),
+                _ if token == separator && depth == 0 => {
+                    parts.push(input[start..index].trim());
+                    start = index + token.len_utf8();
+                }
+                _ => {}
+            }
+        }
+        parts.push(input[start..].trim());
+        parts
     }
 }

@@ -11,7 +11,8 @@ class Dashboard {
         /* @normalizer-ir rows = from bill as b yield { label: b.label } */
         int counted;
         /* @normalizer-ir counted = count from rows as row yield row.label */
-        this.displayed = counted;
+        store(counted);
         return counted;
     }
+    void store(int count) { this.displayed = count; }
 }

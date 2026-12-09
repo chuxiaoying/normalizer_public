@@ -1,0 +1,24 @@
+intent: "已取得的入口集合可作为左侧关系与物理表配对 [ref:exp-03]。按匹配行对计数，保留真实表读取，不为入口集合虚构表声明或取得动作。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/MatchService.java#MatchService.run, returns: number}
+  types:
+    QueueRow:
+      fields: {id: number}
+  P:
+    parameters:
+      approved: {position: 0, type: 'QueueRow[]'}
+  E:
+    tables:
+      queue:
+        source: queue
+        columns: {id: number}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM approved AS a
+        JOIN queue AS b ON b.id == a.id
+      ),
+      0
+    )

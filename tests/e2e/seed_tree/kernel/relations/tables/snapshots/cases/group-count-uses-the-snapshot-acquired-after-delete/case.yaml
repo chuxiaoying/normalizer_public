@@ -15,6 +15,7 @@ expected:
           status: text
           account_id: number
     $a_0:
+      afterS: 1
       kind: acquisition
       source: bill
       when: completion.is_return($e_0)

@@ -1,11 +1,16 @@
-class Res implements AutoCloseable {
+class Res {
     public void close() { }
 }
 
 class ResourceDemo {
     static int run(int x) {
-        try (Res resource = new Res()) {
-            return x;
+        {
+            Res resource = new Res();
+            try {
+                return x;
+            } finally {
+                resource.close();
+            }
         }
     }
 }

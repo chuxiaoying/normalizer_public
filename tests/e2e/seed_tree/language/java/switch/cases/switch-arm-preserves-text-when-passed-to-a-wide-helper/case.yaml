@@ -1,4 +1,4 @@
-intent: "命中 switch 标签后，文本可按原值传给 Object 形参；不能因宽类型交接缺口拒绝合法分支，也不能只交付默认分支的部分结果 [ref:exp-01]。"
+intent: "命中标签后把一个 String 入参传给接受 Object 的本地函数。宽类型绑定不能拒绝该调用；本地函数不读取该参数，本例只观察能否沿命中分支取得常量结果 [ref:exp-01] [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

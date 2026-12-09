@@ -1,0 +1,7 @@
+intent: "在本地对象的可选数值键上显式写入 undefined 并不等同于省略该键；精确模式应在进入符号执行前拒绝 [ref:exp-04]。"
+entry: src/main.ts#run
+reject:
+  fragments:
+    - '[NORM-TS-TYPECHECK]'
+    - 'tool_code=TS2375'
+    - "Type 'undefined' is not assignable to type 'number'."

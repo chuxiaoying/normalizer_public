@@ -1,6 +1,6 @@
 import normalizer.intrinsics.N;
 
-class LocalResource implements AutoCloseable {
+class LocalResource {
     private final FinallyService owner;
 
     LocalResource(FinallyService owner) { this.owner = owner; }
@@ -15,8 +15,13 @@ class FinallyService {
     int attempts;
 
     int read(int accountId) {
-        try (LocalResource resource = new LocalResource(this)) {
-            attempts = attempts + accountId;
+        try {
+            LocalResource resource = new LocalResource(this);
+            try {
+                attempts = attempts + accountId;
+            } finally {
+                resource.close();
+            }
         } finally {
             attempts = attempts + 1;
         }

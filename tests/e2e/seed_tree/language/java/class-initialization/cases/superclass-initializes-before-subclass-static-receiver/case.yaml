@@ -1,0 +1,2 @@
+intent: "让子类静态字段用父类初始化块建立的配置构造接收者 [ref:exp-01]。首次访问 Holder.GLOBAL 时，父类先把 base 置为 19，随后子类传入 23；若错用父类尚未初始化的 0，调用只会返回 4。"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Calculator.java#Calculator.summarize", "returns": "number"}, "P": {"parameters": {}}, "R": "23"}

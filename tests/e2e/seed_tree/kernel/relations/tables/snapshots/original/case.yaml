@@ -13,9 +13,11 @@ expected:
         source: bill
         columns: { account_id: number }
     $a_0:
+      afterS: 0
       kind: acquisition
       source: bill
     $a_1:
+      afterS: 1
       kind: acquisition
       source: bill
       when: completion.is_return($e_0)

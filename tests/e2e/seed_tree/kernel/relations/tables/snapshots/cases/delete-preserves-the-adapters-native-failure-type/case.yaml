@@ -1,4 +1,4 @@
-intent: "原子删除声明具体的宿主异常时，必须以其完整类型保留失败合同；只在删除正常完成后重新取得同表 [ref:exp-02]。"
+intent: "原子删除声明的宿主异常按实际类型绑定；PERS 可用无歧义短名 IllegalArgumentException。只有删除正常完成后才重新取得同表 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -12,8 +12,9 @@ expected:
       bill:
         source: bill
         columns: { account_id: number }
-    $a_0: {kind: acquisition, source: bill}
+    $a_0: {kind: acquisition, source: bill, afterS: 0}
     $a_1:
+      afterS: 1
       kind: acquisition
       source: bill
       when: completion.is_return($e_0)

@@ -1,4 +1,4 @@
-intent: "剩余元素构成可确定长度的序列，空尾部的真假判断与非空尾部的长度分别按各自来源求值 [ref:exp-01]。"
+intent: "剩余槽形成序列。空尾部的长度为零并走后备值 -1；成功且尾部非空时返回其长度 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -14,6 +14,6 @@ expected:
         type: bool
   R: |-
     CASE
-      WHEN detailed == (detailed AND failed) THEN 0
+      WHEN detailed == (detailed AND failed) THEN -1
       ELSE 2
     END

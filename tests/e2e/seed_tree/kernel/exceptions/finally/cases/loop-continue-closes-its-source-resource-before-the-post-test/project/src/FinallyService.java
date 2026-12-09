@@ -1,5 +1,5 @@
 class Counter { int units; }
-class Lease implements AutoCloseable {
+class Lease {
     final Counter counter;
     Lease(Counter counter) { this.counter = counter; }
     public void close() { counter.units += 4; }
@@ -9,10 +9,15 @@ class FinallyService {
     int read(boolean priority) {
         Counter counter = new Counter();
         do {
-            try (Lease lease = new Lease(counter)) {
-                counter.units = 3;
-                if (priority) continue;
-                counter.units = 8;
+            {
+                Lease lease = new Lease(counter);
+                try {
+                    counter.units = 3;
+                    if (priority) continue;
+                    counter.units = 8;
+                } finally {
+                    lease.close();
+                }
             }
         } while (false);
         return counter.units;

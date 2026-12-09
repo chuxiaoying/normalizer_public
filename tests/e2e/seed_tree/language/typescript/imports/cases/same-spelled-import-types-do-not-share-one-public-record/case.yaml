@@ -1,21 +1,22 @@
-intent: "从两个模块导入同名记录，在入口分别给它们别名 [ref:exp-02]。两份类型的字段应各按自己的声明保留，计算只应读取实际使用的那个参数。"
+intent: "从两个模块导入同名记录，在入口分别给它们别名 [ref:exp-02]。PERS 用可唯一定位原声明的模块后缀区分两份 Item，不把调用文件里的别名当成原声明；计算只读取左参数。"
 expected:
   schema: normalizer.pers/1
   entry:
+    function: src/main.ts#run
     returns: number
   P:
     parameters:
       left:
         position: 0
-        type: RowA
+        type: left.Item
       right:
         position: 1
-        type: RowB
+        type: right.Item
   types:
-    RowA:
+    left.Item:
       fields:
         count: number
-    RowB:
+    right.Item:
       fields:
         label: text
   R: left.count

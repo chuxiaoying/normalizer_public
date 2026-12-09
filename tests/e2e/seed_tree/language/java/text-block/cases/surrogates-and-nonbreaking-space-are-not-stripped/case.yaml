@@ -1,4 +1,4 @@
-intent: "文本块的空白处理须保留不换行空格，规范表示还须逐个保真 UTF-16 码元，包括孤立代理项 [ref:exp-01]。"
+intent: "文本块的空白处理须保留不换行空格 [ref:exp-01]；显式空格和孤立代理项也要按转义结果保留，规范表示不能替换 UTF-16 码元 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/TextBlock.java#TextBlock.read, returns: text}

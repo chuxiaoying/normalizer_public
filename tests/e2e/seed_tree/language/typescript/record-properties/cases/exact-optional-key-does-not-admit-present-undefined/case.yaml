@@ -1,0 +1,15 @@
+intent: "开启精确可选字段，键仍可缺席；存在时只能是数值，包括零，所以有键却为 undefined 的返回分支不可达 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: number}
+  P:
+    parameters:
+      b:
+        position: 0
+        fields:
+          x: {optional: true, type: number}
+  R: |-
+    CASE
+      WHEN "x" in b THEN 2
+      ELSE 0
+    END

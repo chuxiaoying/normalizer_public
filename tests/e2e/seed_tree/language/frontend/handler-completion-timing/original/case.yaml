@@ -1,0 +1,34 @@
+runner: frontend-vo-production
+intent: "同步点击入口发起可能异步失败的查询，但不等待回执；必须记录一次查询；结果未被观察，不写页面状态，异步失败也不是同步抛出。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Page.ts#onQuery, returns: void}
+  P:
+    parameters: {}
+  S:
+    - call:
+        external: src/Page.ts#reader.read
+        args: []
+        returns: number
+        result: $e_0
+  R: void
+source: |
+  ```typescript
+  const state = { total: 0 };
+
+  class ReadError extends Error {}
+  interface Reader {
+    read(): Promise<number>;
+  }
+  declare const reader: Reader;
+
+  function showTotal(total: number): void {
+    state.total = total;
+  }
+
+  export function onQuery(): void {
+    reader.read().then(showTotal);
+  }
+  ```
+preprocessing: |
+  本例只分析同步点击入口。按已核实的合同标明外部查询及其异步失败类型，保留发起动作；不把成功后才激活的 showTotal 搬进本次入口。页面状态是原代码同一实例上的状态，分析副本没有虚构一次写入。本例不验证宿主后来如何激活 showTotal，也不覆盖它观察到的回执。

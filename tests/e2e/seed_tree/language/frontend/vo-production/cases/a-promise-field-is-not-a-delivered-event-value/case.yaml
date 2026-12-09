@@ -1,7 +1,8 @@
 runner: frontend-vo-production
-intent: "把尚未完成的 Promise 藏在事件参数的记录里，仍不是本次入口已收到的业务值；即使处理器没读该字段，也不能编造完成值或忽略参数合同 [ref:exp-03]。"
+intent: "事件形参记录包含 pending: Promise<number>，但事件输入必须是已交付的业务值。即使入口不读 pending，仍应拒绝参数合同并指出该字段 [ref:exp-04]。"
 entry: src/Click.ts#handle
 reject:
   fragments:
     - "[NORM-SCENARIO-INPUT]"
-    - "await requires a bound external task to supply the completion value of Promise<number>"
+    - "pending"
+    - "Promise<number>"

@@ -1,4 +1,4 @@
-intent: "即使局部闭包已创建，条件求值抛错时也不会调用闭包；入口只保留条件求值的异常完成 [ref:exp-02]。"
+intent: "局部闭包已创建但条件求值抛错，入口不能返回任何一臂的值；完整结果仅记录条件求值的原异常 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

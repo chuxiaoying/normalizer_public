@@ -1,0 +1,7 @@
+intent: "交付工程只允许设置可选字段语义；配置中的宿主库或继承文件不得进入准入编译，未使用的 KeyboardEvent 形参也必须按闭合声明检查 [ref:exp-04]。"
+entry: src/main.ts#run
+reject:
+  fragments:
+    - '[NORM-TS-TYPECHECK]'
+    - 'tool_code=TS2304'
+    - "Cannot find name 'KeyboardEvent'."

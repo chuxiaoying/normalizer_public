@@ -1,4 +1,4 @@
-intent: "左操作数除零时，外层除法不能形成正常的商。归一化只给出触发的算术异常条件，未进入该运算的路径仍正常返回原值 [ref:exp-03]。"
+intent: "在 fail 路径让左操作数除零、右操作数若执行则抛出不同的 IllegalStateException [ref:exp-03]。源码先求左边，因此只传播 ArithmeticException，不能执行右侧或产生商；未进入运算时仍正常返回 7。"
 expected:
   schema: normalizer.pers/1
   entry:

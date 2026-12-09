@@ -1,0 +1,6 @@
+intent: "第一轮完成后，循环头依次累加到 1；第二轮 break 不执行这次索引增长和累加，因此外层变量仍为 1 [ref:exp-02] [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P: {parameters: {}}
+  R: '1'

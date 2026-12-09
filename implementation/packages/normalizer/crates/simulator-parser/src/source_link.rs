@@ -17,7 +17,7 @@ fn host_package(raw: &str) -> bool {
 fn implicit_java_type(raw: &str) -> bool {
     matches!(
         raw.strip_prefix("java.lang."),
-        Some("String" | "Object" | "Boolean" | "Integer" | "AutoCloseable")
+        Some("String" | "Object" | "Boolean" | "Integer")
     ) || normalizer_ir::exception_catalog::builtin_exception_name(raw) == Some(raw)
 }
 
@@ -822,6 +822,12 @@ impl Names<'_> {
             .filter(|name| crate::native_map_carrier(name))
         {
             *name = qualified.clone();
+        } else if name == "AutoCloseable" {
+            // A same-named source declaration wins above. This is now the
+            // implicit java.lang binding, which is not an admitted carrier.
+            self.issue.borrow_mut().get_or_insert_with(|| {
+                "[NORM-IMPORT] platform type java.lang.AutoCloseable is outside the source allowlist".into()
+            });
         } else if host_package(name)
             && !crate::native_map_carrier(name)
             && ({
@@ -853,9 +859,6 @@ impl Names<'_> {
             // Named packages cannot refer to the unnamed package.
             *name = format!("{}.{name}", self.package);
         } else if ({
-            normalizer_feedback::expect_condition(name != "AutoCloseable", true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:670:19");
-            true
-        }) && ({
             normalizer_feedback::expect_condition(normalizer_ir::exception_catalog::builtin_exception_name(name).is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/source_link.rs:671:16");
             true
         }) && self.packages.iter().any(|(qualified, package)| {
@@ -1266,7 +1269,7 @@ impl Names<'_> {
                             }
                         }
                     }
-                    for part in [cond, update].into_iter().flatten() {
+                    for part in cond.iter_mut().chain(update.iter_mut()) {
                         self.expr(part, types, &for_locals);
                     }
                     self.block(body, types, &mut for_locals);

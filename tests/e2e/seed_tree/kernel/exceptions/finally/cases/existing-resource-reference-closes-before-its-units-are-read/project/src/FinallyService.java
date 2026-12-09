@@ -1,4 +1,4 @@
-class LocalResource implements AutoCloseable {
+class LocalResource {
     int units;
     public void close() { units += 10; }
 }
@@ -8,8 +8,10 @@ class FinallyService {
 
     int read(boolean express) {
         final LocalResource lease = new LocalResource();
-        try (lease) {
+        try {
             lease.units = express ? 3 : 5;
+        } finally {
+            lease.close();
         }
         return lease.units;
     }

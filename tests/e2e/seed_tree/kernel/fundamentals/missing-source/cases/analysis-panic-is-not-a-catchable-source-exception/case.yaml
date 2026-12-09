@@ -1,0 +1,10 @@
+intent: "实际走到一个无源码、无内置语义且无外部合同的方法。即使源程序包着能捕获 Throwable 的处理器，分析中止也不是已知的源码异常，不能用捕获分支的 17 补出 PERS [ref:exp-01] [ref:exp-02]。"
+entry: src/Quote.java#Quote.price
+reject:
+  kind: ABORT
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - "stage=execution"
+    - "target=Quote.hosted"
+    - "panic_kind=NOT_SUPPORT"
+    - "result=not-produced"

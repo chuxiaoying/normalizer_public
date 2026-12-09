@@ -289,7 +289,58 @@ fn updated_subject(update: &E) -> Option<&E> {
     }
 }
 
+pub(crate) fn single_update(update: &[E]) -> Option<&E> {
+    let [update] = update else {
+        return None;
+    };
+    Some(update)
+}
+
+fn independent_update_target(expression: &E) -> Option<&str> {
+    fn pure_integer_value(expression: &E) -> bool {
+        literal(expression).is_some()
+            || match expression {
+                E::Ident(_) => true,
+                E::BinOp {
+                    op: B::Add | B::Sub | B::Mul,
+                    left,
+                    right,
+                } => pure_integer_value(left) && pure_integer_value(right),
+                _ => false,
+            }
+    }
+    if let Some((name, _)) = super::source_local_update(expression) {
+        return Some(name);
+    }
+    let E::Assign { target, value, .. } = expression else {
+        return None;
+    };
+    let E::Ident(name) = target.as_ref() else {
+        return None;
+    };
+    pure_integer_value(value).then_some(name)
+}
+
 impl<'a> FixedFor<'a> {
+    pub fn from_updates(init: Option<&'a S>, cond: Option<&E>, updates: &[E]) -> Option<Self> {
+        if updates.len() <= 1 {
+            return Self::from_header(init, cond, single_update(updates));
+        }
+        let targets = updates
+            .iter()
+            .map(independent_update_target)
+            .collect::<Option<Vec<_>>>()?;
+        updates.iter().find_map(|update| {
+            let bound = Self::from_header(init, cond, Some(update))?;
+            (targets
+                .iter()
+                .filter(|&&name| name == bound.counter)
+                .count()
+                == 1)
+                .then_some(bound)
+        })
+    }
+
     pub fn from_header(init: Option<&'a S>, cond: Option<&E>, update: Option<&E>) -> Option<Self> {
         let init = init?;
         let (name, value, counter_width) = if let Some((name, ty, value)) = declares_counter(init) {
@@ -483,6 +534,56 @@ pub(crate) fn fixed_while_count(
     // at the condition. The remaining proof starts at that updated value.
     let start = initial + if post { step } else { 0 };
     usize::try_from(literal_iterations(start, literal(end)?, step, inclusive)).ok()
+}
+
+/// A short-circuit pre-test cannot enter unless its counter comparison
+/// succeeds. A method call can fail or have effects, but this receiver and
+/// argument subset cannot update the caller's primitive counter.
+pub(crate) fn fixed_polling_count(preceding: &[S], cond: &E, body: &[S]) -> Option<usize> {
+    fn probe(expression: &E) -> bool {
+        match expression {
+            E::UnaryOp {
+                op: U::Not,
+                operand,
+            } => probe(operand),
+            E::MethodCall { target, args, .. } => {
+                target.as_deref().is_none_or(|receiver| match receiver {
+                    E::Ident(_) => true,
+                    E::FieldAccess { target, .. } => matches!(target.as_ref(), E::Ident(_)),
+                    _ => false,
+                }) && args
+                    .iter()
+                    .all(|arg| matches!(arg, E::Ident(_) | E::Lit(_)))
+            }
+            _ => false,
+        }
+    }
+
+    let E::BinOp {
+        op: B::And,
+        left,
+        right,
+    } = cond
+    else {
+        return None;
+    };
+    [(left, right), (right, left)]
+        .into_iter()
+        .find_map(|(bound, companion)| {
+            if !probe(companion) {
+                return None;
+            }
+            // Do not feed other operator families into the fixed comparison
+            // helper; the bound must be a literal comparison in either orientation.
+            let E::BinOp {
+                op: B::Lt | B::Le | B::Gt | B::Ge,
+                ..
+            } = bound.as_ref()
+            else {
+                return None;
+            };
+            fixed_while_count(preceding, bound, body, false, None)
+        })
 }
 
 /// A field read from the same local receiver and one exact update per trip
@@ -736,7 +837,8 @@ impl<'a> AcquiredEndFor<'a> {
             normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs:623:66", None, None)
         };
         let (counter, ty, initial) = declares_counter(init.as_deref()?)?;
-        let (E::Ident(end), step, inclusive) = induction(counter, cond.as_ref(), update.as_ref())?
+        let (E::Ident(end), step, inclusive) =
+            induction(counter, cond.as_ref(), single_update(update))?
         else {
             return None;
         };
@@ -746,10 +848,20 @@ impl<'a> AcquiredEndFor<'a> {
             || !width.contains(start.into())
             || RectangularCounter::from_for(statement).is_some()
             || RepeatedLocalWrite::from_for(statement).is_some()
-            || BoundedControlFor::from_header(init.as_deref(), cond.as_ref(), update.as_ref(), body)
-                .is_some()
-            || IntegerSumFor::from_source(init.as_deref(), cond.as_ref(), update.as_ref(), body)
-                .is_some()
+            || BoundedControlFor::from_header(
+                init.as_deref(),
+                cond.as_ref(),
+                single_update(update),
+                body,
+            )
+            .is_some()
+            || IntegerSumFor::from_source(
+                init.as_deref(),
+                cond.as_ref(),
+                single_update(update),
+                body,
+            )
+            .is_some()
         {
             return None;
         }
@@ -1417,7 +1529,7 @@ impl<'a> RepeatedLocalWrite<'a> {
             return None;
         }
         let (E::Ident(bound), step @ (-1 | 1), false) =
-            induction(counter, cond.as_ref(), update.as_ref())?
+            induction(counter, cond.as_ref(), single_update(update))?
         else {
             return None;
         };
@@ -1517,7 +1629,8 @@ impl<'a> RectangularCounter<'a> {
             // Lexical binding uniqueness is checked once by source
             // admission. This set is only for proving independence.
             written_names.insert(name);
-            let (E::Ident(end), 1, inclusive) = induction(name, cond.as_ref(), update.as_ref())?
+            let (E::Ident(end), 1, inclusive) =
+                induction(name, cond.as_ref(), single_update(update))?
             else {
                 return None;
             };

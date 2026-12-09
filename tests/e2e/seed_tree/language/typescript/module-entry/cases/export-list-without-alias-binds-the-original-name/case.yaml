@@ -1,2 +1,2 @@
-intent: "无别名的出入口列表仍解析已定义的函数，不因缺少 propertyName 而消失 [ref:exp-01]。"
+intent: "导出列表中的 read 未改名，入口应解析到实际定义的 read 并返回 93 [ref:exp-01]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#read", "returns": "number"}, "P": {"parameters": {}}, "R": "93"}

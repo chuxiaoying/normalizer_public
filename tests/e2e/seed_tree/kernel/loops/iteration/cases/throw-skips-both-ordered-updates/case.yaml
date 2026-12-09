@@ -1,0 +1,6 @@
+intent: "第一轮正常更新使外层变量变为 1；第二轮抛出异常时不执行循环头的任何一项更新，catch 读取的是已经完成的修改 [ref:exp-03] [ref:exp-05]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P: {parameters: {}}
+  R: '1'

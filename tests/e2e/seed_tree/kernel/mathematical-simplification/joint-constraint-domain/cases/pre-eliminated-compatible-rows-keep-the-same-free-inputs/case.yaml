@@ -1,0 +1,10 @@
+intent: "把同一对方程改成已经相减、代回的写法。完整 PERS 必须保留 z == -1 与 x + y == 1、三个原输入，并与未消元写法汇合 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/System.java#System.consistent, returns: bool}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+      y: {position: 1, type: number}
+      z: {position: 2, type: number}
+  R: 'z == -1 AND 1 == x + y'

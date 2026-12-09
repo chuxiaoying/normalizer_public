@@ -37,6 +37,14 @@ pub struct AcquiredTable {
     pub snapshot: u64,
 }
 
+/// Sources of join rows whose acquisitions have already occurred.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum JoinInput {
+    Table(AcquiredTable),
+    Sequence(String),
+    Vector(Expr),
+}
+
 /// A projection preserves both its acquired source and the source's domain.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ProjectedColumn {
@@ -144,11 +152,11 @@ pub enum RelationExpr {
         source: String,
         field: String,
     },
-    /// Inner join of two bound table aliases. Predicates remain separate
+    /// Inner join of two bound relation aliases. Predicates remain separate
     /// so a generic nested SUM cannot masquerade as an authored join.
     Join {
-        left: (AcquiredTable, String),
-        right: (AcquiredTable, String),
+        left: (JoinInput, String),
+        right: (JoinInput, String),
         on: Expr,
         filters: Vec<Expr>,
     },
@@ -249,7 +257,9 @@ impl RelationExpr {
             Self::Grouped(group) => visit(group.table().snapshot),
             Self::Join { left, right, .. } => {
                 for (table, _) in [left, right] {
-                    visit(table.snapshot);
+                    if let JoinInput::Table(table) = table {
+                        visit(table.snapshot);
+                    }
                 }
             }
             _ => {}
@@ -417,24 +427,53 @@ fn closed_table_aggregate(value: &Expr) -> bool {
 /// Each closed aggregate retains its own row binding and snapshot.
 pub fn rebind_join_predicate(
     value: &Expr,
-    table: &TableSource,
+    table: Option<&TableSource>,
+    original_alias: &str,
     row_slot: usize,
     alias: &str,
 ) -> Option<Expr> {
     Some(match value.kind() {
         ExprKind::RowValue {
             sql: Some(column), ..
-        } if ({ normalizer_feedback::expect_condition(&column.table == table, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:423:14"); true }) && ({ normalizer_feedback::expect_condition(column.row_slot == 0, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:423:40"); true }) => {
-            builder::sql_column(alias, table.clone(), row_slot, &column.column, column.scalar_type)
+        } if table == Some(&column.table) && column.row_slot == 0 => builder::sql_column(
+            alias,
+            column.table.clone(),
+            row_slot,
+            &column.column,
+            column.scalar_type,
+        ),
+        ExprKind::RowValue {
+            alias: original,
+            acquired_number,
+            acquired_text_nullable,
+            sql: None,
+        } if table.is_none() => {
+            let suffix = original.strip_prefix(original_alias)?;
+            if !suffix.is_empty() && !suffix.starts_with('.') {
+                return None;
+            }
+            Expr::new(ExprKind::RowValue {
+                alias: format!("{alias}{suffix}"),
+                acquired_number: *acquired_number,
+                acquired_text_nullable: *acquired_text_nullable,
+                sql: None,
+            })
         }
         ExprKind::Lit(_) | ExprKind::SymVar { .. } => value.clone(),
-        ExprKind::RelationAggregate { .. } if ({ normalizer_feedback::expect_condition(closed_table_aggregate(value), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:427:47"); true }) => value.clone(),
+        ExprKind::RelationAggregate { .. }
+            if ({
+                normalizer_feedback::expect_condition(closed_table_aggregate(value), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:427:47");
+                true
+            }) =>
+        {
+            value.clone()
+        }
         ExprKind::BinOp { op, left, right } => builder::binop_public(
             *op,
-            rebind_join_predicate(left, table, row_slot, alias)?,
-            rebind_join_predicate(right, table, row_slot, alias)?,
+            rebind_join_predicate(left, table, original_alias, row_slot, alias)?,
+            rebind_join_predicate(right, table, original_alias, row_slot, alias)?,
         ),
-        _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/math/src/domains/relation/mod.rs:433:14", None, None),
+        _ => return None,
     })
 }
 

@@ -1,0 +1,11 @@
+intent: "对同一候选序列独立任选两次，再比较实际取得的两个值 [ref:exp-01]。空序列时两次都使用同一备用值，比较为真；非空序列有不同值时两次可能选得不同，不能把两次选择合成一个绑定并把比较折成恒真。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: bool}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      backup: {position: 1, type: number}
+  R: |-
+    CHOOSE(values DEFAULT backup AS member0 YIELD
+      CHOOSE(values DEFAULT backup AS member1 YIELD member0 == member1))

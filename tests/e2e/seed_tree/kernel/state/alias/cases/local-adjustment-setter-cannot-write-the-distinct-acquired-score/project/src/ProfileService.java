@@ -4,12 +4,12 @@ class Profile {
     int score;
     int adjustment;
 
-    void setAdjustment(int input) {
-        adjustment = input;
+    void writeScore(int input) {
+        score = input;
     }
 
-    int getAdjustment() {
-        return adjustment;
+    int readScore() {
+        return score;
     }
 }
 
@@ -23,9 +23,9 @@ class ProfileService {
 
     int score(int accountId) {
         Profile local = new Profile();
-        local.setAdjustment(accountId);
         Profile acquired = client.fetch(accountId);
-        return acquired.score - local.getAdjustment();
+        local.writeScore(accountId);
+        return acquired.score - local.readScore();
     }
 }
 

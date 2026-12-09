@@ -1,4 +1,4 @@
-intent: "以已有引用进入资源块时应关闭该引用指向的实例，块后读取须看到 close 对该实例的更新 [ref:exp-03]。"
+intent: "将原来依赖 JDK AutoCloseable 的资源块变为显式收尾；以已有引用进入资源块时应关闭该引用指向的实例，块后读取须看到 close 对该实例的更新 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}

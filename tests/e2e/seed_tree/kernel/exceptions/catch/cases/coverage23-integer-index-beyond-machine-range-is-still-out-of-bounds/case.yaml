@@ -1,4 +1,4 @@
-intent: "本地数组下标越界后，匹配的处理器恢复正常完成，返回处理器给定的值 [ref:exp-01]。"
+intent: "普通整数加法得到精确下标 4294967296，不能按 32 位回绕成 0 读出首项 41；越界时匹配的处理器应返回 901 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.guarded, returns: number}

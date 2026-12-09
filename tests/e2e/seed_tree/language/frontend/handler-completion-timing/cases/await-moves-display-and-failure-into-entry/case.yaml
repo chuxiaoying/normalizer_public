@@ -1,0 +1,26 @@
+runner: frontend-vo-production
+intent: "若改为等待同一可能失败的查询，状态写入属于本入口的成功完成路径，失败经该入口传播；不能视作同步入口的等价预处理 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Page.ts#onQuery, returns: void}
+  P:
+    parameters: {}
+  E:
+    states:
+      state:
+        source: src/Page.ts#state
+        fields: {total: number}
+  S:
+    - call:
+        external: src/Page.ts#reader.read
+        args: []
+        returns: number
+        result: $e_0
+    - write:
+        target: state.total
+        value: $e_0
+        when: completion.is_return($e_0)
+  R: void
+  throws:
+    - type: ReadError
+      when: completion.is_throw($e_0, ReadError)

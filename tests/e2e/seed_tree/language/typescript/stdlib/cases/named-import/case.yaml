@@ -2,5 +2,6 @@ intent: "官方操作要求通过命名空间导入绑定，直接具名导入�
 entry: src/labels.ts#normalized
 reject:
   fragments:
-  - "[NORM-TS-MODULE]"
+  - "[NORM-IMPORT]"
+  - "src/labels.ts:1:1"
   - official @normalizer/stdlib operations require a namespace import

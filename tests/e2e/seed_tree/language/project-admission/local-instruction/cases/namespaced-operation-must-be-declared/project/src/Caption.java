@@ -1,3 +1,5 @@
+import normalizer.intrinsics.N;
+
 class Caption {
     static int select(int value) {
         int count = 0;

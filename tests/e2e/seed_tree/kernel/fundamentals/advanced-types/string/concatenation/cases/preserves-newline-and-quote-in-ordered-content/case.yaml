@@ -1,4 +1,4 @@
-intent: "显示文本里的换行、八进制字符及转义引号都是实际有序内容；规范转义序列化不得丢失任何一个 [ref:exp-02]。"
+intent: "换行、由八进制转义解码的 a 和引号按源码顺序进入文本；PERS 序列化保留这些字符，而不是保留原来的 Java 八进制拼写 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

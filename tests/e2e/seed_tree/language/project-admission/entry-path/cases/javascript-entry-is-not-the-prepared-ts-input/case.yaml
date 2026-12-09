@@ -1,5 +1,5 @@
 runner: module
-intent: "将 JavaScript 原件直接交给只接收严格 TypeScript 的入口 [ref:exp-01]。即使能找到同名导出，文件扩展名仍不符合交付要求。"
+intent: "入口定位指定了 .js 路径，而已交付工程只包含可执行的 total.ts [ref:exp-01]。不得把 .js 悄悄替换成 .ts 后绑定同名导出。"
 entry: src/total.js#total
 reject:
   fragments:

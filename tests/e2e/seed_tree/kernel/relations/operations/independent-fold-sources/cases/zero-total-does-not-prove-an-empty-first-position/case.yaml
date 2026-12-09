@@ -1,4 +1,4 @@
-intent: "让一份非空序列中的数值恰好相加为零 [ref:exp-01]。判断总和是否为零与判断有没有首项会得到不同答案，不能互相替换。"
+intent: "对同一批有序记录求和，以总和决定返回备用值还是取首行金额 [ref:exp-01]。空序列与非空但金额抵消的序列都可能合计为零，这两种情况均返回备用值；合计非零才读取首行，不能用行存在性替换金额条件。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/DueDateService.java#DueDateService.firstDueDate, returns: number}

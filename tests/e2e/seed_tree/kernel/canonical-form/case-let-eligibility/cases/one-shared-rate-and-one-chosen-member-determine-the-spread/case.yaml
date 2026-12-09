@@ -1,4 +1,4 @@
-intent: "同一纯 CASE 费率在整值中实际重复时可提取局部定义；与它组合的任选只读取原成员身份，不复制或与 CASE 合并 [ref:exp-01]。"
+intent: "同一纯 CASE 费率在 CHOOSE 的 YIELD 内两次使用时，LET 的定义和两处引用都应留在 YIELD 内；不能将定义移到选择源或默认值所在的外层域 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Rate.java#Rate.quote, returns: number}
@@ -10,5 +10,5 @@ expected:
       a: {position: 3, type: number}
       b: {position: 4, type: number}
   R: |-
-    LET $l_0 = CASE WHEN enabled THEN a ELSE b END
-    IN CHOOSE(options DEFAULT backup AS member0 YIELD (member0 + $l_0) * ($l_0 - member0))
+    CHOOSE(options DEFAULT backup AS member0 YIELD LET $l_0 = CASE WHEN enabled THEN a ELSE b END
+    IN (member0 + $l_0) * ($l_0 - member0))

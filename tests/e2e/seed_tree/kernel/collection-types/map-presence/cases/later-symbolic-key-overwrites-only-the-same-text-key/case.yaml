@@ -1,0 +1,13 @@
+intent: "两个键都是已取得的非空文本。只有它们按内容相等，后写的 null 才覆盖第一条；两键不等时原成员仍是 old，第一键始终存在，任何路径均不使用缺键后备 [ref:exp-01] [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Labels.java#Labels.read, returns: "text?"}
+  P:
+    parameters:
+      first: {position: 0, type: text}
+      next: {position: 1, type: text}
+  R: |-
+    CASE
+      WHEN first == next THEN null
+      ELSE "old"
+    END

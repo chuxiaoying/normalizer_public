@@ -2,10 +2,10 @@ intent: "项目泛型记录实例化出的数值字段即便名为 length 也允
 expected:
   schema: normalizer.pers/1
   types:
-    ReadonlyArray:
+    ReadonlyArray<number>:
       fields: {length: number}
   entry: {function: src/vector-case.ts#choose, returns: bool}
   P:
     parameters:
-      value: {position: 0, type: ReadonlyArray}
+      value: {position: 0, type: ReadonlyArray<number>}
   R: '0 > value.length'

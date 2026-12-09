@@ -799,7 +799,7 @@ fn simplify_self(
     let e = decimal_ac::simplify(&e, ctx);
     let e = integer_ranges::strict_endpoint(&e).unwrap_or(e);
     let e = crate::canonical_order::orient_ordered_expression(&e, ctx);
-    let e = integer_equations::isolate_affine_subject(&e).unwrap_or(e);
+    let e = integer_equations::isolate_affine_subject(&e, ctx).unwrap_or(e);
     let e = integer_equations::isolate_offset(&e, ctx).unwrap_or(e);
     let e = integer_equations::isolate_remainder(&e, ctx).unwrap_or(e);
     let e = boolean::simplify(&e, ctx);

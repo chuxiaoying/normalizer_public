@@ -26,7 +26,7 @@ export function hasProjectImports(source, file) {
     && relative(st.moduleSpecifier.text));
 }
 
-export function checkedProjectModules(entry, projectSource, fail, {rootReceiver = false} = {}) {
+export function checkedProjectModules(entry, projectSource, fail, {rootReceiver = false, exactOptionalPropertyTypes = false} = {}) {
   const modules = new Map();
   const paths = new Map();
   let hasOfficial = false;
@@ -106,7 +106,7 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
     checked.add(record.declared);
   }
   checkRuntimeGraph(modules.get(entry.declared));
-  const options = {...analysisCompilerOptions,
+  const options = {...analysisCompilerOptions, exactOptionalPropertyTypes,
     module: ts.ModuleKind.ESNext, allowImportingTsExtensions: true, allowSyntheticDefaultImports: false};
   const host = ts.createCompilerHost(options);
   const builtinSource = host.getSourceFile.bind(host);

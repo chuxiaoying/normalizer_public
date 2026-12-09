@@ -421,7 +421,7 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
     if let Some(reduced) = strip_fact_implied_by_guarded_choice(&flat) {
         return Some(reduced);
     }
-    if let Some(solved) = super::integer_equations::solve(&flat) {
+    if let Some(solved) = super::integer_equations::solve(&flat, ctx) {
         return Some(solved);
     }
     let mut out: Vec<Expr> = Vec::with_capacity(flat.len());

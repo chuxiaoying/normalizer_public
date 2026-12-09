@@ -1,7 +1,7 @@
-intent: "用文本复合赋值给本地对象的字段追加后缀，把操作放在条件分支里 [ref:exp-01]。只有进入分支才会写回；提前返回的路径仍保留原来的空值。"
+intent: "开启时，局部对象的方法通过 this 给同一接收者的文本字段追加后缀，调用方随即读到更新值；未开启时提前返回 null，不构造对象或执行追加 [ref:exp-01] [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
-  entry: {function: src/Calculator.java#Calculator.summarize, returns: text?}
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: "text?"}
   P:
     parameters:
       enabled: {position: 0, type: bool}

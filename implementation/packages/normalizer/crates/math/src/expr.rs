@@ -929,7 +929,17 @@ fn walk_relation_expr<F: FnMut(&Expr) -> bool>(
             value.walk_pruned(f);
             walk_relation_expr(input, f);
         }
-        RelationExpr::Join { on, filters, .. } => {
+        RelationExpr::Join {
+            left,
+            right,
+            on,
+            filters,
+        } => {
+            for (source, _) in [left, right] {
+                if let crate::domains::relation::JoinInput::Vector(value) = source {
+                    value.walk_pruned(f);
+                }
+            }
             on.walk_pruned(f);
             filters.iter().for_each(|filter| filter.walk_pruned(f));
         }
@@ -1041,8 +1051,17 @@ impl ExprProfile {
                         .chain(filters)
                         .map(|term| term.1.as_ref()),
                 );
-                for (table, alias) in [left, right] {
-                    p.vars.insert(table.name.clone());
+                use crate::domains::relation::JoinInput;
+                for (source, alias) in [left, right] {
+                    match source {
+                        JoinInput::Table(table) => {
+                            p.vars.insert(table.name.clone());
+                        }
+                        JoinInput::Sequence(name) => {
+                            p.vars.insert(name.clone());
+                        }
+                        JoinInput::Vector(value) => p.include_child(value.1.as_ref()),
+                    }
                     p.vars.insert(alias.clone());
                 }
                 p

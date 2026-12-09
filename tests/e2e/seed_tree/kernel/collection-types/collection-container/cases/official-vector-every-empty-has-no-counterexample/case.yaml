@@ -1,0 +1,6 @@
+intent: "通过标准操作对空密集向量执行逐项判断，谓词没有有效位置可求值，返回真 [ref:exp-07]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/check.ts#check, returns: bool}
+  P: {parameters: {}}
+  R: "true"

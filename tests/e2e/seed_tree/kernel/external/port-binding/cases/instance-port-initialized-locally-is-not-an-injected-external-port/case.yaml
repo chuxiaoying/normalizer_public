@@ -1,4 +1,4 @@
-intent: "被声明为外部端口的实例字段必须在装配中承接注入的接收者；字段自行初始化为 null、构造器未接入该端口时，不能建立可调用的边界，应拒绝 [ref:exp-01]。"
+intent: "字段被标记为外部端口却一直是 null，构造器没有把传入的对象交给该字段；不能凭另一个同名绑定替它建立可调用的外部边界 [ref:exp-01]。"
 entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 reject:
   fragments:

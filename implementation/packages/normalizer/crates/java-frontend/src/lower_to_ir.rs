@@ -104,9 +104,34 @@ fn admit_source(
     };
     let emit::LoweredGraph {
         functions,
-        context,
+        mut context,
         ports,
     } = emit::closed_scalar_graph(program, &source_entry, &evidence)?;
+    // A local, allocated exception can publish its acquired scalar fields.
+    // This layout does not grant the same payload to a port's throws clause.
+    for (class, layout) in &source_layouts {
+        if !source_exception_parents.contains_key(class) || layout.is_empty() {
+            continue;
+        }
+        let Some(declaration) = program.find_class(class) else {
+            continue;
+        };
+        let fields = crate::admission::source_fields(program, declaration)
+            .filter(|(_, field)| !field.is_static() && !field.is_private())
+            .map(|(_, field)| {
+                let ty = match layout.get(field.name())?.as_str() {
+                    "number" | "decimal" => "number",
+                    "bool" => "bool",
+                    "text?" => "text?",
+                    _ => return None,
+                };
+                Some((field.name().to_owned(), ty.into()))
+            })
+            .collect::<Option<Vec<_>>>();
+        if let Some(fields) = fields.filter(|fields| !fields.is_empty()) {
+            context.declare_nominal_type(class.clone(), fields);
+        }
+    }
     Ok(LoweredEntry {
         entry: entry.to_owned(),
         functions,

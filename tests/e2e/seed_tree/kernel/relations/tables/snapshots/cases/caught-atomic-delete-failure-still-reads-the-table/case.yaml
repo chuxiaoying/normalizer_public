@@ -1,0 +1,42 @@
+intent: "捕获原子删除的失败后仍重新查询 [ref:exp-02]。删除照常记录，第二次读取在成功和已捕获的失败两条路径上都发生；只有删除成功时，该次读取才依赖删除后的同表视图。差值使用两次实际取得的计数，入口不向外抛出已捕获的 DbFailure。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Snapshot.java#Snapshot.delta
+    returns: number
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  E:
+    tables:
+      bill: {source: bill, columns: {account_id: number}}
+    $a_0: {kind: acquisition, source: bill, afterS: 0}
+    $a_1:
+      afterS: 1
+      kind: acquisition
+      source: bill
+      after:
+        - result: $e_0
+          when: completion.is_return($e_0)
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS bill
+        WHERE bill.account_id == accountId
+      ),
+      0
+    ) - COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_1 AS bill
+        WHERE bill.account_id == accountId
+      ),
+      0
+    )
+  S:
+    - sql: |-
+        DELETE FROM bill
+        WHERE bill.account_id = accountId
+      result: $e_0
+      returns: number

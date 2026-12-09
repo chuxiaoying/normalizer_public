@@ -1,0 +1,8 @@
+intent: "将工程内可见的接口实现删到只剩一个 [ref:exp-02]。接收者仍是开放的入口参数，唯一候选不等于已经绑定到该实例。实际走到 Fee.apply 要报告缺少可确定的实现，不能猜用 FixedFee 并返回 value - 1。"
+entry: src/Billing.java#Billing.charge
+reject:
+  kind: ABORT
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - "Panic: not-support"
+    - Fee.apply

@@ -8,7 +8,7 @@ expected:
       displayed: {source: src/Dashboard.java#Dashboard.INSTANCE.displayed, type: number}
     tables:
       bill: {source: bill, columns: {label: 'text?'}}
-    $a_0: {kind: acquisition, source: bill}
+    $a_0: {kind: acquisition, source: bill, afterS: 0}
   S:
     - write: {target: displayed, value: 'SELECT COUNT(bill.label) FROM $a_0 AS bill', when: publish}
   R: void

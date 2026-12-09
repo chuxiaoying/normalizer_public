@@ -3,7 +3,8 @@ class Child extends Base { }
 class Calculator {
     static int summarize() {
         Child value = new Child();
-        value.amount = 7;
+        Base alias = value;
+        alias.amount = 7;
         return value.amount;
     }
 }

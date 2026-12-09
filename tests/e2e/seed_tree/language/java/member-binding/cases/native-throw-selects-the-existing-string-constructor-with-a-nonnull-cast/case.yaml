@@ -1,2 +1,2 @@
-intent: "指定平台 String 的转换仅确定构造重载；只有操作数为 null 时才可移除转换并保存空消息。普通非空文本消息所在的异常路径仍要捕获 [ref:exp-02]。"
+intent: "用显式 String 类型的非空值请求构造源码声明所指的宿主异常 [ref:exp-02]。若静态绑定拒绝这个合法实参，或执行未进入匹配的 catch，都不可能得到断言中的正常返回。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/TicketCode.java#TicketCode.readValid", "returns": "number"}, "P": {"parameters": {"value": {"position": 0, "type": "number"}}}, "R": "value"}

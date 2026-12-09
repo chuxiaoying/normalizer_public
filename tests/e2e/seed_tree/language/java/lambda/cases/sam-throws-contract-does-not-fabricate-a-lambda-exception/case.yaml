@@ -1,4 +1,4 @@
-intent: "本地 SAM 的 throws 声明限制它能传播的异常，但不能凭声明创造一次抛出；已知 Lambda 若只做加法则按正常完成 [ref:exp-03]。"
+intent: "给函数式接口的抽象方法加上 throws 声明 [ref:exp-03]，闭包体仍只是加二。这个本地调用应根据实际源码正常返回，不能把签名上的异常声明当成新发生的一条路径。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}

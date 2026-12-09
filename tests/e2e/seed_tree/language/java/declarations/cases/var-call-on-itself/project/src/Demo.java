@@ -1,6 +1,6 @@
 class Demo {
     static int run(int a) {
-        var x = x.f();
+        var x = x.f(a);
         return a;
     }
 

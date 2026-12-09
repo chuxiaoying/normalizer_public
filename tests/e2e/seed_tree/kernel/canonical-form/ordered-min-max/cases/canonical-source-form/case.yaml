@@ -1,4 +1,4 @@
-intent: "按两个已取得整数的大小选择较小值时，比较规范形可选择统一方向；相等点的返回值不因换边而变 [ref:exp-01]。"
+intent: "把主例的含等判断改为已经定形的严格判断 quota > total [ref:exp-01]。源码在相等时改取 quota，但严格判断及两臂都应保持，不再换向。两数不等时仍取较小值。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "已有文本局部量既不是未初始化回执槽，也不承接受影响行数的整数合同；写入不能把该文本隐式换成数值 [ref:exp-04]。"
+intent: "把删除回执的接收目标声明为已有初值的文本变量 [ref:exp-04]。拒绝的原因是文本不能接收受影响行数这个整数，而不是变量已有初值。"
 entry: src/WriteDemo.java#WriteDemo.run
 reject:
   fragments:

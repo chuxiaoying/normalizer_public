@@ -4,7 +4,8 @@ reject:
   fragments:
     - "[NORM-INPUT-MANIFEST]"
     - "package.json"
-    - "dependencies"
+    - "stage=manifest"
+    - "dependencies.unused-helper"
 source: |
   package.json
 

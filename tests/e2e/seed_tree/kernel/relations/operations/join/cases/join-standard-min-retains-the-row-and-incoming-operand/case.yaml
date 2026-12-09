@@ -19,8 +19,8 @@ expected:
         SELECT 1
         FROM $a_0 AS a
         JOIN $a_1 AS b ON a.id == CASE
-      WHEN b.account_id < accountId THEN b.account_id
-      ELSE accountId
+      WHEN b.account_id > accountId THEN accountId
+      ELSE b.account_id
     END
         WHERE a.id == accountId
           AND b.status == "OPEN"

@@ -1,0 +1,6 @@
+intent: "标准操作对未知长度向量使用恒假谓词时，只允许空向量通过，结果按长度等于零定形 [ref:exp-07]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/check.ts#check, returns: bool}
+  P: {parameters: {values: {position: 0, type: 'number[]'}}}
+  R: "0 == N.length(values)"

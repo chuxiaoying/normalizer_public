@@ -2,8 +2,8 @@ class Calc {
     int base;
 
     Calc(int base) {
-        helper();
-        this(base, 1);
+        int step = helper();
+        this(base, step);
     }
 
     Calc(int base, int step) { this.base = base + step; }

@@ -1,4 +1,4 @@
-intent: "让同步入口调用一个本地异步函数，随后直接返回自己的入参 [ref:exp-03]。正常结果应来自这次传入的数，未被等待的任务值不会替代它。"
+intent: "同步入口启动本地异步函数但不等待；该函数在任何挂起前读取一次时钟，E 必须保留这次观测，入口仍返回原实参 n [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -9,4 +9,9 @@ expected:
       n:
         position: 0
         type: number
+  E:
+    $a_0:
+      kind: acquisition
+      operation: N.currentTimeMillis
+      type: number
   R: n

@@ -1,4 +1,4 @@
-intent: "无文本上界的泛型容器可以保存空引用。该局部对象没有逃逸，其类型推断不改变独立的返回值 [ref:exp-01]。"
+intent: "无赋值目标或其他实参约束时，null 不把 Crate 的类型参数推成 String [ref:exp-01]。字段按 Object 绑定 rate，返回 value + 2；如果悄悄推成 String，就会返回 value + 9。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -9,4 +9,4 @@ expected:
       value:
         position: 0
         type: number
-  R: value
+  R: value + 2

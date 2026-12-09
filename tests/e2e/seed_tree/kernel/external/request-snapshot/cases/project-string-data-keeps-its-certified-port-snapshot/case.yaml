@@ -1,4 +1,4 @@
-intent: "用与平台文本同名的记录提交两次请求，中间重新绑定到数量不同的新记录 [ref:exp-01]。两次快照都应按记录字段取值，各自保留当时的数量。"
+intent: "请求类型绑定到项目内声明的不可变 String 类，按该类的字段交接，不能按同名的平台文本处理 [ref:exp-03]。两次调用之间改绑到另一份请求，两份快照分别保留各自的数量 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}

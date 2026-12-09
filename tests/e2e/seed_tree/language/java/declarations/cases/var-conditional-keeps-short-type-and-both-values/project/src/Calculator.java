@@ -1,4 +1,5 @@
 class Calculator {
+    static int amount(int units) { return 999; }
     static int amount(short units) {
         return units + 2;
     }

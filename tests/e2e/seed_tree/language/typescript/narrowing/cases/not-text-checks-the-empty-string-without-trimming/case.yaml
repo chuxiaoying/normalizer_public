@@ -1,4 +1,4 @@
-intent: "原生逻辑否定检查空串，不裁剪文本，所以只有空串为假，一格空格不是空串 [ref:exp-04]。"
+intent: "对不可空文本取反，结果只在输入为空串时为真；单空格原样参与判断，不应用裁剪或空白回退 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Value.ts#missing, returns: bool}

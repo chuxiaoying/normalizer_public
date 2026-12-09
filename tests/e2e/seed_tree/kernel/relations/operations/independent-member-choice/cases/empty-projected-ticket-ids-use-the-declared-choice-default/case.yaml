@@ -1,4 +1,4 @@
-intent: "已证明原行集为空时，其投影也为空；直接返回任选后备并跳过行字段读取，不在空行中构造值 [ref:exp-02]。"
+intent: "非空行集提前返回 false；已证明行集为空时，字段投影不读取任何成员，任选使用显式后备 0，与 0 比较得到 true [ref:exp-02]。完整结果只判断入参行集是否为空。"
 expected:
   schema: normalizer.pers/1
   types:

@@ -1,0 +1,17 @@
+intent: "交付工程规定已有键只能存数值。读取 VO 属性时仅在键缺席走后备值，已有零也要原样保留，不能凭空加入有键却为 undefined 的路径 [ref:exp-01]。"
+runner: frontend-vo-consumption
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#value, returns: number}
+  P: {parameters: {}}
+  E:
+    states:
+      state:
+        source: src/main.ts#state
+        fields:
+          x: {optional: true, type: number}
+  R: |-
+    CASE
+      WHEN "x" in state THEN state.x
+      ELSE 7
+    END

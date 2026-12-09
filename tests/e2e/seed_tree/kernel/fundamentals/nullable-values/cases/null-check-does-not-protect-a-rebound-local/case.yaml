@@ -1,0 +1,17 @@
+intent: "判空保护的是局部当时取得的引用，不是变量名。原引用为空时直接返回 7；仅当原引用存在才重绑并读取新引用，若新引用为空就在这条路径抛错 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Decision.java#Decision.choose, returns: number}
+  types:
+    Box: {fields: {value: number}}
+  P:
+    parameters:
+      initial: {position: 0, type: "Box?"}
+      replacement: {position: 1, type: "Box?"}
+  R: |-
+    CASE
+      WHEN initial == null THEN 7
+      ELSE replacement.value
+    END
+  throws:
+    - {type: NullPointerException, when: replacement == null AND initial != null}

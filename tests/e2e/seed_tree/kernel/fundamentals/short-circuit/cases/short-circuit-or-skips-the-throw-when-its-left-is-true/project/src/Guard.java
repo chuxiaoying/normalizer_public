@@ -5,7 +5,7 @@ class Guard {
         try {
             return left || check();
         } catch (Stop ignored) {
-            return left;
+            return false;
         }
     }
 }

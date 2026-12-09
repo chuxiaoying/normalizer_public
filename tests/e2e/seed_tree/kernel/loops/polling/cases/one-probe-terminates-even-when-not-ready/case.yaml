@@ -1,0 +1,14 @@
+intent: "用会递减的本地计数将外部就绪探测限制为一次 [ref:exp-01]。即使第一次未就绪，下一轮也必须在短路左侧退出，不再探测；完整结果应记录一次调用，并按其回执返回剩余次数。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  S:
+    - call:
+        external: src/ReadinessService.java#ReadinessService.INSTANCE.readinessClient.isReady
+        args: [accountId]
+        returns: bool
+        result: $e_0
+  R: CASE WHEN $e_0 THEN 1 ELSE 0 END

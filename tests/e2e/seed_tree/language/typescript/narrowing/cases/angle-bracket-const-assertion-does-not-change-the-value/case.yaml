@@ -1,2 +1,2 @@
-intent: "const 断言属于源码静态绑定；两种合法静态写法应该交付同样的已取得字段值，不把关键字当成宿主类型 [ref:exp-02]。"
+intent: "用尖括号形式加 const 静态断言；该断言不执行运行时转换，已构造字段的读取仍返回数值 8 [ref:exp-02]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#read", "returns": "number"}, "P": {"parameters": {}}, "R": "8"}

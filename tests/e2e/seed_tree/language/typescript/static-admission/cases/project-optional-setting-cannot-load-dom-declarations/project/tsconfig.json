@@ -1,0 +1,1 @@
+{"extends":"../not-delivered.json","compilerOptions":{"exactOptionalPropertyTypes":true,"strict":false,"lib":["ES2022","DOM"]}}

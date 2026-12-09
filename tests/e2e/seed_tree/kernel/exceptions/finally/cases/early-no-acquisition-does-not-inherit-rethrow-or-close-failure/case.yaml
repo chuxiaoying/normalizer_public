@@ -1,4 +1,4 @@
-intent: "资源获取前早返回的路径不产生关闭效果，也不能继承取得资源后才可能发生的重抛或关闭异常 [ref:exp-03]。"
+intent: "将原来依赖 JDK AutoCloseable 的资源块变为显式收尾；资源获取前早返回的路径不产生关闭效果，也不能继承取得资源后才可能发生的重抛或关闭异常 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}

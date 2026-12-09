@@ -1,4 +1,4 @@
-intent: "引用相等比较允许条件值在右侧；只在选择和左引用为同一实例时成立，内容相同不足以证明 [ref:exp-02]。"
+intent: "把选中的引用放到等号右边 [ref:exp-03]。两个数组的元素内容相同，只有右侧选回原左数组时身份相等 [ref:exp-02]；结果应恰好等于选择守卫 first。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: bool}

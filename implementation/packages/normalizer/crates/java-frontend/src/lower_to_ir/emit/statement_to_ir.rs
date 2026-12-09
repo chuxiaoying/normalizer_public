@@ -545,7 +545,7 @@ impl Lowering<'_> {
                         ) => (None, None),
                         (Operation::JoinCount { .. }, _, _) => {
                             return self
-                                .refuse("NORM-PROJECT", "join requires two typed table bindings")
+                                .refuse("NORM-PROJECT", "join requires two typed relation bindings")
                         }
                         _ => return None,
                     };
@@ -1009,10 +1009,28 @@ impl Lowering<'_> {
                         post,
                         guard_call,
                     );
+                    let polling_count = if post || max_iterations.is_some() {
+                        None
+                    } else {
+                        crate::admission::fixed_for::fixed_polling_count(
+                            &statements[..index],
+                            cond,
+                            body,
+                        )
+                    };
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
-                    let action = match (post, max_iterations) {
-                        (true, None) => Action::PostTestLoop { body, condition },
-                        (post, max_iterations) => Action::BoundedLoop {
+                    let action = match (post, max_iterations, polling_count) {
+                        (false, _, Some(max_iterations)) => Action::ClosedInductionLoop {
+                            max_iterations,
+                            max_updates: max_iterations,
+                            inactive_tail: None,
+                            setup: Vec::new(),
+                            condition,
+                            update: Vec::new(),
+                            body,
+                        },
+                        (true, None, None) => Action::PostTestLoop { body, condition },
+                        (post, max_iterations, _) => Action::BoundedLoop {
                             acquired_bound: self.evidence.call_site_bindings
                                 .acquired_loop_bound(statement).cloned(),
                             max_iterations: max_iterations.unwrap_or(0),
@@ -1139,7 +1157,7 @@ impl Lowering<'_> {
                     let (body, exits) = self.statements(body, &mut scope.clone(), returns, key)?;
                     (Action::Scope { body }, exits)
                 }
-                S::For { init: None, cond: None, update: None, body, .. } => {
+                S::For { init: None, cond: None, update, body, .. } if update.is_empty() => {
                     let (body, exits) = self.statements(body, &mut scope.clone(), returns, key)?;
                     // Source admission proved that the body cannot return to its implicit test.
                     (
@@ -1162,7 +1180,7 @@ impl Lowering<'_> {
                 } if crate::admission::fixed_for::FixedFieldFor::from_header(
                     init.as_deref(),
                     cond.as_ref(),
-                    update.as_ref(),
+                    crate::admission::fixed_for::single_update(update),
                     body,
                 )
                 .is_some() =>
@@ -1170,7 +1188,7 @@ impl Lowering<'_> {
                     let proof = crate::admission::fixed_for::FixedFieldFor::from_header(
                         init.as_deref(),
                         cond.as_ref(),
-                        update.as_ref(),
+                        crate::admission::fixed_for::single_update(update),
                         body,
                     )
                     .expect_invariant("fixed field loop proof was selected by the arm guard");
@@ -1357,7 +1375,7 @@ impl Lowering<'_> {
                 } if crate::admission::fixed_for::BoundedControlFor::from_header(
                     init.as_deref(),
                     cond.as_ref(),
-                    update.as_ref(),
+                    crate::admission::fixed_for::single_update(update),
                     body,
                 )
                 .is_some() =>
@@ -1365,7 +1383,7 @@ impl Lowering<'_> {
                     let proof = crate::admission::fixed_for::BoundedControlFor::from_header(
                         init.as_deref(),
                         cond.as_ref(),
-                        update.as_ref(),
+                        crate::admission::fixed_for::single_update(update),
                         body,
                     )
                     .expect_invariant("bounded control loop proof was selected by the arm guard");
@@ -1450,7 +1468,7 @@ impl Lowering<'_> {
                 } => {
                     use crate::admission::fixed_for::FixedFor;
                     let header =
-                        FixedFor::from_header(init.as_deref(), cond.as_ref(), update.as_ref())?;
+                        FixedFor::from_updates(init.as_deref(), cond.as_ref(), update)?;
                     let count = loop_carrier_capacity(header.count, "trip count", key);
                     let mut lexical = scope.clone();
                     let domain = if header.assigns_outer {
@@ -1492,7 +1510,20 @@ impl Lowering<'_> {
                     } else {
                         Node::Add { left, right }
                     };
-                    let update = vec![Action::AssignLocal { name: header.counter.into(), value }];
+                    let ordered_update = update.len() > 1;
+                    let update = if ordered_update {
+                        let updates = update.iter().map(|expression| match expression {
+                            J::Assign { target, value, is_compound } => S::Assign {
+                                target: target.as_ref().clone(),
+                                value: value.as_ref().clone(),
+                                is_compound: *is_compound,
+                            },
+                            expression => S::ExprStmt(expression.clone()),
+                        }).collect::<Vec<_>>();
+                        self.statements(&updates, &mut lexical.clone(), returns, key)?.0
+                    } else {
+                        vec![Action::AssignLocal { name: header.counter.into(), value }]
+                    };
                     let farthest = Self::forward_counter_writes(
                         body, header.counter, header.step, None, header.last_active_bound,
                     );
@@ -1521,7 +1552,7 @@ impl Lowering<'_> {
                         }
                         return self.refuse("NORM-LOOP", "a source write to the induction slot invalidates the finite iteration proof");
                     }
-                    let loop_action = if writes_counter || has_transfer {
+                    let loop_action = if ordered_update || writes_counter || has_transfer {
                         // A body write or transfer can end each path at a
                         // different point. Keep each completed frame.
                         Action::ClosedInductionLoop {

@@ -1,0 +1,19 @@
+intent: "对已声明为布尔值的入口参数做两次逻辑取反，应保留原真假条件，并按同一条件选择回执分支 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN detailed == (detailed AND failed) THEN 0
+      ELSE 2
+    END

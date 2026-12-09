@@ -1,4 +1,4 @@
-intent: "第一次本地调用在同一接收者上写入加一，第二次调用读取最近写入；不能为第二次调用另取一个初始 E [ref:exp-02]。"
+intent: "直接进入 increment [ref:exp-01]。该方法先读取旧值并写入加一，再在同一方法里读取刚更新的字段；S 和 R 均应引用写后的符号值，不把未调用的辅助方法算进来。"
 expected:
   schema: normalizer.pers/1
   entry:

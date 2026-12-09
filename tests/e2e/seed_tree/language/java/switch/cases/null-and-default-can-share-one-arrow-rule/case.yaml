@@ -1,0 +1,10 @@
+intent: "Java 的 case null, default 让空值和未命中的非空值进入同一规则；显式 ready 标签仍优先命中。返回关系应覆盖三种输入且不产生空引用异常 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Stage.java#Stage.read, returns: number}
+  P: {parameters: {mode: {position: 0, type: "text?"}}}
+  R: |-
+    CASE
+      WHEN mode == "ready" THEN 1
+      ELSE 0
+    END

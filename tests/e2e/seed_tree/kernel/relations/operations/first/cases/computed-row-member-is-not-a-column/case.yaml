@@ -1,4 +1,4 @@
-intent: "投影为记录槽填入常量，不会在物理表声明中新增列；未观察该槽时仍按真实到期日和主键筛选排序 [ref:exp-03]。"
+intent: "投影额外写入常量字段 synthetic，但首项不使用它 [ref:exp-03]。E 不应新增物理列；仍按真实账户列筛选、按到期日和编号排序，并返回选中行的到期日。"
 expected:
   schema: normalizer.pers/1
   entry:

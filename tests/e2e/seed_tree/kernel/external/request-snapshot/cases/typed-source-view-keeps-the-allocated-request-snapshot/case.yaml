@@ -1,4 +1,4 @@
-intent: "通过接口向端口传入已知的不可变对象 [ref:exp-02]。每次提交应取得本次实际对象的字段值，经接口传递也不能把两次请求混成一份。"
+intent: "端口按项目内 String 接口公开的两个无参访问器取得请求字段，不能按同名的平台文本处理 [ref:exp-03]。接口变量重新绑定后，第二次提交读新对象，第一次提交仍保留旧对象的值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}

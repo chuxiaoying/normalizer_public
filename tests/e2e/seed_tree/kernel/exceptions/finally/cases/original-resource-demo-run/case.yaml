@@ -1,4 +1,4 @@
-intent: "本地资源的 close 正常完成且没有业务效果，退出资源作用域后保留资源体已经取得的返回值 [ref:exp-03]。"
+intent: "将原来依赖 JDK AutoCloseable 的资源块变为显式收尾；本地资源的 close 正常完成且没有业务效果，退出资源作用域后保留资源体已经取得的返回值 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

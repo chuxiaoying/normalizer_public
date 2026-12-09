@@ -2,9 +2,8 @@ intent: "隐式记录构造器的参数数量须与分量数量相符，缺少�
 entry: src/PairFactory.java#PairFactory.make
 reject:
   fragments:
-    - "[NORM-RECORD-CONSTRUCTOR]"
-    - stage=execution
-    - location=PairFactory.make -> Pair
-    - right
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - constructor
     - entry=src/PairFactory.java#PairFactory.make
   kind: PREPROCESS_REQUIRED

@@ -1,0 +1,14 @@
+intent: "把共享费率内联到两处 YIELD 运算并反向写其中一个守卫，仍应在同一个 YIELD 内产生一个共享定义；成员身份和完整返回不变 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Rate.java#Rate.quote, returns: number}
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+      backup: {position: 1, type: number}
+      enabled: {position: 2, type: bool}
+      a: {position: 3, type: number}
+      b: {position: 4, type: number}
+  R: |-
+    CHOOSE(options DEFAULT backup AS member0 YIELD LET $l_0 = CASE WHEN enabled THEN a ELSE b END
+    IN (member0 + $l_0) * ($l_0 - member0))

@@ -1,0 +1,10 @@
+intent: "每条方程单独都可取整数解；两式相减消去共同的 z 后得到偶数等于 1，联立结果必须为假 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/System.java#System.consistent, returns: bool}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+      y: {position: 1, type: number}
+      z: {position: 2, type: number}
+  R: 'false'

@@ -1,4 +1,4 @@
-intent: "交换逐行等式的两边及合取项的顺序，不影响当前行和开关的身份；计数须得到与原种子相同的规范谓词 [ref:exp-01]。"
+intent: "对调用者提供的整数序列逐项计数，比较写成 target - 2 == item，并把开关放在合取的后面 [ref:exp-01]。与本种子同组的 original-filter-run 相比，只改等值两侧及合取项的写法；两例应定形为同一筛选谓词。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/Filter.java#Filter.run, returns: number }

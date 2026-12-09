@@ -1,0 +1,15 @@
+runner: frontend-vo-production
+intent: "异步事件先写入 3，随后 return void 的操作数读取已更新的值并再加一。规范结果依次记录 3 和 4，正常完成值是 void [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields: {count: number}
+  S:
+    - write: {target: counter.count, value: '3'}
+    - write: {target: counter.count, value: '4'}
+  R: void

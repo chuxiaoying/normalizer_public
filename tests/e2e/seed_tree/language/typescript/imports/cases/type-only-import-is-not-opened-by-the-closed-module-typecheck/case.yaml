@@ -1,4 +1,4 @@
-intent: "封闭类型模块的导入边界同样适用于仅用于类型的导入表达式，即使入口未引用该别名也应拒绝外部声明 [ref:exp-02]。"
+intent: "封闭类型模块的导入边界同样适用于仅用于类型的导入表达式，即使入口不使用该别名，无法解析的相对声明也应在入口执行前被拒绝 [ref:exp-02]。"
 entry: src/receipt.ts#traceCount
 reject:
   fragments:

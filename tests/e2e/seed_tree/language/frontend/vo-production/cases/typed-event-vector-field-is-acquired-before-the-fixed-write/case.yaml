@@ -1,4 +1,4 @@
-intent: "同步事件从具名记录参数取得数组字段后再写已有状态；即使后续只写常量，也须保留原参数及一次实际写入 [ref:exp-01]。"
+intent: "同步事件的写入值是常量，数组字段不参与结果；P 仍须保留具名入参的数组字段合同，S 只记一次实际写入 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Click.ts#onClick, returns: void}

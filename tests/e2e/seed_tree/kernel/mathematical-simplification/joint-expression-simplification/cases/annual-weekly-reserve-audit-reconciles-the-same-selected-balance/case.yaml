@@ -1,4 +1,4 @@
-intent: "两段同次数的有界循环使用同一固定整数除法得到同一已取得值；不同计数方向与局部名不阻止对应条件余额抵消 [ref:exp-01]。"
+intent: "把减法两端改成受同一守卫控制的余额 [ref:exp-03]。守卫关闭时两端都是 opening；开启时两段循环各执行 52 次同样的整数商，结果等值。两条路径的差都为零。本例验证等值抵消，不单独断言每个循环算出的余额。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/ReserveAudit.java#ReserveAudit.difference, returns: number}

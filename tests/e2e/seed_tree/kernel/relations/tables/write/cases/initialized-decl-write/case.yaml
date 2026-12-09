@@ -1,7 +1,18 @@
-intent: "让一个已经有初值的整数变量接收数据库写入的行数 [ref:exp-04]。该操作要求尚未初始化的整数变量，已有初值时应拒绝绑定。"
-entry: src/WriteDemo.java#WriteDemo.run
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "could not build a checked executable"
+intent: "让已有初值 0 的整数局部变量接收删除回执 [ref:exp-04]。关系指令的等号是赋值：成功时返回值应改为本次实际受影响的行数，不应保留初值或拒绝绑定；删除失败仍传播 DbError。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/WriteDemo.java#WriteDemo.run, returns: number}
+  P: {parameters: {accountId: {position: 0, type: number}}}
+  E:
+    tables:
+      bill: {source: bill, columns: {account_id: number}}
+  S:
+    - sql: |-
+        DELETE FROM bill
+        WHERE bill.account_id = accountId
+      result: $e_0
+      returns: number
+  R: $e_0
+  throws:
+    - type: DbError
+      when: completion.is_throw($e_0, DbError)

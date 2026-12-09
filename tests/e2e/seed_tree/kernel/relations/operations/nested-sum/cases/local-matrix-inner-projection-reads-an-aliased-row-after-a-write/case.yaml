@@ -1,4 +1,4 @@
-intent: "矩阵保留首行数组的引用。用别名把第二项改为 7 后，内部 LET 读取新值再减一，筛选仅保留值为 1 的投影；旧值 3 减一不可再参与 [ref:exp-01]。"
+intent: "矩阵保留首行数组的引用；通过 first 把第二项改为 7 后，内层的逐行 let 读取该值再减一 [ref:exp-04]。净值 6 超过筛选上界 2，只有首项净值 1 参与总和；不能再用旧值 3 算出净值 2。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.run, returns: number}

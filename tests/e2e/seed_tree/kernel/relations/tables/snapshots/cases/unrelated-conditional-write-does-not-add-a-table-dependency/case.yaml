@@ -11,6 +11,7 @@ expected:
       bill: {"source":"bill","columns":{"account_id":"number"}}
       archived_bill: {"source":"archived_bill","columns":{"account_id":"number"}}
     $a_0:
+      afterS: 1
       kind: acquisition
       source: archived_bill
       when: 'CASE WHEN enabled THEN completion.is_return($e_0) ELSE true END'

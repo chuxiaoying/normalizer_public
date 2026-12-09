@@ -247,8 +247,19 @@ fn render_aggregate(
         } = relation
         {
             let ((left, left_alias), (right, right_alias)) = (left, right);
-            let left = relation_name(&left.name, left.snapshot, ctx)?.to_owned();
-            let right = relation_name(&right.name, right.snapshot, ctx)?.to_owned();
+            let render_side = |input: &r::JoinInput,
+                               ctx: &mut crate::FormatCtx|
+             -> Option<String> {
+                match input {
+                    r::JoinInput::Table(table) => {
+                        relation_name(&table.name, table.snapshot, ctx).map(str::to_owned)
+                    }
+                    r::JoinInput::Sequence(name) => Some(super::array_name(name, ctx).to_owned()),
+                    r::JoinInput::Vector(value) => Some(crate::format_expr_with_ctx(value, ctx)),
+                }
+            };
+            let left = render_side(left, ctx)?;
+            let right = render_side(right, ctx)?;
             let on = predicate_text(on, ctx);
             let mut filters = filters.iter().collect::<Vec<_>>();
             sort_predicates(&mut filters, ctx);

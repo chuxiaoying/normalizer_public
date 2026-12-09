@@ -10,6 +10,7 @@ expected:
     tables:
       bill: {"source":"bill","columns":{"id":"number","memo":"text?"}}
     $a_0:
+      afterS: 1
       kind: acquisition
       source: bill
       when: 'CASE WHEN enabled THEN completion.is_return($e_0) ELSE false END'

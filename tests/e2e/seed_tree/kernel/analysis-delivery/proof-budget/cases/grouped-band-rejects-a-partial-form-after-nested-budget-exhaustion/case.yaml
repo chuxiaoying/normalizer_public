@@ -1,4 +1,4 @@
-intent: "即使嵌套定形步骤达到预算上限，合并相同结果时也须保留首匹配语义：后面的同值臂只能覆盖未被中间分支命中的路径，不能将未完成的候选当作结果 [ref:exp-01]。"
+intent: "常规预算下合并同值分支时，后臂不能覆盖已经命中中间分支的路径；若较低预算在嵌套定形中耗尽，则只能报告分析未完成，不交付部分结果 [ref:exp-01]。"
 profile: math-nested-step-exhaustion
 expected:
   schema: normalizer.pers/1

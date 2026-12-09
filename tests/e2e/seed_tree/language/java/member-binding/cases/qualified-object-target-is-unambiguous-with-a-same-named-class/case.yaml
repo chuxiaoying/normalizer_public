@@ -1,4 +1,4 @@
-intent: "工程中存在同名类时，全限定 java.lang.Object 仍指向根类型，允许条件两臂的整数和布尔值分别装箱 [ref:exp-01]。"
+intent: "同文件另有工程类 Object [ref:exp-01]。全限定 java.lang.Object 仍指向语言根类型；未调用方法的两种原生值可以各自装箱，不应因这个声明拒绝独立的数值入口。此例只检验该方法通过静态准入，不断言它的执行结果。"
 expected:
   schema: normalizer.pers/1
   entry:

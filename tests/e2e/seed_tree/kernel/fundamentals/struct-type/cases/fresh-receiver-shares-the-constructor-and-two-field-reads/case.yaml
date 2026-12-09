@@ -1,8 +1,8 @@
-intent: "一次构造初始化的两个字段属于同一新对象；成员对它们的读取必须保留各自绑定，不能重复构造或者混用实参位置 [ref:exp-03]。"
+intent: "构造实参分别存入新对象的 left 和 right，随后读取两字段计算左减右；交换字段绑定会得到不同结果 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
   P:
     parameters:
       value: {position: 0, type: number}
-  R: 'value + 3'
+  R: 'value - 3'

@@ -1,4 +1,4 @@
-intent: "表名、参数名与行绑定名相同时，入口表快照、数组参数和再次读表取得的快照仍有三个独立的判空条件；三项在取得后按表达式复杂度排序，同级快照再按读取身份定序 [ref:exp-02]。"
+intent: "物理表和参数都叫 value，查询行别名为 b。数组参数与先后两次读取的表快照仍有三个独立的判空条件；三项在取得后按表达式复杂度排序，同级快照再按读取身份定序 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Namesake.java#Namesake.run, returns: number}

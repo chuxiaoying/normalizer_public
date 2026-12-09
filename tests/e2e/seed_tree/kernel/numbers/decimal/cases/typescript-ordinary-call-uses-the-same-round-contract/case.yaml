@@ -1,0 +1,6 @@
+intent: "严格 TypeScript 的普通调用与 Java 使用同一个已登记的标准舍入合同。金额未知时，两位 HALF_UP 应继续写成同一个 PERS 操作；语言不同不能要求改用扩展指令或宿主浮点近似 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/price.ts#roundPrice, returns: number}
+  P: {parameters: {value: {position: 0, type: number}}}
+  R: N.round(value, 2, N.HALF_UP)

@@ -1,4 +1,4 @@
-intent: "端口声明的失败类型保持其原身份。异常类上的可空 Object 字段没有被读取，不能据此发明另一种失败 [ref:exp-03]。"
+intent: "端口只声明失败类型，没有承诺失败载荷；异常类字段的可空注解不是载荷声明 [ref:exp-03]。失败时传播同次调用的 PortError，不新增载荷或失败类型。"
 expected:
   schema: normalizer.pers/1
   entry:

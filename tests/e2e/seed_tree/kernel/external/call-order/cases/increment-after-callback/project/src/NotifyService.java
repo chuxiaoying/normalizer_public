@@ -10,7 +10,7 @@ class NotifyService {
     int send(int value) {
         notifier.register(value);
         notifier.accept(value);
-        return value + 2;
+        return value + 1;
     }
 }
 class Notifier {

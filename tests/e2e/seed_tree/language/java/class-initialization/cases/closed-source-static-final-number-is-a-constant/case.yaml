@@ -1,4 +1,4 @@
-intent: "读取源码中可解析且闭合的 static final 数值常量时，可直接参与精确加法；不应将它当作外部环境值 [ref:exp-01]。"
+intent: "读取由整数字面量初始化的 static final 常量不主动初始化声明类 [ref:exp-01]。即使该类的静态块一运行就会抛错，读取 MINIMUM 仍应正常返回 value + 3，不能记录环境取得或异常。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Calculator.java#Calculator.summarize, returns: number}

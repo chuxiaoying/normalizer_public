@@ -2,7 +2,7 @@
 use super::member_choice::{Candidates, Fallback, Occurrence};
 use super::*;
 use crate::formatting::sql::scoped_relation::{ChoiceOuter, ChoiceShape, Operand, Slot};
-use math::domains::relation::BaseOrigin;
+use math::domains::relation::{BaseOrigin, JoinInput};
 use normalizer_feedback::Invariant as _;
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 
@@ -51,6 +51,7 @@ struct RelationSources<'a> {
 enum RowSlot<'a> {
     Scalar(&'a str),
     NestedArray(&'a str),
+    Vector(&'a str),
     Record {
         alias: &'a str,
         fields: &'a BTreeSet<String>,
@@ -65,9 +66,15 @@ impl RowSlot<'_> {
     fn binds(&self, field: &str) -> bool {
         match self {
             Self::Scalar(alias) | Self::NestedArray(alias) => field == *alias,
+            Self::Vector(alias) => {
+                field == *alias
+                    || field
+                        .split_once('.')
+                        .is_some_and(|(owner, _)| owner == *alias)
+            }
             Self::Record { alias, fields } => field
                 .split_once('.')
-                .is_some_and(|(owner, field)| ({ normalizer_feedback::expect_condition(owner == *alias, true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:67:47"); true }) && fields.contains(field)),
+                .is_some_and(|(owner, field)| owner == *alias && fields.contains(field)),
             Self::Table { alias, columns } => field
                 .split_once('.')
                 .is_some_and(|(owner, field)| owner == *alias && columns.contains_key(field)),
@@ -188,14 +195,27 @@ fn closed_computed_value(
                     filters,
                 } => {
                     let mut scoped = rows.to_vec();
-                    for (table, alias) in [left, right] {
-                        let Some(columns) = acquired_columns(&table.name, table.snapshot, sources.tables, acquired_table)
-                        else { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs:204:30", None, None) };
-                        scoped.push(RowSlot::Table { alias, columns });
+                    for (source, alias) in [left, right] {
+                        let slot = match source {
+                            JoinInput::Table(table) =>
+                                acquired_columns(&table.name, table.snapshot, sources.tables, acquired_table)
+                                    .map(|columns| RowSlot::Table { alias, columns }),
+                            JoinInput::Sequence(name) => sources.record_arrays.get(name)
+                                .map(|fields| RowSlot::Record { alias, fields }),
+                            JoinInput::Vector(value)
+                                if closed_computed_value(value, rows, sources, acquired, acquired_table) =>
+                                Some(RowSlot::Vector(alias)),
+                            JoinInput::Vector(_) => None,
+                        };
+                        let Some(slot) = slot else {
+                            closed = false;
+                            return false;
+                        };
+                        scoped.push(slot);
                     }
-                    closed = { normalizer_feedback::expect_condition((counts_rows), true, "unobserved condition R407"); std::iter::once(on).chain(filters).all(|value| {
-                            closed_computed_value(value, &scoped, sources, acquired, acquired_table)
-                        }) };
+                    closed = counts_rows && std::iter::once(on).chain(filters).all(|value| {
+                        closed_computed_value(value, &scoped, sources, acquired, acquired_table)
+                    });
                     return false;
                 }
                 RelationExpr::ProjectedUnion(branches) => {

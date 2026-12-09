@@ -1,0 +1,6 @@
+intent: "把同一个数组直接传给 Java 可变参数时，被调函数改写原数组；传入单个元素时，改写只发生在新建的实参数组中。两条路径的调用方读到不同值，不能把直接传数组也降成重新装箱 [ref:exp-01] [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Charge.java#Charge.quote, returns: number}
+  P: {parameters: {reuse: {position: 0, type: bool}}}
+  R: CASE WHEN reuse THEN 14 ELSE 4 END

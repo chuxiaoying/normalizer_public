@@ -1,8 +1,12 @@
-intent: "Lambda 调用中的条件表达式可选择两个已知本地接收者；两臂取得不同对象，但只有其后续方法观察等价时才可化为同一个结果 [ref:exp-02]。"
+intent: "闭包捕获两个已构造的接收者 [ref:exp-02]。实际调用按 quantity > 10 取其中一个：bulk 返回 3，retail 返回 1；若两个引用绑定到同一对象，响应会丢失这个条件。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P:
     parameters:
       units: {position: 0, type: number}
-  R: units
+  R: |-
+    CASE
+      WHEN units > 10 THEN 3
+      ELSE 1
+    END

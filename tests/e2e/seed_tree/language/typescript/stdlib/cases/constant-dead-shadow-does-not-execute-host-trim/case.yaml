@@ -1,0 +1,8 @@
+intent: "形参遮蔽同名官方命名空间时，文本 trim 仍是宿主无源码调用；常假分支不会执行该调用，入口应正常返回原文本 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/labels.ts#normalized, returns: text}
+  P:
+    parameters:
+      N: {position: 0, type: text}
+  R: N

@@ -1,2 +1,2 @@
-intent: "本地源码抛出的内建数组大小异常应按登记类型匹配，既不变成不透明外部调用，也不匹配无关异常；catch 返回固定业务状态 [ref:exp-01]。"
+intent: "在 try 内直接构造并抛出 NegativeArraySizeException，应被同类型的处理器接住，而不是被当成无源码外部调用 [ref:exp-01]；处理器返回本次实际入参，不产生外部动作或异常 [ref:exp-02]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/TicketCode.java#TicketCode.readValid", "returns": "number"}, "P": {"parameters": {"value": {"position": 0, "type": "number"}}}, "R": "value"}

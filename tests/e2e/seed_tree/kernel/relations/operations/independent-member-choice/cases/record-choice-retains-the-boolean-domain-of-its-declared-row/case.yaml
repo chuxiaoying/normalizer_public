@@ -1,4 +1,4 @@
-intent: "候选记录中未投影的布尔字段仍应保留在公开记录类型中，两次选择的结果只投影实际读取的字段 [ref:exp-01]。"
+intent: "给候选记录 Offer 增加未读取的布尔字段 available；完整 PERS 的公开类型仍要保留该字段及其类型 [ref:exp-04]。两次选择的值只投影实际读取的字段，仍分别引用各次成员 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   types:

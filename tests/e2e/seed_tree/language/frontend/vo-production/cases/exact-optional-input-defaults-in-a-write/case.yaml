@@ -1,0 +1,26 @@
+intent: "事件从本次收到的结构记录读可选字段，与 VO 上的同名字段无关；存在零照写，缺键才写后备值 [ref:exp-01]。"
+runner: frontend-vo-production
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#onLoad, returns: void}
+  P:
+    parameters:
+      input:
+        fields:
+          ok: bool
+          x: {optional: true, type: number}
+        position: 0
+  E:
+    states:
+      state:
+        source: src/main.ts#state
+        fields: {total: number}
+  R: void
+  S:
+    - write:
+        target: state.total
+        value: |-
+          CASE
+            WHEN "x" in input THEN input.x
+            ELSE 7
+          END

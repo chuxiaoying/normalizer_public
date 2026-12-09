@@ -1,4 +1,4 @@
-intent: "两个文本选择使用同一个布尔输入，只是源码判断方向相反 [ref:exp-03]。可证明两侧各臂的实际条件相同后才配对，因此结果只有 AX 和 BY。"
+intent: "两个文本选择使用同一个布尔输入，只是源码判断方向相反 [ref:exp-01]。可证明两侧各臂的实际条件相同后才配对，因此结果只有 AX 和 BY。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Choice.ts#label, returns: text}

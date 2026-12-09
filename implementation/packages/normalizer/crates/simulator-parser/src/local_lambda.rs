@@ -1287,7 +1287,7 @@ fn walk<E>(
                 if let Some(expr) = cond {
                     walk_expr(expr, visit)?;
                 }
-                if let Some(expr) = update {
+                for expr in update {
                     walk_expr(expr, visit)?;
                 }
                 walk(body, visit, declare)?;

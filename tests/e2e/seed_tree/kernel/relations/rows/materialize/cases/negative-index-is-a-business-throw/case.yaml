@@ -1,4 +1,4 @@
-intent: "常量负下标在任何数组长度下都无法选中元素，结果须只保留无条件的数组越界异常，不能当成可空备注返回 [ref:exp-02]。"
+intent: "查询先取得有序行，再读取下标 -1 [ref:exp-02]。不论行数多少都抛出数组越界异常，不发布正常返回；越界前已经发生的表读取仍须记录。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: 'text?' }

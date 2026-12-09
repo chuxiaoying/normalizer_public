@@ -1,0 +1,6 @@
+intent: "将累加更新放到索引增长之前，第二个到达累加语句的轮次取得 1 而不是 3；continue 仍执行整个更新序列 [ref:exp-02] [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P: {parameters: {}}
+  R: '1'

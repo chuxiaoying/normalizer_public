@@ -1,0 +1,54 @@
+intent: "移除不可交付的资源接口后仍在 finally 中释放同一份进场租约。非负输入返回 amount + 1，负数继续抛出 Rejected；两条路径都要记录释放，不能把它移到成功路径。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/LeaseService.java#Beans.ENTRY.read, returns: number}
+  P:
+    parameters:
+      amount: {position: 0, type: number}
+  E:
+    states:
+      lease:
+        source: src/LeaseService.java#Beans.ENTRY.lease
+        fields: {released: bool}
+  S:
+    - write: {target: lease.released, value: true}
+  R: amount + 1
+  throws:
+    - {type: Rejected, when: amount < 0}
+source: |
+  ```java
+  class Lease {
+      boolean released;
+  }
+
+  class Rejected extends RuntimeException {}
+
+  class LocalResource implements AutoCloseable {
+      private final Lease lease;
+
+      LocalResource(Lease lease) { this.lease = lease; }
+
+      int read(int amount) {
+          if (amount < 0) throw new Rejected();
+          return amount + 1;
+      }
+
+      public void close() { lease.released = true; }
+  }
+
+  class LeaseService {
+      Lease lease = new Lease();
+
+      int read(int amount) {
+          try (LocalResource resource = new LocalResource(lease)) {
+              return resource.read(amount);
+          }
+      }
+  }
+
+  class Beans {
+      static final LeaseService ENTRY = new LeaseService();
+  }
+  ```
+preprocessing: |
+  标出跨调用持有的同一份租约。原资源构造只是保存这个非空对象，关闭只会把它的 released 置为 true，不抛异常。移除 AutoCloseable，仍在原位置建立本地资源，再用显式 finally 调用同一资源的 close；没有移动 read，也没有把释放限制在 read 成功的路径上。

@@ -1,9 +1,7 @@
-intent: "自动关闭绑定到已取得的资源实例，静态 close 方法不满足该实例清理合同 [ref:exp-03]。"
+intent: "静态 close 不能实现源码接口的实例关闭合同；源码准入须拒绝，不能把收尾绑定到错误的方法 [ref:exp-03]。"
 entry: src/ResourceDemo.java#ResourceDemo.run
 reject:
   fragments:
     - "[NORM-CLASS-SHAPE]"
-    - kind=PREPROCESS_REQUIRED
+    - stage=admission
     - location=Res
-    - close
-    - static

@@ -7,7 +7,7 @@ class StateList {
     int update(int next) {
         int[] alias = values;
         
-        return this.values.length;
+        return alias == this.values ? this.values.length : -1;
     }
 }
 

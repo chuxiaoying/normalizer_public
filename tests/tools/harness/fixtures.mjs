@@ -68,7 +68,8 @@ function loadFixture(root, {directory: caseDirectory, document, primary}, inputs
     expected.entry = {function:locator, ...expected.entry};
   }
   const language = runner === 'source' ? 'java' : 'typescript';
-  const rootManifests = children.filter(item => item.isFile() && ['package.json', 'pom.xml'].includes(item.name))
+  const rootManifests = children.filter(item => item.isFile() && (['package.json', 'pom.xml'].includes(item.name)
+      || language === 'typescript' && item.name === 'tsconfig.json'))
     .map(item => item.name);
   const hasMaven = language === 'java' && rootManifests.includes('pom.xml');
   const mavenDirectories = children.filter(item => item.name !== 'src' && hasMaven &&

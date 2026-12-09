@@ -1,7 +1,8 @@
 class Item {
     final int value;
 
-    Item(int value) { unknown = value; }
+    Item(int value) { this.value = value;
+        this.unknown = value; }
 }
 
 class Demo {

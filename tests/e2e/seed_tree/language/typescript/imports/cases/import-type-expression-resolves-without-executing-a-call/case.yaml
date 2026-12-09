@@ -1,0 +1,12 @@
+intent: "用 import 类型表达式把局部变量绑定到助手模块声明的数值类型；它不触发额外的运行时调用，加一仍只来自实际导入的函数 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#run
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 1

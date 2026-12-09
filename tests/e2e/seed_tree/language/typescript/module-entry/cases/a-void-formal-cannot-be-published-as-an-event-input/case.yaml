@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "事件入口的形参必须能表示为业务输入，声明为 void 的形参即使未被使用，也不能发布到参数合同 [ref:exp-01]。"
+intent: "事件入口的形参必须能表示为业务输入，声明为 void 的形参即使未被使用，也不能发布到参数合同 [ref:exp-03]。"
 entry: src/Panel.ts#onLoad
 reject:
   kind: PREPROCESS_REQUIRED

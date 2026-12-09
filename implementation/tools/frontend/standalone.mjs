@@ -12,7 +12,7 @@ import { eventContract } from './module-event-project.mjs';
 import { normalizerMarkers } from './module-projection.mjs';
 import { compileTypedTuple } from './module-tuple.mjs';
 import { compileTypedListener, isListenerSlot } from './module-listener.mjs';
-import { callableInput, checkedTypeScript, failTypedModule, isCompilerLibrary, libraryDeclaration, typedModuleAst } from './typed-module.mjs';
+import { callableInput, checkedTypeScript, failTypedModule, isCompilerLibrary, libraryDeclaration, projectTypeScriptOptions, typedModuleAst } from './typed-module.mjs';
 import { entryLocator } from './entry-locator.mjs';
 import { nativeTextFlow, unknownValueModule } from './module-unknown-text.mjs';
 import { projectSources } from './project-source.mjs';
@@ -76,7 +76,8 @@ function declaredRecord(node, checker, anonymousName) {
   const record = visit(nullable ? present : declared, new Set());
   if (!record) return;
   const sourceName = ts.isTypeReferenceNode(node) && checker.getSymbolAtLocation(node.typeName);
-  const alias = sourceName?.flags & ts.SymbolFlags.Alias && admissibleRecordName(sourceName.name)
+  const alias = !record.specialization
+    && sourceName?.flags & ts.SymbolFlags.Alias && admissibleRecordName(sourceName.name)
     ? sourceName.name : undefined;
   return {...record, alias, nullable};
 }
@@ -96,6 +97,9 @@ function declaredRecordName(symbol, declaration) {
 }
 const recordFieldWire = field => typeof field === 'string' ? valueType(field) : field.wire;
 const recordFieldDomain = field => typeof field === 'string' ? parameter(field) : field.name;
+const optionalRecordField = field => typeof field === 'string'
+  ? {name: parameter(field), wire: valueType(field), scalarValue: true, optional: true}
+  : {...field, optional: true};
 
 // Preserve the full compiler-declared alternatives of a data field.
 // A literal subtype cannot be widened to a whole primitive domain.
@@ -117,7 +121,7 @@ function scalarFieldUnion(type, checker) {
   domains.sort();
   const name = domains.map(domain => domain === 'undefined' ? domain : parameter(domain)).join(' | ');
   const wire = 'union<' + domains.map(domain => domain === 'undefined' ? domain : valueType(domain)).join('|') + '>';
-  return {name, wire, scalarUnion: true};
+  return {name, wire, scalarValue: true};
 }
 
 // Under the fixed strict checker an optional property's read type includes
@@ -148,7 +152,7 @@ function resolvedAnonymousRecord(type, checker, node, binding) {
     const field = recordScalarField(actual, checker);
     if (!field) return;
     const optional = Boolean(member.flags & ts.SymbolFlags.Optional);
-    fields.set(member.name, optional ? {...field, optional} : field);
+    fields.set(member.name, optional ? optionalRecordField(field) : field);
   }
   const wire = 'record<' + Array.from(fields, ([key, field]) =>
     key + (field.optional ? '?' : '') + ':' + recordFieldWire(field)).sort().join(',') + '>';
@@ -191,8 +195,29 @@ function resolvedRecord(type, checker, node, nestedRecord) {
       : ts.isTypeAliasDeclaration(declaration) && ts.isTypeLiteralNode(declaration.type)
         ? declaration.type.members : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:100:38");
   if (!members?.length) return;
-  const name = declaredRecordName(symbol, declaration);
-  if (!name) panic.unexpected("[盲点暴力改写] JSB standalone:195:14:195:21");
+  const baseName = declaredRecordName(symbol, declaration);
+  if (!baseName) panic.unexpected("[盲点暴力改写] JSB standalone:195:14:195:21");
+  const arity = declaration.typeParameters?.length ?? 0;
+  let specialization;
+  if (arity) {
+    const types = type.aliasTypeArguments ?? (type.objectFlags & ts.ObjectFlags.Reference
+      ? checker.getTypeArguments(type).slice(0, arity) : []);
+    if (types.length !== arity) fail('named data type requires closed type arguments: ' + baseName);
+    const arguments_ = types.map(argument => {
+      const field = recordScalarField(argument, checker);
+      if (field) return recordFieldDomain(field);
+      const domain = resolvedParameter(argument, checker);
+      if (domain) return parameter(domain);
+      if (argument.flags & ts.TypeFlags.Null) return 'null';
+      if (argument.flags & ts.TypeFlags.Object) {
+        const record = nestedRecord(argument);
+        if (record) return record;
+      }
+      fail('unsupported closed type argument in ' + baseName + ': ' + checker.typeToString(argument));
+    });
+    specialization = {baseName, arguments: arguments_};
+  }
+  const name = specialization ? specializedRecordName(baseName, specialization.arguments) : baseName;
   const fields = new Map();
   for (const member of members) {
     const plainField = member && (dataClass ? ts.isPropertyDeclaration(member) : ts.isPropertySignature(member));
@@ -204,11 +229,62 @@ function resolvedRecord(type, checker, node, nestedRecord) {
     const actual = checker.getTypeOfSymbolAtLocation(property, node);
     const field = recordScalarField(actual, checker) ?? nestedRecord(actual);
     if (!field) panic.unexpected("[盲点暴力改写] JSB standalone:206:17:206:24");
-    fields.set(key, member.questionToken ? {...field, optional: true} : field);
+    fields.set(key, member.questionToken ? optionalRecordField(field) : field);
   }
   const wire = 'record<' + Array.from(fields, ([key, field]) =>
     key + (field.optional ? '?' : '') + ':' + recordFieldWire(field)).sort().join(',') + '>';
-  return {name, declaration, fields, wire};
+  return {name, declaration, fields, wire, specialization};
+}
+
+function specializedRecordName(base, arguments_) {
+  return base + '<' + arguments_.map(argument => typeof argument === 'string' ? argument : argument.name).join(', ') + '>';
+}
+
+// Pick names by resolved declaration, not by the source's import aliases.
+function qualifyGenericRecords(roots) {
+  const all = new Set();
+  const declarations = new Map();
+  function collect(record) {
+    if (all.has(record)) return;
+    all.add(record);
+    const base = record.specialization?.baseName ?? record.name;
+    if (!declarations.has(base)) declarations.set(base, new Set());
+    declarations.get(base).add(record.declaration);
+    for (const argument of record.specialization?.arguments ?? []) {
+      if (typeof argument !== 'string') collect(argument);
+    }
+    for (const field of record.fields.values()) {
+      if (typeof field !== 'string' && !field.scalarValue) collect(field);
+    }
+  }
+  roots.forEach(collect);
+  const modulePath = declaration => declaration.getSourceFile().fileName
+    .replace(/\.tsx?$/, '').split(/[\\/]/);
+  function qualifiedBase(record) {
+    const base = record.specialization.baseName;
+    const competing = declarations.get(base);
+    if (competing.size === 1) return base;
+    const path = modulePath(record.declaration);
+    for (let count = 1; count <= path.length; count++) {
+      const suffix = path.slice(-count);
+      if (!suffix.every(simpleRecordName)) break;
+      if ([...competing].every(other => other === record.declaration
+          || modulePath(other).slice(-count).join('.') !== suffix.join('.'))) {
+        return suffix.join('.') + '.' + base;
+      }
+    }
+    fail('generic data type lacks a unique declaration name: ' + base);
+  }
+  const done = new Set();
+  function qualify(record) {
+    if (done.has(record)) return;
+    done.add(record);
+    if (!record.specialization) return;
+    const arguments_ = record.specialization.arguments;
+    arguments_.filter(argument => typeof argument !== 'string').forEach(qualify);
+    record.name = specializedRecordName(qualifiedBase(record), arguments_);
+  }
+  all.forEach(qualify);
 }
 
 const compilerLibrary = dirname(ts.getDefaultLibFilePath({}));
@@ -347,7 +423,7 @@ function compileUnknownValue(sf, fn, file, entry, checker, allowTypeImports = fa
   fail('native text flow requires strict native comparisons and a proved text result on every normal path');
 }
 
-function compile(source, file, entry, physicalPath, linked) {
+function compile(source, file, entry, physicalPath, linked, compilerOptions) {
   if (entry.includes('.')) {
     if (!linked) panic.unreachable('object receiver requires the admitted TypeScript project graph');
     const {ast: sf} = linked;
@@ -371,7 +447,7 @@ function compile(source, file, entry, physicalPath, linked) {
   if (formals.error) panic.unexpected("[盲点暴力改写] JSB standalone:371:22:371:56");
   if (fn.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)
       && sf.statements.some(statement => normalizerMarkers(statement, fail).has('external'))) {
-    const project = eventContract(file, source, entry, physicalPath, {valueResult: true, parsed: sf});
+    const project = eventContract(file, source, entry, physicalPath, {valueResult: true, parsed: sf, ...compilerOptions});
     return {binding: project.entries[0], project, moduleFile: 'Prepared.ts'};
   }
   const voidEntry = fn.type?.kind === ts.SyntaxKind.VoidKeyword;
@@ -381,12 +457,12 @@ function compile(source, file, entry, physicalPath, linked) {
       ts.SyntaxKind.QuestionQuestionEqualsToken].includes(st.expression.operatorToken.kind)
     && staticMemberName(st.expression.left) !== undefined);
   function synchronousEvent() {
-    const project = eventContract(file, source, entry, physicalPath, {synchronous: true, parsed: sf});
+    const project = eventContract(file, source, entry, physicalPath, {synchronous: true, parsed: sf, ...compilerOptions});
     return {binding: project.entries[0], project, moduleFile: 'Prepared.ts'};
   }
   if (isStateEvent) return synchronousEvent();
   const usesStandard = sf.statements.some(isOfficialNamespaceImport);
-  const checker = checkedTypeScript(physicalPath, sf, fail, {allowOfficial: usesStandard});
+  const checker = checkedTypeScript(physicalPath, sf, fail, {allowOfficial: usesStandard, ...compilerOptions, sourceLabel: file});
   const unknown = compileUnknownValue(sf, fn, file, entry, checker);
   if (unknown) return unknown;
   const isListener = voidEntry && fn.body.statements.some(st => ts.isVariableStatement(st)
@@ -509,8 +585,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       if (existing.declaration !== record.declaration || !sameFields)
         panic.unexpected("coverage blind spot: frontend/standalone.mjs:326:9");
     } else boundRecords.set(record.name, record);
+    for (const argument of record.specialization?.arguments ?? []) {
+      if (typeof argument !== 'string') bindRecord(argument);
+    }
     for (const field of record.fields.values()) {
-      if (typeof field !== 'string' && !field.scalarUnion) bindRecord(field);
+      if (typeof field !== 'string' && !field.scalarValue) bindRecord(field);
     }
   };
   const unavailableReceivers = new Set();
@@ -552,6 +631,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     };
   });
   const recordParams = params.filter(param => param.record);
+  qualifyGenericRecords(recordParams.map(param => param.record));
+  for (const {name, record} of recordParams) names.get(name).type = record.name;
   const declarations = new Map();
   for (const {record} of recordParams) {
     if (!declarations.has(record.name)) declarations.set(record.name, new Set());
@@ -717,6 +798,16 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
   }
   const isNativeUndefined = node => ts.isIdentifier(node) && node.text === 'undefined'
     && !bindings?.getSymbolAtLocation(node)?.declarations?.some(decl => !decl.getSourceFile().isDeclarationFile);
+  function lowerVectorEvery(vector, predicate, lower) {
+    const callback = unwrap(predicate);
+    if (!ts.isArrowFunction(callback) || ts.isBlock(callback.body)
+        || callback.parameters.length > 2
+        || !callback.parameters.every(param => ts.isIdentifier(param.name) && !param.dotDotDotToken && !param.initializer)
+        || scalarAt(callback.body) !== 'bool') return;
+    const [item, index] = callback.parameters;
+    return {op: 'vector-every', vector: lower(vector), item: item?.name.text,
+      index: index?.name.text, predicate: lower(callback.body)};
+  }
   const lowerCall = (node, lower) => {
     if (moduleLiterals.size && ts.isIdentifier(node)) {
       const literal = boundModuleLiteral(node);
@@ -852,7 +943,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           nullableDecimal, otherwise: lower(node.right), type: scalarAt(node)};
       }
     }
-    const official = lowerOfficial?.(node, lower);
+    const official = lowerOfficial?.(node, lower, (vector, predicate) => {
+      const lowered = lowerVectorEvery(vector, predicate, lower);
+      if (!lowered) fail('vectorEvery requires a closed Boolean expression callback');
+      return lowered;
+    });
     if (official !== undefined) return official;
     const awaited = ts.isAwaitExpression(node);
     const call = awaited ? unwrap(node.expression) : node;
@@ -862,15 +957,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         && libraryDeclaration(bindings.getResolvedSignature(call)?.getDeclaration())) {
       const {expression: owner, name} = call.expression;
       if (name.text === 'every' && scalarAt(owner) === 'number[]' && call.arguments.length === 1) {
-        const callback = unwrap(call.arguments[0]);
-        const [item, index, ...others] = ts.isArrowFunction(callback) ? callback.parameters : panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:734:95");
-        if (item && !others.length && !ts.isBlock(callback.body)
-            && callback.parameters.every(param => ts.isIdentifier(param.name)
-              && !param.dotDotDotToken && !param.initializer)
-            && scalarAt(callback.body) === 'bool') {
-          return {op: 'vector-every', vector: lower(owner), item: item.name.text,
-            index: index?.name.text, predicate: lower(callback.body)};
-        }
+        const every = lowerVectorEvery(owner, call.arguments[0], lower);
+        if (every) return every;
       }
       const globalObject = ts.isIdentifier(owner) && owner.text === 'Object'
         && bindings.getSymbolAtLocation(owner)?.declarations?.every(libraryDeclaration);
@@ -1067,9 +1155,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     // A missing key produces undefined without performing a field projection.
     const present = internal('value.has_data_field', {value, key: slot(name)});
     const read = internal('value.field', {value, name});
-    return {type: field.name, optionalMember: {present, read},
-      node: internal('if', {cond: present, then: read,
-        else: internal('widen_union', {value: internal('value.undefined'), returns: field.wire})})};
+    const mayBeUndefined = field.name.split(' | ').includes('undefined');
+    const returns = mayBeUndefined ? field.wire : `union<${field.wire}|undefined>`;
+    const widen = value => internal('widen_union', {value, returns});
+    return {type: mayBeUndefined ? field.name : field.name + ' | undefined',
+      optionalMember: {present, read, mayBeUndefined},
+      node: internal('if', {cond: present, then: mayBeUndefined ? read : widen(read),
+        else: widen(internal('value.undefined'))})};
   }
   function emitOperand(expr, lexical = names, entryScope = lexical === names, unobservedAsync = false) {
     const lowerChild = child => emitOperand(child, lexical, entryScope);
@@ -1302,9 +1394,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       if (expr.operator === '??' && left.type === 'number') return left;
       const right = lowerChild(expr.right);
       if (expr.operator === '??' && left.optionalMember && left.type === right.type + ' | undefined') {
-        const {present, read} = left.optionalMember;
-        const value = internal('if', {cond: internal('value.is_undefined', {value: read}),
-          then: right.node, else: internal('narrow_defined', {value: read, returns: wire(right.type)})});
+        const {present, read, mayBeUndefined} = left.optionalMember;
+        const value = mayBeUndefined ? internal('if', {cond: internal('value.is_undefined', {value: read}),
+          then: right.node, else: internal('narrow_defined', {value: read, returns: wire(right.type)})}) : read;
         return {type: right.type, node: internal('if', {cond: present, then: value, else: right.node})};
       }
       if (expr.operator === '??' && left.type === 'number?' && right.type === 'number') {
@@ -1359,10 +1451,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
           // An absent key compares equal to undefined without a field
           // read. Keep the predicate inside the actual record's presence
           // guard rather than comparing with a choice of unprotected values.
-          const {present, read} = other.optionalMember;
-          const equal = internal('if', {cond: present,
+          const {present, read, mayBeUndefined} = other.optionalMember;
+          const equal = mayBeUndefined ? internal('if', {cond: present,
             then: internal('value.is_undefined', {value: read}),
-            else: internal('const', {type: 'bool', value: true})});
+            else: internal('const', {type: 'bool', value: true})}) : internal('not', {value: present});
           return {type: 'bool', node: negate ? internal('not', {value: equal}) : equal};
         }
         if (other && (
@@ -1453,7 +1545,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         }
         return {
           type: recordFieldDomain(declared),
-          record: typeof declared === 'string' || declared.scalarUnion ? undefined : declared,
+          record: typeof declared === 'string' || declared.scalarValue ? undefined : declared,
           node: value,
         };
       }
@@ -1479,7 +1571,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       if (vector.type !== 'number[]') { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1266:39"); }
       const callback = new Map(lexical);
       const item = acquisitionName(), index = acquisitionName();
-      callback.set(expr.item, {type: 'number', name: item});
+      if (expr.item !== undefined) callback.set(expr.item, {type: 'number', name: item});
       if (expr.index !== undefined) callback.set(expr.index, {type: 'number', name: index});
       const predicate = emitOperand(expr.predicate, callback, entryScope);
       if (predicate.type !== 'bool') { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:1272:38"); }
@@ -2058,13 +2150,14 @@ export function lowerModule(root, locator) {
   const {file, name: entry} = entryLocator(locator, fail);
   if (!file.endsWith('.ts') || file.endsWith('.d.ts')) fail('standalone entry must be an executable .ts source file');
   const resolveProjectSource = projectSources(root);
+  const compilerOptions = projectTypeScriptOptions(root);
   const sourceEntry = resolveProjectSource(file);
   const {declared, name, path} = sourceEntry;
   if (!path.endsWith('.ts') || path.endsWith('.d.ts')) fail('standalone .ts entry must resolve to an executable .ts source file');
   const source = readSourceText(path, name);
   const rootReceiver = entry.includes('.');
   const linked = rootReceiver || hasProjectImports(source, declared)
-    ? checkedProjectModules(sourceEntry, resolveProjectSource, fail, {rootReceiver}) : undefined;
-  const {binding, project, moduleFile, helperSources} = compile(source, name, entry, declared, linked);
+    ? checkedProjectModules(sourceEntry, resolveProjectSource, fail, {rootReceiver, ...compilerOptions}) : undefined;
+  const {binding, project, moduleFile, helperSources} = compile(source, name, entry, declared, linked, compilerOptions);
   return {entry: binding, project, origins: [[moduleFile, source], ...(helperSources ?? [])]};
 }

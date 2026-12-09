@@ -22,8 +22,9 @@ expected:
           account_id: number
           status: text
           id: number
-    $a_0: {kind: acquisition, source: account}
+    $a_0: {kind: acquisition, source: account, afterS: 0}
     $a_1:
+      afterS: 1
       kind: acquisition
       source: bill
       when: completion.is_return($e_0)

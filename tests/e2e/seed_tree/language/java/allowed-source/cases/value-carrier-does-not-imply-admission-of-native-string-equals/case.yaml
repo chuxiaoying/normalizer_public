@@ -1,7 +1,7 @@
-intent: "允许 String 承载文本值不等于开放 JDK 实例方法集合；无法解析到纯净源码或明示合同的 equals 调用不能推定为内建行为 [ref:exp-01]。"
+intent: "String 的来源已获准，但 equals 并未登记为 Normalizer 标准操作 [ref:exp-01]。源码可通过静态准入；实际执行到没有可执行源码、内置语义或外部合同的 equals 时，才以 not-support 拒绝且不交付 PERS。"
 entry: src/Calculator.java#Calculator.summarize
 reject:
   fragments:
-    - '[NORM-UNBOUND-CALL]'
-    - 'stage=admission'
-    - 'left.equals/1'
+    - "[NORM-OUT-OF-SOURCE]"
+    - "Panic: not-support"
+    - equals

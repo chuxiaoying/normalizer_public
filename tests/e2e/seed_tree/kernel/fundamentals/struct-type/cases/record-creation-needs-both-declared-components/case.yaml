@@ -2,9 +2,8 @@ intent: "仅有规范构造器的 record 在创建时需要全部组件对应的
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:
-    - "[NORM-RECORD-CONSTRUCTOR]"
-    - stage=execution
-    - location=TicketCode.readValid -> Receipt
-    - tax
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
+    - constructor
     - entry=src/TicketCode.java#TicketCode.readValid
   kind: PREPROCESS_REQUIRED

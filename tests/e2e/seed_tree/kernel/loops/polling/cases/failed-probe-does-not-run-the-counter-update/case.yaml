@@ -1,0 +1,21 @@
+intent: "有限次数只约束成功继续的探测；探测异常应保持原完成类别，不触发递减或第二次探测 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  S:
+    - call:
+        external: src/ReadinessService.java#ReadinessService.INSTANCE.readinessClient.isReady
+        args: [accountId]
+        returns: bool
+        result: $e_0
+  R: |-
+    CASE
+      WHEN $e_0 THEN 1
+      ELSE 0
+    END
+  throws:
+    - type: Offline
+      when: completion.is_throw($e_0, Offline)

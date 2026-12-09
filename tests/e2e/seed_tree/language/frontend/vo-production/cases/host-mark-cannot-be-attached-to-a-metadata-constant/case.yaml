@@ -1,0 +1,7 @@
+runner: frontend-vo-production
+intent: 生产入口所在工程把不完整的组件属性标记附在数值常量上；该准备声明不合规，不能因所选事件函数本身合法而忽略 [ref:exp-04]。
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - event host marks must attach to one declaration

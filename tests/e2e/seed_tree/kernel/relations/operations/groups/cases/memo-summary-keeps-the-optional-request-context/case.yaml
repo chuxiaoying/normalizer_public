@@ -1,4 +1,4 @@
-intent: "相同引用的条件路径返回按可空备忘分组的计数并附原上下文，另一条只计非空备忘；返回对象的可空字段、行集指标和选路条件不能互相替换 [ref:exp-01]。"
+intent: "按已取得表的可空 memo 列绑定分组键 [ref:exp-01]。当 allowed 与 context 是同一引用时，统计分组数（包括空值组）并附该上下文；另一条路径数非空 memo，保留空上下文 [ref:exp-02]。两条路径都使用同一次读取。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/MemoSummary.java#MemoSummary.summarize, returns: MemoReport}

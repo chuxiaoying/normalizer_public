@@ -24,14 +24,18 @@ pub(super) fn validate_entry(
                 shadowed.insert(name.as_str());
             }
             JavaStatement::Return(_) | JavaStatement::Throw(_) => break,
-            JavaStatement::While { cond, body }
-            | JavaStatement::For {
-                init: None,
-                cond: Some(cond),
-                update: None,
-                body,
-                ..
-            } => {
+            JavaStatement::While { .. } | JavaStatement::For { .. } => {
+                let (cond, body) = match statement {
+                    JavaStatement::While { cond, body } => (cond, body),
+                    JavaStatement::For {
+                        init: None,
+                        cond: Some(cond),
+                        update,
+                        body,
+                        ..
+                    } if update.is_empty() => (cond, body),
+                    _ => continue,
+                };
                 let boundary = |expr: &JavaExpr| external_call(&owner_name, ports, &shadowed, expr);
                 if let Some(probe) = poll_operand(cond, &boundary).filter(|_| {
                     body.iter().all(|statement| {

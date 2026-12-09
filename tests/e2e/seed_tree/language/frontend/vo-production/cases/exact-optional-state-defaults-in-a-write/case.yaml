@@ -1,0 +1,20 @@
+intent: "事件把同一 VO 的可选字段写到另一个状态字段；已有键只能有数值，所以仅在缺席时写后备值 [ref:exp-01]。"
+runner: frontend-vo-production
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      state:
+        source: src/main.ts#state
+        fields: {total: number, x: {optional: true, type: number}}
+  R: void
+  S:
+    - write:
+        target: state.total
+        value: |-
+          CASE
+            WHEN "x" in state THEN state.x
+            ELSE 7
+          END

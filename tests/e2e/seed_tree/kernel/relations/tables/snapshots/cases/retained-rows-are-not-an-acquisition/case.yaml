@@ -12,7 +12,7 @@ expected:
       bill:
         source: bill
         columns: { account_id: number }
-    $a_0: {kind: acquisition, source: bill}
+    $a_0: {kind: acquisition, source: bill, afterS: 0}
   R: "0"
   S:
     - sql: |-

@@ -1,4 +1,4 @@
-intent: "两行分别只有 2 和 4，筛选阈值来自入口实参。各元素只在其阈值条件成立时贡献自身，不得按固定阈值折叠或忽略其中一行 [ref:exp-01]。"
+intent: "两行分别只有 2 和 4，内层筛选引用已取得的入口阈值 [ref:exp-04]。阈值小于 2 时不计任何元素，达到 2 时计入 2，达到 4 时也计入 4；两项各须保留自己的条件。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.run, returns: number}

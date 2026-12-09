@@ -1,4 +1,4 @@
-intent: "短路或的左项为真时跳过会抛出的右项，为假时抛出并由处理器恢复，两条路径均须保留实际返回值 [ref:exp-01]。"
+intent: "短路或的左项为真时跳过会抛出的右项并返回真；左项为假时才进入固定返回假的处理器。若错误地在真分支求值右项，也会被处理器改成假 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Guard.java#Guard.allowed, returns: bool}

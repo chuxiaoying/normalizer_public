@@ -1,0 +1,14 @@
+intent: "嵌套处理器不能丢掉内层未匹配的端口失败 [ref:exp-02]。ReadUnavailable 由内层构造器判断恢复为 -1，原样重抛的 RequestDenied 由外层恢复为 -2；成功则返回同一次请求的回执，三条路径只发起一次请求 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: number}
+  P:
+    parameters: {}
+  S:
+    - call: {external: src/main.ts#service.read, args: [], returns: number, result: $e_0}
+  R: |-
+    CASE
+      WHEN completion.is_return($e_0) THEN $e_0
+      WHEN completion.is_throw($e_0, ReadUnavailable) THEN -1
+      ELSE -2
+    END

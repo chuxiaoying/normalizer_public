@@ -142,8 +142,8 @@ fn rebuild_relation_with_children_simplified(
             on,
             filters,
         } => RelationExpr::Join {
-            left: left.clone(),
-            right: right.clone(),
+            left: rebuild_join_side(left, recurse),
+            right: rebuild_join_side(right, recurse),
             on: recurse(on),
             filters: filters.iter().map(recurse).collect(),
         },
@@ -161,4 +161,16 @@ fn rebuild_relation_with_children_simplified(
         }
         RelationExpr::Grouped(_) | RelationExpr::RecordProjection { .. } => relation.clone(),
     }
+}
+
+fn rebuild_join_side(
+    (source, alias): &(crate::domains::relation::JoinInput, String),
+    recurse: &dyn Fn(&Expr) -> Expr,
+) -> (crate::domains::relation::JoinInput, String) {
+    use crate::domains::relation::JoinInput;
+    let source = match source {
+        JoinInput::Vector(value) => JoinInput::Vector(recurse(value)),
+        other => other.clone(),
+    };
+    (source, alias.clone())
 }

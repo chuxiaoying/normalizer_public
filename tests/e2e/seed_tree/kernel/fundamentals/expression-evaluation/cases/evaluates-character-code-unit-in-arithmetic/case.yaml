@@ -1,4 +1,4 @@
-intent: "将参与加法的字符换成非 ASCII 字符 [ref:exp-01]。算术仍按字符的 UTF-16 码元取值，已知字符可以直接算出整数结果。"
+intent: "把加法的左操作数由整数改为非 ASCII 字符 Ω [ref:exp-04]。Java 数值提升取它的 UTF-16 码元值 937，常量加一后应得 938，而不拼接文本。"
 expected:
   schema: normalizer.pers/1
   entry:

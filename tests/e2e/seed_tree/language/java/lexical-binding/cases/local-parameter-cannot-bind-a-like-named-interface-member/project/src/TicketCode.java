@@ -1,5 +1,5 @@
 interface Format {
-    private static int score() { return 1; }
+    static int score() { return 1; }
 }
 class TicketCode {
     static int readValid(int Format) {

@@ -25,7 +25,7 @@ properties:
   types:
     type: object
     minProperties: 1
-    propertyNames: {$ref: '#/$defs/qualified-name'}
+    propertyNames: {$ref: '#/$defs/nominal-type-name'}
     additionalProperties:
       type: object
       additionalProperties: false
@@ -140,10 +140,18 @@ properties:
         payload: {$ref: '#/$defs/expression'}
         payload_type: {$ref: '#/$defs/value-type'}
 $defs:
+  nominal-type-name:
+    anyOf:
+      - {$ref: '#/$defs/qualified-name'}
+      # Recursive argument syntax and declaration references are checked by the PERS harness.
+      - {type: string, pattern: '^[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*(?:\.[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*)*<[$.\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D<>, |?\[\]]+>$'}
   value-type:
     type: string
-    description: 具名或原生业务值可以带可空和序列修饰；联合的各成员保留自己的修饰。具名数据须在本文档声明。
-    pattern: '^(?:[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*(?:\.[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*)*\??(?:\[\]\??)*(?: \| (?!$)|$))+$'
+    description: 具名或原生业务值可以带可空和序列修饰；联合的各成员保留自己的修饰。闭合泛型使用具名专化及其业务类型实参。具名数据须在本文档声明。
+    anyOf:
+      - pattern: '^(?:[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*(?:\.[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*)*\??(?:\[\]\??)*(?: \| (?!$)|$))+$'
+      # The semantic validator checks the recursive generic grammar, including balancing and declaration keys.
+      - pattern: '^[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D.\[\]? |]*<[$.\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D<>, |?\[\]]+>[$.\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D<>, |?\[\]]*$'
     not: {pattern: '(?:^| \| )void(?:$|\?|\[| \| )'}
   return-type:
     anyOf:
@@ -185,6 +193,7 @@ $defs:
             minItems: 2
             uniqueItems: true
             items: {$ref: '#/$defs/qualified-name'}
+      afterS: {type: integer, minimum: 0, description: SQL 取得在可共同发生的 S 序列中的位置。}
       throws:
         type: array
         minItems: 1

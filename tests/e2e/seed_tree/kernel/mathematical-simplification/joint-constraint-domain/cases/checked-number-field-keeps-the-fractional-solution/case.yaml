@@ -8,4 +8,4 @@ expected:
   types:
     Quote:
       fields: {amount: number}
-  R: '3 == quote.amount + quote.amount'
+  R: '3 == 2 * quote.amount'

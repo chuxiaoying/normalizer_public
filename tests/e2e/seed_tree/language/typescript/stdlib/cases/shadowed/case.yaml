@@ -1,6 +1,7 @@
-intent: "入口形参遮蔽导入的命名空间时，同名成员调用绑定到文本参数，应拒绝将其作为官方裁剪操作 [ref:exp-01]。"
+intent: "入口形参遮蔽导入的命名空间时，同名成员调用绑定到文本参数，调用可达时，它是无源码的宿主方法，须在执行到该调用处拒绝，而不是作为官方裁剪操作 [ref:exp-01]。"
 entry: src/labels.ts#normalized
 reject:
   fragments:
-  - "[NORM-TS-MODULE]"
-  - N call does not bind to the official @normalizer/stdlib namespace
+  - "[NORM-OUT-OF-SOURCE]"
+  - "Panic: not-support"
+  - trim

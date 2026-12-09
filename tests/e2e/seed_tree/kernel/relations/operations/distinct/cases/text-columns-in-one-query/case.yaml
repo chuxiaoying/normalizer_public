@@ -1,4 +1,4 @@
-intent: "把同一次查询的两列账户号都改成文本。E 应把两列分别登记为 text，R 仍按原文本值去重并返回整数 [ref:exp-03]。"
+intent: "把同一次查询的两列账户号都改成文本。E 应把两列分别登记为 text，R 仍按原文本值去重并返回整数 [ref:exp-03]。 投影类型改变后，R 仍将唯一的 UNION 派生表写为 AS u [ref:exp-05]。"
 expected:
   schema: normalizer.pers/1
   entry:

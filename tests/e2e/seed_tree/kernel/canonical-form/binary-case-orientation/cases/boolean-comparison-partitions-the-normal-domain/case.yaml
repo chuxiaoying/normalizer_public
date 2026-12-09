@@ -1,4 +1,4 @@
-intent: "把一个布尔比较放在可能提前抛错的路径之后 [ref:exp-02]。只有正常域比较两个输入；它们相等时得到零，不等时得到一，拒绝继续的路径只传播异常。"
+intent: "把完整二分的守卫改为布尔不等比较；定形选择等值守卫时，两边的 0 与 1 要同步交换 [ref:exp-01]。拒绝继续的输入先抛 IllegalArgumentException，不参与返回值的二分 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

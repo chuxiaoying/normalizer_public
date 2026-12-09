@@ -1,9 +1,7 @@
-intent: "资源清理方法须返回 void，有返回值的同名方法不能履行自动关闭合同 [ref:exp-03]。"
+intent: "返回数值的 close 不能履行源码接口的 void 关闭合同；源码准入须拒绝，不能把收尾绑定到错误的方法 [ref:exp-03]。"
 entry: src/ResourceDemo.java#ResourceDemo.run
 reject:
   fragments:
     - "[NORM-CLASS-SHAPE]"
-    - kind=PREPROCESS_REQUIRED
+    - stage=admission
     - location=Res
-    - close
-    - void

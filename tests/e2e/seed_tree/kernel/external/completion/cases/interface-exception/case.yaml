@@ -1,4 +1,4 @@
-intent: "本地标记接口没有改变外部方法声明的失败类型，正常完成和 PortError 两条路径都应保留 [ref:exp-01]。"
+intent: "给异常类实现一个本地标记接口，不会改变端口签名声明的 PortError，也不会给类字段增加载荷合同 [ref:exp-03]。一次调用正常时返回回执，失败时传播 PortError [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

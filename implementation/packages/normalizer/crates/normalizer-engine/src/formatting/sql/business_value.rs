@@ -104,26 +104,30 @@ fn with_value_plan(
     let domain = ctx.active_relation_domain();
     let plan =
         ctx.canonical_value_plan(value, &external, &domain, &ctx.relation_scope.member_order);
-    let mut definitions = Vec::new();
-    for (slot, expression) in plan.definitions.into_iter().enumerate() {
-        let name = format!("$l_{slot}");
-        definitions.push(ctx.format_let_definition(&name, &expression));
-        ctx.display_business_value(expression, name);
-    }
-    // Choose bindings from the pre-rewrite value. A simplifying rule can
-    // replace a member-dependent result without changing its acquisition.
-    let result = ctx.in_relation_scope(value, |ctx| render(&plan.payload, ctx));
-    for _ in &definitions {
-        ctx.forget_business_value();
-    }
+    // A CHOOSE source and fallback are not part of its YIELD domain.
+    // Install LET definitions only after the pre-rewrite value has selected
+    // its member bindings; simplification must not erase an acquisition.
+    let result = ctx.in_relation_scope(value, |ctx| {
+        let mut definitions = Vec::new();
+        for (slot, expression) in plan.definitions.into_iter().enumerate() {
+            let name = format!("$l_{slot}");
+            definitions.push(ctx.format_let_definition(&name, &expression));
+            ctx.display_business_value(expression, name);
+        }
+        let payload = render(&plan.payload, ctx);
+        for _ in &definitions {
+            ctx.forget_business_value();
+        }
+        if definitions.is_empty() {
+            payload
+        } else {
+            format!("{}\nIN {payload}", definitions.join("\n"))
+        }
+    });
     if first {
         ctx.scoped_plans = None;
     }
-    if definitions.is_empty() {
-        result
-    } else {
-        format!("{}\nIN {result}", definitions.join("\n"))
-    }
+    result
 }
 
 pub(crate) fn format_value(value: &Expr, ctx: &mut FormatCtx) -> String {

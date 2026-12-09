@@ -7,8 +7,8 @@ expected:
     Box: {fields: {value: number}}
   R: |-
     CASE
-      WHEN box != null AND 1 < box.value THEN 5
-      WHEN box != null AND 1 > box.value THEN 9
+      WHEN 1 < box.value THEN 5
+      WHEN 1 > box.value THEN 9
       ELSE 7
     END
   throws:

@@ -765,14 +765,27 @@ impl<'a> Engine<'a> {
                     left.ty() == Ty::Integer && right.ty() == Ty::Integer,
                     "relation extrema require two exact integer operands",
                 )?;
-                Ok(Value::Term(
-                    Ty::Integer,
-                    math::case_orientation::integer_extremum(
-                        left.scalar()?,
-                        right.scalar()?,
-                        *bound == IntegerBound::Min,
-                    ),
-                ))
+                let (left, right) = (left.scalar()?, right.scalar()?);
+                let order = self.execution_order(left.has_heap_ref() || right.has_heap_ref());
+                let extremum = math::case_orientation::integer_extremum(
+                    left,
+                    right,
+                    *bound == IntegerBound::Min,
+                );
+                // Exact integers are already acquired in this row scope.
+                // SQL UNKNOWN cannot establish an exhaustive complement.
+                let ordered = extremum.as_total_case_when().and_then(|(arms, fallback)| {
+                    let [(guard, selected)] = arms else {
+                        return None;
+                    };
+                    if guard.may_observe_sql_unknown() {
+                        return None;
+                    }
+                    math::case_orientation::ordered_number_selection(
+                        guard, selected, fallback, &order,
+                    )
+                });
+                Ok(Value::Term(Ty::Integer, ordered.unwrap_or(extremum)))
             }
             Scalar::IntegerBound(IntegerBound::Length, args) => {
                 let [sequence] = args.as_slice() else {
@@ -1266,6 +1279,73 @@ impl<'a> Engine<'a> {
         Ok(())
     }
 
+    fn typed_vector_rows(&self, vector: &Value, guard: &Expr) -> Result<Rows> {
+        let ty = vector.ty();
+        let Ty::Vector(item) = &ty else {
+            return Err(fail("expected a row vector"));
+        };
+        let acquired = vector.scalar()?;
+        // A vector binds one canonical row slot; source aliases
+        // resolve paths but must not escape into PERS. Do not
+        // shadow a public input or a declared state name.
+        let scalar = matches!(item.as_ref(), Ty::Integer | Ty::Decimal);
+        let mut alias = String::from(if scalar { "value" } else { "row" });
+        while self.entry_context.parameters.contains_key(&alias)
+            || self.entry_context.environment.contains_key(&alias)
+        {
+            alias.push('_');
+        }
+        let fields = match item.as_ref() {
+            kind @ (Ty::Integer | Ty::Decimal) => {
+                let element = if *kind == Ty::Integer {
+                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1442:63", None, None)
+                } else {
+                    b::acquired_decimal_row(&alias)
+                };
+                BTreeMap::from([(String::new(), Value::Term(kind.clone(), element))])
+            }
+            Ty::Record(fields) => {
+                let port = fields
+                    .values()
+                    .any(|ty| *ty == Ty::Text)
+                    .then(|| self.acquired_vector_port(&acquired, guard))
+                    .flatten();
+                fields
+                    .iter()
+                    .map(|(name, kind)| {
+                        let path = format!("{alias}.{name}");
+                        let domain = (kind == &Ty::Text)
+                            .then(|| {
+                                self.entry_context
+                                    .external_vector_field_domain(port?, &ty, name)
+                            })
+                            .flatten();
+                        let field = match kind {
+                            Ty::Integer => normalizer_feedback::unreachable!(
+                                "an admitted external record vector has no integer field"
+                            ),
+                            Ty::Decimal => b::acquired_decimal_row(path),
+                            Ty::Text if domain == Some("text?") => b::acquired_text_row(path, true),
+                            Ty::Text if domain == Some("text") => b::acquired_text_row(path, false),
+                            _ => b::row_value(path),
+                        };
+                        (name.clone(), Value::Term(kind.clone(), field))
+                    })
+                    .collect()
+            }
+            _ => {
+                return Err(fail(
+                    "row vector element requires named fields or a numeric scalar",
+                ));
+            }
+        };
+        Ok(Rows {
+            input: RelationExpr::vector(acquired, &alias),
+            fields,
+            ordering: vec![],
+        })
+    }
+
     fn evaluate_query(
         &mut self,
         query: &Query,
@@ -1431,13 +1511,19 @@ impl<'a> Engine<'a> {
                 let mut bind = |source: &str,
                                 alias: &str,
                                 row_slot|
-                 -> Result<(AcquiredTable, String)> {
+                 -> Result<(r::JoinInput, String)> {
                     need(
                         !env.contains_key(alias),
                         "join alias would shadow a local value",
                     )?;
-                    let Some(Value::Rows(AcquiredRows::Bound(rows))) = env.get(source) else {
-                        return Err(fail("join requires two typed table bindings"));
+                    let vector_rows;
+                    let rows = match env.get(source) {
+                        Some(Value::Rows(AcquiredRows::Bound(rows))) => rows.as_ref(),
+                        Some(value) if matches!(value.ty(), Ty::Vector(_)) => {
+                            vector_rows = self.typed_vector_rows(value, guard)?;
+                            &vector_rows
+                        }
+                        _ => return Err(fail("join requires two typed relation bindings")),
                     };
                     let mut input = &rows.input;
                     let mut source_filters = Vec::new();
@@ -1449,84 +1535,70 @@ impl<'a> Engine<'a> {
                         source_filters.push(predicate);
                         input = inner;
                     }
-                    let RelationExpr::Base {
-                        name,
-                        alias: bound,
-                        origin,
-                    } = input
-                    else {
-                        return Err(fail("join count requires a bound table source"));
+                    let (join_input, original_alias, table) = match input {
+                        RelationExpr::Base {
+                            name,
+                            alias: bound,
+                            origin: BaseOrigin::Table(snapshot),
+                        } => {
+                            need(
+                                name == bound,
+                                "join physical table binding lost its column scope",
+                            )?;
+                            (
+                                r::JoinInput::Table(AcquiredTable {
+                                    name: name.clone(),
+                                    snapshot: *snapshot,
+                                }),
+                                bound,
+                                Some(TableSource {
+                                    name: name.clone(),
+                                    snapshot: Some(*snapshot),
+                                }),
+                            )
+                        }
+                        RelationExpr::Base {
+                            name,
+                            alias: bound,
+                            origin: BaseOrigin::Sequence,
+                        } => (r::JoinInput::Sequence(name.clone()), bound, None),
+                        RelationExpr::Vector {
+                            value,
+                            alias: bound,
+                        } => (r::JoinInput::Vector(value.clone()), bound, None),
+                        _ => return Err(fail("join requires a bound row source")),
                     };
-                    let BaseOrigin::Table(snapshot) = origin else {
-                        return Err(fail("join count requires a declared table"));
-                    };
-                    // Sort keys were checked when the rows were acquired.
-                    // Sorting the acquired inputs preserves the number of matched pairs.
-                    let source_table = TableSource {
-                        name: name.clone(),
-                        snapshot: Some(*snapshot),
+                    // Sort keys were checked during acquisition; sorting
+                    // does not change the multiplicity of matched pairs.
+                    let rebind = |value: &Expr, message: &'static str| {
+                        r::rebind_join_predicate(
+                            value,
+                            table.as_ref(),
+                            original_alias,
+                            row_slot,
+                            alias,
+                        )
+                        .ok_or_else(|| fail(message))
                     };
                     for filter in source_filters {
-                        prefilters.push(r::rebind_join_predicate(filter, &source_table, row_slot, alias)
-                            .ok_or_else(|| fail("join source filter must be a closed predicate over that input"))?);
+                        prefilters.push(rebind(
+                            filter,
+                            "join source filter must be a closed predicate over that input",
+                        )?);
                     }
-                    let columns = self
-                        .source_relations
-                        .tables
-                        .get(name)
-                        .filter(|_| name == bound)
-                        .ok_or_else(|| fail("join count requires a declared table"))?;
                     for (field, value) in &rows.fields {
                         let ty = value.ty();
                         let value = value.scalar()?;
-                        let Some((table, column)) =
-                            value.as_row_value().and_then(|p| p.split_once('.'))
-                        else {
-                            let Some(projected) =
-                                r::rebind_join_predicate(&value, &source_table, row_slot, alias)
-                            else {
-                                normalizer_feedback::raise(
-                                    normalizer_feedback::PanicKind::Unexpected,
-                                    "join projection must be closed over its input row",
-                                    None,
-                                    None,
-                                );
-                            };
-                            names.insert(format!("{alias}.{field}"), Value::Term(ty, projected));
-                            continue;
+                        let projected =
+                            rebind(&value, "join projection must be closed over its input row")?;
+                        let path = if field.is_empty() {
+                            alias.to_owned()
+                        } else {
+                            format!("{alias}.{field}")
                         };
-                        let domain = owned_column_domain(columns, name, (table, column))
-                            .ok_or_else(|| fail("join requires a declared physical column"))?;
-                        // Java checks every projected row against its declared
-                        // scalar layout before a join. Physical declarations
-                        // are registered once; a conflicting redeclaration is
-                        // rejected there. Adapter vectors are not table rows.
-                        let declared = super::business_sql::column_type(&ty, domain == "text?")
-                            .filter(|declared| *declared == domain)
-                            .unwrap_or_else(|| {
-                                normalizer_feedback::unreachable!(
-                                    "join column type differs from its physical declaration"
-                                )
-                            });
-                        let table = TableSource {
-                            name: name.clone(),
-                            snapshot: Some(*snapshot),
-                        };
-                        names.insert(
-                            format!("{alias}.{field}"),
-                            Value::Term(
-                                ty,
-                                b::sql_column(alias, table, row_slot, column, declared),
-                            ),
-                        );
+                        names.insert(path, Value::Term(ty, projected));
                     }
-                    Ok((
-                        AcquiredTable {
-                            name: name.clone(),
-                            snapshot: *snapshot,
-                        },
-                        alias.into(),
-                    ))
+                    Ok((join_input, alias.into()))
                 };
                 let left = bind(&query.source, &query.alias, 0)?;
                 let right = bind(other, rhs, 1)?;
@@ -1616,76 +1688,7 @@ impl<'a> Engine<'a> {
                     ordering: vec![],
                 }
             }
-            Some(vector) => {
-                let ty = vector.ty();
-                let Ty::Vector(item) = &ty else {
-                    return Err(fail("expected a row vector"));
-                };
-                let acquired = vector.scalar()?;
-                // A vector binds one canonical row slot; source aliases
-                // resolve paths but must not escape into PERS. Do not
-                // shadow a public input or a declared state name.
-                let scalar = matches!(item.as_ref(), Ty::Integer | Ty::Decimal);
-                let mut alias = String::from(if scalar { "value" } else { "row" });
-                while self.entry_context.parameters.contains_key(&alias)
-                    || self.entry_context.environment.contains_key(&alias)
-                {
-                    alias.push('_');
-                }
-                let fields = match item.as_ref() {
-                    kind @ (Ty::Integer | Ty::Decimal) => {
-                        let element = if *kind == Ty::Integer {
-                            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs:1442:63", None, None)
-                        } else {
-                            b::acquired_decimal_row(&alias)
-                        };
-                        BTreeMap::from([(String::new(), Value::Term(kind.clone(), element))])
-                    }
-                    Ty::Record(fields) => {
-                        let port = fields
-                            .values()
-                            .any(|ty| *ty == Ty::Text)
-                            .then(|| self.acquired_vector_port(&acquired, guard))
-                            .flatten();
-                        fields
-                            .iter()
-                            .map(|(name, kind)| {
-                                let path = format!("{alias}.{name}");
-                                let domain = (kind == &Ty::Text)
-                                    .then(|| {
-                                        self.entry_context
-                                            .external_vector_field_domain(port?, &ty, name)
-                                    })
-                                    .flatten();
-                                let field = match kind {
-                                    Ty::Integer => normalizer_feedback::unreachable!(
-                                        "an admitted external record vector has no integer field"
-                                    ),
-                                    Ty::Decimal => b::acquired_decimal_row(path),
-                                    Ty::Text if domain == Some("text?") => {
-                                        b::acquired_text_row(path, true)
-                                    }
-                                    Ty::Text if domain == Some("text") => {
-                                        b::acquired_text_row(path, false)
-                                    }
-                                    _ => b::row_value(path),
-                                };
-                                (name.clone(), Value::Term(kind.clone(), field))
-                            })
-                            .collect()
-                    }
-                    _ => {
-                        return Err(fail(
-                            "row vector element requires named fields or a numeric scalar",
-                        ));
-                    }
-                };
-                Rows {
-                    input: RelationExpr::vector(acquired, &alias),
-                    fields,
-                    ordering: vec![],
-                }
-            }
+            Some(vector) => self.typed_vector_rows(vector, guard)?,
             None => {
                 let RowOperation::Project(fields) = operation else {
                     return Err(fail("aggregate source is not bound"));
@@ -1844,20 +1847,29 @@ impl<'a> Engine<'a> {
                             owned_column_domain(columns, name, *qualified).is_some()
                         })
                         .ok_or_else(|| fail("group key requires a declared table column"))?;
-                    Ok(column.to_owned())
+                    Ok((column.to_owned(), value))
                 };
-                let first = physical_column(first)?;
-                let remaining = remaining
-                    .iter()
+                let mut keys = std::iter::once(first)
+                    .chain(remaining)
                     .map(physical_column)
                     .collect::<Result<Vec<_>>>()?;
+                // Only group cardinality is observed. Permuting or repeating
+                // these already bound physical columns leaves the partition unchanged.
+                keys.sort_by_cached_key(|(_, value)| {
+                    math::canonical_order_key(value, &math::sort_context::DefaultSortContext)
+                });
+                keys.dedup_by(|(left, _), (right, _)| left == right);
+                let mut keys = keys.into_iter().map(|(column, _)| column);
+                let first = keys
+                    .next()
+                    .expect_invariant("group count has at least one key");
                 let grouped = RelationExpr::grouped(
                     AcquiredTable {
                         name: name.clone(),
                         snapshot: *snapshot,
                     },
                     first,
-                    remaining,
+                    keys.collect(),
                 );
                 Value::Term(Ty::Integer, r::relation_sum(grouped, b::lit_int(1)))
             }

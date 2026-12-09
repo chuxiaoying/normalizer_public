@@ -1,4 +1,4 @@
-intent: "重复声明同一失败类型不会增加调用或产生额外完成结果；一次调用仍按成功与已捕获失败分流 [ref:exp-01]。"
+intent: "同一个端口方法重复声明同一种失败仍只形成一个失败标签 [ref:exp-03]。这次实际调用只记录一次，成功返回其回执，捕获失败时返回零 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

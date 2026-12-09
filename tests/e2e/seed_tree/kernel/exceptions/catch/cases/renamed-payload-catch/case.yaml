@@ -1,4 +1,4 @@
-intent: "正常返回覆盖整个入口域时，未命中的处理器不产生异常完成。异常类的字段名不影响结果 [ref:exp-02]。"
+intent: "try 直接返回实参，没有任何语句能抛出所声明的 PortError，虽然存在 catch，处理器的备用值也不可达 [ref:exp-01]；入口应保留原实参且不发布异常 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

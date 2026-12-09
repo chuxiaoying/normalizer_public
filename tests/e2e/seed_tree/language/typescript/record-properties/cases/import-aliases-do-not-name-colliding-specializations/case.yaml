@@ -1,0 +1,12 @@
+intent: "两个模块声明同名泛型，各用导入别名引用。即使类型实参相同，也应按实际声明区分专化，而不把 Left、Right 写成 PERS 类型名 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/quote.ts#quote, returns: text}
+  types:
+    first.Box<text>: {fields: {item: text}}
+    second.Box<text>: {fields: {payload: text}}
+  P:
+    parameters:
+      a: {position: 0, type: first.Box<text>}
+      b: {position: 1, type: second.Box<text>}
+  R: a.item

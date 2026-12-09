@@ -1,0 +1,16 @@
+intent: "在 try 内直接 return await，必须先等待本次端口回执，失败仍进入当前处理器 [ref:exp-02]。按实际构造器身份判定失败：不继承 Error 的 ReadUnavailable 命中后返回 -1，另一种已声明失败 RequestDenied 则原样重抛 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: number}
+  P:
+    parameters: {}
+  S:
+    - call: {external: src/main.ts#service.read, args: [], returns: number, result: $e_0}
+  R: |-
+    CASE
+      WHEN completion.is_return($e_0) THEN $e_0
+      ELSE -1
+    END
+  throws:
+    - type: RequestDenied
+      when: completion.is_throw($e_0, RequestDenied)

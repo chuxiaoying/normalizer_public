@@ -1,4 +1,4 @@
-intent: "Java 的 Unicode 转义先于字符字面量解析。若它生成物理换行，此字面量应拒绝；它不同于在字面量里写合法的换行转义 [ref:exp-02]。"
+intent: "Unicode 转义在字符字面量解析前就生成逻辑行结束符 [ref:exp-02]。字符字面量内不能有这个行结束符；它与在字面量阶段求值的合法换行转义不同。"
 entry: src/CanonicalLabel.java#CanonicalLabel.charCode
 reject:
   fragments:

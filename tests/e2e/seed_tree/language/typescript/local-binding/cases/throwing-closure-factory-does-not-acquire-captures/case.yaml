@@ -1,4 +1,4 @@
-intent: "闭包工厂的选择条件若无条件抛错，闭包创建与捕获均不可达，入口仅保留原异常 [ref:exp-02]。"
+intent: "闭包工厂在选定返回值之前就抛错；调用方的可选调用和备用值不能吞掉这个异常，完整 PERS 不应有正常返回 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

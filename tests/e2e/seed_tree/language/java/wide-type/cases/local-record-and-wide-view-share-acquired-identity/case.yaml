@@ -1,2 +1,2 @@
-intent: "本地记录的别名穿过 Object 形参后仍是同一已取得参考值；通过局部互换比较顺序或再与 null 比较时应保持身份语义 [ref:exp-01]。"
+intent: "把记录引用传给 Object 形参再原样返回 [ref:exp-01]。原引用与返回引用必须同一；另行分配的同内容记录必须不同，且原引用非空。若传递过程复制对象或按字段判引用相等，整式就会变成 false。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Entry.java#Entry.read", "returns": "bool"}, "P": {"parameters": {}}, "R": "true"}

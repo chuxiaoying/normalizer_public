@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "把 undefined 放在等式左侧。缺值分支重置为零，另一分支写入本次实参；guard 不得调换两处写入的实际值。 [ref:exp-01] [ref:exp-02]"
+intent: "把 undefined 放在等式左侧。缺值分支重置为零，另一分支写入本次实参；交换比较操作数不能调换两处写入的实际值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/View.ts#handle, returns: void}

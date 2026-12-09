@@ -1,0 +1,24 @@
+intent: "左侧为物理表、右侧为已取得的入口集合时仍按匹配行对计数 [ref:exp-03]。只登记真实的物理表，右侧沿用入口集合并保持两侧字段归属。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/InvoiceAudit.java#InvoiceAudit.matchedPayments, returns: number}
+  types:
+    PaymentRow:
+      fields: {invoiceId: number}
+  P:
+    parameters:
+      submitted: {position: 0, type: 'PaymentRow[]'}
+  E:
+    tables:
+      invoice:
+        source: invoice
+        columns: {invoiceId: number}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM invoice AS i
+        JOIN submitted AS p ON i.invoiceId == p.invoiceId
+      ),
+      0
+    )

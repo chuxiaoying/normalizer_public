@@ -16,5 +16,5 @@ expected:
     CASE
       WHEN pair.inner != pair.other AND pair.inner != null THEN 1
       WHEN pair.inner == null THEN 2
-      WHEN pair.inner == pair.other THEN 3
+      ELSE 3
     END

@@ -1,4 +1,4 @@
-intent: "同名局部形参按布尔实参绑定。跟踪条数取决于返回记录是否存在及其剩余元素，与标准缺席值的拼写无关 [ref:exp-02]。"
+intent: "辅助函数使用名为 undefined 的局部形参；下游不读首槽，只在取得成功回执时统计其实际尾部，未观察首槽的值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

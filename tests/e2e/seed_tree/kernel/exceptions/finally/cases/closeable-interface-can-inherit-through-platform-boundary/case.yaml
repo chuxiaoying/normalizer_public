@@ -1,2 +1,2 @@
-intent: "资源关闭调用绑定到实际的本地实现。清理对计量的修改应在 finally 读取该值时可见 [ref:exp-03]。"
+intent: "将原来依赖 JDK AutoCloseable 的资源块变为显式收尾；资源关闭调用绑定到实际的本地实现。清理对计量的修改应在 finally 读取该值时可见 [ref:exp-03]。"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/ResourceDemo.java#ResourceDemo.run", "returns": "number"}, "P": {"parameters": {}}, "R": "13"}

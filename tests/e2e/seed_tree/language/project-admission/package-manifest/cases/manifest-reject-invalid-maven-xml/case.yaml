@@ -3,4 +3,5 @@ entry: src/HelloWorld.java#HelloWorld.addOne
 reject:
   fragments:
     - "[NORM-INPUT-MANIFEST]"
-    - "pom.xml"
+    - "stage=manifest"
+    - "pom.xml: the root node was opened but never closed"

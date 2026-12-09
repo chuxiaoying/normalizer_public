@@ -13,7 +13,7 @@ expected:
       invoice:
         source: invoice
         columns: {account_id: number, amount: number}
-    $a_0: {kind: acquisition, source: invoice}
+    $a_0: {kind: acquisition, source: invoice, afterS: 1}
   S:
     - call:
         external: src/InvoiceCredit.java#InvoiceCredit.INSTANCE.port.quote

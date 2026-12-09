@@ -1,0 +1,16 @@
+intent: "与精确模式用相同源码，关闭选项后有键也可以是 undefined；完整返回须区分缺键、存在但未定义和存在数值 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: number}
+  P:
+    parameters:
+      b:
+        position: 0
+        fields:
+          x: {optional: true, type: number | undefined}
+  R: |-
+    CASE
+      WHEN NOT("x" in b) THEN 0
+      WHEN undefined == b.x THEN 1
+      ELSE 2
+    END

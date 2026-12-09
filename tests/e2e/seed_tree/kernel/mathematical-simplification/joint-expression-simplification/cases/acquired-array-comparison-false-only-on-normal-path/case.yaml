@@ -1,4 +1,4 @@
-intent: "已取得的同一整数不可能同时小于零且大于等于零；只有数组下标读取成功时才能折为假，越界仍是独立异常 [ref:exp-02]。"
+intent: "对同一数组的第零项同时要求小于零和不小于零 [ref:exp-02]。非空数组取项成功，合取恒假；空数组在第一次取项时抛 ArrayIndexOutOfBoundsException，不能因矛盾条件而返回 false。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SmallLoop.java#SmallLoop.total, returns: bool}

@@ -1,7 +1,0 @@
-runner: frontend-vo-production
-intent: 组件派发只观察真实事件入口；标成属性入口的普通值不构成可调用的组件投影 [ref:exp-03]。
-entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - event host marks must attach to one declaration

@@ -1,0 +1,7 @@
+intent: "对实际是工程类 Ticket 的 Object 引用执行显式 String 强转，而不先用 instanceof 过滤 [ref:exp-02]。Java 静态准入应接受该写法；该值的强转必失败，PERS 只交付 TypeMismatch，不得返回文案或原对象。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.read, returns: text}
+  P: {parameters: {}}
+  throws:
+    - type: TypeMismatch

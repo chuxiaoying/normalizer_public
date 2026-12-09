@@ -1,4 +1,4 @@
-intent: "极小正数按 HALF_UP 舍入到个位得到零。能直接证明舍入结果时可以完整交付；实际展开耗尽位数额度时须报告未完成 [ref:exp-01]。"
+intent: "极小正数显式按 HALF_UP 舍入到个位；能证明它小于 0.5 时，预期直接交付零。本例不验证实际预算耗尽的诊断 [ref:exp-01]。"
 capacityDetail: exact decimal expansion exceeded the digit budget
 expected:
   schema: normalizer.pers/1

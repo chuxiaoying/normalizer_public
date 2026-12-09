@@ -1,4 +1,4 @@
-intent: "全限定 Object 字段仍不是远程异常载荷合同；成功取得值后可继续精确加一，这一后继不能泄漏到异常路径 [ref:exp-03]。"
+intent: "异常类中的全限定 Object 字段不等于端口声明了失败载荷 [ref:exp-03]。成功时对本次回执加一，失败时传播声明的类型，不读取成功值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

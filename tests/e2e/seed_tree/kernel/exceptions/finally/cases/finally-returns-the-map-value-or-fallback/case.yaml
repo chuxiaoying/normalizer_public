@@ -1,4 +1,4 @@
-intent: "让 try 先返回备用文本，再在 finally 中返回查键结果。即使 try 已选好返回值，finally 的返回也要覆盖它：有该键时可以得到 null [ref:exp-01]。"
+intent: "try 先取得备用文本作为待返回值 [ref:exp-01]。finally 返回查键结果时覆盖它：键已存在且保存 null 时最终返回 null，键缺席才返回原备用文本 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

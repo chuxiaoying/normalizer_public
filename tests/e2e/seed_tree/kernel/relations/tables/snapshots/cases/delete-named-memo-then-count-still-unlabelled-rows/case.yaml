@@ -10,6 +10,7 @@ expected:
     tables:
       memo_log: {"source":"memo_log","columns":{"account_id":"number","memo":"text?"}}
     $a_0:
+      afterS: 1
       kind: acquisition
       source: memo_log
       when: completion.is_return($e_0)

@@ -1,4 +1,4 @@
-intent: "显式返回 void 保留此前已完成的状态写入。求值无效果的返回操作数不增加动作 [ref:exp-02]。"
+intent: "事件先写入 3 再以 return void 0 正常退出；无效果的操作数不会产生额外动作，此例只检验原写入与正常完成仍被保留 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

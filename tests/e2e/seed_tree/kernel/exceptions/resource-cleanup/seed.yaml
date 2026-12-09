@@ -1,0 +1,5 @@
+intent: >-
+  从分析副本移除未获准的宿主资源接口 [ref:design-allowed-imports]，但不能省去可观察的释放动作 [ref:design-omit-host-mechanism]。将单个非空资源原有的自动关闭改成显式 finally；关闭不抛异常，因此成功和失败路径都先释放同一份进场租约，再恢复原本的待完成行为 [ref:design-protected-completion]。
+expand:
+  - id: exp-01
+    rule: 保留原版自动资源语句及对未获准的宿主资源接口的实际类型绑定，核对隐式或全限定写法即使没有 import 也不能作为分析副本交付；对照同名但实际绑定到项目声明的接口。

@@ -1,4 +1,4 @@
-intent: "本地环内的有限字段读可以精确求值；此环与另一个借入对象无关，仍须保留借入对象字段的原始符号依赖 [ref:exp-02]。"
+intent: "把有限读取分成两条无关的路径：本地自环的 next.value 可直接读出 7 [ref:exp-01]，入口对象只读取 adjustment.value，不展开整个对象 [ref:exp-02]。返回式应保留两项，并且不会新增环境来源或写入动作。"
 expected:
   schema: normalizer.pers/1
   types:

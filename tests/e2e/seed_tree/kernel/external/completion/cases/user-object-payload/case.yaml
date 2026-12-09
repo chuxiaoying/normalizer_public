@@ -1,4 +1,4 @@
-intent: "异常字段类型绑定到工程自己的 Object 类。没有读取该字段时，外部失败仍按实际声明的异常类型传播 [ref:exp-03]。"
+intent: "把异常类的字段声明为项目自己的 Object 类型，而非平台 Object；端口未因此承诺失败载荷，仍只按其声明传播 PortError [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

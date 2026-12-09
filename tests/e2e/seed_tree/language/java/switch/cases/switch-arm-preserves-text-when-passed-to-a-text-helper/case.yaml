@@ -1,4 +1,4 @@
-intent: "仅将同一辅助方法的形参收窄为 String，switch 的命中与默认结果保持不变，用完整 PERS 对照文本传参和分支完成 [ref:exp-01]。"
+intent: "命中标签后把一个 String 入参传给同类型的本地函数。对照测试只要求调用在该分支合法完成并取得本地函数的常量结果，不声称观察了参数内容 [ref:exp-01] [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}

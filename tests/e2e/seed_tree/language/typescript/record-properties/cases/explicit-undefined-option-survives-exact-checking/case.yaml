@@ -1,0 +1,16 @@
+intent: "精确选项不会移除类型显式允许的 undefined；键缺席和键存在但值未定义仍是两个不同输入 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: number}
+  P:
+    parameters:
+      b:
+        position: 0
+        fields:
+          x: {optional: true, type: number | undefined}
+  R: |-
+    CASE
+      WHEN NOT("x" in b) THEN 0
+      WHEN undefined == b.x THEN 1
+      ELSE 2
+    END

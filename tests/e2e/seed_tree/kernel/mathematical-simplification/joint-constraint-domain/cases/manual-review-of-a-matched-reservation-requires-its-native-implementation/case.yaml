@@ -1,4 +1,4 @@
-intent: "让带偏移的等式、数值下限和两个开关共同控制一次调用 [ref:exp-01]。这些条件可以同时满足，因此调用确实可达，应报告缺少目标方法的实现。"
+intent: "把联立约束换成差值、下界和两个布尔开关 [ref:exp-01]。例如 quantity=3、reserved=6、approved=true、flagged=true 全部成立，所以 manualReview 确实可达；无源码且没有外部合同，应报告缺少该调用的实现。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   kind: ABORT

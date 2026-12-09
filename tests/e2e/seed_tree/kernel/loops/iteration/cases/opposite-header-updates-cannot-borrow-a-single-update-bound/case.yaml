@@ -1,0 +1,10 @@
+intent: "同一计数器在一次更新中先增后减，下一轮仍从零开始；不能只看第一项递增就借用有限次数证明或返回部分结果 [ref:exp-03]。"
+entry: src/SmallLoop.java#SmallLoop.total
+reject:
+  fragments:
+    - "[NORM-LOOP]"
+    - stage=execution
+    - location=SmallLoop.total
+    - "i++, i--"
+    - entry=src/SmallLoop.java#SmallLoop.total
+  kind: PREPROCESS_REQUIRED

@@ -1,4 +1,4 @@
-intent: "比较同一个已取得状态数组的身份时，状态读取仍记为 E；两条路径都返回独立输入数组的长度，因此 R 不携带状态数组长度或身份分支 [ref:exp-02]。"
+intent: "对同一个已取得状态数组比较身份，条件必须为真 [ref:exp-02]。真实读取仍记为 E，R 取另一个入口数组的长度；若错判引用关系则会返回 -1。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/StateList.java#Beans.ENTRY.update, returns: number}

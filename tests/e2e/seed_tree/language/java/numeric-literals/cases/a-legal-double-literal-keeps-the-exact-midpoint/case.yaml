@@ -1,0 +1,6 @@
+intent: "合法的十六进制 double 字面量可落在相邻宿主值的正中间。没有位模式或舍入观察时，业务比较须保留它比 1 大的精确事实，不能先按 binary64 舍成 1 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Reading.java#Reading.aboveOne, returns: bool}
+  P: {parameters: {}}
+  R: 'true'

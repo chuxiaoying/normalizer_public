@@ -1,0 +1,9 @@
+intent: "先从本地记录解构出两种元素类型的固定位置序列，再按下标读取 [ref:exp-02]。第二槽的文本判断成立时，返回第一槽的数值 3。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters: {}
+  R: "3"

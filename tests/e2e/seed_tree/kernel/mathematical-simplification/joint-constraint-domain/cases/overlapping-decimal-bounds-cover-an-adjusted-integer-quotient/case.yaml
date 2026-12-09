@@ -1,4 +1,4 @@
-intent: "精确小数的两个开半区间在阈值严格重叠时覆盖整个已取得数值域；不能因为被比较值来自整数商就抹掉其后加的小数偏移 [ref:exp-02]。"
+intent: "精确小数的两个开半区间在阈值严格重叠时覆盖整个已取得数值域；对该值应用两个阈值已经足以证明恒真，无须把它限制在整数格点上 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Ratio.java#Ratio.unchecked, returns: bool}

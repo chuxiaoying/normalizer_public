@@ -1,4 +1,4 @@
-intent: "用 Unicode 转义生成一个反斜线，再接上能构成普通字面量转义的字符 [ref:exp-02]。应按两个阶段解释，Unicode 翻译不能递归重译自己的结果。"
+intent: "两个源码 Unicode 转义分别产生反斜线和 n [ref:exp-02]。字面量词法再把二者识别为换行转义，最终文本只含一个换行码元。"
 expected:
   schema: normalizer.pers/1
   entry:

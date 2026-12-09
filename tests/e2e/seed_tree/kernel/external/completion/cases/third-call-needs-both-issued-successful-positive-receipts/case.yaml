@@ -1,4 +1,4 @@
-intent: "第三次发布要求报价与预留都已执行、正常完成且为正；任一前置步骤失败或未达门槛，都不能产生发布效果 [ref:exp-02]。"
+intent: "第三次发布要求报价与预留都已执行、正常完成且为正；任一前置步骤失败或未达门槛，都不能产生发布效果。报价或预留超时由同一处理器恢复为 -1，不需要判断尚未发起的发布回执 [ref:exp-02]。"
 expected:
   P:
     parameters:
@@ -25,10 +25,7 @@ expected:
         WHEN completion.is_return($e_0) THEN completion.is_return($e_1)
         ELSE false
       END THEN $e_2
-      WHEN CASE
-        WHEN completion.is_return($e_0) THEN $e_0 > 0 AND completion.is_throw($e_1, Timeout)
-        ELSE true
-      END THEN -1
+      ELSE -1
     END
   S:
   - call:

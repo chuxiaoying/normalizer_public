@@ -1,6 +1,6 @@
-intent: "多次调用同一闭包共享捕获值，但每次按自己的实参选择函数体分支；不能把首次调用的分支结果复用于下一次 [ref:exp-02]。"
+intent: "同一闭包用两个不同的实参调用 [ref:exp-01]：3 走加偏移的路径，-2 走返回 -4 的路径。偏移捕获自入口 delta + 4 [ref:exp-02]，只在第一次调用中参与计算；省略捕获值或复用第一次结果都会改变最终断言。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Quote.java#Quote.run, returns: number}
   P: {parameters: {input: {position: 0, type: number}, delta: {position: 1, type: number}}}
-  R: input + 3
+  R: delta + input + 3

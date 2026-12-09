@@ -8,4 +8,4 @@ expected:
     parameters:
       base: {position: 0, type: number}
       extra: {position: 1, type: number}
-  R: 2 == base * 2 + extra * 2
+  R: 1 == base + extra

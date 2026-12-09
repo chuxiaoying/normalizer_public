@@ -69,12 +69,12 @@ function optionalScalarField(field, checker, site, originPath) {
   const domain = present.flags === ts.TypeFlags.Number ? 'number'
     : present.flags === ts.TypeFlags.String ? 'text'
     : present.flags & ts.TypeFlags.Boolean ? 'bool' : undefined;
-  if (!domain || !value.isUnion() || value.types.some(type =>
+  const members = value.isUnion() ? value.types : [value];
+  if (!domain || members.some(type =>
     !(type === present || type.flags === ts.TypeFlags.Undefined || domain === 'bool' && type.flags & ts.TypeFlags.BooleanLiteral)))
     fail(`${originPath}: optional state field requires a checked scalar value for ${field.name} (${checker.typeToString(value)})`);
-  // The admission compiler uses the fixed non-exact optional-property
-  // contract. The checker includes undefined in each admitted optional field.
-  return {optional: true, type: domain + ' | undefined'};
+  const admitsUndefined = members.some(type => type.flags & ts.TypeFlags.Undefined);
+  return {optional: true, type: domain + (admitsUndefined ? ' | undefined' : '')};
 }
 
 // These primitive arithmetic expressions only establish a field's type.
@@ -229,12 +229,12 @@ function projectionRecordResult(type, checker, location) {
   return {name, types};
 }
 
-export function readModuleProjection(modulePath, source, entryName) {
+export function readModuleProjection(modulePath, source, entryName, compilerOptions) {
   const sf = parseSourceModule(modulePath, source);
   const states = new Map();
   const fn = definedModuleExport(sf, entryName, fail);
   const usesStandard = sf.statements.some(isOfficialNamespaceImport);
-  const checker = checkedTypeScript(modulePath, sf, fail, {allowOfficial: usesStandard});
+  const checker = checkedTypeScript(modulePath, sf, fail, {allowOfficial: usesStandard, ...compilerOptions});
   for (const statement of sf.statements) {
     const markers = normalizerMarkers(statement);
     if (!markers.has('entryState')) {

@@ -1,0 +1,13 @@
+intent: "先创建会读取时钟的局部闭包，再求值必抛错的条件 [ref:exp-02]。条件未正常完成，不得调用闭包；完整 PERS 保留原异常，不得出现时钟读取或正常返回。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  throws:
+    - type: Error
+      payload: '"not available"'
+      payload_type: text

@@ -1,4 +1,4 @@
-intent: "只有首次回执的数值为正才发起第二次请求 [ref:exp-02]。应先确认各次调用成功才能使用其结果；非正数和超时恢复仍各走自己的返回路径。"
+intent: "只有首次调用成功且回执为正才发起第二次请求 [ref:exp-02]。不读取未发起调用的回执；非正数或未启用时返回零，成功的正数预约返回其值，两次调用的超时均被捕获，剩余返回域直接为 -1。"
 expected:
   P:
     parameters:
@@ -22,10 +22,7 @@ expected:
         WHEN completion.is_return($e_0) THEN completion.is_return($e_1)
         ELSE false
       END THEN $e_1
-      WHEN CASE
-        WHEN completion.is_return($e_0) THEN $e_0 > 0 AND completion.is_throw($e_1, Timeout)
-        ELSE true
-      END THEN -1
+      ELSE -1
     END
   S:
   - call:

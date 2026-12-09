@@ -1,8 +1,0 @@
-intent: "让连接的一侧来自物理表，另一侧改为普通内存集合 [ref:exp-03]。当连接要求两侧都是表时，必须指出来源不符，不能把集合当成一张新表。"
-entry: src/InvoiceAudit.java#InvoiceAudit.matchedPayments
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/InvoiceAudit.java
-  fragments:
-    - "[NORM-PROJECT]"
-    - "join count requires a declared table"

@@ -2,7 +2,7 @@ import normalizer.intrinsics.N;
 
 class RemoteError extends RuntimeException {}
 
-class LocalResource implements AutoCloseable {
+class LocalResource {
     private final FinallyService owner;
     LocalResource(FinallyService owner) { this.owner = owner; }
     public void close() { owner.attempts = owner.attempts + 10; }
@@ -19,8 +19,13 @@ class FinallyService {
     FinallyService(ScoreClient client) { this.client = client; }
 
     int read(int accountId) {
-        try (LocalResource resource = new LocalResource(this)) {
-            return client.fetch(accountId);
+        try {
+            LocalResource resource = new LocalResource(this);
+            try {
+                return client.fetch(accountId);
+            } finally {
+                resource.close();
+            }
         } catch (RemoteError ignored) {
             return 0;
         } finally {

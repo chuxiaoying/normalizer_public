@@ -1,4 +1,4 @@
-intent: "让通知返回一个数值，入口忽略该回执，自己把入参加二后返回。登记和通知应按源码顺序各出现一次，两个动作都使用原始入参 [ref:exp-02]。"
+intent: "让通知返回一个数值，入口忽略该回执，自己把入参加一后返回。登记和通知应按源码顺序各出现一次，两个动作都使用原始入参 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -22,4 +22,4 @@ expected:
           - value
         returns: number
         result: $e_1
-  R: value + 2
+  R: value + 1

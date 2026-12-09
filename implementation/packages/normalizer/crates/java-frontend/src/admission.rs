@@ -490,33 +490,13 @@ fn override_matches_return(
                 None,
             )
         }
-    }) && ({
-        if !concrete.is_static() {
-            true
-        } else {
-            normalizer_feedback::raise(
-                normalizer_feedback::PanicKind::Unexpected,
-                "[盲点暴力改写] DFB admission:467:12:467:33:F",
-                None,
-                None,
-            )
-        }
-    }) && ({
-        if concrete.is_public() {
-            true
-        } else {
-            normalizer_feedback::raise(
-                normalizer_feedback::PanicKind::Unexpected,
-                "[盲点暴力改写] DFB admission:468:12:468:32:F",
-                None,
-                None,
-            )
-        }
-    }) && (concrete.body().is_some()
-        || ({
-            normalizer_feedback::expect_condition(concrete.is_native(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:364:42");
-            true
-        }))
+    }) && !concrete.is_static()
+        && concrete.is_public()
+        && (concrete.body().is_some()
+            || ({
+                normalizer_feedback::expect_condition(concrete.is_native(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:364:42");
+                true
+            }))
         && compatible_return
         && interface
             .params()
@@ -3802,7 +3782,7 @@ fn statements(
             } if fixed_for::BoundedControlFor::from_header(
                 init.as_deref(),
                 cond.as_ref(),
-                update.as_ref(),
+                fixed_for::single_update(update),
                 body,
             )
             .is_some() => {
@@ -3810,11 +3790,11 @@ fn statements(
             }
             S::For { init, cond, update, body, .. }
                 if fixed_for::IntegerSumFor::from_source(
-                    init.as_deref(), cond.as_ref(), update.as_ref(), body,
+                    init.as_deref(), cond.as_ref(), fixed_for::single_update(update), body,
                 ).is_some() => {}
             S::For { init: Some(init), cond, update, body, .. }
                 if fixed_for::AcquiredStartFor::from_source(
-                    Some(init), cond.as_ref(), update.as_ref(), body,
+                    Some(init), cond.as_ref(), fixed_for::single_update(update), body,
                 ).is_some() =>
             {
                 statements(std::slice::from_ref(init.as_ref()), at, calls, catch_admission)?;
@@ -3829,7 +3809,7 @@ fn statements(
             } if fixed_for::FixedFieldFor::from_header(
                 init.as_deref(),
                 cond.as_ref(),
-                update.as_ref(),
+                fixed_for::single_update(update),
                 body,
             )
             .is_some() =>
@@ -3844,10 +3824,10 @@ fn statements(
                 cond,
                 update,
                 body, ..
-            } if fixed_for::FixedFor::from_header(
+            } if fixed_for::FixedFor::from_updates(
                 init.as_deref(),
                 cond.as_ref(),
-                update.as_ref(),
+                update,
             )
             .is_some() =>
             {
@@ -4147,7 +4127,7 @@ fn statements(
                 expr(cond, at, calls)?;
                 statements(body, at, calls, catch_admission)?;
             }
-            S::For { init: None, cond: None, update: None, body, .. } => {
+            S::For { init: None, cond: None, update, body, .. } if update.is_empty() => {
                 statements(body, at, calls, catch_admission)?;
                 if !closed_terminal_block(body) { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission.rs:3103:49", None, None) }
             }

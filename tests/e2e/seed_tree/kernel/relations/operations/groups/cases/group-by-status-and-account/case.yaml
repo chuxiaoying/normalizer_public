@@ -18,9 +18,9 @@ expected:
       SUM(
         SELECT 1
         FROM (
-          SELECT bill.status, bill.account_id
+          SELECT bill.account_id, bill.status
           FROM bill
-          GROUP BY bill.status, bill.account_id
+          GROUP BY bill.account_id, bill.status
         ) AS groups
       ),
       0

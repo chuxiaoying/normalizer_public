@@ -8,7 +8,7 @@ expected:
     states:
       state:
         source: src/Panel.ts#state
-        fields: {message: text?}
+        fields: {message: "text?"}
   R: |-
     CASE
       WHEN "" == state.message THEN "status"

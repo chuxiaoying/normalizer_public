@@ -1,4 +1,4 @@
-intent: "给可空文本字段设置解构默认值，再传入显式的 null [ref:exp-02]。默认值只在字段值为 undefined 时生效，此处应保留 null。"
+intent: "给必有字段设置解构默认值，但字段合同只允许文本或 null [ref:exp-02]。没有值为 undefined 的路径，返回式应直接读取原字段，显式 null 也原样保留。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/total.ts#total, returns: "text?"}

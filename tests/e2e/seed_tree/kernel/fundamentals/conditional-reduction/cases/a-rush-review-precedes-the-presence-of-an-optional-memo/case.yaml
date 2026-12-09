@@ -5,7 +5,7 @@ expected:
   P:
     parameters:
       rush: {position: 0, type: bool}
-      memo: {position: 1, type: text?}
+      memo: {position: 1, type: "text?"}
   R: |-
     CASE
       WHEN rush THEN 10

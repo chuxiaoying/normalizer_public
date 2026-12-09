@@ -1,4 +1,4 @@
-intent: "无状态实例方法增加费用参数时，该费用作为独立入口输入参与加法归一化，接收者本身无需引入状态读取 [ref:exp-02]。"
+intent: "入口仍接收 value 和 fee 两个数值，不新增参数 [ref:exp-02]。接收者初始化时已有不可变附加额 1，方法读到后应交付 fee + value + 1；这不是进场状态读取。"
 expected:
   schema: normalizer.pers/1
   entry:

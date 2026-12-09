@@ -1,4 +1,4 @@
-intent: "检查和等待使用不同的账号实参。两次真实端口操作的依赖及停止条件不能简化成有界次数的轮询 [ref:exp-01]。"
+intent: "只改变就绪探测的实参，等待仍使用原入参。这个变化不会提供终止依据；CLI 仍应以外部响应缺少有限上界拒绝分析 [ref:exp-01]。"
 entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
 reject:
   kind: PREPROCESS_REQUIRED

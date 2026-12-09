@@ -1,0 +1,16 @@
+intent: "同一记录的 string 与 boolean 专化必须保留为两个类型，各自 item 的业务类型不同；多实参专化也要保留顺序，并登记只通过类型实参引用的项目类型 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/quote.ts#quote, returns: text}
+  types:
+    Box<text>: {fields: {item: text}}
+    Box<bool>: {fields: {item: bool}}
+    'Batch<Box<Ticket>, bool>': {fields: {total: number, ready: bool}}
+    Box<Ticket>: {fields: {item: Ticket}}
+    Ticket: {fields: {code: text}}
+  P:
+    parameters:
+      textBox: {position: 0, type: Box<text>}
+      boolBox: {position: 1, type: Box<bool>}
+      batch: {position: 2, type: 'Batch<Box<Ticket>, bool>'}
+  R: textBox.item

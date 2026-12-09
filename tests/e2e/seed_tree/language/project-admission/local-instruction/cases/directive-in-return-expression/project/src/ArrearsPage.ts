@@ -11,5 +11,6 @@ export function amount(): number {
 
 /** @N componentProp PayableCard#balance.caption */
 export function caption(): string {
-  return arrears.status.loading ? /* @normalizer-ir extra = unknown */ "加载中" : "应付金额";
+  let extra: number;
+  return arrears.status.loading ? /* @normalizer-ir extra = count from [0, 1) */ "加载中" : "应付金额";
 }

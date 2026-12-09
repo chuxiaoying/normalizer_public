@@ -515,7 +515,7 @@ pub enum JavaStatement {
         header: String,
         init: Option<Box<JavaStatement>>,
         cond: Option<JavaExpr>,
-        update: Option<JavaExpr>,
+        update: Vec<JavaExpr>,
         body: Vec<JavaStatement>,
     },
 

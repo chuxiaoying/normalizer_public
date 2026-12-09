@@ -1,4 +1,4 @@
-intent: "对于任选，局部数组顺序及重复成员不改变候选支持；支持相同时可统一表示，但不改变原数组在普通索引中的语义 [ref:exp-02]。"
+intent: "让两个分支的候选数组只在顺序和重复次数上不同；从每个分支任选时的可能成员都是 2 或 7，规范结果使用相同的候选集合 [ref:exp-02]。随后两次真实任选仍是独立的，返回式应保留两个成员绑定 [ref:exp-01]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}

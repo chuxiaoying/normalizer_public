@@ -1,0 +1,6 @@
+intent: "同为空引用，String 的 instanceof 不匹配，但 Java 的 String 引用强转不抛错 [ref:exp-01] [ref:exp-02]。入口声明允许返回空文本，因此正常结果是 null，不能追加 TypeMismatch。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.read, returns: "text?"}
+  P: {parameters: {}}
+  R: "null"

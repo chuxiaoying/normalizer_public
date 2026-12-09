@@ -1,4 +1,4 @@
-intent: "把两张表里的同一类字段合并后去重计数，再用这个计数决定是否写状态 [ref:exp-01]。返回值和写入条件应共享合并后的计数，即使条件可以化简也要保留实际写入。"
+intent: "把两份已取得的账户列合并后按值去重 [ref:exp-01]。返回两份数据合并后的不同账户数，并无条件写入同一计数是否为零；计数是否为零只决定写入的布尔值，不决定写入是否发生。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}
@@ -12,8 +12,8 @@ expected:
     tables:
       pending_bill: {"source":"pending_bill","columns":{"account_id":"number"}}
       posted_bill: {"source":"posted_bill","columns":{"account_id":"number"}}
-    $a_0: {kind: acquisition, source: pending_bill}
-    $a_1: {kind: acquisition, source: posted_bill}
+    $a_0: {kind: acquisition, source: pending_bill, afterS: 0}
+    $a_1: {kind: acquisition, source: posted_bill, afterS: 0}
   S:
     - write:
         target: status.empty

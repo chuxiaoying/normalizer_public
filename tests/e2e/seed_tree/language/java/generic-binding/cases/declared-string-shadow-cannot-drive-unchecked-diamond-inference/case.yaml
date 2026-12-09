@@ -1,4 +1,4 @@
-intent: "泛型构造实参绑定到工程内的 String 类。新对象只作局部存储，返回值保留原数值输入 [ref:exp-01]。"
+intent: "菱形构造以工程内同名 String 对象推断类型实参 [ref:exp-01]。再把字段传给两个分别接收工程 String 和平台 java.lang.String 的重载；只能选到前者并返回 value + 2。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -9,4 +9,4 @@ expected:
       value:
         position: 0
         type: number
-  R: value
+  R: value + 2

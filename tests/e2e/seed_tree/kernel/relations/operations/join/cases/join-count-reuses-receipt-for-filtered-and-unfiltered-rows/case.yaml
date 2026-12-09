@@ -1,0 +1,37 @@
+runner: frontend-vo-production
+intent: "同一回执上的筛选视图和原始视图可作连接的两侧 [ref:exp-03]。只发起一次外部读取；左侧保留紧急程度筛选，两侧分别绑定实际行，失败不写入。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Queue.ts#onLoad, returns: void}
+  types:
+    Ticket:
+      fields: {request: number, severity: number}
+  P: {parameters: {}}
+  E:
+    states:
+      dashboard:
+        source: src/Queue.ts#dashboard
+        fields: {count: number}
+  S:
+    - call:
+        external: src/Queue.ts#queue.read
+        args: []
+        returns: 'Ticket[]'
+        result: $e_0
+    - write:
+        target: dashboard.count
+        when: completion.is_return($e_0)
+        value: |-
+          COALESCE(
+            SUM(
+              SELECT 1
+              FROM $e_0 AS a
+              JOIN $e_0 AS b ON a.request == b.request
+              WHERE 2 < a.severity
+            ),
+            0
+          )
+  R: void
+  throws:
+    - type: QueueUnavailable
+      when: completion.is_throw($e_0, QueueUnavailable)

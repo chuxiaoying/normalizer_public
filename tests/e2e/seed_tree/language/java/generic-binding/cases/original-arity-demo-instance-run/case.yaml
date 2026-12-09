@@ -1,4 +1,4 @@
-intent: "类的泛型接口实参与辅助方法声明匹配时，可沿该实例执行源码；类型实参只确定合法绑定，不替代实际方法贡献 [ref:exp-02]。"
+intent: "泛型接口的类型实参指向工程声明 Weight [ref:exp-02]。实参和辅助方法都绑定到 Box<Weight>，所以可正常调用具体对象的 value()，在入口 x 上加 1。"
 expected:
   schema: normalizer.pers/1
   entry:

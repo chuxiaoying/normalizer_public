@@ -1,0 +1,10 @@
+intent: "把待比较的旧时间从入口参数改为已有状态。PERS 应登记状态来源和这次采样，再比较两个数值；不能把旧状态当成本次采样，也不能因来源不同直接判假 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ClockRead.java#Beans.ENTRY.run, returns: bool}
+  P: {parameters: {}}
+  E:
+    states:
+      cached: {source: src/ClockRead.java#Beans.ENTRY.cached, type: number}
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  R: cached == $a_0

@@ -1,6 +1,7 @@
-intent: "辅助函数的形参遮蔽其模块的官方命名空间时，须按调用点的局部绑定判定，入口模块的有效导入无法使该调用成为标准操作 [ref:exp-01]。"
+intent: "辅助函数的形参遮蔽其模块的官方命名空间时，入口模块的有效导入并不改变实际接收者仍是文本；执行走到无源码的宿主 trim 时须拒绝 [ref:exp-01]。"
 entry: src/labels.ts#normalized
 reject:
   fragments:
-  - "[NORM-TS-MODULE]"
-  - N call does not bind to the official @normalizer/stdlib namespace
+  - "[NORM-OUT-OF-SOURCE]"
+  - "Panic: not-support"
+  - trim

@@ -1,0 +1,8 @@
+intent: "计数从零开始，短路左侧立即失败；不取得任何回执，直接返回零 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  R: "0"

@@ -1,0 +1,10 @@
+intent: "仅把共享 z 的第二条方程换成两式之差。保留第一条约束；显式得到的偶数等于 1 与消元前一样，联立结果必须为假 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/System.java#System.consistent, returns: bool}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+      y: {position: 1, type: number}
+      z: {position: 2, type: number}
+  R: 'false'

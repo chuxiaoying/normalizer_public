@@ -1,4 +1,4 @@
-intent: "消元后存在相容的自由整数时须保留联合约束，不能误判矛盾或擅定唯一解。本例选定的四档仿射证明额度均应完成分析并交付同一完整结果 [ref:exp-01]。"
+intent: "两条精确整数等式相减固定 z，再代回得到 x + y == 1。保留两条等价约束和 x、y 的自由度；降低可选证明额度不能改变本例定形 [ref:exp-01]。"
 profile: math-affine-budget
 expected:
   schema: normalizer.pers/1
@@ -8,4 +8,4 @@ expected:
       x: {position: 0, type: number}
       y: {position: 1, type: number}
       z: {position: 2, type: number}
-  R: '0 == x + y + z AND 2 == x + y - z'
+  R: 'z == -1 AND 1 == x + y'

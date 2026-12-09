@@ -1,0 +1,13 @@
+intent: "合取左项是可空的装箱布尔值。缺失时先抛拆箱异常，假值时正常返回假，只有存在且为真才实际读取时钟；三种完成不能合并成缺值直接判假 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
+  P:
+    parameters:
+      supplied: {position: 0, type: bool}
+      approved: {position: 1, type: bool}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number, when: approved AND supplied}
+  R: CASE WHEN approved THEN $a_0 > 0 ELSE false END
+  throws:
+    - {type: NullPointerException, when: NOT(supplied)}

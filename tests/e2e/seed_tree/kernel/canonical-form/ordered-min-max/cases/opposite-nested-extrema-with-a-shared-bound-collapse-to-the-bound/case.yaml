@@ -1,4 +1,4 @@
-intent: "先以 1 为下界取大，再以同一 1 为上界取小；两个方向的共同界限保证最终区间只含位置 0 [ref:exp-03]。"
+intent: "先取 demand 与 1 的较大值，再将所得值与同一个 1 取小 [ref:exp-03]。内层结果不会低于 1，外层结果固定为 1；半开区间 [0, 1) 只有索引 0，故计数为 1。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Bound.java#Bound.run, returns: number}

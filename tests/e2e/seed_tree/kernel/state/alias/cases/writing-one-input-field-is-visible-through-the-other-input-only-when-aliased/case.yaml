@@ -1,0 +1,20 @@
+intent: "只写左侧入参字段，再读取右侧入参的同名字段。两入参指向同一对象时读到新值，否则读到右侧原值；两条路径均只记录一次左侧写入，不引入已有状态 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Lease:
+      fields: {released: bool}
+  entry: {function: src/Entry.java#Entry.run, returns: bool}
+  P:
+    parameters:
+      left: {position: 0, type: Lease}
+      right: {position: 1, type: Lease}
+  S:
+    - write:
+        target: left.released
+        value: true
+  R: |-
+    CASE
+      WHEN left == right THEN true
+      ELSE right.released
+    END

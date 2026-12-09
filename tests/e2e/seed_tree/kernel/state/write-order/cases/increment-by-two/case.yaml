@@ -2,7 +2,7 @@ intent: "本地方法把入口数值增加二后，下一方法从共享状态�
 expected:
   schema: normalizer.pers/1
   entry:
-    function: src/Counter.java#Beans.ENTRY.increment
+    function: src/Counter.java#Beans.ENTRY.incrementThenRead
     returns: number
   P:
     parameters: {}

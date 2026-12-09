@@ -1,4 +1,4 @@
-intent: "对本地对象调用修改方法只改变该接收者；与另行取得的回执计算差值时，外部分数仍来自原回执 [ref:exp-01]。"
+intent: "先取得外部回执，再仅对另行分配的本地对象写入同名字段 score [ref:exp-01]。本地写入不进入 S，也不改回执：两者作差应保留回执原 score 减本地写入值，而不是错误相消。"
 expected:
   schema: normalizer.pers/1
   types:

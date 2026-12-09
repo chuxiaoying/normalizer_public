@@ -1,4 +1,4 @@
-intent: "没有同名形参或局部变量时，pending 确实绑定到类的静态小数字段 [ref:exp-02]。但未声明进入方式的可变类状态不是本次调用的参数，也不能当成每次都为 null 的新对象字段。"
+intent: "先在子块声明与静态字段同名的局部 pending [ref:exp-02]。退出块后，return pending 只能读取类字段，不能读到已退场的局部 1，也不能把无边界声明的可变类字段当成本次入参。"
 entry: src/DecimalRound.java#DecimalRound.run
 reject:
   fragments: ["[NORM-FIELD-DECLARATION]", "mutable static field pending needs an explicit source boundary"]

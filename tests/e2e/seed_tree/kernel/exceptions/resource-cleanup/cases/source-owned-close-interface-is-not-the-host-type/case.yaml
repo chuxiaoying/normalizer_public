@@ -1,0 +1,17 @@
+intent: "源码自定义的 AutoCloseable 与 JDK 接口同名，但实际绑定到项目声明 [ref:exp-01]。显式关闭仍释放同一份租约，保留正常结果和失败路径，不因拼写而拒绝。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/LeaseService.java#Beans.ENTRY.read, returns: number}
+  P:
+    parameters:
+      amount: {position: 0, type: number}
+  E:
+    states:
+      lease:
+        source: src/LeaseService.java#Beans.ENTRY.lease
+        fields: {released: bool}
+  S:
+    - write: {target: lease.released, value: true}
+  R: amount + 1
+  throws:
+    - {type: Rejected, when: amount < 0}

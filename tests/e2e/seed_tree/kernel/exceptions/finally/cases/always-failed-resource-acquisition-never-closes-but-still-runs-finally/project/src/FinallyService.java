@@ -1,6 +1,6 @@
 import normalizer.intrinsics.N;
 
-class LocalResource implements AutoCloseable {
+class LocalResource {
     private final FinallyService owner;
 
     LocalResource(FinallyService owner, int initial) {
@@ -18,9 +18,14 @@ class FinallyService {
     @N.EntryState int attempts;
 
     int read() {
-        try (LocalResource resource = new LocalResource(this, (new int[]{})[0])) {
-            attempts += 1;
-            return 7;
+        try {
+            LocalResource resource = new LocalResource(this, (new int[]{})[0]);
+            try {
+                attempts += 1;
+                return 7;
+            } finally {
+                resource.close();
+            }
         } catch (ArrayIndexOutOfBoundsException empty) {
             return 0;
         } finally {

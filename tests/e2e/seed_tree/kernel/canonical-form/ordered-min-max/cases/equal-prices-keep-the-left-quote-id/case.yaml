@@ -1,0 +1,15 @@
+intent: "改为按金额选择两条报价的编号 [ref:exp-02]。金额相等不代表编号相同，平局仍须选左侧编号。取补写成严格大于时可以交换两臂，但不能把平局移到右侧。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Quote: {fields: {amount: number, id: number}}
+  entry: {function: src/QuoteChoice.java#QuoteChoice.choose, returns: number}
+  P:
+    parameters:
+      left: {position: 0, type: Quote}
+      right: {position: 1, type: Quote}
+  R: |-
+    CASE
+      WHEN left.amount > right.amount THEN right.id
+      ELSE left.id
+    END

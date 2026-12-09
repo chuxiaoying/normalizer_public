@@ -1,10 +1,13 @@
-import { expectCondition, panic } from '../diagnostics/internal.mjs';
+import { DiagnosticFailure, expectCondition, panic } from '../diagnostics/internal.mjs';
 // The typed standalone syntactic and type-checking gate shared by .ts shapes.
 import ts from 'typescript';
-import {basename, dirname} from 'node:path';
+import {lstatSync} from 'node:fs';
+import {basename, dirname, resolve} from 'node:path';
+import {projectSources} from './project-source.mjs';
+import {readSourceText} from './source-text.mjs';
 import {definedModuleExport, parseSourceModule} from './source-syntax.mjs';
 import {localDirectives} from './local-directives.mjs';
-import {rejectAny, rejectCompilerDiagnostic, rejectDirective} from './ts-diagnostics.mjs';
+import {rejectAny, rejectCompilerDiagnostic, rejectDirective, rejectImport} from './ts-diagnostics.mjs';
 import {isOfficialModuleImport, isOfficialNamespaceImport, invalidOfficialImport, officialModulePath, officialDeclaration} from './standard-library.mjs';
 
 export const failTypedModule = message => { throw new Error('[NORM-TS-MODULE] ' + message); };
@@ -50,12 +53,45 @@ export const analysisCompilerOptions = {
   strict: true, noEmit: true, types: [], target: ts.ScriptTarget.ES2022, lib: ['lib.es2022.d.ts'],
 };
 
-export function typeScriptProgram(physicalPath, sf, fail = failTypedModule, {allowOfficial = false} = {}) {
+// An analysis project may select exact optional-field semantics. No other
+// tsconfig option, inherited config, file list or library is applied.
+export function projectTypeScriptOptions(root) {
+  const location = 'tsconfig.json';
+  const fail = detail => { throw new DiagnosticFailure('NORM-TS-TYPECHECK', detail, {location}); };
+  let stat;
+  try {
+    stat = lstatSync(resolve(root, location));
+  } catch (error) {
+    if (error.code === 'ENOENT') return {};
+    throw error;
+  }
+  if (!stat.isFile()) fail('prepared tsconfig.json must be a regular file (not a link)');
+  if (stat.size > 128 * 1024) panic.capacity('prepared TypeScript config exceeds 128 KiB', {location});
+  const source = projectSources(root)(location);
+  const parsed = ts.parseConfigFileTextToJson(location, readSourceText(source.path, location));
+  if (parsed.error) rejectCompilerDiagnostic(parsed.error, {label: location});
+  const config = parsed.config;
+  const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  if (!isObject(config) || (Object.hasOwn(config, 'compilerOptions') && !isObject(config.compilerOptions)))
+    fail('prepared tsconfig.json and its compilerOptions must be objects');
+  const options = config.compilerOptions ?? {};
+  if (!Object.hasOwn(options, 'exactOptionalPropertyTypes')) return {};
+  const exactOptionalPropertyTypes = options.exactOptionalPropertyTypes;
+  if (typeof exactOptionalPropertyTypes !== 'boolean')
+    fail('compilerOptions.exactOptionalPropertyTypes must be a boolean');
+  return {exactOptionalPropertyTypes};
+}
+
+export function typeScriptProgram(physicalPath, sf, fail = failTypedModule, {
+  allowOfficial = false, exactOptionalPropertyTypes = false, sourceLabel,
+} = {}) {
   checkTypeScriptDirectives(sf);
   checkExplicitAny(sf);
   let hasImport = false, hasOfficial = false;
   const inspect = node => {
-    if (isOfficialModuleImport(node) && !isOfficialNamespaceImport(node)) fail('[NORM-IMPORT] ' + invalidOfficialImport);
+    if (isOfficialModuleImport(node) && !isOfficialNamespaceImport(node)) {
+      rejectImport(invalidOfficialImport, sf, node.getStart(sf), sourceLabel);
+    }
     if (allowOfficial && isOfficialNamespaceImport(node)) {
       hasOfficial = true;
       return;
@@ -65,7 +101,7 @@ export function typeScriptProgram(physicalPath, sf, fail = failTypedModule, {all
   };
   inspect(sf);
   if (hasImport) fail('[NORM-IMPORT] typed module cannot import outside declarations');
-  const options = {...analysisCompilerOptions, noResolve: true};
+  const options = {...analysisCompilerOptions, exactOptionalPropertyTypes, noResolve: true};
   const host = ts.createCompilerHost(options);
   const readBuiltin = host.getSourceFile.bind(host);
   const library = dirname(host.getDefaultLibFileName(options));

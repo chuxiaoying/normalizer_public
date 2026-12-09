@@ -1,0 +1,27 @@
+intent: "先取得账单表，再调用同一路径一定发生的总端口 [ref:exp-01]。计数、调用实参和返回值不变；表取得必须明确位于端口动作之前，不产生同表写入依赖。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Snapshot.java#Snapshot.INSTANCE.delta
+    returns: number
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  E:
+    tables:
+      bill: {"source":"bill","columns":{"id":"number"}}
+    $a_0: {kind: acquisition, source: bill, afterS: 0}
+  S:
+    - call:
+        external: src/Snapshot.java#Snapshot.INSTANCE.quota.readQuota
+        args: [accountId]
+        returns: number
+        result: $e_0
+  R: |-
+    $e_0 - COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS bill
+      ),
+      0
+    )

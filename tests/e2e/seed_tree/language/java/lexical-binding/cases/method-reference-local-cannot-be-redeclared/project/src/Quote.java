@@ -5,5 +5,5 @@ class Quote { static int run(int units) {
     Tariff tariff = new Tariff();
     Discount discount = new Discount();
     Pricing price = tariff::quote; int price = 2;
-    return price.total(units);
+    return units;
 } }

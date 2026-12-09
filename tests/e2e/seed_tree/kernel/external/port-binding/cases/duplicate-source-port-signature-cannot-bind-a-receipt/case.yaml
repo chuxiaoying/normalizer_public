@@ -1,4 +1,4 @@
-intent: "同一接收者上参数类型相同的重复签名无法唯一确定外部操作；只修改形参名不能解除歧义 [ref:exp-02]。"
+intent: "同一个 Java 类声明两次名称与参数类型均相同的方法；形参名不同不能让它们成为可重载的两个签名，工程应在绑定外部操作前被拒绝 [ref:exp-02]。"
 entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 reject:
   fragments:

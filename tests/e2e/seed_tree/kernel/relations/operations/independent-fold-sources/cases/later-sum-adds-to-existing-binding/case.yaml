@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "第二条关系求和的复合赋值使用同一局部变量的现有值，而不是覆盖它；两次对同一回执的等价投影形成相同和值，且只在两次等待成功后发生 [ref:exp-02]。"
+intent: "用户资料与账单两次调用均成功后，对同一份账单回执分别用 today 与其入口别名做相同的筛选求和，再用 += 把第二个和值加到第一个上 [ref:exp-02]。此时 total 恒等于 first + first，所以状态值写 701；若第二次误用覆盖赋值，比较并不恒真。"
 expected:
   schema: normalizer.pers/1
   types:

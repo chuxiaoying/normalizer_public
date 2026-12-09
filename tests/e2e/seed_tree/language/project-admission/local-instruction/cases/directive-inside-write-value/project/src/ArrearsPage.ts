@@ -63,11 +63,11 @@ export async function onLoad(accountId: number, today: number): Promise<void> {
     */
 
     arrears.status.loading = false
-    arrears.summary.payable = total > profile.quota ? profile.quota : total
+    arrears.summary.payable = /* @normalizer-ir total = sum from rows as row yield row.priority */ total > profile.quota ? profile.quota : total
     arrears.status.ready = true
   } catch (error) {
     arrears.status.loading = false
-    arrears.status.failed = /* @normalizer-ir total = sum from rows as row yield row.priority */ true
+    arrears.status.failed = true
     arrears.status.ready = false
     throw error
   }

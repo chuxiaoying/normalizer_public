@@ -1,0 +1,29 @@
+intent: "先读同名的入参与状态，再只写入参的字段。返回值仍来自写入前的两次读取；S 只记录 P.quota.units，不能误写到同名的已有状态 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Quota:
+      fields:
+        units: number
+  entry:
+    function: src/QuotaService.java#QuotaService.INSTANCE.difference
+    returns: number
+  P:
+    parameters:
+      quota:
+        position: 0
+        type: Quota
+      adjustment:
+        position: 1
+        type: number
+  E:
+    states:
+      quota:
+        source: src/QuotaService.java#QuotaService.INSTANCE.quota
+        fields:
+          units: number
+  R: adjustment + (P.quota.units - E.quota.units)
+  S:
+    - write:
+        target: P.quota.units
+        value: '7'

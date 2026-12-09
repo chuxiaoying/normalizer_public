@@ -1,4 +1,4 @@
-intent: "精确小数的中点处理属于业务合同；调用未给中点规则时应拒绝，不能从输入类型或位数推测 [ref:exp-01]。"
+intent: "精确小数的中点处理属于业务合同；调用未给中点规则时应拒绝，不能从输入类型或位数推测 [ref:exp-04]。"
 entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 reject:
   fragments:

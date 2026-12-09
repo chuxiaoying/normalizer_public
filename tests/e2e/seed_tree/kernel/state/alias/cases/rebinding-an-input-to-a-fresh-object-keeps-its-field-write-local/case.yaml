@@ -1,0 +1,12 @@
+intent: "将左侧入参的局部变量重绑到新建且不逃逸的对象。此后写入该对象的字段，不改变右侧入参的字段，也不产生可观察的 S 写入，即使最初传入同一对象 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  types:
+    Lease:
+      fields: {released: bool}
+  entry: {function: src/Entry.java#Entry.run, returns: bool}
+  P:
+    parameters:
+      left: {position: 0, type: Lease}
+      right: {position: 1, type: Lease}
+  R: right.released

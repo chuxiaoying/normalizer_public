@@ -1,0 +1,16 @@
+intent: "通过相对导入取得具名记录时仍使用同一交付工程的精确可选规则，不能把声明解析到另一文件就恢复默认行为 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: number}
+  types:
+    Input: {fields: {x: {optional: true, type: number}}}
+  P:
+    parameters:
+      b:
+        position: 0
+        type: Input
+  R: |-
+    CASE
+      WHEN "x" in b THEN 2
+      ELSE 0
+    END

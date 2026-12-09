@@ -20,11 +20,11 @@
 
 ### 编译与 lint 检查
 
-TypeScript 用仓库固定的严格编译配置做静态校验，并检查 Normalizer 的准入规则，例如禁止 `any`、压制检查和加载宿主声明。不读取原工程的 ESLint 或 tsconfig，也不运行源码。看到 `tool_code=TS…` 时，用它和 `location` 定位，但按 Normalizer 主错误码处理。
+TypeScript 用仓库固定的严格编译配置做静态校验，并检查 Normalizer 的准入规则，例如禁止 `any`、压制检查和加载宿主声明。不读取原工程的 ESLint，也不运行源码。可在**交付工程根目录**的 `tsconfig.json` 明确设置布尔值 `compilerOptions.exactOptionalPropertyTypes`：开启时 `x?: number` 只允许缺席或已有数值；关闭或不写时还允许值为 `undefined`。显式写入类型的 `undefined` 不受这个开关影响。除此之外不读取继承配置，也不采用其他编译选项。看到 `tool_code=TS…` 时，用它和 `location` 定位，但按 Normalizer 主错误码处理。
 
 ### 当前实现限制
 
-- **TypeScript 导入。** 独立模块按固定严格选项检查源码，可用受支持的项目相对导入，包括 `import name from "./helper.js"` 和 `import { default as name } from "./helper.js"`。原工程的 `tsconfig.json` 和宿主模块初始化不会执行。循环依赖、副作用导入、越界路径不受支持。跨文件帮助函数目前限可静态定位的同步纯标量计算。
+- **TypeScript 导入。** 独立模块按固定严格选项检查源码，可用受支持的项目相对导入，包括 `import name from "./helper.js"` 和 `import { default as name } from "./helper.js"`。不会加载宿主声明或执行模块初始化。循环依赖、副作用导入、越界路径不受支持。跨文件帮助函数目前限可静态定位的同步纯标量计算。
 - **TypeScript 入口。** 独立模块可选有函数体的导出函数（默认导出写 `#default`），或同文件导出的只读字面量对象方法，如 `src/main.ts#controller.read`。动态装配、脱离对象的方法和导出的箭头函数变量不受支持。
 - **已接入的操作。** 独立模块可从官方 `@normalizer/stdlib` 命名空间使用 `trim` 和 `defaultIfBlank`。时钟可用于 Java；TypeScript 独立模块可用官方 `N.currentTimeMillis()`，通过链接帮助函数传递观察仍受当前适配边界限制。
 

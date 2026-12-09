@@ -453,11 +453,14 @@ pub(super) fn observations(
         let label = format!("$a_{index}");
         (!entry.environment.contains_key(&label)).then_some(label)
     });
-    let has_effects = result
+    let effect_guards = result
         .realtime_effects
         .events()
         .iter()
-        .any(|event| !matches!(event.operation, EffectOperation::Acquire { .. }));
+        .filter(|event| !matches!(event.operation, EffectOperation::Acquire { .. }))
+        .map(|event| &event.guard)
+        .collect::<Vec<_>>();
+    let has_effects = !effect_guards.is_empty();
     let mut tables = result.source_tables.clone();
     let mut sql_exceptions = BTreeSet::new();
     let mut temporal_receipts = BTreeMap::new();
@@ -681,6 +684,21 @@ pub(super) fn observations(
                             json!(sources)
                         };
                         let mut acquisition = json!({"kind": "acquisition", "source": source});
+                        if inline_write_read != Some(*binding_id) {
+                            // A cut in the published S sequence orders only events
+                            // that can actually occur with this read.
+                            let co_occurs = |guard: &&Expr| {
+                                math::normalize(b::and(event.guard.clone(), (**guard).clone()))
+                                    .as_bool()
+                                    != Some(false)
+                            };
+                            let earlier =
+                                effect_guards[..effects.len()].iter().rposition(co_occurs);
+                            let later = effect_guards[effects.len()..].iter().any(co_occurs);
+                            if earlier.is_some() || later {
+                                acquisition["afterS"] = json!(earlier.map_or(0, |i| i + 1));
+                            }
+                        }
                         if !after.is_empty() {
                             acquisition["after"] = json!(after);
                         }
@@ -919,6 +937,12 @@ pub(super) fn observations(
         object: Option<Expr>,
         guard: Expr,
     }
+    let record_payload_fields = |class: &str, object: Option<&Expr>| {
+        project.record_exception(class, entry).or_else(|| {
+            object?;
+            project.local_exception_fields(class, entry)
+        })
+    };
     let mut exceptions: Vec<ObservedThrow> = Vec::new();
     for alternative in alternatives.as_slice() {
         validate_ids(&alternative.guard, &issued, None)?;
@@ -934,7 +958,8 @@ pub(super) fn observations(
                 // A source exception object can carry its identity for catch
                 // and rethrow without requiring a published value payload.
                 if let Some(value) = payload {
-                    let valid = if let Some(fields) = project.record_exception(class, entry) {
+                    let valid = if let Some(fields) = record_payload_fields(class, object.as_ref())
+                    {
                         value
                             .as_array_lit()
                             .is_some_and(|values| values.len() == fields.len())
@@ -1199,6 +1224,9 @@ pub(super) fn observations(
                         return "tuple".into();
                     }
                     if let Some(name) = name.as_ref() {
+                        if record_payload_fields(name, object.as_ref()).is_some() {
+                            return name.clone();
+                        }
                         let text = project.text_exception(name)
                             || crate::exception_catalog::native_text_exception_type(name);
                         if text {
@@ -1268,8 +1296,7 @@ pub(super) fn observations(
                             return format!(r#"{{"message": {message}, "cause": {cause}}}"#);
                         }
                         if let Some((class, fields)) = name.as_ref().and_then(|class| {
-                            project
-                                .record_exception(class, entry)
+                            record_payload_fields(class, object.as_ref())
                                 .map(|fields| (class, fields))
                         }) {
                             if let Some(reference) = object.as_ref() {

@@ -1,4 +1,4 @@
-intent: "记录解构将显式成员和剩余成员分别绑定。返回显式取得的字段时，其值不受剩余记录影响 [ref:exp-02]。"
+intent: "记录解构分别绑定显式字段和剩余记录 [ref:exp-02]。剩余记录不再含 units，但仍含 other；选中两处对应字段后结果是 5。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -6,4 +6,4 @@ expected:
     returns: number
   P:
     parameters: {}
-  R: "3"
+  R: "5"

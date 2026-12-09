@@ -9,7 +9,8 @@ record Point(Holder h) {
 
 class Demo {
     static int run(int a) {
-        Point p = new Point(new Holder());
-        return p.h().v;
+        Holder original = new Holder();
+        Point p = new Point(original);
+        return p.h() == original ? original.v : 0;
     }
 }

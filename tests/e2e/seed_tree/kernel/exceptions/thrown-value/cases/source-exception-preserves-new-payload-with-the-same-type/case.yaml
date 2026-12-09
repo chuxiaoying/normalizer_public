@@ -1,0 +1,10 @@
+intent: "只改变本地异常对象的可读业务字段时，调用方必须能从 PERS 区分同一类型、同一抛出条件下的实际载荷。此处应保留直接可读的 code=8，不公开私有实现字段；null 分支不带对象载荷 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.run, returns: number}
+  P: {parameters: {known: {position: 0, type: bool}}}
+  types:
+    Custom: {fields: {code: number}}
+  throws:
+    - {type: Custom, when: known, payload: 'NEW Custom { code: 8 }'}
+    - {type: NullPointerException, when: NOT(known)}

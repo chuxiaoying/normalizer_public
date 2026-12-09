@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "去重前加入两个文本排除条件 [ref:exp-04]。两个孤立 UTF-16 码元的值不同，必须分别排除，其他备注按不同文本值计数。"
+intent: "对筛选后的备注按文本值去重计数 [ref:exp-01]。两个孤立 UTF-16 码元是不同文本，必须各保留一项排除条件，不能合并为一个条件。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

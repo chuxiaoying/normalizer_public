@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "局部标识符 undefined 实际绑定数值 7。条件必须比较这个已经取得的值；拼写不能替换为语言内置的缺值。 [ref:exp-01] [ref:exp-02]"
+intent: "局部标识符 undefined 实际绑定数值 7。条件必须比较这个已经取得的值；拼写不能让它变成语言内置的缺值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/View.ts#handle, returns: void}

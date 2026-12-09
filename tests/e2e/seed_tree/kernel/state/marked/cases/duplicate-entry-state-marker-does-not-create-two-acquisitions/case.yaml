@@ -1,7 +1,12 @@
 runner: frontend-vo-consumption
-intent: "在同一个已有状态声明上写两次相同标记 [ref:exp-01]。入口只返回常量 5，应当正常交付；它没有读写该状态，PERS 中也没有 E。"
+intent: "同一个状态声明重复标记后实际读取它 [ref:exp-01]。E 只能登记一次 spare，R 读取本次 spare.value 而非初始化常量 5；另一处未读取的状态不得出现。"
 expected:
   schema: normalizer.pers/1
   entry: {function: "src/ArrearsPage.ts#amount", returns: number}
   P: {parameters: {}}
-  R: "5"
+  E:
+    states:
+      spare:
+        source: src/ArrearsPage.ts#spare
+        fields: {value: number}
+  R: spare.value

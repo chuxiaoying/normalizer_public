@@ -2,7 +2,7 @@ class Counter {
     int units;
 }
 
-class LocalResource implements AutoCloseable {
+class LocalResource {
     private final Counter counter;
 
     LocalResource(Counter counter) { this.counter = counter; }
@@ -15,8 +15,13 @@ class FinallyService {
 
     int read(boolean priority) {
         Counter counter = new Counter();
-        try (var lease = new LocalResource(counter)) {
-            counter.units = priority ? 5 : 2;
+        {
+            var lease = new LocalResource(counter);
+            try {
+                counter.units = priority ? 5 : 2;
+            } finally {
+                lease.close();
+            }
         }
         return counter.units;
     }

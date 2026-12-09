@@ -1,4 +1,4 @@
-intent: "在内层 WHERE 中把元素与 N.min(3, 5) 比较；每组只累加不大于 3 的成员，外层仍处理所有组，不能把这个筛选提升到组级 [ref:exp-01]。"
+intent: "在内层 WHERE 中把元素与 N.min(3, 5) 比较；每组只累加不大于 3 的成员，外层仍处理所有组，不能把这个筛选提升到组级 [ref:exp-04]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Entry.java#Entry.run, returns: number}

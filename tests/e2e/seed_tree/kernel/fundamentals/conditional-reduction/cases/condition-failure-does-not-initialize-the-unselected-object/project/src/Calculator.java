@@ -1,5 +1,8 @@
+import normalizer.intrinsics.N;
+
 class Payload {
     int level = 1;
+    Payload() { N.currentTimeMillis(); }
 }
 
 class Calculator {

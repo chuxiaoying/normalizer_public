@@ -1,4 +1,4 @@
-intent: 已允许的宿主类型标识不等于本工程记录定义；不能通过声明文件推造名义记录形状 [ref:exp-02]。
+intent: TypeScript 能解析 ECMAScript 库里的 Date 声明，不等于准入允许该宿主类型作为业务形参；即使入口不读取 day，也不能把 Date 当成项目记录 [ref:exp-02]。
 entry: src/total.ts#total
 reject:
   fragments:

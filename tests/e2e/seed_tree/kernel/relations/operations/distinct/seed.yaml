@@ -1,5 +1,5 @@
 intent: >-
-  用一次 SQL 查询统计两张表一共有多少个不同的账户号。R 应在同一查询视图中合并两列 [ref:design-query-view]，重复账户只计一次，两表都空时计零 [ref:design-ra-12]。预处理把原表已声明的数值类型写在各自的列上 [ref:design-union-column-type]，据此核对 E 中两张表的 account_id 都登记为 number [ref:design-pers-used-columns]。
+  用一次 SQL 查询统计两张表一共有多少个不同的账户号。R 应在同一查询视图中合并两列 [ref:design-query-view]，重复账户只计一次，两表都空时计零 [ref:design-ra-12]。预处理把原表已声明的数值类型写在各自的列上 [ref:design-union-column-type]，据此核对 E 中两张表的 account_id 都登记为 number [ref:design-pers-used-columns]。 原 SQL 的派生表别名是 all_bills；唯一的 UNION 派生表在规范 R 中应使用 AS u，不沿用原名 [ref:design-relation-alias]。
 expand:
   - id: exp-01
     rule: 去重的对象与发生位置，包括整行、投影字段、合并前后以及跨来源重复。
@@ -9,3 +9,5 @@ expand:
     rule: 改变并集中各支的来源、投影类型和接收结果的变量，核对能否对同一种值去重并交付整数基数。
   - id: exp-04
     rule: 改变各支在合并之前的筛选条件，核对哪些成员实际参与同一次去重。
+  - id: exp-05
+    rule: 改变 UNION 各支的投影类型，核对外层计数中唯一派生表的规范别名仍是 AS u。

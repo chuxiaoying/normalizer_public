@@ -1,4 +1,4 @@
-intent: "把记录选择的缺省改成入口对象的一个嵌套成员 [ref:exp-04]。它并非与候选元素同一声明类型的记录参数，即使可证明候选为空，交付的指令也应被拒绝。"
+intent: "把记录选择的缺省改成从 QuotePolicy 参数读出的 standard 字段 [ref:exp-04]。该字段和候选元素同为 Offer，但它是参数的字段值，不是 Offer 类型的入口参数；即使候选已证明为空，仍应拒绝这种后备来源。"
 entry: src/Offers.java#Offers.sample
 reject:
   kind: PREPROCESS_REQUIRED

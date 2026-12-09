@@ -1,0 +1,10 @@
+intent: "拼接中后段已证只有一项时，逐项谓词使用整条向量的位置 1，但读原向量仍用位置 0；结果同时依赖原项数值和长度前提 [ref:exp-07]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/check.ts#check, returns: bool}
+  P: {parameters: {values: {position: 0, type: 'number[]'}}}
+  R: |-
+    CASE
+      WHEN 1 == N.length(values) THEN 1 < N.vectorAt(values, 0) + 1
+      ELSE false
+    END

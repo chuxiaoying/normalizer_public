@@ -1,4 +1,4 @@
-intent: "给可能缺席的元组槽提供非空文本作为解构默认值 [ref:exp-02]。取值后再判断是否为 undefined，在每条路径上都应为假。"
+intent: "给真实存在但值可为 undefined 的元组首槽提供非空文本作为解构默认值 [ref:exp-02]。取值后再判断是否为 undefined，在每条路径上都应为假。"
 expected:
   schema: normalizer.pers/1
   entry:

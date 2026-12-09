@@ -1,12 +1,15 @@
-intent: "让入口接收一个类型参数已确定的接口，却完全不调用它 [ref:exp-01]。入口仍要保留该形参及类型，无需为它推测任何方法的执行结果。"
+intent: "让入口接收一个类型参数已确定的接口，却完全不调用它 [ref:exp-03]。入口仍要保留该形参及类型，无需为它推测任何方法的执行结果。"
 expected:
   schema: normalizer.pers/1
   entry:
     function: src/Billing.java#Billing.chargeClosed
     returns: number
+  types:
+    Fee<text>:
+      fields: {}
   P:
     parameters:
       fee:
         position: 0
-        type: unknown
+        type: Fee<text>
   R: '7'

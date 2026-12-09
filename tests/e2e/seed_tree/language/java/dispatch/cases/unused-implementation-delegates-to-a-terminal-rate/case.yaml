@@ -1,4 +1,4 @@
-intent: "未选实现中有可执行委托体不等于本次需要执行它；分派只沿实际构造的固定费率对象到达终点 [ref:exp-01]。"
+intent: "接口实际接收者来自局部的 new Fixed() [ref:exp-01]，所以只返回 7。另一份实现调用 Fixed 后还加 100；若只按接口声明扫到该实现并参与执行，结果就不再是 7。"
 expected:
   schema: normalizer.pers/1
   entry:

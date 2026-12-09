@@ -45,7 +45,14 @@ enum Payload {
     CodePoints(Vec<u32>),
     Texts(Vec<String>),
     Table(TableKey),
-    Tables(Vec<(TableKey, String)>),
+    JoinSources(Vec<JoinSourceKey>),
+}
+
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
+enum JoinSourceKey {
+    Physical(TableKey, String),
+    Sequence(String, String),
+    Vector(String),
 }
 
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -971,15 +978,30 @@ impl Keys<'_> {
                 on,
                 filters,
             } => {
-                let sides = vec![
-                    (physical_acquired(&left.0, self.context), left.1.clone()),
-                    (physical_acquired(&right.0, self.context), right.1.clone()),
-                ];
-                let children = std::iter::once(on)
-                    .chain(filters)
-                    .map(|query| Some(self.expr(query)))
+                use crate::domains::relation::JoinInput;
+                let mut children = Vec::new();
+                let sides = [left, right]
+                    .into_iter()
+                    .map(|(source, alias)| match source {
+                        JoinInput::Table(table) => JoinSourceKey::Physical(
+                            physical_acquired(table, self.context),
+                            alias.clone(),
+                        ),
+                        JoinInput::Sequence(name) => {
+                            JoinSourceKey::Sequence(name.clone(), alias.clone())
+                        }
+                        JoinInput::Vector(value) => {
+                            children.push(Some(self.expr(value)));
+                            JoinSourceKey::Vector(alias.clone())
+                        }
+                    })
                     .collect();
-                ("join", vec![Payload::Tables(sides)], children)
+                children.extend(
+                    std::iter::once(on)
+                        .chain(filters)
+                        .map(|query| Some(self.expr(query))),
+                );
+                ("join", vec![Payload::JoinSources(sides)], children)
             }
         };
         node(
@@ -1297,7 +1319,6 @@ impl LetSearch<'_> {
             let mut uses = definition_uses.clone();
             let value =
                 value_key_with_lets(self.value, &self.inline, bindings, &mut uses, self.ctx);
-            let value = wrap_choices(value, self.choices);
             if uses.iter().all(|&count| count >= 2) {
                 let declarations = definition_keys.iter().cloned().map(Some).collect();
                 let mut key = node(
@@ -1315,6 +1336,7 @@ impl LetSearch<'_> {
                 result.arms += &value.arms;
                 result.operations += &value.operations;
                 result.tail = Some(value);
+                let key = wrap_choices(key, self.choices);
                 // Each retained definition owns CASE arms and has at least two
                 // uses. Inlining its body at every use adds arms; LET and its
                 // references add none. The shared CHOOSE prefix has equal cost.

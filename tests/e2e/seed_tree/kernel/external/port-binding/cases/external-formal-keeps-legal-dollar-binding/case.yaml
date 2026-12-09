@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "端口形参的合法美元符绑定不改写入口参数的身份；外部调用按位置传递实际入参，写入取该次调用的回执 [ref:exp-03]。"
+intent: "端口形参采用含美元符号的合法名字，并不把该名字变成入口形参 [ref:exp-02]；S 传入实际的 limit，后续写入使用本次调用回执 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Amounts.ts#onLoad, returns: void}

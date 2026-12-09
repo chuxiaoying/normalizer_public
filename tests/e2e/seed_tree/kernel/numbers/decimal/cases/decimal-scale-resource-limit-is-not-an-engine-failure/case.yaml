@@ -1,4 +1,4 @@
-intent: "连续平方的正小数最终按 HALF_EVEN 取整为零。若中间尺度超过可表示范围，应报告尺度耗尽；已能求得的完整舍入结果仍有效 [ref:exp-01]。"
+intent: "初始 0.1 连续 32 次平方后降到 0.5 以下。HALF_EVEN 舍入到个位应正常交付零，而不是因展开中间小数失败而拒绝；本例只核对最终舍入结果 [ref:exp-01]。"
 capacityDetail: exact decimal scale exceeds its representation
 expected:
   schema: normalizer.pers/1

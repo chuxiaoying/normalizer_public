@@ -8,7 +8,7 @@ expected:
       displayed: {source: src/Dashboard.java#Dashboard.INSTANCE.displayed, type: number}
     tables:
       bill: {source: bill, columns: {label: 'text?'}}
-    $a_0: {kind: acquisition, source: bill, when: fetch}
+    $a_0: {kind: acquisition, source: bill, when: fetch, afterS: 0}
   S:
     - write:
         target: displayed

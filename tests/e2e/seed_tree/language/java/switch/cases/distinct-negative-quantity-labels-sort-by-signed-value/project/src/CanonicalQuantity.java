@@ -1,5 +1,9 @@
 class CanonicalQuantity {
     static int band(int quantity) {
-        return quantity == -2 ? 20 : quantity == -17 ? 10 : 30;
+        return switch (quantity) {
+            case -2 -> 20;
+            case -17 -> 10;
+            default -> 30;
+        };
     }
 }

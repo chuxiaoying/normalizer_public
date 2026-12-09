@@ -1,4 +1,4 @@
-intent: "外层取大的一侧恰好等于已取得的布尔 CASE 某个臂，不代表内层本身是取大或取小 [ref:exp-03]。必须核对每个实际分区；另一臂的 5 不能被共同值 2 替代。"
+intent: "先由 preferred 选择 2 或 5，再与 2 取大 [ref:exp-03]。选 2 时确实等于比较界限，但另一臂仍为 5；区间计数须保留 2 与 5 的完整二分，不能合成常量 2。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Bound.java#Bound.run, returns: number}

@@ -1,0 +1,9 @@
+intent: "记录字段求值抛错，后续解构没有已构造的输入，入口不存在正常返回。完整 PERS 保留构造失败的原异常及载荷 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P: {parameters: {}}
+  throws:
+    - type: TypeError
+      payload: '"unavailable"'
+      payload_type: text

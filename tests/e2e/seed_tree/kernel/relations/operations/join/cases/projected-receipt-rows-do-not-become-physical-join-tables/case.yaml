@@ -1,9 +1,0 @@
-runner: frontend-vo-production
-intent: "从回执筛选和投影得到的记录关系仍不是物理表绑定；即使字段可对齐，也不能用它们执行要求物理表来源的连接计数 [ref:exp-03]。"
-entry: src/Queue.ts#onLoad
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/Queue.ts
-  fragments:
-    - "[NORM-PROJECT]"
-    - "join count requires a bound table source"

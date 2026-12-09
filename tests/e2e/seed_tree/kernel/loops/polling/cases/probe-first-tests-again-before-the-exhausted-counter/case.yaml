@@ -1,0 +1,20 @@
+intent: "探测放在短路左侧，即使计数已耗尽，第二次检查仍会发出请求 [ref:exp-02]。仅首次结果为假时出现第二笔调用；它不能改变已耗尽的返回值。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  S:
+    - call:
+        external: src/ReadinessService.java#ReadinessService.INSTANCE.readinessClient.isReady
+        args: [accountId]
+        returns: bool
+        result: $e_0
+    - call:
+        external: src/ReadinessService.java#ReadinessService.INSTANCE.readinessClient.isReady
+        args: [accountId]
+        returns: bool
+        result: $e_1
+        when: NOT($e_0)
+  R: CASE WHEN $e_0 THEN 1 ELSE 0 END

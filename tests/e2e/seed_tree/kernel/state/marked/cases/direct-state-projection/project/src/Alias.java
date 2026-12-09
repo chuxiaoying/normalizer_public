@@ -10,7 +10,7 @@ class Alias {
 
     int read() {
         Box alias = this.box;
-        return this.box.value;
+        return alias == this.box ? this.box.value : -1;
     }
 }
 

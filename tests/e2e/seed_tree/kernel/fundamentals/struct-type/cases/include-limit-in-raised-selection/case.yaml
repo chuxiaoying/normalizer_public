@@ -1,4 +1,4 @@
-intent: "让返回记录中的多个字段共用一次调整后的数值 [ref:exp-02]。选择时应拿调整后的值比较；最后求差时应使用实际选中的值，不能总取同一个候选。"
+intent: "将主例的严格超限条件改为包含恰好等于限额 [ref:exp-02]。调整后的值等于限额时，selected 应取 raised 而不是备用值，delta 应为 0；低于限额时仍取备用值并保留实际差额。"
 expected:
   schema: normalizer.pers/1
   types:

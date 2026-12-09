@@ -1,0 +1,6 @@
+intent: "先用源码 Unicode 转义生成反斜线，后面只放字面 u0061 [ref:exp-02]。生成的反斜线不能重新发起源码 Unicode 翻译；字面量词法遇到非法的反斜线加 u，应拒绝而不是输出 a。"
+entry: src/CanonicalLabel.java#CanonicalLabel.label
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "invalid Java literal escape"

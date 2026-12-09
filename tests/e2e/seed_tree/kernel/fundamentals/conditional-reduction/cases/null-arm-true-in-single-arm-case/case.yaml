@@ -14,6 +14,6 @@ expected:
     Box: {fields: {value: number}}
   R: |-
     CASE
-      WHEN pair.inner != null AND 3 >= pair.inner.value THEN 3
+      WHEN pair.inner != null AND 4 > pair.inner.value THEN 3
       ELSE 1
     END

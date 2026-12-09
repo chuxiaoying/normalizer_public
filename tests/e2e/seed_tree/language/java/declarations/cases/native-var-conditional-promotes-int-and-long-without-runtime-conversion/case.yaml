@@ -1,4 +1,4 @@
-intent: "条件两臂分别为 int 和 long 时可推断共同的数值类型，规范结果保留符号输入与回退常量各自的路径 [ref:exp-04]。"
+intent: "给 var 的条件初值两臂分别用 int 和 long [ref:exp-04]。整个条件表达式应推成 long，统一选取 long 重载；正值仍返回原入参，另一侧返回 2。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}

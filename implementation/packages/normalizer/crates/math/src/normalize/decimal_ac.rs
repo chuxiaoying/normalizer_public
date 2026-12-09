@@ -106,8 +106,24 @@ fn combine_repeated_terms(terms: Vec<Expr>) -> Vec<Expr> {
     output
 }
 
+fn acquired_decimal_field(value: &Expr) -> bool {
+    crate::domains::composite::is_decimal_field(value)
+        || match value.as_sym_var() {
+            Some(SymVarOrigin::Parameter {
+                name,
+                primitive_type,
+            }) => primitive_type == VALUE_TAG && name.contains('.'),
+            Some(SymVarOrigin::External {
+                path,
+                primitive_type,
+                ..
+            }) => primitive_type == VALUE_TAG && !path.is_empty(),
+            _ => false,
+        }
+}
+
 pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
-    let Some((op @ (B::Add | B::Mul), ..)) = expr.as_binop() else {
+    let Some((op @ (B::Add | B::Mul), left, right)) = expr.as_binop() else {
         return expr.clone();
     };
     let total = match shape(expr, ctx) {
@@ -123,6 +139,15 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
             && crate::canonical_order::comparison_operands_are_bound(expr, ctx))
     {
         return expr.clone();
+    }
+    // Reusing one immutable field of the same acquired record is not a
+    // second observation. The field stays required, unlike absorption by
+    // zero, and different receipt identities cannot compare equal here.
+    if op == B::Add && left == right && acquired_decimal_field(left) {
+        let candidate = b::mul(b::lit_int(2), left.clone());
+        if crate::canonical_order::canonical_cost_compare(&candidate, expr, ctx).is_lt() {
+            return candidate;
+        }
     }
     fn collect<'a>(value: &'a Expr, op: B, out: &mut Vec<&'a Expr>) {
         if let Some((inner, left, right)) = value.as_binop() {

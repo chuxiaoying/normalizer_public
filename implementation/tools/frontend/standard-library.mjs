@@ -11,6 +11,7 @@ export function trim(value: string): string;
 export function trim(value: string | null): string | null;
 export function defaultIfBlank(value: string | null, fallback: string): string;
 export function currentTimeMillis(): number;
+export function vectorEvery(vector: readonly number[], predicate: (value: number, index: number) => boolean): boolean;
 `;
 export function officialDeclaration() {
   return ts.createSourceFile(officialModulePath, declarations, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -38,23 +39,24 @@ export function hasLocalDirectiveNamespace(checker, location) {
 }
 
 export function standardCalls(checker, fail) {
-  return (node, lower) => {
+  return (node, lower, lowerVectorEvery) => {
     if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return;
     const callee = node.expression;
     if (!ts.isIdentifier(callee.expression)) return;
     const symbol = checker.getSymbolAtLocation(callee.expression);
     const declaration = symbol?.valueDeclaration ?? symbol?.declarations?.[0];
     if (!declaration || !ts.isNamespaceImport(declaration)
-        || !isOfficialNamespaceImport(declaration.parent.parent)) {
-      if (callee.expression.text === 'N') fail('N call does not bind to the official @normalizer/stdlib namespace');
-      return;
-    }
+        || !isOfficialNamespaceImport(declaration.parent.parent)) return;
     const signature = checker.getResolvedSignature(node)?.getDeclaration();
     expectCondition(node.typeArguments == null, 'unexpected type arguments on official namespace call');
     const args = expandLiteralArguments(node.arguments);
     if (signature?.getSourceFile().fileName !== officialModulePath
         || node.questionDotToken || callee.questionDotToken
         || args.some(ts.isSpreadElement) || args.length !== signature.parameters.length) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standard-library.mjs:49:90"); }
+    if (callee.name.text === 'vectorEvery') {
+      if (!lowerVectorEvery) fail('vectorEvery requires a numeric vector expression producer');
+      return lowerVectorEvery(args[0], args[1], lower);
+    }
     return {op: 'official-call', name: callee.name.text, args: args.map(lower)};
   };
 }

@@ -1,5 +1,5 @@
 class Counter { int units; }
-interface ClosingLease extends AutoCloseable {
+interface ClosingLease {
     void release(int fee);
     default void close() { release(3); }
 }
@@ -12,8 +12,13 @@ class FinallyService {
     static final FinallyService INSTANCE = new FinallyService();
     int read(boolean priority) {
         Counter counter = new Counter();
-        try (LocalResource lease = new LocalResource(counter)) {
-            counter.units = priority ? 5 : 2;
+        {
+            ClosingLease lease = new LocalResource(counter);
+            try {
+                counter.units = priority ? 5 : 2;
+            } finally {
+                lease.close();
+            }
         }
         return counter.units;
     }

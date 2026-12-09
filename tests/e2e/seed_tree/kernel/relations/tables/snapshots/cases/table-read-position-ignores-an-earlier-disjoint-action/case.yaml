@@ -1,0 +1,33 @@
+intent: "表读和首个端口调用在互斥分支，另一个端口调用才与表读同路 [ref:exp-01]。表读只需排在同路动作之前，不能因为互斥动作在 S 中排第一项就为读取保留先后约束。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Snapshot.java#Snapshot.INSTANCE.delta, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+      skipRead: {position: 1, type: bool}
+  E:
+    tables:
+      bill: {source: bill, columns: {id: number}}
+    $a_0: {kind: acquisition, source: bill, when: 'NOT(skipRead)', afterS: 0}
+  R: |-
+    CASE WHEN skipRead THEN $e_0 ELSE $e_1 - COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS bill
+      ),
+      0
+    ) END
+  S:
+    - call:
+        external: src/Snapshot.java#Snapshot.INSTANCE.quota.readQuota
+        args: [accountId]
+        returns: number
+        result: $e_0
+        when: skipRead
+    - call:
+        external: src/Snapshot.java#Snapshot.INSTANCE.quota.readQuota
+        args: [accountId]
+        returns: number
+        result: $e_1
+        when: 'NOT(skipRead)'

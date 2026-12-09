@@ -1,4 +1,4 @@
-intent: "即使同时存在字段的局部别名，显式 this 的读取仍沿同一个入口状态根投影；不要重复发布一个等同来源 [ref:exp-02]。"
+intent: "读取状态根后建立局部别名，再与 this 指定的字段比较身份 [ref:exp-02]。两者同一时直接投影原字段；分裂出新来源会错误地走 -1 分支。"
 expected:
   schema: normalizer.pers/1
   entry:

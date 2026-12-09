@@ -9,7 +9,7 @@ expected:
     tables:
       pending_bill: {source: pending_bill, columns: {account_id: number}}
       posted_bill: {source: posted_bill, columns: {account_id: number}}
-    $a_0: {kind: acquisition, source: [pending_bill, posted_bill]}
+    $a_0: {kind: acquisition, source: [pending_bill, posted_bill], afterS: 0}
   R: "1"
   S:
     - write:

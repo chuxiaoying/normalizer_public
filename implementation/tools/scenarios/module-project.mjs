@@ -6,6 +6,7 @@ import { extname } from 'node:path';
 import { eventContract } from '../frontend/module-event-project.mjs';
 import { readModuleProjection, retainStateField } from '../frontend/module-projection.mjs';
 import { projectSources } from '../frontend/project-source.mjs';
+import { projectTypeScriptOptions } from '../frontend/typed-module.mjs';
 import { frontendScenario } from './registry.mjs';
 
 const carriers = {
@@ -116,16 +117,16 @@ function compileProjection(projection) {
     }
     if (expr.op === 'binary' && expr.operator === '??') {
       const lhs = compile(expr.left);
-      if (['bool', 'number', 'text'].includes(lhs.type)) return lhs;
+      if (!lhs.optionalStatePath && ['bool', 'number', 'text'].includes(lhs.type)) return lhs;
       const rhs = compile(expr.right);
       if (lhs.type === 'text?' && rhs.type === 'text') {
         return {type: 'text', body: {op: 'value.text_null_fallback', value: lhs.body, fallback: rhs.body}};
       }
-      if (!lhs.optionalStatePath || !carriers[rhs.type] || lhs.type !== rhs.type + ' | undefined')
+      if (!lhs.optionalStatePath || !carriers[rhs.type] || ![rhs.type, rhs.type + ' | undefined'].includes(lhs.type))
         panic.unexpected("[盲点暴力改写] JSB module-project:116:9:116:80");
       // A present optional field may still contain undefined. A missing
       // key never performs this property access.
-      const useMember = {
+      const useMember = lhs.type === rhs.type ? lhs.body : {
         op: 'if', cond: {op: 'value.is_undefined', value: lhs.body},
         then: rhs.body, else: {op: 'narrow_defined', value: lhs.body, returns: carriers[rhs.type]},
       };
@@ -209,8 +210,8 @@ function compileProjection(projection) {
   return { type: record?.name ?? returned.type, types: record?.types, returns, body, environment };
 }
 
-function projectionContract(modulePath, moduleText, name) {
-  const projection = readModuleProjection(modulePath, moduleText, name);
+function projectionContract(modulePath, moduleText, name, _physicalPath, compilerOptions) {
+  const projection = readModuleProjection(modulePath, moduleText, name, compilerOptions);
   const { type, types, returns, body, environment } = compileProjection(projection);
   const entry = 'run';
   const project = {
@@ -235,7 +236,7 @@ export function lowerScenario({ scene, root, file, name }) {
   const module = projectSources(root)(file);
   if (!isTypeScript(module.path)) throw new Error('SCENARIO_MODULE_INPUT: scenario entry must resolve to an executable .ts file');
   const moduleText = readSourceText(module.path, module.name);
-  const project = build(module.name, moduleText, name, module.declared);
+  const project = build(module.name, moduleText, name, module.declared, projectTypeScriptOptions(root));
   const [entry] = project.entries;
   return {entry, project, origins: [['Prepared.ts', moduleText]]};
 }

@@ -6,7 +6,7 @@ class StateList {
 
     int update(int[] input) {
         if (values == values) return input.length;
-        return input.length;
+        return -1;
     }
 }
 

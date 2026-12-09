@@ -39,6 +39,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   const sf = options.parsed ?? parseSourceModule(physicalPath, text, modulePath);
   const {checker, errors} = typeScriptProgram(physicalPath, sf, fail, {
     allowOfficial: sf.statements.some(isOfficialNamespaceImport),
+    exactOptionalPropertyTypes: options.exactOptionalPropertyTypes,
+    sourceLabel: modulePath,
   });
   const symbol = node => {
     const shorthand = node.parent && ts.isShorthandPropertyAssignment(node.parent)
@@ -300,7 +302,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     }
   }
   function scalarRecord(type) {
-    return Object.hasOwn(types, type)
+    return Object.hasOwn(types, type) && !types[type].optional_fields?.length
       && Object.values(types[type].fields).every(domain => Object.hasOwn(eventScalarTypes, domain) && domain !== 'void');
   }
   const nestedState = Object.values(states).some(state => Object.values(state.fields).some(field => typeof field === 'object'));
@@ -375,6 +377,23 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         key: {op: 'const', type: 'text?', value: textWireValue(key)}},
     };
   }
+  function sourceDataField(receiver, key) {
+    const input = anonymousInputField(receiver, key);
+    if (input) return input;
+    const fields = [key];
+    let root = receiver, member;
+    while ((member = staticMemberName(root)) !== undefined) {
+      fields.unshift(member);
+      root = unwrapParens(root.expression);
+    }
+    if (!ts.isIdentifier(root) || symbol(root) !== stateDeclarations.get(root.text)) return;
+    let contract = states[root.text]?.fields;
+    for (const field of fields) contract = contract?.[field];
+    if (contract?.optional !== true) return;
+    const path = [root.text, ...fields];
+    return {domain: contract.type, optional: true,
+      read: {op: 'source.state_value', path}, present: {op: 'source.state_has_field', path}};
+  }
   const undefinedSuffix = ' | undefined';
   // The only callback available in a value expression reads invariant P.
   // State, port and task effects are emitted by sequence at their own site.
@@ -434,15 +453,21 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:307:7"); }
     const member = staticMemberName(n);
     if (member !== undefined) {
-      const field = anonymousInputField(unwrapParens(n.expression), member);
-      if (field?.domain.endsWith(undefinedSuffix)) {
-        const domain = field.domain.slice(0, -undefinedSuffix.length);
+      const field = sourceDataField(unwrapParens(n.expression), member);
+      if (field?.optional) {
+        const permitsUndefined = field.domain.endsWith(undefinedSuffix);
+        const domain = permitsUndefined ? field.domain.slice(0, -undefinedSuffix.length) : field.domain;
         const returns = eventScalarTypes[domain];
-        const value = field.optional ? {op: 'if', cond: field.present, then: field.read,
-          else: {op: 'widen_union', value: {op: 'value.undefined'}, returns: `union<${returns}|undefined>`}} : panic.unexpected("[盲点暴力改写] JSB module-event:444:110:444:122");
+        const union = `union<${returns}|undefined>`;
+        const widened = value => ({op: 'widen_union', value, returns: union});
+        const value = {op: 'if', cond: field.present,
+          then: permitsUndefined ? field.read : widened(field.read),
+          else: widened({op: 'value.undefined'})};
         return scalarDomain(checker.getTypeAtLocation(n)) === domain
           ? {op: 'narrow_defined', value, returns} : value;
       }
+      if (field?.domain.endsWith(undefinedSuffix))
+        panic.unexpected("[盲点暴力改写] JSB module-event:444:110:444:122");
       const objectField = object => objectFieldValue(object, member, checker.getTypeAtLocation(n));
       if (localObject(n.expression, scope)) return objectField(lowerValue(n.expression, scope));
       const fields = [];
@@ -474,7 +499,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       const operator = n.operatorToken.kind;
       if (operator === ts.SyntaxKind.InKeyword) {
         const key = unwrapParens(n.left);
-        const field = ts.isStringLiteral(key) && anonymousInputField(unwrapParens(n.right), key.text);
+        const field = ts.isStringLiteral(key) && sourceDataField(unwrapParens(n.right), key.text);
         if (field) return field.present;
       }
       if (operator === ts.SyntaxKind.QuestionQuestionToken) {
@@ -516,12 +541,13 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         // present input untouched, including zero and empty text.
         const domain = definedScalarDomain(checker.getTypeAtLocation(selected));
         const key = staticMemberName(selected);
-        const field = key !== undefined && anonymousInputField(unwrapParens(selected.expression), key);
-        if (domain && field?.domain === domain + undefinedSuffix
+        const field = key !== undefined && sourceDataField(unwrapParens(selected.expression), key);
+        if (domain && field && [domain, domain + undefinedSuffix].includes(field.domain)
             && scalarDomain(checker.getTypeAtLocation(n.right)) === domain) {
           const fallback = lowerValue(n.right, scope);
-          const defined = {op: 'if', cond: {op: 'value.is_undefined', value: field.read},
-            then: fallback, else: {op: 'narrow_defined', value: field.read, returns: eventScalarTypes[domain]}};
+          const defined = field.domain === domain ? field.read
+            : {op: 'if', cond: {op: 'value.is_undefined', value: field.read},
+              then: fallback, else: {op: 'narrow_defined', value: field.read, returns: eventScalarTypes[domain]}};
           return field.optional ? {op: 'if', cond: field.present, then: defined, else: fallback} : defined;
         }
         if (domain && scalarDomain(checker.getTypeAtLocation(n.right)) === domain && ts.isIdentifier(selected)) {
@@ -542,8 +568,12 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const [left, right] = [n.left, n.right].map(unwrapParens);
         const possiblyUndefined = sourceUndefined(left) ? right
           : sourceUndefined(right) ? left : undefined;
-        if (possiblyUndefined && definedScalarDomain(checker.getTypeAtLocation(possiblyUndefined))) {
-          const absent = {op: 'value.is_undefined', value: lowerValue(possiblyUndefined, scope)};
+        const key = possiblyUndefined && staticMemberName(possiblyUndefined);
+        const field = key !== undefined && sourceDataField(unwrapParens(possiblyUndefined.expression), key);
+        const exact = field?.optional && !field.domain.endsWith(undefinedSuffix);
+        if (possiblyUndefined && (exact || definedScalarDomain(checker.getTypeAtLocation(possiblyUndefined)))) {
+          const absent = exact ? {op: 'not', value: field.present}
+            : {op: 'value.is_undefined', value: lowerValue(possiblyUndefined, scope)};
           return operator === ts.SyntaxKind.ExclamationEqualsEqualsToken
             ? {op: 'not', value: absent} : absent;
         }
@@ -610,6 +640,10 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   function lowerPortArguments(call, scope) {
     return expandLiteralArguments(call.arguments).map(arg => lowerValue(arg, scope));
+  }
+  function issuePort(call, port, scope, steps, site) {
+    steps.push({op: 'issue_port', port: port.id, site: 'call_' + site,
+      args: lowerPortArguments(call, scope)});
   }
   function launchPortTask(call, port, scope, steps, site) {
     const args = lowerPortArguments(call, scope);
@@ -881,12 +915,118 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     return {bound, frame, setup: {op: 'let', name, value: lowerValue(counter.initializer, scope)},
       condition: lowerValue(condition, frame), update};
   }
+  // A returned recovery guarded by an exact declared constructor, followed
+  // only by rethrow of the same catch binding, is a typed handler. Other
+  // failures bypass it unchanged; the AST test need not read a payload.
+  function selectiveRejectionHandler(clause, classes) {
+    const binding = clause.variableDeclaration;
+    if (!binding || !ts.isIdentifier(binding.name)) return;
+    const [branch, rethrow] = clause.block.statements;
+    if (clause.block.statements.length !== 2 || !ts.isIfStatement(branch)
+        || branch.elseStatement || !ts.isThrowStatement(rethrow)) return;
+    const test = unwrapParens(branch.expression);
+    const sameBinding = operand => {
+      const value = unwrapParens(operand);
+      return ts.isIdentifier(value) && symbol(value) === binding;
+    };
+    if (!sameBinding(rethrow.expression) || !ts.isBinaryExpression(test)
+        || test.operatorToken.kind !== ts.SyntaxKind.InstanceOfKeyword || !sameBinding(test.left)) return;
+    const constructor = unwrapParens(test.right);
+    if (!ts.isIdentifier(constructor)) return;
+    const declaration = symbol(constructor);
+    if (declaration?.parent !== sf || !closedErrorDeclaration(declaration, checker, sf)
+        || !declaration.name || !classes.includes(declaration.name.text)) return;
+    const selected = branch.thenStatement;
+    const body = ts.isBlock(selected) ? selected.statements : [selected];
+    if (body.length !== 1 || !ts.isReturnStatement(body[0])) return;
+    return {className: declaration.name.text, body: selected, statements: body};
+  }
+
   function sequence(block, caught, caughtTypes, enclosing = new Map(), outstanding = new Set(),
       statements = block.statements, returns = result, inLoop = false, mutableRecord = false) {
     const action = inActionScope();
     const scope = new Map(enclosing);
     const steps = [];
     const locals = new Map();
+    // A discarded assignment evaluates its RHS and writes exactly as a
+    // statement would, whether it stands alone or is the operand of return void.
+    function discardAssignment(expression) {
+      if (ts.isBinaryExpression(expression)
+          && expression.operatorToken.kind === ts.SyntaxKind.EqualsToken
+          && ts.isIdentifier(expression.left)) {
+        const target = expression.left;
+        const binding = scope.get(target.text);
+        if (binding?.writable && !binding.task && symbol(target) === binding.declaration) {
+          steps.push({op: 'assign_local', name: binding.transport ?? target.text,
+            value: lowerValue(expression.right, scope)});
+          return true;
+        }
+      }
+      if (
+        ts.isBinaryExpression(expression) &&
+        [ts.SyntaxKind.EqualsToken, ts.SyntaxKind.PlusEqualsToken, ts.SyntaxKind.BarBarEqualsToken,
+          ts.SyntaxKind.QuestionQuestionEqualsToken].includes(expression.operatorToken.kind) &&
+        staticMemberName(expression.left) !== undefined
+      ) {
+        const target = [];
+        let root = expression.left, name;
+        while ((name = staticMemberName(root)) !== undefined) {
+          target.unshift(name);
+          root = unwrapParens(root.expression);
+        }
+        const {left, right, operatorToken} = expression;
+        const operator = operatorToken.kind;
+        const logical = [ts.SyntaxKind.BarBarEqualsToken, ts.SyntaxKind.QuestionQuestionEqualsToken].includes(operator);
+        const assignedValue = acquiredLeft => {
+          if (logical || operator === ts.SyntaxKind.EqualsToken) return lowerValue(right, scope);
+          const domains = [left, right].map(value => scalarDomain(checker.getTypeAtLocation(value)));
+          const [leftDomain, rightDomain] = domains;
+          if (leftDomain !== rightDomain || !['number', 'text'].includes(leftDomain)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:756:87"); }
+          // The target path has a fixed, checked root. JS reads its old
+          // value before the RHS; the following write publishes the result.
+          const operands = {left: acquiredLeft ?? lowerValue(left, scope), right: lowerValue(right, scope)};
+          if (leftDomain === 'text') return {op: 'value.text_concat', ...operands};
+          return {op: 'exact_decimal_binary', operator: 'Add', ...operands};
+        };
+        if (localObject(root, scope)) {
+          if (target.length !== 1 || !localFieldDomain(left)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:766:63"); }
+          const write = {op: 'store_object_field', object: lowerValue(root, scope), field: target[0], value: assignedValue()};
+          if (logical) {
+            const previous = lowerValue(left, scope);
+            steps.push({op: 'guarded', condition: logicalGuard(left, previous, operator), body: [write]});
+          } else {
+            steps.push(write);
+          }
+          return true;
+        }
+        if (ts.isIdentifier(root)) {
+          const slot = scope.get(root.text);
+          if (((slot) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/frontend/module-event.mjs:762:19")) && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:778:37")) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:778:72"); }
+        }
+        function stateWrite(receiver) {
+          receiver = unwrapParens(receiver);
+          if (ts.isConditionalExpression(receiver)
+              && scalarDomain(checker.getTypeAtLocation(receiver.condition)) === 'bool') {
+            // The branch selects the receiver before either arm reads the
+            // prior value or evaluates the assignment's RHS.
+            return [{op: 'branch', condition: lowerValue(receiver.condition, scope),
+              yes: stateWrite(receiver.whenTrue), no: stateWrite(receiver.whenFalse)}];
+          }
+          if (!ts.isIdentifier(receiver) || !stateDeclarations.has(receiver.text) ||
+              symbol(receiver) !== stateDeclarations.get(receiver.text)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:801:74"); }
+          const path = [receiver.text, ...target];
+          const previous = {op: 'source.state_value', path};
+          const write = {op: 'write_state', target: path, value: assignedValue(previous)};
+          if (!logical) return [write];
+          const key = local(), acquired = variable(key);
+          const condition = logicalGuard(left, acquired, operator);
+          return [{op: 'let', name: key, value: previous}, {op: 'guarded', condition, body: [write]}];
+        }
+        steps.push(...stateWrite(root));
+        return true;
+      }
+      return false;
+    }
     let before = block.getFirstToken(sf).end;
     let uninitialized;
     for (let index = 0; index <= statements.length; index++) {
@@ -974,6 +1114,14 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           continue;
         }
         const initializer = unwrapParens(init);
+        if (action && !writable && ts.isCallExpression(initializer) && unreferencedName(dec.name, sf)) {
+          const port = externalCall(initializer);
+          if (port?.effect === 'async-barrier') {
+            locals.delete(name);
+            issuePort(initializer, port, scope, steps, st.getStart(sf));
+            continue;
+          }
+        }
         const wait = ts.isAwaitExpression(initializer);
         const argument = wait ? unwrapParens(initializer.expression) : initializer;
         if (!action && !wait && !writable && ts.isIdentifier(argument)) {
@@ -1047,89 +1195,36 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         track({localObject: objectAlias, optionalScalar});
         continue;
       }
-      if (ts.isExpressionStatement(st) && ts.isBinaryExpression(st.expression)
-          && st.expression.operatorToken.kind === ts.SyntaxKind.EqualsToken
-          && ts.isIdentifier(st.expression.left)) {
-        const target = st.expression.left;
-        const binding = scope.get(target.text);
-        if (binding?.writable && !binding.task && symbol(target) === binding.declaration) {
-          steps.push({op: 'assign_local', name: binding.transport ?? target.text,
-            value: lowerValue(st.expression.right, scope)});
+      if (ts.isExpressionStatement(st) && discardAssignment(st.expression)) continue;
+      if (ts.isReturnStatement(st)) {
+        const expression = st.expression && unwrapParens(st.expression);
+        if (returns === 'void' && expression && ts.isVoidExpression(expression)) {
+          const operand = unwrapParens(expression.expression);
+          const port = action && externalCall(operand);
+          if (port?.effect === 'async-barrier') {
+            issuePort(operand, port, scope, steps, st.getStart(sf));
+          } else if (!discardAssignment(operand)) {
+            steps.push({op: 'discard', value: lowerValue(operand, scope)});
+          }
+          steps.push(voidReturn());
           continue;
         }
-      }
-      if (
-        ts.isExpressionStatement(st) &&
-        ts.isBinaryExpression(st.expression) &&
-        [ts.SyntaxKind.EqualsToken, ts.SyntaxKind.PlusEqualsToken, ts.SyntaxKind.BarBarEqualsToken,
-          ts.SyntaxKind.QuestionQuestionEqualsToken].includes(st.expression.operatorToken.kind) &&
-        staticMemberName(st.expression.left) !== undefined
-      ) {
-        const target = [];
-        let root = st.expression.left, name;
-        while ((name = staticMemberName(root)) !== undefined) {
-          target.unshift(name);
-          root = unwrapParens(root.expression);
-        }
-        const {left, right, operatorToken} = st.expression;
-        const operator = operatorToken.kind;
-        const logical = [ts.SyntaxKind.BarBarEqualsToken, ts.SyntaxKind.QuestionQuestionEqualsToken].includes(operator);
-        const assignedValue = acquiredLeft => {
-          if (logical || operator === ts.SyntaxKind.EqualsToken) return lowerValue(right, scope);
-          const domains = [left, right].map(value => scalarDomain(checker.getTypeAtLocation(value)));
-          const [leftDomain, rightDomain] = domains;
-          if (leftDomain !== rightDomain || !['number', 'text'].includes(leftDomain)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:756:87"); }
-          // The target path has a fixed, checked root. JS reads its old
-          // value before the RHS; the following write publishes the result.
-          const operands = {left: acquiredLeft ?? lowerValue(left, scope), right: lowerValue(right, scope)};
-          if (leftDomain === 'text') return {op: 'value.text_concat', ...operands};
-          return {op: 'exact_decimal_binary', operator: 'Add', ...operands};
-        };
-        if (localObject(root, scope)) {
-          if (target.length !== 1 || !localFieldDomain(left)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:766:63"); }
-          const write = {op: 'store_object_field', object: lowerValue(root, scope), field: target[0], value: assignedValue()};
-          if (logical) {
-            const previous = lowerValue(left, scope);
-            steps.push({op: 'guarded', condition: logicalGuard(left, previous, operator), body: [write]});
-          } else {
-            steps.push(write);
-          }
-          continue;
-        }
-        if (ts.isIdentifier(root)) {
-          const slot = scope.get(root.text);
-          if (((slot) == null ? undefined : panic.unexpected("coverage blind spot: d299060b0:tools/frontend/module-event.mjs:762:19")) && panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:778:37")) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:778:72"); }
-        }
-        function stateWrite(receiver) {
-          receiver = unwrapParens(receiver);
-          if (ts.isConditionalExpression(receiver)
-              && scalarDomain(checker.getTypeAtLocation(receiver.condition)) === 'bool') {
-            // The branch selects the receiver before either arm reads the
-            // prior value or evaluates the assignment's RHS.
-            return [{op: 'branch', condition: lowerValue(receiver.condition, scope),
-              yes: stateWrite(receiver.whenTrue), no: stateWrite(receiver.whenFalse)}];
-          }
-          if (!ts.isIdentifier(receiver) || !stateDeclarations.has(receiver.text) ||
-              symbol(receiver) !== stateDeclarations.get(receiver.text)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:801:74"); }
-          const path = [receiver.text, ...target];
-          const previous = {op: 'source.state_value', path};
-          const write = {op: 'write_state', target: path, value: assignedValue(previous)};
-          if (!logical) return [write];
-          const key = local(), acquired = variable(key);
-          const condition = logicalGuard(left, acquired, operator);
-          return [{op: 'let', name: key, value: previous}, {op: 'guarded', condition, body: [write]}];
-        }
-        steps.push(...stateWrite(root));
-        continue;
       }
       if ((action || returns !== 'void') && ts.isReturnStatement(st)) {
         const expression = st.expression && unwrapParens(st.expression);
-        if (returns === 'void' && expression && ts.isVoidExpression(expression)) {
-          steps.push({op: 'discard', value: lowerValue(expression.expression, scope)}, voidReturn());
-          continue;
-        }
         if (returns === 'void' ? Boolean(st.expression) : !st.expression)
           { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/module-event.mjs:822:11"); }
+        if (!action && expression && ts.isAwaitExpression(expression)) {
+          const call = unwrapParens(expression.expression);
+          const port = externalCall(call);
+          if (port?.effect === 'async-barrier') {
+            const task = launchPortTask(call, port, scope, steps, st.getStart(sf));
+            const receipt = local();
+            settlePortTask(task, port, receipt, steps, outstanding);
+            steps.push({op: 'return', value: variable(receipt)});
+            continue;
+          }
+        }
         if (returns === 'ref?') {
           if (mutableRecord && localObject(expression, scope)) {
             steps.push({op: 'return', value: lowerValue(expression, scope)});
@@ -1217,6 +1312,10 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         if (ts.isCallExpression(call) && !call.questionDotToken
             && !call.arguments.some(ts.isSpreadElement)) {
           const port = externalCall(call);
+          if (port?.effect === 'async-barrier') {
+            issuePort(call, port, scope, steps, st.getStart(sf));
+            continue;
+          }
           if (port && !detached && port.effect === 'sync' && !port.params.length && !port.throws.length) {
             steps.push({op: 'call_sync', port: port.id, target: port.endpoint, site: 'sync_' + st.getStart(sf)});
             continue;
@@ -1280,6 +1379,15 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const classes = [...raised].sort();
         const name = st.catchClause.variableDeclaration?.name.getText();
         const escapes = new Set();
+        const selective = selectiveRejectionHandler(st.catchClause, classes);
+        if (selective) {
+          const selected = [selective.className];
+          const handler = sequence(selective.body, name, selected, scope, escapes, selective.statements, returns);
+          for (const error of classes) if (error !== selective.className) outstanding.add(error);
+          for (const error of escapes) outstanding.add(error);
+          steps.push({op: 'catch', classes: selected, body, handler});
+          continue;
+        }
         const handler = sequence(st.catchClause.block, name, classes, scope, escapes);
         if (classes.length) for (const error of escapes) outstanding.add(error);
         steps.push({ op: 'catch', classes, body, handler });
@@ -1322,7 +1430,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const retainAccesses = node => {
       if (!node || typeof node !== 'object') return;
       if (node.op === 'write_state') retain(node.target);
-      if (node.op === 'source.state_value') retain(node.path);
+      if (node.op === 'source.state_value' || node.op === 'source.state_has_field') retain(node.path);
       for (const item of Object.values(node)) retainAccesses(item);
     };
     retainAccesses(steps);

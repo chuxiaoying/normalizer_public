@@ -9,5 +9,5 @@ function receipt(failed: boolean, detailed: boolean): Receipt {
 
 export function traceCount(failed: boolean, detailed: boolean): number {
     const [error, result, ...trace] = receipt(failed, detailed)
-    return error === undefined && trace?.length ? trace.length : 0
+    return error === undefined && trace?.length ? trace.length : -1
 }

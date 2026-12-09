@@ -1,0 +1,7 @@
+intent: "保留编译有效的 try-with-resources 和对 java.lang.AutoCloseable 的实际类型绑定，虽没有 import 也应在源码准入拒绝 [ref:exp-01]；有本地 close 实现不能替代移除未获准的宿主接口。"
+entry: src/LeaseService.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "[NORM-IMPORT]"
+    - AutoCloseable

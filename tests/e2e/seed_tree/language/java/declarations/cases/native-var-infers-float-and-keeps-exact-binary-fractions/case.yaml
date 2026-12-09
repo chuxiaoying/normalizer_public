@@ -1,4 +1,4 @@
-intent: "带 F 后缀的常量决定局部 float 类型，可精确表示的二进制小数相加后仍保留小数值 [ref:exp-04]。"
+intent: "从带 F 后缀的初值推断 var [ref:exp-04]。后续调用必须选 float 重载，得到 1.75；若误推成 double，则会走返回 9 的重载。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}

@@ -1,4 +1,4 @@
-intent: "先确认表中没有匹配行，再插入一行并重新查询首项 [ref:exp-01]。先前的空结果不能决定新快照的首项，插入成功后应按当时的数据重新筛选。"
+intent: "在插入之前取得旧表的首行，插入成功后按新快照筛选并取得新的首项 [ref:exp-01]。两个读取都不以旧表为空作为前提；即使旧表为空，也不能提前确定新首项的金额。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Snapshot.java#Snapshot.delta, returns: bool}
@@ -9,8 +9,9 @@ expected:
   E:
     tables:
       invoice: {"source":"invoice","columns":{"id":"number","amount":"number"}}
-    $a_0: {kind: acquisition, source: invoice}
+    $a_0: {kind: acquisition, source: invoice, afterS: 0}
     $a_1:
+      afterS: 1
       kind: acquisition
       source: invoice
       when: completion.is_return($e_0)

@@ -3,4 +3,5 @@ entry: src/total.ts#total
 reject:
   fragments:
     - "[NORM-INPUT-MANIFEST]"
-    - "package.json"
+    - "stage=manifest"
+    - "package.json: EOF while parsing a value"

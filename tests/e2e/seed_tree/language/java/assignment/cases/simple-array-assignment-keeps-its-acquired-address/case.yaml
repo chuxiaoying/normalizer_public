@@ -1,0 +1,6 @@
+intent: "简单数组赋值在求右值前取得原数组及旧下标且只递增一次。右侧把同一个局部改绑到新数组后从新数组取值，最终仍向已取得的旧地址写回；返回值同时区分旧数组、新绑定和下标 [ref:exp-04]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Slots.java#Slots.transfer, returns: number}
+  P: {parameters: {}}
+  R: '431'

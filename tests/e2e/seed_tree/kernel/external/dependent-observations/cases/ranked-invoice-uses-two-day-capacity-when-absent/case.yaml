@@ -11,7 +11,7 @@ expected:
   E:
     tables:
       invoice: {"source":"invoice","columns":{"account_id":"number","id":"number","priority":"number","units":"number"}}
-    $a_0: {kind: acquisition, source: invoice}
+    $a_0: {kind: acquisition, source: invoice, afterS: 1}
   S:
     - call:
         external: src/InvoiceSchedule.java#InvoiceSchedule.INSTANCE.port.quote

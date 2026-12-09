@@ -1,5 +1,5 @@
 runner: frontend-vo-production
-intent: "等待端口返回后直接引用的日期仍绑定到本次入口的日期参数，可用作账单筛选上限，无需重新取得日期 [ref:exp-01]。"
+intent: "把入口日期在两次异步请求前保存为局部别名，之后用这个别名筛选账单 [ref:exp-01]。完整 PERS 仍以 P.today 原绑定作为日期上限，不新增时间读取，也不改变两次请求及失败发生的顺序。"
 expected:
   schema: normalizer.pers/1
   types:

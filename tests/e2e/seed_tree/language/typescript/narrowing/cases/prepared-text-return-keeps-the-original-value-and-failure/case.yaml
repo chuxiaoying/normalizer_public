@@ -1,0 +1,13 @@
+intent: "原程序只在 typeof 已证明 value 是文本的路径执行 String(value)，该调用不改变文本。交付源码保留类型判断，去掉这次恒等调用 [ref:exp-02]。PERS 在文本路径返回原值，其他路径仍抛出同一错误及消息。"
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/value.ts#read, returns: text }
+  P:
+    parameters:
+      value: { position: 0, type: unknown }
+  R: value
+  throws:
+    - type: TypeError
+      when: 'NOT(is_type(value, text))'
+      payload: '"Expected text"'
+      payload_type: text

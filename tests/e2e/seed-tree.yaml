@@ -193,6 +193,9 @@ nodes:
           finally:
             title: 退出路径上的清理
             scope: 离开受保护代码时，哪些清理必须先执行，最后怎样完成。
+          resource-cleanup:
+            title: 资源收尾预处理
+            scope: 改写宿主自动资源语句后，核对原资源在成功和失败时仍按原时点关闭；未经改写的宿主接口不进入分析。
           thrown-value:
             title: 抛出值与异常载荷
             scope: 异常完成能观察到的类型、值和载荷来自哪里。
@@ -271,6 +274,9 @@ nodes:
           vo-production:
             title: VO 生产
             scope: 核对一次实际页面事件怎样进入处理器、取得作为实参的值并写入当前页面实例的已有状态。
+          handler-completion-timing:
+            title: 前端事件完成时点
+            scope: 区分发起请求即返回的同步入口和等待请求后才继续的入口，核对回执、状态写入和失败属于哪次调用。
       java:
         title: Java
         scope: 核对 Java 程序能否按它自己的声明、作用域和求值规则交给内核。

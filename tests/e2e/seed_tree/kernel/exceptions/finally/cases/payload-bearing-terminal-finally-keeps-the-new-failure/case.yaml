@@ -1,4 +1,4 @@
-intent: "finally 无条件抛出带消息的新异常时，待传播的旧完成被替代，新异常的载荷须完整保留 [ref:exp-02]。"
+intent: "端口成功时待返回回执，捕获 RemoteError 时待返回零；finally 在两条路径上先写入状态，再以带消息的新异常取代待返回值，完整保留新异常的文本载荷 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

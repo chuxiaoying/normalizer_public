@@ -449,6 +449,32 @@ impl Loaded {
         let mut terminal = realtime_completion
             .terminal_alternatives()
             .ok_or_else(|| fail("entry has incomplete control flow"))?;
+        for alternative in terminal.as_mut_slice() {
+            let realtime_state::TerminalOutcome::Throw {
+                class,
+                payload,
+                object: Some(reference),
+            } = &mut alternative.outcome
+            else {
+                continue;
+            };
+            if payload.is_some()
+                || e.source_objects.allocation_owner(reference) != Some(class.as_str())
+            {
+                continue;
+            }
+            let Some(fields) = e.project.local_exception_fields(class, e.entry_context) else {
+                continue;
+            };
+            // Read the escaping object after catch/finally have finished,
+            // only on its actual throw domain. No source expression is rerun.
+            let mut values = Vec::with_capacity(fields.len());
+            for field in fields.keys() {
+                let value = e.read_guarded_source_scalar(reference, field, &alternative.guard)?;
+                values.push(e.normalize_execution_value(value.scalar()?));
+            }
+            *payload = Some(b::array_lit(values));
+        }
         if signature.returns == Ty::UnknownInput {
             terminal.project_wide_scalar_returns();
         }

@@ -1,0 +1,27 @@
+intent: "只观察组数时，交换同一物理表的状态列和账户列仍产生相同分区；完整 PERS 不应随源分组键顺序变化 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/GroupService.java#GroupService.statusGroupCount
+    returns: number
+  P:
+    parameters: {}
+  E:
+    tables:
+      bill:
+        source: bill
+        columns:
+          status: text
+          account_id: number
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM (
+          SELECT bill.account_id, bill.status
+          FROM bill
+          GROUP BY bill.account_id, bill.status
+        ) AS groups
+      ),
+      0
+    )

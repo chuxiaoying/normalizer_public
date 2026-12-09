@@ -1,4 +1,4 @@
-intent: "孤立代理项仍是 TypeScript 文本中的一个原生 UTF-16 单元 [ref:exp-01]。求长度不能丢弃它、当成无效工程或替换成别的字符。"
+intent: "TypeScript 中孤立代理项合法且占一个 UTF-16 码元；求长度不能把它过滤掉、当成无效工程或按 UTF-8 字节数算 [ref:exp-01]。码元的具体身份由同种子的文本比较用例另行验证。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Value.ts#count, returns: number}

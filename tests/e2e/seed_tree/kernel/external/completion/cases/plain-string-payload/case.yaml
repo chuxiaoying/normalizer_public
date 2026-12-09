@@ -1,4 +1,4 @@
-intent: "声明的 PortError 按外部失败合同传播。未被读取的 String 字段名不能赋予它异常消息的语义 [ref:exp-03]。"
+intent: "端口只声明 PortError；异常类中名为 payload 的文本字段不能单凭名称成为该次失败的消息或载荷 [ref:exp-03]。"
 expected:
   schema: normalizer.pers/1
   entry:

@@ -1,4 +1,4 @@
-intent: "否定开关并交换条件两臂、重命名捕获的局部变量，均应保留同一逐行偏移和共享聚合的 LET 形式 [ref:exp-01]。"
+intent: "把逐行偏移的条件取反并同步交换两臂，仍只在 enabled 为真时加 step [ref:exp-01]；捕获变量由 offset 改名为 delta [ref:exp-03]。聚合定义应相同，乘法的两个因子仍引用同一个 LET，initial 只加一次。"
 expected:
   schema: normalizer.pers/1
   entry: { function: src/Reduce.java#Reduce.run, returns: number }

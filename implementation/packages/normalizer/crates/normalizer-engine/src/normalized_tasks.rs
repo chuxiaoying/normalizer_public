@@ -19,14 +19,13 @@ impl Engine<'_> {
         Ok((outcome, spec.tagged_value(&response)?))
     }
 
-    pub(super) fn task_invoke(
+    pub(super) fn issue_port(
         &mut self,
-        name: &str,
         port: &str,
         site: &str,
         args: &[Node],
         env: &mut Env,
-    ) -> Result<()> {
+    ) -> Result<(u64, std::sync::Arc<port_completion::PortSpec>)> {
         let args = self.invocation_arguments(port, args, env)?;
         let checked = self
             .checked_ports
@@ -34,9 +33,7 @@ impl Engine<'_> {
             .expect_invariant("a pending call retains its checked port contract")
             .clone();
         let completion = checked.completion.clone();
-        let ty = completion.returns.clone();
         let bind = self.fresh_binding();
-        self.pending_completions.insert(bind, completion.clone());
         let guard = math::normalize(b::and(
             self.action_path.clone(),
             self.realtime_completion.continuing_guard(),
@@ -50,6 +47,20 @@ impl Engine<'_> {
             realtime_state::EffectReceipt::tagged(bind),
             &checked,
         );
+        Ok((bind, completion))
+    }
+
+    pub(super) fn task_invoke(
+        &mut self,
+        name: &str,
+        port: &str,
+        site: &str,
+        args: &[Node],
+        env: &mut Env,
+    ) -> Result<()> {
+        let (bind, completion) = self.issue_port(port, site, args, env)?;
+        let ty = completion.returns.clone();
+        self.pending_completions.insert(bind, completion);
         Self::bind_local(
             env,
             name,

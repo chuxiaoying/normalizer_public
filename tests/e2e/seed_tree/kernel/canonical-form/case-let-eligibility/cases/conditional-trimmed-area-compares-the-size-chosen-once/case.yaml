@@ -1,4 +1,4 @@
-intent: "尺寸选择在纯面积乘积的两个因子中重复，可以在该子表达式内共用一个 CASE 定义；只有选择面板面积时该乘积参与最终比较，另一臂应保留真实后备面积 [ref:exp-01]。"
+intent: "把重复子式换成选择尺寸的 CASE；面积的两个因子各用一次，应共享一份 CASE 定义 [ref:exp-01]。两个引用只在 usePanel 成立的结果臂中使用，LET 留在该臂；另一条路径应直接比较 fallbackArea 与 targetArea [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/Panel.java#Panel.fits, returns: bool}

@@ -1,0 +1,7 @@
+intent: "只把原版资源接口写成全限定 java.lang.AutoCloseable；没有 import 仍绑定到同一个未获准的宿主类型，源码链接应拒绝 [ref:exp-01]；有本地 close 实现不能替代移除未获准的宿主接口。"
+entry: src/LeaseService.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "[NORM-IMPORT]"
+    - AutoCloseable

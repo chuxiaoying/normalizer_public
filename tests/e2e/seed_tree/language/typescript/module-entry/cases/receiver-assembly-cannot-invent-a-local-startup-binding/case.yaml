@@ -1,4 +1,4 @@
-intent: "接收对象的纯初始化只用已绑定的本地值。入口未观察该字段，结果保留原参数 [ref:exp-02]。"
+intent: "把模块内另一份已装配对象的字段作为接收者配置。入口读取 this.count，要得到真正的 values.units，不从同模块的其他声明取值 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:
@@ -9,4 +9,4 @@ expected:
       x:
         position: 0
         type: number
-  R: x
+  R: x + 1

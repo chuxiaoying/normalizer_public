@@ -11,7 +11,7 @@ class Fixed implements Rate {
 class Delegate implements Rate {
     public int apply(int amount) {
         Rate fixed = new Fixed();
-        return fixed.apply(amount);
+        return fixed.apply(amount) + 100;
     }
 }
 

@@ -1,0 +1,13 @@
+intent: "把重试上限改为零。循环不进入，不应发起评分请求或绑定回执；直接按已传入的可用额度取区间计数，空区间返回零 [ref:exp-01]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ScoreService.java#ScoreService.INSTANCE.fetchScore, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+      availableCredits: {position: 1, type: number}
+  R: |-
+    CASE
+      WHEN availableCredits > 0 THEN availableCredits
+      ELSE 0
+    END

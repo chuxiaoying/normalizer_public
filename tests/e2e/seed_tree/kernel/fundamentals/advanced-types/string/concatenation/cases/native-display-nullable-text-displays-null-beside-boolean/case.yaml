@@ -1,4 +1,4 @@
-intent: "已取得真假文本与可能为空的文本可按实际顺序拼接；只有为空时才显式显示 null [ref:exp-02]。"
+intent: "布尔常量 true 在左边按小写显示，右边的可空文本仍决定自己的内容；其值为 null 时才显示字面文本 null [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}

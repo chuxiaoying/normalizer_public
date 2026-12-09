@@ -10,7 +10,7 @@ expected:
   E:
     tables:
       bill: {"source":"bill","columns":{"id":"number"}}
-    $a_0: {kind: acquisition, source: bill}
+    $a_0: {kind: acquisition, source: bill, afterS: 1}
   S:
     - call:
         external: src/Snapshot.java#Snapshot.INSTANCE.quota.readQuota

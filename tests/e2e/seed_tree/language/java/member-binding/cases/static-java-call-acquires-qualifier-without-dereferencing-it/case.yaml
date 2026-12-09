@@ -1,0 +1,13 @@
+intent: "用本地调用返回的空引用表达式限定同一个静态方法 [ref:exp-01]。限定表达式仍须先执行，恰好读取一次时钟；调用不解引用该返回值，因此 R 正常返回 value + 1、没有空指针异常。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: N.currentTimeMillis
+      type: number
+  R: value + 1

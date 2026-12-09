@@ -16,9 +16,11 @@ expected:
         source: archived_bill
         columns: { account_id: number }
     $a_0:
+      afterS: 0
       kind: acquisition
       source: bill
     $a_1:
+      afterS: 1
       kind: acquisition
       source: archived_bill
       when: completion.is_return($e_0)

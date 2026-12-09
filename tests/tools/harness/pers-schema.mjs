@@ -89,6 +89,48 @@ function hasGuaranteedThrows(document, states) {
   return false;
 }
 
+// JSON Schema checks lexical form; nested argument lists and exact declared
+// specialization keys need a recursive grammar and reference resolution.
+function parseTypes(text, fail, nominalOnly = false) {
+  const nameToken = new RegExp(qualified, 'uy');
+  let position = 0;
+  function take(token) {
+    if (!text.startsWith(token, position)) return false;
+    position += token.length;
+    return true;
+  }
+  function atom(depth) {
+    if (depth > 96) fail('type arguments are nested too deeply');
+    const start = position;
+    nameToken.lastIndex = position;
+    const match = nameToken.exec(text);
+    if (!match) fail('expected a type name');
+    const name = match[0];
+    position = nameToken.lastIndex;
+    const arguments_ = [];
+    if (take('<')) {
+      if (nativeTypes.has(name) || name === 'void') fail('reserved generic type name ' + name);
+      do { arguments_.push(...union(depth + 1)); } while (take(', '));
+      if (!take('>')) fail('expected a closing >');
+    }
+    const key = text.slice(start, position);
+    if (!nominalOnly || depth > 0) {
+      take('?');
+      while (take('[]')) take('?');
+    }
+    if (name === 'void' && (depth > 0 || text !== 'void')) fail('void is not a value type');
+    return {key, arguments: arguments_};
+  }
+  function union(depth) {
+    const members = [atom(depth)];
+    while (take(' | ')) members.push(atom(depth));
+    return members;
+  }
+  const result = nominalOnly ? [atom(0)] : union(0);
+  if (position !== text.length) fail('unexpected type token at character ' + (position + 1));
+  return result;
+}
+
 export function assertPers(document, label) {
   assert.equal(document?.schema, contract.$id, label + ': expected ' + contract.$id + ', received ' + document?.schema);
   if (!validate(document)) assert.fail(label + ': ' + ajv.errorsText(validate.errors));
@@ -99,12 +141,15 @@ export function assertPers(document, label) {
   assert.ok(hasResult || definitelyThrows, label + ': absent R needs a proven full-domain throw');
   assert.ok(!hasResult || !definitelyThrows, label + ': a guaranteed throw cannot also publish R');
   const types = document.types ?? {};
+  const parse = (type, location, nominalOnly = false) => parseTypes(type, detail =>
+    assert.fail(label + ': invalid type ' + type + ' at ' + location + ': ' + detail), nominalOnly);
+  const checkType = ({key, arguments: args}, location) => {
+    const intrinsic = nativeTypes.has(key) || key === 'void';
+    assert.ok(intrinsic || Object.hasOwn(types, key), label + ': undeclared type ' + key + ' at ' + location);
+    for (const arg of args) checkType(arg, location);
+  };
   const typeRef = (type, location) => {
-    for (const member of type.split(' | ')) {
-      const base = member.replace(/\[\]|\?/g, '');
-      const intrinsic = nativeTypes.has(base) || member === 'void';
-      assert.ok(intrinsic || Object.hasOwn(types, base), label + ': undeclared type ' + member + ' at ' + location);
-    }
+    for (const member of parse(type, location)) checkType(member, location);
   };
   const fields = (object, location) => {
     for (const [name, type] of Object.entries(object)) {
@@ -117,6 +162,7 @@ export function assertPers(document, label) {
   typeRef(document.entry.returns, 'entry.returns');
   for (const [name, declaration] of Object.entries(types)) {
     assert.ok(!nativeTypes.has(name) && name !== 'void', label + ': reserved type ' + name);
+    for (const arg of parse(name, 'types.' + name, true)[0].arguments) checkType(arg, 'types.' + name);
     fields(declaration.fields, 'types.' + name);
   }
   const parameters = Object.entries(document.P.parameters);
@@ -140,7 +186,7 @@ export function assertPers(document, label) {
   }
   const acquisitionByName = new Map(acquisitions);
   const checkReferences = (expression, location, availableAcquisitions = acquisitionByName,
-      earlierThanS = null, latestClockPrefix = null) => {
+      earlierThanS = null, latestSPrefix = null) => {
     if (typeof expression !== 'string') return;
     for (const [, role, literal, path] of expression.matchAll(scopedReference)) {
       if (!role) continue;
@@ -166,14 +212,14 @@ export function assertPers(document, label) {
       }
       if (token.startsWith('$e_')) {
         assert.ok(receipts.has(token), label + ': unbound receipt ' + token + ' at ' + location);
-        if (latestClockPrefix !== null) {
-          assert.ok(receipts.get(token) < latestClockPrefix, label + ': clock guard refers to a later receipt ' + token);
+        if (latestSPrefix !== null) {
+          assert.ok(receipts.get(token) < latestSPrefix, label + ': acquisition guard refers to a later receipt ' + token);
         }
       }
       if (token.startsWith('$a_')) {
         assert.ok(availableAcquisitions.has(token), label + ': unbound acquisition ' + token + ' at ' + location);
         if (earlierThanS !== null && acquisitionByName.get(token).afterS !== undefined) {
-          assert.ok(acquisitionByName.get(token).afterS <= earlierThanS, label + ': S references a later clock ' + token);
+          assert.ok(acquisitionByName.get(token).afterS <= earlierThanS, label + ': S references a later acquisition ' + token);
         }
       }
     }
@@ -209,6 +255,10 @@ export function assertPers(document, label) {
         previousClockPrefix = source.afterS;
       }
     }
+    if (source.source && source.afterS !== undefined) {
+      assert.ok(document.S && source.afterS <= document.S.length,
+        label + ': invalid table acquisition position in S');
+    }
     checkReferences(source.when, 'E.' + name + '.when', previousAcquisitions, null, source.afterS ?? null);
     if (source.source) {
       const names = Array.isArray(source.source) ? source.source : [source.source];
@@ -227,7 +277,9 @@ export function assertPers(document, label) {
       const target = write && sqlTarget.exec(write)?.[1];
       assert.ok(target && [source.source].flat().includes(target),
         label + ': read dependency must write an observed table at ' + name);
-      checkReferences(dependency.when, 'E.' + name + '.after.when', previousAcquisitions);
+      assert.ok(source.afterS !== undefined && receipts.get(dependency.result) < source.afterS,
+        label + ': read dependency must precede the table acquisition at ' + name);
+      checkReferences(dependency.when, 'E.' + name + '.after.when', previousAcquisitions, null, source.afterS);
     }
     previousAcquisitions.add(name);
   }

@@ -1,0 +1,15 @@
+intent: "只让条件正常返回 true，调用已创建的局部闭包 [ref:exp-02]。完整 PERS 应恰好记录一次时钟读取，正常返回用该次读数加上被捕获的参数。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: N.currentTimeMillis
+      type: number
+  R: value + $a_0

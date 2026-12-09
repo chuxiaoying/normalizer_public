@@ -281,8 +281,21 @@ fn relation_profile_size(relation: &RelationExpr) -> usize {
         RelationExpr::Distinct(input) => 1 + relation_profile_size(input),
         RelationExpr::ProjectedUnion(columns) => 1 + columns.iter().len(),
         RelationExpr::Grouped(group) => 1 + group.columns().count(),
-        RelationExpr::Join { on, filters, .. } => {
-            1 + on.size() + filters.iter().map(Expr::size).sum::<usize>()
+        RelationExpr::Join {
+            left,
+            right,
+            on,
+            filters,
+        } => {
+            use crate::domains::relation::JoinInput;
+            let inputs = [left, right]
+                .into_iter()
+                .map(|(source, _)| match source {
+                    JoinInput::Vector(value) => value.size(),
+                    JoinInput::Table(_) | JoinInput::Sequence(_) => 0,
+                })
+                .sum::<usize>();
+            1 + inputs + on.size() + filters.iter().map(Expr::size).sum::<usize>()
         }
     }
 }

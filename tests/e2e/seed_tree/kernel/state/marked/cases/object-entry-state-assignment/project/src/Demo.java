@@ -10,6 +10,6 @@ class Demo {
 
     int run(Holder h) {
         holder = h;
-        return h.v;
+        return holder.v;
     }
 }

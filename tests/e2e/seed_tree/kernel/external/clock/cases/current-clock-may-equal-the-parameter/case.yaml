@@ -1,0 +1,10 @@
+intent: "把主例对入口起点的减法改为比较相等。当前采样与入参来自不同来源，但数值仍可能相等；PERS 应保留一次采样及比较，不能直接判真或假 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ClockRead.java#ClockRead.run, returns: bool}
+  P:
+    parameters:
+      start: {position: 0, type: number}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  R: start == $a_0

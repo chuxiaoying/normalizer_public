@@ -1,4 +1,4 @@
-class LocalResource implements AutoCloseable {
+class LocalResource {
     int units;
     public void close() { units += 10; }
 }

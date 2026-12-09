@@ -672,11 +672,17 @@ impl<'a> Parser<'a> {
         self.skip_ws();
         self.require_semicolon("for condition")?;
         self.skip_ws();
-        let update = if self.peek() == Some(b')') {
-            None
-        } else {
-            Some(self.parse_expression()?)
-        };
+        let mut update = Vec::new();
+        if self.peek() != Some(b')') {
+            loop {
+                update.push(self.parse_expression()?);
+                self.skip_ws();
+                if self.peek() != Some(b',') {
+                    break;
+                }
+                self.pos += 1;
+            }
+        }
         self.require_delimiter(b')', "expected ')' after for clauses")?;
         let header = self.source[head_start..self.pos - 1].into();
         let mut body =

@@ -99,6 +99,19 @@ impl Project {
         }
     }
 
+    pub(super) fn local_exception_fields<'a>(
+        &self,
+        class: &str,
+        context: &'a business_entry::EntryContext,
+    ) -> Option<&'a BTreeMap<String, String>> {
+        self.exceptions
+            .get(class)
+            .filter(|contract| contract.as_str() == "unit")?;
+        context
+            .nominal_fields(class)
+            .filter(|fields| !fields.is_empty())
+    }
+
     pub(super) fn validate_state_metadata(
         &self,
         context: &business_entry::EntryContext,
@@ -621,12 +634,7 @@ impl Engine<'_> {
                     ScalarSymbolType::TypedUnion,
                 )
             } else {
-                normalizer_feedback::raise(
-                    normalizer_feedback::PanicKind::Unexpected,
-                    "[盲点暴力改写] DFB normalized_actions:617:39:617:49:F",
-                    None,
-                    None,
-                )
+                adapter_state_domain(domain, numeric)
             };
             let binding = self.observe_declared_state_root(root);
             let initial = b::sym_e_path(binding, fields.to_vec(), scalar);
@@ -1668,13 +1676,26 @@ impl Engine<'_> {
             self.budget();
             // Dispatch enters with a live path; a false induction condition
             // exits below before the loop can reach another iteration.
-            if live.as_bool() == Some(false) {
-                normalizer_feedback::unreachable!("induction iteration must enter on a live path");
+            self.action_path = live.clone();
+            let test = self.node_operand(condition, &mut frame, live.clone())?;
+            // The test itself may call a port and complete abruptly. Park
+            // those completions before executing the body on its normal path.
+            // Reset the relative completion, not the recorded observations.
+            for mut alternative in
+                std::mem::replace(&mut self.realtime_completion, Completion::Continue)
+                    .alternatives()
+            {
+                if !matches!(alternative.outcome, CompletionOutcome::Continue) {
+                    alternative.guard =
+                        self.normalize_execution_value(b::and(live.clone(), alternative.guard));
+                    if alternative.guard.as_bool() != Some(false) {
+                        exits.push((alternative, frame.clone()));
+                    }
+                }
             }
-            // The source proof admits only an acquired integer comparison;
-            // its closed setup and update cannot introduce an abrupt test.
-            let active = self.node_live_path(live.clone());
-            let test = self.node(condition, &mut frame, active.clone())?;
+            let Some((test, active)) = test else {
+                break;
+            };
             normalizer_feedback::assert_invariant!(
                 test.ty() == Ty::Bool,
                 "certified induction needs a Boolean condition"
@@ -1747,7 +1768,7 @@ impl Engine<'_> {
                     }
                     // Returns and exceptions leave the loop in their original
                     // completion channel. The caller's cleanup or catch owns them.
-                    _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1541:26", None, None),
+                    _ => exits.push((alternative, frame.clone())),
                 }
             }
             live = self.normalize_execution_value(continuing);
@@ -1762,7 +1783,7 @@ impl Engine<'_> {
         }
 
         let frames = exits.iter().filter(|(alternative, _)| {
-            ({ normalizer_feedback::expect_condition(self.retain_abrupt_frame, false, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1561:13"); false }) || matches!(alternative.outcome, CompletionOutcome::Continue)
+            self.retain_abrupt_frame || matches!(alternative.outcome, CompletionOutcome::Continue)
         }).map(|(alternative, frame)| {
             let mut guard = alternative.guard.clone();
             if entry.as_bool().is_none() && ({ normalizer_feedback::expect_condition(!Expr::any_may_observe_sql_unknown([&entry, &guard]), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1564:45"); true }) {
@@ -1784,7 +1805,8 @@ impl Engine<'_> {
                 .map(|(guard, frame)| (guard.clone(), frame[name].clone()))
                 .collect::<Vec<_>>();
             let Some((_, mut acquired)) = alternatives.pop() else {
-                normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1581:67", None, None)
+                // No normal completion needs to read the caller's local.
+                continue;
             };
             for (guard, value) in alternatives.into_iter().rev() {
                 if acquired != value {
@@ -1810,7 +1832,12 @@ impl Engine<'_> {
         {
             parent
         } else {
-            normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:1604:16", None, None)
+            parent.replace_continue_with_alternatives(
+                exits
+                    .into_iter()
+                    .map(|(alternative, _)| alternative)
+                    .collect(),
+            )
         };
         Ok(())
     }
@@ -2519,6 +2546,9 @@ impl Engine<'_> {
                             .collect(),
                     };
                     self.run_detached_body(|engine| engine.action_value(&call, env))?;
+                }
+                Action::IssuePort { port, site, args } => {
+                    self.issue_port(port, site, args, env)?;
                 }
                 Action::StartDetached { port, site, args } => {
                     // The port arguments run inside the detached async body.

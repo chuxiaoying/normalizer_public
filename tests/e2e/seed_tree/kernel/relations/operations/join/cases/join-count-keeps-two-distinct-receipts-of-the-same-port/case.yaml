@@ -1,0 +1,50 @@
+runner: frontend-vo-production
+intent: "两次调用同一端口取得的向量是两个关系来源 [ref:exp-03]。先后各取得一次，按两批行的编号配对；只有两个回执都成功才写入计数，不登记虚构表。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Inventory.ts#onLoad, returns: void}
+  types:
+    StockLine:
+      fields: {id: number, priority: number, available: number}
+  P: {parameters: {}}
+  E:
+    states:
+      inventory:
+        source: src/Inventory.ts#inventory
+        fields: {matchingCount: number}
+  S:
+    - call:
+        external: src/Inventory.ts#reader.read
+        args: []
+        returns: 'StockLine[]'
+        result: $e_0
+    - call:
+        external: src/Inventory.ts#reader.read
+        args: []
+        returns: 'StockLine[]'
+        result: $e_1
+        when: completion.is_return($e_0)
+    - write:
+        target: inventory.matchingCount
+        when: |-
+          CASE
+            WHEN completion.is_return($e_0) THEN completion.is_return($e_1)
+            ELSE false
+          END
+        value: |-
+          COALESCE(
+            SUM(
+              SELECT 1
+              FROM $e_0 AS a
+              JOIN $e_1 AS b ON a.id == b.id
+            ),
+            0
+          )
+  R: void
+  throws:
+    - type: InventoryUnavailable
+      when: |-
+        CASE
+          WHEN completion.is_return($e_0) THEN completion.is_throw($e_1, InventoryUnavailable)
+          ELSE true
+        END

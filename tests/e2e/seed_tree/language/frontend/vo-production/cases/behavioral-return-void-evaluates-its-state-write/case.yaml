@@ -1,0 +1,15 @@
+runner: frontend-vo-production
+intent: "同步事件先写入 3，再求值 return void 的操作数并写入 4。两个写入按顺序记录，入口正常完成但不返回数值 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P: {parameters: {}}
+  E:
+    states:
+      counter:
+        source: src/Click.ts#counter
+        fields: {count: number}
+  S:
+    - write: {target: counter.count, value: '3'}
+    - write: {target: counter.count, value: '4'}
+  R: void

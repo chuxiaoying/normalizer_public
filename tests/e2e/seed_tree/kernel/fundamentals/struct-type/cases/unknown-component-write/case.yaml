@@ -2,9 +2,8 @@ intent: "限定写入须解析到记录实际声明的分量；对未知成员�
 entry: src/Demo.java#Demo.run
 reject:
   fragments:
-    - "[NORM-RECORD-CONSTRUCTOR]"
-    - stage=execution
-    - location=Point.Point
+    - "[NORM-SOURCE-TYPE]"
+    - stage=admission
     - zz
     - entry=src/Demo.java#Demo.run
   kind: PREPROCESS_REQUIRED

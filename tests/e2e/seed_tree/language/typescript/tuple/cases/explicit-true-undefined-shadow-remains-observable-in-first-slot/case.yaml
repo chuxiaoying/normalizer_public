@@ -1,0 +1,19 @@
+intent: "辅助函数把名为 undefined 的形参绑定到实传布尔 true 并放进首槽；下游用严格相等检查确实读到了布尔 true，而非平台的 undefined [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN detailed == (detailed AND failed) THEN 0
+      ELSE 2
+    END

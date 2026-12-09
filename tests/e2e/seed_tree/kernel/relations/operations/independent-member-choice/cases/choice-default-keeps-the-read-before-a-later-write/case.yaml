@@ -1,0 +1,19 @@
+intent: "任选的缺省计数使用写入前已经取得的行；即使返回结果在删除语句之后发布，也要引用原读取编号，不能把聚合挪到表变更之后 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillReport.java#BillReport.settle, returns: number}
+  P: {parameters: {options: {position: 0, type: 'number[]'}}}
+  E:
+    tables:
+      bill: {source: bill, columns: {label: "text?"}}
+    $a_0: {kind: acquisition, source: bill, afterS: 0}
+  R: CHOOSE(options DEFAULT (SELECT COUNT(bill.label) FROM $a_0 AS bill) AS member0 YIELD member0)
+  S:
+    - result: $e_0
+      returns: number
+      sql: |-
+        DELETE FROM bill
+        WHERE bill.label = 'obsolete'
+  throws:
+    - type: DbFailure
+      when: completion.is_throw($e_0, DbFailure)

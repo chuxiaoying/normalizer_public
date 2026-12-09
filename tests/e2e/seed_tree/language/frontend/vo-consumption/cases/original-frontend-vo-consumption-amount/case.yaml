@@ -1,5 +1,5 @@
 runner: frontend-vo-consumption
-intent: "让同一页面上的两个属性读取不同的状态，只选择其中一个作入口 [ref:exp-02]。仅计入所选属性的开关和取值字段，另一个属性的读取不应混入。"
+intent: "让同一页面上的两个属性读取不同的状态，只选择其中一个作入口 [ref:exp-03]。仅计入所选属性的开关和取值字段，另一个属性的读取不应混入。"
 expected:
   schema: normalizer.pers/1
   entry:

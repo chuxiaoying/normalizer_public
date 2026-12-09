@@ -1,0 +1,20 @@
+runner: frontend-vo-production
+intent: "同步入口先求查询实参；实参抛出时入口同步抛出且不发请求，实参成功时只发出一次查询并返回 void，不传播查询后续的异步拒绝 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Page.ts#onQuery, returns: void}
+  P:
+    parameters:
+      invalid: {position: 0, type: bool}
+  S:
+    - call:
+        external: src/Page.ts#reader.read
+        args: ['7']
+        returns: number
+        result: $e_0
+        when: NOT(invalid)
+  R: void
+  throws:
+    - when: invalid
+      payload: '"invalid id"'
+      type: text

@@ -1,4 +1,4 @@
-intent: "合法原生十进制可在点后无数字；其词法类型仍为小数，等值的整数业务值可用统一表示 [ref:exp-02]。"
+intent: "合法原生十进制可在点后无数字；它在 Java 中是 double 字面量，但它与等值整数在精确业务数域中使用同一表示 [ref:exp-02]。"
 expected:
   schema: normalizer.pers/1
   entry:

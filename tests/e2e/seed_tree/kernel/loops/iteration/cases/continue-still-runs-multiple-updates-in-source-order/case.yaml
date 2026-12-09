@@ -1,0 +1,6 @@
+intent: "循环头的多条更新按从左到右求值，第二条看到第一条已增加的索引。continue 跳过本轮累加但仍执行两条更新，故两次参与累加的偏移量是 0 和 3 [ref:exp-02] [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P: {parameters: {}}
+  R: '3'

@@ -1315,6 +1315,12 @@ pub enum Action {
         cell: Node,
         value: Node,
     },
+    /// Issue a host request in the current scope without observing its completion.
+    IssuePort {
+        port: String,
+        site: String,
+        args: Vec<Node>,
+    },
     StartDetached {
         port: String,
         site: String,
@@ -1634,6 +1640,7 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
             | Action::StoreObjectField { .. }
             | Action::StoreArray { .. }
             | Action::Discard { .. }
+            | Action::IssuePort { .. }
             | Action::StartDetached { .. }
             | Action::Let { .. }
             | Action::DeclareLocal { .. }

@@ -1,0 +1,16 @@
+intent: "同一接口接收三个不同的闭合实参；即使只返回另一个形参，P 也不能把三种专化合并或把方法声明猜成数据字段 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Billing.java#Billing.quote, returns: number}
+  types:
+    Fee<text>: {fields: {}}
+    Fee<bool>: {fields: {}}
+    Fee<Receipt>: {fields: {}}
+    Receipt: {fields: {units: number}}
+  P:
+    parameters:
+      textFee: {position: 0, type: Fee<text>}
+      boolFee: {position: 1, type: Fee<bool>}
+      receiptFee: {position: 2, type: Fee<Receipt>}
+      units: {position: 3, type: number}
+  R: units

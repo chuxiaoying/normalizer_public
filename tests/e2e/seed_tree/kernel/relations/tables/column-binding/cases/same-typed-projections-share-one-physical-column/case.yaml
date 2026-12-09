@@ -1,0 +1,21 @@
+intent: "同一物理列投影到两个不同名字、但同为布尔类型的字段 [ref:exp-01]。类型证据一致时不应拒绝；两项筛选指向同一物理列和同一入参，应合为一项，E 只登记这个列一次。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Review.java#Review.count, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  E:
+    tables:
+      review:
+        source: review
+        columns: {status: bool}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM review
+        WHERE review.status == enabled
+      ),
+      0
+    )

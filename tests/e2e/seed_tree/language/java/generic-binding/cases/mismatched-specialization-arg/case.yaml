@@ -1,4 +1,4 @@
-intent: "把同一个泛型接口分别实例化为整数和文本，再尝试当作同一类型传参 [ref:exp-02]。即使两种方法都返回整数，类型实参不同，调用仍应被拒绝。"
+intent: "实际对象实现 Box<Weight>，但辅助方法要求 Box<String> [ref:exp-02]。Weight 是工程自己的类型，不能把宿主白名单错误误当成参数化类型不匹配；准入应直接指出这个调用不能传入实参。"
 entry: src/ArityDemo.java#ArityDemo.INSTANCE.run
 reject:
   fragments:

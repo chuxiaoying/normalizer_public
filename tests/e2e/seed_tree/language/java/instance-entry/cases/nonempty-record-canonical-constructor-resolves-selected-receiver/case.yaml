@@ -1,8 +1,8 @@
-intent: "有组件记录可以通过匹配组件签名的规范构造器建立入口接收者；无需额外声明无参构造器 [ref:exp-01]。"
+intent: "将无参入口实例换成以规范构造器装配的单分量记录 [ref:exp-01]。读取该接收者构造时的 configured=7，令结果变成 value + 7；不能合成无参构造器后仍按默认字段值计算。"
 expected:
   schema: normalizer.pers/1
   entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
   P:
     parameters:
       value: {position: 0, type: number}
-  R: value + 1
+  R: value + 7

@@ -1,4 +1,4 @@
-intent: "数值零与文本零在严格比较下不同，所选类型保留其布尔来源 [ref:exp-01]。"
+intent: "把值相似的数值 0 和文本「0」作为条件两臂，再与数值 0 严格比较 [ref:exp-03]。只有选中数值的真臂匹配并返回 1，文本臂返回 2。"
 expected:
   schema: normalizer.pers/1
   entry:

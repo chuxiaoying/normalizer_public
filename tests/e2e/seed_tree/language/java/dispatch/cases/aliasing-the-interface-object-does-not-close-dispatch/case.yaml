@@ -6,5 +6,5 @@ reject:
     - kind=ABORT
     - Billing.charge
     - Fee.apply
-    - unsupported
+    - "Panic: not-support"
   kind: ABORT
