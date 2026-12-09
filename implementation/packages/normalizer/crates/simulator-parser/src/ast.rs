@@ -493,6 +493,8 @@ pub enum JavaStatement {
         selector: JavaExpr,
         cases: Vec<(Vec<JavaExpr>, Vec<JavaStatement>)>,
         default: Vec<JavaStatement>,
+        // The exact `case null, default` label owns the one fallback body.
+        default_accepts_null: bool,
         // Colon groups share one lexical block even without a fall-through edge.
         fall_through: Option<SwitchFallThrough>,
         yields_value: bool,
@@ -774,6 +776,7 @@ impl SwitchFallThrough {
         flow: Option<&Self>,
         cases: &'a [(Vec<JavaExpr>, Vec<JavaStatement>)],
         default: &'a [JavaStatement],
+        default_accepts_null: bool,
     ) -> Vec<(Option<&'a [JavaExpr]>, &'a [JavaStatement])> {
         let mut groups = cases
             .iter()
@@ -783,7 +786,7 @@ impl SwitchFallThrough {
             if let Some(position) = flow.default_position {
                 groups.insert(position, (None, default));
             }
-        } else if !default.is_empty() {
+        } else if default_accepts_null || !default.is_empty() {
             groups.push((None, default));
         }
         groups

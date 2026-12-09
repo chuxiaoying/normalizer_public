@@ -4303,6 +4303,7 @@ impl Admission<'_> {
                     selector,
                     cases,
                     default,
+                    default_accepts_null,
                     fall_through,
                     yields_value,
                 } => {
@@ -4361,11 +4362,18 @@ impl Admission<'_> {
                         return Err(self.diagnostic("NORM-SOURCE-TYPE",
                             "switch selector requires a proven byte, short, char or int value or native String, or a declared enum"));
                     }
+                    if *default_accepts_null && !text {
+                        return Err(self.diagnostic(
+                            "NORM-SOURCE-TYPE",
+                            "case null, default requires a supported nullable String selector",
+                        ));
+                    }
                     let mut member_labels = 0;
                     let groups = simulator_parser::ast::SwitchFallThrough::ordered_groups(
                         fall_through.as_ref(),
                         cases,
                         default,
+                        *default_accepts_null,
                     );
                     let mut group_scopes = Vec::with_capacity(groups.len());
                     let mut case_locals = Scope::new();

@@ -1,0 +1,8 @@
+intent: "只有 null 可以直接同 default 共用 case 标签 [ref:exp-03]。文本字面量与 default 并列违反 Java 源码语法，不得折叠成合法的兜底分支。"
+entry: src/Stage.java#Stage.read
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "[JAVA-SWITCH]"
+    - default may share a case label only after null

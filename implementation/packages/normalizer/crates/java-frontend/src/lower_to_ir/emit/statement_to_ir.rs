@@ -1048,6 +1048,7 @@ impl Lowering<'_> {
                     selector,
                     cases,
                     default,
+                    default_accepts_null,
                     fall_through,
                     ..
                 } => {
@@ -1061,7 +1062,7 @@ impl Lowering<'_> {
                         _ => normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1118:30", None, None),
                     };
                     let source_groups = simulator_parser::ast::SwitchFallThrough::ordered_groups(
-                        fall_through.as_ref(), cases, default,
+                        fall_through.as_ref(), cases, default, *default_accepts_null,
                     );
                     let has_default = source_groups.iter().any(|(labels, _)| labels.is_none());
                     let exhaustive_enum = enum_shape.as_ref().is_some_and(|(_, members)| {
@@ -1075,6 +1076,9 @@ impl Lowering<'_> {
                     for (index, (source_labels, body)) in source_groups.into_iter().enumerate() {
                         let mut labels = Vec::new();
                         let mut text_labels = Vec::new();
+                        if source_labels.is_none() && *default_accepts_null {
+                            text_labels.push(b::lit_null().admit(Ty::Text));
+                        }
                         let mut reference_labels = Vec::new();
                         for label in source_labels.unwrap_or_default() {
                             match (domain, label) {

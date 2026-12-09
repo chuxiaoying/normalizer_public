@@ -969,10 +969,9 @@ impl Engine<'_> {
                         false,
                         "unobserved condition R435",
                     );
-                    normalizer_feedback::expect_condition(
-                        (!group.text_labels.is_empty()),
-                        false,
-                        "unobserved condition R437",
+                    normalizer_feedback::assert_invariant!(
+                        group.text_labels.iter().all(|label| label.value.is_null()),
+                        "only explicit null can share the switch fallback group"
                     );
                 }
                 fallback = true;
@@ -998,7 +997,14 @@ impl Engine<'_> {
             }
             guards.push(guard);
         }
-        let default = b::not(guards.iter().cloned().fold(b::lit_bool(false), b::or));
+        // A shared `null, default` rule accepts null and every value not
+        // explicitly matched by another group. Excluding its own label
+        // from the complement keeps that single runtime predicate exact.
+        let default = b::not(
+            groups.iter().zip(&guards)
+                .filter(|(group, _)| !(group.fallback && !group.text_labels.is_empty()))
+                .fold(b::lit_bool(false), |matched, (_, guard)| b::or(matched, guard.clone())),
+        );
         let mut incoming = b::lit_bool(false);
         for (group, direct) in groups.iter().zip(guards) {
             let direct = if group.fallback {

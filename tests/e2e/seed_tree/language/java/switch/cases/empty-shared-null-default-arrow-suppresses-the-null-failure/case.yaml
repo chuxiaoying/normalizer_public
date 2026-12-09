@@ -1,0 +1,10 @@
+intent: "显式空的 case null, default 箭头体仍然是存在的共用分支 [ref:exp-02] [ref:exp-04]。空选择值和不匹配文本继续读到初始值，不生成 NullPointerException；ready 仍执行独立分支。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Stage.java#Stage.read, returns: number}
+  P: {parameters: {mode: {position: 0, type: "text?"}}}
+  R: |-
+    CASE
+      WHEN mode == "ready" THEN 1
+      ELSE 0
+    END

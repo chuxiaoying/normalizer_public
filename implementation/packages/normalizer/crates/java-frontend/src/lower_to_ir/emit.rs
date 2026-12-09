@@ -2699,7 +2699,7 @@ impl<'a> Lowering<'a> {
                 }
             }
             S::Block(body) => Self::forward_counter_writes(body, name, step, at, farthest),
-            S::Switch { selector, cases, default, fall_through, .. } => {
+            S::Switch { selector, cases, default, default_accepts_null, fall_through, .. } => {
                 // Every possible entry sees one evaluated selector. Visiting
                 // all groups bounds any suffix that falls through.
                 let (slot, op) = crate::admission::source_local_update(selector)?;
@@ -2707,7 +2707,7 @@ impl<'a> Lowering<'a> {
                     return None;
                 }
                 simulator_parser::ast::SwitchFallThrough::ordered_groups(
-                    fall_through.as_ref(), cases, default,
+                    fall_through.as_ref(), cases, default, *default_accepts_null,
                 ).into_iter().try_fold(farthest + step.signum(), |bound, (_, body)| {
                     Self::forward_counter_writes(body, name, step, None, bound)
                 })

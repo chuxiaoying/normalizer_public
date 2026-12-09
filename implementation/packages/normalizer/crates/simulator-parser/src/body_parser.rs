@@ -313,13 +313,21 @@ impl<'a> Parser<'a> {
         let mut seen_reference = std::collections::BTreeSet::new();
         let mut seen_members = std::collections::BTreeSet::new();
         let mut default = None;
+        let mut default_accepts_null = false;
         let mut rule_style = None;
         let mut continues = Vec::new();
         let mut default_position = None;
         while !self.eat_char(b'}') {
+            if default_accepts_null {
+                return Err(self.err("[JAVA-SWITCH] case null, default must be the last switch group"));
+            }
             let labels = if self.eat_keyword("case") {
                 let mut group = Vec::new();
+                let mut combined_default = false;
                 loop {
+                    if self.eat_keyword("default") {
+                        return Err(self.err("[JAVA-SWITCH] default cannot follow case directly"));
+                    }
                     group.push(self.parse_switch_label(
                         &mut seen,
                         &mut seen_reference,
@@ -328,16 +336,28 @@ impl<'a> Parser<'a> {
                     if !self.eat_char(b',') {
                         break;
                     }
+                    if self.eat_keyword("default") {
+                        if !matches!(group.as_slice(), [JavaExpr::Lit(JavaLit::Null)]) {
+                            return Err(self.err("[JAVA-SWITCH] default may share a case label only after null"));
+                        }
+                        if default.is_some() {
+                            return Err(self.err("[JAVA-SWITCH] duplicate default label"));
+                        }
+                        combined_default = true;
+                        break;
+                    }
                 }
-                if group.len() > 1
-                    && ({
-                        normalizer_feedback::expect_condition(group.iter().any(|label| matches!(label, JavaExpr::Lit(JavaLit::Null))), false, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:315:39");
-                        false
-                    })
-                {
-                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/simulator-parser/src/body_parser.rs:315:111", None, None)
+                if combined_default {
+                    default_accepts_null = true;
+                    None
+                } else {
+                    if group.len() > 1
+                        && group.iter().any(|label| matches!(label, JavaExpr::Lit(JavaLit::Null)))
+                    {
+                        return Err(self.err("[JAVA-SWITCH] null cannot share a case label except with default"));
+                    }
+                    Some(group)
                 }
-                Some(group)
             } else if self.eat_keyword("default") {
                 if default.is_some() {
                     return Err(self.err("[JAVA-SWITCH] duplicate default label"));
@@ -408,6 +428,7 @@ impl<'a> Parser<'a> {
             selector,
             cases,
             default: default.unwrap_or_default(),
+            default_accepts_null,
             fall_through,
             yields_value: returning_value,
         })
