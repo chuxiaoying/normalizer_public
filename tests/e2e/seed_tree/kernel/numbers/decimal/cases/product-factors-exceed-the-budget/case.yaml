@@ -1,4 +1,4 @@
-intent: "一个精确多因子乘积只有在完整乘积确定落在半分以下时才可按两位 HALF_UP 得到零；不能用截断的部分乘积替代总乘积，也不把该用例当作显式预算耗尽测试 [ref:exp-02]。"
+intent: "多个正的小数因子相乘后才按两位 HALF_UP 舍入。若在预算内证明乘积低于半分，交付零；若确实耗尽因子预算，报告未完成，不交付部分积 [ref:exp-02]。"
 capacityDetail: decimal product exceeds its factor budget
 expected:
   schema: normalizer.pers/1

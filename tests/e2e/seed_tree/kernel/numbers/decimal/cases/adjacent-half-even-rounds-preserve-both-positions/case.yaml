@@ -1,0 +1,8 @@
+intent: "同一精确金额直接保留两位得 1.25；先保留三位得 1.245，再保留两位按半偶规则得 1.24。不能合并相邻的显式舍入或把两次舍入移动到同一位置 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DecimalPrice.java#DecimalPrice.roundPrice, returns: number}
+  P:
+    parameters:
+      twice: {position: 0, type: bool}
+  R: CASE WHEN twice THEN 1.24 ELSE 1.25 END

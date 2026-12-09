@@ -1,0 +1,11 @@
+intent: "普通调用与扩展指令使用同一舍入合同。位数从已绑定的整数入参取得，正或负均保留原值；预期返回式引用同一入参和显式半偶模式，不能改写为固定位数 [ref:exp-03]。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DecimalRound.java#DecimalRound.run
+    returns: number
+  P:
+    parameters:
+      value: {position: 0, type: number}
+      places: {position: 1, type: number}
+  R: N.round(value, places, N.HALF_EVEN)
