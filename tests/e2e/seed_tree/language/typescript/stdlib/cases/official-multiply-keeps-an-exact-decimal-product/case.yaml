@@ -1,0 +1,6 @@
+intent: "通过官方命名空间的别名把两个十进制常量交给标准乘法。结果恰为 0.02，不得出现二进制浮点乘积的尾差 [ref:exp-01] [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#exact, returns: number}
+  P: {parameters: {}}
+  R: '0.02'

@@ -1,0 +1,10 @@
+intent: "可空源码枚举的 null 和未列出成员共用一个默认规则 [ref:exp-01] [ref:exp-02]。负值选空、零选 READY、正值选 WAITING；只有 READY 进入专用分支，其余均正常返回同一个默认结果。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Stage.java#Stage.read, returns: number}
+  P: {parameters: {code: {position: 0, type: number}}}
+  R: |-
+    CASE
+      WHEN code == 0 THEN 1
+      ELSE 0
+    END

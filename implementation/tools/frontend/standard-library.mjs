@@ -11,6 +11,7 @@ export function trim(value: string): string;
 export function trim(value: string | null): string | null;
 export function defaultIfBlank(value: string | null, fallback: string): string;
 export function currentTimeMillis(): number;
+export function multiply(left: number, right: number): number;
 export function vectorEvery(vector: readonly number[], predicate: (value: number, index: number) => boolean): boolean;
 export function sameNumber(left: number, right: number): boolean;
 export const HALF_UP: "HALF_UP";

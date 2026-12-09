@@ -4387,10 +4387,10 @@ impl Admission<'_> {
                         return Err(self.diagnostic("NORM-SOURCE-TYPE",
                             "switch selector requires a proven byte, short, char or int value or native String, or a declared enum"));
                     }
-                    if *default_accepts_null && !text {
+                    if *default_accepts_null && !text && members.is_none() {
                         return Err(self.diagnostic(
                             "NORM-SOURCE-TYPE",
-                            "case null, default requires a supported nullable String selector",
+                            "case null, default requires a supported String or source enum selector",
                         ));
                     }
                     let mut member_labels = 0;
@@ -4407,20 +4407,15 @@ impl Admission<'_> {
                         exhaustive |= labels.is_none();
                         for label in labels.unwrap_or_default() {
                             if let Some(members) = members {
-                                if let E::Ident(name) = label {
-                                    if {
-                                        normalizer_feedback::expect_condition(members.contains(name), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3312:40");
-                                        true
-                                    } {
-                                        member_labels += 1;
-                                        continue;
-                                    }
-                                } else {
-                                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3316:40", None, None)
+                                match label {
+                                    E::Ident(name) if members.contains(name) => member_labels += 1,
+                                    E::Lit(JavaLit::Null) => {}
+                                    _ => return Err(self.diagnostic(
+                                        "NORM-SOURCE-TYPE",
+                                        "switch enum case must name a declared member or null",
+                                    )),
                                 }
-                                {
-                                    normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/static_types.rs:3319:33", None, None)
-                                };
+                                continue;
                             }
                             let text_label = matches!(
                                 label,

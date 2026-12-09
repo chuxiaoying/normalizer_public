@@ -1,0 +1,6 @@
+intent: "源码枚举选择值可能为空时，显式 null 标签与枚举成员标签分别匹配 [ref:exp-01]。枚举常量仍按其声明身份匹配，空引用进入自己的分支，不产生空引用异常。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Stage.java#Stage.read, returns: number}
+  P: {parameters: {absent: {position: 0, type: bool}}}
+  R: CASE WHEN absent THEN 0 ELSE 1 END

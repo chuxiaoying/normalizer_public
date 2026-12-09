@@ -1081,10 +1081,14 @@ impl Lowering<'_> {
                     for (index, (source_labels, body)) in source_groups.into_iter().enumerate() {
                         let mut labels = Vec::new();
                         let mut text_labels = Vec::new();
-                        if source_labels.is_none() && *default_accepts_null {
-                            text_labels.push(b::lit_null().admit(Ty::Text));
-                        }
                         let mut reference_labels = Vec::new();
+                        if source_labels.is_none() && *default_accepts_null {
+                            if enum_shape.is_some() {
+                                reference_labels.push(Node::Const(b::lit_null().admit(Ty::Ref)));
+                            } else {
+                                text_labels.push(b::lit_null().admit(Ty::Text));
+                            }
+                        }
                         for label in source_labels.unwrap_or_default() {
                             match (domain, label) {
                                 (Domain::Integer, J::Lit(JavaLit::Int(n))) => {
@@ -1094,7 +1098,9 @@ impl Lowering<'_> {
                                     let (owner, _) = enum_shape.as_ref().expect_invariant("an enum label has a checked selector");
                                     reference_labels.push(enum_member_reference(owner, member));
                                 }
-                                (Domain::Object(_), J::Lit(JavaLit::Null)) => { normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1145:79", None, None) }
+                                (Domain::Object(_), J::Lit(JavaLit::Null)) => {
+                                    reference_labels.push(Node::Const(b::lit_null().admit(Ty::Ref)));
+                                }
                                 (Domain::Text | Domain::NullableText, J::Lit(JavaLit::Str(s))) => {
                                     text_labels.push(b::lit_str(s).admit(Ty::Text))
                                 }

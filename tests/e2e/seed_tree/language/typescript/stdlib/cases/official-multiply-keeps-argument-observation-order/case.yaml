@@ -1,0 +1,9 @@
+intent: "标准乘法要先取得左实参、再取得右实参；左侧的偏移 7 必须加到先取得的时钟回执上。乘积定形可交换操作数，不能交换或合并两次环境读取 [ref:exp-02]。"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#observe, returns: number}
+  P: {parameters: {}}
+  E:
+    $a_0: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+    $a_1: {kind: acquisition, operation: N.currentTimeMillis, type: number}
+  R: $a_1 * ($a_0 + 7)

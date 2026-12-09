@@ -944,23 +944,11 @@ impl Engine<'_> {
                 );
             }
         }
+        let reference_null_label = |label: &Node| {
+            matches!(label, Node::Const(constant) if constant.ty == Ty::Ref && constant.value.is_null())
+        };
         if enum_selector
-            && ({
-                normalizer_feedback::expect_condition(!groups.iter().any(|group| {
-            group.reference_labels.iter().any(|label| {
-                match label {
-                    Node::Const(_) => normalizer_feedback::raise(
-                        normalizer_feedback::PanicKind::Unexpected,
-                        "coverage blind spot: c4771e051:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:729:55",
-                        None,
-                        None,
-                    ),
-                    _ => false,
-                }
-            })
-        }), true, "coverage blind spot: d299060b0:packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs:751:29");
-                true
-            })
+            && !groups.iter().any(|group| group.reference_labels.iter().any(reference_null_label))
         {
             let null = self.source_reference_equality(selector.clone(), b::lit_null(), false)?;
             self.throw_source_on_path(b::and(live.clone(), null), "java.lang.NullPointerException");
@@ -982,7 +970,8 @@ impl Engine<'_> {
                         "unobserved condition R435",
                     );
                     normalizer_feedback::assert_invariant!(
-                        group.text_labels.iter().all(|label| label.value.is_null()),
+                        group.text_labels.iter().all(|label| label.value.is_null())
+                            && group.reference_labels.iter().all(reference_null_label),
                         "only explicit null can share the switch fallback group"
                     );
                 }
@@ -1014,7 +1003,9 @@ impl Engine<'_> {
         // from the complement keeps that single runtime predicate exact.
         let default = b::not(
             groups.iter().zip(&guards)
-                .filter(|(group, _)| !(group.fallback && !group.text_labels.is_empty()))
+                .filter(|(group, _)| {
+                    !(group.fallback && (!group.text_labels.is_empty() || !group.reference_labels.is_empty()))
+                })
                 .fold(b::lit_bool(false), |matched, (_, guard)| b::or(matched, guard.clone())),
         );
         let mut incoming = b::lit_bool(false);

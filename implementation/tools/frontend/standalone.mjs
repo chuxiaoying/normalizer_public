@@ -1351,6 +1351,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
         })};
       }
       const args = expr.args.map(lowerChild);
+      if (expr.name === 'multiply') {
+        return {type: 'number', node: internal('exact_decimal_binary', {
+          operator: 'Mul', left: args[0].node, right: args[1].node,
+        })};
+      }
       if (expr.name === 'trim' && args.length === 1 && ['text', 'text?'].includes(args[0].type))
         return {type: args[0].type, node: internal('value.text_trim', {value: args[0].node})};
       if (expr.name === 'defaultIfBlank' && args.length === 2 && ['text', 'text?'].includes(args[0].type)
