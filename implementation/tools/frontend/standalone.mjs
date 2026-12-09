@@ -1076,7 +1076,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       return lowerCall(node, lower);
     };
     const value = emitOperand(lowerExpression(initializer, sf, lowerStartup), new Map());
-    if (!['number', 'bool', 'text', 'text?', 'number[]'].includes(value.type)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:840:80"); }
+    if (!['number', 'bool', 'text', 'text?', 'number[]', 'fixed-tuple'].includes(value.type)) { panic.unexpected("coverage blind spot: 76f87b862:tools/frontend/standalone.mjs:840:80"); }
     if (requiresAcquisition(value.node)) {
       const {line, character} = sf.getLineAndCharacterOfPosition(initializer.getStart(sf));
       fail(`${file}:${line + 1}:${character + 1}: object receiver initializer must complete normally without observable effects`);
