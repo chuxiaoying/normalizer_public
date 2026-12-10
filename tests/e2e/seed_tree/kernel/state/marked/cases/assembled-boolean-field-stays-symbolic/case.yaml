@@ -1,0 +1,15 @@
+intent: "入口持有在调用前已装配的记录状态时，布尔字段以进场值参与归一化 [ref:exp-02]。直接读取字段应返回该符号，不把 Java 装配时的默认 false 当成本次值，也不产生状态写入。"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/GateRead.java#Beans.ENTRY.run
+    returns: bool
+  P:
+    parameters: {}
+  E:
+    states:
+      gate:
+        source: src/GateRead.java#Beans.ENTRY.gate
+        fields:
+          enabled: bool
+  R: gate.enabled

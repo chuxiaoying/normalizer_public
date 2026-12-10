@@ -1989,7 +1989,7 @@ fn assembled_scalar_field(owner: &JavaClass, field: &JavaField) -> bool {
         normalizer_feedback::expect_condition(plain_or_nullable_field(owner, field), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1476:12");
         true
     }) && (super::integral(ty)
-        || matches!(ty, JavaType::Primitive(name) if normalizer_feedback::raise(normalizer_feedback::PanicKind::Unexpected, "coverage blind spot: ab564fb99:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:1338:78", None, None))
+        || matches!(ty, JavaType::Primitive(name) if name == "boolean")
         || matches!(ty, JavaType::Class(name) if matches!(name.as_str(), "String" | "java.lang.String")))
         && field
             .initializer()
