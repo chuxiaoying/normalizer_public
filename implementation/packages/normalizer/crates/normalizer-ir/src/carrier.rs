@@ -208,7 +208,10 @@ fn read_round_mode<'de, D: serde::Deserializer<'de>>(
     match String::deserialize(reader)?.as_str() {
         "HALF_UP" => Ok(Mode::HalfUp),
         "HALF_EVEN" => Ok(Mode::HalfEven),
-        mode => Err(serde::de::Error::unknown_variant(mode, &["HALF_UP", "HALF_EVEN"])),
+        mode => Err(serde::de::Error::unknown_variant(
+            mode,
+            &["HALF_UP", "HALF_EVEN"],
+        )),
     }
 }
 

@@ -944,11 +944,11 @@ impl Engine<'_> {
                 );
             }
         }
-        let reference_null_label = |label: &Node| {
-            matches!(label, Node::Const(constant) if constant.ty == Ty::Ref && constant.value.is_null())
-        };
+        let reference_null_label = |label: &Node| matches!(label, Node::Const(constant) if constant.ty == Ty::Ref && constant.value.is_null());
         if enum_selector
-            && !groups.iter().any(|group| group.reference_labels.iter().any(reference_null_label))
+            && !groups
+                .iter()
+                .any(|group| group.reference_labels.iter().any(reference_null_label))
         {
             let null = self.source_reference_equality(selector.clone(), b::lit_null(), false)?;
             self.throw_source_on_path(b::and(live.clone(), null), "java.lang.NullPointerException");
@@ -1007,11 +1007,16 @@ impl Engine<'_> {
         // explicitly matched by another group. Excluding its own label
         // from the complement keeps that single runtime predicate exact.
         let default = b::not(
-            groups.iter().zip(&guards)
+            groups
+                .iter()
+                .zip(&guards)
                 .filter(|(group, _)| {
-                    !(group.fallback && (!group.text_labels.is_empty() || !group.reference_labels.is_empty()))
+                    !(group.fallback
+                        && (!group.text_labels.is_empty() || !group.reference_labels.is_empty()))
                 })
-                .fold(b::lit_bool(false), |matched, (_, guard)| b::or(matched, guard.clone())),
+                .fold(b::lit_bool(false), |matched, (_, guard)| {
+                    b::or(matched, guard.clone())
+                }),
         );
         let mut incoming = b::lit_bool(false);
         for (group, direct) in groups.iter().zip(guards) {

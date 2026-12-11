@@ -436,15 +436,17 @@ fn orient_integer_literal_arms_in_domain(
         selected: no.clone(),
         fallback: yes.clone(),
     };
-    Some(if crate::canonical_order_compare(
-        &reverse.case_expression(),
-        &forward.case_expression(),
-        context,
+    Some(
+        if crate::canonical_order_compare(
+            &reverse.case_expression(),
+            &forward.case_expression(),
+            context,
+        )
+        .is_lt()
+        {
+            reverse
+        } else {
+            forward
+        },
     )
-    .is_lt()
-    {
-        reverse
-    } else {
-        forward
-    })
 }

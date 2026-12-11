@@ -251,18 +251,28 @@ pub(crate) fn closed_class_startup(program: &JavaProgram, class: &JavaClass) -> 
     // ancestor startup is proved to establish immutable scalars and nothing
     // else. Mutable inherited startup keeps its existing assembly-only proof.
     (class.supertype().is_none()
-        || (super::source_class_chain(program, class).skip(1).all(|owner| {
-            owner.fields().iter().filter(|field| field.is_static()).all(JavaField::is_final)
-        }) && proven_inherited_integer_startup(program, class).is_some())) && ({
-        normalizer_feedback::expect_condition(class.interfaces().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:243:12");
-        true
-    }) && ({
-        normalizer_feedback::expect_condition(class.enum_members().is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:244:12");
-        true
-    }) && class
-        .static_initializers()
-        .iter()
-        .all(|(_, block)| closed_startup_body(program, block, BTreeMap::new(), Some(class)))
+        || (super::source_class_chain(program, class)
+            .skip(1)
+            .all(|owner| {
+                owner
+                    .fields()
+                    .iter()
+                    .filter(|field| field.is_static())
+                    .all(JavaField::is_final)
+            })
+            && proven_inherited_integer_startup(program, class).is_some()))
+        && ({
+            normalizer_feedback::expect_condition(class.interfaces().is_empty(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:243:12");
+            true
+        })
+        && ({
+            normalizer_feedback::expect_condition(class.enum_members().is_none(), true, "coverage blind spot: 76f87b862:packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs:244:12");
+            true
+        })
+        && class
+            .static_initializers()
+            .iter()
+            .all(|(_, block)| closed_startup_body(program, block, BTreeMap::new(), Some(class)))
 }
 
 pub(crate) fn closed_static_write<'a>(
@@ -403,7 +413,7 @@ pub(super) fn closed_startup_source_error<'a>(
         && source.static_initializers().is_empty()
         && source.instance_initializers().is_empty()
         && super::source_member_visible(owner, source, source.is_public_top_level(), false))
-        .then_some(raw)
+    .then_some(raw)
 }
 
 fn closed_startup_body<'a>(
@@ -1608,7 +1618,9 @@ pub(super) fn proven_inherited_integer_startup(
         .skip(1)
         .collect::<Vec<_>>();
     if ancestors.last()?.supertype().is_some()
-        || !ancestors.iter().any(|owner| !owner.static_initializers().is_empty())
+        || !ancestors
+            .iter()
+            .any(|owner| !owner.static_initializers().is_empty())
     {
         return None;
     }
@@ -1626,7 +1638,8 @@ pub(super) fn proven_inherited_integer_startup(
         let mut blank_finals = BTreeSet::new();
         let mut assigned_finals = BTreeSet::new();
         for field in owner.fields().iter().filter(|field| field.is_static()) {
-            if field.has_initializer() || !field.annotations().is_empty()
+            if field.has_initializer()
+                || !field.annotations().is_empty()
                 || !matches!(
                     super::integral_source(field.java_type()),
                     Some(super::IntegralSource::Int)
@@ -1652,7 +1665,8 @@ pub(super) fn proven_inherited_integer_startup(
                 // Mutable slots can be updated more than once. Blank finals
                 // have to be definitely assigned exactly once; their default
                 // zero is not a successfully initialized value.
-                if blank_finals.contains(field.as_str()) && !assigned_finals.insert(field.as_str()) {
+                if blank_finals.contains(field.as_str()) && !assigned_finals.insert(field.as_str())
+                {
                     return None;
                 }
                 *values.get_mut(&(identity.clone(), field.clone()))? = closed_startup_int(value)?;
@@ -1672,9 +1686,7 @@ fn closed_startup_int(value: &JavaExpr) -> Option<i32> {
             op: JavaBinOp::Add,
             left,
             right,
-        } => {
-            closed_startup_int(left)?.checked_add(closed_startup_int(right)?)
-        }
+        } => closed_startup_int(left)?.checked_add(closed_startup_int(right)?),
         _ => None,
     }
 }

@@ -70,18 +70,24 @@ impl StaticConstants {
                 let qualifier = program.find_class(qualifier)?;
                 // Resolve hiding before consulting the proof table. A nearer
                 // unproved declaration cannot expose an ancestor constant.
-                let (owner, declaration) = super::source_class_chain(program, qualifier)
-                    .find_map(|owner| {
-                        owner.fields().iter().chain(owner.record_static_fields())
+                let (owner, declaration) =
+                    super::source_class_chain(program, qualifier).find_map(|owner| {
+                        owner
+                            .fields()
+                            .iter()
+                            .chain(owner.record_static_fields())
                             .find(|declaration| declaration.name() == field)
                             .map(|declaration| (owner, declaration))
                     })?;
                 let proven = self.field(owner, field)?;
                 (std::ptr::eq(declaration, proven)
                     && super::source_member_visible(
-                        caller, owner, declaration.is_public(), declaration.is_private(),
+                        caller,
+                        owner,
+                        declaration.is_public(),
+                        declaration.is_private(),
                     ))
-                    .then_some((owner, declaration))
+                .then_some((owner, declaration))
             }
             _ => None,
         }

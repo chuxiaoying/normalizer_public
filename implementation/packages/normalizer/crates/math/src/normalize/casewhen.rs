@@ -669,7 +669,10 @@ fn factor_guarded_optional_partition(expr: &Expr, ctx: &dyn crate::SortContext) 
         return None;
     };
     let (record, _) = crate::domains::composite::field_presence_operands(presence)?;
-    let Some(SymVarOrigin::Parameter { name: record_name, .. }) = record.as_sym_var() else {
+    let Some(SymVarOrigin::Parameter {
+        name: record_name, ..
+    }) = record.as_sym_var()
+    else {
         return None;
     };
     let root_boolean = matches!(selector.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
@@ -679,17 +682,19 @@ fn factor_guarded_optional_partition(expr: &Expr, ctx: &dyn crate::SortContext) 
     // equality. Admit only two registered top-level P object identities,
     // one of which owns the protected member. Numeric comparisons and E
     // receipts are not substitutes for that proof.
-    let borrowed_identity = |operand: &Expr| match ctx.heap_binding_identity(operand.as_heap_ref()?)? {
-        crate::HeapBindingIdentity::Parameter(path) => match path.as_slice() {
-            [root] => Some(root.as_str()),
+    let borrowed_identity =
+        |operand: &Expr| match ctx.heap_binding_identity(operand.as_heap_ref()?)? {
+            crate::HeapBindingIdentity::Parameter(path) => match path.as_slice() {
+                [root] => Some(root.as_str()),
+                _ => None,
+            },
             _ => None,
-        },
-        _ => None,
-    };
+        };
     let borrowed_equality = matches!(selector.as_binop(), Some((BinOpKind::Eq, a, z))
         if matches!((borrowed_identity(a), borrowed_identity(z)),
             (Some(a), Some(z)) if a == record_name || z == record_name));
-    let parent_origin = |term: &Expr| matches!(term.as_sym_var(), Some(SymVarOrigin::Parameter { .. }));
+    let parent_origin =
+        |term: &Expr| matches!(term.as_sym_var(), Some(SymVarOrigin::Parameter { .. }));
     if !(root_boolean || borrowed_equality)
         || !(parent_origin(left) || parent_origin(right))
         || !protects_undefined_test(presence, test)
@@ -702,10 +707,15 @@ fn factor_guarded_optional_partition(expr: &Expr, ctx: &dyn crate::SortContext) 
         defined.clone(),
     );
     let candidate = b::case_when(
-        vec![(selector.clone(), selected.clone()), (presence.clone(), present_value)],
+        vec![
+            (selector.clone(), selected.clone()),
+            (presence.clone(), present_value),
+        ],
         fallback.clone(),
     );
-    crate::canonical_order_compare(&candidate, expr, ctx).is_lt().then_some(candidate)
+    crate::canonical_order_compare(&candidate, expr, ctx)
+        .is_lt()
+        .then_some(candidate)
 }
 
 fn simplify_impl(

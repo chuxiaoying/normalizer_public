@@ -25,12 +25,16 @@ impl InstanceMembers {
     ) -> Option<(&SourceSignature, bool)> {
         let key = (owner.to_owned(), name.to_owned(), sam.params.len());
         let Some(members) = self.bound_overloads.get(&key) else {
-            return self.member(owner, name, sam.params.len()).map(|member| (member, false));
+            return self
+                .member(owner, name, sam.params.len())
+                .map(|member| (member, false));
         };
         let applicable: Vec<_> = members
             .iter()
             .filter(|member| {
-                sam.params.iter().zip(&member.parameters)
+                sam.params
+                    .iter()
+                    .zip(&member.parameters)
                     .all(|((from, _), to)| scalar_assignable(from, to))
             })
             .collect();
@@ -38,7 +42,10 @@ impl InstanceMembers {
         // of conversions or source declaration order.
         let mut most_specific = applicable.iter().copied().filter(|candidate| {
             applicable.iter().all(|other| {
-                candidate.parameters.iter().zip(&other.parameters)
+                candidate
+                    .parameters
+                    .iter()
+                    .zip(&other.parameters)
                     .all(|(from, to)| scalar_assignable(from, to))
             })
         });
@@ -186,9 +193,10 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
                 members.insert(key, source_signature(class, method));
             } else if class.supertype.is_none()
                 && class.interfaces.is_empty()
-                && !class.methods.iter().any(|candidate| {
-                    candidate.name == method.name && candidate.variable_arity
-                })
+                && !class
+                    .methods
+                    .iter()
+                    .any(|candidate| candidate.name == method.name && candidate.variable_arity)
                 && same_arity.clone().all(|candidate| {
                     scalar_member(candidate)
                         && !candidate.is_static
@@ -198,9 +206,14 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
                 // Keep this closed set separate from ordinary lambda-body
                 // lookup. A SAM signature supplies source argument types;
                 // finding a name and arity alone does not resolve overloads.
-                source_members.bound_overloads.entry(key).or_insert_with(|| {
-                    same_arity.map(|candidate| source_signature(class, candidate)).collect()
-                });
+                source_members
+                    .bound_overloads
+                    .entry(key)
+                    .or_insert_with(|| {
+                        same_arity
+                            .map(|candidate| source_signature(class, candidate))
+                            .collect()
+                    });
             }
         }
     }
@@ -507,7 +520,10 @@ fn link_block(
                 })?;
             if member_signature.package != linker.caller_package
                 || !scalar_assignable(&member_signature.returns, &sam.return_type)
-                || !member_signature.parameters.iter().zip(&sam.params)
+                || !member_signature
+                    .parameters
+                    .iter()
+                    .zip(&sam.params)
                     .all(|(parameter, (argument, _))| scalar_assignable(argument, parameter))
             {
                 return Err(error(
@@ -539,7 +555,9 @@ fn link_block(
             });
             let helper = format!("<lambda:{}>", linker.helpers.len());
             let mut parameters = sam.params.clone();
-            let args = parameters.iter().zip(&member_signature.parameters)
+            let args = parameters
+                .iter()
+                .zip(&member_signature.parameters)
                 .map(|((source, name), selected)| {
                     let value = JavaExpr::Ident(name.clone());
                     // Keep the selected declaration for the existing Java

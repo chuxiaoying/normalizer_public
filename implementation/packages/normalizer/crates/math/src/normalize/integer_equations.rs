@@ -458,7 +458,11 @@ fn affine_predicate(equation: &Equation, op: BinOpKind) -> Option<Expr> {
             }
         })
         .reduce(b::add)?;
-    Some(b::binop_public(op, left, b::lit_integer(-&equation.constant)))
+    Some(b::binop_public(
+        op,
+        left,
+        b::lit_integer(-&equation.constant),
+    ))
 }
 
 fn remove_repeated_classes(equations: Vec<Equation>, conjuncts: &[Expr]) -> Option<Expr> {

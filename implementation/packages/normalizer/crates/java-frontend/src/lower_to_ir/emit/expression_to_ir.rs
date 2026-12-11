@@ -44,7 +44,9 @@ impl<'a> Lowering<'a> {
                     typ: Domain::Integer.wire().into(),
                 })
                 .collect::<Vec<_>>();
-            let operand = |param: &Parameter| Node::Var { name: param.name.clone() };
+            let operand = |param: &Parameter| Node::Var {
+                name: param.name.clone(),
+            };
             let mut steps = params
                 .iter()
                 .map(|param| Action::Guarded {
@@ -59,16 +61,24 @@ impl<'a> Lowering<'a> {
                     }],
                 })
                 .collect::<Vec<_>>();
-            steps.push(Action::Return { value: operand(params.first()?) });
-            self.functions.insert(function.clone(), Function {
-                params,
-                returns: Domain::Integer.wire().into(),
-                origin: Origin {
-                    path: self.source.into(),
-                    excerpt: "sized array length".into(),
-                },
-                body: Node::Action { returns: Ty::Integer, steps },
+            steps.push(Action::Return {
+                value: operand(params.first()?),
             });
+            self.functions.insert(
+                function.clone(),
+                Function {
+                    params,
+                    returns: Domain::Integer.wire().into(),
+                    origin: Origin {
+                        path: self.source.into(),
+                        excerpt: "sized array length".into(),
+                    },
+                    body: Node::Action {
+                        returns: Ty::Integer,
+                        steps,
+                    },
+                },
+            );
         }
         // Arguments acquire every specified dimension in source order before
         // the helper may check any value for negativity. The length is the
@@ -622,29 +632,53 @@ impl<'a> Lowering<'a> {
             U::PostInc => (1, false),
             U::PreDec => (-1, true),
             U::PostDec => (-1, false),
-            _ => normalizer_feedback::unreachable!("only unary updates reach static state lowering"),
+            _ => {
+                normalizer_feedback::unreachable!("only unary updates reach static state lowering")
+            }
         };
         let function = format!("{root}#state-update:{delta}:{yields_new}");
         self.functions.entry(function.clone()).or_insert_with(|| {
             let slot = |name: &str| Node::Var { name: name.into() };
             let target = vec![root];
             let steps = vec![
-                Action::Let { name: "prior".into(), value: Node::ReadState { path: target.clone() } },
-                Action::Let { name: "updated".into(), value: Node::Add {
-                    left: Box::new(slot("prior")),
-                    right: Box::new(Self::constant(Domain::Integer, b::lit_int(delta)).1),
-                }},
-                Action::WriteState { target, value: slot("updated") },
-                Action::Return { value: slot(if yields_new { "updated" } else { "prior" }) },
+                Action::Let {
+                    name: "prior".into(),
+                    value: Node::ReadState {
+                        path: target.clone(),
+                    },
+                },
+                Action::Let {
+                    name: "updated".into(),
+                    value: Node::Add {
+                        left: Box::new(slot("prior")),
+                        right: Box::new(Self::constant(Domain::Integer, b::lit_int(delta)).1),
+                    },
+                },
+                Action::WriteState {
+                    target,
+                    value: slot("updated"),
+                },
+                Action::Return {
+                    value: slot(if yields_new { "updated" } else { "prior" }),
+                },
             ];
             Function {
                 params: Vec::new(),
                 returns: Domain::Integer.wire().into(),
-                origin: Origin { path: self.source.into(), excerpt: "static entry state update".into() },
-                body: Node::Action { returns: Ty::Integer, steps },
+                origin: Origin {
+                    path: self.source.into(),
+                    excerpt: "static entry state update".into(),
+                },
+                body: Node::Action {
+                    returns: Ty::Integer,
+                    steps,
+                },
             }
         });
-        Node::Invoke { function, args: Vec::new() }
+        Node::Invoke {
+            function,
+            args: Vec::new(),
+        }
     }
 
     pub(super) fn expression(&mut self, expression: &J, scope: &Scope) -> Option<(Domain, Node)> {

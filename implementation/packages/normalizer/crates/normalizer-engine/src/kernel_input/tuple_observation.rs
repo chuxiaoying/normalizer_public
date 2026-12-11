@@ -176,7 +176,10 @@ fn bind_observation<'a>(
                 }
                 Some(Slot::Text { value }) => Value::Term(
                     Ty::Integer,
-                    math::domains::text::utf16_length(b::lit_str(value.as_str()), &b::lit_bool(true)),
+                    math::domains::text::utf16_length(
+                        b::lit_str(value.as_str()),
+                        &b::lit_bool(true),
+                    ),
                 ),
                 _ => normalizer_feedback::unreachable!(
                     "a checked optional text length observes only text or a nullish tuple slot"

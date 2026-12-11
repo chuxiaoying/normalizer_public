@@ -406,7 +406,9 @@ impl<'a> Parser<'a> {
         let (word, ignorable) = java_identifier::scan(self.source.get(self.pos..)?)?;
         self.pos += word.len();
         Some(if ignorable {
-            word.chars().filter(|&c| !java_identifier::is_ignorable(c)).collect()
+            word.chars()
+                .filter(|&c| !java_identifier::is_ignorable(c))
+                .collect()
         } else {
             word.to_owned()
         })
@@ -469,7 +471,10 @@ impl<'a> Parser<'a> {
         }
         let (word, ignorable) = java_identifier::scan(rest)?;
         (ignorable
-            && word.chars().filter(|&c| !java_identifier::is_ignorable(c)).eq(keyword.chars()))
+            && word
+                .chars()
+                .filter(|&c| !java_identifier::is_ignorable(c))
+                .eq(keyword.chars()))
         .then_some(word.len())
     }
 

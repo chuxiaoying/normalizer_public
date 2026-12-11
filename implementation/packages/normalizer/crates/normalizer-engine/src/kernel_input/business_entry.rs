@@ -582,14 +582,20 @@ impl EntryContext {
                     other != root
                         && (other == candidate
                             || self.static_state_roots.contains(other)
-                                && other.strip_suffix(candidate).is_some_and(|prefix| prefix.ends_with('.')))
+                                && other
+                                    .strip_suffix(candidate)
+                                    .is_some_and(|prefix| prefix.ends_with('.')))
                 })
             })
             .expect_invariant("distinct static declarations have unique full identities")
     }
 
     pub(super) fn qualified(&self, kind: &str, name: &str) -> String {
-        let name = if kind == "E" { self.state_public_root(name) } else { name };
+        let name = if kind == "E" {
+            self.state_public_root(name)
+        } else {
+            name
+        };
         // Public bindings retain their names. Qualification keeps a source
         // reference distinct from a generated receipt, acquisition or LET.
         let generated_spelling = ["$e_", "$a_", "$l_"].iter().any(|prefix| {

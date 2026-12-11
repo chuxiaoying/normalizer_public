@@ -988,7 +988,9 @@ pub(super) fn observations(
                     }
                 } else {
                     normalizer_feedback::expect_condition(
-                        project.type_only_exception(crate::exception_catalog::java_completion_class(class)),
+                        project.type_only_exception(
+                            crate::exception_catalog::java_completion_class(class),
+                        ),
                         true,
                         "unobserved condition R361",
                     );

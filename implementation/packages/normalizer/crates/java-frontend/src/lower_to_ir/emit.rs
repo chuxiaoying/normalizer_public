@@ -644,11 +644,17 @@ fn lower_graph<'a>(
         }
     }
     for owner in program.classes() {
-        for field in owner.fields().iter().chain(owner.record_static_fields())
+        for field in owner
+            .fields()
+            .iter()
+            .chain(owner.record_static_fields())
             .filter(|field| crate::admission::static_integer_entry_state(owner, field))
         {
             let root = format!("{}.{}", owner.full_name(), field.name());
-            let file = Path::new(owner.source_file()).strip_prefix(lowering.root).ok()?.to_str()?;
+            let file = Path::new(owner.source_file())
+                .strip_prefix(lowering.root)
+                .ok()?
+                .to_str()?;
             context.declare_static_state(root.clone(), format!("{file}#{root}"), "number".into());
         }
     }
@@ -676,10 +682,12 @@ fn lower_graph<'a>(
 
 impl<'a> Lowering<'a> {
     fn static_state_root(&self, expression: &J, scope: &Scope) -> Option<String> {
-        let (owner, field) =
-            crate::admission::static_state_declaration(self.program, self.owner, expression, |name| {
-                scope.contains_key(name)
-            })?;
+        let (owner, field) = crate::admission::static_state_declaration(
+            self.program,
+            self.owner,
+            expression,
+            |name| scope.contains_key(name),
+        )?;
         Some(format!("{}.{}", owner.full_name(), field.name()))
     }
 
@@ -888,8 +896,11 @@ impl<'a> Lowering<'a> {
     }
 
     fn public_product_name(&self, layout: GenericLayout) -> Option<String> {
-        let JavaType::Generic(owner, arguments) =
-            self.generic_products.borrow().get(layout.specialization)?.source_type()
+        let JavaType::Generic(owner, arguments) = self
+            .generic_products
+            .borrow()
+            .get(layout.specialization)?
+            .source_type()
         else {
             return None;
         };
@@ -928,8 +939,7 @@ impl<'a> Lowering<'a> {
                     .receiver_type_argument(receiver, declaration, field.java_type())
                     .unwrap_or_else(|| field.java_type().clone());
                 let mut ty = self.public_specialization_argument(&bound)?;
-                if crate::admission::source_nullable_field(declaration, field)
-                    && !ty.ends_with('?')
+                if crate::admission::source_nullable_field(declaration, field) && !ty.ends_with('?')
                 {
                     ty.push('?');
                 }
@@ -960,7 +970,9 @@ impl<'a> Lowering<'a> {
                 self.register_public_product(layout, context, visited)
             }
             Some(Domain::Object(layout)) => self.register_public_layout(layout, context),
-            _ if matches!(ty, JavaType::Class(name) if name == "Long" || name == "java.lang.Long") => Some(()),
+            _ if matches!(ty, JavaType::Class(name) if name == "Long" || name == "java.lang.Long") => {
+                Some(())
+            }
             _ => None,
         }
     }

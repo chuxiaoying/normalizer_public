@@ -95,12 +95,13 @@ pub(super) fn strict_protected_return_choice(expr: &Expr) -> Option<Expr> {
         B::Le => b::lt(subject.clone(), b::lit_integer(endpoint + 1)),
         _ => return None,
     };
-    let strict = crate::canonical_order::orient_ordered_expression(
-        &strict,
-        &crate::DefaultSortContext,
-    );
+    let strict =
+        crate::canonical_order::orient_ordered_expression(&strict, &crate::DefaultSortContext);
     Some(b::case_when(
-        vec![(b::binop_public(B::And, protection.clone(), strict), selected.clone())],
+        vec![(
+            b::binop_public(B::And, protection.clone(), strict),
+            selected.clone(),
+        )],
         fallback.clone(),
     ))
 }

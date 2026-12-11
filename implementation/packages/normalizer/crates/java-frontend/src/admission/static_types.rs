@@ -1349,13 +1349,16 @@ impl Admission<'_> {
 
     fn platform_string_equals(&self, target: &E, method: &str, scope: &Scope) -> bool {
         method == "equals"
-            && self.declared_type(target, scope)
+            && self
+                .declared_type(target, scope)
                 .is_some_and(|ty| super::platform_string_type(self.program, &ty))
     }
 
     fn declared_type(&self, expr: &E, scope: &Scope) -> Option<JavaType> {
         if let Some((_, field)) =
-            super::static_state_declaration(self.program, self.class, expr, |name| scope.contains_key(name))
+            super::static_state_declaration(self.program, self.class, expr, |name| {
+                scope.contains_key(name)
+            })
         {
             return Some(field.java_type().clone());
         }
@@ -1393,11 +1396,15 @@ impl Admission<'_> {
             E::ArrayInitializer { element_type, .. } | E::ArrayAllocation { element_type, .. } => {
                 Some(JavaType::Array(Box::new(element_type.clone())))
             }
-            E::SizedArrayAllocation { element_type, dimensions, trailing_rank } => {
-                Some((0..dimensions.len() + trailing_rank).fold(element_type.clone(), |item, _| {
+            E::SizedArrayAllocation {
+                element_type,
+                dimensions,
+                trailing_rank,
+            } => Some(
+                (0..dimensions.len() + trailing_rank).fold(element_type.clone(), |item, _| {
                     JavaType::Array(Box::new(item))
-                }))
-            }
+                }),
+            ),
             E::Ternary {
                 then_expr,
                 else_expr,
@@ -1465,9 +1472,15 @@ impl Admission<'_> {
                 .literal_word_is_long()
                 .map(|long| JavaType::Primitive(if long { "long" } else { "int" }.into())),
             E::Cast { target_type, .. } => Some(target_type.clone()),
-            E::Assign { target, is_compound, .. } => match target.as_ref() {
+            E::Assign {
+                target,
+                is_compound,
+                ..
+            } => match target.as_ref() {
                 E::ArrayAccess { .. } => self.declared_type(target, scope).filter(super::integral),
-                _ => self.assigned_expression_local(target, scope, *is_compound).cloned(),
+                _ => self
+                    .assigned_expression_local(target, scope, *is_compound)
+                    .cloned(),
             },
             E::FieldAccess { target, field } => {
                 if let Some(owner) = self.enum_member(target, field, scope) {
@@ -1517,9 +1530,11 @@ impl Admission<'_> {
                 method,
                 args,
             } => {
-                if args.len() == 1 && target.as_deref().is_some_and(|receiver| {
-                    self.platform_string_equals(receiver, method, scope)
-                }) {
+                if args.len() == 1
+                    && target.as_deref().is_some_and(|receiver| {
+                        self.platform_string_equals(receiver, method, scope)
+                    })
+                {
                     return Some(JavaType::Primitive("boolean".into()));
                 }
                 let selected = self.call_sites.borrow().selected(expr).and_then(|key| {
@@ -1767,7 +1782,12 @@ impl Admission<'_> {
     }
 
     /// The expression has the declared type of its destination slot.
-    fn assigned_expression_local<'b>(&self, target: &E, scope: &'b Scope, compound: bool) -> Option<&'b JavaType> {
+    fn assigned_expression_local<'b>(
+        &self,
+        target: &E,
+        scope: &'b Scope,
+        compound: bool,
+    ) -> Option<&'b JavaType> {
         let E::Ident(name) = target else {
             raise(
                 Unexpected,
@@ -1780,7 +1800,7 @@ impl Admission<'_> {
         (super::integral(&binding.ty)
             || Kind::declared(self.program, &binding.ty) == Kind::Bool
             || (!compound && super::numeric_array(&binding.ty)))
-            .then_some(&binding.ty)
+        .then_some(&binding.ty)
     }
 
     fn check_induction_expression_write(&self, target: &E, scope: &Scope) -> Result<(), String> {
@@ -1869,7 +1889,9 @@ impl Admission<'_> {
             }
         }
         if let Some((_, field)) =
-            super::static_state_declaration(self.program, self.class, expr, |name| scope.contains_key(name))
+            super::static_state_declaration(self.program, self.class, expr, |name| {
+                scope.contains_key(name)
+            })
         {
             return Ok(Kind::declared(self.program, field.java_type()));
         }
@@ -2155,12 +2177,16 @@ impl Admission<'_> {
                             ));
                         }
                         if crate::decimal_bindings::quotient_intrinsic(
-                            self.program, self.class, &callee,
+                            self.program,
+                            self.class,
+                            &callee,
                         ) {
-                            let bad = || self.diagnostic(
-                                "NORM-SOURCE-TYPE",
-                                "N.quotient requires two primitive integer operands",
-                            );
+                            let bad = || {
+                                self.diagnostic(
+                                    "NORM-SOURCE-TYPE",
+                                    "N.quotient requires two primitive integer operands",
+                                )
+                            };
                             let [left, right] = args.as_slice() else {
                                 return Err(bad());
                             };
@@ -2255,9 +2281,10 @@ impl Admission<'_> {
                         }
                     }
                 }
-                if let Some(receiver) = target.as_deref().filter(|receiver| {
-                    self.platform_string_equals(receiver, method, scope)
-                }) {
+                if let Some(receiver) = target
+                    .as_deref()
+                    .filter(|receiver| self.platform_string_equals(receiver, method, scope))
+                {
                     self.expression(receiver, scope)?;
                     let [argument] = args.as_slice() else {
                         return Err(self.diagnostic(
@@ -2273,7 +2300,9 @@ impl Admission<'_> {
                             "String.equals argument must produce a Java value assignable to Object",
                         ));
                     }
-                    self.call_sites.borrow_mut().platform_string_equals
+                    self.call_sites
+                        .borrow_mut()
+                        .platform_string_equals
                         .insert(super::CallSiteBindings::site(expr));
                     return Ok(Kind::Bool);
                 }
@@ -3122,13 +3151,17 @@ impl Admission<'_> {
             } => {
                 let source = self.expression(operand, scope)?.primitive_operand();
                 let JavaType::Primitive(target) = target_type else {
-                    if matches!(target_type, JavaType::Class(name) if matches!(name.as_str(), "String" | "java.lang.String")) {
+                    if matches!(target_type, JavaType::Class(name) if matches!(name.as_str(), "String" | "java.lang.String"))
+                    {
                         if !super::platform_string_type(self.program, target_type)
                             || !(source == Kind::Null
-                                || self.declared_type(operand, scope).map_or(source == Kind::Text, |ty| {
-                                    self.root_object_target(&ty)
-                                        || super::platform_string_type(self.program, &ty)
-                                }))
+                                || self.declared_type(operand, scope).map_or(
+                                    source == Kind::Text,
+                                    |ty| {
+                                        self.root_object_target(&ty)
+                                            || super::platform_string_type(self.program, &ty)
+                                    },
+                                ))
                         {
                             return Err(self.diagnostic(
                                 "NORM-SOURCE-TYPE",
@@ -4451,10 +4484,12 @@ impl Admission<'_> {
                                 match label {
                                     E::Ident(name) if members.contains(name) => member_labels += 1,
                                     E::Lit(JavaLit::Null) => {}
-                                    _ => return Err(self.diagnostic(
-                                        "NORM-SOURCE-TYPE",
-                                        "switch enum case must name a declared member or null",
-                                    )),
+                                    _ => {
+                                        return Err(self.diagnostic(
+                                            "NORM-SOURCE-TYPE",
+                                            "switch enum case must name a declared member or null",
+                                        ))
+                                    }
                                 }
                                 continue;
                             }
@@ -4791,9 +4826,13 @@ impl Admission<'_> {
                         self.prove_initialized_counter(&proof, body, scope)?;
                     }
                 }
-                S::For { init: Some(init), cond: Some(cond), update, body, .. }
-                    if self.admits_strided_local_count(statement, scope) =>
-                {
+                S::For {
+                    init: Some(init),
+                    cond: Some(cond),
+                    update,
+                    body,
+                    ..
+                } if self.admits_strided_local_count(statement, scope) => {
                     let mut lexical = with_unproved_first_writes(scope);
                     self.block(std::slice::from_ref(init.as_ref()), &mut lexical)?;
                     self.condition(self.expression(cond, &lexical)?, "for condition")?;
@@ -5143,7 +5182,9 @@ impl Admission<'_> {
                     {
                         return Err(self.diagnostic(
                             "NORM-PROJECT",
-                            &format!("SQL affected_rows needs an integer destination local: {name}"),
+                            &format!(
+                                "SQL affected_rows needs an integer destination local: {name}"
+                            ),
                         ));
                     }
                     match directive {

@@ -1976,9 +1976,14 @@ impl<'a> Engine<'a> {
         if let Some((arms, fallback)) = tuple.as_total_case_when() {
             let projected = arms
                 .iter()
-                .map(|(guard, value)| Ok((guard.clone(), self.acquired_tuple_position(value, index)?)))
+                .map(|(guard, value)| {
+                    Ok((guard.clone(), self.acquired_tuple_position(value, index)?))
+                })
                 .collect::<Result<_>>()?;
-            return Ok(b::case_when(projected, self.acquired_tuple_position(fallback, index)?));
+            return Ok(b::case_when(
+                projected,
+                self.acquired_tuple_position(fallback, index)?,
+            ));
         }
         tuple
             .as_array_lit()
@@ -4699,7 +4704,9 @@ impl<'a> Engine<'a> {
         if boxed_primitive_content(&value).is_some() {
             return Ok((b::lit_bool(true), b::lit_null()));
         }
-        Err(fail("checked Java String cast requires an acquired reference value"))
+        Err(fail(
+            "checked Java String cast requires an acquired reference value",
+        ))
     }
 
     fn acquired_text_pattern(&self, value: Value) -> Result<(Expr, Value)> {
@@ -5003,7 +5010,9 @@ impl Engine<'_> {
         let restricted = self.project_partition_guard(active, &domain);
         let restricted = self.normalize_execution_value(b::and(domain, restricted));
         let undefined = self.undefined_guard(value);
-        self.condition_under_path(b::not(undefined), &restricted).as_bool() == Some(true)
+        self.condition_under_path(b::not(undefined), &restricted)
+            .as_bool()
+            == Some(true)
     }
 
     fn project_partition_guard(&mut self, condition: &Expr, domain: &Expr) -> Expr {

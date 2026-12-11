@@ -320,7 +320,9 @@ impl<'a> Parser<'a> {
         let mut default_position = None;
         while !self.eat_char(b'}') {
             if default_accepts_null {
-                return Err(self.err("[JAVA-SWITCH] case null, default must be the last switch group"));
+                return Err(
+                    self.err("[JAVA-SWITCH] case null, default must be the last switch group")
+                );
             }
             let labels = if self.eat_keyword("case") {
                 let mut group = Vec::new();
@@ -339,7 +341,9 @@ impl<'a> Parser<'a> {
                     }
                     if self.eat_keyword("default") {
                         if !matches!(group.as_slice(), [JavaExpr::Lit(JavaLit::Null)]) {
-                            return Err(self.err("[JAVA-SWITCH] default may share a case label only after null"));
+                            return Err(self.err(
+                                "[JAVA-SWITCH] default may share a case label only after null",
+                            ));
                         }
                         if default.is_some() {
                             return Err(self.err("[JAVA-SWITCH] duplicate default label"));
@@ -353,9 +357,13 @@ impl<'a> Parser<'a> {
                     None
                 } else {
                     if group.len() > 1
-                        && group.iter().any(|label| matches!(label, JavaExpr::Lit(JavaLit::Null)))
+                        && group
+                            .iter()
+                            .any(|label| matches!(label, JavaExpr::Lit(JavaLit::Null)))
                     {
-                        return Err(self.err("[JAVA-SWITCH] null cannot share a case label except with default"));
+                        return Err(self.err(
+                            "[JAVA-SWITCH] null cannot share a case label except with default",
+                        ));
                     }
                     Some(group)
                 }
@@ -1412,8 +1420,7 @@ impl<'a> Parser<'a> {
             if digits.last().is_some_and(u8::is_ascii_digit) {
                 let long = matches!(self.peek(), Some(b'L' | b'l'));
                 let next = self.char_at(usize::from(long));
-                if !next.is_some_and(|c| java_identifier::is_part(c) || c == '.')
-                {
+                if !next.is_some_and(|c| java_identifier::is_part(c) || c == '.') {
                     let magnitude = if long {
                         b"9223372036854775808".as_slice()
                     } else {
@@ -1488,8 +1495,11 @@ impl<'a> Parser<'a> {
         // continue instead of consuming the operator as a cast operand.
         let is_expr_start = match self.char_at(0) {
             Some('.') => self.peek_at(1).is_some_and(|digit| digit.is_ascii_digit()),
-            Some(c) => java_identifier::is_start(c) || c.is_ascii_digit()
-                || matches!(c, '(' | '"' | '\'' | '!' | '~'),
+            Some(c) => {
+                java_identifier::is_start(c)
+                    || c.is_ascii_digit()
+                    || matches!(c, '(' | '"' | '\'' | '!' | '~')
+            }
             None => false,
         };
         if !is_expr_start {
@@ -1655,7 +1665,9 @@ impl<'a> Parser<'a> {
                     trailing_rank += 1;
                 } else {
                     if trailing_rank != 0 {
-                        return Err(self.err("a sized array dimension cannot follow an empty dimension"));
+                        return Err(
+                            self.err("a sized array dimension cannot follow an empty dimension")
+                        );
                     }
                     dimensions.push(self.parse_expression()?);
                     self.require_delimiter(b']', "expected ']' in new array")?;
@@ -1969,9 +1981,7 @@ impl<'a> Parser<'a> {
     // The radix/significand readers validate their own digits and type suffix.
     // Neither may leave an adjacent identifier character after the number.
     fn check_numeric_suffix(&self, trailing_separator: bool) -> Result<(), ParseError> {
-        if trailing_separator
-            || self.char_at(0).is_some_and(java_identifier::is_part)
-        {
+        if trailing_separator || self.char_at(0).is_some_and(java_identifier::is_part) {
             return Err(self.err("invalid numeric literal suffix"));
         }
         Ok(())

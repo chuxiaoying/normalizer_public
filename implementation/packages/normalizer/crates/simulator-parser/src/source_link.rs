@@ -1132,7 +1132,11 @@ impl Names<'_> {
                 self.ty(element_type, types);
                 self.expr(length, types, locals);
             }
-            SizedArrayAllocation { element_type, dimensions, .. } => {
+            SizedArrayAllocation {
+                element_type,
+                dimensions,
+                ..
+            } => {
                 self.ty(element_type, types);
                 for dimension in dimensions {
                     self.expr(dimension, types, locals);

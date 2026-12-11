@@ -232,7 +232,9 @@ impl Engine<'_> {
         let mut installed = BTreeMap::new();
         for (field, domain) in fields {
             let optional_parameter = matches!(&origin, BorrowedRoot::Parameter(_))
-                && context.types.get(nominal)
+                && context
+                    .types
+                    .get(nominal)
                     .is_some_and(|record| record.optional_fields.contains(field));
             let optional_union = optional_parameter
                 .then(|| domain.strip_suffix(" | undefined"))
@@ -250,7 +252,10 @@ impl Engine<'_> {
             };
             let constant = if let Some((ty, kind)) = scalar {
                 let (ty, kind) = if optional_union.is_some() {
-                    (Ty::Union(vec![ty, Ty::Undefined]), ScalarSymbolType::TypedUnion)
+                    (
+                        Ty::Union(vec![ty, Ty::Undefined]),
+                        ScalarSymbolType::TypedUnion,
+                    )
                 } else {
                     (ty, kind)
                 };
@@ -701,7 +706,8 @@ impl Engine<'_> {
         self.acquire_declared_child(id, field)?;
         let initial = self.read_source_field_on_path(reference, field, path)?;
         let path = self.normal_path(path.clone());
-        let identities = self.matching_source_write_aliases(reference, field, &path, &source_owner)?;
+        let identities =
+            self.matching_source_write_aliases(reference, field, &path, &source_owner)?;
         let value = self.realtime_store.read_matching_with_initial(
             field,
             &path,
@@ -727,23 +733,36 @@ impl Engine<'_> {
         source_owner: &str,
     ) -> Result<BTreeMap<i64, Expr>> {
         let optional_parameter = self.source_objects.borrowed_parameter(reference).is_some()
-            && self.entry_context.types.get(source_owner)
+            && self
+                .entry_context
+                .types
+                .get(source_owner)
                 .is_some_and(|record| record.optional_fields.contains(field));
         if optional_parameter {
             // Both value and presence use the same store and identity test.
             // Distinct heap IDs alone do not prove that two borrowed roots
             // are disjoint; an unresolved live write remains unsupported.
-            let candidates: BTreeSet<_> = self.realtime_store.entries().iter()
+            let candidates: BTreeSet<_> = self
+                .realtime_store
+                .entries()
+                .iter()
                 .filter(|entry| entry.has_field(field) && entry.reference != *reference)
                 .filter(|entry| !b::path_implies(path, &b::not(entry.guard.clone())))
                 .filter_map(|entry| entry.reference.as_heap_ref())
-                .filter(|id| self.source_objects.objects.get(id).is_some_and(|(_, origin)|
-                    matches!(origin, Origin::Parameter { .. } | Origin::State { .. })))
+                .filter(|id| {
+                    self.source_objects
+                        .objects
+                        .get(id)
+                        .is_some_and(|(_, origin)| {
+                            matches!(origin, Origin::Parameter { .. } | Origin::State { .. })
+                        })
+                })
                 .collect();
             let mut identities = BTreeMap::new();
             for candidate_id in candidates {
                 let candidate = b::heap_ref(candidate_id);
-                let same = self.source_reference_equality(reference.clone(), candidate.clone(), false)?;
+                let same =
+                    self.source_reference_equality(reference.clone(), candidate.clone(), false)?;
                 match self.condition_under_path(same.clone(), path).as_bool() {
                     Some(true) => {
                         need(
@@ -758,12 +777,17 @@ impl Engine<'_> {
                         // bindings sharing this exact field contract is a
                         // conditional write, not evidence of disjointness.
                         let matches_entry_root = |object: &Expr| {
-                            self.source_objects.borrowed_parameter(object)
-                                .is_some_and(|(owner, parameter)| owner == source_owner
-                                    && self.entry_context.parameters.contains_key(parameter))
+                            self.source_objects.borrowed_parameter(object).is_some_and(
+                                |(owner, parameter)| {
+                                    owner == source_owner
+                                        && self.entry_context.parameters.contains_key(parameter)
+                                },
+                            )
                         };
-                        need(matches_entry_root(reference) && matches_entry_root(&candidate),
-                            "optional borrowed field needs a cross-root alias contract")?;
+                        need(
+                            matches_entry_root(reference) && matches_entry_root(&candidate),
+                            "optional borrowed field needs a cross-root alias contract",
+                        )?;
                         identities.insert(candidate_id, same);
                     }
                 }
@@ -812,7 +836,10 @@ impl Engine<'_> {
         let Some((nominal, parameter)) = self.source_objects.borrowed_parameter(reference) else {
             return Ok(None);
         };
-        if !self.entry_context.types.get(nominal)
+        if !self
+            .entry_context
+            .types
+            .get(nominal)
             .is_some_and(|record| record.optional_fields.contains(field))
         {
             return Ok(None);
@@ -825,7 +852,10 @@ impl Engine<'_> {
         let identities = self.matching_source_write_aliases(reference, field, path, &nominal)?;
         // In this carrier every recorded object field assignment makes its
         // key present. In particular an explicit undefined is not deletion.
-        let present = self.realtime_store.entries().iter()
+        let present = self
+            .realtime_store
+            .entries()
+            .iter()
             .filter(|entry| entry.has_field(field))
             .filter_map(|entry| {
                 let identity = if entry.reference == *reference {
@@ -1177,7 +1207,12 @@ impl Engine<'_> {
         // A projected field that still denotes this acquired input slot can
         // retain its reference. Do not read its contents, or derive a path
         // for a replacement value merely because the field name matches.
-        if self.source_objects.borrowed_fields.get(&(parent, field.to_owned())) != Some(&child) {
+        if self
+            .source_objects
+            .borrowed_fields
+            .get(&(parent, field.to_owned()))
+            != Some(&child)
+        {
             return;
         }
         let Some((nominal, path)) = self.source_objects.borrowed_parameter(value) else {
@@ -1283,7 +1318,9 @@ impl Engine<'_> {
                         let value = observed.scalar()?;
                         if observed.ty() == Ty::Ref {
                             if let Some(declared) = metadata.get(field) {
-                                self.publish_returned_parameter_child(reference, field, &value, declared);
+                                self.publish_returned_parameter_child(
+                                    reference, field, &value, declared,
+                                );
                             }
                         }
                         if metadata.get(field).is_some_and(|kind| kind == "text") {

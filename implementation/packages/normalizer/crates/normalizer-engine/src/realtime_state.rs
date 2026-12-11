@@ -1066,11 +1066,13 @@ fn collapse_return_values<'a>(
     let Some(factored) = factored.map(math::normalize) else {
         return Some(complete);
     };
-    Some(if math::canonical_order_compare(&factored, &complete, &math::DefaultSortContext).is_lt() {
-        factored
-    } else {
-        complete
-    })
+    Some(
+        if math::canonical_order_compare(&factored, &complete, &math::DefaultSortContext).is_lt() {
+            factored
+        } else {
+            complete
+        },
+    )
 }
 
 #[derive(Clone, Debug, PartialEq)]

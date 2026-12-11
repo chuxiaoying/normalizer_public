@@ -1615,7 +1615,14 @@ pub(crate) struct StridedLocalCount<'a> {
 impl<'a> StridedLocalCount<'a> {
     pub fn from_for(statement: &'a S) -> Option<Self> {
         use simulator_parser::JavaLit;
-        let S::For { init, cond, update, body, .. } = statement else {
+        let S::For {
+            init,
+            cond,
+            update,
+            body,
+            ..
+        } = statement
+        else {
             return None;
         };
         let [S::If {
@@ -1624,9 +1631,15 @@ impl<'a> StridedLocalCount<'a> {
             else_block: None,
         }, S::Assign {
             target: E::Ident(target),
-            value: E::BinOp { op: B::Add, left: count, right: one },
+            value:
+                E::BinOp {
+                    op: B::Add,
+                    left: count,
+                    right: one,
+                },
             ..
-        }] = body.as_slice() else {
+        }] = body.as_slice()
+        else {
             return None;
         };
         if !matches!(then_block.as_slice(), [S::ScopedLoopBreak])
@@ -1642,7 +1655,12 @@ impl<'a> StridedLocalCount<'a> {
         if !matches!(width.as_str(), "int" | "long") || literal(start)? != 0 {
             return None;
         }
-        let E::BinOp { op: B::Lt, left: tested, right: upper } = cond.as_ref()? else {
+        let E::BinOp {
+            op: B::Lt,
+            left: tested,
+            right: upper,
+        } = cond.as_ref()?
+        else {
             return None;
         };
         let E::Ident(upper) = upper.as_ref() else {
@@ -1650,7 +1668,9 @@ impl<'a> StridedLocalCount<'a> {
         };
         if !is_counter(tested, counter)
             || [upper.as_str(), stop.as_str(), target.as_str()].contains(&counter)
-            || upper == target || stop == target || upper == stop
+            || upper == target
+            || stop == target
+            || upper == stop
         {
             return None;
         }
@@ -1658,10 +1678,16 @@ impl<'a> StridedLocalCount<'a> {
             target: updated,
             value: step,
             ..
-        } = single_update(update)? else {
+        } = single_update(update)?
+        else {
             return None;
         };
-        let E::BinOp { op: B::Add, left: previous, right: amount } = step.as_ref() else {
+        let E::BinOp {
+            op: B::Add,
+            left: previous,
+            right: amount,
+        } = step.as_ref()
+        else {
             return None;
         };
         if !is_counter(updated, counter) || !is_counter(previous, counter) {
@@ -1672,7 +1698,12 @@ impl<'a> StridedLocalCount<'a> {
             E::Lit(JavaLit::Long(step)) if width == "long" => *step,
             _ => return None,
         };
-        (step > 0).then_some(Self { upper, stop, target, step })
+        (step > 0).then_some(Self {
+            upper,
+            stop,
+            target,
+            step,
+        })
     }
 }
 

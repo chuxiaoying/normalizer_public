@@ -1449,7 +1449,8 @@ pub(crate) fn source_layouts(
     let mut layouts = BTreeMap::new();
     for class in program.classes() {
         for field in class.fields().iter().chain(class.record_static_fields()) {
-            if field.is_static() && entry_state(class, field)
+            if field.is_static()
+                && entry_state(class, field)
                 && !static_integer_entry_state(class, field)
             {
                 return Err(source_error(
@@ -1818,11 +1819,17 @@ pub(crate) fn entry_state(
         || nullable_state_text_markers(class, field)
 }
 /// Closed static storage whose pre-entry value is supplied by E.
-pub(crate) fn static_integer_entry_state(class: &JavaClass, field: &simulator_parser::JavaField) -> bool {
+pub(crate) fn static_integer_entry_state(
+    class: &JavaClass,
+    field: &simulator_parser::JavaField,
+) -> bool {
     field.is_static()
         && !field.is_final()
         && !field.has_initializer()
-        && matches!(integral_source(field.java_type()), Some(IntegralSource::Int))
+        && matches!(
+            integral_source(field.java_type()),
+            Some(IntegralSource::Int)
+        )
         && entry_state(class, field)
         && !class.is_record()
         && !class.is_interface()
@@ -1845,7 +1852,9 @@ pub(crate) fn static_state_declaration<'a>(
     let (owner, field) = match expr {
         E::Ident(name) if !local(name) => source_field(program, caller, name)?,
         E::FieldAccess { target, field } => {
-            let E::Ident(class) = target.as_ref() else { return None };
+            let E::Ident(class) = target.as_ref() else {
+                return None;
+            };
             if local(class) || source_field(program, caller, class).is_some() {
                 return None;
             }
@@ -1855,7 +1864,7 @@ pub(crate) fn static_state_declaration<'a>(
     };
     (static_integer_entry_state(owner, field)
         && source_member_visible(caller, owner, field.is_public(), field.is_private()))
-        .then_some((owner, field))
+    .then_some((owner, field))
 }
 
 pub(crate) fn source_nullable_parameter(
@@ -1996,7 +2005,8 @@ fn has_closed_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool
         .map(simulator_parser::JavaField::name)
         .collect::<BTreeSet<_>>();
     let chain = source_class_chain(program, class);
-    let inherited_integer_startup = entry_binding::proven_inherited_integer_startup(program, class).is_some();
+    let inherited_integer_startup =
+        entry_binding::proven_inherited_integer_startup(program, class).is_some();
     chain
         .clone()
         .zip(chain.skip(1))
@@ -2169,7 +2179,8 @@ struct CallSiteBinding {
 
 impl CallSiteBindings {
     pub(crate) fn unavailable_string_equals(&self, expression: &E) -> bool {
-        self.platform_string_equals.contains(&Self::site(expression))
+        self.platform_string_equals
+            .contains(&Self::site(expression))
     }
 
     pub(crate) fn compares_interned_text(&self, expression: &E) -> bool {
@@ -2965,10 +2976,21 @@ pub(crate) fn validate_with_receiver(
     for owner in program.classes() {
         for (_, block) in owner.static_initializers() {
             for statement in block {
-                let S::If { then_block, else_block: None, .. } = statement else { continue };
-                let [throw] = then_block.as_slice() else { continue };
+                let S::If {
+                    then_block,
+                    else_block: None,
+                    ..
+                } = statement
+                else {
+                    continue;
+                };
+                let [throw] = then_block.as_slice() else {
+                    continue;
+                };
                 let Some(raw) = entry_binding::closed_startup_source_error(program, owner, throw)
-                else { continue };
+                else {
+                    continue;
+                };
                 let id = format!("{}:<class-initializer>", owner.full_name());
                 CatchAdmission {
                     program,
@@ -3801,9 +3823,11 @@ pub(crate) fn native_throw_source<'a>(
         [] => Some((class, None)),
         // The literal null selects the String overload without a runtime check.
         // Other explicit casts keep their own evaluation and possible failure.
-        [E::Cast { target_type, operand }]
-            if platform_string_type(program, target_type)
-                && matches!(operand.as_ref(), E::Lit(JavaLit::Null)) =>
+        [E::Cast {
+            target_type,
+            operand,
+        }] if platform_string_type(program, target_type)
+            && matches!(operand.as_ref(), E::Lit(JavaLit::Null)) =>
         {
             Some((class, Some(operand)))
         }
