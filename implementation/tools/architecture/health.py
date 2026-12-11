@@ -214,7 +214,7 @@ def _kernel_input_contract(root: Path) -> dict:
         violations.append({"path": str(result.relative_to(root)), "reason": "kernel output schema differs from the public contract"})
     if not entry.is_file() or "kernel_result::PERS_SCHEMA" not in entry.read_text(encoding="utf-8"):
         violations.append({"path": str(entry.relative_to(root)), "reason": "business projection must emit the canonical schema"})
-    schema = root / "implementation/contracts/pers/schema.yaml"
+    schema = root / "design/pers-schema.yaml"
     if not schema.is_file() or f"$id: {CANONICAL_PERS_SCHEMA}" not in schema.read_text(encoding="utf-8"):
         violations.append({"path": str(schema.relative_to(root)), "reason": "business output schema is not canonical"})
 
